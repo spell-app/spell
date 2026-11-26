@@ -393,7 +393,8 @@ export class Loader {
    * - A key an object type doesn't declare:  kept on it as it came (`Thing.keepsEveryKey`).
    */
   protected setRead(made: SpellObject, key: string, json: unknown): void {
-    if (keepsKeyAsItCame(made, key)) return void ((made as unknown as Record<string, unknown>)[key] = structuredClone(json))
+    if (keepsKeyAsItCame(made, key))
+      return void ((made as unknown as Record<string, unknown>)[key] = structuredClone(json))
     const value = this.read(json)
     const current = Array.isArray(value) ? (made as unknown as Record<string, unknown>)[key] : undefined
     if (current instanceof List) current.items = value as unknown[]

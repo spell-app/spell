@@ -206,7 +206,10 @@ export function fieldsOf(rows: ReadonlyArray<Record<string, unknown>>, depth = 0
  * - A list a schema typed says its own fields:  nothing changes.
  * - Returns the fields it added or changed, by the source's names, `data.port`.
  */
-export function fieldsSeenIn(collection: CollectionDescription, rows: ReadonlyArray<Record<string, unknown>>): string[] {
+export function fieldsSeenIn(
+  collection: CollectionDescription,
+  rows: ReadonlyArray<Record<string, unknown>>
+): string[] {
   if (collection.schemaAt !== undefined || !rows.length || !Object.keys(collection.fields).length) return []
   return withFieldsSeen(collection.fields, fieldsOf(rows))
 }

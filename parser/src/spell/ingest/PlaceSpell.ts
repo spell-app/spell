@@ -1263,7 +1263,9 @@ function mergeBlock({ lines, blockAt, before, after, merge, own, usesOf, markOf,
       // a person's line reads the same field already, in words of their own:  theirs wins, never a second beside it
       const theirs = isFieldLine(line.text) ? personsLineFor(lines, blockAt, line.text, before, wrote) : undefined
       if (theirs !== undefined) {
-        merge.couldnt.push(`It would add "${line.text}", but your line reads that field already, so yours stays:  ${theirs}`)
+        merge.couldnt.push(
+          `It would add "${line.text}", but your line reads that field already, so yours stays:  ${theirs}`
+        )
         continue
       }
       const mark = isFieldLine(line.text) ? markOf("new") : undefined

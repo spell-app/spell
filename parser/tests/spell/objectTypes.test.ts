@@ -21,9 +21,9 @@ const LINES = [
   '\tits "name" is text',
   '\tits "meta" is an asset meta',
   '\tits "raw" is an object',
-  "\tits \"source\" is its meta's provenance",
-  "\tits \"owner\" is its meta's owner",
-  "\tits \"raw owner\" is its raw's owner",
+  '\tits "source" is its meta\'s provenance',
+  '\tits "owner" is its meta\'s owner',
+  '\tits "raw owner" is its raw\'s owner',
   "",
   'an "asset meta" is an object',
   '\tits "provenance" is text',
@@ -53,7 +53,10 @@ function run(code: string): Record<string, unknown> {
     .replace(/^import \{ (.*) \} from "(.*)"$/gm, (_line, names: string) => `const { ${names} } = __core`)
     .replace(/^export /gm, "")
   // oxlint-disable-next-line no-implied-eval -- running compiled spell, as a runner does, is the test
-  const namespace = new Function("__core", `const { core, Thing } = __core\n${body}\nreturn { ${exported.join(", ")} }`)(SC) as Record<string, unknown>
+  const namespace = new Function(
+    "__core",
+    `const { core, Thing } = __core\n${body}\nreturn { ${exported.join(", ")} }`
+  )(SC) as Record<string, unknown>
   core.things.addClasses(namespace)
   return namespace
 }
