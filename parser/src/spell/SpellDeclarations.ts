@@ -1001,6 +1001,8 @@ export class SpellDeclarations {
   ): SP.SpellDeclaration {
     const { name, asWritten, datatype, readAs, enumeration, initializer, autoDeclared, exclusive, rules, measure } =
       variable
+    // compiled by a name of its own, a field named as a member that gives way to it:  `id` as `idField` (epic `data` P54)
+    const output = variable.output && variable.output !== name ? variable.output : undefined
     const of = typeScope.name
     const derived = enumerationInitializer(enumeration)
     const ownInitializer = initializer === derived ? undefined : initializer
@@ -1012,6 +1014,7 @@ export class SpellDeclarations {
     return {
       property: name,
       asWritten,
+      output,
       of,
       datatype,
       readAs,

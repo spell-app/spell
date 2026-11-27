@@ -2866,7 +2866,7 @@
       "property": "beforeMove",
       "of": "core",
       "module": "elements",
-      "description": "What the page does just before things MOVE from one list to another, e.g. a card onto the discards -- `undefined` until the page running programs sets it."
+      "description": "What the page does just before things MOVE, from one list to another or within one, e.g. a card onto the discards -- `undefined` until the page running programs sets it."
     },
     {
       "property": "remote",
@@ -4498,6 +4498,22 @@
         }
       ],
       "description": "The thing of `Class` with this id, from the place it's saved in:  what `the wiki page whose id is its name` compiles to."
+    },
+    {
+      "kind": "method",
+      "name": "savedThingsWithIds",
+      "of": "core",
+      "module": "saved",
+      "waits": true,
+      "params": [
+        {
+          "name": "Class"
+        },
+        {
+          "name": "ids"
+        }
+      ],
+      "description": "The things of `Class` with these ids, from the place they're saved in, in their order:  what `the authors whose ids are its author keys` compiles to (epic `data` P54, Owen's words)."
     },
     {
       "kind": "method",

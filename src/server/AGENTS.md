@@ -376,6 +376,9 @@ Only what's local is below;  a section named like a WWOD rule extends it.
   - [serveRoutes.ts](serveRoutes.ts) -- `serveRoutes()`, `folderRoute()`:  a small loopback server for a command's
     page (spell-app's `spell run`), each path answered with text, a file, or 404 (epic `coherence` P25)
   - [untilInterrupted.ts](untilInterrupted.ts) -- run until `Ctrl-C`
+    - `{ exit: true }`, the page server's:  once stopped, the PROCESS ends, whatever a route module left open (8s at
+      most for the stop;  epic `epic-engine` I503:  the app's `DiskStorage` watcher kept stopped page servers alive
+      with no port, fifteen of main's, when whoever stopped them gave up before its `SIGKILL`)
   - `CommandRun`, in [runs/](runs/CommandRun.ts) -- a command asking Owen on a page (epic `epic-engine` P23):
     its rows in the epic folder's `pages/runs/<id>/`, waiting for his Send, his answers read back
     - its files' shapes:  [runs.types.ts](runs/runs.types.ts), the contract with spell-epic's page and routes
@@ -418,6 +421,9 @@ Only what's local is below;  a section named like a WWOD rule extends it.
       page in its Servers tab (below)
     - not in `SRV`:  it imports the page server, which imports the barrel
     - its holds, `~/.spell/server-keeper-holds.json`:  servers stopped by hand, and hands off
+    - STRAYS (epic `epic-engine` I503):  each look that keeps main's page server up ends every OTHER page server of
+      that checkout (`PageServer.endStrays()`, `strayPageServers()` in `page/prune.ts`):  found by process, as no pid
+      file or port finds them;  none while a start holds the start lock, nor one serving a project's `--spaces`
     - THE SPELL SERVERS PAGE (epic `editor` P49):  `GET /servers/` on the keeper's own port, so it answers while every
       page server is down ([servers.html](keeper/servers.html), [servers.js](keeper/servers.js));  a compact card per
       server, three a row (epic `editor` I374):  its name, Restart or Start, its state;  what it's for, how long it's been

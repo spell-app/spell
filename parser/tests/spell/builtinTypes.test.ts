@@ -50,6 +50,10 @@ describe("built-in type table", () => {
     }
     expect(read).toMatchInlineSnapshot(`
       [
+        "thing type => "Thing"",
+        "thing spell type => "Thing"",
+        "list type => "List"",
+        "list spell type => "List"",
         "list length => 3",
         "list size => 3",
         "viewable list selection => []",
@@ -113,7 +117,9 @@ describe("built-in type table", () => {
     )
     expect(stored.map(({ entry, member }) => `${entry.name}'s ${member.words}`)).toEqual([
       "thing's id",
+      "thing's spell id",
       "list's id",
+      "list's spell id",
       "list's name",
       "app's icon",
       "app's icon color",
@@ -130,12 +136,15 @@ describe("built-in type table", () => {
     for (const { entry, member } of stored) {
       const where = `${entry.name}'s ${member.words}`
       const name = SP.builtInMemberName(member.words)
+      // compiled by another's name:  `spell id` is `id`, and the member it finds is `id` (epic `data` P54)
+      const output = member.output ?? name
       const type = SP.SpellParser.rootScope.types.get(entry.name)!
       expect(type.getMember(name), where).toMatchObject({ name })
-      expect(SP.builtInStoredMember(type, member.words), where).toMatchObject({ member, name, on: entry.name })
+      const found = member.output ? { name: output, on: entry.name } : { member, name, on: entry.name }
+      expect(SP.builtInStoredMember(type, member.words), where).toMatchObject(found)
       const value = runtime[entry.name]!()
-      value[name] = "kept"
-      expect(value[name], where).toBe("kept")
+      value[output] = "kept"
+      expect(value[output], where).toBe("kept")
     }
   })
 
@@ -202,7 +211,7 @@ const SAMPLES: Record<string, unknown> = {
   list: Object.assign(new List({}), { items: ["a", "b", "c"] }),
   "viewable list": new ViewableList({}),
   date: new Date(2026, 9, 4, 14),
-  thing: {},
+  thing: new Thing(),
   app: {}
 }
 

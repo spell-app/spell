@@ -58,7 +58,7 @@ and a page needs nothing else of Spell's to use it.
   The tests run axe, the accessibility checker, in a real browser,
   on every example of every family that has examples:  92 of the 96.
 - **Themeable:**  everything draws from CSS tokens, in OKLCH colours that work in light and dark.
-  Set a few, or switch the whole look to one of Spell's four themes with one call, `UI.themes.apply("merlot")`,
+  Set a few, or switch the whole look to one of Spell's ten themes with one call, `UI.themes.apply("merlot")`,
   or let people pick with `<ui-theme-menu>`.
 - **Loaded on demand:**  a page pays for the families it uses, 5.7 kB each on average, gzipped.
 - **From plain HTML or any framework:**  written on Solid 2 inside, but a plain custom element to your page,

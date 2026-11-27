@@ -125,14 +125,18 @@ export const waitingMethods = defineCoreModule({
    * `read`'s drawing, or a "…" until its first answer:  a value in a drawing that waits, `{the total}`.
    * - Failed:  a small "⚠" in its place, saying why when pointed at;  the drawing around it stays
    *   (one failed read once took the whole page down to the site's error page).
+   * - Its `<Loading>` outside its `<Errored>`:  so a page's `<Reveal>` sees it (`drawInBoundary()`), as an error
+   *   boundary between them hides it.
    */
   whileWaiting(read: () => Drawing): Drawing {
-    return createComponent(Errored, {
-      fallback: (error: () => unknown) => valueFailed(error()),
-      get children() {
-        return standInFor(read)
-      }
-    })
+    return standInFor(() =>
+      createComponent(Errored, {
+        fallback: (error: () => unknown) => valueFailed(error()),
+        get children() {
+          return read()
+        }
+      })
+    )
   },
 
   /**

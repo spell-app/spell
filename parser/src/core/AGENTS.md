@@ -113,6 +113,18 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - A drawing's SECOND write to one property before things settle is skipped, with a dev warning:  `Thing.setProp()`,
       `List.setProp()` and `List.writeItems()` ask (`refusesPropWrite()`, `refusesStateWrite()`) BEFORE `noteSetting()`
       / `noteItems()`, so undo, places and `when it changes` never hear it.
+- A PAGE's sections appear top-down as their reads answer (epic `solid-2-final` P33, TLDR 68):
+  its drawing is inside Solid's `<Reveal>` (`Page.revealsInOrder`, `drawInBoundary()`).
+  - Each read written in the page's drawing is a slot:  `core.drawRead()` and `core.whileWaiting()` put their
+    `<Loading>` OUTSIDE their `<Errored>`, as an error boundary between them hides it from the `<Reveal>`.
+  - A thing the page draws has a boundary of its own, so what waits inside it shows on its own.
+  - Programs write nothing new:  no Spell words for it.
+- Things that MOVE slide (epic `solid-2-final` P33, TLDR 67):  `List.writeItems()` tells the page first,
+  `core.beforeMove`, while their elements are where they were;  app's `Glides` slides them.
+  - Told:  what arrives from another list of its family, and the items of any list put in another order
+    (a sort, a shuffle;  up to 200 items).
+  - A move inside an action that holds the screen glides once it's drawn, as the action ends or pauses.
+  - None when the person asked for less motion.
 - A long list draws what fits, and more as you scroll (`drawnInWindow()`, epic `data` T76).
   Every long list comes there:
   - every loop in a drawing (`core.drawEach()`)
@@ -390,7 +402,7 @@ Only what's local is below;  a section named like a WWOD rule extends it.
         a space's own folder its members, a program's own data each row's owner.
       - A space's own folder is read direct (P5):  the place gets its read address, `spaceReadAddressFor()`'s.
         Its lists come straight from the files, with a credential for the whole space;  only its writes go through Spell.
-      - `- keep a copy on this device` keeps each list it read whole on this device, each person's apart, and reads
+      - `- keep a copy on each device` keeps each list it read whole on this device, each person's apart, and reads
         only what changed after (`RemotePlace`'s `deviceCopy`, epic `atmosphere` T51):  the built-in Feed's.
       - Its sign-in is a Spell account's, by email (`SpellSignIn`, epic `atmosphere` P3),
         its bar drawn by [signInBar.ts](signInBar.ts):
@@ -433,12 +445,28 @@ Only what's local is below;  a section named like a WWOD rule extends it.
       (the same page drawn again a moment later):  `follow()` asks again for whoever holds it now.
       Only with nobody holding it does the wait end in an `AbortError`.
       [links.test.ts](../../tests/core/links.test.ts) pins it.
+  - Its rows are their IDS, a Solid store of plain strings, each row's thing looked up by id as it's drawn
+    (`SavedRead.drawRow()`, epic `data` P59, J314):  so a row keeps its element, focus and typed text, and no thing is
+    ever wrapped in a store's proxy.  A read that only draws (`"as drawn"`) fills its list only when something reads its items.
+  - HOW LONG IT'S HELD (epic `data` P59):
+    - Nothing holding it, it's let go after its place's hold (5 minutes, `deviceLimits()`;  its line's
+      `hold what it read for ... after nothing uses it`), and each thing only it held with it (`PlaceThings.letGo()`, held
+      weakly:  a thing something still holds stays the one).  Never what's read on startup, a thing with a change waiting
+      to go out, or one with a draft open.
+    - Back before then:  the same list, what it had showing, its place asked again;  within `it is fresh for ...`, not asked.
+    - A long list that only draws keeps this device's `mostRowsKept` rows' things, as pages:  a page nothing draws, farthest
+      from what is, is let go, its ids kept, and read again as a row of it is drawn (`keepWithinLimit()`, `readAgain()`).
+    - Told changes are taken once a frame, merged (`ProgramPlaces.applyChanges()`):  past `MOST_CHANGES_WAITING` different
+      things, they're dropped, and each read of those types asks again.
   - Its later pages come from ONE `pagesOf()` (`spell/places`, epic `data` P57):  each asked only once the one before has
     come, every page counted against the place's ceiling, and the walk stopped (the page in flight aborted) when it
     leaves.
   - While a drawing holds it, it follows a place that announces changes;  once none does, it stops following (epic
     `data` I150).  What an action read, or a link followed, follows for as long as the page is open.
   - It NEVER reads ahead:  a page reads only what it draws, as it draws it.
+    - But for a link a person reaches for (epic `solid-2-final` P32):  a link to one of a site's pages, rested on,
+      focused or pressed, reads the things its address names (`/films/4`'s film), which the page takes as it shows
+      (`SiteBase.loadAhead()`, on the kit's `AddressRoutes.aheadOfLinks()`);  never at idle, nor the page's other reads.
     - Lists asked for in the same moment still go in one request, where the place can take several (`PlaceBatch`).
     - The one way in, opt in, a line a collection:  `tags are read on startup` (`ReadOnStartup`) compiles to
       `readOnStartup: ["Tag"]` on the place's line;  `ProgramPlaces.readOnStartup()` reads its first page as

@@ -5223,13 +5223,13 @@
         },
         {
           "name": "--ui-text-light",
-          "default": "light-dark( oklch(from var(--ui-ink-on-light) l c h / 0.58), oklch(from var(--ui-ink-on-dark) l c h / 0.7) )",
+          "default": "light-dark( oklch(from var(--ui-ink-on-light) l c h / 0.62), oklch(from var(--ui-ink-on-dark) l c h / 0.7) )",
           "description": "Text role `light`:  an alpha of the ink.",
           "type": "color"
         },
         {
           "name": "--ui-text-unselected",
-          "default": "light-dark( oklch(from var(--ui-ink-on-light) l c h / 0.58), oklch(from var(--ui-ink-on-dark) l c h / 0.5) )",
+          "default": "light-dark( oklch(from var(--ui-ink-on-light) l c h / 0.62), oklch(from var(--ui-ink-on-dark) l c h / 0.5) )",
           "description": "Text role `unselected`:  an alpha of the ink.",
           "type": "color"
         },

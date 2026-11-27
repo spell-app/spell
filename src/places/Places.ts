@@ -9,6 +9,7 @@ import {
   type PlaceThingDeleted,
   type PlaceWriteFailure
 } from "./PendingChanges"
+import { deviceLimits } from "./holding"
 import { PlaceCache } from "./PlaceCache"
 import { PlaceHeal } from "./PlaceHeal"
 import { PlaceReads } from "./PlaceReads"
@@ -39,7 +40,7 @@ export class Places {
   /** The ONE cache of rows, so a thing read from two lists is one row. */
   readonly cache = new PlaceCache()
   /** The reads people are waiting on or looking at, so readers of one list share one request. */
-  readonly reads = new PlaceReads({ saveMark: () => this.saveMark })
+  readonly reads = new PlaceReads({ saveMark: () => this.saveMark, holdFor: (name) => this.holdFor(name) })
   /** Fetch the latest, replay what's pending:  how anything gets back in step with a place. */
   readonly heal = new PlaceHeal({ places: this })
   /** Each place, by its name. */
@@ -76,6 +77,35 @@ export class Places {
   private readonly thingMakers = new Set<PlaceThingMaker>()
 
   constructor(private readonly props: PlacesProps = {}) {}
+
+  /**
+   * How long, in ms, what the place called `placeName` read is held once nothing uses it (epic `data` P59):
+   * what `holdReadsFor()` said for it, else this device's (`deviceLimits()`).
+   */
+  holdFor(placeName: string): number {
+    return this.holdsFor?.(placeName) ?? deviceLimits().holdAfterUnused
+  }
+
+  /** Say how long each place's reads are held once nothing uses them:  `undefined` for the device's.  A program does, from its lines. */
+  holdReadsFor(holdsFor: (placeName: string) => number | undefined): void {
+    this.holdsFor = holdsFor
+  }
+  /** See `holdReadsFor()`. */
+  private holdsFor: ((placeName: string) => number | undefined) | undefined
+
+  /**
+   * Nothing reads the row for `type` and `id` now:  the cache holds it weakly (`PlaceCache.letGo()`), so it leaves memory
+   * unless something still holds it.  A row with changes waiting to go out stays (epic `data` P59).
+   */
+  letGoRow(placeName: string, type: string, id: string): void {
+    if (this.hasPendingFor(placeName, type, id)) return
+    this.cache.letGo(type, id)
+  }
+
+  /** Has the place called `placeName` changes to the thing of `type` and `id` waiting to go out? */
+  hasPendingFor(placeName: string, type: string, id: string): boolean {
+    return !!this.pending.get(placeName)?.changes.some((change) => change.id === id && change.type === type)
+  }
 
   /**
    * Name `place`.
@@ -539,7 +569,7 @@ export type PlaceSaved = {
 
 /** Has anything read one of `target`'s trackers? */
 function isAmong(target: object, sources: ReadonlySet<TrackerSource>): boolean {
-  return trackersOf(target).some((tracker) => sources.has(tracker))
+  return [...trackersOf(target), ...PlaceCache.trackersOf(target)].some((tracker) => sources.has(tracker))
 }
 
 /** What a saved value's place says about it:  one of the answers of `Places.originOf()`. */

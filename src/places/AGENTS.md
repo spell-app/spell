@@ -26,6 +26,17 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - `SAVED_TIME_FIELDS`, `timesHeld` (epic `data` T57):  what a place can hold of the `created` and `modified` Spell stamps:
       every field, only the columns a sheet has, or (a web server) neither.  `Places.timesStampedOn()` says which go.
   - `PlaceCache`:  ONE row per type and id, its fields reactive.
+    - A row is the data the place sent, behind a `Proxy`:  a field gets its tracker only when a computation reads it
+      (epic `data` P59, I155:  6.8 KB a row before, 0.2 KB now).
+    - `letGo()`:  a row nothing reads is held weakly (`HeldMap`, `spell/util`):  gone unless something still holds it,
+      which then keeps the same row.
+  - [holding.ts](holding.ts) (epic `data` P59, "How Long It's Held"):  how much of what's read a page keeps, and for how long.
+    - `deviceLimits()`:  the ONE place that works it out, by `navigator.deviceMemory` (Chrome, Edge), else a phone's guess
+      (`currentPlatform()`):  500 rows a list and 2 minutes at 2 GB or a phone, 1,000 and 3 at 4 GB, `MOST_ROWS_KEPT`
+      (2,000) and `HOLD_AFTER_UNUSED` (5 minutes) with room.
+    - `HoldTimers`:  what nothing has used for that long goes, on ONE timer per place.
+    - A place's line says its own:  `hold what it read for 10 minutes after nothing uses it` (`holdFor`), and
+      `it is fresh for 30 seconds` (`freshFor`), read by the parser's core;  `Places.holdReadsFor()` hands the first in.
   - `Places`:  places by name, swapping the one behind a name, and the one cache.
     - `originOf(thing, property)`:  where a value came from, for the editor's side bar (epic `data` P9):
       its place, its kind, its collection and id, whether it can be written and why not, whether it's a sample;
@@ -45,7 +56,8 @@ Only what's local is below;  a section named like a WWOD rule extends it.
   - `PlaceResult`:  one reader's read of one place, on `Loadable`;  its `status` and `leave()` are new.
     - A failed refresh leaves its rows there, `"couldn't update"`.
   - `PlaceReads`:  readers of one collection and query share one request.
-    - On `LoadOnce`.  The last reader leaving aborts the read, and about ten released ones are kept for a quick return.
+    - On `LoadOnce`.  The last reader leaving aborts the read, and released ones are kept for a quick return:
+      until their place's hold passes (`Places.holdFor()`), ten at most.
     - `newestWins`:  a name for reads where a newer one aborts the older, e.g. a search as you type.
   - `PlaceBatch`:  lists asked in the same moment go in one request, for a place with `listMany()`:  `GraphPlace`'s aliases.
     A web server has one address per collection, so it can't:  its lists go one each, together.
@@ -106,7 +118,7 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     hold, searched and sorted by the place's own question names with the page's matching and text order, paged by
     `limit` and `offset`), and the scrub (`answerScrubber()`:  tokens, keys, cookies, emails).
   - [DeviceCopy](DeviceCopy.ts):  a copy, in the browser's database, of every answer a web place gives,
-    only for a place whose line says `- keep a copy on this device` (epic `data` P36).
+    only for a place whose line says `- keep a copy on each device` (epic `data` P36).
     - Fresh until the place's next check:  `WebPlace` answers from it with no request;  stale, at once, reading the
       server behind it.  A server's longer `max-age` wins;  `no-store` keeps nothing.
     - 50 MB a place unless the line says (`DEVICE_COPY_MAX_SIZE`):  what was read least recently goes first.
@@ -239,7 +251,7 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - `readsAt` (epic `atmosphere` P5):  its lists are read straight from the files, and written through the server side.
       - The reading is a `ChunkedPlace` on `WebChunks`.
       - Refused, it asks for a credential (`PLACE_CREDENTIAL`), a cookie, and reads again once.
-    - `deviceCopy` (`- keep a copy on this device`, epic `atmosphere` T51):  each list it read whole is kept on this
+    - `deviceCopy` (`- keep a copy on each device`, epic `atmosphere` T51):  each list it read whole is kept on this
       device with its version, and the next read (opening again, or a check) asks only what changed (`changesSince()`),
       put on the copy.
       - Only a list the place did nothing to (no filter, sort or page of its own);  one that can't say what changed is

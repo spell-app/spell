@@ -1,10 +1,9 @@
-// PARSE ERROR /PokeSpell.spell:72:5 "its showing" is a question and "its search is """ isn't, so "and" can't join them:  join two questions, or two values of one kind
 import { core, Thing, List, App, Place, h } from "@spell/core"
 
 export class Pokemon extends Thing {
-  static { this.declareProp("number", { type: "number", storedAs: "id" }) }
-  get number() { return this.getProp("number") }
-  set number(value) { this.setProp("number", value) }
+  static { this.declareProp("idField", { type: "number", storedAs: "id" }) }
+  get idField() { return this.getProp("idField") }
+  set idField(value) { this.setProp("idField", value) }
 
   static { this.declareProp("name", { type: "text" }) }
   get name() { return this.getProp("name") }
@@ -98,10 +97,10 @@ export class Pokemon extends Thing {
 
   static { this.declareProp("numberTag", { readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
   get numberTag() {
-    if (this.number < 10) return `#000${this.number}`
-    if (this.number < 100) return `#00${this.number}`
-    if (this.number < 1000) return `#0${this.number}`
-    return `#${this.number}`
+    if (this.idField < 10) return `#000${this.idField}`
+    if (this.idField < 100) return `#00${this.idField}`
+    if (this.idField < 1000) return `#0${this.idField}`
+    return `#${this.idField}`
   }
 
   static { this.declareProp("evolutions", { readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
@@ -152,7 +151,7 @@ export class Pokemon extends Thing {
       h("ui-image", { appearance: "circular", background: "yellow", src: () => this.picture, alt: "", "aspect-ratio": "1" }),
       h("ui-content",
         h("ui-header", { size: "large", font: "title-caps" }, () => this.name),
-        h("ui-meta", "Number ", () => this.number)
+        h("ui-meta", "Number ", () => this.idField)
       )
     )
   }
@@ -170,7 +169,7 @@ export class Pokemon extends Thing {
         }),
         h("ui-stack", { fluid: true, align: "start" },
           h("ui-header", { size: "poster", color: "red", font: "title-caps heavy" }, () => this.name),
-          h("ui-text", { size: "huge" }, "Number ", () => this.number),
+          h("ui-text", { size: "huge" }, "Number ", () => this.idField),
           h("ui-stack", { direction: "horizontal", wrap: true },
             h("slot", { name: "kinds" }, () => this.drawKinds())
           ),
@@ -281,7 +280,7 @@ export class Pokemon extends Thing {
   static savedIn = {
     place: "@spell/examples/PokeSpell#poke_api",
     collection: "pokemon",
-    times: ["created", "modified"], select: ["number", "name", "height", "weight", "species", "sprites", "cries", "stats", "types"] }
+    times: ["created", "modified"], select: ["idField", "name", "height", "weight", "species", "sprites", "cries", "stats", "types"] }
 
   static { this.declareProp("created", { type: "date" }) }
   get created() { return this.getProp("created") }
@@ -296,9 +295,9 @@ core.describeAction(Pokemon, "hear", { title: "Hear It", undoneAs: "Hear It" })
 core.describeAction(Pokemon, "love", { title: "Love It", undoneAs: "Love It" })
 
 export class PokemonSpecies extends Thing {
-  static { this.declareProp("number", { type: "number", storedAs: "id" }) }
-  get number() { return this.getProp("number") }
-  set number(value) { this.setProp("number", value) }
+  static { this.declareProp("idField", { type: "number", storedAs: "id" }) }
+  get idField() { return this.getProp("idField") }
+  set idField(value) { this.setProp("idField", value) }
 
   static { this.declareProp("name", { type: "text" }) }
   get name() { return this.getProp("name") }
@@ -417,7 +416,7 @@ export class PokemonSpecies extends Thing {
   static savedIn = {
     place: "@spell/examples/PokeSpell#poke_api",
     collection: "pokemon_species",
-    times: ["created", "modified"], select: ["number", "name", "evolutionChain", "varieties"] }
+    times: ["created", "modified"], select: ["idField", "name", "evolutionChain", "varieties"] }
 
   static { this.declareProp("created", { type: "date" }) }
   get created() { return this.getProp("created") }
@@ -429,9 +428,9 @@ export class PokemonSpecies extends Thing {
 }
 
 export class Type extends Thing {
-  static { this.declareProp("number", { type: "number", storedAs: "id" }) }
-  get number() { return this.getProp("number") }
-  set number(value) { this.setProp("number", value) }
+  static { this.declareProp("idField", { type: "number", storedAs: "id" }) }
+  get idField() { return this.getProp("idField") }
+  set idField(value) { this.setProp("idField", value) }
 
   static { this.declareProp("name", { type: "text" }) }
   get name() { return this.getProp("name") }
@@ -511,7 +510,7 @@ export class Type extends Thing {
   static savedIn = {
     place: "@spell/examples/PokeSpell#poke_api",
     collection: "types",
-    times: ["created", "modified"], select: ["number", "name", "pokemon"] }
+    times: ["created", "modified"], select: ["idField", "name", "pokemon"] }
 
   static { this.declareProp("created", { type: "date" }) }
   get created() { return this.getProp("created") }
@@ -524,9 +523,9 @@ export class Type extends Thing {
 core.describeAction(Type, "pick", { title: "Pick It", undoneAs: "Pick It" })
 
 export class Ability extends Thing {
-  static { this.declareProp("number", { type: "number", storedAs: "id" }) }
-  get number() { return this.getProp("number") }
-  set number(value) { this.setProp("number", value) }
+  static { this.declareProp("idField", { type: "number", storedAs: "id" }) }
+  get idField() { return this.getProp("idField") }
+  set idField(value) { this.setProp("idField", value) }
 
   static { this.declareProp("name", { type: "text" }) }
   get name() { return this.getProp("name") }
@@ -563,7 +562,7 @@ export class Ability extends Thing {
   static savedIn = {
     place: "@spell/examples/PokeSpell#poke_api",
     collection: "abilities",
-    times: ["created", "modified"], select: ["number", "name", "pokemon"] }
+    times: ["created", "modified"], select: ["idField", "name", "pokemon"] }
 
   static { this.declareProp("created", { type: "date" }) }
   get created() { return this.getProp("created") }
@@ -575,9 +574,9 @@ export class Ability extends Thing {
 }
 
 export class Move extends Thing {
-  static { this.declareProp("number", { type: "number", storedAs: "id" }) }
-  get number() { return this.getProp("number") }
-  set number(value) { this.setProp("number", value) }
+  static { this.declareProp("idField", { type: "number", storedAs: "id" }) }
+  get idField() { return this.getProp("idField") }
+  set idField(value) { this.setProp("idField", value) }
 
   static { this.declareProp("name", { type: "text" }) }
   get name() { return this.getProp("name") }
@@ -651,9 +650,9 @@ export class Move extends Thing {
   get target() { return this.getProp("target") }
   set target(value) { this.setProp("target", value) }
 
-  static { this.declareProp("kind", { type: "Type", storedAs: "type", link: true }) }
-  get kind() { return core.linked(this, "kind", Type) }
-  set kind(value) { this.setProp("kind", value) }
+  static { this.declareProp("type", { type: "Type", link: true }) }
+  get type() { return core.linked(this, "type", Type) }
+  set type(value) { this.setProp("type", value) }
 
   static { this.declareProp("machines", { itemType: "text", init: () => new List({ instanceType: "text" }) }) }
   get machines() { return this.getProp("machines") }
@@ -670,7 +669,7 @@ export class Move extends Thing {
   static savedIn = {
     place: "@spell/examples/PokeSpell#poke_api",
     collection: "moves",
-    times: ["created", "modified"], select: ["number", "name", "kind"] }
+    times: ["created", "modified"], select: ["idField", "name", "type"] }
 
   static { this.declareProp("created", { type: "date" }) }
   get created() { return this.getProp("created") }
@@ -682,9 +681,9 @@ export class Move extends Thing {
 }
 
 export class EvolutionChain extends Thing {
-  static { this.declareProp("number", { type: "number", storedAs: "id" }) }
-  get number() { return this.getProp("number") }
-  set number(value) { this.setProp("number", value) }
+  static { this.declareProp("idField", { type: "number", storedAs: "id" }) }
+  get idField() { return this.getProp("idField") }
+  set idField(value) { this.setProp("idField", value) }
 
   static { this.declareProp("chain", { type: "Chain" }) }
   get chain() { return this.getProp("chain") }
@@ -693,7 +692,7 @@ export class EvolutionChain extends Thing {
   static savedIn = {
     place: "@spell/examples/PokeSpell#poke_api",
     collection: "evolution_chains",
-    times: ["created", "modified"], select: ["number", "chain"] }
+    times: ["created", "modified"], select: ["idField", "chain"] }
 
   static { this.declareProp("created", { type: "date" }) }
   get created() { return this.getProp("created") }
@@ -705,9 +704,9 @@ export class EvolutionChain extends Thing {
 }
 
 export class Generation extends Thing {
-  static { this.declareProp("number", { type: "number", storedAs: "id" }) }
-  get number() { return this.getProp("number") }
-  set number(value) { this.setProp("number", value) }
+  static { this.declareProp("idField", { type: "number", storedAs: "id" }) }
+  get idField() { return this.getProp("idField") }
+  set idField(value) { this.setProp("idField", value) }
 
   static { this.declareProp("name", { type: "text" }) }
   get name() { return this.getProp("name") }
@@ -744,7 +743,7 @@ export class Generation extends Thing {
   static savedIn = {
     place: "@spell/examples/PokeSpell#poke_api",
     collection: "generations",
-    times: ["created", "modified"], select: ["number", "name", "types"] }
+    times: ["created", "modified"], select: ["idField", "name", "types"] }
 
   static { this.declareProp("created", { type: "date" }) }
   get created() { return this.getProp("created") }
@@ -960,14 +959,14 @@ export class PokemonType extends Thing {
   get slot() { return this.getProp("slot") }
   set slot(value) { this.setProp("slot", value) }
 
-  static { this.declareProp("kind", { type: "Type", storedAs: "type", link: true }) }
-  get kind() { return core.linked(this, "kind", Type) }
-  set kind(value) { this.setProp("kind", value) }
+  static { this.declareProp("type", { type: "Type", link: true }) }
+  get type() { return core.linked(this, "type", Type) }
+  set type(value) { this.setProp("type", value) }
 
   static drawsWaiting = true
   draw() {
-    return h("ui-label", { class: "kind", color: () => this.kind?.colour, size: "huge", font: "title-caps" },
-      () => core.whileWaiting(() => this.kind?.name)
+    return h("ui-label", { class: "kind", color: () => this.type?.colour, size: "huge", font: "title-caps" },
+      () => core.whileWaiting(() => this.type?.name)
     )
   }
 }
@@ -1180,9 +1179,9 @@ export class PastValue extends Thing {
   get effectEntries() { return this.getProp("effectEntries") }
   set effectEntries(value) { this.setProp("effectEntries", value) }
 
-  static { this.declareProp("kind", { type: "Type", storedAs: "type", link: true }) }
-  get kind() { return core.linked(this, "kind", Type) }
-  set kind(value) { this.setProp("kind", value) }
+  static { this.declareProp("type", { type: "Type", link: true }) }
+  get type() { return core.linked(this, "type", Type) }
+  set type(value) { this.setProp("type", value) }
 
   static { this.declareProp("versionGroup", { type: "PokeApiName" }) }
   get versionGroup() { return this.getProp("versionGroup") }

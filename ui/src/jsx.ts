@@ -707,6 +707,16 @@ export interface UIActionAttributes {
    */
   "prop:selected"?: boolean | ""
   /**
+   * Menu:  a toggle beside the options, never the chosen one (the editor's Code beside Run | Edit):  `"true"` or `"false"`, its button says whether it's on (`aria-pressed`);  on, it's filled and pressed in.  Write it here, never `aria-pressed` on the item:  an item's own element has no role for a screen reader to read that on.
+   * - takes:  `true` · `false`
+   */
+  pressed?: "true" | "false"
+  /**
+   * `pressed`, as the DOM element's property.
+   * @deprecated write `pressed` -- `prop:` stays only for compiled spell
+   */
+  "prop:pressed"?: "true" | "false"
+  /**
    * Menu:  `none`, no padding;  `none-x` / `none-y` drop only the left and right, or top and bottom.  Its old name was `fitted` (`horizontally`, `vertically`).
    * - takes:  `none` · `none-x` · `none-y`
    */
@@ -24183,6 +24193,16 @@ export interface UIItemAttributes {
    */
   "prop:selected"?: boolean | ""
   /**
+   * Menu:  a toggle beside the options, never the chosen one (the editor's Code beside Run | Edit):  `"true"` or `"false"`, its button says whether it's on (`aria-pressed`);  on, it's filled and pressed in.  Write it here, never `aria-pressed` on the item:  an item's own element has no role for a screen reader to read that on.
+   * - takes:  `true` · `false`
+   */
+  pressed?: "true" | "false"
+  /**
+   * `pressed`, as the DOM element's property.
+   * @deprecated write `pressed` -- `prop:` stays only for compiled spell
+   */
+  "prop:pressed"?: "true" | "false"
+  /**
    * Menu:  `none`, no padding;  `none-x` / `none-y` drop only the left and right, or top and bottom.  Its old name was `fitted` (`horizontally`, `vertically`).
    * - takes:  `none` · `none-x` · `none-y`
    */
@@ -32435,6 +32455,16 @@ export interface UIPanelAttributes {
    */
   "prop:foldIcon"?: "start" | "end"
   /**
+   * Where the badge sits:  `end`, at the far end of the title bar, before the actions (the default), or `start`, right after the title, so a wide bar keeps the two together;  the actions stay at the end.
+   * - takes:  `start` · `end`
+   */
+  "badge-place"?: "start" | "end"
+  /**
+   * `badge-place`, as the DOM element's property.
+   * @deprecated write `badge-place` -- `prop:` stays only for compiled spell
+   */
+  "prop:badgePlace"?: "start" | "end"
+  /**
    * The title bar sticks while the section is on screen;  a sticky section inside another sticks just below its title.  `sticky="stack"`:  the titles read as one stack of rounded bars, as the docs pages' sections do -- each level a step further in (`--ui-section-stack-reach`, `--ui-section-stack-step`), a section's first nested title tucked square under its own, a nested title stuck under its parent's a heavy round (the theme's large radius), and closed sections one after another flush, ONE group, round only at its top and bottom.  A plain `sticky` section right inside a stacked one joins its stack (not through another element, an example's).
    * - takes:  flag, or `stack`
    */
@@ -36531,6 +36561,16 @@ export interface UIPropertyEditorAttributes {
    */
   "prop:foldIcon"?: "start" | "end"
   /**
+   * Where the badge sits:  `end`, at the far end of the title bar, before the actions (the default), or `start`, right after the title, so a wide bar keeps the two together;  the actions stay at the end.
+   * - takes:  `start` · `end`
+   */
+  "badge-place"?: "start" | "end"
+  /**
+   * `badge-place`, as the DOM element's property.
+   * @deprecated write `badge-place` -- `prop:` stays only for compiled spell
+   */
+  "prop:badgePlace"?: "start" | "end"
+  /**
    * The title bar sticks while the section is on screen;  a sticky section inside another sticks just below its title.  `sticky="stack"`:  the titles read as one stack of rounded bars, as the docs pages' sections do -- each level a step further in (`--ui-section-stack-reach`, `--ui-section-stack-step`), a section's first nested title tucked square under its own, a nested title stuck under its parent's a heavy round (the theme's large radius), and closed sections one after another flush, ONE group, round only at its top and bottom.  A plain `sticky` section right inside a stacked one joins its stack (not through another element, an example's).
    * - takes:  flag, or `stack`
    */
@@ -37264,6 +37304,16 @@ export interface UIPropertyGroupAttributes {
    * @deprecated write `fold-icon` -- `prop:` stays only for compiled spell
    */
   "prop:foldIcon"?: "start" | "end"
+  /**
+   * Where the badge sits:  `end`, at the far end of the title bar, before the actions (the default), or `start`, right after the title, so a wide bar keeps the two together;  the actions stay at the end.
+   * - takes:  `start` · `end`
+   */
+  "badge-place"?: "start" | "end"
+  /**
+   * `badge-place`, as the DOM element's property.
+   * @deprecated write `badge-place` -- `prop:` stays only for compiled spell
+   */
+  "prop:badgePlace"?: "start" | "end"
   /**
    * The title bar sticks while the section is on screen;  a sticky section inside another sticks just below its title.  `sticky="stack"`:  the titles read as one stack of rounded bars, as the docs pages' sections do -- each level a step further in (`--ui-section-stack-reach`, `--ui-section-stack-step`), a section's first nested title tucked square under its own, a nested title stuck under its parent's a heavy round (the theme's large radius), and closed sections one after another flush, ONE group, round only at its top and bottom.  A plain `sticky` section right inside a stacked one joins its stack (not through another element, an example's).
    * - takes:  flag, or `stack`
@@ -42336,6 +42386,16 @@ export interface UISectionAttributes {
    */
   "prop:foldIcon"?: "start" | "end"
   /**
+   * Where the badge sits:  `end`, at the far end of the title bar, before the actions (the default), or `start`, right after the title, so a wide bar keeps the two together;  the actions stay at the end.
+   * - takes:  `start` · `end`
+   */
+  "badge-place"?: "start" | "end"
+  /**
+   * `badge-place`, as the DOM element's property.
+   * @deprecated write `badge-place` -- `prop:` stays only for compiled spell
+   */
+  "prop:badgePlace"?: "start" | "end"
+  /**
    * The title bar sticks while the section is on screen;  a sticky section inside another sticks just below its title.  `sticky="stack"`:  the titles read as one stack of rounded bars, as the docs pages' sections do -- each level a step further in (`--ui-section-stack-reach`, `--ui-section-stack-step`), a section's first nested title tucked square under its own, a nested title stuck under its parent's a heavy round (the theme's large radius), and closed sections one after another flush, ONE group, round only at its top and bottom.  A plain `sticky` section right inside a stacked one joins its stack (not through another element, an example's).
    * - takes:  flag, or `stack`
    */
@@ -47061,6 +47121,16 @@ export interface UISiteNavButtonAttributes {
    * @deprecated write `selected` -- `prop:` stays only for compiled spell
    */
   "prop:selected"?: boolean | ""
+  /**
+   * Menu:  a toggle beside the options, never the chosen one (the editor's Code beside Run | Edit):  `"true"` or `"false"`, its button says whether it's on (`aria-pressed`);  on, it's filled and pressed in.  Write it here, never `aria-pressed` on the item:  an item's own element has no role for a screen reader to read that on.
+   * - takes:  `true` · `false`
+   */
+  pressed?: "true" | "false"
+  /**
+   * `pressed`, as the DOM element's property.
+   * @deprecated write `pressed` -- `prop:` stays only for compiled spell
+   */
+  "prop:pressed"?: "true" | "false"
   /**
    * Menu:  `none`, no padding;  `none-x` / `none-y` drop only the left and right, or top and bottom.  Its old name was `fitted` (`horizontally`, `vertically`).
    * - takes:  `none` · `none-x` · `none-y`

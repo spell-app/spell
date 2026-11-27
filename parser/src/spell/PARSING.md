@@ -605,7 +605,13 @@ The overview, for people:  [README-parser](../../README-parser.md) and [README-s
     - a set is allowed, unlike a `readAs` member's:  `set the id of the person to "owen"` => `person.id = "owen"`
   - In another language's words, its record's `output` is the member's name, so both still compile to it:
     Spanish's `el nombre de la pila` => `pila.name`, `poner el nombre de la pila a "mazo"` => `pila.name = "mazo"`.
-  - No type may declare its own, e.g. `a person has an id as text` is refused.
+  - A type whose data has an `id` of its own may declare it (`givesWay`, epic `data` P54):
+    `its "id" is a number` compiles to `idField`, stored as `"id"`, and `its id` then reads it.
+    - `spell id` is Spell's own, always:  `the spell id of the cable` => `cable.id`.
+    - A thing's `type` is the same:  `its "type" is text` is the type's own field, `type`;
+      `its spell type` reads Spell's, `{it}.spellType`, which the core reads too, never `type`.
+    - Spanish:  `id de encanto`, `tipo de encanto`.
+  - Any other stored member no type may declare, e.g. an app's `icon` with a datatype of its own.
     - That's `SpellStatement.refuseBuiltInType()`, through `SP.builtInStoredMember()`:
       the built-in type a type comes from says what it has, so a card may declare a `name`, a pile not an `id`.
   - EXCEPT a `declarable` one, with its own datatype or none:  `a pile has a name as text` is fine,
@@ -652,7 +658,8 @@ Numbers with units (epic `language` P23):  a DIMENSION is a type whose record ho
   `dimension` and `unit` (`SpellJSX.withMeasure()`).  The reader's system is the kit's `MeasureSystem`.
   - The Spanish twin pairs with the English line by line, so `pulgada` is the inch's id.
 - A DURATION (T140):  the built-in dimension of how long, its units millisecond (`ms`, `msec`), second, a tick (1/60 of a
-  second, HyperCard's), minute, hour and day.  `pause for 300 msec` and a place's `check it every 5 minutes` read one
+  second, HyperCard's), minute, hour and day.  `pause for 300 msec` and a place's `check it every 5 minutes`
+  (and `hold what it read for`, `it is fresh for`:  `PlaceDuration`) read one
   (`SP.durationUnitOf()`):  a measure written out, anything that measures one (`pause for the delay`), or a number then a
   duration's unit (`pause for (10 + 10) sec`);  a pause compiles to the core's name for its unit, `SP.CORE_TIME_UNITS`.
 - A property that measures:  `its "height" is a length in cm` (`outline_specifier_measure`) holds a `number`, and its
@@ -2080,7 +2087,8 @@ one step.
   - It's dropped in the next major by default (`1.0.0` for `0.8.0` and `0.9.0`), unless its own `droppedIn` says
     otherwise (J287).
   - Today's:  `parts` (elemental-spell P27), `animation` and `wait-for` (language P13), all from `0.8.0`;
-    `line-end-comment` (T166), from `0.9.0`.
+    `line-end-comment` (T166) and `each-device` (data Q126:  a place's `keep a copy on this device`, two words of one
+    rule's, its language's `retiredRuleWords`), from `0.9.0`.
 - Until its drop version, each use is a WARNING (Q81):  the line still compiles and runs.
   - Its words:  the language pack's own for the form, then `old-form-deprecated`, the Spell that changed it, the day,
     and the Spell that drops it (`OldForms.messageFor()`).

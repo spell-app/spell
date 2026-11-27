@@ -49,6 +49,7 @@ export const APP_TEXTS = {
   menuCode: "Code",
   emptyAppPrompt: "Drag something here from the + menu, or click one there to add it.",
   modes: "Run, edit or debug",
+  modeTools: "Editing tools",
   runMode: "Run",
   editMode: "Edit",
   // Design mode, the top bar's fourth tab, and its picker (epic `editor` P37)
@@ -1100,6 +1101,7 @@ export const APP_TEXTS = {
 
   // find and replace
   cmFind: "Find",
+  cmCode: "Code",
   cmReplace: "Replace",
   cmNext: "next",
   cmPrevious: "previous",
@@ -1216,6 +1218,8 @@ export const APP_TEXTS = {
   guidesMissing:
     "The guides couldn't be opened.\nThey come with Spell, so try closing and opening the app again.\nIf that doesn't help, install Spell again.",
   guidesInTheEditor: "Guides you open in the editor",
+  guidesNoneYet: "No guide for this yet",
+  guidesNoneYetLine: "Click to read what Spell can do for this topic, on the page that sums up everything Spell does.",
   guidesHomeLink: "All guides",
   ////////////////
   // ## Waits:  what each wait says while it lasts (epic `editor` T177-T180, from Q92;  Change This is the model)

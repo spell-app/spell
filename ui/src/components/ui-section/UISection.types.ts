@@ -21,3 +21,11 @@ export type SectionVocabulary = typeof sectionVocabulary
 export const FoldIconPlace = { start: "start", end: "end" } as const
 /** One of `FoldIconPlace`'s values, e.g. `"end"`. */
 export type FoldIconPlace = (typeof FoldIconPlace)[keyof typeof FoldIconPlace]
+
+/**
+ * `badge-place`'s values:  the badge at the far end of the title bar (`end`, the default), or right after the title
+ * (`start`), its actions still at the end (epic `data` I127).
+ */
+export const BadgePlace = { start: "start", end: "end" } as const
+/** One of `BadgePlace`'s values, e.g. `"start"`. */
+export type BadgePlace = (typeof BadgePlace)[keyof typeof BadgePlace]

@@ -240,3 +240,87 @@ async def test_a_visitors_game_ending_waits_for_their_last_save(
     with pytest.raises(ConnectionError):
         await sessions.serve(ClosingSocket(), "ann")
     assert happened == ["saved"]
+
+
+################
+# ## Letting go of a visitor who's left (epic data I156)
+################
+
+
+@pytest.fixture
+def forgetful(tmp_path: Path) -> tuple[Quart, SpellSessions]:
+    """The lamp app, letting go of a visitor the moment their last page closes:  a hold of 0 seconds."""
+    program = tmp_path / "Room.spell.py"
+    program.write_text(PROGRAM)
+    app = Quart(__name__)
+    sessions = SpellSessions(program, seed=1, hold=0)
+
+    @app.websocket("/ws")
+    async def ws():
+        await sessions.serve(websocket, visitor_of(websocket))
+
+    return app, sessions
+
+
+async def test_a_visitor_who_has_left_is_let_go_and_comes_back_to_a_new_game(
+    forgetful: tuple[Quart, SpellSessions],
+) -> None:
+    app, sessions = forgetful
+    client = app.test_client()
+    async with client.websocket("/ws", headers={"Cookie": "spell-visitor=ann"}) as ann:
+        await ann.receive()
+        await ann.send(json.dumps({"trigger": "lamp-click", "details": {"lamp": {"$id": "2"}}}))
+        await ann.receive()
+        await ann.receive()
+    assert list(sessions.visits) == ["ann"]
+    async with client.websocket("/ws", headers={"Cookie": "spell-visitor=bob"}) as bob:
+        await bob.receive()
+        assert list(sessions.visits) == ["bob"]
+    async with client.websocket("/ws", headers={"Cookie": "spell-visitor=ann"}) as again:
+        state = json.loads(await again.receive())
+        assert state["room"]["$items"][0] == {"$type": "Lamp", "$id": "2"}
+
+
+async def test_a_visitor_with_a_page_open_is_never_let_go(forgetful: tuple[Quart, SpellSessions]) -> None:
+    app, sessions = forgetful
+    client = app.test_client()
+    async with client.websocket("/ws", headers={"Cookie": "spell-visitor=ann"}) as ann:
+        await ann.receive()
+        async with client.websocket("/ws", headers={"Cookie": "spell-visitor=bob"}) as bob:
+            await bob.receive()
+            assert sorted(sessions.visits) == ["ann", "bob"]
+
+
+async def test_a_visitor_is_held_for_a_while_after_their_last_page_closes(tmp_path: Path) -> None:
+    program = tmp_path / "Room.spell.py"
+    program.write_text(PROGRAM)
+    app = Quart(__name__)
+    sessions = SpellSessions(program, seed=1)
+
+    @app.websocket("/ws")
+    async def ws():
+        await sessions.serve(websocket, visitor_of(websocket))
+
+    client = app.test_client()
+    async with client.websocket("/ws", headers={"Cookie": "spell-visitor=ann"}) as ann:
+        await ann.receive()
+    # bob coming doesn't let go of ann:  she closed her page only just now
+    async with client.websocket("/ws", headers={"Cookie": "spell-visitor=bob"}) as bob:
+        await bob.receive()
+        assert sorted(sessions.visits) == ["ann", "bob"]
+
+
+async def test_a_visitor_is_let_go_only_once_their_saves_are_sent(
+    saving: tuple[Quart, SpellSessions, list[str]],
+) -> None:
+    app, sessions, happened = saving
+    sessions.hold = 0
+    client = app.test_client()
+    async with client.websocket("/ws", headers={"Cookie": "spell-visitor=ann"}) as ann:
+        await ann.receive()
+        await ann.send(json.dumps({"trigger": "save"}))
+        await ann.receive()
+    async with client.websocket("/ws", headers={"Cookie": "spell-visitor=bob"}) as bob:
+        await bob.receive()
+        assert happened == ["saved"]
+        assert list(sessions.visits) == ["bob"]

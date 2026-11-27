@@ -12,6 +12,8 @@ import { AccountIncluded } from "./AccountIncluded"
 import { CheckedAt } from "./CheckedAt"
 import { KeptOnDevice } from "./KeptOnDevice"
 import { CheckedEvery } from "./CheckedEvery"
+import { HeldFor } from "./HeldFor"
+import { FreshFor } from "./FreshFor"
 import { CollectionAt } from "./CollectionAt"
 import { OneThingAt } from "./OneThingAt"
 import { CreatePlace } from "./CreatePlace"
@@ -34,6 +36,7 @@ import { ListsUnder } from "./ListsUnder"
 import { LoadThings } from "./LoadThings"
 import { NumberOfThingsWhere } from "./NumberOfThingsWhere"
 import { OperationAt } from "./OperationAt"
+import { OperationInput } from "./OperationInput"
 import { PictureAt } from "./PictureAt"
 import { ProjectedFields } from "./ProjectedFields"
 import { ProjectedInto } from "./ProjectedInto"
@@ -103,6 +106,7 @@ import { Nevermind, PassTheError } from "./FailureWords"
 import { ThingById } from "./ThingById"
 import { CallTheServer, WrapperAction } from "./WrapperAction"
 import { ThingWithId } from "./ThingWithId"
+import { ThingsWithIds } from "./ThingsWithIds"
 import { TotalOf } from "./TotalOf"
 import { TryAgain } from "./TryAgain"
 import { VersionsIn } from "./VersionsIn"
@@ -677,6 +681,50 @@ places.addRule(OLD_KEY_GOES_IN_ADDRESS, { syntax: "{type:subject_its} key goes i
 places.addRule(CheckedEvery, { syntax: "check {type:subject_it} every {interval:measure_literal}" })
 places.addRule(CheckedEvery, { syntax: "check {type:subject_it} every {number}" })
 places.addRule(CheckedEvery, { syntax: "check {type:subject_it} every {unit:unit_words}" })
+places.addRule(HeldFor, {
+  syntax: "hold what {type:subject_it} read for {interval:measure_literal} after nothing uses it",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        [
+          'film archive is a web server at "https://swapi.py4e.com/api"\n\t- hold what it read for 5 minutes after nothing uses it',
+          [
+            "export class FilmArchive extends Place {}",
+            "export const filmArchive = core.place(new FilmArchive(), {",
+            '  name: "film_archive",',
+            '  kind: "web server",',
+            '  at: "https://swapi.py4e.com/api",',
+            "  holdFor: 300",
+            "})"
+          ]
+        ]
+      ]
+    }
+  ]
+})
+places.addRule(FreshFor, {
+  syntax: "{type:subject_it} is fresh for {interval:measure_literal}",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        [
+          'film archive is a web server at "https://swapi.py4e.com/api"\n\t- it is fresh for 30 seconds',
+          [
+            "export class FilmArchive extends Place {}",
+            "export const filmArchive = core.place(new FilmArchive(), {",
+            '  name: "film_archive",',
+            '  kind: "web server",',
+            '  at: "https://swapi.py4e.com/api",',
+            "  freshFor: 30",
+            "})"
+          ]
+        ]
+      ]
+    }
+  ]
+})
 places.addRule(Wording.specialize({ ruleName: "day_half", meanings: ["am", "pm"] }), {
   syntax: "((am:am|AM)|(pm:pm|PM))"
 })
@@ -694,13 +742,13 @@ places.addRule(Wording.specialize({ ruleName: "size_unit", meanings: ["kb", "mb"
   syntax: "((kb:KB|kilobytes)|(mb:MB|megabytes)|(gb:GB|gigabytes))"
 })
 places.addRule(KeptOnDevice, {
-  syntax: "keep a copy on this device (, up to {size:number} {unit:size_unit})?",
+  syntax: "keep a copy on each device (, up to {size:number} {unit:size_unit})?",
   tests: [
     {
       compileAs: "block",
       tests: [
         [
-          'film archive is a web server at "https://swapi.py4e.com/api"\n\t- keep a copy on this device',
+          'film archive is a web server at "https://swapi.py4e.com/api"\n\t- keep a copy on each device',
           [
             "export class FilmArchive extends Place {}",
             "export const filmArchive = core.place(new FilmArchive(), {",
@@ -712,7 +760,7 @@ places.addRule(KeptOnDevice, {
           ]
         ],
         [
-          'film archive is a web server at "https://swapi.py4e.com/api"\n\t- keep a copy on this device, up to 20 MB',
+          'film archive is a web server at "https://swapi.py4e.com/api"\n\t- keep a copy on each device, up to 20 MB',
           [
             "export class FilmArchive extends Place {}",
             "export const filmArchive = core.place(new FilmArchive(), {",
@@ -727,6 +775,8 @@ places.addRule(KeptOnDevice, {
     }
   ]
 })
+// its old words, `this device`:  the same, with a warning (an old form, `each-device`;  epic `data` Q126)
+places.addRule(KeptOnDevice, { syntax: "keep a copy on this device (, up to {size:number} {unit:size_unit})?" })
 places.addRule(VersionsIn, { syntax: "{type:subject_its} version is its? {field:text}" })
 places.addRule(IdColumn, { syntax: "{type:subject_its} id is its? {column:text}" })
 places.addRule(RowsIn, {
@@ -1333,7 +1383,13 @@ places.addRule(ReadOnStartup, {
   ]
 })
 places.addRule(AccountIncluded, { syntax: "{type:subject_it} includes the account {account:text}" })
-places.addRule(OperationAt, { syntax: "to {signature:method_signature} is at {path:text}" })
+// the word a call gives a server's action its inputs after:  `move the job with queue = "night"` (epic `data` I113)
+places.addRule(Synonyms.specialize({ ruleName: "operation_with" }), { syntax: "with" })
+places.addRule(OperationAt, { syntax: "to {signature:method_signature} is at {path:text} {nested_statements}?" })
+// one input of the action above, on a line under it (epic `data` I113, Owen's pick):  `its "queue" is text`
+places.addRule(OperationInput, {
+  syntax: "its {input:quoted_member} is {specifier:outline_specifier}"
+})
 
 places.addRule(SavedInPlace, { syntax: "{type:subject_it} (is saved|lives) in {place:expression}" })
 places.addRule(SavedInPlace, { syntax: "(a|an) {type:known_type} (is saved|lives) in {place:expression}" })
@@ -1796,9 +1852,14 @@ places.addRule(ThingById, {
           ],
           js: [
             "export class Job extends Thing {",
-            "  complete() {",
+            "  complete(props = {}) {",
             "    return core.steps(this, function* complete() {",
-            '      return yield core.callPlace("work", "complete", this)',
+            "      return yield core.callPlace(",
+            '        "work",',
+            '        "complete",',
+            "        this,",
+            "        props",
+            "      )",
             "    })",
             "  }",
             "",
@@ -1834,9 +1895,9 @@ places.addRule(ThingById, {
           ],
           ts: [
             "export class Job extends Thing {",
-            "  complete() {",
+            "  complete(props: Object = {}) {",
             "    return core.steps(this, function* complete() {",
-            '      return yield* core.waitFor(core.callPlace("work", "complete", this))',
+            '      return yield* core.waitFor(core.callPlace("work", "complete", this, props))',
             "    })",
             "  }",
             "",
@@ -1894,9 +1955,14 @@ places.addRule(WrapperAction, {
           ],
           js: [
             "export class Job extends Thing {",
-            "  complete() {",
+            "  complete(props = {}) {",
             "    return core.steps(this, function* complete() {",
-            '      return yield core.callPlace("work", "complete", this)',
+            "      return yield core.callPlace(",
+            '        "work",',
+            '        "complete",',
+            "        this,",
+            "        props",
+            "      )",
             "    })",
             "  }",
             "",
@@ -1936,9 +2002,9 @@ places.addRule(WrapperAction, {
           ],
           ts: [
             "export class Job extends Thing {",
-            "  complete() {",
+            "  complete(props: Object = {}) {",
             "    return core.steps(this, function* complete() {",
-            '      return yield* core.waitFor(core.callPlace("work", "complete", this))',
+            '      return yield* core.waitFor(core.callPlace("work", "complete", this, props))',
             "    })",
             "  }",
             "",
@@ -1988,9 +2054,14 @@ places.addRule(WrapperAction, {
           ],
           js: [
             "export class Job extends Thing {",
-            "  complete() {",
+            "  complete(props = {}) {",
             "    return core.steps(this, function* complete() {",
-            '      return yield core.callPlace("work", "complete", this)',
+            "      return yield core.callPlace(",
+            '        "work",',
+            '        "complete",',
+            "        this,",
+            "        props",
+            "      )",
             "    })",
             "  }",
             "",
@@ -2026,9 +2097,9 @@ places.addRule(WrapperAction, {
           ],
           ts: [
             "export class Job extends Thing {",
-            "  complete() {",
+            "  complete(props: Object = {}) {",
             "    return core.steps(this, function* complete() {",
-            '      return yield* core.waitFor(core.callPlace("work", "complete", this))',
+            '      return yield* core.waitFor(core.callPlace("work", "complete", this, props))',
             "    })",
             "  }",
             "",
@@ -2108,6 +2179,7 @@ places.addRule(AnyServerCallFails, {
   ]
 })
 places.addRule(ThingWithId, { syntax: "the {type:known_type} whose id is {id:expression}" })
+places.addRule(ThingsWithIds, { syntax: "the {type:plural_type} whose ids are {ids:expression}" })
 places.addRule(EveryThingMatching, {
   syntax: "every {type:known_type} (matching|which matches) {words:expression}",
   tests: [

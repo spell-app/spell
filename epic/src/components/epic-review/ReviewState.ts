@@ -34,9 +34,9 @@ import { PAGE_TAG, REVIEWING, type ReviewFill } from "./EpicReview.types"
  *   - the page's own elements, for their new items (epic `airplane` P2):
  *     `<epic-page>`, `<epic-new-item>`, the Todos and Questions sections
  * - its reads are TRACKED:
- *   a counter (`@E.state`) bumped on every change the client reports, so the element's controls redraw
- * - `connect()` while the element is connected (it returns the undo):
- *   the client is plain code, and a kept-alive element that's gone must stop listening
+ *   each reads the client's `version`, a tracker bumped on every change it reports, so the element's controls redraw
+ *   (epic `solid-2-final` P30:  no subscribing, so nothing to stop listening)
+ * - `connect()` while the element is connected (it returns the undo):  the page's side, once
  * - the page's side, once per page (`watchPage()`):
  *   - `<epic-page reviewing>` while reviewed
  *   - the notice at the bottom of the window, in the page's one stack (`PageNotices`),
@@ -47,19 +47,20 @@ export class ReviewState {
   /** The page's client;  none in a server render. */
   readonly client: ReviewClient | undefined = isServer ? undefined : ReviewClient.forPage()
 
-  /** The client's `version`, as a reactive member:  every read below tracks it. */
-  @E.state private accessor version = 0
+  /** The client's `version`, a tracker read:  every read below follows it. */
+  private get version(): number {
+    return this.client?.version ?? 0
+  }
 
   /** `id`:  the element's id (lower-case, as the inbox keys it), read when asked. */
   constructor(private readonly idOf: () => string | undefined) {}
 
-  /** Follow the client's changes;  returns the undo.  SIDE EFFECT:  the page's side, once (`watchPage()`). */
+  /** Connected:  the page's side, once (`watchPage()`);  returns the undo, which does nothing.  SIDE EFFECT:  as said. */
   connect(): () => void {
     const client = this.client
     if (!client) return () => undefined
     ReviewState.watchPage(client)
-    this.version = client.version
-    return client.subscribe(() => (this.version = client.version))
+    return () => undefined
   }
 
   ////////////////

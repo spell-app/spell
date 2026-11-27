@@ -1,4 +1,4 @@
-import { For, Loading, Show, createEffect, createMemo, createSignal, untrack } from "solid-js"
+import { For, Loading, Show, createEffect, createMemo, createProjection, createSignal, untrack } from "solid-js"
 import type { JSX } from "@solidjs/web"
 
 import { flatParentFor, scrollIntoSight, scrollingBoxFor, withArticle } from "spell/util"
@@ -250,6 +250,18 @@ function PartsTree(props: { rows: readonly PartRow[]; nodes: readonly PartNode[]
     },
     { equals: (a, b) => a.element === b.element }
   )
+  // which rows show as selected, and which one comes into view:  ONE check per selection, not one per row
+  // (epic `solid-2-final` P30):  a row reads its own part's mark, so a selection runs again only the rows it changed
+  const marks = createProjection<RowMarks>((draft) => {
+    const next: RowMarks = {}
+    const parts = Inspector.allSelected
+    const selected = parts.length > 1 ? parts.map((part) => part.element) : [Inspector.inspected?.element]
+    for (const element of selected) if (element) next[rowKeyFor(element)] = SELECTED_ROW
+    const shown = revealing().element
+    if (shown) next[rowKeyFor(shown)] = SELECTED_ROW | REVEALED_ROW
+    for (const key of Object.keys(draft)) if (!(key in next)) delete draft[key]
+    for (const [key, mark] of Object.entries(next)) if (draft[key] !== mark) draft[key] = mark
+  }, {})
   createEffect(revealing, ({ element }) => {
     // once this update's done:  folds written while a selection settles redrew the app's pane (I18)
     if (element) queueMicrotask(() => openRowsAround(props.nodes, element))
@@ -279,7 +291,7 @@ function PartsTree(props: { rows: readonly PartRow[]; nodes: readonly PartNode[]
         ref={treeChoosesRows}
       >
         <For each={props.nodes} keyed={(node) => node.element}>
-          {(node) => <PartItem node={node()} shown={shown} revealing={revealing} hiddenIn={hiddenIn} />}
+          {(node) => <PartItem node={node()} shown={shown} revealing={revealing} marks={marks} hiddenIn={hiddenIn} />}
         </For>
         <For each={hiddenIn(undefined)}>{(thing) => <HiddenItem thing={thing} hiddenIn={hiddenIn} />}</For>
       </ui-tree>
@@ -388,10 +400,13 @@ function PartItem(props: {
   node: PartNode
   shown: () => Element[]
   revealing: () => Revealing
+  /** Which rows show as selected, and which comes into view, by part (`rowKeyFor()`):  each row reads its own. */
+  marks: RowMarks
   /** What's held but not drawn, by its holder:  this part's thing's go first among its rows. */
   hiddenIn: (holder: object | undefined) => object[]
 }): JSX.Element {
   const words = () => Inspector.rowWordsFor(props.node.element)
+  const mark = () => props.marks[rowKeyFor(props.node.element)] ?? 0
   const hidden = () => {
     const thing = SpellElement.thingOf(props.node.element)
     return thing ? props.hiddenIn(thing) : []
@@ -410,6 +425,8 @@ function PartItem(props: {
   // a row opened or closed by hand never scrolls the tree (I27)
   createEffect(
     () => {
+      // only the row coming into view reads what's revealing:  every other row stays put as a selection changes
+      if (!(mark() & REVEALED_ROW)) return false
       const wanted = props.revealing()
       return wanted.element === props.node.element && revealed() !== wanted && { wanted, folds: rowOpenings() }
     },
@@ -424,7 +441,7 @@ function PartItem(props: {
       which={words().which}
       title={words().tag}
       // selected, or what's selected is drawn inside it with no row of its own (a card's picture:  I206)
-      selected={Inspector.isSelected(props.node.element) || props.revealing().element === props.node.element}
+      selected={!!(mark() & SELECTED_ROW)}
       open={isRowOpen(props.node) ? "" : undefined}
       ref={(element: Element) => {
         row = element
@@ -447,7 +464,13 @@ function PartItem(props: {
       </For>
       <For each={props.node.children} keyed={(child) => child.element}>
         {(child) => (
-          <PartItem node={child()} shown={props.shown} revealing={props.revealing} hiddenIn={props.hiddenIn} />
+          <PartItem
+            node={child()}
+            shown={props.shown}
+            revealing={props.revealing}
+            marks={props.marks}
+            hiddenIn={props.hiddenIn}
+          />
         )}
       </For>
       <For each={emptySlots().filter((part) => !PartSlots.isAtTop(part))}>
@@ -632,6 +655,28 @@ type TreeRow = Pick<PartNode, "key" | "startsOpen">
 
 /** Counts the changes to `rowOpenings()`, so the tree reads them again. */
 const [rowsChanged, setRowsChanged] = createSignal(0)
+
+/** The rows' marks, by part (`rowKeyFor()`):  `SELECTED_ROW`, `REVEALED_ROW` together;  a row with none isn't there. */
+type RowMarks = Record<string, number>
+
+/** A row's mark:  it shows as selected. */
+const SELECTED_ROW = 1
+
+/** A row's mark:  it's the one coming into view (shown as selected too). */
+const REVEALED_ROW = 2
+
+/** Each part's key in `RowMarks`:  a projection's keys are text. */
+const rowKeys = new WeakMap<Element, string>()
+
+/** How many parts have a key:  the next one's. */
+let rowKeysMade = 0
+
+/** `element`'s key in `RowMarks`, made the first time it's asked for. */
+function rowKeyFor(element: Element): string {
+  let key = rowKeys.get(element)
+  if (!key) rowKeys.set(element, (key = String(rowKeysMade++)))
+  return key
+}
 
 /** A part whose row should come into view, one per selection:  `<PartsTree>`'s `revealing`. */
 type Revealing = {

@@ -10,13 +10,20 @@ import { Routes, createAppRouter } from "spell/app/app/pages/routes"
 
 /**
  * The Guides page (`<GuidesPage>`, epic `epic-engine` P79), in the browser, on a router of its own:
- * - `/guides`:  Start here first, the makers' topics, the programmers' folded under their heading, a search box
+ * - `/guides`:  Start here first, the makers' topics in the list's order, a topic with no guide yet, the
+ *   programmers' folded under their heading, a search box
  * - `/guides/<path>`:  one guide's body, links between guides opening here, a chapter landed on by its anchor
  * - the guides are the app server's (`/api/guides/`):  a stand-in `fetch` answers here, with a list and two pages
  */
 
 /** The shipped guides' list, as `epic guides index` writes it. */
 const LIST = `{
+  topics: [
+    { name: "Data and Sites", section: "guides/overview/overview.html#data" },
+    { name: "Accounts", section: "guides/overview/overview.html#accounts" },
+    { name: "Writing Spell", section: "guides/overview/overview.html#english" },
+    { name: "Tools" }
+  ],
   guides: [
     { path: "guides/spell-language/spell-language.html", title: "The Spell Language", description: "Spell, from the first line.", audience: "makers", topic: "Writing Spell" },
     { path: "guides/data/data.html", title: "Data", description: "Where things live.", audience: "makers", topic: "Data and Sites" },
@@ -83,6 +90,20 @@ describe("the Guides page", () => {
     expect(programmers.getAttribute("open")).toBe("false")
     expect(programmers.textContent).toContain("The Page Server")
     expect(programmers.textContent).not.toContain("Where things live.")
+  })
+
+  test("the topics in the list's order;  a topic with no guide yet in its place, one card opening the overview's section (epic docs P4)", async () => {
+    const { host, history } = await mountAt("/guides")
+    await vi.waitFor(() => expect(host.querySelector("#start-here")).toBeTruthy())
+    const labels = [...host.querySelectorAll(".GuidesColumn > ui-section:not([id])")].map((each) =>
+      each.getAttribute("label")
+    )
+    expect(labels).toEqual(["Data and Sites", "Accounts", "Writing Spell"])
+    const accounts = host.querySelector('.GuidesColumn > ui-section[label="Accounts"]')!
+    expect(accounts.textContent).toContain("No guide for this yet")
+    ;(accounts.querySelector(".GuideCard") as HTMLElement).click()
+    await settle(host)
+    expect(history.get()).toBe("/guides/overview/overview.html#accounts")
   })
 
   test("the search box keeps only the guides whose title or description has every word, programmers' opened", async () => {

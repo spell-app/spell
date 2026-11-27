@@ -26,7 +26,17 @@
  */
 
 import { createComponent, insert, render, spread, type JSX } from "@solidjs/web"
-import { Errored, createEffect, createMemo, createRoot, getOwner, onCleanup, runWithOwner, untrack } from "solid-js"
+import {
+  Errored,
+  Reveal,
+  createEffect,
+  createMemo,
+  createRoot,
+  getOwner,
+  onCleanup,
+  runWithOwner,
+  untrack
+} from "solid-js"
 
 import { Tracker, initialCaps } from "spell/util"
 import { guardedDrawing, untrackReads } from "spell/util/reactive"
@@ -627,6 +637,11 @@ export function drawn<This extends object, Draw extends (this: This) => Drawing>
  *     (`pageWaitingLoader()`), its layout's menus drawn round it (a "…" before,
  *     which read as a blank page).
  *   Inside the boundary:  a `<Loading>` outside a view's element doesn't cover what's inside it (epic `language` P8).
+ * - A thing whose class `revealsInOrder` (a page) shows what waits in its drawing top-down (Solid's `<Reveal>`,
+ *   epic `solid-2-final` P33):  a section whose read answers first still waits for the ones above it.
+ *   - What waits is each read in its drawing, `core.drawRead()` and `core.whileWaiting()`:  their `<Loading>` is
+ *     outside their `<Errored>`, as an error boundary between hides it from the `<Reveal>`.
+ *   - So is a thing it draws, in a boundary of its own:  what waits in there shows on its own.
  */
 function drawInBoundary(thing: object, draw: () => Drawing): Drawing {
   return createComponent(Errored, {
@@ -640,7 +655,14 @@ function drawInBoundary(thing: object, draw: () => Drawing): Drawing {
             // an edit to its type draws it again (`drawAgain()`)
             everyDrawing.track()
             drawingOfType(thing.constructor.name).track()
-            return withPartsOwner(boundary, () => madeOnce(draw()))
+            const made = () => withPartsOwner(boundary, () => madeOnce(draw()))
+            if (!revealsInOrder(thing)) return made()
+            // its sections show top-down, each once those above it have:  never the bottom one first
+            return createComponent(Reveal, {
+              get children() {
+                return made()
+              }
+            }) as unknown as Drawing
           })
         ) as unknown as Drawing
       if (!drawsWaiting(thing)) return drawing()
@@ -898,6 +920,11 @@ function drawsInItsChildren(thing: object): boolean {
   return (thing.constructor as { drawsInItsChildren?: boolean }).drawsInItsChildren === true
 }
 
+/** Does `thing`'s drawing show what waits in it top-down (`<Reveal>`)?  A page's does:  `Page.revealsInOrder`. */
+function revealsInOrder(thing: object): boolean {
+  return (thing.constructor as { revealsInOrder?: boolean }).revealsInOrder === true
+}
+
 /** Does `thing`'s class say its drawing reads what waits, somewhere with no spot of its own for a "…"? */
 function drawsWaiting(thing: object): boolean {
   return (thing.constructor as { drawsWaiting?: boolean }).drawsWaiting === true
@@ -907,7 +934,7 @@ function drawsWaiting(thing: object): boolean {
  * SIDE EFFECT:  says on the program's console that `app`'s whole drawing (or a page's) stays hidden until it answers.
  */
 function warnOfWholeAppHeld(app: object): void {
-  const type = (app as { type?: string }).type ?? app.constructor?.name ?? "app"
+  const type = (app as { spellType?: string }).spellType ?? app.constructor?.name ?? "app"
   core.console.warn(
     `${type}:  its draw() reads a value that waits, so nothing shows until it answers:  read it in a small part instead`
   )
@@ -1064,7 +1091,7 @@ function drawingFailed(thing: object, error: unknown): Drawing | null {
   // a read given up on as its drawing went away (scrolled off):  nothing failed, and nothing to show;
   // a drawing still waiting for it never sees this, as `follow()` asks again for whoever holds it
   if ((error as Error | undefined)?.name === "AbortError") return null
-  const type = (thing as { type?: string }).type ?? thing.constructor?.name ?? "thing"
+  const type = (thing as { spellType?: string }).spellType ?? thing.constructor?.name ?? "thing"
   core.console.error(`${type}:  draw() failed`, error)
   // the page a site shows:  its error page instead, in its place (epic `mockup` P2)
   const site = core.RUNTIME?.site as { pageFailed?(thing: object, error: unknown): boolean } | undefined

@@ -42,7 +42,10 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     `afterSolidUpdate()`, `beforeNextPaint()`, `soon()` (`soonEvenHidden()`:  never held back in a hidden tab),
     `letBrowserIn()`, `after()`, `every()`, `whenIdle()` (the ONE idle wait, epic `solid-2-final` P13);
     and waiting:  `waitUntil()`, `within()`
-  - `polling.ts` -- `pollWhileVisible()`, on `every()`:  the ONE way to poll.  Taken by file, in no barrel
+  - `HeldMap.ts` -- a `Map` that can let go of a value:  held weakly then, found again while something else holds it
+    (epic `data` P59:  the places' rows and the things read from them)
+  - `polling.ts` -- `pollWhileVisible()`, on `every()`:  the ONE way to poll;  a page shown again looks only if its
+    time came while it was hidden (epic `data` P59).  Taken by file, in no barrel
     - and `watchServerFiles()`, the ONE watch of every page, which refreshes:
       - when the page server says a file changed (`spell-server:changed`)
       - when the page shows, and on a poll
@@ -51,6 +54,10 @@ Only what's local is below;  a section named like a WWOD rule extends it.
   - `addressPattern.ts` -- the ONE grammar for an address with parameters (`/films/:film`, `:rest*`, `:section?`):
     `compilePattern()` matches one, `filledPattern()` writes one;  the server's router and a running Spell site
     both match with it (epic `mockup` P2).  Taken by file, in no barrel
+  - `AddressRoutes.ts` -- the ONE core of the client routers (epic `solid-2-final` P32):  a route for an address
+    (`match()`, on `addressPattern`), the clicks on a link a router takes over (`linkClicked()`), and a link's load ahead
+    on hover (`aheadOfLinks()`, on `LoadOnce.ahead()`);  a running site's pages, the Spell UI site's router and the
+    editor's link handlers use it.  Taken by file, in no barrel
   - `ReconnectingSocket.ts` -- a websocket that comes back (epic `data` P8):  Spell UI's `ThemePreference`, `LiveRoomPlace` and `AtProtoPlace` are on it.
     Taken by file, in no barrel.  NOT `spell/server`'s `liveClient`, sent to pages as one function's text, which can import nothing
   - `retrying.ts` -- `retryAfter()`, `backoffFor()`:  how long to wait before asking a server again.
@@ -178,6 +185,8 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     `useSolid()`), so their writes reach the screen together when they end;  core's actions are steps
     - while a held run runs, a Solid reader running for another reason reads what it changed as it was
       (`heldBefore()`, `trackers.ts`):  one check of `null` in `getProp()` / `getState()` otherwise
+    - `isScreenHeld()`, in `trackers.ts`:  is a held run holding the screen now?  For code that measures the page,
+      e.g. app's `Glides` waiting to see where a moved card lands (epic `solid-2-final` P33)
 - GENERIC, like the files beside `index.ts`:  no lodash, no Solid, nothing spell-specific.
   - So `spell/element` imports it file by file (`trackers`, `Tracker`, `Derived`):  Spell UI's reactive members are
     trackers since epic `solid-2-final` P26, one engine with spell's.

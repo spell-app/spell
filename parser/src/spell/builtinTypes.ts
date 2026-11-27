@@ -26,11 +26,44 @@ import { SP } from "spell/parser/spell"
  */
 const ID_DOCSTRING = md(
   "What names it among the others of its kind, e.g. `the id of the person`.",
-  "- Every thing and list has one:  nobody declares it, and a type can't declare its own.",
+  "- Every thing and list has one:  nobody declares it.",
   "- Made up the first time it's read, e.g. `person-k3x9q2mf`, unless you set it first:",
   '  `a new person with id = "owen"`, or `set the id of the person to "owen"`.',
-  "- Saving uses it:  a thing saved in its own file is referred to by it."
+  "- Saving uses it:  a thing saved in its own file is referred to by it.",
+  '- A type whose data has an `id` of its own may declare it, `its "id" is a number`:',
+  "  `its id` is then that, and `its spell id` this one (epic `data` P54)."
 )
+
+/** Docs of `spell id`:  always Spell's own `id`, whatever a type declares. */
+const SPELL_ID_DOCSTRING = md(
+  "Spell's own id for it, e.g. `the spell id of the cable`:  the same as `id`,",
+  "unless its type declares an `id` of its own.",
+  '- A place\'s rows may hold an `id` of their own, `its "id" is a number`:  `its id` reads that, `its spell id` this.',
+  "- Saving refers to it by this one."
+)
+
+/** Docs of `type`:  the name of a thing's type, unless its type declares a field `type` of its own. */
+const TYPE_DOCSTRING = md(
+  "The name of its type, e.g. `Card` for a card.",
+  '- A type whose data has a `type` of its own may declare it, `its "type" is text`:',
+  "  `its type` is then that, and `its spell type` this (epic `data` P54)."
+)
+
+/** Docs of `spell type`:  always Spell's own name for a thing's type, whatever its type declares. */
+const SPELL_TYPE_DOCSTRING = md(
+  "Spell's own name for its type, e.g. `Cable`:  the same as `type`, unless its type declares a `type` of its own.",
+  '- A cable\'s `its "type" is one of cat5 or cat6` is its own data:  `its type` reads that, `its spell type` this.'
+)
+
+/**
+ * What every thing and every list has, to tell Spell's own `id` and `type` from a field of the same name (epic `data`
+ * P54):  `spell id`, `type` and `spell type`.
+ */
+const SPELL_OWN_MEMBERS: SP.BuiltInMember[] = [
+  { words: "spell id", kind: "property", datatype: "text", stored: true, output: "id", docstring: SPELL_ID_DOCSTRING },
+  { words: "type", kind: "property", datatype: "text", readAs: "{it}.spellType", docstring: TYPE_DOCSTRING },
+  { words: "spell type", kind: "property", datatype: "text", readAs: "{it}.spellType", docstring: SPELL_TYPE_DOCSTRING }
+]
 
 /**
  * Spell's built-in types, in the order the Type Explorer lists them -- see `SP.BuiltInType`.
@@ -67,8 +100,10 @@ export const BUILT_IN_TYPE_TABLE: SP.BuiltInType[] = [
         kind: "property",
         datatype: "text",
         stored: true,
+        givesWay: true,
         docstring: ID_DOCSTRING
       },
+      ...SPELL_OWN_MEMBERS,
       {
         words: "(a thing) belongs to one (list)",
         kind: "method",
@@ -123,8 +158,10 @@ export const BUILT_IN_TYPE_TABLE: SP.BuiltInType[] = [
         kind: "property",
         datatype: "text",
         stored: true,
+        givesWay: true,
         docstring: ID_DOCSTRING
       },
+      ...SPELL_OWN_MEMBERS,
       {
         words: "name",
         kind: "property",
@@ -879,7 +916,7 @@ export function loadBuiltInTypes(
       const local = words.builtInMembers?.[member.words]
       if (member.stored) {
         const { datatype, docstring } = member
-        const output = builtInMemberName(member.words)
+        const output = member.output ?? builtInMemberName(member.words)
         for (const said of local ?? [member.words]) {
           const name = builtInMemberName(said)
           // compiled by its own name:  Spanish's `nombre` reads and sets `.name`

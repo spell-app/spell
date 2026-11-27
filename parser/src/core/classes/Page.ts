@@ -13,6 +13,7 @@ export type Lock = (typeof Page.Locks)[number]
  * - It hears what the program triggers by its own handler, as its app does:  see `trigger()`.
  * - Its `lock`:  whether what's changed on the page is saved (epic `notebook` P1, Q8).
  * - Its element shows its drawing as its CHILDREN, as an app's does (`drawsInItsChildren`).
+ * - What waits in its drawing shows top-down (`revealsInOrder`).
  * - Everything else as a `View`.
  */
 export class Page extends View {
@@ -26,6 +27,15 @@ export class Page extends View {
    * - Read by `core.drawThing()` and the page's element (app's `SpellElement`).
    */
   static drawsInItsChildren = true
+
+  /**
+   * Does our drawing show what waits in it top-down, each part once those above it have?
+   * - Yes for a page (epic `solid-2-final` P33):  its sections appear in order as their places answer,
+   *   never the bottom one first and the top one later, pushing it down.
+   * - Each still shows its own loader meanwhile.
+   * - Read by the drawing's boundary (`drawInBoundary()`), which draws it inside Solid's `<Reveal>`.
+   */
+  static revealsInOrder = true
 
   /**
    * SIDE EFFECT:  the running program's pages are listed as they're made, `core.RUNTIME.pages`:

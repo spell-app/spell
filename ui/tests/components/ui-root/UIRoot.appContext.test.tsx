@@ -1,7 +1,8 @@
 import { onTestFinished, beforeAll, describe, expect, test } from "vite-plus/test"
+import { createStore } from "solid-js"
 import { Dynamic, type JSX } from "@solidjs/web"
 
-import { UIComponent, type DOMElement, type UIComponentClass } from "spell/element"
+import { UIComponent, flushTrackers, type DOMElement, type UIComponentClass } from "spell/element"
 import type { ComponentVocabulary } from "spell/ui/vocabulary"
 import { UI } from "spell/ui/runtime"
 import { ElementFixture } from "spell/test-helpers/ElementFixture"
@@ -23,8 +24,8 @@ import { ElementFixture } from "spell/test-helpers/ElementFixture"
 /** How many test tags `defineElement()` has made:  each test defines its own. */
 let tagCount = 0
 
-/** Define test element `<x-<noun>-<n>>` whose `render()` returns `draw()`;  returns the tag. */
-function defineElement(noun: string, draw: () => JSX.Element): string {
+/** Define test element `<x-<noun>-<n>>` whose `render()` returns `draw()`, called on its component;  returns the tag. */
+function defineElement(noun: string, draw: (this: UIComponent) => JSX.Element): string {
   const tag = `x-${noun}-${++tagCount}`
   const vocabulary = {
     tag,
@@ -39,7 +40,7 @@ function defineElement(noun: string, draw: () => JSX.Element): string {
   /** The test element's component. */
   class TestElement extends UIComponent {
     render(): JSX.Element {
-      return draw()
+      return draw.call(this)
     }
   }
   Object.defineProperty(TestElement.prototype, "vocabulary", { value: vocabulary })
@@ -156,6 +157,50 @@ describe("UIComponent.appContext", () => {
     }).toEqual({
       outside: null,
       empty: null
+    })
+  })
+
+  test("FOLLOWED:  the app hands the root another value, and what an element drew from it draws again", async () => {
+    await import("spell/ui/components/ui-root")
+    const tag = defineElement("theme", function (this: UIComponent) {
+      return <span>{(this.appContext as { theme?: string } | null)?.theme ?? "none"}</span>
+    })
+    const root = document.createElement("ui-root") as HTMLElement & { appContext?: unknown }
+    root.appContext = APP
+    container().append(root)
+    root.innerHTML = `<${tag}></${tag}>`
+    const element = root.querySelector(tag) as DOMElement
+    await element.ready
+    const before = element.shadowRoot!.textContent
+    root.appContext = { theme: "light" }
+    flushTrackers()
+    expect({ before, after: element.shadowRoot!.textContent }).toEqual({ before: "dark", after: "light" })
+  })
+
+  test("an app's store:  one key changes, and what read it draws again, through a shadow root too", async () => {
+    await import("spell/ui/components/ui-root")
+    const inner = defineElement("inner-theme", function (this: UIComponent) {
+      return <span>{(this.appContext as { theme: string }).theme}</span>
+    })
+    const outer = defineElement("outer-theme", () => <Dynamic component={inner} />)
+    const [store, setStore] = createStore({ theme: "dark", selection: "none" })
+    const root = document.createElement("ui-root") as HTMLElement & { appContext?: unknown }
+    root.appContext = store
+    container().append(root)
+    root.innerHTML = `<${outer}></${outer}>`
+    const host = root.querySelector(outer) as DOMElement
+    await host.ready
+    const element = host.shadowRoot!.querySelector(inner) as DOMElement
+    await element.ready
+    const before = element.shadowRoot!.textContent
+    setStore((draft) => {
+      draft.theme = "light"
+    })
+    flushTrackers()
+    expect({ same: appContextOf(element) === store, before, after: element.shadowRoot!.textContent }).toEqual({
+      same: true,
+      before: "dark",
+      after: "light"
     })
   })
 })

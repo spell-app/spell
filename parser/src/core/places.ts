@@ -81,6 +81,7 @@ import {
   unsetReadsNothing,
   type Schema
 } from "spell/util"
+import { HeldMap } from "spell/util/HeldMap"
 import { Tracker } from "spell/util/reactive"
 import type { UndoRecord } from "spell/util/persist/persist.types"
 import type { UndoStack } from "spell/util/persist/UndoStack"
@@ -486,6 +487,8 @@ export class PlaceThings extends Loader implements PlaceThingMaker {
     const rows = cache ?? places?.cache
     if (!rows) throw new TypeError("new PlaceThings():  it needs `places`, or a `cache` of rows to find references in")
     super({ entryFor: (ref) => entryOfCachedRow(rows, ref), ...(classNamed && { classNamed }) })
+    // a thing nothing reads any more is held weakly (`letGo()`):  whoever still holds it keeps the one
+    this.loaded = new HeldMap()
     this.places = places
     places?.stampTimesBy(
       (type) => (this.classNamed(type) as { savedIn?: { times?: string[] } } | undefined)?.savedIn?.times ?? []
@@ -564,6 +567,20 @@ export class PlaceThings extends Loader implements PlaceThingMaker {
       this.following.delete(key)
       safelyCallAll([followed.stop])
     }
+  }
+
+  /**
+   * Nothing reads the thing of `type` and `id` now (epic `data` P59):  it's held weakly, as its row in the cache, so it
+   * leaves memory unless something still holds it -- a page's variable, an element drawn -- which then keeps the same thing.
+   * - Kept as it is:  one with changes waiting to go out, or a draft open.
+   * - NEVER throws.
+   */
+  letGo(placeName: string, type: string, id: string): void {
+    const ref = `${type}#${id}`
+    const thing = (this.loaded as HeldMap<string, SpellObject>).isHeld(ref) ? this.loaded.get(ref) : undefined
+    if (!thing || this.drafts.get(thing)?.isStillGood || this.places?.hasPendingFor(placeName, type, id)) return
+    ;(this.loaded as HeldMap<string, SpellObject>).letGo(ref)
+    this.places?.letGoRow(placeName, type, id)
   }
 
   /** What it's following, by place, collection and type:  what stops it, and who reads it. */

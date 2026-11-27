@@ -16,7 +16,7 @@ a "pile" is a viewable, droppable list of cards
 		the value of its last card otherwise
 	its "shorthand" is
 		// Its id, then its cards' shorthands:  stock: Q♠↑ 7♥↓
-		set summary to its id + ":"
+		set summary to its spell id + ":"
 		for card in the pile
 			set summary to summary + " " + the shorthand of the card
 		return summary

@@ -1,7 +1,3 @@
-// PARSE ERROR /StarWars.spell:91:5 "its showing" is a question and "its search is """ isn't, so "and" can't join them:  join two questions, or two values of one kind
-// PARSE ERROR /StarWars.spell:213:5 "its page" is a question and "its page's fits" isn't, so "and" can't join them:  join two questions, or two values of one kind
-// PARSE ERROR /StarWars.spell:297:5 "its page" is a question and "its page's fits" isn't, so "and" can't join them:  join two questions, or two values of one kind
-// PARSE ERROR /StarWarsPortrait.spell:13:5 "its page" is a question and "its page's fits" isn't, so "and" can't join them:  join two questions, or two values of one kind
 import { core, Thing, List, App, Place, h } from "@spell/core"
 
 core.heading("Star Wars:  where it all lives")
@@ -875,98 +871,98 @@ core.heading("Wikipedia:  a page each, by its name.  Not every name has one")
 // Its words belong to Wikipedia's writers.  They're asked for as it runs, never kept here, and the page says so.
 
 export class WikiPage extends Thing {
-  // - its "kind" is text, stored as "type"
-  static { this.declareProp("kind", { type: "text", storedAs: "type", declaredAt: { path: "/Wikipedia.api.spell", start: 1104, end: 1140 } }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  // - its "type" is text
+  static { this.declareProp("type", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1104, end: 1122 } }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 
   // - its "displaytitle" is text
-  static { this.declareProp("displaytitle", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1142, end: 1168 } }) }
+  static { this.declareProp("displaytitle", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1124, end: 1150 } }) }
   get displaytitle() { return this.getProp("displaytitle") }
   set displaytitle(value) { this.setProp("displaytitle", value) }
 
   // - its "namespace" is a namespace
-  static { this.declareProp("namespace", { type: "Namespace", declaredAt: { path: "/Wikipedia.api.spell", start: 1170, end: 1200 } }) }
+  static { this.declareProp("namespace", { type: "Namespace", declaredAt: { path: "/Wikipedia.api.spell", start: 1152, end: 1182 } }) }
   get namespace() { return this.getProp("namespace") }
   set namespace(value) { this.setProp("namespace", value) }
 
   // - its "wikibase item" is text
-  static { this.declareProp("wikibaseItem", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1202, end: 1229 } }) }
+  static { this.declareProp("wikibaseItem", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1184, end: 1211 } }) }
   get wikibaseItem() { return this.getProp("wikibaseItem") }
   set wikibaseItem(value) { this.setProp("wikibaseItem", value) }
 
   // - its "titles" is a title
-  static { this.declareProp("titles", { type: "Title", declaredAt: { path: "/Wikipedia.api.spell", start: 1231, end: 1254 } }) }
+  static { this.declareProp("titles", { type: "Title", declaredAt: { path: "/Wikipedia.api.spell", start: 1213, end: 1236 } }) }
   get titles() { return this.getProp("titles") }
   set titles(value) { this.setProp("titles", value) }
 
   // - its "pageid" is a number
-  static { this.declareProp("pageid", { type: "number", declaredAt: { path: "/Wikipedia.api.spell", start: 1256, end: 1280 } }) }
+  static { this.declareProp("pageid", { type: "number", declaredAt: { path: "/Wikipedia.api.spell", start: 1238, end: 1262 } }) }
   get pageid() { return this.getProp("pageid") }
   set pageid(value) { this.setProp("pageid", value) }
 
   // - its "thumbnail" is a thumbnail
-  static { this.declareProp("thumbnail", { type: "Thumbnail", declaredAt: { path: "/Wikipedia.api.spell", start: 1282, end: 1312 } }) }
+  static { this.declareProp("thumbnail", { type: "Thumbnail", declaredAt: { path: "/Wikipedia.api.spell", start: 1264, end: 1294 } }) }
   get thumbnail() { return this.getProp("thumbnail") }
   set thumbnail(value) { this.setProp("thumbnail", value) }
 
   // - its "originalimage" is an originalimage
-  static { this.declareProp("originalimage", { type: "Originalimage", declaredAt: { path: "/Wikipedia.api.spell", start: 1314, end: 1353 } }) }
+  static { this.declareProp("originalimage", { type: "Originalimage", declaredAt: { path: "/Wikipedia.api.spell", start: 1296, end: 1335 } }) }
   get originalimage() { return this.getProp("originalimage") }
   set originalimage(value) { this.setProp("originalimage", value) }
 
   // - its "lang" is text
-  static { this.declareProp("lang", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1355, end: 1373 } }) }
+  static { this.declareProp("lang", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1337, end: 1355 } }) }
   get lang() { return this.getProp("lang") }
   set lang(value) { this.setProp("lang", value) }
 
   // - its "dir" is text
-  static { this.declareProp("dir", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1375, end: 1392 } }) }
+  static { this.declareProp("dir", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1357, end: 1374 } }) }
   get dir() { return this.getProp("dir") }
   set dir(value) { this.setProp("dir", value) }
 
   // - its "revision" is a number
-  static { this.declareProp("revision", { type: "number", declaredAt: { path: "/Wikipedia.api.spell", start: 1394, end: 1420 } }) }
+  static { this.declareProp("revision", { type: "number", declaredAt: { path: "/Wikipedia.api.spell", start: 1376, end: 1402 } }) }
   get revision() { return this.getProp("revision") }
   set revision(value) { this.setProp("revision", value) }
 
   // - its "tid" is text
-  static { this.declareProp("tid", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1422, end: 1439 } }) }
+  static { this.declareProp("tid", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1404, end: 1421 } }) }
   get tid() { return this.getProp("tid") }
   set tid(value) { this.setProp("tid", value) }
 
   // - its "timestamp" is a date
-  static { this.declareProp("timestamp", { type: "date", declaredAt: { path: "/Wikipedia.api.spell", start: 1441, end: 1466 } }) }
+  static { this.declareProp("timestamp", { type: "date", declaredAt: { path: "/Wikipedia.api.spell", start: 1423, end: 1448 } }) }
   get timestamp() { return this.getProp("timestamp") }
   set timestamp(value) { this.setProp("timestamp", value) }
 
   // - its "about" is text, stored as "description"
-  static { this.declareProp("about", { type: "text", storedAs: "description", declaredAt: { path: "/Wikipedia.api.spell", start: 1468, end: 1512 } }) }
+  static { this.declareProp("about", { type: "text", storedAs: "description", declaredAt: { path: "/Wikipedia.api.spell", start: 1450, end: 1494 } }) }
   get about() { return this.getProp("about") }
   set about(value) { this.setProp("about", value) }
 
   // - its "description source" is text
-  static { this.declareProp("descriptionSource", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1514, end: 1546 } }) }
+  static { this.declareProp("descriptionSource", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1496, end: 1528 } }) }
   get descriptionSource() { return this.getProp("descriptionSource") }
   set descriptionSource(value) { this.setProp("descriptionSource", value) }
 
   // - its "content urls" is a content url
-  static { this.declareProp("contentUrls", { type: "ContentUrl", declaredAt: { path: "/Wikipedia.api.spell", start: 1548, end: 1583 } }) }
+  static { this.declareProp("contentUrls", { type: "ContentUrl", declaredAt: { path: "/Wikipedia.api.spell", start: 1530, end: 1565 } }) }
   get contentUrls() { return this.getProp("contentUrls") }
   set contentUrls(value) { this.setProp("contentUrls", value) }
 
   // - its "summary" is text, stored as "extract"
-  static { this.declareProp("summary", { type: "text", storedAs: "extract", declaredAt: { path: "/Wikipedia.api.spell", start: 1585, end: 1627 } }) }
+  static { this.declareProp("summary", { type: "text", storedAs: "extract", declaredAt: { path: "/Wikipedia.api.spell", start: 1567, end: 1609 } }) }
   get summary() { return this.getProp("summary") }
   set summary(value) { this.setProp("summary", value) }
 
   // - its "extract html" is text
-  static { this.declareProp("extractHtml", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1629, end: 1655 } }) }
+  static { this.declareProp("extractHtml", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1611, end: 1637 } }) }
   get extractHtml() { return this.getProp("extractHtml") }
   set extractHtml(value) { this.setProp("extractHtml", value) }
 
   // - its "title" is text
-  static { this.declareProp("title", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1657, end: 1676 } }) }
+  static { this.declareProp("title", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1639, end: 1658 } }) }
   get title() { return this.getProp("title") }
   set title(value) { this.setProp("title", value) }
 
@@ -979,7 +975,7 @@ export class WikiPage extends Thing {
   static savedIn = {
     place: "@spell/examples/StarWars#wikipedia",
     collection: "wiki_pages",
-    times: ["created", "modified"], select: ["kind", "thumbnail", "about", "contentUrls", "summary", "title"] }
+    times: ["created", "modified"], select: ["thumbnail", "about", "contentUrls", "summary", "title"] }
 
   // - it lives in wikipedia
   static { this.declareProp("created", { type: "date", declaredAt: { path: "/Wikipedia.api.spell", start: 1081, end: 1102 } }) }
@@ -993,10 +989,10 @@ export class WikiPage extends Thing {
 }
 
 export class Namespace extends Thing {
-  // - its "number" is a number, stored as "id"
-  static { this.declareProp("number", { type: "number", storedAs: "id" }) }
-  get number() { return this.getProp("number") }
-  set number(value) { this.setProp("number", value) }
+  // - its "id" is a number
+  static { this.declareProp("idField", { type: "number", storedAs: "id" }) }
+  get idField() { return this.getProp("idField") }
+  set idField(value) { this.setProp("idField", value) }
 
   // - its "text" is text
   static { this.declareProp("text", { type: "text" }) }

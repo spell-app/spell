@@ -1,6 +1,6 @@
 import { DatabasePlace } from "spell/util/persist/DatabasePlace"
 
-/** What one place keeps on a device, unless its line says otherwise:  `- keep a copy on this device`, 50 MB. */
+/** What one place keeps on a device, unless its line says otherwise:  `- keep a copy on each device`, 50 MB. */
 export const DEVICE_COPY_MAX_SIZE = 50_000_000
 
 /** The database copies are kept in:  its own, so clearing preferences leaves them, and the other way round. */
@@ -28,7 +28,7 @@ const NO_STORE = /(?:^|,)\s*no-store\b/i
  * ### `DeviceCopy`
  * A copy, on this device, of every answer one place gives to a read (epic `data` P36):
  * its lists, its pages, the things its links reach.
- * - Only for a place whose line says so:  `- keep a copy on this device`, `- keep a copy on this device, up to 20 MB`.
+ * - Only for a place whose line says so:  `- keep a copy on each device`, `- keep a copy on each device, up to 20 MB`.
  *   Without it, nothing is kept, and every visit reads the server.
  * - Each copy is FRESH until the place's next check time (`freshFor()`):  `check it once a day at 5am`, `every 5 minutes`.
  *   - A server's longer `Cache-Control: max-age` wins;  its `no-store` keeps nothing.

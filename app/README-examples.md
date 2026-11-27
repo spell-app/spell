@@ -574,7 +574,7 @@ star wars is a web server at "https://swapi.py4e.com/api"
 	its next page is its "next"
 	it searches names and titles with "search"
 	check it once a day at 5am
-	keep a copy on this device
+	keep a copy on each device
 
 wikipedia is a web server at "https://en.wikipedia.org/api/rest_v1"
 	wiki pages live at "/page/summary"

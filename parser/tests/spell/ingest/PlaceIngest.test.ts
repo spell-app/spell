@@ -17,6 +17,7 @@ import {
   type PlaceDescription
 } from "spell/parser/spell/ingest/ingest.types"
 import type { ClaudeRunner } from "spell/parser/spell/translate/translate.types"
+import { parseSpellProject } from "spell/parser/spell/test"
 
 /**
  * `spell place ingest`'s steps (epic `data` P18):  against a source a test writes, and the demo's real servers, with a stubbed agent.
@@ -333,10 +334,35 @@ describe("adding a source", () => {
     expect(spell).toContain(`wiki pages are found at "/page/summary/{name}"`)
     expect(spell).toContain(`its id is its "title"`)
     expect(spell).toContain(`its "title" is text`)
-    expect(spell).toContain(`its "kind" is text, stored as "type"`)
-    expect(spell).toContain(`its "number" is a number, stored as "id"`)
+    expect(spell).toContain(`its "type" is text`)
+    expect(spell).toContain(`its "id" is a number`)
     const pages = descriptions.get("/W.json5")!.collections.wiki_pages!
     expect(pages).toMatchObject({ samples: ["Tatooine", "Hoth"], state: { is: "verified", rows: 1 } })
+  })
+
+  test("one id of a thing found by name keeps its name, and a field of its own loads the thing (epic `data` P54)", async () => {
+    const routes = {
+      [`${API}/repos`]: [
+        { id: 1, name: "spell", owner_id: "ada" },
+        { id: 2, name: "docs", owner_id: "bo" }
+      ],
+      [`${API}/users/ada`]: { login: "ada", name: "Ada" },
+      [`${API}/users/bo`]: { login: "bo", name: "Bo" }
+    }
+    const { ingest } = ingestOf(routes)
+    const { spell } = await ingest.add({
+      address: API,
+      kind: "web server",
+      into: "/G.spell",
+      name: "hub",
+      collections: ["repos=/repos", "users=/users/{name}"],
+      samples: ["users=ada", "users=bo"]
+    })
+    expect(spell).toContain(`\tits "owner id" is text\n\tits "owner" is the user whose id is its owner id\n`)
+    expect(spell).not.toMatch(/its "owner" is a user/)
+    const { files } = parseSpellProject([{ path: "/G.spell", contents: spell }])
+    expect(files[0]!.errors).toEqual([])
+    expect(files[0]!.compiled).toContain("core.savedThingWithId(User, this.ownerId)")
   })
 
   test("Open Library's way (epic `data` P29):  books only by a search, authors linked by their ids, covers on another server", async () => {
@@ -372,7 +398,9 @@ describe("adding a source", () => {
     // what's said of lists is said of those that list:  authors are read one at a time
     expect(spell).toContain(`its rows are its "docs"`)
     expect(spell).toContain(`authors are found at "/authors/{name}.json"`)
-    expect(spell).toContain(`its "authors" is a list of authors, stored as "author_key"`)
+    // its keys as the source wrote them, and the authors they load, all asked at once (epic `data` P54)
+    expect(spell).toContain(`its "author keys" is a list of text, stored as "author_key"`)
+    expect(spell).toContain(`its "authors" are the authors whose ids are its author keys`)
     expect(spell).toContain(`a book's "cover i" is a picture at "${COVERS}"`)
     expect(spell).toContain(`its "cover i" is text\n\t\t-- a picture's address`)
     const { collections, about } = descriptions.get("/L.json5")!
@@ -540,11 +568,40 @@ describe("adding a source", () => {
     expect(collections.countries!.fields.currencies).toMatchObject({ isListInside: true, isByCode: true })
   })
 
+  test("a file its answers say stays the same a week is checked once a day;  an hour, every hour (epic `data` I79)", async () => {
+    const checkFor = async (cacheControl: string) => {
+      const fetch = (async (input: RequestInfo | URL) => {
+        const url = new URL(`${input instanceof Request ? input.url : input instanceof URL ? input.href : input}`)
+        return url.pathname === "/countries.json"
+          ? Response.json([{ code: "fr", name: "France" }], { headers: { "cache-control": cacheControl } })
+          : new Response("nope", { status: 404 })
+      }) as typeof globalThis.fetch
+      const { ingest } = ingestOf({}, { fetch })
+      const { spell } = await ingest.add({
+        address: "https://countries.test",
+        kind: "web server",
+        into: "/C.spell",
+        name: "world",
+        collections: ["countries=/countries.json"]
+      })
+      return spell
+        .split("\n")
+        .find((line) => line.includes("check it"))
+        ?.trim()
+    }
+    expect(await checkFor("public, max-age=604800")).toBe("check it once a day")
+    expect(await checkFor("max-age=3600")).toBe("check it every hour")
+    expect(await checkFor("no-cache")).toBe("check it every 30 seconds")
+  })
+
   test("a place named as its list is refused, saying the names meet, before anything is written (epic `data` I77)", async () => {
     const fetch = (async (input: RequestInfo | URL) => {
       const url = new URL(`${input instanceof Request ? input.url : input instanceof URL ? input.href : input}`)
       return url.pathname === "/countries.json"
-        ? Response.json([{ name: "France", cca2: "FR" }, { name: "Aruba", cca2: "AW" }])
+        ? Response.json([
+            { name: "France", cca2: "FR" },
+            { name: "Aruba", cca2: "AW" }
+          ])
         : new Response("nope", { status: 404 })
     }) as typeof globalThis.fetch
     const { ingest, texts } = ingestOf({}, { fetch })
@@ -594,10 +651,10 @@ describe("adding a source", () => {
     expect(spell).toContain(`its lists give only each one's "name"`)
     expect(spell).toContain(`it gives up to 2000 at a time`)
     expect(spell).toContain(`its id is its "url"`)
-    expect(spell).toContain(`its "number" is a number, stored as "id"`)
+    expect(spell).toContain(`its "id" is a number`)
     expect(spell).toContain(`its "weight" is a number`)
     expect(spell).toContain(`its "types" is a list of pokemon types`)
-    expect(spell).toContain(`its "kind" is a type, stored as "type"`)
+    expect(spell).toContain(`its "type" is a type`)
     expect(spell).toContain(`its "hidden" is yes or no, stored as "is_hidden"`)
     expect(spell).toContain(`its "location area encounters" is text\n\t\t-- an address`)
     expect(spell).not.toMatch(/generation i/)
@@ -623,7 +680,7 @@ describe("adding a source", () => {
     const { ingest } = ingestOf(routes)
     const { spell } = await ingest.add({ address: API, into: "/P.spell", name: "poke api" })
     // one of its own collections stays a link;  the rest are each a poke api name, with no comment
-    expect(spell).toContain(`its "kind" is a type, stored as "type"`)
+    expect(spell).toContain(`its "type" is a type`)
     expect(spell).toContain(`its "stat" is a poke api name\n`)
     expect(spell).toContain(`its "color" is a poke api name\n`)
     expect(spell).toContain(`its "forms" is a list of poke api names\n`)

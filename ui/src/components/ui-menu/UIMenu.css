@@ -1034,7 +1034,7 @@
    *     `--ui-menu-thumb-duration`, how long it slides (`200ms`)
    * - `choose="many"` (class word `toggles`):  no thumb;  each option on is filled as the thumb is, and pressed IN:
    *   `--ui-menu-segmented-pressed-shadow` (an inset shadow), instead of `-active-shadow`
-   * - A toggle beside the options (`aria-pressed="true"` on its `<ui-item>`, never chosen:  the editor's Inspect):
+   * - A toggle beside the options (`pressed` on its `<ui-item>`, never chosen:  the editor's Inspect):
    *   while on, the same fill, pressed in (States, below)
    */
   .ui.segmented.menu {
@@ -1581,19 +1581,19 @@
   }
 
   /*
-   * Pressed:  a toggle the page marks on (`aria-pressed="true"` on its `<ui-item>`), which is never the chosen one,
+   * Pressed:  a toggle the page marks on (`pressed` on its `<ui-item>`), which is never the chosen one,
    * e.g. the editor's Inspect and Code beside Run | Edit.
    * - In a segmented menu:  the thumb's fill and on-colour, pressed IN (`--ui-menu-segmented-pressed-shadow`),
    *   so it reads as one family with the chosen option, held down.
    * - Elsewhere:  the menu's active look, pressed in the same way.
    */
-  :host([aria-pressed="true"]:state(in-menu)) > .item:not(.active) {
+  :host(:state(pressed):state(in-menu)) > .item:not(.active) {
     color: var(--_ui-menu-segmented-active-color, var(--_ui-menu-active-color));
     background: var(--_ui-menu-segmented-active-background, var(--_ui-menu-active-background));
     border-radius: var(--_ui-menu-segmented-item-radius, var(--_ui-menu-active-radius));
     box-shadow: var(--_ui-menu-segmented-pressed-shadow);
   }
-  :host([aria-pressed="true"]:state(in-menu)) > .item:not(.active):hover {
+  :host(:state(pressed):state(in-menu)) > .item:not(.active):hover {
     background: var(--_ui-menu-segmented-active-hover-background, var(--_ui-menu-active-hover-background));
   }
 
@@ -1613,7 +1613,7 @@
     justify-content: center;
   }
   :host(:state(in-menu)) > .circular.item,
-  :host([aria-pressed="true"]:state(in-menu)) > .circular.item:not(.active) {
+  :host(:state(pressed):state(in-menu)) > .circular.item:not(.active) {
     border-radius: 50%;
   }
 

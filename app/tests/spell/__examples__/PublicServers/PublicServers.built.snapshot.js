@@ -207,9 +207,9 @@ export class Contributor extends Thing {
   get receivedEventsUrl() { return this.getProp("receivedEventsUrl") }
   set receivedEventsUrl(value) { this.setProp("receivedEventsUrl", value) }
 
-  static { this.declareProp("kind", { type: "text", storedAs: "type" }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  static { this.declareProp("type", { type: "text" }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 
   static { this.declareProp("userViewType", { type: "text" }) }
   get userViewType() { return this.getProp("userViewType") }
@@ -226,7 +226,7 @@ export class Contributor extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#github",
     collection: "contributors",
-    times: ["created", "modified"], select: ["login", "avatarUrl", "htmlUrl", "kind"] }
+    times: ["created", "modified"], select: ["login", "avatarUrl", "htmlUrl", "type"] }
 
   static { this.declareProp("created", { type: "date" }) }
   get created() { return this.getProp("created") }
@@ -242,9 +242,9 @@ export class User extends Thing {
   get login() { return this.getProp("login") }
   set login(value) { this.setProp("login", value) }
 
-  static { this.declareProp("number", { type: "number", storedAs: "id" }) }
-  get number() { return this.getProp("number") }
-  set number(value) { this.setProp("number", value) }
+  static { this.declareProp("idField", { type: "number", storedAs: "id" }) }
+  get idField() { return this.getProp("idField") }
+  set idField(value) { this.setProp("idField", value) }
 
   static { this.declareProp("nodeId", { type: "text" }) }
   get nodeId() { return this.getProp("nodeId") }
@@ -302,9 +302,9 @@ export class User extends Thing {
   get receivedEventsUrl() { return this.getProp("receivedEventsUrl") }
   set receivedEventsUrl(value) { this.setProp("receivedEventsUrl", value) }
 
-  static { this.declareProp("kind", { type: "text", storedAs: "type" }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  static { this.declareProp("type", { type: "text" }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 
   static { this.declareProp("userViewType", { type: "text" }) }
   get userViewType() { return this.getProp("userViewType") }
@@ -394,7 +394,7 @@ export class User extends Thing {
                 h("ui-icon", { name: "github" })
               )
             ),
-            h("ui-meta", () => this.kind)
+            h("ui-meta", () => this.type)
           )
         )
       )
@@ -423,7 +423,7 @@ export class User extends Thing {
       h("ui-stack", { direction: "horizontal", wrap: true, align: "start", spacing: "md" },
         h("ui-image", { src: () => this.avatarUrl, alt: "", size: "small", appearance: "rounded" }),
         h("ui-stack", { spacing: "sm" },
-          h("ui-text", { color: "grey" }, () => this.login, " · ", () => this.kind),
+          h("ui-text", { color: "grey" }, () => this.login, " · ", () => this.type),
           () => core.drawIf(() => this.bio, () => [h("ui-text", () => this.bio)]),
           () => core.drawIf(() => core.dateShown(this.createdAt), () => [
             h("ui-text", { size: "small", color: "grey" },
@@ -450,7 +450,7 @@ export class User extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#github",
     collection: "users",
-    times: ["created", "modified"], select: ["login", "number", "avatarUrl", "htmlUrl", "kind", "name", "email", "publicRepos", "followers", "createdAt", "bio"] }
+    times: ["created", "modified"], select: ["login", "avatarUrl", "htmlUrl", "type", "name", "email", "publicRepos", "followers", "createdAt", "bio"] }
 
   static { this.declareProp("created", { type: "date" }) }
   get created() { return this.getProp("created") }
@@ -468,9 +468,9 @@ export class IssueUser extends Thing {
   get login() { return this.getProp("login") }
   set login(value) { this.setProp("login", value) }
 
-  static { this.declareProp("number", { type: "number", storedAs: "id" }) }
-  get number() { return this.getProp("number") }
-  set number(value) { this.setProp("number", value) }
+  static { this.declareProp("idField", { type: "number", storedAs: "id" }) }
+  get idField() { return this.getProp("idField") }
+  set idField(value) { this.setProp("idField", value) }
 
   static { this.declareProp("nodeId", { type: "text" }) }
   get nodeId() { return this.getProp("nodeId") }
@@ -528,9 +528,9 @@ export class IssueUser extends Thing {
   get receivedEventsUrl() { return this.getProp("receivedEventsUrl") }
   set receivedEventsUrl(value) { this.setProp("receivedEventsUrl", value) }
 
-  static { this.declareProp("kind", { type: "text", storedAs: "type" }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  static { this.declareProp("type", { type: "text" }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 
   static { this.declareProp("userViewType", { type: "text" }) }
   get userViewType() { return this.getProp("userViewType") }
@@ -542,9 +542,9 @@ export class IssueUser extends Thing {
 }
 
 export class Label extends Thing {
-  static { this.declareProp("number", { type: "number", storedAs: "id" }) }
-  get number() { return this.getProp("number") }
-  set number(value) { this.setProp("number", value) }
+  static { this.declareProp("idField", { type: "number", storedAs: "id" }) }
+  get idField() { return this.getProp("idField") }
+  set idField(value) { this.setProp("idField", value) }
 
   static { this.declareProp("nodeId", { type: "text" }) }
   get nodeId() { return this.getProp("nodeId") }
@@ -638,9 +638,9 @@ export class Reaction extends Thing {
 }
 
 export class PerformedViaGithubApp extends Thing {
-  static { this.declareProp("number", { type: "number", storedAs: "id" }) }
-  get number() { return this.getProp("number") }
-  set number(value) { this.setProp("number", value) }
+  static { this.declareProp("idField", { type: "number", storedAs: "id" }) }
+  get idField() { return this.getProp("idField") }
+  set idField(value) { this.setProp("idField", value) }
 
   static { this.declareProp("clientId", { type: "text" }) }
   get clientId() { return this.getProp("clientId") }
@@ -696,9 +696,9 @@ export class Owner extends Thing {
   get login() { return this.getProp("login") }
   set login(value) { this.setProp("login", value) }
 
-  static { this.declareProp("number", { type: "number", storedAs: "id" }) }
-  get number() { return this.getProp("number") }
-  set number(value) { this.setProp("number", value) }
+  static { this.declareProp("idField", { type: "number", storedAs: "id" }) }
+  get idField() { return this.getProp("idField") }
+  set idField(value) { this.setProp("idField", value) }
 
   static { this.declareProp("nodeId", { type: "text" }) }
   get nodeId() { return this.getProp("nodeId") }
@@ -756,9 +756,9 @@ export class Owner extends Thing {
   get receivedEventsUrl() { return this.getProp("receivedEventsUrl") }
   set receivedEventsUrl(value) { this.setProp("receivedEventsUrl", value) }
 
-  static { this.declareProp("kind", { type: "text", storedAs: "type" }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  static { this.declareProp("type", { type: "text" }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 
   static { this.declareProp("userViewType", { type: "text" }) }
   get userViewType() { return this.getProp("userViewType") }
@@ -1209,9 +1209,9 @@ export class Assignee extends Thing {
   get login() { return this.getProp("login") }
   set login(value) { this.setProp("login", value) }
 
-  static { this.declareProp("number", { type: "number", storedAs: "id" }) }
-  get number() { return this.getProp("number") }
-  set number(value) { this.setProp("number", value) }
+  static { this.declareProp("idField", { type: "number", storedAs: "id" }) }
+  get idField() { return this.getProp("idField") }
+  set idField(value) { this.setProp("idField", value) }
 
   static { this.declareProp("nodeId", { type: "text" }) }
   get nodeId() { return this.getProp("nodeId") }
@@ -1269,9 +1269,9 @@ export class Assignee extends Thing {
   get receivedEventsUrl() { return this.getProp("receivedEventsUrl") }
   set receivedEventsUrl(value) { this.setProp("receivedEventsUrl", value) }
 
-  static { this.declareProp("kind", { type: "text", storedAs: "type" }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  static { this.declareProp("type", { type: "text" }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 
   static { this.declareProp("userViewType", { type: "text" }) }
   get userViewType() { return this.getProp("userViewType") }
@@ -1467,17 +1467,27 @@ core.describeAction(GithubPage, "tryWords", { title: "Try Words", undoneAs: "Try
 
 // -----------
 export class Book extends Thing {
-  static { this.declareProp("authors", { itemType: "Author", storedAs: "author_key", init: () => new List({ instanceType: "Author" }) }) }
-  get authors() { return core.linked(this, "authors", Author) }
-  set authors(value) { this.setProp("authors", value) }
+  static { this.declareProp("authorKeys", { itemType: "text", storedAs: "author_key", init: () => new List({ instanceType: "text" }) }) }
+  get authorKeys() { return this.getProp("authorKeys") }
+  set authorKeys(value) { this.setProp("authorKeys", value) }
+
+  static { this.declareProp("authors", { readsFrom: ["@spell/examples/PublicServers#open_library"] }) }
+  get authors() { return core.waitedValue(this, "authors", async () => {
+    return await core.savedThingsWithIds(Author, this.authorKeys)
+  }, () => [this.authorKeys]) }
 
   static { this.declareProp("authorName", { itemType: "text", init: () => new List({ instanceType: "text" }) }) }
   get authorName() { return this.getProp("authorName") }
   set authorName(value) { this.setProp("authorName", value) }
 
-  static { this.declareProp("coverEdition", { type: "Edition", storedAs: "cover_edition_key", link: true }) }
-  get coverEdition() { return core.linked(this, "coverEdition", Edition) }
-  set coverEdition(value) { this.setProp("coverEdition", value) }
+  static { this.declareProp("coverEditionKey", { type: "text" }) }
+  get coverEditionKey() { return this.getProp("coverEditionKey") }
+  set coverEditionKey(value) { this.setProp("coverEditionKey", value) }
+
+  static { this.declareProp("coverEdition", { readsFrom: ["@spell/examples/PublicServers#open_library"] }) }
+  get coverEdition() { return core.waitedValue(this, "coverEdition", async () => {
+    return await core.savedThingWithId(Edition, this.coverEditionKey)
+  }, () => [this.coverEditionKey]) }
 
   static { this.declareProp("coverHeight", { type: "number" }) }
   get coverHeight() { return this.getProp("coverHeight") }
@@ -1635,7 +1645,7 @@ export class Book extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#open_library",
     collection: "books",
-    times: ["created", "modified"], select: ["authors", "authorName", "coverI", "editionCount", "firstPublishYear", "language", "editions", "title"] }
+    times: ["created", "modified"], select: ["authorKeys", "authorName", "coverEditionKey", "coverI", "editionCount", "firstPublishYear", "language", "editions", "title"] }
 
   static { this.declareProp("created", { type: "date" }) }
   get created() { return this.getProp("created") }
@@ -1653,9 +1663,9 @@ export class Author extends Thing {
   get links() { return this.getProp("links") }
   set links(value) { this.setProp("links", value) }
 
-  static { this.declareProp("kind", { type: "Kind", storedAs: "type" }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  static { this.declareProp("type", { type: "Type" }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 
   static { this.declareProp("key", { type: "text" }) }
   get key() { return this.getProp("key") }
@@ -1730,7 +1740,7 @@ export class Author extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#open_library",
     collection: "authors",
-    times: ["modified"], select: ["kind", "name", "birthDate", "bio", "title"] }
+    times: ["modified"], select: ["type", "name", "birthDate", "bio", "title"] }
 
   static { this.declareProp("modified", { type: "date" }) }
   get modified() { return this.getProp("modified") }
@@ -1738,9 +1748,9 @@ export class Author extends Thing {
 }
 
 export class Edition extends Thing {
-  static { this.declareProp("kind", { type: "Kind", storedAs: "type" }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  static { this.declareProp("type", { type: "Type" }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 
   static { this.declareProp("title", { type: "text" }) }
   get title() { return this.getProp("title") }
@@ -1822,7 +1832,7 @@ export class Edition extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#open_library",
     collection: "editions",
-    times: ["modified"], select: ["kind", "title", "authors", "publishDate", "publishers"] }
+    times: ["modified"], select: ["type", "title", "authors", "publishDate", "publishers"] }
 
   static { this.declareProp("modified", { type: "date" }) }
   get modified() { return this.getProp("modified") }
@@ -1838,12 +1848,12 @@ export class Link extends Thing {
   get url() { return this.getProp("url") }
   set url(value) { this.setProp("url", value) }
 
-  static { this.declareProp("kind", { type: "Kind", storedAs: "type" }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  static { this.declareProp("type", { type: "Type" }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 }
 
-export class Kind extends Thing {
+export class Type extends Thing {
   static { this.declareProp("key", { type: "text" }) }
   get key() { return this.getProp("key") }
   set key(value) { this.setProp("key", value) }
@@ -1916,9 +1926,9 @@ export class RemoteId extends Thing {
 }
 
 export class Created extends Thing {
-  static { this.declareProp("kind", { type: "text", storedAs: "type" }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  static { this.declareProp("type", { type: "text" }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 
   static { this.declareProp("value", { type: "date" }) }
   get value() { return this.getProp("value") }
@@ -1926,9 +1936,9 @@ export class Created extends Thing {
 }
 
 export class LastModified extends Thing {
-  static { this.declareProp("kind", { type: "text", storedAs: "type" }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  static { this.declareProp("type", { type: "text" }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 
   static { this.declareProp("value", { type: "date" }) }
   get value() { return this.getProp("value") }
@@ -1942,9 +1952,9 @@ export class EditionAuthor extends Thing {
 }
 
 export class Note extends Thing {
-  static { this.declareProp("kind", { type: "text", storedAs: "type" }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  static { this.declareProp("type", { type: "text" }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 
   static { this.declareProp("value", { type: "text" }) }
   get value() { return this.getProp("value") }

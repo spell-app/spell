@@ -1986,6 +1986,7 @@
             "receiver_of",
             "new_after_type",
             "each_persons_own",
+            "operation_with",
             "site_dialog",
             "site_sidebar"
           ],
@@ -2017,6 +2018,9 @@
             },
             {
               "syntax": "personal"
+            },
+            {
+              "syntax": "con"
             },
             {
               "syntax": "(diálogo|dialogo|modal)"
@@ -7896,7 +7900,7 @@
           "ruleNames": ["property_value_getter"],
           "internal": false,
           "file": "src/spell/rules/classes/PropertyValueGetter.ts",
-          "line": 55,
+          "line": 61,
           "purpose": "`the value of a card is:` -- defines a property getter whose body is an inline EXPRESSION or nested block (`{expression_body}?`), with `its`/`it` mapped to `this` inside.",
           "syntaxes": [
             {
@@ -9042,8 +9046,18 @@
           "ruleNames": [],
           "internal": true,
           "file": "src/spell/rules/places/PlaceDetail.ts",
-          "line": 158,
+          "line": 162,
           "purpose": "A line under a place, saying something about it: the base of each one (epic `data` P11).",
+          "syntaxes": [],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "PlaceDuration",
+          "ruleNames": [],
+          "internal": true,
+          "file": "src/spell/rules/places/PlaceDuration.ts",
+          "line": 15,
+          "purpose": "The base of every place line that says HOW LONG, in seconds: `check it every 5 minutes` (`CheckedEvery`), `hold what it read for 5 minutes after nothing uses it` (`HeldFor`), `it is fresh for 30 seconds` (`FreshFor`).",
           "syntaxes": [],
           "aliases": ["statement"]
         },
@@ -9110,13 +9124,13 @@
               "example": "una tarea es una cosa\ntrabajo es un servidor web en \"https://jobs.test\":\n\t- para completar una tarea está en \"/tareas/{id}/completar\"\nuna tarea:\n\t- se guarda en trabajo\npara terminar\n\tcompletar tarea 7151",
               "outputs": {
                 "js": {
-                  "code": "export class Tarea extends Thing {\n  completar() {\n    return core.steps(this, function* completar() {\n      return yield core.callPlace(\"trabajo\", \"completar\", this)\n    })\n  }\n\n  static savedIn = {\n    place: \"trabajo\",\n    collection: \"tareas\",\n    times: [\"created\", \"modified\"]\n  }\n\n  static { this.declareProp(\"creado\", { type: \"date\", storedAs: \"created\" }) }\n  get creado() { return this.getProp(\"creado\") }\n  set creado(value) { this.setProp(\"creado\", value) }\n\n  static { this.declareProp(\"modificado\", { type: \"date\", storedAs: \"modified\" }) }\n  get modificado() { return this.getProp(\"modificado\") }\n  set modificado(value) { this.setProp(\"modificado\", value) }\n}\ncore.describeAction(Tarea, \"completar\", { title: \"Completar Tarea\", callsServer: true, cantBeUndone: \"keeps history\" })\nexport class Trabajo extends Place {}\nexport const trabajo = core.place(new Trabajo(), {\n  name: \"trabajo\",\n  kind: \"web server\",\n  at: \"https://jobs.test\",\n  operations: { completar: \"/tareas/{id}/completar\" },\n  unclearNumbers: \",\"\n})\nexport function terminar() {\n  return core.asAction({ undoneAs: \"Terminar\" }, function* () {\n    return yield (yield core.savedThingOrMissing(Tarea, 7151)).completar()\n  })\n}"
+                  "code": "export class Tarea extends Thing {\n  completar(props = {}) {\n    return core.steps(this, function* completar() {\n      return yield core.callPlace(\n        \"trabajo\",\n        \"completar\",\n        this,\n        props\n      )\n    })\n  }\n\n  static savedIn = {\n    place: \"trabajo\",\n    collection: \"tareas\",\n    times: [\"created\", \"modified\"]\n  }\n\n  static { this.declareProp(\"creado\", { type: \"date\", storedAs: \"created\" }) }\n  get creado() { return this.getProp(\"creado\") }\n  set creado(value) { this.setProp(\"creado\", value) }\n\n  static { this.declareProp(\"modificado\", { type: \"date\", storedAs: \"modified\" }) }\n  get modificado() { return this.getProp(\"modificado\") }\n  set modificado(value) { this.setProp(\"modificado\", value) }\n}\ncore.describeAction(Tarea, \"completar\", { title: \"Completar Tarea\", callsServer: true, cantBeUndone: \"keeps history\" })\nexport class Trabajo extends Place {}\nexport const trabajo = core.place(new Trabajo(), {\n  name: \"trabajo\",\n  kind: \"web server\",\n  at: \"https://jobs.test\",\n  operations: { completar: \"/tareas/{id}/completar\" },\n  unclearNumbers: \",\"\n})\nexport function terminar() {\n  return core.asAction({ undoneAs: \"Terminar\" }, function* () {\n    return yield (yield core.savedThingOrMissing(Tarea, 7151)).completar()\n  })\n}"
                 },
                 "ts": {
-                  "code": "export class Tarea extends Thing {\n  completar() {\n    return core.steps(this, function* completar() {\n      return yield* core.waitFor(core.callPlace(\"trabajo\", \"completar\", this))\n    })\n  }\n\n  static savedIn = {\n    place: \"trabajo\",\n    collection: \"tareas\",\n    times: [\"created\", \"modified\"]\n  }\n\n  @prop({ type: \"date\", storedAs: \"created\" })\n  accessor creado!: any\n\n  @prop({ type: \"date\", storedAs: \"modified\" })\n  accessor modificado!: any\n}\ncore.describeAction(Tarea, \"completar\", { title: \"Completar Tarea\", callsServer: true, cantBeUndone: \"keeps history\" })\nexport class Trabajo extends Place {}\nexport const trabajo = core.place(new Trabajo(), {\n  name: \"trabajo\",\n  kind: \"web server\",\n  at: \"https://jobs.test\",\n  operations: { completar: \"/tareas/{id}/completar\" },\n  unclearNumbers: \",\"\n})\nexport function terminar() {\n  return core.asAction({ undoneAs: \"Terminar\" }, function* () {\n    return yield* core.waitFor((yield* core.waitFor(core.savedThingOrMissing(Tarea, 7151))).completar())\n  })\n}"
+                  "code": "export class Tarea extends Thing {\n  completar(props: Object = {}) {\n    return core.steps(this, function* completar() {\n      return yield* core.waitFor(core.callPlace(\"trabajo\", \"completar\", this, props))\n    })\n  }\n\n  static savedIn = {\n    place: \"trabajo\",\n    collection: \"tareas\",\n    times: [\"created\", \"modified\"]\n  }\n\n  @prop({ type: \"date\", storedAs: \"created\" })\n  accessor creado!: any\n\n  @prop({ type: \"date\", storedAs: \"modified\" })\n  accessor modificado!: any\n}\ncore.describeAction(Tarea, \"completar\", { title: \"Completar Tarea\", callsServer: true, cantBeUndone: \"keeps history\" })\nexport class Trabajo extends Place {}\nexport const trabajo = core.place(new Trabajo(), {\n  name: \"trabajo\",\n  kind: \"web server\",\n  at: \"https://jobs.test\",\n  operations: { completar: \"/tareas/{id}/completar\" },\n  unclearNumbers: \",\"\n})\nexport function terminar() {\n  return core.asAction({ undoneAs: \"Terminar\" }, function* () {\n    return yield* core.waitFor((yield* core.waitFor(core.savedThingOrMissing(Tarea, 7151))).completar())\n  })\n}"
                 },
                 "py": {
-                  "code": "class Tarea(Thing):\n    async def completar(self) -> Any:\n        return await core.call_place(\"trabajo\", \"completar\", self)\n\n    saved_in = {\"place\": \"trabajo\", \"collection\": \"tareas\", \"times\": [\"created\", \"modified\"]}\n\n    creado = prop(type=\"date\", stored_as=\"created\")\n\n    modificado = prop(type=\"date\", stored_as=\"modified\")\n\ncore.describe_action(Tarea, \"completar\", {\"title\": \"Completar Tarea\", \"calls_server\": True, \"cant_be_undone\": \"keeps history\"})\n\nclass Trabajo(Place):\n    pass\n\ntrabajo = core.place(\n    Trabajo(),\n    {\n        \"name\": \"trabajo\",\n        \"kind\": \"web server\",\n        \"at\": \"https://jobs.test\",\n        \"operations\": {\"completar\": \"/tareas/{id}/completar\"},\n        \"unclear_numbers\": \",\",\n    },\n)\n\n@core.as_action({\"undone_as\": \"Terminar\"})\nasync def terminar() -> Any:\n    return await (await core.saved_thing_or_missing(Tarea, 7151)).completar()"
+                  "code": "class Tarea(Thing):\n    async def completar(self, props: Any = {}) -> Any:\n        return await core.call_place(\"trabajo\", \"completar\", self, props)\n\n    saved_in = {\"place\": \"trabajo\", \"collection\": \"tareas\", \"times\": [\"created\", \"modified\"]}\n\n    creado = prop(type=\"date\", stored_as=\"created\")\n\n    modificado = prop(type=\"date\", stored_as=\"modified\")\n\ncore.describe_action(Tarea, \"completar\", {\"title\": \"Completar Tarea\", \"calls_server\": True, \"cant_be_undone\": \"keeps history\"})\n\nclass Trabajo(Place):\n    pass\n\ntrabajo = core.place(\n    Trabajo(),\n    {\n        \"name\": \"trabajo\",\n        \"kind\": \"web server\",\n        \"at\": \"https://jobs.test\",\n        \"operations\": {\"completar\": \"/tareas/{id}/completar\"},\n        \"unclear_numbers\": \",\",\n    },\n)\n\n@core.as_action({\"undone_as\": \"Terminar\"})\nasync def terminar() -> Any:\n    return await (await core.saved_thing_or_missing(Tarea, 7151)).completar()"
                 }
               }
             }
@@ -9147,6 +9161,20 @@
           "syntaxes": [
             {
               "syntax": "(el|la) {type:known_type} cuyo identificador es {id:expression}"
+            }
+          ],
+          "aliases": ["expression"]
+        },
+        {
+          "className": "ThingsWithIds",
+          "ruleNames": ["things_with_ids"],
+          "internal": false,
+          "file": "src/spell/rules/places/ThingsWithIds.ts",
+          "line": 13,
+          "purpose": "The things of a saved type with these ids, the plural of `thing_with_id` (epic `data` P54, Owen's words).",
+          "syntaxes": [
+            {
+              "syntax": "(los|las) {type:plural_type} cuyos identificadores son {ids:expression}"
             }
           ],
           "aliases": ["expression"]
@@ -9757,16 +9785,68 @@
           "aliases": ["statement"]
         },
         {
+          "className": "HeldFor",
+          "ruleNames": ["held_for"],
+          "internal": false,
+          "file": "src/spell/rules/places/HeldFor.ts",
+          "line": 15,
+          "purpose": "How long a place holds what it read in memory, once nothing reads or draws it (epic `data` P59, Q120).",
+          "syntaxes": [
+            {
+              "syntax": "{type:subject_implied} conserva lo que leyó durante {interval:measure_literal} después de que nada lo use",
+              "example": "guerra de las galaxias es un servidor web en \"https://swapi.py4e.com/api\"\n\t- conserva lo que leyó durante 5 minutos después de que nada lo use",
+              "outputs": {
+                "js": {
+                  "code": "export class GuerraDeLasGalaxias extends Place {}\nexport const guerraDeLasGalaxias = core.place(new GuerraDeLasGalaxias(), {\n  name: \"guerra_de_las_galaxias\",\n  kind: \"web server\",\n  at: \"https://swapi.py4e.com/api\",\n  holdFor: 300,\n  unclearNumbers: \",\"\n})"
+                },
+                "ts": {
+                  "code": "export class GuerraDeLasGalaxias extends Place {}\nexport const guerraDeLasGalaxias = core.place(new GuerraDeLasGalaxias(), {\n  name: \"guerra_de_las_galaxias\",\n  kind: \"web server\",\n  at: \"https://swapi.py4e.com/api\",\n  holdFor: 300,\n  unclearNumbers: \",\"\n})"
+                },
+                "py": {
+                  "code": "class GuerraDeLasGalaxias(Place):\n    pass\n\nguerra_de_las_galaxias = core.place(\n    GuerraDeLasGalaxias(),\n    {\n        \"name\": \"guerra_de_las_galaxias\",\n        \"kind\": \"web server\",\n        \"at\": \"https://swapi.py4e.com/api\",\n        \"hold_for\": 300,\n        \"unclear_numbers\": \",\",\n    },\n)"
+                }
+              }
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "FreshFor",
+          "ruleNames": ["fresh_for"],
+          "internal": false,
+          "file": "src/spell/rules/places/FreshFor.ts",
+          "line": 15,
+          "purpose": "For how long what a place read is used as it is, with no request, when something reads it again (epic `data` P59, Q125).",
+          "syntaxes": [
+            {
+              "syntax": "{type:subject_implied} está al día durante {interval:measure_literal}",
+              "example": "guerra de las galaxias es un servidor web en \"https://swapi.py4e.com/api\"\n\t- está al día durante 30 segundos",
+              "outputs": {
+                "js": {
+                  "code": "export class GuerraDeLasGalaxias extends Place {}\nexport const guerraDeLasGalaxias = core.place(new GuerraDeLasGalaxias(), {\n  name: \"guerra_de_las_galaxias\",\n  kind: \"web server\",\n  at: \"https://swapi.py4e.com/api\",\n  freshFor: 30,\n  unclearNumbers: \",\"\n})"
+                },
+                "ts": {
+                  "code": "export class GuerraDeLasGalaxias extends Place {}\nexport const guerraDeLasGalaxias = core.place(new GuerraDeLasGalaxias(), {\n  name: \"guerra_de_las_galaxias\",\n  kind: \"web server\",\n  at: \"https://swapi.py4e.com/api\",\n  freshFor: 30,\n  unclearNumbers: \",\"\n})"
+                },
+                "py": {
+                  "code": "class GuerraDeLasGalaxias(Place):\n    pass\n\nguerra_de_las_galaxias = core.place(\n    GuerraDeLasGalaxias(),\n    {\n        \"name\": \"guerra_de_las_galaxias\",\n        \"kind\": \"web server\",\n        \"at\": \"https://swapi.py4e.com/api\",\n        \"fresh_for\": 30,\n        \"unclear_numbers\": \",\",\n    },\n)"
+                }
+              }
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
           "className": "KeptOnDevice",
           "ruleNames": ["kept_on_device"],
           "internal": false,
           "file": "src/spell/rules/places/KeptOnDevice.ts",
-          "line": 18,
-          "purpose": "Keep a copy of what a place reads on this device (epic `data` P36).",
+          "line": 23,
+          "purpose": "Keep a copy of what a place reads on each device that reads it (epic `data` P36).",
           "syntaxes": [
             {
-              "syntax": "guarda una copia en este dispositivo (, hasta {size:number} {unit:size_unit})?",
-              "example": "guerra de las galaxias es un servidor web en \"https://swapi.py4e.com/api\"\n\t- guarda una copia en este dispositivo, hasta 20 MB",
+              "syntax": "guarda una copia en cada dispositivo (, hasta {size:number} {unit:size_unit})?",
+              "example": "guerra de las galaxias es un servidor web en \"https://swapi.py4e.com/api\"\n\t- guarda una copia en cada dispositivo, hasta 20 MB",
               "outputs": {
                 "js": {
                   "code": "export class GuerraDeLasGalaxias extends Place {}\nexport const guerraDeLasGalaxias = core.place(new GuerraDeLasGalaxias(), {\n  name: \"guerra_de_las_galaxias\",\n  kind: \"web server\",\n  at: \"https://swapi.py4e.com/api\",\n  keptOnDevice: 20000000,\n  unclearNumbers: \",\"\n})"
@@ -9778,6 +9858,9 @@
                   "code": "class GuerraDeLasGalaxias(Place):\n    pass\n\nguerra_de_las_galaxias = core.place(\n    GuerraDeLasGalaxias(),\n    {\n        \"name\": \"guerra_de_las_galaxias\",\n        \"kind\": \"web server\",\n        \"at\": \"https://swapi.py4e.com/api\",\n        \"kept_on_device\": 20000000,\n        \"unclear_numbers\": \",\",\n    },\n)"
                 }
               }
+            },
+            {
+              "syntax": "guarda una copia en este dispositivo (, hasta {size:number} {unit:size_unit})?"
             }
           ],
           "aliases": ["statement"]
@@ -10492,13 +10575,13 @@
               "example": "una tarea es una cosa\ntrabajo es un servidor web en \"https://jobs.test\":\n\t- para completar una tarea está en \"/tareas/{id}/completar\"\nuna tarea:\n\t- se guarda en trabajo\npara completar una tarea\n\timprimir \"antes\"\n\tllamar a trabajo",
               "outputs": {
                 "js": {
-                  "code": "export class Tarea extends Thing {\n  completar() {\n    return core.steps(this, function* completar() {\n      return yield core.callPlace(\"trabajo\", \"completar\", this)\n    })\n  }\n\n  aroundCompletar(serverCall) {\n    return core.steps(this, function* aroundCompletar() {\n      core.console.log(\"antes\")\n      yield serverCall()\n    })\n  }\n\n  static savedIn = {\n    place: \"trabajo\",\n    collection: \"tareas\",\n    times: [\"created\", \"modified\"]\n  }\n\n  static { this.declareProp(\"creado\", { type: \"date\", storedAs: \"created\" }) }\n  get creado() { return this.getProp(\"creado\") }\n  set creado(value) { this.setProp(\"creado\", value) }\n\n  static { this.declareProp(\"modificado\", { type: \"date\", storedAs: \"modified\" }) }\n  get modificado() { return this.getProp(\"modificado\") }\n  set modificado(value) { this.setProp(\"modificado\", value) }\n}\ncore.describeAction(Tarea, \"completar\", { title: \"Completar Tarea\", callsServer: true, cantBeUndone: \"keeps history\" })\ncore.addActionHook(Tarea, \"completar\", { moment: \"around\", hook: \"aroundCompletar\", level: \"app\" })\nexport class Trabajo extends Place {}\nexport const trabajo = core.place(new Trabajo(), {\n  name: \"trabajo\",\n  kind: \"web server\",\n  at: \"https://jobs.test\",\n  operations: { completar: \"/tareas/{id}/completar\" },\n  unclearNumbers: \",\"\n})"
+                  "code": "export class Tarea extends Thing {\n  completar(props = {}) {\n    return core.steps(this, function* completar() {\n      return yield core.callPlace(\n        \"trabajo\",\n        \"completar\",\n        this,\n        props\n      )\n    })\n  }\n\n  aroundCompletar(serverCall) {\n    return core.steps(this, function* aroundCompletar() {\n      core.console.log(\"antes\")\n      yield serverCall()\n    })\n  }\n\n  static savedIn = {\n    place: \"trabajo\",\n    collection: \"tareas\",\n    times: [\"created\", \"modified\"]\n  }\n\n  static { this.declareProp(\"creado\", { type: \"date\", storedAs: \"created\" }) }\n  get creado() { return this.getProp(\"creado\") }\n  set creado(value) { this.setProp(\"creado\", value) }\n\n  static { this.declareProp(\"modificado\", { type: \"date\", storedAs: \"modified\" }) }\n  get modificado() { return this.getProp(\"modificado\") }\n  set modificado(value) { this.setProp(\"modificado\", value) }\n}\ncore.describeAction(Tarea, \"completar\", { title: \"Completar Tarea\", callsServer: true, cantBeUndone: \"keeps history\" })\ncore.addActionHook(Tarea, \"completar\", { moment: \"around\", hook: \"aroundCompletar\", level: \"app\" })\nexport class Trabajo extends Place {}\nexport const trabajo = core.place(new Trabajo(), {\n  name: \"trabajo\",\n  kind: \"web server\",\n  at: \"https://jobs.test\",\n  operations: { completar: \"/tareas/{id}/completar\" },\n  unclearNumbers: \",\"\n})"
                 },
                 "ts": {
-                  "code": "export class Tarea extends Thing {\n  completar() {\n    return core.steps(this, function* completar() {\n      return yield* core.waitFor(core.callPlace(\"trabajo\", \"completar\", this))\n    })\n  }\n\n  aroundCompletar(serverCall: any ): PromiseLike<void> {\n    return core.steps(this, function* aroundCompletar() {\n      core.console.log(\"antes\")\n      yield* core.waitFor(serverCall())\n    })\n  }\n\n  static savedIn = {\n    place: \"trabajo\",\n    collection: \"tareas\",\n    times: [\"created\", \"modified\"]\n  }\n\n  @prop({ type: \"date\", storedAs: \"created\" })\n  accessor creado!: any\n\n  @prop({ type: \"date\", storedAs: \"modified\" })\n  accessor modificado!: any\n}\ncore.describeAction(Tarea, \"completar\", { title: \"Completar Tarea\", callsServer: true, cantBeUndone: \"keeps history\" })\ncore.addActionHook(Tarea, \"completar\", { moment: \"around\", hook: \"aroundCompletar\", level: \"app\" })\nexport class Trabajo extends Place {}\nexport const trabajo = core.place(new Trabajo(), {\n  name: \"trabajo\",\n  kind: \"web server\",\n  at: \"https://jobs.test\",\n  operations: { completar: \"/tareas/{id}/completar\" },\n  unclearNumbers: \",\"\n})"
+                  "code": "export class Tarea extends Thing {\n  completar(props: Object = {}) {\n    return core.steps(this, function* completar() {\n      return yield* core.waitFor(core.callPlace(\"trabajo\", \"completar\", this, props))\n    })\n  }\n\n  aroundCompletar(serverCall: any ): PromiseLike<void> {\n    return core.steps(this, function* aroundCompletar() {\n      core.console.log(\"antes\")\n      yield* core.waitFor(serverCall())\n    })\n  }\n\n  static savedIn = {\n    place: \"trabajo\",\n    collection: \"tareas\",\n    times: [\"created\", \"modified\"]\n  }\n\n  @prop({ type: \"date\", storedAs: \"created\" })\n  accessor creado!: any\n\n  @prop({ type: \"date\", storedAs: \"modified\" })\n  accessor modificado!: any\n}\ncore.describeAction(Tarea, \"completar\", { title: \"Completar Tarea\", callsServer: true, cantBeUndone: \"keeps history\" })\ncore.addActionHook(Tarea, \"completar\", { moment: \"around\", hook: \"aroundCompletar\", level: \"app\" })\nexport class Trabajo extends Place {}\nexport const trabajo = core.place(new Trabajo(), {\n  name: \"trabajo\",\n  kind: \"web server\",\n  at: \"https://jobs.test\",\n  operations: { completar: \"/tareas/{id}/completar\" },\n  unclearNumbers: \",\"\n})"
                 },
                 "py": {
-                  "code": "class Tarea(Thing):\n    async def completar(self) -> Any:\n        return await core.call_place(\"trabajo\", \"completar\", self)\n\n    async def around_completar(self, server_call: Any) -> None:\n        print(\"antes\")\n        server_call()\n\n    saved_in = {\"place\": \"trabajo\", \"collection\": \"tareas\", \"times\": [\"created\", \"modified\"]}\n\n    creado = prop(type=\"date\", stored_as=\"created\")\n\n    modificado = prop(type=\"date\", stored_as=\"modified\")\n\ncore.describe_action(Tarea, \"completar\", {\"title\": \"Completar Tarea\", \"calls_server\": True, \"cant_be_undone\": \"keeps history\"})\ncore.add_action_hook(Tarea, \"completar\", {\"moment\": \"around\", \"hook\": \"around_completar\", \"level\": \"app\"})\n\nclass Trabajo(Place):\n    pass\n\ntrabajo = core.place(\n    Trabajo(),\n    {\n        \"name\": \"trabajo\",\n        \"kind\": \"web server\",\n        \"at\": \"https://jobs.test\",\n        \"operations\": {\"completar\": \"/tareas/{id}/completar\"},\n        \"unclear_numbers\": \",\",\n    },\n)"
+                  "code": "class Tarea(Thing):\n    async def completar(self, props: Any = {}) -> Any:\n        return await core.call_place(\"trabajo\", \"completar\", self, props)\n\n    async def around_completar(self, server_call: Any) -> None:\n        print(\"antes\")\n        server_call()\n\n    saved_in = {\"place\": \"trabajo\", \"collection\": \"tareas\", \"times\": [\"created\", \"modified\"]}\n\n    creado = prop(type=\"date\", stored_as=\"created\")\n\n    modificado = prop(type=\"date\", stored_as=\"modified\")\n\ncore.describe_action(Tarea, \"completar\", {\"title\": \"Completar Tarea\", \"calls_server\": True, \"cant_be_undone\": \"keeps history\"})\ncore.add_action_hook(Tarea, \"completar\", {\"moment\": \"around\", \"hook\": \"around_completar\", \"level\": \"app\"})\n\nclass Trabajo(Place):\n    pass\n\ntrabajo = core.place(\n    Trabajo(),\n    {\n        \"name\": \"trabajo\",\n        \"kind\": \"web server\",\n        \"at\": \"https://jobs.test\",\n        \"operations\": {\"completar\": \"/tareas/{id}/completar\"},\n        \"unclear_numbers\": \",\",\n    },\n)"
                 }
               }
             }
@@ -10750,7 +10833,7 @@
           "ruleNames": ["checked_every"],
           "internal": false,
           "file": "src/spell/rules/places/CheckedEvery.ts",
-          "line": 18,
+          "line": 17,
           "purpose": "How often to ask a place that can't announce what changed.",
           "syntaxes": [
             {
@@ -10973,7 +11056,21 @@
           "purpose": "An action that happens at a place, by its own address (epic `data` Q14, Q17's C).",
           "syntaxes": [
             {
-              "syntax": "para {signature:method_signature} está en {path:text}"
+              "syntax": "para {signature:method_signature} está en {path:text} {nested_statements}?"
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "OperationInput",
+          "ruleNames": ["operation_input"],
+          "internal": false,
+          "file": "src/spell/rules/places/OperationInput.ts",
+          "line": 23,
+          "purpose": "One input a server's action takes, on a line under the action (epic `data` I113, Owen's pick).",
+          "syntaxes": [
+            {
+              "syntax": "su {input:quoted_member} (es|son) {specifier:outline_specifier}"
             }
           ],
           "aliases": ["statement"]

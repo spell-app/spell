@@ -140,7 +140,7 @@
 |   | its «"received events url"» is **text**
 |   |   ⟦-- an address⟧
 |   [property define_property_has L1]
-|   | its «"kind"» is **text**, stored as «"type"»
+|   | its «"type"» is **text**
 |   [property define_property_has L1]
 |   | its «"user view type"» is **text**
 |   [property define_property_has L1]
@@ -154,7 +154,7 @@
 |   [property define_property_has L1]
 |   | its «"login"» is **text**
 |   [property define_property_has L1]
-|   | its «"number"» is a **number**, stored as «"id"»
+|   | its «"id"» is a **number**
 |   [property define_property_has L1]
 |   | its «"node id"» is **text**
 |   [property define_property_has L1]
@@ -196,7 +196,7 @@
 |   | its «"received events url"» is **text**
 |   |   ⟦-- an address⟧
 |   [property define_property_has L1]
-|   | its «"kind"» is **text**, stored as «"type"»
+|   | its «"type"» is **text**
 |   [property define_property_has L1]
 |   | its «"user view type"» is **text**
 |   [property define_property_has L1]
@@ -234,7 +234,7 @@
 |   [property define_property_has L1]
 |   | its «"login"» is **text**
 |   [property define_property_has L1]
-|   | its «"number"» is a **number**, stored as «"id"»
+|   | its «"id"» is a **number**
 |   [property define_property_has L1]
 |   | its «"node id"» is **text**
 |   [property define_property_has L1]
@@ -276,7 +276,7 @@
 |   | its «"received events url"» is **text**
 |   |   ⟦-- an address⟧
 |   [property define_property_has L1]
-|   | its «"kind"» is **text**, stored as «"type"»
+|   | its «"type"» is **text**
 |   [property define_property_has L1]
 |   | its «"user view type"» is **text**
 |   [property define_property_has L1]
@@ -285,7 +285,7 @@
 [thing create_type L0]
 | a «"label"» is a **thing**
 |   [property define_property_has L1]
-|   | its «"number"» is a **number**, stored as «"id"»
+|   | its «"id"» is a **number**
 |   [property define_property_has L1]
 |   | its «"node id"» is **text**
 |   [property define_property_has L1]
@@ -343,7 +343,7 @@
 [thing create_type L0]
 | a «"performed via github app"» is a **thing**
 |   [property define_property_has L1]
-|   | its «"number"» is a **number**, stored as «"id"»
+|   | its «"id"» is a **number**
 |   [property define_property_has L1]
 |   | its «"client id"» is **text**
 |   [property define_property_has L1]
@@ -376,7 +376,7 @@
 |   [property define_property_has L1]
 |   | its «"login"» is **text**
 |   [property define_property_has L1]
-|   | its «"number"» is a **number**, stored as «"id"»
+|   | its «"id"» is a **number**
 |   [property define_property_has L1]
 |   | its «"node id"» is **text**
 |   [property define_property_has L1]
@@ -418,7 +418,7 @@
 |   | its «"received events url"» is **text**
 |   |   ⟦-- an address⟧
 |   [property define_property_has L1]
-|   | its «"kind"» is **text**, stored as «"type"»
+|   | its «"type"» is **text**
 |   [property define_property_has L1]
 |   | its «"user view type"» is **text**
 |   [property define_property_has L1]
@@ -681,7 +681,7 @@
 |   [property define_property_has L1]
 |   | its «"login"» is **text**
 |   [property define_property_has L1]
-|   | its «"number"» is a **number**, stored as «"id"»
+|   | its «"id"» is a **number**
 |   [property define_property_has L1]
 |   | its «"node id"» is **text**
 |   [property define_property_has L1]
@@ -723,7 +723,7 @@
 |   | its «"received events url"» is **text**
 |   |   ⟦-- an address⟧
 |   [property define_property_has L1]
-|   | its «"kind"» is **text**, stored as «"type"»
+|   | its «"type"» is **text**
 |   [property define_property_has L1]
 |   | its «"user view type"» is **text**
 |   [property define_property_has L1]
@@ -849,7 +849,7 @@
 |   |           <⟨header⟩>
 |   |             {its **login**} <link link={its **html url**} target=_"_blank"_ aria-label=_"On GitHub"_><icon name=_"github"_ /></link>
 |   |           </⟨header⟩>
-|   |           <⟨meta⟩>{its **kind**}</⟨meta⟩>    code({its kind})
+|   |           <⟨meta⟩>{its **type**}</⟨meta⟩>    code({its type})
 |   |         </⟨stack⟩>
 |   |       </⟨stack⟩>
 |   |     </⟨content⟩>
@@ -867,7 +867,7 @@
 |   |     <⟨stack⟩ direction=«"horizontal"» wrap align=«"start"» spacing=«"md"»>
 |   |       <⟨image⟩ src={its **avatar url**} alt=«""» size=«"small"» appearance=«"rounded"» />    code({its avatar url})
 |   |       <⟨stack⟩ spacing=«"sm"»>
-|   |         <⟨text⟩ color=«"grey"»>{its **login**} · {its **kind**}</⟨text⟩>    code({its login}) code({its kind})
+|   |         <⟨text⟩ color=«"grey"»>{its **login**} · {its **type**}</⟨text⟩>    code({its login}) code({its type})
 |   |         <⟨if⟩ its bio>
 |   |           <⟨text⟩>{its **bio**}</⟨text⟩>    code({its bio})
 |   |         </⟨if⟩>
@@ -946,11 +946,15 @@
 | a «"book"» is a **thing**
 |   it lives in **open library**    ‾value(open library)
 |   [property define_property_has L1]
-|   | its «"authors"» is a list of **authors**, stored as «"author_key"»
+|   | its «"author keys"» is a list of **text**, stored as «"author_key"»
+|   [property property_value_getter L1]
+|   | its «"authors"» are the **authors** whose ids are its **author keys**
 |   [property define_property_has L1]
 |   | its «"author name"» is a list of **text**
 |   [property define_property_has L1]
-|   | its «"cover edition"» is an **edition**, stored as «"cover_edition_key"»
+|   | its «"cover edition key"» is **text**
+|   [property property_value_getter L1]
+|   | its «"cover edition"» is the **edition** whose id is its **cover edition key**
 |   [property define_property_has L1]
 |   | its «"cover height"» is a **number**
 |   [property define_property_has L1]
@@ -997,7 +1001,7 @@
 |   [property define_property_has L1]
 |   | its «"links"» is a list of **links**
 |   [property define_property_has L1]
-|   | its «"kind"» is a **kind**, stored as «"type"»
+|   | its «"type"» is a **type**
 |   [property define_property_has L1]
 |   | its «"key"» is **text**
 |   [property define_property_has L1]
@@ -1033,7 +1037,7 @@
 | an «"edition"» is a **thing**
 |   it lives in **open library**    ‾value(open library)
 |   [property define_property_has L1]
-|   | its «"kind"» is a **kind**, stored as «"type"»
+|   | its «"type"» is a **type**
 |   [property define_property_has L1]
 |   | its «"title"» is **text**
 |   [property define_property_has L1]
@@ -1077,10 +1081,10 @@
 |   | its «"url"» is **text**
 |   |   ⟦-- an address⟧
 |   [property define_property_has L1]
-|   | its «"kind"» is a **kind**, stored as «"type"»
+|   | its «"type"» is a **type**
 
 [thing create_type L0]
-| a «"kind"» is a **thing**
+| a «"type"» is a **thing**
 |   [property define_property_has L1]
 |   | its «"key"» is **text**
 
@@ -1122,14 +1126,14 @@
 [thing create_type L0]
 | a «"created"» is a **thing**
 |   [property define_property_has L1]
-|   | its «"kind"» is **text**, stored as «"type"»
+|   | its «"type"» is **text**
 |   [property define_property_has L1]
 |   | its «"value"» is a **date**
 
 [thing create_type L0]
 | a «"last modified"» is a **thing**
 |   [property define_property_has L1]
-|   | its «"kind"» is **text**, stored as «"type"»
+|   | its «"type"» is **text**
 |   [property define_property_has L1]
 |   | its «"value"» is a **date**
 
@@ -1141,7 +1145,7 @@
 [thing create_type L0]
 | a «"note"» is a **thing**
 |   [property define_property_has L1]
-|   | its «"kind"» is **text**, stored as «"type"»
+|   | its «"type"» is **text**
 |   [property define_property_has L1]
 |   | its «"value"» is **text**
 

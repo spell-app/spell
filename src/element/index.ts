@@ -3,6 +3,7 @@
  * (Spell UI's, the epics', the app's, the brand's, a space's).
  * - `UIComponent`, the COMPONENT base:  one instance per element, its `render()` returns JSX
  * - `DOMElement`, the DOM element base
+ * - `AppContext`:  the value an app hands the elements inside a root, followed as it changes
  * - `ElementDefinition`:  a vocabulary => the DOM element's attributes
  * - `Reactive`:  the decorators of an element's reactive members (`@state`, `@controlled`, `@derived` ...)
  * - `SlotContent`
@@ -50,6 +51,7 @@ export * from "./DOMElement"
 export * from "./OwnerContext"
 export * from "./PartContext"
 export * from "./UIComponent"
+export * from "./AppContext"
 export * from "./SlotContent"
 export * from "./Disclosure"
 export * from "./OwnControls"

@@ -222,7 +222,7 @@ function ThingExplorerView(props: ThingExplorerViewProps) {
 
   /** Show `thing`'s details, with its own type open in the tree. */
   function select(thing: ThingLike) {
-    props.onChange({ selected: thingKey(props.things, thing), open: [...new Set([...open(), typeKey(thing.type)])] })
+    props.onChange({ selected: thingKey(props.things, thing), open: [...new Set([...open(), typeKey(thing.spellType)])] })
     props.onSelect?.(thing)
   }
 }
@@ -554,7 +554,7 @@ export function shownValue(things: ThingRegistry, value: unknown, depth = 0): Sh
   }
   const items = Array.isArray(value) ? (value as unknown[]) : things.isThing(value) ? things.itemsOf(value) : undefined
   if (!items) return { kind: "other", text: `${constructorName(value)} {…}` }
-  const type = things.isThing(value) ? value.type : appTexts.text("list")
+  const type = things.isThing(value) ? value.spellType : appTexts.text("list")
   const summary = appTexts.text("listOf", { type, count: items.length })
   if (!items.length || depth >= MAX_DEPTH) return { kind: "list", summary }
   return { kind: "list", summary, items: items.map((item) => shownValue(things, item, depth + 1)) }

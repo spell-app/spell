@@ -332,8 +332,9 @@ The `epic/` folder holds TWO things (Q23 of epic `people-and-orgs`, 2026-10-13):
         `guideFileOf()` one guide's file
         - `epic guides list | move | prune | index | check` (`command/Guides.ts`, `ShippedGuides.ts`):  move a guide in
           on a branch (copied, its comments left behind), the epic folder's copy deleted once `main` tracks it
-          (`epic merge` runs `prune`), the shipped guides' list `guides.json5` from their metas, and the check that
-          each stands alone
+          (`epic merge` runs `prune`), the shipped guides' list `guides.json5` from their metas and the hand-kept topics
+          (`topics.json5`, the Guides page's order;  epic `docs` P4), and the check that each stands alone, its topic
+          among them
     - `ofSetUp()`, `isSetUp`:  the ONE "is this repo set up for epics?" check (epic `epic-friend` P6)
       - every hook and `WorktreeGuard` ask it, and do nothing in a repo `epic init` never set up
       - there, the worktree hook makes the plain worktree Claude Code would make by itself:

@@ -48,6 +48,8 @@ import { CodeMirrorFollowed } from "./CodeMirrorFollowed"
  *   each click after that, the block around it (`CLICKS_SELECT_BLOCKS`, epic `codemirror` T15).
  * - A Go to … jump shows the whole block it lands in, its head a row below the top (`revealBlock()`,
  *   epic `codemirror` I11).
+ * - Named for a screen reader ("Code", in the app's language), and ringed while the keyboard brought the focus
+ *   (`KEYBOARD_FOCUS`, epic `solid-2-final` P29).
  * - Its position in the import graph:  CodeMirror and the app's texts;  never a file or the parser.
  ****************/
 export class CodeMirrorSetup {
@@ -86,6 +88,9 @@ export class CodeMirrorSetup {
         ...defaultKeymap
       ]),
       EditorView.editorAttributes.of({ class: EDITOR_CLASS }),
+      // a name a screen reader reads, and a Tab stop axe counts (epic `solid-2-final` P29)
+      EditorView.contentAttributes.of((view) => ({ "aria-label": view.state.phrase(CODE_PHRASE), tabindex: "0" })),
+      KEYBOARD_FOCUS,
       // room for the place in focus's mark (`<FollowAlong>`)
       CodeMirrorFollowed.extension()
     ]
@@ -374,6 +379,50 @@ const REVEALS_BLOCKS = EditorView.scrollHandler.of((view, range) => {
 /** The class every CodeMirror editor has, for `codemirror.css`:  its gutter, whatever else it draws. */
 const EDITOR_CLASS = "cmb"
 
+/** The English CodeMirror names the code by, its `aria-label`:  in the app's words through `PHRASE_KEYS`. */
+const CODE_PHRASE = "Code"
+
+/** The class on an editor's box while the keyboard brought the focus into it:  its ring (`codemirror.css`). */
+const KEYBOARD_FOCUS_CLASS = "cm-keyboard-focus"
+
+/**
+ * The code's focus ring, only when the focus came by keyboard (Tab), as `:focus-visible` is for a button:
+ * a text box matches `:focus-visible` on a click too, and a ring on every click would be noise.
+ * - A press anywhere on the editor (the gutter too) takes the ring off, till the focus next arrives by keyboard.
+ */
+const KEYBOARD_FOCUS = ViewPlugin.fromClass(
+  class {
+    /** Was the editor pressed since the focus last arrived? */
+    isPressed = false
+
+    constructor(readonly view: EditorView) {
+      view.dom.addEventListener("pointerdown", this.onPress, true)
+    }
+
+    /** A press:  the focus it brings is the pointer's. */
+    readonly onPress = () => {
+      this.isPressed = true
+      this.view.dom.classList.remove(KEYBOARD_FOCUS_CLASS)
+    }
+
+    destroy() {
+      this.view.dom.removeEventListener("pointerdown", this.onPress, true)
+    }
+  },
+  {
+    eventHandlers: {
+      focus(_event, view) {
+        view.dom.classList.toggle(KEYBOARD_FOCUS_CLASS, !this.isPressed)
+        this.isPressed = false
+      },
+      blur(_event, view) {
+        view.dom.classList.remove(KEYBOARD_FOCUS_CLASS)
+        this.isPressed = false
+      }
+    }
+  }
+)
+
 /** How many spaces wide a tab is:  2, so each level of a body is 8px further in (epic `language` I113);  `codemirror.css`'s `tab-size` too. */
 const TAB_SIZE = 2
 
@@ -424,6 +473,8 @@ const CHEVRON =
  * - A word CodeMirror adds after an upgrade shows in English until it's here.
  */
 const PHRASE_KEYS: Record<string, AppTextKey> = {
+  // the code's own name (`CODE_PHRASE`)
+  [CODE_PHRASE]: "cmCode",
   // find and replace
   Find: "cmFind",
   Replace: "cmReplace",

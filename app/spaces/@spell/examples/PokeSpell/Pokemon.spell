@@ -10,19 +10,19 @@ a pokemon
 		return the latest of its cries
 	its "number tag" is
 		// Its number as the games write it, four figures:  #0001
-		if its number < 10
-			return "#000[its number]"
-		if its number < 100
-			return "#00[its number]"
-		if its number < 1000
-			return "#0[its number]"
-		return "#[its number]"
+		if its id < 10
+			return "#000[its id]"
+		if its id < 100
+			return "#00[its id]"
+		if its id < 1000
+			return "#0[its id]"
+		return "#[its id]"
 	its "evolutions" is
 		// Its family, from the first:  its species' evolution chain
 		return the chain of the evolution chain of its species
 	its "loved" is
 		// Is it one of your favourites?
-		set address to its id
+		set address to its spell id
 		return there is a favourite where its address is address
 
 	to open it
@@ -45,7 +45,7 @@ a pokemon
 
 	to love it
 		// Its heart:  keep it as a favourite, or let it go
-		set address to its id
+		set address to its spell id
 		if there is a favourite where its address is address
 			remove saved favourites with the same address
 		otherwise
@@ -57,7 +57,7 @@ a pokemon
 			<image appearance="circular" background="yellow" src={its picture} alt="" aspect-ratio="1" />
 			<content>
 				<header size="large" font="title-caps">{its name}</header>
-				<meta>Number {its number}</meta>
+				<meta>Number {its id}</meta>
 			</content>
 		</card>
 
@@ -66,7 +66,7 @@ a pokemon
 			<image appearance="circular" background="yellow" size="large" src={its picture} alt={its name} aspect-ratio="1" />
 			<stack fluid align="start">
 				<header size="poster" color="red" font="title-caps heavy">{its name}</header>
-				<text size="huge">Number {its number}</text>
+				<text size="huge">Number {its id}</text>
 				<stack direction="horizontal" wrap>
 					{draw its kinds}
 				</stack>
@@ -182,7 +182,7 @@ a type
 a pokemon type
 	// One of a Pokémon's kinds:  a label of its colour
 	to draw it
-		<label class="kind" color={its kind's colour} size="huge" font="title-caps">{its kind's name}</label>
+		<label class="kind" color={its type's colour} size="huge" font="title-caps">{its type's name}</label>
 
 a type pokemon
 	// One Pokémon of a kind

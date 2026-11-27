@@ -378,6 +378,8 @@ function Fold(props: FoldProps) {
       class={["Fold", { stated: !!props.badgeLabel, list: props.isList }]}
       collapsible=""
       open="false"
+      // its count or state right after its title, not a wide window's width away (epic `data` I127, Owen's pick B)
+      badge-place="start"
       level={props.level}
       label={props.label}
       hint={props.hint}

@@ -29,7 +29,13 @@ describe("OldForms:  Spell's old forms, each a deprecation with its versions (ep
     const note = SP.OldForms.form("line-end-comment")
     expect([note.deprecatedIn, SP.OldForms.droppedIn(note)]).toEqual(["0.9.0", "1.0.0"])
     expect(SP.SPELL_VERSION).toBe("0.9.0")
-    expect(SP.OLD_FORMS.map((form) => form.id)).toEqual(["parts", "animation", "wait-for", "line-end-comment"])
+    expect(SP.OLD_FORMS.map((form) => form.id)).toEqual([
+      "parts",
+      "animation",
+      "wait-for",
+      "line-end-comment",
+      "each-device"
+    ])
   })
 
   test("a warning for each, never an error, naming both versions;  the line still compiles", () => {
@@ -95,6 +101,32 @@ describe("OldForms:  Spell's old forms, each a deprecation with its versions (ep
     )
     expect(SP.OldForms.upgraded(text, SP.OldForms.uses(file))).toBe(
       'una carta es una vista donde\n\ttiene ranuras "frente" y "dorso"\n'
+    )
+  })
+
+  test("a place's copy on `this device`:  its two old words warned, `each device` written;  the same detail", () => {
+    const text =
+      'film archive is a web server at "https://swapi.py4e.com/api"\n\t- keep a copy on this device, up to 20 MB\n'
+    const file = parsed(text)
+    expect(warningsIn(text).filter((warning) => warning.startsWith("this device"))).toEqual([
+      'this device:  This line uses the old word "this device".  Spell now says "each device".  ' +
+        "Spell 0.9 changed this on 2026-11-27.  Your program still runs, but this line will give an error from Spell 1.0 on, so it's best to fix it now."
+    ])
+    expect(SP.Block.getParseErrors(file.match) ?? []).toEqual([])
+    const upgraded = SP.OldForms.upgraded(text, SP.OldForms.uses(file))
+    expect(upgraded).toBe(
+      'film archive is a web server at "https://swapi.py4e.com/api"\n\t- keep a copy on each device, up to 20 MB\n'
+    )
+    expect(SP.OldForms.uses(parsed(upgraded))).toEqual([])
+
+    const spanishText =
+      'guerra es un servidor web en "https://swapi.py4e.com/api"\n\t- guarda una copia en este dispositivo\n'
+    const spanishFile = parsed(spanishText, spanish.parser)
+    expect(SP.OldForms.uses(spanishFile).map(({ form, written }) => [form.id, written])).toEqual([
+      ["each-device", "este dispositivo"]
+    ])
+    expect(SP.OldForms.upgraded(spanishText, SP.OldForms.uses(spanishFile))).toContain(
+      "guarda una copia en cada dispositivo"
     )
   })
 })

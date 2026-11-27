@@ -1,7 +1,3 @@
-// PARSE ERROR /StarWars.spell:91:5 "its showing" is a question and "its search is """ isn't, so "and" can't join them:  join two questions, or two values of one kind
-// PARSE ERROR /StarWars.spell:213:5 "its page" is a question and "its page's fits" isn't, so "and" can't join them:  join two questions, or two values of one kind
-// PARSE ERROR /StarWars.spell:297:5 "its page" is a question and "its page's fits" isn't, so "and" can't join them:  join two questions, or two values of one kind
-// PARSE ERROR /StarWarsPortrait.spell:13:5 "its page" is a question and "its page's fits" isn't, so "and" can't join them:  join two questions, or two values of one kind
 import { core, Thing, List, App, Place, h } from "@spell/core"
 
 export class Character extends Thing {
@@ -750,9 +746,9 @@ export const starWars = core.place(new StarWar(), {
 
 // -----------
 export class WikiPage extends Thing {
-  static { this.declareProp("kind", { type: "text", storedAs: "type" }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  static { this.declareProp("type", { type: "text" }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 
   static { this.declareProp("displaytitle", { type: "text" }) }
   get displaytitle() { return this.getProp("displaytitle") }
@@ -835,7 +831,7 @@ export class WikiPage extends Thing {
   static savedIn = {
     place: "@spell/examples/StarWars#wikipedia",
     collection: "wiki_pages",
-    times: ["created", "modified"], select: ["kind", "thumbnail", "about", "contentUrls", "summary", "title"] }
+    times: ["created", "modified"], select: ["thumbnail", "about", "contentUrls", "summary", "title"] }
 
   static { this.declareProp("created", { type: "date" }) }
   get created() { return this.getProp("created") }
@@ -847,9 +843,9 @@ export class WikiPage extends Thing {
 }
 
 export class Namespace extends Thing {
-  static { this.declareProp("number", { type: "number", storedAs: "id" }) }
-  get number() { return this.getProp("number") }
-  set number(value) { this.setProp("number", value) }
+  static { this.declareProp("idField", { type: "number", storedAs: "id" }) }
+  get idField() { return this.getProp("idField") }
+  set idField(value) { this.setProp("idField", value) }
 
   static { this.declareProp("text", { type: "text" }) }
   get text() { return this.getProp("text") }

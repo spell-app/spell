@@ -689,11 +689,12 @@ The surfaces:  what people and agents USE, not code (sweep 2, Owen, 2026-10-26:
 ### A page's store the elements follow
 
 - **It is:**  `PageStore` (`epic/src/review/PageStore.ts`;  epic `coherence` P22):  plain code holding what a
-  page's form or client knows, its `version` and `subscribe()`, `changed()` telling every element that follows it;
+  page's form or client knows, its `version` (a tracker, since epic `solid-2-final` P30) and `subscribe()`, `changed()`
+  telling every element that follows it;
   one per page and class (`onePerPage()`, a test's own handed over with `adopt()`)
   - on it:  `ReviewClient`, `AgentsClient`, `SendCountdown`, `AnswerForm`, `ChoicesForm`, `RunForm`
-  - an element follows one with two lines:  `@E.state accessor version`, then
-    `store.subscribe(() => (this.version = store.version))`
+  - an element follows one with a getter that reads its `version`:  `get version() { return this.form?.version ?? 0 }`;
+    `subscribe()` is for plain code that acts on each change (a save, a mark)
 - **Use it when:**  a page's elements follow one object's changes:  a form, a client of the page server.
 - **Flag:**  `listeners = new Set<\(\) => void>\(\)|static adopt\(`
 - **Score:**  `listeners = new Set<\(\) => void>\(\)|static adopt\(` · in `epic/src/`
@@ -823,6 +824,19 @@ A press held still, about half a second:  `ui-long-press` on what was pressed, t
     the kit's `PrefStore` (writes in flight)
   - Beside it:  `LoadOnce.abortable()`, one caller's wait ending early while the shared load runs on
     (`Sources`, `PlaceReads`)
+
+### A page's address, its links, what loads ahead of them
+
+- **It is:**  `AddressRoutes` (`spell/util/AddressRoutes`, `src/util/AddressRoutes.ts`;  epic `solid-2-final` P32):
+  `match(address)` (the first route whose pattern, `spell/util/addressPattern`'s, matches);  `linkClicked(event)`, the
+  ONE test of a click a client router may take over;  `aheadOfLinks(start)`, a link's load ahead on `LoadOnce.ahead()`
+- **Use it when:**  anything on a page follows its own links, matches an address to a page, or loads a page's code or
+  data as the pointer rests on a link.
+- **Flag:**  `event\.metaKey \|\| event\.ctrlKey|composedPath\(\)\.find\(.*HTMLAnchorElement`
+- **Copies:**  `--` since epic `solid-2-final` P32:  a running site's pages (`SiteBase`), the Spell UI site's HTML router
+  (`SiteRouter`), the editor's guides and notebook links, a built site's pages fetched ahead (`LazyPages`)
+  - Fine:  the editor's page routes, on Solid Router (`@solidjs/router`), the engine of a Solid app that owns the
+    browser's history;  the page server's `Router`, on the same address grammar
 
 ### Polling while the page is visible
 

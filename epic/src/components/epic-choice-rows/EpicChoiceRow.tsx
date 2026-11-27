@@ -85,8 +85,10 @@ export class EpicChoiceRow extends E.UIComponent<typeof epicChoiceRowVocabulary>
    */
   @E.state accessor layout = EpicChoiceRow.layoutOf(this.domElement)
 
-  /** The page's form's `version`, as last heard:  `place` reads it, so a move elsewhere redraws it. */
-  @E.state accessor version = 0
+  /** The page's form's `version`, a tracker read:  `place` reads it, so a move elsewhere redraws it. */
+  get version(): number {
+    return this.form?.version ?? 0
+  }
 
   /** Its table's key when Owen puts its rows in order:  its section's id (`ChoiceRowPart`). */
   get orderKey(): string | undefined {
@@ -149,7 +151,7 @@ export class EpicChoiceRow extends E.UIComponent<typeof epicChoiceRowVocabulary>
   }
 
   /** The page's form, while it's registered there. */
-  private form: ChoicesForm | undefined
+  @E.state private accessor form: ChoicesForm | undefined = undefined
 
   /**
    * While connected:  its table's layout read, its box part of the page's form, and the form followed (a move redraws
@@ -161,11 +163,7 @@ export class EpicChoiceRow extends E.UIComponent<typeof epicChoiceRowVocabulary>
     const form = ChoicesForm.forPage()
     this.form = form
     const leave = form.add(this)
-    this.version = form.version
-    const unsubscribe = form.subscribe(() => {
-      this.version = form.version
-      this.relayout()
-    })
+    const unsubscribe = form.subscribe(() => this.relayout())
     return () => {
       unsubscribe()
       leave()

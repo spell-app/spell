@@ -178,8 +178,8 @@ export class SolidWarningsMeasure {
   /** The crosshairs, then a click on something the app drew:  the Inspector shows what was picked. */
   private async inspect() {
     const { page } = this
-    if ((await page.locator(".InspectAppButton").first().getAttribute("aria-pressed")) !== "true")
-      await this.clickItem(".ModeTabs .InspectAppButton")
+    if ((await page.locator(".InspectAppButton").first().getAttribute("pressed")) !== "true")
+      await this.clickItem(".ModeTools .InspectAppButton")
     await this.pause(1000)
     check(await page.locator(".InspectorPane").count(), "no Inspector after the crosshairs")
     const box = await page.locator(".AppPaneProgram").first().boundingBox()
@@ -239,9 +239,9 @@ export class SolidWarningsMeasure {
   /** The top bar's compiled-code button, its languages' tabs, a walk through the code beside it, then off. */
   private async compiledCode() {
     const { page } = this
-    const button = page.locator(".ModeTabs .CompiledCodeToggle").first()
+    const button = page.locator(".ModeTools .CompiledCodeToggle").first()
     check(await button.count(), "no compiled-code button in the bar")
-    if ((await button.getAttribute("aria-pressed")) !== "true") await this.clickItem(".ModeTabs .CompiledCodeToggle")
+    if ((await button.getAttribute("pressed")) !== "true") await this.clickItem(".ModeTools .CompiledCodeToggle")
     await page.waitForSelector(".CodeOutputPane", { timeout: 10_000 })
     await this.pause(1500)
     for (const language of COMPILED_LANGUAGES) {
@@ -250,9 +250,9 @@ export class SolidWarningsMeasure {
       check(await page.locator(".CodeOutputCode .cm-line").count(), `no compiled ${language} drawn`)
     }
     await this.walkCode(3, 5)
-    await this.clickItem(".ModeTabs .CompiledCodeToggle")
+    await this.clickItem(".ModeTools .CompiledCodeToggle")
     await this.pause(1500)
-    check((await button.getAttribute("aria-pressed")) === "false", "the compiled code didn't hide")
+    check((await button.getAttribute("pressed")) === "false", "the compiled code didn't hide")
   }
 
   /** Type at the end of the first line of code after the first, then take it back. */

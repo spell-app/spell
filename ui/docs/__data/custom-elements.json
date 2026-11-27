@@ -585,6 +585,14 @@
               "fieldName": "selected"
             },
             {
+              "name": "pressed",
+              "description": "Menu:  a toggle beside the options, never the chosen one (the editor's Code beside Run | Edit):  `\"true\"` or `\"false\"`, its button says whether it's on (`aria-pressed`);  on, it's filled and pressed in.  Write it here, never `aria-pressed` on the item:  an item's own element has no role for a screen reader to read that on.",
+              "type": {
+                "text": "\"true\" | \"false\""
+              },
+              "fieldName": "pressed"
+            },
+            {
               "name": "padding",
               "description": "Menu:  `none`, no padding;  `none-x` / `none-y` drop only the left and right, or top and bottom.  Its old name was `fitted` (`horizontally`, `vertically`).",
               "type": {
@@ -805,6 +813,10 @@
             {
               "name": "disabled",
               "description": "Can't be chosen."
+            },
+            {
+              "name": "pressed",
+              "description": "A toggle that's on (`pressed`)."
             },
             {
               "name": "dragged",
@@ -20320,6 +20332,14 @@
               "fieldName": "selected"
             },
             {
+              "name": "pressed",
+              "description": "Menu:  a toggle beside the options, never the chosen one (the editor's Code beside Run | Edit):  `\"true\"` or `\"false\"`, its button says whether it's on (`aria-pressed`);  on, it's filled and pressed in.  Write it here, never `aria-pressed` on the item:  an item's own element has no role for a screen reader to read that on.",
+              "type": {
+                "text": "\"true\" | \"false\""
+              },
+              "fieldName": "pressed"
+            },
+            {
               "name": "padding",
               "description": "Menu:  `none`, no padding;  `none-x` / `none-y` drop only the left and right, or top and bottom.  Its old name was `fitted` (`horizontally`, `vertically`).",
               "type": {
@@ -20511,6 +20531,10 @@
             {
               "name": "disabled",
               "description": "Can't be chosen."
+            },
+            {
+              "name": "pressed",
+              "description": "A toggle that's on (`pressed`)."
             },
             {
               "name": "dragged",
@@ -28366,6 +28390,14 @@
               "fieldName": "foldIcon"
             },
             {
+              "name": "badge-place",
+              "description": "Where the badge sits:  `end`, at the far end of the title bar, before the actions (the default), or `start`, right after the title, so a wide bar keeps the two together;  the actions stay at the end.",
+              "type": {
+                "text": "\"start\" | \"end\""
+              },
+              "fieldName": "badgePlace"
+            },
+            {
               "name": "sticky",
               "description": "The title bar sticks while the section is on screen;  a sticky section inside another sticks just below its title.  `sticky=\"stack\"`:  the titles read as one stack of rounded bars, as the docs pages' sections do -- each level a step further in (`--ui-section-stack-reach`, `--ui-section-stack-step`), a section's first nested title tucked square under its own, a nested title stuck under its parent's a heavy round (the theme's large radius), and closed sections one after another flush, ONE group, round only at its top and bottom.  A plain `sticky` section right inside a stacked one joins its stack (not through another element, an example's).",
               "type": {
@@ -28805,6 +28837,10 @@
             {
               "name": "collapsed",
               "description": "Closed."
+            },
+            {
+              "name": "badge-at-start",
+              "description": "With `badge-place=\"start\"`:  the badge right after the title."
             },
             {
               "name": "empty",
@@ -35667,6 +35703,14 @@
               "fieldName": "foldIcon"
             },
             {
+              "name": "badge-place",
+              "description": "Where the badge sits:  `end`, at the far end of the title bar, before the actions (the default), or `start`, right after the title, so a wide bar keeps the two together;  the actions stay at the end.",
+              "type": {
+                "text": "\"start\" | \"end\""
+              },
+              "fieldName": "badgePlace"
+            },
+            {
               "name": "sticky",
               "description": "The title bar sticks while the section is on screen;  a sticky section inside another sticks just below its title.  `sticky=\"stack\"`:  the titles read as one stack of rounded bars, as the docs pages' sections do -- each level a step further in (`--ui-section-stack-reach`, `--ui-section-stack-step`), a section's first nested title tucked square under its own, a nested title stuck under its parent's a heavy round (the theme's large radius), and closed sections one after another flush, ONE group, round only at its top and bottom.  A plain `sticky` section right inside a stacked one joins its stack (not through another element, an example's).",
               "type": {
@@ -36219,6 +36263,10 @@
               "description": "Closed."
             },
             {
+              "name": "badge-at-start",
+              "description": "With `badge-place=\"start\"`:  the badge right after the title."
+            },
+            {
               "name": "empty",
               "description": "With `hide-empty`:  nothing in it to see, so it's hidden."
             },
@@ -36510,6 +36558,14 @@
                 "text": "\"start\" | \"end\""
               },
               "fieldName": "foldIcon"
+            },
+            {
+              "name": "badge-place",
+              "description": "Where the badge sits:  `end`, at the far end of the title bar, before the actions (the default), or `start`, right after the title, so a wide bar keeps the two together;  the actions stay at the end.",
+              "type": {
+                "text": "\"start\" | \"end\""
+              },
+              "fieldName": "badgePlace"
             },
             {
               "name": "sticky",
@@ -36939,6 +36995,10 @@
             {
               "name": "collapsed",
               "description": "Closed."
+            },
+            {
+              "name": "badge-at-start",
+              "description": "With `badge-place=\"start\"`:  the badge right after the title."
             },
             {
               "name": "empty",
@@ -39595,6 +39655,14 @@
               "fieldName": "foldIcon"
             },
             {
+              "name": "badge-place",
+              "description": "Where the badge sits:  `end`, at the far end of the title bar, before the actions (the default), or `start`, right after the title, so a wide bar keeps the two together;  the actions stay at the end.",
+              "type": {
+                "text": "\"start\" | \"end\""
+              },
+              "fieldName": "badgePlace"
+            },
+            {
               "name": "sticky",
               "description": "The title bar sticks while the section is on screen;  a sticky section inside another sticks just below its title.  `sticky=\"stack\"`:  the titles read as one stack of rounded bars, as the docs pages' sections do -- each level a step further in (`--ui-section-stack-reach`, `--ui-section-stack-step`), a section's first nested title tucked square under its own, a nested title stuck under its parent's a heavy round (the theme's large radius), and closed sections one after another flush, ONE group, round only at its top and bottom.  A plain `sticky` section right inside a stacked one joins its stack (not through another element, an example's).",
               "type": {
@@ -40007,6 +40075,10 @@
             {
               "name": "collapsed",
               "description": "Closed."
+            },
+            {
+              "name": "badge-at-start",
+              "description": "With `badge-place=\"start\"`:  the badge right after the title."
             },
             {
               "name": "empty",
@@ -44703,6 +44775,14 @@
               "fieldName": "selected"
             },
             {
+              "name": "pressed",
+              "description": "Menu:  a toggle beside the options, never the chosen one (the editor's Code beside Run | Edit):  `\"true\"` or `\"false\"`, its button says whether it's on (`aria-pressed`);  on, it's filled and pressed in.  Write it here, never `aria-pressed` on the item:  an item's own element has no role for a screen reader to read that on.",
+              "type": {
+                "text": "\"true\" | \"false\""
+              },
+              "fieldName": "pressed"
+            },
+            {
               "name": "padding",
               "description": "Menu:  `none`, no padding;  `none-x` / `none-y` drop only the left and right, or top and bottom.  Its old name was `fitted` (`horizontally`, `vertically`).",
               "type": {
@@ -44903,6 +44983,10 @@
             {
               "name": "disabled",
               "description": "Can't be chosen."
+            },
+            {
+              "name": "pressed",
+              "description": "A toggle that's on (`pressed`)."
             },
             {
               "name": "dragged",

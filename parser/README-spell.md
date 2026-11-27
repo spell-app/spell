@@ -516,6 +516,47 @@ Its first line is how you call it, with each blank's type in brackets:
     - A menu filled from a list, `each running`, has an item per thing in it, titled with its title (else its name),
       which runs the action with that thing.
 
+### Calling your own TypeScript or Python:  `call native`
+
+When Spell has no words for something, write it as a plain function in a code file beside your Spell,
+and call it from an action with `call native`:
+
+```spell
+use copyText, shout from clipboard.ts
+
+to copy (text as text) to the clipboard
+	call native copyText with text
+
+to shout (text as text)
+	call native shout with text
+```
+
+```ts
+// clipboard.ts, beside it
+export async function copyText(text: string): Promise<void> { ... }
+export function shout(text: string): string { return text.toUpperCase() }
+```
+
+- Add the code file to the `imports` list in `__project.json5`, the project's file, beside its Spell files:
+  `{ path: "/clipboard.ts", active: true }`.
+- Write one code file per language, the same name before the dot:
+  `clipboard.ts` or `clipboard.js` for JavaScript and TypeScript, `clipboard.py` for Python.
+  In the Python file, write the names in Python's style:  `copy_text`.
+- A `use` line at the top of the Spell file names the file each function comes from.
+  `use all from clipboard.ts` takes every function in it.
+- With no `use` line, Spell searches the listed code files from first to last, and takes the first match.
+- A function that gives back a promise, or a Python `async def`, is waited for.
+- Spell stops before running, with an error that says how to fix it, when it finds:
+  - a name no listed code file exports
+  - a target with no file for it (a Python build with no `clipboard.py`)
+  - `call native` outside an action's steps
+  - a code file marked `only: "browser"` (one only a browser can run), when the program is built for Python
+- **Its edge:**  the function is yours, so Spell can't check what it does;  it's checked only for its name.
+- The working example:  the Clipboard test project,
+  [Clipboard.spell](tests/spell/natives/clipboard/Clipboard.spell) and its [clipboard.ts](tests/spell/natives/clipboard/clipboard.ts)
+  and [clipboard.py](tests/spell/natives/clipboard/clipboard.py), run in both by [its tests](tests/spell/natives/NativeCode.test.ts).
+- How it's read:  [`NativeCode`](src/spell/NativeCode.ts).
+
 ### Lists count from 1, and `where`
 
 | Spell | JavaScript |
@@ -1555,9 +1596,16 @@ recipe box is an app
   - `every hour` works too.
   - Or `check it once a day at 5am`, which reads again when 5am comes round on the person's clock;
     `at 5am UTC` goes by the server's.
-- Keeping what it reads, so a visit before then asks the server nothing:  `keep a copy on this device`, or `..., up to 20 MB`.
+- Keeping what it reads, so a visit before then asks the server nothing:  `keep a copy on each device`, or `..., up to 20 MB`.
   - Only a place that says so:  what's kept is fresh until its next check, then shown at once while it's read again.
   - Past its limit (50 MB unless it says), what was read least recently goes;  `reload the films` asks the server whatever's kept.
+  - Each browser that runs the program keeps its own:  nothing is sent between devices.
+  - The old words, `keep a copy on this device`, still work, with a warning;  `spell lint --fix` writes the new ones.
+- How long it holds what it read once nothing reads or draws it:  `hold what it read for 5 minutes after nothing uses it`.
+  - Then it lets it go, and reads it again if asked;  writes waiting to go and a copy on the device are never let go.
+  - Without the line, the project file's `"holdReadsFor"` (in seconds), else 5 minutes.
+- How long what it read is used as it is, with no request, when something reads it again:  `it is fresh for 30 seconds`.
+  - Without the line, it asks again at once;  `check it every` stays the timer while a list is on screen.
 - Reading:  `every recipe`, `all recipes`.
   - `recipes where it is quick`, `recipes, sorted by title`
   - `load the recipes`
