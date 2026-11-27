@@ -76,10 +76,25 @@ export const cellVocabulary = {
         "cell's name;  a select-all tick box.  A head holding a control doesn't sort."
     }
   ],
-  parts: [{ name: "search", description: "The box under a header's heading, with a `search` in a table with one." }],
+  parts: [
+    { name: "search", description: "The box under a header's heading, with a `search` in a table with one." },
+    {
+      name: "on-page",
+      description:
+        "The same box, while its text is matched on this page, over the rows read, not by their server " +
+        "(the table's `search`, its `onPage`)."
+    }
+  ],
   states: [
     { name: "header", description: "Set while it's a header cell (`header`)." },
     { name: "in-table", description: "Set while it's in a `<ui-table>`." }
   ],
-  texts: [{ key: "search", text: "Search", description: "The box under a header's heading:  its name, and its hint." }]
+  texts: [
+    { key: "search", text: "Search", description: "The box under a header's heading:  its name, and its hint." },
+    {
+      key: "searchOnPage",
+      text: "Matched on this page, among the rows read",
+      description: "The box's title while its text is matched on the page, not by the rows' server."
+    }
+  ]
 } as const satisfies E.ComponentVocabulary

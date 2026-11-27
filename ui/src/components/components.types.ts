@@ -658,6 +658,11 @@ export type TableSortValue = {
 export type TableSearchValue = {
   /** each box's text, by its header's `search` */
   texts: Readonly<Record<string, string>>
+  /**
+   * the `search`es whose text is matched on this page, over the rows read, not by the server they're read from:
+   * their boxes say so, quietly (a dashed frame, a title);  left out, none is
+   */
+  onPage?: readonly string[]
 }
 
 /** `detail` of the cancelable `ui-searching`, from a `<ui-table>` with a `search`, as a header's box is typed in. */

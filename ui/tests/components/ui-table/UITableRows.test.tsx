@@ -16,7 +16,7 @@ type TableDOMElement = DOMElement & {
   sortColumn?: number
   sortDirection?: string
   sort?: { by: string; descending?: boolean }
-  search?: { texts: Record<string, string> }
+  search?: { texts: Record<string, string>; onPage?: string[] }
 }
 
 /** A header row whose cells ask for sorts by name, `completion` and `name`, and one that doesn't sort;  two rows. */
@@ -132,6 +132,35 @@ describe("<ui-table> rows and cells", () => {
     // a header with no `search` has no box;  nor does a body row's cell
     expect(notes).toBeNull()
     expect(host.querySelector("ui-row:not([header]) > ui-cell")!.shadowRoot?.querySelector("input")).toBeFalsy()
+  })
+
+  it("with a `search`:  each box Spell UI's field, small, filling its column;  `onPage` marks a box, quietly", async () => {
+    const host = await table("sortable fixed", SEARCHED_ROWS)
+    host.style.inlineSize = "360px"
+    host.search = { texts: { name: "ji", completion: "2" }, onPage: ["name"] }
+    await ElementFixture.settle()
+    const [completed, name] = [...host.querySelectorAll<HTMLElement>("ui-row[header] > ui-cell")].map(
+      (cell) => cell.shadowRoot!.querySelector<HTMLInputElement>("input[part~=search]")!
+    )
+    const look = getComputedStyle(name!)
+    expect(look.display).toBe("block")
+    expect(look.appearance).toBe("none")
+    // inside its column, never wider:  a `fixed` table cuts nothing
+    const cell = name!.getRootNode() as ShadowRoot
+    expect(name!.getBoundingClientRect().width).toBeLessThanOrEqual(cell.host.getBoundingClientRect().width)
+    expect(name!.getBoundingClientRect().width).toBeGreaterThan(0)
+    // matched on the page:  a dashed frame, and its title says so;  one matched by the server, neither
+    expect(name!.part.contains("on-page")).toBe(true)
+    expect(look.borderTopStyle).toBe("dashed")
+    expect(name!.title).toBe("Matched on this page, among the rows read")
+    expect(completed!.part.contains("on-page")).toBe(false)
+    expect(getComputedStyle(completed!).borderTopStyle).toBe("solid")
+    expect(completed!.title).toBe("")
+    // typed in, the marked box still asks for the next search
+    const asked: unknown[] = []
+    host.addEventListener("ui-searching", (event) => asked.push((event as CustomEvent).detail.key))
+    await userEvent.type(name!, "l")
+    expect(asked).toEqual(["name"])
   })
 
   it("with a `search`:  typing in a box asks for the next search in `ui-searching`, and never sorts", async () => {

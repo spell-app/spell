@@ -105,6 +105,19 @@ describe("a read matching a search a page holds", () => {
     expect(asked.at(-1)).toBe("/v1/dishes")
   })
 
+  test("shown in a table:  the boxes matched on the page, not by the server, named `onPage` (epic `data-explorer` I10)", async () => {
+    const { screen, titles } = await run()
+    const searches = core.search({ title: "thai", cook: "ada" })
+    screen.searches = searches
+    expect(core.searchShown(screen, "searches")).toBe(searches)
+    expect(await titles()).toEqual(["Pad thai"])
+    const shown = core.searchShown(screen, "searches")!
+    expect(shown).toEqual({ texts: { title: "thai", cook: "ada" }, onPage: ["cook"] })
+    // the same, asked again;  and a box typed in writes the page's next search, as ever
+    expect(core.searchShown(screen, "searches")).toBe(shown)
+    expect(core.nextSearch(shown, "cook", "")).toEqual({ texts: { title: "thai" } })
+  })
+
   test("a table's box typed in:  the next search written into the page", async () => {
     const { screen, titles } = await run()
     const app = page.document.createElement("div")
