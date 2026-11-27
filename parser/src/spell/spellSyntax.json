@@ -9422,7 +9422,7 @@
           "ruleNames": ["create_place"],
           "internal": false,
           "file": "src/spell/rules/places/CreatePlace.ts",
-          "line": 103,
+          "line": 104,
           "purpose": "A program's data lives here (epic `data` P11, Q2).",
           "syntaxes": [
             {
@@ -12909,7 +12909,7 @@
           "ruleNames": ["method_signature"],
           "internal": false,
           "file": "src/spell/rules/methods/MethodSignature.ts",
-          "line": 20,
+          "line": 21,
           "purpose": "A full method signature, alternating keywords and args.",
           "syntaxes": [
             {

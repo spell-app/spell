@@ -161,6 +161,18 @@ The overview, for people:  [README-parser](../../README-parser.md) and [README-s
     - That's `allowRunOut`, a module flag:  the test walk is too hot for an argument.
   - `Subrule` parses are memoized for the one call (`Expectations.memoized()`), or it's ~40x slower.
   - Normal parsing pays ~1%:  one static read per hook.
+- Normal parsing remembers each `{subrule}`'s match by place too, for one statement (`P.ParseMemo`, epic `language` P69).
+  - Each `Parser.parse()` has a memo of its own:  a line's statement, a text's fill-in ... each let go when it's parsed.
+  - Keyed as the expecting-mode memo is:  scope, first token, token count, rule name;  the last token is checked too.
+  - Each caller gets a COPY (`P.Match.copy()`):  its own `matchGroup`, `choiceRule` and `priority`, the SAME `data`,
+    so what a rule notes on its match (warnings, `, filtered here`) is on every copy.
+  - A suffix's parse is remembered per left side (`P.ParseMemo.within()`, from `SuffixLeft.while()`):
+    it reads it, and may mark it.
+  - A rule whose caller changes its match's lists says `@proto static memoized = false`:  `method_signature`.
+  - Why:  a long line's alternatives read the same words over and over, each possessive's owner cut short at every
+    `'s` on the rest of the line.
+    A `a new run with ...` line of eight fields, each `a or b or c`, took minutes, each field multiplying the work
+    by 2 to 10;  now under a second.
 
 ## Rule modules and rule names
 

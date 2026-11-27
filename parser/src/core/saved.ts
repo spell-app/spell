@@ -70,7 +70,8 @@ import {
   type PersonHere,
   type Place as PlaceBehind,
   type PlaceRow,
-  type SortField
+  type SortField,
+  placeNameOf
 } from "spell/places/places.types"
 import type { PlaceRowsChange } from "spell/places/PendingChanges"
 import type { PlaceSaved } from "spell/places/Places"
@@ -406,7 +407,8 @@ class ProgramPlaces {
    * - Call after `load()`.
    * - `undefined` for any other place, or none.
    */
-  pickedFile(name: string): PlacesFolder.PickedFilePlace | undefined {
+  pickedFile(nameOrId: string): PlacesFolder.PickedFilePlace | undefined {
+    const name = this.idFor(nameOrId)
     const declared = this.declared.get(name)
     if (!declared?.details.picked) return undefined
     let behind = this.places!.placeFor(name)
@@ -415,6 +417,16 @@ class ProgramPlaces {
       this.places!.add(name, behind)
     }
     return behind instanceof this.folder!.PickedFilePlace ? behind : undefined
+  }
+
+  /**
+   * The id of the place called `name` (epic `language` J310):  `@test/store-b#store` for `store`.
+   * - A person's words name a place alone, `<uploader for="cookbook file">`:  the first one declared by that name.
+   * - An id already, or no such place:  `name`, as it is.
+   */
+  private idFor(name: string): string {
+    if (this.declared.has(name)) return name
+    return [...this.declared.keys()].find((id) => placeNameOf(id) === name) ?? name
   }
 
   /** Stops handing files dropped on an uploader to the place it names:  set once a picked file is declared. */
@@ -1740,7 +1752,7 @@ class SavedRead {
     const { rows } = { ...folder.DEFAULT_CEILING, ...behind.describe().ceiling }
     if (this.list.items.length <= rows) return
     throw new folder.PlaceError(
-      `"${name}" has more than ${rows} of these to look through here;  say what you want in a way it can answer`,
+      `"${placeNameOf(name).replace(/_/g, " ")}" has more than ${rows} of these to look through here;  say what you want in a way it can answer`,
       {
         cause: { kind: "over the ceiling" }
       }

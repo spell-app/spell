@@ -7,7 +7,7 @@ import { SpellStatement } from "spell/parser/spell/rules/Statement"
 import { CANT_BE_UNDONE, MethodDefinition } from "spell/parser/spell/rules/methods/MethodDefinition"
 import type { ActionDetails } from "spell/parser/spell/rules/methods/ActionDetail"
 import type { MethodSignatureData } from "spell/parser/spell/rules/methods/methods.shared"
-import { PLACE_KIND_ABILITIES } from "./places.shared"
+import { PLACE_KIND_ABILITIES, placeIdOf } from "./places.shared"
 import { textIn } from "./PlaceDetail"
 
 /** The method core runs as a thing is made:  no operation can have that name on a type (epic `data` T56). */
@@ -60,6 +60,7 @@ export class OperationAt extends MethodDefinition<"signature|path", OperationDat
       return match
     }
     match.data.placeName = place.placeName
+    match.data.placeId = placeIdOf(place)
     // a kind a library adds isn't known here, so nothing's said of it
     const abilities = place.placeKind ? PLACE_KIND_ABILITIES[place.placeKind] : undefined
     if (abilities && !abilities.takesOperations) {
@@ -103,8 +104,8 @@ export class OperationAt extends MethodDefinition<"signature|path", OperationDat
    * - Under no place:  nothing to call.
    */
   protected bodyAST(match: P.MatchFor<this>): P.ASTStatement | undefined {
-    const { placeName } = match.data as Partial<OperationData>
-    if (!placeName) return undefined
+    const { placeName, placeId = placeName } = match.data as Partial<OperationData>
+    if (!placeId) return undefined
     const { methodName = "", instanceType, args, props } = this.getSignature(match)!
     const text = (value: string) => new P.ASTStringLiteral(match, { value: JSON.stringify(value) })
     const operation = new P.ASTMemberNameLiteral(match, { name: methodName })
@@ -116,7 +117,7 @@ export class OperationAt extends MethodDefinition<"signature|path", OperationDat
       params.push(new P.ASTObjectLiteral(match, { properties }))
     }
     if (props) params.push(new P.ASTVariableExpression(match, { name: PROPS }))
-    const callArgs: P.ASTExpression[] = [text(placeName), operation]
+    const callArgs: P.ASTExpression[] = [text(placeId), operation]
     if (instanceType || params.length) callArgs.push(sent, ...params)
     return new P.ASTReturnStatement(match, {
       value: new P.ASTCoreMethodInvocation(match, { methodName: "callPlace", args: callArgs })
@@ -131,4 +132,6 @@ const PROPS = "props"
 type OperationData = {
   /** The place it's under:  `undefined`, under none. */
   placeName?: string
+  /** That place's id, as `core.callPlace()` knows it:  `@acme/jobs#jobs` (epic `language` J310). */
+  placeId?: string
 }
