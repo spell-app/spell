@@ -2556,6 +2556,10 @@ sidebars any of them opens.
 - Its theme (epic `mockup` P8, I30):  the template's `theme` property, on its line, `galaxy guide is a site with theme "mockup"`,
   or in its body, `its "theme" is "mockup"`;  no words of its own;  the running site asks its host for that theme's tokens and wears them on its frame
   alone (`SiteHost.themeTokens()`, the editor's `RunSite`).
+- Its tab's icon (epic `editor` P50):  two properties every app has, `icon` and `icon color`, in the built-in types table.
+  - Said on a site's line, `with icon "rocket"`, or in its body, `its icon is "static/icon.png"`.
+  - Spanish words:  `icono`, `color del icono`.
+  - The running app asks its host to show it (`SiteHost.showIcon()`);  the run page and the editor's Run draw it (`TabIcons`).
 - Its look while its pages wait:  the template's `loading` property, `galaxy guide is a site with loading "skeleton"`
   (Spanish `con carga "esqueleto"`), the same words as `<for loading>`;  every loader on its pages, dialogs and
   sidebars reads it unless an element's `loading` nearer says otherwise (`drawnWithLook()`);  unset, a spinner.

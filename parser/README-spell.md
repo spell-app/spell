@@ -635,6 +635,7 @@ export class Tableau extends Pile {
 - `draw each card in the deck` draws each in turn:  `core.drawItems(deck)`.
 - A view drawing one element sits in the layout around it as if that element were written there:
   `<space width="50%" />` in a view, in a row, is half the row.
+  - An `<if>` / `<otherwise>` adds no box of its own, so the same holds through one.
   - A view that keeps a box of its own (it draws several elements, or can be dragged or selected) shares a row it's in:
     it grows to the room the rest of the row leaves, so `width="50%"` inside it is half of that room.
 - A thing has ONE drawing, its `to draw it`:  a card face down checks its own direction there,
@@ -993,6 +994,7 @@ galaxy guide is a site at "owen@spell/galaxy"
     one of Spell UI's colours, or any CSS colour.
   - Or a picture, a file of the project:  `its icon is "static/icon.png"`.
   - On a site's line too:  `galaxy guide is a site with icon "rocket"`.
+  - Spanish:  `su icono es "rocket"`, `su color del icono es "green"`.
   - The run page and the editor's Run show it, and their own icon again when it stops;
     `<spell-viewer>` and VS Code leave their tab alone.
 - A site can be its titles and addresses alone, `Galaxy.site.spell`, each page a file of its own:
