@@ -14,7 +14,7 @@ export class Listing extends Thing {
   }
 
   static savedIn = {
-    place: "published_sheet",
+    place: "@spell/examples/PicnicLetter#published_sheet",
     collection: "listings",
     times: ["created", "modified"], select: ["person", "shift"] }
 
@@ -41,7 +41,7 @@ export class Message extends Thing {
   }
 
   static savedIn = {
-    place: "my_inbox",
+    place: "@spell/examples/PicnicLetter#my_inbox",
     collection: "messages",
     times: ["created", "modified"], select: ["text", "thread"] }
 
@@ -56,7 +56,7 @@ export class Message extends Thing {
 
 export class PublishedSheet extends Place {}
 export const publishedSheet = core.place(new PublishedSheet(), {
-  name: "published_sheet",
+  name: "@spell/examples/PicnicLetter#published_sheet",
   kind: "data folder",
   at: "/api/places/spaces/picnic@rs/sheet",
   collections: { listings: { at: "volunteers" } },
@@ -65,7 +65,7 @@ export const publishedSheet = core.place(new PublishedSheet(), {
 
 export class MyInbox extends Place {}
 export const myInbox = core.place(new MyInbox(), {
-  name: "my_inbox",
+  name: "@spell/examples/PicnicLetter#my_inbox",
   kind: "data folder",
   at: "/api/places/spaces/@rs/__inbox",
   checkedEvery: 30
@@ -75,12 +75,12 @@ export const myInbox = core.place(new MyInbox(), {
 export class PicnicLetter extends App {
   static elementTag = core.defineElement(this, "test-project", "App")
 
-  static { this.declareProp("shifts", { readsFrom: ["published_sheet"] }) }
+  static { this.declareProp("shifts", { readsFrom: ["@spell/examples/PicnicLetter#published_sheet"] }) }
   get shifts() { return core.waitedValue(this, "shifts", async () => {
     return core.filter(await core.savedThings(Listing, {}, "looks through"), (listing) => core.isCurrentPerson(listing.person))
   }) }
 
-  static { this.declareProp("counts", { readsFrom: ["my_inbox"] }) }
+  static { this.declareProp("counts", { readsFrom: ["@spell/examples/PicnicLetter#my_inbox"] }) }
   get counts() { return core.waitedValue(this, "counts", async () => {
     return await core.savedThings(Message, { filter: { thread: "invitations" } })
   }) }

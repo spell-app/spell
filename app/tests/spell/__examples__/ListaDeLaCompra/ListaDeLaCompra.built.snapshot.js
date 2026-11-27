@@ -27,12 +27,12 @@ export class Artículo extends View {
   get receta() { return this.getProp("receta") }
   set receta(value) { this.setProp("receta", value) }
 
-  static { this.declareProp("seNecesita", { readsFrom: ["planilla"] }) }
+  static { this.declareProp("seNecesita", { readsFrom: ["@spell/examples/ListaDeLaCompra#planilla"] }) }
   get seNecesita() {
     return !this.comprado
   }
 
-  static { this.declareProp("porción", { readsFrom: ["planilla"] }) }
+  static { this.declareProp("porción", { readsFrom: ["@spell/examples/ListaDeLaCompra#planilla"] }) }
   get porción() {
     if (this.cantidad === undefined || this.cantidad === 0) return ""
     return core.joined(this.cantidad, this.unidad, " ")
@@ -55,7 +55,7 @@ export class Artículo extends View {
   }
 
   static savedIn = {
-    place: "planilla",
+    place: "@spell/examples/ListaDeLaCompra#planilla",
     collection: "artículos",
     times: ["created", "modified"]
   }
@@ -72,7 +72,7 @@ core.describeAction(Artículo, "sacar", { title: "Sacar", icon: "close", undoneA
 
 export class Planilla extends Place {}
 export const planilla = core.place(new Planilla(), {
-  name: "planilla",
+  name: "@spell/examples/ListaDeLaCompra#planilla",
   kind: "sheet",
   at: "/api/places/spaces/@spell/examples/ListaDeLaCompra/__data/shopping.csv",
   unclearNumbers: ","
@@ -117,7 +117,7 @@ export class Pasillo extends View {
 export class Recorrido extends View {
   static elementTag = core.defineElement(this, "test-project")
 
-  static { this.declareProp("pasillos", { readsFrom: ["planilla"] }) }
+  static { this.declareProp("pasillos", { readsFrom: ["@spell/examples/ListaDeLaCompra#planilla"] }) }
   get pasillos() { return core.waitedValue(this, "pasillos", async () => {
     const encontrados = new List({ instanceType: "Pasillo" })
     core.map(core.sortedBy(await core.savedThings(Artículo, { filter: { comprado: false } }), (item) => item.pasillo), (artículo) => {
@@ -131,7 +131,7 @@ export class Recorrido extends View {
     return encontrados
   }) }
 
-  static { this.declareProp("comprado", { readsFrom: ["planilla"] }) }
+  static { this.declareProp("comprado", { readsFrom: ["@spell/examples/ListaDeLaCompra#planilla"] }) }
   get comprado() { return core.waitedValue(this, "comprado", async () => {
     return await core.savedThings(Artículo, { filter: { comprado: true } })
   }) }

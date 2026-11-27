@@ -28,7 +28,7 @@ export class Message extends Thing {
   set thread(value) { this.setProp("thread", value) }
 
   /** The first two letters of who sent it, for the circle beside their name */
-  static { this.declareProp("initials", { declaredAt: { path: "/OrgChat.spell", start: 477, end: 536 }, readsFrom: ["chat"] }) }
+  static { this.declareProp("initials", { declaredAt: { path: "/OrgChat.spell", start: 477, end: 536 }, readsFrom: ["@spell/library/OrgChat#chat"] }) }
   get initials() {
     return core.rangeStartingAt(this.by.toLocaleUpperCase(), 0, 2)
   }
@@ -59,7 +59,7 @@ export class Message extends Thing {
   }
 
   static savedIn = {
-    place: "chat",
+    place: "@spell/library/OrgChat#chat",
     collection: "messages",
     times: ["created", "modified"]
   }
@@ -103,14 +103,14 @@ export class Thread extends Thing {
   set current(value) { this.setProp("current", value) }
 
   /** Its icon:  a lock on the private ones */
-  static { this.declareProp("mark", { declaredAt: { path: "/OrgChat.spell", start: 1330, end: 1442 }, readsFrom: ["my_threads"] }) }
+  static { this.declareProp("mark", { declaredAt: { path: "/OrgChat.spell", start: 1330, end: 1442 }, readsFrom: ["@spell/library/OrgChat#my_threads"] }) }
   get mark() {
     if (this.side === "private") return "lock"
     return "hashtag"
   }
 
   static savedIn = {
-    place: "my_threads",
+    place: "@spell/library/OrgChat#my_threads",
     collection: "threads",
     times: ["created", "modified"], select: ["name", "side", "topic", "link", "current"] }
 
@@ -136,13 +136,13 @@ export class Thread extends Thing {
  */
 export class Chat extends Place {}
 export const chat = core.place(new Chat(), {
-  name: "chat",
+  name: "@spell/library/OrgChat#chat",
   kind: "room",
   at: "/api/rooms/spaces/@rs/__thread"
 })
 export class MyThread extends Place {}
 export const myThreads = core.place(new MyThread(), {
-  name: "my_threads",
+  name: "@spell/library/OrgChat#my_threads",
   kind: "data folder",
   at: "/api/places/spaces/@rs/__threads",
   checkedEvery: 30
@@ -175,7 +175,7 @@ export class ChatPage extends App {
   get newMessage() { return this.getProp("newMessage") }
   set newMessage(value) { this.setProp("newMessage", value) }
 
-  static { this.declareProp("picked", { declaredAt: { path: "/OrgChat.spell", start: 1609, end: 1675 }, readsFrom: ["my_threads"] }) }
+  static { this.declareProp("picked", { declaredAt: { path: "/OrgChat.spell", start: 1609, end: 1675 }, readsFrom: ["@spell/library/OrgChat#my_threads"] }) }
   get picked() { return core.waitedValue(this, "picked", async () => {
     return core.getItemAt(core.filter(await core.savedThings(Thread), (thread) => thread.current), 0)
   }) }
@@ -187,14 +187,14 @@ export class ChatPage extends App {
   set drawerOpen(value) { this.setProp("drawerOpen", value) }
 
   /** The picked thread's name:  nothing until one is picked, as when signed out */
-  static { this.declareProp("threadName", { declaredAt: { path: "/OrgChat.spell", start: 1759, end: 1913 }, readsFrom: ["my_threads"] }) }
+  static { this.declareProp("threadName", { declaredAt: { path: "/OrgChat.spell", start: 1759, end: 1913 }, readsFrom: ["@spell/library/OrgChat#my_threads"] }) }
   get threadName() {
     if (this.picked) return this.picked.name
     return ""
   }
 
   /** What the box says, until something is typed */
-  static { this.declareProp("boxWords", { declaredAt: { path: "/OrgChat.spell", start: 1915, end: 1962 }, readsFrom: ["my_threads"] }) }
+  static { this.declareProp("boxWords", { declaredAt: { path: "/OrgChat.spell", start: 1915, end: 1962 }, readsFrom: ["@spell/library/OrgChat#my_threads"] }) }
   get boxWords() {
     return `Message ${this.threadName}`
   }

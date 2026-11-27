@@ -38,13 +38,13 @@ export class Item extends View {
   @prop({ type: "text", declaredAt: { path: "/ShoppingList.api.spell", start: 839, end: 912 } })
   accessor recipe!: string
 
-  static { this.declareProp("isNeeded", { declaredAt: { path: "/ShoppingList.api.spell", start: 914, end: 945 }, readsFrom: ["shopping_sheet"] }) }
+  static { this.declareProp("isNeeded", { declaredAt: { path: "/ShoppingList.api.spell", start: 914, end: 945 }, readsFrom: ["@spell/examples/ShoppingList#shopping_sheet"] }) }
   get isNeeded() {
     return !this.got
   }
 
   /** Its amount and unit as people write them:  "2", "200 g", "1 1/2 cups";  nothing with no amount */
-  static { this.declareProp("howMuch", { declaredAt: { path: "/Item.spell", start: 234, end: 439 }, readsFrom: ["shopping_sheet"] }) }
+  static { this.declareProp("howMuch", { declaredAt: { path: "/Item.spell", start: 234, end: 439 }, readsFrom: ["@spell/examples/ShoppingList#shopping_sheet"] }) }
   get howMuch() {
     if (this.amount === undefined || this.amount === 0) return ""
     return core.joined(this.amount, this.unit, " ")
@@ -72,7 +72,7 @@ export class Item extends View {
   }
 
   static savedIn = {
-    place: "shopping_sheet",
+    place: "@spell/examples/ShoppingList#shopping_sheet",
     collection: "items",
     times: ["created", "modified"]
   }
@@ -119,7 +119,7 @@ core.describeAction(Item, "remove", { title: "Remove", icon: "close", undoneAs: 
  */
 export class ShoppingSheet extends Place {}
 export const shoppingSheet = core.place(new ShoppingSheet(), {
-  name: "shopping_sheet",
+  name: "@spell/examples/ShoppingList#shopping_sheet",
   kind: "sheet",
   at: "/api/places/spaces/@spell/examples/ShoppingList/__data/shopping.csv"
 })
@@ -195,7 +195,7 @@ export class AisleList extends View {
   static elementTag = core.defineElement(this, "test-project")
 
   /** Each aisle with something still to get in it, once, in the order of their names */
-  static { this.declareProp("aisles", { declaredAt: { path: "/AisleList.spell", start: 507, end: 942 }, readsFrom: ["shopping_sheet"] }) }
+  static { this.declareProp("aisles", { declaredAt: { path: "/AisleList.spell", start: 507, end: 942 }, readsFrom: ["@spell/examples/ShoppingList#shopping_sheet"] }) }
   get aisles() { return core.waitedValue(this, "aisles", async () => {
     const found = new List<Aisle>({ instanceType: "Aisle" })
     core.map(core.sortedBy(await core.savedThings(Item, { filter: { got: false } }), (item: Item) => item.aisle), (item: Item) => {
@@ -210,7 +210,7 @@ export class AisleList extends View {
   }) }
 
   /** In the trolley already */
-  static { this.declareProp("got", { declaredAt: { path: "/AisleList.spell", start: 944, end: 988 }, readsFrom: ["shopping_sheet"] }) }
+  static { this.declareProp("got", { declaredAt: { path: "/AisleList.spell", start: 944, end: 988 }, readsFrom: ["@spell/examples/ShoppingList#shopping_sheet"] }) }
   get got() { return core.waitedValue(this, "got", async () => {
     return await core.savedThings(Item, { filter: { got: true } })
   }) }

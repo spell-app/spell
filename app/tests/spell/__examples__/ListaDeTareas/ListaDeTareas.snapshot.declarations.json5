@@ -115,6 +115,7 @@
       "superType": "Place",
       "place": {
         "name": "mis_tareas",
+        "project": "@spell/examples/ListaDeTareas",
         "kind": "database on this device"
       },
       "defined": "/ListaDeTareas.api.es.spell:415-455"

@@ -2441,6 +2441,13 @@ What a program's lines about where data lives compile to, and what reads the res
   - Its kind is a word (`place_kind`), or a type made from `place`, which is how a library adds one.
   - Compiled:  its class, then `core.place(new FamilyCookbook(), { name, kind, at, ...what the lines under it say })`.
   - The lines under it compile to nothing by themselves (`PlaceDetail`):  `create_place` gathers them, walking its body.
+  - Its `name` there is its ID:  its project and its name, `@acme/cookbook#family_cookbook` (epic `language` J310,
+    `placeIdFor()` in `spell/places`), so two projects' places of one name both work in one program.
+    - A project with no address (a test's):  its name alone.
+    - The project is `P.TypeScope.placeProject`, and `project` on the declarations' `place`;  the name stays as written.
+    - Every line naming the place at run time writes the id (`SP placeIdOf()`):  `savedIn.place`, `core.callPlace()`,
+      a picked file.  What people see says the name alone (`placeNameOf()`):  the sign-in bar, an uploader's `for`.
+    - What this device kept under the name alone moves to the id once (`Places.moveKept()`, `DeviceCopy`'s `movedFrom`).
 - `- it is saved in the family cookbook` (`saved_in_place`) marks the type's RECORD (`P.TypeScope.declareSaved()`, journaled).
   - Compiled:  `static savedIn = { place, collection }`.
   - The project's declarations say it too (epic `data` I19):  `savedIn` on the type, `place` on the place's type,
@@ -2828,8 +2835,12 @@ sidebars any of them opens.
   - After parsing, a type the project declares AND imports is a `parseError` (`checkImportClashes()`).
     - `create_type` declares an imported type again, just so it's seen.
     - Rule names may repeat:  they merge.
-  - Two places of one name are a `parseError` too (epic `language` P69):  importing a project runs its whole
+  - A place type an import brings only for a type it picked, which another import also has, is kept apart
+    (`placesKeptApart()`, epic `language` J310):  known only to the types saved in it, never one of the importer's
+    names, nor on its import line.  So `@test/store-a` whole beside `@test/store-b` for `Film` compiles.
+  - Two places of one ID are a `parseError` (epic `language` P69):  importing a project runs its whole
     module, so each of its places is declared, picked or not (`ImportScope.places`).
+    - Only places of projects with no address can share one:  an id carries its project.
     - Two imports' places:  as the import layer is made (`importScope()`), naming both projects.
     - The project's own and an import's:  after parsing (`checkImportClashes()`).
     - The core's `ProgramPlaces.declare()` warns too, as a safety net:  under a test it throws.

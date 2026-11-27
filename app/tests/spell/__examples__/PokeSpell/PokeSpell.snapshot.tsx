@@ -1,3 +1,4 @@
+// PARSE ERROR /PokeSpell.spell:72:5 "its showing" is a question and "its search is """ isn't, so "and" can't join them:  join two questions, or two values of one kind
 import { core, Thing, List, App, Place, prop, thing, drawn } from "@spell/core"
 import { E, SpellElement } from "@spell/elements"
 
@@ -103,19 +104,19 @@ export class Pokemon extends Thing {
   accessor pastTypes!: List<string>
 
   /** Its big picture, the official artwork */
-  static { this.declareProp("picture", { declaredAt: { path: "/Pokemon.spell", start: 190, end: 328 }, readsFrom: ["poke_api"] }) }
+  static { this.declareProp("picture", { declaredAt: { path: "/Pokemon.spell", start: 190, end: 328 }, readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
   get picture() {
     return this.sprites?.other?.officialArtwork?.frontDefault
   }
 
   /** What it says:  its cry, a sound file */
-  static { this.declareProp("sound", { declaredAt: { path: "/Pokemon.spell", start: 330, end: 419 }, readsFrom: ["poke_api"] }) }
+  static { this.declareProp("sound", { declaredAt: { path: "/Pokemon.spell", start: 330, end: 419 }, readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
   get sound() {
     return this.cries?.latest
   }
 
   /** Its number as the games write it, four figures:  #0001 */
-  static { this.declareProp("numberTag", { declaredAt: { path: "/Pokemon.spell", start: 421, end: 675 }, readsFrom: ["poke_api"] }) }
+  static { this.declareProp("numberTag", { declaredAt: { path: "/Pokemon.spell", start: 421, end: 675 }, readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
   get numberTag() {
     if (this.number < 10) return `#000${this.number}`
     if (this.number < 100) return `#00${this.number}`
@@ -124,13 +125,13 @@ export class Pokemon extends Thing {
   }
 
   /** Its family, from the first:  its species' evolution chain */
-  static { this.declareProp("evolutions", { declaredAt: { path: "/Pokemon.spell", start: 677, end: 816 }, readsFrom: ["poke_api"] }) }
+  static { this.declareProp("evolutions", { declaredAt: { path: "/Pokemon.spell", start: 677, end: 816 }, readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
   get evolutions() {
     return this.species?.evolutionChain?.chain
   }
 
   /** Is it one of your favourites? */
-  static { this.declareProp("loved", { declaredAt: { path: "/Pokemon.spell", start: 818, end: 950 }, readsFrom: ["my_favourites"] }) }
+  static { this.declareProp("loved", { declaredAt: { path: "/Pokemon.spell", start: 818, end: 950 }, readsFrom: ["@spell/examples/PokeSpell#my_favourites"] }) }
   get loved() { return core.waitedValue(this, "loved", async () => {
     const address = this.id
     return core.itemCountOf(await core.savedThings(Favourite, { filter: { address: address } })) > 0
@@ -250,7 +251,7 @@ export class Pokemon extends Thing {
   }
 
   static savedIn = {
-    place: "poke_api",
+    place: "@spell/examples/PokeSpell#poke_api",
     collection: "pokemon",
     times: ["created", "modified"], select: ["number", "name", "height", "weight", "species", "sprites", "cries", "stats", "types"] }
 
@@ -379,7 +380,7 @@ export class PokemonSpecies extends Thing {
   accessor varieties!: List<Variety>
 
   /** The Pokémon it is, as the games show it first */
-  static { this.declareProp("pokemon", { declaredAt: { path: "/Pokemon.spell", start: 7422, end: 7545 }, readsFrom: ["poke_api", "my_favourites"] }) }
+  static { this.declareProp("pokemon", { declaredAt: { path: "/Pokemon.spell", start: 7422, end: 7545 }, readsFrom: ["@spell/examples/PokeSpell#poke_api", "@spell/examples/PokeSpell#my_favourites"] }) }
   get pokemon() { return core.waitedValue(this, "pokemon", async () => {
     return await core.answerOf(core.getItemAt(this.varieties, 0), "pokemon")
   }, () => [this.varieties]) }
@@ -390,7 +391,7 @@ export class PokemonSpecies extends Thing {
   }
 
   static savedIn = {
-    place: "poke_api",
+    place: "@spell/examples/PokeSpell#poke_api",
     collection: "pokemon_species",
     times: ["created", "modified"], select: ["number", "name", "evolutionChain", "varieties"] }
 
@@ -447,13 +448,13 @@ export class Type extends Thing {
   set moves(value: List<Move>) { this.setProp("moves", value) }
 
   /** Two kinds no Pokémon is:  only in the games' code */
-  static { this.declareProp("isReal", { declaredAt: { path: "/Pokemon.spell", start: 5124, end: 5285 }, readsFrom: ["poke_api"] }) }
+  static { this.declareProp("isReal", { declaredAt: { path: "/Pokemon.spell", start: 5124, end: 5285 }, readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
   get isReal() {
     return this.name !== "unknown" && this.name !== "shadow" && this.name !== "stellar"
   }
 
   /** Each kind's colour, as the games paint it */
-  static { this.declareProp("colour", { declaredAt: { path: "/Pokemon.spell", start: 5288, end: 5981 }, readsFrom: ["poke_api"] }) }
+  static { this.declareProp("colour", { declaredAt: { path: "/Pokemon.spell", start: 5288, end: 5981 }, readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
   get colour() {
     if (this.name === "fire") return "red"
     if (this.name === "water" || this.name === "ice") return "blue"
@@ -487,7 +488,7 @@ export class Type extends Thing {
   }
 
   static savedIn = {
-    place: "poke_api",
+    place: "@spell/examples/PokeSpell#poke_api",
     collection: "types",
     times: ["created", "modified"], select: ["number", "name", "pokemon"] }
 
@@ -540,7 +541,7 @@ export class Ability extends Thing {
   accessor pokemon!: List<AbilityPokemon>
 
   static savedIn = {
-    place: "poke_api",
+    place: "@spell/examples/PokeSpell#poke_api",
     collection: "abilities",
     times: ["created", "modified"], select: ["number", "name", "pokemon"] }
 
@@ -650,7 +651,7 @@ export class Move extends Thing {
   set learnedByPokemon(value: List<Pokemon>) { this.setProp("learnedByPokemon", value) }
 
   static savedIn = {
-    place: "poke_api",
+    place: "@spell/examples/PokeSpell#poke_api",
     collection: "moves",
     times: ["created", "modified"], select: ["number", "name", "kind"] }
 
@@ -673,7 +674,7 @@ export class EvolutionChain extends Thing {
   accessor chain!: Chain
 
   static savedIn = {
-    place: "poke_api",
+    place: "@spell/examples/PokeSpell#poke_api",
     collection: "evolution_chains",
     times: ["created", "modified"], select: ["number", "chain"] }
 
@@ -727,7 +728,7 @@ export class Generation extends Thing {
   accessor versionGroups!: List<PokeApiName>
 
   static savedIn = {
-    place: "poke_api",
+    place: "@spell/examples/PokeSpell#poke_api",
     collection: "generations",
     times: ["created", "modified"], select: ["number", "name", "types"] }
 
@@ -1278,7 +1279,7 @@ export class PokeApiName extends Thing {
 
 export class PokeApi extends Place {}
 export const pokeApi = core.place(new PokeApi(), {
-  name: "poke_api",
+  name: "@spell/examples/PokeSpell#poke_api",
   kind: "web server",
   at: "https://pokeapi.co/api/v2",
   idColumn: "url",
@@ -1317,7 +1318,7 @@ export class Favourite extends Thing {
   @prop({ type: "text", declaredAt: { path: "/Favourites.api.spell", start: 327, end: 383 } })
   accessor address!: string
 
-  static { this.declareProp("pokemon", { declaredAt: { path: "/Pokemon.spell", start: 7675, end: 7727 }, readsFrom: ["poke_api", "my_favourites"] }) }
+  static { this.declareProp("pokemon", { declaredAt: { path: "/Pokemon.spell", start: 7675, end: 7727 }, readsFrom: ["@spell/examples/PokeSpell#poke_api", "@spell/examples/PokeSpell#my_favourites"] }) }
   get pokemon() { return core.waitedValue(this, "pokemon", async () => {
     return await core.savedThingWithId(Pokemon, this.address)
   }, () => [this.address]) }
@@ -1328,7 +1329,7 @@ export class Favourite extends Thing {
   }
 
   static savedIn = {
-    place: "my_favourites",
+    place: "@spell/examples/PokeSpell#my_favourites",
     collection: "favourites",
     times: ["created", "modified"]
   }
@@ -1347,7 +1348,7 @@ export class Favourite extends Thing {
  * Change the next line to keep them somewhere else, and nothing else changes.
  */
 export class MyFavourite extends Place {}
-export const myFavourites = core.place(new MyFavourite(), { name: "my_favourites", kind: "database on this device" })
+export const myFavourites = core.place(new MyFavourite(), { name: "@spell/examples/PokeSpell#my_favourites", kind: "database on this device" })
 
 // -----------
 core.heading("A Pokémon:  its card, its own page, and its family")
@@ -1555,13 +1556,13 @@ export class Pokedex extends App {
     })
   }
 
-  static { this.declareProp("kindsToPick", { declaredAt: { path: "/PokeSpell.spell", start: 1115, end: 1180 }, readsFrom: ["poke_api"] }) }
+  static { this.declareProp("kindsToPick", { declaredAt: { path: "/PokeSpell.spell", start: 1115, end: 1180 }, readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
   get kindsToPick() { return core.waitedValue(this, "kindsToPick", async () => {
     return core.filter(await core.savedThings(Type, {}, "looks through"), (type: Type) => type.isReal)
   }) }
 
   /** Pokémon names are all small letters:  so the search is too */
-  static { this.declareProp("found", { declaredAt: { path: "/PokeSpell.spell", start: 1183, end: 1381 }, readsFrom: ["poke_api"] }) }
+  static { this.declareProp("found", { declaredAt: { path: "/PokeSpell.spell", start: 1183, end: 1381 }, readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
   get found() { return core.waitedValue(this, "found", async () => {
     const lookingFor = this.search.toLocaleLowerCase()
     return core.filter(await core.savedThings(Pokemon, {}, "looks through"), (pokemon: Pokemon) => core.includes(pokemon.name, lookingFor))

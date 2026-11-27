@@ -2,12 +2,14 @@
  * What compiled spell calls for a type that's saved in a place (epic `data` P11):  the words reach `places.ts` here.
  *
  * ```js
- * export const familyCookbook = core.place(new FamilyCookbook(), { name: "family cookbook", kind: "web server", at: "..." })
- * Recipe.savedIn = { place: "family cookbook", collection: "recipes" }
+ * export const familyCookbook = core.place(new FamilyCookbook(), { name: "@owen/cookbook#family_cookbook", kind: "web server", at: "..." })
+ * Recipe.savedIn = { place: "@owen/cookbook#family_cookbook", collection: "recipes" }
  * get matches() { return core.waitedValue(this, "matches", async () => core.filter(await core.savedThings(Recipe), ...)) }
  * ```
  *
  * - Each run of a program has ONE `ProgramPlaces`, made when it first names a place:  no place named, nothing here runs.
+ * - A place is known by its ID, its project and its name (epic `language` J310):  two libraries' `store`s both work.
+ *   What people see names it alone (`placeNameOf()`).
  * - `spell/places` is loaded the first time a program names one, by a dynamic `import()`:
  *   that folder knows nothing of `core`, so the chunk is one for every runtime copy on a page, and a program with no
  *   place never loads it.  `places.ts`, which does know `core`, is in the runtime itself.
@@ -316,6 +318,8 @@ class ProgramPlaces {
       console.warn(message)
     }
     this.declared.set(details.name, { thing, details })
+    // a place declared after the folder loaded (a page's chunk):  what it kept under its old name moves now
+    if (this.places) this.places.moveKept(placeNameOf(details.name), details.name)
     this.load().catch((ignored) => console.error("core.place():  couldn't load the places folder", ignored))
   }
 
@@ -331,6 +335,9 @@ class ProgramPlaces {
     const keepPendingAs = (core.RUNTIME as { remembered?: { store: { name: string } } }).remembered?.store.name
     this.programName = keepPendingAs ?? globalThis.location?.pathname ?? ""
     this.places = new folder.Places({ ...(keepPendingAs !== undefined && { keepPendingAs }) })
+    // what this device kept under each place's name alone, before its name carried its project (epic `language` J310):
+    // moved once, before anything reads it, so changes left unsent still go
+    for (const name of this.declared.keys()) this.places.moveKept(placeNameOf(name), name)
     this.things = new PlaceThings({ places: this.places, classNamed: (name) => this.classNamed(name) })
     this.places.onRows((change) => this.rowsChanged(change))
     this.places.onSaved((saved) => this.savedHere(saved))
@@ -586,6 +593,8 @@ class ProgramPlaces {
     if (copy) return copy
     copy = new this.folder!.DeviceCopy({
       scope: `${this.programName}:${name}`,
+      // kept under its name alone before its name carried its project (epic `language` J310)
+      movedFrom: `${this.programName}:${placeNameOf(name)}`,
       ...(typeof keptOnDevice === "number" && { maxSize: keptOnDevice }),
       freshFor: () => (checkedAt ? msUntil(checkedAt) : (checkedEvery ?? 0) * 1000),
       // a key's, or a data folder's (whose lists are whoever's signed in's):  each person's apart

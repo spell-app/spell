@@ -482,7 +482,10 @@ describe("clicks and answers in a set order", () => {
 // ## A person's action that waits:  held (epic `solid-2-final` P27)
 ////////////////
 
-/** A board a three-step deal fills, a pause between each step:  Spell, as a person writes it. */
+/**
+ * A board a three-step deal fills, a pause between each step:  Spell, as a person writes it.
+ * - Its `load`, added by `withLoad()`, fills it the same way, waiting for data between each step instead.
+ */
 const BOARD = `a "board" is a view
 	its "first" is a number
 	its "second" is a number
@@ -528,6 +531,25 @@ function boardOnScreen(theme?: () => string) {
   return { board, screen, reads }
 }
 
+/**
+ * SIDE EFFECT:  gives `board` an action `load`, three steps with a wait for data between each (as a place's or a
+ * fetch's answer would come, `ms` later):  steps, as compiled spell's `yield core.savedThings(...)` is.
+ */
+function withLoad(board: Thing & Record<string, unknown>, ms = 20): void {
+  const dataIn = () => new Promise<void>((resolve) => setTimeout(resolve, ms))
+  Object.assign(board, {
+    load(this: Thing & Record<string, number>): PromiseLike<void> {
+      return core.steps(this, function* (this: Thing & Record<string, number>) {
+        this.first = 1
+        yield dataIn()
+        this.second = 1
+        yield dataIn()
+        this.third = 1
+      })
+    }
+  })
+}
+
 /** A microtask, then the page's staged writes:  what the screen shows next. */
 async function nextShown(): Promise<void> {
   await Promise.resolve()
@@ -538,10 +560,11 @@ async function nextShown(): Promise<void> {
 describe("a person's action that waits:  held, its changes on screen together", () => {
   beforeAll(stubPage)
 
-  test("a three-step deal:  the board before, the change before its first wait, then all of it;  nothing between", async () => {
+  test("a three-step load that waits for data:  the board before, the change before its first wait, then all of it;  nothing between", async () => {
     const { board, screen } = boardOnScreen()
+    withLoad(board)
     const element = drawn(() => core.drawThing(board))
-    expect(core.runAction(board, "deal", "click")).toBe(true)
+    expect(core.runAction(board, "load", "click")).toBe(true)
     // the program reads its own writes at once, all the way
     expect(board.first).toBe(1)
     await nextShown()
@@ -554,6 +577,22 @@ describe("a person's action that waits:  held, its changes on screen together", 
     expect(element.textContent).toBe("100")
     await settled()
     expect(screen).toEqual(["000", "100", "111"])
+    expect(element.textContent).toBe("111")
+  })
+
+  test("a three-step deal that pauses:  each pause shows what was changed before it, so it deals card by card (J100)", async () => {
+    const { board, screen } = boardOnScreen()
+    const element = drawn(() => core.drawThing(board))
+    expect(core.runAction(board, "deal", "click")).toBe(true)
+    await nextShown()
+    expect(screen).toEqual(["000", "100"])
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    core.flush()
+    // in its second pause:  its second step is on screen
+    expect(screen).toEqual(["000", "100", "110"])
+    expect(element.textContent).toBe("110")
+    await settled()
+    expect(screen).toEqual(["000", "100", "110", "111"])
     expect(element.textContent).toBe("111")
   })
 
@@ -571,14 +610,14 @@ describe("a person's action that waits:  held, its changes on screen together", 
     const failures = vi.spyOn(core.console, "error")
     core.runAction(board, "dealSlowly", "click")
     await new Promise((resolve) => setTimeout(resolve, 40))
-    // in its 2 second pause:  the second written, held
+    // in its 2 second pause:  the second written, and on screen (J100)
     expect(board.second).toBe(1)
     expect(core.cancelActions(board, "dealSlowly")).toBe(true)
     core.runAction(board, "countLater", "click")
     await settled()
     expect(board.third).toBe(0)
     expect(board.later).toBe(1)
-    // what it wrote stays, and reaches the screen as it ends
+    // what it wrote stays;  nothing after the wait it was in runs
     expect(screen).toEqual(["000", "100", "110"])
     expect(failures).not.toHaveBeenCalled()
     failures.mockRestore()
@@ -639,7 +678,8 @@ describe("a person's action that waits:  held, its changes on screen together", 
   test("the midway tear:  a reader that runs again for another reason mid-action shows the board as it was", async () => {
     const [theme, setTheme] = createSignal("light")
     const { board, screen } = boardOnScreen(theme)
-    core.runAction(board, "deal", "click")
+    withLoad(board)
+    core.runAction(board, "load", "click")
     await new Promise((resolve) => setTimeout(resolve, 30))
     setTheme("dark")
     core.flush()

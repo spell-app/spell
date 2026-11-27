@@ -15,7 +15,7 @@ export class Review extends Thing {
   set words(value) { this.setProp("words", value) }
 
   static savedIn = {
-    place: "galaxy_reviews",
+    place: "@spell/examples/StarWarsSite#galaxy_reviews",
     collection: "reviews",
     times: ["created", "modified"]
   }
@@ -30,7 +30,7 @@ export class Review extends Thing {
 }
 
 export class GalaxyReview extends Place {}
-export const galaxyReviews = core.place(new GalaxyReview(), { name: "galaxy_reviews", kind: "database on this device" })
+export const galaxyReviews = core.place(new GalaxyReview(), { name: "@spell/examples/StarWarsSite#galaxy_reviews", kind: "database on this device" })
 
 // -----------
 export class PageTop extends View {
@@ -220,7 +220,7 @@ export class FilmPage extends Page {
   get film() { return core.linked(this, "film", Film) }
   set film(value) { this.setProp("film", value) }
 
-  static { this.declareProp("reviews", { readsFrom: ["galaxy_reviews"] }) }
+  static { this.declareProp("reviews", { readsFrom: ["@spell/examples/StarWarsSite#galaxy_reviews"] }) }
   get reviews() { return core.waitedValue(this, "reviews", async () => {
     const title = (await core.answerOf(this, "film"))?.title
     return await core.savedThings(Review, { filter: { filmTitle: title }, sort: [{ field: "created", descending: true }] })

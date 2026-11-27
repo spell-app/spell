@@ -1512,3 +1512,15 @@ TooSoonError.prototype.name = "TooSoonError"
  * - The site editor's Data tab reads and writes the same (epic `mockup` P14, T22).
  */
 export const SAMPLE_STORE = "spell-samples"
+
+/** The store a draft of a saved thing is kept in on this device (the parser's core, `PlaceDraft`):  `spell-place-drafts:<program>/<place>/<type>#<id>`. */
+export const DRAFT_STORE = "spell-place-drafts"
+
+/** The store the browser's copy of what's not sent yet is kept in (`PendingChanges`):  `spell-pending-changes:<program>/<place>`. */
+export const PENDING_STORE = "spell-pending-changes"
+
+/**
+ * Every store this device keeps a place's things in, under the place's id:  what `Places.moveKept()` moves.
+ * - Not samples':  `useSample()` moves its own, so a built app, which never loads samples, names none of them.
+ */
+export const STORES_BY_PLACE = [PENDING_STORE, DRAFT_STORE] as const

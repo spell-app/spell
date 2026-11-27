@@ -69,8 +69,10 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     whatever waits for it;  `yield` of other steps runs them as part of these.
   - A person's action is HELD where the queue runs it (`ActionQueue`), and the opening's steps where `core.holdWhile()`
     runs them:  from its first wait on it runs inside the page's Solid `action()`, so what it changes reaches the
-    screen together when it ends, never a half-dealt board.
+    screen together when it ends, never a half-loaded board.
     - What it changes before its first wait shows at once:  clear the box, close the menu (TLDR 5).
+    - A `pause` lets the screen catch up (`core.pauseFor()` calls `showNow()`, epic `solid-2-final` J100):
+      Solitaire's deal shows card by card.  A wait for data (a place, a fetch, a promise) stays held.
     - The program reads its own changes at once all the way:  the record is the truth (epic `solid-2-final` P25).
     - A Solid reader that runs again mid-action for another reason (a theme change) reads what the action changed as
       it was (`heldBefore()`, in the trackers), so it shows no half-dealt board either.
@@ -578,6 +580,10 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - for the history, a `while` handler's put-back, a program running elsewhere (`core.remote`), and a place
   - every list change:  `noteItems()`, from `List.writeItems()`
     - for the history, and a place
+  - every change IN PLACE to nested JSON a thing holds (`rows[3].done = true`):  `noteNestedSetting()`, which
+    `spell/util`'s proxies call (`onNestedWrite()`, epic `solid-2-final` P28)
+    - for the history (each key's value before, put back through the proxy), a canceling action, a program running
+      elsewhere and a place (the prop, whole), and `when it changes`
 - `App` shows the history to people:
   - `undo()`, `redo()`
   - `canUndo`, `canRedo`:  live

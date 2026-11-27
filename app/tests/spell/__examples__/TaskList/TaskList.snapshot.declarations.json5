@@ -149,6 +149,7 @@
       "superType": "Place",
       "place": {
         "name": "my_tasks",
+        "project": "@spell/examples/TaskList",
         "kind": "database on this device"
       },
       "defined": "/TaskList.api.spell:361-394"

@@ -21,7 +21,7 @@ export class Receta extends View {
   }
 
   static savedIn = {
-    place: "recetario_familiar",
+    place: "@spell/test/sala-en-vivo#recetario_familiar",
     collection: "recetas",
     times: ["created", "modified"]
   }
@@ -57,7 +57,7 @@ core.useElement(Receta, RecetaElement)
 /** Una caja de recetas que comparten dos personas:  quién está, y qué cambió la otra (épica data P13) */
 export class RecetarioFamiliar extends Place {}
 export const recetarioFamiliar = core.place(new RecetarioFamiliar(), {
-  name: "recetario_familiar",
+  name: "@spell/test/sala-en-vivo#recetario_familiar",
   kind: "room",
   at: "/api/rooms/recipes",
   unclearNumbers: ","

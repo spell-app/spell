@@ -39,12 +39,12 @@ export class Tarea extends View {
   @prop({ type: "number", declaredAt: { path: "/Tarea.es.spell", start: 572, end: 712 } })
   accessor orden!: number
 
-  static { this.declareProp("estáHecha", { declaredAt: { path: "/Tarea.es.spell", start: 714, end: 744 }, readsFrom: ["mis_tareas"] }) }
+  static { this.declareProp("estáHecha", { declaredAt: { path: "/Tarea.es.spell", start: 714, end: 744 }, readsFrom: ["@spell/examples/ListaDeTareas#mis_tareas"] }) }
   get estáHecha() {
     return this.hecha
   }
 
-  static { this.declareProp("estáPendiente", { declaredAt: { path: "/Tarea.es.spell", start: 746, end: 780 }, readsFrom: ["mis_tareas"] }) }
+  static { this.declareProp("estáPendiente", { declaredAt: { path: "/Tarea.es.spell", start: 746, end: 780 }, readsFrom: ["@spell/examples/ListaDeTareas#mis_tareas"] }) }
   get estáPendiente() {
     return !this.hecha
   }
@@ -75,7 +75,7 @@ export class Tarea extends View {
   static draggable = true
 
   static savedIn = {
-    place: "mis_tareas",
+    place: "@spell/examples/ListaDeTareas#mis_tareas",
     collection: "tareas",
     times: ["created", "modified"]
   }
@@ -147,7 +147,7 @@ core.heading("Lista de tareas:  dónde se guardan las tareas")
  */
 export class MisTareas extends Place {}
 export const misTareas = core.place(new MisTareas(), {
-  name: "mis_tareas",
+  name: "@spell/examples/ListaDeTareas#mis_tareas",
   kind: "database on this device",
   unclearNumbers: ","
 })
@@ -300,7 +300,7 @@ export class ListaDeTareas extends App {
   @prop({ type: "text" })
   accessor borrador!: string
 
-  static { this.declareProp("cuentaPendiente", { declaredAt: { path: "/ListaDeTareas.es.spell", start: 2727, end: 2806 }, readsFrom: ["mis_tareas"] }) }
+  static { this.declareProp("cuentaPendiente", { declaredAt: { path: "/ListaDeTareas.es.spell", start: 2727, end: 2806 }, readsFrom: ["@spell/examples/ListaDeTareas#mis_tareas"] }) }
   @derived get cuentaPendiente() {
     return this.agenda.filter((tarea) => tarea.estáPendiente).length
   }

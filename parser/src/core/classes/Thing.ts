@@ -3,8 +3,10 @@
  */
 import {
   isLastToConstruct,
+  nestedIsReactiveIn,
   Observable,
   peekProp,
+  rawOf,
   refusesPropWrite,
   runsCreate,
   schemaOf,
@@ -144,7 +146,9 @@ export class Thing extends Eventful(Observable) {
    * - Declared `remembered`:  kept for the app's next run too (`remembered.ts`).
    * - Same as `List.setProp()`.
    */
-  protected setProp<T>(property: string, value: T, check?: PropCheck) {
+  protected setProp<T>(property: string, _value: T, check?: PropCheck) {
+    // nested JSON read through its proxy is written back as what's behind it (`Nested.ts`):  the record holds it raw
+    const value = rawOf(_value)
     if (check) core.checkProp(property, value, check)
     // a drawing's second change to it is skipped BEFORE anyone hears of it:  undo, places, `when it changes`
     if (peekProp(this, property) !== value && refusesPropWrite(this, property)) return value
@@ -220,3 +224,6 @@ export class Thing extends Eventful(Observable) {
     throw new Error(`${this.type} does not implement draw()`)
   }
 }
+
+// a program's JSON is reactive:  `the task's tags` changed in place tells what drew them (epic `solid-2-final` P28)
+nestedIsReactiveIn(Thing)

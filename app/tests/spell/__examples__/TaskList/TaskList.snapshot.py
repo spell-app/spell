@@ -71,7 +71,11 @@ class Task(View):
     def last_checklist(self) -> Any:
         return Checklist.last_owner_of(self)
 
-    saved_in = {"place": "my_tasks", "collection": "tasks", "times": ["created", "modified"]}
+    saved_in = {
+        "place": "@spell/examples/TaskList#my_tasks",
+        "collection": "tasks",
+        "times": ["created", "modified"],
+    }
 
     # a task lives in my tasks
     created = prop(type="date")
@@ -173,7 +177,10 @@ class MyTask(Place):
     """
 
 
-my_tasks = core.place(MyTask(), {"name": "my_tasks", "kind": "database on this device"})
+my_tasks = core.place(
+    MyTask(),
+    {"name": "@spell/examples/TaskList#my_tasks", "kind": "database on this device"},
+)
 
 
 # -----------

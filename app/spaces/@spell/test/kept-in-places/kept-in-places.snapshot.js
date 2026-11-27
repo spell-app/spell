@@ -14,7 +14,7 @@ export class Note extends Thing {
 
 export class DeviceNote extends Note {
   static savedIn = {
-    place: "this_device",
+    place: "@spell/test/kept-in-places#this_device",
     collection: "device_notes",
     times: ["created", "modified"], select: [] }
 
@@ -31,7 +31,7 @@ export class DeviceNote extends Note {
 
 export class FolderNote extends Note {
   static savedIn = {
-    place: "note_folder",
+    place: "@spell/test/kept-in-places#note_folder",
     collection: "folder_notes",
     times: ["created", "modified"], select: [] }
 
@@ -48,7 +48,7 @@ export class FolderNote extends Note {
 
 export class SheetNote extends Note {
   static savedIn = {
-    place: "note_sheet",
+    place: "@spell/test/kept-in-places#note_sheet",
     collection: "sheet_notes",
     times: ["created", "modified"], select: [] }
 
@@ -71,11 +71,11 @@ export class SheetNote extends Note {
  * The restart test keeps a note in each, stops the program, runs it again, and reads them back.
  */
 export class ThisDevice extends Place {}
-export const thisDevice = core.place(new ThisDevice(), { name: "this_device", kind: "database on this device" })
+export const thisDevice = core.place(new ThisDevice(), { name: "@spell/test/kept-in-places#this_device", kind: "database on this device" })
 
 export class NoteFolder extends Place {}
 export const noteFolder = core.place(new NoteFolder(), {
-  name: "note_folder",
+  name: "@spell/test/kept-in-places#note_folder",
   kind: "data folder",
   at: "/api/places/spaces/@spell/test/kept-in-places/__data/notes",
   checkedEvery: 30
@@ -83,7 +83,7 @@ export const noteFolder = core.place(new NoteFolder(), {
 
 export class NoteSheet extends Place {}
 export const noteSheet = core.place(new NoteSheet(), {
-  name: "note_sheet",
+  name: "@spell/test/kept-in-places#note_sheet",
   kind: "sheet",
   at: "/api/places/spaces/@spell/test/kept-in-places/__data/notes.csv",
   idColumn: "id",
