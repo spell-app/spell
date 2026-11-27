@@ -58813,7 +58813,7 @@
           "name": "selectable",
           "description": {
             "kind": "markdown",
-            "value": "Body rows highlight on hover.\n\nTakes:  flag (present / absent)"
+            "value": "Body rows highlight on hover, and show the pointer.\n\nTakes:  flag (present / absent)"
           }
         },
         {

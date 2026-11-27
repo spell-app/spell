@@ -791,6 +791,21 @@ a "recipe" is a thing
 	&lt;cell "Device"&gt;{its name}&lt;/cell&gt;
 &lt;/for&gt;</ui-code>
                     </li>
+                    <li>
+                      A <code>&lt;row&gt;</code> (Spanish <code>&lt;fila&gt;</code>) around the cells, the body's only
+                      tag: its attributes, worked out for each item, are that item's row's. A <code>link</code> on it
+                      makes a click anywhere on the row go there, except on a control of its own (a button, a link, a
+                      tick box); <code>onClick</code>, <code>color</code>, <code>disabled</code> and a
+                      <code>class</code> too. With <code>selectable</code> on the <code>&lt;for&gt;</code>, rows light
+                      up on hover and show the pointer. A <code>&lt;row&gt;</code> beside other tags is an error.
+                      <!-- prettier-ignore -->
+                      <ui-code language="spellml" collapsed>&lt;for film in its films as="table" selectable&gt;
+	&lt;row link={the address of the film page for film}&gt;
+		&lt;cell "Title"&gt;{its title}&lt;/cell&gt;
+		&lt;cell "Year"&gt;{its year}&lt;/cell&gt;
+	&lt;/row&gt;
+&lt;/for&gt;</ui-code>
+                    </li>
                   </ul>
                   <!-- prettier-ignore -->
                   <ui-code language="spellml" collapsed>&lt;for film in its films as="table" paging="pages" page-size="10" loading="Loading films..."&gt;

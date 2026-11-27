@@ -52428,7 +52428,7 @@ export interface UITableAttributes {
    */
   "prop:inverted"?: boolean | ""
   /**
-   * Body rows highlight on hover.
+   * Body rows highlight on hover, and show the pointer.
    * - takes:  flag (present / absent)
    */
   selectable?: boolean | ""

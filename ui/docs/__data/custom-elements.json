@@ -49544,7 +49544,7 @@
             },
             {
               "name": "selectable",
-              "description": "Body rows highlight on hover.",
+              "description": "Body rows highlight on hover, and show the pointer.",
               "type": {
                 "text": "boolean"
               },

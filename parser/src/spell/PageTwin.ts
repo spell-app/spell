@@ -545,6 +545,8 @@ export class PageTwin {
    * - `head`:  `<row data-header-row>`, a heading cell for each cell, in order (`headingOf()`).
    * - `body`:  the `<for>`'s body, as each item's row draws it:  each cell without what it puts in its column's head
    *   (`slot="head"`).
+   * - The cells may be inside ONE `<row>`, the body's only tag:  its attributes, worked out for each item, are that
+   *   item's row's (`link`, `onClick`, `color` ...);  one beside other tags is an error, on the `<for>`'s line.
    * - `undefined`:  not a `<for ... as="table">`, or a body with no cells.
    */
   private tableHead(): { head: P.JSXElementToken; body: P.BlockToken | undefined } | undefined {
@@ -554,8 +556,16 @@ export class PageTwin {
     const layout = tag.attributes.find((attribute) => attribute.name === "as")?.value?.text
     if (layout !== words.table) return undefined
     const headings: P.JSXElementToken[] = []
-    const inRow = (token: P.Token): P.Token => {
+    // a `<row>` around the cells:  its own attributes on each item's row;  ONE row an item, its cells the columns
+    const tops: P.JSXElementToken[] = []
+    const inRow = (token: P.Token, top = false): P.Token => {
       if (!(token instanceof P.JSXElementToken)) return token
+      if (top) tops.push(token)
+      if (top && this.isTagWord(token, words.row))
+        return new P.JSXElementToken({
+          ...token.record,
+          children: token.children?.map((child) => inRow(child)) as P.JSXElementToken[] | undefined
+        })
       if (!this.isTagWord(token, words.cell)) return token
       const { heading, cell } = this.headingOf(token)
       headings.push(heading)
@@ -565,11 +575,13 @@ export class PageTwin {
       if (!(item instanceof P.LineToken)) return item
       const tokens = item.tokens.map((token) =>
         token instanceof P.JSXFragmentToken && token.isImplicit
-          ? new P.JSXFragmentToken({ ...token.record, children: token.children?.map(inRow) })
-          : inRow(token)
+          ? new P.JSXFragmentToken({ ...token.record, children: token.children?.map((child) => inRow(child, true)) })
+          : inRow(token, true)
       )
       return new P.LineToken({ ...item.record, tokens })
     })
+    const rows = tops.filter((top) => this.isTagWord(top, words.row))
+    if (rows.length && tops.length > 1) this.noteOnce(this.rowAloneError())
     if (!headings.length) return undefined
     const at = this.head.start
     const row = this.elementAt(at, words.row, [PageTwin.attributeAt(at, HEADER_ROW)], headings)
@@ -618,6 +630,21 @@ export class PageTwin {
     if (!heads.length) return { heading, cell }
     const rest = children.filter((child) => !inHead(child)) as P.JSXElementToken[]
     return { heading, cell: new P.JSXElementToken({ ...cell.record, children: rest }) }
+  }
+
+  /** What's wrong with a list table's body holding a `<row>` beside other tags:  the row holds its cells alone. */
+  private rowAloneError(): string {
+    const { row, cell } = this.words.forTag
+    return this.language.parserMessage("page-for-table-row-alone", { row: `<${row}>`, cell: `<${cell}>` })
+  }
+
+  /**
+   * Note `message` on the tag's head, for `errorsIn()` to report on its line, unless it's noted there already:  a
+   * twin is made again for the same tokens (colouring a line, parsing it again).
+   * - The one thing it writes on the file's tokens:  what's wrong in the tag's body, seen only as the twin reads it.
+   */
+  private noteOnce(message: string) {
+    if (!SP.pageErrorOf(this.head)?.includes(message)) SP.addPageError(this.head, message)
   }
 
   /** An element the twin makes, `<tag ...attributes>...children</tag>`, standing at `start` (`isSynthetic()`). */

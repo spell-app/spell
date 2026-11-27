@@ -36,6 +36,9 @@ class Shelf extends Thing {
   work = new Answers()
   riders: Omit<ReadRiders, "items"> = {}
 
+  /** Each item's row its own, `<row link={...}>` around its cells, as compiled javascript writes it. */
+  ownRows = false
+
   get films(): Film[] {
     return core.waitedValue(this, "films", async () => (await this.work.next()) as Film[])
   }
@@ -43,11 +46,13 @@ class Shelf extends Thing {
   override draw(): Drawing {
     return core.drawRead(
       () => this.films,
-      (film: Film) =>
-        [
+      (film: Film) => {
+        const cells = [
           h("ui-cell", { "data-column": "Title" }, film.title),
           h("ui-cell", { "data-column": "Year", align: "right" }, String(film.year))
-        ] as unknown as Drawing,
+        ]
+        return (this.ownRows ? h("ui-row", { link: `/films/${film.year}` }, ...cells) : cells) as unknown as Drawing
+      },
       {
         ...this.riders,
         items: () =>
@@ -163,5 +168,17 @@ describe("a list's table draws its head at once, with waiting rows under it", ()
     await shelf.work.answer([])
     expect(container.querySelector("ui-table")).toBeNull()
     expect(container.textContent).toBe("No films")
+  })
+})
+
+describe("a <row> around a list table's cells", () => {
+  test("each item's row is the one it draws, its attributes its own:  no row around it", async () => {
+    const shelf = new Shelf()
+    shelf.ownRows = true
+    draw(shelf)
+    await shelf.work.answer(FILMS)
+    expect(rows().map((row) => row.getAttribute("link"))).toEqual(["/films/1979", "/films/1985"])
+    expect(rows().map((row) => row.textContent)).toEqual(["Alien1979", "Brazil1985"])
+    expect(container.querySelector("ui-row > ui-row")).toBeNull()
   })
 })

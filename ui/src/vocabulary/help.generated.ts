@@ -2166,7 +2166,7 @@ export const HELP_TABLE: Readonly<
       definition: "First column is a definition column; blank corner.",
       fixed: "`table-layout: fixed`; overflowing cell text is cut with `…`.",
       inverted: "For dark backgrounds: the dark scheme.",
-      selectable: "Body rows highlight on hover.",
+      selectable: "Body rows highlight on hover, and show the pointer.",
       editable: "Data mode: people edit the cells like a spreadsheet.",
       "single-line": "No wrapping: every cell's text stays on one line (`single line`).",
       sortable:

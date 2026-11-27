@@ -120,6 +120,33 @@ describe("<for>", () => {
     expect(code!.split("items:")[1]).toContain('h("ui-cell", { "data-key": "Title" }, "Title")')
   })
 
+  test("a <row> around a table's cells:  its attributes, worked out for each item, on that item's row", () => {
+    const body = [
+      '\t\t<for film in its films as="table" selectable>',
+      '\t\t\t<row link={"/films/" + its title} color="red">',
+      '\t\t\t\t<cell "Title">{its title}</cell>',
+      "\t\t\t</row>",
+      "\t\t</for>"
+    ].join("\n")
+    const { code, errors } = compiled(body)
+    expect(errors).toEqual([])
+    const [each, items] = code!.split("items:")
+    expect(each).toMatch(/\(film\) => h\("ui-row", \{ link: \(\) => `\/films\/\$\{film\.title\}`, color: "red" \}/)
+    expect(items).toContain('h("ui-cell", { "data-key": "Title" }, "Title")')
+  })
+
+  test("a <row> beside other tags:  an error, saying so", () => {
+    const body = [
+      '\t\t<for film in its films as="table">',
+      "\t\t\t<row>",
+      '\t\t\t\t<cell "Title">{its title}</cell>',
+      "\t\t\t</row>",
+      '\t\t\t<cell "Year">{its title}</cell>',
+      "\t\t</for>"
+    ].join("\n")
+    expect(JSON.stringify(compiled(body).errors)).toContain("put every <cell> inside it")
+  })
+
   test("for stars from 1 to 240", () => {
     const { code, errors } = compiled(`\t\t<for stars from 1 to 240>\n\t\t\t<text>{star}</text>\n\t\t</for>`)
     expect(errors).toEqual([])

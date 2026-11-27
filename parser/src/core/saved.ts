@@ -2520,11 +2520,26 @@ const MOST_WAITING_ROWS = 10
 /** The skeleton rows a list's table drawn whole shows while it waits. */
 const WHOLE_WAITING_ROWS = 5
 
-/** One item of a table:  its cells, in a copy of the row in `table`. */
+/**
+ * One item of a table:  its cells, in a copy of the row in `table`;  or the row it draws itself, `<row link={...}>`
+ * around its cells (`ownRowsOf()`), its attributes worked out for that item.
+ */
 function rowOf(row: Element, cells: Drawing): JSX.Element {
+  const drawing = made(cells)
+  const own = ownRowsOf(row, drawing)
+  if (own) return (own.length === 1 ? own[0] : own) as unknown as JSX.Element
   const drawn = row.cloneNode(false) as Element
-  insert(drawn, made(cells) as JSX.Element)
+  insert(drawn, drawing as JSX.Element)
   return drawn as unknown as JSX.Element
+}
+
+/**
+ * The rows an item of a table draws itself, if it does:  `drawing`, made, is a row like `row` (the same tag), its
+ * cells inside it.  `undefined`:  it's the cells alone.
+ * - One row an item, for now;  an item's several rows, sharing the columns, would be a list of them here.
+ */
+function ownRowsOf(row: Element, drawing: unknown): Element[] | undefined {
+  return drawing instanceof Element && drawing.localName === row.localName ? [drawing] : undefined
 }
 
 /**

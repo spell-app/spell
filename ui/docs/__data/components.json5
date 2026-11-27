@@ -48780,7 +48780,7 @@
         {
           "name": "selectable",
           "kind": "keyOnly",
-          "description": "Body rows highlight on hover."
+          "description": "Body rows highlight on hover, and show the pointer."
         },
         {
           "name": "editable",

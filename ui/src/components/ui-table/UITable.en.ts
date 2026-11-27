@@ -59,7 +59,12 @@ export const tableVocabulary = {
       description: "`table-layout: fixed`;  overflowing cell text is cut with `…`."
     },
     { name: "inverted", group: "appearance", kind: "keyOnly", description: "For dark backgrounds:  the dark scheme." },
-    { name: "selectable", group: "behaviour", kind: "keyOnly", description: "Body rows highlight on hover." },
+    {
+      name: "selectable",
+      group: "behaviour",
+      kind: "keyOnly",
+      description: "Body rows highlight on hover, and show the pointer."
+    },
     {
       name: "editable",
       group: "behaviour",

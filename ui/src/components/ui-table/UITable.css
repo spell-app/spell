@@ -1783,7 +1783,10 @@
 }
 
 @layer ui.components.table.states {
-  /* Selectable:  body rows light up on hover. */
+  /* Selectable:  body rows light up on hover, and show the pointer. */
+  .ui.selectable.table:state(rows) > :is(ui-row, es-fila):not(:state(header), :state(footer)) {
+    cursor: var(--ui-control-cursor);
+  }
   .ui.selectable.table:state(rows) > :is(ui-row, es-fila):not(:state(header), :state(footer)):hover {
     background: var(--_ui-table-selectable-background);
     color: var(--_ui-table-selectable-color);
