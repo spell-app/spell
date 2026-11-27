@@ -76,6 +76,22 @@ describe("every collection in a place", () => {
     }
   })
 
+  test("its properties where ...:  a filter of them, as of any list's items (epic `data-explorer` I9)", () => {
+    const { "/Page.spell": page } = compiled({
+      "/Place.spell": PLACE,
+      "/Page.spell": PAGE(
+        `\tits "searched" is the properties in its collection's properties where its searchable is yes`,
+        `\tto draw it`,
+        `\t\t<for prop in the properties in its collection's properties where its kind is "date">`,
+        `\t\t\t<text>{its name}</text>`,
+        `\t\t</for>`
+      )
+    })
+    expect(page!.errors).toEqual([])
+    expect(page!.compiled).toContain(`core.filter(this.collection.properties, (property) => property.searchable`)
+    expect(page!.compiled).toContain(`core.filter(this.collection.properties, (property) => property.kind === "date")`)
+  })
+
   test("a loop over a loop's collection's properties, its item called `property`", () => {
     const { "/Page.spell": page } = compiled({
       "/Place.spell": PLACE,

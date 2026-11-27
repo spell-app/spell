@@ -585,6 +585,10 @@ Only what's local is below;  a section named like a WWOD rule extends it.
       - Nor is one run inside an action that can't be undone, the opening included, however long it waits:
         Recipe Box's reads its place, then saves its recipes after the opening's over (epic `epic-engine` I325).
     - What another action calls joins that one's step, as above.
+    - One called while a reader runs (a drawing working out what to draw, a derived value), with no step open, is no
+      step:  as `can't be undone`, `"keeps history"` (`UndoHistory.run()`;  epic `data-explorer` I9).
+      - And recording a step reads the history untracked (`UndoStack.push()`):  else the reader came to depend on
+        the history, and the step it wrote ran it again, without end.
     - The program's whole opening can't be undone (epic `language` J180):  every runner imports it through
       `core.runOpening()` (`runCompiled()`, `runProject.ts`;  Python's `run_program()`, `core.run_opening()`),
       so an action its top level calls, not waiting, is no step either, and Undo isn't lit as it starts.

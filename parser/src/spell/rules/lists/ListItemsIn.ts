@@ -19,7 +19,8 @@ import {
  *   - Its word naming the lists themselves, `the piles in the columns`:  the columns.
  * - A word naming neither, when both are known, is refused, saying what the list holds:  `the columns in the deck`.
  * - Only `in`:  `the cards of the deck` is the deck's `cards`, a property.
- * - Not of one thing known to be no list:  `cards in the card's pile` is `cards in (the card's pile)`.
+ * - Not of one thing known to be no list:  `cards in the card's pile` is `cards in (the card's pile)`;
+ *   nor of a collection, which is no list either:  `the properties in the collection's properties`.
  * - With a `where`, it's `list_filter`'s:  `cards in the columns where it is face up`.
  */
 export class ListItemsIn extends SpellExpression<"arg|list", { across?: ItemsAcross }> {
@@ -31,9 +32,10 @@ export class ListItemsIn extends SpellExpression<"arg|list", { across?: ItemsAcr
     const match = super.parse(scope, tokens) as P.MatchFor<this> | undefined
     if (!match) return undefined
     const { arg, list } = match.groups
-    // not one thing, known to be no list:  `cards in the card's pile` is the card's pile's
+    // not one thing, known to be no list:  `cards in the card's pile` is the card's pile's;  nor a collection
+    // (`the properties in the collection's properties where ...` is a filter of its properties, epic `data-explorer` I9)
     const listType = scope.getType(list.datatype)
-    if (listType && !listType.isA("list") && listType.isA("thing")) return undefined
+    if (listType && !listType.isA("list") && (listType.isA("thing") || listType.isA("collection"))) return undefined
     match.data.across = itemsAcrossOf(scope, arg, list)
     refuseIfNamesNoItems(match, arg, list)
     return match
