@@ -1128,6 +1128,9 @@ with dashes, then the id of the thing it was opened for, if any.
 - Opening one writes it, a step in the history;  closing it (its buttons, the x, Escape) takes it out;  Back closes
   it, Forward opens it again.
 - Opening the address opens it, its thing looked up by its id as a page's parameter is.
+- A thing kept in no place, holding one that is (`show the record sidebar for (a new open record with record = row,
+  collection = the collection)`), is kept by that one's type and id:  `#record/job/1042`.  Opening the address makes a
+  new one around it again:  the record read by its id, and the collection it's read from in the property holding one.
 - A hash that names no dialog or sidebar is a `#section` of the page to land on, as before.
 
 A page says what it must let people do before it's laid out, first in its own declaration:
