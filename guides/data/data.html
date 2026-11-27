@@ -811,6 +811,20 @@ a "recipe" is a thing
                       table, the shared <code>font</code>'s words (<code>header-font="typewriter all-caps 11"</code>;
                       Spanish <code>letra-encabezado</code>). The body keeps its own.
                     </li>
+                    <li>
+                      <code>fixed</code> on the <code>&lt;for&gt;</code>: the table is never wider than its box; a
+                      column is its cell's <code>width</code>, or an equal share of what's left, never narrower than
+                      its <code>min-width</code>; a cell's <code>span</code> covers columns. What overflows a cell is
+                      cut, its text ending in …, text inside a link or a stack too; buttons, icons and tick boxes keep
+                      their size. With <code>single-line</code> as well, each cell's text stays on one line.
+                      <!-- prettier-ignore -->
+                      <ui-code language="spellml" collapsed>&lt;for part in its parts as="table" fixed single-line&gt;
+	&lt;cell "Name"&gt;
+		&lt;stack direction="horizontal" spacing="xs"&gt;&lt;link link={...}&gt;{its name}&lt;/link&gt;&lt;row-actions part={part} /&gt;&lt;/stack&gt;
+	&lt;/cell&gt;
+	&lt;cell "Revision" width="14em"&gt;{its revision}&lt;/cell&gt;
+&lt;/for&gt;</ui-code>
+                    </li>
                   </ul>
                   <!-- prettier-ignore -->
                   <ui-code language="spellml" collapsed>&lt;for film in its films as="table" paging="pages" page-size="10" loading="Loading films..."&gt;

@@ -151,7 +151,7 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
         <div
           ref={(box: HTMLDivElement) => (this.scroller = box)}
           class={[this.scrollerClasses, { [SIDEWAYS]: this.isTooWide }]}
-          style={this.isInRowsMode ? { [COLUMNS_TOKEN]: String(this.columnCount) } : undefined}
+          style={this.isInRowsMode ? this.gridColumns : undefined}
           part={this.partForName("scroller")}
           tabindex={this.isScrollRegion ? 0 : undefined}
           role={this.isScrollRegion ? "region" : undefined}
@@ -293,6 +293,17 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
   get columnCount(): number {
     void this.tableRevision
     return TableRows.columnCount(this.domElement)
+  }
+
+  /**
+   * The rows-mode grid's columns, on the scroller:  how many (`--_table-columns`);  and in a `fixed` table, each one's
+   * width (`--_table-tracks`, `TableRows.fixedColumns()`), so it's never wider than its box.
+   */
+  get gridColumns(): Record<string, string> {
+    void this.tableRevision
+    const columns = { [COLUMNS_TOKEN]: String(this.columnCount) }
+    const tracks = this.fixed ? TableRows.fixedColumns(this.domElement) : undefined
+    return tracks ? { ...columns, [TRACKS_TOKEN]: tracks } : columns
   }
 
   /** ARIA:  `table` in rows mode (a native table is its own). */
@@ -1220,8 +1231,11 @@ const FONT = "font"
 /** The rows-mode grid's column count, on the scroller. */
 const COLUMNS_TOKEN = "--_table-columns"
 
-/** Rows-mode attributes that move columns or headers:  a row's `header` / `footer`, a cell's `span`. */
-const ROW_ATTRIBUTES = ["header", "footer", "span", "sort"]
+/** A `fixed` rows-mode grid's columns, each one's width, on the scroller. */
+const TRACKS_TOKEN = "--_table-tracks"
+
+/** Rows-mode attributes that move columns or headers:  a row's `header` / `footer`, a cell's `span` and widths. */
+const ROW_ATTRIBUTES = ["header", "footer", "span", "sort", "width", "min-width"]
 
 /** A cell of an editable table, by its row (as shown;  `sortedRows.length` is the empty last row) and column. */
 type CellAt = {

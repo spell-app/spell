@@ -58799,7 +58799,7 @@
           "name": "fixed",
           "description": {
             "kind": "markdown",
-            "value": "`table-layout: fixed`;  overflowing cell text is cut with `…`.\n\nTakes:  flag (present / absent)"
+            "value": "`table-layout: fixed`;  overflowing cell text is cut with `…`.  Rows and cells too:  never wider than its box, each column its cell's `width`, or an equal share of what's left, never narrower than its `min-width` (read from the header row);  text inside an element in a cell is cut too, and a stack's buttons, icons and tick boxes keep their size.  With `single-line`, each cell's text on one line.\n\nTakes:  flag (present / absent)"
           }
         },
         {

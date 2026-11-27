@@ -56,7 +56,11 @@ export const tableVocabulary = {
       name: "fixed",
       group: "layout",
       kind: "keyOnly",
-      description: "`table-layout: fixed`;  overflowing cell text is cut with `…`."
+      description:
+        "`table-layout: fixed`;  overflowing cell text is cut with `…`.  Rows and cells too:  never wider than its " +
+        "box, each column its cell's `width`, or an equal share of what's left, never narrower than its `min-width` " +
+        "(read from the header row);  text inside an element in a cell is cut too, and a stack's buttons, icons and " +
+        "tick boxes keep their size.  With `single-line`, each cell's text on one line."
     },
     { name: "inverted", group: "appearance", kind: "keyOnly", description: "For dark backgrounds:  the dark scheme." },
     {

@@ -1647,7 +1647,8 @@
   /* Shadow:  the grid, and the caption above it. */
   :host(:state(rows)) > .scroller {
     display: grid;
-    grid-template-columns: repeat(var(--_table-columns, 1), auto);
+    /* a `fixed` table's:  each column its cell's width, or an equal share (`UITable.gridColumns`) */
+    grid-template-columns: var(--_table-tracks, repeat(var(--_table-columns, 1), auto));
     margin: 0;
   }
   :host(:state(rows)) > .caption,
@@ -1791,6 +1792,38 @@
   /* Single line */
   .ui[class*="single line"].table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) {
     white-space: nowrap;
+  }
+
+  /*
+   * Fixed, as a native table's:  its columns never grow (`--_table-tracks`), and what overflows a cell is cut, its
+   * text ending in `…`;  with `single-line`, each cell's text on one line.
+   * - Text inside an element in the cell too:  a text's or link's own box, an item of a stack in it.
+   * - In a stack, buttons, icons and tick boxes keep their size:  the text beside them gives way.
+   */
+  .ui.fixed.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ui.fixed.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) :is(ui-stack, es-pila) > * {
+    flex-shrink: 0;
+  }
+  .ui.fixed.table:state(rows)
+    > :is(ui-row, es-fila)
+    > :is(ui-cell, es-celda)
+    :is(ui-stack, es-pila)
+    > :is(ui-text, es-texto, ui-link, es-enlace, a, span) {
+    flex-shrink: 1;
+    min-inline-size: 0;
+  }
+  .ui.fixed.table:state(rows)
+    > :is(ui-row, es-fila)
+    > :is(ui-cell, es-celda)
+    :is(ui-text, es-texto, ui-link, es-enlace)::part(text),
+  .ui.fixed.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) :is(ui-stack, es-pila) > :is(a, span) {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 

@@ -86,6 +86,31 @@
   </section>
 
   <section>
+    <h4>Fixed rows and cells</h4>
+    <ui-table fixed single-line>
+      <ui-row header>
+        <ui-cell>Name</ui-cell>
+        <ui-cell width="8em">Revision</ui-cell>
+        <ui-cell min-width="6em">Notes</ui-cell>
+      </ui-row>
+      <ui-row>
+        <ui-cell>
+          <ui-stack direction="horizontal" spacing="xs">
+            <ui-link link="#parts">A part with a very long name that never fits its column</ui-link>
+            <ui-button size="mini" appearance="basic">Open</ui-button>
+          </ui-stack>
+        </ui-cell>
+        <ui-cell>r42-final-checked</ui-cell>
+        <ui-cell>Cut with an ellipsis where it overflows</ui-cell>
+      </ui-row>
+      <ui-row>
+        <ui-cell span="2">A cell covering two columns</ui-cell>
+        <ui-cell>Short</ui-cell>
+      </ui-row>
+    </ui-table>
+  </section>
+
+  <section>
     <h4>Stackable</h4>
     <ui-table stackable>
       <table>

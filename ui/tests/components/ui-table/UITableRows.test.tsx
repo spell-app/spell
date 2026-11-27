@@ -6,6 +6,10 @@ import { expectAccessible } from "spell/test-helpers/A11y"
 import { ElementFixture } from "spell/test-helpers/ElementFixture"
 
 import "spell/ui/components/ui-table"
+// what a fixed table's cells hold:  a stack of a link and a button
+import "spell/ui/components/ui-button"
+import "spell/ui/components/ui-stack"
+import "spell/ui/components/ui-text"
 
 /** `<ui-table>` DOM element, with the properties these tests set. */
 type TableDOMElement = DOMElement & {
@@ -210,5 +214,71 @@ describe("<ui-table header-font>", () => {
     host.removeAttribute("header-font")
     await ElementFixture.settle()
     expect(getComputedStyle(host.querySelector("ui-row > ui-cell")!).textTransform).toBe("none")
+  })
+})
+
+describe("<ui-table fixed> rows and cells", () => {
+  /** A long name, a stack holding a link and a button, a 10em column, one with a `min-width`, and a spanning cell. */
+  const LONG =
+    `<ui-row header><ui-cell>Name</ui-cell><ui-cell>Part</ui-cell><ui-cell width="10em">Revision</ui-cell>` +
+    `<ui-cell min-width="6em">Notes</ui-cell></ui-row>` +
+    `<ui-row><ui-cell>${"An extraordinarily long name ".repeat(4)}</ui-cell>` +
+    `<ui-cell><ui-stack direction="horizontal" spacing="xs"><ui-link link="#a">${"long-part-name-".repeat(6)}</ui-link>` +
+    `<ui-button size="mini">Open</ui-button></ui-stack></ui-cell>` +
+    `<ui-cell>${"r".repeat(60)}</ui-cell><ui-cell>n</ui-cell></ui-row>` +
+    `<ui-row><ui-cell span="2">covers two</ui-cell><ui-cell>3</ui-cell><ui-cell>4</ui-cell></ui-row>`
+
+  /** Render it in a box `width` wide. */
+  async function fixedTable(attributes: string, width = 480) {
+    const wrapper = await ElementFixture.render<HTMLElement>(
+      `<div style="width: ${width}px"><ui-table fixed ${attributes}>${LONG}</ui-table></div>`
+    )
+    await ElementFixture.settle()
+    await ElementFixture.tick()
+    return { wrapper, host: wrapper.querySelector<TableDOMElement>("ui-table")! }
+  }
+
+  it("is never wider than its box:  a column its cell's width, or an equal share of what's left", async () => {
+    const { wrapper, host } = await fixedTable("single-line")
+    expect(host.getBoundingClientRect().width).toBeLessThanOrEqual(wrapper.getBoundingClientRect().width + 0.5)
+    const [name, part, revision] = [...host.querySelectorAll("ui-row[header] > ui-cell")].map((cell) =>
+      Math.round(cell.getBoundingClientRect().width)
+    )
+    const em = parseFloat(getComputedStyle(host).fontSize)
+    expect(revision).toBe(Math.round(10 * em))
+    expect(Math.abs(name! - part!)).toBeLessThanOrEqual(1)
+  })
+
+  it("cuts what overflows a cell with …, text inside an element too;  a button keeps its size", async () => {
+    const { host } = await fixedTable("single-line")
+    const [first, second, third] = [...host.querySelectorAll("ui-row:nth-child(2) > ui-cell")]
+    expect(getComputedStyle(first!).textOverflow).toBe("ellipsis")
+    expect(first!.scrollWidth).toBeGreaterThan(first!.clientWidth)
+    expect(third!.scrollWidth).toBeGreaterThan(third!.clientWidth)
+    const button = second!.querySelector("ui-button")!
+    expect(button.getBoundingClientRect().right).toBeLessThanOrEqual(second!.getBoundingClientRect().right + 0.5)
+    const link = second!.querySelector("ui-link")!.shadowRoot!.querySelector("[part~=text]")!
+    expect(getComputedStyle(link).textOverflow).toBe("ellipsis")
+    expect(link.scrollWidth).toBeGreaterThan(link.clientWidth)
+  })
+
+  it("keeps a column's min-width, and a spanning cell spans with it", async () => {
+    const { host } = await fixedTable("single-line", 200)
+    const em = parseFloat(getComputedStyle(host).fontSize)
+    const notes = host.querySelector("ui-row[header] > ui-cell:last-child")!
+    expect(notes.getBoundingClientRect().width).toBeGreaterThanOrEqual(6 * em - 0.5)
+    const [name, part] = host.querySelectorAll("ui-row[header] > ui-cell")
+    const spanning = host.querySelector("ui-row:last-child > ui-cell")!
+    const both = part!.getBoundingClientRect().right - name!.getBoundingClientRect().left
+    expect(Math.round(spanning.getBoundingClientRect().width)).toBe(Math.round(both))
+  })
+
+  it("not fixed:  the columns grow, as before", async () => {
+    const wrapper = await ElementFixture.render<HTMLElement>(
+      `<div style="width: 480px"><ui-table single-line>${LONG}</ui-table></div>`
+    )
+    await ElementFixture.settle()
+    const host = wrapper.querySelector("ui-table")!
+    expect(host.shadowRoot!.querySelector<HTMLElement>(".scroller")!.style.getPropertyValue("--_table-tracks")).toBe("")
   })
 })

@@ -147,6 +147,17 @@ describe("<for>", () => {
     expect(JSON.stringify(compiled(body).errors)).toContain("put every <cell> inside it")
   })
 
+  test("a fixed table's heads carry their cells' width, min-width and span:  its columns are read from them", () => {
+    const body = `\t\t<for its films as="table" fixed single-line>\n\t\t\t<cell "Name" span="2" min-width="8em">{its title}</cell>\n\t\t\t<cell "Year" width="14em">{its title}</cell>\n\t\t</for>`
+    const { code, errors } = compiled(body)
+    expect(errors).toEqual([])
+    const [each, items] = code!.split("items:")
+    expect(each).toContain('span: "2", "min-width": "8em"')
+    expect(items).toContain('h("ui-table", { fixed: true, "single-line": true }')
+    expect(items).toContain('h("ui-cell", { span: "2", "min-width": "8em", "data-key": "Name" }, "Name")')
+    expect(items).toContain('h("ui-cell", { width: "14em", "data-key": "Year" }, "Year")')
+  })
+
   test("for stars from 1 to 240", () => {
     const { code, errors } = compiled(`\t\t<for stars from 1 to 240>\n\t\t\t<text>{star}</text>\n\t\t</for>`)
     expect(errors).toEqual([])
