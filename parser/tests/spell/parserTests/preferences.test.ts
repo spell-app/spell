@@ -55,3 +55,27 @@ describe("a preference", () => {
     expect(code).toMatch(/declareProp\("borrador", \{ type: "text", remembered: "tab" \}/)
   })
 })
+
+describe("a yes or no's default (epic `data-explorer` P4)", () => {
+  beforeAll(registerTestComponentPack)
+
+  test("`yes or no, with default yes` starts it at yes, as a choice's default starts it", () => {
+    const { errors, compiled: code } = compiled([
+      `a "cookbook page" is a page:`,
+      `\t- its "show photos" is a preference:  yes or no, with default yes`,
+      `\t- its "picked" is yes or no, with default no`
+    ])
+    expect(errors).toEqual([])
+    expect(code).toContain(`this.declareProp("showPhotos", { type: "choice", remembered: true, init: () => true })`)
+    expect(code).toContain(`this.declareProp("picked", { type: "choice", init: () => false })`)
+  })
+
+  test("in Spanish:  `sí o no, por defecto sí`", () => {
+    const { errors, compiled: code } = compiled(
+      [`una "página de recetas" es una página:`, `\tsu "elegida" es sí o no, por defecto sí`],
+      "/A.es.spell"
+    )
+    expect(errors).toEqual([])
+    expect(code).toContain(`this.declareProp("elegida", { type: "choice", init: () => true })`)
+  })
+})

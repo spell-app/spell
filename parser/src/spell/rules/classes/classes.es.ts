@@ -2069,8 +2069,15 @@ classesEs.addRule(OutlineSpecifierDatatype, {
 classesEs.addRule(OutlineSpecifierMeasure, { syntax: "(un|una) {datatype:singular_type} en {unit:unit_words}" })
 
 classesEs.addRule(OutlineSpecifierYesOrNo, {
-  syntax: "(o bien)? ((sí|si) o no|verdadero o falso)",
-  tests: [{ tests: [["sí o no", "choice"]] }]
+  syntax: "(o bien)? ((sí|si) o no|verdadero o falso) ((,)? por defecto {start:boolean})?",
+  tests: [
+    {
+      tests: [
+        ["sí o no", "choice"],
+        ["sí o no, por defecto sí", "choice"]
+      ]
+    }
+  ]
 })
 
 // un sí o no que puede ser nada, como el `null` de un servidor:  `su "aprobado" es sí, no o nada`

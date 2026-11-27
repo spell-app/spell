@@ -48,6 +48,7 @@ exports[`testing spell module classes, in Spanish > rule group specs > match sna
   "outline_specifier_percent": "start?",
   "outline_specifier_sort": "by|descending?|ascending?",
   "outline_specifier_text_kind": "kind",
+  "outline_specifier_yes_or_no": "start?",
   "property_body_must": "rule",
   "property_must": "type|property|rule",
   "property_value_either": "type_property|body?",

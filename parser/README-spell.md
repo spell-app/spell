@@ -193,7 +193,8 @@ a "card" is a draggable two sided view, aka "playing card"
   - A `--` at the end of a drawing's line or a type's line stays:  `to draw its placeholder  -- a grey ace`.
 - The line that declares a thing can say more about it, after a comma:
   - a template's short name, `, aka "playing card"`
-  - a property's start, `, starting at -1`, and a list's first value, `, with default down`
+  - a property's start, `, starting at -1`, and a list's first value, `, with default down`;  a yes or no's,
+    `its "picked" is yes or no, with default yes`
   - an action's title, icon, shortcuts and undo, its name in quotes:  `to "deal the cards" with title "Deal", ...`
   - The lines that say the same under it still read.
 - A colon still reads where one is written:  `a game:`, `its "color" is one of red, black:`.

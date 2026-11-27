@@ -7757,11 +7757,11 @@
           "ruleNames": ["outline_specifier_yes_or_no"],
           "internal": false,
           "file": "src/spell/rules/classes/OutlineSpecifierYesOrNo.ts",
-          "line": 5,
+          "line": 9,
           "purpose": "`yes or no` -- see `outline_specifier_enum`.",
           "syntaxes": [
             {
-              "syntax": "either? (yes or no|true or false)",
+              "syntax": "either? (yes or no|true or false) ((,)? with default {start:boolean})?",
               "example": "yes or no",
               "outputs": {
                 "js": {
