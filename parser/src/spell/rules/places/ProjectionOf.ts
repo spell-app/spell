@@ -58,7 +58,7 @@ export class ProjectionOf extends CreatePlace {
     const { projection, ...details } = CreatePlace.detailsOf(match)
     const into = projection?.into ?? ""
     return {
-      name: CreatePlace.placeNameOf(match),
+      name: CreatePlace.placeIdOf(match),
       kind: "data folder",
       at: `${SPACE_FOLDERS_PREFIX}/${SP.SpellUrls.encodeAddress(into)}`,
       ...details,

@@ -761,7 +761,8 @@ export class JSWriter extends ProgramWriter {
       if (name === "upperCase") return `${text}toLocaleUpperCase()`
       if (name === "lowerCase") return `${text}toLocaleLowerCase()`
     }
-    if (name === "upperCase") return `\`\${${this.bare(first)} ?? ${this.quoted("")}}\`.toLocaleUpperCase()`
+    // `tight()`:  javascript refuses `a || b ?? ""`, so an `or` it can't tell is text goes in parentheses
+    if (name === "upperCase") return `\`\${${this.tight(first)} ?? ${this.quoted("")}}\`.toLocaleUpperCase()`
     if (
       (name === "includes" || name === "includesExactly") &&
       rest.length === 1 &&

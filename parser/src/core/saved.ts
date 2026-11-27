@@ -70,7 +70,8 @@ import {
   type PersonHere,
   type Place as PlaceBehind,
   type PlaceRow,
-  type SortField
+  type SortField,
+  placeNameOf
 } from "spell/places/places.types"
 import type { PlaceRowsChange } from "spell/places/PendingChanges"
 import type { PlaceSaved } from "spell/places/Places"
@@ -249,6 +250,21 @@ function deployedTo(details: PlaceDetails, deployment: PlaceDeployment | undefin
   }
 }
 
+/** Is `after` the same place's line as `before`, run again?  Its class, kind and address:  `ProgramPlaces.declare()`. */
+function isSameLine(before: { thing: Place; details: PlaceDetails }, after: { thing: Place; details: PlaceDetails }) {
+  return (
+    before.thing.constructor.name === after.thing.constructor.name &&
+    before.details.kind === after.details.kind &&
+    before.details.at === after.details.at
+  )
+}
+
+/** Is this run under a test (Vitest)?  The core runs in pages too, where there's no `process`. */
+function underATest(): boolean {
+  const { process } = globalThis as { process?: { env?: Record<string, string | undefined> } }
+  return !!process?.env?.VITEST
+}
+
 /** Where this run finds a place's key, when it runs on a server side:  `SpellRuntime.keyFrom`. */
 function keyFinder(): { keyFrom?: (name: string) => string | undefined } {
   const keyFrom = core.RUNTIME?.keyFrom
@@ -283,8 +299,22 @@ class ProgramPlaces {
   /** Loads the folder:  once. */
   private loading: Promise<void> | undefined
 
-  /** The place called `details.name` is declared, as `thing`. */
+  /**
+   * The place called `details.name` is declared, as `thing`.
+   * - Declared again from ANOTHER place's line (another project's `store`):  the last one wins, so it says so
+   *   (epic `language` P69, bug 3);  under a test, it throws.
+   *   - The compiler refuses the two first (`SP.SpellDeclarations.importScope()`):  this is the safety net.
+   *   - The same line run again (a program run once more) changes nothing it can see:  no warning.
+   */
   declare(thing: Place, details: PlaceDetails): void {
+    const before = this.declared.get(details.name)
+    if (before && !isSameLine(before, { thing, details })) {
+      const message =
+        `core.place():  "${details.name}" is declared twice, by two places' lines:  ` +
+        `everything saved in "${details.name}" now goes to the second (${details.at ?? details.kind ?? "?"})`
+      if (underATest()) throw new TypeError(message)
+      console.warn(message)
+    }
     this.declared.set(details.name, { thing, details })
     this.load().catch((ignored) => console.error("core.place():  couldn't load the places folder", ignored))
   }
@@ -377,7 +407,8 @@ class ProgramPlaces {
    * - Call after `load()`.
    * - `undefined` for any other place, or none.
    */
-  pickedFile(name: string): PlacesFolder.PickedFilePlace | undefined {
+  pickedFile(nameOrId: string): PlacesFolder.PickedFilePlace | undefined {
+    const name = this.idFor(nameOrId)
     const declared = this.declared.get(name)
     if (!declared?.details.picked) return undefined
     let behind = this.places!.placeFor(name)
@@ -386,6 +417,16 @@ class ProgramPlaces {
       this.places!.add(name, behind)
     }
     return behind instanceof this.folder!.PickedFilePlace ? behind : undefined
+  }
+
+  /**
+   * The id of the place called `name` (epic `language` J310):  `@test/store-b#store` for `store`.
+   * - A person's words name a place alone, `<uploader for="cookbook file">`:  the first one declared by that name.
+   * - An id already, or no such place:  `name`, as it is.
+   */
+  private idFor(name: string): string {
+    if (this.declared.has(name)) return name
+    return [...this.declared.keys()].find((id) => placeNameOf(id) === name) ?? name
   }
 
   /** Stops handing files dropped on an uploader to the place it names:  set once a picked file is declared. */
@@ -1711,7 +1752,7 @@ class SavedRead {
     const { rows } = { ...folder.DEFAULT_CEILING, ...behind.describe().ceiling }
     if (this.list.items.length <= rows) return
     throw new folder.PlaceError(
-      `"${name}" has more than ${rows} of these to look through here;  say what you want in a way it can answer`,
+      `"${placeNameOf(name).replace(/_/g, " ")}" has more than ${rows} of these to look through here;  say what you want in a way it can answer`,
       {
         cause: { kind: "over the ceiling" }
       }

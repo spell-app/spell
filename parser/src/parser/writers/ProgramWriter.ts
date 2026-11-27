@@ -977,8 +977,15 @@ export abstract class ProgramWriter extends Writer {
     return undefined
   }
 
-  /** What an operator's result is:  text for `+` with text, a number for sums, a choice for the rest. */
+  /**
+   * What an operator's result is:  text for `+` with text, a number for sums, a choice for the rest.
+   * - `a or b` is what its two sides both are, when they agree:  `its status or "unknown"` is text.
+   */
   private infixKindOf(node: P.ASTInfixExpression, depth: number): string | undefined {
+    if (node.operator === "or") {
+      const lhs = this.kindOf(node.lhs, depth + 1)
+      return lhs !== undefined && lhs === this.kindOf(node.rhs, depth + 1) ? lhs : "choice"
+    }
     if (!["plus", "minus", "times", "divided by"].includes(node.operator)) return "choice"
     const lhs = this.kindOf(node.lhs, depth + 1)
     const rhs = this.kindOf(node.rhs, depth + 1)

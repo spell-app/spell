@@ -42,6 +42,7 @@ import { fileURLToPath } from "node:url"
 
 import { SRV } from "spell/server"
 import {
+  CODE_KIT,
   DEFAULT_PORT,
   PageServer,
   componentSetAddressOf,
@@ -131,6 +132,8 @@ async function main(args: string[]): Promise<void> {
   switch (command) {
     case "local":
     case "serve": {
+      // a kit's server runs ITS code, never another checkout's through linked node_modules (epic `epic-engine` I502)
+      PageServer.refuseMixedCode(root, CODE_KIT)
       // a kit's server runs ITS code (epic `epic-engine` I287):  another kit's Router over its route modules answered
       // every `/api` with a 500
       const foreign = PageServer.foreignCodeFor(root)
