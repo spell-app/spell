@@ -265,8 +265,21 @@
 					<segment>Segment Eight</segment>
 				</segments>
 			</example>
-			<example "Horizontal stackable Segments" description="A `stackable` group stays one row on a wider screen, and stacks one segment a row only on a phone (below 768px);  `stackable=\"tablet\"` stacks below 992px too.  It never wraps:  only `wrapping` does.">
+		</>
+
+		<section label="Horizontal stackable Segments" sticky collapsible dividing>
+			<example "Horizontal stackable Segments" description="A `stackable` group stays one row on a wider screen, and stacks its segments one above the other on a phone (narrower than 768px).  It never wraps:  only `wrapping` does.">
 				<segments direction="horizontal" stackable>
+					<segment>Segment One</segment>
+					<segment>Segment Two</segment>
+					<segment>Segment Three</segment>
+				</segments>
+			</example>
+		</>
+
+		<section label="Horizontal tablet stackable Segments" sticky collapsible dividing>
+			<example "Horizontal tablet stackable Segments" description="With `stackable=\"tablet\"`, the segments stack on a tablet too (narrower than 992px).">
+				<segments direction="horizontal" stackable="tablet">
 					<segment>Segment One</segment>
 					<segment>Segment Two</segment>
 					<segment>Segment Three</segment>
