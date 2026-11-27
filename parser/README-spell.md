@@ -1623,6 +1623,8 @@ recipe box is an app
     - Setting the link sets its id property.  The id property must be on the same type, and what it links to kept in
       a place:  Spell says so if not.
     - In a table of things the two are one column, of kind `link`:  its cells show the id, as a link, reading nothing.
+    - Only shown in a drawing, `{its author}`, `{the row's (prop) property}` or a cell's `value={...}`, the link is
+      the same:  its id, drawn as a link, asking for nothing.  What reads into it (`the name of its author`) asks.
     - `spell place ingest` writes one beside each id property it can match to a list:  a read found the id, a list's
       id has its name (the closest name wins when two do;  a list whose type is the field's words wins over one whose
       id ends its name, `order_item_id` an order item's, and none at all when that list's id is named otherwise), or

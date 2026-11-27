@@ -579,6 +579,10 @@ Only what's local is below;  a section named like a WWOD rule extends it.
   - A list of a class's things names its table columns (`nameTableColumns()`):  a saved read's, `everyThing()`'s.
     - A link loaded by an id is one column with its id property, of kind `link`, its `idKey` that property
       (epic `data-explorer` P7):  the table shows the id, and never reads the link.
+    - A drawing that only shows such a link does the same (`core.propertyShown()`, in [drawing.ts](drawing.ts);
+      epic `data-explorer` I17):  `{its author}`, `{the row's (prop) property}`, a cell's `value={...}` draw its id
+      as a `<ui-link>`, and read no author.  Any value a drawing can't know the kind of goes through
+      `core.valueShown()`:  a date in words, a record by its name, so Solid is never handed a `Date` or a thing.
 - ⌘Z and ⇧⌘Z go through the page's Spell UI keyboard registry, while the app has the focus or nothing does.
   - `listenForUndoKeys()`, in [ui.ts](ui.ts), started by `core.mountApp()`.
   - A text field and a modal keep their own.

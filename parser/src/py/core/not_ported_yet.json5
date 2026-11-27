@@ -105,6 +105,8 @@
         "handDefaultsTo",
         "listDrawn",
         "listShown",
+        "valueShown",
+        "propertyShown",
         "useElement",
         "elementClassOf",
         "uiElementOf",
