@@ -1205,7 +1205,9 @@ describe("a running site", () => {
       vi.spyOn(core, "collectionsIn").mockResolvedValue([reviews] as never)
       vi.spyOn(core, "collectionType").mockImplementation(((collection: unknown) =>
         collection === reviews ? Review : Film) as never)
-      new Review({ id: "r8", verdict: "Worth the wait" })
+      // read by its id, as a fresh page reads it:  a thing nothing holds may be collected while the class is waited for
+      const review = new Review({ id: "r8", verdict: "Worth the wait" })
+      vi.spyOn(core, "savedThingWithId").mockResolvedValue(review as never)
       await library.showAddress("/shelf")
       // a fresh page:  the runner hands over the side bar's thing's class a moment after the hash is asked for
       const classNamed = core.things.classNamed.bind(core.things)
