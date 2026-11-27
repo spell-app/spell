@@ -1031,6 +1031,22 @@
     },
     {
       "kind": "method",
+      "name": "propertyNamed",
+      "of": "core",
+      "module": "collection-other",
+      "params": [
+        {
+          "name": "owner"
+        },
+        {
+          "name": "name"
+        }
+      ],
+      "section": "iteration",
+      "description": "`owner`'s property that `name` names:  what `row's (prop) property` compiles to (epic `data-explorer` P3)."
+    },
+    {
+      "kind": "method",
       "name": "sort",
       "of": "core",
       "module": "collection-other",
@@ -1063,6 +1079,70 @@
       ],
       "section": "iteration",
       "description": "`collection`, sorted by `sort`, a sort a page holds:  `the scores sorted by the order`, a list kept here."
+    },
+    {
+      "kind": "method",
+      "name": "search",
+      "of": "core",
+      "module": "collection-other",
+      "params": [
+        {
+          "name": "texts"
+        }
+      ],
+      "section": "iteration",
+      "description": "A search a page holds (`PageSearch`):  `its \"searches\" is a search` starts as `core.search()`, nothing to look for."
+    },
+    {
+      "kind": "method",
+      "name": "matchingValue",
+      "of": "core",
+      "module": "collection-other",
+      "params": [
+        {
+          "name": "collection"
+        },
+        {
+          "name": "search"
+        }
+      ],
+      "section": "iteration",
+      "description": "`collection`, only the items whose every property `search` has a text for holds that text, capitals aside: `the kept, matching its searches`, a list kept here (epic `data-explorer` P3)."
+    },
+    {
+      "kind": "method",
+      "name": "searchShown",
+      "of": "core",
+      "module": "collection-other",
+      "params": [
+        {
+          "name": "owner"
+        },
+        {
+          "name": "property"
+        }
+      ],
+      "section": "iteration",
+      "description": "The search `owner`'s `property` holds, for a table to show:  `<ui-table search=\"its searches\">` is `\"prop:search\": () => core.searchShown(this, \"searches\")`."
+    },
+    {
+      "kind": "method",
+      "name": "nextSearch",
+      "of": "core",
+      "module": "collection-other",
+      "params": [
+        {
+          "name": "current"
+        },
+        {
+          "name": "key"
+        },
+        {
+          "name": "text"
+        }
+      ],
+      "section": "iteration",
+      "description": "The search after `current` once the box under the heading for `key` holds `text`:  the rest as they were."
     },
     {
       "kind": "method",
@@ -4445,6 +4525,34 @@
         }
       ],
       "description": "The things of `Class`, read from their place, in order of `sort`, a sort a page holds:  what `the first 50 measurements sorted by the order` compiles to (`core.savedThingsSortedBy(this.order, Measurement, ...)`)."
+    },
+    {
+      "kind": "method",
+      "name": "savedThingsMatching",
+      "of": "core",
+      "module": "saved",
+      "waits": true,
+      "params": [
+        {
+          "name": "search"
+        },
+        {
+          "name": "sort"
+        },
+        {
+          "name": "Class"
+        },
+        {
+          "name": "query"
+        },
+        {
+          "name": "how"
+        },
+        {
+          "name": "until"
+        }
+      ],
+      "description": "The things of `Class`, read from their place, matching `search`, a search a page holds, and in order of `sort`, a sort it holds, if any:  what `the first 50 things in its collection, sorted by the order, matching its searches` compiles to (`core.savedThingsMatching(this.searches, this.order, core.collectionType(...), ...)`; epic `data-explorer` P3)."
     },
     {
       "kind": "method",

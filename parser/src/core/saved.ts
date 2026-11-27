@@ -76,7 +76,15 @@ import {
 import type { PlaceRowsChange } from "spell/places/PendingChanges"
 import type { PlaceSaved } from "spell/places/Places"
 
-import { SORT_WAYS, compareSortKeys, declaredFieldNamed, isPageSort, type PageSort } from "./collection-other"
+import {
+  SORT_WAYS,
+  compareSortKeys,
+  declaredFieldNamed,
+  isPageSearch,
+  isPageSort,
+  type PageSearch,
+  type PageSort
+} from "./collection-other"
 import { core, declaredClasses, declaredClassNamed, isWhileReading, whileReading } from "./core"
 import { defineCoreModule } from "./core.types"
 import { SPELL_WINDOW, nameTableColumns } from "./ui"
@@ -907,6 +915,37 @@ class ProgramPlaces {
       const { collection, behind } = this.makePlace(Class as SavedClass)
       return { collection, behind, canDoAll: this.folder!.canDoAll }
     })
+  }
+
+  /**
+   * How a read of `Class` matching `search`, a search a page holds, is matched (`core.savedThingsMatching()`):
+   * - `asked`:  what its place is asked:  each text on a field it searches as a search, else on one it filters by as a
+   *   filter, by the field's name (`created at` => `createdAt`)
+   * - `rest`:  what's matched here, over what was read:  every other text, by its words as written
+   * - Call after `load()`.
+   */
+  searchOf(Class: SavedClass, search: PageSearch): { asked: Pick<ListQuery, "filter" | "search">; rest: PageSearch } {
+    const { collection, behind } = this.placeFor(Class)
+    const takes = (query: ListQuery, part: "filter" | "search", field: string) =>
+      behind.takes
+        ? !!behind.takes(collection, query)[part]
+        : this.folder!.canDoAll(behind.describe()[part] ?? "none", [field])
+    const filter: Record<string, unknown> = {}
+    const searched: Record<string, string> = {}
+    const rest: Record<string, string> = {}
+    for (const [words, text] of Object.entries(search.texts)) {
+      const field = declaredFieldNamed(Class, words)
+      if (field !== undefined && takes({ search: { [field]: text } }, "search", field)) searched[field] = text
+      else if (field !== undefined && takes({ filter: { [field]: text } }, "filter", field)) filter[field] = text
+      else rest[words] = text
+    }
+    return {
+      asked: {
+        ...(Object.keys(filter).length && { filter }),
+        ...(Object.keys(searched).length && { search: searched })
+      },
+      rest: core.search(rest)
+    }
   }
 
   /** Does `behind` sort `collection` by `asked` itself:  its list's own say (`Place.takes()`), else what it describes. */
@@ -1906,6 +1945,42 @@ export const savedMethods = defineCoreModule({
     if (asked && takes) return savedMethods.savedThings(Class, { ...query, sort: [asked] }, how, until)
     const list = await savedMethods.savedThings(Class, query, how, until)
     return core.sortedByValue(list, sort, field)
+  },
+
+  /**
+   * The things of `Class`, read from their place, matching `search`, a search a page holds, and in order of `sort`, a
+   * sort it holds, if any:  what `the first 50 things in its collection, sorted by the order, matching its searches`
+   * compiles to (`core.savedThingsMatching(this.searches, this.order, core.collectionType(...), ...)`;
+   * epic `data-explorer` P3).
+   * - Each box's text on a property its place searches goes to it as a search (`?q=sky`), on one it filters by as a
+   *   filter (`?cuisine=thai`):  as a read asks it (`Place.takes()`, else `describe()`).
+   * - The rest is matched here, over what was read, capitals aside (`core.matchingValue()`):  the first 50 of a read
+   *   of the first 50, no more read.  A property its type doesn't declare matches nothing.
+   * - Followed as any read is;  a new search is a new read, asked again.
+   * - `sort`:  as `core.savedThingsSortedBy()` does it;  `query`, `how`, `until`:  `core.savedThings()`'s.
+   * - throws what the read threw
+   */
+  async savedThingsMatching<Class extends new () => unknown>(
+    search: PageSearch | undefined,
+    sort: PageSort | undefined,
+    Class: Class,
+    query: ListQuery = {},
+    how?: "looks through" | "as drawn",
+    until?: ReadUntil<InstanceType<Class>>
+  ): Promise<List<InstanceType<Class>>> {
+    if (!isPageSearch(search) || !Object.keys(search.texts).length) {
+      return savedMethods.savedThingsSortedBy(sort, Class, query, how, until)
+    }
+    const program = programPlaces()
+    await program.load()
+    const { asked, rest } = program.searchOf(Class as unknown as SavedClass, search)
+    const handed: ListQuery = {
+      ...query,
+      ...(asked.filter && { filter: { ...query.filter, ...asked.filter } }),
+      ...(asked.search && { search: { ...query.search, ...asked.search } })
+    }
+    const list = await savedMethods.savedThingsSortedBy(sort, Class, handed, how, until)
+    return core.matchingValue(list, rest)
   },
 
   /**

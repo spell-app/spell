@@ -2744,6 +2744,32 @@
           "aliases": ["expression"]
         },
         {
+          "className": "PropertyNamedRead",
+          "ruleNames": ["property_named_read"],
+          "internal": false,
+          "file": "src/spell/rules/properties/PropertyNamedRead.ts",
+          "line": 18,
+          "purpose": "A property read by a name held in a variable, not written in the line (epic `data-explorer` P3).",
+          "syntaxes": [
+            {
+              "syntax": "la propiedad \\( {name:expression} \\) de {expression:operand}",
+              "example": "la propiedad (prop) de la fila",
+              "outputs": {
+                "js": {
+                  "code": "core.propertyNamed(fila, prop)"
+                },
+                "ts": {
+                  "code": "core.propertyNamed(fila, prop)"
+                },
+                "py": {
+                  "code": "core.property_named(fila, prop)"
+                }
+              }
+            }
+          ],
+          "aliases": ["expression"]
+        },
+        {
           "className": "QuotedKeyRead",
           "ruleNames": ["quoted_key_read"],
           "internal": false,
@@ -4560,7 +4586,7 @@
           "ruleNames": ["list_sorted_by"],
           "internal": false,
           "file": "src/spell/rules/lists/ListSortedBy.ts",
-          "line": 34,
+          "line": 35,
           "purpose": "A list in order of something about each item (epic `data` P10).",
           "syntaxes": [
             {
@@ -4580,6 +4606,32 @@
             },
             {
               "syntax": ",? (ordenado|ordenada|ordenados|ordenadas) (bySort:según|segun) {inline_expression}?"
+            }
+          ],
+          "aliases": ["expression_suffix"]
+        },
+        {
+          "className": "ListMatching",
+          "ruleNames": ["list_matching"],
+          "internal": false,
+          "file": "src/spell/rules/lists/ListMatching.ts",
+          "line": 25,
+          "purpose": "A list, only what matches a search a page holds (epic `data-explorer` P3).",
+          "syntaxes": [
+            {
+              "syntax": ", que (coincidan|coincida) con {search:operand}",
+              "example": "las cartas, que coincidan con la búsqueda",
+              "outputs": {
+                "js": {
+                  "code": "core.matchingValue(cartas, búsqueda)"
+                },
+                "ts": {
+                  "code": "core.matchingValue(cartas, búsqueda)"
+                },
+                "py": {
+                  "code": "core.matching_value(cartas, búsqueda)"
+                }
+              }
             }
           ],
           "aliases": ["expression_suffix"]
@@ -5167,7 +5219,7 @@
           "ruleNames": ["list_sorted_here"],
           "internal": false,
           "file": "src/spell/rules/lists/ListSortedHere.ts",
-          "line": 22,
+          "line": 27,
           "purpose": "A read of a place sorted on the Spell server, when its server can't sort it that way.",
           "syntaxes": [
             {
@@ -5181,7 +5233,7 @@
           "ruleNames": ["count_roughly"],
           "internal": false,
           "file": "src/spell/rules/lists/CountRoughly.ts",
-          "line": 21,
+          "line": 26,
           "purpose": "An ending on `the number of`, saying the place's estimate will do.",
           "syntaxes": [
             {
@@ -7475,7 +7527,7 @@
           "ruleNames": ["define_property_has"],
           "internal": false,
           "file": "src/spell/rules/classes/DefinePropertyHas.ts",
-          "line": 75,
+          "line": 76,
           "purpose": "Declares an instance property on `type`, optionally constrained/initialized by a `type_specifier`.",
           "syntaxes": [
             {
@@ -7628,6 +7680,32 @@
                 },
                 "py": {
                   "code": "core.sort(\"finalización\", True)"
+                }
+              }
+            }
+          ],
+          "aliases": ["outline_specifier"]
+        },
+        {
+          "className": "OutlineSpecifierSearch",
+          "ruleNames": ["outline_specifier_search"],
+          "internal": false,
+          "file": "src/spell/rules/classes/OutlineSpecifierSearch.ts",
+          "line": 17,
+          "purpose": "A property that's a SEARCH, a page's text to look for, by property (epic `data-explorer` P3) -- `its \"searches\" is a search`; Spanish `su \"búsqueda\" es una búsqueda`.",
+          "syntaxes": [
+            {
+              "syntax": "una búsqueda",
+              "example": "una búsqueda",
+              "outputs": {
+                "js": {
+                  "code": "core.search()"
+                },
+                "ts": {
+                  "code": "core.search()"
+                },
+                "py": {
+                  "code": "core.search()"
                 }
               }
             }
@@ -7896,7 +7974,7 @@
           "ruleNames": ["property_value_getter"],
           "internal": false,
           "file": "src/spell/rules/classes/PropertyValueGetter.ts",
-          "line": 55,
+          "line": 61,
           "purpose": "`the value of a card is:` -- defines a property getter whose body is an inline EXPRESSION or nested block (`{expression_body}?`), with `its`/`it` mapped to `this` inside.",
           "syntaxes": [
             {
@@ -11658,7 +11736,7 @@
           "ruleNames": ["jsxElement"],
           "internal": false,
           "file": "src/spell/rules/JSX/SpellJSX.ts",
-          "line": 132,
+          "line": 140,
           "purpose": "Match a JSX element (`<tag attr=.../>` or `<tag>...</tag>`) as an `expression`/`jsxChild`.",
           "syntaxes": [
             {

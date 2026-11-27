@@ -387,7 +387,13 @@ export const PARSER_MESSAGES = {
   "inline-and-nested-body": "Got both inline statement and nested block",
   /** Spanish's `según` before a key that's no sort a page holds:  English never says it. */
   "sorted-by-not-a-sort": '"{words}" isn\'t a sort the page holds:  say "sorted by its ..." for a field',
+  /** `, matching ...` before something that's no search a page holds (`its "searches" is a search`;  epic `data-explorer` P3). */
+  "matching-not-a-search":
+    '"{words}" isn\'t a search the page holds:  declare it with its "searches" is a search, then say ..., matching its searches',
   /** A table's `sort="..."` that names no sort a page holds (`its "order" is a sort:  ...`). */
+  /** A table's `search="..."` that names no search a page holds (`its "searches" is a search`;  epic `data-explorer` P3). */
+  "table-search-not-a-search":
+    'A table\'s search="{words}" names the search its boxes show and set, a property of the page:  declare it with its "searches" is a search, then say search="its searches"',
   "table-sort-not-a-sort":
     'A table\'s sort="{words}" names the sort it shows and sets, a property of the page:  declare it with its "order" is a sort:  ..., then say sort="the order"',
   /** `every collection in x` where `x` is no place the program declares (epic `data-explorer` P2). */

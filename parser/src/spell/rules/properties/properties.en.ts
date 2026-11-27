@@ -29,6 +29,7 @@ import { Property } from "./Property"
 import { PropertyExpression } from "./PropertyExpression"
 import { QuotedMember } from "./QuotedMember"
 import { PossessiveQuotedKeyRead, QuotedKeyRead } from "./QuotedKeyRead"
+import { PropertyNamedRead } from "./PropertyNamedRead"
 
 properties.addRule(Property)
 
@@ -326,6 +327,26 @@ properties.addRule(TheOwnProperty, {
 properties.addRule(PossessiveMark, { roles: { match: "name" } })
 properties.addRule(PossessiveOwner)
 
+properties.addRule(PropertyNamedRead, {
+  syntax: "{expression:possessive_owner} {possessive_mark} \\( {name:expression} \\) property",
+  tests: [
+    {
+      title: "a property named by what the brackets hold:  a variable's text, or a place's property",
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add("row")
+        scope.variables?.add("prop")
+      },
+      tests: [
+        ["row's (prop) property", "core.propertyNamed(row, prop)"],
+        ["the row's (prop) property", "core.propertyNamed(row, prop)"],
+        ['the row\'s ("start time") property', 'core.propertyNamed(row, "start time")'],
+        ["the row's (prop) property's length", "core.propertyNamed(row, prop).length"]
+      ]
+    }
+  ]
+})
+
 properties.addRule(QuotedKeyRead, {
   syntax: "the {key:text} of {expression:operand}",
   tests: [
@@ -361,11 +382,14 @@ properties.addRule(PossessiveQuotedKeyRead, {
       title: "a key in quotes, read as written, after an `'s`",
       compileAs: "expression",
       beforeEach(scope: P.Scope) {
-        scope.compile(["a gadget is a thing", "a gadget has a raw as an object", "the gadget is a new gadget"].join("\n"), "block")
+        scope.compile(
+          ["a gadget is a thing", "a gadget has a raw as an object", "the gadget is a new gadget"].join("\n"),
+          "block"
+        )
       },
       tests: [
         ['the gadget\'s "run_by"', "gadget.run_by"],
-        ['the gadget\'s raw\'s "x-total"', 'gadget.raw["x-total"]']
+        ["the gadget's raw's \"x-total\"", 'gadget.raw["x-total"]']
       ]
     }
   ]

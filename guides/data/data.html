@@ -787,6 +787,45 @@ a "cookbook page" is a view
 -- recipes:  4 properties</ui-code>
             </li>
             <li>
+              A search a page holds, and a property read by a name held in a variable:
+              <ul>
+                <li>
+                  <code>its "searches" is a search</code> (Spanish <code>su "búsqueda" es una búsqueda</code>): a text
+                  per property, empty to start. A new search is a new value, as a new sort is.
+                </li>
+                <li>
+                  <code>its "rows" is the first 50 things in its collection, sorted by the order, matching its searches</code>
+                  (Spanish <code>..., que coincidan con su búsqueda</code>) follows it: a new search reads again. A text
+                  on a property the server searches goes to it as a search (<code>?q=sky</code>), on one it filters by
+                  as a filter (<code>?cuisine=thai</code>); the rest is matched in the page, capitals aside, over the 50
+                  it read. A list kept here is matched in the page. <code>, matching</code> needs its comma:
+                  <code>every recipe matching the query</code> is still a search of every field.
+                </li>
+                <li>
+                  <code>&lt;table search="its searches"&gt;</code> shows it, as <code>sort="the order"</code> shows a
+                  sort; a box typed in writes the next search into the page (<code>search</code> is the same word in
+                  every language).
+                </li>
+                <li>
+                  <code>row's (prop) property</code> (Spanish <code>la propiedad (prop) de la fila</code>) reads the
+                  property whose name <code>prop</code> holds: text (<code>start time</code>, <code>startTime</code>),
+                  or one of <code>collection's properties</code>. On a thing, a name its type doesn't declare reads
+                  nothing; on a plain object, the key as written, else one of the same words.
+                </li>
+              </ul>
+              <ui-code language="spell" collapsed>a "cookbook page" is a view
+	its "collection" is a collection
+	its "order" is a sort:  title
+	its "searches" is a search
+	its "rows" is the first 50 things in its collection, sorted by the order, matching its searches
+	to draw it
+		&lt;for row in its rows&gt;
+			&lt;for prop in the collection's properties&gt;
+				&lt;text&gt;{its name}:  {row's (prop) property}&lt;/text&gt;
+			&lt;/for&gt;
+		&lt;/for&gt;</ui-code>
+            </li>
+            <li>
               Every saved type has <code>its created</code> and <code>its modified</code> by itself: two dates Spell
               stamps as things are saved.
               <ul>

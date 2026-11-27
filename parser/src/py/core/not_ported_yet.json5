@@ -10,6 +10,10 @@
       "names": ["collectionsIn", "collectionType"]
     },
     {
+      "why": "A search a page holds, a read matching it, a table's boxes that set it, and a property read by a name held in a variable (epic data-explorer P3);  Python's pages and places come later",
+      "names": ["search", "matchingValue", "searchShown", "nextSearch", "savedThingsMatching", "propertyNamed"]
+    },
+    {
       "why": "A sort whose key waits:  every key answered, then sorted;  Python's keys never wait",
       "names": ["sortedByInTurn"]
     },

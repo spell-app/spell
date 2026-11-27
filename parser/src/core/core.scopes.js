@@ -557,7 +557,7 @@
       detail: "what a place offers",
       description: "One collection a place offers at an address, `recipes live at \"/dishes\"`:  `every collection in family cookbook`'s items.\n- A page lists a place's collections, with none typed by hand, and reads the one it picks with\n  `the first 50 things in its collection`.\n- Read only:  the place's lines say it all.\n\n```spell\n<for collection in every collection in family cookbook>\n  <text>{its name}:  {the number of items in its properties} properties</text>\n</for>\n```",
       rules: [
-        { name: "every_collection_in", syntax: "every collection in {place:known_type}" }
+        { name: "every_collection_in", syntax: "every collection in {place:member_words}" }
       ]
     },
     {

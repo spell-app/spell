@@ -253,6 +253,10 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
   "inline-and-nested-body": "Tiene a la vez una instrucción en la misma línea y un bloque con sangría debajo",
   "sorted-by-not-a-sort":
     '"{words}" no es un orden que guarde la página:  "según" va con uno, "ordenadas según el orden";  para un campo, di "ordenadas por su ..."',
+  "matching-not-a-search":
+    '"{words}" no es una búsqueda que guarde la página:  decláralo con su "búsqueda" es una búsqueda, y di ..., que coincidan con su búsqueda',
+  "table-search-not-a-search":
+    'El search="{words}" de una tabla nombra la búsqueda que muestran y cambian sus cajas, una propiedad de la página:  decláralo con su "búsqueda" es una búsqueda, y di search="su búsqueda"',
   "table-sort-not-a-sort":
     'El sort="{words}" de una tabla nombra el orden que muestra y cambia, una propiedad de la página:  decláralo con su "orden" es un orden:  ..., y di sort="el orden"',
   "collections-of-no-place":

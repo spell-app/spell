@@ -5,7 +5,7 @@ import type { DrawnWindow } from "spell/element/drawnWindow"
 
 import { core, whileReading } from "./core"
 import { defineCoreModule } from "./core.types"
-import { SORT_HOMES, isPageSort, type PageSort } from "./collection-other"
+import { SEARCH_HOMES, SORT_HOMES, isPageSearch, isPageSort, type PageSort } from "./collection-other"
 import type { MenuItem } from "./acting"
 import { printAlone } from "./printing"
 
@@ -799,6 +799,33 @@ export function listenForTableSorts(element: HTMLElement): () => void {
 }
 
 /**
+ * What a `<ui-table search="its searches">` the program drew is typed into, written into the page's search (epic
+ * `data-explorer` P3).  Returns how to stop.
+ * - It hears Spell UI's `ui-searching` on `element`, its app's, in every language a program draws in (`es-buscando`),
+ *   its `detail` the heading's property and the box's text (`{ key: "title", text: "sky" }`), from a table showing a
+ *   search a page holds (`core.searchShown()`).
+ * - It cancels it, so the table never filters by itself, and writes the next search (`core.nextSearch()`) where the
+ *   shown one lives:  every read matching it asks again.
+ * - Any other table's is left to it.
+ * - `core.mountApp()` calls it, and its `unmount()` stops it.
+ */
+export function listenForTableSearches(element: HTMLElement): () => void {
+  const onSearching = (event: Event) => {
+    const { key, text } = ((event as CustomEvent).detail ?? {}) as { key?: string; text?: string }
+    // the table itself, though it's drawn inside a view's shadow root:  `target` would be that view
+    const shown = (event.composedPath()[0] as { search?: unknown } | undefined)?.search
+    const home = isPageSearch(shown) ? SEARCH_HOMES.get(shown) : undefined
+    if (!home || key === undefined) return
+    event.preventDefault()
+    ;(home.owner as Record<string, unknown>)[home.property] = core.nextSearch(shown as never, key, `${text ?? ""}`)
+  }
+  for (const name of TABLE_SEARCHING) element.addEventListener(name, onSearching)
+  return () => {
+    for (const name of TABLE_SEARCHING) element.removeEventListener(name, onSearching)
+  }
+}
+
+/**
  * Name the columns a `<ui-table>` shows for `list`, a list of `Class`'s things (epic `mockup` P9):
  * its `tableColumns`, which Spell UI's table reads when it's handed no `columnDefs`.
  * - So an empty list still has its columns, and a table of it can take its first row.
@@ -962,6 +989,9 @@ const TABLE_EDITING = ["ui-editing", "es-editando"]
 
 /** The event a sortable table sends as a header asks to sort, by each language a program draws in (`UITable.es.ts`). */
 const TABLE_SORTING = ["ui-sorting", "es-ordenando"]
+
+/** The event a table sends as a box under a heading is typed in, by each language a program draws in. */
+const TABLE_SEARCHING = ["ui-searching", "es-buscando"]
 
 /** The keys that undo and redo, as Spell UI's keyboard names them:  `Mod` is ⌘ on a Mac, Ctrl elsewhere. */
 const UNDO_KEYS = [
