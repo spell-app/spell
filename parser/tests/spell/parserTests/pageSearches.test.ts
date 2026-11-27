@@ -176,3 +176,61 @@ describe("a property read by a name held in a variable", () => {
     expect(code).toContain(`core.propertyNamed(fila, prop)`)
   })
 })
+
+describe("a list table searching and sorting by column", () => {
+  beforeAll(registerTestComponentPack)
+
+  test("a cell's `search` goes to its heading, as its `sort` does", () => {
+    const { errors, compiled: code } = compiled(
+      PAGE(
+        `\tits "rows" is every recipe, matching its searches`,
+        `\tto draw it`,
+        `\t\t<for row in its rows as="table" sortable sort="the order" search="its searches">`,
+        `\t\t\t<cell "Title" sort="title" search="title">{its title}</cell>`,
+        `\t\t</for>`
+      )
+    )
+    expect(errors).toEqual([])
+    expect(code).toContain(`h("ui-cell", { sort: "title", search: "title", "data-key": "Title" }, "Title")`)
+    expect(code).toContain(`"prop:search": () => core.searchShown(this, "searches")`)
+  })
+
+  test("a column per property:  the table's sort and search in braces, each cell's `value`, its heading its property", () => {
+    const { errors, compiled: code } = compiled(
+      PAGE(
+        `\tits "rows" is the first 50 things in its collection, sorted by the order, matching its searches`,
+        `\tto draw it`,
+        `\t\t<for row in its rows as="table" sortable sort={the order} search={the searches}>`,
+        `\t\t\t<for property in the collection's properties>`,
+        `\t\t\t\t<cell value={the row's (its name) property} sort={its name} search={its name} />`,
+        `\t\t\t</for>`,
+        `\t\t</for>`
+      )
+    )
+    expect(errors).toEqual([])
+    expect(code).toContain(`"prop:sort": () => core.sortShown(this, "order")`)
+    expect(code).toContain(`"prop:search": () => core.searchShown(this, "searches")`)
+    // each row's cell:  its value, drawn as `{...}` is
+    expect(code).toContain(
+      `h("ui-cell", { sort: () => property.name, search: () => property.name }, () => core.propertyNamed(row, property.name))`
+    )
+    // its heading:  a loop of its own, each headed by the property it sorts by
+    expect(code).toContain(
+      `h("ui-cell", { sort: () => property.name, search: () => property.name, "data-key": "" }, () => property.name)`
+    )
+  })
+
+  test("`value` on any cell:  what it shows, when it holds nothing else", () => {
+    const { errors, compiled: code } = compiled(
+      PAGE(
+        `\tto draw it`,
+        `\t\t<table>`,
+        `\t\t\t<row><cell value={its order} /><cell value="x">y</cell></row>`,
+        `\t\t</table>`
+      )
+    )
+    expect(errors).toEqual([])
+    expect(code).toContain(`h("ui-cell", () => this.order)`)
+    expect(code).toContain(`h("ui-cell", { value: "x" }, "y")`)
+  })
+})

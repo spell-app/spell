@@ -16,12 +16,20 @@ type TableDOMElement = DOMElement & {
   sortColumn?: number
   sortDirection?: string
   sort?: { by: string; descending?: boolean }
+  search?: { texts: Record<string, string> }
 }
 
 /** A header row whose cells ask for sorts by name, `completion` and `name`, and one that doesn't sort;  two rows. */
 const SORTED_ROWS =
   `<ui-row header><ui-cell sort="completion">Completed</ui-cell><ui-cell sort="name">Name</ui-cell>` +
   `<ui-cell>Notes</ui-cell></ui-row>` +
+  `<ui-row><ui-cell>2</ui-cell><ui-cell>Jill</ui-cell><ui-cell>a</ui-cell></ui-row>` +
+  `<ui-row><ui-cell>1</ui-cell><ui-cell>Jamie</ui-cell><ui-cell>b</ui-cell></ui-row>`
+
+/** `SORTED_ROWS`, its first two headers each with a box (`search`). */
+const SEARCHED_ROWS =
+  `<ui-row header><ui-cell sort="completion" search="completion">Completed</ui-cell>` +
+  `<ui-cell sort="name" search="name">Name</ui-cell><ui-cell>Notes</ui-cell></ui-row>` +
   `<ui-row><ui-cell>2</ui-cell><ui-cell>Jill</ui-cell><ui-cell>a</ui-cell></ui-row>` +
   `<ui-row><ui-cell>1</ui-cell><ui-cell>Jamie</ui-cell><ui-cell>b</ui-cell></ui-row>`
 
@@ -105,6 +113,58 @@ describe("<ui-table> rows and cells", () => {
     await ElementFixture.settle()
     expect(names(host)).toEqual(["John", "Jamie", "Jill"])
     expect(host.firstElementChild!.hasAttribute("header")).toBe(true)
+  })
+
+  it("with a `search`:  a box under each heading with a `search`, holding the table's text for it", async () => {
+    const host = await table("sortable", SEARCHED_ROWS)
+    const boxes = () =>
+      [...host.querySelectorAll("ui-row[header] > ui-cell")].map(
+        (cell) => cell.shadowRoot?.querySelector<HTMLInputElement>("input[part=search]") ?? null
+      )
+    // no `search` on the table:  no boxes
+    expect(boxes().every((box) => box === null)).toBe(true)
+    host.search = { texts: { name: "ji" } }
+    await ElementFixture.settle()
+    const [completed, name, notes] = boxes()
+    expect(completed!.value).toBe("")
+    expect(name!.value).toBe("ji")
+    expect(name!.getAttribute("aria-label")).toBe("Search")
+    // a header with no `search` has no box;  nor does a body row's cell
+    expect(notes).toBeNull()
+    expect(host.querySelector("ui-row:not([header]) > ui-cell")!.shadowRoot?.querySelector("input")).toBeFalsy()
+  })
+
+  it("with a `search`:  typing in a box asks for the next search in `ui-searching`, and never sorts", async () => {
+    const host = await table("sortable", SEARCHED_ROWS)
+    host.search = { texts: { completion: "2" } }
+    await ElementFixture.settle()
+    const asked: unknown[] = []
+    host.addEventListener("ui-searching", (event) => asked.push((event as CustomEvent).detail))
+    const header = host.querySelectorAll("ui-row[header] > ui-cell")[1]!
+    const box = header.shadowRoot!.querySelector<HTMLInputElement>("input[part=search]")!
+    await userEvent.click(box)
+    await userEvent.keyboard("J")
+    await ElementFixture.settle()
+    expect(asked).toEqual([
+      expect.objectContaining({ key: "name", text: "J", search: { texts: { completion: "2", name: "J" } } })
+    ])
+    // not cancelled:  the table holds it;  the click and the key were the box's, not a sort
+    expect(host.search).toEqual({ texts: { completion: "2", name: "J" } })
+    expect(host.sortColumn).toBeUndefined()
+  })
+
+  it("with a `search`:  `ui-searching` cancelled keeps the table's search", async () => {
+    const host = await table("sortable", SEARCHED_ROWS)
+    host.search = { texts: {} }
+    await ElementFixture.settle()
+    host.addEventListener("ui-searching", (event) => event.preventDefault())
+    const box = host
+      .querySelectorAll("ui-row[header] > ui-cell")[0]!
+      .shadowRoot!.querySelector<HTMLInputElement>("input[part=search]")!
+    await userEvent.click(box)
+    await userEvent.keyboard("1")
+    await ElementFixture.settle()
+    expect(host.search).toEqual({ texts: {} })
   })
 
   it("with a `sort`:  `sort-column` and `sort-direction` follow it, by the header whose `sort` is its `by`", async () => {

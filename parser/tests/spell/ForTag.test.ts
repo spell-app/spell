@@ -180,9 +180,10 @@ describe("<for>", () => {
     const [each, items] = file!.compiled!.split("items:")
     expect(each).toContain("core.drawRead(() => this.fields, (field) =>")
     expect(items).toContain('h("ui-cell", { "data-key": "Title" }, "Title")')
-    // the head's own loop, each head's sort worked out for its field;  `class` isn't one a head takes
+    // the head's own loop, each head's sort worked out for its field;  `class` isn't one a head takes;  a cell with no
+    // name is headed by what it sorts by (epic `data-explorer` P3)
     expect(items).toContain(
-      'core.drawEach(this.fields, (field) => h("ui-cell", { sort: () => field, align: "right", "data-key": "" }))'
+      'core.drawEach(this.fields, (field) => h("ui-cell", { sort: () => field, align: "right", "data-key": "" }, () => field))'
     )
   })
 

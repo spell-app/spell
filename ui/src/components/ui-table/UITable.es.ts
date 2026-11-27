@@ -26,7 +26,7 @@ export const tableEs = {
     "column-defs": "definiciones-columnas"
   },
   values: { appearance: { striped: "rayado", structured: "estructurado" } },
-  events: { "ui-sorting": "ordenando", "ui-editing": "editando" },
+  events: { "ui-sorting": "ordenando", "ui-searching": "buscando", "ui-editing": "editando" },
   texts: {
     label: "Tabla",
     "delete-row": "Borrar fila",

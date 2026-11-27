@@ -38,6 +38,14 @@ export const cellVocabulary = {
         "`name`.  With no `sort`, its column doesn't sort."
     },
     {
+      name: "search",
+      group: "behaviour",
+      kind: "string",
+      description:
+        "A header cell of a table with a `search`:  the property the box under its heading looks in, `title`;  the " +
+        "box holds the table's text for it, and typing in it asks for the next search (`ui-searching`)."
+    },
+    {
       name: "span",
       group: "layout",
       kind: "number",
@@ -68,10 +76,10 @@ export const cellVocabulary = {
         "cell's name;  a select-all tick box.  A head holding a control doesn't sort."
     }
   ],
-  parts: [],
+  parts: [{ name: "search", description: "The box under a header's heading, with a `search` in a table with one." }],
   states: [
     { name: "header", description: "Set while it's a header cell (`header`)." },
     { name: "in-table", description: "Set while it's in a `<ui-table>`." }
   ],
-  texts: []
+  texts: [{ key: "search", text: "Search", description: "The box under a header's heading:  its name, and its hint." }]
 } as const satisfies E.ComponentVocabulary

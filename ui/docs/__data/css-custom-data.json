@@ -12726,7 +12726,7 @@
       "name": "::part(search)",
       "description": {
         "kind": "markdown",
-        "value": "Part of:\n\n- `<ui-dropdown>`:  The search `<input>`.\n- `<ui-icon-browser>`:  The search box, a `<ui-input type=search>`.\n- `<ui-icon-picker>`:  The search box at the panel's top (`<input type=search>`), in a `ui left icon input`:  its magnifying glass at its start, the clear `x` at its end, as every search field's.\n- `<ui-search>`:  The root box (`ui search`):  where the `--ui-search-*` tokens are read."
+        "value": "Part of:\n\n- `<ui-cell>`:  The box under a header's heading, with a `search` in a table with one.\n- `<ui-dropdown>`:  The search `<input>`.\n- `<ui-icon-browser>`:  The search box, a `<ui-input type=search>`.\n- `<ui-icon-picker>`:  The search box at the panel's top (`<input type=search>`), in a `ui left icon input`:  its magnifying glass at its start, the clear `x` at its end, as every search field's.\n- `<ui-search>`:  The root box (`ui search`):  where the `--ui-search-*` tokens are read."
       }
     },
     {

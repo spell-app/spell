@@ -668,6 +668,7 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
   /** A click on (or inside) a sortable header sorts by it;  on an editable cell, puts the cursor there. */
   @E.on("click")
   protected onClick(event: MouseEvent) {
+    if (UITable.isInSearchBox(event)) return
     const header = this.sortableHeader(event)
     if (header) this.requestSort(header, event)
     else this.clickedCell(event)
@@ -676,6 +677,7 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
   /** Enter / Space on a focusable header (not its button:  that one clicks);  an editable table's keys. */
   @E.on("keydown")
   protected onKeyDown(event: KeyboardEvent) {
+    if (UITable.isInSearchBox(event)) return
     if (this.isEditable && this.editingKey(event)) return
     if (event.key !== UIT.Key.enter && event.key !== UIT.Key.space) return
     const header = this.sortableHeader(event)
@@ -736,6 +738,50 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
     const column = TableSort.column(table, header)
     const detail: UIT.TableSortDetail = { column, key: by, direction, sort, originalEvent }
     this.requestChange("sort", sort, () => this.send("ui-sorting", detail))
+  }
+
+  ////////////////
+  // ## Searching
+  ////////////////
+
+  /**
+   * `search`:  the page's search, each header's box's text by its `search` (`TableSearchValue`);  set by the boxes
+   * unless the page holds it (epic `data-explorer` P3).
+   */
+  @E.controlled("search") accessor search: UIT.TableSearchValue | undefined = undefined
+
+  /**
+   * Typing in a header's box (`UICell`'s `search` part) asks for the next search:  `ui-searching` first (cancelable,
+   * with the search it's about to hold), then `search`.
+   * - Nothing changes when the event is cancelled (a Spell page sets its own search), or a handler set `search`.
+   */
+  @E.on("input")
+  protected onSearchInput(event: Event) {
+    const box = UITable.searchBoxOf(event)
+    const table = this.sortTarget ?? this.domElement
+    const header = box && TableSort.header(table, event.target)
+    const key = header && TableRows.searchOf(header)
+    if (!box || key === undefined || this.search === undefined) return
+    const text = box.value
+    const texts = Object.fromEntries(
+      Object.entries({ ...this.search.texts, [key]: text }).filter(([, each]) => each.trim() !== "")
+    )
+    const search: UIT.TableSearchValue = { texts }
+    const detail: UIT.TableSearchDetail = { key, text, search, originalEvent: event }
+    this.requestChange("search", search, () => this.send("ui-searching", detail))
+  }
+
+  /** The header box `event` came from, a cell's `search` part, if it did. */
+  private static searchBoxOf(event: Event): HTMLInputElement | undefined {
+    const origin = event.composedPath()[0] as Element | undefined
+    return origin?.localName === "input" && origin.getAttribute("part") === SEARCH_PART
+      ? (origin as HTMLInputElement)
+      : undefined
+  }
+
+  /** Did `event` happen in a header's box:  a click or a key there is the box's, never a sort. */
+  private static isInSearchBox(event: Event): boolean {
+    return UITable.searchBoxOf(event) !== undefined
   }
 
   ////////////////
@@ -1338,3 +1384,6 @@ export function lightRulesOf(css: string): string {
   lightRules.set(css, light)
   return light
 }
+
+/** A header cell's box, its part (`UICell`). */
+const SEARCH_PART = "search"

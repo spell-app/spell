@@ -1,9 +1,12 @@
 import { parseHTML } from "linkedom"
+import { enableExternalSource, flush } from "solid-js"
+import { render } from "@solidjs/web"
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from "vite-plus/test"
 
+import { bridgeSolid } from "spell/util"
 import { core } from "spell/parser/core"
 import { listenForTableSearches } from "spell/parser/core/ui"
-import { runSpellFiles } from "spell/parser/spell/test"
+import { registerTestComponentPack, runSpellFiles } from "spell/parser/spell/test"
 
 /**
  * A search a page holds, and a read matching it (epic `data-explorer` P3):  compiled spell, on `core`, against a fake
@@ -76,7 +79,9 @@ async function run() {
 
 afterEach(() => {
   vi.unstubAllGlobals()
-  for (const name of ["Event", "CustomEvent"]) vi.stubGlobal(name, page[name as keyof typeof page])
+  for (const name of ["window", "document", "Node", "Element", "HTMLElement", "Event", "CustomEvent"]) {
+    vi.stubGlobal(name, page[name as keyof typeof page])
+  }
 })
 
 describe("a read matching a search a page holds", () => {
@@ -123,6 +128,70 @@ describe("a read matching a search a page holds", () => {
       expect(screen.searches).toEqual({ texts: { title: "curry" } })
     } finally {
       stop()
+    }
+  })
+})
+
+describe("a list table of a collection picked at run time, a column per property", () => {
+  beforeAll(() => {
+    registerTestComponentPack()
+    for (const name of ["window", "document", "Node", "Element", "HTMLElement"]) {
+      vi.stubGlobal(name, page[name as keyof typeof page])
+    }
+    bridgeSolid({ enableExternalSource, flush })
+  })
+
+  const TABLE = `
+a "recipe table" is a view
+	its "collection" is a collection
+	its "order" is a sort:  title
+	its "searches" is a search
+	its "rows" is the first 10 things in its collection, sorted by the order, matching its searches
+	to draw it
+		<for row in its rows as="table" sortable sort={the order} search={the searches}>
+			<for property in the collection's properties>
+				<cell value={the row's (its name) property} sort={its name} search={its name} />
+			</for>
+		</for>
+
+set table to a new recipe table
+`
+
+  /** The table drawn:  its head's cells, each body row's cells' text, and the table element. */
+  async function drawn() {
+    vi.stubGlobal("fetch", async () => Response.json(ROWS))
+    core.resetRuntime()
+    const contents = SPELL.replace(/a "cookbook page"[\s\S]*$/, "") + TABLE
+    const { table: screen } = runSpellFiles([{ path: "/T.spell", contents }], { registered: true })("table") as {
+      table: Record<string, unknown>
+    }
+    const [recipes] = await core.collectionsIn("family_cookbook")
+    screen.collection = recipes
+    const app = page.document.createElement("div")
+    page.document.body.appendChild(app)
+    const dispose = render(() => core.drawThing(screen) as never, app)
+    for (let turns = 0; turns < 20; turns++) {
+      await new Promise((resolve) => setTimeout(resolve, 5))
+      core.flush()
+      flush()
+    }
+    const table = app.querySelector("ui-table") as unknown as HTMLElement & { search?: unknown; sort?: unknown }
+    const heads = [...app.querySelectorAll("ui-table > [data-header-row] > ui-cell")]
+    const cells = [...app.querySelectorAll("ui-table ui-cell")].filter((cell) => !heads.includes(cell))
+    return { screen, table, heads, cells, dispose: () => (dispose(), app.remove()) }
+  }
+
+  test("a head per property, each sorting and searching by it;  each row's cell its value;  the page's sort and search shown", async () => {
+    const { screen, table, heads, cells, dispose } = await drawn()
+    try {
+      expect(heads.map((head) => head.textContent)).toEqual(["title", "cuisine", "cook"])
+      expect(heads.map((head) => head.getAttribute("sort"))).toEqual(["title", "cuisine", "cook"])
+      expect(heads.map((head) => head.getAttribute("search"))).toEqual(["title", "cuisine", "cook"])
+      expect(cells.slice(0, 3).map((cell) => cell.textContent)).toEqual(["Lasagne", "italian", "Ada"])
+      expect(table.search).toBe(screen.searches)
+      expect(table.sort).toBe(screen.order)
+    } finally {
+      dispose()
     }
   })
 })

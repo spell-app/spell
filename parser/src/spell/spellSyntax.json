@@ -5229,7 +5229,7 @@
           "ruleNames": ["list_sorted_here"],
           "internal": false,
           "file": "src/spell/rules/lists/ListSortedHere.ts",
-          "line": 27,
+          "line": 22,
           "purpose": "A read of a place sorted on the Spell server, when its server can't sort it that way.",
           "syntaxes": [
             {
@@ -5243,7 +5243,7 @@
           "ruleNames": ["count_roughly"],
           "internal": false,
           "file": "src/spell/rules/lists/CountRoughly.ts",
-          "line": 26,
+          "line": 21,
           "purpose": "An ending on `the number of`, saying the place's estimate will do.",
           "syntaxes": [
             {
@@ -11783,7 +11783,7 @@
           "ruleNames": ["jsxElement"],
           "internal": false,
           "file": "src/spell/rules/JSX/SpellJSX.ts",
-          "line": 140,
+          "line": 144,
           "purpose": "Match a JSX element (`<tag attr=.../>` or `<tag>...</tag>`) as an `expression`/`jsxChild`.",
           "syntaxes": [
             {

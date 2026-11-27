@@ -7540,6 +7540,13 @@
           }
         },
         {
+          "name": "search",
+          "description": {
+            "kind": "markdown",
+            "value": "A header cell of a table with a `search`:  the property the box under its heading looks in, `title`;  the box holds the table's text for it, and typing in it asks for the next search (`ui-searching`).\n\nTakes:  text"
+          }
+        },
+        {
           "name": "span",
           "description": {
             "kind": "markdown",
@@ -58678,7 +58685,7 @@
       "name": "ui-table",
       "description": {
         "kind": "markdown",
-        "value": "A table displays a collection of data grouped into rows.\n\nAlso known as:  data table, data grid, grid, spreadsheet.\n\n**Slots:**  default, `caption`\n\n**Events:**  `ui-editing`, `ui-sorting`"
+        "value": "A table displays a collection of data grouped into rows.\n\nAlso known as:  data table, data grid, grid, spreadsheet.\n\n**Slots:**  default, `caption`\n\n**Events:**  `ui-editing`, `ui-searching`, `ui-sorting`"
       },
       "attributes": [
         {

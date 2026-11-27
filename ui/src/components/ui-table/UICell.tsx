@@ -1,6 +1,7 @@
+import { Show } from "solid-js"
 import type { JSX } from "@solidjs/web"
 
-import { E } from "spell/ui/core"
+import { E, type UIT } from "spell/ui/core"
 import { cellVocabulary } from "./UICell.en"
 import { TableRows } from "./TableRows"
 
@@ -18,6 +19,9 @@ import { TableRows } from "./TableRows"
  * - Its own layout (`span`, `align`, `vertical-align`) is a `:host` rule of its own (`hostLayout`),
  *   so the page's own `style` stays the author's.
  * - Which table it's in:  its OWNER (`PartContext`), climbing through its row (a part too).
+ * - A header cell with a `search`, in a header row of a table with a `search` (`TableSearchValue`), draws a box under
+ *   its heading, its `search` part, holding the table's text for it (epic `data-explorer` P3).  Typing in it bubbles
+ *   an `input` the table hears (`UITable`), which asks for the next search (`ui-searching`):  the cell holds no state.
  ****************/
 export class UICell extends E.UIComponent<typeof cellVocabulary> {
   @E.proto static vocabulary = cellVocabulary
@@ -70,8 +74,30 @@ export class UICell extends E.UIComponent<typeof cellVocabulary> {
     return rules.join(";  ")
   }
 
+  /**
+   * The text of the box under its heading:  the table's for its `search`, `""` when the table holds none for it;
+   * `undefined` when it draws no box (no `search`, not in a header row, or a table with no `search`).
+   */
+  @E.derived
+  get searchText(): string | undefined {
+    const key = this.isInTable ? this.search?.trim() : undefined
+    const row = this.domElement.parentElement
+    if (!key || !row || !TableRows.isHeaderRow(row)) return undefined
+    // the table's own value, tracked:  a new search shows in every box
+    const search = this.context.ownerComponent<{ search?: UIT.TableSearchValue }>()?.search
+    return search ? (search.texts?.[key] ?? "") : undefined
+  }
+
   render(): JSX.Element {
-    return <slot />
+    const label = this.translationForKey("search")
+    return (
+      <>
+        <slot />
+        <Show when={this.searchText !== undefined}>
+          <input part="search" type="search" placeholder={label} aria-label={label} value={this.searchText ?? ""} />
+        </Show>
+      </>
+    )
   }
 }
 

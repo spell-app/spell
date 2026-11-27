@@ -115,6 +115,15 @@ export class TableRows {
     return typeof value === "string" && value.trim() ? value.trim() : undefined
   }
 
+  /**
+   * The property a header cell's box looks in, its `search`:  `title`;  `undefined` with none (epic `data-explorer`
+   * P3).
+   */
+  static searchOf(cell: Element): string | undefined {
+    const value = TableRows.value(cell, SEARCH)
+    return typeof value === "string" && value.trim() ? value.trim() : undefined
+  }
+
   ////////////////
   // ## Reading the elements
   ////////////////
@@ -180,3 +189,6 @@ const SHARE = "minmax(0, 1fr)"
 
 /** A header cell's `sort`:  what its column asks to be sorted by. */
 const SORT = "sort"
+
+/** A header cell's `search`:  the property the box under its heading looks in. */
+const SEARCH = "search"

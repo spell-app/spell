@@ -802,9 +802,17 @@ a "cookbook page" is a view
                   <code>every recipe matching the query</code> is still a search of every field.
                 </li>
                 <li>
-                  <code>&lt;table search="its searches"&gt;</code> shows it, as <code>sort="the order"</code> shows a
-                  sort; a box typed in writes the next search into the page (<code>search</code> is the same word in
-                  every language).
+                  <code>&lt;table search="its searches"&gt;</code> (or <code>search={the searches}</code>) shows it, as
+                  <code>sort="the order"</code> shows a sort: each header cell with a <code>search</code> draws a box
+                  under its heading, and a box typed in writes the next search into the page. In a list's table,
+                  <code>&lt;cell "Title" sort="title" search="title"&gt;</code> hands its <code>search</code> to its
+                  heading, as it does its <code>sort</code>. <code>search</code> is the same word in every language.
+                </li>
+                <li>
+                  A cell's <code>value={...}</code>, with nothing inside it, is what it shows. A list's table whose
+                  cells a loop over a collection's properties makes has a column per property, each heading named by
+                  what its cell sorts by:
+                  <code>&lt;cell value={the row's (its name) property} sort={its name} search={its name} /&gt;</code>.
                 </li>
                 <li>
                   <code>row's (prop) property</code> (Spanish <code>la propiedad (prop) de la fila</code>) reads the
@@ -819,9 +827,9 @@ a "cookbook page" is a view
 	its "searches" is a search
 	its "rows" is the first 50 things in its collection, sorted by the order, matching its searches
 	to draw it
-		&lt;for row in its rows&gt;
-			&lt;for prop in the collection's properties&gt;
-				&lt;text&gt;{its name}:  {row's (prop) property}&lt;/text&gt;
+		&lt;for row in its rows as="table" sortable sort={the order} search={the searches}&gt;
+			&lt;for property in the collection's properties&gt;
+				&lt;cell value={the row's (its name) property} sort={its name} search={its name} /&gt;
 			&lt;/for&gt;
 		&lt;/for&gt;</ui-code>
             </li>

@@ -46,6 +46,10 @@ const TABLE_TAG = "ui-table"
 const PAGE_SORT_ATTRIBUTE = "sort"
 /** The table's attribute naming the search a page holds that it shows:  `search`, in every language. */
 const PAGE_SEARCH_ATTRIBUTE = "search"
+/** Spell UI's table cell. */
+const CELL_TAG = "ui-cell"
+/** A cell's attribute saying what it shows, Spell's own:  `value`, in every language. */
+const CELL_VALUE_ATTRIBUTE = "value"
 /** The tag of a form:  bound to a thing, its fields write to it. */
 const FORM_TAG = "ui-form"
 /** The attribute naming what a form is bound to. */
@@ -376,8 +380,9 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
   }
 
   /**
-   * A table's quoted `attribute`, naming a property of the page that it shows and sets:  `sort="the order"`,
-   * `search="its searches"`.  `undefined` for any other tag, or no such quoted attribute.
+   * A table's `attribute`, naming a property of the page that it shows and sets:  `sort="the order"`,
+   * `search="its searches"`, quoted or in braces (`search={the searches}`).  `undefined` for any other tag, or no such
+   * attribute.
    * - Refused, with the language's message `key`, as it compiles, when it reads no property `holds()` says is one.
    */
   private static pageValueOf(
@@ -390,11 +395,11 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
   ): { index: number; value: P.Match } | undefined {
     if (SpellJSX.canonicalTagOf(scope, match.data.tagName) !== TABLE_TAG) return undefined
     const index = element.attributes?.findIndex(
-      (each) => each.name === attributeName && each.value instanceof P.TextToken
+      (each) => each.name === attributeName && SpellJSX.wordsOfValue(each) !== undefined
     )
     if (index === undefined || index < 0) return undefined
     const attribute = element.attributes![index]!
-    const words = (attribute.value as P.TextToken).innerText
+    const words = SpellJSX.wordsOfValue(attribute)!
     const value = scope.parse(words, "expression")
     const message = SP.Language.of(scope).parserMessage(key, { words })
     if (!value || value.inputText.length !== words.length) {
@@ -403,6 +408,17 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
     }
     SP.SpellWarnings.refuseIf(match, message, () => !holds(value))
     return { index, value }
+  }
+
+  /**
+   * The words an attribute's value says, quoted or in braces:  `sort="the order"`, `sort={the order}`;  `undefined`
+   * for any other value (none, or words already read).
+   */
+  private static wordsOfValue(attribute: P.JSXAttributeToken): string | undefined {
+    const { value } = attribute
+    if (value instanceof P.TextToken) return value.innerText
+    if (value instanceof P.JSXExpressionToken && typeof value.contents === "string") return value.contents.trim()
+    return undefined
   }
 
   /** Does `value` read a property holding a sort a page holds:  `the order`, `its order`? */
@@ -732,7 +748,10 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
         rider: match.data.rider
       })
     }
-    const ridden = SpellJSX.ridersAmong(this.childASTs(match))
+    // a cell's `value={...}` is Spell's:  what it shows, drawn as `{...}` would be, when it holds nothing else
+    const cellValue = SpellJSX.cellValueOf(match, attrs)
+    if (cellValue) attrs = attrs?.filter((attr) => attr !== cellValue)
+    const ridden = SpellJSX.ridersAmong(cellValue ? [SpellJSX.drawnValue(match, cellValue)] : this.childASTs(match))
     const laidOut = match.data.dialogParts ? SpellJSX.dialogChildren(match) : ridden.children
     const children =
       match.data.shownIn !== undefined && readsIt(laidOut) ? SpellJSX.drawnShown(match, laidOut) : laidOut
@@ -750,6 +769,27 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
         }
       })
     })
+  }
+
+  /**
+   * A table cell's `value`, when it holds nothing else:  `<cell value={the row's (its name) property} />` shows that
+   * value, drawn as `<cell>{the row's (its name) property}</cell>` would be (epic `data-explorer` P3).
+   * - Spell's, as `loading` is:  never handed to Spell UI's cell, whose content is its children.
+   * - `value` in every language, as `sort` and `search` are.
+   * - A cell with children of its own keeps its `value` as an attribute:  its children are what it shows.
+   */
+  private static cellValueOf(
+    match: P.MatchFor<SpellJSX>,
+    attrs: (P.ASTJSXAttribute | undefined)[] | undefined
+  ): P.ASTJSXAttribute | undefined {
+    if (SpellJSX.canonicalTagOf(match.scope, match.data.tagName) !== CELL_TAG) return undefined
+    if (this.prototype.childASTs.call(match.rule, match).length) return undefined
+    return attrs?.find((attr) => attr?.name === CELL_VALUE_ATTRIBUTE)
+  }
+
+  /** `value`'s value, drawn as a child is:  `{...}`. */
+  private static drawnValue(match: P.MatchFor<SpellJSX>, value: P.ASTJSXAttribute): P.ASTJSXExpression {
+    return new P.ASTJSXExpression(match, { expression: value.value as P.ASTExpression })
   }
 
   /**

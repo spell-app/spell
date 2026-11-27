@@ -6695,6 +6695,16 @@ export interface UICellAttributes {
    */
   "prop:sort"?: string
   /**
+   * A header cell of a table with a `search`:  the property the box under its heading looks in, `title`;  the box holds the table's text for it, and typing in it asks for the next search (`ui-searching`).
+   * - takes:  text
+   */
+  search?: string
+  /**
+   * `search`, as the DOM element's property.
+   * @deprecated write `search` -- `prop:` stays only for compiled spell
+   */
+  "prop:search"?: string
+  /**
    * How many columns it covers;  default 1.  Cells never span rows.
    * - takes:  number
    */
@@ -52308,6 +52318,12 @@ export interface UITableEventMap {
    */
   "ui-editing": CustomEvent<UIT.TableEditDetail>
   /**
+   * `ui-searching`:  With a `search`:  a header's box was typed in;  `preventDefault()` keeps the current search (a Spell page cancels it and sets its own, which the table then shows).
+   * - `event.detail`:  `{ key: string, text: string, search: TableSearchValue, originalEvent?: Event }`
+   * - cancelable:  `preventDefault()` vetoes it
+   */
+  "ui-searching": CustomEvent<{ key: string; text: string; search: UIT.TableSearchValue; originalEvent?: Event }>
+  /**
    * `ui-sorting`:  A header was activated;  `preventDefault()` keeps the current sort (and skips data / `client-sort` reordering).
    * - `event.detail`:  `{ column: number, key?: string, direction: "ascending" | "descending", sort?: TableSortValue, originalEvent?: Event }`
    * - cancelable:  `preventDefault()` vetoes it
@@ -52663,6 +52679,17 @@ export interface UITableAttributes {
    */
   "prop:sort"?: unknown
   /**
+   * The page's search it shows and sets, `{ texts }` (`TableSearchValue`), each text by a header's `search`:  each header with a `search` draws a box under its heading, holding its text.  Typing in one asks for the next (`ui-searching`, with `search`);  not cancelled, the table holds it.  The table never filters its own rows:  the page reads them again.
+   * - a JS property (rich data):  an object, array or function, given as it is
+   */
+  search?: unknown
+  /**
+   * The page's search it shows and sets, `{ texts }` (`TableSearchValue`), each text by a header's `search`:  each header with a `search` draws a box under its heading, holding its text.  Typing in one asks for the next (`ui-searching`, with `search`);  not cancelled, the table holds it.  The table never filters its own rows:  the page reads them again.
+   * - a JS property (rich data):  an object, array or function, given as it is
+   * @deprecated write `search` -- `prop:` stays only for compiled spell
+   */
+  "prop:search"?: unknown
+  /**
    * Slotted tables:  reorder the `tbody` rows by the sorted column's cell text on `ui-sorting` (numeric-aware).  Off, the app sorts its own rows.
    * - takes:  flag (present / absent)
    */
@@ -53016,6 +53043,12 @@ export interface UITableAttributes {
    * - cancelable:  `preventDefault()` vetoes it
    */
   "on-ui-editing"?: (event: UITableEventMap["ui-editing"]) => void
+  /**
+   * `ui-searching`:  With a `search`:  a header's box was typed in;  `preventDefault()` keeps the current search (a Spell page cancels it and sets its own, which the table then shows).
+   * - `event.detail`:  `{ key: string, text: string, search: TableSearchValue, originalEvent?: Event }`
+   * - cancelable:  `preventDefault()` vetoes it
+   */
+  "on-ui-searching"?: (event: UITableEventMap["ui-searching"]) => void
   /**
    * `ui-sorting`:  A header was activated;  `preventDefault()` keeps the current sort (and skips data / `client-sort` reordering).
    * - `event.detail`:  `{ column: number, key?: string, direction: "ascending" | "descending", sort?: TableSortValue, originalEvent?: Event }`
@@ -63976,7 +64009,7 @@ declare module "@solidjs/web/types/jsx.js" {
        * - slots:
        *   - default:  One native `<table>`, or `<ui-row>`s of `<ui-cell>`s.
        *   - `caption`:  The rich version of `caption`:  links, emphasis, an icon.
-       * - events:  `ui-editing`, `ui-sorting`
+       * - events:  `ui-editing`, `ui-searching`, `ui-sorting`
        */
       "ui-table": UITableJSXAttributes
       /**
@@ -64237,6 +64270,7 @@ export interface UIEventMap {
   "ui-stuck": CustomEvent<unknown>
   "ui-unstuck": CustomEvent<unknown>
   "ui-editing": CustomEvent<unknown>
+  "ui-searching": CustomEvent<unknown>
   "ui-sorting": CustomEvent<unknown>
   "ui-send": CustomEvent<unknown>
   "ui-command": CustomEvent<unknown>

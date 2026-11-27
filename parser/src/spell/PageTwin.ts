@@ -642,10 +642,7 @@ export class PageTwin {
    * - A head holding a control (`holdsControl`) never takes `sort`.
    */
   private isHeadingAttribute(attribute: P.JSXAttributeToken, holdsControl: boolean): boolean {
-    const { lang } = this.language
-    const english = HEADING_TAKES.find(
-      (name) => name === attribute.name || SP.ComponentPacks.attributeNameFor(CELL_TAG, name, lang) === attribute.name
-    )
+    const english = this.englishNameOf(attribute)
     return !!english && !(holdsControl && english === SORT)
   }
 
@@ -732,8 +729,32 @@ export class PageTwin {
     if (heads.length) said.push(`${SORTABLE}="false"`)
     const contents = heads.length
       ? heads.map((head) => `${head.raw ?? ""}`.replace(/\s+slot="[^"]*"/, "")).join("")
-      : name.replace(/[{}<>]/g, "")
+      : name
+        ? name.replace(/[{}<>]/g, "")
+        : this.namedBy(cell)
     return `<${cell.tagName} ${said.join(" ")}>${contents}</${cell.tagName}>`
+  }
+
+  /**
+   * What an inner loop's cell with no name is headed by:  the property it sorts or searches by, worked out for the
+   * loop's item, `sort={its name}` => `{its name}` (epic `data-explorer` P3);  nothing when it says neither.
+   */
+  private namedBy(cell: P.JSXElementToken): string {
+    for (const english of [SORT, SEARCH]) {
+      const attribute = cell.attributes?.find((each) => this.englishNameOf(each) === english)
+      const value = attribute?.value
+      if (value instanceof P.JSXExpressionToken && typeof value.contents === "string") return `{${value.contents}}`
+      if (value instanceof P.TextToken) return value.innerText.replace(/[{}<>]/g, "")
+    }
+    return ""
+  }
+
+  /** `attribute`'s English name, as a cell's:  `sort` for Spanish's, which is `sort` too. */
+  private englishNameOf(attribute: P.JSXAttributeToken): string | undefined {
+    const { lang } = this.language
+    return HEADING_TAKES.find(
+      (name) => name === attribute.name || SP.ComponentPacks.attributeNameFor(CELL_TAG, name, lang) === attribute.name
+    )
   }
 
   /** What's wrong with a list table's body holding a `<row>` beside other tags:  the row holds its cells alone. */
@@ -904,6 +925,9 @@ const SORTABLE = "data-sortable"
 /** A cell's sort. */
 const SORT = "sort"
 
+/** A cell's search:  the property the box under its heading looks in (epic `data-explorer` P3). */
+const SEARCH = "search"
+
 /** The web's word for where an element goes in what holds it:  `slot="head"`. */
 const SLOT = "slot"
 
@@ -911,7 +935,7 @@ const SLOT = "slot"
  * The attributes of a list table's cell its heading takes, by their English names:  so the head is aligned, sized,
  * spans and sorts as its column does.  ONE list:  a new one is a word here.
  */
-const HEADING_TAKES = ["align", "vertical-align", SORT, "span", "width", "min-width", "max-width"]
+const HEADING_TAKES = ["align", "vertical-align", SORT, SEARCH, "span", "width", "min-width", "max-width"]
 
 /** Spell UI's table cell, whose attribute names a language's cells are read by. */
 const CELL_TAG = "ui-cell"

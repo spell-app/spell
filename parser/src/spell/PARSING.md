@@ -1688,11 +1688,12 @@ would.
   - A table, `as="table"`:  `show them in : <table><row data-header-row>...</row><row></row></table>`
     (`PageTwin.tableHead()`).
     - Its head, made from the body's `<cell>`s as written:  a heading cell each, its name, the cell's attributes a
-      head takes written as plain words (ONE list, `HEADING_TAKES`:  `align`, `sort`, `span`, the widths ...), and
-      `data-key` its name.
+      head takes written as plain words (ONE list, `HEADING_TAKES`:  `align`, `sort`, `search`, `span`, the widths ...),
+      and `data-key` its name.
     - Cells an inner `<for>` makes, their columns known only as the page runs:  the head holds a loop of its own over
       the same list, a heading each, its attributes worked out for that loop's item (`sort={its name}`)
-      (`innerLoopAt()`).
+      (`innerLoopAt()`);  one with no name is headed by what it sorts or searches by, `{its name}` (`namedBy()`).
+    - A cell's `value={...}`, with nothing inside it, is what it shows, drawn as `{...}` is (`SpellJSX.cellValueOf()`).
     - Its riders that draw (`items`, `whole`, `waiting`, `none`, `failed`) are drawn functions, as the loop's own
       (`WriterProject.drawnFunctionsOf()`):  a head reading a page's value that waits draws it, never `await`s.
       So it's drawn with the table, at once, while the list waits (`core.drawRead()`'s `waitingTable()`).
