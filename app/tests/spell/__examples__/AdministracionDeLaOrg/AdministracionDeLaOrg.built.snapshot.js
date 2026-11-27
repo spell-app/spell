@@ -459,6 +459,12 @@ export class AdministraciónDeLaOrg extends App {
       ], {
         waitingSay: () => "Buscando a la gente de la org",
         items: () => h("es-tabla", { appearance: "very-basic", selectable: true, unstackable: true, part: "sección_personas" },
+          h("es-fila", { "data-header-row": true },
+            h("es-celda", { "data-key": "Nombre" }, "Nombre"),
+            h("es-celda", { "data-key": "Dirección" }, "Dirección"),
+            h("es-celda", { "data-key": "Rol" }, "Rol"),
+            h("es-celda", { "data-key": "" })
+          ),
           h("es-fila")
         ),
         none: () => h("ui-text", { class: "none", color: "grey", part: "sección_personas" }, "Nadie todavía."),
@@ -497,6 +503,10 @@ export class AdministraciónDeLaOrg extends App {
       ], {
         waitingSay: () => "Buscando los equipos",
         items: () => h("es-tabla", { appearance: "very-basic", selectable: true, unstackable: true, part: "sección_equipos" },
+          h("es-fila", { "data-header-row": true },
+            h("es-celda", { "data-key": "Nombre" }, "Nombre"),
+            h("es-celda", { "data-key": "Espacio" }, "Espacio")
+          ),
           h("es-fila")
         ),
         none: () => h("ui-text", { class: "none", color: "grey", part: "sección_equipos" }, "Ningún equipo todavía.")
@@ -530,6 +540,11 @@ export class AdministraciónDeLaOrg extends App {
       ], {
         waitingSay: () => "Buscando los proyectos",
         items: () => h("es-tabla", { appearance: "very-basic", selectable: true, unstackable: true, part: "sección_equipos" },
+          h("es-fila", { "data-header-row": true },
+            h("es-celda", { "data-key": "Nombre" }, "Nombre"),
+            h("es-celda", { "data-key": "Bajo" }, "Bajo"),
+            h("es-celda", { "data-key": "Espacio" }, "Espacio")
+          ),
           h("es-fila")
         ),
         none: () => h("ui-text", { class: "none", color: "grey", part: "sección_equipos" }, "Ningún proyecto todavía.")
@@ -585,6 +600,14 @@ export class AdministraciónDeLaOrg extends App {
       ], {
         waitingSay: () => "Buscando quién dirige qué",
         items: () => h("es-tabla", { appearance: "very-basic", selectable: true, unstackable: true, part: "sección_roles" },
+          h("es-fila", { "data-header-row": true },
+            h("es-celda", { "data-key": "Quién" }, "Quién"),
+            h("es-celda", { "data-key": "Rol" }, "Rol"),
+            h("es-celda", { "data-key": "De" }, "De"),
+            h("es-celda", { "data-key": "Desde" }, "Desde"),
+            h("es-celda", { "data-key": "Hasta" }, "Hasta"),
+            h("es-celda", { "data-key": "" })
+          ),
           h("es-fila")
         ),
         none: () => h("ui-text", { class: "none", color: "grey", part: "sección_roles" }, "Nadie nombrado todavía.")
@@ -638,6 +661,11 @@ export class AdministraciónDeLaOrg extends App {
       ], {
         waitingSay: () => "Buscando quién diseña qué",
         items: () => h("es-tabla", { appearance: "very-basic", selectable: true, unstackable: true, part: "sección_diseñadores" },
+          h("es-fila", { "data-header-row": true },
+            h("es-celda", { "data-key": "Quién" }, "Quién"),
+            h("es-celda", { "data-key": "Diseña" }, "Diseña"),
+            h("es-celda", { "data-key": "" })
+          ),
           h("es-fila")
         ),
         none: () => h("ui-text", { class: "none", color: "grey", part: "sección_diseñadores" },
@@ -682,6 +710,11 @@ export class AdministraciónDeLaOrg extends App {
       ], {
         waitingSay: () => "Buscando las aplicaciones aprobadas",
         items: () => h("es-tabla", { appearance: "very-basic", selectable: true, unstackable: true, part: "sección_aplicaciones" },
+          h("es-fila", { "data-header-row": true },
+            h("es-celda", { "data-key": "Aplicación" }, "Aplicación"),
+            h("es-celda", { "data-key": "Versión" }, "Versión"),
+            h("es-celda", { "data-key": "" })
+          ),
           h("es-fila")
         ),
         none: () => h("ui-text", { class: "none", color: "grey", part: "sección_aplicaciones" },
@@ -731,6 +764,12 @@ export class AdministraciónDeLaOrg extends App {
           })
         )
       ], { waitingSay: () => "Buscando las etapas de los eventos", items: () => h("es-tabla", { appearance: "very-basic", selectable: true, unstackable: true, part: "sección_etapas" },
+        h("es-fila", { "data-header-row": true },
+          h("es-celda", { "data-key": "Etapa" }, "Etapa"),
+          h("es-celda", { "data-key": "Lleva a" }, "Lleva a"),
+          h("es-celda", { "data-key": "La mueve" }, "La mueve"),
+          h("es-celda", { "data-key": "" })
+        ),
         h("es-fila")
       ) })
     )
@@ -747,7 +786,16 @@ export class AdministraciónDeLaOrg extends App {
         h("es-celda", { "data-column": "Por qué" }, () => cambio.porQué)
       ], {
         waitingSay: () => "Leyendo el registro",
-        items: () => h("es-tabla", { appearance: "very-basic", unstackable: true, part: "sección_registro" }, h("es-fila")),
+        items: () => h("es-tabla", { appearance: "very-basic", unstackable: true, part: "sección_registro" },
+          h("es-fila", { "data-header-row": true },
+            h("es-celda", { "data-key": "Cuándo" }, "Cuándo"),
+            h("es-celda", { "data-key": "Quién" }, "Quién"),
+            h("es-celda", { "data-key": "Hizo" }, "Hizo"),
+            h("es-celda", { "data-key": "Qué" }, "Qué"),
+            h("es-celda", { "data-key": "Por qué" }, "Por qué")
+          ),
+          h("es-fila")
+        ),
         none: () => h("ui-text", { class: "none", color: "grey", part: "sección_registro" }, "Nada ha cambiado todavía.")
       })
     )
