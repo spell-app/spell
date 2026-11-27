@@ -7,7 +7,7 @@ import { installSpellElements, SpellElement } from "spell/app/app/runner/SpellEl
 import { ActionMenus } from "spell/app/app/runner/ActionMenus"
 import { LONG_PRESS_MS, LongPress } from "spell/util/LongPress"
 
-import "spell/app/app/solid/cellsBridge"
+import "spell/app/app/solid/trackersOnSolid"
 import "spell/ui/components/ui-action"
 import "spell/ui/components/ui-toolbar"
 import "spell/ui/components/ui-menu"

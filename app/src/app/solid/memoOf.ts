@@ -1,24 +1,24 @@
 import { createMemo, getOwner, type Accessor } from "solid-js"
 
+import { guardedDrawing } from "spell/util"
 import { E } from "spell/element"
 
-import "./cellsBridge"
+import "./trackersOnSolid"
 
 /**
  * A Solid accessor over a read of spell state:
- * `read()` re-runs when a spell cell it read changes, and Solid code reading the accessor re-runs after.
- * - Spell state is spell cells (`spell/util`'s `cells.ts`):  spell Things, `SP.*`, the editor.
- *   - The bridge (`./cellsBridge`) makes EVERY Solid computation follow the cells it reads,
+ * `read()` re-runs when a tracker it read changes, and Solid code reading the accessor re-runs after.
+ * - Spell state is trackers (`spell/util`'s `trackers.ts`):  spell Things, `SP.*`, the editor.
+ *   - Each tracker keeps a Solid signal of its own (`./trackersOnSolid` hands the trackers the page's Solid),
  *     so a plain read in JSX (`{editor.notice}`) is reactive too.
- *   - `tracked()` adds a memo:  `read()` runs once per change, however many places read the accessor,
+ *   - `memoOf()` adds a memo:  `read()` runs once per change, however many places read the accessor,
  *     and Solid code can hold the accessor.
  * - Re-reads on Solid's schedule (a microtask, or `flush()`):
  *   NEVER in the middle of a program's own writes, and ten writes cost one read.
  *   - So it's safe for reads that run a PROGRAM's code, e.g. a Thing's computed property
  *     (what `{ deferred: true }` used to ask for).
- * - NEVER re-reads for a change `read()` makes itself:
+ * - NEVER re-reads for a change `read()` makes itself (`guardedDrawing()`):
  *   a computed property that builds a new pile on every read would re-read forever.
- *   See `Reaction` in `spell/util`.
  * - Every re-read notifies (`equals: false`):  the value may be the same object with something else changed.
  *   Read narrowly (`() => editor.project?.title`, not `() => editor`).
  * - The value is Solid's, so STAGED:
@@ -29,19 +29,22 @@ import "./cellsBridge"
  *   - With no owner, it gets a Solid root of its own (`E.Reactive.ownRoot()`), which lives until `dispose()`:
  *     call it.
  */
-export function tracked<T>(read: () => T): TrackedAccessor<T> {
-  if (getOwner()) return Object.assign(memoOf(read), { dispose: () => {} })
-  return E.Reactive.ownRoot((dispose) => Object.assign(memoOf(read), { dispose }))
+export function memoOf<T>(read: () => T): MemoAccessor<T> {
+  if (getOwner()) return Object.assign(boxedMemo(read), { dispose: () => {} })
+  return E.Reactive.ownRoot((dispose) => Object.assign(boxedMemo(read), { dispose }))
 }
 
-/** What `tracked()` returns:  the accessor, plus `dispose()` to stop tracking early (or with no owner). */
-export type TrackedAccessor<T> = Accessor<T> & {
+/** What `memoOf()` returns:  the accessor, plus `dispose()` to stop tracking early (or with no owner). */
+export type MemoAccessor<T> = Accessor<T> & {
   /** Stop re-reading;  the accessor keeps its last value.  A no-op for one an owner disposes. */
   dispose(): void
 }
 
-/** A memo of `read()`, boxed -- see `tracked()`. */
-function memoOf<T>(read: () => T): Accessor<T> {
-  const box = createMemo(() => ({ value: read() }), { equals: false })
+/** A memo of `read()`, boxed -- see `memoOf()`. */
+function boxedMemo<T>(read: () => T): Accessor<T> {
+  const box = createMemo(
+    guardedDrawing(() => ({ value: read() })),
+    { equals: false }
+  )
   return () => box().value
 }

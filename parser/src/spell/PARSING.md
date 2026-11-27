@@ -1010,6 +1010,12 @@ A kind that says so is saved in a file of its own.
         no file is read again
       - the same look marked ONE field of the type NEW, of the same type of value:  the warning names it, and the
         language server offers "Change to ..." (`SP.PlaceFieldMarks.renameAt()`)
+    - a drawing that changes a property (epic `solid-2-final` P25)
+      - e.g. `set its count to its count + 1` in `to draw it` =>
+        `A drawing shows things, it doesn't change them:  move "set the count ..." into an action, or into "when count changes"`
+      - its rule:  `assignment` (`AssignmentStatement.isInDrawing()`:  its method's name starts `draw`, as
+        `MethodDefinition.returnsLastLine()` reads it);  the line still compiles, and runs once (the runtime's guard)
+      - only a write written in the drawing:  a getter or an action it calls slips through
     - an article that doesn't agree with its noun (epic `spanish` P8), the ONE warning no rule notes:
       - e.g. `a apple` => `Did you mean "an apple"?`
       - Spanish's:  `el carta` => `¿Querías decir "la carta"?`
@@ -1794,6 +1800,9 @@ would.
 What a drawing's markup may say, a page's or a plain file's (epic `elemental-spell` P7;  plain Spell's since epic
 `language` P45, Q4 A).
 
+- The spaces between two children on one line are drawn, as JSX keeps them:  `{its flag} {its name}` draws
+  "🇦🇽 Åland" (epic `data` I75, `Tokenizer.matchJSXSpaces()`);  an indent before a line break is dropped, and so are the
+  spaces beside a hidden member's tag, which draws nothing.
 - `</>` closes any element there (`Tokenizer.emptyEndTagCloses`, on for both of spell's tokenizers), and a tag's
   name may hold any letter (`<botón>`, `<área-texto>`;  epic `language` P46, `Tokenizer.JSX_TAG_START`),
   so Spanish names Spell UI's components bare too.
@@ -2428,8 +2437,14 @@ What a program's lines about where data lives compile to, and what reads the res
 - The words people already know read the record when the project compiles, in `getAST()`, off the record a type match found
   while parsing (`data.scopeType`), as a kind's list is read:  so a line above the type's line means the place too.
   - `every recipe`, `the recipes`:  `core.savedThings(Recipe)`, `EveryThing.savedAST()`.
-  - `where`:  each part that says `its X is <a value>`, joined by `and`, goes to the place as a filter (`handedFilterOf()`).
-    Anything else stays `core.filter()`, over everything the place holds, with a third argument that checks the ceiling, and a warning.
+  - `where`:  in parts (`handedPartsOf()`):  each `its X is <a value>`, joined by `and`, goes to the place as a filter;
+    each `its X includes <a value>` on a field it searches, as a search;  `its id is not nothing` is dropped.
+    The rest stays `core.filter()`, over what the place sent, with a third argument that checks the ceiling;
+    on a web server, a warning naming each clause its list can't be asked (`EveryThing.clausesStayingIn()`).
+    - `the first N Xs where ...` with a part staying:  a fourth argument, `{ first: N, where }`, so the read goes page
+      by page and stops at N that pass;  `the first N Xs` alone, one page of N.
+    - `, filtered here` after it (`ListFilteredHere`):  the read made again with nothing handed over, and no warning.
+    - `, sorted here` after a sort (`ListSortedHere`):  the read as it is, a sort the place can't do opted into.
   - `sorted by`, with a plain field for a key, on a read of a place:  the query's `sort`;  `newest first` says `descending`.
   - `add`, `remove`:  `core.saveThing()`, `core.removeSaved()`, with no list.
   - By its plural alone (`recipes`, `all recipes`, `recipes where ...`;  epic `data` P15):  the same read, the plural looked up first as what the program has by that name (`ownListOf()`):
@@ -3149,7 +3164,7 @@ sidebars any of them opens.
       Solitaire's card extends jokers' card extends the library's.
     - A library's own `a new card`, for a type its project file `exports`:  `new (core.classToMake(Card))()`,
       the running program's card;  the subclass registers when it's defined (`core.registerClass()`).
-  - A property is a getter / setter pair over the instance's reactive props (spell cells, `P.ASTReactiveProperty`).
+  - A property is a getter / setter pair over the instance's reactive props (trackers, `P.ASTReactiveProperty`).
     - `this.getProp("title")` / `this.setProp("title", value)`
     - NEVER a class field:  that would shadow the accessor, and nothing would redraw.
     - What it's checked against, and its default, go in the class's SCHEMA, declared once:

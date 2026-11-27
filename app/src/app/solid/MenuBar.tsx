@@ -23,7 +23,7 @@ import {
   ProgramPanelShown,
   followTabTitle,
   openProject,
-  tracked,
+  memoOf,
   trackProjectRoot,
   type Mode
 } from "spell/app/app/solid"
@@ -214,7 +214,7 @@ export function SpellBarMenu(props: { useRunner?: boolean }): JSX.Element {
  ****************/
 function ProjectsMenu(props: { useRunner?: boolean; label: string }): JSX.Element {
   const root = trackProjectRoot(() => undefined)
-  const path = tracked(() => editor.project?.path ?? "")
+  const path = memoOf(() => editor.project?.path ?? "")
   return (
     <ui-menu
       direction="vertical"
@@ -270,7 +270,7 @@ function rowsFor(count: number): number {
  ****************/
 export function ProjectBarMenu(): JSX.Element {
   followTabTitle()
-  const shown = tracked(() => ({
+  const shown = memoOf(() => ({
     path: editor.project?.path ?? "",
     title: editor.project ? new SP.SpellProject(editor.project.path).title : ""
   }))

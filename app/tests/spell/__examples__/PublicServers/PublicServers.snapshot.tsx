@@ -153,6 +153,7 @@ export class Issue extends Thing {
         <ui-content>
           <ui-header>
             {this.title}
+            {" "}
             <ui-link link={this.htmlUrl} target="_blank" aria-label="On GitHub">
               <ui-icon name="github" />
             </ui-link>
@@ -448,24 +449,29 @@ export class User extends Thing {
   accessor bio!: string
 
   /** Their own page, in the GitHub tab */
-  async lookAtUser() {
-    publicServers.github.showing = this
+  lookAtUser(): PromiseLike<void> {
+    return core.steps(this, function* lookAtUser() {
+      publicServers.github.showing = this
+    })
   }
 
   /** Put their page away again, with its Back button */
-  async lookAwayFromUser() {
-    publicServers.github.showing = undefined
+  lookAwayFromUser(): PromiseLike<void> {
+    return core.steps(this, function* lookAwayFromUser() {
+      publicServers.github.showing = undefined
+    })
   }
 
   @drawn draw() {
     return (
-      <ui-card onClick={core.pressed(this, async () => await this.lookAtUser())} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+      <ui-card onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.lookAtUser()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
         <ui-content>
           <ui-stack direction="horizontal" align="center" spacing="sm">
             <ui-image src={this.avatarUrl} alt="" size="mini" appearance="circular" />
             <ui-stack spacing="none" align="start">
               <ui-header>
                 {this.login}
+                {" "}
                 <ui-link link={this.htmlUrl} target="_blank" aria-label="On GitHub">
                   <ui-icon name="github" />
                 </ui-link>
@@ -482,9 +488,10 @@ export class User extends Thing {
     return (
       <ui-stack spacing="xl" part="page">
         <ui-stack direction="horizontal" align="center" spacing="sm">
-          <ui-button icon="arrow left" appearance="basic" aria-label="Back" title="Back" onClick={core.pressed(this, async () => await this.lookAwayFromUser())} style="cursor:var(--ui-control-cursor,pointer);user-select:none" />
+          <ui-button icon="arrow left" appearance="basic" aria-label="Back" title="Back" onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.lookAwayFromUser()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none" />
           <ui-header size="large">
             {this.name ? this.name : this.login}
+            {" "}
             <ui-link link={this.htmlUrl} target="_blank" aria-label="On GitHub">
               <ui-icon name="github" />
             </ui-link>
@@ -1394,6 +1401,7 @@ export class Repository extends Thing {
         <ui-content>
           <ui-header>
             {this.fullName}
+            {" "}
             <ui-link link={this.htmlUrl} target="_blank" aria-label="On GitHub">
               <ui-icon name="github" />
             </ui-link>
@@ -1606,9 +1614,11 @@ export class GithubPage extends Thing {
     this.search = "solid"
   }
 
-  async tryWords(words: string) {
-    this.showing = undefined
-    this.search = words
+  tryWords(words: string): PromiseLike<void> {
+    return core.steps(this, function* tryWords() {
+      this.showing = undefined
+      this.search = words
+    })
   }
 
   @drawn draw() {
@@ -1622,19 +1632,19 @@ export class GithubPage extends Thing {
             </ui-stack>
             <ui-toolbar appearance="secondary" size="small" aria-label="Try a search">
               <ui-text slot="title" size="small" color="grey">Try</ui-text>
-              <ui-item onClick={core.pressed(this, async () => await this.tryWords("ryansolid"))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+              <ui-item onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.tryWords("ryansolid")) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
                 ryansolid
               </ui-item>
-              <ui-item onClick={core.pressed(this, async () => await this.tryWords("solidjs"))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+              <ui-item onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.tryWords("solidjs")) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
                 solidjs
               </ui-item>
-              <ui-item onClick={core.pressed(this, async () => await this.tryWords("vite"))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+              <ui-item onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.tryWords("vite")) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
                 vite
               </ui-item>
-              <ui-item onClick={core.pressed(this, async () => await this.tryWords("torvalds"))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+              <ui-item onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.tryWords("torvalds")) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
                 torvalds
               </ui-item>
-              <ui-item onClick={core.pressed(this, async () => await this.tryWords("spreadsheet"))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+              <ui-item onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.tryWords("spreadsheet")) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
                 spreadsheet
               </ui-item>
             </ui-toolbar>
@@ -1656,13 +1666,13 @@ export class GithubPage extends Thing {
     return (
       <ui-stack spacing="sm" part="issues">
         <ui-header size="medium">Solid's issues</ui-header>
-        {core.drawRead(async () => await core.savedThings(Issue, { filter: { pullRequest: undefined }, page: { size: 6 } }, "as drawn"), (issue: Issue) => core.drawThing(issue), {
+        {core.drawRead(async () => await core.savedThings(Issue, {}, "looks through", { first: 6, where: (issue: Issue) => issue.pullRequest === undefined }), (issue: Issue) => core.drawThing(issue), {
           waitingSay: () => "Asking GitHub",
           none: () => <ui-text part="issues">{"No open issues."}</ui-text>,
           items: () => <ui-cards columns="3" doubling={true} stackable={true} part="issues" />
         })}
         <ui-header size="medium">Solid's pull requests</ui-header>
-        {core.drawRead(async () => core.firstFew(core.filter(await core.savedThings(Issue, {}, "looks through"), (issue: Issue) => issue.pullRequest !== undefined), 6), (issue: Issue) => core.drawThing(issue), {
+        {core.drawRead(async () => await core.savedThings(Issue, {}, "looks through", { first: 6, where: (issue: Issue) => issue.pullRequest !== undefined }), (issue: Issue) => core.drawThing(issue), {
           waitingSay: () => "Asking GitHub",
           none: () => <ui-text part="issues">{"No open pull requests."}</ui-text>,
           items: () => <ui-cards columns="3" doubling={true} stackable={true} part="issues" />
@@ -1838,18 +1848,22 @@ export class Book extends Thing {
   }
 
   /** Its own page, on the library's tab */
-  async open() {
-    publicServers.library.showing = this
+  open(): PromiseLike<void> {
+    return core.steps(this, function* open() {
+      publicServers.library.showing = this
+    })
   }
 
   /** Back to what the search found */
-  async close() {
-    publicServers.library.showing = undefined
+  close(): PromiseLike<void> {
+    return core.steps(this, function* close() {
+      publicServers.library.showing = undefined
+    })
   }
 
   @drawn draw() {
     return (
-      <ui-card class="book" onClick={core.pressed(this, async () => await this.open())} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+      <ui-card class="book" onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.open()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
         <ui-image src={this.coverI} alt="" aspect-ratio="2:3" crop={true} />
         <ui-content>
           <ui-header>{this.title}</ui-header>
@@ -1863,7 +1877,7 @@ export class Book extends Thing {
     return (
       <ui-stack spacing="xl" part="page">
         <ui-stack direction="horizontal" align="center" spacing="sm">
-          <ui-button icon="arrow left" appearance="basic" aria-label="Back" title="Back" onClick={core.pressed(this, async () => await this.close())} style="cursor:var(--ui-control-cursor,pointer);user-select:none" />
+          <ui-button icon="arrow left" appearance="basic" aria-label="Back" title="Back" onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.close()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none" />
           <ui-header size="large">{this.title}</ui-header>
         </ui-stack>
         <ui-stack direction="horizontal" wrap={true} align="start" spacing="md">
@@ -2342,19 +2356,19 @@ core.heading("JSONPlaceholder:  posts and their comments, people, and their todo
 
 export class Post extends Thing {
   // - its "user id" is a number
-  @prop({ type: "number", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1269, end: 1294 } })
+  @prop({ type: "number", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1293, end: 1318 } })
   accessor userId!: number
 
   // - its "title" is text
-  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1296, end: 1315 } })
+  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1320, end: 1339 } })
   accessor title!: string
 
   // - its "body" is text
-  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1317, end: 1335 } })
+  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1341, end: 1359 } })
   accessor body!: string
 
   // - its "comments" is a list of comments
-  static { this.declareProp("comments", { itemType: "Comment", init: () => new List<Comment>({ instanceType: "Comment" }), declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1337, end: 1373 } }) }
+  static { this.declareProp("comments", { itemType: "Comment", init: () => new List<Comment>({ instanceType: "Comment" }), declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1361, end: 1397 } }) }
   get comments(): List<Comment> { return core.linked(this, "comments", Comment) as List<Comment> }
   set comments(value: List<Comment>) { this.setProp("comments", value) }
 
@@ -2372,29 +2386,29 @@ export class Post extends Thing {
     times: ["created", "modified"], select: ["userId", "title", "body", "comments"] }
 
   // - it lives in jsonplaceholder
-  @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1240, end: 1267 } })
+  @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1264, end: 1291 } })
   accessor created!: any /* spell: type unknown */
 
   // - it lives in jsonplaceholder
-  @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1240, end: 1267 } })
+  @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1264, end: 1291 } })
   accessor modified!: any /* spell: type unknown */
 }
 
 export class Comment extends Thing {
   // - its "post id" is a number
-  @prop({ type: "number", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1428, end: 1453 } })
+  @prop({ type: "number", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1452, end: 1477 } })
   accessor postId!: number
 
   // - its "name" is text
-  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1455, end: 1473 } })
+  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1479, end: 1497 } })
   accessor name!: string
 
   // - its "email" is text
-  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1475, end: 1494 } })
+  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1499, end: 1518 } })
   accessor email!: string
 
   // - its "body" is text
-  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1496, end: 1514 } })
+  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1520, end: 1538 } })
   accessor body!: string
 
   @drawn draw() {
@@ -2414,50 +2428,50 @@ export class Comment extends Thing {
     times: ["created", "modified"], select: ["name", "email", "body"] }
 
   // - it lives in jsonplaceholder
-  @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1399, end: 1426 } })
+  @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1423, end: 1450 } })
   accessor created!: any /* spell: type unknown */
 
   // - it lives in jsonplaceholder
-  @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1399, end: 1426 } })
+  @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1423, end: 1450 } })
   accessor modified!: any /* spell: type unknown */
 }
 
 export class JsonplaceholderUser extends Thing {
   // - its "name" is text
-  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1582, end: 1600 } })
+  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1606, end: 1624 } })
   accessor name!: string
 
   // - its "username" is text
-  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1602, end: 1624 } })
+  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1626, end: 1648 } })
   accessor username!: string
 
   // - its "email" is text
-  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1626, end: 1645 } })
+  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1650, end: 1669 } })
   accessor email!: string
 
   // - its "address" is an address
-  @prop({ type: "Address", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1647, end: 1674 } })
+  @prop({ type: "Address", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1671, end: 1698 } })
   accessor address!: Address
 
   // - its "phone" is text
-  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1676, end: 1695 } })
+  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1700, end: 1719 } })
   accessor phone!: string
 
   // - its "website" is text
-  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1697, end: 1718 } })
+  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1721, end: 1742 } })
   accessor website!: string
 
   // - its "company" is a company
-  @prop({ type: "Company", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1720, end: 1746 } })
+  @prop({ type: "Company", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1744, end: 1770 } })
   accessor company!: Company
 
   // - its "posts" is a list of posts
-  static { this.declareProp("posts", { itemType: "Post", init: () => new List<Post>({ instanceType: "Post" }), declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1748, end: 1778 } }) }
+  static { this.declareProp("posts", { itemType: "Post", init: () => new List<Post>({ instanceType: "Post" }), declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1772, end: 1802 } }) }
   get posts(): List<Post> { return core.linked(this, "posts", Post) as List<Post> }
   set posts(value: List<Post>) { this.setProp("posts", value) }
 
   // - its "todos" is a list of todos
-  static { this.declareProp("todos", { itemType: "Todo", init: () => new List<Todo>({ instanceType: "Todo" }), declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1780, end: 1810 } }) }
+  static { this.declareProp("todos", { itemType: "Todo", init: () => new List<Todo>({ instanceType: "Todo" }), declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1804, end: 1834 } }) }
   get todos(): List<Todo> { return core.linked(this, "todos", Todo) as List<Todo> }
   set todos(value: List<Todo>) { this.setProp("todos", value) }
 
@@ -2467,25 +2481,25 @@ export class JsonplaceholderUser extends Thing {
     times: ["created", "modified"], select: ["name", "email", "posts", "todos"] }
 
   // - it lives in jsonplaceholder
-  @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1553, end: 1580 } })
+  @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1577, end: 1604 } })
   accessor created!: any /* spell: type unknown */
 
   // - it lives in jsonplaceholder
-  @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1553, end: 1580 } })
+  @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1577, end: 1604 } })
   accessor modified!: any /* spell: type unknown */
 }
 
 export class Todo extends Thing {
   // - its "user id" is a number
-  @prop({ type: "number", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1862, end: 1887 } })
+  @prop({ type: "number", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1886, end: 1911 } })
   accessor userId!: number
 
   // - its "title" is text
-  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1889, end: 1908 } })
+  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1913, end: 1932 } })
   accessor title!: string
 
   // - its "completed" is yes or no
-  @prop({ type: "choice", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1910, end: 1938 } })
+  @prop({ type: "choice", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1934, end: 1962 } })
   accessor completed!: boolean
 
   @drawn draw() {
@@ -2506,11 +2520,11 @@ export class Todo extends Thing {
   }
 
   // - it lives in jsonplaceholder
-  @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1833, end: 1860 } })
+  @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1857, end: 1884 } })
   accessor created!: any /* spell: type unknown */
 
   // - it lives in jsonplaceholder
-  @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1833, end: 1860 } })
+  @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1857, end: 1884 } })
   accessor modified!: any /* spell: type unknown */
 }
 
@@ -2571,7 +2585,7 @@ export const jsonplaceholder = core.place(new Jsonplaceholder(), {
     posts: { at: "/posts" },
     comments: { at: "/comments" },
     jsonplaceholderUsers: { at: "/users" },
-    todos: { at: "/todos" }
+    todos: { filters: ["userId"], at: "/todos" }
   },
   listsUnder: { posts: { comments: "/posts/{id}/comments" }, jsonplaceholderUsers: { posts: "/users/{id}/posts", todos: "/users/{id}/todos" } }
 })
@@ -2604,9 +2618,11 @@ export class JsonplaceholderPage extends Thing {
     return await core.savedThings(Todo, { filter: { userId: 1 } })
   }) }
 
-  async addTheNewTodo() {
-    core.saveThing(await core.answerOf(this, "newTodo"))
-    this.newTodo = new Todo({ userId: 1 })
+  addTheNewTodo(): PromiseLike<void> {
+    return core.steps(this, function* addTheNewTodo() {
+      core.saveThing((yield* core.waitFor(core.answerOf(this, "newTodo"))))
+      this.newTodo = new Todo({ userId: 1 })
+    })
   }
 
   @drawn draw() {
@@ -2640,7 +2656,7 @@ export class JsonplaceholderPage extends Thing {
       <ui-stack spacing="sm" part="checklist">
         {core.drawWaiting(() => <ui-form prop:value={this.newTodo}>
           <ui-input name="title" placeholder="Water the plants" aria-label="Something to do" fluid={true} action={true}>
-            {core.drawWaiting(() => <ui-button slot="action" color="primary" disabled={this.newTodo.title === ""} onClick={core.pressed(this, async () => await this.addTheNewTodo())} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+            {core.drawWaiting(() => <ui-button slot="action" color="primary" disabled={this.newTodo.title === ""} onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.addTheNewTodo()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
               Add
             </ui-button>, "ui-button")}
           </ui-input>
@@ -2824,7 +2840,7 @@ export class OpenMeteoPage extends Thing {
       latitude: -34.6,
       longitude: -58.38
     }))
-    this.city = core.getItemAt(this.cities, 0)
+    this.city = core.getItemAt(this.cities, 0)!
   }
 
   /** The city's, from Open-Meteo:  asked for by where it is, with no list of them all */
@@ -2862,10 +2878,10 @@ export class OpenMeteoPage extends Thing {
         <ui-stack spacing="sm" part="forecast_table">
           <ui-text color="grey">
             {"The next two days in "}
-            {core.whileWaiting(() => this.forecast.timezone)}
+            {core.whileWaiting(() => this.forecast!.timezone)}
             , hour by hour.
           </ui-text>
-          {core.whileWaiting(() => this.forecast.drawHourTable())}
+          {core.whileWaiting(() => this.forecast!.drawHourTable())}
         </ui-stack>
       )
     }
@@ -3345,8 +3361,10 @@ export class MetMuseumPage extends Thing {
     return await core.savedThings(Artwork, { search: { "*": this.search } })
   }, () => [this.search]) }
 
-  async tryWords(words: string) {
-    this.search = words
+  tryWords(words: string): PromiseLike<void> {
+    return core.steps(this, function* tryWords() {
+      this.search = words
+    })
   }
 
   @drawn draw() {
@@ -3360,22 +3378,22 @@ export class MetMuseumPage extends Thing {
             </ui-stack>
             <ui-toolbar appearance="secondary" size="small" aria-label="Try a search">
               <ui-text slot="title" size="small" color="grey">Try</ui-text>
-              <ui-item onClick={core.pressed(this, async () => await this.tryWords("sunflowers"))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+              <ui-item onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.tryWords("sunflowers")) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
                 Sunflowers
               </ui-item>
-              <ui-item onClick={core.pressed(this, async () => await this.tryWords("van gogh"))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+              <ui-item onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.tryWords("van gogh")) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
                 Van Gogh
               </ui-item>
-              <ui-item onClick={core.pressed(this, async () => await this.tryWords("armor"))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+              <ui-item onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.tryWords("armor")) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
                 Armor
               </ui-item>
-              <ui-item onClick={core.pressed(this, async () => await this.tryWords("egypt"))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+              <ui-item onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.tryWords("egypt")) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
                 Egypt
               </ui-item>
-              <ui-item onClick={core.pressed(this, async () => await this.tryWords("cats"))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+              <ui-item onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.tryWords("cats")) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
                 Cats
               </ui-item>
-              <ui-item onClick={core.pressed(this, async () => await this.tryWords("hokusai"))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+              <ui-item onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.tryWords("hokusai")) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
                 Hokusai
               </ui-item>
             </ui-toolbar>
@@ -3691,9 +3709,9 @@ export class RestCountriesPage extends Thing {
   }
 
   /** The region's, looked through here:  REST Countries sends every one at once */
-  static { this.declareProp("countries", { declaredAt: { path: "/RestCountries.spell", start: 719, end: 811 }, readsFrom: ["rest_countries"] }) }
+  static { this.declareProp("countries", { declaredAt: { path: "/RestCountries.spell", start: 719, end: 826 }, readsFrom: ["rest_countries"] }) }
   get countries() { return core.waitedValue(this, "countries", async () => {
-    return core.sortedBy(await core.savedThings(Country, { filter: { region: this.region } }), (item: Country) => item.name?.common)
+    return core.sortedBy(core.filter(await core.savedThings(Country, {}, "looks through"), (country: Country) => country.region === this.region), (item: Country) => item.name?.common)
   }, () => [this.region]) }
 
   pickRegionRegion(region: string) {

@@ -122,6 +122,7 @@ export class Issue extends Thing {
       h("ui-content",
         h("ui-header",
           () => this.title,
+          " ",
           h("ui-link", { link: () => this.htmlUrl, target: "_blank", "aria-label": "On GitHub" },
             h("ui-icon", { name: "github" })
           )
@@ -365,17 +366,21 @@ export class User extends Thing {
   get bio() { return this.getProp("bio") }
   set bio(value) { this.setProp("bio", value) }
 
-  async lookAtUser() {
-    publicServers.github.showing = this
+  lookAtUser() {
+    return core.steps(this, function* lookAtUser() {
+      publicServers.github.showing = this
+    })
   }
 
-  async lookAwayFromUser() {
-    publicServers.github.showing = undefined
+  lookAwayFromUser() {
+    return core.steps(this, function* lookAwayFromUser() {
+      publicServers.github.showing = undefined
+    })
   }
 
   draw() {
     return h("ui-card", {
-      onClick: core.pressed(this, async () => await this.lookAtUser()),
+      onClick: core.pressed(this, () => core.steps(this, function* () { yield this.lookAtUser() })),
       style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
     },
       h("ui-content",
@@ -384,6 +389,7 @@ export class User extends Thing {
           h("ui-stack", { spacing: "none", align: "start" },
             h("ui-header",
               () => this.login,
+              " ",
               h("ui-link", { link: () => this.htmlUrl, target: "_blank", "aria-label": "On GitHub" },
                 h("ui-icon", { name: "github" })
               )
@@ -403,11 +409,12 @@ export class User extends Thing {
           appearance: "basic",
           "aria-label": "Back",
           title: "Back",
-          onClick: core.pressed(this, async () => await this.lookAwayFromUser()),
+          onClick: core.pressed(this, () => core.steps(this, function* () { yield this.lookAwayFromUser() })),
           style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
         }),
         h("ui-header", { size: "large" },
           () => this.name ? this.name : this.login,
+          " ",
           h("ui-link", { link: () => this.htmlUrl, target: "_blank", "aria-label": "On GitHub" },
             h("ui-icon", { name: "github" })
           )
@@ -1168,6 +1175,7 @@ export class Repository extends Thing {
       h("ui-content",
         h("ui-header",
           () => this.fullName,
+          " ",
           h("ui-link", { link: () => this.htmlUrl, target: "_blank", "aria-label": "On GitHub" },
             h("ui-icon", { name: "github" })
           )
@@ -1346,9 +1354,11 @@ export class GithubPage extends Thing {
     this.search = "solid"
   }
 
-  async tryWords(words) {
-    this.showing = undefined
-    this.search = words
+  tryWords(words) {
+    return core.steps(this, function* tryWords() {
+      this.showing = undefined
+      this.search = words
+    })
   }
 
   draw() {
@@ -1368,23 +1378,23 @@ export class GithubPage extends Thing {
           h("ui-toolbar", { appearance: "secondary", size: "small", "aria-label": "Try a search" },
             h("ui-text", { slot: "title", size: "small", color: "grey" }, "Try"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("ryansolid")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("ryansolid") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "ryansolid"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("solidjs")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("solidjs") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "solidjs"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("vite")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("vite") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "vite"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("torvalds")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("torvalds") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "torvalds"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("spreadsheet")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("spreadsheet") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "spreadsheet")
           )
@@ -1403,13 +1413,23 @@ export class GithubPage extends Thing {
   drawIssues() {
     return h("ui-stack", { spacing: "sm", part: "issues" },
       h("ui-header", { size: "medium" }, "Solid's issues"),
-      () => core.drawRead(async () => await core.savedThings(Issue, { filter: { pullRequest: undefined }, page: { size: 6 } }, "as drawn"), (issue) => core.drawThing(issue), {
+      () => core.drawRead(async () => await core.savedThings(
+        Issue,
+        {},
+        "looks through",
+        { first: 6, where: (issue) => issue.pullRequest === undefined }
+      ), (issue) => core.drawThing(issue), {
         waitingSay: () => "Asking GitHub",
         none: () => h("ui-text", { part: "issues" }, "No open issues."),
         items: () => h("ui-cards", { columns: "3", doubling: true, stackable: true, part: "issues" })
       }),
       h("ui-header", { size: "medium" }, "Solid's pull requests"),
-      () => core.drawRead(async () => core.firstFew(core.filter(await core.savedThings(Issue, {}, "looks through"), (issue) => issue.pullRequest !== undefined), 6), (issue) => core.drawThing(issue), {
+      () => core.drawRead(async () => await core.savedThings(
+        Issue,
+        {},
+        "looks through",
+        { first: 6, where: (issue) => issue.pullRequest !== undefined }
+      ), (issue) => core.drawThing(issue), {
         waitingSay: () => "Asking GitHub",
         none: () => h("ui-text", { part: "issues" }, "No open pull requests."),
         items: () => h("ui-cards", { columns: "3", doubling: true, stackable: true, part: "issues" })
@@ -1540,18 +1560,22 @@ export class Book extends Thing {
     return core.getItemAt(this.authors, 0)
   }
 
-  async open() {
-    publicServers.library.showing = this
+  open() {
+    return core.steps(this, function* open() {
+      publicServers.library.showing = this
+    })
   }
 
-  async close() {
-    publicServers.library.showing = undefined
+  close() {
+    return core.steps(this, function* close() {
+      publicServers.library.showing = undefined
+    })
   }
 
   draw() {
     return h("ui-card", {
       class: "book",
-      onClick: core.pressed(this, async () => await this.open()),
+      onClick: core.pressed(this, () => core.steps(this, function* () { yield this.open() })),
       style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
     },
       h("ui-image", { src: () => this.coverI, alt: "", "aspect-ratio": "2:3", crop: true }),
@@ -1570,7 +1594,7 @@ export class Book extends Thing {
           appearance: "basic",
           "aria-label": "Back",
           title: "Back",
-          onClick: core.pressed(this, async () => await this.close()),
+          onClick: core.pressed(this, () => core.steps(this, function* () { yield this.close() })),
           style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
         }),
         h("ui-header", { size: "large" }, () => this.title)
@@ -2246,7 +2270,7 @@ export const jsonplaceholder = core.place(new Jsonplaceholder(), {
     posts: { at: "/posts" },
     comments: { at: "/comments" },
     jsonplaceholderUsers: { at: "/users" },
-    todos: { at: "/todos" }
+    todos: { filters: ["userId"], at: "/todos" }
   },
   listsUnder: { posts: { comments: "/posts/{id}/comments" }, jsonplaceholderUsers: { posts: "/users/{id}/posts", todos: "/users/{id}/todos" } }
 })
@@ -2267,9 +2291,11 @@ export class JsonplaceholderPage extends Thing {
     return await core.savedThings(Todo, { filter: { userId: 1 } })
   }) }
 
-  async addTheNewTodo() {
-    core.saveThing(await core.answerOf(this, "newTodo"))
-    this.newTodo = new Todo({ userId: 1 })
+  addTheNewTodo() {
+    return core.steps(this, function* addTheNewTodo() {
+      core.saveThing(yield core.answerOf(this, "newTodo"))
+      this.newTodo = new Todo({ userId: 1 })
+    })
   }
 
   draw() {
@@ -2310,7 +2336,7 @@ export class JsonplaceholderPage extends Thing {
             slot: "action",
             color: "primary",
             disabled: () => this.newTodo.title === "",
-            onClick: core.pressed(this, async () => await this.addTheNewTodo()),
+            onClick: core.pressed(this, () => core.steps(this, function* () { yield this.addTheNewTodo() })),
             style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
           }, "Add"), "ui-button")
         )
@@ -2920,8 +2946,10 @@ export class MetMuseumPage extends Thing {
     return await core.savedThings(Artwork, { search: { "*": this.search } })
   }, () => [this.search]) }
 
-  async tryWords(words) {
-    this.search = words
+  tryWords(words) {
+    return core.steps(this, function* tryWords() {
+      this.search = words
+    })
   }
 
   draw() {
@@ -2941,27 +2969,27 @@ export class MetMuseumPage extends Thing {
           h("ui-toolbar", { appearance: "secondary", size: "small", "aria-label": "Try a search" },
             h("ui-text", { slot: "title", size: "small", color: "grey" }, "Try"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("sunflowers")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("sunflowers") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "Sunflowers"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("van gogh")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("van gogh") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "Van Gogh"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("armor")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("armor") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "Armor"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("egypt")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("egypt") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "Egypt"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("cats")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("cats") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "Cats"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("hokusai")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("hokusai") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "Hokusai")
           )
@@ -3242,7 +3270,7 @@ export class RestCountriesPage extends Thing {
 
   static { this.declareProp("countries", { readsFrom: ["rest_countries"] }) }
   get countries() { return core.waitedValue(this, "countries", async () => {
-    return core.sortedBy(await core.savedThings(Country, { filter: { region: this.region } }), (item) => item.name?.common)
+    return core.sortedBy(core.filter(await core.savedThings(Country, {}, "looks through"), (country) => country.region === this.region), (item) => item.name?.common)
   }, () => [this.region]) }
 
   pickRegionRegion(region) {

@@ -115,11 +115,12 @@
 		<header level="4" id="framework-solid">Solid 2</>
 		<markdown>
 			```jsx
-			// events and rich data are plain props:  `on-<event>={...}`, `options={...}`
+			// Solid's own way:  `prop:` for rich data, a `ref` for events, as for any custom element;
+			// Spell UI's elements also take them as plain props:  `options={...}`, `on-<event>={...}`
 			<ui-transition
 			  animation="fade up"
 			  visible={shown()}
-			  on-ui-closed={() => setGone(true)}
+			  ref={(transition) => transition.addEventListener("ui-closed", () => setGone(true))}
 			>
 			  ...
 			</ui-transition>

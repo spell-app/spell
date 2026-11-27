@@ -601,11 +601,11 @@ describe("reading", () => {
     for (const verb of ["get", "load", "fetch"]) {
       const { js, errors } = inAction(`${verb} the recipes`)
       expect(errors).toEqual([])
-      expect(js).toContain("const it = await core.savedThings(Recipe)")
+      expect(js).toContain("const it = yield core.savedThings(Recipe)")
     }
-    expect(inActionEs("cargar las recetas").js).toContain("const it = await core.savedThings(Receta)")
-    expect(inActionEs("traer las recetas").js).toContain("const it = await core.savedThings(Receta)")
-    expect(inActionEs("obtener las recetas").js).toContain("const it = await core.savedThings(Receta)")
+    expect(inActionEs("cargar las recetas").js).toContain("const it = yield core.savedThings(Receta)")
+    expect(inActionEs("traer las recetas").js).toContain("const it = yield core.savedThings(Receta)")
+    expect(inActionEs("obtener las recetas").js).toContain("const it = yield core.savedThings(Receta)")
 
     for (const verb of ["load", "fetch"]) {
       const own = compiled(["a recipe is a thing", `to ${verb} the recipes:`, "\tprint 1", `${verb} the recipes`])
@@ -619,24 +619,24 @@ describe("reading", () => {
 
 describe("there are", () => {
   it.each([
-    ["there are no recipes", "core.itemCountOf(await core.savedThings(Recipe)) === 0"],
-    ["there is no recipe", "core.itemCountOf(await core.savedThings(Recipe)) === 0"],
-    ["there are less than 2 recipes", "core.itemCountOf(await core.savedThings(Recipe)) < 2"],
-    ["there are fewer than 2 recipes", "core.itemCountOf(await core.savedThings(Recipe)) < 2"],
-    ["there are more than 2 recipes", "core.itemCountOf(await core.savedThings(Recipe)) > 2"],
-    ["there are at least 2 recipes", "core.itemCountOf(await core.savedThings(Recipe)) >= 2"],
-    ["there are at most 2 recipes", "core.itemCountOf(await core.savedThings(Recipe)) <= 2"],
-    ["there is one recipe", "core.itemCountOf(await core.savedThings(Recipe)) === 1"],
-    ["there are 2 recipes", "core.itemCountOf(await core.savedThings(Recipe)) === 2"],
-    ["there are recipes", "core.itemCountOf(await core.savedThings(Recipe)) > 0"],
-    ["there is a recipe", "core.itemCountOf(await core.savedThings(Recipe)) > 0"],
+    ["there are no recipes", "core.itemCountOf(yield core.savedThings(Recipe)) === 0"],
+    ["there is no recipe", "core.itemCountOf(yield core.savedThings(Recipe)) === 0"],
+    ["there are less than 2 recipes", "core.itemCountOf(yield core.savedThings(Recipe)) < 2"],
+    ["there are fewer than 2 recipes", "core.itemCountOf(yield core.savedThings(Recipe)) < 2"],
+    ["there are more than 2 recipes", "core.itemCountOf(yield core.savedThings(Recipe)) > 2"],
+    ["there are at least 2 recipes", "core.itemCountOf(yield core.savedThings(Recipe)) >= 2"],
+    ["there are at most 2 recipes", "core.itemCountOf(yield core.savedThings(Recipe)) <= 2"],
+    ["there is one recipe", "core.itemCountOf(yield core.savedThings(Recipe)) === 1"],
+    ["there are 2 recipes", "core.itemCountOf(yield core.savedThings(Recipe)) === 2"],
+    ["there are recipes", "core.itemCountOf(yield core.savedThings(Recipe)) > 0"],
+    ["there is a recipe", "core.itemCountOf(yield core.savedThings(Recipe)) > 0"],
     [
       'there is a recipe where its cook is "Ana"',
-      'core.itemCountOf(await core.savedThings(Recipe, { filter: { cook: "Ana" } })) > 0'
+      'core.itemCountOf(yield core.savedThings(Recipe, { filter: { cook: "Ana" } })) > 0'
     ],
     [
       'there are no recipes where its cook is "Ana"',
-      'core.itemCountOf(await core.savedThings(Recipe, { filter: { cook: "Ana" } })) === 0'
+      'core.itemCountOf(yield core.savedThings(Recipe, { filter: { cook: "Ana" } })) === 0'
     ]
   ])("%s", (words, wanted) => {
     const { js, errors, warnings } = inAction(`if ${words} then print 1`)
@@ -646,17 +646,17 @@ describe("there are", () => {
   })
 
   it.each([
-    ["no hay recetas", "core.itemCountOf(await core.savedThings(Receta)) === 0"],
-    ["hay menos de 2 recetas", "core.itemCountOf(await core.savedThings(Receta)) < 2"],
-    ["hay más de 2 recetas", "core.itemCountOf(await core.savedThings(Receta)) > 2"],
-    ["hay al menos 2 recetas", "core.itemCountOf(await core.savedThings(Receta)) >= 2"],
-    ["hay como mucho 2 recetas", "core.itemCountOf(await core.savedThings(Receta)) <= 2"],
-    ["hay una receta", "core.itemCountOf(await core.savedThings(Receta)) === 1"],
-    ["hay 2 recetas", "core.itemCountOf(await core.savedThings(Receta)) === 2"],
-    ["hay recetas", "core.itemCountOf(await core.savedThings(Receta)) > 0"],
+    ["no hay recetas", "core.itemCountOf(yield core.savedThings(Receta)) === 0"],
+    ["hay menos de 2 recetas", "core.itemCountOf(yield core.savedThings(Receta)) < 2"],
+    ["hay más de 2 recetas", "core.itemCountOf(yield core.savedThings(Receta)) > 2"],
+    ["hay al menos 2 recetas", "core.itemCountOf(yield core.savedThings(Receta)) >= 2"],
+    ["hay como mucho 2 recetas", "core.itemCountOf(yield core.savedThings(Receta)) <= 2"],
+    ["hay una receta", "core.itemCountOf(yield core.savedThings(Receta)) === 1"],
+    ["hay 2 recetas", "core.itemCountOf(yield core.savedThings(Receta)) === 2"],
+    ["hay recetas", "core.itemCountOf(yield core.savedThings(Receta)) > 0"],
     [
       'no hay recetas donde su cocinero es "Ana"',
-      'core.itemCountOf(await core.savedThings(Receta, { filter: { cocinero: "Ana" } })) === 0'
+      'core.itemCountOf(yield core.savedThings(Receta, { filter: { cocinero: "Ana" } })) === 0'
     ]
   ])("%s", (words, wanted) => {
     const { js, errors } = inActionEs(`si ${words} entonces imprimir 1`)
@@ -716,7 +716,7 @@ describe("there are", () => {
     ])
     expect(errors).toEqual([])
     expect(js).toContain("none: () =>")
-    expect(js).toContain("core.itemCountOf(await core.savedThings(Recipe)) === 0")
+    expect(js).toContain("core.itemCountOf(yield core.savedThings(Recipe)) === 0")
     // nor does a rider read outside a drawing
     expect(inAction("if there are none:", "\tprint 1").errors.join()).toContain("only goes in a drawing")
   })
@@ -759,7 +759,7 @@ describe("showing and changing", () => {
       "\t\tcancel the search"
     ])
     expect(errors).toEqual([])
-    expect(js).toContain("await core.inOneGo(")
+    expect(js).toContain("yield core.inOneGo(")
     expect(js).toContain("core.discardDraft(d)")
     expect(js).toContain("core.reloadSaved(Recipe)")
     expect(js.match(/core\.cancelActions\(this, "search"\)/g)).toHaveLength(4)
@@ -782,7 +782,7 @@ describe("showing and changing", () => {
       "\t\tcancelar buscar"
     ])
     expect(errors).toEqual([])
-    expect(js).toContain("await core.inOneGo(")
+    expect(js).toContain("yield core.inOneGo(")
     expect(js).toContain("core.discardDraft(b)")
     expect(js).toContain("core.reloadSaved(Receta)")
     expect(js.match(/core\.cancelActions\(this, "buscar"\)/g)).toHaveLength(2)

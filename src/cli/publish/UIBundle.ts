@@ -6,9 +6,11 @@ import {
   DIST,
   DOC_FILES,
   PublishedPackage,
+  withPeerRanges,
   type BuildReport,
   type PackedPackage,
-  type PublishCheck
+  type PublishCheck,
+  type PublishSettings
 } from "spell/cli/publish"
 
 /****************
@@ -20,7 +22,8 @@ import {
  *   twice (its README says so).
  * - Its names:  `spell-ui` (every family), `spell-ui/core`, `spell-ui/ui-button` ...:  `exports` over `dist/`.
  * - Its dependencies:  the folder's own runtime ones but `spell` (built in);  Solid as a peer, as the build leaves it
- *   out (`SOLID_EXTERNAL`).
+ *   out (`SOLID_EXTERNAL`), at the kit's `"peerRanges"` (`^2.0.4`), so an app's own Solid 2 is the one it uses.
+ * - Its `LICENSE`:  the kit's, as the folder has none of its own (`docFiles()`).
  * - Built from the folder's `package.json` (its name, `spell-ui`) and `dist/`;  the checkout's files never change.
  ****************/
 export class UIBundle extends PublishedPackage {
@@ -35,9 +38,7 @@ export class UIBundle extends PublishedPackage {
     const built = join(this.repo.root, "dist")
     if (!existsSync(join(built, "index.js"))) throw new Error(`UIBundle:  no ${built}/index.js after \`yarn build\``)
     cpSync(built, join(this.stageDir, DIST), { recursive: true, verbatimSymlinks: false, dereference: true })
-    for (const file of readdirSync(this.repo.root)) {
-      if (DOC_FILES.test(file)) cpSync(join(this.repo.root, file), join(this.stageDir, file))
-    }
+    for (const [file, from] of this.docFiles()) cpSync(from, join(this.stageDir, file))
     writeFileSync(join(this.stageDir, "package.json"), `${JSON.stringify(this.manifest(), null, 2)}\n`)
     const files = readdirSync(join(this.stageDir, DIST), { recursive: true }).length
     this.built = { compiled: 0, modules: 0, copied: files, declarations: 0, warnings: [] }
@@ -69,7 +70,11 @@ export class UIBundle extends PublishedPackage {
       },
       files: readdirSync(this.stageDir).filter((entry) => entry !== "package.json"),
       dependencies: Object.fromEntries(own.map((name) => [name, versions[name] ?? source.dependencies![name]!])),
-      peerDependencies: { "solid-js": versions["solid-js"], "@solidjs/web": versions["@solidjs/web"] }
+      peerDependencies: withPeerRanges(
+        { "solid-js": versions["solid-js"]!, "@solidjs/web": versions["@solidjs/web"]! },
+        kit.spellPublish?.peerRanges ?? {},
+        this.name
+      )
     }
   }
 
@@ -90,11 +95,38 @@ export class UIBundle extends PublishedPackage {
     ]
   }
 
-  /** The kit's `package.json`:  the one install's versions. */
-  private kitManifest(): Record<string, unknown> & { dependencies?: object; devDependencies?: object } {
-    return JSON.parse(readFileSync(join(this.repo.root, "..", "package.json"), "utf8")) as Record<string, unknown>
+  /**
+   * The docs it ships, by name, each with the file it's copied from:  the folder's own (`README.md`, `CHANGELOG.md`),
+   * then each of the kit's the folder lacks (its `LICENSE`).
+   */
+  docFiles(): Map<string, string> {
+    const files = new Map<string, string>()
+    for (const root of [this.repo.root, this.kitRoot]) {
+      for (const file of readdirSync(root)) {
+        if (DOC_FILES.test(file) && (root === this.repo.root || KIT_DOC_FILES.test(file)) && !files.has(file))
+          files.set(file, join(root, file))
+      }
+    }
+    return files
+  }
+
+  /** The kit's root:  the folder's parent. */
+  private get kitRoot(): string {
+    return join(this.repo.root, "..")
+  }
+
+  /** The kit's `package.json`:  the one install's versions, and its `"spellPublish"`. */
+  private kitManifest(): Record<string, unknown> & {
+    dependencies?: object
+    devDependencies?: object
+    spellPublish?: PublishSettings
+  } {
+    return JSON.parse(readFileSync(join(this.kitRoot, "package.json"), "utf8")) as Record<string, unknown>
   }
 }
+
+/** The kit's docs `spell-ui` ships when its folder has none of its own:  the licence, never the kit's READMEs. */
+const KIT_DOC_FILES = /^LICENSE(\.md|\.txt)?$/
 
 /** An entry for `base` (`./dist/index`):  its `.js`, with its declarations when the build wrote them. */
 function withTypes(base: string, stage: string): unknown {

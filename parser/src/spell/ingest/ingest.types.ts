@@ -200,10 +200,17 @@ export type IngestAsk = {
   /**
    * It may try a write of each kind (`--try-writes`;  epic `data` P30):
    * for a server that keeps nothing, as JSONPlaceholder keeps nothing, or one you don't mind writing to.
+   * - `true`:  on its first list that can take them;  a list of names:  on each of those collections (epic `data` I108)
    * - Left out, it never writes.
    */
-  triesWrites?: boolean
+  triesWrites?: WritesAsked
 }
+
+/**
+ * Where writes may be tried (`--try-writes [lists]`):  `true`, on the first list that can take them;
+ * else on each collection named, by what Spell calls it.
+ */
+export type WritesAsked = true | readonly string[]
 
 /**
  * One deployment of a place:  dev, staging, production (epic `data` P49, Q49, Q53), as the project's file lists it.
@@ -228,8 +235,8 @@ export type Deployment = {
 export type VerifyAsk = {
   /** The deployment to try it on, by its name in the project's file:  left out, the first listed, else its own address. */
   deployment?: string
-  /** It may try a write of each kind:  never on a read only deployment. */
-  triesWrites?: boolean
+  /** It may try a write of each kind, as `IngestAsk.triesWrites`:  never on a read only deployment. */
+  triesWrites?: WritesAsked
   /**
    * Save what it reads as the place's saved answers, scrubbed (`spell place verify --fixtures`):  into this folder,
    * or `true` for its deployment's `fixtures`.  Under the project's folder unless it starts `/` or `~`.
@@ -277,6 +284,34 @@ export type SearchSeen = {
   searchesEverything?: boolean
   /** Its own address, under the place's, when it isn't its list's:  the Met Museum's `/v1.1/search`. */
   at?: string
+}
+
+/**
+ * What ONE list takes besides paging, said one step in under its `live at` line (epic `data` P56's way):
+ * from its OpenAPI description's questions, or seen when it was asked.
+ * - Each field by the source's name:  `job_id`.
+ * - Written as `it filters by job-id and session-id`, `it sorts with "order_by"` and `jobs can be sorted by:` with a
+ *   `- "created at" as "created_at"` under it, `it searches names with "search"`:  lines a list already reads.
+ */
+export type ListTakes = {
+  /** The fields it filters by, each asked one value:  `?job_id=...`. */
+  filters?: string[]
+  /** The filters its description gives that a try found it ignores:  left off, and kept off by every look again. */
+  ignored?: string[]
+  /** The fields it sorts by, a field's name as the sort, `-` before it the other way round:  `?_sort=title`. */
+  sorts?: string[]
+  /** What it calls its sort, when that isn't `sort`:  `order_by`. */
+  sortedWith?: string
+  /**
+   * The orders its sort question names, each a value it takes:  `order_by=created_at`.
+   * - `field`:  the field it's in order of, when the value names one;  left out, nothing says which (a `recency`),
+   *   and no line is written for it.
+   * - `descending`:  newest first;  left out, not known yet, so no line is written till a verify tries it.
+   *   Found oldest first, no line either:  a named sort runs newest first only.
+   */
+  orders?: Array<{ as: string; field?: string; descending?: boolean }>
+  /** Its search question, and the field a try found it searches:  no field, all of each thing, as far as it knows. */
+  search?: { param: string; field?: string }
 }
 
 /** One collection, as it came back. */
@@ -365,6 +400,8 @@ export type CollectionLook = {
    * says so one step in under its `live at` line.
    */
   pagesWith?: PagesWith
+  /** What it takes besides paging, said under its own line:  see `ListTakes`. */
+  takes?: ListTakes
 }
 
 /** Everything a look at a place found. */
@@ -426,22 +463,6 @@ export type PagesWith = {
   offset: string
   /** The most it gives at a time, when its OpenAPI description says (its limit's `maximum`):  `it gives up to 500 at a time`. */
   most?: number
-}
-
-/** The writes a look tried, one of each kind, because the person said it may (`--try-writes`;  epic `data` P30). */
-export type WritesSeen = {
-  /** The collection they were tried on, by its name there. */
-  collection: string
-  /** The status adding answered with. */
-  adding: number
-  /** The status changing answered with. */
-  changing: number
-  /** The status deleting answered with:  left out, nothing was added to delete. */
-  deleting?: number
-  /** The id adding answered with. */
-  addedId?: string
-  /** Was what was added there when it was read again?  Left out:  nothing said what was added. */
-  keeps?: boolean
 }
 
 /** A list a web server keeps under each thing of a collection, as a look found it (epic `data` P30). */
@@ -558,6 +579,11 @@ export type FieldDescription = {
   pictureAt?: string
   /** Every thing has one, its schema says:  `required text`.  Never a field the server writes itself. */
   isRequired?: boolean
+  /**
+   * A yes or no its schema says can be `null` (`nullable`, `anyOf: [{ type: "boolean" }, { type: "null" }]`):
+   * `its "passed" is yes, no or nothing`, so a `null` reads as nothing, not no.
+   */
+  canBeNothing?: boolean
   /** The server writes it, and takes no write of it:  its schema's `readOnly`. */
   isReadOnly?: boolean
   /** Its only legal values, by its schema:  `one of active, planned or retired`. */
@@ -610,8 +636,10 @@ export type PlaceState = {
   deployment?: string
   /** The status it answered with. */
   status?: number
-  /** Why it failed, in words for people. */
+  /** Why it failed, in words for people:  a write's, the server's own (epic `data` I137). */
   reason?: string
+  /** A write that was taken:  was what was added there when it was read again?  Left out:  nothing said where. */
+  keeps?: boolean
   /** How many rows a read found. */
   rows?: number
   /** Nothing here can read it through the Spell:  its rows are the look's own (see `ReadOfType`). */
@@ -707,11 +735,11 @@ export type CollectionDescription = {
   leftOut?: string
   /**
    * The most bytes verify and a look read of its one answer, when that's more than every other list's 2 MB:
-   * a list answered whole, too big for that, `mostBytes: 8000000`.
+   * a list answered whole, too big for that, `maxSize: 8000000`.
    * - Written by a person, in the description:  only verify and a look are held to a size;  a read through the Spell
    *   takes its answer whole.  Every look again keeps it.
    */
-  mostBytes?: number
+  maxSize?: number
   /**
    * Whether it was tried, and how it went (epic `data` P49):  a read through the Spell, or `spell place verify`.
    * - It was `readThrough`, which an older description still says:  read as this (`descriptionFromDisk()`).
@@ -728,6 +756,8 @@ export type CollectionDescription = {
    * where it isn't the place's way, its own line says it, under its `live at` line.
    */
   pagesWith?: PagesWith
+  /** What it takes besides paging, said one step in under its `live at` line:  see `ListTakes`. */
+  takes?: ListTakes
   /** Each field, by the source's name for it. */
   fields: Record<string, FieldDescription>
 }
@@ -776,14 +806,15 @@ export type PlaceDescription = {
     collectionsAsked?: string[]
     /** The fields it was told hold a picture's id, `--pictures` as given:  looking again tries them again. */
     picturesAsked?: string[]
-    /** It was told it may try a write of each kind, `--try-writes`:  looking again tries them again. */
-    triesWrites?: boolean
   }
   /** What it can do, in plain words. */
   canDo: {
     /** Read:  always, as it's been read. */
     read: string
-    /** Write:  what it seems to offer, never tried;  or, tried with `--try-writes`, what each answered. */
+    /**
+     * Write:  what it seems to offer, never tried;  or, tried with `--try-writes`, what each answered.
+     * - The tried words are worked out from each write's `state` (`writeWordsFor()`):  never a record of their own.
+     */
     write: string
     /** Telling what changed. */
     live: string

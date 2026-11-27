@@ -213,52 +213,54 @@ export class ShoppingList extends App {
   set newItem(value) { this.setProp("newItem", value) }
 
   /** The first time, with an empty file, a few to start with */
-  async create() {
-    let kept = undefined
-    try {
-      kept = await core.savedThings(Item)
-    }
-    catch (error) {
-      // The file can't be read just now:  the list says so, and tries again
-      return
-    }
-    if (core.isEmpty(kept)) {
-      core.saveThing(new Item({
-        name: "milk",
-        aisle: "Dairy",
-        amount: 2,
-        unit: "litres"
-      }))
-      core.saveThing(new Item({
-        name: "eggs",
-        aisle: "Dairy",
-        amount: 12
-      }))
-      core.saveThing(new Item({
-        name: "bananas",
-        aisle: "Fruit and veg",
-        amount: 6
-      }))
-      core.saveThing(new Item({
-        name: "spinach",
-        aisle: "Fruit and veg",
-        amount: 200,
-        unit: "g"
-      }))
-      core.saveThing(new Item({
-        name: "bread",
-        aisle: "Bakery",
-        amount: 1,
-        unit: "loaf"
-      }))
-      core.saveThing(new Item({
-        name: "coffee",
-        aisle: "Drinks",
-        amount: 250,
-        unit: "g",
-        got: true
-      }))
-    }
+  create() {
+    return core.steps(this, function* create() {
+      let kept = undefined
+      try {
+        kept = yield core.savedThings(Item)
+      }
+      catch (error) {
+        // The file can't be read just now:  the list says so, and tries again
+        return
+      }
+      if (core.isEmpty(kept)) {
+        core.saveThing(new Item({
+          name: "milk",
+          aisle: "Dairy",
+          amount: 2,
+          unit: "litres"
+        }))
+        core.saveThing(new Item({
+          name: "eggs",
+          aisle: "Dairy",
+          amount: 12
+        }))
+        core.saveThing(new Item({
+          name: "bananas",
+          aisle: "Fruit and veg",
+          amount: 6
+        }))
+        core.saveThing(new Item({
+          name: "spinach",
+          aisle: "Fruit and veg",
+          amount: 200,
+          unit: "g"
+        }))
+        core.saveThing(new Item({
+          name: "bread",
+          aisle: "Bakery",
+          amount: 1,
+          unit: "loaf"
+        }))
+        core.saveThing(new Item({
+          name: "coffee",
+          aisle: "Drinks",
+          amount: 250,
+          unit: "g",
+          got: true
+        }))
+      }
+    })
   }
 
   /** The form's item, onto the list and into the file;  the form empties, keeping its aisle */
@@ -269,8 +271,10 @@ export class ShoppingList extends App {
   }
 
   /** Every ticked item off the list, in one step to undo */
-  async clearWhatIGot() {
-    await core.inOneGo(async () => core.map(await core.filterInTurn(await core.savedThings(Item, { filter: { got: true } }), async (item) => await core.answerOf(item, "got")), (item) => core.removeSaved(item)))
+  clearWhatIGot() {
+    return core.steps(this, function* clearWhatIGot() {
+      yield core.inOneGo(() => core.steps(this, function* () { return core.map((yield core.filterInTurn(yield core.savedThings(Item, { filter: { got: true } }), (item) => core.steps(this, function* () { return yield core.answerOf(item, "got") }))), (item) => core.removeSaved(item)) }))
+    })
   }
 
   /** Only what's still to get, by aisle:  styles.css says what's on paper */

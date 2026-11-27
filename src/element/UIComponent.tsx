@@ -252,7 +252,7 @@ export abstract class UIComponent<V extends E.ComponentVocabulary = E.ComponentV
    *   the element may be connected while the app's Solid is drawing, when state can't change yet.
    * - A part re-checks which element it belongs to (`PartContext`).
    * - It may run while Solid is drawing:
-   *   defer a state change (`E.afterSolidUpdate()`), or write an `ownedWrite` member.
+   *   a member's write is fine there (it tells Solid at once);  a plain Solid signal's waits (`E.afterSolidUpdate()`).
    */
   onConnect() {
     const { domElement } = this

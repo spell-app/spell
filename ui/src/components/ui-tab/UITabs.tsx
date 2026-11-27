@@ -1,4 +1,4 @@
-import { For, Show, flush, type Accessor } from "solid-js"
+import { For, Show, type Accessor } from "solid-js"
 import { isServer, type JSX } from "@solidjs/web"
 
 import { E, UI, UIT } from "spell/ui/core"
@@ -266,7 +266,7 @@ export class UITabs extends E.UIComponent<typeof tabsVocabulary> implements TabO
     if (this.displayedValue === value) return
     const transition = this.domElement.ownerDocument.startViewTransition(() => {
       this.swappedValue = value
-      flush()
+      E.flushTrackers()
     })
     // a newer swap skips this one, which rejects `ready`:  expected, not an error
     transition.ready.catch(() => undefined)
@@ -395,11 +395,13 @@ export class UITabs extends E.UIComponent<typeof tabsVocabulary> implements TabO
 
   /**
    * The chosen tab in view, once drawn:  at once the first time, smoothly after.
+   * - Only once the row overflows:  until it's measured, it doesn't scroll, and a first draw can choose its tab
+   *   before then (epic `solid-2-final` P26).
    * - On a phone the chosen tab of a long row was out of sight (design pass, epic `data` P41).
    */
-  @E.onChange("selectedIndex", "isReady", "isConnected")
-  protected onChosenTabToView(index: number, isReady: boolean, isConnected: boolean) {
-    if (!isReady || !isConnected || index < 0) return
+  @E.onChange("selectedIndex", "isReady", "isConnected", "isOverflowing")
+  protected onChosenTabToView(index: number, isReady: boolean, isConnected: boolean, isOverflowing: boolean) {
+    if (!isReady || !isConnected || !isOverflowing || index < 0) return
     const smoothly = this.hasShownChosenTab
     this.hasShownChosenTab = true
     // once the tab has redrawn as chosen, and been laid out

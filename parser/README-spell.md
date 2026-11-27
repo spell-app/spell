@@ -330,9 +330,15 @@ Its first line is how you call it, with each blank's type in brackets:
 | Spell | JavaScript |
 | --- | --- |
 | `to start the game` | `export function startTheGame() {}` |
-| `to move (a card) to (a pile)` | `async moveToPile(pile) { ... }`, a method of the card |
-| `for card in the deck`, then `move it to the stock` | `for (const card of deck) { await card.moveToPile(stock) }`, when moving waits |
-| `move the card to the stock` | `await card.moveToPile(stock)`, inside an action, when moving waits |
+| `to move (a card) to (a pile)` | `moveToPile(pile) { ... }`, a method of the card |
+| `for card in the deck`, then `move it to the stock` | `for (const card of deck) { yield card.moveToPile(stock) }`, when moving waits |
+| `move the card to the stock` | `yield card.moveToPile(stock)`, inside an action, when moving waits |
+
+- An action that waits runs as steps, a generator, each wait a `yield`:
+  `moveToPile(pile) { return core.steps(this, function* moveToPile() { ... }) }`.
+  - What it changes before its first wait shows at once;
+    the rest reaches the screen together when it ends, so a deal never shows half dealt.
+  - Outside an action (the program's top level, a waiting value, a test) a wait is `await`.
 
 - An action's last line is its value, when that line is a value, as in Ruby and Rust:
   it gives it back with no `return`, in JavaScript, TypeScript and Python alike.
@@ -627,6 +633,10 @@ export class Tableau extends Pile {
   the TypeScript target writes that element out as a class, `CardElement`
   ([README-targets](README-targets.md#the-card-line-by-line)).
 - `draw each card in the deck` draws each in turn:  `core.drawItems(deck)`.
+- A view drawing one element sits in the layout around it as if that element were written there:
+  `<space width="50%" />` in a view, in a row, is half the row.
+  - A view that keeps a box of its own (it draws several elements, or can be dragged or selected) shares a row it's in:
+    it grows to the room the rest of the row leaves, so `width="50%"` inside it is half of that room.
 - A thing has ONE drawing, its `to draw it`:  a card face down checks its own direction there,
   in the two sided view it's built on ([Solitaire's Card.spell](https://github.com/spell-app/spell/blob/main/app/spaces/@spell/examples/Solitaire/Card.spell), below).
   - In an outline, `to "draw it":` takes markup as its body, no `return` needed;
@@ -961,6 +971,16 @@ galaxy guide is a site at "owen@spell/galaxy"
 ```
 
 - `:film` is the film page's own property (`it has a film`):  the address fills it with that film.
+- `:section?` may be left out, as Express writes it:  `it has a settings page at "/settings/:section?"`.
+  - `/settings` opens the page with its `section` at its starting value (what the page gives it, else empty);
+    `/settings/billing` with it `"billing"`.  Several may follow one another, `"/library/:tab?/:view?"`.
+  - A page listed earlier still wins:  `/library/books/:book`, listed before the library page, keeps
+    `/library/books/42` for itself.
+  - Its navigation lists the page at its address without them, `/settings`.
+- A TEXT parameter changed on the page writes the page's address, a step in the history:  tabs bound to the page's
+  `section`, as any form control is, put the tab picked in `/settings/billing`.  The page isn't drawn again (its other
+  tabs, scroll and typing stay), and Back and Forward pick the tab again.  A parameter naming a thing (`:film`) is
+  left to `go to`.
 - Every site lists a not found page and an error page.
 - A `:name` the page has no property for, or two pages at one address, is refused at its line.
 - A site wears a theme, named on its line:  `galaxy guide is a site with theme "mockup"`.
@@ -968,6 +988,13 @@ galaxy guide is a site at "owen@spell/galaxy"
     ([Spell UI's themes page](https://github.com/spell-app/spell/blob/main/ui/README-themes.md#6-a-projects-own-theme)).
   - Its line takes its own values the way a type's does, several joined by commas.
   - `its "theme" is "mockup"`, under the site, says the same.
+- An app, a site too, shows its own icon on the browser tab while it runs:  `its icon is "rocket"`, under it.
+  - An icon's name, as `<icon "rocket" />` names one, drawn in `its icon color is "green"`:
+    one of Spell UI's colours, or any CSS colour.
+  - Or a picture, a file of the project:  `its icon is "static/icon.png"`.
+  - On a site's line too:  `galaxy guide is a site with icon "rocket"`.
+  - The run page and the editor's Run show it, and their own icon again when it stops;
+    `<spell-viewer>` and VS Code leave their tab alone.
 - A site can be its titles and addresses alone, `Galaxy.site.spell`, each page a file of its own:
 
 ```spell
@@ -1042,6 +1069,16 @@ Every move names the page, never its address:
 | `close the review dialog` | closes it, from a button inside it |
 | `the address of the planet page for planet` | the text for a link |
 
+The dialog or sidebar open is kept in the address's hash, on every site:  its name without its last word, lower case
+with dashes, then the id of the thing it was opened for, if any.
+
+- `show the confirm order dialog for this order` => `/orders#confirm-order/1042`;  `show the customer sidebar for
+  this customer` => `/orders#customer/ada`.
+- Opening one writes it, a step in the history;  closing it (its buttons, the x, Escape) takes it out;  Back closes
+  it, Forward opens it again.
+- Opening the address opens it, its thing looked up by its id as a page's parameter is.
+- A hash that names no dialog or sidebar is a `#section` of the page to land on, as before.
+
 A page says what it must let people do before it's laid out, first in its own declaration:
 
 ```spell
@@ -1092,7 +1129,8 @@ a "counter" is a view
   - a `##` heading starts a section, sticky and foldable, as the docs pages' are
   - markup and `<example "...">` are drawn as written
   - `<if ...>`, `<otherwise>` and `<for ...>` pick and repeat what's drawn;
-    a `<for>` takes `loading=`, `empty=` and `as=`, or `<loading>`, `<empty>` and `<failed>` inside it
+    a `<for>` takes `loading=`, `empty=` and `as=`, or `<loading>`, `<empty>` and `<failed>` inside it;
+    inside `<failed>`, `the error` is what went wrong
   - an `<html>` block is markup as written;  a `<spell>` block, plain Spell
   - `<!-- ... -->` is a comment, anywhere
 - Its indentation ends it:  no closing tag.
@@ -1553,7 +1591,8 @@ recipe box is an app
 - Asking how many:  `if there are no recipes`, `if there are less than 2 recipes where it is quick`, anywhere a condition reads.
   - Not the rider `if there are none:`, under a read in a drawing, which says no noun.
 - A failure's words alone, its Try again kept:  `if that fails say "Can't reach the cookbook."`;
-  `if that fails:` with lines under it draws them instead.
+  `if that fails:` with lines under it draws them instead, `the error` there the failure's words:
+  `<failed><text>{the error}</text></failed>`.
   - In an action, `if that fails:` runs under the line above it:  `set found to every recipe`, then `if that fails:`.
 - When a place is read:  a page reads only what it draws, as it draws it.  Spell never reads ahead.
   - Lists one drawing asks for at once go in one request, where the place can take several.

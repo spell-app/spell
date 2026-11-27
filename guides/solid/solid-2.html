@@ -6,7 +6,7 @@
     <title>Solid 2 in Spell</title>
     <meta
       name="description"
-      content="What Spell needs to know about Solid 2 that the Solid docs don't say:  the rendering model, Spell cells (a write read back on the next line) and the one bridge into Solid, the gotchas, ideas for Spell UI, and a quick reference to Solid 2's API."
+      content="What Spell needs to know about Solid 2 that the Solid docs don't say:  the rendering model, trackers (a write read back on the next line) and how Solid follows them, the gotchas, ideas for Spell UI, and a quick reference to Solid 2's API."
     />
     <meta name="spell-audience" content="programmers" />
     <meta name="spell-topic" content="Elements and UI" />
@@ -28,7 +28,7 @@
         <p class="lede">
           In Spell, <code>set the score to 5</code> then <code>print the score</code> must print 5. In Solid 2, a write
           isn't visible until the next flush, even on the very next line. This page is what Spell needs to know about
-          Solid 2 that the Solid docs don't tell you, and how Spell cells close that gap.
+          Solid 2 that the Solid docs don't tell you, and how trackers close that gap.
         </p>
         <ui-list class="spell-meta">
           <ui-item icon="user"
@@ -36,8 +36,8 @@
             components), or reasoning about Spell's reactivity</ui-item
           >
           <ui-item icon="flask"
-            >Checked: 2026-11-21, on Solid <code>2.0.0-rc.21</code>, every experiment beside this page re-run that
-            day</ui-item
+            >Checked: 2026-11-26, on Solid <code>2.0.4</code> (2.0 final), every experiment beside this page re-run that
+            day, on rc.21 and 2.0.4, with the same results</ui-item
           >
           <ui-item icon="book open"
             >The rules beside it:
@@ -55,12 +55,13 @@
               and compiled Spell, in JavaScript and TypeScript alike.
             </li>
             <li>
-              <b>Every package is pinned to <code>2.0.0-rc.21</code></b
-              >, one copy at the kit's root: one Solid per page is not optional.
+              <b>Every package is pinned to Solid 2.0 final, <code>2.0.4</code></b> (<code>@solidjs/h</code> and the
+              compiler <code>2.0.3</code>), one copy at the kit's root: one Solid per page is not optional.
             </li>
             <li>
-              <b>Spell state is NOT Solid signals.</b> It's Spell cells: a plain record read and written at once, which
-              Solid observes through one bridge. So a write reads back on the next line.
+              <b>Spell's values are NOT in Solid signals.</b> They're in records read and written at once; each value's
+              tracker holds a Solid signal with nothing in it, which Solid follows. So a write reads back on the next
+              line.
             </li>
             <li>
               <b>The traps are real:</b> a write in a memo throws in dev, an uncaught error halts every update on the
@@ -180,6 +181,10 @@
               </li>
               <li>The layer is dropped when the action settles, pass or fail, so there's no rollback code</li>
               <li>
+                Since 2.0.4 a guess never becomes the real value: it always goes back when its action settles, and an
+                optimistic write outside an action does nothing (Spell writes none today)
+              </li>
+              <li>
                 Errors are another status of part of the graph: <code>&lt;Errored&gt;</code> heals by itself when the
                 data underneath recovers
               </li>
@@ -200,18 +205,11 @@
           </ui-section>
         </ui-section>
 
-        <ui-section
-          id="raw"
-          label="3. Spell cells:  a write, read back at once"
-          sticky
-          collapsible
-          dividing
-          open="false"
-        >
+        <ui-section id="raw" label="3. Trackers:  a write, read back at once" sticky collapsible dividing open="false">
           <ui-icon slot="icon" name="bolt"></ui-icon>
           <ui-section
             id="what-solid-2-actually-does-measured-rc-11"
-            label="What Solid 2 actually does (measured on rc.21)"
+            label="What Solid 2 actually does (measured on 2.0.4)"
             sticky
             collapsible
             dividing
@@ -220,7 +218,7 @@
             <p>
               None of this is spelled out in the docs. Each row is a script beside this page (<a href="#experiments"
                 >Experiments</a
-              >), re-run on rc.21.
+              >), re-run on 2.0.4: every one read the same as on rc.21.
             </p>
             <ui-table celled padding="compact" appearance="striped">
               <table>
@@ -287,7 +285,7 @@
             </ul>
           </ui-section>
 
-          <ui-section id="how-spell-cells-work" label="How Spell cells work" sticky collapsible dividing open="false">
+          <ui-section id="how-spell-cells-work" label="How trackers work" sticky collapsible dividing open="false">
             <p>
               Spell's own small reactive engine, <code>spell/util/reactive</code>, under every reactive class: compiled
               Spell's <code>Thing</code> and <code>List</code>, the editor, Spell's project objects.
@@ -308,20 +306,22 @@
             </ui-steps>
             <ul>
               <li>
-                <b>The record is the truth:</b> each object's own <code>Map</code>. Cells hold no value; they only know
-                who read what.
+                <b>The record is the truth:</b> each object's own <code>Map</code>. Trackers hold no value; they only
+                know who read what.
               </li>
               <li>
                 <b>Derived values pull:</b> <code>Derived</code>, <code>derive()</code> and <code>@derived</code>
                 re-check their sources, and notify only if their value really changed.
               </li>
               <li>
-                <b>Readers are Reactions:</b> one per Solid computation, one per <code>observe()</code>. A reader never
-                re-runs for a change its own run made.
+                <b>Each tracker holds a Solid signal</b>, value-less, made on its first read in a Solid computation:
+                Solid follows it as its own. Plain code follows trackers through <code>observe()</code>, which never
+                re-runs for a change its own run made; nor does a drawing (<code>guardedDrawing()</code>).
               </li>
               <li>
-                <b>One cells context per page</b>, on <code>globalThis</code> (<code>Symbol.for("spell:cells")</code>):
-                the app's <code>spell/util</code> and every <code>spell-runtime.js</code> copy share it.
+                <b>One trackers context per page</b>, on
+                <code>globalThis</code> (<code>Symbol.for("spell:trackers")</code>): the app's
+                <code>spell/util</code> and every <code>spell-runtime.js</code> copy share it.
                 <code>CONTEXT_VERSION</code> guards its shape.
               </li>
               <li>
@@ -335,7 +335,7 @@
               </li>
               <li>
                 <b>The DOM lags Spell by one microtask.</b> Tests and imperative code call
-                <code>core.flush()</code> (<code>flushCells()</code>): pending derived checks, then the host's Solid
+                <code>core.flush()</code> (<code>flushTrackers()</code>): pending derived checks, then the host's Solid
                 <code>flush()</code>. Never Solid's own directly.
               </li>
               <li>
@@ -437,50 +437,61 @@
             </ul>
           </ui-section>
 
-          <ui-section id="bridge" label="The one bridge into Solid" sticky collapsible dividing open="false">
+          <ui-section id="bridge" label="Trackers on Solid signals" sticky collapsible dividing open="false">
             <p>
-              <code>spell/util</code> and compiled Spell's core never import Solid. So the HOST wires cells to Solid,
-              once.
+              Each value has a TRACKER, and each tracker holds a Solid signal with nothing in it: Solid follows it as
+              its own. <code>spell/util</code> and compiled Spell's core never import Solid, so the HOST hands its Solid
+              to the trackers, once.
             </p>
             <!-- prettier-ignore -->
-            <ui-code language="ts" collapsed>import { enableExternalSource, flush } from "solid-js"
+            <ui-code language="ts" collapsed>import { createSignal, flush, getObserver } from "solid-js"
 
-import { bridgeSolid } from "spell/util"
+import { useSolid } from "spell/util"
 
-bridgeSolid({ enableExternalSource, flush })</ui-code>
+useSolid({ createSignal, getObserver, flush })</ui-code>
             <ul>
               <li>
-                <b><code>bridgeSolid()</code></b> makes EVERY Solid computation (a JSX expression, a memo, an effect's
-                compute) a cells reader, so a plain <code>{editor.notice}</code> in JSX is reactive.
+                <b><code>useSolid()</code></b> makes every tracker keep a signal, made the first time a Solid
+                computation (a JSX expression, a memo, an effect's compute) reads it, so a plain
+                <code>{editor.notice}</code> in JSX is reactive.
                 <ul>
                   <li>
                     The editor app calls it in
                     <a
-                      href="/app/src/app/solid/cellsBridge.ts"
-                      title="app/src/app/solid/cellsBridge.ts"
-                      target="src-app-src-app-solid-cellsbridge-ts"
-                      ><code>cellsBridge.ts</code></a
+                      href="/app/src/app/solid/trackersOnSolid.ts"
+                      title="app/src/app/solid/trackersOnSolid.ts"
+                      target="src-app-src-app-solid-trackersonsolid-ts"
+                      ><code>trackersOnSolid.ts</code></a
                     >, imported before anything renders.
                   </li>
                 </ul>
               </li>
               <li>
-                <b>ONCE per Solid</b>, however many hosts call it: Solid pipes every
-                <code>enableExternalSource()</code> into the last, so a second would wrap every computation twice. The
-                cells context remembers it.
+                <b>The value stays in its thing's record</b>, the one copy: a program reads its own write at once,
+                whatever Solid has staged.
+              </li>
+              <li>
+                <b>A Solid computation that reads no tracker pays nothing:</b> there's no bridge wrapping every
+                computation any more (epic <code>solid-2-final</code> P25).
               </li>
               <li>
                 <b>Solid re-runs readers on ITS schedule</b>: never in the middle of a program's own writes, and ten
                 writes re-run a reader once.
               </li>
               <li>
-                <b><code>tracked(read)</code></b
+                <b>A drawing never wakes itself:</b> Solid 2 runs a computation again when it writes what it read. Every
+                live value Spell draws is guarded (<code>guardedDrawing()</code>), so its own write never runs it again;
+                and a computation's second write to one value before things settle is skipped, with a warning, so two
+                drawings feeding each other stop.
+              </li>
+              <li>
+                <b><code>memoOf(read)</code></b
                 >, in the app's
                 <a
-                  href="/app/src/app/solid/tracked.ts"
-                  title="app/src/app/solid/tracked.ts"
-                  target="src-app-src-app-solid-tracked-ts"
-                  ><code>tracked.ts</code></a
+                  href="/app/src/app/solid/memoOf.ts"
+                  title="app/src/app/solid/memoOf.ts"
+                  target="src-app-src-app-solid-memoof-ts"
+                  ><code>memoOf.ts</code></a
                 >: one Solid memo over a read of Spell state, however many places read it. Its value is Solid's, so it's
                 staged; a plain <code>editor.x</code> read never is.
               </li>
@@ -488,20 +499,22 @@ bridgeSolid({ enableExternalSource, flush })</ui-code>
                 <b><code>observe(fn)</code></b> re-runs a plain function at once as what it read changes.
               </li>
               <li>
-                <b>One Solid per page:</b> the app's bundles share <a href="/app/app/dist-page/spell-solid.js" target="src-app-app-dist-page-spell-solid-js"><code>spell-solid.js</code></a>, which holds Solid, Spell
-                UI's element core and the <code>h()</code> compiled Spell draws with; the runtime takes Solid from the
-                page, never a copy of its own.
+                <b>One Solid per page:</b> the app's bundles share
+                <a href="/app/app/dist-page/spell-solid.js" target="src-app-app-dist-page-spell-solid-js"
+                  ><code>spell-solid.js</code></a
+                >, which holds Solid, Spell UI's element core and the <code>h()</code> compiled Spell draws with; the
+                runtime takes Solid from the page, never a copy of its own.
                 <a href="/app/README-app.md" target="src-app-readme-app-md">README-app</a>, "How the bundles share one
                 Solid".
               </li>
             </ul>
           </ui-section>
 
-          <ui-section id="caveats" label="Caveats for Spell cells" sticky collapsible dividing open="false">
+          <ui-section id="caveats" label="Caveats for trackers" sticky collapsible dividing open="false">
             <ul>
               <li>
-                <b><code>enableExternalSource</code> is global:</b> registering it wraps every Solid computation on the
-                page, Spell UI's included.
+                <b>A computation Spell doesn't draw</b> (plain Solid code reading a program's getters, the TypeScript
+                target's JSX) that writes what it read runs twice: the second write is skipped.
               </li>
               <li>
                 <b>Check timing:</b> derived-only readers are re-checked in a microtask, which may come after Solid's
@@ -516,12 +529,12 @@ bridgeSolid({ enableExternalSource, flush })</ui-code>
                 it yet.
               </li>
               <li>
-                <b>No async in cells:</b> Spell values are synchronous. A fetched value enters through a Solid async
-                memo at the UI edge, never a cell, which keeps Spell immune to holds.
+                <b>No async in trackers:</b> Spell values are synchronous. A fetched value enters through a Solid async
+                memo at the UI edge, never a tracker's value, which keeps a program's reads immune to holds.
               </li>
               <li>
-                <b>Memory:</b> cells and derived values are made lazily, referenced only from their object and their
-                readers; bridge nodes unlink on dispose.
+                <b>Memory:</b> trackers, their signals and derived values are made lazily, referenced only from their
+                object and their readers.
               </li>
             </ul>
           </ui-section>
@@ -561,8 +574,9 @@ bridgeSolid({ enableExternalSource, flush })</ui-code>
                 </ul>
               </li>
               <li>
-                <b>Owned-scope writes throw in dev</b>, even in a <code>createRoot</code> body. Spell cells never write
-                Solid state, so Spell is unaffected; app code still follows the rule.
+                <b>Owned-scope writes throw in dev</b>, even in a <code>createRoot</code> body. A tracker's signal is
+                made to be written inside one (<code>ownedWrite: true</code>), so Spell is unaffected; app code still
+                follows the rule.
               </li>
               <li>
                 <b>Memo lifetimes:</b> a non-lazy memo lives until its owner dies. In app code, make memos inside
@@ -578,8 +592,8 @@ bridgeSolid({ enableExternalSource, flush })</ui-code>
             <ul>
               <li>
                 <b>No mutable store:</b> a direct write to a Solid store (<code>s.a = 2</code>) is ignored; dev warns
-                <code>STORE_WRITE_OUTSIDE_SETTER</code>, production says nothing. Hence the editor's store is on Spell
-                cells.
+                <code>STORE_WRITE_OUTSIDE_SETTER</code>, production says nothing. Hence the editor's store is on
+                trackers.
               </li>
               <li>
                 <b>Stores wrap class instances:</b> <code>createStore({ card })</code> hands back a proxy, and
@@ -658,15 +672,15 @@ bridgeSolid({ enableExternalSource, flush })</ui-code>
               <li><b>After any event, flush before asserting.</b></li>
               <li>
                 <b>Every package is pinned exactly</b>, in the kit's root <code>resolutions</code>, and upgraded
-                together: <code>solid-js</code>, <code>@solidjs/web</code>, <code>@solidjs/h</code>,
-                <code>@solidjs/signals</code> at <code>2.0.0-rc.21</code>.
+                together: <code>solid-js</code>, <code>@solidjs/web</code> and <code>@solidjs/signals</code> at
+                <code>2.0.4</code>, <code>@solidjs/h</code>, the compiler and the Babel plugin at <code>2.0.3</code>.
               </li>
               <li>
-                <b>On an RC bump</b>, run the experiments on the old and the new Solid and compare:
+                <b>On a Solid upgrade</b>, run the experiments on the old and the new Solid and compare:
                 <code>SOLID_NODE_MODULES=&lt;dir&gt;</code> picks the one an experiment loads.
               </li>
               <li>
-                What changed since rc.13, and bit us, is in
+                What changed from rc.13 to 2.0, and bit us, is in
                 <a href="/agents/solid/solid-2.md" title="agents/solid/solid-2.md" target="src-agents-solid-solid-2-md"
                   >the Solid 2 rules</a
                 >, marked with the release.
@@ -793,7 +807,8 @@ createMemo(fn, { lazy: true, equals: (a, b) =&gt; a.id === b.id, sync: true })</
                 <code>getObserver()</code> was <code>getListener</code>; <code>isEqual</code> was <code>equalFn</code>.
               </li>
               <li>
-                <code>enableExternalSource</code> lets Solid track another reactive system: how Spell cells reach it.
+                <code>enableExternalSource</code> lets Solid track another reactive system: how trackers reached it
+                until epic <code>solid-2-final</code> P25.
               </li>
             </ul>
           </ui-section>
@@ -882,7 +897,12 @@ const rest = omit(props, "class", "ref")    // was splitProps
                   </tr>
                   <tr>
                     <td><code>STRICT_READ_UNTRACKED</code></td>
-                    <td>a reactive read in a component body: read in JSX or a memo; don't destructure props</td>
+                    <td>
+                      a reactive read in a component body: move the read to where the value is used (JSX, a memo, an
+                      effect's compute, the handler, an accessor handed to a hook); don't destructure props. Never
+                      <code>untrack()</code> it to quiet the warning (Solid's own advice since 2.0.4): the value still
+                      goes stale
+                    </td>
                   </tr>
                   <tr>
                     <td><code>REACTIVITY_HALTED</code></td>
@@ -916,7 +936,8 @@ const rest = omit(props, "class", "ref")    // was splitProps
           <ui-section id="read" label="Read" sticky collapsible dividing open="false">
             <ul>
               <li>
-                <a href="https://v2.solidjs.com/" target="ext-v2-solidjs-com">v2.solidjs.com</a>: the 2.0 reference
+                <a href="https://docs.solidjs.com/" target="ext-docs-solidjs-com">docs.solidjs.com</a>: the 2.0
+                reference
               </li>
               <li>
                 <a href="/agents/solid/solid-2.md" title="agents/solid/solid-2.md" target="src-agents-solid-solid-2-md"
@@ -964,7 +985,7 @@ const rest = omit(props, "class", "ref")    // was splitProps
                   </tr>
                   <tr>
                     <td><code>node guides/solid/experiments/cells-vs-notifiers.mjs</code></td>
-                    <td>Spell cells beside a record with notifiers</td>
+                    <td>trackers beside a record with notifiers</td>
                   </tr>
                   <tr>
                     <td><code>node guides/solid/experiments/flush-cost-and-holds.mjs</code></td>
@@ -972,7 +993,7 @@ const rest = omit(props, "class", "ref")    // was splitProps
                   </tr>
                   <tr>
                     <td><code>yarn tsx guides/solid/experiments/spell-cells.ts</code></td>
-                    <td>the cells prototype: key order, types, the equality cutoff</td>
+                    <td>the trackers' first prototype: key order, types, the equality cutoff</td>
                   </tr>
                   <tr>
                     <td><code>yarn tsx guides/solid/experiments/decorators.ts</code></td>
@@ -985,7 +1006,7 @@ const rest = omit(props, "class", "ref")    // was splitProps
         </ui-section>
         <footer class="spell-doc-footer">
           <ui-divider></ui-divider>
-          <p class="meta">Last checked 2026-11-21, on Solid 2.0.0-rc.21, against the kit's code that day.</p>
+          <p class="meta">Last checked 2026-11-26, on Solid 2.0.4, against the kit's code that day.</p>
         </footer>
       </main>
     </div>

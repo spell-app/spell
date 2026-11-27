@@ -152,24 +152,26 @@ export class RecipeBox extends App {
   get editing() { return this.getProp("editing") }
   set editing(value) { this.setProp("editing", value) }
 
-  async create() {
-    if (core.itemCountOf(await core.savedThings(Recipe)) === 0) {
-      core.saveThing(new Recipe({
-        title: "Tomato soup",
-        servings: 4,
-        notes: "Roast the tomatoes first."
-      }))
-      core.saveThing(new Recipe({
-        title: "Dal",
-        servings: 6,
-        notes: "Add the spices last."
-      }))
-      core.saveThing(new Recipe({
-        title: "Pizza Margherita",
-        servings: 2,
-        notes: "A very hot oven."
-      }))
-    }
+  create() {
+    return core.steps(this, function* create() {
+      if (core.itemCountOf(yield core.savedThings(Recipe)) === 0) {
+        core.saveThing(new Recipe({
+          title: "Tomato soup",
+          servings: 4,
+          notes: "Roast the tomatoes first."
+        }))
+        core.saveThing(new Recipe({
+          title: "Dal",
+          servings: 6,
+          notes: "Add the spices last."
+        }))
+        core.saveThing(new Recipe({
+          title: "Pizza Margherita",
+          servings: 2,
+          notes: "A very hot oven."
+        }))
+      }
+    })
   }
 
   static { this.declareProp("matches", { readsFrom: ["family_cookbook"] }) }

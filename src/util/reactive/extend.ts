@@ -2,8 +2,8 @@ import { hasOwnProp } from "spell/util/class"
 // Import directly:  the defaults rule a pref and a prop share, from a leaf of persist/ that imports only types
 import { defaultFor } from "spell/util/persist/values"
 
-import { isTrackingCells } from "./cells"
-import { Cell } from "./Cell"
+import { NOT_HELD, heldBefore, isTracking, noteHeldWrite, refusesWrite, trackersContext } from "./trackers"
+import { Tracker } from "./Tracker"
 import { Derived } from "./Derived"
 import { HAS_SCHEMA, schemaOf, type PropInfo } from "./Schema"
 
@@ -11,10 +11,10 @@ import { HAS_SCHEMA, schemaOf, type PropInfo } from "./Schema"
 export * as extend from "./extend"
 
 /**
- * Reactive `props` and `state` for any object, on spell cells (`cells.ts`).
+ * Reactive `props` and `state` for any object, on trackers (`trackers.ts`).
  * - Each object keeps its values in its own RECORDS, `Map`s:  the ONLY truth, read and written synchronously.
  *   - A read right after a write sees it.
- *   - Cells only say who read what, and tell them when it changes.
+ *   - Trackers only say who read what, and tell them when it changes.
  * - `props` are its public properties:  `keys()` / `toJSON()` list them, in the order they were first set.
  * - `state` is transient, internal, e.g. a `Task`'s `status`, and never listed.
  * - The records are kept ON the object, under symbols:
@@ -35,24 +35,28 @@ export * as extend from "./extend"
 export const PROPS = Symbol("props")
 /** State values, by name. */
 export const STATE = Symbol("state")
-/** Cells of props someone read, by name -- made on first tracked read. */
-export const PROP_CELLS = Symbol("propCells")
-/** Cells of state someone read, by name -- made on first tracked read. */
-export const STATE_CELLS = Symbol("stateCells")
-/** Cell of the props' key SET -- changed only when a key comes or goes, see `keysOf()`. */
+/** Trackers of props someone read, by name -- made on first tracked read. */
+export const PROP_TRACKERS = Symbol("propTrackers")
+/** Trackers of state someone read, by name -- made on first tracked read. */
+export const STATE_TRACKERS = Symbol("stateTrackers")
+/** Tracker of the props' key SET -- changed only when a key comes or goes, see `keysOf()`. */
 export const KEYS = Symbol("keys")
 /** Memoized derived values, by name -- see `derive()`. */
 export const DERIVED = Symbol("derived")
 /** Set on an object whose values come from somewhere else:  an unset number or date is nothing -- see `unsetReadsNothing()`. */
 const UNSET_IS_NOTHING = Symbol("unsetIsNothing")
+/** What a state's name starts with among what a held run keeps (`noteHeldWrite()`):  never a prop's. */
+const STATE_KEY = "state\0"
+/** What a held run's write found when the prop wasn't set:  it reads as unset, to a reader mid-action (`heldBefore()`). */
+const UNSET_BEFORE = Symbol("unsetBefore")
 
 /** What `extend` keeps on an object, under the symbols above. */
 export type Extended = {
   [PROPS]: Map<string, unknown>
   [STATE]: Map<string, unknown> | null
-  [PROP_CELLS]: Map<string, Cell> | null
-  [STATE_CELLS]: Map<string, Cell> | null
-  [KEYS]: Cell | null
+  [PROP_TRACKERS]: Map<string, Tracker> | null
+  [STATE_TRACKERS]: Map<string, Tracker> | null
+  [KEYS]: Tracker | null
   [DERIVED]: Map<string, Derived> | null
 }
 
@@ -62,7 +66,7 @@ export type Extended = {
  */
 export function extendedFor(target: any): Extended {
   if (target[PROPS]) return target
-  for (const key of [STATE, PROP_CELLS, STATE_CELLS, KEYS, DERIVED]) {
+  for (const key of [STATE, PROP_TRACKERS, STATE_TRACKERS, KEYS, DERIVED]) {
     Object.defineProperty(target, key, { value: null, writable: true, configurable: true })
   }
   Object.defineProperty(target, PROPS, { value: new Map(), writable: true, configurable: true })
@@ -78,15 +82,15 @@ export function initializeExtended(target: any, ..._what: Array<"derived" | "pro
 }
 
 /**
- * Each cell `target` has so far:  a prop's, a piece of state's, its key set's.
- * - A cell is made the first time something tracked reads it, so one nobody read isn't here.
- * - For telling whose a cell is (`sourcesReadBy()`):  only something asked about, never each read.
+ * Each tracker `target` has so far:  a prop's, a piece of state's, its key set's.
+ * - A tracker is made the first time something tracked reads it, so one nobody read isn't here.
+ * - For telling whose a tracker is (`sourcesReadBy()`):  only something asked about, never each read.
  */
-export function cellsOf(target: object): Cell[] {
+export function trackersOf(target: object): Tracker[] {
   const extended = target as Partial<Extended>
   return [
-    ...(extended[PROP_CELLS]?.values() ?? []),
-    ...(extended[STATE_CELLS]?.values() ?? []),
+    ...(extended[PROP_TRACKERS]?.values() ?? []),
+    ...(extended[STATE_TRACKERS]?.values() ?? []),
     ...(extended[KEYS] ? [extended[KEYS]] : [])
   ]
 }
@@ -111,7 +115,15 @@ export function getProp<T>(target: any, property: string): T | undefined
 export function getProp<T>(target: any, property: string, initializer?: () => T): T
 export function getProp<T>(target: any, property: string, initializer?: () => T) {
   const extended = extendedFor(target)
-  if (isTrackingCells()) cellOf(extended, PROP_CELLS, property).read()
+  if (isTracking()) {
+    trackerOf(extended, PROP_TRACKERS, property).track()
+    // a Solid reader mid-action, for another reason:  what the action changed, as it was (`heldBefore()`)
+    if (trackersContext.before !== null) {
+      const before = heldBefore(target, property)
+      if (before === UNSET_BEFORE) return unsetValueOf(target, declared(target, property))
+      if (before !== NOT_HELD) return before
+    }
+  }
   const record = extended[PROPS]
   if (record.has(property)) return record.get(property)
   let info: PropInfo | undefined
@@ -166,10 +178,30 @@ export function storeProp(target: any, property: string, value: unknown): boolea
   const record = extended[PROPS]
   const added = !record.has(property)
   if (!added && record.get(property) === value) return false
+  const tracker = extended[PROP_TRACKERS]?.get(property)
+  if (tracker && refusesWrite(tracker, property)) return false
+  if (trackersContext.heldTurns) noteHeldWrite(target, property, added ? UNSET_BEFORE : record.get(property))
   record.set(property, value)
-  extended[PROP_CELLS]?.get(property)?.changed()
+  tracker?.changed()
   if (added) extended[KEYS]?.changed()
   return true
+}
+
+/**
+ * Would a write of prop `property` of `target` be skipped, as a drawing's second change to it (`refusesWrite()`)?
+ * - For a `setProp()` that notes the write first (core's `Thing`, `List`):  ask BEFORE noting it,
+ *   so undo, places and `when it changes` never hear a write that doesn't happen.
+ * - SIDE EFFECT:  the guard's dev warning, when it's skipped.
+ */
+export function refusesPropWrite(target: any, property: string): boolean {
+  const tracker = (target as Partial<Extended>)[PROP_TRACKERS]?.get(property)
+  return tracker !== undefined && refusesWrite(tracker, property)
+}
+
+/** As `refusesPropWrite()`, for state `property`, e.g. a list's `items` (`List.writeItems()`). */
+export function refusesStateWrite(target: any, property: string): boolean {
+  const tracker = (target as Partial<Extended>)[STATE_TRACKERS]?.get(property)
+  return tracker !== undefined && refusesWrite(tracker, property)
 }
 
 /**
@@ -200,8 +232,11 @@ export function readsAsImpliedDefault(target: any, property: string, value: unkn
 /** Delete prop `property` of `target`:  it leaves `keysOf()`, and a later set appends it.  Returns whether it was set. */
 export function deleteProp(target: any, property: string): boolean {
   const extended = extendedFor(target)
-  if (!extended[PROPS].delete(property)) return false
-  extended[PROP_CELLS]?.get(property)?.changed()
+  const tracker = extended[PROP_TRACKERS]?.get(property)
+  if (!extended[PROPS].has(property) || (tracker && refusesWrite(tracker, property))) return false
+  if (trackersContext.heldTurns) noteHeldWrite(target, property, extended[PROPS].get(property))
+  extended[PROPS].delete(property)
+  tracker?.changed()
   extended[KEYS]?.changed()
   return true
 }
@@ -248,7 +283,7 @@ export function setProps(target: any, props: Record<string, any>) {
  */
 export function keysOf(target: any): string[] {
   const extended = extendedFor(target)
-  if (isTrackingCells()) (extended[KEYS] ??= new Cell()).read()
+  if (isTracking()) (extended[KEYS] ??= new Tracker()).track()
   return [...extended[PROPS].keys()]
 }
 
@@ -260,9 +295,9 @@ export function keysOf(target: any): string[] {
  */
 export function getProps(target: any): Record<string, any> {
   const extended = extendedFor(target)
-  if (isTrackingCells()) {
-    ;(extended[KEYS] ??= new Cell()).read()
-    for (const property of extended[PROPS].keys()) cellOf(extended, PROP_CELLS, property).read()
+  if (isTracking()) {
+    ;(extended[KEYS] ??= new Tracker()).track()
+    for (const property of extended[PROPS].keys()) trackerOf(extended, PROP_TRACKERS, property).track()
   }
   return Object.fromEntries(extended[PROPS])
 }
@@ -303,7 +338,15 @@ export function getState<T>(target: any, property: string): T | undefined
 export function getState<T>(target: any, property: string, initializer?: () => T): T
 export function getState<T>(target: any, property: string, initializer?: () => T) {
   const extended = extendedFor(target)
-  if (isTrackingCells()) cellOf(extended, STATE_CELLS, property).read()
+  if (isTracking()) {
+    trackerOf(extended, STATE_TRACKERS, property).track()
+    // a Solid reader mid-action, for another reason:  a list's items as they were (`heldBefore()`)
+    if (trackersContext.before !== null) {
+      const before = heldBefore(target, `${STATE_KEY}${property}`)
+      if (before === UNSET_BEFORE) return undefined
+      if (before !== NOT_HELD) return before
+    }
+  }
   const record = (extended[STATE] ??= new Map())
   if (record.has(property)) return record.get(property)
   if (!initializer) return undefined
@@ -324,12 +367,16 @@ export function setState<T>(target: any, property: string, value: T): T {
   const record = (extended[STATE] ??= new Map())
   const dot = property.indexOf(".")
   if (dot === -1) {
-    if (value === undefined) {
-      if (record.delete(property)) extended[STATE_CELLS]?.get(property)?.changed()
-    } else if (!record.has(property) || record.get(property) !== value) {
-      record.set(property, value)
-      extended[STATE_CELLS]?.get(property)?.changed()
+    const tracker = extended[STATE_TRACKERS]?.get(property)
+    if (value === undefined ? !record.has(property) : record.has(property) && record.get(property) === value)
+      return value
+    if (tracker && refusesWrite(tracker, property)) return value
+    if (trackersContext.heldTurns) {
+      noteHeldWrite(target, `${STATE_KEY}${property}`, record.has(property) ? record.get(property) : UNSET_BEFORE)
     }
+    if (value === undefined) record.delete(property)
+    else record.set(property, value)
+    tracker?.changed()
     return value
   }
   const top = property.slice(0, dot)
@@ -342,7 +389,7 @@ export function setState<T>(target: any, property: string, value: T): T {
     if (!holder) record.set(top, (holder = {}))
     setPath(holder, path, value)
   }
-  extended[STATE_CELLS]?.get(top)?.changed()
+  extended[STATE_TRACKERS]?.get(top)?.changed()
   return value
 }
 
@@ -375,7 +422,7 @@ export function resetState(target: any, ...properties: string[]) {
 /**
  * Memoized derived value `name` of `target`:  `fn()`, re-computed only when what it read changes.
  * - Its readers re-run only when its value REALLY changes (`===`).  See `Derived`.
- * - `fn` is called with `this` ~== `target`.  It MUST be pure:  read cells, write nothing.
+ * - `fn` is called with `this` ~== `target`.  It MUST be pure:  read trackers, write nothing.
  * - The `fn` of the FIRST call is kept:  pass the same one every time, e.g. from a getter.
  * - `equals(old, next)` true keeps the OLD value, and its readers don't re-run (default `===`):
  *   e.g. a filtered list with the same items.  Kept from the first call, like `fn`.
@@ -504,12 +551,12 @@ export function dependenciesMatch(list1: any[], list2: any[]) {
 // ## Helpers
 ////////////////
 
-/** Cell of `property` in `extended`'s `which` cells, made if need be. */
-function cellOf(extended: Extended, which: typeof PROP_CELLS | typeof STATE_CELLS, property: string): Cell {
-  const cells = (extended[which] ??= new Map())
-  let cell = cells.get(property)
-  if (!cell) cells.set(property, (cell = new Cell()))
-  return cell
+/** Tracker of `property` in `extended`'s `which` trackers, made if need be. */
+function trackerOf(extended: Extended, which: typeof PROP_TRACKERS | typeof STATE_TRACKERS, property: string): Tracker {
+  const trackers = (extended[which] ??= new Map())
+  let tracker = trackers.get(property)
+  if (!tracker) trackers.set(property, (tracker = new Tracker()))
+  return tracker
 }
 
 /** What `target`'s class declares about `property` -- `undefined` if undeclared, or `target` isn't an `Observable`. */

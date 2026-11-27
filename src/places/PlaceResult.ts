@@ -1,4 +1,4 @@
-import { untrackCells } from "spell/util/reactive"
+import { untrackReads } from "spell/util/reactive"
 import { Loadable } from "spell/util/spell/Loadable"
 
 import type { Places } from "./Places"
@@ -98,6 +98,21 @@ export class PlaceResult extends Loadable<PlaceRow[]> {
     return this.answer?.nextPage
   }
 
+  /** How many the whole query matches, when the place said:  see `ListAnswer.total`. */
+  get total(): number | undefined {
+    return this.answer?.total
+  }
+
+  /** `total` is an estimate, from a count of pages:  see `ListAnswer.totalIsEstimate`. */
+  get totalIsEstimate(): boolean {
+    return !!this.answer?.totalIsEstimate
+  }
+
+  /** Where the last page is, beside an estimate:  see `ListAnswer.lastPage`. */
+  get lastPage(): ListAnswer["lastPage"] {
+    return this.answer?.lastPage
+  }
+
   /** Where the place stood when it answered. */
   get version(): string | undefined {
     return this.answer?.version
@@ -131,9 +146,10 @@ export class PlaceResult extends Loadable<PlaceRow[]> {
    * Show `rows`, kept from an earlier visit, until the place answers.
    * - `reload()` then asks the place:  a plain `load()` is satisfied by what's here.
    * - `answer`:  what the place said with those rows, if that was kept too.
+   * - `askedAt`:  how far the saves had got when they were asked (`Places.saveMark`):  a save since outranks them.
    */
-  showFromEarlierVisit(rows: PlaceRow[], answer?: Omit<ListAnswer, "rows">): this {
-    this.contents = this.rowsKept(rows, this.place, "write them", this.query)
+  showFromEarlierVisit(rows: PlaceRow[], answer?: Omit<ListAnswer, "rows">, askedAt?: number): this {
+    this.contents = this.rowsKept(rows, this.place, "write them", this.query, askedAt)
     this.setState("isFromEarlierVisit", true)
     if (answer) this.setState("answer", answer)
     return this
@@ -196,7 +212,7 @@ export class PlaceResult extends Loadable<PlaceRow[]> {
    * As `Loadable.load()`, following nothing:  a read made inside a memo mustn't re-run it as its own state changes.
    */
   load(query?: ListQuery) {
-    return untrackCells(() => super.load(query))
+    return untrackReads(() => super.load(query))
   }
 
   /**
@@ -206,7 +222,7 @@ export class PlaceResult extends Loadable<PlaceRow[]> {
   reload(query: ListQuery | undefined = this.loadState.loadParams) {
     this.wantsFreshAnswer = true
     try {
-      return untrackCells(() => super.reload(query))
+      return untrackReads(() => super.reload(query))
     } finally {
       this.wantsFreshAnswer = false
     }
@@ -221,7 +237,7 @@ export class PlaceResult extends Loadable<PlaceRow[]> {
    */
   async getLoader(query: ListQuery | undefined, signal: AbortSignal): Promise<PlaceRow[]> {
     const { place, placeName, collection } = this
-    const { answer, wasAlreadyAnswered } = this.places.reads.answerFor(this, {
+    const { answer, wasAlreadyAnswered, askedAt } = this.places.reads.answerFor(this, {
       placeName,
       place,
       collection,
@@ -232,7 +248,8 @@ export class PlaceResult extends Loadable<PlaceRow[]> {
     const { rows, ...rest } = await answer
     if (signal.aborted) return []
     this.setState("answer", rest)
-    const kept = this.rowsKept(rows, place, wasAlreadyAnswered ? "only new ones" : "write them", query ?? this.query)
+    const writing = wasAlreadyAnswered ? "only new ones" : "write them"
+    const kept = this.rowsKept(rows, place, writing, query ?? this.query, askedAt)
     this.places.reads.noteRows(this, kept)
     return kept
   }
@@ -247,17 +264,20 @@ export class PlaceResult extends Loadable<PlaceRow[]> {
    * - `"only new ones"`:  the answer may be old, as when joining a read that finished a while ago.
    *   A row we already hold keeps its fields:  another read may have brought fresher ones.
    * - What's pending sits on top of what's read (`PendingChanges.replayOn()`), so you read your own writes.
+   *   - `askedAt`:  how far the saves had got as this was asked:  a save confirmed since outranks it (epic `data` I143).
    */
   private rowsKept(
     answered: PlaceRow[],
     place: Place,
     writing: "write them" | "only new ones",
-    query: ListQuery
+    query: ListQuery,
+    askedAt?: number
   ): PlaceRow[] {
     const { type } = this
     const { cache } = this.places
     const { idOf } = place.describe()
-    const rows = this.places.pendingIfAny(this.placeName)?.replayOn(this.collection, answered, query) ?? answered
+    const pending = this.places.pendingIfAny(this.placeName)
+    const rows = pending?.replayOn(this.collection, answered, query, askedAt) ?? answered
     if (type === undefined || idOf === undefined) return [...rows]
     return rows.map((row) => {
       const id = idOfRow(row, idOf)

@@ -67,19 +67,20 @@
  */
 import {
   CanceledError,
-  cellsOf,
+  trackersOf,
   ITEMS_KEY,
   keysOf,
   schemaOf,
   getProp,
+  safelyCallAll,
   setProp,
   sourcesReadBy,
   TYPE_KEY,
-  untrackCells,
+  untrackReads,
   unsetReadsNothing,
   type Schema
 } from "spell/util"
-import { Cell } from "spell/util/reactive"
+import { Tracker } from "spell/util/reactive"
 import type { UndoRecord } from "spell/util/persist/persist.types"
 import type { UndoStack } from "spell/util/persist/UndoStack"
 import type {
@@ -399,18 +400,57 @@ function storedAsNamesOf(schema: ReturnType<typeof schemaOf>): Map<string, strin
 const STORED_AS_NAMES = new WeakMap<object, Map<string, string>>()
 
 /**
+ * The key a place sent each field of a type held inside a row under, by our name:  `runBy` => `run_by`, for a thing
+ * made from `{ "run_by": "ada" }` (`PlaceThings.withThingsInside()`).  What it's written back under:  `sourceKeyOf()`.
+ * - By type, as a place's `FieldNames` is by collection:  a thing of that type made here writes the same keys.
+ * - Only keys that aren't ours as they are.
+ */
+const SOURCE_KEYS = new WeakMap<Function, Map<string, string>>()
+
+/** SIDE EFFECT:  a row sent `Class`'s field `ours` under `key` (`SOURCE_KEYS`). */
+function noteSourceKey(Class: Function, ours: string, key: string): void {
+  if (ours === key) return
+  let keys = SOURCE_KEYS.get(Class)
+  if (!keys) SOURCE_KEYS.set(Class, (keys = new Map()))
+  keys.set(ours, key)
+}
+
+/**
+ * The key a row holds `Class`'s field `ours` under, inside the row of what holds it:
+ * - what its line says it's `stored as`, `its "remark" is text, stored as "note"` => `note`
+ * - else the key a row sent it under (`SOURCE_KEYS`), `checked_at` for `checkedAt`
+ * - else ours:  a field no row has sent yet, or a key an object type keeps as it came
+ */
+function sourceKeyOf(Class: Function, ours: string): string {
+  return schemaOf(Class).info(ours)?.storedAs ?? SOURCE_KEYS.get(Class)?.get(ours) ?? ours
+}
+
+/**
  * A value as a row holds it:  a date as text, a list as an array, a thing as a reference to it.
  * - On `Saver`'s writing, which is the same but for a thing it would write whole.
  */
 class RowWriter extends Saver {
-  /** `value` as a row holds it:  a thing inside the row is plain fields again, as the place holds them. */
+  /**
+   * `value` as a row holds it:  a thing inside the row is plain fields again, as the place holds them, each under the
+   * place's key for it (`insideRowFor()`).
+   */
   jsonFor(value: unknown): unknown {
     return this.write(value, (thing) => {
-      if (THINGS_INSIDE_ROWS.has(thing)) return this.rowFor(thing)
+      if (THINGS_INSIDE_ROWS.has(thing)) return this.insideRowFor(thing)
       return isSavedWithOwner(thing)
-        ? { [TYPE_KEY]: thing.constructor.name, id: thing.id, ...this.rowFor(thing) }
+        ? { [TYPE_KEY]: thing.constructor.name, id: thing.id, ...this.insideRowFor(thing) }
         : { [REF_KEY]: `${thing.constructor.name}#${thing.id}` }
     })
+  }
+
+  /**
+   * Every field `thing` holds but its id, as a row holds a thing inside it:  each under the place's own key
+   * (`sourceKeyOf()`), `run_by` for our `runBy`, so what's written back is what was read.
+   * - A row's own fields aren't renamed here:  their place does it (`FieldNames`).
+   */
+  insideRowFor(thing: SpellObject): PlaceRow {
+    const Class = thing.constructor as Function
+    return Object.fromEntries(Object.entries(this.rowFor(thing)).map(([key, json]) => [sourceKeyOf(Class, key), json]))
   }
 
   /** Every field `thing` holds, but its id. */
@@ -472,7 +512,10 @@ export class PlaceThings extends Loader implements PlaceThingMaker {
    *   a read asking for what it first left out.
    * - throws `TypeError` if `result` has no `type`, or nothing is known by its type's name
    */
-  thingsFrom(result: PlaceResult, { quietly = false }: { quietly?: boolean } = {}): SpellObject[] {
+  thingsFrom(
+    result: PlaceResult,
+    { quietly = false, reader }: { quietly?: boolean; reader?: object } = {}
+  ): SpellObject[] {
     const { type, contents = [] } = result
     if (type === undefined) {
       throw new TypeError(
@@ -481,8 +524,8 @@ export class PlaceThings extends Loader implements PlaceThingMaker {
     }
     const { placeName, collection } = result
     const { idOf, live } = result.place.describe()
-    if (this.places && live === "push") this.followPlace(placeName, collection, type)
-    return untrackCells(() =>
+    if (this.places && live === "push") this.followPlace(placeName, collection, type, reader)
+    return untrackReads(() =>
       whileReading(() =>
         contents.map((row) => {
           const thing = this.thingFrom(type, row, idOf, { tellsChanges: !quietly })
@@ -498,16 +541,35 @@ export class PlaceThings extends Loader implements PlaceThingMaker {
   // ## What's done to a thing goes to its place
   ////////////////
 
-  /** Follow what a place that pushes says, once for each collection it's read from. */
-  private followPlace(placeName: string, collection: string, type: string): void {
+  /**
+   * Follow what a place that pushes says, once for each collection it's read from, while something reads it.
+   * - `reader`:  what's reading it (the program's read of a list):  once every reader has let go (`letGoOf()`), it stops
+   *   following, so a server watching for pages sees the last one leave (epic `data` I150).
+   * - With no reader (what an action read, a link followed), it follows for as long as the page is open, as it always did.
+   */
+  private followPlace(placeName: string, collection: string, type: string, reader: object | undefined): void {
     const key = `${placeName}\n${collection}\n${type}`
-    if (this.following.has(key)) return
-    this.following.add(key)
-    this.places!.heal.follow({ placeName, collection, type })
+    let followed = this.following.get(key)
+    if (!followed) {
+      const stop = this.places!.heal.follow({ placeName, collection, type })
+      followed = { stop, readers: new Set(), isForGood: false }
+      this.following.set(key, followed)
+    }
+    if (reader) followed.readers.add(reader)
+    else followed.isForGood = true
   }
 
-  /** What it's following already. */
-  private readonly following = new Set<string>()
+  /** `reader` reads none of what it read any more:  what nothing else reads stops being followed.  NEVER throws. */
+  letGoOf(reader: object): void {
+    for (const [key, followed] of this.following) {
+      if (!followed.readers.delete(reader) || followed.readers.size || followed.isForGood) continue
+      this.following.delete(key)
+      safelyCallAll([followed.stop])
+    }
+  }
+
+  /** What it's following, by place, collection and type:  what stops it, and who reads it. */
+  private readonly following = new Map<string, { stop: () => void; readers: Set<object>; isForGood: boolean }>()
 
   /**
    * `thing`, made here, is now kept in a place:  sent there whole, under its own id (`Thing.id`, made in the browser).
@@ -621,10 +683,10 @@ export class PlaceThings extends Loader implements PlaceThingMaker {
     if (draft && !draft.isStillGood) draft = undefined
     // untracked:  a drawing asking for it hears when it ends, not of each field it copies
     if (!draft) {
-      draft = untrackCells(() => new PlaceDraft(thing, home, () => this.draftEnded(thing)))
+      draft = untrackReads(() => new PlaceDraft(thing, home, () => this.draftEnded(thing)))
       this.drafts.set(thing, draft)
     }
-    this.anyDraftEnded.read()
+    this.anyDraftEnded.track()
     return draft
   }
 
@@ -635,7 +697,7 @@ export class PlaceThings extends Loader implements PlaceThingMaker {
   }
 
   /** Read by whoever asks for a draft:  a draft kept in a property, `its draft`, is a new one once this one ends. */
-  private readonly anyDraftEnded = new Cell()
+  private readonly anyDraftEnded = new Tracker()
 
   /** Each thing's draft, while it has one. */
   private readonly drafts = new WeakMap<SpellObject, PlaceDraft>()
@@ -669,7 +731,7 @@ export class PlaceThings extends Loader implements PlaceThingMaker {
     const { collection, type, id } = home
     const json = items.map((item) => {
       const row = this.writer.jsonFor(item) as PlaceRow
-      return item === thing ? { ...row, [property]: this.writer.jsonFor(value) } : row
+      return item === thing ? { ...row, [sourceKeyOf(thing.constructor, property)]: this.writer.jsonFor(value) } : row
     })
     const write = { collection, type, id, field, ...(group !== undefined && { group }) }
     this.writing(() => pending.setField({ ...write, value: json, was: undefined }))
@@ -692,7 +754,7 @@ export class PlaceThings extends Loader implements PlaceThingMaker {
    * - throws `TypeError` if nothing is known by the name `type`
    */
   thingForRow({ placeName, collection, type, row, idField }: PlaceRowOf): SpellObject {
-    const thing = untrackCells(() => whileReading(() => this.thingFrom(type, row, idField)))
+    const thing = untrackReads(() => whileReading(() => this.thingFrom(type, row, idField)))
     const id = idOfRow(row, idField)
     if (id !== undefined) this.remember(thing, { things: this, placeName, collection, type, id })
     return thing
@@ -776,12 +838,12 @@ export class PlaceThings extends Loader implements PlaceThingMaker {
     return { placeName, collection, type, id, field, isIdentity: field === "id", ...declared }
   }
 
-  /** The name of the place of each thing whose cells are among `sources`. */
+  /** The name of the place of each thing whose trackers are among `sources`. */
   private placesHolding(sources: ReadonlySet<unknown>): string[] {
     const names = new Set<string>()
     for (const thing of this.loaded.values()) {
       const placeName = HOMES.get(thing)?.placeName
-      if (placeName !== undefined && cellsOf(thing).some((cell) => sources.has(cell))) names.add(placeName)
+      if (placeName !== undefined && trackersOf(thing).some((tracker) => sources.has(tracker))) names.add(placeName)
     }
     return [...names]
   }
@@ -1186,6 +1248,7 @@ export class PlaceThings extends Loader implements PlaceThingMaker {
     const schema = schemaOf(Class)
     const entries = Object.entries(fields).map(([field, sent]) => {
       const name = nameDeclaredIn(schema, field, { isInside })
+      if (isInside) noteSourceKey(Class, name, field)
       const info = schema.info(name)
       const held = info?.itemType ?? info?.type
       const listed = this.listedAs(info, sent)

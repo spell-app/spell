@@ -18,25 +18,28 @@
  * - Solid comes from the PAGE, never a copy of its own:
  *   `spell-runtime.js` imports `solid-js`, `@solidjs/web` and `@solidjs/h` from the page's one shared Solid,
  *   `spell-solid.js`.
- *   - Spell state reaches Solid through the host's `bridgeSolid()` (`spell/util/reactive`).
+ *   - Spell state reaches Solid through each tracker's own Solid signal, the page's Solid handed in by the host
+ *     (`useSolid()`, `spell/util/reactive`).
+ *   - Each live value, and each drawing, is guarded:  a write it makes to what it read never runs it again
+ *     (`guardedDrawing()`).
  * - Part of `core`:  imported by `spell/parser/core`'s barrel for its side effect.
  */
 
-import solidH from "@solidjs/h"
 import { createComponent, insert, render, spread, type JSX } from "@solidjs/web"
-import { Errored, createMemo, createRoot, getOwner, onCleanup, runWithOwner, untrack } from "solid-js"
+import { Errored, createEffect, createMemo, createRoot, getOwner, onCleanup, runWithOwner, untrack } from "solid-js"
 
-import { Cell, initialCaps } from "spell/util"
-import { untrackCells } from "spell/util/reactive"
+import { Tracker, initialCaps } from "spell/util"
+import { guardedDrawing, untrackReads } from "spell/util/reactive"
 import { MOST_AT_ONCE, canDrawInWindows, drawnInWindow, rowAt } from "spell/element/drawnWindow"
 
 import { core } from "./core"
-import { defineCoreModule, type PartEdit } from "./core.types"
+import { defineCoreModule, type PartEdit, type SiteHost, type TabIcon } from "./core.types"
 import type { ContextMenuItem, MenuItem } from "./acting"
 import { List } from "./classes/List"
 import { ViewableList } from "./classes/ViewableList"
-import { SPELL_WINDOW, closeDialogOf, listenForTableEdits, listenForUndoKeys, shownIn } from "./ui"
+import { SPELL_WINDOW, closeDialogOf, listenForTableEdits, listenForTableSorts, listenForUndoKeys, shownIn } from "./ui"
 import { pageWaitingLoader, standInFor, waitingLoader } from "./waiting"
+import { H_THUNK, guardedH, isElementThunk } from "./liveValues"
 
 /**
  * Solid's own `h()`, what compiled JavaScript draws with:  `import { h } from "@spell/core"`.
@@ -50,7 +53,7 @@ import { pageWaitingLoader, standInFor, waitingLoader } from "./waiting"
  *   - Only a tag with no children:  one the drawing fills is made afresh, as before.
  */
 export const h = function h(...rawArgs: unknown[]) {
-  const made = (solidH as (...rawArgs: unknown[]) => () => Drawing)(...rawArgs)
+  const made = (guardedH as (...rawArgs: unknown[]) => () => Drawing)(...rawArgs)
   const [tag, props] = rawArgs
   if (rawArgs.length !== 2 || typeof tag !== "string" || !tag.includes("-") || !H_THUNK) return made
   const id = (props as { id?: unknown } | null | undefined)?.id
@@ -63,7 +66,9 @@ export const h = function h(...rawArgs: unknown[]) {
   }
   ;(keeping as unknown as Record<symbol, unknown>)[H_THUNK] = true
   return keeping
-} as unknown as typeof solidH
+} as unknown as typeof guardedH
+
+export { isElementThunk }
 
 /** What a drawing is:  a Solid node, or anything Solid can put on the page (text, a list of them, nothing). */
 export type Drawing = JSX.Element
@@ -145,17 +150,27 @@ export const drawingMethods = defineCoreModule({
       return kept.drawing
     }
     const type = (thing as object | undefined)?.constructor?.name
-    const part: DrawnPart = { thing: thing as object, type, make, again: new Cell(), drawing: null, owner: partsOwner }
+    const part: DrawnPart = {
+      thing: thing as object,
+      type,
+      make,
+      again: new Tracker(),
+      drawing: null,
+      owner: partsOwner
+    }
     // in a boundary of its own:  a part that throws while drawing is that part's problem (epic `notebook` I5)
     const draw = () =>
       createComponent(Errored, {
         fallback: (error: () => unknown) => drawingFailed((thing as object | undefined) ?? part, error()),
         get children() {
-          return createMemo(() => {
-            part.again.read()
-            // its boundary holds what it draws, even drawn again alone:  the parts inside it stay keepable
-            return withPartsOwner(part.owner, () => madeOnce(part.make()))
-          }) as unknown as Drawing
+          return createMemo(
+            // a write it makes to what it read never draws it again
+            guardedDrawing(() => {
+              part.again.track()
+              // its boundary holds what it draws, even drawn again alone:  the parts inside it stay keepable
+              return withPartsOwner(part.owner, () => madeOnce(part.make()))
+            })
+          ) as unknown as Drawing
         }
       }) as unknown as Drawing
     if (partsOwner) {
@@ -183,7 +198,7 @@ export const drawingMethods = defineCoreModule({
     return createMemo(() => {
       const shown = shownIn(name)
       // what it draws is its own, as a drawing's is:  only being shown with something else draws it again
-      return untrack(() => untrackCells(() => madeOnce(draw(shown === undefined ? thing : shown))))
+      return untrack(() => untrackReads(() => madeOnce(draw(shown === undefined ? thing : shown))))
     }) as unknown as Drawing
   },
 
@@ -199,16 +214,19 @@ export const drawingMethods = defineCoreModule({
    * - A condition that waits makes the chain wait, ONE spinner in its place:  the writers put it in `drawWaiting()`.
    */
   drawIf(...parts: Array<() => unknown>): Drawing {
-    const shown = createMemo(() => {
-      let at = 0
-      for (; at + 1 < parts.length; at += 2) if (parts[at]!()) return at + 1
-      return at < parts.length ? at : -1
-    })
+    // the program's conditions:  a write one makes to what it read never runs them again
+    const shown = createMemo(
+      guardedDrawing(() => {
+        let at = 0
+        for (; at + 1 < parts.length; at += 2) if (parts[at]!()) return at + 1
+        return at < parts.length ? at : -1
+      })
+    )
     return createMemo(() => {
       const at = shown()
       if (at < 0) return null
       // what it draws is its own, as a drawing's is:  only a flip draws it again
-      return untrack(() => untrackCells(() => madeOnce(parts[at]!() as Drawing)))
+      return untrack(() => untrackReads(() => madeOnce(parts[at]!() as Drawing)))
     }) as unknown as Drawing
   },
 
@@ -485,6 +503,9 @@ export const drawingMethods = defineCoreModule({
    * - SIDE EFFECT:  `element` gives what's drawn inside it the program's widget defaults (`core.useDefaults()`).
    * - SIDE EFFECT:  ⌘Z and ⇧⌘Z undo and redo while it has the focus, until it's unmounted (`listenForUndoKeys()`).
    * - SIDE EFFECT:  a `<ui-table editable>` of its things writes them (`listenForTableEdits()`).
+   * - SIDE EFFECT:  a `<ui-table sort="the order">`'s header click sets the page's sort (`listenForTableSorts()`).
+   * - SIDE EFFECT:  the run's host shows its icon as the tab's, and again as it changes, until it's unmounted
+   *   (`showTabIcon()`, epic `editor` P50).
    */
   mountApp(app: CanDraw, element: HTMLElement): MountedApp {
     ;(element as AppElement).spellRoot?.unmount()
@@ -495,12 +516,16 @@ export const drawingMethods = defineCoreModule({
     const dispose = runWithOwner(null, () => render(() => core.drawThing(app), element))
     const stopUndoKeys = listenForUndoKeys(element)
     const stopTableEdits = listenForTableEdits(element)
+    const stopTableSorts = listenForTableSorts(element)
+    const stopTabIcon = showTabIcon(app, core.siteHost)
     const mounted: MountedApp = {
       app,
       unmount() {
         dispose()
         stopUndoKeys()
         stopTableEdits()
+        stopTableSorts()
+        stopTabIcon()
         if ((element as AppElement).spellRoot === mounted) delete (element as AppElement).spellRoot
       }
     }
@@ -509,6 +534,50 @@ export const drawingMethods = defineCoreModule({
   }
 })
 Object.assign(core, drawingMethods)
+
+/**
+ * Have `host` show `app`'s icon as the tab's (`App.icon`, `iconColor`):  now, and again as either changes;
+ * returns what puts the host's own back.
+ * - Only an app that says one, on a host that shows them (`SiteHost.showIcon()`):  else nothing, and nothing to undo.
+ * - A value with a `/` or a picture's ending is a file of the project, found as `draw its thumbnail` finds one
+ *   (`core.addressOfFile()`);  any other is an icon's name.
+ * - A root of its own, as the app's drawing is:  the runner's effect that mounts it never owns it.
+ */
+function showTabIcon(app: CanDraw, host: SiteHost | undefined): () => void {
+  const show = host?.showIcon?.bind(host)
+  if (!show || !("icon" in app)) return () => {}
+  const said = app as unknown as { icon?: unknown; iconColor?: unknown }
+  let shown = false
+  const dispose = runWithOwner(null, () =>
+    createRoot((dispose) => {
+      createEffect(
+        // the program's getters:  a write one makes to what it read never runs them again
+        guardedDrawing(() => [said.icon, said.iconColor] as const),
+        ([icon, color]) => {
+          const tabIcon = tabIconFor(icon, color)
+          if (!tabIcon && !shown) return
+          shown = !!tabIcon
+          show(tabIcon)
+        }
+      )
+      return dispose
+    })
+  )
+  return () => {
+    dispose()
+    if (shown) show(undefined)
+  }
+}
+
+/** What `showTabIcon()` hands the host for an app's `icon` and `iconColor`;  `undefined` for no icon. */
+function tabIconFor(icon: unknown, color: unknown): TabIcon | undefined {
+  if (typeof icon !== "string" || !icon.trim()) return undefined
+  if (PICTURE_FILE.test(icon)) return { address: core.addressOfFile(icon) }
+  return { name: icon.trim(), ...(typeof color === "string" && color.trim() && { color: color.trim() }) }
+}
+
+/** An icon that's a picture, a file:  a `/` in it, or a picture's ending (`icon.png`, `logo.svg`). */
+const PICTURE_FILE = /\/|\.(png|svg|ico|jpe?g|gif|webp|avif)$/i
 
 ////////////////
 // ## `@drawn`
@@ -544,12 +613,12 @@ export function drawn<This extends object, Draw extends (this: This) => Drawing>
  * - Through `createComponent()`, as Solid's JSX does:  untracked, so what `draw()` reads is its own, not the caller's.
  * - `draw()` runs in a memo, inside the boundary:
  *   again only for what IT read, never because the boundary re-reads its children
- *   (it does, whenever anything under it changes:  a list grows, a card flips).
+ *   (rc.13's did, whenever anything under it changed:  a list grew, a card flipped).
  * - When `draw()` (or a live value in it) throws:
  *   - one line on the program's console
  *   - a cancelable `ui-error` from the app's element (`{ error, thing }`)
  *   - a small stand-in, unless that event was cancelled:  made once, even as the drawing around it changes
- *     (`<Errored>` builds its fallback once since Solid rc.15;  `drawing.test.ts` pins it)
+ *     (`<Errored>` builds its fallback once;  `drawing.test.ts` pins it)
  *   - The rest of the drawing keeps working;  the boundary heals when the thing draws again.
  * - A thing whose class `drawsWaiting` holds its whole drawing until a value it reads answers:
  *   an `if`, or an attribute of the drawing's outermost element, has no spot of its own for one, and with no
@@ -565,12 +634,15 @@ function drawInBoundary(thing: object, draw: () => Drawing): Drawing {
     get children() {
       const boundary = getOwner()
       const drawing = () =>
-        createMemo(() => {
-          // an edit to its type draws it again (`drawAgain()`)
-          everyDrawing.read()
-          drawingOfType(thing.constructor.name).read()
-          return withPartsOwner(boundary, () => madeOnce(draw()))
-        }) as unknown as Drawing
+        createMemo(
+          // a write it makes to what it read never draws it again
+          guardedDrawing(() => {
+            // an edit to its type draws it again (`drawAgain()`)
+            everyDrawing.track()
+            drawingOfType(thing.constructor.name).track()
+            return withPartsOwner(boundary, () => madeOnce(draw()))
+          })
+        ) as unknown as Drawing
       if (!drawsWaiting(thing)) return drawing()
       if (!drawsInItsChildren(thing)) return standInFor(drawing, waitingLoader)
       warnOfWholeAppHeld(thing)
@@ -584,15 +656,15 @@ function drawInBoundary(thing: object, draw: () => Drawing): Drawing {
 ////////////////
 
 /** Read by every drawing:  an edit that changes them all changes it. */
-const everyDrawing = new Cell()
+const everyDrawing = new Tracker()
 
 /** Read by each type's drawings, by the type's name:  it outlives the type's class, which an edit replaces. */
-const DRAWINGS_OF_TYPES = new Map<string, Cell>()
+const DRAWINGS_OF_TYPES = new Map<string, Tracker>()
 
-/** The cell the drawings of type `name` read. */
-function drawingOfType(name: string): Cell {
+/** The tracker the drawings of type `name` read. */
+function drawingOfType(name: string): Tracker {
   let cell = DRAWINGS_OF_TYPES.get(name)
-  if (!cell) DRAWINGS_OF_TYPES.set(name, (cell = new Cell()))
+  if (!cell) DRAWINGS_OF_TYPES.set(name, (cell = new Tracker()))
   return cell
 }
 
@@ -603,8 +675,8 @@ function drawingOfType(name: string): Cell {
  *   (`SiteBase.drawSlot()`;  epic `editor` P35).
  */
 export function followsEditsOf(thing: object): void {
-  everyDrawing.read()
-  drawingOfType(thing.constructor.name).read()
+  everyDrawing.track()
+  drawingOfType(thing.constructor.name).track()
 }
 
 /** One part of a drawing, `drawPart()`'s. */
@@ -616,7 +688,7 @@ type DrawnPart = {
   /** what it draws with now */
   make: () => Drawing
   /** changed to draw it again */
-  again: Cell
+  again: Tracker
   /** what it drew:  a live value, handed to the drawing around it */
   drawing: Drawing
   /** ends its drawing;  `undefined` when its drawing is ended with the drawing around it, so it can't be kept */
@@ -761,7 +833,7 @@ function partsDrawnBy(thing: object, member: string): Array<() => Drawing> {
   try {
     createRoot((dispose) => {
       try {
-        untrackCells(() => draw.call(thing))
+        untrackReads(() => draw.call(thing))
       } finally {
         dispose()
       }
@@ -956,8 +1028,9 @@ const DRAWN = Symbol("drawn")
 /**
  * `drawing` MADE, if it's `h()`'s thunk (a function that makes the element) -- else `drawing` as it is.
  * - Compiled JavaScript's `draw()` returns `h("div", ...)`, a thunk.  Made here, inside the boundary's memo:
- *   - ONCE:  left a thunk, Solid would make the element again each time the boundary re-reads its children, which it
- *     does whenever anything under it changes (a card added to a pile)
+ *   - ONCE, in the memo:  a thunk left for Solid to make draws again in a loop beside a saved read
+ *     (a `<for>` over a saved type beside other lines), measured on Solid 2.0.4 (`drawnReads.test.ts`);
+ *     rc.13's boundary also made it again each time it re-read its children (a card added to a pile)
  *   - inside the boundary:  a tag or child that throws while it's made shows the stand-in
  *   - elements INSIDE it need nothing:  `h()` makes them as it makes their parent
  * - A fragment, `<>...</>`, is a list of them (`[h("a"), h("b")]`):  each made once, the same way.
@@ -972,27 +1045,14 @@ const DRAWN = Symbol("drawn")
 function madeOnce(drawing: Drawing): Drawing {
   if (Array.isArray(drawing)) return drawing.map(madeOnce)
   if ((drawing as unknown) instanceof List) return (drawing as unknown as List<Drawing>).items.map(madeOnce)
-  if (isElementThunk(drawing)) return madeOnce(drawing())
-  return isLiveValue(drawing) ? (createMemo(drawing) as unknown as Drawing) : drawing
+  if (isElementThunk(drawing)) return madeOnce(drawing() as Drawing)
+  return isLiveValue(drawing) ? (createMemo(guardedDrawing(drawing)) as unknown as Drawing) : drawing
 }
 
 /** Is `value` a live value, a function Solid calls with nothing for what to draw now -- see `madeOnce()`? */
 function isLiveValue(value: unknown): value is () => Drawing {
   return typeof value === "function" && value.length === 0
 }
-
-/** Is `value` a thunk core's `h()` made -- see `madeOnce()`? */
-export function isElementThunk(value: unknown): value is () => Drawing {
-  return typeof value === "function" && !!H_THUNK && (value as unknown as Record<symbol, unknown>)[H_THUNK] === true
-}
-
-/**
- * The symbol `h()` marks its thunks with (`$ELEMENT`, "hyper-element" in `@solidjs/h`).
- * - Not exported, so read off a thunk it made.
- *   `h("i")` only wraps its arguments:  nothing is made, and nothing touches the page.
- * - `undefined` if an `@solidjs/h` to come stops marking them:  `drawing.test.ts` pins it.
- */
-const H_THUNK: symbol | undefined = Object.getOwnPropertySymbols(solidH("i"))[0]
 
 /**
  * What a drawing that failed shows:  a stand-in naming the thing, after telling the program and the page.

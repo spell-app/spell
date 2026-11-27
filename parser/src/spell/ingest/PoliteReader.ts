@@ -185,17 +185,17 @@ export class PoliteReader {
 
   /**
    * `GET` this address, or `POST` this GraphQL query.
-   * - `mostBytes`:  the most it reads of this answer, when that isn't every answer's most
+   * - `maxSize`:  the most it reads of this answer, when that isn't every answer's most
    * - NEVER throws for an answer, whatever its status;  throws what `fetch` threw, for none;  `IngestStopped` past the limits
    */
   async read(
     url: string,
-    { query, accept, bytes, mostBytes }: { query?: string; accept?: string; bytes?: boolean; mostBytes?: number } = {}
+    { query, accept, bytes, maxSize }: { query?: string; accept?: string; bytes?: boolean; maxSize?: number } = {}
   ): Promise<ReadAnswer> {
     const init: RequestInit = query
       ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ query }) }
       : { headers: accept ? { accept } : {} }
-    return this.answerTo(url, init, "only reads", bytes ? "bytes too" : "text", mostBytes)
+    return this.answerTo(url, init, "only reads", bytes ? "bytes too" : "text", maxSize)
   }
 
   /**
@@ -281,7 +281,7 @@ export class PoliteReader {
    * - NEVER through `fetch`:  a read through the Spell still can't write.
    * - NEVER throws for an answer, whatever its status;  as `read()` otherwise
    */
-  async tryWrite(url: string, method: "POST" | "PATCH" | "DELETE", body?: unknown): Promise<ReadAnswer> {
+  async tryWrite(url: string, method: "POST" | "PATCH" | "PUT" | "DELETE", body?: unknown): Promise<ReadAnswer> {
     const sent =
       body === undefined ? {} : { headers: { "content-type": "application/json" }, body: JSON.stringify(body) }
     return this.answerTo(url, { method, ...sent }, "may write")

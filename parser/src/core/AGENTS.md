@@ -63,10 +63,31 @@ Only what's local is below;  a section named like a WWOD rule extends it.
   - Negative positions count from the end either way:  `-1` is the last item.
 - The console sends a DUMP (a thing, a spell list ...) through `core.console.printDump()`:
   the page's console by default, stderr under `spell run`.
+- An action that waits runs as STEPS (epic `solid-2-final` P27):  compiled spell writes it as a generator, each wait a
+  `yield`, `dealTheCards() { return core.steps(this, function* dealTheCards() { ... yield core.pauseFor(20, "msec") ... }) }`.
+  - `Steps` is the kit's (`spell/util/reactive/Steps`):  it starts at once, as `async` would, and is a promise to
+    whatever waits for it;  `yield` of other steps runs them as part of these.
+  - A person's action is HELD where the queue runs it (`ActionQueue`), and the opening's steps where `core.holdWhile()`
+    runs them:  from its first wait on it runs inside the page's Solid `action()`, so what it changes reaches the
+    screen together when it ends, never a half-dealt board.
+    - What it changes before its first wait shows at once:  clear the box, close the menu (TLDR 5).
+    - The program reads its own changes at once all the way:  the record is the truth (epic `solid-2-final` P25).
+    - A Solid reader that runs again mid-action for another reason (a theme change) reads what the action changed as
+      it was (`heldBefore()`, in the trackers), so it shows no half-dealt board either.
+    - Undo, places and `when it changes` hear every write as it happens, as before (`noteSetting()`).
+  - Canceling is exact:  `core.cancelActions()` ends its steps at the wait they're in, their `finally` blocks running,
+    and throws nothing into them later.
+  - What isn't an action keeps `async`:  a waiting getter's value (`core.waitedValue()`), a drawing's read, a test;
+    a library's code (`ts/lib`) too.  Python's actions stay `async` (`steps` and `waitFor` aren't ported).
+  - Compiled TypeScript waits with `yield* core.waitFor(x)`, its answer typed.
+  - A program compiled before P27 still runs:  its actions hand back promises, which run as before, only not held.
 - The step debugger's runtime half is [stepping.ts](stepping.ts) (epic `editor` P33):  `core._stepper`, ONE `Stepper`
   per runtime copy, what a debugging build's lines ask (`P.DebugSteps`) and the editor drives.
   - It holds a line by making its action wait:  breakpoints by file and line, Continue, Step Over / Into / Out,
     and each frame's thing, inputs, values so far and callers.
+  - A debugging build's actions are steps too, its lines' holds `yield frame$.held()`:  the same shape as the running
+    build, but for its step lines.  While a frame is open (`isStepping`) a person's action isn't held, so each line's
+    change shows as it's stepped;  Stop is the queue's exact cancel.
   - The `_` keeps it out of the core contract:  only the editor's runtime steps, so Python's core has none.
   - `resetRuntime()` forgets what it held of the last run.
 - Depends only on `spell/util`.
@@ -82,6 +103,14 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - `h()` returns a thunk:  the error boundary makes it, once, and a throw while it's made shows the stand-in.
     - `core.element()`, what it called before, is gone (epic `output-targets` P22):
       every committed example is recompiled, and a program compiled before P20 no longer draws.
+  - Every live value and every drawing is GUARDED (epic `solid-2-final` P25):  a write it makes to what it read never
+    runs it again (`guardedDrawing()`, `spell/util/reactive`).
+    - The core's own classes and templates draw with [liveValues.ts](liveValues.ts)'s `h`, Solid's own with each live
+      value guarded:  it imports nothing of the core's, so a class needs no `drawing.ts`;  `drawing.ts`'s `h` is on it.
+    - A memo or effect here that runs a program's code (an if-chain's conditions, a part, a waited value) is guarded too.
+    - A drawing's SECOND write to one property before things settle is skipped, with a dev warning:  `Thing.setProp()`,
+      `List.setProp()` and `List.writeItems()` ask (`refusesPropWrite()`, `refusesStateWrite()`) BEFORE `noteSetting()`
+      / `noteItems()`, so undo, places and `when it changes` never hear it.
 - A long list draws what fits, and more as you scroll (`drawnInWindow()`, epic `data` T76).
   Every long list comes there:
   - every loop in a drawing (`core.drawEach()`)
@@ -90,7 +119,7 @@ Only what's local is below;  a section named like a WWOD rule extends it.
   - It's the kit's, [spell/element/drawnWindow](../../../src/element/drawnWindow.ts), since an epic moved it,
     so Spell UI's `<ui-tree>` draws its columns with it too;  this folder's until then.
   - Each call spreads in `SPELL_WINDOW` ([ui.ts](ui.ts)):
-    a spell cell says how many are drawn, and `scroll to the top` keeps a list coming back at the top.
+    a tracker says how many are drawn, and `scroll to the top` keeps a list coming back at the top.
   - Up to 24 items it's a plain drawing, no different;  past that, 24 at a time, as the end of the list comes near the view.
   - Past 300 items, only the items within a few screens of the view stay drawn, the rest taken down as they scroll away
     and drawn again as they come back (epic `solid-2-final` P17):  never the one with the focus, nor one whose form was
@@ -170,7 +199,7 @@ Only what's local is below;  a section named like a WWOD rule extends it.
 - An item is in at most ONE list of a family (epic page D7, D8 of precedence-and-types):
   - adding it takes it out of the list that held it, and adding one a list holds moves it
   - removing it leaves it with no owner
-  - `Pile.ownerOf(card)` is who holds it, TRACKED with a spell cell per item
+  - `Pile.ownerOf(card)` is who holds it, TRACKED with a tracker per item
     - ONE `WeakMap` per family, by its root class (`ListFamily`, [List.ts](classes/List.ts))
     - compiled spell's `the pile of a card` is a getter calling it
   - only objects can be owned:  a number or text is just held
@@ -395,13 +424,18 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - ONE sign-in bar for each sign-in:  two places on one server (a sign-up sheet and its published sheet) share one,
       and show one bar (`showSignIn()`).
     - A kind a library adds is a class on [Place](classes/Place.ts), with its own `makePlace()`.
-  - One `SavedRead` per type and query:  its things are ONE scratch list, and a `changes` cell is what a memo follows:  so a new answer,
+  - One `SavedRead` per type and query:  its things are ONE scratch list, and a `changes` tracker is what a memo follows:  so a new answer,
     a write or a heal runs it again.  Each computation reading one holds it until it's disposed, and a read from an action until its answer;
     the last one letting go aborts its request.  It still hears rows, so its list stays true.
     - A link followed (`core.linked()`) whose read was given up on that way, and is held again by its answer
       (the same page drawn again a moment later):  `follow()` asks again for whoever holds it now.
       Only with nobody holding it does the wait end in an `AbortError`.
       [links.test.ts](../../tests/core/links.test.ts) pins it.
+  - Its later pages come from ONE `pagesOf()` (`spell/places`, epic `data` P57):  each asked only once the one before has
+    come, every page counted against the place's ceiling, and the walk stopped (the page in flight aborted) when it
+    leaves.
+  - While a drawing holds it, it follows a place that announces changes;  once none does, it stops following (epic
+    `data` I150).  What an action read, or a link followed, follows for as long as the page is open.
   - It NEVER reads ahead:  a page reads only what it draws, as it draws it.
     - Lists asked for in the same moment still go in one request, where the place can take several (`PlaceBatch`).
     - The one way in, opt in, a line a collection:  `tags are read on startup` (`ReadOnStartup`) compiles to
@@ -416,7 +450,7 @@ Only what's local is below;  a section named like a WWOD rule extends it.
         whole, once.  Asked of the compiled list alone, a library's `select: []` passed, every field was hidden after
         it came, and the first one read asked the whole list again:  every list read twice.
     - A left-out field read anyway (`PropInfo.whenUnset`, which costs only a read that finds nothing set):  every read of
-      that type asks once more, for all of it, and whoever read the field sees it appear, by its cell.
+      that type asks once more, for all of it, and whoever read the field sees it appear, by its tracker.
       - A LIST field is never unset:  `PlaceThings` makes it, empty, as it keeps the thing, so its read would find it
         set and never ask.  Its getter asks instead (`onGet()`).
     - A drawn view's element reads every property, to mirror them as attributes:  `whileOnlyShowing()`, so that isn't needing them.
@@ -438,7 +472,7 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - With no sign-in, who someone says they are:  `personOnThisPage()`.
     - A place where each person is someone (`Place.signIn`) is made as the program starts:
       an atmosphere account (epic `data` P16), the cloud (epic `atmosphere` P8).
-      - Whoever's signed in is `core.currentPerson()`, the same object, its `name` and `id` read through a cell, so what shows them follows.
+      - Whoever's signed in is `core.currentPerson()`, the same object, its `name` and `id` read through a tracker, so what shows them follows.
       - Its bar shows only once the program first reads or writes the place (`startSignIn()`, epic `language` T67):
         a program that picks among places (Task List) shows none for a place it hasn't picked.
       - [signInBar.ts](signInBar.ts), `showSignIn()`:  who's signed in, and the way in and out, with no line of the program's;  and when it's ended, that it has.
@@ -528,6 +562,8 @@ Only what's local is below;  a section named like a WWOD rule extends it.
 
   - It's ONE step, however long it waits:
     what it calls, and work begun while it waits, join it.
+  - An action that waits is steps (above):  the history's `transaction()`, its hooks and its failure steps run as part of
+    it (`Steps.then()` gives back steps), so they're held with it too.
   - `{ cantBeUndone: "keeps history" | "clears history" }`:  left out of the history.
     - A saved thing it adds or removes too;  but a step of its own inside it is still one (`separateStep()`):
       a draft's save, `Edit` (epic `language` I88).
@@ -586,6 +622,8 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     `around` (a second `to complete a job`, given what it wraps)
   - by the file each is in, its `level`:  before, while and around from a page's file in to the `.api.spell` file's,
     after and failure steps the other way;  a page's before and while steps only while one of it is made
+  - a page's hook is the page's method, given the thing first, `jobsPage.whileComplete(job)`, so its steps read the
+    page's own fields (epic `data` I112);  its after and failure steps run on the last one made, once it's left
   - a failure step gives back `core.passTheError()` to send it on;  anything else caught it
   - a server's action (`callsServer`) then runs `core.addServerFailureStep()`'s, last;  a refusal's notice, held till
     then (`holdNotice()`), shows only for what nobody caught, and the error goes on to the caller

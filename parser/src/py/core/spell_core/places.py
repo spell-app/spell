@@ -25,6 +25,7 @@ core.remove_saved(notes[0])                # remove it from the notes
     - so a place's no is a line on the console;  an `in one go:` waits for its answer, and raises it
     - with no loop running (a plain script's top level) it's sent there and then, and raises
   - a read of a place waits until that place's queue is empty, so it sees what was just saved
+    - read a page at a time (`pages()`, epic data P57), it waits so before each page, and gathers them all
   - In a drawing, where nothing can wait (`core.run_at_once()`), a read doesn't wait for a save (I158):
     it's what the place has, with every save still on its way laid over it (`laid_over()`), as a browser's are.
     - so a drawing shows a save before the place keeps it;  a refused one shows until the next read
@@ -217,8 +218,7 @@ class ProgramPlaces:
             if self.waits_here():
                 rows = laid_over(behind.rows_now(home.collection), queue.on_its_way(), home.collection)
             else:
-                await queue.wait_until_sent()
-                rows = await self.listed(behind, cls)
+                rows = await self.listed(behind, cls, queue)
             self.take(saved, rows)
         return saved.things
 
@@ -229,9 +229,22 @@ class ProgramPlaces:
         behind.know_numbers(home.collection, _number_fields_of(cls))
         return behind
 
-    async def listed(self, behind: PlaceBehind, cls: type) -> list[Row]:
-        """Every row of `cls`'s collection, waited for."""
-        return await behind.rows(self.home_of_class(cls).collection)
+    async def listed(self, behind: PlaceBehind, cls: type, queue: PlaceQueue) -> list[Row]:
+        """Every row of `cls`'s collection, every page (`pages()`), waited for.
+
+        - Before each page, the place's saves waiting are sent (`queue`):  so a page has every save made before it.
+        """
+        rows: list[Row] = []
+        pages = behind.pages(self.home_of_class(cls).collection)
+        try:
+            while True:
+                await queue.wait_until_sent()
+                try:
+                    rows.extend(await anext(pages))
+                except StopAsyncIteration:
+                    return rows
+        finally:
+            await pages.aclose()
 
     def read_of(self, cls: type, filter: Mapping[str, object] | None) -> SavedRead:
         """The kept read of `cls` by `filter`, made the first time."""
@@ -684,14 +697,32 @@ class PlaceMethods:
         self._places.declare(thing, details)  # type: ignore[arg-type]
         return thing
 
-    async def saved_things(self, cls: type, query: Mapping[str, Any] | None = None, how: str | None = None) -> List:
+    async def saved_things(
+        self,
+        cls: type,
+        query: Mapping[str, Any] | None = None,
+        how: str | None = None,
+        until: Mapping[str, Any] | None = None,
+    ) -> List:
         """Every thing of `cls`, as a list, from the place it's saved in:  what `every note` compiles to.
 
         - The same list each time:  it follows this program's writes.
         - `query`:  its `filter` only, each field and the value it must be;  the rest, a page's paging, isn't Python's.
+        - `until`:  only the first `until["first"]` that pass `until["where"]`:  `the first 8 notes where ...`,
+          a list of their own.  Python's places hold things whole, so it's those of the whole list.
         - throws `PlaceError` for a place that refused, or didn't answer
         """
-        return await self._places.read(cls, (query or {}).get("filter"))
+        things = await self._places.read(cls, (query or {}).get("filter"))
+        if until is None:
+            return things
+        return self.first_few(self.filter(things, until["where"]), until["first"])  # type: ignore[attr-defined]
+
+    async def saved_count(self, cls: type, query: Mapping[str, Any] | None = None) -> int:
+        """How many things of `cls` match `query`:  `the number of notes where ...`, all of its `where` the place's.
+
+        - Python's places hold things whole, and say no count of their own:  every one, counted here.
+        """
+        return len((await self.saved_things(cls, query)).items)
 
     async def saved_thing_at(self, cls: type, place: int) -> Any:
         """The thing at `place` in `cls`'s place's order, from 1, `-1` the last:  `the first note`."""

@@ -153,11 +153,13 @@ export class ChatPage extends App {
     this.drawerOpen = false
   }
 
-  async send() {
-    this.newMessage.sent = new Date()
-    this.newMessage.thread = (await core.answerOf(this, "picked")).topic
-    core.saveThing(this.newMessage)
-    this.newMessage = new Message()
+  send() {
+    return core.steps(this, function* send() {
+      this.newMessage.sent = new Date()
+      this.newMessage.thread = (yield core.answerOf(this, "picked")).topic
+      core.saveThing(this.newMessage)
+      this.newMessage = new Message()
+    })
   }
 
   draw() {
@@ -211,7 +213,7 @@ export class ChatPage extends App {
                   class: "send",
                   color: "primary",
                   disabled: () => this.newMessage.text === "",
-                  onClick: core.pressed(this, async () => await this.send()),
+                  onClick: core.pressed(this, () => core.steps(this, function* () { yield this.send() })),
                   style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
                 }, "Send")
               )

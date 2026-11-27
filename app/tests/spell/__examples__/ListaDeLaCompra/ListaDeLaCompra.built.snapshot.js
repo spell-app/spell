@@ -157,51 +157,53 @@ export class ListaDeLaCompra extends App {
   get nuevoArtículo() { return this.getProp("nuevoArtículo") }
   set nuevoArtículo(value) { this.setProp("nuevoArtículo", value) }
 
-  async create() {
-    let guardados = undefined
-    try {
-      guardados = await core.savedThings(Artículo)
-    }
-    catch (error) {
-      return
-    }
-    if (core.isEmpty(guardados)) {
-      core.saveThing(new Artículo({
-        nombre: "leche",
-        pasillo: "Lácteos",
-        cantidad: 2,
-        unidad: "litros"
-      }))
-      core.saveThing(new Artículo({
-        nombre: "huevos",
-        pasillo: "Lácteos",
-        cantidad: 12
-      }))
-      core.saveThing(new Artículo({
-        nombre: "plátanos",
-        pasillo: "Frutas y verduras",
-        cantidad: 6
-      }))
-      core.saveThing(new Artículo({
-        nombre: "espinacas",
-        pasillo: "Frutas y verduras",
-        cantidad: 200,
-        unidad: "g"
-      }))
-      core.saveThing(new Artículo({
-        nombre: "pan",
-        pasillo: "Panadería",
-        cantidad: 1,
-        unidad: "barra"
-      }))
-      core.saveThing(new Artículo({
-        nombre: "café",
-        pasillo: "Bebidas",
-        cantidad: 250,
-        unidad: "g",
-        comprado: true
-      }))
-    }
+  create() {
+    return core.steps(this, function* create() {
+      let guardados = undefined
+      try {
+        guardados = yield core.savedThings(Artículo)
+      }
+      catch (error) {
+        return
+      }
+      if (core.isEmpty(guardados)) {
+        core.saveThing(new Artículo({
+          nombre: "leche",
+          pasillo: "Lácteos",
+          cantidad: 2,
+          unidad: "litros"
+        }))
+        core.saveThing(new Artículo({
+          nombre: "huevos",
+          pasillo: "Lácteos",
+          cantidad: 12
+        }))
+        core.saveThing(new Artículo({
+          nombre: "plátanos",
+          pasillo: "Frutas y verduras",
+          cantidad: 6
+        }))
+        core.saveThing(new Artículo({
+          nombre: "espinacas",
+          pasillo: "Frutas y verduras",
+          cantidad: 200,
+          unidad: "g"
+        }))
+        core.saveThing(new Artículo({
+          nombre: "pan",
+          pasillo: "Panadería",
+          cantidad: 1,
+          unidad: "barra"
+        }))
+        core.saveThing(new Artículo({
+          nombre: "café",
+          pasillo: "Bebidas",
+          cantidad: 250,
+          unidad: "g",
+          comprado: true
+        }))
+      }
+    })
   }
 
   agregarElArtículoNuevo() {
@@ -210,8 +212,10 @@ export class ListaDeLaCompra extends App {
     this.nuevoArtículo = new Artículo({ pasillo: this.nuevoArtículo.pasillo })
   }
 
-  async quitarLoComprado() {
-    await core.inOneGo(async () => core.map(await core.filterInTurn(await core.savedThings(Artículo, { filter: { comprado: true } }), async (artículo) => await core.answerOf(artículo, "comprado")), (artículo) => core.removeSaved(artículo)))
+  quitarLoComprado() {
+    return core.steps(this, function* quitarLoComprado() {
+      yield core.inOneGo(() => core.steps(this, function* () { return core.map((yield core.filterInTurn(yield core.savedThings(Artículo, { filter: { comprado: true } }), (artículo) => core.steps(this, function* () { return yield core.answerOf(artículo, "comprado") }))), (artículo) => core.removeSaved(artículo)) }))
+    })
   }
 
   imprimirLaLista() {

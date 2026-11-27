@@ -159,6 +159,13 @@ describe("adding a source", () => {
     })
     expect(back.collections.people!.idField).toBe("name")
     expect(back.collections.planets!.idField).toBe("url")
+    // a list's bigger read allowance, by its older name, is read as its `maxSize`
+    const older = descriptionFromDisk({
+      ...onDisk,
+      collections: { ...onDisk.collections, people: { ...onDisk.collections.people, mostBytes: 8_000_000 } as never }
+    })
+    expect(older.collections.people!.maxSize).toBe(8_000_000)
+    expect(older.collections.people).not.toHaveProperty("mostBytes")
   })
 
   test("a field every row sent the same no, 0 or empty is filled;  one sent as nothing isn't (epic `data` I53)", async () => {
@@ -531,6 +538,28 @@ describe("adding a source", () => {
     const { collections } = descriptions.get("/C.json5")!
     expect(collections.countries).toMatchObject({ paging: "none", state: { is: "verified", rows: 3 } })
     expect(collections.countries!.fields.currencies).toMatchObject({ isListInside: true, isByCode: true })
+  })
+
+  test("a place named as its list is refused, saying the names meet, before anything is written (epic `data` I77)", async () => {
+    const fetch = (async (input: RequestInfo | URL) => {
+      const url = new URL(`${input instanceof Request ? input.url : input instanceof URL ? input.href : input}`)
+      return url.pathname === "/countries.json"
+        ? Response.json([{ name: "France", cca2: "FR" }, { name: "Aruba", cca2: "AW" }])
+        : new Response("nope", { status: 404 })
+    }) as typeof globalThis.fetch
+    const { ingest, texts } = ingestOf({}, { fetch })
+    await expect(
+      ingest.add({
+        address: "https://countries.test",
+        kind: "web server",
+        into: "/C.spell",
+        name: "countries",
+        collections: ["countries=/countries.json"]
+      })
+    ).rejects.toThrow(
+      `the place's name, "countries", is its countries list's too, so Spell can't tell them apart and nothing was written:  name the place something else with --name`
+    )
+    expect(texts.get("/C.spell")).toBeUndefined()
   })
 
   test("a list of names, each whole at its address, PokéAPI's way:  read whole, inside things in words", async () => {

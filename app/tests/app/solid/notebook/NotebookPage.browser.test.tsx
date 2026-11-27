@@ -13,7 +13,7 @@ import { SourceEdits } from "spell/app/lsp/SourceEdits"
 // Spell UI's pack:  a page's drawing names its components bare (`<button>`)
 import "spell/app/spaces"
 // Solid follows the program's things, as in the editor:  an edit draws again what changed
-import "spell/app/app/solid/cellsBridge"
+import "spell/app/app/solid/trackersOnSolid"
 
 /**
  * `<NotebookPage>` in the browser (epic `notebook` P3):  the docs frame round a notebook page the PROGRAM draws.

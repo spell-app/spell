@@ -51,24 +51,26 @@ export class Recipe extends View {
   }
 
   /** Each picked ingredient, for how many are eating, onto Shopping List's list;  the same thing in the same unit adds up */
-  async addThePickedToTheShoppingList() {
-    const dish = this.title
-    await core.forEachSequential(this.ingredients, async (ingredient: Ingredient) => {
-      if (ingredient.picked) {
-        const measure = ingredient.shown
-        const same = core.getItemAt<Item>(core.filter(await core.savedThings(Item, { filter: { got: false } }), (item: Item) => item.name === ingredient.name && item.unit === measure.unit), 0)
-        if (same !== undefined) same.amount = same.amount + measure.number
-        else {
-          core.saveThing(new Item({
-            name: ingredient.name,
-            amount: measure.number,
-            unit: measure.unit,
-            aisle: ingredient.aisle,
-            recipe: dish
-          }))
+  addThePickedToTheShoppingList(): PromiseLike<void> {
+    return core.steps(this, function* addThePickedToTheShoppingList() {
+      const dish = this.title
+      yield* core.waitFor(core.forEachSequential(this.ingredients, (ingredient: Ingredient) => core.steps(this, function* () {
+        if (ingredient.picked) {
+          const measure = ingredient.shown
+          const same = core.getItemAt<Item>(core.filter((yield* core.waitFor(core.savedThings(Item, { filter: { got: false } }))), (item: Item) => item.name === ingredient.name && item.unit === measure.unit), 0)
+          if (same !== undefined) same.amount = same.amount + measure.number
+          else {
+            core.saveThing(new Item({
+              name: ingredient.name,
+              amount: measure.number,
+              unit: measure.unit,
+              aisle: ingredient.aisle,
+              recipe: dish
+            }))
+          }
+          ingredient.picked = false
         }
-        ingredient.picked = false
-      }
+      })))
     })
   }
 
@@ -94,7 +96,7 @@ export class Recipe extends View {
             <ui-header size="small">Ingredients</ui-header>
             <ui-stack spacing="xs">{core.drawEach(this.ingredients, (ingredient) => core.drawThing(ingredient))}</ui-stack>
             <ui-stack direction="horizontal">
-              <ui-button color="primary" icon="cart plus" disabled={this.pickedCount === 0} onClick={core.pressed(this, async () => await this.addThePickedToTheShoppingList())} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+              <ui-button color="primary" icon="cart plus" disabled={this.pickedCount === 0} onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.addThePickedToTheShoppingList()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
                 {"Add "}
                 {this.pickedCount}
                 {" ticked items to the shopping list"}
@@ -627,19 +629,21 @@ export class RecipeCard extends App {
   accessor aisleList!: AisleList
 
   /** The first time, with an empty file, three recipes to start with */
-  async create() {
-    try {
-      if (core.itemCountOf(await core.savedThings(Recipe)) === 0) {
-        addTheTomatoSoup()
-        addTheRedLentilDal()
-        addThePancakes()
+  create(): PromiseLike<void> {
+    return core.steps(this, function* create() {
+      try {
+        if (core.itemCountOf((yield* core.waitFor(core.savedThings(Recipe)))) === 0) {
+          addTheTomatoSoup()
+          addTheRedLentilDal()
+          addThePancakes()
+        }
       }
-    }
-    catch (error) {
-      // The file can't be read just now:  the recipes list says so
-      return
-    }
-    this.chosen = core.getItemAt(await core.savedThings(Recipe), 0)
+      catch (error) {
+        // The file can't be read just now:  the recipes list says so
+        return
+      }
+      this.chosen = core.getItemAt((yield* core.waitFor(core.savedThings(Recipe))), 0)!
+    })
   }
 
   showMetric() {

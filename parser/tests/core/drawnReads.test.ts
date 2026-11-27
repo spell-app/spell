@@ -1,9 +1,9 @@
 import { parseHTML } from "linkedom"
-import { enableExternalSource, flush } from "solid-js"
+import { flush, createSignal, getObserver } from "solid-js"
 import { render } from "@solidjs/web"
 import { afterAll, beforeAll, describe, expect, test, vi } from "vite-plus/test"
 
-import { bridgeSolid } from "spell/util"
+import { useSolid } from "spell/util"
 import { core } from "spell/parser/core"
 import { registerTestComponentPack, runSpellFiles } from "spell/parser/spell/test"
 
@@ -47,7 +47,7 @@ beforeAll(() => {
   for (const name of ["window", "document", "Node", "Element", "HTMLElement", "Event", "CustomEvent"]) {
     vi.stubGlobal(name, page[name as keyof typeof page])
   }
-  bridgeSolid({ enableExternalSource, flush })
+  useSolid({ createSignal, getObserver, flush })
 })
 
 afterAll(() => void vi.unstubAllGlobals())
@@ -66,7 +66,7 @@ async function drawn(drawing: string): Promise<{ text: string; isLooping: boolea
     ])
   })
   core.resetRuntime()
-  const contents = `${SERVER}\na "kids screen" is a view\n\tits "big count" is the number of owners where its big is yes\n\tto draw it\n${drawing}\n\nset screen to a new kids screen\n`
+  const contents = `${SERVER}\na "kids screen" is a view\n\tits "big count" is the number of owners where its big is yes, filtered here\n\tto draw it\n${drawing}\n\nset screen to a new kids screen\n`
   const { screen } = runSpellFiles([{ path: "/T.spell", contents }], { registered: true })("screen")
   // the loop asks again and again, never waiting for a timer:  stopped here by an answer that never comes, so the
   // test fails, not hangs (one that fails is asked again too)

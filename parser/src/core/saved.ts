@@ -11,7 +11,7 @@
  * - `spell/places` is loaded the first time a program names one, by a dynamic `import()`:
  *   that folder knows nothing of `core`, so the chunk is one for every runtime copy on a page, and a program with no
  *   place never loads it.  `places.ts`, which does know `core`, is in the runtime itself.
- * - What drives the things is the read's own `changes` cell:  a memo reading `core.savedThings()` follows it, so a new
+ * - What drives the things is the read's own `changes` tracker:  a memo reading `core.savedThings()` follows it, so a new
  *   answer, a write or a heal runs the memo again.  `PlaceThings.thingsFrom()` runs inside that, never by itself (J).
  * - It NEVER reads ahead:  a page reads only what it draws, as it draws it.  Lists asked for in the same moment still go
  *   in one request where the place can take several (`PlaceBatch`).
@@ -39,7 +39,6 @@
  * - Loads Solid, as `waiting.ts` does:  NEVER imported by `core/model`.
  * - Part of `core`:  imported by `spell/parser/core`'s barrel for its side effect.
  */
-import h from "@solidjs/h"
 import { createComponent, insert, type JSX } from "@solidjs/web"
 import {
   Errored,
@@ -58,16 +57,27 @@ import { rateLimitLeft, rateLimitResetAt, retryAfter } from "spell/util/retrying
 import { snakeCase } from "spell/util"
 import { whenIdle } from "spell/util/timing"
 
-import { Cell, getProp, isOnlyShowing, schemaOf, untrackCells } from "spell/util/reactive"
+import { Tracker, getProp, isOnlyShowing, schemaOf, untrackReads } from "spell/util/reactive"
 import { MOST_AT_ONCE, drawnInWindow, rowAt, type MorePages } from "spell/element/drawnWindow"
 import type * as PlacesFolder from "spell/places"
 import type { Places } from "spell/places/Places"
 import type { PlaceResult } from "spell/places/PlaceResult"
 import { personOnThisPage } from "spell/places/people"
-import type { ListQuery, PersonHere, Place as PlaceBehind, PlaceRow } from "spell/places/places.types"
+import {
+  ANY_FIELD,
+  type ListAnswer,
+  type ListQuery,
+  type PersonHere,
+  type Place as PlaceBehind,
+  type PlaceRow,
+  type SortField
+} from "spell/places/places.types"
 import type { PlaceRowsChange } from "spell/places/PendingChanges"
+import type { PlaceSaved } from "spell/places/Places"
 
-import { compareSortKeys } from "./collection-other"
+// its live values guarded:  a write one makes to what it read never runs it again
+import { h } from "spell/parser/core/liveValues"
+import { SORT_WAYS, compareSortKeys, declaredFieldNamed, isPageSort, type PageSort } from "./collection-other"
 import { core, declaredClasses, declaredClassNamed, isWhileReading, whileReading } from "./core"
 import { defineCoreModule } from "./core.types"
 import { SPELL_WINDOW, nameTableColumns } from "./ui"
@@ -127,8 +137,8 @@ export type ReadRiders = {
   waitingSay?: () => unknown
   /** `if there are none:`:  what shows when there's an answer, and nothing in it. */
   none?: () => Drawing
-  /** `if that fails:`:  what shows when it can't be read. */
-  failed?: () => Drawing
+  /** `if that fails:`:  what shows when it can't be read;  `the error` in it, the failure's words. */
+  failed?: (error: string) => Drawing
   /** `if that fails say "..."`:  the message that shows, Try again kept. */
   failedSay?: () => unknown
   /** `show them in:`:  the element the items go in, the loader and messages staying outside it. */
@@ -166,6 +176,18 @@ type LinkedList = {
   found: readonly unknown[]
   /** The list itself. */
   list: List
+}
+
+/**
+ * What compiled code names a sort a list has a name for, from a page sort's words:  `completion`;  `created at` =>
+ * `createdAt` (spell's `fieldNamed()`).
+ */
+function nameOfSort(words: string): string {
+  const [first = "", ...rest] = words
+    .trim()
+    .toLowerCase()
+    .split(/[\s_-]+/)
+  return first + rest.map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join("")
 }
 
 /** What a link's read asks for:  the one row at this address. */
@@ -310,6 +332,7 @@ class ProgramPlaces {
     this.places = new folder.Places({ ...(keepPendingAs !== undefined && { keepPendingAs }) })
     this.things = new PlaceThings({ places: this.places, classNamed: (name) => this.classNamed(name) })
     this.places.onRows((change) => this.rowsChanged(change))
+    this.places.onSaved((saved) => this.savedHere(saved))
     let restoredSignIn = false
     for (const [name, { details }] of this.declared) {
       // a file a person picks shows its line as the program starts:  "Open a file", "Reopen" (epic `editor` P41)
@@ -551,7 +574,7 @@ class ProgramPlaces {
     if (copy) return copy
     copy = new this.folder!.DeviceCopy({
       scope: `${this.programName}:${name}`,
-      ...(typeof keptOnDevice === "number" && { mostBytes: keptOnDevice }),
+      ...(typeof keptOnDevice === "number" && { maxSize: keptOnDevice }),
       freshFor: () => (checkedAt ? msUntil(checkedAt) : (checkedEvery ?? 0) * 1000),
       // a key's, or a data folder's (whose lists are whoever's signed in's):  each person's apart
       ...((keyNamed !== undefined || details.kind === DATA_FOLDER_KIND) && { person: () => this.personNow.id })
@@ -564,7 +587,7 @@ class ProgramPlaces {
   /** Who's at this page's name and id, which change when they sign in. */
   private personNow = personOnThisPage((number) => core.message("guest-person", { number }))
   /** What reads `person` follows. */
-  private readonly personChanged = new Cell()
+  private readonly personChanged = new Tracker()
 
   /** Who's at this page:  the same object as long as the program runs, so what read their name reads it again when they sign in. */
   readonly person: PersonHere = this.followedPerson()
@@ -574,7 +597,7 @@ class ProgramPlaces {
     const followed = (read: () => string) => ({
       enumerable: true,
       get: () => {
-        this.personChanged.read()
+        this.personChanged.track()
         return read()
       }
     })
@@ -644,7 +667,7 @@ class ProgramPlaces {
       if (person.page) this.knownPeople.set(person.page, known)
       return known
     })
-    untrackCells(() => {
+    untrackReads(() => {
       whileReading(() => {
         this.peopleList!.items = items
       })
@@ -665,7 +688,7 @@ class ProgramPlaces {
    */
   private readonly linksFound = new Map<string, Thing | null>()
   /** What a link follows:  changed when what links found was forgotten, or a link's read said something new. */
-  private readonly linksChanged = new Cell()
+  private readonly linksChanged = new Tracker()
   /**
    * The things a read brought since someone else signed in:  only these answer a link with no read of its own.
    * - `undefined`:  nobody else has, so every thing a read made does.
@@ -676,7 +699,7 @@ class ProgramPlaces {
 
   /** The thing at `address`, if it's known already:  `null` if the place holds nothing there, `undefined` if nobody knows yet. */
   linkKnown(Class: SavedClass, address: string): Thing | null | undefined {
-    this.linksChanged.read()
+    this.linksChanged.track()
     const found = this.linksFound.get(`${Class.name}\n${address}`)
     if (found !== undefined) return found
     const known = this.things?.thingKnownAs(Class.name, address) as Thing | undefined
@@ -741,7 +764,7 @@ class ProgramPlaces {
    *   so `the user whose id is ...` reads it whole, and a failure says so rather than showing the row.
    */
   private readById(Class: SavedClass, address: string, whole: SavedRead | undefined): Thing | null | undefined {
-    this.linksChanged.read()
+    this.linksChanged.track()
     const found = this.linksFound.get(`${Class.name}\n${address}`)
     if (found !== undefined) return found
     const known = this.things?.thingKnownAs(Class.name, address) as Thing | undefined
@@ -762,7 +785,7 @@ class ProgramPlaces {
     const kept = lists.get(field)
     if (kept?.addresses === said && kept.found.every((thing, at) => thing === found[at])) return kept.list
     const list = core.newScratch(List) as List
-    untrackCells(() => {
+    untrackReads(() => {
       whileReading(() => {
         list.items = found.filter(Boolean)
       })
@@ -848,6 +871,60 @@ class ProgramPlaces {
     if (!this.folder!.canDoAll(canSelect, selection)) return undefined
     this.heedFieldsLeftOut(Class, select, behind)
     return selection
+  }
+
+  /**
+   * How a read of `Class` sorted by `sort`, a sort a page holds, is sorted (`core.savedThingsSortedBy()`):
+   * - `asked`:  what its place is asked for:  a sort its list has a name for by that name (`completion`), else the
+   *   field `sort.by` names (`created at` => `createdAt`);  `undefined` when it names neither
+   * - `field`:  the field it's in order of, for sorting here:  a named sort's own (`endTime`), else that field
+   * - `takes`:  the place sorts it itself, that way round
+   * - Call after `load()`.
+   */
+  sortOf(Class: SavedClass, sort: PageSort): { asked?: SortField; field?: string; takes: boolean } {
+    const { collection, behind } = this.placeFor(Class)
+    const name = nameOfSort(sort.by)
+    const named = behind.sortFieldsOf?.(collection, [{ field: name }])[0]?.field
+    const isNamed = named !== undefined && named !== name
+    const field = isNamed ? named : declaredFieldNamed(Class, sort.by)
+    const askedField = isNamed ? name : field
+    if (askedField === undefined) return { takes: false }
+    const asked: SortField = { field: askedField, ...(sort.descending && { descending: true }) }
+    return { asked, field, takes: this.takesSort(behind, collection, asked) }
+  }
+
+  /**
+   * The way round a new sort by `by` starts, for a read of `Class` (`core.nextSort()`):  the only way its place sorts
+   * it, `true` newest first;  `undefined` when it sorts it both ways round, or neither.
+   * - A sort its list has a name for runs newest first only.
+   */
+  firstWayOf(Class: SavedClass, by: string): boolean | undefined {
+    if (!this.places) return undefined
+    const ways = [false, true].filter((descending) => {
+      const { takes } = this.sortOf(Class, { by, descending })
+      return takes
+    })
+    return ways.length === 1 ? ways[0] : undefined
+  }
+
+  /**
+   * Does `Class`'s place sort a read of it by all of `sort` itself, so its pages come in that order
+   * (`SavedRead.firstPage()`)?
+   * - Call after `load()`.
+   */
+  sortsItself(Class: SavedClass, sort: readonly SortField[]): boolean {
+    const { collection, behind } = this.placeFor(Class)
+    if (behind.takes) return !!behind.takes(collection, { sort: [...sort] }).sort
+    return this.folder!.canDoAll(
+      behind.describe().sort,
+      sort.map(({ field }) => field)
+    )
+  }
+
+  /** Does `behind` sort `collection` by `asked` itself:  its list's own say (`Place.takes()`), else what it describes. */
+  private takesSort(behind: PlaceBehind, collection: string, asked: SortField): boolean {
+    if (behind.takes) return !!behind.takes(collection, { sort: [asked] }).sort
+    return this.folder!.canDoAll(behind.describe().sort, [asked.field])
   }
 
   /** The classes something read a left-out field of:  read whole from now on. */
@@ -972,8 +1049,8 @@ class ProgramPlaces {
     for (const read of this.reads.values()) if (read.Class === Class) void read.askWhole()
   }
 
-  /** Each thing `result` holds, made or changed in place:  `quietly`, see `PlaceThings.thingsFrom()`. */
-  thingsOf(result: PlaceResult, options?: { quietly?: boolean }): Thing[] {
+  /** Each thing `result` holds, made or changed in place:  `quietly` and `reader`, see `PlaceThings.thingsFrom()`. */
+  thingsOf(result: PlaceResult, options?: { quietly?: boolean; reader?: object }): Thing[] {
     const things = this.things!.thingsFrom(result, options) as Thing[]
     for (const thing of things) this.thingsReadSincePersonChanged?.add(thing)
     return things
@@ -986,6 +1063,11 @@ class ProgramPlaces {
   noteUnclearNumbers(Class: SavedClass, { unclearNumbers }: PlaceResult): void {
     if (unclearNumbers && this.detailsOf(Class).numbersLike === undefined)
       readNumbersAs(Class, { unclear: unclearNumbers })
+  }
+
+  /** `reader` reads none of what it read any more:  a place that pushes stops being followed for it (`PlaceThings.letGoOf()`). */
+  letGoOf(reader: object): void {
+    this.things?.letGoOf(reader)
   }
 
   /** Someone else added or removed `thing`, as a read found out by asking again. */
@@ -1057,6 +1139,11 @@ class ProgramPlaces {
   /** Rows changed under what's showing:  every read of that type looks again. */
   private rowsChanged(change: PlaceRowsChange): void {
     for (const read of this.reads.values()) read.rowsChanged(change)
+  }
+
+  /** A save of this page's was confirmed:  each read of that place it works out itself, on screen, asks again once (Q5). */
+  private savedHere({ placeName }: PlaceSaved): void {
+    for (const read of this.reads.values()) read.afterSave(placeName)
   }
 
   /** `thing` left its place:  every read of its type lets it go. */
@@ -1135,16 +1222,47 @@ function savedInOf(Class: SavedClass): SavedIn {
   return savedIn
 }
 
+/** What `core.savedThings()` reads until:  the first `first` things that pass `where`. */
+export type ReadUntil<T> = {
+  /** How many it wants. */
+  first: number
+  /** The test each must pass:  a `where`'s, which may wait (a promise of its answer). */
+  where: (thing: T, position: number, list: List) => unknown
+}
+
+/** One page of a `SavedRead`'s, after its first:  its things, its rows (for the ceiling), and where the next is. */
+type ReadPage = {
+  /** Its rows, as things. */
+  things: Thing[]
+  /** Its rows. */
+  rows: readonly unknown[]
+  /** Where the next page is.  Left out:  this is the last. */
+  nextPage?: string
+}
+
+/**
+ * `query`, without a search for no text:  every row holds no text (`ListQuery.search`).
+ * - Not a search of all of each thing (`ANY_FIELD`), which finds nothing then (`PlaceQuery.answer()`).
+ */
+function withoutEmptySearch(query: ListQuery): ListQuery {
+  const { search } = query
+  if (!search) return query
+  const kept = Object.entries(search).filter(([field, text]) => field === ANY_FIELD || `${text ?? ""}`.trim() !== "")
+  if (kept.length === Object.keys(search).length) return query
+  const { search: _search, ...rest } = query
+  return kept.length ? { ...rest, search: Object.fromEntries(kept) } : rest
+}
+
 /****************
  * ### `SavedRead`
  * One type and query read from its place, for however many computations read it.
  * - Its things are ONE scratch list, the same object for its whole life:  so what draws it keeps what it drew.
- * - `changes` is the cell a computation follows.
+ * - `changes` is the tracker a computation follows.
  * - Goes through `PlaceResult`, so `PlaceReads` shares its requests, and `PlaceQuery` does what the place can't.
  ****************/
 class SavedRead {
   /** What its computations follow. */
-  readonly changes = new Cell()
+  readonly changes = new Tracker()
   /** Its things. */
   readonly list = core.newScratch(List) as List
   /** The read itself. */
@@ -1159,6 +1277,8 @@ class SavedRead {
   private readsPagesWhenDrawn = false
   /** The page it's reading now. */
   private readingPage: Promise<void> | undefined
+  /** Its pages after the first, one each time it asks for the next:  `withOtherPages()`. */
+  private pages: AsyncGenerator<ReadPage, void> | undefined
   /** What's holding it. */
   private holders = 0
   /** Stops asking what changed. */
@@ -1170,8 +1290,8 @@ class SavedRead {
    * - NOT `isIdle`, which the next reader clears:  a read given up on, then asked again, isn't the first one's answer.
    */
   private timesLeft = 0
-  /** It's asking again for what it left out:  what that brings is nobody's change. */
-  private isAskingWhole = false
+  /** What it's asking brings nobody's change:  it's asking again for what it left out, or after this page's own save. */
+  private isQuiet = false
 
   constructor(
     private readonly program: ProgramPlaces,
@@ -1222,10 +1342,15 @@ class SavedRead {
       }))
   }
 
-  /** The next page's things join the list.  - throws what the read threw */
+  /**
+   * The next page's things join the list, each once:  a thing already in it (announced, then on that page) stays where it is
+   * (epic `data` I152).  - throws what the read threw
+   */
   private async readPage(): Promise<void> {
     const things = await this.pagesAfter(this.pagesRead + 1)
-    this.fill(this.inOrder([...(this.list.items as Thing[]), ...things]))
+    const held = this.list.items as Thing[]
+    const known = new Set(held)
+    this.fill(this.inOrder([...held, ...things.filter((thing) => !known.has(thing))]))
   }
 
   /** Is a read of it under way, or has it its answer, with someone holding it? */
@@ -1263,8 +1388,22 @@ class SavedRead {
       return
     }
     this.holders++
-    onCleanup(() => this.letGo())
+    this.drawnBy++
+    onCleanup(() => {
+      this.drawnBy--
+      this.letGo()
+    })
   }
+
+  /**
+   * What reads it, for following its place (`PlaceThings.thingsFrom()`'s `reader`):  itself while a computation holds it,
+   * so it stops following once none does (epic `data` I150);  else nothing, as an action's things go on hearing changes.
+   */
+  private get reader(): object | undefined {
+    return this.drawnBy > 0 ? this : undefined
+  }
+  /** How many computations hold it:  `hold()` inside one. */
+  private drawnBy = 0
 
   /**
    * Read it now, as the program starts, and hold it for as long as it runs:  a collection read on startup
@@ -1283,13 +1422,13 @@ class SavedRead {
     this.stopPolling?.()
     this.result = undefined
     this.answered = undefined
-    this.isAskingWhole = true
+    this.isQuiet = true
     try {
       await this.answer()
     } catch (ignored) {
       // what's showing stays, and the next read says what's wrong
     } finally {
-      this.isAskingWhole = false
+      this.isQuiet = false
       old?.leave()
     }
   }
@@ -1308,6 +1447,8 @@ class SavedRead {
     this.isIdle = true
     this.timesLeft++
     this.stopPolling?.()
+    this.stopPages()
+    this.program.letGoOf(this)
     this.result?.leave()
     this.answered = undefined
   }
@@ -1321,22 +1462,82 @@ class SavedRead {
   }
 
   /**
+   * How many the whole query matches, as the place counted it, once it's answered:  `undefined` when it didn't say,
+   * or left part of the query to the engine.
+   * - It may be an estimate:  `totalIsEstimate`, and `lastPage` says where to count exactly.
+   */
+  get total(): number | undefined {
+    return this.result?.total
+  }
+
+  /** `total` is an estimate, from a count of pages:  `ListAnswer.totalIsEstimate`. */
+  get totalIsEstimate(): boolean {
+    return !!this.result?.totalIsEstimate
+  }
+
+  /** Where the last page is, beside an estimate:  `ListAnswer.lastPage`. */
+  get lastPage(): ListAnswer["lastPage"] {
+    return this.result?.lastPage
+  }
+
+  /**
    * Its list, once it has its first page:  what only needs to draw it.
    * - The rest is read as it's drawn (`readNextPage()`), unless it has to be in order, here, first.
    * - throws what the read threw
    */
   async firstPage(): Promise<List> {
     this.isIdle = false
-    if (!this.answered && !this.query.sort?.length) this.readsPagesWhenDrawn = true
+    // a sort its place does itself comes a page at a time, in order:  only one it can't do reads every page first
+    if (!this.answered && this.query.sort?.length) await this.program.load()
+    if (!this.answered && this.comesInOrder()) this.readsPagesWhenDrawn = true
     await (this.answered ??= this.start())
     return this.list
+  }
+
+  /** Do its pages come in the order it asks for:  no sort, or one its place does itself?  - Call after `load()`. */
+  private comesInOrder(): boolean {
+    const { sort } = this.query
+    return !sort?.length || this.program.sortsItself(this.Class, sort)
+  }
+
+  /**
+   * The first `until.first` of its things that pass `until.where`, as a list of their own, once it has them:
+   * it reads page by page, checking each, and stops as soon as it has that many, or has no more pages.
+   * - In order first:  a sort it has to do here reads every page anyway (`firstPage()`).
+   * - throws what the read threw
+   */
+  async firstPassing({ first, where }: ReadUntil<unknown>): Promise<List> {
+    await this.firstPage()
+    // a `where` that waits (`its job's name is ...`) answers a promise:  each answer waited for, in turn, as
+    // `core.filterInTurn()` does, and no more asked once there are enough
+    const passing = async (): Promise<Thing[]> => {
+      const things = [...(this.list.items as Thing[])]
+      const found: Thing[] = []
+      for (let at = 0; at < things.length && found.length < first; at++) {
+        if (await where(things[at], at, this.list)) found.push(things[at]!)
+      }
+      return found
+    }
+    let found = await passing()
+    while (found.length < first && this.nextPage !== undefined && this.pages) {
+      await (this.readingPage ??= this.readPage().finally(() => {
+        this.readingPage = undefined
+      }))
+      found = await passing()
+    }
+    const list = core.newScratch(List) as List
+    whileReading(() => {
+      list.items = found
+    })
+    return list
   }
 
   /** Every page it hasn't read yet. */
   private async readTheRest(): Promise<void> {
     this.readsPagesWhenDrawn = false
     await this.readingPage
-    while (this.nextPage !== undefined) await this.readPage()
+    // stopped (it left):  the next reader reads again from the first page
+    while (this.nextPage !== undefined && this.pages) await this.readPage()
   }
 
   /**
@@ -1363,28 +1564,79 @@ class SavedRead {
   /**
    * `result`'s rows, and its later pages' up to `pages`:  `every recipe` means every one of them, unless the query says how many,
    * or what's reading it only draws it, and asks for the next when it's needed.
+   * - Its later pages come from ONE `pagesOf()` (`spell/places`), made again with each first page:  so the place's
+   *   pages are read in turn, the next only when it's asked for, and stopping it stops the page in flight (`leave()`).
+   * - Every page counts against the place's ceiling, the first too (epic `data` I11).
    */
   private async withOtherPages(result: PlaceResult, pages: number): Promise<Thing[]> {
     this.program.noteUnclearNumbers(this.Class, result)
-    const things = this.program.thingsOf(result, { quietly: this.isAskingWhole })
+    this.stopPages()
+    const folder = this.program.folderNow!
+    const { placeName, collection, place } = result
+    const ceiling = new folder.ReadCeiling({ placeName, collection, place }, "every page")
+    ceiling.count(result.contents ?? [])
+    const things = this.program.thingsOf(result, { quietly: this.isQuiet, reader: this.reader })
     this.nextPage = this.query.page?.size === undefined ? result.nextPage : undefined
     this.pagesRead = 1
+    if (this.nextPage !== undefined) {
+      this.pages = folder.pagesOf((at, signal) => this.pageAt(at!, signal), { after: this.nextPage, ceiling })
+    }
     things.push(...(await this.pagesAfter(pages)))
     return things
   }
 
-  /** The things on the pages after what it's read, up to `pages` in all. */
-  private async pagesAfter(pages: number): Promise<Thing[]> {
-    const things: Thing[] = []
-    while (this.nextPage !== undefined && this.pagesRead < pages) {
-      const more = this.program.newResult(this.Class, { ...this.query, page: { at: this.nextPage } })
+  /** The page of its read at `at`, as things.  - throws what the read threw, or `signal`'s reason */
+  private async pageAt(at: string, signal: AbortSignal): Promise<ReadPage> {
+    const more = this.program.newResult(this.Class, { ...this.query, page: { at } })
+    const leave = () => more.leave()
+    signal.addEventListener("abort", leave, { once: true })
+    try {
       await more.load()
-      things.push(...this.program.thingsOf(more, { quietly: this.isAskingWhole }))
-      this.nextPage = more.nextPage
-      this.pagesRead++
+      signal.throwIfAborted()
+      const { nextPage, contents: rows = [] } = more
+      return {
+        things: this.program.thingsOf(more, { quietly: this.isQuiet, reader: this.reader }),
+        rows,
+        ...(nextPage !== undefined && { nextPage })
+      }
+    } finally {
+      signal.removeEventListener("abort", leave)
       more.leave()
     }
+  }
+
+  /** The things on the pages after what it's read, up to `pages` in all:  each the next of its `pagesOf()`. */
+  private async pagesAfter(pages: number): Promise<Thing[]> {
+    const things: Thing[] = []
+    const reading = this.pages
+    while (reading && this.nextPage !== undefined && this.pagesRead < pages) {
+      let step: IteratorResult<ReadPage, void>
+      try {
+        step = await reading.next()
+      } catch (error) {
+        // stopped while it read (it left, or a newer first page started another walk):  nothing went wrong
+        if (reading !== this.pages) break
+        throw error
+      }
+      // a newer first page started another walk while this one waited:  what it read belongs to that one
+      if (reading !== this.pages) break
+      const { done, value } = step
+      if (done) {
+        this.nextPage = undefined
+        break
+      }
+      things.push(...value.things)
+      this.nextPage = value.nextPage
+      this.pagesRead++
+    }
     return things
+  }
+
+  /** Stop reading its pages:  the one in flight is aborted, and no more are asked.  NEVER throws. */
+  private stopPages(): void {
+    const { pages } = this
+    this.pages = undefined
+    pages?.return().catch(() => {})
   }
 
   /**
@@ -1404,7 +1656,7 @@ class SavedRead {
 
   /** The list is now `things`, and whoever follows it looks again. */
   private fill(things: Thing[]): void {
-    untrackCells(() => {
+    untrackReads(() => {
       whileReading(() => {
         this.list.items = things
       })
@@ -1416,11 +1668,32 @@ class SavedRead {
   }
 
   /**
+   * A save to `placeName`, from this page, was confirmed:  a list its place works out itself (a filter, a search or a sort it
+   * did, `isWorkedOut()`) asks again once, as only the place can say where the save moves it (epic `data` P51, Q5).
+   * - Only while something shows it:  one nobody holds reads again when it's next held, as any does (`start()`).
+   * - Saves in the same moment ask once.
+   * - What it brings is this page's own doing, never someone else's change.
+   */
+  afterSave(placeName: string): void {
+    if (this.isIdle || !this.isHeld || this.isRefreshingAfterSave || !this.result) return
+    const folder = this.program.folderNow
+    if (!folder?.isWorkedOut(this.result.handled) || this.program.placeFor(this.Class).name !== placeName) return
+    this.isRefreshingAfterSave = true
+    setTimeout(() => {
+      this.isRefreshingAfterSave = false
+      void this.refresh({ isOwnSave: true })
+    }, 0)
+  }
+  /** A save's asking again is on its way:  `afterSave()`. */
+  private isRefreshingAfterSave = false
+
+  /**
    * Ask again.
    * - What failed tries again;  what's showing stays until the answer.
+   * - `isOwnSave`:  asked because of this page's own save, so what came or went is nobody else's doing.
    * - NEVER throws.
    */
-  async refresh(): Promise<void> {
+  async refresh({ isOwnSave = false }: { isOwnSave?: boolean } = {}): Promise<void> {
     const { result } = this
     if (!result) {
       // the first read failed:  a new one
@@ -1428,17 +1701,20 @@ class SavedRead {
       this.changes.changed()
       return
     }
+    if (isOwnSave) this.isQuiet = true
     try {
       await (this.answered = result.reload().then(() => undefined))
       const before = new Set(this.list.items as Thing[])
       const pages = this.readsPagesWhenDrawn ? this.pagesRead : Infinity
       const things = this.inOrder(await this.withOtherPages(result, pages))
-      this.noteJoinedAndLeft(before, things)
+      if (!isOwnSave) this.noteJoinedAndLeft(before, things)
       this.fill(things)
     } catch (ignored) {
       // what's showing stays, on a read that had an answer;  with none, the next read says what's wrong
       if (!this.list.items.length) this.changes.changed()
       else this.answered = Promise.resolve()
+    } finally {
+      if (isOwnSave) this.isQuiet = false
     }
   }
 
@@ -1472,16 +1748,22 @@ class SavedRead {
   }
 
   /**
-   * Does `fields` belong in this read?  Only its filter says:  a filter it can't see goes on the list after it.
+   * Does `fields` belong in this read?  Its filter, its search and its ids say:  a filter it can't see goes on the list after it.
    * - A field a row doesn't name can't say no:  a thing known already stays, until a row says it no longer fits.
    * - A list under one thing (`ListQuery.under`, a post's comments) takes only what it was answered with:
    *   nothing says which thing a new one is under, so it joins none of them (epic `data` P30).
+   * - A list of chosen ids takes only those;  a search, only a row holding its text, as the place's own search finds it
+   *   (`rowsHolding()`), so someone else's change lands only where it belongs (epic `data` I151).
    */
-  private takes(fields: PlaceRow, { isKnown = false }: { isKnown?: boolean } = {}): boolean {
-    if (this.query.under !== undefined && !isKnown) return false
+  private takes(fields: PlaceRow, { id, isKnown = false }: { id?: unknown; isKnown?: boolean } = {}): boolean {
+    const { under, ids, search, filter = {} } = this.query
+    if (under !== undefined && !isKnown) return false
+    if (ids && !ids.includes(String(id as string | number))) return false
+    const folder = this.program.folderNow
+    if (search && !isKnown && folder && !folder.rowsHolding([fields], search).length) return false
     // as the place's own filter does:  a sheet's "true" is yes, its empty cell no (`holdsFilterValue()`)
-    const holds = this.program.folderNow?.holdsFilterValue ?? ((held: unknown, value: unknown) => held === value)
-    return Object.entries(this.query.filter ?? {}).every(
+    const holds = folder?.holdsFilterValue ?? ((held: unknown, value: unknown) => held === value)
+    return Object.entries(filter).every(
       ([field, value]) => holds(fields[field], value) || (isKnown && !(field in fields))
     )
   }
@@ -1495,7 +1777,7 @@ class SavedRead {
     for (const row of rows) {
       if (row[idField] === undefined) continue
       const isKnown = kept.some((thing) => thing.id === row[idField])
-      if (!this.takes(row, { isKnown })) {
+      if (!this.takes(row, { id: row[idField], isKnown })) {
         const thing = kept.find((each) => each.id === row[idField])
         if (thing) left.add(thing)
         continue
@@ -1516,7 +1798,7 @@ class SavedRead {
   thingAdded(thing: Thing): void {
     if (!(thing instanceof this.Class) || this.list.items.includes(thing)) return
     const fields = thing as unknown as PlaceRow
-    if (this.takes(fields)) this.fill(this.inOrder([...(this.list.items as Thing[]), thing]))
+    if (this.takes(fields, { id: thing.id })) this.fill(this.inOrder([...(this.list.items as Thing[]), thing]))
   }
 
   /** `things`, in the order the query asks for. */
@@ -1558,21 +1840,109 @@ export const savedMethods = defineCoreModule({
    * - `query`:  what's handed to the place, which does what it says it can;  the engine the rest, up to its ceiling.
    * - `how`:  `"looks through"`, when a `where` goes through all of it here:  so it stops at the place's ceiling.
    *   `"as drawn"`, when all that's done with it is draw it:  so its later pages wait until they're near the view.
+   * - `until`:  only the first that pass its `where`, read page by page until there are that many, or no more pages:
+   *   `the first 8 jobs where it is long`, a `where` checked here (`EveryThing.savedAST()`).  A list of those alone.
+   * - A search for no text is no search:  `its name includes the search` with the box empty is every one.
+   *   Not a search of all of each thing (`ANY_FIELD`), which finds nothing then (`PlaceQuery`).
    * - throws what the read threw:  a `PlaceError`, for a read a place refused or couldn't answer
    */
   async savedThings<Class extends new () => unknown>(
     Class: Class,
     query: ListQuery = {},
-    how?: "looks through" | "as drawn"
+    how?: "looks through" | "as drawn",
+    until?: ReadUntil<InstanceType<Class>>
   ): Promise<List<InstanceType<Class>>> {
     const program = programPlaces()
-    const read = program.readOf(Class as unknown as SavedClass, query)
-    read.changes.read()
-    const answering = how === "as drawn" ? read.firstPage() : read.answer()
+    const read = program.readOf(Class as unknown as SavedClass, withoutEmptySearch(query))
+    read.changes.track()
+    const answering = until
+      ? read.firstPassing(until as ReadUntil<unknown>)
+      : how === "as drawn"
+        ? read.firstPage()
+        : read.answer()
     read.hold(answering)
     const list = await answering
     if (how === "looks through") read.checkCeiling()
     return list as unknown as List<InstanceType<Class>>
+  },
+
+  /**
+   * The things of `Class`, read from their place, in order of `sort`, a sort a page holds:  what
+   * `the first 50 measurements sorted by the order` compiles to (`core.savedThingsSortedBy(this.order, Measurement, ...)`).
+   * - A sort its place does, that way round, goes to it:  a sort its list has a name for by that name (`?order_by=recency`),
+   *   else by the field `sort.by` names.
+   * - One it can't do is done here, over what was read:  the first 50 of a read of the first 50 are sorted, no more
+   *   are read.  A named sort is sorted by its own field (`by end time`).
+   * - Followed as any read is;  a new sort is a new read, asked again (the getter's waited value follows `sort`).
+   * - SIDE EFFECT:  `sort` remembers how a new one starts for these things (`SORT_WAYS`):  the way the place can.
+   * - `query`, `how`, `until`:  `core.savedThings()`'s.
+   * - throws what the read threw
+   */
+  async savedThingsSortedBy<Class extends new () => unknown>(
+    sort: PageSort | undefined,
+    Class: Class,
+    query: ListQuery = {},
+    how?: "looks through" | "as drawn",
+    until?: ReadUntil<InstanceType<Class>>
+  ): Promise<List<InstanceType<Class>>> {
+    if (!isPageSort(sort)) return savedMethods.savedThings(Class, query, how, until)
+    const program = programPlaces()
+    await program.load()
+    const saved = Class as unknown as SavedClass
+    if (!SORT_WAYS.has(sort)) SORT_WAYS.set(sort, (by) => program.firstWayOf(saved, by))
+    const { asked, field, takes } = program.sortOf(saved, sort)
+    if (asked && takes) return savedMethods.savedThings(Class, { ...query, sort: [asked] }, how, until)
+    const list = await savedMethods.savedThings(Class, query, how, until)
+    return core.sortedByValue(list, sort, field)
+  },
+
+  /**
+   * How many things of `Class` match `query`:  what `the number of jobs where its status is "open"` compiles to, when
+   * all of its `where` goes to the place (`NumberOfThingsWhere`).
+   * - One row asked for, and the place's own count of them all read off its answer (`ListAnswer.total`).
+   * - A place that counts only roughly, by its pages:  its last page read, and its rows added to those before it
+   *   (`ListAnswer.lastPage`).
+   * - `roughly`, `the number of jobs, roughly`:  its estimate taken at its word, pages × page size, shown as it is.
+   * - A paged list that doesn't count them, or whose last page can't be asked for straight, or comes back empty:  NOT
+   *   every page read.  One page at its own size is, and counted when it's the whole list;  else `undefined`, no
+   *   value, so a tile shows its "—".  Say `, roughly` for its estimate, where it has one.
+   * - A list that doesn't page (a file, a list kept whole):  every one read, and counted here, as before.
+   * - Followed as any read is:  it's asked again as often as the place's line says.
+   * - throws what the read threw
+   */
+  async savedCount<Class extends new () => unknown>(
+    Class: Class,
+    query: ListQuery = {},
+    { roughly = false }: { roughly?: boolean } = {}
+  ): Promise<number | undefined> {
+    const program = programPlaces()
+    const read = program.readOf(Class as unknown as SavedClass, { ...withoutEmptySearch(query), page: { size: 1 } })
+    read.changes.track()
+    const answering = read.firstPage()
+    read.hold(answering)
+    await answering
+    const { total, totalIsEstimate, lastPage } = read
+    if (total !== undefined && (!totalIsEstimate || roughly)) return total
+    if (lastPage) {
+      const { at, size, rowsBefore } = lastPage
+      const last = program.readOf(Class as unknown as SavedClass, { ...withoutEmptySearch(query), page: { at, size } })
+      last.changes.track()
+      const reading = last.firstPage()
+      last.hold(reading)
+      const rows = core.itemCountOf(await reading)
+      if (rows > 0) return rowsBefore + rows
+    }
+    // a list that doesn't page is one read whole anyway
+    if ((program.placeFor(Class as unknown as SavedClass).behind.describe().page ?? "none") === "none") {
+      return core.itemCountOf(await savedMethods.savedThings(Class, query))
+    }
+    // paged, and not counted:  one page at its own size, counted only if it's all of them
+    const first = program.readOf(Class as unknown as SavedClass, withoutEmptySearch(query))
+    first.changes.track()
+    const page = first.firstPage()
+    first.hold(page)
+    const rows = await page
+    return first.hasMorePages ? undefined : core.itemCountOf(rows)
   },
 
   /** The thing at `place` in `Class`'s place's order, counting from 1, `-1` the last:  what `the first recipe` compiles to, for a saved type. */
@@ -1656,7 +2026,7 @@ export const savedMethods = defineCoreModule({
       if (!said.length) return held
       const known = said.map((address) => program.linkKnown(saved, address))
       if (known.every((one) => one !== undefined)) {
-        return untrackCells(() => program.linkedList(owner, name, said, known))
+        return untrackReads(() => program.linkedList(owner, name, said, known))
       }
       for (const address of said) program.holdLink(saved, address)
       return core.waitedValue(owner, name, async () => {
@@ -1964,9 +2334,9 @@ export const savedMethods = defineCoreModule({
     const current = read.constructor.name === ASYNC_FUNCTION ? (createDeferred(read as never) as typeof read) : read
     ////// A table's header asking its place for another order:  shown until the read itself changes
     let sorted: { base: unknown; list: object } | undefined
-    const sortChanged = new Cell()
+    const sortChanged = new Tracker()
     const listShown = () => {
-      sortChanged.read()
+      sortChanged.track()
       const base = current()
       const now = sorted
       return now && now.base === base ? now.list : base
@@ -2020,6 +2390,9 @@ export const savedMethods = defineCoreModule({
         row.remove()
         keepHeaderRow(row, around!, items)
         around!.addEventListener(TABLE_SORTING, (event) => {
+          // a table showing a sort a page holds (`sort="the order"`):  the page's sort is set (`listenForTableSorts()`),
+          // and the read sorted by it asks again
+          if (isPageSort((around as { sort?: unknown }).sort)) return
           const { key, direction } = (event as CustomEvent<TableSorting>).detail
           const base = current() as object
           MORE_PAGES.get(base)
@@ -2055,7 +2428,9 @@ export const savedMethods = defineCoreModule({
     const whole = createComponent(Errored, {
       // Solid hands the error as an accessor:  read as it was, it said "function () { [native code] }"
       fallback: (error: () => unknown) =>
-        riders.failed ? riders.failed() : listFailed(error(), riders.failedSay ? `${riders.failedSay()}` : undefined),
+        riders.failed
+          ? riders.failed(whyOf(error()))
+          : listFailed(error(), riders.failedSay ? `${riders.failedSay()}` : undefined),
       get children() {
         return body()
       }
@@ -2157,7 +2532,11 @@ function keepHeaderRow(row: Element, table: Element, items: () => readonly unkno
   )
 }
 
-/** A header row like `row`, a heading cell for each of `named`, the cells of a first row that name their column. */
+/**
+ * A header row like `row`, a heading cell for each of `named`, the cells of a first row that name their column.
+ * - Each carries what its cell says of its column, in whatever language it's drawn in:  the sort its head asks for
+ *   (`<cell "Name" sort="name">`), how many columns it covers, how it's aligned -- every attribute but its name and id.
+ */
 function headerRowOf(row: Element, named: Element[]): Element {
   const header = row.cloneNode(false) as Element
   header.setAttribute("header", "")
@@ -2165,9 +2544,10 @@ function headerRowOf(row: Element, named: Element[]): Element {
   for (const cell of named) {
     const title = document.createElement(cell.localName)
     title.textContent = cell.getAttribute(COLUMN_NAME)
+    for (const { name, value } of [...cell.attributes]) {
+      if (name !== COLUMN_NAME && name !== "id") title.setAttribute(name, value)
+    }
     title.setAttribute(COLUMN_KEY, cell.getAttribute(COLUMN_NAME)!)
-    const align = cell.getAttribute("align")
-    if (align) title.setAttribute("align", align)
     header.append(title)
   }
   return header
@@ -2194,15 +2574,15 @@ function drawnInPages<Item>({
   more: () => MorePages | undefined
   atOnce: number
 }): { list: JSX.Element; pager: JSX.Element } {
-  const pageChanged = new Cell()
+  const pageChanged = new Tracker()
   let page = 0
   let size = atOnce
   const pageNow = () => {
-    pageChanged.read()
+    pageChanged.track()
     return page
   }
   const sizeNow = () => {
-    pageChanged.read()
+    pageChanged.track()
     return size
   }
   const goTo = (to: number) => {

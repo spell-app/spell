@@ -5,6 +5,7 @@ import { render } from "@solidjs/web"
 
 import type { P } from "spell/parser/parser"
 import { ElementFixture } from "spell/test-helpers/ElementFixture"
+import { SolidDiagnostics } from "spell/test-helpers/SolidDiagnostics"
 import type { FromRunnerMessage, SpellCompiled, ToRunnerMessage } from "spell/app/app/runner/runner.types"
 import { uiReady } from "spell/app/app/solid/loadUI"
 import { SpellAppRunner, type SpellAppControls, type SpellAppSource } from "spell/app/app/runner/SpellAppRunner"
@@ -727,6 +728,20 @@ card.turnOver()
     await waitFor(() => moved()?.getAttribute("pile") === "DiscardPile#discard-pile")
   })
 
+  test("a `Solitaire` move re-runs no more than it did:  the stock's card onto the discards, about 110 computations", async () => {
+    const host = await mount(await solitaireSource())
+    await waitFor(() => dealtAndPlayed(host), 10_000)
+    await ElementFixture.settle(host)
+    const discards = () => host.querySelector("test-project-discard-pile")!.children.length
+    const card = host.querySelector("test-project-stock-pile")!.lastElementChild as HTMLElement
+    // measured 109 to 110 (2026-11-26, Solid 2.0.4):  a change that makes every move re-run more fails here
+    await SolidDiagnostics.expectRerunBudget(async () => {
+      card.shadowRoot!.querySelector<HTMLElement>("[part=back]")!.click()
+      await waitFor(() => discards() > 1)
+      await ElementFixture.settle(host)
+    }, MOVE_RERUNS)
+  })
+
   describe("a card dragged in Solitaire, and in Solitario, sends the page its drag events (epic `language` I171)", () => {
     /** Drag `card` over `target` with the pointer, as a mouse does, and let go there. */
     async function dragTo(card: HTMLElement, target: HTMLElement) {
@@ -981,6 +996,26 @@ card.turnOver()
     // nothing in it says `start`, so nothing's changed how it starts:  carried over, and not dealt again
     await waitFor(() => consoleText().includes("Kept solitaire"))
     await waitFor(() => discards().children.length === 2)
+  })
+
+  test("`Solitaire` deals whole:  every frame shows the columns empty, or the card dealt before the deal's first wait, or fully dealt (epic `solid-2-final` P27)", async () => {
+    const host = await mount(await solitaireSource())
+    const dealt = () =>
+      [...host.querySelectorAll("test-project-column")].reduce((count, column) => count + column.children.length, 0)
+    // what each frame showed, while it deals
+    const frames = new Set<number>()
+    let watching = true
+    const watch = () => {
+      frames.add(dealt())
+      if (watching) requestAnimationFrame(watch)
+    }
+    requestAnimationFrame(watch)
+    await waitFor(() => dealtAndPlayed(host), 10_000)
+    watching = false
+    // the deal's first card is dealt before its first wait (its cards are in the stock already, so there's nothing to
+    // gather):  that shows at once, as what an action changes before its first wait does;  the rest lands whole
+    expect([...frames].filter((count) => count !== 0 && count !== 1 && count !== 28)).toEqual([])
+    expect(frames.has(28)).toBe(true)
   })
 
   test("an edit with its app on the page runs nothing again:  its tests, its app's start, a print (epic `editor`)", async () => {
@@ -1560,6 +1595,9 @@ function dealtAndPlayed(host: HTMLElement): boolean {
     host.querySelector("test-project-discard-pile")?.children.length === 1
   )
 }
+
+/** The most computations one `Solitaire` move may re-run:  the 110 measured, and two for a slow frame's extra one. */
+const MOVE_RERUNS = 112
 
 /** What an empty foundation shows, in Solitaire's compiled javascript, and an edit of it. */
 const PLACEHOLDER = '"prop:suit": () => this.suit, part: "placeholder" })'

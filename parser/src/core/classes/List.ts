@@ -4,12 +4,16 @@
 import { range } from "lodash-es"
 
 import {
-  Cell,
-  isTrackingCells,
+  Tracker,
+  isTracking,
   ITEMS_KEY,
   Observable,
+  peekProp,
   peekState,
+  untrackReads,
   isLastToConstruct,
+  refusesPropWrite,
+  refusesStateWrite,
   runsCreate,
   typedJSON,
   type PropInfo
@@ -31,7 +35,7 @@ import { ID_PROP } from "./ids"
  * - Backed by reactive `items` state rather than a raw JS array,
  *   so mutations (`add`, `setItem`, ...) trigger re-renders of anything observing this `List`.
  * - Copy on write:  each mutation sets `items` to a NEW array --
- *   a spell cell notifies on a new value, never on a change made in place.
+ *   a tracker notifies on a new value, never on a change made in place.
  * - Delegates JS collection duck-typing (`itemCount`, `getKeys`, `getItem`, ...)
  *   to `core`'s generic collection methods -- see `CollectionLike` in `collection-core.ts`.
  * - Has its own list methods for hand-written TypeScript, e.g. `pile.filter(...)`, `pile.lastItem`:
@@ -154,6 +158,8 @@ export class List<T = unknown> extends Observable<Record<string, unknown>, { ite
    */
   protected setProp<T>(property: string, value: T, check?: PropCheck) {
     if (check) core.checkProp(property, value, check)
+    // a drawing's second change to it is skipped BEFORE anyone hears of it (`Thing.setProp()`)
+    if (peekProp(this, property) !== value && refusesPropWrite(this, property)) return value
     noteSetting(this, property, value)
     return super.setProp(property, value)
   }
@@ -283,11 +289,14 @@ export class List<T = unknown> extends Observable<Record<string, unknown>, { ite
    *   e.g. while `reverse()` sets each position in turn.
    */
   setItem(index: number, value: T): void {
-    const zeroIndex = this._getZeroIndex(index)
-    if (zeroIndex === undefined) return
-    const items = [...this.items]
-    items[zeroIndex] = value
-    this.writeItems(items)
+    // what it reads to work out the change isn't followed:  see `writeItems()`
+    untrackReads(() => {
+      const zeroIndex = this._getZeroIndex(index)
+      if (zeroIndex === undefined) return
+      const items = [...this.items]
+      items[zeroIndex] = value
+      this.writeItems(items)
+    })
   }
   /**
    * Add one or more `things` to our items at index `start`, from 0, as `splice()` adds them.
@@ -298,6 +307,12 @@ export class List<T = unknown> extends Observable<Record<string, unknown>, { ite
   addAtPosition(start: number, ...things: T[]): void {
     things = things.filter(isSomething)
     if (!things.length) return
+    // what it reads to work out the change isn't followed:  see `writeItems()`
+    untrackReads(() => this.addAtPositionNow(start, things))
+  }
+
+  /** `addAtPosition()`'s change, untracked. */
+  private addAtPositionNow(start: number, things: T[]): void {
     let items = [...this.items]
     // past the end:  at the end;  negative from the end;  further back than the front:  the front
     let itemStart = start >= items.length ? items.length : (this._getZeroIndex(start) ?? 0)
@@ -314,11 +329,14 @@ export class List<T = unknown> extends Observable<Record<string, unknown>, { ite
    * - From 0;  negative counts from the end.
    */
   removeItem(index: number): void {
-    const zeroIndex = this._getZeroIndex(index)
-    if (zeroIndex === undefined || zeroIndex >= this.items.length) return
-    const items = [...this.items]
-    items.splice(zeroIndex, 1)
-    this.writeItems(items)
+    // what it reads to work out the change isn't followed:  see `writeItems()`
+    untrackReads(() => {
+      const zeroIndex = this._getZeroIndex(index)
+      if (zeroIndex === undefined || zeroIndex >= this.items.length) return
+      const items = [...this.items]
+      items.splice(zeroIndex, 1)
+      this.writeItems(items)
+    })
   }
   /** Clear all `items` from our list. */
   clear(): void {
@@ -615,8 +633,18 @@ export class List<T = unknown> extends Observable<Record<string, unknown>, { ite
    *   - an item coming in is ours, THEN leaves the list of our family that held it --
    *     in that order, so its owner changes once:  a reader never sees it ownerless mid-move
    * - SIDE EFFECT:  the list it left changes too, and readers of each item's owner re-run
+   * - What it reads, and what our other changes read to work out the next items, is NEVER followed:
+   *   a drawing filling a new list as it draws (`core.map()`, `filter()`) would read its items, then change them,
+   *   and Solid would run it again, making another list ... (epic `solid-2-final` P25).
    */
   private writeItems(next: T[]): void {
+    untrackReads(() => this.writeItemsNow(next))
+  }
+
+  /** `writeItems()`'s work, untracked. */
+  private writeItemsNow(next: T[]): void {
+    // a drawing's second change to them is skipped BEFORE anyone hears of it (`Thing.setProp()`)
+    if (refusesStateWrite(this, "items")) return
     noteItems(this, peekState<T[]>(this, "items") ?? [], next)
     const { family } = this
     if (!family) {
@@ -647,7 +675,7 @@ export class List<T = unknown> extends Observable<Record<string, unknown>, { ite
 
   /** SIDE EFFECT:  `item` leaves us, wherever it is -- it's joining another list of our family. */
   private release(item: unknown): void {
-    this.writeItems(this.items.filter((it) => it !== item))
+    this.writeItems(untrackReads(() => this.items).filter((it) => it !== item))
   }
 
   ////////////////
@@ -701,7 +729,8 @@ export class List<T = unknown> extends Observable<Record<string, unknown>, { ite
    * - Returns whether any moved.
    */
   moveBefore(items: T[], before?: T): boolean {
-    const current = this.items
+    // what it reads to work out the change isn't followed:  see `writeItems()`
+    const current = untrackReads(() => this.items)
     const moving = items.filter((item) => current.includes(item) || this.wouldTake(item))
     if (!moving.length) return false
     let place = before === undefined ? -1 : current.indexOf(before)
@@ -789,17 +818,17 @@ const FAMILIES = new WeakMap<typeof List, ListFamily>()
 /**
  * Who holds each item, for ONE family of exclusive lists, e.g. every `Pile` -- see `List`'s class docs.
  * - Plain `WeakMap`s:  an item, or a list, that's gone is forgotten.
- * - Each item's owner is tracked with its own `Cell`, made when someone reads it.
+ * - Each item's owner is tracked with its own `Tracker`, made when someone reads it.
  */
 class ListFamily {
   /** Each item's list. */
   owners = new WeakMap<object, List>()
-  /** Each item's cell, once someone has read its owner. */
-  cells = new WeakMap<object, Cell>()
+  /** Each item's tracker, once someone has read its owner. */
+  trackers = new WeakMap<object, Tracker>()
   /** Each item's list before its latest move:  `List.lastOwnerOf()`. */
   lastOwners = new WeakMap<object, List>()
-  /** Each item's cell, once someone has read its last owner. */
-  lastCells = new WeakMap<object, Cell>()
+  /** Each item's tracker, once someone has read its last owner. */
+  lastTrackers = new WeakMap<object, Tracker>()
   /** What the undo history and a cancel call this family's last owners (`noteKept()`):  one per family. */
   readonly lastKey = `last-owner-${++familiesMade}`
 
@@ -818,10 +847,10 @@ class ListFamily {
   /** `item`'s list -- tracked, unless `UNTRACKED`. */
   ownerOf(item: unknown, untracked?: "UNTRACKED"): List | undefined {
     if (!isOwnable(item)) return undefined
-    if (!untracked && isTrackingCells()) {
-      let cell = this.cells.get(item)
-      if (!cell) this.cells.set(item, (cell = new Cell()))
-      cell.read()
+    if (!untracked && isTracking()) {
+      let tracker = this.trackers.get(item)
+      if (!tracker) this.trackers.set(item, (tracker = new Tracker()))
+      tracker.track()
     }
     return this.owners.get(item)
   }
@@ -829,10 +858,10 @@ class ListFamily {
   /** `item`'s list before its latest move -- tracked.  See `List.lastOwnerOf()`. */
   lastOwnerOf(item: unknown): List | undefined {
     if (!isOwnable(item)) return undefined
-    if (isTrackingCells()) {
-      let cell = this.lastCells.get(item)
-      if (!cell) this.lastCells.set(item, (cell = new Cell()))
-      cell.read()
+    if (isTracking()) {
+      let tracker = this.lastTrackers.get(item)
+      if (!tracker) this.lastTrackers.set(item, (tracker = new Tracker()))
+      tracker.track()
     }
     return this.lastOwners.get(item)
   }
@@ -847,7 +876,7 @@ class ListFamily {
     const was = this.owners.get(item)
     if (owner) this.owners.set(item, owner)
     else this.owners.delete(item)
-    this.cells.get(item)?.changed()
+    this.trackers.get(item)?.changed()
     if (owner) HOLDERS.set(item, owner)
     else if (HOLDERS.get(item) === was) HOLDERS.delete(item)
     if (!core.RUNTIME?.history.isApplying) this.moved(item, was)
@@ -863,7 +892,7 @@ class ListFamily {
     noteKept(item, this.lastKey, was, from, (value) => this.moved(item, value as List | undefined))
     if (from) this.lastOwners.set(item, from)
     else this.lastOwners.delete(item)
-    this.lastCells.get(item)?.changed()
+    this.lastTrackers.get(item)?.changed()
   }
 }
 

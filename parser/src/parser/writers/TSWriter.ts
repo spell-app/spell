@@ -214,8 +214,48 @@ export class TSWriter extends JSWriter {
    * - Being SET, it can't be `?.`:  `!` instead, `app.tasks.firstItem!.title = "New title"`.
    */
   memberDot(node: P.ASTPropertyExpression): string {
-    if (!this.mayBeNothing(node.object)) return "."
+    if (!this.mayBeNothing(node.object)) return this.writingLater && this.isItemGetterRead(node.object) ? "!." : "."
     return this.isSetting(node) ? "!." : "?."
+  }
+
+  /** As javascript's;  in a function that runs later, a call off a read an `if` checked is as found:  see `later()`. */
+  callDot(node: P.ASTScopedMethodInvocation): string {
+    const dot = super.callDot(node)
+    return dot === "." && this.writingLater && this.isItemGetterRead(node.thing) ? "!." : dot
+  }
+
+  /**
+   * `write()`'s text, for a function that runs later, `core.whileWaiting(() => ...)`:
+   * an `if` around it doesn't reach inside for TypeScript, so a read it checked is read as found,
+   * `this.forecast!.timezone` (epic `data` I72;  see `isItemGetterRead()`).
+   */
+  private later(write: () => string): string {
+    const previous = this.writingLater
+    this.writingLater = true
+    try {
+      return write()
+    } finally {
+      this.writingLater = previous
+    }
+  }
+
+  /** Writing a function that runs later:  see `later()`. */
+  private writingLater = false
+
+  /**
+   * Is `node` a read of a getter that returns an item read, `get forecast() { return core.getItemAt(...) }`?
+   * - TypeScript types it `Forecast | undefined`;  javascript reads off it with `.`, as spell found it there.
+   */
+  private isItemGetterRead(node: P.ASTExpression): boolean {
+    const inner = unwrapped(node)
+    if (!(inner instanceof P.ASTPropertyExpression) || inner.object instanceof P.ASTTypeExpression) return false
+    const getter = this.project.getterOf(this.kindOf(inner.object), inner.property.value)
+    let readsItem = false
+    forEachNode(getter?.body, (each) => {
+      const value = each instanceof P.ASTReturnStatement && each.value ? unwrapped(each.value) : undefined
+      if (value instanceof P.ASTScopedMethodInvocation && JSWriter.ITEM_READS.has(value.methodName)) readsItem = true
+    })
+    return readsItem
   }
 
   /**
@@ -327,10 +367,12 @@ export class TSWriter extends JSWriter {
     const names = this.destructured(first as P.ASTDestructuredAssignment)
     const async = method.isAsync ? "async " : ""
     const [only] = rest
-    const body =
+    // a listener stays `async`:  the program's own, heard through `trigger()`
+    const body = this.inFunction(false, () =>
       rest.length === 1 && (only instanceof P.ASTScopedMethodInvocation || only instanceof P.ASTMethodInvocation)
         ? String(this.write(only))
         : this.write(new P.ASTStatementBlock(method.body.match, { statements: rest, wrap: true }))
+    )
     return `on<${shape}>(${this.bare(type!)}, ${async}({ ${names.join(", ")} }) => ${body})`
   }
 
@@ -359,7 +401,42 @@ export class TSWriter extends JSWriter {
     if (!type) return super.methodNamed(method, name, thisType)
     const async = method.isAsync ? "async " : ""
     const error = method.error ? ` ${this.write(method.error)}` : ""
-    return `${async}${name}${this.params(method, thisType)}: ${type} ${this.write(method.body)}${error}`
+    const body = this.inFunction(false, () => this.write(method.body))
+    return `${async}${name}${this.params(method, thisType)}: ${type} ${body}${error}`
+  }
+
+  /**
+   * `: PromiseLike<T>`, what a method written as steps gives back, when spell knows `T`:  `autoPlay(): PromiseLike<void>`.
+   * - Why:  TypeScript works a method's type out from its body, and one that waits for itself (`yield* core.waitFor(this.autoPlay())`)
+   *   goes round in a circle, `implicitly has return type 'any'` (TS7023).
+   */
+  protected stepsReturnType(method: P.ASTMethodDefinition, thisType?: string): string {
+    const typeName = thisType ?? this.currentClass
+    const type = typeName ? this.returnType(typeName, method) : undefined
+    if (type) return `: ${type}`
+    return this.givesBackNothing(method) ? ": PromiseLike<void>" : ""
+  }
+
+  /** Does `method` give nothing back:  none of its own `return`s has a value, but a call that gives nothing? */
+  private givesBackNothing(method: P.ASTMethodDefinition): boolean {
+    let gives = false
+    const visit = (node: unknown): void => {
+      if (gives || !node) return
+      if (Array.isArray(node)) return node.forEach(visit)
+      if (!(node instanceof P.ASTNode) || (node instanceof P.ASTMethodDefinition && node !== method)) return
+      if (node instanceof P.ASTReturnStatement && node.value && !this.givesNothing(node.value)) gives = true
+      for (const [key, value] of Object.entries(node)) if (key !== "match") visit(value)
+    }
+    visit(method.body)
+    return !gives
+  }
+
+  /**
+   * As javascript's, but in steps its answer typed:  `(yield* core.waitFor(text))` -- see `core.waitFor()`.
+   * - A plain `yield`'s answer has no type:  `const tasks = yield core.savedThings(Task)` would lose `List<Task>`.
+   */
+  protected waited(text: string): string {
+    return this.inSteps ? `(yield* core.waitFor(${text}))` : super.waited(text)
   }
 
   /** As javascript's, its item not typed by a list it's given to:  see `callback()`. */
@@ -440,6 +517,12 @@ export class TSWriter extends JSWriter {
    */
   ASTAssignmentStatement(node: P.ASTAssignmentStatement): string {
     const { thing, value } = node
+    // a property set to an item read, as found, as spell sets it:  `this.city = core.getItemAt(this.cities, 0)!`
+    // - its type is the item's, never `undefined` (epic `data` I72)
+    if (!node.isNewVariable && thing instanceof P.ASTPropertyExpression && this.mayBeNothing(value)) {
+      this.noteLocal(node)
+      return `${this.setting(thing)} = ${this.foundArg(value)}`
+    }
     if (!node.isNewVariable) return super.ASTAssignmentStatement(node)
     this.noteLocal(node)
     const declared = this.declarator(node)
@@ -489,7 +572,7 @@ export class TSWriter extends JSWriter {
     if (this.givesNothing(node.value)) return super.ASTReturnStatement(node)
     const fallback = this.getterDefault
     if (fallback && this.mayBeNothing(node.value)) return `return ${this.tight(node.value)} ?? ${this.bare(fallback)}`
-    return `return ${this.parenthesized(this.bare(node.value))}`
+    return `return ${this.parenthesized(jsText.withoutWaitParens(this.bare(node.value)))}`
   }
 
   ////////////////
@@ -825,12 +908,14 @@ export class TSWriter extends JSWriter {
    * - Spell's datatype for it, if it knows it.
    * - Else what its `return`s give (`returnedKinds()`), each alike or not:
    *   `boolean | undefined` for `return false`, `return` and `return true`.
-   * - One that waits, a promise of it:  `Promise<boolean | undefined>` (epic `output-targets`, T24).
+   * - One that waits, a promise of it:  `Promise<boolean | undefined>` (epic `output-targets`, T24);
+   *   steps (`core.steps()`, epic `solid-2-final` P27), a promise-like one:  `PromiseLike<boolean | undefined>`.
    */
   returnType(typeName: string, method: P.ASTMethodDefinition): string | undefined {
     const returned = this.typeFor(method.datatype) ?? this.returnedType(typeName, method)
     if (!returned) return undefined
-    return method.isAsync && !this.answersAtOnce(method) ? `Promise<${returned}>` : returned
+    if (!method.isAsync || this.answersAtOnce(method)) return returned
+    return this.writesAsSteps(method) ? `PromiseLike<${returned}>` : `Promise<${returned}>`
   }
 
   /** Does `method`, which waits, answer with its value?  A getter that waits does, through `core.waitedValue()`. */
@@ -1143,6 +1228,7 @@ export class TSWriter extends JSWriter {
     "joinOurTag",
     "keepAgreeing",
     "keepNewPropertiesAgreeing",
+    "keepsItsBox",
     "keepThingAndElementAgreeing",
     "lastOver",
     "laysOutAsDrawing",
@@ -1470,11 +1556,12 @@ export class TSWriter extends JSWriter {
    * An element's children, one a line, as `jsxChild()` writes each.
    * - Text with a space at either end is written as a string, `{" times"}`:
    *   JSX drops the spaces at a line's ends, so `Clicked {count} times` would draw "Clicked 0times".
+   * - So is a space alone, between two holes:  `{" "}` (epic `data` I75).
    */
   private jsxLines(children: P.ASTExpression[]): string[] {
     return children
       .map((child) =>
-        child instanceof P.ASTJSXText && /^\s|\s$/.test(child.value) && child.value.trim()
+        child instanceof P.ASTJSXText && /^\s|\s$/.test(child.value)
           ? `{${JSON.stringify(child.value)}}`
           : this.jsxChild(child)
       )
@@ -1484,8 +1571,10 @@ export class TSWriter extends JSWriter {
   /** A value in JSX:  just the expression -- Solid's compiler makes it live. */
   ASTJSXLiveValue(node: P.ASTJSXLiveValue): string {
     if (this.writingCallProps) return super.ASTJSXLiveValue(node)
-    if (this.project.spotsThatWait.has(node)) return `core.whileWaiting(() => ${this.bare(node.expression)})`
-    if (this.project.ifsThatWait.has(node)) return `core.drawWaiting(() => ${this.bare(node.expression)})`
+    if (this.project.spotsThatWait.has(node))
+      return `core.whileWaiting(() => ${this.later(() => this.bare(node.expression))})`
+    if (this.project.ifsThatWait.has(node))
+      return `core.drawWaiting(() => ${this.later(() => this.bare(node.expression))})`
     return this.loopDrawn(node.expression, this.bare(node.expression))
   }
 
@@ -1509,7 +1598,9 @@ export class TSWriter extends JSWriter {
     const expression = child instanceof P.ASTJSXExpression ? child.output : child
     if (!expression) return ""
     // JSX already, e.g. an element written as a child's value:  no braces
-    const text = this.listChildDrawn(expression, this.bare(expression))
+    const waits = this.project.spotsThatWait.has(expression) || this.project.ifsThatWait.has(expression)
+    const write = () => this.listChildDrawn(expression, this.bare(expression))
+    const text = waits ? this.later(write) : write()
     if (this.project.spotsThatWait.has(expression)) return `{core.whileWaiting(() => ${text})}`
     // an if-chain whose conditions wait:  a spot of its own, ONE spinner there meanwhile (`WriterProject.ifsThatWait`)
     if (this.project.ifsThatWait.has(expression)) return `{core.drawWaiting(() => ${text})}`
@@ -1532,9 +1623,10 @@ export class TSWriter extends JSWriter {
     // bare, as HTML writes it (`hidden`);  a `<ui-*>` tag's bare attribute would ask for an icon called `true`
     if (!value) return tag.includes("-") ? `${key}={true}` : key
     if (value instanceof P.ASTMethodDefinition) {
-      const handler = this.arrow(value)
+      const isPressed = PRESS_ATTRIBUTES.test(key)
+      const handler = isPressed ? this.pressedArrow(value) : this.arrow(value)
       const written = this.sharedHandlers.get(handler) ?? handler
-      return `${key}={${PRESS_ATTRIBUTES.test(key) ? `core.pressed(this, ${written})` : written}}`
+      return `${key}={${isPressed ? `core.pressed(this, ${written})` : written}}`
     }
     const inner = unwrapped(value)
     // over several lines it's a `{"..."}`:  a JSX attribute's own text would be indented again with the element

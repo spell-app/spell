@@ -52,7 +52,7 @@ export class EpicMark extends E.UIComponent<typeof epicMarkVocabulary> {
   /** The page's layout counter:  bumped when an item's state, status or title changes (`EpicPage`). */
   get layout(): number {
     const page = this.page
-    return page ? EpicPage.signalsOf(page).layout.get() : 0
+    return page ? EpicPage.signalsOf(page).layout : 0
   }
 
   /** The id it draws, in capitals:  `I126`. */

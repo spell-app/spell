@@ -2,10 +2,10 @@ import {
   DERIVED,
   HAS_SCHEMA,
   KEYS,
-  PROP_CELLS,
+  PROP_TRACKERS,
   PROPS,
   STATE,
-  STATE_CELLS,
+  STATE_TRACKERS,
   brokenRule,
   declareProp,
   declareRules,
@@ -13,7 +13,7 @@ import {
   ruleWarning,
   schemaOf,
   spellTypeOf,
-  type Cell,
+  type Tracker,
   type Derived,
   type PropInfo,
   type PropRule,
@@ -23,7 +23,7 @@ import {
 import { Derivative } from "./Derivative"
 
 /**
- * Base class giving subclasses reactive `props` and `state`, on spell cells (`spell/util/reactive`).
+ * Base class giving subclasses reactive `props` and `state`, on trackers (`spell/util/reactive`).
  * - A prop is a getter / setter pair over `getProp()` / `setProp()` -- what compiled spell emits, and what
  *   `@prop accessor` (`spell/util/reactive`) makes for hand-written classes.  Same runtime shape either way.
  * - Reads and writes are SYNCHRONOUS:  a read right after a write sees it.
@@ -53,12 +53,12 @@ export class Observable<
   [PROPS] = new Map<string, unknown>();
   /** State values, made on first use. */
   [STATE]: Map<string, unknown> | null = null;
-  /** Cells of props someone read. */
-  [PROP_CELLS]: Map<string, Cell> | null = null;
-  /** Cells of state someone read. */
-  [STATE_CELLS]: Map<string, Cell> | null = null;
-  /** Cell of the props' key set. */
-  [KEYS]: Cell | null = null;
+  /** Trackers of props someone read. */
+  [PROP_TRACKERS]: Map<string, Tracker> | null = null;
+  /** Trackers of state someone read. */
+  [STATE_TRACKERS]: Map<string, Tracker> | null = null;
+  /** Tracker of the props' key set. */
+  [KEYS]: Tracker | null = null;
   /** Memoized derived values -- see `derive()`. */
   [DERIVED]: Map<string, Derived> | null = null
 
@@ -165,7 +165,7 @@ export class Observable<
   /**
    * Memoized derived value `name`:  `fn()`, re-computed only when what it read changes, its readers re-run only when
    * its value REALLY changes.  Call from a getter;  `@derived` does it for you.
-   * - `fn` MUST be pure:  reads cells, writes nothing.  See `extend.derive()`.
+   * - `fn` MUST be pure:  reads trackers, writes nothing.  See `extend.derive()`.
    */
   derive<T>(name: string, fn: (this: this) => T): T {
     return extend.derive(this, name, fn)
@@ -213,7 +213,7 @@ export class Observable<
 
 /**
  * Run `fn` and return what it returns.
- * - DEPRECATED:  `easy-state` needed it to re-render once for many writes.  Cells don't:  Solid re-runs a reader on
+ * - DEPRECATED:  `easy-state` needed it to re-render once for many writes.  Trackers don't:  Solid re-runs a reader on
  *   its own schedule, so ten writes re-run a reader once anyway.
  */
 export function batch<T>(fn: () => T): T {

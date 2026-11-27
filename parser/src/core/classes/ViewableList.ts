@@ -1,5 +1,5 @@
-import h from "@solidjs/h"
-
+// its live values guarded:  a write one makes to what it read never runs it again
+import { h } from "spell/parser/core/liveValues"
 import type { Drawing } from "spell/parser/core/drawing"
 import { core } from "spell/parser/core/core"
 import { VIEW_MARK } from "spell/parser/core/core.types"

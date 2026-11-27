@@ -5,7 +5,7 @@
  *   - No runtime dependencies:  safe anywhere, including `*.types.ts` files and SSR / node tooling.
  *   - `spell-ui` is published, and bundles what it imports from here.
  * - REACTIVE (`./reactive`):  the reactive engine every reactive class shares --
- *   spell cells, the records, the schema, `@prop` / `@state` / `@derived`.
+ *   trackers, the records, the schema, `@prop` / `@state` / `@derived`.
  *   Generic too:  no lodash, no Solid.
  * - PERSIST (`./persist`):  what an app keeps for people --
  *   preferences across visits (`PrefStore` and the places it keeps them), and an undo history (`UndoStack`).

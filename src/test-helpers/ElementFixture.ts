@@ -1,15 +1,15 @@
-import { flush } from "solid-js"
-
-import type { DOMElement } from "spell/element"
+import { flushTrackers, type DOMElement } from "spell/element"
 
 import { Fixture } from "./Fixture"
 
 /**
  * `Fixture.render()` plus "wait until every element in it has rendered":
- * awaits each `DOMElement.ready`, then `flush()`es Solid's queue.
+ * awaits each `DOMElement.ready`, then flushes:  pending derived checks, then Solid's queue (`flushTrackers()`).
  * - Why:  Solid 2 applies signal writes on a microtask, and first render waits for the set's runtime to load
  *   (Spell UI's `UI.load()`, the settings' `runtime.load()`), so tests assert after `await ElementFixture.settle()`
  *   rather than after a guessed number of ticks.
+ * - `flushTrackers()`, never Solid's bare `flush()`:  a reactive member is a tracker, and a Solid listener of a
+ *   `@derived` hears of a change through a derived check, on a microtask (`spell/util/reactive`).
  * - For every set's elements (Spell UI's, the epics', the brand's, the app's):  it knows only `DOMElement` and
  *   `UIComponent`, the kit's (`spell/test-helpers/ElementFixture`, epic `repo-split` P10).
  */
@@ -25,15 +25,15 @@ export class ElementFixture {
   static async settle(root: Element = document.body) {
     const hosts = [root, ...root.querySelectorAll("*")].filter((element): element is DOMElement => "ready" in element)
     await Promise.all(hosts.map((host) => host.ready))
-    flush()
+    flushTrackers()
     await Promise.resolve()
-    flush()
+    flushTrackers()
   }
 
   /** Flush after letting queued microtasks (event handlers' writes, `onSettled`) run. */
   static async tick() {
     await Promise.resolve()
-    flush()
+    flushTrackers()
   }
 
   /**
@@ -64,7 +64,7 @@ export class ElementFixture {
       const before = self[property]
       self[property] = ElementFixture.otherValue(spec, before)
       self[property] = before
-      flush()
+      flushTrackers()
       await ElementFixture.tick()
       if (domElement.matches(":state(errored)")) break
     }

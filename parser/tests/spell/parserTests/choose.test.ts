@@ -31,10 +31,10 @@ describe("choose:  picking from a list, in English and Spanish, JavaScript and P
     ])
     expect(file.errors).toEqual([])
     expect(file.compiled).toContain(
-      'const it = await core.choose(core.everyThing(Card), {\n      thing: "a card",\n      prompt: "Which card?",\n      shown: 10\n    })'
+      'const it = yield core.choose(core.everyThing(Card), {\n        thing: "a card",\n        prompt: "Which card?",\n        shown: 10\n      })'
     )
     expect(file.compiled).toContain('if (core.resultIs("ok")) core.console.log(it.title)')
-    expect(file.compiled).toContain('const it2 = await core.choose(["easy", "medium", "hard"], { thing: "one" })')
+    expect(file.compiled).toContain('const it2 = yield core.choose(["easy", "medium", "hard"], { thing: "one" })')
     expect(file.compiled).toContain("core.console.log(it2)")
     const py = python(file)
     expect(py).toContain('{"thing": "a card", "prompt": "Which card?", "shown": 10}')
@@ -54,10 +54,10 @@ describe("choose:  picking from a list, in English and Spanish, JavaScript and P
       "\t\tprint the length of it"
     ])
     expect(file.errors).toEqual([])
-    expect(file.compiled).toContain('const it = await core.choose(core.everyThing(Card), { things: "cards" })')
-    expect(file.compiled).toContain('const it2 = await core.choose(core.everyThing(Card), { things: "cards" })')
+    expect(file.compiled).toContain('const it = yield core.choose(core.everyThing(Card), { things: "cards" })')
+    expect(file.compiled).toContain('const it2 = yield core.choose(core.everyThing(Card), { things: "cards" })')
     expect(file.compiled).toContain(
-      'const it3 = await core.choose(core.everyThing(Card), { things: "cards", most: 2 })'
+      'const it3 = yield core.choose(core.everyThing(Card), { things: "cards", most: 2 })'
     )
     expect(file.compiled).toContain("least: 2,")
     expect(file.compiled).toContain("core.console.log(core.itemCountOf(it4))")
@@ -77,16 +77,16 @@ describe("choose:  picking from a list, in English and Spanish, JavaScript and P
       "\t\tchoose a card color"
     ])
     expect(file.errors).toEqual([])
-    expect(file.compiled).toContain('const it = await core.choose(Card.Suits, { thing: "a card suit" })')
-    expect(file.compiled).toContain('const it2 = await core.choose(remaining, { thing: "a card suit" })')
-    expect(file.compiled).toContain('const it3 = await core.choose(Card.Colors, { thing: "a card color" })')
+    expect(file.compiled).toContain('const it = yield core.choose(Card.Suits, { thing: "a card suit" })')
+    expect(file.compiled).toContain('const it2 = yield core.choose(remaining, { thing: "a card suit" })')
+    expect(file.compiled).toContain('const it3 = yield core.choose(Card.Colors, { thing: "a card color" })')
     expect(python(file)).toContain('it = await core.choose(Card.SUITS, {"thing": "a card suit"})')
   })
 
   test("`choose a color`:  Spell UI's colors as chips, unless the program has a `color` type of its own", () => {
     const colors = parsed(["game is an app", "\tto pick", "\t\tchoose a color"])
     expect(colors.errors).toEqual([])
-    expect(colors.compiled).toContain('const it = await core.chooseColor({ thing: "a color" })')
+    expect(colors.compiled).toContain('const it = yield core.chooseColor({ thing: "a color" })')
     expect(python(colors)).toContain('it = await core.choose_color({"thing": "a color"})')
     const ownColors = parsed(["a color has a name", "game is an app", "\tto pick", "\t\tchoose a color"])
     expect(ownColors.errors).toEqual([
@@ -128,10 +128,10 @@ describe("choose:  picking from a list, in English and Spanish, JavaScript and P
     )
     expect(file.errors).toEqual([])
     expect(file.compiled).toContain(
-      'const it = await core.choose(this.cartas, {\n      thing: "una carta",\n      prompt: "¿Qué carta?",\n      shown: 10\n    })'
+      'const it = yield core.choose(this.cartas, {\n        thing: "una carta",\n        prompt: "¿Qué carta?",\n        shown: 10\n      })'
     )
-    expect(file.compiled).toContain('const it2 = await core.choose(Carta.Palos, { thing: "un palo de carta" })')
-    expect(file.compiled).toContain('const it3 = await core.choose(this.cartas, { things: "cartas", most: 2 })')
-    expect(file.compiled).toContain('const it4 = await core.chooseColor({ thing: "un color" })')
+    expect(file.compiled).toContain('const it2 = yield core.choose(Carta.Palos, { thing: "un palo de carta" })')
+    expect(file.compiled).toContain('const it3 = yield core.choose(this.cartas, { things: "cartas", most: 2 })')
+    expect(file.compiled).toContain('const it4 = yield core.chooseColor({ thing: "un color" })')
   })
 })

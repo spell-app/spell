@@ -4,10 +4,10 @@
  *   `remove saved favourites with the same address` takes them from the place
  * - a new thing:  `a new card with suit hearts, rank queen, short name "foo"`, `a new card with the suit`
  */
-import { enableExternalSource, flush } from "solid-js"
+import { flush, createSignal, getObserver } from "solid-js"
 import { beforeAll, beforeEach, describe, expect, it } from "vite-plus/test"
 
-import { bridgeSolid } from "spell/util"
+import { useSolid } from "spell/util"
 
 import { core } from "spell/parser/core"
 import { parseSpellProject, runSpellFiles } from "spell/parser/spell/test"
@@ -38,7 +38,7 @@ const ACTION = (...lines: string[]) => [
 
 /** What removing each favourite the test passes from the place compiles to. */
 const REMOVES = (filter: string, test: string) =>
-  `core.inOneGo(async () => core.map(core.filter(await core.savedThings(Favourite, { filter: ${filter} }), (favourite) => ${test}), (favourite) => core.removeSaved(favourite)))`
+  `core.inOneGo(() => core.steps(this, function* () { return core.map(core.filter(yield core.savedThings(Favourite, { filter: ${filter} }), (favourite) => ${test}), (favourite) => core.removeSaved(favourite)) }))`
 
 describe("a read with `with`", () => {
   it("`every favourite with the same address` is `every favourite where its address is address`", () => {
@@ -64,7 +64,7 @@ describe("a read with `with`", () => {
     expect(made.compiled).toContain('core.savedThings(Favourite, { filter: { address: address, shortName: "x" } })')
   })
 
-  it("a `where` after them, for anything else", () => {
+  it("a `where` after them, for anything else:  what's the same goes to the place, the rest is checked here", () => {
     const made = compiled(
       "/Test.spell",
       FAVOURITES,
@@ -72,7 +72,7 @@ describe("a read with `with`", () => {
     )
     expect(made.errors).toEqual([])
     expect(made.compiled).toContain(
-      'core.filter(await core.savedThings(Favourite, {}, "looks through"), (favourite) => favourite.address === address && core.startsWith(favourite.name, "P"))'
+      'core.filter(yield core.savedThings(Favourite, { filter: { address: address } }, "looks through"), (favourite) => favourite.address === address && core.startsWith(favourite.name, "P"))'
     )
   })
 
@@ -107,7 +107,7 @@ describe("a read with `with`", () => {
   })
 
   describe("run against a place in memory", () => {
-    beforeAll(() => bridgeSolid({ enableExternalSource, flush }))
+    beforeAll(() => useSolid({ createSignal, getObserver, flush }))
     beforeEach(() => core.resetRuntime())
 
     const BOX = `${FAVOURITES}
@@ -133,7 +133,8 @@ my box is an app:
         ((await core.answerOf(box, "allOfThem")) as { items: Array<{ name: string }> }).items.map(({ name }) => name)
       await box.addThree()
       await settled()
-      expect(await namesOf()).toEqual(["Pikachu", "Raichu", "blah"])
+      // capitals aside, as a page sorts text
+      expect(await namesOf()).toEqual(["blah", "Pikachu", "Raichu"])
       await box.dropNamed()
       await settled()
       await core.reloadSaved()
@@ -239,7 +240,7 @@ un pokemon es una cosa:
     const removed = compiled("/Test.es.spell", CASA, "\t\tquitar los favoritos guardados con la misma dirección")
     expect(removed.errors).toEqual([])
     expect(removed.compiled).toContain(
-      "core.inOneGo(async () => core.map(core.filter(await core.savedThings(Favorito, { filter: { dirección: dirección } }), (favorito) => favorito.dirección === dirección), (favorito) => core.removeSaved(favorito)))"
+      "core.inOneGo(() => core.steps(this, function* () { return core.map(core.filter(yield core.savedThings(Favorito, { filter: { dirección: dirección } }), (favorito) => favorito.dirección === dirección), (favorito) => core.removeSaved(favorito)) }))"
     )
   })
 })

@@ -449,6 +449,23 @@ export function defineCoreModule<T extends object>(methods: T): T {
   return methods
 }
 
+/**
+ * SIDE EFFECT:  marks `method`, one of `core`'s that gives back steps (`core.steps()`), as one that waits:
+ * the core's declarations say so (`coreDeclarations()`), as they do of an `async` one.
+ */
+export function waitsAsSteps<F extends Function>(method: F): F {
+  Object.defineProperty(method, WAITS_AS_STEPS, { value: true })
+  return method
+}
+
+/** Does `method` give back steps that wait (`waitsAsSteps()`)? */
+export function isWaitingSteps(method: Function): boolean {
+  return (method as unknown as Record<symbol, unknown>)[WAITS_AS_STEPS] === true
+}
+
+/** Marks a method `waitsAsSteps()`. */
+const WAITS_AS_STEPS = Symbol("waits as steps")
+
 // ## Sites
 
 /**
@@ -526,15 +543,31 @@ export type SiteOverlayEntry = {
  * - The editor's Run:  its own URL, `/run/<project>/films/4`, so the browser's back and forward work.
  * - None:  the site keeps its address itself, starting at `/`.
  */
+/**
+ * A running site, as its host sees it:  its pages, and what opens the dialog or sidebar an address's hash names
+ * (`SiteBase.showPart()`:  `false` when it names none, a `#section` to land on).
+ */
+export type SiteParts = { allPages(): SitePageEntry[]; showPart?(hash: string): Promise<boolean> }
+
 export type SiteHost = {
   /**
    * The address to show now, from the site's root:  `/films/4`.
    * - `site`:  the site asking, as it starts, for a host whose own address may name a page another way (the run page's
    *   `/run/<project>/home.spell`, a page by its FILE):  its pages say which address that is.
    */
-  address(site?: { allPages(): SitePageEntry[] }): string
-  /** Go to `address`, as the site does when a page goes to another:  the host's own address follows. */
-  go(address: string): void
+  address(site?: SiteParts): string
+  /**
+   * Go to `address`, as the site does when a page goes to another:  the host's own address follows.
+   * - `keepScroll`:  the same page, its text parameter changed on it (its tabs):  where it's scrolled to stays.
+   */
+  go(address: string, how?: { keepScroll?: boolean }): void
+  /**
+   * A dialog or sidebar opened:  `hash`, `confirm-order/1042`, goes in the host's address, a step in the history
+   * (`SiteBase.openOverlay()`).
+   */
+  partOpened?(hash: string): void
+  /** The dialog or sidebar open closed, by the person or the program:  its hash goes from the host's address. */
+  partClosed?(): void
   /**
    * Page class `className` is about to show:  a host that compiles pages one at a time brings it in now.
    * - Answers whether the site should show it:  `false` where another page is shown instead (a page open in Edit).
@@ -548,7 +581,8 @@ export type SiteHost = {
   landOn?(id: string): void
   /**
    * Call `showAddress` whenever the host's address changes by itself:  back, forward, typed in.
-   * - What it returns resolves once that page is shown:  the host lands on the address's `#section` then.
+   * - What it returns resolves once that page is shown:  the host lands on the address's `#section` then, or opens
+   *   the dialog or sidebar it names (`SiteParts.showPart()`).
    */
   listen(showAddress: (address: string) => Promise<void> | void): void
   /**
@@ -561,9 +595,26 @@ export type SiteHost = {
    * (`--ui-*` tokens:  colours, fonts, line widths, corners), so every page, dialog and sidebar inside inherits them.
    * - What a site's `- its "theme" is "mockup"` asks for (epic `mockup` P8).
    * - `projectFolder`:  where the running program's files are (`core.projectFolder`), for a theme of its own,
-   *   `<name>.theme.json5` there;  none:  Spell UI's themes only.
+   *   `<name>.theme.json5` there or in a project it imports;  none:  Spell UI's themes only.
    * - None:  the site wears the page's theme.
    * - Rejects on a theme the host doesn't have.
    */
   themeTokens?(name: string, projectFolder?: string): Promise<string>
+  /**
+   * Show `icon` as the browser tab's icon while the program runs (epic `editor` P50):  what an app's
+   * `its icon is "rocket"` asks for, a site's too (`App.icon`, asked by `core.mountApp()`, again as it changes).
+   * - `undefined`:  the host's own icon back, as the app stops or says none.
+   * - Asked of every run's host, a program with no site too:  `core.siteHost` is the run's host.
+   * - None:  the tab is left alone (`<spell-viewer>`, VS Code).
+   * - NEVER throws:  an icon it can't show leaves the tab as it was.
+   */
+  showIcon?(icon: TabIcon | undefined): void
 }
+
+/**
+ * What a running app asks its host to show as its tab's icon (`SiteHost.showIcon()`):  ONE of
+ * - `name`:  an icon's name (`rocket`), as `<icon "rocket" />` names one, drawn in `color`
+ *   (one of Spell UI's, `green`, or any CSS colour;  none:  its own)
+ * - `address`:  a picture's address, a file of the project already found (`core.addressOfFile()`)
+ */
+export type TabIcon = { name: string; color?: string; address?: never } | { address: string; name?: never }

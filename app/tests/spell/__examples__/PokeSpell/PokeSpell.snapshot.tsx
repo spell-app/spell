@@ -137,18 +137,20 @@ export class Pokemon extends Thing {
   }, () => [this.id]) }
 
   /** Its own page:  the page before it is kept, for Back */
-  async open() {
-    if ((await core.answerOf(pokedex, "showing")) === this) return
-    if (await core.answerOf(pokedex, "showing")) {
-      core.stop((await core.answerOf(pokedex, "showing"))?.sound!)
-      // the last one's cry ends with its page
-      core.append(await core.answerOf(pokedex, "trail"), (await core.answerOf(pokedex, "showing"))!)
-    }
-    pokedex.search = ""
-    pokedex.showing = this
-    core.loadSound(this.sound)
-    // so Hear it plays it at once
-    core.scrollToTop()
+  open(): PromiseLike<void> {
+    return core.steps(this, function* open() {
+      if ((yield* core.waitFor(core.answerOf(pokedex, "showing"))) === this) return
+      if ((yield* core.waitFor(core.answerOf(pokedex, "showing")))) {
+        core.stop((yield* core.waitFor(core.answerOf(pokedex, "showing")))?.sound!)
+        // the last one's cry ends with its page
+        core.append((yield* core.waitFor(core.answerOf(pokedex, "trail"))), (yield* core.waitFor(core.answerOf(pokedex, "showing")))!)
+      }
+      pokedex.search = ""
+      pokedex.showing = this
+      core.loadSound(this.sound)
+      // so Hear it plays it at once
+      core.scrollToTop()
+    })
   }
 
   /** Its cry, from the start:  played by the click itself, so every browser lets it */
@@ -157,16 +159,18 @@ export class Pokemon extends Thing {
   }
 
   /** Its heart:  keep it as a favourite, or let it go */
-  async love() {
-    const address = this.id
-    if (core.itemCountOf(await core.savedThings(Favourite, { filter: { address: address } })) > 0) await core.inOneGo(async () => core.map(core.filter(await core.savedThings(Favourite, { filter: { address: address } }), (favourite: Favourite) => favourite.address === address), (favourite: Favourite) => core.removeSaved(favourite)))
-    else core.saveThing(new Favourite({ name: this.name, address: address }))
+  love(): PromiseLike<void> {
+    return core.steps(this, function* love() {
+      const address = this.id
+      if (core.itemCountOf((yield* core.waitFor(core.savedThings(Favourite, { filter: { address: address } })))) > 0) yield* core.waitFor(core.inOneGo(() => core.steps(this, function* () { return core.map(core.filter((yield* core.waitFor(core.savedThings(Favourite, { filter: { address: address } }))), (favourite: Favourite) => favourite.address === address), (favourite: Favourite) => core.removeSaved(favourite)) })))
+      else core.saveThing(new Favourite({ name: this.name, address: address }))
+    })
   }
 
   /** Its card:  a click anywhere on it opens its page */
   @drawn draw() {
     return (
-      <ui-card appearance="link raised" onClick={core.pressed(this, async () => await this.open())} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+      <ui-card appearance="link raised" onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.open()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
         <ui-image appearance="circular" background="yellow" src={this.picture} alt="" aspect-ratio="1" />
         <ui-content>
           <ui-header size="large" font="title-caps">{this.name}</ui-header>
@@ -213,7 +217,7 @@ export class Pokemon extends Thing {
   drawEvolution() {
     // Its place in its family:  a round picture, its name, number and kinds;  a click opens its page
     return (
-      <ui-card appearance="link" width="10em" onClick={core.pressed(this, async () => await this.open())} style="cursor:var(--ui-control-cursor,pointer);user-select:none" part="evolution">
+      <ui-card appearance="link" width="10em" onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.open()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none" part="evolution">
         <ui-image appearance="circular" background="yellow" aspect-ratio="1" size="small" align="center" src={this.picture} alt="" />
         <ui-content align="center">
           <ui-header>{this.name}</ui-header>
@@ -231,8 +235,8 @@ export class Pokemon extends Thing {
 
   drawHeart() { return core.drawWaiting(() => {
     // Full and red when it's a favourite;  press it to change
-    if (this.loved) return <ui-button color="red" appearance="circular" size="massive" icon="heart" onClick={core.pressed(this, async () => await this.love())} title="One of my favourites" aria-label="One of my favourites" style="cursor:var(--ui-control-cursor,pointer);user-select:none" part="heart" />
-    else return <ui-button appearance="circular" size="massive" icon="heart outline" onClick={core.pressed(this, async () => await this.love())} title="Keep it as a favourite" aria-label="Keep it as a favourite" style="cursor:var(--ui-control-cursor,pointer);user-select:none" part="heart" />
+    if (this.loved) return <ui-button color="red" appearance="circular" size="massive" icon="heart" onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.love()) }))} title="One of my favourites" aria-label="One of my favourites" style="cursor:var(--ui-control-cursor,pointer);user-select:none" part="heart" />
+    else return <ui-button appearance="circular" size="massive" icon="heart outline" onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.love()) }))} title="Keep it as a favourite" aria-label="Keep it as a favourite" style="cursor:var(--ui-control-cursor,pointer);user-select:none" part="heart" />
   }) }
 
   drawKinds() {
@@ -466,15 +470,17 @@ export class Type extends Thing {
   }
 
   /** See every Pokémon of this kind */
-  async pick() {
-    pokedex.pickedKind = this
-    pokedex.showing = undefined
+  pick(): PromiseLike<void> {
+    return core.steps(this, function* pick() {
+      pokedex.pickedKind = this
+      pokedex.showing = undefined
+    })
   }
 
   /** A big button:  press it to see every Pokémon of this kind */
   @drawn draw() {
     return (
-      <ui-button class="kind" color={this.colour} size="large" font="title-caps" onClick={core.pressed(this, async () => await this.pick())} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+      <ui-button class="kind" color={this.colour} size="large" font="title-caps" onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.pick()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
         {this.name}
       </ui-button>
     )
@@ -1406,11 +1412,13 @@ export class Guess extends Thing {
   }
 
   /** Four from the first 151, and one of them hides */
-  async playAgain() {
-    const firstOnes = core.rangeStartingAt(await core.savedThings(Pokemon), 0, 151)
-    this.choices = core.randomItemsOf(firstOnes, 4)
-    this.hiding = core.randomItemOf(await core.answerOf(this, "choices"))
-    this.guessed = undefined
+  playAgain(): PromiseLike<void> {
+    return core.steps(this, function* playAgain() {
+      const firstOnes = core.rangeStartingAt((yield* core.waitFor(core.savedThings(Pokemon))), 0, 151)
+      this.choices = core.randomItemsOf(firstOnes, 4)
+      this.hiding = core.randomItemOf((yield* core.waitFor(core.answerOf(this, "choices"))))!
+      this.guessed = undefined
+    })
   }
 
   static drawsWaiting = true
@@ -1426,7 +1434,7 @@ export class Guess extends Thing {
       return (
         <ui-segment class="shadow" align="center">
           <ui-header size="huge">Who's that Pokémon?</ui-header>
-          <ui-button color="yellow" size="massive" appearance="pill raised" onClick={core.pressed(this, async () => await this.playAgain())} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+          <ui-button color="yellow" size="massive" appearance="pill raised" onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.playAgain()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
             Let's play!
           </ui-button>
         </ui-segment>
@@ -1447,7 +1455,7 @@ export class Guess extends Thing {
           !
         </ui-header>,
         <ui-stack direction="horizontal" justify="center" part="answer">
-          <ui-button color="yellow" size="massive" appearance="pill raised" onClick={core.pressed(this, async () => await this.playAgain())} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+          <ui-button color="yellow" size="massive" appearance="pill raised" onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.playAgain()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
             Play again
           </ui-button>
         </ui-stack>
@@ -1462,7 +1470,7 @@ export class Guess extends Thing {
   }) }
 
   drawChoiceButtons() {
-    return core.drawRead(() => this.choices, (choice: Pokemon) => <ui-button color="yellow" size="huge" appearance="pill raised" font="title-caps" onClick={core.pressed(this, async () => (this.guessed = choice))} style="cursor:var(--ui-control-cursor,pointer);user-select:none" part="choice_buttons">
+    return core.drawRead(() => this.choices, (choice: Pokemon) => <ui-button color="yellow" size="huge" appearance="pill raised" font="title-caps" onClick={core.pressed(this, () => core.steps(this, function* () { this.guessed = choice }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none" part="choice_buttons">
       {choice.name}
     </ui-button>)
   }
@@ -1518,36 +1526,42 @@ export class Pokedex extends App {
     this.search = ""
   }
 
-  async goToWhere(where: string) {
-    this.tab = where
-    this.search = ""
-    this.showing = undefined
-    core.clear(await core.answerOf(this, "trail"))
-    core.scrollToTop()
+  goToWhere(where: string): PromiseLike<void> {
+    return core.steps(this, function* goToWhere() {
+      this.tab = where
+      this.search = ""
+      this.showing = undefined
+      core.clear((yield* core.waitFor(core.answerOf(this, "trail"))))
+      core.scrollToTop()
+    })
   }
 
-  async goBack() {
-    if (core.isEmpty(await core.answerOf(this, "trail"))) {
-      this.showing = undefined
-      return
-    }
-    this.showing = core.getItemAt(await core.answerOf(this, "trail"), -1)
-    core.removeItemAt(await core.answerOf(this, "trail"), -1)
-    core.scrollToTop()
+  goBack(): PromiseLike<void> {
+    return core.steps(this, function* goBack() {
+      if (core.isEmpty((yield* core.waitFor(core.answerOf(this, "trail"))))) {
+        this.showing = undefined
+        return
+      }
+      this.showing = core.getItemAt((yield* core.waitFor(core.answerOf(this, "trail"))), -1)!
+      core.removeItemAt((yield* core.waitFor(core.answerOf(this, "trail"))), -1)
+      core.scrollToTop()
+    })
   }
 
   /** Any Pokémon at all */
-  async surpriseMe() {
-    await core.randomItemOf(await core.savedThings(Pokemon))?.open()
+  surpriseMe(): PromiseLike<void> {
+    return core.steps(this, function* surpriseMe() {
+      yield* core.waitFor(core.randomItemOf((yield* core.waitFor(core.savedThings(Pokemon))))?.open())
+    })
   }
 
-  static { this.declareProp("kindsToPick", { declaredAt: { path: "/PokeSpell.spell", start: 1115, end: 1165 }, readsFrom: ["poke_api"] }) }
+  static { this.declareProp("kindsToPick", { declaredAt: { path: "/PokeSpell.spell", start: 1115, end: 1180 }, readsFrom: ["poke_api"] }) }
   get kindsToPick() { return core.waitedValue(this, "kindsToPick", async () => {
     return core.filter(await core.savedThings(Type, {}, "looks through"), (type: Type) => type.isReal)
   }) }
 
   /** Pokémon names are all small letters:  so the search is too */
-  static { this.declareProp("found", { declaredAt: { path: "/PokeSpell.spell", start: 1168, end: 1351 }, readsFrom: ["poke_api"] }) }
+  static { this.declareProp("found", { declaredAt: { path: "/PokeSpell.spell", start: 1183, end: 1381 }, readsFrom: ["poke_api"] }) }
   get found() { return core.waitedValue(this, "found", async () => {
     const lookingFor = this.search.toLocaleLowerCase()
     return core.filter(await core.savedThings(Pokemon, {}, "looks through"), (pokemon: Pokemon) => core.includes(pokemon.name, lookingFor))
@@ -1556,7 +1570,7 @@ export class Pokedex extends App {
   @drawn draw() {
     return [
       <ui-stack direction="horizontal" wrap={true} align="center" justify="between">
-        <ui-button appearance="tertiary" color="red" padding="none" size="poster" font="heavy" shadow="yellow" onClick={core.pressed(this, async () => await this.goToWhere("everyone"))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+        <ui-button appearance="tertiary" color="red" padding="none" size="poster" font="heavy" shadow="yellow" onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.goToWhere("everyone")) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
           PokéSpell
         </ui-button>
         <ui-form prop:value={this} fluid={true} min-width="16em" max-width="26em">
@@ -1564,21 +1578,21 @@ export class Pokedex extends App {
             <ui-input name="search" icon="search" size="large" placeholder="Pikachu" />
           </ui-field>
         </ui-form>
-        <ui-button color="yellow" size="huge" appearance="pill raised" icon="wand magic sparkles" onClick={core.pressed(this, async () => await this.surpriseMe())} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+        <ui-button color="yellow" size="huge" appearance="pill raised" icon="wand magic sparkles" onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.surpriseMe()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
           Surprise me!
         </ui-button>
       </ui-stack>,
       <ui-toolbar appearance="secondary pointing" size="huge" aria-label="Look through">
-        <ui-item selected={this.tab === "everyone"} onClick={core.pressed(this, async () => await this.goToWhere("everyone"))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+        <ui-item selected={this.tab === "everyone"} onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.goToWhere("everyone")) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
           Everyone
         </ui-item>
-        <ui-item selected={this.tab === "kinds"} onClick={core.pressed(this, async () => await this.goToWhere("kinds"))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+        <ui-item selected={this.tab === "kinds"} onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.goToWhere("kinds")) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
           Kinds
         </ui-item>
-        <ui-item selected={this.tab === "favourites"} onClick={core.pressed(this, async () => await this.goToWhere("favourites"))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+        <ui-item selected={this.tab === "favourites"} onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.goToWhere("favourites")) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
           Favourites
         </ui-item>
-        <ui-item selected={this.tab === "guess"} onClick={core.pressed(this, async () => await this.goToWhere("guess"))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+        <ui-item selected={this.tab === "guess"} onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.goToWhere("guess")) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
           Who's that Pokémon?
         </ui-item>
       </ui-toolbar>,
@@ -1595,7 +1609,7 @@ export class Pokedex extends App {
     // What shows under the tabs:  only the tab that's open reads anything
     if (this.showing && this.search === "") {
       return [
-        <ui-button appearance="basic" icon="arrow left" size="large" onClick={core.pressed(this, async () => await this.goBack())} style="cursor:var(--ui-control-cursor,pointer);user-select:none" part="shelf">
+        <ui-button appearance="basic" icon="arrow left" size="large" onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.goBack()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none" part="shelf">
           Back
         </ui-button>,
         this.showing?.drawPage()

@@ -207,9 +207,9 @@ Give the page at the top this import map instead, and open it from any static se
 {
   "imports": {
     "spell-ui/": "https://cdn.jsdelivr.net/npm/spell-ui@next/dist/",
-    "solid-js": "https://esm.sh/solid-js@2.0.0-rc.21",
-    "solid-js/": "https://esm.sh/solid-js@2.0.0-rc.21/",
-    "@solidjs/web": "https://esm.sh/@solidjs/web@2.0.0-rc.21?external=solid-js"
+    "solid-js": "https://esm.sh/solid-js@2.0.4",
+    "solid-js/": "https://esm.sh/solid-js@2.0.4/",
+    "@solidjs/web": "https://esm.sh/@solidjs/web@2.0.4?external=solid-js"
   }
 }
 ```
@@ -221,7 +221,7 @@ Give the page at the top this import map instead, and open it from any static se
 **In a program with a bundler:**
 
 ```sh
-npm install spell-ui@next solid-js@2.0.0-rc.21 @solidjs/web@2.0.0-rc.21
+npm install spell-ui@next solid-js@2.0.4 @solidjs/web@2.0.4
 ```
 
 ```js
@@ -231,7 +231,8 @@ import "spell-ui/ui-root"
 
 Then the same `<ui-root>` markup, in your page or in your components' templates.
 
-- Solid 2 is a peer:  your app and Spell UI share one copy.
+- Solid 2 is a peer (`^2.0.4`):  your app and Spell UI share one copy, your app's own.
+  Install Spell UI beside it, never a second Solid.
 - Spell UI is also inside `spell`, the whole kit's package, under the kit's names:
   `npm install spell@next`, then `import "spell/ui/ui-root"`.
   A page loads one or the other, never both:  each has its own copy of the element code.
@@ -448,9 +449,8 @@ Spell UI assumes a current browser, with no polyfills:
 - Where Safari still has gaps, the runtime's `UI.browser.supports` flags them,
   and the element takes another way (invoker commands, for one).
 
-And one more edge to plan around:  Solid 2 is a release candidate.
-Spell UI pins `solid-js` and `@solidjs/web` at 2.0.0-rc.21 exactly, as peers,
-so your app and Spell UI share the one copy, and your app runs that release candidate too.
+And one more edge to plan around:  Spell UI asks for `solid-js` and `@solidjs/web` `^2.0.4`, as peers,
+so your app and Spell UI share the one copy, your app's own, any Solid 2 from 2.0.4.
 
 ## Working on it
 

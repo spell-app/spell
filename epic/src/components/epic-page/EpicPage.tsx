@@ -81,10 +81,10 @@ import {
   TOOLBAR_TOOLS,
   type EpicPageVocabulary,
   type HeaderMarks,
-  type PageSignals,
   type PhaseLine,
   type StepLabel
 } from "./EpicPage.types"
+import { PageSignals } from "./PageSignals"
 
 import collapseAllCSS from "spell/epic/components/epic-item/CollapseAll.css?inline"
 import chipsCSS from "spell/epic/components/epic-section/StateChips.css?inline"
@@ -296,9 +296,22 @@ export class EpicPage extends E.UIComponent<EpicPageVocabulary> {
   // ## Derived state
   ////////////////
 
+  /**
+   * The text for `key`, for the derived labels below:  empty until the runtime's texts are there (`isReady`),
+   * then read again.
+   * - Why:  they're memos made with the component, so they may run before its first render, and the runtime's texts
+   *   (`UI.i18n`) throw until it has loaded.
+   *   - On Solid 2.0.4 one ran again in a flush as the layout changed, before the runtime loaded, and the page failed
+   *     (`EpicFocus.test.tsx`'s first test);  on rc.21 it didn't.  Why 2.0.4 differs isn't pinned down:  a plain unread
+   *     memo re-runs on both.
+   */
+  private labelText(key: E.TextKey<EpicPageVocabulary>, params?: Record<string, string | number>): string {
+    return this.isReady ? this.translationForKey(key, params) : ""
+  }
+
   /** The phases below, read again on every layout change:  each numbered by its place (P15:  never by its id). */
   readonly phases = createMemo((): PhaseLine[] => {
-    this.signals.layout.get()
+    void this.signals.layout
     return Array.from(this.domElement.querySelectorAll("epic-phase"), (phase) => ({
       id: phase.id,
       label: PhaseIds.labelOf(phase),
@@ -312,7 +325,7 @@ export class EpicPage extends E.UIComponent<EpicPageVocabulary> {
     if (this.isSaga) return undefined
     const phases = this.phases()
     if (!phases.length) {
-      return this.future ? { color: "grey", icon: "seedling", words: this.translationForKey("future") } : undefined
+      return this.future ? { color: "grey", icon: "seedling", words: this.labelText("future") } : undefined
     }
     // every phase under way, two at once too (Owen, 2026-10-24:  P26 and P28 side by side, the header said only P26)
     const active = phases.filter((phase) => phase.status === ACTIVE)
@@ -325,11 +338,10 @@ export class EpicPage extends E.UIComponent<EpicPageVocabulary> {
     // the next:  the first not finished (a dropped phase is never next:  I228)
     const next = phases.find((phase) => !PhaseStatuses.isFinished(phase.status))
     // a standing epic is never done:  it waits for the next request (epic `epic-workflow`)
-    if (!next && this.standing)
-      return { color: "blue", icon: "arrows rotate", words: this.translationForKey("standing") }
-    if (!next) return { color: "green", icon: "check", words: this.translationForKey("done") }
+    if (!next && this.standing) return { color: "blue", icon: "arrows rotate", words: this.labelText("standing") }
+    if (!next) return { color: "green", icon: "check", words: this.labelText("done") }
     // the row's to-do circle (`EpicPhase`'s `todo` icon):  the same icon as the phase it names
-    return this.phaseLabel(next, "grey", "circle outline", this.translationForKey("next"))
+    return this.phaseLabel(next, "grey", "circle outline", this.labelText("next"))
   })
 
   /** Does the doc still hold its old crumbs before the page (`OLD_CRUMBS`)?  Then it draws none of its own. */
@@ -346,7 +358,7 @@ export class EpicPage extends E.UIComponent<EpicPageVocabulary> {
    * - a paragraph per blank line, `<br>`s as line breaks
    */
   readonly prompt = createMemo(() => {
-    this.signals.layout.get()
+    void this.signals.layout
     const quote = this.domElement.querySelector(PROMPT)
     if (!quote) return ""
     const paragraphs = quote.querySelectorAll("p")
@@ -366,7 +378,7 @@ export class EpicPage extends E.UIComponent<EpicPageVocabulary> {
    * - running:  a session listening to the page's review (`ReviewClient.listening`);  else the `updated` date decides
    */
   readonly state = createMemo((): EpicState | undefined => {
-    this.signals.layout.get()
+    void this.signals.layout
     // a saga has no phases;  a page still being agreed says its stage instead (P29)
     if (this.isSaga || PageStages.isPlanning(this.pageStage)) return undefined
     const phases = this.phases()
@@ -393,14 +405,14 @@ export class EpicPage extends E.UIComponent<EpicPageVocabulary> {
    * - `undefined` while none waits, or the page isn't reviewed;  accepting is per phase, on its row
    */
   readonly plansWaiting = createMemo((): { asks: "waiting" | "taken"; tip: string } | undefined => {
-    this.signals.layout.get()
+    void this.signals.layout
     const client = this.review.client
     if (!this.review.reviewing() || !client || PageStages.isPlanning(this.pageStage)) return undefined
     const waiting = Array.from(this.domElement.querySelectorAll(PLANS_WAITING))
     if (!waiting.length) return undefined
     const marked = waiting.every((phase) => !!client.markOf(phase.id))
     const phases = waiting.map((phase) => PhaseIds.labelOf(phase)).join(", ")
-    const tip = this.translationForKey(waiting.length === 1 ? "plansWaitOne" : "plansWaitMany", {
+    const tip = this.labelText(waiting.length === 1 ? "plansWaitOne" : "plansWaitMany", {
       count: waiting.length,
       phases
     })
@@ -413,7 +425,7 @@ export class EpicPage extends E.UIComponent<EpicPageVocabulary> {
    *   (Owen, 2026-10-10:  the state's own mark beside it only repeated it)
    */
   readonly step = createMemo((): StepLabel | undefined => {
-    this.signals.layout.get()
+    void this.signals.layout
     // still being agreed (epic `epic-engine` P29):  the stage, not a phase that may not show yet
     const stage = this.pageStage
     if (PageStages.isPlanning(stage)) {
@@ -421,8 +433,8 @@ export class EpicPage extends E.UIComponent<EpicPageVocabulary> {
       return {
         color: "grey",
         icon: "route",
-        words: this.translationForKey(texts.step),
-        tip: this.translationForKey(texts.stepTip)
+        words: this.labelText(texts.step),
+        tip: this.labelText(texts.stepTip)
       }
     }
     const label = this.phaseStep()
@@ -468,7 +480,7 @@ export class EpicPage extends E.UIComponent<EpicPageVocabulary> {
     const tip = this.step()?.tip ?? this.step()?.words
     const doing = this.review.doing()
     if (!doing?.text) return tip
-    const line = this.translationForKey("stepDoing", { doing: doing.text })
+    const line = this.labelText("stepDoing", { doing: doing.text })
     return tip ? `${tip}\n${line}` : line
   })
 
@@ -513,8 +525,8 @@ export class EpicPage extends E.UIComponent<EpicPageVocabulary> {
     const viewer = ThreadFacts.viewer()
     const mine = !person || !viewer || person.toLowerCase() === viewer.toLowerCase()
     const params = { agent: ThreadFacts.agentLabel(agent), person: person ?? "" }
-    if (state === "listening") return this.translationForKey(mine ? "listeningMine" : "listeningOf", params)
-    return this.translationForKey(mine ? "idleMine" : "idleOf", params)
+    if (state === "listening") return this.labelText(mine ? "listeningMine" : "listeningOf", params)
+    return this.labelText(mine ? "idleMine" : "idleOf", params)
   }
 
   /**
@@ -549,7 +561,7 @@ export class EpicPage extends E.UIComponent<EpicPageVocabulary> {
    *   a marked item leaves its state's count
    */
   readonly filterChips = createMemo((): (StateFilterEntry & { mixed: boolean })[] => {
-    this.signals.layout.get()
+    void this.signals.layout
     void this.filterTick
     if (isServer) return []
     const hosts = this.filterHosts()
@@ -597,7 +609,7 @@ export class EpicPage extends E.UIComponent<EpicPageVocabulary> {
    * - a string, so an unchanged one stops there (the memo's `===`), and the bump it causes ends
    */
   readonly markedCounts = createMemo((): string => {
-    this.signals.layout.get()
+    void this.signals.layout
     void this.filterTick
     if (isServer) return ""
     // each section's chip counts too:  an item being worked on moves from red to blue (I147)
@@ -665,7 +677,7 @@ export class EpicPage extends E.UIComponent<EpicPageVocabulary> {
     this.isLayoutQueued = true
     E.afterSolidUpdate(() => {
       this.isLayoutQueued = false
-      this.signals.layout.set(this.signals.layout.get() + 1)
+      this.signals.layout++
     })
   }
 
@@ -1691,7 +1703,7 @@ export class EpicPage extends E.UIComponent<EpicPageVocabulary> {
    */
   private pageStyle(): Record<string, string> {
     const style: Record<string, string> = {
-      [STACK_PROPERTY]: `${this.signals.top.get()}px`,
+      [STACK_PROPERTY]: `${this.signals.top}px`,
       [HEAD_PROPERTY]: `${this.headHeight}px`
     }
     return style
@@ -1828,7 +1840,7 @@ export class EpicPage extends E.UIComponent<EpicPageVocabulary> {
     const bar = this.bar?.getBoundingClientRect().height ?? 0
     const top = Math.round((Number.isNaN(site) ? 0 : site) + head + bar)
     if (this.headHeight !== head) this.headHeight = head
-    if (this.signals.top.get() !== top) this.signals.top.set(top)
+    this.signals.top = top
   }
 
   /** A phase's step label:  `P4`, its name in the tooltip, a link to it. */
@@ -1848,7 +1860,7 @@ export class EpicPage extends E.UIComponent<EpicPageVocabulary> {
   static signalsOf(page: Element): PageSignals {
     let signals = EpicPage.pageSignals.get(page)
     if (!signals) {
-      signals = { top: new E.Cell(0), layout: new E.Cell(0), linked: new E.Cell<Element | null>(null) }
+      signals = new PageSignals()
       EpicPage.pageSignals.set(page, signals)
     }
     return signals

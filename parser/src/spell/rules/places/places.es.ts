@@ -95,8 +95,13 @@ import { NextPageByOffset } from "./NextPageByOffset"
 import { NextPageByNumber } from "./NextPageByNumber"
 import { NextPageByLastId } from "./NextPageByLastId"
 import { FiltersBy } from "./FiltersBy"
+import { FiltersByAnyField } from "./FiltersByAnyField"
 import { SortsBy } from "./SortsBy"
+import { NamedSort, NamedSortField, NamedSorts } from "./NamedSorts"
+import { SortsWith } from "./SortsWith"
+import { SortDirection, SortsByAnyField } from "./SortsByAnyField"
 import { GivesFieldsNamedIn } from "./GivesFieldsNamedIn"
+import { GivesManyAtOnce } from "./GivesManyAtOnce"
 import { IsReadOnly } from "./IsReadOnly"
 import { RowsIn } from "./RowsIn"
 import { ListsGiveOnly } from "./ListsGiveOnly"
@@ -836,6 +841,36 @@ placesEs.addRule(FiltersBy, {
     }
   ]
 })
+placesEs.addRule(FiltersByAnyField, {
+  syntax: "{type:subject_implied} se puede filtrar por cualquier campo ,? con {field:text} y {value:text}"
+})
+placesEs.addRule(FiltersByAnyField, {
+  syntax: `${THE}? {collection:plural_type} se pueden filtrar por cualquier campo ,? con {field:text} y {value:text}`,
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        [
+          'recetario es un servidor web en "https://recetario.test"\n\t- las recetas están en "/api/recipes"\n\t\t- las recetas se pueden filtrar por cualquier campo, con "field" y "value"',
+          [
+            "export class Recetario extends Place {}",
+            "export const recetario = core.place(new Recetario(), {",
+            '  name: "recetario",',
+            '  kind: "web server",',
+            '  at: "https://recetario.test",',
+            "  collections: { recetas: {",
+            '    at: "/api/recipes",',
+            '    filters: "every field",',
+            '    filteredWith: { field: "field", value: "value" }',
+            "  } },",
+            '  unclearNumbers: ","',
+            "})"
+          ]
+        ]
+      ]
+    }
+  ]
+})
 placesEs.addRule(SortsBy, { syntax: "{type:subject_implied} ordena por todos los campos (con {param:text})?" })
 placesEs.addRule(SortsBy, {
   syntax: "{type:subject_implied} ordena por {fields:searched_fields} (con {param:text})?",
@@ -861,6 +896,80 @@ placesEs.addRule(SortsBy, {
     }
   ]
 })
+placesEs.addRule(SortsWith, { syntax: "{type:subject_implied} ordena con {param:text}" })
+placesEs.addRule(SortDirection, {
+  syntax:
+    "((descending:de más reciente a más antiguo|de mas reciente a mas antiguo)|(ascending:de más antiguo a más reciente|de mas antiguo a mas reciente)) con {param:text} como {value:text}"
+})
+placesEs.addRule(SortsByAnyField, {
+  syntax: "{type:subject_implied} se puede ordenar por cualquier campo ,? con {param:text} {nested_statements}?"
+})
+placesEs.addRule(SortsByAnyField, {
+  syntax: `${THE}? {collection:plural_type} se pueden ordenar por cualquier campo ,? con {param:text} {nested_statements}?`,
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        [
+          'recetario es un servidor web en "https://recetario.test"\n\t- las recetas están en "/api/recipes"\n\t\t- las recetas se pueden ordenar por cualquier campo, con "sort"\n\t\t\t- de más reciente a más antiguo con "order" como "desc"',
+          [
+            "export class Recetario extends Place {}",
+            "export const recetario = core.place(new Recetario(), {",
+            '  name: "recetario",',
+            '  kind: "web server",',
+            '  at: "https://recetario.test",',
+            "  collections: { recetas: {",
+            '    at: "/api/recipes",',
+            '    sorts: "every field",',
+            '    sortedWith: "sort",',
+            '    sortDirections: { param: "order", descending: "desc" }',
+            "  } },",
+            '  unclearNumbers: ","',
+            "})"
+          ]
+        ]
+      ]
+    }
+  ]
+})
+placesEs.addRule(NamedSortField)
+placesEs.addRule(NamedSort, { syntax: "{name:text} como {value:text} (, por {field:named_sort_field})?" })
+placesEs.addRule(NamedSorts, { syntax: "{type:subject_implied} se puede ordenar por :? {nested_statements}" })
+placesEs.addRule(NamedSorts, {
+  syntax: `${THE}? {collection:plural_type} se pueden ordenar por :? {nested_statements}`,
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        [
+          'recetario es un servidor web en "https://recetario.test"\n\t- las recetas están en "/api/recipes"\n\t\t- ordena con "order_by"\n\t\t- las recetas se pueden ordenar por:\n\t\t\t- "creación" como "created_at"\n\t\t\t- "última vez" como "recency", por cocinada-en',
+          [
+            "export class Recetario extends Place {}",
+            "export const recetario = core.place(new Recetario(), {",
+            '  name: "recetario",',
+            '  kind: "web server",',
+            '  at: "https://recetario.test",',
+            "  collections: { recetas: {",
+            '    sortedWith: "order_by",',
+            '    at: "/api/recipes",',
+            "    sortOrders: [{",
+            '      name: "creación",',
+            '      as: "created_at",',
+            '      field: "createdAt"',
+            "    }, {",
+            '      name: "últimaVez",',
+            '      as: "recency",',
+            '      field: "cocinadaEn"',
+            "    }]",
+            "  } },",
+            '  unclearNumbers: ","',
+            "})"
+          ]
+        ]
+      ]
+    }
+  ]
+})
 placesEs.addRule(GivesFieldsNamedIn, {
   syntax: "{type:subject_implied} da solo los campos nombrados en {param:text}",
   tests: [
@@ -876,6 +985,29 @@ placesEs.addRule(GivesFieldsNamedIn, {
             '  kind: "web server",',
             '  at: "https://paises.test",',
             '  fieldsNamedIn: "response_fields",',
+            '  unclearNumbers: ","',
+            "})"
+          ]
+        ]
+      ]
+    }
+  ]
+})
+placesEs.addRule(GivesManyAtOnce, {
+  syntax: "{type:subject_implied} da muchos a la vez por {param:text}",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        [
+          'tienda es un servidor web en "https://example.com/api"\n\t- da muchos a la vez por "ids"',
+          [
+            "export class Tienda extends Place {}",
+            "export const tienda = core.place(new Tienda(), {",
+            '  name: "tienda",',
+            '  kind: "web server",',
+            '  at: "https://example.com/api",',
+            '  manyAtOnceBy: "ids",',
             '  unclearNumbers: ","',
             "})"
           ]
@@ -1470,9 +1602,23 @@ placesEs.addRule(SaveDraft, {
             "  picked: true,",
             '  unclearNumbers: ","',
             "})",
-            "export async function guardarlo() {",
-            '  return core.asAction({ undoneAs: "Guardarlo" }, async () => {',
-            '    await core.savePickedFile("recetario_familiar")',
+            "export function guardarlo() {",
+            '  return core.asAction({ undoneAs: "Guardarlo" }, function* () {',
+            '    yield core.savePickedFile("recetario_familiar")',
+            "  })",
+            "}"
+          ],
+          ts: [
+            "export class RecetarioFamiliar extends Place {}",
+            "export const recetarioFamiliar = core.place(new RecetarioFamiliar(), {",
+            '  name: "recetario_familiar",',
+            '  kind: "file",',
+            "  picked: true,",
+            '  unclearNumbers: ","',
+            "})",
+            "export function guardarlo() {",
+            '  return core.asAction({ undoneAs: "Guardarlo" }, function* () {',
+            '    yield* core.waitFor(core.savePickedFile("recetario_familiar"))',
             "  })",
             "}"
           ]
@@ -1502,9 +1648,23 @@ placesEs.addRule(PickFileFor, {
             "  picked: true,",
             '  unclearNumbers: ","',
             "})",
-            "export async function abrir() {",
-            '  return core.asAction({ undoneAs: "Abrir" }, async () => {',
-            '    await core.pickFileFor("recetario_familiar")',
+            "export function abrir() {",
+            '  return core.asAction({ undoneAs: "Abrir" }, function* () {',
+            '    yield core.pickFileFor("recetario_familiar")',
+            "  })",
+            "}"
+          ],
+          ts: [
+            "export class RecetarioFamiliar extends Place {}",
+            "export const recetarioFamiliar = core.place(new RecetarioFamiliar(), {",
+            '  name: "recetario_familiar",',
+            '  kind: "file",',
+            "  picked: true,",
+            '  unclearNumbers: ","',
+            "})",
+            "export function abrir() {",
+            '  return core.asAction({ undoneAs: "Abrir" }, function* () {',
+            '    yield* core.waitFor(core.pickFileFor("recetario_familiar"))',
             "  })",
             "}"
           ]
@@ -1540,8 +1700,10 @@ placesEs.addRule(ThingById, {
           ],
           js: [
             "export class Tarea extends Thing {",
-            "  async completar() {",
-            '    return await core.callPlace("trabajo", "completar", this)',
+            "  completar() {",
+            "    return core.steps(this, function* completar() {",
+            '      return yield core.callPlace("trabajo", "completar", this)',
+            "    })",
             "  }",
             "",
             "  static savedIn = {",
@@ -1569,14 +1731,18 @@ placesEs.addRule(ThingById, {
             '  operations: { completar: "/tareas/{id}/completar" },',
             '  unclearNumbers: ","',
             "})",
-            "export async function terminar() {",
-            '  return core.asAction({ undoneAs: "Terminar" }, async () => await (await core.savedThingOrMissing(Tarea, 7151)).completar())',
+            "export function terminar() {",
+            '  return core.asAction({ undoneAs: "Terminar" }, function* () {',
+            "    return yield (yield core.savedThingOrMissing(Tarea, 7151)).completar()",
+            "  })",
             "}"
           ],
           ts: [
             "export class Tarea extends Thing {",
-            "  async completar() {",
-            '    return await core.callPlace("trabajo", "completar", this)',
+            "  completar() {",
+            "    return core.steps(this, function* completar() {",
+            '      return yield* core.waitFor(core.callPlace("trabajo", "completar", this))',
+            "    })",
             "  }",
             "",
             "  static savedIn = {",
@@ -1602,8 +1768,10 @@ placesEs.addRule(ThingById, {
             '  operations: { completar: "/tareas/{id}/completar" },',
             '  unclearNumbers: ","',
             "})",
-            "export async function terminar() {",
-            '  return core.asAction({ undoneAs: "Terminar" }, async () => await (await core.savedThingOrMissing(Tarea, 7151)).completar())',
+            "export function terminar() {",
+            '  return core.asAction({ undoneAs: "Terminar" }, function* () {',
+            "    return yield* core.waitFor((yield* core.waitFor(core.savedThingOrMissing(Tarea, 7151))).completar())",
+            "  })",
             "}"
           ]
         }
@@ -1630,13 +1798,17 @@ placesEs.addRule(WrapperAction, {
           ],
           js: [
             "export class Tarea extends Thing {",
-            "  async completar() {",
-            '    return await core.callPlace("trabajo", "completar", this)',
+            "  completar() {",
+            "    return core.steps(this, function* completar() {",
+            '      return yield core.callPlace("trabajo", "completar", this)',
+            "    })",
             "  }",
             "",
-            "  async aroundCompletar(serverCall) {",
-            '    core.console.log("antes")',
-            "    await serverCall()",
+            "  aroundCompletar(serverCall) {",
+            "    return core.steps(this, function* aroundCompletar() {",
+            '      core.console.log("antes")',
+            "      yield serverCall()",
+            "    })",
             "  }",
             "",
             "  static savedIn = {",
@@ -1668,13 +1840,17 @@ placesEs.addRule(WrapperAction, {
           ],
           ts: [
             "export class Tarea extends Thing {",
-            "  async completar() {",
-            '    return await core.callPlace("trabajo", "completar", this)',
+            "  completar() {",
+            "    return core.steps(this, function* completar() {",
+            '      return yield* core.waitFor(core.callPlace("trabajo", "completar", this))',
+            "    })",
             "  }",
             "",
-            "  async aroundCompletar(serverCall: any /* spell: type unknown */) {",
-            '    core.console.log("antes")',
-            "    await serverCall()",
+            "  aroundCompletar(serverCall: any /* spell: type unknown */): PromiseLike<void> {",
+            "    return core.steps(this, function* aroundCompletar() {",
+            '      core.console.log("antes")',
+            "      yield* core.waitFor(serverCall())",
+            "    })",
             "  }",
             "",
             "  static savedIn = {",
@@ -1785,6 +1961,7 @@ placesEs.addRule(EveryThingMatching, {
 placesEs.addRule(FirstFewWhere, {
   syntax: `(los|las) (primeros|primeras) {number} {type:plural_type} (where:donde|que) {inline_expression}?`
 })
+placesEs.addRule(FirstFewWhere, { syntax: `(los|las) (primeros|primeras) {number} {type:plural_type}` })
 placesEs.addRule(NumberOfThingsWhere, {
   syntax: "el número de {type:plural_type} (where:donde|que) {inline_expression}?"
 })

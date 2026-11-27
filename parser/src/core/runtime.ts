@@ -1,4 +1,4 @@
-import type { PrefPlace, PrefPlaceName } from "spell/util"
+import { Steps, type PrefPlace, type PrefPlaceName } from "spell/util"
 
 import { core } from "./core"
 import { ActionQueue } from "./ActionQueue"
@@ -189,10 +189,12 @@ export const runtimeMethods = defineCoreModule({
    * - SIDE EFFECT:  forgets the last run's things too -- see `core.things`;
    *   and what the step debugger holds of it (`core._stepper`, `stepping.ts`).
    * - SIDE EFFECT:  the last run's timers stop (`every second`, `timers.ts`).
+   * - SIDE EFFECT:  its held actions let go (`Steps.releaseAll()`):  one that never ends holds nothing for good.
    */
   resetRuntime(): SpellRuntimeState {
     if (core.DEBUG_RUNTIME) console.info("Resetting core.RUNTIME")
     core.RUNTIME?.stopTimers()
+    Steps.releaseAll()
     core.things.clear()
     // an action the step debugger holds belongs to the last run:  it never goes on into this one
     const { _stepper: stepper } = core as { _stepper?: { forgetHeld(): void } }
@@ -219,10 +221,12 @@ export const runtimeMethods = defineCoreModule({
   /**
    * Clear `core.RUNTIME`:  unset again, as before the first `resetRuntime()` -- see `RUNTIME`.
    * - SIDE EFFECT:  its timers stop (`every second`, `timers.ts`):  the program has ended.
+   *   Its held actions let go (`Steps.releaseAll()`).
    */
   clearRuntime(): void {
     if (core.DEBUG_RUNTIME) console.info("Clearing core.RUNTIME")
     core.RUNTIME?.stopTimers()
+    Steps.releaseAll()
     core.RUNTIME = undefined as unknown as SpellRuntimeState
   },
 

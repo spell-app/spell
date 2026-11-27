@@ -8,7 +8,7 @@
  * - And the heading each was made under, as the program ran -- see `heading()`.
  * - And the program's classes, by name, e.g. for `core.fromJSON()` -- see `classNamed()`.
  */
-import { Cell } from "spell/util"
+import { Tracker } from "spell/util"
 
 import { core } from "./core"
 import { defineCoreModule } from "./core.types"
@@ -27,22 +27,22 @@ import { ViewableList } from "./classes/ViewableList"
  * Registry of the things one run of a program made -- `core.things`, cleared by `resetRuntime()`.
  * - Holds each thing WEAKLY, so it shows only while the program still holds it:
  *   a thing thrown away drops out once it's garbage-collected -- which may be a while.
- * - `version` is a spell cell, so a reader of the registry (the Thing Explorer) re-runs as things come and go.
- *   Their properties are cells already.
+ * - `version` is a tracker, so a reader of the registry (the Thing Explorer) re-runs as things come and go.
+ *   Their properties have trackers already.
  * - NOTE: `version` changes in a microtask, NOT as a thing registers.
  *   - Else a thing made while a reader reads, e.g. in a `to draw`, would change what the explorer reads mid-read.
  *   - It also makes one change of a loop making 52 cards.
- * - And by class, each with a change cell of its own (`ofClass()`):  so `every card` re-runs as cards come and go,
+ * - And by class, each with a change tracker of its own (`ofClass()`):  so `every card` re-runs as cards come and go,
  *   NOT as every other thing does, and looks through the cards alone.
  */
 export class ThingRegistry {
   /** Changes as the registry does -- see `version`. */
-  private versionCell = new Cell()
+  private versionTracker = new Tracker()
 
   /** Change count, tracked:  read it to re-run as the registry changes. */
   get version(): number {
-    this.versionCell.read()
-    return this.versionCell.version
+    this.versionTracker.track()
+    return this.versionTracker.version
   }
 
   /** Each thing made, by creation number -- in order, as a `Map` iterates. */
@@ -75,7 +75,7 @@ export class ThingRegistry {
   /** The classes each thing is under, by creation number:  so one forgotten or collected leaves each. */
   private indexesOf = new Map<number, ClassIndex[]>()
 
-  /** Classes whose cell changes with the next `version` bump. */
+  /** Classes whose tracker changes with the next `version` bump. */
   private classesChanged = new Set<ClassIndex>()
 
   /** How deep in `quietly()` we are:  nothing made meanwhile registers. */
@@ -293,13 +293,13 @@ export class ThingRegistry {
   /**
    * Things still alive of class `Class`, or of a sub-class -- each that's `instanceof Class` -- in the order made.
    * - `every card` reads it (`core.everyThing()`).
-   * - Reads `Class`'s own change cell, NOT `version`:  a reader re-runs as things of `Class` come and go, never as a
+   * - Reads `Class`'s own change tracker, NOT `version`:  a reader re-runs as things of `Class` come and go, never as a
    *   thing of another class is made (I63:  a page reading `every apollo record where ...` for each of its 7000 parts).
    * - Looks through `Class`'s things alone, from an index kept as each registers.
    */
   ofClass<T>(Class: abstract new (...args: never[]) => T): Array<ThingLike & T> {
     const index = this.indexFor(classKeyOf(Class))
-    index.cell.read()
+    index.tracker.track()
     const things: Array<ThingLike & T> = []
     for (const ref of index.entries.values()) {
       const thing = ref.deref()
@@ -487,7 +487,10 @@ export class ThingRegistry {
     const report = (error: unknown) => core.console.error(`${this.labelOf(thing)}:  ${name}() failed`, error)
     try {
       const result: unknown = (thing as unknown as Record<string, () => unknown>)[name]!()
-      if (result instanceof Promise) result.catch(report)
+      // a promise, or an action's steps (`core.steps()`)
+      if (typeof (result as PromiseLike<unknown> | undefined)?.then === "function") {
+        ;(result as PromiseLike<unknown>).then(undefined, report)
+      }
     } catch (error) {
       report(error)
     }
@@ -495,7 +498,7 @@ export class ThingRegistry {
 
   /**
    * Change `version` in a microtask, once however many changes before it -- see `ThingRegistry`.
-   * - And the cell of each class in `classes`, the classes of the things that came or went:  see `ofClass()`.
+   * - And the tracker of each class in `classes`, the classes of the things that came or went:  see `ofClass()`.
    */
   private changed(classes: Iterable<ClassIndex> = []): void {
     for (const index of classes) this.classesChanged.add(index)
@@ -505,8 +508,8 @@ export class ThingRegistry {
       this.changePending = false
       const changed = [...this.classesChanged]
       this.classesChanged.clear()
-      this.versionCell.changed()
-      for (const index of changed) index.cell.changed()
+      this.versionTracker.changed()
+      for (const index of changed) index.tracker.changed()
     })
   }
 
@@ -533,10 +536,10 @@ export class ThingRegistry {
     return indexes
   }
 
-  /** The index of class `key`, made empty if it has none yet:  so a reader of a class with no things has a cell. */
+  /** The index of class `key`, made empty if it has none yet:  so a reader of a class with no things has a tracker. */
   private indexFor(key: Function): ClassIndex {
     let index = this.byClass.get(key)
-    if (!index) this.byClass.set(key, (index = { cell: new Cell(), entries: new Map() }))
+    if (!index) this.byClass.set(key, (index = { tracker: new Tracker(), entries: new Map() }))
     return index
   }
 }
@@ -544,7 +547,7 @@ export class ThingRegistry {
 /** One class's things -- see `ThingRegistry.ofClass()`. */
 type ClassIndex = {
   /** Changes as its things come and go, in the registry's microtask. */
-  cell: Cell
+  tracker: Tracker
   /** Each thing of it, or of a sub-class, by creation number:  in order, as a `Map` iterates. */
   entries: Map<number, WeakRef<ThingLike>>
 }

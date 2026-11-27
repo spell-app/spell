@@ -54,8 +54,8 @@
 
 	<section label="From script">
 		<markdown>
-			Set `tree` on the element. In Solid, pass it as a plain prop, `tree={...}`:  the element takes the
-			object whole, as its property.
+			Set `tree` on the element. In Solid, `prop:tree={...}`, as for any custom element (or Spell UI's
+			plain prop, `tree={...}`):  the element takes the object whole, as its property.
 		</>
 		<markdown>
 			```js

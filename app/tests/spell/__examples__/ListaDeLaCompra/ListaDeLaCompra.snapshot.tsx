@@ -261,52 +261,54 @@ export class ListaDeLaCompra extends App {
   accessor nuevoArtículo!: Artículo
 
   /** La primera vez, con el archivo vacío, unos cuantos para empezar */
-  async create() {
-    let guardados: undefined = undefined
-    try {
-      guardados = await core.savedThings(Artículo)
-    }
-    catch (error) {
-      // El archivo no se puede leer ahora:  la lista lo dice, y lo vuelve a intentar
-      return
-    }
-    if (core.isEmpty(guardados)) {
-      core.saveThing(new Artículo({
-        nombre: "leche",
-        pasillo: "Lácteos",
-        cantidad: 2,
-        unidad: "litros"
-      }))
-      core.saveThing(new Artículo({
-        nombre: "huevos",
-        pasillo: "Lácteos",
-        cantidad: 12
-      }))
-      core.saveThing(new Artículo({
-        nombre: "plátanos",
-        pasillo: "Frutas y verduras",
-        cantidad: 6
-      }))
-      core.saveThing(new Artículo({
-        nombre: "espinacas",
-        pasillo: "Frutas y verduras",
-        cantidad: 200,
-        unidad: "g"
-      }))
-      core.saveThing(new Artículo({
-        nombre: "pan",
-        pasillo: "Panadería",
-        cantidad: 1,
-        unidad: "barra"
-      }))
-      core.saveThing(new Artículo({
-        nombre: "café",
-        pasillo: "Bebidas",
-        cantidad: 250,
-        unidad: "g",
-        comprado: true
-      }))
-    }
+  create(): PromiseLike<void> {
+    return core.steps(this, function* create() {
+      let guardados: undefined = undefined
+      try {
+        guardados = yield* core.waitFor(core.savedThings(Artículo))
+      }
+      catch (error) {
+        // El archivo no se puede leer ahora:  la lista lo dice, y lo vuelve a intentar
+        return
+      }
+      if (core.isEmpty(guardados)) {
+        core.saveThing(new Artículo({
+          nombre: "leche",
+          pasillo: "Lácteos",
+          cantidad: 2,
+          unidad: "litros"
+        }))
+        core.saveThing(new Artículo({
+          nombre: "huevos",
+          pasillo: "Lácteos",
+          cantidad: 12
+        }))
+        core.saveThing(new Artículo({
+          nombre: "plátanos",
+          pasillo: "Frutas y verduras",
+          cantidad: 6
+        }))
+        core.saveThing(new Artículo({
+          nombre: "espinacas",
+          pasillo: "Frutas y verduras",
+          cantidad: 200,
+          unidad: "g"
+        }))
+        core.saveThing(new Artículo({
+          nombre: "pan",
+          pasillo: "Panadería",
+          cantidad: 1,
+          unidad: "barra"
+        }))
+        core.saveThing(new Artículo({
+          nombre: "café",
+          pasillo: "Bebidas",
+          cantidad: 250,
+          unidad: "g",
+          comprado: true
+        }))
+      }
+    })
   }
 
   /** El artículo del formulario, a la lista y al archivo;  el formulario se vacía, conservando su pasillo */
@@ -317,8 +319,10 @@ export class ListaDeLaCompra extends App {
   }
 
   /** Cada artículo marcado fuera de la lista, en un solo paso para deshacer */
-  async quitarLoComprado() {
-    await core.inOneGo(async () => core.map(await core.filterInTurn(await core.savedThings(Artículo, { filter: { comprado: true } }), async (artículo: Artículo) => await core.answerOf(artículo, "comprado")), (artículo: Artículo) => core.removeSaved(artículo)))
+  quitarLoComprado(): PromiseLike<void> {
+    return core.steps(this, function* quitarLoComprado() {
+      yield* core.waitFor(core.inOneGo(() => core.steps(this, function* () { return core.map((yield* core.waitFor(core.filterInTurn((yield* core.waitFor(core.savedThings(Artículo, { filter: { comprado: true } }))), (artículo: Artículo) => core.steps(this, function* () { return yield* core.waitFor(core.answerOf(artículo, "comprado")) })))), (artículo: Artículo) => core.removeSaved(artículo)) })))
+    })
   }
 
   /** Solo lo que falta comprar, por pasillo:  styles.css dice qué sale en papel */

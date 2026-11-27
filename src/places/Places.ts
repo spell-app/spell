@@ -1,5 +1,5 @@
 import type { StorageLike } from "spell/util/persist/persist.types"
-import { Cell, cellsOf, untrackCells, type CellSource, type PropDeclaredAt } from "spell/util/reactive"
+import { Tracker, trackersOf, untrackReads, type TrackerSource, type PropDeclaredAt } from "spell/util/reactive"
 
 import {
   PendingChanges,
@@ -13,7 +13,14 @@ import { PlaceCache } from "./PlaceCache"
 import { PlaceHeal } from "./PlaceHeal"
 import { PlaceReads } from "./PlaceReads"
 import { PlaceResult, type PlaceResultProps } from "./PlaceResult"
-import { PlaceError, writeAnswerFor, type Place, type PlaceRow, type WhyNotWritable } from "./places.types"
+import {
+  PlaceError,
+  writeAnswerFor,
+  type ListHandled,
+  type Place,
+  type PlaceRow,
+  type WhyNotWritable
+} from "./places.types"
 import type { TabLocks } from "./TabCopies"
 
 /****************
@@ -29,11 +36,13 @@ export class Places {
   /** The ONE cache of rows, so a thing read from two lists is one row. */
   readonly cache = new PlaceCache()
   /** The reads people are waiting on or looking at, so readers of one list share one request. */
-  readonly reads = new PlaceReads()
+  readonly reads = new PlaceReads({ saveMark: () => this.saveMark })
   /** Fetch the latest, replay what's pending:  how anything gets back in step with a place. */
   readonly heal = new PlaceHeal({ places: this })
   /** Each place, by its name. */
   private places = new Map<string, Place>()
+  /** How many saves any place has confirmed:  see `saveMark`. */
+  private savesConfirmed = 0
   /** Each place's changes not yet confirmed, by its name. */
   private pending = new Map<string, PendingChanges>()
   /** Who shows rows, told as they change under them. */
@@ -55,7 +64,7 @@ export class Places {
   /** Who hears that another place went behind a name, or left. */
   private readonly swapListeners = new Set<(placeName: string) => void>()
   /** Changes when another place goes behind a name, or leaves:  so a side bar's `originOf()` is asked again. */
-  private readonly swaps = new Cell()
+  private readonly swaps = new Tracker()
   /** The ids of each type's rows in the cache that came from each place, by its name. */
   private readonly rowsFromPlace = new Map<string, Map<string, Set<string>>>()
   /** Which type each collection of each place is read as. */
@@ -285,6 +294,29 @@ export class Places {
   }
 
   /**
+   * Hear each save a place confirmed, for what shows a list it works out itself (epic `data` P51, Q5):
+   * a list on screen it filtered, searched or sorted is asked again once, as the save may move it.
+   * - Returns what stops it.
+   */
+  onSaved(listener: (saved: PlaceSaved) => void): () => void {
+    this.savedListeners.add(listener)
+    return () => this.savedListeners.delete(listener)
+  }
+
+  /**
+   * A place confirmed a save:  `PendingChanges` calls it.
+   * - A list read from it that's off screen, which it worked out itself, is out of date:  a reader coming back asks again,
+   *   rather than starting from those rows (`PlaceReads.forgetReleased()`).
+   * - Then whoever's listening hears (`onSaved()`).
+   */
+  tellSaved(saved: PlaceSaved): void {
+    this.reads.forgetReleased(saved.placeName, ({ answer }) => isWorkedOut(answer.handled))
+    for (const listener of this.savedListeners) listener(saved)
+  }
+  /** Who hears a confirmed save. */
+  private readonly savedListeners = new Set<(saved: PlaceSaved) => void>()
+
+  /**
    * Hear each write a place refused:  the one event a notice is shown from, anywhere in the app.
    * - Hears at once any raised before anyone listened.
    * - Returns what stops it.
@@ -345,6 +377,19 @@ export class Places {
   ////////////////
 
   /**
+   * A mark of how far the saves have got, any place's:  a read takes it as it's asked, and a save confirmed after it
+   * outranks what that read answers (`PendingChanges.replayOn()`'s `askedAt`;  epic `data` I143).
+   */
+  get saveMark(): number {
+    return this.savesConfirmed
+  }
+
+  /** A save was confirmed:  its mark, which every read asked from now on has seen. */
+  markSaved(): number {
+    return ++this.savesConfirmed
+  }
+
+  /**
    * A new reader's result, not yet started:  `load()` it, and `leave()` it when nothing shows it any more.
    * - Readers of one collection and query share one request.
    * - That read was released not long ago:  it starts with those rows, `"from an earlier visit"`;  `reload()` asks again.
@@ -352,10 +397,10 @@ export class Places {
    */
   read(props: PlaceResultProps): PlaceResult {
     if (props.type !== undefined) this.typesRead.set(`${props.placeName}\n${props.collection}`, props.type)
-    return untrackCells(() => {
+    return untrackReads(() => {
       const result = new PlaceResult(props, { places: this })
       const earlier = this.reads.releasedFor(props)
-      if (earlier) result.showFromEarlierVisit(earlier.rows, earlier.answer)
+      if (earlier) result.showFromEarlierVisit(earlier.rows, earlier.answer, earlier.askedAt)
       return result
     })
   }
@@ -381,8 +426,8 @@ export class Places {
    * - NEVER throws:  a worked-out value that throws when it's read is logged, and has no origin to give.
    */
   originOf(thing: object, property: string, { identity }: { identity?: string } = {}): ValueOrigin | undefined {
-    this.swaps.read()
-    return untrackCells(() => {
+    this.swaps.track()
+    return untrackReads(() => {
       for (const maker of this.thingMakers) {
         const found = maker.describeValue(thing, property)
         if (!found) continue
@@ -421,7 +466,7 @@ export class Places {
 
   /**
    * What's known of a worked-out value:  `undefined` when it read no place.
-   * - Whose a cell is:  a thing's (its maker says), a reader's rows, or a row in the cache.
+   * - Whose a tracker is:  a thing's (its maker says), a reader's rows, or a row in the cache.
    */
   private workedOutOrigin({ workedOutFrom, readsFrom, declaredAt }: WorkedOutValue): WorkedOutOrigin | undefined {
     const names = new Set(readsFrom)
@@ -441,9 +486,25 @@ export class Places {
   }
 }
 
-/** Has anything read one of `target`'s cells? */
-function isAmong(target: object, sources: ReadonlySet<CellSource>): boolean {
-  return cellsOf(target).some((cell) => sources.has(cell))
+/**
+ * Did the place work these rows out itself:  a filter, a search or a sort it did (`ListAnswer.handled`)?
+ * - Then only the place can say where a save moves them:  the engine's own filter and sort hold only for what it did here.
+ */
+export function isWorkedOut(handled: ListHandled | undefined): boolean {
+  return !!(handled?.filter || handled?.search || handled?.sort)
+}
+
+/** A save a place confirmed:  `Places.onSaved()`. */
+export type PlaceSaved = {
+  /** The place's name. */
+  placeName: string
+  /** The collections it changed. */
+  collections: readonly string[]
+}
+
+/** Has anything read one of `target`'s trackers? */
+function isAmong(target: object, sources: ReadonlySet<TrackerSource>): boolean {
+  return trackersOf(target).some((tracker) => sources.has(tracker))
 }
 
 /** What a saved value's place says about it:  one of the answers of `Places.originOf()`. */
@@ -504,7 +565,7 @@ export type SavedValue = {
 /** What a thing's maker knows of a value worked out from others. */
 export type WorkedOutValue = {
   /** Everything reading it read, this time. */
-  workedOutFrom: ReadonlySet<CellSource>
+  workedOutFrom: ReadonlySet<TrackerSource>
   /** The name of the place of each thing among those. */
   readsFrom: readonly string[]
   /** The line that works it out. */

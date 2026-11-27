@@ -331,12 +331,16 @@ export class Film extends Thing {
     })
   }
 
-  async play() {
-    guide.playing = this
+  play(): PromiseLike<void> {
+    return core.steps(this, function* play() {
+      guide.playing = this
+    })
   }
 
-  async end() {
-    guide.playing = undefined
+  end(): PromiseLike<void> {
+    return core.steps(this, function* end() {
+      guide.playing = undefined
+    })
   }
 
   @drawn draw() {
@@ -355,7 +359,7 @@ export class Film extends Thing {
   drawPage() {
     return [
       this.card.drawTop(),
-      <ui-button class="play-opening" font="all-caps" onClick={core.pressed(this, async () => await this.play())} style="cursor:var(--ui-control-cursor,pointer);user-select:none" part="page">
+      <ui-button class="play-opening" font="all-caps" onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.play()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none" part="page">
         Play the opening
       </ui-button>,
       core.drawThing(new FactTable({ facts: this.facts })),
@@ -382,7 +386,7 @@ export class Film extends Thing {
             <ui-text class="crawl-text" paragraph={true}>{this.openingCrawl}</ui-text>
           </ui-segment>
         </ui-segment>
-        <ui-button class="stop" onClick={core.pressed(this, async () => await this.end())} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+        <ui-button class="stop" onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.end()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
           Stop
         </ui-button>
       </ui-modal>
@@ -1101,6 +1105,7 @@ export class WikiNote extends Thing {
       return (
         <ui-text paragraph={true} part="words">
           {core.whileWaiting(() => this.page?.summary)}
+          {" "}
           {core.drawWaiting(() => <ui-link link={this.page?.contentUrls?.desktop?.page} target="_blank">Read the rest on Wikipedia</ui-link>, "ui-link")}
         </ui-text>
       )
@@ -1276,7 +1281,7 @@ export class Guide extends App {
       this.showing = undefined
       return
     }
-    this.showing = core.getItemAt(this.trail, -1)
+    this.showing = core.getItemAt(this.trail, -1)!
     core.removeItemAt(this.trail, -1)
     core.scrollToTop()
   }
@@ -1289,17 +1294,21 @@ export class Guide extends App {
     core.scrollToTop()
   }
 
-  async playTheOpening() {
-    this.playing = await core.savedThingAt(Film, 1)
+  playTheOpening(): PromiseLike<void> {
+    return core.steps(this, function* playTheOpening() {
+      this.playing = yield* core.waitFor(core.savedThingAt(Film, 1))
+    })
   }
 
   /** A jump to light speed, and wherever it lands */
-  async punch() {
-    this.jumping = true
-    const landing = core.randomItemOf<Character>(await core.savedThings(Character))
-    await core.pauseFor(2600, "msec")
-    landing?.open()
-    this.jumping = false
+  punch(): PromiseLike<void> {
+    return core.steps(this, function* punch() {
+      this.jumping = true
+      const landing = core.randomItemOf<Character>((yield* core.waitFor(core.savedThings(Character))))
+      yield* core.waitFor(core.pauseFor(2600, "msec"))
+      landing?.open()
+      this.jumping = false
+    })
   }
 
   static drawsWaiting = true
@@ -1315,7 +1324,7 @@ export class Guide extends App {
             <ui-input name="search" icon="search" placeholder="Luke, Hoth, Falcon" />
           </ui-field>
         </ui-form>
-        <ui-button class="punch" color="primary" font="all-caps" onClick={core.pressed(this, async () => await this.punch())} title="Jump to light speed, and land on someone" style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+        <ui-button class="punch" color="primary" font="all-caps" onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.punch()) }))} title="Jump to light speed, and land on someone" style="cursor:var(--ui-control-cursor,pointer);user-select:none">
           Punch it
         </ui-button>
       </ui-stack>,
@@ -1368,7 +1377,7 @@ export class Guide extends App {
       return [
         <ui-segment class="opening" inverted={true} align="center" part="shelf">
           <ui-text class="long-ago" size="large">A long time ago in a galaxy far, far away....</ui-text>
-          <ui-button class="play-opening" size="massive" font="all-caps" onClick={core.pressed(this, async () => await this.playTheOpening())} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+          <ui-button class="play-opening" size="massive" font="all-caps" onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.playTheOpening()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
             Play the opening
           </ui-button>
         </ui-segment>,

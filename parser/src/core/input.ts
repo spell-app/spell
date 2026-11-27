@@ -19,7 +19,7 @@
  *   and a `while` handler's condition is checked again (`whileHolds()`).
  * - Imports only `spell/util`:  core's own, no browser global but the target `listen()` is handed.
  */
-import { Cell } from "spell/util"
+import { Tracker } from "spell/util"
 import { after } from "spell/util/timing"
 
 /** How long the mouse must stay down, barely moving, to be `still down` (Owen:  "more than (1?) second"). */
@@ -50,7 +50,7 @@ export type InputFields = {
 export class InputState {
   private fields: InputFields = upFields()
   private keys = new Set<string>()
-  private cell = new Cell()
+  private tracker = new Tracker()
   /** Where the mouse went down, and its timer, while it's down. */
   private press: { x: number; y: number; stopTimer?: () => void } | undefined
   /** Called as the mouse becomes still down, with what's under it:  the page sends `mouse still down` there. */
@@ -91,7 +91,7 @@ export class InputState {
 
   /** Is the key named `key` down, by the browser's name for it (`"a"`, `" "`, `"Enter"`, `"ArrowUp"`)? */
   isKeyDown(key: string): boolean {
-    this.cell.read()
+    this.tracker.track()
     return this.keys.has(key.toLowerCase())
   }
 
@@ -102,7 +102,7 @@ export class InputState {
       return
     }
     this.fields = next
-    this.cell.changed()
+    this.tracker.changed()
   }
 
   /** SIDE EFFECT:  the mouse is over `thing`'s element now (a view's element says so as the mouse enters it). */
@@ -152,7 +152,7 @@ export class InputState {
     if (key && event.type === "keydown") this.keys.add(key)
     else if (key) this.keys.delete(key)
     this.set(modifiersOf(event, isMac))
-    this.cell.changed()
+    this.tracker.changed()
   }
 
   /** The mouse went down, up or moved:  its buttons, the modifiers, and whether it's still down. */
@@ -194,7 +194,7 @@ export class InputState {
 
   /** The fields, read as a reactive value:  a reader re-runs as they change. */
   private read(): InputFields {
-    this.cell.read()
+    this.tracker.track()
     return this.fields
   }
 }

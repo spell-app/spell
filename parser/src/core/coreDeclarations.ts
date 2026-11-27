@@ -43,6 +43,7 @@ import {
   trigger
 } from "spell/parser/core"
 import { coreMethods } from "./core"
+import { isWaitingSteps } from "./core.types"
 import { collectionCoreMethods } from "./collection-core"
 import { collectionOtherMethods } from "./collection-other"
 import { stringMethods } from "./string"
@@ -173,8 +174,12 @@ export function unlistedCoreNames(): string[] {
 /** One member of `core`:  a method with its parameters, or a property. */
 function memberDeclaration(name: string, value: unknown, module: string): CoreDeclaration {
   if (typeof value !== "function") return { property: name, of: SPELL_CORE, module }
-  // what waits:  an async function, or one the writers always wait for that returns its promise itself
-  const waits = (value as AnyFunction).constructor.name === "AsyncFunction" || P.CORE_CALLS_THAT_WAIT.has(name)
+  // what waits:  an async function, one that gives back steps, or one the writers always wait for that returns its
+  // promise itself
+  const waits =
+    (value as AnyFunction).constructor.name === "AsyncFunction" ||
+    isWaitingSteps(value as AnyFunction) ||
+    P.CORE_CALLS_THAT_WAIT.has(name)
   return withParams({ kind: "method", name, of: SPELL_CORE, module, ...(waits && { waits }) }, value as AnyFunction)
 }
 

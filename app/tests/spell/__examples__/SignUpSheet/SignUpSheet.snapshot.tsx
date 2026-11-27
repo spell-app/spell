@@ -328,25 +328,29 @@ export class SignUpPage extends App {
   }
 
   /** Two for a member, one for a guest, and one more for each shift they took */
-  async workOutTheInvitations() {
-    await core.forEachSequential(core.duplicateList(await core.savedThings(Attendee)), async (attendee: Attendee) => {
-      const shifts = core.itemCountOf(await core.savedThings(Volunteer, { filter: { person: attendee.person } })) as number
-      attendee.invitations = shifts + 1
-      if (attendee.standing === "member") attendee.invitations = shifts + 2
+  workOutTheInvitations(): PromiseLike<void> {
+    return core.steps(this, function* workOutTheInvitations() {
+      yield* core.waitFor(core.forEachSequential(core.duplicateList((yield* core.waitFor(core.savedThings(Attendee)))), (attendee: Attendee) => core.steps(this, function* () {
+        const shifts = core.itemCountOf((yield* core.waitFor(core.savedThings(Volunteer, { filter: { person: attendee.person } })))) as number
+        attendee.invitations = shifts + 1
+        if (attendee.standing === "member") attendee.invitations = shifts + 2
+      })))
     })
   }
 
   /** The picnic's letter to every attendee:  a pointer to its page in their inboxes, which reads what's theirs as each one opens it */
-  async sendTheLetter() {
-    let everyone: string = ""
-    core.map(core.duplicateList(await core.savedThings(Attendee)), (attendee: Attendee) => (everyone = everyone + attendee.person + ", "))
-    this.newLetter.recipients = everyone
-    this.newLetter.text = "Your letter for the picnic"
-    this.newLetter.page = "picnic@rs/PicnicLetter"
-    this.newLetter.title = "The Picnic:  your letter"
-    this.newLetter.line = "The day's details, your shifts, and your invitations"
-    core.saveThing(this.newLetter)
-    this.newLetter = new Message()
+  sendTheLetter(): PromiseLike<void> {
+    return core.steps(this, function* sendTheLetter() {
+      let everyone: string = ""
+      core.map(core.duplicateList((yield* core.waitFor(core.savedThings(Attendee)))), (attendee: Attendee) => (everyone = everyone + attendee.person + ", "))
+      this.newLetter.recipients = everyone
+      this.newLetter.text = "Your letter for the picnic"
+      this.newLetter.page = "picnic@rs/PicnicLetter"
+      this.newLetter.title = "The Picnic:  your letter"
+      this.newLetter.line = "The day's details, your shifts, and your invitations"
+      core.saveThing(this.newLetter)
+      this.newLetter = new Message()
+    })
   }
 
   addTheNewAttendee() {
@@ -417,10 +421,10 @@ export class SignUpPage extends App {
             </ui-stack>
             <ui-header size="small">Who may sign up</ui-header>
             <ui-stack direction="horizontal" spacing="sm" wrap={true}>
-              <ui-button class="work-out" size="small" onClick={core.pressed(this, async () => await this.workOutTheInvitations())} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+              <ui-button class="work-out" size="small" onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.workOutTheInvitations()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
                 Work out the invitations
               </ui-button>
-              <ui-button class="send-letter" size="small" onClick={core.pressed(this, async () => await this.sendTheLetter())} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+              <ui-button class="send-letter" size="small" onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.sendTheLetter()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
                 Send the letter
               </ui-button>
             </ui-stack>

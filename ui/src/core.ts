@@ -5,7 +5,7 @@
  *   and each family entry holds only its own classes, sheet, vocabulary and fallback.
  * - Pulls in:
  *   - `spell/element`, whole:  the element bases every set's elements are written on (`UIComponent`, `DOMElement`,
- *     `ElementDefinition`, the `Reactive` decorators, `Cell`, `SlotContent`, `PartContext`, `OwnerContext`,
+ *     `ElementDefinition`, the `Reactive` decorators, `flushTrackers()`, `SlotContent`, `PartContext`, `OwnerContext`,
  *     `Disclosure`, `OwnControls`, `ParentLink`, timing, the vocabulary's types), so `E` holds all of them
  *   - `spell/ui/util`, `spell/ui/vocabulary` -- foundation JS (`proto`, `Warnings`, `ValueSets`, `Converters` ...)
  *   - `spell/ui/components/components.types` as the namespace `UIT` (`UIT.FLUID`, `UIT.ToggleCommands`, `UIT.SelectValue` ...)

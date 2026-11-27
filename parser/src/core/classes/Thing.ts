@@ -1,7 +1,16 @@
 /**
  * Base classes for spell.
  */
-import { isLastToConstruct, Observable, peekProp, runsCreate, schemaOf, typedJSON, type PropInfo } from "spell/util"
+import {
+  isLastToConstruct,
+  Observable,
+  peekProp,
+  refusesPropWrite,
+  runsCreate,
+  schemaOf,
+  typedJSON,
+  type PropInfo
+} from "spell/util"
 import { CLASSES_DECLARED, heldByRun, registerThing, noteMade, noteSetting, core } from "spell/parser/core/core"
 import type { Drawing } from "spell/parser/core/drawing"
 import { Eventful } from "spell/parser/core/SpellEvent"
@@ -137,6 +146,8 @@ export class Thing extends Eventful(Observable) {
    */
   protected setProp<T>(property: string, value: T, check?: PropCheck) {
     if (check) core.checkProp(property, value, check)
+    // a drawing's second change to it is skipped BEFORE anyone hears of it:  undo, places, `when it changes`
+    if (peekProp(this, property) !== value && refusesPropWrite(this, property)) return value
     noteSetting(this, property, value)
     super.setProp(property, value)
     rememberSetting(this, property, value, () => this.rememberedKeyFor(property))

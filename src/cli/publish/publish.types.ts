@@ -33,6 +33,11 @@
  * - `optionalPeers`:  `dependencies` the tools don't need to run (the code editor, the Ink screens ...), published as optional
  *   `peerDependencies`, so npm leaves them out (epic `epic-engine` P66);
  *   a command that reaches one says what to install (`missingAddOnMessage()`)
+ * - `peerRanges`:  the version RANGE a published peer asks for, in place of the kit's exact pin
+ *   (`{ "solid-js": "^2.0.4" }`;  epic `solid-2-final` P24):  so an app on its own Solid 2 installs `spell-ui` and
+ *   `spell` beside it, while the kit itself stays on one exact Solid
+ *   - the kit's `"spellPublish"` holds it, for every package:  `spell`'s peers and `spell-ui`'s alike
+ *   - its floor is the Solid the kit is on;  raise both together
  * - `pinnedBy`:  a package the tools import that only another package depends on here, published at the version that
  *   one pins (`"oxfmt": "vite-plus"`):  so the tools need no Vite+, and the two never disagree
  */
@@ -47,6 +52,7 @@ export type PublishSettings = {
   bin?: Record<string, string>
   sideEffects?: string[]
   optionalPeers?: string[]
+  peerRanges?: Record<string, string>
   pinnedBy?: Record<string, string>
 }
 

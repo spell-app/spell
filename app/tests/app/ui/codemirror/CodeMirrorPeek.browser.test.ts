@@ -111,7 +111,7 @@ const GAME_AT: CodeMirrorLocation = {
   range: { start: { line: 1, character: 8 }, end: { line: 1, character: 12 } }
 }
 
-/** A project file, standing in:  its `contents` a spell cell, as a real one's. */
+/** A project file, standing in:  its `contents` a tracker, as a real one's. */
 class StandInFile extends Observable {
   declare contents: string | undefined
   isDirty = false

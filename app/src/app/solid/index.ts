@@ -3,8 +3,8 @@
  * - Plumbing:
  *   - `loadUI.ts`:  SIDE EFFECT, defines every `spell-ui` `<ui-*>` and adds the app's icon packs (`uiReady`).
  *     The ONE place the app loads `spell-ui`:  importing this barrel loads it.
- *   - `cellsBridge.ts`:  SIDE EFFECT, Solid follows spell cells (spell Things, `SP.*`, the editor).
- *   - `tracked()`:  a memo over a read of spell state.
+ *   - `trackersOnSolid.ts`:  SIDE EFFECT, Solid follows trackers (spell Things, `SP.*`, the editor).
+ *   - `memoOf()`:  a memo over a read of spell state.
  *   - `on()`:  a `ref` listening for a `ui-*` event.
  *   - `solid.types.ts`:  `<ui-*>` tags in Solid JSX, Spell UI's exact types (`spell/ui/jsx`).
  * - Shared UI:
@@ -40,13 +40,13 @@
  *   this barrel pulls in the editor.
  * - Their docs:  App UI, a page per component at `/components/app/` (spell-app's `app/docs/`, `yarn site:data`).
  * - NOTE: no namespace of its own (the app's are `UI` and `F`):
- *   import by name, e.g. `import { tracked, PanelMenu } from "spell/app/app/solid"`.
+ *   import by name, e.g. `import { memoOf, PanelMenu } from "spell/app/app/solid"`.
  */
 
 export * from "./solid.types"
 
 export * from "./loadUI"
-export * from "./tracked"
+export * from "./memoOf"
 export * from "./on"
 export * from "./Actions"
 export * from "./chrome"

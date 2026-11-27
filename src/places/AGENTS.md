@@ -49,9 +49,18 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - `newestWins`:  a name for reads where a newer one aborts the older, e.g. a search as you type.
   - `PlaceBatch`:  lists asked in the same moment go in one request, for a place with `listMany()`:  `GraphPlace`'s aliases.
     A web server has one address per collection, so it can't:  its lists go one each, together.
+    - And things asked for by id in the same moment, ONE `getMany()` (epic `data` P57):  40 links followed are one request
+      where the place takes a list of ids (Spell's server, GraphQL, a web server that `gives many at once by "ids"`).
+  - [pagesOf.ts](pagesOf.ts) (epic `data` P57):  `pagesOf()`, a list's pages as a plain async generator, one each time its
+    reader asks for the next;  its `return()` aborts the page in flight.  The ONE pager:  `PlaceQuery`'s walk, the
+    program's read (`SavedRead`, in the parser's core), Spell's server's search by id.
+    - `ReadCeiling`:  what one read may load, counted page by page, a plain read of every page too (epic `data` I11).
   - `PlaceQuery`:  what the place didn't do is filtered, sorted, sliced or hidden here,
     up to a ceiling in rows and bytes, then a `PlaceError` naming the place.
     - A filter asking for `""` finds a row without that field too, as an unset text reads in Spell (epic `atmosphere` P37).
+    - What's left to it is asked of the list itself where a place says per list (`Place.takes()`, a web server's list
+      with its own `it filters by`), else of `describe()`.  A list that takes part of a filter is sent that part.
+    - Text sorts in ONE order, the page's too:  `compareValues()` in `spell/util/string`, capitals and accents aside.
   - `MemoryPlace`:  the place the engine's tests run against, doing only what its capabilities say.
   - `DevicePlace`:  this device, an adapter over a `PrefPlace`.  Preferences' code knows nothing of it.
     - `wholeRows`:  each key's value is a whole row, as JSON, for things:  `family cookbook is this device`.
@@ -79,6 +88,8 @@ Only what's local is below;  a section named like a WWOD rule extends it.
       filled from the thing sent (epic `data` P49);  each collection's enabled operations (`limitOperations()`, a
       thing's `enabled operations are ...` and its collection's switch), refused before they're sent, and
       `canWrite()` per collection;  versions, if the server has them (`If-Match`);  without, the last save wins the whole record.
+      Reading many things:  one `GET` each, at its own address;  with `manyAtOnceBy` (`it gives many at once by "ids"`,
+      epic `data` P57), one `GET` of the list for a page of them, `?ids=a,b,c`.
     - `GraphPlace`:  a plain `POST`, selecting only what's asked;  mutations named in its mapping;
       versions, if a line names their field (`versions: { field }`, sent back in an update's `input`;  epic `data` T19).
     - Their tests run in node, against [the recipe servers](../server/test/recipeServers.ts).
@@ -92,12 +103,13 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     reached:  a deployment's `fixtures` folder, which the page server's `AuthenticatedPlaces` and `spell place verify`
     read (always, on an `offline` one), and `spell place verify --fixtures` writes.  Only its words here:  where each
     goes (`savedAnswerPath()`), a saved list answering a question (`answerFromSaved()`:  picked by a field its rows
-    hold, paged by `limit` and `offset`), and the scrub (`answerScrubber()`:  tokens, keys, cookies, emails).
+    hold, searched and sorted by the place's own question names with the page's matching and text order, paged by
+    `limit` and `offset`), and the scrub (`answerScrubber()`:  tokens, keys, cookies, emails).
   - [DeviceCopy](DeviceCopy.ts):  a copy, in the browser's database, of every answer a web place gives,
     only for a place whose line says `- keep a copy on this device` (epic `data` P36).
     - Fresh until the place's next check:  `WebPlace` answers from it with no request;  stale, at once, reading the
       server behind it.  A server's longer `max-age` wins;  `no-store` keeps nothing.
-    - 50 MB a place unless the line says (`DEVICE_COPY_MOST_BYTES`):  what was read least recently goes first.
+    - 50 MB a place unless the line says (`DEVICE_COPY_MAX_SIZE`):  what was read least recently goes first.
     - Its own database, `spell-device-copies`, so clearing preferences leaves it;  a person's copies are forgotten
       when they sign out (`forgetPerson()`).
   - [AtProtoPlace](AtProtoPlace.ts):  an atmosphere account:  one person's records, or everyone's put together, with no referee (epic `data` P16).
@@ -222,6 +234,8 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - A refusal says the server side's own words (`WebPlace.messageOf()`), scrubbed of keys.
     - A program's lines go with every request (`lines`, `PlaceLines`):  never a key, only its name.  A place that takes them follows them (`Place.withLines()`).
     - A field the place says takes no write (`ListAnswer.readOnlyFields`) reads as read only here (`canWrite()`).
+    - Its lists come a page at a time (epic `data` P57):  Spell's server pages what its place can't (`ServerPages`, in
+      `spell/server/places`), and each page is an ordinary request.  A list kept on this device is read every page first.
     - `readsAt` (epic `atmosphere` P5):  its lists are read straight from the files, and written through the server side.
       - The reading is a `ChunkedPlace` on `WebChunks`.
       - Refused, it asks for a credential (`PLACE_CREDENTIAL`), a cookie, and reads again once.

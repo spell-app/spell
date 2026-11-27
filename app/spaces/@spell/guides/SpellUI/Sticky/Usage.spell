@@ -91,8 +91,9 @@
 		<header level="4" id="framework-solid">Solid 2</>
 		<markdown>
 			```jsx
-			// events and rich data are plain props:  `on-<event>={...}`, `options={...}`
-			<ui-sticky offset="60" on-ui-stuck={() => setStuck(true)}>
+			// Solid's own way:  `prop:` for rich data, a `ref` for events, as for any custom element;
+			// Spell UI's elements also take them as plain props:  `options={...}`, `on-<event>={...}`
+			<ui-sticky offset="60" ref={(sticky) => sticky.addEventListener("ui-stuck", () => setStuck(true))}>
 			  ...
 			</ui-sticky>
 			```
