@@ -152,11 +152,12 @@
 		<header level="4" id="framework-solid">Solid 2</>
 		<markdown>
 			```jsx
-			// events and rich data are plain props:  `on-<event>={...}`, `options={...}`
+			// Solid's own way:  `prop:` for rich data, a `ref` for events, as for any custom element;
+			// Spell UI's elements also take them as plain props:  `options={...}`, `on-<event>={...}`
 			<ui-menu
 			  interactive
 			  aria-label="Editor"
-			  on-ui-choosing={(event) => run(event.detail.value)}
+			  ref={(menu) => menu.addEventListener("ui-choosing", (event) => run(event.detail.value))}
 			>
 			  ...
 			</ui-menu>
