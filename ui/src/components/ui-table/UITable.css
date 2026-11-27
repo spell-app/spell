@@ -304,16 +304,21 @@
   :is(.ui.table, :where(ui-table) > table) > thead {
     box-shadow: none;
   }
+  /* Its letters:  the table's `header-font` (`TableHeaderFont`), else the theme's, bold. */
   :is(.ui.table, :where(ui-table) > table) > thead > tr > th {
     padding: var(--_ui-table-header-padding-block) var(--_ui-table-cell-padding-inline);
     border-block-end: var(--_ui-table-header-border);
     border-inline-start: none;
     background: var(--_ui-table-header-background);
     color: var(--_ui-table-header-color);
-    font-style: normal;
-    font-weight: var(--ui-font-weight-bold);
+    font-family: var(--_table-header-font-family, inherit);
+    font-size: var(--_table-header-font-size, inherit);
+    line-height: var(--_table-header-line-height, inherit);
+    font-style: var(--_table-header-font-style, normal);
+    font-weight: var(--_table-header-font-weight, var(--ui-font-weight-bold));
     text-align: inherit;
-    text-transform: none;
+    text-decoration: var(--_table-header-text-decoration, none);
+    text-transform: var(--_table-header-text-transform, none);
     vertical-align: inherit;
     cursor: auto;
   }
@@ -1703,7 +1708,14 @@
     border-block-end: var(--_ui-table-header-border);
     background: var(--_ui-table-header-background);
     color: var(--_ui-table-header-color);
-    font-weight: var(--ui-font-weight-bold);
+    /* its letters:  the table's `header-font` (`TableHeaderFont`), else the theme's, bold */
+    font-family: var(--_table-header-font-family, inherit);
+    font-size: var(--_table-header-font-size, inherit);
+    line-height: var(--_table-header-line-height, inherit);
+    font-style: var(--_table-header-font-style, inherit);
+    font-weight: var(--_table-header-font-weight, var(--ui-font-weight-bold));
+    text-decoration: var(--_table-header-text-decoration, none);
+    text-transform: var(--_table-header-text-transform, inherit);
     /* a column is never narrower than its heading's longest word:  "Temperature" ran into "Rain" at phone width */
     min-inline-size: min-content;
   }

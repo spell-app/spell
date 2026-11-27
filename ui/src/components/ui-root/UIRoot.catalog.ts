@@ -1580,6 +1580,7 @@ export const ROOT_CATALOG: Readonly<Record<string, RootCatalogEntry>> = {
       "selectable",
       "editable",
       "single-line",
+      "header-font",
       "sortable",
       "appearance",
       "padding",

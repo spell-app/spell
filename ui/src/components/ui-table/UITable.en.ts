@@ -83,6 +83,16 @@ export const tableVocabulary = {
       description: "No wrapping:  every cell's text stays on one line (`single line`)."
     },
     {
+      name: "header-font",
+      group: "appearance",
+      kind: "string",
+      description:
+        "How its header cells' letters look, the shared `font`'s words, several at once:  " +
+        '`header-font="typewriter all-caps 11"`.  Every header cell:  a native table\'s `th`s in its `thead`, a ' +
+        "header row's `<ui-cell>`s.  The body keeps its own letters.  `highlight`, `subscript` and `superscript` " +
+        "draw nothing here."
+    },
+    {
       name: "sortable",
       group: "behaviour",
       kind: "keyOnly",

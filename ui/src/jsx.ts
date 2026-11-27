@@ -52458,6 +52458,16 @@ export interface UITableAttributes {
    */
   "prop:singleLine"?: boolean | ""
   /**
+   * How its header cells' letters look, the shared `font`'s words, several at once:  `header-font="typewriter all-caps 11"`.  Every header cell:  a native table's `th`s in its `thead`, a header row's `<ui-cell>`s.  The body keeps its own letters.  `highlight`, `subscript` and `superscript` draw nothing here.
+   * - takes:  text
+   */
+  "header-font"?: string
+  /**
+   * `header-font`, as the DOM element's property.
+   * @deprecated write `header-font` -- `prop:` stays only for compiled spell
+   */
+  "prop:headerFont"?: string
+  /**
    * Header cells sort the table:  click / Enter / Space dispatches `ui-sorting`;  the sorted one gets `aria-sort`.  Opt a header out with `data-sortable="false"` (or Fomantic's `class="disabled"`).
    * - takes:  flag (present / absent)
    */

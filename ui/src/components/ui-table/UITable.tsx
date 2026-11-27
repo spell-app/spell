@@ -8,6 +8,7 @@ import { tableVocabulary } from "./UITable.en"
 import { TableClassMirror } from "./TableClassMirror"
 import { TableEditing } from "./TableEditing"
 import { ATTACH, TableGrammar } from "./TableGrammar"
+import { TableHeaderFont } from "./TableHeaderFont"
 import { TableRows } from "./TableRows"
 import { TableSort } from "./TableSort"
 
@@ -304,6 +305,37 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
   @E.aria("label")
   get ariaName(): string | undefined {
     return this.isInRowsMode ? this.caption || undefined : undefined
+  }
+
+  ////////////////
+  // ## Header cells' letters
+  ////////////////
+
+  /**
+   * `header-font`'s words, canonical:  a translated tag's words as its shared `font` reads them
+   * (`<es-tabla letra-encabezado="negrita máquina">` => `bold typewriter`).
+   */
+  get headerFontWords(): string | undefined {
+    const words = this.headerFont
+    if (!words) return undefined
+    const tag = this.domElement.localName
+    const font = tag === this.vocabulary.tag ? undefined : UI.vocabulary.localize(tag, FONT)?.attribute
+    return (font && UI.vocabulary.canonicalize(tag, font, words)?.value) || words
+  }
+
+  /**
+   * `header-font` changed:  its header cells' custom properties on the DOM element (`TableHeaderFont`), which they
+   * inherit;  taken off again first.
+   * - SIDE EFFECT:  writes them in the element's `style`.
+   */
+  @E.onChange("headerFontWords", { writesDOMElement: true })
+  protected onHeaderFontChanged(words: string | undefined) {
+    const { style } = this.domElement
+    const tokens = TableHeaderFont.tokensOf(words)
+    for (const [name, value] of Object.entries(tokens)) style.setProperty(name, value)
+    return () => {
+      for (const name of Object.keys(tokens)) style.removeProperty(name)
+    }
   }
 
   ////////////////
@@ -1181,6 +1213,9 @@ const SIDEWAYS = "sideways"
 
 /** The caption box's class. */
 const CAPTION = "caption"
+
+/** The shared `font`, whose words `header-font` takes, translated as it is. */
+const FONT = "font"
 
 /** The rows-mode grid's column count, on the scroller. */
 const COLUMNS_TOKEN = "--_table-columns"

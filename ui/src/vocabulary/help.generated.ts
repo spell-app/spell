@@ -2169,6 +2169,8 @@ export const HELP_TABLE: Readonly<
       selectable: "Body rows highlight on hover, and show the pointer.",
       editable: "Data mode: people edit the cells like a spreadsheet.",
       "single-line": "No wrapping: every cell's text stays on one line (`single line`).",
+      "header-font":
+        "How its header cells' letters look, the shared `font`'s words, several at once: `header-font=\"typewriter all-caps 11\"`.",
       sortable:
         "Header cells sort the table: click / Enter / Space dispatches `ui-sorting`; the sorted one gets `aria-sort`.",
       appearance:

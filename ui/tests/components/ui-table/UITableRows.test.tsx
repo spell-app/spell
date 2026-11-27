@@ -185,3 +185,30 @@ describe("<ui-table> rows and cells", () => {
     expect(row.shadowRoot!.querySelector(".row")).not.toBeNull()
   })
 })
+
+describe("<ui-table header-font>", () => {
+  it("styles its header cells' letters, and only theirs:  a header row's and a native table's", async () => {
+    const host = await table(`header-font="typewriter all-caps 11"`)
+    const [head, body] = [...host.querySelectorAll("ui-row")].map((row) => getComputedStyle(row.lastElementChild!))
+    expect(head!.textTransform).toBe("uppercase")
+    expect(head!.fontSize).toBe("11px")
+    expect(head!.fontFamily).not.toBe(body!.fontFamily)
+    expect(body!.textTransform).toBe("none")
+    expect(body!.fontSize).not.toBe("11px")
+    const native = await ElementFixture.render<HTMLElement>(
+      `<ui-table header-font="all-caps 12"><table><thead><tr><th>Name</th></tr></thead>` +
+        `<tbody><tr><td>Jill</td></tr></tbody></table></ui-table>`
+    )
+    await ElementFixture.settle()
+    expect(getComputedStyle(native.querySelector("th")!).textTransform).toBe("uppercase")
+    expect(getComputedStyle(native.querySelector("th")!).fontSize).toBe("12px")
+    expect(getComputedStyle(native.querySelector("td")!).textTransform).toBe("none")
+  })
+
+  it("takes its words off again", async () => {
+    const host = await table(`header-font="all-caps"`)
+    host.removeAttribute("header-font")
+    await ElementFixture.settle()
+    expect(getComputedStyle(host.querySelector("ui-row > ui-cell")!).textTransform).toBe("none")
+  })
+})
