@@ -207,7 +207,8 @@ export function SpellEditor(props: { mode: Mode }) {
       <PartMenu />
       <ChangeThisBox />
       <FollowAlong />
-      <div class="EditorLayoutPlace" ref={on("ui-changed", keepSizes)}>
+      {/* the page's main landmark:  every pane, the app, the code (epic `solid-2-final` P29) */}
+      <main class="EditorLayoutPlace" ref={on("ui-changed", keepSizes)}>
         <Show when={isBarDrawn() && !isRunning() && !AppAnatomy.isShowing}>
           <PaletteRail />
         </Show>
@@ -223,7 +224,7 @@ export function SpellEditor(props: { mode: Mode }) {
             </ui-split-panel>
           </ui-split-panel>
         </Show>
-      </div>
+      </main>
     </SpellPage>
   )
 }

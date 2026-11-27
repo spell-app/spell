@@ -145,14 +145,15 @@ export function toggleCode() {
  * - No Add a View here since epic `editor` T167:  ⌥⌘V or View › Add a View… opens the add panel, beside the add bar in
  *   Edit (`<PlusPanel>`, T175).
  * - The draft's pill is the bar's own part now, after Help (`<PublishDraft>`, T107).
- * - None of the icons is ever chosen, so the thumb stays on the mode:  each one's `aria-pressed` says whether it's on;
- *   a menu's opener says so with `aria-haspopup`.
+ * - The modes are a tab list, the icons a menu of their own beside it (epic `solid-2-final` P29):
+ *   a screen reader hears the modes as tabs, and each icon as a button, on or off.
+ *   - None of the icons is ever chosen:  each one's `pressed` says whether it's on (`aria-pressed` on its button).
  * - `current`:  the mode the page is in, e.g. `"run"` on the run page.
  * - `compiled`:  the compiled code's item (`<CompiledCodeButton>`), handed in as `inspect` is.
  * - `inspect`:  Inspect app's item (`<InspectAppButton item>`), handed in so this file needs nothing of the Inspector's.
  * - `anatomy`:  Anatomy's item (`<AnatomyButton>`), handed in as `inspect` is.
- * - A header's segmented menu (`appearance="segmented link header"`), inside the bar's own:
- *   its thumb slides to the mode chosen, the same look as every header's tabs.
+ * - Header segmented menus (`appearance="segmented link header"`), inside the bar's own:
+ *   the modes' thumb slides to the mode chosen, the same look as every header's tabs.
  * - Not on a phone, which only runs (`chrome.css`).
  * - Glides to its new place across the bar as its icons come and go (Run <-> Edit),
  *   or as the draft's pill comes and goes on the left (`BarGlide`, epic `editor` T184).
@@ -170,18 +171,7 @@ export function ModeButtons(props: {
   })
   return (
     <ui-item class="ModeButtons" ref={(element: HTMLElement) => (group = element)}>
-      <ui-menu
-        appearance="segmented link header"
-        tabs=""
-        class="ModeTabs"
-        aria-label={appTexts.text("modes")}
-        ref={on<{ item: Element }>("ui-choosing", (event) => {
-          // a toggle (Inspect app, the code's icon) is pressed, a menu's opener opens it, never chosen:
-          // the thumb stays on the mode
-          const item = event.detail.item
-          if (item.hasAttribute("aria-pressed") || item.hasAttribute("aria-haspopup")) event.preventDefault()
-        })}
-      >
+      <ui-menu appearance="segmented link header" tabs="" class="ModeTabs" aria-label={appTexts.text("modes")}>
         <ModeTab mode="run" current={props.current} />
         <ModeTab mode="edit" current={props.current} />
         <Show when={Design.canShow || props.current === "design"}>
@@ -190,7 +180,15 @@ export function ModeButtons(props: {
         <Show when={EditorMode.hasSite}>
           <ModeTab mode="site" current={props.current} />
         </Show>
-        <Show when={EditorMode.isEditing(props.current)}>
+      </ui-menu>
+      <Show when={EditorMode.isEditing(props.current)}>
+        <ui-menu
+          appearance="segmented link header"
+          class="ModeTools"
+          aria-label={appTexts.text("modeTools")}
+          // a toggle is pressed, never chosen:  its click turns it on or off, as `pressed` says
+          ref={on("ui-choosing", (event) => event.preventDefault())}
+        >
           {props.inspect}
           <ui-item
             icon="code"
@@ -198,13 +196,13 @@ export function ModeButtons(props: {
             class="CodeToggle"
             label={appTexts.text("menuCode")}
             {...barTooltip(appTexts.text(CodeShown.isClosed(editor.project?.path) ? "showCodeTip" : "hideCodeTip"))}
-            aria-pressed={CodeShown.isClosed(editor.project?.path) ? "false" : "true"}
+            pressed={CodeShown.isClosed(editor.project?.path) ? "false" : "true"}
             onClick={() => toggleCode()}
           />
           {props.compiled}
           {props.anatomy}
-        </Show>
-      </ui-menu>
+        </ui-menu>
+      </Show>
     </ui-item>
   )
 }

@@ -599,6 +599,21 @@
           }
         },
         {
+          "name": "pressed",
+          "description": {
+            "kind": "markdown",
+            "value": "Menu:  a toggle beside the options, never the chosen one (the editor's Code beside Run | Edit):  `\"true\"` or `\"false\"`, its button says whether it's on (`aria-pressed`);  on, it's filled and pressed in.  Write it here, never `aria-pressed` on the item:  an item's own element has no role for a screen reader to read that on.\n\nTakes:  `true` · `false`"
+          },
+          "values": [
+            {
+              "name": "true"
+            },
+            {
+              "name": "false"
+            }
+          ]
+        },
+        {
           "name": "padding",
           "description": {
             "kind": "markdown",
@@ -27324,6 +27339,21 @@
           }
         },
         {
+          "name": "pressed",
+          "description": {
+            "kind": "markdown",
+            "value": "Menu:  a toggle beside the options, never the chosen one (the editor's Code beside Run | Edit):  `\"true\"` or `\"false\"`, its button says whether it's on (`aria-pressed`);  on, it's filled and pressed in.  Write it here, never `aria-pressed` on the item:  an item's own element has no role for a screen reader to read that on.\n\nTakes:  `true` · `false`"
+          },
+          "values": [
+            {
+              "name": "true"
+            },
+            {
+              "name": "false"
+            }
+          ]
+        },
+        {
           "name": "padding",
           "description": {
             "kind": "markdown",
@@ -52614,6 +52644,21 @@
             "kind": "markdown",
             "value": "Chosen:  the dropdown's value, the list's / menu's current item (`aria-current`).  Alias:  `active`.  NOTE: Fomantic's word for it is `active`;  its `selected` means highlighted.\n\nTakes:  flag (present / absent)"
           }
+        },
+        {
+          "name": "pressed",
+          "description": {
+            "kind": "markdown",
+            "value": "Menu:  a toggle beside the options, never the chosen one (the editor's Code beside Run | Edit):  `\"true\"` or `\"false\"`, its button says whether it's on (`aria-pressed`);  on, it's filled and pressed in.  Write it here, never `aria-pressed` on the item:  an item's own element has no role for a screen reader to read that on.\n\nTakes:  `true` · `false`"
+          },
+          "values": [
+            {
+              "name": "true"
+            },
+            {
+              "name": "false"
+            }
+          ]
         },
         {
           "name": "padding",

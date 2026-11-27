@@ -2609,3 +2609,31 @@
   margin: 22px 0 3px 0;
   font-weight: 600;
 }
+
+/*
+ * Forced colours (Windows High Contrast;  epic `solid-2-final` P29):  the browser paints the page in the person's few
+ * system colours, and drops every fill's colour and every background image.
+ * - So the bands and pills, drawn as fills, would leave their words floating:  their edges are drawn instead,
+ *   an outline in the text's colour, inside the box so nothing moves.
+ * - The code's selection, a see-through fill on the bands, would vanish:  it's outlined in `Highlight`.
+ * - A body's rail is a background image:  gone, the bands' edges and the indents show the blocks.
+ */
+@media (forced-colors: active) {
+  .bubbly
+    :is(
+      .bubbly-head-pill,
+      .bubbly-pill,
+      .bubbly-tag-pill,
+      .bubbly-foot-pill,
+      .bubbly-expression,
+      .bubbly-input,
+      .cmb-band
+    ) {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+  .bubbly.cmb-editor .cmb-selection-layer .cm-selectionBackground {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

@@ -585,6 +585,14 @@
               "fieldName": "selected"
             },
             {
+              "name": "pressed",
+              "description": "Menu:  a toggle beside the options, never the chosen one (the editor's Code beside Run | Edit):  `\"true\"` or `\"false\"`, its button says whether it's on (`aria-pressed`);  on, it's filled and pressed in.  Write it here, never `aria-pressed` on the item:  an item's own element has no role for a screen reader to read that on.",
+              "type": {
+                "text": "\"true\" | \"false\""
+              },
+              "fieldName": "pressed"
+            },
+            {
               "name": "padding",
               "description": "Menu:  `none`, no padding;  `none-x` / `none-y` drop only the left and right, or top and bottom.  Its old name was `fitted` (`horizontally`, `vertically`).",
               "type": {
@@ -805,6 +813,10 @@
             {
               "name": "disabled",
               "description": "Can't be chosen."
+            },
+            {
+              "name": "pressed",
+              "description": "A toggle that's on (`pressed`)."
             },
             {
               "name": "dragged",
@@ -20320,6 +20332,14 @@
               "fieldName": "selected"
             },
             {
+              "name": "pressed",
+              "description": "Menu:  a toggle beside the options, never the chosen one (the editor's Code beside Run | Edit):  `\"true\"` or `\"false\"`, its button says whether it's on (`aria-pressed`);  on, it's filled and pressed in.  Write it here, never `aria-pressed` on the item:  an item's own element has no role for a screen reader to read that on.",
+              "type": {
+                "text": "\"true\" | \"false\""
+              },
+              "fieldName": "pressed"
+            },
+            {
               "name": "padding",
               "description": "Menu:  `none`, no padding;  `none-x` / `none-y` drop only the left and right, or top and bottom.  Its old name was `fitted` (`horizontally`, `vertically`).",
               "type": {
@@ -20511,6 +20531,10 @@
             {
               "name": "disabled",
               "description": "Can't be chosen."
+            },
+            {
+              "name": "pressed",
+              "description": "A toggle that's on (`pressed`)."
             },
             {
               "name": "dragged",
@@ -44703,6 +44727,14 @@
               "fieldName": "selected"
             },
             {
+              "name": "pressed",
+              "description": "Menu:  a toggle beside the options, never the chosen one (the editor's Code beside Run | Edit):  `\"true\"` or `\"false\"`, its button says whether it's on (`aria-pressed`);  on, it's filled and pressed in.  Write it here, never `aria-pressed` on the item:  an item's own element has no role for a screen reader to read that on.",
+              "type": {
+                "text": "\"true\" | \"false\""
+              },
+              "fieldName": "pressed"
+            },
+            {
               "name": "padding",
               "description": "Menu:  `none`, no padding;  `none-x` / `none-y` drop only the left and right, or top and bottom.  Its old name was `fitted` (`horizontally`, `vertically`).",
               "type": {
@@ -44903,6 +44935,10 @@
             {
               "name": "disabled",
               "description": "Can't be chosen."
+            },
+            {
+              "name": "pressed",
+              "description": "A toggle that's on (`pressed`)."
             },
             {
               "name": "dragged",

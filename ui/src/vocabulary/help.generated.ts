@@ -40,6 +40,8 @@ export const HELP_TABLE: Readonly<
       appearance: "The look: `link` -- list / menu: interactive without a `link`, a `<button>` with the link hover.",
       disabled: "Can't be chosen or followed.",
       selected: "Chosen: the dropdown's value, the list's / menu's current item (`aria-current`).",
+      pressed:
+        'Menu: a toggle beside the options, never the chosen one (the editor\'s Code beside Run | Edit): `"true"` or `"false"`, its button says whether it\'s on (`aria-pressed`); on, it\'s filled and pressed in.',
       padding: "Menu: `none`, no padding; `none-x` / `none-y` drop only the left and right, or top and bottom.",
       kind: "An item, a group `header` (dropdown, menu), or a `divider`: a line between two groups (dropdown, menu, toolbar; upright in a row).",
       closable:
@@ -982,6 +984,8 @@ export const HELP_TABLE: Readonly<
       appearance: "The look: `link` -- list / menu: interactive without a `link`, a `<button>` with the link hover.",
       disabled: "Can't be chosen or followed.",
       selected: "Chosen: the dropdown's value, the list's / menu's current item (`aria-current`).",
+      pressed:
+        'Menu: a toggle beside the options, never the chosen one (the editor\'s Code beside Run | Edit): `"true"` or `"false"`, its button says whether it\'s on (`aria-pressed`); on, it\'s filled and pressed in.',
       padding: "Menu: `none`, no padding; `none-x` / `none-y` drop only the left and right, or top and bottom.",
       kind: "An item, a group `header` (dropdown, menu), or a `divider`: a line between two groups (dropdown, menu, toolbar; upright in a row).",
       closable:
@@ -1952,6 +1956,8 @@ export const HELP_TABLE: Readonly<
       appearance: "The look: `link` -- list / menu: interactive without a `link`, a `<button>` with the link hover.",
       disabled: "Can't be chosen or followed.",
       selected: "Chosen: the dropdown's value, the list's / menu's current item (`aria-current`).",
+      pressed:
+        'Menu: a toggle beside the options, never the chosen one (the editor\'s Code beside Run | Edit): `"true"` or `"false"`, its button says whether it\'s on (`aria-pressed`); on, it\'s filled and pressed in.',
       padding: "Menu: `none`, no padding; `none-x` / `none-y` drop only the left and right, or top and bottom.",
       kind: "An item, a group `header` (dropdown, menu), or a `divider`: a line between two groups (dropdown, menu, toolbar; upright in a row).",
       closable:

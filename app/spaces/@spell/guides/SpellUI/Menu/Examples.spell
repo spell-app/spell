@@ -135,11 +135,11 @@
 					</menu>
 				</menu>
 			</example>
-			<example "Window Bar" description="An icon alone in a circle:  `appearance=\"circular\"` on the item, as wide as it's tall, its hover and its pressed look round too (`aria-pressed`, a toggle that's never the chosen one).">
+			<example "Window Bar" description="An icon alone in a circle:  `appearance=\"circular\"` on the item, as wide as it's tall, its hover and its pressed look round too (`pressed`, a toggle that's never the chosen one).">
 				<menu appearance="segmented link header" aria-label="Modes and tools">
 					<item selected icon="pencil alternate">Edit</item>
-					<item icon="code" appearance="circular" aria-label="Code" aria-pressed="true"/>
-					<item icon="crosshairs" appearance="circular" aria-label="Inspect" aria-pressed="false"/>
+					<item icon="code" appearance="circular" aria-label="Code" pressed="true"/>
+					<item icon="crosshairs" appearance="circular" aria-label="Inspect" pressed="false"/>
 					<item icon="plus" appearance="circular" aria-label="Add"/>
 				</menu>
 			</example>

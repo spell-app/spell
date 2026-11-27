@@ -55,6 +55,10 @@ import "./PaletteView.css"
  *   switching modes or pages:  it stays where it was.
  * - Drawn on a blank app just made, or by ⌥⌘V in Run (`Palette.openOnArrival()`), it opens its `+` panel.
  * - Spell UI's own:  a vertical icon `<ui-menu>`, its buttons `<ui-item>`s, its flyouts `<ui-popup>`s.
+ *   - Its buttons are buttons (`appearance="link"`;  epic `solid-2-final` P29):  each a Tab stop a screen reader
+ *     names;  plain, they were boxes no key reached, named where nothing reads a name.
+ *   - Not a menubar (`interactive`):  a menubar may hold only its items, and each button's flyout is beside it,
+ *     and says `aria-haspopup`.
  ****************/
 export function PaletteRail(): JSX.Element {
   const isArriving = Palette.takeRailArrival()
@@ -69,7 +73,7 @@ export function PaletteRail(): JSX.Element {
       <div class="SplitPane PaletteRail" data-tour="add-bar">
         <div class="PaletteRailColumn">
           <PlusPanel />
-          <ui-menu direction="vertical" icon appearance="text" aria-label={appTexts.text("addPart")}>
+          <ui-menu direction="vertical" icon appearance="text link" aria-label={appTexts.text("addPart")}>
             <Show when={Palette.favorites.length}>
               <For each={Palette.favorites}>{(definition) => <FavoriteButton definition={definition} />}</For>
               <ui-item kind="divider" />
