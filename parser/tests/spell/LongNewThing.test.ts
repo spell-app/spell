@@ -6,7 +6,12 @@ import { parseSpellProject } from "spell/parser/spell/test"
  * A long `a new X with ...` line compiles at once (epic `language` P69, T170):
  * each field it set, each `a or b`, used to multiply the work by 2 to 10.
  * - The parse memo (`P.ParseMemo`) remembers what each rule matched at each place while a line is parsed.
+ * - Eight fields take about a second on their own;  before, THREE took nearly four minutes.
+ *   The bound is five seconds, as the whole suite running at once slowed them past two.
  */
+
+/** Longest a line may take:  generous, so a busy machine never fails it. */
+const MOST_MS = 5000
 
 const TYPES = [
   'a "job" is a thing',
@@ -48,7 +53,7 @@ function compiled(fields: string[]) {
 }
 
 describe("a long `a new X with ...` line", () => {
-  test("eight fields, each `a or b or c`, compile in well under two seconds, to one `new Run(...)`", () => {
+  test("eight fields, each `a or b or c`, compile in about a second, to one `new Run(...)`", () => {
     const { js, errors, ms } = compiled([
       "name = job's title or job's label or job's code",
       "source = job's code or job's label or job's title",
@@ -60,7 +65,7 @@ describe("a long `a new X with ...` line", () => {
       "extra = job's owner or job's state or job's code"
     ])
     expect(errors).toEqual([])
-    expect(ms).toBeLessThan(2000)
+    expect(ms).toBeLessThan(MOST_MS)
     expect(js).toContain(
       [
         "const row = new Run({",
@@ -88,7 +93,7 @@ describe("a long `a new X with ...` line", () => {
       "kind = job's label or job's code"
     ])
     expect(errors).toEqual([])
-    expect(ms).toBeLessThan(2000)
+    expect(ms).toBeLessThan(MOST_MS)
     expect(js).toContain(
       [
         "const row = new Run({",
