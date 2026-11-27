@@ -42,7 +42,10 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     `afterSolidUpdate()`, `beforeNextPaint()`, `soon()` (`soonEvenHidden()`:  never held back in a hidden tab),
     `letBrowserIn()`, `after()`, `every()`, `whenIdle()` (the ONE idle wait, epic `solid-2-final` P13);
     and waiting:  `waitUntil()`, `within()`
-  - `polling.ts` -- `pollWhileVisible()`, on `every()`:  the ONE way to poll.  Taken by file, in no barrel
+  - `HeldMap.ts` -- a `Map` that can let go of a value:  held weakly then, found again while something else holds it
+    (epic `data` P59:  the places' rows and the things read from them)
+  - `polling.ts` -- `pollWhileVisible()`, on `every()`:  the ONE way to poll;  a page shown again looks only if its
+    time came while it was hidden (epic `data` P59).  Taken by file, in no barrel
     - and `watchServerFiles()`, the ONE watch of every page, which refreshes:
       - when the page server says a file changed (`spell-server:changed`)
       - when the page shows, and on a poll

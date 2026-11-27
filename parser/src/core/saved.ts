@@ -554,7 +554,7 @@ class ProgramPlaces {
 
   /**
    * The copy kept on this device of what the place `details` names reads, made the first time:
-   * `undefined` without `- keep a copy on this device`, and with no page (`spell run`).
+   * `undefined` without `- keep a copy on each device`, and with no page (`spell run`).
    * - Fresh until its next check time:  `check it once a day at 5am`, `check it every 5 minutes`;
    *   with neither, stale at once.
    * - A place with a key keeps each person's apart.

@@ -353,7 +353,7 @@ export type WebPlaceProps = {
    * - Left out:  no limit.
    */
   mostPerSecond?: number
-  /** A copy of what it reads, kept on this device:  `- keep a copy on this device`.  Left out:  nothing is kept. */
+  /** A copy of what it reads, kept on this device:  `- keep a copy on each device`.  Left out:  nothing is kept. */
   deviceCopy?: DeviceCopy
 }
 

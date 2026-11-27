@@ -97,7 +97,7 @@ const OUT_OF_DATE_STATUS = 409
  *   - A read is no rows, at once:  what's pending shows on top of it, so a program shows what this browser added.
  *   - A write fails as no answer would, so it stays pending, kept in this browser, and is sent again every few seconds;
  *     once someone signs in, the next try goes up, through the save queue, as any pending change does.
- * - KEPT ON THIS DEVICE (`deviceCopy`, `- keep a copy on this device`;  epic `atmosphere` T51, J158):
+ * - KEPT ON THIS DEVICE (`deviceCopy`, `- keep a copy on each device`;  epic `atmosphere` T51, J158):
  *   each list it read whole is kept, with the version it was read at.
  *   - The next read of that list, on opening again or on a check, asks only what changed since (`changesSince()`), and
  *     puts it on the copy:  a feed of thousands of posts is a few rows a check.
@@ -377,7 +377,7 @@ export type RemotePlaceProps = {
   /** How a person signs in to the server side:  a project data folder's `SpellSignIn`.  Left out:  nobody does. */
   signIn?: PlaceSignIn
   /**
-   * A copy of each whole list it reads, kept on this device (`- keep a copy on this device`), its next read asking
+   * A copy of each whole list it reads, kept on this device (`- keep a copy on each device`), its next read asking
    * only what changed (epic `atmosphere` T51).  Left out:  every read is whole.
    */
   deviceCopy?: DeviceCopy
