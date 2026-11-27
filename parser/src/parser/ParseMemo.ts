@@ -49,6 +49,18 @@ export class ParseMemo {
     }
   }
 
+  /**
+   * Parse the rule `name` at the head of `tokens`, remembered as a `{subrule}` naming it is (`Subrule.parse()`).
+   * - For a rule that parses another on tokens it cut itself, e.g. spell's possessive owner, up to each `'s`:
+   *   the same cut, asked by an owner tried on a longer slice, is parsed once.
+   */
+  static parseRule(scope: P.Scope, name: string, tokens: P.Token[]): P.Match | undefined {
+    const rule = scope.getRuleOrDie(name)
+    const memo = ParseMemo.current
+    if (!memo || !rule.memoized || !tokens.length) return rule.parse(scope, tokens)
+    return memo.parse(name, scope, tokens, () => rule.parse(scope, tokens))
+  }
+
   /** What the rules read besides their tokens right now -- see `within()`. */
   private context: P.Match | undefined
   /** Each subrule's match (or none), by context + scope + first token, then token count + rule name. */

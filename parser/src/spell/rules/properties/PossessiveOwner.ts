@@ -31,10 +31,10 @@ export class PossessiveOwner extends P.Rule {
   /** The longest operand ending at an `'s` -- see class docs. */
   parse(scope: P.Scope, tokens: P.Token[]) {
     if (!PossessiveMark.isIn(tokens)) return undefined
-    const operand = scope.getRuleOrDie("operand")
     for (let at = tokens.length - 2; at > 0; at--) {
       if (!PossessiveMark.isAt(tokens, at)) continue
-      const owner = P.Expectations.paused(() => operand.parse(scope, tokens.slice(0, at)))
+      // remembered by place:  the same cut, from an owner tried on a longer line, parses once (`P.ParseMemo`)
+      const owner = P.Expectations.paused(() => P.ParseMemo.parseRule(scope, "operand", tokens.slice(0, at)))
       if (owner?.length === at && !PossessiveOwner.hasNoMembers(owner)) return owner
     }
     return undefined
