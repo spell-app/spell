@@ -508,6 +508,47 @@ Its first line is how you call it, with each blank's type in brackets:
     - A menu filled from a list, `each running`, has an item per thing in it, titled with its title (else its name),
       which runs the action with that thing.
 
+### Calling your own TypeScript or Python:  `call native`
+
+When Spell has no words for something, write it as a plain function in a code file beside your Spell,
+and call it from an action with `call native`:
+
+```spell
+use copyText, shout from clipboard.ts
+
+to copy (text as text) to the clipboard
+	call native copyText with text
+
+to shout (text as text)
+	call native shout with text
+```
+
+```ts
+// clipboard.ts, beside it
+export async function copyText(text: string): Promise<void> { ... }
+export function shout(text: string): string { return text.toUpperCase() }
+```
+
+- Add the code file to the `imports` list in `__project.json5`, the project's file, beside its Spell files:
+  `{ path: "/clipboard.ts", active: true }`.
+- Write one code file per language, the same name before the dot:
+  `clipboard.ts` or `clipboard.js` for JavaScript and TypeScript, `clipboard.py` for Python.
+  In the Python file, write the names in Python's style:  `copy_text`.
+- A `use` line at the top of the Spell file names the file each function comes from.
+  `use all from clipboard.ts` takes every function in it.
+- With no `use` line, Spell searches the listed code files from first to last, and takes the first match.
+- A function that gives back a promise, or a Python `async def`, is waited for.
+- Spell stops before running, with an error that says how to fix it, when it finds:
+  - a name no listed code file exports
+  - a target with no file for it (a Python build with no `clipboard.py`)
+  - `call native` outside an action's steps
+  - a code file marked `only: "browser"` (one only a browser can run), when the program is built for Python
+- **Its edge:**  the function is yours, so Spell can't check what it does;  it's checked only for its name.
+- The working example:  the Clipboard test project,
+  [Clipboard.spell](tests/spell/natives/clipboard/Clipboard.spell) and its [clipboard.ts](tests/spell/natives/clipboard/clipboard.ts)
+  and [clipboard.py](tests/spell/natives/clipboard/clipboard.py), run in both by [its tests](tests/spell/natives/NativeCode.test.ts).
+- How it's read:  [`NativeCode`](src/spell/NativeCode.ts).
+
 ### Lists count from 1, and `where`
 
 | Spell | JavaScript |

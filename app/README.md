@@ -191,13 +191,17 @@ All of this runs now, on your own machine.
 - **Make an app that draws itself.**  A thing you declare a `view`, like a playing card,
   becomes a piece of the page of its own, with its look written inside its definition
   ([Solitaire](spaces/@spell/examples/Solitaire/), below).
+- **Build by placing things:**  drop components from the palette onto the page, drag them about, and lay out a view
+  large in Design;  each drop writes Spell into your program ([below](#build-by-placing-things-not-only-by-typing)).
 - **Watch it while it runs:**  the things it made, and the kinds of thing it declares,
   and the program written as TypeScript or Python, in the Program panel under the code
   ([Run, Edit and Design](README-app.md#run-edit-and-design--the-app-and-the-program-panel)).
+- **Step through it:**  a click in the code's margin puts a breakpoint there, and the program stops on that line,
+  showing what it's working on;  F10 steps over, F11 into ([stepping through a program](README-app.md#stepping-through-a-program)).
 - **Learn by changing a guide.**  Twelve guides are Spell programs that read as prose:
   a first walkthrough, A tour of Spell, and how each example works ([the guides](README-examples.md#guides--programs-that-read-as-prose)).
-- **Pick a theme.**  Glass, frosted panels over a wallpaper, is the default;  Studio and Spell's own are the other looks,
-  among 28 themes, each light or dark, and the code is always Shades of Purple ([themes](README-app.md#themes-and-their-code-colours)).
+- **Pick a theme.**  Glass, translucent panels that blur what's behind them, is the default;
+  Merlot, a code studio in wine reds, and Spell's own are two of the others, among Spell's ten themes, each light or dark, and the code is always Shades of Purple ([themes](README-app.md#themes-and-their-code-colours)).
 - **Turn it into other programming languages:**  JavaScript always, and TypeScript or Python when the project asks
   ([spell-parser's targets](https://github.com/spell-app/spell/blob/main/parser/README-targets.md)).
 - **Put a running program on any web page**, with two lines of HTML, the code web pages are written in:
@@ -217,15 +221,15 @@ All of this runs now, on your own machine.
 
 ## The ambition
 
-Today you build a program by typing it.
+Spell lets you build a program by typing it, and now by placing things on the page too.
 The plan is to build it the way people already make slides and spreadsheets:
 by placing things, by working on one together, and by asking for help.
-Three pieces are planned, none of them started, and each stands on something already built.
+Placing things is built;  the other two are planned, not started, and each stands on something already built.
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"fontFamily":"-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif","fontSize":"15px","primaryColor":"#EFECFB","primaryBorderColor":"#6550CA","primaryTextColor":"#1A1C27","secondaryColor":"#F4F1E9","tertiaryColor":"#F7F6FC","lineColor":"#7F6FD6","textColor":"#7F6FD6","clusterBkg":"#F7F6FC","clusterBorder":"#B9B0E8","titleColor":"#1A1C27","edgeLabelBackground":"#F7F6FC","actorBkg":"#EFECFB","actorBorder":"#6550CA","actorTextColor":"#1A1C27","actorLineColor":"#9C90DE","signalColor":"#7F6FD6","signalTextColor":"#7F6FD6","labelBoxBkgColor":"#EFECFB","labelBoxBorderColor":"#6550CA","labelTextColor":"#1A1C27","loopTextColor":"#7F6FD6","noteBkgColor":"#F1E7D4","noteBorderColor":"#C9B48A","noteTextColor":"#1A1C27","activationBkgColor":"#DCD6F7","activationBorderColor":"#6550CA","sequenceNumberColor":"#FFFFFF"},"flowchart":{"curve":"basis","padding":12,"nodeSpacing":40,"rankSpacing":44}}}%%
 flowchart LR
-  drawable["views:  templates that are pieces of the page"] --> place["🌱 Build by placing things"]
+  drawable["views:  templates that are pieces of the page"] --> place["Build by placing things"]
   props["the property editor:  a form from a template"] --> place
   patches["the Python web apps:  the whole state, then only what changed"] --> share["🌱 Several people in one project"]
   agents["coding assistants that write Spell"] --> ai["🌱 AI in the editor"]
@@ -233,21 +237,29 @@ flowchart LR
   %% the Spell look:  yarn mermaid:pretty
   classDef default fill:#EFECFB,stroke:#6550CA,stroke-width:1.5px,color:#1A1C27,rx:8px,ry:8px
   classDef coming fill:#F2F7EE,stroke:#7BA05B,stroke-width:1.5px,stroke-dasharray:5 4,color:#3D5A2A,rx:8px,ry:8px
-  class place,share,ai coming
+  class share,ai coming
 ```
 
-_What each planned piece stands on:  everything on the left runs today._
+_What each piece stands on:  everything on the left runs today, and so does placing things._
 
-### 🌱 Build by placing things, not only by typing
+### Build by placing things, not only by typing
 
 Lay a program out the way you'd lay out a slide:
 drop [Spell UI](https://github.com/spell-app/spell/blob/main/ui/README.md) components on a page, buttons and lists and forms,
 set their properties in a panel, and attach Spell to them.
 HyperCard, the Mac program that let people build their own apps from cards and buttons, had three levels,
-and they come back as modes:  browse (use it), author (lay it out) and script (write the Spell).
+and they come back as the top bar's tabs:  Run (use it), Design (lay it out) and Edit (write the Spell).
 
-- **Where it stands:**  planned, not started.
-  The first question it has to answer is what a drop writes into your program:  Spell, page markup, or a layout file.
+- **Where it stands:**  built.
+  - The `+` in the top bar opens a palette of Spell UI's components:  a click adds one beside what's selected,
+    a drag places it.
+  - Dragging a part already on the page moves it;  Cut, Copy, Paste, Duplicate and Delete work on what's selected,
+    each one undo step.
+  - Design draws one of a view's drawings large on its own, and takes the palette's drops there.
+  - A drop writes Spell:  a tag in the view's drawing, or in its property editor's file, and only those lines change.
+  - Its edge:  only what has a tag of its own in the source can be moved or changed this way.
+  - How each works:  [adding and moving what's on the page](README-app.md#adding-and-moving-whats-on-the-page),
+    [Run, Edit and Design](README-app.md#run-edit-and-design--the-app-and-the-program-panel).
 - **What it stands on**, all built:
   - Spell's templates are real page elements already:  a card that's a `view` is a `<solitaire-card>` on the page.
   - `<spell-viewer>` is laid out in plain HTML.
