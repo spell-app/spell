@@ -51,6 +51,10 @@ Only what's local is below;  a section named like a WWOD rule extends it.
   - `addressPattern.ts` -- the ONE grammar for an address with parameters (`/films/:film`, `:rest*`, `:section?`):
     `compilePattern()` matches one, `filledPattern()` writes one;  the server's router and a running Spell site
     both match with it (epic `mockup` P2).  Taken by file, in no barrel
+  - `AddressRoutes.ts` -- the ONE core of the client routers (epic `solid-2-final` P32):  a route for an address
+    (`match()`, on `addressPattern`), the clicks on a link a router takes over (`linkClicked()`), and a link's load ahead
+    on hover (`aheadOfLinks()`, on `LoadOnce.ahead()`);  a running site's pages, the Spell UI site's router and the
+    editor's link handlers use it.  Taken by file, in no barrel
   - `ReconnectingSocket.ts` -- a websocket that comes back (epic `data` P8):  Spell UI's `ThemePreference`, `LiveRoomPlace` and `AtProtoPlace` are on it.
     Taken by file, in no barrel.  NOT `spell/server`'s `liveClient`, sent to pages as one function's text, which can import nothing
   - `retrying.ts` -- `retryAfter()`, `backoffFor()`:  how long to wait before asking a server again.
