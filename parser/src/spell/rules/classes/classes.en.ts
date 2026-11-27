@@ -1975,6 +1975,17 @@ classes.addRule(DefinePropertyHas, {
   syntax: `{type:subject_it} has (a|an|a property)? {property:member_words} {specifier:type_specifier}? ${RULES}`
 })
 
+// a preference:  a value kept for the person, from one visit to the next (epic `data-explorer` P4) --
+// `- its "theme" is a preference:  one of light or dark, with default light`;  on this device unless it says, and
+// `, for each tab` for this browser tab only, the words a place has (`scratch is stored on this device, for each tab`)
+classes.addRule(DefinePropertyHas, {
+  syntax: `{type:subject_its} {property:quoted_member} is a (preference:preference) (, stored on this device)? (each_tab:, for each tab)? :? {specifier:outline_specifier} ${RULES}`
+})
+
+classes.addRule(DefinePropertyHas, {
+  syntax: `{type:subject_implied} {property:quoted_member} is a (preference:preference) (, stored on this device)? (each_tab:, for each tab)? :? {specifier:outline_specifier} ${RULES}`
+})
+
 classes.addRule(DefinePropertyHas, {
   syntax: `{type:subject_its} {property:quoted_member} is {specifier:outline_specifier} ${RULES}`
 })
@@ -2108,9 +2119,17 @@ classes.addRule(OutlineSpecifierDatatype, {
 // a property that measures something, in a unit:  `its "height" is a length in cm` (epic `language` P23)
 classes.addRule(OutlineSpecifierMeasure, { syntax: "(a|an) {datatype:singular_type} in {unit:unit_words}" })
 
+// ... and where it starts, as a choice's:  `yes or no, with default yes` (epic `data-explorer` P4)
 classes.addRule(OutlineSpecifierYesOrNo, {
-  syntax: "either? (yes or no|true or false)",
-  tests: [{ tests: [["yes or no", "choice"]] }]
+  syntax: "either? (yes or no|true or false) ((,)? with default {start:boolean})?",
+  tests: [
+    {
+      tests: [
+        ["yes or no", "choice"],
+        ["yes or no, with default yes", "choice"]
+      ]
+    }
+  ]
 })
 
 // a yes or no that can be nothing, as a server's `null`:  `its "passed" is yes, no or nothing`

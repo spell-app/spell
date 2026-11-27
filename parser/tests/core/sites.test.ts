@@ -171,6 +171,61 @@ class Library extends Site {
   static sidebars = [{ name: "film sidebar", view: "FilmSidebar" }]
 }
 
+/**
+ * A page keeping its sort and searches in its address's `?...` part (epic `data-explorer` P4):  its collection a
+ * text parameter, its `order` a sort, its `searches` a search, as `its "searches" is a search` makes one.
+ */
+class LabPage extends Page {
+  static {
+    this.declareProp("collection", { type: "text" })
+    this.declareProp("order", {})
+    this.declareProp("searches", {})
+  }
+  get collection() {
+    return this.getProp("collection") as string | undefined
+  }
+  set collection(value) {
+    this.setProp("collection", value)
+  }
+  get order() {
+    return this.getProp("order") as { by: string; descending: boolean } | undefined
+  }
+  set order(value) {
+    this.setProp("order", value)
+  }
+  get searches() {
+    return this.getProp("searches") as { texts: Record<string, string> } | undefined
+  }
+  set searches(value) {
+    this.setProp("searches", value)
+  }
+  draw(): Drawing {
+    return h("h1", null, () => {
+      const order = this.order ? `${this.order.descending ? "-" : ""}${this.order.by}` : ""
+      const searched = Object.entries(this.searches?.texts ?? {}).map(([key, text]) => `${key}=${text}`)
+      return `Lab ${this.collection ?? ""} ${order} ${searched.join(" ")}`.trim()
+    }) as unknown as Drawing
+  }
+}
+
+/** A search, as `core.search()` makes one:  frozen, its texts by property. */
+function searchOf(texts: Record<string, string>): { texts: Record<string, string> } {
+  return Object.freeze({ texts: Object.freeze({ ...texts }) })
+}
+
+/** A site with a page whose sort and searches are in its address. */
+class LabSite extends Site {
+  static pages = [
+    {
+      name: "lab page",
+      page: "LabPage",
+      address: "/lab/:collection?{?order,searches}",
+      title: "Lab",
+      params: ["collection"]
+    }
+  ]
+}
+
 /** A page that wants its family as tabs (epic `mockup` T38):  `<site-tabs/>` above its header. */
 class TabbedPage extends Page {
   draw(): Drawing {
@@ -1066,6 +1121,80 @@ describe("a running site", () => {
       await shown()
       expect(element.querySelector("ui-modal")?.textContent).toBe("Settings")
       expect(await library.showPart("credits")).toBe(false)
+    })
+  })
+
+  describe("a page's sort and searches in its address's `?...` part (epic `data-explorer` P4)", () => {
+    let lab: LabPage
+    let labSite: LabSite
+    let went: [string, unknown][]
+
+    beforeEach(() => {
+      core.resetRuntime()
+      lab = new LabPage()
+      lab.order = core.sort("created at")
+      lab.searches = searchOf({})
+      labSite = new LabSite()
+      went = []
+      core.siteHost = {
+        address: () => "/",
+        go: (address, how) => went.push([address, how]),
+        listen: () => {}
+      }
+      dispose = render(() => core.drawThing(labSite) as never, element)
+    })
+
+    test("its address's `?...` part sets them;  without it, each is at its starting value", async () => {
+      await labSite.showAddress("/lab/measurements?order=-created-at&name=sky&job-name=cal%202")
+      expect(await shown()).toBe("Lab measurements -created at name=sky job name=cal 2")
+      expect(lab.order).toEqual({ by: "created at", descending: true })
+      await labSite.showAddress("/lab/measurements")
+      expect(await shown()).toBe("Lab measurements created at")
+      expect(went).toEqual([])
+    })
+
+    test("a sort changed on the page:  written, a step in the history;  back at its start, left out", async () => {
+      await labSite.showAddress("/lab/measurements")
+      await shown()
+      const drawn = element.querySelector(".spell-site-page")
+      lab.order = core.sort("name", true)
+      expect(await shown()).toBe("Lab measurements -name")
+      expect(went).toEqual([["/lab/measurements?order=-name", { keepScroll: true }]])
+      expect(labSite.currentAddress).toBe("/lab/measurements?order=-name")
+      expect(element.querySelector(".spell-site-page")).toBe(drawn)
+      lab.order = core.sort("created at")
+      await shown()
+      expect(went.at(-1)).toEqual(["/lab/measurements", { keepScroll: true }])
+    })
+
+    test("a search typed:  each property a part of its own, the address replaced, not a step in the history", async () => {
+      await labSite.showAddress("/lab/measurements?order=-name")
+      await shown()
+      lab.searches = searchOf({ name: "sky", "job name": "cal" })
+      await shown()
+      expect(went).toEqual([
+        ["/lab/measurements?order=-name&name=sky&job-name=cal", { keepScroll: true, replace: true }]
+      ])
+    })
+
+    test("Back and Forward set them back, the page not drawn again, nothing written", async () => {
+      await labSite.showAddress("/lab/measurements?order=-name")
+      await shown()
+      const drawn = element.querySelector(".spell-site-page")
+      await labSite.showAddress("/lab/measurements?name=sky")
+      expect(await shown()).toBe("Lab measurements created at name=sky")
+      expect(element.querySelector(".spell-site-page")).toBe(drawn)
+      expect(went).toEqual([])
+    })
+
+    test("Spell UI's own parts (`?theme=`) are no search;  a search of one is left out of the address, said once", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+      await labSite.showAddress("/lab/jobs?theme=glass&scheme=dark")
+      expect(await shown()).toBe("Lab jobs created at")
+      lab.searches = searchOf({ theme: "dark", title: "x" })
+      await shown()
+      expect(went.at(-1)?.[0]).toBe("/lab/jobs?title=x")
+      expect(warn).toHaveBeenCalledTimes(1)
     })
   })
 

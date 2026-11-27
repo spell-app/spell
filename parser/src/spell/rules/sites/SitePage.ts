@@ -6,6 +6,7 @@ import { Wording } from "spell/parser/spell/rules/expressions"
 import { textIn } from "spell/parser/spell/rules/places"
 // Import directly to avoid circular import
 import { SpellStatement } from "spell/parser/spell/rules/Statement"
+import { queryParamsOf, RESERVED_QUERY_PARTS } from "spell/util/addressPattern"
 import {
   cardDetailsOf,
   cardPlaceMessage,
@@ -76,6 +77,19 @@ export class SitePage extends SpellStatement<
       return SpellStatement.refuse(match, language.parserMessage("site-address-not-a-path", { address }))
     }
     const params = paramsIn(address)
+    // what it keeps in its `?...` part, `{?order,searches}`, are its properties too (epic `data-explorer` P4)
+    const query = queryParamsOf(address).map((param) => param.replace(/[_-]+/g, " "))
+    const reserved = query.find((param) => RESERVED_QUERY_PARTS.includes(param))
+    if (reserved) {
+      return SpellStatement.refuse(match, language.parserMessage("site-query-reserved", { param: reserved }))
+    }
+    const keeps = page && query.find((param) => !page.hasProperty(param))
+    if (keeps) {
+      return SpellStatement.refuse(
+        match,
+        language.parserMessage("site-query-not-on-page", { param: keeps, page: name })
+      )
+    }
     const missing = page && params.find((param) => !page.hasProperty(param))
     if (missing) {
       return SpellStatement.refuse(

@@ -37,7 +37,8 @@ export function followRoute(
       editor.isDesigning = isDesigning
       // in Run, the part after the project is a running site's page:  `/run/<project>/films/4` (epic `mockup` P2),
       // or the file that holds it, `/run/<project>/home.spell` (I15)
-      if (page === "runner") runSite.heard(RunSite.siteAddressIn(tail, location.pathname), fileIn(path))
+      if (page === "runner")
+        runSite.heard(`${RunSite.siteAddressIn(tail, location.pathname)}${location.search}`, fileIn(path))
       editor.selectPath(path).catch((error: unknown) => editor.showError(error))
     }
   )

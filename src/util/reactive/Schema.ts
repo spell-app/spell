@@ -235,10 +235,12 @@ export type PropInfo = {
   rules?: readonly PropRule[]
   /**
    * `true`:  the running app keeps its value for the next run, in the person's preferences (epic `prefs-and-undo` P8).
+   * - `"tab"`:  for this browser tab only, kept across a reload, gone when the tab closes (epic `data-explorer` P4).
    * - Spell's runtime reads and saves it (`spell/parser/core/remembered`):  nothing here does.
-   * - Compiled spell, once its syntax is settled:  `this.declareProp("theme", { oneOf: THEMES, remembered: true })`.
+   * - Compiled from a preference (epic `data-explorer` P4):  `its "theme" is a preference:  one of light or dark` =>
+   *   `this.declareProp("theme", { oneOf: Themes, remembered: true })`;  `, for each tab` => `remembered: "tab"`.
    */
-  remembered?: boolean
+  remembered?: boolean | "tab"
   /**
    * `false`:  left out of every undo step, e.g. a selection or a hover (epic `prefs-and-undo` P6, Q10).
    * - Spell's runtime reads it (`spell/parser/core/undoing`);  nothing here does.

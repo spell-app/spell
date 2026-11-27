@@ -256,6 +256,16 @@
                 <code>/run/@spell/examples/StarWarsSite/films/1</code>. Back and forward work.
               </li>
               <li>
+                A page can keep its sort and searches in its address's <code>?...</code> part, named at the end of its
+                address as the web writes it: <code>it has a recipes page at "/recipes/:course?{?order,searches}"</code>.
+                Its <code>order</code> (<code>its "order" is a sort:  title</code>) reads
+                <code>?order=-created-at</code>, newest first; its <code>searches</code> (<code>its "searches" is a
+                search</code>) a part for each property searched, <code>&amp;title=cake</code>. Each at its starting
+                value is left out. A sort clicked is a step in the history; a search typed replaces the address. A
+                copied address opens the page sorted and searched. <code>theme</code> and <code>scheme</code> are the
+                theme menu's own, so a page can't keep them.
+              </li>
+              <li>
                 A name the site doesn't list is an error at its line, wherever the page is declared, naming the pages
                 the site does have.
               </li>
