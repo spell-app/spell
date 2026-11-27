@@ -193,8 +193,14 @@ export class TypeScope extends BlockScope {
   declare published?: PublishedAs
   /** A place's kind, in the words `core.place()` knows, e.g. `sheet`:  what the compiler can say about it.  A library's:  none. */
   declare placeKind?: string
-  /** A place's name, as `core.place()` knows it:  `family_cookbook`. */
+  /** A place's name, as its lines say it:  `family_cookbook`. */
   declare placeName?: string
+  /**
+   * The project a place is declared in, when it has an address:  `@test/store-b` (epic `language` J310).
+   * - With `placeName`, the place's id as the running program knows it:  `@test/store-b#store`, so two projects'
+   *   places of one name both work in one program.  The spell folder works it out (`SP.placeIdOf()`).
+   */
+  declare placeProject?: string
   /**
    * Where a project data folder's things are, as the page server serves them:  `/api/places/spaces/...`.
    * - What a projection of it names as its source (epic `atmosphere` P17).  Any other place:  none.
@@ -311,7 +317,10 @@ export class TypeScope extends BlockScope {
   }
 
   /** SIDE EFFECT:  we're this place, of this kind -- see `placeKind`, `placeName`, `placeAt`.  Journaled. */
-  declarePlace(place: { placeKind?: string; placeName: string; placeAt?: string }, declaredBy: P.Match): void {
+  declarePlace(
+    place: { placeKind?: string; placeName: string; placeAt?: string; placeProject?: string },
+    declaredBy: P.Match
+  ): void {
     P.ParseJournal.assign(declaredBy.scope.parser?.journal, this as TypeScope, place)
   }
 

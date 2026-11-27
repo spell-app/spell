@@ -101,6 +101,28 @@ export function idOfRow(row: PlaceRow, idField: string | undefined): string | un
 }
 
 ////////////////
+// ## A place's id
+////////////////
+
+/** Between a place's project and its name, in its id:  `@test/store-b#store`. */
+export const PLACE_ID_MARK = "#"
+
+/**
+ * The id a running program knows a place by:  its project, then its name, `@test/store-b#store` (epic `language` J310).
+ * - So two projects' places of one name both work in one program, each its own.
+ * - A place in a project with no address (a test's):  its name alone, `store`.
+ * - What a person sees is its name alone:  `placeNameOf()`.
+ */
+export function placeIdFor(project: string | undefined, name: string): string {
+  return project ? `${project}${PLACE_ID_MARK}${name}` : name
+}
+
+/** A place's name alone, as people know it, from its id:  `@test/store-b#store` => `store`. */
+export function placeNameOf(id: string): string {
+  return id.slice(id.lastIndexOf(PLACE_ID_MARK) + 1)
+}
+
+////////////////
 // ## What a place can do
 ////////////////
 
