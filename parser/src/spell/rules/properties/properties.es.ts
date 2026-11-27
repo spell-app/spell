@@ -26,6 +26,7 @@ import {
 } from "./ObjectLiteralProperty"
 import { Property } from "./Property"
 import { PropertyExpression } from "./PropertyExpression"
+import { PropertyNamedRead } from "./PropertyNamedRead"
 import { QuotedKeyRead } from "./QuotedKeyRead"
 import { QuotedMember } from "./QuotedMember"
 
@@ -298,6 +299,21 @@ propertiesEs.addRule(TheOwnProperty, {
 })
 
 // a key in quotes, read as written:  `el "run_by" de su meta`
+propertiesEs.addRule(PropertyNamedRead, {
+  syntax: "la propiedad \\( {name:expression} \\) de {expression:operand}",
+  tests: [
+    {
+      title: "a property named by what the brackets hold:  a variable's text, or a place's property",
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add("fila")
+        scope.variables?.add("prop")
+      },
+      tests: [["la propiedad (prop) de la fila", "core.propertyNamed(fila, prop)"]]
+    }
+  ]
+})
+
 propertiesEs.addRule(QuotedKeyRead, {
   // its article always:  a bare `"x" de g` is text given to a call, `titulada "x" de g`
   syntax: "(el|la|los|las) {key:text} (de|del) {expression:operand}",

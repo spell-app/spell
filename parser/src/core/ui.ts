@@ -5,7 +5,7 @@ import type { DrawnWindow } from "spell/element/drawnWindow"
 
 import { core, whileReading } from "./core"
 import { defineCoreModule } from "./core.types"
-import { SORT_HOMES, isPageSort, type PageSort } from "./collection-other"
+import { SEARCH_HOMES, SORT_HOMES, isPageSearch, isPageSort, type PageSort } from "./collection-other"
 import type { MenuItem } from "./acting"
 import { printAlone } from "./printing"
 
@@ -799,6 +799,33 @@ export function listenForTableSorts(element: HTMLElement): () => void {
 }
 
 /**
+ * What a `<ui-table search="its searches">` the program drew is typed into, written into the page's search (epic
+ * `data-explorer` P3).  Returns how to stop.
+ * - It hears Spell UI's `ui-searching` on `element`, its app's, in every language a program draws in (`es-buscando`),
+ *   its `detail` the heading's property and the box's text (`{ key: "title", text: "sky" }`), from a table showing a
+ *   search a page holds (`core.searchShown()`).
+ * - It cancels it, so the table never filters by itself, and writes the next search (`core.nextSearch()`) where the
+ *   shown one lives:  every read matching it asks again.
+ * - Any other table's is left to it.
+ * - `core.mountApp()` calls it, and its `unmount()` stops it.
+ */
+export function listenForTableSearches(element: HTMLElement): () => void {
+  const onSearching = (event: Event) => {
+    const { key, text } = ((event as CustomEvent).detail ?? {}) as { key?: string; text?: string }
+    // the table itself, though it's drawn inside a view's shadow root:  `target` would be that view
+    const shown = (event.composedPath()[0] as { search?: unknown } | undefined)?.search
+    const home = isPageSearch(shown) ? SEARCH_HOMES.get(shown) : undefined
+    if (!home || key === undefined) return
+    event.preventDefault()
+    ;(home.owner as Record<string, unknown>)[home.property] = core.nextSearch(shown as never, key, `${text ?? ""}`)
+  }
+  for (const name of TABLE_SEARCHING) element.addEventListener(name, onSearching)
+  return () => {
+    for (const name of TABLE_SEARCHING) element.removeEventListener(name, onSearching)
+  }
+}
+
+/**
  * Name the columns a `<ui-table>` shows for `list`, a list of `Class`'s things (epic `mockup` P9):
  * its `tableColumns`, which Spell UI's table reads when it's handed no `columnDefs`.
  * - So an empty list still has its columns, and a table of it can take its first row.
@@ -827,38 +854,74 @@ function tableColumnsOf(Class: Function): TableColumn[] {
 /** Each class's columns, as `tableColumnsOf()` made them. */
 const CLASS_COLUMNS = new WeakMap<Function, TableColumn[]>()
 
-/** `Class`'s columns, worked out. */
+/**
+ * `Class`'s columns, worked out:  each declared property a table can show, as `declaredPropertiesOf()` walks them.
+ * - A link loaded by an id is a column of its own, where the property holding its id would be, showing that id.
+ */
 function columnsFor(Class: Function): TableColumn[] {
+  const properties = declaredPropertiesOf(Class)
+  // each link loaded by an id, by the property holding its id:  its column goes where that property's would
+  const loadedBy = new Map<string, DeclaredProperty>()
+  for (const property of properties) if (property.loadedBy) loadedBy.set(property.loadedBy, property)
+  const columns: TableColumn[] = []
+  for (const { key, words: header, type, values, loadedBy: isLoaded } of properties) {
+    if (isLoaded) continue
+    const link = loadedBy.get(key)
+    if (link && !columns.some((column) => column.key === link.key)) {
+      columns.push({ key: link.key, header: link.words, type: "link", idKey: key, readOnly: true })
+    } else if (values?.length)
+      columns.push({ key, header, type: "choice", choices: values.map((value) => ({ value })) })
+    else if (type === "number" || type === "date") columns.push({ key, header, type })
+    else if (type === "choice") columns.push({ key, header, type: "yes-no" })
+    else if (!type || type === "text") columns.push({ key, header, type: "text" })
+  }
+  return columns
+}
+
+/**
+ * `Class`'s declared properties, in the order declared (a parent class's first):  the ONE walk a table's columns
+ * (`nameTableColumns()`) and a place's collections (`core.collectionsIn()`) are made from.
+ * - Each by its key (`filmTitle`) and its words (`film title`), its declared type (`text`, `Card`), and its values
+ *   (`its "size" is small or large`).
+ * - NOT a list, nor `id`, nor Spell's own `created` and `modified` (`savedIn.times`, epic `data` T57):  it stamps them,
+ *   nobody types them.  A type that declares its own `created` has it, like any property.
+ */
+export function declaredPropertiesOf(Class: Function): DeclaredProperty[] {
   const schemas: Schema[] = []
   for (let schema = schemaOf(Class as never) as Schema | undefined; schema; schema = schema.parent)
     schemas.unshift(schema)
   const times = (Class as { savedIn?: { times?: readonly string[] } }).savedIn?.times ?? []
-  const columns: TableColumn[] = []
-  const headerOf = (key: string) => key.replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase()
-  // each link loaded by an id, by the property holding its id:  its column goes where that property's would
-  const loadedBy = new Map<string, string>()
-  for (const schema of schemas) {
-    for (const [key, info] of schema.declared) if (info.link && info.loadedBy) loadedBy.set(info.loadedBy, key)
-  }
+  const properties: DeclaredProperty[] = []
   for (const schema of schemas) {
     for (const [key, info] of schema.declared) {
-      if (info.itemType || columns.some((column) => column.key === key)) continue
-      const type = info.type
-      const values = typeof info.oneOf === "function" ? info.oneOf() : info.oneOf
-      const header = headerOf(key)
+      if (info.itemType || properties.some((property) => property.key === key)) continue
       if (key === "id" || times.includes(key)) continue
-      const link = loadedBy.get(key)
-      if (info.link && info.loadedBy) continue
-      if (link !== undefined && !columns.some((column) => column.key === link)) {
-        columns.push({ key: link, header: headerOf(link), type: "link", idKey: key, readOnly: true })
-      } else if (values?.length)
-        columns.push({ key, header, type: "choice", choices: values.map((value) => ({ value })) })
-      else if (type === "number" || type === "date") columns.push({ key, header, type })
-      else if (type === "choice") columns.push({ key, header, type: "yes-no" })
-      else if (!type || type === "text") columns.push({ key, header, type: "text" })
+      const values = typeof info.oneOf === "function" ? info.oneOf() : info.oneOf
+      const words = key.replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase()
+      properties.push({
+        key,
+        words,
+        ...(info.type !== undefined && { type: info.type }),
+        ...(values && { values }),
+        ...(info.link && info.loadedBy && { loadedBy: info.loadedBy })
+      })
     }
   }
-  return columns
+  return properties
+}
+
+/** One of a type's declared properties:  see `declaredPropertiesOf()`. */
+export type DeclaredProperty = {
+  /** Its key, as compiled code names it:  `filmTitle`. */
+  key: string
+  /** Its words:  `film title`. */
+  words: string
+  /** Its declared type, as the runtime names it:  `text`, `number`, `Card`. */
+  type?: string
+  /** The values it may hold:  `its "size" is small or large`. */
+  values?: readonly unknown[]
+  /** A link loaded by an id:  the property holding its id (`its "job" is a job, loaded by job id`). */
+  loadedBy?: string
 }
 
 /** One column of Spell UI's `<ui-table>`, as far as the core names it:  Spell UI's `TableColumn`. */
@@ -953,6 +1016,9 @@ const TABLE_EDITING = ["ui-editing", "es-editando"]
 
 /** The event a sortable table sends as a header asks to sort, by each language a program draws in (`UITable.es.ts`). */
 const TABLE_SORTING = ["ui-sorting", "es-ordenando"]
+
+/** The event a table sends as a box under a heading is typed in, by each language a program draws in. */
+const TABLE_SEARCHING = ["ui-searching", "es-buscando"]
 
 /** The keys that undo and redo, as Spell UI's keyboard names them:  `Mod` is ⌘ on a Mac, Ctrl elsewhere. */
 const UNDO_KEYS = [

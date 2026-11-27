@@ -261,8 +261,14 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
   "inline-and-nested-body": "Tiene a la vez una instrucción en la misma línea y un bloque con sangría debajo",
   "sorted-by-not-a-sort":
     '"{words}" no es un orden que guarde la página:  "según" va con uno, "ordenadas según el orden";  para un campo, di "ordenadas por su ..."',
+  "matching-not-a-search":
+    '"{words}" no es una búsqueda que guarde la página:  decláralo con su "búsqueda" es una búsqueda, y di ..., que coincidan con su búsqueda',
+  "table-search-not-a-search":
+    'El search="{words}" de una tabla nombra la búsqueda que muestran y cambian sus cajas, una propiedad de la página:  decláralo con su "búsqueda" es una búsqueda, y di search="su búsqueda"',
   "table-sort-not-a-sort":
     'El sort="{words}" de una tabla nombra el orden que muestra y cambia, una propiedad de la página:  decláralo con su "orden" es un orden:  ..., y di sort="el orden"',
+  "collections-of-no-place":
+    '"{words}" no es un lugar:  "cada colección en ..." nombra uno que el programa declara, p. ej. cada colección en recetario familiar',
   "not-an-element": "<{tag}> no es un elemento:  escribe la etiqueta propia de Spell UI, p. ej. <ui-form>",
   /** A bare tag in a page's drawing that no pack has (epic `elemental-spell` P7). */
   "page-unknown-component":
@@ -434,6 +440,7 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
   "page-for-needs-as": '"{attribute}" en {tag} va en lo que rodea a sus elementos:  di cuál, con {as}="tarjetas"',
   "page-for-table-needs-cells":
     '{tag} dibuja una fila por elemento:  nombra sus columnas, <celda "Nombre">{su nombre}</celda>',
+  "page-for-table-row-alone": "{row} es la fila de cada elemento:  pon cada {cell} dentro, sin nada a su lado",
   "page-missing-phrase": '{tag} necesita palabras después de su "{word}"',
   "page-indented-less": "Esta línea tiene menos sangría que el resto de {tag}:  dale un paso más que {tag}",
   "say-json-file":

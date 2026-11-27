@@ -12,21 +12,8 @@
  *   own parts never use them.
  * - Imports only the core's own files:  `SiteBase` uses it.
  */
-import { isPageSort, type PageSort } from "./collection-other"
+import { isPageSearch, isPageSort, type PageSort } from "./collection-other"
 import { core } from "./core"
-
-/**
- * A search a page holds, as `its "searches" is a search` makes one:  a text to look for, by property, frozen.
- * - Its shape is the table's search's (`core.search()`, epic `data-explorer` P3):  read by its shape here, so the
- *   address needs nothing else of it.
- */
-export type AddressSearch = { readonly texts: Readonly<Record<string, string>> }
-
-/** Is `value` a search a page holds:  its texts by property? */
-export function isAddressSearch(value: unknown): value is AddressSearch {
-  const texts = (value as AddressSearch | null | undefined)?.texts
-  return typeof value === "object" && value !== null && typeof texts === "object" && texts !== null
-}
 
 /**
  * What `value`, a page's property, writes in the address's `?...` part:
@@ -35,7 +22,7 @@ export function isAddressSearch(value: unknown): value is AddressSearch {
  */
 export function addressPartOf(value: unknown): string | number | boolean | Record<string, string> | undefined {
   if (isPageSort(value)) return `${value.descending ? "-" : ""}${dashed(value.by)}`
-  if (isAddressSearch(value)) {
+  if (isPageSearch(value)) {
     const entries = Object.entries(value.texts).filter(([, text]) => `${text}`.trim() !== "")
     return Object.fromEntries(entries.map(([key, text]) => [dashed(key), `${text}`]))
   }
@@ -56,9 +43,9 @@ export function sameInAddress(a: unknown, b: unknown): boolean {
  * - nothing in the address for it:  `starting`
  */
 export function valueFromAddress(starting: unknown, own: string | undefined, rest: [string, string][]): unknown {
-  if (isAddressSearch(starting)) {
+  if (isPageSearch(starting)) {
     if (!rest.length) return starting
-    return Object.freeze({ texts: Object.freeze(Object.fromEntries(rest.map(([key, text]) => [spaced(key), text]))) })
+    return core.search(Object.fromEntries(rest.map(([key, text]) => [spaced(key), text])))
   }
   if (own === undefined || own === "") return starting
   if (isPageSort(starting)) return sortFrom(own)

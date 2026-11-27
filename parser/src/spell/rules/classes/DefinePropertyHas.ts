@@ -11,6 +11,7 @@ import {
   OutlineSpecifierEnum,
   OutlineSpecifierMedia,
   OutlineSpecifierSort,
+  OutlineSpecifierSearch,
   OutlineSpecifierList,
   OutlineSpecifierYesNoOrNothing,
   PropertyBodyMust,
@@ -482,6 +483,10 @@ export class DefinePropertyHas extends SpellStatement<
     }
     // a sort a page holds, and where it starts:  `its "order" is a sort:  completion, newest first`
     else if (match.groups.specifier?.is(OutlineSpecifierSort)) {
+      initializer = P.asAST<P.ASTExpression>(match.groups.specifier.AST)
+    }
+    // a search a page holds, empty to start:  `its "searches" is a search` (epic `data-explorer` P3)
+    else if (match.groups.specifier?.is(OutlineSpecifierSearch)) {
       initializer = P.asAST<P.ASTExpression>(match.groups.specifier.AST)
     }
     // a value kind, e.g. `a suit`:  one of its list, e.g. `Deck.Suits` -- its values are plain text.  Read when set:

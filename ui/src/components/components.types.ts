@@ -650,6 +650,28 @@ export type TableSortValue = {
   descending?: boolean
 }
 
+/**
+ * A `<ui-table>`'s `search`:  each header's box's text, by the header's `search`, the property it looks in.
+ * - The page's own:  a Spell page's search (`its "searches" is a search`), shown and set by the table's boxes.
+ * - An empty box is left out.
+ */
+export type TableSearchValue = {
+  /** each box's text, by its header's `search` */
+  texts: Readonly<Record<string, string>>
+}
+
+/** `detail` of the cancelable `ui-searching`, from a `<ui-table>` with a `search`, as a header's box is typed in. */
+export type TableSearchDetail = {
+  /** the header's `search`:  the property its box looks in */
+  key: string
+  /** what its box holds now */
+  text: string
+  /** the search it's ABOUT to hold, every box's text */
+  search: TableSearchValue
+  /** the box's `input` event */
+  originalEvent?: Event
+}
+
 /** One column of `<ui-table>`'s data mode (`columnDefs`). */
 export type TableColumn = {
   /** property of each row shown in this column */

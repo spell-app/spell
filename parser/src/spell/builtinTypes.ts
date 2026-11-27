@@ -720,6 +720,71 @@ export const BUILT_IN_TYPE_TABLE: SP.BuiltInType[] = [
         )
       }
     ]
+  },
+  {
+    name: "collection",
+    detail: "what a place offers",
+    docstring: md(
+      'One collection a place offers at an address, `recipes live at "/dishes"`:  `every collection in family cookbook`\'s items.',
+      "- A page lists a place's collections, with none typed by hand, and reads the one it picks with",
+      "  `the first 50 things in its collection`.",
+      "- Read only:  the place's lines say it all.",
+      "",
+      "```spell",
+      "<for collection in every collection in family cookbook>",
+      "  <text>{its name}:  {the number of items in its properties} properties</text>",
+      "</for>",
+      "```"
+    ),
+    rules: ["every_collection_in"],
+    members: [
+      collectionPart("name", "text", "Its name, as its `live at` line names it:  `recipes`."),
+      collectionPart("type", "text", "The name of the type its things are:  `recipe`."),
+      collectionPart(
+        "properties",
+        "list of properties",
+        "Its type's declared properties, in the order declared:  each a `property`."
+      ),
+      collectionPart(
+        "named sorts",
+        "list of texts",
+        "The sorts it has names of its own for, from `... can be sorted by:`:  `created at`, `completion`.",
+        "namedSorts"
+      )
+    ]
+  },
+  {
+    name: "property",
+    detail: "what a collection's type keeps",
+    docstring: md(
+      "One property of a collection's type:  `the properties of the collection`'s items.",
+      "- Says what it holds, and what the place does with it itself:  a page's table can say which column",
+      "  the place filters, searches or sorts, and which are done on the page.",
+      "- `row's (prop) property` reads a thing's value of it.",
+      "",
+      "```spell",
+      "<for prop in collection's properties>",
+      "  <text>{its name} is {its kind}</text>",
+      "</for>",
+      "```"
+    ),
+    members: [
+      collectionPart("name", "text", "Its words:  `start time`."),
+      collectionPart("kind", "text", "What it holds:  `text`, `number`, `date`, `yes or no`, `choice` or `link`."),
+      collectionPart(
+        "choices",
+        "list",
+        "A choice's values:  `candidate`, `verified`, `retired`;  empty for any other kind."
+      ),
+      collectionPart("link", "collection", "A link's:  the collection it links to;  nothing for any other kind."),
+      collectionPart("filterable", "choice", "Yes when its place filters by it itself:  `it filters by cuisine`."),
+      collectionPart("searchable", "choice", 'Yes when its place searches it itself:  `it searches titles with "q"`.'),
+      collectionPart(
+        "sortable",
+        "choice",
+        "Yes when its place sorts by it itself:  `it sorts by title`, or a sort it names that's in its order."
+      )
+    ]
   }
 ]
 
@@ -1036,6 +1101,15 @@ export function builtInStoredMember(
 /** Markdown `lines` as one string -- so a long doc reads as lines here. */
 function md(...lines: string[]): string {
   return lines.join("\n")
+}
+
+/**
+ * One property a place's `collection` or `property` says of itself, read as it is (epic `data-explorer` P2):
+ * `core.collectionsIn()` makes them.
+ * - `key`:  the runtime's name, when it isn't the words' (`namedSorts`).
+ */
+function collectionPart(words: string, datatype: P.Datatype, docstring: string, key = words): SP.BuiltInMember {
+  return { words, kind: "property", datatype, readAs: `{it}.${key}`, docstring: md(docstring) }
 }
 
 /**

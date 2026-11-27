@@ -2687,6 +2687,32 @@
           "aliases": ["expression"]
         },
         {
+          "className": "PropertyNamedRead",
+          "ruleNames": ["property_named_read"],
+          "internal": false,
+          "file": "src/spell/rules/properties/PropertyNamedRead.ts",
+          "line": 18,
+          "purpose": "A property read by a name held in a variable, not written in the line (epic `data-explorer` P3).",
+          "syntaxes": [
+            {
+              "syntax": "{expression:possessive_owner} {possessive_mark} \\( {name:expression} \\) property",
+              "example": "row's (prop) property",
+              "outputs": {
+                "js": {
+                  "code": "core.propertyNamed(row, prop)"
+                },
+                "ts": {
+                  "code": "core.propertyNamed(row, prop)"
+                },
+                "py": {
+                  "code": "core.property_named(row, prop)"
+                }
+              }
+            }
+          ],
+          "aliases": ["expression"]
+        },
+        {
           "className": "QuotedKeyRead",
           "ruleNames": ["quoted_key_read"],
           "internal": false,
@@ -4573,7 +4599,7 @@
           "ruleNames": ["list_sorted_by"],
           "internal": false,
           "file": "src/spell/rules/lists/ListSortedBy.ts",
-          "line": 34,
+          "line": 35,
           "purpose": "A list in order of something about each item (epic `data` P10).",
           "syntaxes": [
             {
@@ -4588,6 +4614,32 @@
                 },
                 "py": {
                   "code": "core.sorted_by(my_list, lambda item: item.foo)"
+                }
+              }
+            }
+          ],
+          "aliases": ["expression_suffix"]
+        },
+        {
+          "className": "ListMatching",
+          "ruleNames": ["list_matching"],
+          "internal": false,
+          "file": "src/spell/rules/lists/ListMatching.ts",
+          "line": 25,
+          "purpose": "A list, only what matches a search a page holds (epic `data-explorer` P3).",
+          "syntaxes": [
+            {
+              "syntax": ", matching {search:operand}",
+              "example": "the cards, matching the searches",
+              "outputs": {
+                "js": {
+                  "code": "core.matchingValue(cards, searches)"
+                },
+                "ts": {
+                  "code": "core.matchingValue(cards, searches)"
+                },
+                "py": {
+                  "code": "core.matching_value(cards, searches)"
                 }
               }
             }
@@ -7460,7 +7512,7 @@
           "ruleNames": ["define_property_has"],
           "internal": false,
           "file": "src/spell/rules/classes/DefinePropertyHas.ts",
-          "line": 79,
+          "line": 80,
           "purpose": "Declares an instance property on `type`, optionally constrained/initialized by a `type_specifier`.",
           "syntaxes": [
             {
@@ -7619,6 +7671,32 @@
                 },
                 "py": {
                   "code": "core.sort(\"completion\", True)"
+                }
+              }
+            }
+          ],
+          "aliases": ["outline_specifier"]
+        },
+        {
+          "className": "OutlineSpecifierSearch",
+          "ruleNames": ["outline_specifier_search"],
+          "internal": false,
+          "file": "src/spell/rules/classes/OutlineSpecifierSearch.ts",
+          "line": 17,
+          "purpose": "A property that's a SEARCH, a page's text to look for, by property (epic `data-explorer` P3) -- `its \"searches\" is a search`; Spanish `su \"búsqueda\" es una búsqueda`.",
+          "syntaxes": [
+            {
+              "syntax": "a search",
+              "example": "a search",
+              "outputs": {
+                "js": {
+                  "code": "core.search()"
+                },
+                "ts": {
+                  "code": "core.search()"
+                },
+                "py": {
+                  "code": "core.search()"
                 }
               }
             }
@@ -7887,7 +7965,7 @@
           "ruleNames": ["property_value_getter"],
           "internal": false,
           "file": "src/spell/rules/classes/PropertyValueGetter.ts",
-          "line": 55,
+          "line": 61,
           "purpose": "`the value of a card is:` -- defines a property getter whose body is an inline EXPRESSION or nested block (`{expression_body}?`), with `its`/`it` mapped to `this` inside.",
           "syntaxes": [
             {
@@ -9289,6 +9367,58 @@
             },
             {
               "syntax": "there (is|are) {compare:there_are_how_many}? ((one:one)|a|an)? {count:number}? ({type:known_type}|{list:member_words})"
+            }
+          ],
+          "aliases": ["expression"]
+        },
+        {
+          "className": "EveryCollectionIn",
+          "ruleNames": ["every_collection_in"],
+          "internal": false,
+          "file": "src/spell/rules/places/EveryCollectionIn.ts",
+          "line": 18,
+          "purpose": "Every collection a place offers, read at run time (epic `data-explorer` P2).",
+          "syntaxes": [
+            {
+              "syntax": "every collection in {place:member_words}",
+              "example": "every collection in family cookbook",
+              "outputs": {
+                "js": {
+                  "code": "await core.collectionsIn(\"family_cookbook\")"
+                },
+                "ts": {
+                  "code": "await core.collectionsIn(\"family_cookbook\")"
+                },
+                "py": {
+                  "code": "await core.collections_in(\"family_cookbook\")"
+                }
+              }
+            }
+          ],
+          "aliases": ["expression"]
+        },
+        {
+          "className": "FirstFewThingsIn",
+          "ruleNames": ["first_few_things_in"],
+          "internal": false,
+          "file": "src/spell/rules/places/FirstFewThingsIn.ts",
+          "line": 19,
+          "purpose": "The first few things of a collection picked at run time (epic `data-explorer` P2).",
+          "syntaxes": [
+            {
+              "syntax": "the first {number} things in {collection:operand}",
+              "example": "the first 50 things in the collection",
+              "outputs": {
+                "js": {
+                  "code": "await core.savedThings(core.collectionType(collection), { page: { size: 50 } })"
+                },
+                "ts": {
+                  "code": "await core.savedThings(core.collectionType(collection), { page: { size: 50 } })"
+                },
+                "py": {
+                  "code": "await core.saved_things(core.collection_type(collection), {\"page\": {\"size\": 50}})"
+                }
+              }
             }
           ],
           "aliases": ["expression"]
@@ -11659,7 +11789,7 @@
           "ruleNames": ["jsxElement"],
           "internal": false,
           "file": "src/spell/rules/JSX/SpellJSX.ts",
-          "line": 132,
+          "line": 144,
           "purpose": "Match a JSX element (`<tag attr=.../>` or `<tag>...</tag>`) as an `expression`/`jsxChild`.",
           "syntaxes": [
             {

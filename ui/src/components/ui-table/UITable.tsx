@@ -8,6 +8,7 @@ import { tableVocabulary } from "./UITable.en"
 import { TableClassMirror } from "./TableClassMirror"
 import { TableEditing } from "./TableEditing"
 import { ATTACH, TableGrammar } from "./TableGrammar"
+import { TableHeaderFont } from "./TableHeaderFont"
 import { TableRows } from "./TableRows"
 import { TableSort } from "./TableSort"
 
@@ -150,7 +151,7 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
         <div
           ref={(box: HTMLDivElement) => (this.scroller = box)}
           class={[this.scrollerClasses, { [SIDEWAYS]: this.isTooWide }]}
-          style={this.isInRowsMode ? { [COLUMNS_TOKEN]: String(this.columnCount) } : undefined}
+          style={this.isInRowsMode ? this.gridColumns : undefined}
           part={this.partForName("scroller")}
           tabindex={this.isScrollRegion ? 0 : undefined}
           role={this.isScrollRegion ? "region" : undefined}
@@ -294,6 +295,17 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
     return TableRows.columnCount(this.domElement)
   }
 
+  /**
+   * The rows-mode grid's columns, on the scroller:  how many (`--_table-columns`);  and in a `fixed` table, each one's
+   * width (`--_table-tracks`, `TableRows.fixedColumns()`), so it's never wider than its box.
+   */
+  get gridColumns(): Record<string, string> {
+    void this.tableRevision
+    const columns = { [COLUMNS_TOKEN]: String(this.columnCount) }
+    const tracks = this.fixed ? TableRows.fixedColumns(this.domElement) : undefined
+    return tracks ? { ...columns, [TRACKS_TOKEN]: tracks } : columns
+  }
+
   /** ARIA:  `table` in rows mode (a native table is its own). */
   @E.aria("role")
   get ariaRole(): string | undefined {
@@ -304,6 +316,37 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
   @E.aria("label")
   get ariaName(): string | undefined {
     return this.isInRowsMode ? this.caption || undefined : undefined
+  }
+
+  ////////////////
+  // ## Header cells' letters
+  ////////////////
+
+  /**
+   * `header-font`'s words, canonical:  a translated tag's words as its shared `font` reads them
+   * (`<es-tabla letra-encabezado="negrita máquina">` => `bold typewriter`).
+   */
+  get headerFontWords(): string | undefined {
+    const words = this.headerFont
+    if (!words) return undefined
+    const tag = this.domElement.localName
+    const font = tag === this.vocabulary.tag ? undefined : UI.vocabulary.localize(tag, FONT)?.attribute
+    return (font && UI.vocabulary.canonicalize(tag, font, words)?.value) || words
+  }
+
+  /**
+   * `header-font` changed:  its header cells' custom properties on the DOM element (`TableHeaderFont`), which they
+   * inherit;  taken off again first.
+   * - SIDE EFFECT:  writes them in the element's `style`.
+   */
+  @E.onChange("headerFontWords", { writesDOMElement: true })
+  protected onHeaderFontChanged(words: string | undefined) {
+    const { style } = this.domElement
+    const tokens = TableHeaderFont.tokensOf(words)
+    for (const [name, value] of Object.entries(tokens)) style.setProperty(name, value)
+    return () => {
+      for (const name of Object.keys(tokens)) style.removeProperty(name)
+    }
   }
 
   ////////////////
@@ -634,6 +677,7 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
   /** A click on (or inside) a sortable header sorts by it;  on an editable cell, puts the cursor there. */
   @E.on("click")
   protected onClick(event: MouseEvent) {
+    if (UITable.isInSearchBox(event)) return
     const header = this.sortableHeader(event)
     if (header) this.requestSort(header, event)
     else this.clickedCell(event)
@@ -642,6 +686,7 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
   /** Enter / Space on a focusable header (not its button:  that one clicks);  an editable table's keys. */
   @E.on("keydown")
   protected onKeyDown(event: KeyboardEvent) {
+    if (UITable.isInSearchBox(event)) return
     if (this.isEditable && this.editingKey(event)) return
     if (event.key !== UIT.Key.enter && event.key !== UIT.Key.space) return
     const header = this.sortableHeader(event)
@@ -702,6 +747,50 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
     const column = TableSort.column(table, header)
     const detail: UIT.TableSortDetail = { column, key: by, direction, sort, originalEvent }
     this.requestChange("sort", sort, () => this.send("ui-sorting", detail))
+  }
+
+  ////////////////
+  // ## Searching
+  ////////////////
+
+  /**
+   * `search`:  the page's search, each header's box's text by its `search` (`TableSearchValue`);  set by the boxes
+   * unless the page holds it (epic `data-explorer` P3).
+   */
+  @E.controlled("search") accessor search: UIT.TableSearchValue | undefined = undefined
+
+  /**
+   * Typing in a header's box (`UICell`'s `search` part) asks for the next search:  `ui-searching` first (cancelable,
+   * with the search it's about to hold), then `search`.
+   * - Nothing changes when the event is cancelled (a Spell page sets its own search), or a handler set `search`.
+   */
+  @E.on("input")
+  protected onSearchInput(event: Event) {
+    const box = UITable.searchBoxOf(event)
+    const table = this.sortTarget ?? this.domElement
+    const header = box && TableSort.header(table, event.target)
+    const key = header && TableRows.searchOf(header)
+    if (!box || key === undefined || this.search === undefined) return
+    const text = box.value
+    const texts = Object.fromEntries(
+      Object.entries({ ...this.search.texts, [key]: text }).filter(([, each]) => each.trim() !== "")
+    )
+    const search: UIT.TableSearchValue = { texts }
+    const detail: UIT.TableSearchDetail = { key, text, search, originalEvent: event }
+    this.requestChange("search", search, () => this.send("ui-searching", detail))
+  }
+
+  /** The header box `event` came from, a cell's `search` part, if it did. */
+  private static searchBoxOf(event: Event): HTMLInputElement | undefined {
+    const origin = event.composedPath()[0] as Element | undefined
+    return origin?.localName === "input" && origin.getAttribute("part") === SEARCH_PART
+      ? (origin as HTMLInputElement)
+      : undefined
+  }
+
+  /** Did `event` happen in a header's box:  a click or a key there is the box's, never a sort. */
+  private static isInSearchBox(event: Event): boolean {
+    return UITable.searchBoxOf(event) !== undefined
   }
 
   ////////////////
@@ -1191,11 +1280,17 @@ const SIDEWAYS = "sideways"
 /** The caption box's class. */
 const CAPTION = "caption"
 
+/** The shared `font`, whose words `header-font` takes, translated as it is. */
+const FONT = "font"
+
 /** The rows-mode grid's column count, on the scroller. */
 const COLUMNS_TOKEN = "--_table-columns"
 
-/** Rows-mode attributes that move columns or headers:  a row's `header` / `footer`, a cell's `span`. */
-const ROW_ATTRIBUTES = ["header", "footer", "span", "sort"]
+/** A `fixed` rows-mode grid's columns, each one's width, on the scroller. */
+const TRACKS_TOKEN = "--_table-tracks"
+
+/** Rows-mode attributes that move columns or headers:  a row's `header` / `footer`, a cell's `span` and widths. */
+const ROW_ATTRIBUTES = ["header", "footer", "span", "sort", "width", "min-width"]
 
 /** A cell of an editable table, by its row (as shown;  `sortedRows.length` is the empty last row) and column. */
 type CellAt = {
@@ -1298,3 +1393,6 @@ export function lightRulesOf(css: string): string {
   lightRules.set(css, light)
   return light
 }
+
+/** A header cell's box, its part (`UICell`). */
+const SEARCH_PART = "search"

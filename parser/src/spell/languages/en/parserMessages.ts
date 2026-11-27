@@ -402,9 +402,18 @@ export const PARSER_MESSAGES = {
   "inline-and-nested-body": "Got both inline statement and nested block",
   /** Spanish's `según` before a key that's no sort a page holds:  English never says it. */
   "sorted-by-not-a-sort": '"{words}" isn\'t a sort the page holds:  say "sorted by its ..." for a field',
+  /** `, matching ...` before something that's no search a page holds (`its "searches" is a search`;  epic `data-explorer` P3). */
+  "matching-not-a-search":
+    '"{words}" isn\'t a search the page holds:  declare it with its "searches" is a search, then say ..., matching its searches',
   /** A table's `sort="..."` that names no sort a page holds (`its "order" is a sort:  ...`). */
+  /** A table's `search="..."` that names no search a page holds (`its "searches" is a search`;  epic `data-explorer` P3). */
+  "table-search-not-a-search":
+    'A table\'s search="{words}" names the search its boxes show and set, a property of the page:  declare it with its "searches" is a search, then say search="its searches"',
   "table-sort-not-a-sort":
     'A table\'s sort="{words}" names the sort it shows and sets, a property of the page:  declare it with its "order" is a sort:  ..., then say sort="the order"',
+  /** `every collection in x` where `x` is no place the program declares (epic `data-explorer` P2). */
+  "collections-of-no-place":
+    '"{words}" isn\'t a place:  "every collection in ..." names one the program declares, e.g. every collection in family cookbook',
   /** A dotted tag, `<UI.Form>`. */
   "not-an-element": "<{tag}> isn't an element:  write Spell UI's own tag, e.g. <ui-form>",
   /** A bare tag in a page's drawing that no pack has (epic `elemental-spell` P7). */
@@ -667,6 +676,7 @@ export const PARSER_MESSAGES = {
   "page-for-flag-first": 'Move "{flag}" after the attributes of {tag}:  written first, it reads as part of the list',
   "page-for-needs-as": '"{attribute}" on {tag} goes on what\'s around its items:  say which, with {as}="cards"',
   "page-for-table-needs-cells": '{tag} draws a row for each item:  name its columns, <cell "Name">{its name}</cell>',
+  "page-for-table-row-alone": "{row} is each item's row:  put every {cell} inside it, with nothing beside it",
   "page-missing-phrase": '{tag} needs words after its "{word}"',
   /** A line of a body indented less than the body's first line (Q7). */
   "page-indented-less": "This line is indented less than the rest of {tag}:  indent it one step more than {tag}",

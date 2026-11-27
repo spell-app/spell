@@ -35,7 +35,15 @@ import { defineCoreModule, type PartEdit, type SiteHost, type TabIcon } from "./
 import type { ContextMenuItem, MenuItem } from "./acting"
 import { List } from "./classes/List"
 import { ViewableList } from "./classes/ViewableList"
-import { SPELL_WINDOW, closeDialogOf, listenForTableEdits, listenForTableSorts, listenForUndoKeys, shownIn } from "./ui"
+import {
+  SPELL_WINDOW,
+  closeDialogOf,
+  listenForTableEdits,
+  listenForTableSearches,
+  listenForTableSorts,
+  listenForUndoKeys,
+  shownIn
+} from "./ui"
 import { pageWaitingLoader, standInFor, waitingLoader } from "./waiting"
 
 /**
@@ -486,6 +494,7 @@ export const drawingMethods = defineCoreModule({
    * - SIDE EFFECT:  ⌘Z and ⇧⌘Z undo and redo while it has the focus, until it's unmounted (`listenForUndoKeys()`).
    * - SIDE EFFECT:  a `<ui-table editable>` of its things writes them (`listenForTableEdits()`).
    * - SIDE EFFECT:  a `<ui-table sort="the order">`'s header click sets the page's sort (`listenForTableSorts()`).
+   * - SIDE EFFECT:  a `<ui-table search="its searches">`'s boxes set the page's search (`listenForTableSearches()`).
    * - SIDE EFFECT:  the run's host shows its icon as the tab's, and again as it changes, until it's unmounted
    *   (`showTabIcon()`, epic `editor` P50).
    */
@@ -499,6 +508,7 @@ export const drawingMethods = defineCoreModule({
     const stopUndoKeys = listenForUndoKeys(element)
     const stopTableEdits = listenForTableEdits(element)
     const stopTableSorts = listenForTableSorts(element)
+    const stopTableSearches = listenForTableSearches(element)
     const stopTabIcon = showTabIcon(app, core.siteHost)
     const mounted: MountedApp = {
       app,
@@ -507,6 +517,7 @@ export const drawingMethods = defineCoreModule({
         stopUndoKeys()
         stopTableEdits()
         stopTableSorts()
+        stopTableSearches()
         stopTabIcon()
         if ((element as AppElement).spellRoot === mounted) delete (element as AppElement).spellRoot
       }

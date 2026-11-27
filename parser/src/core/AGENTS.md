@@ -344,6 +344,12 @@ Only what's local is below;  a section named like a WWOD rule extends it.
   - In the barrel, with `places.ts`;  `spell/places` itself is a chunk loaded when a program first names a place,
     so a program with no place pays for `places.ts` and this, and no more.
     That folder knows nothing of `core`, so ONE chunk serves every runtime copy on a page (`loadRuntime()` makes `import.meta.url` true for a copy).
+  - [placeCollections.ts](placeCollections.ts):  a place's collections as a page lists them (epic `data-explorer` P2),
+    `core.collectionsIn()`, and a read of the one it picked, `core.collectionType()`.
+    - Made from what's there:  the place's lines, the classes saved in it, their declared properties
+      (`declaredPropertiesOf()`, the ONE walk the table's columns use too).
+    - What a place filters, searches and sorts by itself is asked of it as a read asks (`Place.takes()`, else
+      `describe()`):  the page and the read never disagree.  Nothing is asked of its server.
   - [placeKinds.ts](placeKinds.ts):  what's behind each kind of place spell knows, from what its lines say.
     - A PROGRAM'S OWN CSV FILE (epic `language` T65):  `task sheet is a sheet at "tasks.csv"`, a file's name alone.
       - The compiler turns it into the page server's address, `<project>/__data/tasks.csv` (`CreatePlace.csvAddressFor()`).

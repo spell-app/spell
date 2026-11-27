@@ -17,8 +17,20 @@ const SAVED_READS = new Set(["savedThings", "savedThingAt", "savedThingWithId"])
 /** `core`'s reads of a saved type sorted by a sort a page holds:  `core.savedThingsSortedBy(sort, Recipe, ...)`. */
 const SORTED_READ = "savedThingsSortedBy"
 
+/** `core`'s reads of a saved type matching a search a page holds:  `core.savedThingsMatching(search, sort, Recipe, ...)`. */
+const MATCHED_READ = "savedThingsMatching"
+
 /** `core`'s calls whose first value is a list, and whose answer is a list of the same things. */
-const SAME_ITEMS = new Set(["filter", "sortedBy", "sortedByValue", "firstFew", "reversed", "filterInTurn", "sortedByInTurn"])
+const SAME_ITEMS = new Set([
+  "filter",
+  "sortedBy",
+  "sortedByValue",
+  "matchingValue",
+  "firstFew",
+  "reversed",
+  "filterInTurn",
+  "sortedByInTurn"
+])
 
 /** `core`'s calls after which a thing's whole row must be here:  undo puts it back, or it's written again. */
 const NEEDS_WHOLE_ROW = new Set(["removeSaved", "saveThing", "draftOf"])
@@ -381,6 +393,7 @@ export class ReadGathering {
     if (methodName === "on") this.noteListener(args[0], node)
     if (SAVED_READS.has(methodName)) this.noteSavedRead(args, facts)
     else if (methodName === SORTED_READ) this.noteSavedRead(args.slice(1), facts)
+    else if (methodName === MATCHED_READ) this.noteSavedRead(args.slice(2), facts)
     else if (NEEDS_WHOLE_ROW.has(methodName)) this.noteWholeRow(node, args, at)
     else if (methodName === SENDS_WHOLE_ROW.call && args[SENDS_WHOLE_ROW.argument]) {
       this.noteWholeRow(node, args.slice(SENDS_WHOLE_ROW.argument), at)
@@ -560,8 +573,14 @@ export class ReadGathering {
     if (isCoreCall(inner)) {
       const { methodName, args } = inner as P.ASTScopedMethodInvocation
       const first = args?.args?.[0]
-      if (methodName === "savedThings" || methodName === "everyThing" || methodName === SORTED_READ) {
-        const typeArg = methodName === SORTED_READ ? args?.args?.[1] : first
+      if (
+        methodName === "savedThings" ||
+        methodName === "everyThing" ||
+        methodName === SORTED_READ ||
+        methodName === MATCHED_READ
+      ) {
+        const typeArg =
+          methodName === SORTED_READ ? args?.args?.[1] : methodName === MATCHED_READ ? args?.args?.[2] : first
         const type = typeArg && unwrapped(typeArg)
         if (type instanceof P.ASTTypeExpression) return { item: type.name }
       }

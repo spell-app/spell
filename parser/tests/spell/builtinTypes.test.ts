@@ -87,6 +87,17 @@ describe("built-in type table", () => {
         "date short time => "2:00 PM"",
         "date long time => "2:00:00 PM"",
         "date timestamp => "2026-10-04T18:00:00.000Z"",
+        "collection name => "recipes"",
+        "collection type => "recipe"",
+        "collection properties => []",
+        "collection named sorts => ["newest"]",
+        "property name => "cook"",
+        "property kind => "link"",
+        "property choices => []",
+        "property link => {"name":"cooks","type":"cook","properties":[],"namedSorts":[]}",
+        "property filterable => true",
+        "property searchable => false",
+        "property sortable => false",
       ]
     `)
   })
@@ -203,7 +214,19 @@ const SAMPLES: Record<string, unknown> = {
   "viewable list": new ViewableList({}),
   date: new Date(2026, 9, 4, 14),
   thing: {},
-  app: {}
+  app: {},
+  // a place's collection and one of its properties, as `core.collectionsIn()` makes them
+  collection: { name: "recipes", type: "recipe", properties: [], namedSorts: ["newest"] },
+  // a link, so its `link` is a collection
+  property: {
+    name: "cook",
+    kind: "link",
+    choices: [],
+    link: { name: "cooks", type: "cook", properties: [], namedSorts: [] },
+    filterable: true,
+    searchable: false,
+    sortable: false
+  }
 }
 
 /**

@@ -423,6 +423,54 @@ export function waitingLoader(shape: WaitingShape = "lines", text?: string, skel
   return drawn ? drawn() : spinner(said)
 }
 
+/**
+ * What a list's table shows under its head while it waits, as the look here says, or `said` (its `loading="..."`):
+ * - a skeleton look:  `count` rows like `row`, a skeleton line in each cell, a cell for each of `spans` (the head's
+ *   cells, each as many columns as it covers);  the first says it's busy, and `said`'s words, to a screen reader
+ * - a spinner:  one row across the table, the spinner and its words;  inside an element whose own loading state
+ *   stands in, none, that state on meanwhile (`waitingLoader()`)
+ * - `none`:  no rows, the head alone
+ */
+export function waitingTableRows(row: Element, spans: readonly number[], count: number, said?: unknown): Element[] {
+  const here = lookHere()
+  const named = said === undefined || said === null || said === "" ? undefined : lookSaid(said)
+  const look: WaitingLook = !named || named.text ? { ...here, text: named?.text ?? here.text } : named
+  if (look.look === "none") return []
+  const rowOf = (cells: unknown[]) => {
+    const made = row.cloneNode(false) as Element
+    made.setAttribute(WAITING_ROW, "")
+    for (const cell of cells) made.append(madeElement(cell)!)
+    return made
+  }
+  if (look.look === "skeleton" && !here.own) {
+    const line = { parts: [{ shape: "line" as const }] }
+    return Array.from({ length: count }, (_, at) =>
+      rowOf(
+        spans.map((span, column) =>
+          h(
+            CELL,
+            { span: span > 1 ? `${span}` : undefined },
+            at || column
+              ? h(SKELETON_TAGS.placeholder, { fluid: true, "aria-hidden": "true" }, h(SKELETON_TAGS.line))
+              : skeletonOf(line, look.text)
+          )
+        )
+      )
+    )
+  }
+  // a look named here, a spinner:  its own words;  else the loader here, which knows what stands in for it
+  const loader = named && !named.text ? spinner(look.text) : waitingLoader("lines", look.text)
+  if (!loader) return []
+  const across = spans.reduce((sum, span) => sum + span, 0)
+  return [rowOf([h(CELL, { span: across > 1 ? `${across}` : undefined }, loader)])]
+}
+
+/** Spell UI's table cell. */
+const CELL = "ui-cell"
+
+/** The mark on a waiting row of a list's table. */
+const WAITING_ROW = "data-waiting-row"
+
 /** Spell UI's spinner, in the text's flow, saying `text` if there is one. */
 function spinner(text: string | undefined): Drawing {
   return (text

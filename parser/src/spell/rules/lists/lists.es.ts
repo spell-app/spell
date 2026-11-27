@@ -32,6 +32,7 @@ import { ListItemsIn } from "./ListItemsIn"
 import { ListSortedBy } from "./ListSortedBy"
 import { ListFilteredHere } from "./ListFilteredHere"
 import { ListSortedHere } from "./ListSortedHere"
+import { ListMatching } from "./ListMatching"
 import { CountRoughly } from "./CountRoughly"
 import { SortKeyField } from "./SortKeyField"
 import { SortKeyOrder } from "./SortKeyOrder"
@@ -821,6 +822,23 @@ listsEs.addRule(ListSortedBy, {
 listsEs.addRule(ListFilteredHere, { roles: { match: "value" }, syntax: ",? filtrado aquí" })
 
 listsEs.addRule(ListSortedHere, { roles: { match: "value" }, syntax: ",? ordenado aquí" })
+
+// a list, only what matches a search a page holds:  `, matching its searches` (epic `data-explorer` P3) -- after its
+// comma, so `every recipe matching ...` stays a search of every field
+listsEs.addRule(ListMatching, {
+  roles: { match: "value" },
+  syntax: ", que (coincidan|coincida) con {search:operand}",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add({ name: "cartas", datatype: "list" })
+        scope.variables?.add({ name: "búsqueda", datatype: "search" })
+      },
+      tests: [["las cartas, que coincidan con la búsqueda", "core.matchingValue(cartas, búsqueda)"]]
+    }
+  ]
+})
 
 listsEs.addRule(CountRoughly, { roles: { match: "value" }, syntax: ",? más o menos" })
 

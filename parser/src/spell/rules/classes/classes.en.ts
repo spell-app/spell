@@ -23,6 +23,7 @@ import { OutlineSpecifierMeasure } from "./OutlineSpecifierMeasure"
 import { OutlineSpecifierPercent } from "./OutlineSpecifierPercent"
 import { OutlineSpecifierMedia } from "./OutlineSpecifierMedia"
 import { OutlineSpecifierSort, PageSortBy } from "./OutlineSpecifierSort"
+import { OutlineSpecifierSearch } from "./OutlineSpecifierSearch"
 import { SORT_ORDER_WORDS } from "spell/parser/spell/rules/lists/sortOrderWords"
 import { CreateThing } from "./CreateThing"
 import { CreateType } from "./CreateType"
@@ -2065,6 +2066,13 @@ classes.addRule(OutlineSpecifierSort, {
       ]
     }
   ]
+})
+
+// a search a page holds, a text per property:  `its "searches" is a search` -- a read matching it follows it, and a
+// table's boxes write into it -- before `a {type}`, which would make `search` a type of its own (epic `data-explorer` P3)
+classes.addRule(OutlineSpecifierSearch, {
+  syntax: "a search",
+  tests: [{ tests: [["a search", "core.search()"]] }]
 })
 
 // a percent, kept as its fraction:  `its "tip" is a percent`, `<property "tip" type="percent">18%</>` (epic `language` P34)

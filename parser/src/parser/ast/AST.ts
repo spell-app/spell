@@ -2433,6 +2433,8 @@ export const CORE_CALLS_THAT_WAIT = new Set([
   "chooseColor",
   "savedThings",
   "savedThingsSortedBy",
+  "savedThingsMatching",
+  "collectionsIn",
   "savedCount",
   "savedThingAt",
   "savedThingWithId",

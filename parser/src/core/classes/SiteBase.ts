@@ -28,7 +28,8 @@ import {
 } from "spell/util/addressPattern"
 
 import { core } from "spell/parser/core/core"
-import { addressPartOf, isAddressSearch, sameInAddress, valueFromAddress } from "spell/parser/core/addressParts"
+import { addressPartOf, sameInAddress, valueFromAddress } from "spell/parser/core/addressParts"
+import { isPageSearch } from "spell/parser/core/collection-other"
 import type { SiteHost, SiteLinkEntry, SiteOverlayEntry, SitePageEntry } from "spell/parser/core/core.types"
 import { followsEditsOf, isElementThunk, type Drawing } from "spell/parser/core/drawing"
 import { drawnWithLook, pageWaitingLoader } from "spell/parser/core/waiting"
@@ -437,7 +438,7 @@ export class SiteBase extends App {
     }
     if (address === current.address) return
     // only a search typed:  the address replaced, so Back doesn't step back letter by letter
-    const searchOnly = changed.every((param) => query.has(param) && isAddressSearch(record[propertyFor(param)]))
+    const searchOnly = changed.every((param) => query.has(param) && isPageSearch(record[propertyFor(param)]))
     this.moveDrawing(current.address, address)
     this.setProp("currentAddress", address)
     this.showNow({ ...current, address })

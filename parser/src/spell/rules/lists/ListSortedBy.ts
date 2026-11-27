@@ -13,6 +13,7 @@ import {
 } from "./lists.shared"
 import { sortNameOf } from "./SortKeyField"
 import type { SortedHereData } from "./ListSortedHere"
+import { MATCHED_READ } from "./ListMatching"
 import { sortsOnItsServer } from "spell/parser/spell/rules/places/places.shared"
 // Import directly to avoid circular import
 import { OutlineSpecifierSort } from "spell/parser/spell/rules/classes/OutlineSpecifierSort"
@@ -70,7 +71,7 @@ export class ListSortedBy extends PostfixOperatorSuffix<"body?" | "bySort?"> {
    * it means it done on the Spell server, `, sorted here` (`ListSortedHere`):  that reads every row.
    * - Asked when the errors are gathered, once it's compiled:  the place's lines may be anywhere in the project.
    * - A key that's more than a field (`sorted by its name's length`) is never the server's.
- * - Not a sort a page holds, `sorted by the order`:  never checked.
+   * - Not a sort a page holds, `sorted by the order`:  never checked.
    */
   private static refuseUnlessItsServerSorts(match: P.Match): void {
     const left = SuffixLeft.current
@@ -78,18 +79,23 @@ export class ListSortedBy extends PostfixOperatorSuffix<"body?" | "bySort?"> {
     const language = SP.Language.of(match.scope)
     const written = match.inputText.trim().replace(/^,\s*/, "")
     const message = () => language.parserMessage("sort-stays-here", { sort: written })
-    SP.SpellWarnings.refuseIf(match, message, () => {
-      if ((left.data as SortedHereData).sortedHere || !isARead(left)) return false
-      // a sort a page holds, `sorted by the order`:  it changes as the page runs, and what the server can't do of it
-      // is done over what was read (`core.savedThingsSortedBy()`)
-      const key = ListSortedBy.bodyOf(match)
-      if (key && OutlineSpecifierSort.holdsASort(key)) return false
-      const saved = savedOfKey(match)
-      if (saved?.placeType.placeKind !== "web server") return false
-      const { field, descending = false } = fieldOfKey(getWhereMethod(match, match, ListSortedBy.bodyOf(match))) ?? {}
-      return field === undefined || !sortsOnItsServer(saved, P.JSWriter.instance.nameOf(field), descending)
-      // its own spot, its key:  one refusal a spot, and the whole sort's is a key that waits
-    }, ListSortedBy.bodyOf(match) ?? match)
+    SP.SpellWarnings.refuseIf(
+      match,
+      message,
+      () => {
+        if ((left.data as SortedHereData).sortedHere || !isARead(left)) return false
+        // a sort a page holds, `sorted by the order`:  it changes as the page runs, and what the server can't do of it
+        // is done over what was read (`core.savedThingsSortedBy()`)
+        const key = ListSortedBy.bodyOf(match)
+        if (key && OutlineSpecifierSort.holdsASort(key)) return false
+        const saved = savedOfKey(match)
+        if (saved?.placeType.placeKind !== "web server") return false
+        const { field, descending = false } = fieldOfKey(getWhereMethod(match, match, ListSortedBy.bodyOf(match))) ?? {}
+        return field === undefined || !sortsOnItsServer(saved, P.JSWriter.instance.nameOf(field), descending)
+        // its own spot, its key:  one refusal a spot, and the whole sort's is a key that waits
+      },
+      ListSortedBy.bodyOf(match) ?? match
+    )
   }
 
   /** The key's match. */
@@ -176,6 +182,8 @@ export class ListSortedBy extends PostfixOperatorSuffix<"body?" | "bySort?"> {
    * `lhs` sorted by `sort`, a sort a page holds:  the read asks again each time it changes.
    * - A read of a place, `the first 50 measurements sorted by the order`:  `core.savedThingsSortedBy(this.order,
    *   Measurement, { page: { size: 50 } })`, which hands the place what it can sort, and sorts the rest here.
+   * - A read matching a search a page holds, `..., matching its searches, sorted by the order`:  the sort goes in
+   *   that read, `core.savedThingsMatching(this.searches, this.order, ...)` (epic `data-explorer` P3).
    * - Any other list:  `core.sortedByValue(list, this.order)`.
    */
   private static sortedByPageSort(
@@ -183,6 +191,13 @@ export class ListSortedBy extends PostfixOperatorSuffix<"body?" | "bySort?"> {
     lhs: P.ASTExpression,
     sort: P.ASTExpression
   ): P.ASTCoreMethodInvocation {
+    if (lhs instanceof P.ASTCoreMethodInvocation && lhs.methodName === MATCHED_READ) {
+      const [search, , ...rest] = lhs.args?.args ?? []
+      return new P.ASTCoreMethodInvocation(match, {
+        methodName: MATCHED_READ,
+        args: [search as P.ASTExpression, sort, ...(rest as P.ASTExpression[])]
+      })
+    }
     if (lhs instanceof P.ASTCoreMethodInvocation && lhs.methodName === "savedThings") {
       const [type, query, ...rest] = lhs.args?.args ?? []
       const asked = query ?? new P.ASTObjectLiteral(match)

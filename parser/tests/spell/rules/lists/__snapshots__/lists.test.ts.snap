@@ -23,6 +23,7 @@ exports[`testing spell module lists > rule group specs > match snapshot -- if th
   "list_iteration_named_for_list": "list|body?",
   "list_iteration_where": "list|body?",
   "list_length": "arg|list|where?|body?",
+  "list_matching": "search",
   "list_membership_test": "operator|arg|where|body?",
   "list_move": "thing|list",
   "list_position": "thing|list?",

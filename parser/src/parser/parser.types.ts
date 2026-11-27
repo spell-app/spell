@@ -73,6 +73,10 @@ export const BUILT_IN_TYPES: Record<Datatype, Datatype | undefined> = {
   place: "thing",
   // a kind of measure, its units written in spell:  `length is a dimension:` (epic `language` P23)
   dimension: undefined,
+  // what a place offers at an address, and what its type keeps:  `every collection in family cookbook`, each one's
+  // `properties` (epic `data-explorer` P2)
+  collection: undefined,
+  property: undefined,
   nothing: undefined
 }
 

@@ -97,6 +97,34 @@ export const SORT_WAYS = new WeakMap<PageSort, (by: string) => boolean | undefin
 /** Where each sort a table shows lives:  the thing and its property a click writes the next one into (`core.sortShown()`). */
 export const SORT_HOMES = new WeakMap<PageSort, { owner: object; property: string }>()
 
+/**
+ * A search a page holds:  a text to look for, by property -- `its "searches" is a search` (epic `data-explorer` P3).
+ * - Made by `core.search()`, frozen:  a new search is a new value, so whatever reads it follows it, as a sort a page
+ *   holds is (`PageSort`).
+ * - What `, matching its searches` asks for (`core.matchingValue()`, `core.savedThingsMatching()`), and what a table's
+ *   boxes write (`<ui-table search="its searches">`, `core.nextSearch()`).
+ */
+export type PageSearch = {
+  /** Each box's text, by its property's words as written:  `{ title: "sky" }`.  Never an empty text. */
+  readonly texts: Readonly<Record<string, string>>
+}
+
+/** Where each search a table shows lives:  the thing and its property a box writes the next one into (`core.searchShown()`). */
+export const SEARCH_HOMES = new WeakMap<PageSearch, { owner: object; property: string }>()
+
+/** `value` as text, to look for or look in:  a text, a number, yes or no, a date;  anything else, nothing. */
+function textOf(value: unknown): string {
+  if (typeof value === "string") return value
+  if (typeof value === "number" || typeof value === "boolean") return `${value}`
+  return value instanceof Date ? value.toISOString() : ""
+}
+
+/** Is `value` a search a page holds (`core.search()`'s)? */
+export function isPageSearch(value: unknown): value is PageSearch {
+  const texts = (value as PageSearch | null | undefined)?.texts
+  return typeof value === "object" && value !== null && typeof texts === "object" && texts !== null
+}
+
 /** Is `value` a sort a page holds (`core.sort()`'s)? */
 export function isPageSort(value: unknown): value is PageSort {
   return typeof value === "object" && value !== null && typeof (value as PageSort).by === "string"
@@ -592,6 +620,30 @@ export const collectionOtherMethods = defineCoreModule({
   },
 
   /**
+   * `owner`'s property that `name` names:  what `row's (prop) property` compiles to (epic `data-explorer` P3).
+   * - `name`:  text, its words or its key (`start time`, `startTime`, `start_time`), or a place's property
+   *   (`core.collectionsIn()`'s), by its name.
+   * - A thing:  the property its type declares by that name, read as any read of it is (a link follows);  one it
+   *   doesn't declare reads nothing.
+   * - A plain object:  the key as written, else one whose words are the same;  else nothing.
+   */
+  propertyNamed(owner: unknown, name: unknown): unknown {
+    if (!owner || typeof owner !== "object") return undefined
+    const words = typeof name === "string" ? name : (name as { name?: unknown } | undefined)?.name
+    if (typeof words !== "string" || !words.trim()) return undefined
+    const record = owner as Record<string, unknown>
+    const prototype = Object.getPrototypeOf(owner) as object | null
+    if (prototype !== Object.prototype && prototype !== null) {
+      const key = declaredFieldNamed(owner.constructor, words)
+      return key === undefined ? undefined : record[key]
+    }
+    if (Object.hasOwn(record, words)) return record[words]
+    const wanted = wordsOf(words)
+    const key = Object.keys(record).find((each) => wordsOf(each) === wanted)
+    return key === undefined ? undefined : record[key]
+  },
+
+  /**
    * A sort a page holds (`PageSort`):  `its "order" is a sort:  completion, newest first` starts as
    * `core.sort("completion", true)`.
    * - `by`:  a sort name or a field, its words as written;  `descending`:  largest, newest or last first.
@@ -626,6 +678,55 @@ export const collectionOtherMethods = defineCoreModule({
       const value = (item as Record<string, unknown> | undefined)?.[name]
       return sort.descending ? new Descending(value) : value
     })
+  },
+
+  /**
+   * A search a page holds (`PageSearch`):  `its "searches" is a search` starts as `core.search()`, nothing to look for.
+   * - `texts`:  each property's text, by its words;  an empty one is left out.
+   */
+  search(texts: Readonly<Record<string, unknown>> = {}): PageSearch {
+    const kept = Object.entries(texts)
+      .map(([key, text]) => [key, textOf(text)] as const)
+      .filter(([, text]) => text.trim() !== "")
+    return Object.freeze({ texts: Object.freeze(Object.fromEntries(kept)) })
+  },
+
+  /**
+   * `collection`, only the items whose every property `search` has a text for holds that text, capitals aside:
+   * `the kept, matching its searches`, a list kept here (epic `data-explorer` P3).
+   * - Each property read by its words, as `row's (prop) property` reads it (`core.propertyNamed()`).
+   * - No search, or nothing to look for:  as it was.
+   */
+  matchingValue<T = unknown, C extends CollectionOf<T> = CollectionOf<T>>(
+    collection: (C & CollectionOf<T>) | undefined,
+    search: PageSearch | undefined
+  ): C {
+    if (!collection || !isPageSearch(search)) return collection as C
+    const wanted = Object.entries(search.texts).map(([key, text]) => [key, text.toLocaleLowerCase()] as const)
+    if (!wanted.length) return collection as C
+    return core.filter(collection, (item) =>
+      wanted.every(([key, text]) =>
+        textOf(collectionOtherMethods.propertyNamed(item, key)).toLocaleLowerCase().includes(text)
+      )
+    ) as C
+  },
+
+  /**
+   * The search `owner`'s `property` holds, for a table to show:  `<ui-table search="its searches">` is
+   * `"prop:search": () => core.searchShown(this, "searches")`.
+   * - SIDE EFFECT:  remembers where it lives (`SEARCH_HOMES`), so a box typed in writes the next one there
+   *   (`listenForTableSearches()`).
+   */
+  searchShown(owner: object, property: string): PageSearch | undefined {
+    const search = (owner as Record<string, unknown>)[property]
+    if (!isPageSearch(search)) return undefined
+    SEARCH_HOMES.set(search, { owner, property })
+    return search
+  },
+
+  /** The search after `current` once the box under the heading for `key` holds `text`:  the rest as they were. */
+  nextSearch(current: PageSearch | undefined, key: string, text: string): PageSearch {
+    return collectionOtherMethods.search({ ...current?.texts, [key]: text })
   },
 
   /**

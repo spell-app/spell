@@ -272,6 +272,7 @@ export const DEFAULTS_TABLE: Readonly<
   "ui-cell": [
     { name: "header", kind: "boolean", group: "content" },
     { name: "sort", kind: "string", group: "behaviour" },
+    { name: "search", kind: "string", group: "behaviour" },
     { name: "span", kind: "number", group: "layout" },
     { name: "align", kind: "textAlign", group: "layout", values: "alignments" },
     { name: "vertical-align", kind: "verticalAlign", group: "layout", values: "verticalAlignments" }
@@ -1764,6 +1765,7 @@ export const DEFAULTS_TABLE: Readonly<
     { name: "selectable", kind: "keyOnly", group: "behaviour" },
     { name: "editable", kind: "keyOnly", group: "behaviour" },
     { name: "single-line", kind: "keyOnly", group: "appearance" },
+    { name: "header-font", kind: "string", group: "appearance" },
     { name: "sortable", kind: "keyOnly", group: "behaviour" },
     {
       name: "appearance",
@@ -1795,6 +1797,7 @@ export const DEFAULTS_TABLE: Readonly<
     { name: "sort-column", kind: "number", group: "behaviour" },
     { name: "sort-direction", kind: "enum", group: "behaviour", values: ["ascending", "descending"] },
     { name: "sort", kind: "json", group: "behaviour" },
+    { name: "search", kind: "json", group: "behaviour" },
     { name: "client-sort", kind: "boolean", group: "advanced" },
     { name: "column-defs", kind: "json", group: "content" },
     { name: "caption", kind: "string", group: "content" },

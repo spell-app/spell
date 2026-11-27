@@ -1,5 +1,5 @@
 import { describe, test, expect, beforeEach, afterEach, vi } from "vite-plus/test"
-import { core, assert, List } from "spell/parser/core"
+import { core, assert, List, Thing, prop } from "spell/parser/core"
 
 /** `a pile is a list`. */
 class Pile extends List {}
@@ -1125,5 +1125,42 @@ describe("nothing in a list (epic `language` T153)", () => {
     const seen: unknown[] = []
     await core.forEachSequential([undefined, "a"], async (item) => seen.push(item))
     expect(seen).toEqual(["a"])
+  })
+})
+
+describe("core.propertyNamed() (epic `data-explorer` P3)", () => {
+  /** A thing with a property of two words. */
+  class Run extends Thing {
+    @prop({ type: "text" }) accessor name!: string
+    @prop({ type: "number" }) accessor startTime!: number
+  }
+
+  test("a thing:  the property its type declares, by its words, its key or a place's property", () => {
+    const run = Object.assign(new Run(), { name: "sky", startTime: 7 })
+    expect(core.propertyNamed(run, "start time")).toBe(7)
+    expect(core.propertyNamed(run, "startTime")).toBe(7)
+    expect(core.propertyNamed(run, "start_time")).toBe(7)
+    expect(core.propertyNamed(run, { name: "name", kind: "text" })).toBe("sky")
+  })
+
+  test("a thing:  a name its type doesn't declare reads nothing", () => {
+    const run = Object.assign(new Run(), { name: "sky" })
+    expect(core.propertyNamed(run, "constructor")).toBeUndefined()
+    expect(core.propertyNamed(run, "colour")).toBeUndefined()
+  })
+
+  test("a plain object:  the key as written, else one of the same words", () => {
+    const row = { run_by: "ada", "Display Title": "Sky", startTime: 3 }
+    expect(core.propertyNamed(row, "run_by")).toBe("ada")
+    expect(core.propertyNamed(row, "run by")).toBe("ada")
+    expect(core.propertyNamed(row, "display title")).toBe("Sky")
+    expect(core.propertyNamed(row, "start time")).toBe(3)
+    expect(core.propertyNamed(row, "missing")).toBeUndefined()
+  })
+
+  test("nothing to read, or no name:  nothing", () => {
+    expect(core.propertyNamed(undefined, "name")).toBeUndefined()
+    expect(core.propertyNamed({ name: "x" }, undefined)).toBeUndefined()
+    expect(core.propertyNamed({ name: "x" }, "")).toBeUndefined()
   })
 })

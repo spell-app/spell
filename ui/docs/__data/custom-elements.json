@@ -49245,6 +49245,14 @@
               "fieldName": "sort"
             },
             {
+              "name": "search",
+              "description": "A header cell of a table with a `search`:  the property the box under its heading looks in, `title`;  the box holds the table's text for it, and typing in it asks for the next search (`ui-searching`).",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "search"
+            },
+            {
               "name": "span",
               "description": "How many columns it covers;  default 1.  Cells never span rows.",
               "type": {
@@ -49411,9 +49419,18 @@
             {
               "name": "",
               "description": "The cell's content:  text, or any element."
+            },
+            {
+              "name": "head",
+              "description": "In a list's table (a Spell `<for ... as=\"table\">`):  drawn once, in its column's head, in place of the cell's name;  a select-all tick box.  A head holding a control doesn't sort."
             }
           ],
-          "cssParts": [],
+          "cssParts": [
+            {
+              "name": "search",
+              "description": "The box under a header's heading, with a `search` in a table with one."
+            }
+          ],
           "cssStates": [
             {
               "name": "header",
@@ -49524,7 +49541,7 @@
             },
             {
               "name": "fixed",
-              "description": "`table-layout: fixed`;  overflowing cell text is cut with `…`.",
+              "description": "`table-layout: fixed`;  overflowing cell text is cut with `…`.  Rows and cells too:  never wider than its box, each column its cell's `width`, or an equal share of what's left, never narrower than its `min-width` (read from the header row);  text inside an element in a cell is cut too, and a stack's buttons, icons and tick boxes keep their size.  With `single-line`, each cell's text on one line.",
               "type": {
                 "text": "boolean"
               },
@@ -49540,7 +49557,7 @@
             },
             {
               "name": "selectable",
-              "description": "Body rows highlight on hover.",
+              "description": "Body rows highlight on hover, and show the pointer.",
               "type": {
                 "text": "boolean"
               },
@@ -49561,6 +49578,14 @@
                 "text": "boolean"
               },
               "fieldName": "singleLine"
+            },
+            {
+              "name": "header-font",
+              "description": "How its header cells' letters look, the shared `font`'s words, several at once:  `header-font=\"typewriter all-caps 11\"`.  Every header cell:  a native table's `th`s in its `thead`, a header row's `<ui-cell>`s.  The body keeps its own letters.  `highlight`, `subscript` and `superscript` draw nothing here.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "headerFont"
             },
             {
               "name": "sortable",
@@ -49870,6 +49895,14 @@
             },
             {
               "kind": "field",
+              "name": "search",
+              "description": "The page's search it shows and sets, `{ texts }` (`TableSearchValue`), each text by a header's `search`:  each header with a `search` draws a box under its heading, holding its text.  Typing in one asks for the next (`ui-searching`, with `search`);  not cancelled, the table holds it.  The table never filters its own rows:  the page reads them again.  A JS property (rich data), not an attribute.",
+              "type": {
+                "text": "unknown"
+              }
+            },
+            {
+              "kind": "field",
               "name": "columnDefs",
               "description": "Data mode:  `TableColumn[]` (`key`, `header`, `textAlign`, `sortable`, `width`;  for `editable`, `type`, `choices`, `readOnly`;  a `link`'s `idKey`, the key holding its row's id, which its cells show as a link and sort by, never reading `key`);  default the first row's keys (its `toJSON()`'s, for a row that has one).  A JS property (rich data), not an attribute.",
               "type": {
@@ -49891,6 +49924,13 @@
               "description": "`editable`:  cells were changed, a row added or removed, as `{ edits, originalEvent }` (`TableEdit[]`, one keystroke, paste or click together).  Not cancelled, the table shows them in new `rows` of its own;  `preventDefault()` when the page writes them itself (a Spell program's things), and hands the table its rows.  Cancelable:  `preventDefault()` vetoes it.",
               "type": {
                 "text": "CustomEvent<TableEditDetail>"
+              }
+            },
+            {
+              "name": "ui-searching",
+              "description": "With a `search`:  a header's box was typed in;  `preventDefault()` keeps the current search (a Spell page cancels it and sets its own, which the table then shows).  Cancelable:  `preventDefault()` vetoes it.",
+              "type": {
+                "text": "CustomEvent<{ key: string, text: string, search: TableSearchValue, originalEvent?: Event }>"
               }
             },
             {

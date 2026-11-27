@@ -56,10 +56,19 @@ export const tableVocabulary = {
       name: "fixed",
       group: "layout",
       kind: "keyOnly",
-      description: "`table-layout: fixed`;  overflowing cell text is cut with `…`."
+      description:
+        "`table-layout: fixed`;  overflowing cell text is cut with `…`.  Rows and cells too:  never wider than its " +
+        "box, each column its cell's `width`, or an equal share of what's left, never narrower than its `min-width` " +
+        "(read from the header row);  text inside an element in a cell is cut too, and a stack's buttons, icons and " +
+        "tick boxes keep their size.  With `single-line`, each cell's text on one line."
     },
     { name: "inverted", group: "appearance", kind: "keyOnly", description: "For dark backgrounds:  the dark scheme." },
-    { name: "selectable", group: "behaviour", kind: "keyOnly", description: "Body rows highlight on hover." },
+    {
+      name: "selectable",
+      group: "behaviour",
+      kind: "keyOnly",
+      description: "Body rows highlight on hover, and show the pointer."
+    },
     {
       name: "editable",
       group: "behaviour",
@@ -76,6 +85,16 @@ export const tableVocabulary = {
       group: "appearance",
       kind: "keyOnly",
       description: "No wrapping:  every cell's text stays on one line (`single line`)."
+    },
+    {
+      name: "header-font",
+      group: "appearance",
+      kind: "string",
+      description:
+        "How its header cells' letters look, the shared `font`'s words, several at once:  " +
+        '`header-font="typewriter all-caps 11"`.  Every header cell:  a native table\'s `th`s in its `thead`, a ' +
+        "header row's `<ui-cell>`s.  The body keeps its own letters.  `highlight`, `subscript` and `superscript` " +
+        "draw nothing here."
     },
     {
       name: "sortable",
@@ -228,6 +247,17 @@ export const tableVocabulary = {
         "header with no `sort` doesn't sort."
     },
     {
+      name: "search",
+      group: "behaviour",
+      kind: "json",
+      reflect: false,
+      description:
+        "The page's search it shows and sets, `{ texts }` (`TableSearchValue`), each text by a header's `search`:  " +
+        "each header with a `search` draws a box under its heading, holding its text.  Typing in one asks for the " +
+        "next (`ui-searching`, with `search`);  not cancelled, the table holds it.  The table never filters its own " +
+        "rows:  the page reads them again."
+    },
+    {
       name: "client-sort",
       group: "advanced",
       kind: "boolean",
@@ -272,6 +302,14 @@ export const tableVocabulary = {
         "`editable`:  cells were changed, a row added or removed, as `{ edits, originalEvent }` (`TableEdit[]`, " +
         "one keystroke, paste or click together).  Not cancelled, the table shows them in new `rows` of its own;  " +
         "`preventDefault()` when the page writes them itself (a Spell program's things), and hands the table its rows."
+    },
+    {
+      name: "ui-searching",
+      detail: "{ key: string, text: string, search: TableSearchValue, originalEvent?: Event }",
+      cancelable: true,
+      description:
+        "With a `search`:  a header's box was typed in;  `preventDefault()` keeps the current search (a Spell page " +
+        "cancels it and sets its own, which the table then shows)."
     },
     {
       name: "ui-sorting",

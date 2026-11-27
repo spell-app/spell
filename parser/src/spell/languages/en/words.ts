@@ -289,6 +289,8 @@ export const englishWords: SP.LanguageWords = {
         none_: "none",
         table: "table",
         row: "row",
+        cell: "cell",
+        headSlot: "head",
         nothingFound: "Nothing found"
       }
     }
