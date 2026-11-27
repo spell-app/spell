@@ -79,7 +79,8 @@
       id: "editor-lazy-piece",
       name: "Any lazy piece of the editor",
       budget: 150,
-      ceiling: 351,
+      // J79:  354 KB, the language worker, Solid 2.0.4's own code (350 KB before), raised by the size rule
+      ceiling: 361,
       build: "editor",
       entries: ["index.html"],
       only: "\\.js$",
