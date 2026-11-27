@@ -1055,8 +1055,8 @@ describe('<ui-item appearance="circular">', () => {
     const box = await ElementFixture.render(
       `<ui-menu appearance="segmented link header" style="font-size: 13px">
         <ui-item selected>Run</ui-item>
-        <ui-item icon="crosshairs" appearance="circular" label="Inspect" aria-pressed="true"></ui-item>
-        <ui-item icon="code" label="Code" aria-pressed="false"></ui-item>
+        <ui-item icon="crosshairs" appearance="circular" label="Inspect" pressed="true"></ui-item>
+        <ui-item icon="code" label="Code" pressed="false"></ui-item>
       </ui-menu>`
     )
     await ElementFixture.settle()
@@ -1071,5 +1071,22 @@ describe('<ui-item appearance="circular">', () => {
     expect(glyph.left + glyph.width / 2).toBeCloseTo(roundBox.left + roundBox.width / 2, 0)
     // an item without it keeps the menu's corners
     expect(getComputedStyle(plain!).borderRadius).not.toBe("50%")
+  })
+
+  it("`pressed`:  its button says `aria-pressed`, never the item's own element;  on, `:state(pressed)` (epic `solid-2-final` P29)", async () => {
+    const box = await ElementFixture.render(
+      `<ui-menu appearance="segmented link header" aria-label="Tools">
+        <ui-item icon="crosshairs" label="Inspect" pressed="true"></ui-item>
+        <ui-item icon="code" label="Code" pressed="false"></ui-item>
+        <ui-item icon="plus" label="Add"></ui-item>
+      </ui-menu>`
+    )
+    await ElementFixture.settle()
+    const items = [...box.querySelectorAll<DOMElement>("ui-item")]
+    const boxes = items.map((item) => item.shadowRoot!.querySelector<HTMLElement>("[part~=item]")!)
+    expect(boxes.map((button) => button.getAttribute("aria-pressed"))).toEqual(["true", "false", null])
+    expect(items.map((item) => item.matches(":state(pressed)"))).toEqual([true, false, false])
+    expect(items.some((item) => item.hasAttribute("aria-pressed"))).toBe(false)
+    await expectAccessible(box)
   })
 })

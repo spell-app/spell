@@ -26,7 +26,17 @@
  */
 
 import { createComponent, insert, render, spread, type JSX } from "@solidjs/web"
-import { Errored, createEffect, createMemo, createRoot, getOwner, onCleanup, runWithOwner, untrack } from "solid-js"
+import {
+  Errored,
+  Reveal,
+  createEffect,
+  createMemo,
+  createRoot,
+  getOwner,
+  onCleanup,
+  runWithOwner,
+  untrack
+} from "solid-js"
 
 import { Tracker, initialCaps } from "spell/util"
 import { guardedDrawing, untrackReads } from "spell/util/reactive"
@@ -627,6 +637,11 @@ export function drawn<This extends object, Draw extends (this: This) => Drawing>
  *     (`pageWaitingLoader()`), its layout's menus drawn round it (a "…" before,
  *     which read as a blank page).
  *   Inside the boundary:  a `<Loading>` outside a view's element doesn't cover what's inside it (epic `language` P8).
+ * - A thing whose class `revealsInOrder` (a page) shows what waits in its drawing top-down (Solid's `<Reveal>`,
+ *   epic `solid-2-final` P33):  a section whose read answers first still waits for the ones above it.
+ *   - What waits is each read in its drawing, `core.drawRead()` and `core.whileWaiting()`:  their `<Loading>` is
+ *     outside their `<Errored>`, as an error boundary between hides it from the `<Reveal>`.
+ *   - So is a thing it draws, in a boundary of its own:  what waits in there shows on its own.
  */
 function drawInBoundary(thing: object, draw: () => Drawing): Drawing {
   return createComponent(Errored, {
@@ -640,7 +655,14 @@ function drawInBoundary(thing: object, draw: () => Drawing): Drawing {
             // an edit to its type draws it again (`drawAgain()`)
             everyDrawing.track()
             drawingOfType(thing.constructor.name).track()
-            return withPartsOwner(boundary, () => madeOnce(draw()))
+            const made = () => withPartsOwner(boundary, () => madeOnce(draw()))
+            if (!revealsInOrder(thing)) return made()
+            // its sections show top-down, each once those above it have:  never the bottom one first
+            return createComponent(Reveal, {
+              get children() {
+                return made()
+              }
+            }) as unknown as Drawing
           })
         ) as unknown as Drawing
       if (!drawsWaiting(thing)) return drawing()
@@ -896,6 +918,11 @@ function keptElementFor(thing: object, tag: string): HTMLElement | undefined {
  */
 function drawsInItsChildren(thing: object): boolean {
   return (thing.constructor as { drawsInItsChildren?: boolean }).drawsInItsChildren === true
+}
+
+/** Does `thing`'s drawing show what waits in it top-down (`<Reveal>`)?  A page's does:  `Page.revealsInOrder`. */
+function revealsInOrder(thing: object): boolean {
+  return (thing.constructor as { revealsInOrder?: boolean }).revealsInOrder === true
 }
 
 /** Does `thing`'s class say its drawing reads what waits, somewhere with no spot of its own for a "…"? */

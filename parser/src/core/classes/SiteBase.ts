@@ -13,8 +13,9 @@ import {
 import { PrefStore, guardedDrawing, schemaOf } from "spell/util"
 import { MostRecent } from "spell/util/MostRecent"
 import { waitUntil } from "spell/util/timing"
+import { LoadOnce } from "spell/util/LoadOnce"
+import { AddressRoutes } from "spell/util/AddressRoutes"
 import {
-  compilePattern,
   filledPattern,
   optionalParamsOf,
   paramsOf,
@@ -41,7 +42,8 @@ import { Thing } from "./Thing"
  * - Spell can't say this part, so it's written here, by hand:
  *   the template keeps what spell can say, its words in every language (`its current address`).
  * - The site's lines compile to its class's statics (`static pages`, `static dialogs` ...):  this reads them.
- * - An address is matched by the kit's ONE address grammar (`spell/util/addressPattern`), the page server router's:
+ * - An address is matched by the kit's ONE client router core (`spell/util/AddressRoutes`, epic `solid-2-final` P32),
+ *   on its ONE address grammar (`spell/util/addressPattern`), the page server router's:
  *   `/films/:film` shows the film page, its `film` the film the address names.
  *   - A parameter that may be left out, `/settings/:section?`:  `/settings` shows the page with its `section` at its
  *     starting value (`startingValues()`), `/settings/billing` with it `"billing"`.
@@ -51,6 +53,8 @@ import { Thing } from "./Thing"
  *   it, closing it takes it out, and an address with it opens it (`showPart()`);  a hash naming none is a section.
  * - `/` with no page of its own shows its first page:  where Run starts.
  * - The page shown, its parameters filled in, then drawn inside the site, with an open dialog or sidebar over it.
+ * - A link to one of its pages, rested on, focused or pressed, loads that page ahead (`loadAhead()`):  its code through
+ *   the host, and the things its address names from their places, so the page shows sooner once it's clicked.
  * - An address no page has shows the site's NOT FOUND page;  a page that fails to draw or load, its ERROR page:
  *   the program's own when it has one (`- it has a not found page`), else a plain built-in one.
  * - Where the address comes from, and where it goes, is the HOST's (`core.siteHost`):  the editor's Run keeps it in its
@@ -109,16 +113,8 @@ export class SiteBase extends App {
    * - `undefined` when no page has it;  a parameter that won't decode is no match either.
    */
   pageFor(address: string): { entry: SitePageEntry; params: AddressParams } | undefined {
-    for (const { entry, match } of this.matchers()) {
-      let params: AddressParams | undefined
-      try {
-        params = match(address)
-      } catch {
-        params = undefined
-      }
-      if (params) return { entry, params }
-    }
-    return undefined
+    const found = this.routes().match(address)
+    return found && { entry: found.route, params: found.params }
   }
 
   /**
@@ -284,7 +280,7 @@ export class SiteBase extends App {
     try {
       for (const [param, id] of Object.entries(found.params)) {
         const property = propertyFor(param)
-        const value = property in known ? known[property] : await valueFor(page, property, id)
+        const value = property in known ? known[property] : await this.readFor(found.entry, page, property, id)
         // a newer address came while this one waited:  it wins
         if (this.currentAddressHere !== address) return
         ;(page as unknown as Record<string, unknown>)[property] = value
@@ -633,7 +629,10 @@ export class SiteBase extends App {
           return tokens ? `${tokens};  ${THEMED_FRAME}` : ""
         },
         "data-theme": () => this.themeName,
-        onClick: (event: MouseEvent) => this.followLink(event)
+        onClick: (event: MouseEvent) => this.followLink(event),
+        // a link rested on, focused or pressed:  its page loaded ahead
+        onPointerOver: this.aheadOfLinks,
+        onFocusIn: this.aheadOfLinks
       },
       h("style", {}, SITE_CSS),
       h(For, { each: () => this.layoutsDrawn, children: (name: string) => this.drawLayout(name) }),
@@ -1050,16 +1049,57 @@ export class SiteBase extends App {
    *     "State texts"), and the landing would find that one (epic `editor` I293).
    */
   followLink(event: MouseEvent): void {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return
-    const link = (event.composedPath() as Element[]).find((element) => element.localName === "a") as
-      | HTMLAnchorElement
-      | undefined
-    const href = link?.getAttribute("href")
-    if (!href || !SiteBase.isOwnAddress(href) || link?.target || link?.hasAttribute("download")) return
+    // a plain click, on a link of the page's own (`AddressRoutes.linkClicked()`, the ONE test)
+    const href = AddressRoutes.linkClicked(event)?.href
+    if (!href || !SiteBase.isOwnAddress(href)) return
     event.preventDefault()
     const [address = "", section] = href.split("#")
     const shown = this.navigate(address)
     if (section) void shown.then(() => core.siteHost?.landOn?.(section))
+  }
+
+  /**
+   * Load the page at `href`, one of its own addresses, ahead of its showing:  what a link to it rested on, focused or
+   * pressed asks for (epic `solid-2-final` P32).
+   * - Its code:  the host fetches it, for a page not compiled into the program yet (`SiteHost.loadAhead()`).
+   * - The things its address names, `/films/4`'s film:  read from their places now, and handed to the page as it's
+   *   shown (`readFor()`), once;  a page's other reads still start as it's drawn.
+   *   Only for a page the program has made already:  a page still to come has no types to read by yet.
+   * - Never at idle, nor under Save-Data but on a press (`LoadOnce.ahead()`):  a person reaching for the link.
+   * - NEVER throws:  a read that fails here is tried again as the page shows.
+   */
+  loadAhead(href: string): void {
+    if (!SiteBase.isOwnAddress(href)) return
+    const found = this.pageFor(href.split(/[?#]/)[0] || "/")
+    if (!found) return
+    core.siteHost?.loadAhead?.(found.entry.page)
+    const page = this.pageInstance(found.entry)
+    if (!page) return
+    for (const [param, id] of Object.entries(found.params))
+      this.readAhead(found.entry, page, propertyFor(param), id).catch(() => undefined)
+  }
+
+  /** The handler on its frame that loads a link's page ahead (`loadAhead()`):  one per site, each link watched once. */
+  private readonly aheadOfLinks = AddressRoutes.aheadOfLinks((href) => this.loadAhead(href))
+
+  /** The reads `loadAhead()` started, by page, property and id:  each taken once, by the page's showing. */
+  private readonly readsAhead = new LoadOnce<string, unknown>({ failures: "forgotten" })
+
+  /** The value of `page`'s `property` from `id`, read now or found among those read ahead (`valueFor()`). */
+  private readAhead(entry: SitePageEntry, page: Page, property: string, id: string): Promise<unknown> {
+    return this.readsAhead.get(readKey(entry, property, id), () => valueFor(page, property, id))
+  }
+
+  /**
+   * The value `page`'s `property` takes from `id` as the page shows:  the one read ahead, if it was (then forgotten, so
+   * the next showing reads again), else read now.
+   */
+  private async readFor(entry: SitePageEntry, page: Page, property: string, id: string): Promise<unknown> {
+    try {
+      return await this.readAhead(entry, page, property, id)
+    } finally {
+      this.readsAhead.forget(readKey(entry, property, id))
+    }
   }
 
   /**
@@ -1171,12 +1211,12 @@ export class SiteBase extends App {
     return this.getProp("currentAddress") as string | undefined
   }
 
-  /** Each page's matcher, made once per site class. */
-  private matchers(): { entry: SitePageEntry; match: ReturnType<typeof compilePattern> }[] {
-    let made = MATCHERS.get(this.siteClass)
+  /** Its pages as routes, by their addresses (`AddressRoutes`), made once per site class. */
+  private routes(): AddressRoutes<SitePageEntry> {
+    let made = ROUTES.get(this.siteClass)
     if (!made) {
-      made = this.allPages().map((entry) => ({ entry, match: compilePattern(entry.address) }))
-      MATCHERS.set(this.siteClass, made)
+      made = new AddressRoutes(this.allPages(), (entry) => entry.address)
+      ROUTES.set(this.siteClass, made)
     }
     return made
   }
@@ -1406,8 +1446,13 @@ const THEMED_FRAME =
   "font-family: var(--ui-font-family);  font-size: var(--ui-font-size);  color: var(--ui-text-color);  " +
   "background-color: var(--ui-background)"
 
-/** Each site class's matchers, made once. */
-const MATCHERS = new WeakMap<Function, { entry: SitePageEntry; match: ReturnType<typeof compilePattern> }[]>()
+/** Each site class's pages as routes, made once. */
+const ROUTES = new WeakMap<Function, AddressRoutes<SitePageEntry>>()
+
+/** A read ahead's key in `readsAhead`:  its page, property and id. */
+function readKey(entry: SitePageEntry, property: string, id: string): string {
+  return `${entry.page}\n${property}\n${id}`
+}
 
 /** Is `param` one of `page`'s TEXT parameters:  its property is text, not a thing (`:film`) or a number? */
 function isTextParam(page: object, param: string): boolean {

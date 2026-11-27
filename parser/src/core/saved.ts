@@ -3004,27 +3004,31 @@ export const savedMethods = defineCoreModule({
       riders.waiting ??
       (riders.waitingSay ? () => saidLoader(riders.waitingSay!()) : undefined) ??
       (drawEach ? () => waitingLoader() : undefined)
-    const body = () =>
+    const failedOrDrawn = () =>
+      createComponent(Errored, {
+        // Solid hands the error as an accessor:  read as it was, it said "function () { [native code] }"
+        fallback: (error: () => unknown) =>
+          riders.failed
+            ? riders.failed(whyOf(error()))
+            : listFailed(error(), riders.failedSay ? `${riders.failedSay()}` : undefined),
+        get children() {
+          return drawn()
+        }
+      }) as Drawing
+    // its `<Loading>` outside its `<Errored>`:  a page's `<Reveal>` sees it (`drawInBoundary()`), an error boundary
+    // between them hides it
+    const whole = (
       whileLoading
         ? createComponent(Loading, {
             get fallback() {
               return whileLoading()
             },
             get children() {
-              return drawn()
+              return failedOrDrawn()
             }
           })
-        : standInFor(drawn)
-    const whole = createComponent(Errored, {
-      // Solid hands the error as an accessor:  read as it was, it said "function () { [native code] }"
-      fallback: (error: () => unknown) =>
-        riders.failed
-          ? riders.failed(whyOf(error()))
-          : listFailed(error(), riders.failedSay ? `${riders.failedSay()}` : undefined),
-      get children() {
-        return body()
-      }
-    }) as Drawing
+        : standInFor(failedOrDrawn)
+    ) as Drawing
     const section = elementOf(riders.whole?.())
     return section ? (drawnIn(section, whole as JSX.Element) as Drawing) : whole
   }

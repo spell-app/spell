@@ -151,7 +151,7 @@ describe.skipIf(!SERVING)("adding and moving parts", { timeout: 180_000 }, () =>
       '<ui-card heading="A card" description="What it says"></ui-card>'
     ])
 
-    if ((await page.locator(".InspectAppButton").first().getAttribute("aria-pressed")) !== "true") {
+    if ((await page.locator(".InspectAppButton").first().getAttribute("pressed")) !== "true") {
       await page.locator(".InspectAppButton [part~=item]").first().click()
     }
     const [button] = await drawn("ui-button")
@@ -194,7 +194,7 @@ describe.skipIf(!SERVING)("adding and moving parts", { timeout: 180_000 }, () =>
 
   test("what's selected is duplicated and deleted by its keys, each one step", async () => {
     const [card] = await drawn("ui-card")
-    if ((await page.locator(".InspectAppButton").first().getAttribute("aria-pressed")) !== "true") {
+    if ((await page.locator(".InspectAppButton").first().getAttribute("pressed")) !== "true") {
       await page.locator(".InspectAppButton [part~=item]").first().click()
     }
     await page.mouse.click(card!.x, card!.y)
@@ -448,7 +448,7 @@ describe.skipIf(!SERVING)("adding and moving parts", { timeout: 180_000 }, () =>
       })
     const before = await source()
     // already open from this context's first test, and inspecting
-    if ((await other.locator(".InspectAppButton").first().getAttribute("aria-pressed")) !== "true") {
+    if ((await other.locator(".InspectAppButton").first().getAttribute("pressed")) !== "true") {
       await other.locator(".InspectAppButton [part~=item]").first().click()
     }
     const box = await other.evaluate(() => {
@@ -1030,10 +1030,10 @@ describe.skipIf(!SERVING)("adding and moving parts", { timeout: 180_000 }, () =>
   test("a project's code closes, and stays closed;  Show in Code opens it", async () => {
     const code = page.locator(".InputEditor .cm-editor")
     expect(await code.count()).toBe(1)
-    await page.locator(".ModeTabs .CodeToggle [part~=item]").first().click()
+    await page.locator(".ModeTools .CodeToggle [part~=item]").first().click()
     await page.waitForTimeout(800)
     expect(await code.count()).toBe(0)
-    await page.locator(".ModeTabs .CodeToggle [part~=item]").first().click()
+    await page.locator(".ModeTools .CodeToggle [part~=item]").first().click()
     await page.waitForSelector(".InputEditor .cm-editor", { timeout: 30_000 })
   })
 
@@ -1053,7 +1053,7 @@ describe.skipIf(!SERVING)("adding and moving parts", { timeout: 180_000 }, () =>
         ".CodeToggle",
         ".CompiledCodeToggle",
         ".AnatomyButton"
-      ].map((name) => drawn(`ui-menu.ModeTabs ${name}`))
+      ].map((name) => drawn(`ui-menu.ModeTools ${name}`))
       return {
         gaps: [
           inspect.left - edit.right,

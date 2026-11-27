@@ -255,7 +255,7 @@ export function AnatomyButton(): JSX.Element {
       class={["AnatomyButton", { showing: AppAnatomy.isShowing }]}
       data-tour="anatomy"
       label={appTexts.text("anatomy")}
-      aria-pressed={AppAnatomy.isShowing ? "true" : "false"}
+      pressed={AppAnatomy.isShowing ? "true" : "false"}
       {...barTooltip(appTexts.text(AppAnatomy.isShowing ? "anatomyStopTip" : "anatomyTip"))}
       onClick={() => AppAnatomy.toggle()}
       ref={(button: Element) => AppAnatomy.views.ahead(button)}

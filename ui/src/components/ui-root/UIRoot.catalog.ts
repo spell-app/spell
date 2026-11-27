@@ -43,6 +43,7 @@ export const ROOT_CATALOG: Readonly<Record<string, RootCatalogEntry>> = {
       "appearance",
       "disabled",
       "selected",
+      "pressed",
       "padding",
       "kind",
       "closable",
@@ -767,6 +768,7 @@ export const ROOT_CATALOG: Readonly<Record<string, RootCatalogEntry>> = {
       "appearance",
       "disabled",
       "selected",
+      "pressed",
       "padding",
       "kind",
       "closable"
@@ -1454,6 +1456,7 @@ export const ROOT_CATALOG: Readonly<Record<string, RootCatalogEntry>> = {
       "appearance",
       "disabled",
       "selected",
+      "pressed",
       "padding",
       "kind",
       "closable",

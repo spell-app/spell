@@ -669,7 +669,7 @@ async function runProgram(
       },
       ...(source.nativeUrl && { loadNative: (module: string) => fetchText(source.nativeUrl!(module)) })
     })
-    if (lazy && !error) stopFetchingAhead.set(appRoot, lazy.fetchAheadIn(appRoot))
+    if (lazy && !error) stopFetchingAhead.set(appRoot, lazy.fetchAheadAtIdle())
     return { error, hasApp: copy.runtime.appIsMounted(), compiled }
   } catch (problem) {
     return { error: messageOf(problem), hasApp: false, compiled }

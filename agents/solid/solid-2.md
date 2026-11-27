@@ -171,6 +171,12 @@ count() // 1
   - Calling an action inside an owned scope throws `ACTION_CALLED_IN_OWNED_SCOPE`:  the held run starts a microtask
     later, outside any.
   - Not while a debugging build steps through an action (`core._stepper.isStepping`):  each line's change shows.
+- **A page reveals in order** (epic `solid-2-final` P33):  a Spell page's drawing is inside `<Reveal>`, so its
+  sections appear top-down as their places answer.
+  - Measured on 2.0.4:  a `<Reveal>`'s slots are the `<Loading>`s made directly inside it;
+    an `<Errored>` between them, or a `<Loading>` around them, hides the ones inside from it.
+  - So core's reads put their `<Loading>` outside their `<Errored>`.
+  - A move inside a held action glides once the screen shows it:  app's `Glides` waits while `isScreenHeld()`.
 - **Updates only on differences**, at three levels:
   - `setProp` ignores `===` writes:  nobody is notified
   - a memoized derived value bumps its version only when its value really changes (clean / check / dirty push-pull),

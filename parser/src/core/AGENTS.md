@@ -113,6 +113,18 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - A drawing's SECOND write to one property before things settle is skipped, with a dev warning:  `Thing.setProp()`,
       `List.setProp()` and `List.writeItems()` ask (`refusesPropWrite()`, `refusesStateWrite()`) BEFORE `noteSetting()`
       / `noteItems()`, so undo, places and `when it changes` never hear it.
+- A PAGE's sections appear top-down as their reads answer (epic `solid-2-final` P33, TLDR 68):
+  its drawing is inside Solid's `<Reveal>` (`Page.revealsInOrder`, `drawInBoundary()`).
+  - Each read written in the page's drawing is a slot:  `core.drawRead()` and `core.whileWaiting()` put their
+    `<Loading>` OUTSIDE their `<Errored>`, as an error boundary between them hides it from the `<Reveal>`.
+  - A thing the page draws has a boundary of its own, so what waits inside it shows on its own.
+  - Programs write nothing new:  no Spell words for it.
+- Things that MOVE slide (epic `solid-2-final` P33, TLDR 67):  `List.writeItems()` tells the page first,
+  `core.beforeMove`, while their elements are where they were;  app's `Glides` slides them.
+  - Told:  what arrives from another list of its family, and the items of any list put in another order
+    (a sort, a shuffle;  up to 200 items).
+  - A move inside an action that holds the screen glides once it's drawn, as the action ends or pauses.
+  - None when the person asked for less motion.
 - A long list draws what fits, and more as you scroll (`drawnInWindow()`, epic `data` T76).
   Every long list comes there:
   - every loop in a drawing (`core.drawEach()`)
@@ -452,6 +464,9 @@ Only what's local is below;  a section named like a WWOD rule extends it.
   - While a drawing holds it, it follows a place that announces changes;  once none does, it stops following (epic
     `data` I150).  What an action read, or a link followed, follows for as long as the page is open.
   - It NEVER reads ahead:  a page reads only what it draws, as it draws it.
+    - But for a link a person reaches for (epic `solid-2-final` P32):  a link to one of a site's pages, rested on,
+      focused or pressed, reads the things its address names (`/films/4`'s film), which the page takes as it shows
+      (`SiteBase.loadAhead()`, on the kit's `AddressRoutes.aheadOfLinks()`);  never at idle, nor the page's other reads.
     - Lists asked for in the same moment still go in one request, where the place can take several (`PlaceBatch`).
     - The one way in, opt in, a line a collection:  `tags are read on startup` (`ReadOnStartup`) compiles to
       `readOnStartup: ["Tag"]` on the place's line;  `ProgramPlaces.readOnStartup()` reads its first page as

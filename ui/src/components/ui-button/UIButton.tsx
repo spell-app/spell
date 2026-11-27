@@ -35,7 +35,8 @@ import buttonCSS from "./UIButton.css?inline"
  * - Icons come from the page's icon packs (`IconGlyph`), asynchronously.
  *   - CSS sizes the `.icon` box, so the SVG arriving shifts nothing.
  *   - `icon-position="right"` puts the box after the text, as Fomantic's `<i class="right … icon">`.
- *   - An icon-only button shows its `aria-label` as the browser's tooltip (`iconTooltip`).
+ *   - An icon-only button shows its `aria-label` as the browser's tooltip (`iconTooltip`);
+ *     its `title` alone names it too (`ariaLabel`).
  *
  * - `click()` on the DOM element (`<ui-input>`'s implicit submission sends one) presses the inner control,
  *   as `click()` on a native button does;  the page sees only the DOM element's own click (`onDOMElementClick`).
@@ -87,9 +88,14 @@ export class UIButton extends E.UIComponent<typeof buttonVocabulary> {
   /** The glyph of the `icon` attribute;  starts from the cache, so a known icon draws at once. */
   readonly iconGlyph = new E.IconGlyph({ owner: this, name: () => this.icon })
 
-  /** The DOM element's `aria-label`, passed on to the inner control (an icon-only button's name). */
+  /**
+   * The inner control's name:  the DOM element's `aria-label`;
+   * else, for an icon-only button with no words of its own, the DOM element's `title`.
+   * - A `title` on the DOM element is its tooltip, which a screen reader never reads off the inner control:
+   *   `<ui-button icon="bell" title="Notices">` had no name at all (epic `solid-2-final` P29).
+   */
   private get ariaLabel(): string | undefined {
-    return this.attributes["aria-label"] ?? undefined
+    return this.attributes["aria-label"] ?? (this.hasText ? undefined : this.attributes.title || undefined)
   }
 
   /**
@@ -101,7 +107,7 @@ export class UIButton extends E.UIComponent<typeof buttonVocabulary> {
    */
   private get iconTooltip(): string | undefined {
     if (this.hasText || this.attributes.title != null || this.attributes["data-tooltip"] != null) return undefined
-    return this.ariaLabel
+    return this.attributes["aria-label"] ?? undefined
   }
 
   /** Has text content (slotted, the `label` shorthand, or a state text)? */

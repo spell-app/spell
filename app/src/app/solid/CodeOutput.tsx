@@ -112,8 +112,8 @@ let lastShown: OutputTarget = startingTarget in OUTPUT_TARGETS ? (startingTarget
  *   its label names it, "Compiled JavaScript".
  * - A plain toggle, no menu (Owen:  "I can change it when the compiled code is visible"):
  *   the compiled code's own tabs choose the language.
- * - `aria-pressed` while the compiled code shows, as the code's icon has it (`<ModeButtons>`).
- * - An item of the mode tabs' menu, handed to `<ModeButtons>` as `compiled`.
+ * - `pressed` while the compiled code shows, as the code's icon has it (`<ModeButtons>`).
+ * - An item of the mode toggles' menu, handed to `<ModeButtons>` as `compiled`.
  ****************/
 export function CompiledCodeButton(): JSX.Element {
   const look = () => lookOf(CodeOutputShown.shownOrNext)
@@ -128,7 +128,7 @@ export function CompiledCodeButton(): JSX.Element {
           language: appTexts.text(look().text)
         })
       )}
-      aria-pressed={CodeOutputShown.target ? "true" : "false"}
+      pressed={CodeOutputShown.target ? "true" : "false"}
       onClick={() => CodeOutputShown.toggle()}
     />
   )

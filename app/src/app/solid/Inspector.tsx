@@ -2885,7 +2885,6 @@ export const OwnEditorPage = Inspector.views.view("OwnEditorPage")
  * - `id`:  its element's, for the help popup under it (`<InspectHelp>`).
  ****************/
 export function InspectAppButton(props: { id?: string }): JSX.Element {
-  const pressed = () => (Inspector.isInspecting ? "true" : "false")
   const title = () =>
     Inspector.isHelpShown ? undefined : appTexts.text(Inspector.isInspecting ? "stopInspectingTip" : "inspectTip")
   const inspect = () => {
@@ -2901,7 +2900,7 @@ export function InspectAppButton(props: { id?: string }): JSX.Element {
       class={["InspectAppButton", { inspecting: Inspector.isInspecting }]}
       data-tour="inspect app"
       label={appTexts.text("inspectorInspect")}
-      aria-pressed={pressed()}
+      pressed={Inspector.isInspecting ? "true" : "false"}
       {...barTooltip(title())}
       onClick={inspect}
       ref={(button: Element) => Inspector.views.ahead(button)}

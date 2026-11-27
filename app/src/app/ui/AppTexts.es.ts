@@ -52,6 +52,7 @@ const APP_TEXTS_ES: AppTextPack = {
   menuCode: "Código",
   emptyAppPrompt: "Arrastra algo aquí desde el menú +, o haz clic en uno para añadirlo.",
   modes: "Ejecutar, editar o depurar",
+  modeTools: "Herramientas de edición",
   runMode: "Ejecutar",
   editMode: "Editar",
   // Design mode, the top bar's fourth tab, and its picker (epic `editor` P37)
@@ -1048,6 +1049,7 @@ const APP_TEXTS_ES: AppTextPack = {
 
   // buscar y reemplazar
   cmFind: "Buscar",
+  cmCode: "Código",
   cmReplace: "Reemplazar",
   cmNext: "siguiente",
   cmPrevious: "anterior",

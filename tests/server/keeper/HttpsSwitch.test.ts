@@ -240,7 +240,8 @@ describe("ServerKeeper:  the certificate watched, HTTPS turned, Restart all (epi
       stop: async (checkout, options) => {
         stops.push({ checkout, restart: Boolean(options?.restart) })
         return running.delete(checkout)
-      }
+      },
+      endStrays: async () => []
     }
     certificate = new FakeCertificate(folder)
     const repo = { name: "kit", checkout: main }

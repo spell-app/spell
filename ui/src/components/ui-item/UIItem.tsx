@@ -40,7 +40,7 @@ import itemCSS from "./UIItem.css?inline"
  * - Semantics:
  *   - the DOM element's role comes from the owner (`listitem`), and so does the box's (`menuitem` in a menubar);
  *   - selected => `aria-current` (the owner's value, `page`, on a link;  `true` otherwise),
- *     or `aria-pressed` on a toggle's button (`<ui-menu choose="many">`);
+ *     or `aria-pressed` on a toggle's button (`<ui-menu choose="many">`, or the element's own `pressed`);
  *   - the DOM element's `aria-label` names the box (an icon-only item;  its `label` too, with no words of its own),
  *     and its `aria-expanded` goes to a `<button>` box (a disclosure:  a menu item that opens a group below it).
  *
@@ -148,6 +148,22 @@ export class UIItem extends E.UIComponent<typeof itemVocabulary> implements E.Co
   @E.cssState("disabled")
   get isDisabled(): boolean {
     return this.disabled
+  }
+
+  /**
+   * A toggle the page marks on or off, beside a menu's options (`pressed`):  on.
+   * - Its button box says `aria-pressed` (`boxPressed`), never its own element, which has no role to say it on.
+   */
+  @E.cssState("pressed")
+  get isPressed(): boolean {
+    return this.pressed === "true"
+  }
+
+  /** The box's `aria-pressed`:  a toggle of its owner's (`choose="many"`), or one the page marks (`pressed`). */
+  private get boxPressed(): "true" | "false" | undefined {
+    if (this.isAToggle) return this.isSelected ? "true" : "false"
+    if (!this.pressed || this.rootTag !== "button" || this.kind !== UIT.ITEM) return undefined
+    return this.isPressed ? "true" : "false"
   }
 
   protected classValue(name: E.AttributeName<typeof itemVocabulary>): unknown {
@@ -533,7 +549,7 @@ export class UIItem extends E.UIComponent<typeof itemVocabulary> implements E.Co
         aria-disabled={this.isDisabled && !(isDisabledButton() && !this.itemContext?.role) ? "true" : undefined}
         aria-current={this.ariaCurrent}
         aria-selected={this.isATab ? (this.isSelected ? "true" : "false") : undefined}
-        aria-pressed={this.isAToggle ? (this.isSelected ? "true" : "false") : undefined}
+        aria-pressed={this.boxPressed}
         aria-checked={this.itemContext?.role === "menuitemcheckbox" ? (this.isSelected ? "true" : "false") : undefined}
         aria-label={this.boxLabel}
         title={this.boxTooltip}

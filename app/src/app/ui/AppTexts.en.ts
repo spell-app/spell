@@ -49,6 +49,7 @@ export const APP_TEXTS = {
   menuCode: "Code",
   emptyAppPrompt: "Drag something here from the + menu, or click one there to add it.",
   modes: "Run, edit or debug",
+  modeTools: "Editing tools",
   runMode: "Run",
   editMode: "Edit",
   // Design mode, the top bar's fourth tab, and its picker (epic `editor` P37)
@@ -1100,6 +1101,7 @@ export const APP_TEXTS = {
 
   // find and replace
   cmFind: "Find",
+  cmCode: "Code",
   cmReplace: "Replace",
   cmNext: "next",
   cmPrevious: "previous",

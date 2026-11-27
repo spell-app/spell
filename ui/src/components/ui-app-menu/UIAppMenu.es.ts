@@ -23,5 +23,5 @@ export const appMenuEs = {
   },
   slots: { start: "inicio", end: "fin", overflow: "desborde" },
   parts: { start: "inicio", middle: "medio", end: "fin", overflow: "desborde", "overflow-menu": "menu-desborde" },
-  texts: { more: "Más" }
+  texts: { more: "Más", bar: "Menú de la aplicación" }
 } as const satisfies E.TagDictionary

@@ -824,6 +824,19 @@ A press held still, about half a second:  `ui-long-press` on what was pressed, t
   - Beside it:  `LoadOnce.abortable()`, one caller's wait ending early while the shared load runs on
     (`Sources`, `PlaceReads`)
 
+### A page's address, its links, what loads ahead of them
+
+- **It is:**  `AddressRoutes` (`spell/util/AddressRoutes`, `src/util/AddressRoutes.ts`;  epic `solid-2-final` P32):
+  `match(address)` (the first route whose pattern, `spell/util/addressPattern`'s, matches);  `linkClicked(event)`, the
+  ONE test of a click a client router may take over;  `aheadOfLinks(start)`, a link's load ahead on `LoadOnce.ahead()`
+- **Use it when:**  anything on a page follows its own links, matches an address to a page, or loads a page's code or
+  data as the pointer rests on a link.
+- **Flag:**  `event\.metaKey \|\| event\.ctrlKey|composedPath\(\)\.find\(.*HTMLAnchorElement`
+- **Copies:**  `--` since epic `solid-2-final` P32:  a running site's pages (`SiteBase`), the Spell UI site's HTML router
+  (`SiteRouter`), the editor's guides and notebook links, a built site's pages fetched ahead (`LazyPages`)
+  - Fine:  the editor's page routes, on Solid Router (`@solidjs/router`), the engine of a Solid app that owns the
+    browser's history;  the page server's `Router`, on the same address grammar
+
 ### Polling while the page is visible
 
 - **It is:**  `pollWhileVisible(seconds, fn)` (`src/util/polling.ts`):  on `every()`, skipped while the page is hidden,

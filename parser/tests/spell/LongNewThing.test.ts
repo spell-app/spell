@@ -109,3 +109,20 @@ describe("a long `a new X with ...` line", () => {
     )
   })
 })
+
+describe("what the parse memo hands back is read as its caller named it", () => {
+  test('an `if`\'s condition joins a value and a question:  `if its showing and its search is ""` (epic `language` I196)', () => {
+    const lines = [
+      "a shelf is a thing",
+      "a library is a thing:",
+      '\t- its "showing" is a shelf',
+      '\t- its "search" is text',
+      "\t- to look it up:",
+      '\t\tif its showing and its search is "":',
+      "\t\t\tset x to 1"
+    ]
+    const [file] = parseSpellProject([{ path: "/Library.spell", contents: lines.join("\n") }]).files
+    expect(file!.errors.map((error) => `${error}`)).toEqual([])
+    expect(`${file!.compiled}`).toContain('if (this.showing && this.search === "")')
+  })
+})
