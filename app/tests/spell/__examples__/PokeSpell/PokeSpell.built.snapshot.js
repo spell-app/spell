@@ -114,34 +114,38 @@ export class Pokemon extends Thing {
     return core.itemCountOf(await core.savedThings(Favourite, { filter: { address: address } })) > 0
   }, () => [this.id]) }
 
-  async open() {
-    if ((await core.answerOf(pokedex, "showing")) === this) return
-    if (await core.answerOf(pokedex, "showing")) {
-      core.stop((await core.answerOf(pokedex, "showing"))?.sound)
-
-      core.append(await core.answerOf(pokedex, "trail"), await core.answerOf(pokedex, "showing"))
-    }
-    pokedex.search = ""
-    pokedex.showing = this
-    core.loadSound(this.sound)
-
-    core.scrollToTop()
+  open() {
+    return core.steps(this, function* open() {
+      if ((yield core.answerOf(pokedex, "showing")) === this) return
+      if ((yield core.answerOf(pokedex, "showing"))) {
+        core.stop((yield core.answerOf(pokedex, "showing"))?.sound)
+    
+        core.append(yield core.answerOf(pokedex, "trail"), yield core.answerOf(pokedex, "showing"))
+      }
+      pokedex.search = ""
+      pokedex.showing = this
+      core.loadSound(this.sound)
+    
+      core.scrollToTop()
+    })
   }
 
   hear() {
     core.play(this.sound)
   }
 
-  async love() {
-    const address = this.id
-    if (core.itemCountOf(await core.savedThings(Favourite, { filter: { address: address } })) > 0) await core.inOneGo(async () => core.map(core.filter(await core.savedThings(Favourite, { filter: { address: address } }), (favourite) => favourite.address === address), (favourite) => core.removeSaved(favourite)))
-    else core.saveThing(new Favourite({ name: this.name, address: address }))
+  love() {
+    return core.steps(this, function* love() {
+      const address = this.id
+      if (core.itemCountOf(yield core.savedThings(Favourite, { filter: { address: address } })) > 0) yield core.inOneGo(() => core.steps(this, function* () { return core.map(core.filter(yield core.savedThings(Favourite, { filter: { address: address } }), (favourite) => favourite.address === address), (favourite) => core.removeSaved(favourite)) }))
+      else core.saveThing(new Favourite({ name: this.name, address: address }))
+    })
   }
 
   draw() {
     return h("ui-card", {
       appearance: "link raised",
-      onClick: core.pressed(this, async () => await this.open()),
+      onClick: core.pressed(this, () => core.steps(this, function* () { yield this.open() })),
       style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
     },
       h("ui-image", { appearance: "circular", background: "yellow", src: () => this.picture, alt: "", "aspect-ratio": "1" }),
@@ -205,7 +209,7 @@ export class Pokemon extends Thing {
     return h("ui-card", {
       appearance: "link",
       width: "10em",
-      onClick: core.pressed(this, async () => await this.open()),
+      onClick: core.pressed(this, () => core.steps(this, function* () { yield this.open() })),
       style: "cursor:var(--ui-control-cursor,pointer);user-select:none",
       part: "evolution"
     },
@@ -237,7 +241,7 @@ export class Pokemon extends Thing {
         appearance: "circular",
         size: "massive",
         icon: "heart",
-        onClick: core.pressed(this, async () => await this.love()),
+        onClick: core.pressed(this, () => core.steps(this, function* () { yield this.love() })),
         title: "One of my favourites",
         "aria-label": "One of my favourites",
         style: "cursor:var(--ui-control-cursor,pointer);user-select:none",
@@ -248,7 +252,7 @@ export class Pokemon extends Thing {
         appearance: "circular",
         size: "massive",
         icon: "heart outline",
-        onClick: core.pressed(this, async () => await this.love()),
+        onClick: core.pressed(this, () => core.steps(this, function* () { yield this.love() })),
         title: "Keep it as a favourite",
         "aria-label": "Keep it as a favourite",
         style: "cursor:var(--ui-control-cursor,pointer);user-select:none",
@@ -485,9 +489,11 @@ export class Type extends Thing {
     return "orange"
   }
 
-  async pick() {
-    pokedex.pickedKind = this
-    pokedex.showing = undefined
+  pick() {
+    return core.steps(this, function* pick() {
+      pokedex.pickedKind = this
+      pokedex.showing = undefined
+    })
   }
 
   draw() {
@@ -496,7 +502,7 @@ export class Type extends Thing {
       color: () => this.colour,
       size: "large",
       font: "title-caps",
-      onClick: core.pressed(this, async () => await this.pick()),
+      onClick: core.pressed(this, () => core.steps(this, function* () { yield this.pick() })),
       style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
     }, () => this.name)
   }
@@ -1317,11 +1323,13 @@ export class Guess extends Thing {
     return "shadow"
   }
 
-  async playAgain() {
-    const firstOnes = core.rangeStartingAt(await core.savedThings(Pokemon), 0, 151)
-    this.choices = core.randomItemsOf(firstOnes, 4)
-    this.hiding = core.randomItemOf(await core.answerOf(this, "choices"))
-    this.guessed = undefined
+  playAgain() {
+    return core.steps(this, function* playAgain() {
+      const firstOnes = core.rangeStartingAt((yield core.savedThings(Pokemon)), 0, 151)
+      this.choices = core.randomItemsOf(firstOnes, 4)
+      this.hiding = core.randomItemOf(yield core.answerOf(this, "choices"))
+      this.guessed = undefined
+    })
   }
 
   static drawsWaiting = true
@@ -1340,7 +1348,7 @@ export class Guess extends Thing {
           color: "yellow",
           size: "massive",
           appearance: "pill raised",
-          onClick: core.pressed(this, async () => await this.playAgain()),
+          onClick: core.pressed(this, () => core.steps(this, function* () { yield this.playAgain() })),
           style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
         }, "Let's play!")
       )
@@ -1364,7 +1372,7 @@ export class Guess extends Thing {
             color: "yellow",
             size: "massive",
             appearance: "pill raised",
-            onClick: core.pressed(this, async () => await this.playAgain()),
+            onClick: core.pressed(this, () => core.steps(this, function* () { yield this.playAgain() })),
             style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
           }, "Play again")
         )
@@ -1382,7 +1390,7 @@ export class Guess extends Thing {
       size: "huge",
       appearance: "pill raised",
       font: "title-caps",
-      onClick: core.pressed(this, async () => (this.guessed = choice)),
+      onClick: core.pressed(this, () => core.steps(this, function* () { this.guessed = choice })),
       style: "cursor:var(--ui-control-cursor,pointer);user-select:none",
       part: "choice_buttons"
     }, () => choice.name))
@@ -1426,26 +1434,32 @@ export class Pokedex extends App {
     this.search = ""
   }
 
-  async goToWhere(where) {
-    this.tab = where
-    this.search = ""
-    this.showing = undefined
-    core.clear(await core.answerOf(this, "trail"))
-    core.scrollToTop()
-  }
-
-  async goBack() {
-    if (core.isEmpty(await core.answerOf(this, "trail"))) {
+  goToWhere(where) {
+    return core.steps(this, function* goToWhere() {
+      this.tab = where
+      this.search = ""
       this.showing = undefined
-      return
-    }
-    this.showing = core.getItemAt(await core.answerOf(this, "trail"), -1)
-    core.removeItemAt(await core.answerOf(this, "trail"), -1)
-    core.scrollToTop()
+      core.clear(yield core.answerOf(this, "trail"))
+      core.scrollToTop()
+    })
   }
 
-  async surpriseMe() {
-    await core.randomItemOf(await core.savedThings(Pokemon))?.open()
+  goBack() {
+    return core.steps(this, function* goBack() {
+      if (core.isEmpty(yield core.answerOf(this, "trail"))) {
+        this.showing = undefined
+        return
+      }
+      this.showing = core.getItemAt((yield core.answerOf(this, "trail")), -1)
+      core.removeItemAt((yield core.answerOf(this, "trail")), -1)
+      core.scrollToTop()
+    })
+  }
+
+  surpriseMe() {
+    return core.steps(this, function* surpriseMe() {
+      yield core.randomItemOf(yield core.savedThings(Pokemon))?.open()
+    })
   }
 
   static { this.declareProp("kindsToPick", { readsFrom: ["poke_api"] }) }
@@ -1469,7 +1483,7 @@ export class Pokedex extends App {
           size: "poster",
           font: "heavy",
           shadow: "yellow",
-          onClick: core.pressed(this, async () => await this.goToWhere("everyone")),
+          onClick: core.pressed(this, () => core.steps(this, function* () { yield this.goToWhere("everyone") })),
           style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
         }, "PokéSpell"),
         h("ui-form", { "prop:value": this, fluid: true, "min-width": "16em", "max-width": "26em" },
@@ -1482,29 +1496,29 @@ export class Pokedex extends App {
           size: "huge",
           appearance: "pill raised",
           icon: "wand magic sparkles",
-          onClick: core.pressed(this, async () => await this.surpriseMe()),
+          onClick: core.pressed(this, () => core.steps(this, function* () { yield this.surpriseMe() })),
           style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
         }, "Surprise me!")
       ),
       h("ui-toolbar", { appearance: "secondary pointing", size: "huge", "aria-label": "Look through" },
         h("ui-item", {
           selected: () => this.tab === "everyone",
-          onClick: core.pressed(this, async () => await this.goToWhere("everyone")),
+          onClick: core.pressed(this, () => core.steps(this, function* () { yield this.goToWhere("everyone") })),
           style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
         }, "Everyone"),
         h("ui-item", {
           selected: () => this.tab === "kinds",
-          onClick: core.pressed(this, async () => await this.goToWhere("kinds")),
+          onClick: core.pressed(this, () => core.steps(this, function* () { yield this.goToWhere("kinds") })),
           style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
         }, "Kinds"),
         h("ui-item", {
           selected: () => this.tab === "favourites",
-          onClick: core.pressed(this, async () => await this.goToWhere("favourites")),
+          onClick: core.pressed(this, () => core.steps(this, function* () { yield this.goToWhere("favourites") })),
           style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
         }, "Favourites"),
         h("ui-item", {
           selected: () => this.tab === "guess",
-          onClick: core.pressed(this, async () => await this.goToWhere("guess")),
+          onClick: core.pressed(this, () => core.steps(this, function* () { yield this.goToWhere("guess") })),
           style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
         }, "Who's that Pokémon?")
       ),
@@ -1524,7 +1538,7 @@ export class Pokedex extends App {
           appearance: "basic",
           icon: "arrow left",
           size: "large",
-          onClick: core.pressed(this, async () => await this.goBack()),
+          onClick: core.pressed(this, () => core.steps(this, function* () { yield this.goBack() })),
           style: "cursor:var(--ui-control-cursor,pointer);user-select:none",
           part: "shelf"
         }, "Back"),

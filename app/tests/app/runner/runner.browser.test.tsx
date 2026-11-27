@@ -998,6 +998,26 @@ card.turnOver()
     await waitFor(() => discards().children.length === 2)
   })
 
+  test("`Solitaire` deals whole:  every frame shows the columns empty, or the card dealt before the deal's first wait, or fully dealt (epic `solid-2-final` P27)", async () => {
+    const host = await mount(await solitaireSource())
+    const dealt = () =>
+      [...host.querySelectorAll("test-project-column")].reduce((count, column) => count + column.children.length, 0)
+    // what each frame showed, while it deals
+    const frames = new Set<number>()
+    let watching = true
+    const watch = () => {
+      frames.add(dealt())
+      if (watching) requestAnimationFrame(watch)
+    }
+    requestAnimationFrame(watch)
+    await waitFor(() => dealtAndPlayed(host), 10_000)
+    watching = false
+    // the deal's first card is dealt before its first wait (its cards are in the stock already, so there's nothing to
+    // gather):  that shows at once, as what an action changes before its first wait does;  the rest lands whole
+    expect([...frames].filter((count) => count !== 0 && count !== 1 && count !== 28)).toEqual([])
+    expect(frames.has(28)).toBe(true)
+  })
+
   test("an edit with its app on the page runs nothing again:  its tests, its app's start, a print (epic `editor`)", async () => {
     let controls: SpellAppControls | undefined
     const { host, setSource } = await mountSettable(source(TESTED_COUNTER), (it) => (controls = it))

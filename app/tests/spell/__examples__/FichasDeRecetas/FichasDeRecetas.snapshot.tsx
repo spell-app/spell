@@ -51,24 +51,26 @@ export class Receta extends View {
   }
 
   /** Cada ingrediente marcado, para cuantos comen, a la lista de Lista de la compra;  lo mismo en la misma `unidad` se suma */
-  async agregarLosMarcadosALaListaDeLaCompra() {
-    const plato = this.título
-    await core.forEachSequential(this.ingredientes, async (ingrediente: Ingrediente) => {
-      if (ingrediente.marcado) {
-        const medida = ingrediente.mostrada
-        const igual = core.getItemAt<Artículo>(core.filter(await core.savedThings(Artículo, { filter: { comprado: false } }), (artículo: Artículo) => artículo.nombre === ingrediente.nombre && artículo.unidad === medida.unidad), 0)
-        if (igual !== undefined) igual.cantidad = igual.cantidad + medida.número
-        else {
-          core.saveThing(new Artículo({
-            nombre: ingrediente.nombre,
-            cantidad: medida.número,
-            unidad: medida.unidad,
-            pasillo: ingrediente.pasillo,
-            receta: plato
-          }))
+  agregarLosMarcadosALaListaDeLaCompra(): PromiseLike<void> {
+    return core.steps(this, function* agregarLosMarcadosALaListaDeLaCompra() {
+      const plato = this.título
+      yield* core.waitFor(core.forEachSequential(this.ingredientes, (ingrediente: Ingrediente) => core.steps(this, function* () {
+        if (ingrediente.marcado) {
+          const medida = ingrediente.mostrada
+          const igual = core.getItemAt<Artículo>(core.filter((yield* core.waitFor(core.savedThings(Artículo, { filter: { comprado: false } }))), (artículo: Artículo) => artículo.nombre === ingrediente.nombre && artículo.unidad === medida.unidad), 0)
+          if (igual !== undefined) igual.cantidad = igual.cantidad + medida.número
+          else {
+            core.saveThing(new Artículo({
+              nombre: ingrediente.nombre,
+              cantidad: medida.número,
+              unidad: medida.unidad,
+              pasillo: ingrediente.pasillo,
+              receta: plato
+            }))
+          }
+          ingrediente.marcado = false
         }
-        ingrediente.marcado = false
-      }
+      })))
     })
   }
 
@@ -96,7 +98,7 @@ export class Receta extends View {
               {core.drawEach(this.ingredientes, (ingrediente) => core.drawThing(ingrediente))}
             </es-pila>
             <es-pila direccion="horizontal">
-              <es-boton color="primario" icono="cart plus" desactivado={this.totalMarcados === 0} onClick={core.pressed(this, async () => await this.agregarLosMarcadosALaListaDeLaCompra())} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+              <es-boton color="primario" icono="cart plus" desactivado={this.totalMarcados === 0} onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.agregarLosMarcadosALaListaDeLaCompra()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
                 {"Agregar "}
                 {this.totalMarcados}
                 {" ingredientes marcados a la lista de la compra"}
@@ -631,19 +633,21 @@ export class Ficha extends App {
   accessor recorrido!: Recorrido
 
   /** La primera vez, con un archivo vacío, tres recetas para empezar */
-  async create() {
-    try {
-      if (core.itemCountOf(await core.savedThings(Receta)) === 0) {
-        agregarLaSopaDeTomate()
-        agregarElDalDeLentejasRojas()
-        agregarLasTortitas()
+  create(): PromiseLike<void> {
+    return core.steps(this, function* create() {
+      try {
+        if (core.itemCountOf((yield* core.waitFor(core.savedThings(Receta)))) === 0) {
+          agregarLaSopaDeTomate()
+          agregarElDalDeLentejasRojas()
+          agregarLasTortitas()
+        }
       }
-    }
-    catch (error) {
-      // El archivo no se puede leer ahora:  la lista de recetas lo dice
-      return
-    }
-    this.elegida = core.getItemAt(await core.savedThings(Receta), 0)!
+      catch (error) {
+        // El archivo no se puede leer ahora:  la lista de recetas lo dice
+        return
+      }
+      this.elegida = core.getItemAt((yield* core.waitFor(core.savedThings(Receta))), 0)!
+    })
   }
 
   mostrarMétrico() {

@@ -170,4 +170,23 @@ describe("core._stepper:  a debugging build's program, stopped and stepped", () 
     expect(it.stock.score).toBe(12)
     expect(stepper.allBreakpoints.size).toBe(0)
   })
+
+  test("a person's move, stopped on a line, then Stop:  it ends right there, its frame done, the rest never runs (epic `solid-2-final` P27)", async () => {
+    core.resetRuntime()
+    const it = game()
+    stepper.setBreakpoints("/Game.spell", [9])
+    const stopped = nextStop()
+    expect(core.runAction(it.queen, "moveToPile", "click", [it.stock])).toBe(true)
+    const frame = await stopped
+    // a debugging build's action isn't held:  what its lines did shows as it's stepped
+    expect(stepper.isStepping).toBe(true)
+    expect(it.stock.length).toBe(1)
+    core.cancelActions()
+    // ended at the line it was held on:  its last line never ran, and its frame is done
+    expect(frame.isDone).toBe(true)
+    expect(stepper.isStepping).toBe(false)
+    expect(stepper.stopped).toBeUndefined()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(it.stock.score).toBe(0)
+  })
 })

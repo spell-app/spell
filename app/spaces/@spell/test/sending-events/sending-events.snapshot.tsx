@@ -44,20 +44,26 @@ export class Card extends Thing {
   }
 
   /** a handler that waits:  what sends it waits for it */
-  async onSlowlyFlipped(event: SlowlyFlippedEvent) {
-    await core.pauseFor(10, "msec")
-    core.console.log(`${this.name} slowly flipped`)
+  onSlowlyFlipped(event: SlowlyFlippedEvent): PromiseLike<void> {
+    return core.steps(this, function* onSlowlyFlipped() {
+      yield* core.waitFor(core.pauseFor(10, "msec"))
+      core.console.log(`${this.name} slowly flipped`)
+    })
   }
 
-  async flipSlowly() {
-    await send(this, "slowly-flipped", {}, this)
-    core.console.log(`${this.name} done slowly`)
+  flipSlowly(): PromiseLike<void> {
+    return core.steps(this, function* flipSlowly() {
+      yield* core.waitFor(send(this, "slowly-flipped", {}, this))
+      core.console.log(`${this.name} done slowly`)
+    })
   }
 
   /** an event still happening can be canceled:  the step after it doesn't run */
-  async close() {
-    if ((await send(this, "closing", {}, this)).canceled) return
-    core.console.log(`${this.name} closed`)
+  close(): PromiseLike<void> {
+    return core.steps(this, function* close() {
+      if ((yield* core.waitFor(send(this, "closing", {}, this))).canceled) return
+      core.console.log(`${this.name} closed`)
+    })
   }
 
   onClosing(event: ClosingEvent) {
@@ -102,8 +108,8 @@ on("picked", () => core.console.log("the program heard picked"))
 
 on("lonely", () => core.console.log("the program heard lonely"))
 
-export async function playTheStory() {
-  return core.asAction({ undoneAs: "Play the Story" }, async () => {
+export function playTheStory() {
+  return core.asAction({ undoneAs: "Play the Story" }, function* () {
     const it = new Pile()
     const pile = it
     const it2 = new Card({ name: "ace" })
@@ -112,13 +118,13 @@ export async function playTheStory() {
     const it3 = new Card({ name: "king", locked: true })
     const king = it3
 
-    await ace.close()
-    await king.close()
+    yield* core.waitFor(ace.close())
+    yield* core.waitFor(king.close())
     send(ace, "picked")
     send(ace, "lonely")
     send(ace, "nobody-listens")
     ace.flip()
-    await ace.flipSlowly()
+    yield* core.waitFor(ace.flipSlowly())
     core.console.log("the end")
   })
 }

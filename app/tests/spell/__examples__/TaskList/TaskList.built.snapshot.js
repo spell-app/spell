@@ -150,15 +150,17 @@ export class TaskList extends App {
     core.holdWhile(() => this.fillTheChecklist())
   }
 
-  async fillTheChecklist() {
-    core.clear(this.checklist)
-    core.map(core.sortedBy(await core.savedThings(Task), (item) => item.order), (task) => this.checklist.append(task))
-    if (!this.checklist.isEmpty) return
-    this.addTheTaskTitle("Add a task above")
-    this.addTheTaskTitle("Tick it off when it's done")
-    this.addTheTaskTitle("Drag a task by its handle to move it")
-    this.addTheTaskTitle("Delete one with its button")
-    this.checklist.firstItem.done = true
+  fillTheChecklist() {
+    return core.steps(this, function* fillTheChecklist() {
+      core.clear(this.checklist)
+      core.map(core.sortedBy(yield core.savedThings(Task), (item) => item.order), (task) => this.checklist.append(task))
+      if (!this.checklist.isEmpty) return
+      this.addTheTaskTitle("Add a task above")
+      this.addTheTaskTitle("Tick it off when it's done")
+      this.addTheTaskTitle("Drag a task by its handle to move it")
+      this.addTheTaskTitle("Delete one with its button")
+      this.checklist.firstItem.done = true
+    })
   }
 
   addTheTaskTitle(title) {

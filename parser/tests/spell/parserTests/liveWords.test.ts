@@ -219,12 +219,12 @@ describe("an action at a place's address (Q17's C)", () => {
     expect(errors).toEqual([])
     expect(warnings).toEqual([])
     expect(js).toContain('operations: { publish: "/recipes/publish", refresh: "/recipes/refresh" }')
-    expect(js).toContain('return await core.callPlace("family_cookbook", "publish", this)')
+    expect(js).toContain('return yield core.callPlace("family_cookbook", "publish", this)')
     expect(js).toContain(
-      'export async function refresh() {\n  return core.asAction({ cantBeUndone: "keeps history" }, async () => await core.callPlace("family_cookbook", "refresh"))'
+      'export function refresh() {\n  return core.asAction({ cantBeUndone: "keeps history" }, function* () {\n    return yield core.callPlace("family_cookbook", "refresh")\n  })'
     )
-    expect(js).toContain("await (new Recipe()).publish()")
-    expect(js).toContain("await refresh()")
+    expect(js).toContain("yield (new Recipe()).publish()")
+    expect(js).toContain("return yield refresh()")
   })
 
   it("is known above its line too", () => {
@@ -247,7 +247,7 @@ describe("an action at a place's address (Q17's C)", () => {
     )
     expect(errors).toEqual([])
     expect(warnings).toEqual([])
-    expect(js).toContain('return await core.callPlace("recetario_familiar", "publicar", this)')
+    expect(js).toContain('return yield core.callPlace("recetario_familiar", "publicar", this)')
     expect(js).toContain('core.callPlace("recetario_familiar", "recargar")')
   })
 

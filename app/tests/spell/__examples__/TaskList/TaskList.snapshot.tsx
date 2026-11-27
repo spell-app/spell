@@ -249,15 +249,17 @@ export class TaskList extends App {
   }
 
   /** The first time, with none kept yet, a few to start with */
-  async fillTheChecklist() {
-    core.clear(this.checklist)
-    core.map(core.sortedBy(await core.savedThings(Task), (item: Task) => item.order), (task: Task) => this.checklist.append(task))
-    if (!this.checklist.isEmpty) return
-    this.addTheTaskTitle("Add a task above")
-    this.addTheTaskTitle("Tick it off when it's done")
-    this.addTheTaskTitle("Drag a task by its handle to move it")
-    this.addTheTaskTitle("Delete one with its button")
-    this.checklist.firstItem!.done = true
+  fillTheChecklist(): PromiseLike<void> {
+    return core.steps(this, function* fillTheChecklist() {
+      core.clear(this.checklist)
+      core.map(core.sortedBy((yield* core.waitFor(core.savedThings(Task))), (item: Task) => item.order), (task: Task) => this.checklist.append(task))
+      if (!this.checklist.isEmpty) return
+      this.addTheTaskTitle("Add a task above")
+      this.addTheTaskTitle("Tick it off when it's done")
+      this.addTheTaskTitle("Drag a task by its handle to move it")
+      this.addTheTaskTitle("Delete one with its button")
+      this.checklist.firstItem!.done = true
+    })
   }
 
   /** A new task at the end of the list, kept on this device */

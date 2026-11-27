@@ -241,11 +241,13 @@ export class ReviewDialog extends View {
   @prop({ init: () => new Review({ stars: 5 }), early: true })
   accessor draft!: Review
 
-  async saveTheReview() {
-    this.draft.filmTitle = (await core.answerOf(this, "film"))?.title!
-    core.saveThing(this.draft)
-    this.draft = new Review({ stars: 5 })
-    core.closeSitePart("review dialog")
+  saveTheReview(): PromiseLike<void> {
+    return core.steps(this, function* saveTheReview() {
+      this.draft.filmTitle = (yield* core.waitFor(core.answerOf(this, "film")))?.title!
+      core.saveThing(this.draft)
+      this.draft = new Review({ stars: 5 })
+      core.closeSitePart("review dialog")
+    })
   }
 
   @drawn draw() {
@@ -260,7 +262,7 @@ export class ReviewDialog extends View {
             <ui-textarea class="words" name="words" rows="4" />
           </ui-field>
         </ui-form>
-        <ui-button class="save-review" color="primary" disabled={this.draft.words === ""} onClick={core.pressed(this, async () => await this.saveTheReview())} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+        <ui-button class="save-review" color="primary" disabled={this.draft.words === ""} onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.saveTheReview()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
           Save the review
         </ui-button>
       </>
@@ -365,7 +367,7 @@ export class FilmPage extends Page {
       core.drawRead(() => this.film?.vehicles, (vehicle: Vehicle) => <ui-link link={core.siteAddressOf("vehicle page", vehicle)}>{vehicle.name}</ui-link>, { waiting: () => <ui-loader visible={true} inline={true} text={true}>{"Following the links"}</ui-loader>, items: () => <ui-stack direction="horizontal" wrap={true} spacing="xs" /> }),
       <ui-stack direction="horizontal" align="center" justify="between">
         <ui-header size="small">Reviews</ui-header>
-        <ui-button class="add-review" color="primary" icon="pencil" onClick={core.pressed(this, async () => core.showSitePart("review dialog", (await core.answerOf(this, "film"))!))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+        <ui-button class="add-review" color="primary" icon="pencil" onClick={core.pressed(this, () => core.steps(this, function* () { return core.showSitePart("review dialog", (yield* core.waitFor(core.answerOf(this, "film")))!) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
           Add a review
         </ui-button>
       </ui-stack>,

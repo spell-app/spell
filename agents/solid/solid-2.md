@@ -106,7 +106,7 @@ count() // 1
   - plain readers (`observe()`, a derived value, `sourcesReadBy()`) keep the trackers' own list of readers
   - a derived value keeps the push-pull cutoff, and tells its Solid readers through a signal of its own after its
     microtask check, only if its value moved (`Derived.tell()`)
-  - the HOST hands its Solid in, once:  `useSolid({ createSignal, getObserver, flush })` in `spell/util`
+  - the HOST hands its Solid in, once:  `useSolid({ createSignal, getObserver, flush, action })` in `spell/util`
     (`app`'s `src/app/solid/trackersOnSolid.ts`, imported by the editor, the runner, `<spell-viewer>`, `<spell-editor>`
     and `memoOf()`;  the CLI runner's `runProject.ts`) -- `util` / `core` never import Solid, so `spell-runtime.js`
     holds none
@@ -133,6 +133,28 @@ count() // 1
   - values are NOT made reactive themselves:  no proxies, `===` holds everywhere.  A list or plain object a prop holds
     changed IN PLACE notifies nobody -- set the prop to a new one (spell's `List` copies on write)
   - plain code follows trackers with `observe(fn)`.  (`view()`, the React bridge, is gone with React.)
+- **Spell's actions run inside Solid's** (epic `solid-2-final` P27, TLDR 4 and 5):  an action that waits compiles to
+  STEPS, a generator with a `yield` for each wait (`core.steps()`;  `Steps`, in `spell/util/reactive`).
+  - Where a person's action enters the program (core's `ActionQueue`), its steps run inside Solid's `action()` from
+    their first wait on (`Steps.held()`):  the screen shows what it changes together, when it ends.
+    Measured on 2.0.4, with the trackers:  the program read 1, 1, 1;  the screen went `000` straight to `111`.
+  - What it changes before its first wait shows at once:  the Solid action starts when that wait answers,
+    because a Solid action takes in every write of the moment it starts in.
+  - Asking the person something (a dialog, `show "you won"`) ends the Solid action first (`showNow()`), and the next
+    starts when the answer comes:  a dialog is never held behind the action that waits for it, and an action
+    waiting for good holds nothing open.  A program started afresh lets every held action go (`Steps.releaseAll()`).
+  - Solid's dev build warns `SILENT_HOLD` of an action that held the screen 200 ms with nothing showing it:  each held
+    action sets a guess, `actionRunning()` (`createOptimistic`), true until it ends, which a page can show as busy.
+  - The program reads its own writes at once all the way:  each value's record, not Solid, is the truth.
+  - A Solid reader re-run mid-action for another reason (a theme change) reads what the action changed as it was
+    (`heldBefore()`):  `dark 100`, never a half-dealt `dark 110`.
+  - `yield`, never `await`, inside an action's steps:  code after an `await` runs outside Solid's transaction
+    (Solid's own docs), so its writes would show at once.
+  - `flush()` inside an action throws `FLUSH_IN_ACTION`:  `core.flush()` / `flushTrackers()` leave Solid alone during a
+    held run's turn.
+  - Calling an action inside an owned scope throws `ACTION_CALLED_IN_OWNED_SCOPE`:  the held run starts a microtask
+    later, outside any.
+  - Not while a debugging build steps through an action (`core._stepper.isStepping`):  each line's change shows.
 - **Updates only on differences**, at three levels:
   - `setProp` ignores `===` writes:  nobody is notified
   - a memoized derived value bumps its version only when its value really changes (clean / check / dirty push-pull),
@@ -367,7 +389,8 @@ draw() {
 - Optimistic values (`createOptimistic`, `createOptimisticStore`), since 2.0.4:  a guess NEVER becomes the real value.
   - it always goes back when its action settles;  the real value comes from the source the action refreshes
   - an optimistic write outside an action does nothing
-  - Spell writes none today (grepped, 2026-11-26)
+  - Spell writes none today (grepped, 2026-11-26):  its held actions write plain trackers, which stay what the action
+    wrote when it ends, worked, failed or canceled
 - New since rc.13, for when you need them:
   - `createDeferred(fn)` (rc.16):  an async memo that may lag, never lead;
     after its first answer, readers keep the old one until the new one lands, and `isPending` reports it

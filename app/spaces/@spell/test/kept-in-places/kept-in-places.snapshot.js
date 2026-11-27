@@ -123,10 +123,12 @@ export class NoteKeeper extends App {
   }
 
   /** how many each place keeps now */
-  async countTheNotes() {
-    this.deviceCount = core.itemCountOf(await core.savedThings(DeviceNote))
-    this.folderCount = core.itemCountOf(await core.savedThings(FolderNote))
-    this.sheetCount = core.itemCountOf(await core.savedThings(SheetNote))
+  countTheNotes() {
+    return core.steps(this, function* countTheNotes() {
+      this.deviceCount = core.itemCountOf(yield core.savedThings(DeviceNote))
+      this.folderCount = core.itemCountOf(yield core.savedThings(FolderNote))
+      this.sheetCount = core.itemCountOf(yield core.savedThings(SheetNote))
+    })
   }
 
   draw() {

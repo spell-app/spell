@@ -159,11 +159,13 @@ export class ReviewDialog extends View {
   get draft() { return this.getProp("draft") }
   set draft(value) { this.setProp("draft", value) }
 
-  async saveTheReview() {
-    this.draft.filmTitle = (await core.answerOf(this, "film"))?.title
-    core.saveThing(this.draft)
-    this.draft = new Review({ stars: 5 })
-    core.closeSitePart("review dialog")
+  saveTheReview() {
+    return core.steps(this, function* saveTheReview() {
+      this.draft.filmTitle = (yield core.answerOf(this, "film"))?.title
+      core.saveThing(this.draft)
+      this.draft = new Review({ stars: 5 })
+      core.closeSitePart("review dialog")
+    })
   }
 
   draw() {
@@ -181,7 +183,7 @@ export class ReviewDialog extends View {
         class: "save-review",
         color: "primary",
         disabled: () => this.draft.words === "",
-        onClick: core.pressed(this, async () => await this.saveTheReview()),
+        onClick: core.pressed(this, () => core.steps(this, function* () { yield this.saveTheReview() })),
         style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
       }, "Save the review")
     ]
@@ -259,7 +261,7 @@ export class FilmPage extends Page {
           class: "add-review",
           color: "primary",
           icon: "pencil",
-          onClick: core.pressed(this, async () => core.showSitePart("review dialog", await core.answerOf(this, "film"))),
+          onClick: core.pressed(this, () => core.steps(this, function* () { return core.showSitePart("review dialog", yield core.answerOf(this, "film")) })),
           style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
         }, "Add a review")
       ),

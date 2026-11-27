@@ -36,9 +36,16 @@ _async.addRule(Await, {
         {
           input: ["to do something", "\twait for 1"],
           js: [
-            "export async function doSomething() {",
-            '  return core.asAction({ undoneAs: "Do Something" }, async () => {',
-            "    await 1",
+            "export function doSomething() {",
+            '  return core.asAction({ undoneAs: "Do Something" }, function* () {',
+            "    yield 1",
+            "  })",
+            "}"
+          ],
+          ts: [
+            "export function doSomething() {",
+            '  return core.asAction({ undoneAs: "Do Something" }, function* () {',
+            "    yield* core.waitFor(1)",
             "  })",
             "}"
           ]
@@ -46,9 +53,16 @@ _async.addRule(Await, {
         {
           input: ["to do something", "\tif (1) wait for 1"],
           js: [
-            "export async function doSomething() {",
-            '  return core.asAction({ undoneAs: "Do Something" }, async () => {',
-            "    if (1) await 1",
+            "export function doSomething() {",
+            '  return core.asAction({ undoneAs: "Do Something" }, function* () {',
+            "    if (1) yield 1",
+            "  })",
+            "}"
+          ],
+          ts: [
+            "export function doSomething() {",
+            '  return core.asAction({ undoneAs: "Do Something" }, function* () {',
+            "    if (1) yield* core.waitFor(1)",
             "  })",
             "}"
           ]

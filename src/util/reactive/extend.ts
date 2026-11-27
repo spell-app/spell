@@ -2,7 +2,7 @@ import { hasOwnProp } from "spell/util/class"
 // Import directly:  the defaults rule a pref and a prop share, from a leaf of persist/ that imports only types
 import { defaultFor } from "spell/util/persist/values"
 
-import { isTracking, refusesWrite } from "./trackers"
+import { NOT_HELD, heldBefore, isTracking, noteHeldWrite, refusesWrite, trackersContext } from "./trackers"
 import { Tracker } from "./Tracker"
 import { Derived } from "./Derived"
 import { HAS_SCHEMA, schemaOf, type PropInfo } from "./Schema"
@@ -45,6 +45,10 @@ export const KEYS = Symbol("keys")
 export const DERIVED = Symbol("derived")
 /** Set on an object whose values come from somewhere else:  an unset number or date is nothing -- see `unsetReadsNothing()`. */
 const UNSET_IS_NOTHING = Symbol("unsetIsNothing")
+/** What a state's name starts with among what a held run keeps (`noteHeldWrite()`):  never a prop's. */
+const STATE_KEY = "state\0"
+/** What a held run's write found when the prop wasn't set:  it reads as unset, to a reader mid-action (`heldBefore()`). */
+const UNSET_BEFORE = Symbol("unsetBefore")
 
 /** What `extend` keeps on an object, under the symbols above. */
 export type Extended = {
@@ -111,7 +115,15 @@ export function getProp<T>(target: any, property: string): T | undefined
 export function getProp<T>(target: any, property: string, initializer?: () => T): T
 export function getProp<T>(target: any, property: string, initializer?: () => T) {
   const extended = extendedFor(target)
-  if (isTracking()) trackerOf(extended, PROP_TRACKERS, property).track()
+  if (isTracking()) {
+    trackerOf(extended, PROP_TRACKERS, property).track()
+    // a Solid reader mid-action, for another reason:  what the action changed, as it was (`heldBefore()`)
+    if (trackersContext.before !== null) {
+      const before = heldBefore(target, property)
+      if (before === UNSET_BEFORE) return unsetValueOf(target, declared(target, property))
+      if (before !== NOT_HELD) return before
+    }
+  }
   const record = extended[PROPS]
   if (record.has(property)) return record.get(property)
   let info: PropInfo | undefined
@@ -168,6 +180,7 @@ export function storeProp(target: any, property: string, value: unknown): boolea
   if (!added && record.get(property) === value) return false
   const tracker = extended[PROP_TRACKERS]?.get(property)
   if (tracker && refusesWrite(tracker, property)) return false
+  if (trackersContext.heldTurns) noteHeldWrite(target, property, added ? UNSET_BEFORE : record.get(property))
   record.set(property, value)
   tracker?.changed()
   if (added) extended[KEYS]?.changed()
@@ -221,6 +234,7 @@ export function deleteProp(target: any, property: string): boolean {
   const extended = extendedFor(target)
   const tracker = extended[PROP_TRACKERS]?.get(property)
   if (!extended[PROPS].has(property) || (tracker && refusesWrite(tracker, property))) return false
+  if (trackersContext.heldTurns) noteHeldWrite(target, property, extended[PROPS].get(property))
   extended[PROPS].delete(property)
   tracker?.changed()
   extended[KEYS]?.changed()
@@ -324,7 +338,15 @@ export function getState<T>(target: any, property: string): T | undefined
 export function getState<T>(target: any, property: string, initializer?: () => T): T
 export function getState<T>(target: any, property: string, initializer?: () => T) {
   const extended = extendedFor(target)
-  if (isTracking()) trackerOf(extended, STATE_TRACKERS, property).track()
+  if (isTracking()) {
+    trackerOf(extended, STATE_TRACKERS, property).track()
+    // a Solid reader mid-action, for another reason:  a list's items as they were (`heldBefore()`)
+    if (trackersContext.before !== null) {
+      const before = heldBefore(target, `${STATE_KEY}${property}`)
+      if (before === UNSET_BEFORE) return undefined
+      if (before !== NOT_HELD) return before
+    }
+  }
   const record = (extended[STATE] ??= new Map())
   if (record.has(property)) return record.get(property)
   if (!initializer) return undefined
@@ -346,8 +368,12 @@ export function setState<T>(target: any, property: string, value: T): T {
   const dot = property.indexOf(".")
   if (dot === -1) {
     const tracker = extended[STATE_TRACKERS]?.get(property)
-    if (value === undefined ? !record.has(property) : record.has(property) && record.get(property) === value) return value
+    if (value === undefined ? !record.has(property) : record.has(property) && record.get(property) === value)
+      return value
     if (tracker && refusesWrite(tracker, property)) return value
+    if (trackersContext.heldTurns) {
+      noteHeldWrite(target, `${STATE_KEY}${property}`, record.has(property) ? record.get(property) : UNSET_BEFORE)
+    }
     if (value === undefined) record.delete(property)
     else record.set(property, value)
     tracker?.changed()

@@ -65,12 +65,12 @@ describe("call native", () => {
     const code = compiled(FILES.slice(0, 2), P.JSWriter.instance)
     expect(code).toContain('import { copyText, shout } from "@spell/native/test-project/clipboard.ts"')
     expect(code).toContain("// use copyText, shout from clipboard.ts")
-    expect(code).toContain("export async function copyTextToTheClipboard(text) {")
-    expect(code).toContain("async () => await copyText(text)")
+    expect(code).toContain("export function copyTextToTheClipboard(text) {")
+    expect(code).toContain("function* () {\n    return yield copyText(text)")
     expect(code).toContain("() => shout(text)")
     // Spanish:  `llamar al código nativo copyText con texto`
     expect(code).toContain("// usar todo de clipboard.ts")
-    expect(code).toContain("async () => await copyText(texto)")
+    expect(code).toContain("return yield copyText(texto)")
   })
 
   test("the javascript runs, calling the code file's own functions", async () => {
@@ -178,7 +178,7 @@ describe("call native", () => {
       '"to copy (text as text) to the clipboard" needs a browser:  clipboard is marked as code only a browser can run, so Python can\'t call copyText.'
     )
     // javascript still calls it
-    expect(compiled(FILES.slice(0, 1), P.JSWriter.instance, natives)).toContain("await copyText(text)")
+    expect(compiled(FILES.slice(0, 1), P.JSWriter.instance, natives)).toContain("yield copyText(text)")
   })
 
   test("an action written with the same name as a native function is a compile error, in each target (from-console I24)", () => {
