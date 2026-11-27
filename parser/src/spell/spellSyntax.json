@@ -6799,11 +6799,11 @@
           "ruleNames": ["create_one_of_a_kind"],
           "internal": false,
           "file": "src/spell/rules/classes/CreateOneOfAKind.ts",
-          "line": 32,
+          "line": 33,
           "purpose": "`solitaire is an app` -- declares an app AND its one instance (epic `outline-spell` P21).",
           "syntaxes": [
             {
-              "syntax": "{type:type_words} is (a|an) ([ability:{draggable_or_droppable} ,?] ,?)? {superType:type} (, aka {aka:quoted_type})? (, in the {layout:type_words}|, (no_layout:no layout))? (, (fills_window:filling the window))? {with_nested_statements}?",
+              "syntax": "{type:type_words} is (a|an) ([ability:{draggable_or_droppable} ,?] ,?)? {superType:type} (with {defaults:object_literal_properties})? (, aka {aka:quoted_type})? (, in the {layout:type_words}|, (no_layout:no layout))? (, (fills_window:filling the window))? {with_nested_statements}?",
               "example": "solitaire is an app",
               "outputs": {
                 "js": {

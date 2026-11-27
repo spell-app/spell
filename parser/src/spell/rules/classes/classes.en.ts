@@ -455,7 +455,7 @@ const PAGE_LAYOUT = "(, in the {layout:type_words}|, (no_layout:no layout))? (, 
 
 classes.addRule(CreateOneOfAKind, {
   roles: { band: "thing", type: "declaration", ability: "name", superType: "name" },
-  syntax: `{type:type_words} is (a|an) ${ABILITIES} {superType:type} (, aka {aka:quoted_type})? ${PAGE_LAYOUT} {with_nested_statements}?`,
+  syntax: `{type:type_words} is (a|an) ${ABILITIES} {superType:type} (with {defaults:object_literal_properties})? (, aka {aka:quoted_type})? ${PAGE_LAYOUT} {with_nested_statements}?`,
   tests: [
     {
       compileAs: "statement",

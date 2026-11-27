@@ -5,7 +5,7 @@ import { parseSpellProject, registerTestComponentPack, runSpellFiles } from "spe
 /**
  * An app's icon on the browser tab (epic `editor` P50), as Spell says it:
  * - `its icon is "rocket"` and `its icon color is "green"` in its body
- * - `with icon "rocket"` on a site's line, or an app's
+ * - `with icon "rocket"` on a site's line, an app type's, or a one-off app's
  * - in Spanish:  `su icono es "rocket"`, `su color del icono es "green"`, `con icono "rocket"`
  * - What the host does with them:  `tests/core/tabIcon.test.ts`.
  */
@@ -26,6 +26,13 @@ describe("an app's tab icon, in Spell", () => {
     })
   })
 
+  test('`with icon "rocket"` on a one-off app\'s line (J377)', () => {
+    expect(iconOf(['game is an app with icon "rocket" and icon color "green"'])).toEqual({
+      icon: "rocket",
+      iconColor: "green"
+    })
+  })
+
   test("in Spanish:  `su icono es`, `su color del icono es`", () => {
     const lines = ["juego es una app donde:", '\t- su icono es "rocket"', '\t- su color del icono es "green"']
     expect(iconOf(lines, "/Juego.es.spell", "juego")).toEqual({ icon: "rocket", iconColor: "green" })
@@ -33,6 +40,11 @@ describe("an app's tab icon, in Spell", () => {
 
   test('in Spanish:  `con icono "rocket"` on an app type\'s line', () => {
     const lines = ['un "juego" es una app con icono "rocket" y color del icono "green"', "el juego es un nuevo juego"]
+    expect(iconOf(lines, "/Juego.es.spell", "juego")).toEqual({ icon: "rocket", iconColor: "green" })
+  })
+
+  test('in Spanish:  `con icono "rocket"` on a one-off app\'s line (J377)', () => {
+    const lines = ['juego es una app con icono "rocket" y color del icono "green"']
     expect(iconOf(lines, "/Juego.es.spell", "juego")).toEqual({ icon: "rocket", iconColor: "green" })
   })
 
