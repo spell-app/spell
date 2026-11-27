@@ -345,7 +345,7 @@ export class Artwork extends Thing {
   }
 
   static savedIn = {
-    place: "met_museum",
+    place: "@spell/examples/MetArtworks#met_museum",
     collection: "artworks",
     times: ["created", "modified"], select: ["primaryImageSmall", "department", "title", "artistDisplayName", "objectDate", "medium", "dimensions", "creditLine", "objectUrl"] }
 
@@ -458,7 +458,7 @@ export class Tag extends Thing {
 
 export class MetMuseum extends Place {}
 export const metMuseum = core.place(new MetMuseum(), {
-  name: "met_museum",
+  name: "@spell/examples/MetArtworks#met_museum",
   kind: "web server",
   at: "https://collectionapi.metmuseum.org/public/collection",
   idColumn: "objectID",
@@ -500,7 +500,7 @@ export class MetArtwork extends App {
   }
 
   /** What the Met finds for the search, looking at all of each artwork:  ids only, each read as it's drawn */
-  static { this.declareProp("found", { declaredAt: { path: "/MetArtworks.spell", start: 661, end: 709 }, readsFrom: ["met_museum"] }) }
+  static { this.declareProp("found", { declaredAt: { path: "/MetArtworks.spell", start: 661, end: 709 }, readsFrom: ["@spell/examples/MetArtworks#met_museum"] }) }
   get found() { return core.waitedValue(this, "found", async () => {
     return await core.savedThings(Artwork, { search: { "*": this.search } })
   }, () => [this.search]) }

@@ -23,7 +23,7 @@ export class Review extends Thing {
   set words(value) { this.setProp("words", value) }
 
   static savedIn = {
-    place: "galaxy_reviews",
+    place: "@spell/examples/StarWarsSite#galaxy_reviews",
     collection: "reviews",
     times: ["created", "modified"]
   }
@@ -44,7 +44,7 @@ export class Review extends Thing {
  * Kept in this browser:  change the next line to keep them somewhere else, and nothing else changes.
  */
 export class GalaxyReview extends Place {}
-export const galaxyReviews = core.place(new GalaxyReview(), { name: "galaxy_reviews", kind: "database on this device" })
+export const galaxyReviews = core.place(new GalaxyReview(), { name: "@spell/examples/StarWarsSite#galaxy_reviews", kind: "database on this device" })
 
 // -----------
 // The whole Star Wars example as a site (epic `mockup` P1), and its click-through mockup (P8):  each of its
@@ -264,7 +264,7 @@ export class FilmPage extends Page {
   set film(value) { this.setProp("film", value) }
 
   /** What's been said of it, on this device */
-  static { this.declareProp("reviews", { declaredAt: { path: "/StarWarsSite.spell", start: 2622, end: 2803 }, readsFrom: ["galaxy_reviews"] }) }
+  static { this.declareProp("reviews", { declaredAt: { path: "/StarWarsSite.spell", start: 2622, end: 2803 }, readsFrom: ["@spell/examples/StarWarsSite#galaxy_reviews"] }) }
   get reviews() { return core.waitedValue(this, "reviews", async () => {
     const title = (await core.answerOf(this, "film"))?.title
     return await core.savedThings(Review, { filter: { filmTitle: title }, sort: [{ field: "created", descending: true }] })

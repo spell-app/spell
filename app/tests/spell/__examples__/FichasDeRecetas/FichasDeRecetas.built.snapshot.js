@@ -24,7 +24,7 @@ export class Receta extends View {
   get pasos() { return this.getProp("pasos") }
   set pasos(value) { this.setProp("pasos", value) }
 
-  static { this.declareProp("totalMarcados", { readsFrom: ["recetario"] }) }
+  static { this.declareProp("totalMarcados", { readsFrom: ["@spell/examples/FichasDeRecetas#recetario"] }) }
   get totalMarcados() {
     return core.itemCountOf(core.filter(this.ingredientes, (ingrediente) => ingrediente.marcado))
   }
@@ -117,7 +117,7 @@ export class Receta extends View {
   }
 
   static savedIn = {
-    place: "recetario",
+    place: "@spell/examples/FichasDeRecetas#recetario",
     collection: "recetas",
     times: ["created", "modified"]
   }
@@ -161,12 +161,12 @@ export class Ingrediente extends View {
   get marcado() { return this.getProp("marcado") }
   set marcado(value) { this.setProp("marcado", value) }
 
-  static { this.declareProp("cantidadEscalada", { readsFrom: ["recetario"] }) }
+  static { this.declareProp("cantidadEscalada", { readsFrom: ["@spell/examples/FichasDeRecetas#recetario"] }) }
   get cantidadEscalada() {
     return this.cantidad * fichas.escala
   }
 
-  static { this.declareProp("mostrada", { readsFrom: ["recetario"] }) }
+  static { this.declareProp("mostrada", { readsFrom: ["@spell/examples/FichasDeRecetas#recetario"] }) }
   get mostrada() {
     const escalada = this.cantidadEscalada
     if (fichas.unidades === "tazas") {
@@ -241,7 +241,7 @@ export class Paso extends View {
 
 export class Recetario extends Place {}
 export const recetario = core.place(new Recetario(), {
-  name: "recetario",
+  name: "@spell/examples/FichasDeRecetas#recetario",
   kind: "file",
   at: "/api/places/spaces/@spell/examples/FichasDeRecetas/__data/recetas.json",
   checkedEvery: 30,
@@ -552,7 +552,7 @@ export class Ficha extends App {
   get unidades() { return this.getProp("unidades") }
   set unidades(value) { this.setProp("unidades", value) }
 
-  static { this.declareProp("escala", { readsFrom: ["recetario"] }) }
+  static { this.declareProp("escala", { readsFrom: ["@spell/examples/FichasDeRecetas#recetario"] }) }
   get escala() {
     if (this.elegida === undefined || this.elegida?.raciones === 0) return 1
     return this.comensales / this.elegida?.raciones

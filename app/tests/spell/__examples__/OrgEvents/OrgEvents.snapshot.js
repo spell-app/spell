@@ -58,7 +58,7 @@ export class Event extends Thing {
   }
 
   static savedIn = {
-    place: "org_events",
+    place: "@spell/library/OrgEvents#org_events",
     collection: "events",
     times: ["created", "modified"]
   }
@@ -98,7 +98,7 @@ export class EventStage extends Thing {
   }
 
   static savedIn = {
-    place: "org_events",
+    place: "@spell/library/OrgEvents#org_events",
     collection: "event_stages",
     times: ["created", "modified"], select: ["name", "movedBy"] }
 
@@ -121,7 +121,7 @@ export class EventStage extends Thing {
  */
 export class OrgEvent extends Place {}
 export const orgEvents = core.place(new OrgEvent(), {
-  name: "org_events",
+  name: "@spell/library/OrgEvents#org_events",
   kind: "data folder",
   at: "/api/places/spaces/@rs/__admin/events",
   checkedEvery: 30

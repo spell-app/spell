@@ -59,6 +59,7 @@
       "superType": "Place",
       "place": {
         "name": "galaxy_reviews",
+        "project": "@spell/examples/StarWarsSite",
         "kind": "database on this device"
       },
       "defined": "/StarWarsReviews.api.spell:220-259"

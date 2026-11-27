@@ -1,3 +1,4 @@
+// PARSE ERROR /PokeSpell.spell:72:5 "its showing" is a question and "its search is """ isn't, so "and" can't join them:  join two questions, or two values of one kind
 import { core, Thing, List, App, Place, h } from "@spell/core"
 
 export class Pokemon extends Thing {
@@ -85,17 +86,17 @@ export class Pokemon extends Thing {
   get pastTypes() { return this.getProp("pastTypes") }
   set pastTypes(value) { this.setProp("pastTypes", value) }
 
-  static { this.declareProp("picture", { readsFrom: ["poke_api"] }) }
+  static { this.declareProp("picture", { readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
   get picture() {
     return this.sprites?.other?.officialArtwork?.frontDefault
   }
 
-  static { this.declareProp("sound", { readsFrom: ["poke_api"] }) }
+  static { this.declareProp("sound", { readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
   get sound() {
     return this.cries?.latest
   }
 
-  static { this.declareProp("numberTag", { readsFrom: ["poke_api"] }) }
+  static { this.declareProp("numberTag", { readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
   get numberTag() {
     if (this.number < 10) return `#000${this.number}`
     if (this.number < 100) return `#00${this.number}`
@@ -103,12 +104,12 @@ export class Pokemon extends Thing {
     return `#${this.number}`
   }
 
-  static { this.declareProp("evolutions", { readsFrom: ["poke_api"] }) }
+  static { this.declareProp("evolutions", { readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
   get evolutions() {
     return this.species?.evolutionChain?.chain
   }
 
-  static { this.declareProp("loved", { readsFrom: ["my_favourites"] }) }
+  static { this.declareProp("loved", { readsFrom: ["@spell/examples/PokeSpell#my_favourites"] }) }
   get loved() { return core.waitedValue(this, "loved", async () => {
     const address = this.id
     return core.itemCountOf(await core.savedThings(Favourite, { filter: { address: address } })) > 0
@@ -278,7 +279,7 @@ export class Pokemon extends Thing {
   }
 
   static savedIn = {
-    place: "poke_api",
+    place: "@spell/examples/PokeSpell#poke_api",
     collection: "pokemon",
     times: ["created", "modified"], select: ["number", "name", "height", "weight", "species", "sprites", "cries", "stats", "types"] }
 
@@ -403,7 +404,7 @@ export class PokemonSpecies extends Thing {
   get varieties() { return this.getProp("varieties") }
   set varieties(value) { this.setProp("varieties", value) }
 
-  static { this.declareProp("pokemon", { readsFrom: ["poke_api", "my_favourites"] }) }
+  static { this.declareProp("pokemon", { readsFrom: ["@spell/examples/PokeSpell#poke_api", "@spell/examples/PokeSpell#my_favourites"] }) }
   get pokemon() { return core.waitedValue(this, "pokemon", async () => {
     return await core.answerOf(core.getItemAt(this.varieties, 0), "pokemon")
   }, () => [this.varieties]) }
@@ -414,7 +415,7 @@ export class PokemonSpecies extends Thing {
   }
 
   static savedIn = {
-    place: "poke_api",
+    place: "@spell/examples/PokeSpell#poke_api",
     collection: "pokemon_species",
     times: ["created", "modified"], select: ["number", "name", "evolutionChain", "varieties"] }
 
@@ -468,12 +469,12 @@ export class Type extends Thing {
   get moves() { return core.linked(this, "moves", Move) }
   set moves(value) { this.setProp("moves", value) }
 
-  static { this.declareProp("isReal", { readsFrom: ["poke_api"] }) }
+  static { this.declareProp("isReal", { readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
   get isReal() {
     return this.name !== "unknown" && this.name !== "shadow" && this.name !== "stellar"
   }
 
-  static { this.declareProp("colour", { readsFrom: ["poke_api"] }) }
+  static { this.declareProp("colour", { readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
   get colour() {
     if (this.name === "fire") return "red"
     if (this.name === "water" || this.name === "ice") return "blue"
@@ -508,7 +509,7 @@ export class Type extends Thing {
   }
 
   static savedIn = {
-    place: "poke_api",
+    place: "@spell/examples/PokeSpell#poke_api",
     collection: "types",
     times: ["created", "modified"], select: ["number", "name", "pokemon"] }
 
@@ -560,7 +561,7 @@ export class Ability extends Thing {
   set pokemon(value) { this.setProp("pokemon", value) }
 
   static savedIn = {
-    place: "poke_api",
+    place: "@spell/examples/PokeSpell#poke_api",
     collection: "abilities",
     times: ["created", "modified"], select: ["number", "name", "pokemon"] }
 
@@ -667,7 +668,7 @@ export class Move extends Thing {
   set learnedByPokemon(value) { this.setProp("learnedByPokemon", value) }
 
   static savedIn = {
-    place: "poke_api",
+    place: "@spell/examples/PokeSpell#poke_api",
     collection: "moves",
     times: ["created", "modified"], select: ["number", "name", "kind"] }
 
@@ -690,7 +691,7 @@ export class EvolutionChain extends Thing {
   set chain(value) { this.setProp("chain", value) }
 
   static savedIn = {
-    place: "poke_api",
+    place: "@spell/examples/PokeSpell#poke_api",
     collection: "evolution_chains",
     times: ["created", "modified"], select: ["number", "chain"] }
 
@@ -741,7 +742,7 @@ export class Generation extends Thing {
   set versionGroups(value) { this.setProp("versionGroups", value) }
 
   static savedIn = {
-    place: "poke_api",
+    place: "@spell/examples/PokeSpell#poke_api",
     collection: "generations",
     times: ["created", "modified"], select: ["number", "name", "types"] }
 
@@ -1234,7 +1235,7 @@ export class PokeApiName extends Thing {
 
 export class PokeApi extends Place {}
 export const pokeApi = core.place(new PokeApi(), {
-  name: "poke_api",
+  name: "@spell/examples/PokeSpell#poke_api",
   kind: "web server",
   at: "https://pokeapi.co/api/v2",
   idColumn: "url",
@@ -1266,7 +1267,7 @@ export class Favourite extends Thing {
   get address() { return this.getProp("address") }
   set address(value) { this.setProp("address", value) }
 
-  static { this.declareProp("pokemon", { readsFrom: ["poke_api", "my_favourites"] }) }
+  static { this.declareProp("pokemon", { readsFrom: ["@spell/examples/PokeSpell#poke_api", "@spell/examples/PokeSpell#my_favourites"] }) }
   get pokemon() { return core.waitedValue(this, "pokemon", async () => {
     return await core.savedThingWithId(Pokemon, this.address)
   }, () => [this.address]) }
@@ -1277,7 +1278,7 @@ export class Favourite extends Thing {
   }
 
   static savedIn = {
-    place: "my_favourites",
+    place: "@spell/examples/PokeSpell#my_favourites",
     collection: "favourites",
     times: ["created", "modified"]
   }
@@ -1292,7 +1293,7 @@ export class Favourite extends Thing {
 }
 
 export class MyFavourite extends Place {}
-export const myFavourites = core.place(new MyFavourite(), { name: "my_favourites", kind: "database on this device" })
+export const myFavourites = core.place(new MyFavourite(), { name: "@spell/examples/PokeSpell#my_favourites", kind: "database on this device" })
 
 // -----------
 
@@ -1462,12 +1463,12 @@ export class Pokedex extends App {
     })
   }
 
-  static { this.declareProp("kindsToPick", { readsFrom: ["poke_api"] }) }
+  static { this.declareProp("kindsToPick", { readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
   get kindsToPick() { return core.waitedValue(this, "kindsToPick", async () => {
     return core.filter(await core.savedThings(Type, {}, "looks through"), (type) => type.isReal)
   }) }
 
-  static { this.declareProp("found", { readsFrom: ["poke_api"] }) }
+  static { this.declareProp("found", { readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
   get found() { return core.waitedValue(this, "found", async () => {
     const lookingFor = this.search.toLocaleLowerCase()
     return core.filter(await core.savedThings(Pokemon, {}, "looks through"), (pokemon) => core.includes(pokemon.name, lookingFor))

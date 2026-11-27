@@ -112,6 +112,7 @@
       "superType": "Place",
       "place": {
         "name": "chat",
+        "project": "@spell/library/OrgChat",
         "kind": "room",
         "at": "/api/rooms/spaces/@rs/__thread"
       },
@@ -122,6 +123,7 @@
       "superType": "Place",
       "place": {
         "name": "my_threads",
+        "project": "@spell/library/OrgChat",
         "kind": "data folder",
         "at": "/api/places/spaces/@rs/__threads",
         "details": {

@@ -188,6 +188,7 @@
       "superType": "Place",
       "place": {
         "name": "recetario",
+        "project": "@spell/examples/FichasDeRecetas",
         "kind": "file",
         "at": "/api/places/spaces/@spell/examples/FichasDeRecetas/__data/recetas.json",
         "details": {

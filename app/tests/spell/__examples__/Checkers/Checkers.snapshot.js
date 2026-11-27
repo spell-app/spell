@@ -32,13 +32,13 @@ export class Piece extends View {
   }
 
   /** Which way down the board it moves:  black up, from the bottom;  red down, from the top */
-  static { this.declareProp("forward", { declaredAt: { path: "/Board.spell", start: 747, end: 895 }, readsFrom: ["checkers_room"] }) }
+  static { this.declareProp("forward", { declaredAt: { path: "/Board.spell", start: 747, end: 895 }, readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get forward() {
     if (this.side === "black") return -1
     return 1
   }
 
-  static { this.declareProp("farRow", { declaredAt: { path: "/Board.spell", start: 897, end: 952 }, readsFrom: ["checkers_room"] }) }
+  static { this.declareProp("farRow", { declaredAt: { path: "/Board.spell", start: 897, end: 952 }, readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get farRow() {
     if (this.side === "black") return 1
     return 8
@@ -58,7 +58,7 @@ export class Piece extends View {
   }
 
   /** Whether there's a square it can jump to */
-  static { this.declareProp("hasAJump", { declaredAt: { path: "/Board.spell", start: 3255, end: 3394 }, readsFrom: ["checkers_room"] }) }
+  static { this.declareProp("hasAJump", { declaredAt: { path: "/Board.spell", start: 3255, end: 3394 }, readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get hasAJump() {
     return this.square.board.any((square) => this.canJumpToSquare(square))
   }
@@ -78,13 +78,13 @@ export class Piece extends View {
   }
 
   /** Whether there's a square it can go to */
-  static { this.declareProp("canMove", { declaredAt: { path: "/Board.spell", start: 4508, end: 4641 }, readsFrom: ["checkers_room"] }) }
+  static { this.declareProp("canMove", { declaredAt: { path: "/Board.spell", start: 4508, end: 4641 }, readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get canMove() {
     return this.square.board.any((square) => this.canGoToSquare(square))
   }
 
   /** How the board's diagram writes it:  b and r for each side's men, B and R for its kings */
-  static { this.declareProp("letter", { declaredAt: { path: "/Board.spell", start: 4644, end: 4860 }, readsFrom: ["checkers_room"] }) }
+  static { this.declareProp("letter", { declaredAt: { path: "/Board.spell", start: 4644, end: 4860 }, readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get letter() {
     if (this.side === "black" && this.isAKing) return "B"
     if (this.side === "black") return "b"
@@ -148,7 +148,7 @@ export class Piece extends View {
   }
 
   /** Whether you move it here:  black against the computer;  each board's own side against yourself;  your side against someone */
-  static { this.declareProp("isYours", { declaredAt: { path: "/Checkers.spell", start: 6149, end: 6571 }, readsFrom: ["checkers_room"] }) }
+  static { this.declareProp("isYours", { declaredAt: { path: "/Checkers.spell", start: 6149, end: 6571 }, readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get isYours() {
     const board = this.square.board
     if (checkers.opponent === "computer") return this.side === "black"
@@ -215,7 +215,7 @@ export class Square extends ViewableList {
   }
 
   /** Whether the picked piece can go there:  it lights up (styles.css) */
-  static { this.declareProp("lit", { declaredAt: { path: "/Drawing.spell", start: 699, end: 890 }, readsFrom: ["checkers_room"] }) }
+  static { this.declareProp("lit", { declaredAt: { path: "/Drawing.spell", start: 699, end: 890 }, readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get lit() {
     if (this.board.pickedPiece !== undefined && this.board.pickedPiece.canGoToSquare(this)) return true
     return false
@@ -329,19 +329,19 @@ export class Board extends ViewableList {
   }
 
   /** Whether the side whose turn it is has a jump to make:  then it must make one */
-  static { this.declareProp("isForcedToJump", { declaredAt: { path: "/Board.spell", start: 3405, end: 3635 }, readsFrom: ["checkers_room"] }) }
+  static { this.declareProp("isForcedToJump", { declaredAt: { path: "/Board.spell", start: 3405, end: 3635 }, readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get isForcedToJump() {
     return this.any((square) => square.piece !== undefined && square.piece.side === this.turn && square.piece.hasAJump)
   }
 
   /** Whether the side whose turn it is can move at all:  with none, it has lost */
-  static { this.declareProp("hasAMove", { declaredAt: { path: "/Board.spell", start: 4871, end: 5039 }, readsFrom: ["checkers_room"] }) }
+  static { this.declareProp("hasAMove", { declaredAt: { path: "/Board.spell", start: 4871, end: 5039 }, readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get hasAMove() {
     return this.any((square) => square.piece !== undefined && square.piece.canMove)
   }
 
   /** Each square's piece as a letter, top left to bottom right:  "" for an empty one */
-  static { this.declareProp("diagram", { declaredAt: { path: "/Board.spell", start: 5042, end: 5320 }, readsFrom: ["checkers_room"] }) }
+  static { this.declareProp("diagram", { declaredAt: { path: "/Board.spell", start: 5042, end: 5320 }, readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get diagram() {
     const letters = new List({ instanceType: "text" })
     this.forEach((square) => letters.append(!square.isEmpty ? square.piece.letter : ""))
@@ -417,7 +417,7 @@ export class Board extends ViewableList {
   }
 
   /** Every move the side whose turn it is can make, with its points */
-  static { this.declareProp("moves", { declaredAt: { path: "/Computer.spell", start: 2280, end: 2726 }, readsFrom: ["checkers_room"] }) }
+  static { this.declareProp("moves", { declaredAt: { path: "/Computer.spell", start: 2280, end: 2726 }, readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get moves() {
     let found = new List({ instanceType: "Move" })
     this.filter((start) => start.piece !== undefined && start.piece.side === this.turn).forEach((start) => {
@@ -815,7 +815,7 @@ export class Table extends Thing {
   }
 
   static savedIn = {
-    place: "checkers_room",
+    place: "@spell/examples/Checkers#checkers_room",
     collection: "tables",
     times: ["created", "modified"]
   }
@@ -841,7 +841,7 @@ core.describeAction(Table, "showOnBoard", { title: "Show Table on Board", undone
  */
 export class CheckersRoom extends Place {}
 export const checkersRoom = core.place(new CheckersRoom(), {
-  name: "checkers_room",
+  name: "@spell/examples/Checkers#checkers_room",
   kind: "room",
   at: "/api/rooms/spaces/owen@spell/tables"
 })
@@ -899,7 +899,7 @@ export class Checker extends App {
   }
 
   /** Which side this tab plays against someone:  the side whose seat it took, else it watches */
-  static { this.declareProp("side", { declaredAt: { path: "/Checkers.spell", start: 988, end: 1260 }, readsFrom: ["checkers_room"] }) }
+  static { this.declareProp("side", { declaredAt: { path: "/Checkers.spell", start: 988, end: 1260 }, readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get side() {
     if (this.table !== undefined && this.table.blackSeat === this.seat) return "black"
     if (this.table !== undefined && this.table.redSeat === this.seat) return "red"
@@ -907,7 +907,7 @@ export class Checker extends App {
   }
 
   /** The line above the board:  who's won, or whose move it is */
-  static { this.declareProp("message", { declaredAt: { path: "/Checkers.spell", start: 1263, end: 2024 }, readsFrom: ["checkers_room"] }) }
+  static { this.declareProp("message", { declaredAt: { path: "/Checkers.spell", start: 1263, end: 2024 }, readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get message() {
     const game = this.board
     const turn = core.titleCase(game.turn)

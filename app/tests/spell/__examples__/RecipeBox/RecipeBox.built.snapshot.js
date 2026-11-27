@@ -56,7 +56,7 @@ export class Recipe extends Thing {
   }
 
   static savedIn = {
-    place: "family_cookbook",
+    place: "@spell/examples/RecipeBox#family_cookbook",
     collection: "recipes",
     times: ["created", "modified"]
   }
@@ -72,7 +72,7 @@ export class Recipe extends Thing {
 core.describeAction(Recipe, "edit", { title: "Edit It", cantBeUndone: "keeps history" })
 
 export class FamilyCookbook extends Place {}
-export const familyCookbook = core.place(new FamilyCookbook(), { name: "family_cookbook", kind: "database on this device" })
+export const familyCookbook = core.place(new FamilyCookbook(), { name: "@spell/examples/RecipeBox#family_cookbook", kind: "database on this device" })
 
 // -----------
 export class RecipeEditor extends View {
@@ -174,7 +174,7 @@ export class RecipeBox extends App {
     })
   }
 
-  static { this.declareProp("matches", { readsFrom: ["family_cookbook"] }) }
+  static { this.declareProp("matches", { readsFrom: ["@spell/examples/RecipeBox#family_cookbook"] }) }
   get matches() { return core.waitedValue(this, "matches", async () => {
     return core.sortedBy(core.filter(await core.savedThings(Recipe, {}, "looks through"), (recipe) => core.includes(recipe.title, this.search)), (item) => core.descending(item.created))
   }, () => [this.search]) }

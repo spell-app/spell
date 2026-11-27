@@ -18,7 +18,7 @@ export class Perfil extends Thing {
   set espacio(value) { this.setProp("espacio", value) }
 
   static savedIn = {
-    place: "roles_de_la_org",
+    place: "@spell/library/AdministracionDeLaOrg#roles_de_la_org",
     collection: "perfiles",
     times: ["created", "modified"], select: ["nombre", "espacio"] }
 
@@ -41,7 +41,7 @@ export class Función extends Thing {
   set nombre(value) { this.setProp("nombre", value) }
 
   static savedIn = {
-    place: "roles_de_la_org",
+    place: "@spell/library/AdministracionDeLaOrg#roles_de_la_org",
     collection: "funciones",
     times: ["created", "modified"], select: ["nombre"] }
 
@@ -78,7 +78,7 @@ export class Miembro extends Thing {
   set cargo(value) { this.setProp("cargo", value) }
 
   static savedIn = {
-    place: "roles_de_la_org",
+    place: "@spell/library/AdministracionDeLaOrg#roles_de_la_org",
     collection: "miembros",
     times: ["created", "modified"]
   }
@@ -106,7 +106,7 @@ export class Equipo extends Thing {
   set espacio(value) { this.setProp("espacio", value) }
 
   static savedIn = {
-    place: "roles_de_la_org",
+    place: "@spell/library/AdministracionDeLaOrg#roles_de_la_org",
     collection: "equipos",
     times: ["created", "modified"]
   }
@@ -139,7 +139,7 @@ export class Proyecto extends Thing {
   set espacio(value) { this.setProp("espacio", value) }
 
   static savedIn = {
-    place: "roles_de_la_org",
+    place: "@spell/library/AdministracionDeLaOrg#roles_de_la_org",
     collection: "proyectos",
     times: ["created", "modified"]
   }
@@ -197,7 +197,7 @@ export class Mandato extends Thing {
   set fin(value) { this.setProp("fin", value) }
 
   static savedIn = {
-    place: "roles_de_la_org",
+    place: "@spell/library/AdministracionDeLaOrg#roles_de_la_org",
     collection: "mandatos",
     times: ["created", "modified"]
   }
@@ -225,7 +225,7 @@ export class Aprobación extends Thing {
   set versión(value) { this.setProp("versión", value) }
 
   static savedIn = {
-    place: "roles_de_la_org",
+    place: "@spell/library/AdministracionDeLaOrg#roles_de_la_org",
     collection: "aprobaciones",
     times: ["created", "modified"]
   }
@@ -259,7 +259,7 @@ export class Diseñador extends Thing {
   set nombrePersona(value) { this.setProp("nombrePersona", value) }
 
   static savedIn = {
-    place: "roles_de_la_org",
+    place: "@spell/library/AdministracionDeLaOrg#roles_de_la_org",
     collection: "diseñadores",
     times: ["created", "modified"]
   }
@@ -293,7 +293,7 @@ export class Etapa extends Thing {
   set quiénMueve(value) { this.setProp("quiénMueve", value) }
 
   static savedIn = {
-    place: "roles_de_la_org",
+    place: "@spell/library/AdministracionDeLaOrg#roles_de_la_org",
     collection: "etapas",
     times: ["created", "modified"]
   }
@@ -336,7 +336,7 @@ export class Cambio extends Thing {
   set porQué(value) { this.setProp("porQué", value) }
 
   static savedIn = {
-    place: "roles_de_la_org",
+    place: "@spell/library/AdministracionDeLaOrg#roles_de_la_org",
     collection: "cambios",
     times: ["created", "modified"], select: ["cuándo", "quién", "hecho", "qué", "porQué"] }
 
@@ -359,7 +359,7 @@ export class Cambio extends Thing {
  */
 export class RolDeLaOrg extends Place {}
 export const rolesDeLaOrg = core.place(new RolDeLaOrg(), {
-  name: "roles_de_la_org",
+  name: "@spell/library/AdministracionDeLaOrg#roles_de_la_org",
   kind: "data folder",
   at: "/api/places/spaces/@rs/__admin/roles",
   checkedEvery: 30,

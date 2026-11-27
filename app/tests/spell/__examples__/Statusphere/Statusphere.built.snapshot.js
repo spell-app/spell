@@ -13,7 +13,7 @@ export class Status extends Thing {
   get owner() { return this.getProp("owner") }
   set owner(value) { this.setProp("owner", value) }
 
-  static { this.declareProp("who", { readsFrom: ["status_board"] }) }
+  static { this.declareProp("who", { readsFrom: ["@spell/examples/Statusphere#status_board"] }) }
   get who() {
     const account = this.owner
     const person = core.getItemAt(core.filter(core.peopleHere(), (person) => person.id === account), 0)
@@ -32,7 +32,7 @@ export class Status extends Thing {
   static publishedAs = "xyz.statusphere.status"
 
   static savedIn = {
-    place: "status_board",
+    place: "@spell/examples/Statusphere#status_board",
     collection: "statuses",
     times: ["created", "modified"], select: ["status", "createdAt", "owner", "created"] }
 
@@ -47,7 +47,7 @@ export class Status extends Thing {
 // -----------
 export class StatusBoard extends Place {}
 export const statusBoard = core.place(new StatusBoard(), {
-  name: "status_board",
+  name: "@spell/examples/Statusphere#status_board",
   kind: "personal atmosphere account",
   collections: { statuses: { at: "xyz.statusphere.status", fields: { created: "created at" } } }
 })
@@ -60,7 +60,7 @@ core.useDefaults("/Statusphere.spell", {
 export class Statusphere extends App {
   static elementTag = core.defineElement(this, "test-project", "App")
 
-  static { this.declareProp("recent", { readsFrom: ["status_board"] }) }
+  static { this.declareProp("recent", { readsFrom: ["@spell/examples/Statusphere#status_board"] }) }
   get recent() { return core.waitedValue(this, "recent", async () => {
     return await core.savedThings(Status, { sort: [{ field: "created", descending: true }] })
   }) }

@@ -27,12 +27,12 @@ export class Item extends View {
   get recipe() { return this.getProp("recipe") }
   set recipe(value) { this.setProp("recipe", value) }
 
-  static { this.declareProp("isNeeded", { readsFrom: ["shopping_sheet"] }) }
+  static { this.declareProp("isNeeded", { readsFrom: ["@spell/examples/ShoppingList#shopping_sheet"] }) }
   get isNeeded() {
     return !this.got
   }
 
-  static { this.declareProp("howMuch", { readsFrom: ["shopping_sheet"] }) }
+  static { this.declareProp("howMuch", { readsFrom: ["@spell/examples/ShoppingList#shopping_sheet"] }) }
   get howMuch() {
     if (this.amount === undefined || this.amount === 0) return ""
     return core.joined(this.amount, this.unit, " ")
@@ -55,7 +55,7 @@ export class Item extends View {
   }
 
   static savedIn = {
-    place: "shopping_sheet",
+    place: "@spell/examples/ShoppingList#shopping_sheet",
     collection: "items",
     times: ["created", "modified"]
   }
@@ -72,7 +72,7 @@ core.describeAction(Item, "remove", { title: "Remove", icon: "close", undoneAs: 
 
 export class ShoppingSheet extends Place {}
 export const shoppingSheet = core.place(new ShoppingSheet(), {
-  name: "shopping_sheet",
+  name: "@spell/examples/ShoppingList#shopping_sheet",
   kind: "sheet",
   at: "/api/places/spaces/@spell/examples/ShoppingList/__data/shopping.csv"
 })
@@ -116,7 +116,7 @@ export class Aisle extends View {
 export class AisleList extends View {
   static elementTag = core.defineElement(this, "test-project")
 
-  static { this.declareProp("aisles", { readsFrom: ["shopping_sheet"] }) }
+  static { this.declareProp("aisles", { readsFrom: ["@spell/examples/ShoppingList#shopping_sheet"] }) }
   get aisles() { return core.waitedValue(this, "aisles", async () => {
     const found = new List({ instanceType: "Aisle" })
     core.map(core.sortedBy(await core.savedThings(Item, { filter: { got: false } }), (item) => item.aisle), (item) => {
@@ -130,7 +130,7 @@ export class AisleList extends View {
     return found
   }) }
 
-  static { this.declareProp("got", { readsFrom: ["shopping_sheet"] }) }
+  static { this.declareProp("got", { readsFrom: ["@spell/examples/ShoppingList#shopping_sheet"] }) }
   get got() { return core.waitedValue(this, "got", async () => {
     return await core.savedThings(Item, { filter: { got: true } })
   }) }

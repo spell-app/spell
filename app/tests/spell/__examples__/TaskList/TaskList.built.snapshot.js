@@ -15,12 +15,12 @@ export class Task extends View {
   get order() { return this.getProp("order") }
   set order(value) { this.setProp("order", value) }
 
-  static { this.declareProp("isDone", { readsFrom: ["my_tasks"] }) }
+  static { this.declareProp("isDone", { readsFrom: ["@spell/examples/TaskList#my_tasks"] }) }
   get isDone() {
     return this.done
   }
 
-  static { this.declareProp("isActive", { readsFrom: ["my_tasks"] }) }
+  static { this.declareProp("isActive", { readsFrom: ["@spell/examples/TaskList#my_tasks"] }) }
   get isActive() {
     return !this.isDone
   }
@@ -52,7 +52,7 @@ export class Task extends View {
   }
 
   static savedIn = {
-    place: "my_tasks",
+    place: "@spell/examples/TaskList#my_tasks",
     collection: "tasks",
     times: ["created", "modified"]
   }
@@ -128,7 +128,7 @@ export function testCheckingOneOff() {
 }
 // -----------
 export class MyTask extends Place {}
-export const myTasks = core.place(new MyTask(), { name: "my_tasks", kind: "database on this device" })
+export const myTasks = core.place(new MyTask(), { name: "@spell/examples/TaskList#my_tasks", kind: "database on this device" })
 // -----------
 export class TaskList extends App {
   static elementTag = core.defineElement(this, "test-project", "App")
@@ -141,7 +141,7 @@ export class TaskList extends App {
   get draft() { return this.getProp("draft") }
   set draft(value) { this.setProp("draft", value) }
 
-  static { this.declareProp("activeCount", { readsFrom: ["my_tasks"] }) }
+  static { this.declareProp("activeCount", { readsFrom: ["@spell/examples/TaskList#my_tasks"] }) }
   get activeCount() {
     return this.checklist.filter((task) => task.isActive).length
   }
