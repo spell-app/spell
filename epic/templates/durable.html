@@ -94,6 +94,22 @@
             </ui-cards>
           </ui-section>
 
+          <ui-section id="a-picture-to-come" label="A picture to come" sticky collapsible dividing open="false">
+            <!--
+              A PICTURE TO COME:  a dashed card where a picture will go, until it's drawn.
+              - `heading`:  🌱 and the picture's title;  `description`:  one line saying what it will show.
+              - Drawn later, the picture takes the card's place, in a `<figure>` whose `<figcaption>` keeps the title.
+              - Not `<ui-placeholder>`:  that's the grey shimmer of content still loading.
+            -->
+            <ui-card
+              class="spell-picture-to-come"
+              appearance="dashed"
+              fluid
+              heading="🌱 Picture to come:  how it flows"
+              description="What the picture will show, in one line:  the boxes, and what moves between them."
+            ></ui-card>
+          </ui-section>
+
           <ui-section id="today-vs-proposed" label="Today vs proposed" sticky collapsible dividing open="false">
             <ui-table celled padding="compact" appearance="striped" unstackable>
               <table>

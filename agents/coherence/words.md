@@ -236,6 +236,16 @@ The coherence agent reads it too, and flags a second word for the same idea (epi
 - **Score:**  `(?i)\bdata pages?\b`
 - **Decided:**  epic `data` Q104 (Owen, 2026-11-18, the reference pages page's Q7:  A).
 
+### picture to come
+
+- **Say:**  picture to come, for a picture a page will have but hasn't drawn yet:  a dashed card,
+  `<ui-card appearance="dashed" class="spell-picture-to-come">`, its heading 🌱 and the picture's title, its
+  description one line saying what it will show (the guide template's "A picture to come").
+  - Drawn later, the picture takes the card's place, and its caption keeps the title.
+- **Not:**  placeholder:  `<ui-placeholder>` is the grey shimmer of content still loading, and "placeholder" is an
+  input's hint text.
+- **Decided:**  epic `docs` Q4 (Owen, 2026-11-26:  A, a captioned box saying what it will show).
+
 ### runbook
 
 - **Say:**  runbook, for a file of steps that `spell runbook start` walks a person through in the terminal:

@@ -264,7 +264,9 @@ body.spell-doc-page
  * a block whose element is `display: contents` (Spell UI's message, feed and list:  the inner box IS the block) has
  * no box for that margin:  a box of its own here, so it sits in the column too, not edge to edge
  */
-body.spell-doc-page :is(.spell-doc-main, .spell-doc-main ui-section) > :is(ui-message, ui-feed, ui-list):not([slot]) {
+body.spell-doc-page
+  :is(.spell-doc-main, .spell-doc-main ui-section)
+  > :is(ui-message, ui-feed, ui-list, ui-card):not([slot]) {
   display: block;
 }
 /*
@@ -1122,6 +1124,17 @@ pre > .spell-code-copy {
   margin: 6px 0 0;
   color: var(--spell-muted);
   font-size: 0.85rem;
+}
+
+/*
+ * A PICTURE TO COME (epic `docs` Q4):  a dashed card where a picture will go, until it's drawn (the guide template's
+ * "A picture to come";  the word list's "picture to come").  Spaced as a figure;  its words in the reading ink.
+ */
+.spell-doc-main ui-card.spell-picture-to-come {
+  margin-block: 16px;
+  /* the theme's card border is white on this page's ivory:  the dashes in the tables' rule colour instead */
+  --ui-card-border-color: var(--spell-table-rule);
+  --ui-card-description-color: var(--spell-ink);
 }
 
 /* ## Messages, tables, cards:  page spacing;  tables scroll inside their box at phone width */
