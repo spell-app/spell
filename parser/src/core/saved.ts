@@ -47,15 +47,17 @@ import {
   createDeferred,
   createEffect,
   createMemo,
+  createStore,
   getOwner,
   onCleanup,
-  runWithOwner
+  runWithOwner,
+  untrack
 } from "solid-js"
 
 import { msUntil, pollWhileVisible } from "spell/util/polling"
 import { rateLimitLeft, rateLimitResetAt, retryAfter } from "spell/util/retrying"
 import { snakeCase } from "spell/util"
-import { whenIdle } from "spell/util/timing"
+import { beforeNextPaint, whenIdle } from "spell/util/timing"
 
 import { Tracker, getProp, isOnlyShowing, schemaOf, untrackReads } from "spell/util/reactive"
 import { MOST_AT_ONCE, drawnInWindow, rowAt, type MorePages } from "spell/element/drawnWindow"
@@ -255,6 +257,19 @@ function keyFinder(): { keyFrom?: (name: string) => string | undefined } {
   return keyFrom ? { keyFrom } : {}
 }
 
+/**
+ * What draws the list a read of a place answered asks for its next page with:  `undefined` for any other list.
+ * - For tests, and what draws a read by hand.
+ */
+export function morePagesOf(list: object): MorePages | undefined {
+  return MORE_PAGES.get(list)
+}
+
+/** The running program's `Places`, once something has named a place:  for tests and measuring. */
+export function placesOfProgram(): Places | undefined {
+  return programPlaces().placesNow
+}
+
 /** The places of the program running now. */
 function programPlaces(): ProgramPlaces {
   const runtime = core.RUNTIME as object
@@ -304,6 +319,13 @@ class ProgramPlaces {
     this.things = new PlaceThings({ places: this.places, classNamed: (name) => this.classNamed(name) })
     this.places.onRows((change) => this.rowsChanged(change))
     this.places.onSaved((saved) => this.savedHere(saved))
+    // how long each place's reads are held once nothing uses them:  its line's, else the device's (epic `data` P59)
+    this.places.holdReadsFor((name) => {
+      const holdFor = this.declared.get(name)?.details.holdFor
+      return holdFor === undefined ? undefined : holdFor * 1000
+    })
+    this.holds = new folder.HoldTimers((read) => this.dropRead(read))
+    this.limits = folder.deviceLimits()
     let restoredSignIn = false
     for (const [name, { details }] of this.declared) {
       // a file a person picks shows its line as the program starts:  "Open a file", "Reopen" (epic `editor` P41)
@@ -649,7 +671,7 @@ class ProgramPlaces {
   readOf(Class: SavedClass, query: ListQuery): SavedRead {
     const key = `${Class.name}\n${JSON.stringify(query)}`
     let read = this.reads.get(key)
-    if (!read) this.reads.set(key, (read = new SavedRead(this, Class, query)))
+    if (!read) this.reads.set(key, (read = new SavedRead(this, Class, query, key)))
     return read
   }
 
@@ -739,7 +761,7 @@ class ProgramPlaces {
     const found = this.linksFound.get(`${Class.name}\n${address}`)
     if (found !== undefined) return found
     const known = this.things?.thingKnownAs(Class.name, address) as Thing | undefined
-    return known && whole?.list.items.some((item) => item === known) ? known : undefined
+    return known && whole?.holdsThing(known) ? known : undefined
   }
 
   /**
@@ -1041,6 +1063,63 @@ class ProgramPlaces {
     this.things?.letGoOf(reader)
   }
 
+  ////// How long it's held (epic `data` P59)
+
+  /** Lets go of each read nothing has used for its place's hold:  made with the folder. */
+  private holds: PlacesFolder.HoldTimers<SavedRead> | undefined
+  /** What this device holds:  `deviceLimits()`, worked out once, with the folder. */
+  private limits: PlacesFolder.DeviceLimits | undefined
+
+  /** How many rows' things one read that only draws keeps:  this device's (`deviceLimits()`). */
+  mostRowsKept(): number {
+    return this.limits?.mostRowsKept ?? Infinity
+  }
+
+  /** How long, in ms, a read of `Class` that comes back uses its answer as it is:  `it is fresh for 30 seconds`;  none, 0. */
+  freshFor(Class: SavedClass): number {
+    return (this.detailsOf(Class).freshFor ?? 0) * 1000
+  }
+
+  /** Nothing uses `read` now:  it's let go once its place's hold passes, unless it's used again (`useAgain()`). */
+  holdUnused(read: SavedRead): void {
+    const placeName = read.Class.savedIn?.place
+    if (!this.holds || !this.places || placeName === undefined) return
+    this.holds.hold(placeName, read, this.places.holdFor(placeName))
+  }
+
+  /** `read` is used again, before its hold passed:  it stays. */
+  useAgain(read: SavedRead): void {
+    const placeName = read.Class.savedIn?.place
+    if (placeName !== undefined) this.holds?.use(placeName, read)
+  }
+
+  /**
+   * `read`'s hold passed with nothing using it:  it's forgotten, and so is each thing only it held, unless something
+   * else still holds that (`PlaceThings.letGo()`).  The next read of it asks the place again.
+   * - Never a read something holds again, or one read on startup, which the program holds while it runs.
+   */
+  private dropRead(read: SavedRead): void {
+    if (!read.isUnused || this.reads.get(read.key) !== read) return
+    this.reads.delete(read.key)
+    for (const id of read.heldIds()) this.letGoIfUnread(read, id)
+  }
+
+  /**
+   * `read` no longer holds the thing of row `id`:  let go of it, unless another read holds it.
+   * - What links found it found is forgotten too:  the next link to it asks again, or finds it held.
+   */
+  letGoIfUnread(read: SavedRead, id: string): void {
+    const { Class } = read
+    for (const other of this.reads.values()) {
+      if (other !== read && other.Class.name === Class.name && other.holdsId(id)) return
+    }
+    const placeName = Class.savedIn?.place
+    if (placeName === undefined) return
+    const linked = `${Class.name}\n${id}`
+    if (this.linksFound.has(linked)) this.linksFound.delete(linked)
+    this.things?.letGo(placeName, Class.name, id)
+  }
+
   /** Someone else added or removed `thing`, as a read found out by asking again. */
   noteChangedElsewhere(thing: Thing, kind: "added" | "removed"): void {
     this.things!.noteChanged(thing, { kind, isElsewhere: true })
@@ -1107,9 +1186,50 @@ class ProgramPlaces {
     return this.folder
   }
 
-  /** Rows changed under what's showing:  every read of that type looks again. */
+  /**
+   * Rows changed under what's showing:  every read of that type looks again, ONCE a frame (epic `data` P59).
+   * - What's told in the meantime waits, merged:  500 changes in a second are one redraw, not 500.
+   *   Each thing's own fields change at once (`PlaceThings`):  only which things a list holds waits.
+   * - Past `MOST_CHANGES_WAITING` different things, they're dropped, and every read of those types asks again instead.
+   * - Before the next paint, in a page;  with none (node), just after.  A hidden page paints nothing:  it waits until shown.
+   */
   private rowsChanged(change: PlaceRowsChange): void {
-    for (const read of this.reads.values()) read.rowsChanged(change)
+    const { type, idField, rows, removed = [] } = change
+    for (const id of [...rows.map((row) => row[idField]), ...removed]) {
+      if (id !== undefined) this.thingsChanging.add(`${type}\n${id as string}`)
+    }
+    this.changesWaiting.push(change)
+    if (this.thingsChanging.size > this.folder!.MOST_CHANGES_WAITING) {
+      const types = new Set(this.changesWaiting.map((each) => each.type))
+      this.changesWaiting = []
+      this.thingsChanging.clear()
+      for (const read of this.reads.values()) if (types.has(read.Class.name)) void read.refresh()
+      return
+    }
+    if (this.changesWaiting.length > 1) return
+    const apply = () => this.applyChanges()
+    if (typeof document !== "undefined" && typeof requestAnimationFrame === "function") beforeNextPaint(apply)
+    else queueMicrotask(apply)
+  }
+  /** What's been told since the last frame, in order. */
+  private changesWaiting: PlaceRowsChange[] = []
+  /** The things they change, by type and id. */
+  private readonly thingsChanging = new Set<string>()
+
+  /** What's been told since the last frame, merged by type, reaches every read.  NEVER throws. */
+  private applyChanges(): void {
+    const changes = this.changesWaiting
+    this.changesWaiting = []
+    this.thingsChanging.clear()
+    for (const merged of mergedChanges(changes)) {
+      for (const read of this.reads.values()) {
+        try {
+          read.rowsChanged(merged)
+        } catch (ignored) {
+          console.error(`core:  couldn't show what changed in ${merged.type ?? "a place"}`, ignored)
+        }
+      }
+    }
   }
 
   /** A save of this page's was confirmed:  each read of that place it works out itself, on screen, asks again once (Q5). */
@@ -1147,6 +1267,39 @@ class ProgramPlaces {
     for (const [name, copy] of this.copies) if (!placeName || name === placeName) copy.readFromServerNext()
     await this.refresh(Class)
   }
+}
+
+/**
+ * `changes`, told one after another, as one change per type and id field:  each row's last fields, and what was removed,
+ * each in the order it came.
+ * - A row told after its removal is back;  a removal after a row is gone.
+ * - A row with no id is kept as it is.
+ */
+function mergedChanges(changes: readonly PlaceRowsChange[]): PlaceRowsChange[] {
+  const byType = new Map<string, { change: PlaceRowsChange; rows: Map<string, PlaceRow | null>; loose: PlaceRow[] }>()
+  for (const change of changes) {
+    const key = `${change.type}\n${change.idField}`
+    let merged = byType.get(key)
+    if (!merged) byType.set(key, (merged = { change, rows: new Map(), loose: [] }))
+    for (const row of change.rows) {
+      const id = row[change.idField]
+      if (id === undefined) merged.loose.push(row)
+      else {
+        const known = merged.rows.get(String(id as string))
+        merged.rows.delete(String(id as string))
+        merged.rows.set(String(id as string), { ...known, ...row })
+      }
+    }
+    for (const id of change.removed ?? []) {
+      merged.rows.delete(String(id))
+      merged.rows.set(String(id), null)
+    }
+  }
+  return [...byType.values()].map(({ change, rows, loose }) => ({
+    ...change,
+    rows: [...[...rows.values()].filter((row): row is PlaceRow => row !== null), ...loose],
+    removed: [...rows].flatMap(([id, row]) => (row === null ? [id] : []))
+  }))
 }
 
 /**
@@ -1201,10 +1354,12 @@ export type ReadUntil<T> = {
   where: (thing: T, position: number, list: List) => unknown
 }
 
-/** One page of a `SavedRead`'s, after its first:  its things, its rows (for the ceiling), and where the next is. */
+/** One page of a `SavedRead`'s:  its things, its rows (for the ceiling), where it was read from and where the next is. */
 type ReadPage = {
   /** Its rows, as things. */
   things: Thing[]
+  /** What it was read with:  the page before's `nextPage`;  `undefined` for the first. */
+  at: string | undefined
   /** Its rows. */
   rows: readonly unknown[]
   /** Where the next page is.  Left out:  this is the last. */
@@ -1227,9 +1382,20 @@ function withoutEmptySearch(query: ListQuery): ListQuery {
 /****************
  * ### `SavedRead`
  * One type and query read from its place, for however many computations read it.
+ * - Its rows are their IDS, in order (`ids`), ONE plain string each (epic `data` J314):
+ *   - what draws it follows them as a Solid store of those strings (`idsShown()`), so a row keeps its element, its focus
+ *     and what's typed in it, and no thing is ever wrapped in a store's proxy (`===` holds)
+ *   - each id's thing is looked up as it's drawn (`drawRow()`), from the things it holds (`thingOf`), made from the
+ *     place's rows through `PlaceThings`, ONE thing per id
+ *   - its pages come from ONE `pagesOf()`, the steps that feed the ids;  a drawing leaving stops them
  * - Its things are ONE scratch list, the same object for its whole life:  so what draws it keeps what it drew.
+ *   - A read that only draws (`"as drawn"`) leaves the list empty until something reads its items (`wantList()`):
+ *     then every row is kept, and the list holds them all.
+ * - A long list that only draws keeps at most `mostRowsKept` rows' things, as pages (epic `data` P59):  a page nothing draws,
+ *   far from what is, is let go (`keepWithinLimit()`), its ids kept, and read again as it's drawn (`readAgain()`).
  * - `changes` is the tracker a computation follows.
  * - Goes through `PlaceResult`, so `PlaceReads` shares its requests, and `PlaceQuery` does what the place can't.
+ * - Nothing holding it, it's let go after its place's hold (`ProgramPlaces.holdUnused()`):  the things only it held go too.
  ****************/
 class SavedRead {
   /** What its computations follow. */
@@ -1249,7 +1415,7 @@ class SavedRead {
   /** The page it's reading now. */
   private readingPage: Promise<void> | undefined
   /** Its pages after the first, one each time it asks for the next:  `withOtherPages()`. */
-  private pages: AsyncGenerator<ReadPage, void> | undefined
+  private walk: AsyncGenerator<ReadPage, void> | undefined
   /** What's holding it. */
   private holders = 0
   /** Stops asking what changed. */
@@ -1263,15 +1429,52 @@ class SavedRead {
   private timesLeft = 0
   /** What it's asking brings nobody's change:  it's asking again for what it left out, or after this page's own save. */
   private isQuiet = false
+  /** When it last had an answer:  `it is fresh for 30 seconds` uses that answer as it is, with no request. */
+  private answeredAt: number | undefined
+
+  ////// Its rows, as ids (J314)
+  /** Its rows' ids, in order:  the truth, read and written synchronously. */
+  private ids: string[] = []
+  /** The same ids for what draws it:  a Solid store of plain strings, staged as Solid's writes are. */
+  private readonly shown: { ids: readonly string[] }
+  /** Writes `shown`. */
+  private readonly setShown: (write: (draft: { ids: readonly string[] }) => void) => void
+  /** Each row's thing it holds, by id:  a page let go holds none. */
+  private readonly thingOf = new Map<string, Thing>()
+  /** Its pages, in order, each with its rows' ids, and where it was read from. */
+  private heldPages: HeldPage[] = []
+  /** Each id's page. */
+  private readonly pageOfId = new Map<string, HeldPage>()
+  /** How many drawings show each id now. */
+  private readonly drawnNow = new Map<string, number>()
+  /** Each id drawn while its page was let go:  told as it's read again. */
+  private readonly missing = new Map<string, Tracker>()
+  /** Something read its list's items, not only drew it:  it keeps every row, and the list holds them. */
+  private isListWanted = false
+  /** It's writing its own list, which reads the list's items:  that isn't wanting them. */
+  private isWritingList = false
+  /** Stops the pages it's reading again:  aborted as it leaves. */
+  private readingAgain = new AbortController()
 
   constructor(
     private readonly program: ProgramPlaces,
     readonly Class: SavedClass,
-    private readonly query: ListQuery
+    private readonly query: ListQuery,
+    /** Its key among the program's reads:  `ProgramPlaces.readOf()`. */
+    readonly key: string
   ) {
     MORE_PAGES.set(this.list, this)
+    const [shown, setShown] = createStore<{ ids: readonly string[] }>({ ids: [] })
+    this.shown = shown
+    this.setShown = setShown as never
+    this.watchListItems()
     // so a table of it has its columns before it has a row
-    nameTableColumns(this.list, Class)
+    this.isWritingList = true
+    try {
+      nameTableColumns(this.list, Class)
+    } finally {
+      this.isWritingList = false
+    }
   }
 
   /**
@@ -1319,9 +1522,11 @@ class SavedRead {
    */
   private async readPage(): Promise<void> {
     const things = await this.pagesAfter(this.pagesRead + 1)
-    const held = this.list.items as Thing[]
-    const known = new Set(held)
-    this.fill(this.inOrder([...held, ...things.filter((thing) => !known.has(thing))]))
+    const known = new Set(this.ids)
+    this.fill([...this.keptThingsInOrder(), ...things.filter((thing) => !known.has(this.keyOf(thing)))], {
+      keepsPages: true
+    })
+    this.keepWithinLimit()
   }
 
   /** Is a read of it under way, or has it its answer, with someone holding it? */
@@ -1332,6 +1537,11 @@ class SavedRead {
   /** Is anything holding it now:  a computation drawing it, or an action waiting for it? */
   get isHeld(): boolean {
     return this.holders > 0
+  }
+
+  /** Has it left, with nothing holding it:  what its place's hold lets go of. */
+  get isUnused(): boolean {
+    return this.isIdle && this.holders <= 0
   }
 
   /**
@@ -1412,21 +1622,44 @@ class SavedRead {
     })
   }
 
-  /** Nothing shows it any more:  it stops reading.  The last reader of a request aborts it. */
+  /**
+   * Nothing shows it any more:  it stops reading.  The last reader of a request aborts it.
+   * - Its place's hold starts:  coming back before it passes finds it as it was;  after, it's let go.
+   */
   private leave(): void {
     if (this.isIdle) return
     this.isIdle = true
     this.timesLeft++
     this.stopPolling?.()
     this.stopPages()
+    this.readingAgain.abort()
+    this.readingAgain = new AbortController()
     this.program.letGoOf(this)
     this.result?.leave()
     this.answered = undefined
+    this.program.holdUnused(this)
+  }
+
+  /**
+   * Something reads it again, after it left, before its hold passed:  its hold ends.
+   * - Within its place's `it is fresh for ...`, what it had is the answer, with no request, and it's checked again as its
+   *   line says;  else its place is asked again, as a first read is, what it had showing meanwhile.
+   * - A read whose last answer failed starts again, as a first one does.
+   */
+  private comeBack(): void {
+    if (!this.isIdle) return
+    this.isIdle = false
+    this.program.useAgain(this)
+    if (!this.result || this.result.contents === undefined || this.answeredAt === undefined) return
+    if (Date.now() - this.answeredAt >= this.program.freshFor(this.Class)) return
+    this.answered = Promise.resolve()
+    this.startPolling()
   }
 
   /** Its list, once it has an answer:  every page of it.  - throws what the read threw */
   async answer(): Promise<List> {
-    this.isIdle = false
+    this.comeBack()
+    this.wantList()
     await (this.answered ??= this.start())
     if (this.nextPage !== undefined) await this.readTheRest()
     return this.list
@@ -1457,7 +1690,7 @@ class SavedRead {
    * - throws what the read threw
    */
   async firstPage(): Promise<List> {
-    this.isIdle = false
+    this.comeBack()
     // a sort its place does itself comes a page at a time, in order:  only one it can't do reads every page first
     if (!this.answered && this.query.sort?.length) await this.program.load()
     if (!this.answered && this.comesInOrder()) this.readsPagesWhenDrawn = true
@@ -1475,14 +1708,16 @@ class SavedRead {
    * The first `until.first` of its things that pass `until.where`, as a list of their own, once it has them:
    * it reads page by page, checking each, and stops as soon as it has that many, or has no more pages.
    * - In order first:  a sort it has to do here reads every page anyway (`firstPage()`).
+   * - It keeps every row it reads:  its list is wanted.
    * - throws what the read threw
    */
   async firstPassing({ first, where }: ReadUntil<unknown>): Promise<List> {
+    this.wantList()
     await this.firstPage()
     // a `where` that waits (`its job's name is ...`) answers a promise:  each answer waited for, in turn, as
     // `core.filterInTurn()` does, and no more asked once there are enough
     const passing = async (): Promise<Thing[]> => {
-      const things = [...(this.list.items as Thing[])]
+      const things = this.keptThingsInOrder()
       const found: Thing[] = []
       for (let at = 0; at < things.length && found.length < first; at++) {
         if (await where(things[at], at, this.list)) found.push(things[at]!)
@@ -1490,7 +1725,7 @@ class SavedRead {
       return found
     }
     let found = await passing()
-    while (found.length < first && this.nextPage !== undefined && this.pages) {
+    while (found.length < first && this.nextPage !== undefined && this.walk) {
       await (this.readingPage ??= this.readPage().finally(() => {
         this.readingPage = undefined
       }))
@@ -1508,7 +1743,7 @@ class SavedRead {
     this.readsPagesWhenDrawn = false
     await this.readingPage
     // stopped (it left):  the next reader reads again from the first page
-    while (this.nextPage !== undefined && this.pages) await this.readPage()
+    while (this.nextPage !== undefined && this.walk) await this.readPage()
   }
 
   /**
@@ -1527,6 +1762,7 @@ class SavedRead {
       // given up on while it waited:  what came is a read cut short, even if a newer reader holds it now
       if (this.timesLeft !== timesLeft) return
       this.fill(this.inOrder(await this.withOtherPages(result, this.readsPagesWhenDrawn ? 1 : Infinity)))
+      this.answeredAt = Date.now()
     } finally {
       if (this.timesLeft === timesLeft) this.startPolling()
     }
@@ -1538,6 +1774,7 @@ class SavedRead {
    * - Its later pages come from ONE `pagesOf()` (`spell/places`), made again with each first page:  so the place's
    *   pages are read in turn, the next only when it's asked for, and stopping it stops the page in flight (`leave()`).
    * - Every page counts against the place's ceiling, the first too (epic `data` I11).
+   * - SIDE EFFECT:  its pages start again from this one (`heldPages`).
    */
   private async withOtherPages(result: PlaceResult, pages: number): Promise<Thing[]> {
     this.program.noteUnclearNumbers(this.Class, result)
@@ -1547,18 +1784,21 @@ class SavedRead {
     const ceiling = new folder.ReadCeiling({ placeName, collection, place }, "every page")
     ceiling.count(result.contents ?? [])
     const things = this.program.thingsOf(result, { quietly: this.isQuiet, reader: this.reader })
+    this.heldPages = []
+    this.pageOfId.clear()
+    this.notePage(this.query.page?.at, things)
     this.nextPage = this.query.page?.size === undefined ? result.nextPage : undefined
     this.pagesRead = 1
     if (this.nextPage !== undefined) {
-      this.pages = folder.pagesOf((at, signal) => this.pageAt(at!, signal), { after: this.nextPage, ceiling })
+      this.walk = folder.pagesOf((at, signal) => this.pageAt(at, signal), { after: this.nextPage, ceiling })
     }
     things.push(...(await this.pagesAfter(pages)))
     return things
   }
 
-  /** The page of its read at `at`, as things.  - throws what the read threw, or `signal`'s reason */
-  private async pageAt(at: string, signal: AbortSignal): Promise<ReadPage> {
-    const more = this.program.newResult(this.Class, { ...this.query, page: { at } })
+  /** The page of its read at `at` (the first, `undefined`), as things.  - throws what the read threw, or `signal`'s reason */
+  private async pageAt(at: string | undefined, signal: AbortSignal): Promise<ReadPage> {
+    const more = this.program.newResult(this.Class, at === undefined ? this.query : { ...this.query, page: { at } })
     const leave = () => more.leave()
     signal.addEventListener("abort", leave, { once: true })
     try {
@@ -1568,6 +1808,7 @@ class SavedRead {
       return {
         things: this.program.thingsOf(more, { quietly: this.isQuiet, reader: this.reader }),
         rows,
+        at,
         ...(nextPage !== undefined && { nextPage })
       }
     } finally {
@@ -1579,23 +1820,24 @@ class SavedRead {
   /** The things on the pages after what it's read, up to `pages` in all:  each the next of its `pagesOf()`. */
   private async pagesAfter(pages: number): Promise<Thing[]> {
     const things: Thing[] = []
-    const reading = this.pages
+    const reading = this.walk
     while (reading && this.nextPage !== undefined && this.pagesRead < pages) {
       let step: IteratorResult<ReadPage, void>
       try {
         step = await reading.next()
       } catch (error) {
         // stopped while it read (it left, or a newer first page started another walk):  nothing went wrong
-        if (reading !== this.pages) break
+        if (reading !== this.walk) break
         throw error
       }
       // a newer first page started another walk while this one waited:  what it read belongs to that one
-      if (reading !== this.pages) break
+      if (reading !== this.walk) break
       const { done, value } = step
       if (done) {
         this.nextPage = undefined
         break
       }
+      this.notePage(value.at, value.things)
       things.push(...value.things)
       this.nextPage = value.nextPage
       this.pagesRead++
@@ -1605,9 +1847,9 @@ class SavedRead {
 
   /** Stop reading its pages:  the one in flight is aborted, and no more are asked.  NEVER throws. */
   private stopPages(): void {
-    const { pages } = this
-    this.pages = undefined
-    pages?.return().catch(() => {})
+    const { walk } = this
+    this.walk = undefined
+    walk?.return().catch(() => {})
   }
 
   /**
@@ -1625,18 +1867,265 @@ class SavedRead {
     })
   }
 
-  /** The list is now `things`, and whoever follows it looks again. */
-  private fill(things: Thing[]): void {
-    untrackReads(() => {
-      whileReading(() => {
-        this.list.items = things
-      })
-    })
-    this.changes.changed()
-    // a link's own read:  what it found, which what follows the link reads
-    const { ids, ...rest } = this.query
-    if (ids?.length === 1 && !Object.keys(rest).length) this.program.linkAnswered(this.Class, ids[0]!, things[0])
+  ////// Its rows, as ids
+
+  /** The id it knows `thing` by:  its place's, else one of its own for a row with none. */
+  private keyOf(thing: Thing): string {
+    const id = this.program.idOf(thing)
+    if (id !== undefined) return id
+    let key = UNNAMED_ROWS.get(thing)
+    if (key === undefined) UNNAMED_ROWS.set(thing, (key = `~${++unnamedRows}`))
+    return key
   }
+
+  /** Its ids, for what draws it:  read from its Solid store, so a drawing follows them. */
+  idsShown(): readonly string[] {
+    return this.shown.ids
+  }
+
+  /** Does it hold the thing of row `id` now? */
+  holdsId(id: string): boolean {
+    return this.thingOf.has(id)
+  }
+
+  /** Is `thing` one of the rows it holds now? */
+  holdsThing(thing: Thing): boolean {
+    return this.thingOf.get(this.keyOf(thing)) === thing
+  }
+
+  /** Each row's id it holds a thing for now:  what's let go with it. */
+  heldIds(): string[] {
+    return [...this.thingOf.keys()]
+  }
+
+  /** The things it holds, in order:  those of a page let go are left out. */
+  private keptThingsInOrder(): Thing[] {
+    return this.ids.flatMap((id) => this.thingOf.get(id) ?? [])
+  }
+
+  /** `things` came on one page, read from `at`:  its rows join its pages. */
+  private notePage(at: string | undefined, things: readonly Thing[]): void {
+    const page: HeldPage = { at, ids: [], isKept: true }
+    for (const thing of things) {
+      const id = this.keyOf(thing)
+      if (this.pageOfId.has(id) && this.heldPages.includes(this.pageOfId.get(id)!)) continue
+      page.ids.push(id)
+      this.pageOfId.set(id, page)
+      this.thingOf.set(id, thing)
+    }
+    this.heldPages.push(page)
+  }
+
+  /**
+   * The list is now `things`, and whoever follows it looks again.
+   * - `keepsPages`:  they're the pages it holds, with the next one's added;  else its pages are those `withOtherPages()`
+   *   just noted, or, for what's told after a read, the last of them takes what's new.
+   */
+  private fill(things: Thing[], { keepsPages = false }: { keepsPages?: boolean } = {}): void {
+    const ids = things.map((thing) => this.keyOf(thing))
+    const isNow = new Set(ids)
+    for (const thing of things) {
+      const id = this.keyOf(thing)
+      this.thingOf.set(id, thing)
+      if (this.pageOfId.has(id)) continue
+      // told after the read:  it joins the last page, which is kept
+      const last = this.heldPages.at(-1) ?? (this.heldPages[0] = { at: this.query.page?.at, ids: [], isKept: true })
+      last.ids.push(id)
+      this.pageOfId.set(id, last)
+    }
+    // what left, and still held by a page let go:  its id goes too
+    for (const id of this.ids) {
+      if (isNow.has(id) || keepsPages) continue
+      this.dropId(id)
+    }
+    // ids kept for pages let go stay, where they were
+    this.ids = keepsPages ? this.withLetGoIds(ids) : ids
+    this.writeList(things)
+    this.writeShown()
+    this.changes.changed()
+    this.keepWithinLimit()
+    // a link's own read:  what it found, which what follows the link reads
+    const { ids: asked, ...rest } = this.query
+    if (asked?.length === 1 && !Object.keys(rest).length) this.program.linkAnswered(this.Class, asked[0]!, things[0])
+  }
+
+  /** `ids`, with the ids of each page let go put back where their page is. */
+  private withLetGoIds(ids: readonly string[]): string[] {
+    if (this.heldPages.every((page) => page.isKept)) return [...ids]
+    const now = new Set(ids)
+    return this.heldPages.flatMap((page) => (page.isKept ? page.ids.filter((id) => now.has(id)) : page.ids))
+  }
+
+  /** `id` is no longer its row:  forgotten, and its thing let go if nothing else holds it. */
+  private dropId(id: string): void {
+    const page = this.pageOfId.get(id)
+    if (page) page.ids.splice(page.ids.indexOf(id), 1)
+    this.pageOfId.delete(id)
+    this.thingOf.delete(id)
+  }
+
+  /** Its list holds `things`, if something wants its items, or it's read whole;  else it waits until it's wanted. */
+  private writeList(things: Thing[]): void {
+    if (!this.isListWanted && this.readsPagesWhenDrawn) return
+    this.isWritingList = true
+    try {
+      untrackReads(() => {
+        whileReading(() => {
+          this.list.items = things
+        })
+      })
+    } finally {
+      this.isWritingList = false
+    }
+  }
+
+  /**
+   * Its ids reach what draws it:  at once, or, inside a computation (where Solid refuses a write), just after.
+   * - Always what it holds now, so a later write never loses to an earlier one.
+   */
+  private writeShown(): void {
+    const write = () => this.setShown((draft) => void (draft.ids = [...this.ids]))
+    if (getOwner()) queueMicrotask(write)
+    else write()
+  }
+
+  /** SIDE EFFECT:  its list's `items` wants them (`wantList()`) as they're read, but for its own writes. */
+  private watchListItems(): void {
+    let owner: object | null = this.list
+    let descriptor: PropertyDescriptor | undefined
+    while (owner && !(descriptor = Object.getOwnPropertyDescriptor(owner, "items"))?.get) {
+      owner = Object.getPrototypeOf(owner) as object | null
+    }
+    if (!descriptor?.get) return
+    const { get, set } = descriptor
+    const list = this.list
+    Object.defineProperty(list, "items", {
+      configurable: true,
+      enumerable: descriptor.enumerable ?? false,
+      get: () => {
+        if (!this.isWritingList) this.wantList()
+        return get.call(list) as unknown
+      },
+      set: (items: unknown) => {
+        set?.call(list, items)
+      }
+    })
+  }
+
+  /**
+   * Something reads its list's items, not only draws them:  from now on it keeps every row, and its list holds them.
+   * - A page let go is read again;  until it's back, the list holds what's kept.
+   */
+  private wantList(): void {
+    if (this.isListWanted) return
+    this.isListWanted = true
+    this.writeList(this.keptThingsInOrder())
+    for (const page of this.heldPages) if (!page.isKept) void this.readAgain(page)
+  }
+
+  /** `id` is drawn once more (`+1`), or once less (`-1`). */
+  private noteDrawn(id: string, by: 1 | -1): void {
+    const count = (this.drawnNow.get(id) ?? 0) + by
+    if (count > 0) this.drawnNow.set(id, count)
+    else this.drawnNow.delete(id)
+  }
+
+  /**
+   * What draws the row `id`:  `draw` with its thing, at once when it's held, else once its page is read again.
+   * - Call inside the row's drawing:  it counts as drawn until that's disposed, so its page is never let go meanwhile.
+   */
+  drawRow(id: string, draw: (thing: Thing) => JSX.Element): JSX.Element {
+    this.noteDrawn(id, 1)
+    onCleanup(() => this.noteDrawn(id, -1))
+    const held = this.thingOf.get(id)
+    if (held) return draw(held)
+    const thing = createMemo(() => this.thingNow(id))
+    return (() => {
+      const now = thing()
+      return now ? untrack(() => draw(now)) : waitingLoader()
+    }) as unknown as JSX.Element
+  }
+
+  /** The thing of row `id`, followed:  `undefined` while its page is read again, which this asks for. */
+  private thingNow(id: string): Thing | undefined {
+    let told = this.missing.get(id)
+    if (!told) this.missing.set(id, (told = new Tracker()))
+    told.track()
+    const thing = this.thingOf.get(id)
+    if (thing) return thing
+    const page = this.pageOfId.get(id)
+    // asked just after:  a drawing is no place to start a read
+    if (page) queueMicrotask(() => void this.readAgain(page))
+    return undefined
+  }
+
+  /**
+   * At most `mostRowsKept` rows' things for a read that only draws:  past that, the pages nothing draws, farthest from
+   * what's drawn first, are let go, their ids kept.  NEVER throws.
+   */
+  private keepWithinLimit(): void {
+    if (this.isListWanted || !this.readsPagesWhenDrawn) return
+    const most = this.program.mostRowsKept()
+    let kept = this.heldPages.reduce((count, page) => count + (page.isKept ? page.ids.length : 0), 0)
+    if (kept <= most) return
+    const isDrawn = (page: HeldPage) => page.ids.some((id) => this.drawnNow.has(id))
+    const drawn = this.heldPages.flatMap((page, at) => (isDrawn(page) ? [at] : []))
+    const near = drawn.length ? drawn : [this.heldPages.length - 1]
+    const distance = (at: number) => Math.min(...near.map((each) => Math.abs(each - at)))
+    const farthestFirst = this.heldPages
+      .map((page, at) => ({ page, at }))
+      .filter(({ page }) => page.isKept && !isDrawn(page))
+      .sort((one, other) => distance(other.at) - distance(one.at))
+    for (const { page } of farthestFirst) {
+      if (kept <= most) break
+      kept -= page.ids.length
+      this.letPageGo(page)
+    }
+  }
+
+  /** `page` is let go:  its ids stay, its things go, each let go by the program unless another read holds it. */
+  private letPageGo(page: HeldPage): void {
+    page.isKept = false
+    for (const id of page.ids) {
+      this.thingOf.delete(id)
+      this.program.letGoIfUnread(this, id)
+    }
+  }
+
+  /**
+   * Read `page` again, as one of its rows is drawn:  its things are held again, and whatever was waiting draws.
+   * - A row its place no longer has on that page goes from the list.
+   * - NEVER rejects:  a failure is said, and the next draw asks again.
+   */
+  private async readAgain(page: HeldPage): Promise<void> {
+    if (page.isKept || page.reading) return
+    const { signal } = this.readingAgain
+    page.reading = true
+    try {
+      const { things } = await this.pageAt(page.at, signal)
+      if (signal.aborted || page.isKept) return
+      const came = new Map(things.map((thing) => [this.keyOf(thing), thing]))
+      const gone = page.ids.filter((id) => !came.has(id))
+      for (const id of page.ids) {
+        const thing = came.get(id)
+        if (thing) this.thingOf.set(id, thing)
+      }
+      page.isKept = true
+      for (const id of gone) this.dropId(id)
+      if (gone.length) this.ids = this.ids.filter((id) => this.pageOfId.has(id))
+      if (this.isListWanted) this.writeList(this.keptThingsInOrder())
+      if (gone.length) this.writeShown()
+      for (const id of page.ids) this.missing.get(id)?.changed()
+      this.changes.changed()
+      this.keepWithinLimit()
+    } catch (error) {
+      if (!signal.aborted) console.error(`core.drawRead():  couldn't read a page of ${this.Class.name} again`, error)
+    } finally {
+      page.reading = false
+    }
+  }
+
+  ////// What changed
 
   /**
    * A save to `placeName`, from this page, was confirmed:  a list its place works out itself (a filter, a search or a sort it
@@ -1675,14 +2164,15 @@ class SavedRead {
     if (isOwnSave) this.isQuiet = true
     try {
       await (this.answered = result.reload().then(() => undefined))
-      const before = new Set(this.list.items as Thing[])
+      const before = new Set(this.keptThingsInOrder())
       const pages = this.readsPagesWhenDrawn ? this.pagesRead : Infinity
       const things = this.inOrder(await this.withOtherPages(result, pages))
       if (!isOwnSave) this.noteJoinedAndLeft(before, things)
       this.fill(things)
+      this.answeredAt = Date.now()
     } catch (ignored) {
       // what's showing stays, on a read that had an answer;  with none, the next read says what's wrong
-      if (!this.list.items.length) this.changes.changed()
+      if (!this.ids.length) this.changes.changed()
       else this.answered = Promise.resolve()
     } finally {
       if (isOwnSave) this.isQuiet = false
@@ -1709,7 +2199,7 @@ class SavedRead {
     const { name, behind } = this.program.placeFor(this.Class)
     const folder = this.program.folderNow!
     const { rows } = { ...folder.DEFAULT_CEILING, ...behind.describe().ceiling }
-    if (this.list.items.length <= rows) return
+    if (this.ids.length <= rows) return
     throw new folder.PlaceError(
       `"${name}" has more than ${rows} of these to look through here;  say what you want in a way it can answer`,
       {
@@ -1739,37 +2229,49 @@ class SavedRead {
     )
   }
 
-  /** Rows changed under it:  new ones join, removed ones go, one that no longer fits its filter goes, and whoever follows looks again. */
+  /**
+   * Rows changed under it:  new ones join, removed ones go, one that no longer fits its filter goes, and whoever follows
+   * looks again.
+   * - A row of a page let go, not held now, is left as it is:  its page is read again when it's drawn.
+   */
   rowsChanged({ type, rows, removed = [], idField }: PlaceRowsChange): void {
     if (type !== this.Class.name) return
-    const kept = this.list.items.filter((thing) => !removed.includes((thing as Thing).id)) as Thing[]
+    const gone = new Set(removed.map(String))
+    const kept = this.keptThingsInOrder().filter((thing) => !gone.has(this.keyOf(thing)))
     const known = new Set(kept)
     const left = new Set<Thing>()
     for (const row of rows) {
       if (row[idField] === undefined) continue
-      const isKnown = kept.some((thing) => thing.id === row[idField])
+      const id = String(row[idField] as string | number)
+      const isKnown = this.pageOfId.has(id)
       if (!this.takes(row, { id: row[idField], isKnown })) {
-        const thing = kept.find((each) => each.id === row[idField])
+        const thing = this.thingOf.get(id)
         if (thing) left.add(thing)
         continue
       }
+      if (isKnown && !this.thingOf.has(id)) continue
       const thing = this.program.thingForRow(this.Class, row, idField)
       if (!known.has(thing)) kept.push(thing)
     }
-    this.fill(this.inOrder(kept.filter((thing) => !left.has(thing))))
+    for (const id of gone) if (!this.thingOf.has(id) && this.pageOfId.has(id)) this.dropId(id)
+    for (const thing of left) this.dropId(this.keyOf(thing))
+    this.fill(this.inOrder(kept.filter((thing) => !left.has(thing))), { keepsPages: true })
   }
 
   /** `thing` left its place. */
   thingRemoved(thing: Thing): void {
-    if (!this.list.items.includes(thing)) return
-    this.fill(this.list.items.filter((each) => each !== thing) as Thing[])
+    const id = this.keyOf(thing)
+    if (this.thingOf.get(id) !== thing) return
+    this.dropId(id)
+    this.fill(this.keptThingsInOrder(), { keepsPages: true })
   }
 
   /** `thing` is new in its place, or back:  it joins if it's of this type, and its filter takes it. */
   thingAdded(thing: Thing): void {
-    if (!(thing instanceof this.Class) || this.list.items.includes(thing)) return
+    if (!(thing instanceof this.Class) || this.thingOf.get(this.keyOf(thing)) === thing) return
     const fields = thing as unknown as PlaceRow
-    if (this.takes(fields, { id: thing.id })) this.fill(this.inOrder([...(this.list.items as Thing[]), thing]))
+    if (!this.takes(fields, { id: thing.id })) return
+    this.fill(this.inOrder([...this.keptThingsInOrder(), thing]), { keepsPages: true })
   }
 
   /** `things`, in the order the query asks for. */
@@ -1788,6 +2290,23 @@ class SavedRead {
       .slice(0, page?.size)
   }
 }
+
+/** One page of a `SavedRead`'s rows:  where it was read from, and its rows' ids. */
+type HeldPage = {
+  /** What it was read with:  the page before's `nextPage`;  `undefined` for the first. */
+  at: string | undefined
+  /** Its rows' ids, in order. */
+  ids: string[]
+  /** Its rows' things are held;  no:  it was let go, and is read again when one is drawn. */
+  isKept: boolean
+  /** It's being read again now. */
+  reading?: boolean
+}
+
+/** The id each row with none of its own goes by in a read, `~1`:  the place gave it no id. */
+const UNNAMED_ROWS = new WeakMap<Thing, string>()
+/** How many rows with no id have been named so far. */
+let unnamedRows = 0
 
 /** `core`'s methods for what's saved in a place. */
 export const savedMethods = defineCoreModule({
@@ -2312,8 +2831,11 @@ export const savedMethods = defineCoreModule({
       const now = sorted
       return now && now.base === base ? now.list : base
     }
+    // a read of a place draws its rows' ids, each row's thing looked up as it's drawn (epic `data` J314)
     const items = () => {
       const list = listShown() as { items?: readonly Item[] } | readonly Item[] | undefined
+      const read = list && !Array.isArray(list) ? MORE_PAGES.get(list) : undefined
+      if (read) return read.idsShown() as unknown as readonly Item[]
       return (
         Array.isArray(list) ? list : ((list as { items?: readonly Item[] } | undefined)?.items ?? [])
       ) as readonly Item[]
@@ -2327,11 +2849,18 @@ export const savedMethods = defineCoreModule({
       const around = elementOf(riders.items?.())
       const row = around?.firstElementChild ?? undefined
       // its position read only when `drawEach` takes one (`rowAt()`)
-      const drawItem = (item: Item, position: () => number) =>
+      const drawThe = (item: Item, position: () => number) =>
         rowAt(position, drawEach.length > 1, (at) => {
           const drawing = drawEach(item, at + 1)
           return (row ? rowOf(row, drawing) : drawing) as JSX.Element
         })
+      // an id of a read's row:  drawn with its thing, once it has it;  by the read it came from, decided as it's drawn
+      const drawItem = (item: Item, position: () => number) => {
+        const read = untrack(more)
+        return read && typeof item === "string"
+          ? read.drawRow(item, (thing) => drawThe(thing as Item, position))
+          : drawThe(item, position)
+      }
       const paged = paging === "pages" ? drawnInPages({ items, drawItem, more, atOnce }) : undefined
       const list = paged
         ? paged.list

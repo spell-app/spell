@@ -2,6 +2,8 @@
  * Barrel for `spell/places`:  where data lives (epic `data`).
  * - A PLACE is Spell's word for a back-end:  `Place`, in `places.types`.
  * - `Places` names them, and `PlaceCache` holds ONE row per type and id.
+ * - `deviceLimits()`:  how much of what's read a page keeps, and for how long, on this device;  `HoldTimers` lets go of
+ *   what nothing used for that long (epic `data` P59).
  * - `PlaceResult` is one reader's read of one place, on `Loadable`.
  * - `PlaceReads` shares one request between readers, and aborts it when the last one leaves.
  * - `PlaceQuery` does what a place can't, up to a ceiling.
@@ -40,6 +42,7 @@ export * from "./places.types"
 export * from "./refs"
 export * from "./people"
 
+export * from "./holding"
 export * from "./PlaceCache"
 export * from "./PlaceBatch"
 export { pagesOf, pagesOfList, ReadCeiling, type Page, type PageReader, type PagesOfOptions } from "./pagesOf"
