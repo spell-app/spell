@@ -1143,6 +1143,7 @@ export class TSWriter extends JSWriter {
     "agreeing",
     "animationToRun",
     "appContext",
+    "appContextRoot",
     "attributes",
     "boundThing",
     "carriedElements",

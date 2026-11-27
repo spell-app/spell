@@ -42,6 +42,9 @@ then [ui's AGENTS.md](../../ui/AGENTS.md), "Solid authoring":  how an element is
 - What's in it, imported as `spell/element`, namespace `E`:
   - [UIComponent](UIComponent.tsx), the COMPONENT base:  one instance per element, its `render()` returns JSX
   - [DOMElement](DOMElement.ts), the DOM element base:  attributes, properties, the upgrade, shown or hidden
+  - [AppContext](AppContext.ts):  the value an app hands the elements inside a root (`<ui-root appContext>`), followed:
+    a component reading `appContext` runs again when the app hands another, and an app's store follows its own keys
+    (epic `solid-2-final` P30)
   - [ElementDefinition](ElementDefinition.ts):  a vocabulary => the DOM element's attributes, events, slots
   - [Reactive](Reactive.ts):  the decorators of an element's reactive members:
     - `@state`, `@controlled`, `@derived`
@@ -186,6 +189,7 @@ As WWOD §4, plus:
   - and, loaded only when first used, `spell/util/Dragging` and `spell/util/persist/PrefStore`:
     `MoveAndResize`'s drag and what it remembers (epic `mockup` P14)
   - and the trackers, file by file (epic `solid-2-final` P26):  `spell/util/reactive/trackers`, `Tracker`, `Derived`
+    (`AppContext` too, since P30)
     - generic, like the rest:  no lodash, no Solid of its own, nothing spell-specific
     - so each reactive member is a tracker, the same engine as a Spell program's values
   - NEVER Spell UI, or any other package:  every set's elements are written on it, Spell UI's included.

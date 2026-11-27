@@ -1,5 +1,5 @@
 import { TaskStatus } from "./constants"
-import { Observable, batch } from "./Observable"
+import { Observable } from "./Observable"
 import type { TaskList } from "./TaskList"
 
 /**
@@ -178,16 +178,14 @@ export class Task<TaskResult = any> extends Observable<TaskProps<TaskResult>> {
     const execution = {
       /** Complete this run.  `status` is required, `result` is result or error, depending on status. */
       complete: (status, result) => {
-        batch(() => {
-          // Forget it if we're not the current execution (e.g. we were cancelled)
-          if (execution !== this.execution) return
-          this.setState("execution", undefined)
-          this.setState("status", status)
-          this.setState(status === TaskStatus.SUCCESS ? "result" : "error", result)
-          this.afterFinish()
-          if (status === TaskStatus.SUCCESS) execution.resolve(this.result)
-          else execution.reject(this.error)
-        })
+        // Forget it if we're not the current execution (e.g. we were cancelled)
+        if (execution !== this.execution) return
+        this.setState("execution", undefined)
+        this.setState("status", status)
+        this.setState(status === TaskStatus.SUCCESS ? "result" : "error", result)
+        this.afterFinish()
+        if (status === TaskStatus.SUCCESS) execution.resolve(this.result)
+        else execution.reject(this.error)
       }
     } as TaskExecution<TaskResult>
 
@@ -229,15 +227,13 @@ export class Task<TaskResult = any> extends Observable<TaskProps<TaskResult>> {
    * stop any side effects that have already been enacted by the task!
    */
   cancel(result?: any, status = TaskStatus.SUCCESS) {
-    batch(() => {
-      const { execution } = this
-      if (execution) {
-        this.setState("wasCancelled", true)
-        // Cancel the task before attempting to cancel the executor
-        execution.complete(status, result)
-        if (execution.cancel) execution.cancel()
-      }
-    })
+    const { execution } = this
+    if (execution) {
+      this.setState("wasCancelled", true)
+      // Cancel the task before attempting to cancel the executor
+      execution.complete(status, result)
+      if (execution.cancel) execution.cancel()
+    }
   }
 
   /** Reset the task so it can be started again. */
@@ -251,10 +247,8 @@ export class Task<TaskResult = any> extends Observable<TaskProps<TaskResult>> {
    * Does default `cancel()` behavior, call `cancel()` manually to do something else.
    */
   restart(inputValue: any) {
-    batch(() => {
-      this.cancel()
-      this.resetState()
-    })
+    this.cancel()
+    this.resetState()
     void this.start(inputValue)
   }
 

@@ -689,11 +689,12 @@ The surfaces:  what people and agents USE, not code (sweep 2, Owen, 2026-10-26:
 ### A page's store the elements follow
 
 - **It is:**  `PageStore` (`epic/src/review/PageStore.ts`;  epic `coherence` P22):  plain code holding what a
-  page's form or client knows, its `version` and `subscribe()`, `changed()` telling every element that follows it;
+  page's form or client knows, its `version` (a tracker, since epic `solid-2-final` P30) and `subscribe()`, `changed()`
+  telling every element that follows it;
   one per page and class (`onePerPage()`, a test's own handed over with `adopt()`)
   - on it:  `ReviewClient`, `AgentsClient`, `SendCountdown`, `AnswerForm`, `ChoicesForm`, `RunForm`
-  - an element follows one with two lines:  `@E.state accessor version`, then
-    `store.subscribe(() => (this.version = store.version))`
+  - an element follows one with a getter that reads its `version`:  `get version() { return this.form?.version ?? 0 }`;
+    `subscribe()` is for plain code that acts on each change (a save, a mark)
 - **Use it when:**  a page's elements follow one object's changes:  a form, a client of the page server.
 - **Flag:**  `listeners = new Set<\(\) => void>\(\)|static adopt\(`
 - **Score:**  `listeners = new Set<\(\) => void>\(\)|static adopt\(` · in `epic/src/`

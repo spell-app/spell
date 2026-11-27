@@ -6,7 +6,7 @@ import { ServerLink } from "./ServerLink"
  * ### `AgentsClient`
  * An epic page's RUNNING AGENTS, as the page sees them (epic `skillz` P3):  the epic's list.
  * - read from and written to the page server's agents routes (`src/tools/agentRoutes.ts`)
- * - one client per page (`forPage()`), a `PageStore` the panel follows (`subscribe()`)
+ * - one client per page (`forPage()`), a `PageStore` the panel follows (its `version`, a tracker)
  * - `<epic-page>` draws them from it in its header (`<epic-agents>`):  `2 🤖`, a button, and its popover of rows
  *
  * - LISTED only when the page is an epic page served with a token, and the list answers (`listed`):
@@ -21,8 +21,8 @@ import { ServerLink } from "./ServerLink"
  * - Node-safe at import, and without `watch()`:  no `window` / `document` touched;
  *   `fetch` comes in through `ServerLinkOptions`, so tests stub it
  * - Position in the import graph:  its peers (types, `ServerLink`, `PageStore`) only.
- *   NEVER imports Solid, Spell UI or the `spell-epic` barrel:  the panel bridges its changes (`subscribe()`)
- *   into its own signal.
+ *   NEVER imports Solid, Spell UI or the `spell-epic` barrel:  the panel follows its `version`
+ *   (a tracker, `PageStore`).
  ****************/
 export class AgentsClient extends PageStore {
   /** The running agents as last read or written, oldest first. */

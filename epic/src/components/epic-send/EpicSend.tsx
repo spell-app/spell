@@ -46,8 +46,10 @@ export class EpicSend extends E.UIComponent<typeof epicSendVocabulary> {
   /** The page's form;  none in a server render. */
   readonly form = isServer ? undefined : AnswerForm.forPage()
 
-  /** The form's `version`, as last heard:  every getter below reads it, so the bar redraws on each change. */
-  @E.state accessor version = 0
+  /** The form's `version`, a tracker read:  every getter below reads it, so the bar redraws on each change. */
+  get version(): number {
+    return this.form?.version ?? 0
+  }
 
   /** Where the answer stands, for Send's fill. */
   get fill(): SendFill {
@@ -111,14 +113,8 @@ export class EpicSend extends E.UIComponent<typeof epicSendVocabulary> {
   protected followForm() {
     const form = this.form
     if (!form) return undefined
-    this.version = form.version
     void form.load()
-    const unwatch = form.watch(window)
-    const unsubscribe = form.subscribe(() => (this.version = form.version))
-    return () => {
-      unsubscribe()
-      unwatch()
-    }
+    return form.watch(window)
   }
 
   render(): JSX.Element {

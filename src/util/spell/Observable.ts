@@ -211,15 +211,6 @@ export class Observable<
   }
 }
 
-/**
- * Run `fn` and return what it returns.
- * - DEPRECATED:  `easy-state` needed it to re-render once for many writes.  Trackers don't:  Solid re-runs a reader on
- *   its own schedule, so ten writes re-run a reader once anyway.
- */
-export function batch<T>(fn: () => T): T {
-  return fn()
-}
-
 /** Is `value` of declared type `type` -- by spell's name for it, or a class it's an instance of (by name)? */
 function isOfType(value: unknown, type: string): boolean {
   if (spellTypeOf(value) === type) return true

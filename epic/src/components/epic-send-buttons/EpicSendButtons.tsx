@@ -72,8 +72,10 @@ export class EpicSendButtons extends E.UIComponent<typeof epicSendButtonsVocabul
   /** The page's countdown;  none in a server render. */
   readonly pageCountdown = isServer ? undefined : SendCountdown.forPage()
 
-  /** The countdown's `version`, as last heard:  the getters below read it, so the group redraws on each change. */
-  @E.state accessor version = 0
+  /** The countdown's `version`, a tracker read:  the getters below read it, so the group redraws on each change. */
+  get version(): number {
+    return this.pageCountdown?.version ?? 0
+  }
 
   /** Auto Send is on, and this Send counts down (`countdown`). */
   @E.cssState("countdown")
@@ -175,14 +177,9 @@ export class EpicSendButtons extends E.UIComponent<typeof epicSendButtonsVocabul
   protected followCountdown() {
     const countdown = this.pageCountdown
     if (!countdown || this.isManual) return undefined
-    const unsubscribe = countdown.subscribe(() => (this.version = countdown.version))
     const unfire = countdown.onFire(() => this.askToSend(true))
     countdown.setPending(this.isUnsent)
-    this.version = countdown.version
-    return () => {
-      unsubscribe()
-      unfire()
-    }
+    return unfire
   }
 
   /** `state` changed:  the countdown starts while something waits, and stops once nothing does. */

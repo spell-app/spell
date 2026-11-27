@@ -1445,8 +1445,16 @@ export class EpicPage extends E.UIComponent<EpicPageVocabulary> {
   /** The page's countdown:  the gear chooses its Auto Send;  none in a server render. */
   readonly countdown = isServer ? undefined : SendCountdown.forPage()
 
-  /** Auto Send as chosen, a copy of the countdown's (`followCountdown()`):  the gear's row and ticks read it. */
-  @E.state accessor autoSend: AutoSend = this.countdown?.choice ?? "2m"
+  /**
+   * Auto Send as chosen, the countdown's (another page, or this page's gear):  the gear's row and ticks read it.
+   * - Follows the countdown's `version`, a tracker;  DERIVED, so a tick of the countdown that leaves the choice as it
+   *   was redraws nothing
+   */
+  @E.derived
+  get autoSend(): AutoSend {
+    void this.countdown?.version
+    return this.countdown?.choice ?? "2m"
+  }
 
   /** The gear's sub-menu open:  `autoSend`, `theme`, or none. */
   @E.state accessor subMenu: GearSub | undefined = undefined
@@ -1462,15 +1470,6 @@ export class EpicPage extends E.UIComponent<EpicPageVocabulary> {
     void this.themeMenuReady
     const theme = this.themeMenu?.component?.chosenTheme ?? (isServer ? undefined : UI.themes?.current)
     return theme ? UIT.ThemeNames.titleOf(theme) : ""
-  }
-
-  /** While connected:  follow the countdown's choice (another page, or this page's gear);  returns the undo. */
-  @E.whileConnected
-  protected followCountdown() {
-    const countdown = this.countdown
-    if (!countdown) return undefined
-    this.autoSend = countdown.choice
-    return countdown.subscribe(() => (this.autoSend = countdown.choice))
   }
 
   /** The theme sub-menu drawn:  keep it, and hear when its component is ready. */

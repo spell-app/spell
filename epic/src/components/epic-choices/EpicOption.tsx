@@ -89,7 +89,7 @@ export class EpicOption extends E.UIComponent<typeof epicOptionVocabulary> {
   } satisfies Partial<E.ElementSetup>
 
   /** The page's review inbox (`ReviewClient.forPage()`), once connected;  never on the server. */
-  private review: ReviewClient | undefined
+  @E.state private accessor review: ReviewClient | undefined = undefined
 
   /** It sits in an Original Discussion:  history, never a pill.  Read once connected. */
   private inOriginal = false
@@ -256,8 +256,10 @@ export class EpicOption extends E.UIComponent<typeof epicOptionVocabulary> {
   // ## The Choose pill
   ////////////////
 
-  /** The page's review inbox's `version` as last seen:  bumped on every change, so `pill` follows the inbox. */
-  @E.state accessor inboxVersion = 0
+  /** The page's review inbox's `version`, a tracker read:  bumped on every change, so `pill` follows the inbox. */
+  get inboxVersion(): number {
+    return this.review?.version ?? 0
+  }
 
   /**
    * Its Choose pill, while the page is reviewed and the option takes one (see the banner);  else `undefined`.
@@ -769,15 +771,14 @@ export class EpicOption extends E.UIComponent<typeof epicOptionVocabulary> {
   /**
    * While connected, follow the page's review inbox;  returns the undo.
    * - the client made (or found), the item's id read
-   * - `inboxVersion` bumped on each of its changes
+   * - `inboxVersion` follows its changes, a tracker read
    */
   @E.whileConnected
   protected followReview(): () => void {
     const client = ReviewClient.forPage()
     this.review = client
     this.inOriginal = !!this.domElement.closest(ORIGINAL_TAG)
-    this.inboxVersion = client.version
-    return client.subscribe(() => (this.inboxVersion = client.version))
+    return () => undefined
   }
 }
 
