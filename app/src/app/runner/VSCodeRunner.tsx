@@ -11,6 +11,7 @@ import { loadRuntime, type LoadedRuntime } from "./loadRuntime"
 
 import { RunnerPane, type RunnerTab, runnerSplit, DEFAULT_SPLIT } from "./RunnerPane"
 import { RunnerConsole } from "./RunnerConsole"
+import { ViewerSiteHost } from "./ViewerSiteHost"
 import { wordsIn, wordsOfLanguages } from "./words"
 import { showTestResults, testReportsOf } from "./testResults"
 
@@ -31,6 +32,10 @@ import "./VSCodeRunner.css"
  *   - Each run keeps the program's things, e.g. the game in progress:  only Restart starts afresh (see `run()`).
  * - A project it imports, e.g. `@spell/library/people`, it asks the extension for (`loadImport`), each run;
  *   so is each code file it calls (`call native`, `loadNative`), as javascript.
+ * - A site wears its theme, `with theme "mockup"`, as in the editor's Run:  its host is a `ViewerSiteHost`,
+ *   which keeps the site's address to itself, one per run that starts afresh.
+ *   - A theme of the project's own, `shop.theme.json5` beside its Spell, it asks the extension for
+ *     (`loadThemeFile`):  the panel has no page server to fetch it from.
  * - Its Thing Explorer shows things' members in spell's words, from the words each `run` message brings:
  *   the project's `<Project>.en.js` (`SP.SpellWords`).
  *   - Their `messages` are what the core says as the program runs, e.g. its tests' lines, in its language.
@@ -73,7 +78,7 @@ export function VSCodeRunner(props: VSCodeRunnerProps) {
   let testCopy: Promise<LoadedRuntime> | undefined
   // who's waiting for which details -- see `loadDetails()`
   const detailsWaiting = new Map<string, Array<(details: LSP.ScopeDetails | null) => void>>()
-  // who's waiting for which imported project's or code file's javascript, by what was asked -- see `askFor()`
+  // who's waiting for which imported project's or code file's javascript, or theme file's text -- see `askFor()`
   const waitingFor = new Map<string, Array<Waiting>>()
   // what the last `run` message sent, if it came before the runtime -- run once that's loaded
   let toRun: PendingRun | undefined
@@ -82,6 +87,8 @@ export function VSCodeRunner(props: VSCodeRunnerProps) {
   // (a runtime shared with another runner, as in tests, may still hold that one's things).
   // Every other run keeps the program's things.
   let startAfresh = true
+  // the running site's host:  a new one each run that starts afresh, so a kept run stays on the page it showed
+  let siteHost: ViewerSiteHost | undefined
 
   // NOTE: the app's pane is ALWAYS first, just hidden without an app -- so its mount point is never redrawn.
   const appRoot = (<div class="App" />) as HTMLDivElement
@@ -186,7 +193,8 @@ export function VSCodeRunner(props: VSCodeRunnerProps) {
       const waiting = detailsWaiting.get(data.path)
       detailsWaiting.delete(data.path)
       waiting?.forEach((resolve) => resolve(data.details))
-    } else if (data?.type === "imported") answered(`loadImport ${data.projectId}`, data.projectId, data)
+    } else if (data?.type === "themeFile") themeFileAnswered(data)
+    else if (data?.type === "imported") answered(`loadImport ${data.projectId}`, data.projectId, data)
     else if (data?.type === "native") {
       answered(`loadNative ${data.module}`, data.module, { compiled: data.javascript, error: data.error })
     }
@@ -203,7 +211,8 @@ export function VSCodeRunner(props: VSCodeRunnerProps) {
     const keepThings = !startAfresh
     startAfresh = false
     lastRun = pending
-    const options = { appRoot, coreUrl: copy.coreUrl, keepThings, loadImport, loadNative, messages }
+    if (!keepThings) siteHost = new ViewerSiteHost(loadThemeFile)
+    const options = { appRoot, coreUrl: copy.coreUrl, keepThings, loadImport, loadNative, messages, siteHost }
     void copy.runtime.runApp(compiled, options).then((problem) => {
       setError(problem)
       const startedApp = copy.runtime.appIsMounted()
@@ -304,11 +313,36 @@ export function VSCodeRunner(props: VSCodeRunnerProps) {
     return askFor(`loadNative ${module}`, { type: "loadNative", module })
   }
 
-  /** Ask the extension for some javascript, with `message`:  once for everyone waiting on `key`. */
-  function askFor(key: string, message: FromRunnerMessage): Promise<string> {
-    return new Promise((resolve, reject) => {
+  /**
+   * The text of the project's theme file `fileName`, `shop.theme.json5` beside its Spell, for a site wearing it:
+   * from the extension, which reads it (`SiteThemes.tokens()`'s `readFile`).
+   * - `undefined`:  the project has none, so the site's theme is one of Spell UI's.
+   * - Asked for afresh each run that wears it, so an edit to it shows on the next;  once, however many wait.
+   * - Rejects with why, if the extension couldn't read it.
+   */
+  function loadThemeFile(fileName: string): Promise<string | undefined> {
+    return askFor<string | undefined>(`loadThemeFile ${fileName}`, { type: "loadThemeFile", fileName })
+  }
+
+  /** The extension answered our `loadThemeFile`:  the file's text, nothing when there's none, else why it couldn't. */
+  function themeFileAnswered({ fileName, text, error }: { fileName: string; text?: string; error?: string }) {
+    const key = `loadThemeFile ${fileName}`
+    const waiting = waitingFor.get(key)
+    waitingFor.delete(key)
+    waiting?.forEach(({ resolve, reject }) => (error !== undefined ? reject(new Error(error)) : resolve(text)))
+  }
+
+  /**
+   * Ask the extension for some javascript or a file's text, with `message`:  once for everyone waiting on `key`.
+   * - `Answer`:  `string | undefined` for a file that may not be there;  only `themeFileAnswered()` resolves that.
+   */
+  function askFor<Answer extends string | undefined = string>(
+    key: string,
+    message: FromRunnerMessage
+  ): Promise<Answer> {
+    return new Promise<Answer>((resolve, reject) => {
       const waiting = waitingFor.get(key) ?? []
-      waiting.push({ resolve, reject })
+      waiting.push({ resolve: resolve as Waiting["resolve"], reject })
       waitingFor.set(key, waiting)
       if (waiting.length === 1) post(message)
     })
@@ -350,8 +384,8 @@ type PendingRun = {
   runTests: boolean
 }
 
-/** A run waiting for an imported project's or a code file's javascript -- see `askFor()`. */
-type Waiting = { resolve: (compiled: string) => void; reject: (error: Error) => void }
+/** A run waiting for an imported project's or a code file's javascript, or a theme file's text -- see `askFor()`. */
+type Waiting = { resolve: (text: string | undefined) => void; reject: (error: Error) => void }
 
 /** Props for `<VSCodeRunner>`. */
 export type VSCodeRunnerProps = {

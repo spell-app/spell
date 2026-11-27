@@ -578,6 +578,10 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - for the history, a `while` handler's put-back, a program running elsewhere (`core.remote`), and a place
   - every list change:  `noteItems()`, from `List.writeItems()`
     - for the history, and a place
+  - every change IN PLACE to nested JSON a thing holds (`rows[3].done = true`):  `noteNestedSetting()`, which
+    `spell/util`'s proxies call (`onNestedWrite()`, epic `solid-2-final` P28)
+    - for the history (each key's value before, put back through the proxy), a canceling action, a program running
+      elsewhere and a place (the prop, whole), and `when it changes`
 - `App` shows the history to people:
   - `undo()`, `redo()`
   - `canUndo`, `canRedo`:  live
