@@ -262,6 +262,12 @@ export const PARSER_MESSAGES = {
   /** A parameter in a page's address that the page has no property for:  `/films/:film` on a page with no film. */
   "site-param-not-on-page":
     'The {page} has nothing called {param} for ":{param}" to fill:  say what it is on the page, e.g. - it has a {param}',
+  /** A page's address keeps a part Spell UI's theme menu reads from every address (epic `data-explorer` P4). */
+  /** A page's address keeps a part in its `?...` the page has nothing for (epic `data-explorer` P4). */
+  "site-query-not-on-page":
+    'The {page} has nothing called {param} to keep in its address\'s "?...":  say what it is on the page, e.g. - its "{param}" is text',
+  "site-query-reserved":
+    'An address can\'t keep "{param}" in its "?...":  Spell\'s theme menu reads "?{param}=" from every address.  Name it another way',
   /** Two pages of a site at one address. */
   /** A page's own view or thing, whose name is another page of the project (epic `notebook` P10). */
   "page-part-names-a-page": '"{name}" is the name of the {page}, a page of this project:  call it something else',

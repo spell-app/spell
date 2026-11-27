@@ -975,8 +975,19 @@ galaxy guide is a site at "owen@spell/galaxy"
   `section`, as any form control is, put the tab picked in `/settings/billing`.  The page isn't drawn again (its other
   tabs, scroll and typing stay), and Back and Forward pick the tab again.  A parameter naming a thing (`:film`) is
   left to `go to`.
+- What a page keeps in its address's `?...` part is named at the end, as the web writes it (URI Template's
+  `{?...}`):  `it has a recipes page at "/recipes/:course?{?order,searches}"`.
+  - Each is the page's own property:  a sort (`its "order" is a sort:  title`), a search (`its "searches" is a
+    search`), or text.
+  - A sort is its words with dashes, a `-` before it newest first:  `/recipes/desserts?order=-created-at`.  A search
+    is a part for each property searched:  `?order=-created-at&title=cake&cook=nana`.
+  - Followed as a text parameter is:  each at its starting value is left out, and the page isn't drawn again.  A
+    sort clicked is a step in the history;  a search typed replaces the address, so Back doesn't step back letter by
+    letter.  A copied address opens the page sorted and searched.
+  - `theme` and `scheme` are Spell UI's theme menu's, read from every address:  a page can't keep them.
 - Every site lists a not found page and an error page.
-- A `:name` the page has no property for, or two pages at one address, is refused at its line.
+- A `:name` the page has no property for, or two pages at one address, is refused at its line;  so is a `{?name}`
+  the page has no property for, or one named `theme` or `scheme`.
 - A site wears a theme, named on its line:  `galaxy guide is a site with theme "mockup"`.
   - The project's own, a `mockup.theme.json5` beside the site's Spell, else one of Spell UI's
     ([Spell UI's themes page](https://github.com/spell-app/spell/blob/main/ui/README-themes.md#6-a-projects-own-theme)).

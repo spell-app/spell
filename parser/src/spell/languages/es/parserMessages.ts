@@ -187,6 +187,10 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
     'Un enlace va fuera del sitio, a una dirección completa como "https://example.com";  "{address}" es del propio sitio:  lista su página, - tiene una página de ayuda en "{address}"',
   "site-param-not-on-page":
     'La {page} no tiene nada llamado {param} que ":{param}" pueda llenar:  di qué es en la página, p. ej. - tiene un {param}',
+  "site-query-not-on-page":
+    'La {page} no tiene nada llamado {param} que guardar en el "?..." de su dirección:  di qué es en la página, p. ej. - su "{param}" es texto',
+  "site-query-reserved":
+    'Una dirección no puede guardar "{param}" en su "?...":  el menú de temas de Spell lee "?{param}=" de cada dirección.  Llámalo de otra forma',
   "page-part-names-a-page": '"{name}" es el nombre de {page}, una página de este proyecto:  ponle otro nombre',
   "site-address-taken": 'La {page} ya está en "{address}":  cada página necesita su propia dirección',
   "site-card-place-not-whole":
