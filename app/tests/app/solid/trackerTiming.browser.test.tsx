@@ -202,8 +202,8 @@ const BOARD = `a "board" is a view
 set board to a new board
 `
 
-describe("a person's action that waits:  held", () => {
-  test("a click's three-step deal:  the change before its first wait, then all of it;  nothing between", async () => {
+describe("a person's action that waits:  held, but each pause shows what it changed so far", () => {
+  test("a click's three-step deal:  the change before its first wait, then each pause's, card by card (J100)", async () => {
     await uiReady
     registerTestComponentPack()
     core.resetRuntime()
@@ -219,10 +219,10 @@ describe("a person's action that waits:  held", () => {
     ;(element.querySelector("ui-button") as HTMLElement).click()
     // in its second pause, if the machine keeps up
     await new Promise((resolve) => setTimeout(resolve, 300))
-    // its second step is written, and read, but held from the screen
+    // its second step is written, and its pause let the screen catch up
     expect(board.second).toBe(1)
-    expect(shown()).toBe("100")
+    expect(shown()).toBe("110")
     await vi.waitFor(() => expect(shown()).toBe("111"))
-    expect([...seen].filter((text) => /^\d{3}$/.test(text))).toEqual(["100", "111"])
+    expect([...seen].filter((text) => /^\d{3}$/.test(text))).toEqual(["100", "110", "111"])
   })
 })

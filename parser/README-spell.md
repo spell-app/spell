@@ -337,7 +337,9 @@ Its first line is how you call it, with each blank's type in brackets:
 - An action that waits runs as steps, a generator, each wait a `yield`:
   `moveToPile(pile) { return core.steps(this, function* moveToPile() { ... }) }`.
   - What it changes before its first wait shows at once;
-    the rest reaches the screen together when it ends, so a deal never shows half dealt.
+    the rest reaches the screen together when it ends, so a board never shows half loaded.
+  - Except at a `pause`:  the screen catches up there, so a deal that pauses between cards shows each card as it's
+    dealt.
   - Outside an action (the program's top level, a waiting value, a test) a wait is `await`.
 
 - An action's last line is its value, when that line is a value, as in Ruby and Rust:

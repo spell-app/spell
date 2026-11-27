@@ -998,7 +998,7 @@ card.turnOver()
     await waitFor(() => discards().children.length === 2)
   })
 
-  test("`Solitaire` deals whole:  every frame shows the columns empty, or the card dealt before the deal's first wait, or fully dealt (epic `solid-2-final` P27)", async () => {
+  test("`Solitaire` deals card by card:  its pauses let the screen catch up, so the frames climb through the deal (epic `solid-2-final` J100)", async () => {
     const host = await mount(await solitaireSource())
     const dealt = () =>
       [...host.querySelectorAll("test-project-column")].reduce((count, column) => count + column.children.length, 0)
@@ -1012,9 +1012,10 @@ card.turnOver()
     requestAnimationFrame(watch)
     await waitFor(() => dealtAndPlayed(host), 10_000)
     watching = false
-    // the deal's first card is dealt before its first wait (its cards are in the stock already, so there's nothing to
-    // gather):  that shows at once, as what an action changes before its first wait does;  the rest lands whole
-    expect([...frames].filter((count) => count !== 0 && count !== 1 && count !== 28)).toEqual([])
+    // each pause inside the deal shows what it dealt so far:  many frames between the empty board and the dealt one,
+    // not 0, 1, then 28 at once as when the whole deal was held (P27)
+    const between = [...frames].filter((count) => count > 1 && count < 28)
+    expect(between.length).toBeGreaterThan(10)
     expect(frames.has(28)).toBe(true)
   })
 

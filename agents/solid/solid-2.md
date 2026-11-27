@@ -157,6 +157,8 @@ count() // 1
   - Asking the person something (a dialog, `show "you won"`) ends the Solid action first (`showNow()`), and the next
     starts when the answer comes:  a dialog is never held behind the action that waits for it, and an action
     waiting for good holds nothing open.  A program started afresh lets every held action go (`Steps.releaseAll()`).
+  - A `pause` does the same (`core.pauseFor()`, epic `solid-2-final` J100):  the screen shows what the action
+    changed before it, so Solitaire's deal shows card by card.  Only a wait for data (a place, a fetch) stays held.
   - Solid's dev build warns `SILENT_HOLD` of an action that held the screen 200 ms with nothing showing it:  each held
     action sets a guess, `actionRunning()` (`createOptimistic`), true until it ends, which a page can show as busy.
   - The program reads its own writes at once all the way:  each value's record, not Solid, is the truth.

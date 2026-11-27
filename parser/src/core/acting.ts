@@ -177,7 +177,7 @@ export const actingMethods = defineCoreModule({
    * - Starts at once, as an `async` function does, and is a promise to whatever waits for it.
    * - Each `yield` is a wait:  a promise's answer, or other steps run as part of these.
    * - A person's action that is steps is held (`ActionQueue`):  the screen shows what it changes from its first wait on
-   *   together, when it ends.
+   *   together, when it ends;  each pause (`core.pauseFor()`) shows what it changed so far.
    * - See `Steps`, in `spell/util`.
    */
   steps<S, T>(self: S, run: StepsRun<S, T>): Steps<T> {
@@ -246,7 +246,7 @@ export const actingMethods = defineCoreModule({
     const unrecorded = history ? () => history.run({ cantBeUndone: "keeps history" }, run) : run
     const step = actingMethods.meanwhile(() => {
       const ran = unrecorded()
-      // steps:  the opening deal lands whole too, as an action does (`ActionQueue`)
+      // steps:  the opening deal is held too, as an action is (`ActionQueue`):  its pauses show it card by card
       // not while a recompiled program loads:  its pauses never end, and a held run would keep the page's changes
       const holds = Steps.isSteps(ran) && !ran.isDone && !isStepping() && !core.isCarryingOver
       return holds ? Steps.held(ran) : ran
