@@ -182,3 +182,47 @@ describe("a <row> around a list table's cells", () => {
     expect(container.querySelector("ui-row > ui-row")).toBeNull()
   })
 })
+
+describe("a list table whose cells an inner loop makes, its columns known only as the page runs", () => {
+  /** A table of films whose columns are `fields`, its head a loop of its own, as `PageTwin` writes it. */
+  class Columns extends Thing {
+    work = new Answers()
+    fields = ["title", "year"]
+
+    get films(): Film[] {
+      return core.waitedValue(this, "films", async () => (await this.work.next()) as Film[])
+    }
+
+    override draw(): Drawing {
+      const cellsOf = (film: Film) =>
+        core.drawEach(
+          this.fields,
+          (field) => h("ui-cell", { "data-column": "" }, String(film[field as keyof Film])) as never
+        ) as unknown as Drawing
+      return core.drawRead(() => this.films, cellsOf as never, {
+        waitingSay: () => "skeleton",
+        paging: () => "pages",
+        pageSize: () => 3,
+        items: () =>
+          h(
+            "ui-table",
+            h("ui-row", { "data-header-row": true }, () =>
+              core.drawEach(this.fields, (field) => h("ui-cell", { "data-key": String(field) }, String(field)) as never)
+            ),
+            h("ui-row")
+          )
+      })
+    }
+  }
+
+  test("its head drawn at once, a head for each column;  waiting rows a cell each;  then the rows", async () => {
+    const columns = new Columns()
+    draw(columns)
+    expect(head()).toEqual(["title", "year"])
+    expect(rows()).toHaveLength(3)
+    expect(rows()[0]!.querySelectorAll("ui-cell")).toHaveLength(2)
+    await columns.work.answer(FILMS)
+    expect(head()).toEqual(["title", "year"])
+    expect(rows().map((row) => row.textContent)).toEqual(["Alien1979", "Brazil1985"])
+  })
+})

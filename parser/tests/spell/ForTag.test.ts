@@ -158,6 +158,57 @@ describe("<for>", () => {
     expect(items).toContain('h("ui-cell", { width: "14em", "data-key": "Year" }, "Year")')
   })
 
+  test("cells an inner <for> makes:  their heads made by a loop of their own in the head, over the same list", () => {
+    const contents = [
+      'a "film" is a thing:',
+      '\tits "title" is text',
+      'a "shelf" is a view:',
+      '\tits "films" is a list of films',
+      '\tits "fields" is a list of text',
+      "\tto draw it:",
+      "\t\t<segment>",
+      '\t\t\t<for film in its films as="table" sortable>',
+      '\t\t\t\t<cell "Title">{its title}</cell>',
+      "\t\t\t\t<for field in the shelf's fields>",
+      '\t\t\t\t\t<cell "" sort={field} align="right" class="x">{field}</cell>',
+      "\t\t\t\t</for>",
+      "\t\t\t</for>",
+      "\t\t</segment>"
+    ].join("\n")
+    const [file] = parseSpellProject([{ path: "/Shelf.spell", contents }]).files
+    expect(file!.errors).toEqual([])
+    const [each, items] = file!.compiled!.split("items:")
+    expect(each).toContain("core.drawRead(() => this.fields, (field) =>")
+    expect(items).toContain('h("ui-cell", { "data-key": "Title" }, "Title")')
+    // the head's own loop, each head's sort worked out for its field;  `class` isn't one a head takes
+    expect(items).toContain(
+      'core.drawEach(this.fields, (field) => h("ui-cell", { sort: () => field, align: "right", "data-key": "" }))'
+    )
+  })
+
+  test("a head reading a page's value that waits draws it as a drawing does:  never `await` in its rider", () => {
+    const contents = [
+      'a "film" is a thing:',
+      '\tits "title" is text',
+      'a "shelf" is a view:',
+      '\tits "films" is a list of films',
+      '\tits "total" is:',
+      "\t\tpause for 1 sec",
+      "\t\treturn 3",
+      "\tto draw it:",
+      "\t\t<segment>",
+      '\t\t\t<for film in its films as="table">',
+      '\t\t\t\t<cell "Title"><text slot="head">{the total} films</text>{its title}</cell>',
+      "\t\t\t</for>",
+      "\t\t</segment>"
+    ].join("\n")
+    const [file] = parseSpellProject([{ path: "/Shelf.spell", contents }]).files
+    expect(file!.errors).toEqual([])
+    const items = file!.compiled!.split("items:")[1]!
+    expect(items).not.toContain("await")
+    expect(items).toContain("this.total")
+  })
+
   test("for stars from 1 to 240", () => {
     const { code, errors } = compiled(`\t\t<for stars from 1 to 240>\n\t\t\t<text>{star}</text>\n\t\t</for>`)
     expect(errors).toEqual([])

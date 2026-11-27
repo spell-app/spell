@@ -2498,7 +2498,9 @@ function waitingTable(riders: ReadRiders): Drawing | undefined {
   const { head, row } = tablePartsOf(table)
   if (!head || !row) return undefined
   row.remove()
-  const spans = [...head.children].map((cell) => Math.max(1, Math.floor(Number(cell.getAttribute("span"))) || 1))
+  // its heads as drawn:  an inner loop's are made as the page runs, and may not be there yet (one column, then)
+  const heads = [...head.children].map((cell) => Math.max(1, Math.floor(Number(cell.getAttribute("span"))) || 1))
+  const spans = heads.length ? heads : [1]
   if (riders.waiting) {
     const own = riders.waiting()
     if (own === null || own === undefined || (Array.isArray(own) && !own.length)) return table as unknown as Drawing

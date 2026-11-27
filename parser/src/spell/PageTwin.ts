@@ -571,7 +571,14 @@ export class PageTwin {
       headings.push(heading)
       return cell
     }
-    const lines = block.tokens.map((item) => {
+    const lines = block.tokens.map((item, at) => {
+      // an inner `<for>` making cells, its columns known only as the page runs:  its heads made by a loop of its own
+      const loop = this.innerLoopAt(block.tokens, at)
+      if (loop) {
+        headings.push(loop.head)
+        return item
+      }
+      if (item instanceof P.BlockToken && this.innerLoopAt(block.tokens, at - 1)) return this.innerBody(item)
       if (!(item instanceof P.LineToken)) return item
       const tokens = item.tokens.map((token) =>
         token instanceof P.JSXFragmentToken && token.isImplicit
@@ -591,8 +598,8 @@ export class PageTwin {
   /**
    * `cell`'s heading in its table's head, and the cell as each row draws it.
    * - The heading:  what the cell puts in its column's head (`slot="head"`, the language's word for Spell UI's
-   *   `<ui-cell>`'s `head` slot), else its name;  with every attribute of the cell written as plain words but its
-   *   name, `id` and a `slot`, so it's aligned and sorts as its column does;  `data-key`, its column's name, what a
+   *   `<ui-cell>`'s `head` slot), else its name;  with the cell's attributes a head takes (`HEADING_TAKES`), written
+   *   as plain words, so it's aligned, sized and sorts as its column does;  `data-key`, its column's name, what a
    *   header click sorts by.
    * - What it puts in the head belongs to the list, not a row:  drawn once, in the head, never in a row;  the
    *   attribute that put it there is left out, so it's the heading cell's own content.
@@ -611,10 +618,7 @@ export class PageTwin {
     const at = cell.start
     const said = (cell.attributes ?? []).filter(
       (attribute) =>
-        !HEADING_LEAVES_OUT.has(attribute.name) &&
-        !/^on[A-Z-]/.test(attribute.name) &&
-        !(heads.length && attribute.name === SORT) &&
-        !(attribute.value instanceof P.JSXExpressionToken)
+        this.isHeadingAttribute(attribute, heads.length > 0) && !(attribute.value instanceof P.JSXExpressionToken)
     )
     const key = `"${name.replace(/[[\]]/g, "$&$&").replace(/"/g, "”")}"`
     const attributes = [...said, PageTwin.attributeAt(at, COLUMN_KEY, key)]
@@ -630,6 +634,106 @@ export class PageTwin {
     if (!heads.length) return { heading, cell }
     const rest = children.filter((child) => !inHead(child)) as P.JSXElementToken[]
     return { heading, cell: new P.JSXElementToken({ ...cell.record, children: rest }) }
+  }
+
+  /**
+   * Is `attribute`, on a list table's cell, one its heading takes:  one of `HEADING_TAKES`, in English or as the
+   * file's language writes it on a cell (`ComponentPacks.attributeNameFor()`)?
+   * - A head holding a control (`holdsControl`) never takes `sort`.
+   */
+  private isHeadingAttribute(attribute: P.JSXAttributeToken, holdsControl: boolean): boolean {
+    const { lang } = this.language
+    const english = HEADING_TAKES.find(
+      (name) => name === attribute.name || SP.ComponentPacks.attributeNameFor(CELL_TAG, name, lang) === attribute.name
+    )
+    return !!english && !(holdsControl && english === SORT)
+  }
+
+  /**
+   * The inner `<for>` whose tag line is `items[at]`, making cells in a list table's body, its body the item after it:
+   * its heads, as a loop of their own in the table's head (`<for field in the fields><cell ...>Name</cell></for>`).
+   * - Its loop runs where the head is drawn, over the same list:  so a list the page holds, never the row's item.
+   * - Each head as `headingOf()` makes it, written out:  `SpellJSX` reads a `<for>` in markup again from its text.
+   *   Its attributes worked out for each of its items stay (`sort={its name}`):  the loop's item is there.
+   */
+  private innerLoopAt(items: readonly P.Token[], at: number): { head: P.JSXElementToken } | undefined {
+    const line = items[at]
+    const body = items[at + 1]
+    const tag = line instanceof P.LineToken ? line.tokens[0] : undefined
+    if (!(tag instanceof SP.PageTagToken) || tag.tag.kind !== "for each" || !(body instanceof P.BlockToken))
+      return undefined
+    const cells = body.tokens.flatMap((item) =>
+      item instanceof P.LineToken
+        ? item.tokens.flatMap((token) =>
+            token instanceof P.JSXFragmentToken && token.isImplicit ? (token.children ?? []) : [token]
+          )
+        : []
+    )
+    const heads = cells.filter(
+      (token): token is P.JSXElementToken =>
+        token instanceof P.JSXElementToken && this.isTagWord(token, this.words.forTag.cell)
+    )
+    if (!heads.length) return undefined
+    const ch = tag.ch ?? 0
+    const text = [
+      `<${tag.tag.word} ${tag.tag.phrase?.text ?? ""}>`,
+      ...heads.map((cell) => "\t".repeat(ch + 1) + this.headingText(cell)),
+      `${"\t".repeat(ch)}</${tag.tag.word}>`
+    ].join("\n")
+    const head = new P.JSXElementToken({
+      tagName: tag.tag.word,
+      start: tag.start,
+      line: tag.line,
+      ch,
+      raw: text,
+      children: [
+        new P.JSXEndTagToken({ raw: `</${tag.tag.word}>`, tagName: tag.tag.word, start: tag.start })
+      ] as unknown as P.JSXElementToken[],
+      synthetic: true
+    } as P.JSXElementTokenProps)
+    return { head }
+  }
+
+  /** An inner `<for>`'s body, as each row draws it:  each cell without what it puts in its column's head. */
+  private innerBody(body: P.BlockToken): P.BlockToken {
+    const tokens = body.tokens.map((item) => {
+      if (!(item instanceof P.LineToken)) return item
+      const cell = (token: P.Token) =>
+        token instanceof P.JSXElementToken && this.isTagWord(token, this.words.forTag.cell)
+          ? this.headingOf(token).cell
+          : token
+      const inLine = item.tokens.map((token) =>
+        token instanceof P.JSXFragmentToken && token.isImplicit
+          ? new P.JSXFragmentToken({ ...token.record, children: token.children?.map(cell) })
+          : cell(token)
+      )
+      return new P.LineToken({ ...item.record, tokens: inLine })
+    })
+    return new P.BlockToken({ ...body.record, tokens })
+  }
+
+  /**
+   * `cell`'s heading in an inner loop, as text (`innerLoopAt()`):  what `headingOf()` makes, its attributes as
+   * written, those worked out for the loop's item too.
+   */
+  private headingText(cell: P.JSXElementToken): string {
+    const slot = this.words.forTag.headSlot
+    const inHead = (child: P.Token): child is P.JSXElementToken =>
+      child instanceof P.JSXElementToken &&
+      !!child.attributes?.some((attribute) => attribute.name === SLOT && attributeText(attribute) === slot)
+    const heads = ((cell.children ?? []) as P.Token[]).filter(inHead)
+    const named = cell.attributes?.find((attribute) => attribute.name === COLUMN_NAME)
+    const name = named ? attributeText(named) : ""
+    const said = (cell.attributes ?? [])
+      .filter((attribute) => this.isHeadingAttribute(attribute, heads.length > 0))
+      .map((attribute) => `${attribute.raw ?? ""}`.trim())
+    const key = name.replace(/[[\]]/g, "$&$&").replace(/"/g, "”")
+    said.push(`${COLUMN_KEY}="${key}"`)
+    if (heads.length) said.push(`${SORTABLE}="false"`)
+    const contents = heads.length
+      ? heads.map((head) => `${head.raw ?? ""}`.replace(/\s+slot="[^"]*"/, "")).join("")
+      : name.replace(/[{}<>]/g, "")
+    return `<${cell.tagName} ${said.join(" ")}>${contents}</${cell.tagName}>`
   }
 
   /** What's wrong with a list table's body holding a `<row>` beside other tags:  the row holds its cells alone. */
@@ -803,8 +907,14 @@ const SORT = "sort"
 /** The web's word for where an element goes in what holds it:  `slot="head"`. */
 const SLOT = "slot"
 
-/** What a cell's heading never takes from it:  its name (said in `data-key`), its `id`, a slot. */
-const HEADING_LEAVES_OUT = new Set([COLUMN_NAME, "id", SLOT])
+/**
+ * The attributes of a list table's cell its heading takes, by their English names:  so the head is aligned, sized,
+ * spans and sorts as its column does.  ONE list:  a new one is a word here.
+ */
+const HEADING_TAKES = ["align", "vertical-align", SORT, "span", "width", "min-width", "max-width"]
+
+/** Spell UI's table cell, whose attribute names a language's cells are read by. */
+const CELL_TAG = "ui-cell"
 
 /** `<for>`'s own attributes, by their English names:  any other goes on what's around its items. */
 const FOR_OWN_ATTRIBUTES = new Set(["title", "loading", "empty", "hide-empty", "failed", "paging", "page-size", "as"])
