@@ -1128,6 +1128,9 @@ with dashes, then the id of the thing it was opened for, if any.
 - Opening one writes it, a step in the history;  closing it (its buttons, the x, Escape) takes it out;  Back closes
   it, Forward opens it again.
 - Opening the address opens it, its thing looked up by its id as a page's parameter is.
+- A thing kept in no place, holding one that is (`show the record sidebar for (a new open record with record = row,
+  collection = the collection)`), is kept by that one's type and id:  `#record/job/1042`.  Opening the address makes a
+  new one around it again:  the record read by its id, and the collection it's read from in the property holding one.
 - A hash that names no dialog or sidebar is a `#section` of the page to land on, as before.
 
 A page says what it must let people do before it's laid out, first in its own declaration:
@@ -1623,6 +1626,8 @@ recipe box is an app
     - Setting the link sets its id property.  The id property must be on the same type, and what it links to kept in
       a place:  Spell says so if not.
     - In a table of things the two are one column, of kind `link`:  its cells show the id, as a link, reading nothing.
+    - Only shown in a drawing, `{its author}`, `{the row's (prop) property}` or a cell's `value={...}`, the link is
+      the same:  its id, drawn as a link, asking for nothing.  What reads into it (`the name of its author`) asks.
     - `spell place ingest` writes one beside each id property it can match to a list:  a read found the id, a list's
       id has its name (the closest name wins when two do;  a list whose type is the field's words wins over one whose
       id ends its name, `order_item_id` an order item's, and none at all when that list's id is named otherwise), or

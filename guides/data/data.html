@@ -846,6 +846,8 @@ a "cookbook page" is a view
                   property whose name <code>prop</code> holds: text (<code>start time</code>, <code>startTime</code>),
                   or one of <code>collection's properties</code>. On a thing, a name its type doesn't declare reads
                   nothing; on a plain object, the key as written, else one of the same words.
+                  Drawn, in braces or a cell's <code>value</code>, it shows whatever it holds as Spell shows that:
+                  a date in words, a thing by its name, a link loaded by an id as that id, a link, reading nothing.
                 </li>
                 <li>
                   Which columns are shown is a preference per collection, kept for the person:
@@ -935,6 +937,10 @@ a "cookbook page" is a view
                       look, a skeleton line in each cell, as many rows as a page holds (<code>page-size</code>), at
                       most 10, or 5 for a list drawn whole; with the spinner, one row across the table saying the
                       <code>loading</code> words. <code>loading={no}</code>: the head, nothing under it.
+                    </li>
+                    <li>
+                      With no rows (a search that matches nothing), the head stays, its search boxes with it, and
+                      <code>&lt;empty&gt;</code> shows under it: the search can be changed back.
                     </li>
                     <li>
                       What a cell puts <code>slot="head"</code> (Spanish <code>slot="cabeza"</code>) is drawn once, in
@@ -1039,6 +1045,10 @@ a "cookbook page" is a view
                 <li>
                   <code>its author key</code> reads the id, as ever, and asks for nothing;
                   <code>the name of the first item of its authors</code> asks the authors' place for each by its id.
+                </li>
+                <li>
+                  Only shown in a drawing (<code>{its author}</code>, or a cell's <code>value</code>), the link shows
+                  its id, as a link, and asks for nothing: a table of a thousand books asks for no author.
                 </li>
                 <li>
                   Nothing is asked until something reads the link. Each author is asked for once, and every book that

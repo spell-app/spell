@@ -7,7 +7,7 @@
 import { afterEach, describe, expect, test, vi } from "vite-plus/test"
 
 import { core } from "spell/parser/core"
-import { parseSpellProject, runSpell } from "spell/parser/spell/test"
+import { parseSpellProject, registerTestComponentPack, runSpell } from "spell/parser/spell/test"
 
 const HOST = "https://books.test"
 const LE_GUIN = { key: "OL1A", name: "Ursula K. Le Guin" }
@@ -88,6 +88,24 @@ describe("a link loaded by an id", () => {
     expect(js).toContain(`get authorKey() { return this.getProp("authorKey") }`)
     // its schema says it holds nothing itself, and which property holds its id
     expect(js).toMatch(/declareProp\("author", \{ type: "Author", link: true, inPlaces: false, loadedBy: "authorKey"/)
+  })
+
+  test("only shown in a drawing:  its id, drawn as a link, reading no author;  what reads into it still reads it (I15, I17)", () => {
+    registerTestComponentPack()
+    const { compiled: js, errors } = compiled([
+      ...LINES,
+      `a "book card" is a view:`,
+      `\t- its "book" is a book`,
+      `\t- to draw it:`,
+      `\t\t<div>{its book's author} {the name of its book's author}</div>`,
+      `\t\t<table><row><cell value={its book's author} /></row></table>`
+    ])
+    expect(errors).toEqual([])
+    // shown:  `core.propertyShown()`, which draws the id the link is loaded by, never reading the link
+    expect(js).toContain(`() => core.propertyShown(this.book, "author")`)
+    expect(js).toContain(`h("ui-cell", () => core.whileWaiting(() => core.propertyShown(this.book, "author")))`)
+    // read into:  the link, read as ever
+    expect(js).toContain(`() => this.book?.author?.name`)
   })
 
   test("the id property reads as ever, and asks for nothing", async () => {

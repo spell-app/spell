@@ -500,7 +500,7 @@ export class User extends Thing {
             {core.drawIf(() => this.bio, () => <>
               <ui-text>{this.bio}</ui-text>
             </>)}
-            {core.drawIf(() => core.dateShown(this.createdAt), () => <>
+            {core.drawIf(() => this.createdAt, () => <>
               <ui-text size="small" color="grey">
                 {this.publicRepos}
                 {" public repositories · "}

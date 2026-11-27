@@ -58,6 +58,8 @@ import { Thing } from "./Thing"
  *     replaced, so Back doesn't step back letter by letter.
  * - The dialog or sidebar open is in the address's hash, `#confirm-order/1042` (`hashOf()`):  opening one writes
  *   it, closing it takes it out, and an address with it opens it (`showPart()`);  a hash naming none is a section.
+ *   - A thing kept in no place, holding a record that is, is kept by the record's type and id, `#record/job/1042`,
+ *     and made again around it (`heldInAddressOf()`, `heldFromAddress()`;  epic `data-explorer` J30).
  * - `/` with no page of its own shows its first page:  where Run starts.
  * - The page shown, its parameters filled in, then drawn inside the site, with an open dialog or sidebar over it.
  * - An address no page has shows the site's NOT FOUND page;  a page that fails to draw or load, its ERROR page:
@@ -557,7 +559,13 @@ export class SiteBase extends App {
       if (property) (view as Record<string, unknown>)[property] = thing
     }
     this.setState("overlay", { kind, entry, view } satisfies OpenOverlay)
-    if (!fromAddress) core.siteHost?.partOpened?.(hashOf(entry.name, idInAddressOf(thing)))
+    if (!fromAddress) {
+      const held = heldInAddressOf(thing)
+      const hash = held
+        ? `${hashOf(entry.name)}/${held.type}/${encodeURIComponent(String(held.id))}`
+        : hashOf(entry.name, idInAddressOf(thing))
+      core.siteHost?.partOpened?.(hash)
+    }
   }
 
   /** The view dialog or sidebar `entry` draws, made the first time it opens:  `undefined` for one with none. */
@@ -600,6 +608,8 @@ export class SiteBase extends App {
    * names is shown:  the host asks, as a page is opened at an address with a hash, and on Back and Forward.
    * - Its thing, from the id after its name, looked up as a page's parameter is (`valueFor()`), into its view's first
    *   property of a thing's type.
+   *   - A thing kept nowhere, holding one kept in a place (`heldInAddressOf()`):  made again around that one, read by
+   *     its type and id, `record/job/1042`, with its collection (`heldFromAddress()`;  epic `data-explorer` J30).
    * - `""`:  none is open;  the one open closes.
    * - Answers whether `hash` names one;  `false`:  it's a `#section` of the page, for the host to land on.
    * - NEVER throws:  a thing that can't be read opens nothing, said on the console.
@@ -622,7 +632,8 @@ export class SiteBase extends App {
       const view = this.overlayView(part.entry)
       const property = view && firstThingPropertyOf(view.constructor)
       try {
-        thing = view && property ? await valueFor(view, property, id) : id
+        const held = view && property ? await heldFromAddress(view, property, rest) : undefined
+        thing = held ?? (view && property ? await valueFor(view, property, id) : id)
       } catch (error) {
         console.warn(`SiteBase:  can't open ${part.entry.name} for "${id}"`, error)
         return true
@@ -1534,6 +1545,94 @@ function idInAddressOf(value: unknown): string | number | undefined {
   return WEB_ADDRESS.test(id) ? lastPartOf(id) : id
 }
 
+/**
+ * What the address keeps of `value`, a thing kept nowhere (no place, so its id is made up each run) that holds a thing
+ * kept in a place:  that thing's type, in words with dashes, and its id, `job/1042` (epic `data-explorer` J30).
+ * - So a side bar opened for `a new open record with record = row, collection = the collection` opens again from a
+ *   copied address, or a reload:  `heldFromAddress()`.
+ * - The first of its declared properties holding such a thing;  `undefined` for a thing kept in a place, or one
+ *   holding none.
+ */
+function heldInAddressOf(value: unknown): { type: string; id: string | number } | undefined {
+  if (!(value instanceof Thing) || (value.constructor as { savedIn?: unknown }).savedIn) return undefined
+  for (const name of declaredOf(value.constructor)) {
+    const held = (value as unknown as Record<string, unknown>)[name]
+    if (!(held instanceof Thing) || !(held.constructor as { savedIn?: unknown }).savedIn) continue
+    const id = idInAddressOf(held)
+    if (id === undefined || id === "") continue
+    return { type: typeInAddressOf(held.constructor.name), id }
+  }
+  return undefined
+}
+
+/**
+ * The thing kept nowhere that `parts` name, the hash's parts after its name, `["job", "1042"]` (`heldInAddressOf()`),
+ * made again for `view`'s `property`:  a new one of that property's type, each of its properties that can hold the
+ * thing read from its place by that id holding it, and each that holds a collection the collection it's read from.
+ * - `undefined`:  the property's type is kept in a place (its things are named by their own id), or `parts` name no
+ *   type of the program's, or nothing has that id.
+ */
+async function heldFromAddress(view: object, property: string, parts: readonly string[]): Promise<object | undefined> {
+  const Holder = core.things.classNamed(schemaOf(view.constructor).typeOf(property)) as
+    | (new () => object)
+    | undefined
+  if (!Holder || (Holder as { savedIn?: unknown }).savedIn || parts.length < 2) return undefined
+  const typeName = classInAddress(safelyDecoded(parts[0]!))
+  const Held = (core.things.classNamed(typeName) ??
+    (await waitUntil(() => core.things.classNamed(typeName), { timeout: CLASS_WAIT }))) as
+    | (Function & { savedIn?: { place?: string } })
+    | undefined
+  if (!Held?.savedIn) return undefined
+  const id = safelyDecoded(parts.slice(1).join("/"))
+  const held = (await thingWithId(Held, id)) as object | undefined
+  if (!held) return undefined
+  const collections = Held.savedIn.place ? await core.collectionsIn(Held.savedIn.place).catch(() => []) : []
+  const collection = collections.find((each) => {
+    try {
+      return core.collectionType(each) === Held
+    } catch {
+      return false
+    }
+  })
+  const made = new Holder()
+  const schema = schemaOf(Holder)
+  for (const name of declaredOf(Holder)) {
+    const type = schema.typeOf(name)
+    const Class = type === THING_TYPE ? Thing : core.things.classNamed(type)
+    if (type === COLLECTION_TYPE) (made as Record<string, unknown>)[name] = collection
+    else if (Class && held instanceof Class) (made as Record<string, unknown>)[name] = held
+  }
+  return made
+}
+
+/** Every property `Class` declares, its superclasses' first. */
+function declaredOf(Class: Function): string[] {
+  const declared: string[] = []
+  for (let each: ReturnType<typeof schemaOf> | undefined = schemaOf(Class); each; each = each.parent)
+    declared.unshift(...each.declared.keys())
+  return declared
+}
+
+/** A class's name as an address says it:  `WikiPage` => `wiki-page`. */
+function typeInAddressOf(className: string): string {
+  return className.replace(/([\p{Ll}\p{N}])(\p{Lu})/gu, "$1-$2").toLowerCase()
+}
+
+/** The class an address's `wiki-page` names:  `WikiPage`. */
+function classInAddress(words: string): string {
+  return words
+    .split("-")
+    .filter(Boolean)
+    .map((word) => word[0]!.toUpperCase() + word.slice(1))
+    .join("")
+}
+
+/** The type a property holding one of a place's collections is declared with:  `its "collection" is a collection`. */
+const COLLECTION_TYPE = "collection"
+
+/** The type a property holding any thing is declared with:  `its "record" is a thing`. */
+const THING_TYPE = "Thing"
+
 /** An id that's a web address:  `https://...`. */
 const WEB_ADDRESS = /^[a-z][a-z0-9+.-]*:\/\//i
 
@@ -1567,6 +1666,15 @@ async function valueFor(page: object, property: string, id: string): Promise<unk
     | (Function & { savedIn?: unknown })
     | undefined
   if (!Class) return id
+  return thingWithId(Class, id)
+}
+
+/**
+ * `Class`'s thing with id `id`:  among the program's things, else read from the place it's saved in;  an id that's a
+ * web address matches by its last part (`idInAddressOf()`).
+ * - throws when the type's place says no
+ */
+async function thingWithId(Class: Function & { savedIn?: unknown }, id: string): Promise<unknown> {
   const known = core.things
     .all()
     .find((thing) => thing instanceof Class && isNamedBy(core.savedIdOf(thing) ?? (thing as { id?: unknown }).id, id))

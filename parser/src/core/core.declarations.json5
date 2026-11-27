@@ -2880,6 +2880,35 @@
     },
     {
       "kind": "method",
+      "name": "valueShown",
+      "of": "core",
+      "module": "drawing",
+      "params": [
+        {
+          "name": "value"
+        }
+      ],
+      "section": "Drawing things",
+      "description": "Any value, as a drawing shows it in braces, whatever it turns out to be as the page runs (epic `data-explorer` I15): what `{the row's (prop) property}` and a cell's `value={...}` show, whose kind only the run knows."
+    },
+    {
+      "kind": "method",
+      "name": "propertyShown",
+      "of": "core",
+      "module": "drawing",
+      "params": [
+        {
+          "name": "owner"
+        },
+        {
+          "name": "name"
+        }
+      ],
+      "section": "Drawing things",
+      "description": "`owner`'s property `name`, as a drawing shows it (`valueShown()`):  what `{the row's (prop) property}`, a cell's `value={...}` reading it, and `{its job}` of a thing's type compile to (epic `data-explorer` I15, I17)."
+    },
+    {
+      "kind": "method",
       "name": "drawItems",
       "of": "core",
       "module": "drawing",

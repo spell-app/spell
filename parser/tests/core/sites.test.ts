@@ -160,6 +160,59 @@ class RackPage extends Page {
  * A site whose pages keep their tabs in their addresses:  its account's sections, its shelf's tab and view, a film's
  * page under the shelf listed before it, so it keeps `/shelf/films/<film>`.
  */
+/** A review, kept in a place:  the record a side bar is opened on (epic `data-explorer` J30). */
+class Review extends Thing {
+  static savedIn = { place: "reviews_place", collection: "reviews" }
+  static {
+    this.declareProp("verdict", { type: "text" })
+  }
+  get verdict() {
+    return this.getProp("verdict") as string
+  }
+  set verdict(value) {
+    this.setProp("verdict", value)
+  }
+}
+
+/** A review open in a side bar, with the collection it was read from:  a thing kept nowhere. */
+class OpenReview extends Thing {
+  static {
+    this.declareProp("record", { type: "Thing" })
+    this.declareProp("collection", { type: "collection" })
+  }
+  get record() {
+    return this.getProp("record") as Thing | undefined
+  }
+  set record(value) {
+    this.setProp("record", value)
+  }
+  get collection() {
+    return this.getProp("collection") as { name: string } | undefined
+  }
+  set collection(value) {
+    this.setProp("collection", value)
+  }
+}
+
+/** The side bar a row opens:  the record, and its collection's name. */
+class ReviewSidebar extends View {
+  static {
+    this.declareProp("open", { type: "OpenReview" })
+  }
+  get open() {
+    return this.getProp("open") as OpenReview | undefined
+  }
+  set open(value) {
+    this.setProp("open", value)
+  }
+  draw(): Drawing {
+    return h("p", null, () => {
+      const { record, collection } = this.open ?? {}
+      return `${(record as Review | undefined)?.verdict ?? "?"} in ${collection?.name ?? "?"}`
+    }) as unknown as Drawing
+  }
+}
+
 class Library extends Site {
   static pages = [
     { name: "account page", page: "AccountPage", address: "/account/:section?", title: "Account", params: ["section"] },
@@ -168,7 +221,10 @@ class Library extends Site {
     { name: "rack page", page: "RackPage", address: "/racks/:rack", params: ["rack"] }
   ]
   static dialogs = [{ name: "confirm order dialog", view: "SettingsDialog" }]
-  static sidebars = [{ name: "film sidebar", view: "FilmSidebar" }]
+  static sidebars = [
+    { name: "film sidebar", view: "FilmSidebar" },
+    { name: "review sidebar", view: "ReviewSidebar" }
+  ]
 }
 
 /**
@@ -995,6 +1051,9 @@ describe("a running site", () => {
       core.things.addClass(Film)
       core.things.addClass(SettingsDialog)
       core.things.addClass(FilmSidebar)
+      core.things.addClass(Review)
+      core.things.addClass(OpenReview)
+      core.things.addClass(ReviewSidebar)
       new FilmPage()
       account = new AccountPage()
       // what its `when creating it` gives it:  its first tab
@@ -1121,6 +1180,24 @@ describe("a running site", () => {
       await shown()
       expect(element.querySelector("ui-modal")?.textContent).toBe("Settings")
       expect(await library.showPart("credits")).toBe(false)
+    })
+
+    test("a side bar's thing kept nowhere, holding a record:  the address names the record, and opens it again with its collection (data-explorer J30)", async () => {
+      const reviews = { name: "reviews", place: "reviews place", type: "review", properties: [], namedSorts: [] }
+      vi.spyOn(core, "collectionsIn").mockResolvedValue([reviews] as never)
+      vi.spyOn(core, "collectionType").mockImplementation(((collection: unknown) =>
+        collection === reviews ? Review : Film) as never)
+      const review = new Review({ id: "r7", verdict: "Two thumbs up" })
+      await library.showAddress("/shelf")
+      core.showSitePart("review sidebar", new OpenReview({ record: review, collection: reviews }))
+      // its own id is made up each run:  the record's type and id instead
+      expect(opened).toEqual(["review/review/r7"])
+      // a reload, or a copied address:  made again around the record, with its collection
+      await library.showPart("")
+      expect(await library.showPart("review/review/r7")).toBe(true)
+      await shown()
+      expect(element.querySelector("ui-flyout")?.textContent).toBe("Two thumbs up in reviews")
+      expect(core.collectionsIn).toHaveBeenCalledWith("reviews_place")
     })
   })
 
