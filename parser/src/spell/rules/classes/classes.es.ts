@@ -100,9 +100,9 @@ import { WithNestedStatements } from "./WithNestedStatements"
 /** Spanish's `classes` rules. */
 export const classesEs = new SpellParser({ module: "classes" })
 
-/** What may follow a property's declaration:  its rules, `, con una longitud máxima de 1`, `, que debe ...` -- English's `RULES`. */
+/** What may follow a property's declaration:  its rules, `, con una longitud máxima de 1`, `, que debe ...`, `, cargado por clave de autor` -- English's `RULES`. */
 const RULES =
-  "((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
+  "((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
 
 /** What a list takes or gives up, after its subject:  `puede tomar una carta si: ...` -- English's `CAN_MOVE`. */
 const CAN_MOVE = "(puede|pueden) {verb:take_or_give_up} (un|una) {item:type} {when:when_or_if} :? {expression_body}?"
@@ -1929,6 +1929,16 @@ classesEs.addRule(DefinePropertyHas, {
   syntax: `{type:subject_it} tiene (un|una|unos|unas|una propiedad)? {property:member_words} {specifier:type_specifier}? ${RULES}`
 })
 
+// una preferencia:  un valor que se guarda para la persona, de una visita a la siguiente (epic `data-explorer` P4) --
+// `- su "tema" es una preferencia:  uno de claro u oscuro`;  `, para cada pestaña`, solo esta pestaña
+classesEs.addRule(DefinePropertyHas, {
+  syntax: `{type:subject_its} {property:quoted_member} es una (preference:preferencia) (, se guarda en este dispositivo)? (each_tab:, para cada pestaña)? :? {specifier:outline_specifier} ${RULES}`
+})
+
+classesEs.addRule(DefinePropertyHas, {
+  syntax: `{type:subject_implied} {property:quoted_member} es una (preference:preferencia) (, se guarda en este dispositivo)? (each_tab:, para cada pestaña)? :? {specifier:outline_specifier} ${RULES}`
+})
+
 classesEs.addRule(DefinePropertyHas, {
   syntax: `{type:subject_its} {property:quoted_member} ${IS_OR_ARE} {specifier:outline_specifier} ${RULES}`
 })
@@ -2067,8 +2077,15 @@ classesEs.addRule(OutlineSpecifierDatatype, {
 classesEs.addRule(OutlineSpecifierMeasure, { syntax: "(un|una) {datatype:singular_type} en {unit:unit_words}" })
 
 classesEs.addRule(OutlineSpecifierYesOrNo, {
-  syntax: "(o bien)? ((sí|si) o no|verdadero o falso)",
-  tests: [{ tests: [["sí o no", "choice"]] }]
+  syntax: "(o bien)? ((sí|si) o no|verdadero o falso) ((,)? por defecto {start:boolean})?",
+  tests: [
+    {
+      tests: [
+        ["sí o no", "choice"],
+        ["sí o no, por defecto sí", "choice"]
+      ]
+    }
+  ]
 })
 
 // un sí o no que puede ser nada, como el `null` de un servidor:  `su "aprobado" es sí, no o nada`

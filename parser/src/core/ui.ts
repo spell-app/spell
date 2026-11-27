@@ -832,6 +832,9 @@ export function listenForTableSearches(element: HTMLElement): () => void {
  * - Each declared property, in the order declared (a parent class's first), headed by its words
  *   (`filmTitle` => `film title`), of its kind:  `number`, `date`, `choice` (true or false:
  *   a tick box), one of its values (`its "size" is small or large`);  a list, or a thing, isn't a column.
+ * - A link loaded by an id (`its "job" is a job, loaded by job id`, epic `data-explorer` P7) is ONE column with its
+ *   id property, of kind `link`, where the id property is:  its cells show the id, as a link (`idKey`), and read
+ *   no job;  it's read only, as its id is.
  * - NOT Spell's own `created` and `modified` (`savedIn.times`, epic `data` T57):  it stamps them, nobody types them.
  *   A type that declares its own `created` has it as a column, like any property.
  * - SIDE EFFECT:  a getter on `list`, not enumerable, so its JSON and its items don't change.
@@ -851,11 +854,23 @@ function tableColumnsOf(Class: Function): TableColumn[] {
 /** Each class's columns, as `tableColumnsOf()` made them. */
 const CLASS_COLUMNS = new WeakMap<Function, TableColumn[]>()
 
-/** `Class`'s columns, worked out:  each declared property a table can show, as `declaredPropertiesOf()` walks them. */
+/**
+ * `Class`'s columns, worked out:  each declared property a table can show, as `declaredPropertiesOf()` walks them.
+ * - A link loaded by an id is a column of its own, where the property holding its id would be, showing that id.
+ */
 function columnsFor(Class: Function): TableColumn[] {
+  const properties = declaredPropertiesOf(Class)
+  // each link loaded by an id, by the property holding its id:  its column goes where that property's would
+  const loadedBy = new Map<string, DeclaredProperty>()
+  for (const property of properties) if (property.loadedBy) loadedBy.set(property.loadedBy, property)
   const columns: TableColumn[] = []
-  for (const { key, words: header, type, values } of declaredPropertiesOf(Class)) {
-    if (values?.length) columns.push({ key, header, type: "choice", choices: values.map((value) => ({ value })) })
+  for (const { key, words: header, type, values, loadedBy: isLoaded } of properties) {
+    if (isLoaded) continue
+    const link = loadedBy.get(key)
+    if (link && !columns.some((column) => column.key === link.key)) {
+      columns.push({ key: link.key, header: link.words, type: "link", idKey: key, readOnly: true })
+    } else if (values?.length)
+      columns.push({ key, header, type: "choice", choices: values.map((value) => ({ value })) })
     else if (type === "number" || type === "date") columns.push({ key, header, type })
     else if (type === "choice") columns.push({ key, header, type: "yes-no" })
     else if (!type || type === "text") columns.push({ key, header, type: "text" })
@@ -883,7 +898,13 @@ export function declaredPropertiesOf(Class: Function): DeclaredProperty[] {
       if (key === "id" || times.includes(key)) continue
       const values = typeof info.oneOf === "function" ? info.oneOf() : info.oneOf
       const words = key.replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase()
-      properties.push({ key, words, ...(info.type !== undefined && { type: info.type }), ...(values && { values }) })
+      properties.push({
+        key,
+        words,
+        ...(info.type !== undefined && { type: info.type }),
+        ...(values && { values }),
+        ...(info.link && info.loadedBy && { loadedBy: info.loadedBy })
+      })
     }
   }
   return properties
@@ -899,6 +920,8 @@ export type DeclaredProperty = {
   type?: string
   /** The values it may hold:  `its "size" is small or large`. */
   values?: readonly unknown[]
+  /** A link loaded by an id:  the property holding its id (`its "job" is a job, loaded by job id`). */
+  loadedBy?: string
 }
 
 /** One column of Spell UI's `<ui-table>`, as far as the core names it:  Spell UI's `TableColumn`. */
@@ -908,9 +931,13 @@ type TableColumn = {
   /** its words */
   header: string
   /** what it holds */
-  type: "text" | "number" | "date" | "yes-no" | "choice"
+  type: "text" | "number" | "date" | "yes-no" | "choice" | "link"
   /** `choice`:  its values */
   choices?: { value: unknown }[]
+  /** `link`:  the property holding its id, which its cells show */
+  idKey?: string
+  /** `link`:  a person can't change it in the table */
+  readOnly?: boolean
 }
 
 /** Does a table of `rows`, edited by `edits`, hold things, not plain data?  A list the core named does, empty too. */

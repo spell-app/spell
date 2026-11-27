@@ -19,11 +19,17 @@ import {
   filledPattern,
   optionalParamsOf,
   paramsOf,
+  queryOf,
+  queryParamsOf,
   requiredParamsOf,
-  type AddressParams
+  RESERVED_QUERY_PARTS,
+  type AddressParams,
+  type AddressValue
 } from "spell/util/addressPattern"
 
 import { core } from "spell/parser/core/core"
+import { addressPartOf, sameInAddress, valueFromAddress } from "spell/parser/core/addressParts"
+import { isPageSearch } from "spell/parser/core/collection-other"
 import type { SiteHost, SiteLinkEntry, SiteOverlayEntry, SitePageEntry } from "spell/parser/core/core.types"
 import { followsEditsOf, isElementThunk, type Drawing } from "spell/parser/core/drawing"
 import { drawnWithLook, pageWaitingLoader } from "spell/parser/core/waiting"
@@ -46,6 +52,10 @@ import { Thing } from "./Thing"
  *     starting value (`startingValues()`), `/settings/billing` with it `"billing"`.
  * - A TEXT parameter the page changes itself (tabs bound to its `section`) writes the page's address, a step in the
  *   history, the page not drawn again;  Back and Forward set it back the same way (`followParams()`, `sameDrawing()`).
+ * - What a page keeps in the address's `?...` part, `/data/:collection?{?order,searches}` (epic `data-explorer` P4):
+ *   followed as its text parameters are, each at its starting value left out (`addressParts.ts`, `queryValues()`).
+ *   - A sort, `?order=-created-at`, changed:  a step in the history;  a search typed, `?name=sky`:  the address
+ *     replaced, so Back doesn't step back letter by letter.
  * - The dialog or sidebar open is in the address's hash, `#confirm-order/1042` (`hashOf()`):  opening one writes
  *   it, closing it takes it out, and an address with it opens it (`showPart()`);  a hash naming none is a section.
  * - `/` with no page of its own shows its first page:  where Run starts.
@@ -269,7 +279,7 @@ export class SiteBase extends App {
       return
     }
     const starting = this.startingValues(page, found.entry)
-    // the page shown, only its text parameters changed:  set, not drawn again
+    // the page shown, only its text parameters, or its `?...` part, changed:  set, not drawn again
     if (showing?.kind === "page" && showing.page === page && before !== undefined) {
       if (this.sameDrawing(showing, found.params, starting, address)) return
     }
@@ -277,6 +287,7 @@ export class SiteBase extends App {
     for (const param of optionalParamsOf(found.entry.address)) {
       if (!(param in found.params)) (page as unknown as Record<string, unknown>)[propertyFor(param)] = starting[param]
     }
+    this.setQueryValues(page, found.entry, address, starting)
     // its parameters' things are read first:  meanwhile its layout, a spinner in the page's room
     if (Object.keys(found.params).some((param) => !(propertyFor(param) in known)))
       this.showNow({ kind: "loading", page, entry: found.entry })
@@ -295,7 +306,8 @@ export class SiteBase extends App {
   }
 
   /**
-   * The values page `page`'s parameters that may be left out have before any address sets them, by parameter:
+   * The values page `page`'s parameters that may be left out, and its `?...` part's, have before any address sets them,
+   * by parameter:
    * what the page gives them as it's made (`when creating it`), else nothing.  What a parameter left out goes back to.
    * - Read the first time the page is shown, and kept.
    */
@@ -303,7 +315,7 @@ export class SiteBase extends App {
     let values = this.startingByPage.get(page)
     if (!values) {
       values = {}
-      for (const param of optionalParamsOf(entry.address))
+      for (const param of [...optionalParamsOf(entry.address), ...queryParamsOf(entry.address)])
         values[param] = (page as unknown as Record<string, unknown>)[propertyFor(param)]
       this.startingByPage.set(page, values)
     }
@@ -332,6 +344,7 @@ export class SiteBase extends App {
     const tabs = new Set(optionalParamsOf(entry.address))
     if (!changed.every((param) => tabs.has(param) && isTextParam(page, param))) return false
     for (const param of changed) record[propertyFor(param)] = param in params ? params[param] : starting[param]
+    this.setQueryValues(page, entry, address, starting)
     this.moveDrawing(showing.address, address)
     this.showNow({ ...showing, address })
     return true
@@ -355,7 +368,10 @@ export class SiteBase extends App {
     this.stopFollowing?.()
     this.stopFollowing = undefined
     const { page, entry } = showing
-    const params = paramsOf(entry.address).filter((param) => isTextParam(page, param))
+    const params = [
+      ...paramsOf(entry.address).filter((param) => isTextParam(page, param)),
+      ...queryParamsOf(entry.address)
+    ]
     if (!params.length) return
     const record = page as unknown as Record<string, unknown>
     const starting = this.startingValues(page, entry)
@@ -395,11 +411,19 @@ export class SiteBase extends App {
     // another page shown since, or another site the program's now (a new run)
     if (current?.kind !== "page" || current.page !== page || core.RUNTIME?.site !== this) return
     const shownAt = this.pageFor(current.address)?.params ?? {}
-    const differs = params.some((param, at) => (shownAt[param] ?? starting[param] ?? "") !== (values[at] ?? ""))
-    if (!differs) return
+    const query = new Set(queryParamsOf(entry.address))
+    const shownQuery = this.queryValues(page, entry, current.address, starting)
+    const changed = params.filter((param, at) =>
+      query.has(param)
+        ? !sameInAddress(shownQuery[param], values[at])
+        : (shownAt[param] ?? starting[param] ?? "") !== (values[at] ?? "")
+    )
+    if (!changed.length) return
     // left out from the end while at its starting value
     const filled: Record<string, unknown> = { ...shownAt }
-    params.forEach((param, at) => (filled[param] = values[at]))
+    params.forEach((param, at) => {
+      filled[param] = query.has(param) ? this.queryPart(param, values[at], starting, entry) : values[at]
+    })
     const names = paramsOf(entry.address)
     for (let at = names.length - 1; at >= 0; at--) {
       const param = names[at]!
@@ -408,16 +432,84 @@ export class SiteBase extends App {
     }
     let address: string
     try {
-      address = filledPattern(entry.address, filled as Record<string, string | undefined>)
+      address = filledPattern(entry.address, filled as Record<string, AddressValue>)
     } catch {
       return
     }
     if (address === current.address) return
+    // only a search typed:  the address replaced, so Back doesn't step back letter by letter
+    const searchOnly = changed.every((param) => query.has(param) && isPageSearch(record[propertyFor(param)]))
     this.moveDrawing(current.address, address)
     this.setProp("currentAddress", address)
     this.showNow({ ...current, address })
-    core.siteHost?.go(address, { keepScroll: true })
+    core.siteHost?.go(address, { keepScroll: true, ...(searchOnly && { replace: true }) })
   }
+
+  /**
+   * The values page `page`'s `?...` part names at `address`, by parameter (`addressParts.ts`):
+   * `/data?order=-created-at&name=sky` => `{ order: <by created at, newest first>, searches: <name:  sky> }`.
+   * - One the address doesn't have:  its starting value.
+   * - A search takes every part no other parameter names, but Spell UI's own (`theme`, `scheme`).
+   */
+  private queryValues(
+    page: Page,
+    entry: SitePageEntry,
+    address: string,
+    starting: Record<string, unknown>
+  ): Record<string, unknown> {
+    const names = queryParamsOf(entry.address)
+    if (!names.length) return {}
+    const parts = queryOf(address)
+    const rest = parts.filter(([key]) => !names.includes(key) && !RESERVED_QUERY_PARTS.includes(key))
+    const values: Record<string, unknown> = {}
+    for (const name of names) {
+      const own = parts.filter(([key]) => key === name).at(-1)?.[1]
+      values[name] = valueFromAddress(starting[name], own, rest)
+    }
+    return values
+  }
+
+  /** SIDE EFFECT:  page `page`'s properties its `?...` part names set as `address` says (`queryValues()`). */
+  private setQueryValues(page: Page, entry: SitePageEntry, address: string, starting: Record<string, unknown>): void {
+    const record = page as unknown as Record<string, unknown>
+    for (const [name, value] of Object.entries(this.queryValues(page, entry, address, starting))) {
+      const property = propertyFor(name)
+      if (!sameInAddress(record[property], value)) record[property] = value
+    }
+  }
+
+  /**
+   * What parameter `name` of the `?...` part writes for `value` (`addressPartOf()`):  nothing at its starting value.
+   * - A search's part that another parameter, or Spell UI, names (`theme`, `order`) is left out, said once:  it would
+   *   be read back as that one.
+   */
+  private queryPart(
+    name: string,
+    value: unknown,
+    starting: Record<string, unknown>,
+    entry: SitePageEntry
+  ): AddressValue {
+    if (sameInAddress(value, starting[name])) return undefined
+    const part = addressPartOf(value)
+    if (!part || typeof part !== "object") return part
+    const taken = [...RESERVED_QUERY_PARTS, ...queryParamsOf(entry.address)]
+    const kept = Object.entries(part).filter(([key]) => {
+      if (!taken.includes(key)) return true
+      this.warnOnce(key, `A search of \`${key}\` isn't kept in the address:  \`${key}=\` is another part's`)
+      return false
+    })
+    return Object.fromEntries(kept)
+  }
+
+  /** Say `message` on the program's console, once per site for each `subject`. */
+  private warnOnce(subject: string, message: string): void {
+    if (this.warned.has(subject)) return
+    this.warned.add(subject)
+    core.console.warn(message)
+  }
+
+  /** What `warnOnce()` has said. */
+  private warned = new Set<string>()
 
   /** Lets go of what `followParams()` follows. */
   private stopFollowing?: () => void

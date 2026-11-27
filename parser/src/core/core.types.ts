@@ -534,16 +534,19 @@ export type SiteParts = { allPages(): SitePageEntry[]; showPart?(hash: string): 
 
 export type SiteHost = {
   /**
-   * The address to show now, from the site's root:  `/films/4`.
+   * The address to show now, from the site's root:  `/films/4`;  its `?...` part too, when it has one
+   *   (`/data/measurements?order=-created-at`, epic `data-explorer` P4).
    * - `site`:  the site asking, as it starts, for a host whose own address may name a page another way (the run page's
    *   `/run/<project>/home.spell`, a page by its FILE):  its pages say which address that is.
    */
   address(site?: SiteParts): string
   /**
    * Go to `address`, as the site does when a page goes to another:  the host's own address follows.
+   * - `address` may have a `?...` part:  the host's address keeps it.
    * - `keepScroll`:  the same page, its text parameter changed on it (its tabs):  where it's scrolled to stays.
+   * - `replace`:  no step in the history, the address replaced:  a search typed, letter by letter.
    */
-  go(address: string, how?: { keepScroll?: boolean }): void
+  go(address: string, how?: { keepScroll?: boolean; replace?: boolean }): void
   /**
    * A dialog or sidebar opened:  `hash`, `confirm-order/1042`, goes in the host's address, a step in the history
    * (`SiteBase.openOverlay()`).

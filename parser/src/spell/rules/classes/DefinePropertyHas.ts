@@ -30,11 +30,12 @@ import { SpellStatement } from "spell/parser/spell/rules/Statement"
  * What may follow a property's declaration:  its RULES -- see `DefinePropertyHas.rulesOf()` (epic `property-editor` P9).
  * - its length in letters, on its line:  `, with maximum length 1`, `, with a minimum length of 2`
  *   (Owen, 2026-11-04, epic `atmosphere`)
+ * - the property holding the id it's loaded by, a link's:  `, loaded by author key` (epic `data-explorer` P7)
  * - one on its line:  `, which must not be empty`
  * - an indented body of them:  `- it must not be empty`
  */
 export const RULES =
-  "(or [nothing:{word:text} or])? (,? stored as {storedAs:text})? (,? with a? ((minimum:minimum)|(maximum:maximum)) length of? {lengthCount:number})? (,? which must {rule:must_rule})? {nested_statements}?"
+  "(or [nothing:{word:text} or])? (,? stored as {storedAs:text})? (,? loaded by {loadedBy:member_words})? (,? with a? ((minimum:minimum)|(maximum:maximum)) length of? {lengthCount:number})? (,? which must {rule:must_rule})? {nested_statements}?"
 
 /** The built-in member a new thing a member holds is named by:  every thing's `id` -- see `withMemberId()`. */
 const MEMBER_ID = "id"
@@ -71,10 +72,13 @@ const WEB_SERVER = "web server"
  *   - Both say a `must_rule`;  and `as a url` / `as an email` brings one.
  *   - They go in its declaration, `{ type: "text", rules: [{ type: "empty" }] }`,
  *     and on its record, for its declarations (`P.TypeScope.addPropertyRules()`).
+ * - A PREFERENCE, kept for the person from one visit to the next (epic `data-explorer` P4):
+ *   `- its "theme" is a preference:  one of light or dark, with default light` =>
+ *   `{ oneOf: ..., remembered: true }`;  `, for each tab` => `remembered: "tab"` (`spell/parser/core/remembered`).
  *   - A rule on a line of its own, `- its title must ...`, is `property_must`'s.
  */
 export class DefinePropertyHas extends SpellStatement<
-  "type|property|specifier?|nothing?|storedAs?|minimum?|maximum?|lengthCount?|rule?|body?",
+  "type|property|specifier?|nothing?|storedAs?|loadedBy?|minimum?|maximum?|lengthCount?|rule?|body?|preference?|each_tab?",
   { valueType?: P.TypeScope; builtInName?: string }
 > {
   @proto static priority = Priority.declaration
@@ -131,6 +135,40 @@ export class DefinePropertyHas extends SpellStatement<
         circle: upperFirst((circle() ?? [type]).map(nameOf).join(" => "))
       })
     SP.SpellWarnings.refuseIf(match, message, () => !!circle())
+  }
+
+  /**
+   * Refuse a link loaded by an id that can't be (epic `data-explorer` P7):
+   * - its type declares no property by that name, its own or a parent's:  `its "job" is a job, loaded by job id`
+   *   with no `its "job id" is text`
+   * - what it links to is kept in no place:  there's nowhere to ask for it by its id
+   * - Asked when errors are gathered:  either line may be further down, or in another file.
+   */
+  private static refuseLoadedByNothing(match: P.MatchFor<DefinePropertyHas>, type: P.TypeScope): void {
+    const { scope } = match
+    const language = SP.Language.of(scope)
+    const name = `${match.groups.loadedBy!.value}`
+    const written = `${match.groups.loadedBy!.raw ?? name}`.trim()
+    const property = `${match.groups.property.raw ?? match.groups.property.value}`.trim().replace(/^["']|["']$/g, "")
+    const AType = () => upperFirst(SP.SpellWarnings.exampleNoun(scope, type))
+    const hasIt = () => type.chain().some((each) => !!each.variables.get(name, "LOCAL_ONLY"))
+    SP.SpellWarnings.refuseIf(
+      match,
+      () => language.parserMessage("loaded-by-no-property", { AType: AType(), name: written, property }),
+      () => !hasIt(),
+      match.groups.loadedBy
+    )
+    const datatype = match.groups.specifier?.datatype
+    const target = scope.types?.get(P.itemTypeOf(datatype) ?? datatype ?? "")
+    SP.SpellWarnings.refuseIf(
+      match,
+      () =>
+        language.parserMessage("loaded-by-not-saved", {
+          AType: upperFirst(SP.SpellWarnings.exampleNoun(scope, target ?? type)),
+          property
+        }),
+      () => !target?.savedPlace()
+    )
   }
 
   /** The chain of types `start` makes as it's made, back to `start`:  `[chicken, egg, chicken]`, or `undefined`. */
@@ -235,6 +273,7 @@ export class DefinePropertyHas extends SpellStatement<
     const { measure } = (specifier?.data ?? {}) as { measure?: P.Measure }
     typeScope.declareProperty(name, match, { asWritten: property.raw, datatype: specifier?.datatype, measure })
     if (specifierAST instanceof P.ASTNewInstanceExpression) DefinePropertyHas.refuseCircle(match, typeScope)
+    if (match.groups.loadedBy) DefinePropertyHas.refuseLoadedByNothing(match, typeScope)
     // a sound or a video, by its name:  `play sound "card slide"` finds it (epic `language` P65)
     if (specifier?.is(OutlineSpecifierMedia)) noteMediaName(scope, `${property.raw ?? property.value}`)
     const lineRules = DefinePropertyHas.lineRulesOf(match)
@@ -484,6 +523,17 @@ export class DefinePropertyHas extends SpellStatement<
       check.addProp("rules", new P.ASTArrayLiteral(match, { items }))
     }
 
+    // a preference, kept for the person (epic `data-explorer` P4):  `its "theme" is a preference:  one of light or dark`
+    // => `remembered: true`;  `, for each tab` => `remembered: "tab"`, this browser tab's only (`core/remembered.ts`)
+    if (match.groups.preference) {
+      check.addProp(
+        "remembered",
+        match.groups.each_tab
+          ? new P.ASTStringLiteral(match, { value: JSON.stringify("tab") })
+          : new P.ASTBooleanLiteral(match, { value: true })
+      )
+    }
+
     // what its place calls it, and its words for no value:  `stored as "avg_ht"`, `or "unknown"` (epic `data` P23)
     const { storedAs } = match.groups
     if (storedAs) check.addProp("storedAs", new P.ASTStringLiteral(match, { value: JSON.stringify(textOf(storedAs)) }))
@@ -493,9 +543,13 @@ export class DefinePropertyHas extends SpellStatement<
       check.addProp("nothingAs", new P.ASTArrayLiteral(match, { items }))
     }
 
-    const linksTo = DefinePropertyHas.linkedTypeOf(match)
+    // a link loaded by the id another property holds:  `its "job" is a job, loaded by job id` (epic `data-explorer` P7)
+    const { loadedBy } = match.groups
+    const linksTo = loadedBy ? DefinePropertyHas.loadedTypeOf(match) : DefinePropertyHas.linkedTypeOf(match)
     if (linksTo && !(specifier instanceof P.ASTNewInstanceExpression))
       check.addProp("link", new P.ASTBooleanLiteral(match, { value: true }))
+    // it holds nothing itself:  no place is asked for it, and it's never written
+    if (linksTo && loadedBy) check.addProp("inPlaces", new P.ASTBooleanLiteral(match, { value: false }))
     statements.push(
       new P.ASTReactiveProperty(match, {
         type: typeAST,
@@ -503,7 +557,8 @@ export class DefinePropertyHas extends SpellStatement<
         check: check.properties.length ? check : undefined,
         initializer,
         ...(early && { early }),
-        ...(linksTo && { linksTo: new P.ASTTypeExpression(match, { name: linksTo }) })
+        ...(linksTo && { linksTo: new P.ASTTypeExpression(match, { name: linksTo }) }),
+        ...(linksTo && loadedBy && { loadedBy: new P.ASTPropertyLiteral(loadedBy, `${loadedBy.value}`) })
       })
     )
     // what its body says besides its rules, e.g. its aliases (epic `elemental-spell` Q13):  compiled after it,
@@ -579,6 +634,20 @@ export class DefinePropertyHas extends SpellStatement<
     const targetSaved = target?.savedPlace()
     if (!target || !targetSaved || (!ownSaved && targetSaved.placeType.placeKind !== WEB_SERVER)) return undefined
     return target.name
+  }
+
+  /**
+   * The name of the saved type a link loaded by an id reads, or a list of:  `undefined` if it's kept in no place
+   * (epic `data-explorer` P7).
+   * - e.g. `Job` for `its "job" is a job, loaded by job id`:  reading it asks the job's place for the one job with
+   *   the id its `job id` holds, by any kind of place, as `the job whose id is its job id` does.
+   * - Read when compiling, as `linkedTypeOf()`:  the line saying where the other type lives may be further down.
+   */
+  private static loadedTypeOf(match: P.MatchFor<DefinePropertyHas>): string | undefined {
+    const datatype = match.groups.specifier?.datatype
+    const name = P.itemTypeOf(datatype) ?? datatype
+    const target = name ? match.scope.types?.get(name) : undefined
+    return target?.savedPlace() ? target.name : undefined
   }
 
   /**

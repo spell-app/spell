@@ -58,6 +58,15 @@ export const PARSER_MESSAGES = {
     '"{text}" wraps the server\'s own action, but never calls the server:  say "call the server" where the call goes',
   "after-names-no-action":
     '"{text}" runs after an action, but no action above it reads that way:  as in "after putting a card on a pile", for "to put a card on a pile"',
+  /**
+   * A link loaded by a property its type doesn't declare (epic `data-explorer` P7):
+   * `its "job" is a job, loaded by job id`, with no `its "job id" is text`.
+   */
+  "loaded-by-no-property":
+    '{AType} has no "{name}" to load its {property} by:  declare it on a line of its own, as in \'its "{name}" is text\'',
+  /** A link loaded by an id, to a type kept in no place:  there's nowhere to ask for it. */
+  "loaded-by-not-saved":
+    "{AType} isn't kept in a place, so its {property} can't be loaded by an id:  say where it lives, as in \"it lives in ...\"",
   /** Two types whose new things make each other, for good. */
   "made-from-each-other":
     '{circle}:  each makes the next as it\'s made, so none can ever be made.  Hold one with no "new", and make it in an action',
@@ -262,6 +271,12 @@ export const PARSER_MESSAGES = {
   /** A parameter in a page's address that the page has no property for:  `/films/:film` on a page with no film. */
   "site-param-not-on-page":
     'The {page} has nothing called {param} for ":{param}" to fill:  say what it is on the page, e.g. - it has a {param}',
+  /** A page's address keeps a part Spell UI's theme menu reads from every address (epic `data-explorer` P4). */
+  /** A page's address keeps a part in its `?...` the page has nothing for (epic `data-explorer` P4). */
+  "site-query-not-on-page":
+    'The {page} has nothing called {param} to keep in its address\'s "?...":  say what it is on the page, e.g. - its "{param}" is text',
+  "site-query-reserved":
+    'An address can\'t keep "{param}" in its "?...":  Spell\'s theme menu reads "?{param}=" from every address.  Name it another way',
   /** Two pages of a site at one address. */
   /** A page's own view or thing, whose name is another page of the project (epic `notebook` P10). */
   "page-part-names-a-page": '"{name}" is the name of the {page}, a page of this project:  call it something else',

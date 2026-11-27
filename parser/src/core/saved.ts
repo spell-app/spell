@@ -212,6 +212,37 @@ function addressIn(value: unknown): string | undefined {
   return typeof url === "string" ? url : undefined
 }
 
+/**
+ * The ids an id property holds, as a link loaded by it follows them (epic `data-explorer` P7):
+ * a number as its text, as a place keeps ids;  a list of them as they are, each read by `addressIn()`.
+ */
+function idsIn(value: unknown): unknown {
+  if (typeof value === "number") return `${value}`
+  if (value instanceof List) return value.items.some((item) => typeof item === "number") ? listOfIds(value) : value
+  return value
+}
+
+/** `list`, its numbers as text:  a list of ids, kept by the list so it's the same while its items are. */
+function listOfIds(list: List): List {
+  const kept = ID_LISTS.get(list)
+  const items = list.items.map((item) => (typeof item === "number" ? `${item}` : item))
+  if (kept && kept.items.length === items.length && kept.items.every((item, at) => item === items[at])) return kept
+  const ids = core.newScratch(List) as List
+  untrackCells(() => whileReading(() => void (ids.items = items)))
+  ID_LISTS.set(list, ids)
+  return ids
+}
+
+/** Each list of numeric ids, as text:  see `listOfIds()`. */
+const ID_LISTS = new WeakMap<List, List>()
+
+/** What a link loaded by an id is while it's only shown:  the thing its id names if it's known, else nothing. */
+function knownLinked(program: ProgramPlaces, Class: SavedClass, held: unknown): unknown {
+  if (held instanceof List) return undefined
+  const address = addressIn(oneLinkIn(held))
+  return address === undefined ? undefined : (program.linkKnown(Class, address) ?? undefined)
+}
+
 /** The one link `value` holds, for a field that links to one thing:  the first, if a place gave it as a list. */
 function oneLinkIn(value: unknown): unknown {
   return Array.isArray(value) ? value[0] : value
@@ -2082,15 +2113,24 @@ export const savedMethods = defineCoreModule({
    * - Waits as a value does:  in a drawing, the nearest "…" or `while waiting:`.  Once it's known, it answers at once.
    * - Each read of it holds what it follows, so a drawing leaving stops its requests.
    * - throws what the read threw, which an `if that fails:` catches
+   * - `loadedBy`:  a link loaded by an id (epic `data-explorer` P7), `its "job" is a job, loaded by job id`:
+   *   it holds nothing itself, and follows the id that property holds, a text or a number, or a list of them.
+   *   - Read the same way:  the first read of a job asks its place for it, by `{ ids }` (one `getMany()` for the ids
+   *     asked together), and every later read of that job, from any row, takes that answer.
+   *   - What's only being shown or read in gets the job if it's known already, else nothing:  never its id.
    */
-  linked(thing: unknown, name: string, Class: Function): unknown {
+  linked(thing: unknown, name: string, Class: Function, loadedBy?: string): unknown {
     const owner = thing as Thing
     const program = programPlaces()
     const saved = Class as SavedClass
-    const read = () => (owner as unknown as { getProp(field: string): unknown }).getProp(name)
+    const field = loadedBy ?? name
+    const read = () => {
+      const value = (owner as unknown as { getProp(field: string): unknown }).getProp(field)
+      return loadedBy === undefined ? value : idsIn(value)
+    }
     const held = read()
     // what's only being shown or read in isn't asking for it:  an element mirroring its thing, a row changing it
-    if (isOnlyShowing() || isWhileReading()) return held
+    if (isOnlyShowing() || isWhileReading()) return loadedBy === undefined ? held : knownLinked(program, saved, held)
     const addresses = (): string[] | undefined => {
       const now = read()
       if (!(now instanceof List)) return undefined
@@ -2098,7 +2138,7 @@ export const savedMethods = defineCoreModule({
     }
     // a list the place keeps under this thing, at an address of its own:  a post's comments;
     // or ONE thing there, the list's one row:  a system's snapshot
-    const under = program.addressUnder(owner, name)
+    const under = loadedBy === undefined ? program.addressUnder(owner, name) : undefined
     if (under !== undefined) {
       const info = schemaOf(owner.constructor as SavedClass).info(name)
       if (info && info.itemType === undefined)
@@ -2114,14 +2154,14 @@ export const savedMethods = defineCoreModule({
       if (!said.length) return held
       const known = said.map((address) => program.linkKnown(saved, address))
       if (known.every((one) => one !== undefined)) {
-        return untrackCells(() => program.linkedList(owner, name, said, known))
+        return untrackCells(() => program.linkedList(owner, field, said, known))
       }
       for (const address of said) program.holdLink(saved, address)
       return core.waitedValue(owner, name, async () => {
         const now = addresses() ?? []
         try {
           const things = await Promise.all(now.map((address) => program.follow(saved, address)))
-          return program.linkedList(owner, name, now, things)
+          return program.linkedList(owner, field, now, things)
         } catch (error) {
           if (isAbandoned(error)) forgetWaitedValue(owner, name)
           throw error
@@ -2143,6 +2183,20 @@ export const savedMethods = defineCoreModule({
         throw error
       }
     })
+  },
+
+  /**
+   * Set the id a link loaded by an id follows:  what setting `its job` compiles to, for
+   * `its "job" is a job, loaded by job id` (epic `data-explorer` P7).
+   * - A thing:  the id it's kept under in its place;  a text or a number:  that id;  nothing:  nothing.
+   * - A list of them:  a list of their ids.
+   */
+  setLinkedId(thing: unknown, loadedBy: string, value: unknown): void {
+    const program = programPlaces()
+    const idOf = (one: unknown) =>
+      one && typeof one === "object" ? (program.idOf(one) ?? (one as { id?: unknown }).id) : one
+    const ids = value instanceof List ? value.items.map(idOf) : Array.isArray(value) ? value.map(idOf) : idOf(value)
+    ;(thing as { setProp(field: string, value: unknown): void }).setProp(loadedBy, ids)
   },
 
   /** A rider with no read above it to go on:  nothing to do, and it says nothing. */

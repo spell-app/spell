@@ -195,6 +195,37 @@ describe("a site", () => {
     ])
   })
 
+  test("keeps a page's sort and searches in its address's `?...` part, `{?order,searches}` (epic `data-explorer` P4)", () => {
+    const page = [
+      'a "lab page" is a page where:',
+      '\t- its "collection" is text',
+      '\t- its "order" is a sort:  created at, newest first',
+      '\t- its "theme" is text',
+      "\t- to draw it:",
+      "\t\t<header>Lab</header>"
+    ]
+    const { code, errors } = compiled(
+      [...page, "galaxy guide is a site:", '\t- it has a "lab page" at "/lab/:collection?{?order}"'],
+      "/Lab.spell"
+    )
+    expect(errors).toEqual([])
+    expect(code).toContain('address: "/lab/:collection?{?order}"')
+    expect(code).toContain('params: ["collection"]')
+    const wrong = compiled(
+      [
+        ...page,
+        "galaxy guide is a site:",
+        '\t- it has a "lab page" at "/lab{?order,searches}"',
+        '\t- it has a "lab page" at "/labs{?order,theme}"'
+      ],
+      "/Lab.spell"
+    )
+    expect(wrong.errors).toEqual([
+      `8:3 The lab page has nothing called searches to keep in its address's "?...":  say what it is on the page, e.g. - its "searches" is text`,
+      `9:3 An address can't keep "theme" in its "?...":  Spell's theme menu reads "?theme=" from every address.  Name it another way`
+    ])
+  })
+
   describe("a page's name is its title (P17)", () => {
     test("a name with `&` or `?` is read without them, and goes by what's written", () => {
       const { code, errors } = compiled(

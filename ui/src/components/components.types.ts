@@ -691,6 +691,14 @@ export type TableColumn = {
   type?: TableCellType
   /** `choice` and `link`:  what a cell may hold, each with the words it shows;  a `link`'s values are rows. */
   choices?: readonly TableChoice[]
+  /**
+   * A `link`'s:  the property of each row holding the id of the row it links to, when `key` names a link that's
+   * fetched only when read (a Spell link loaded by an id, `its "job" is a job, loaded by job id`).
+   * - Its cells show that id, drawn as a link, and sort by it:  drawing or sorting the table never reads `key`,
+   *   so it asks for nothing.
+   * - Its header's sort key is it too:  a page that sorts its rows itself sorts by the id.
+   */
+  idKey?: string
   /** `editable` leaves its cells alone:  a worked-out value, an id. */
   readOnly?: boolean
 }

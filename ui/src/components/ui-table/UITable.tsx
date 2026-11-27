@@ -417,7 +417,8 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
     const column = index === undefined ? undefined : this.dataColumns[index]
     if (!column || column.sortable === false) return rows
     const sign = this.effectiveSortDirection === "descending" ? -1 : 1
-    return [...rows].sort((a, b) => TableSort.compare(a[column.key], b[column.key], sign))
+    const valueIn = (row: UIT.TableRow) => TableEditing.valueIn(row, column)
+    return [...rows].sort((a, b) => TableSort.compare(valueIn(a), valueIn(b), sign))
   }
 
   /**
@@ -466,9 +467,7 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
             fallback={this.bodyRows((row, position) => (
               <tr aria-rowindex={this.isLong ? position() + 2 : undefined}>
                 <For each={this.dataColumns}>
-                  {(column) => (
-                    <td class={TableGrammar.cell(column) || undefined}>{TableSort.text(row[column.key])}</td>
-                  )}
+                  {(column) => <td class={TableGrammar.cell(column) || undefined}>{this.cellShown(row, column)}</td>}
                 </For>
               </tr>
             ))}
@@ -553,6 +552,16 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
   }
 
   /**
+   * What a cell of a table that isn't `editable` shows:  its value as text;  a `link` column's id (`idKey`) drawn as
+   * a link, a `<ui-link>` (epic `data-explorer` P7).
+   */
+  private cellShown(row: UIT.TableRow, column: UIT.TableColumn): JSX.Element {
+    const text = TableSort.text(TableEditing.valueIn(row, column))
+    if (column.type !== "link" || column.idKey === undefined || !text) return text
+    return <ui-link>{text}</ui-link>
+  }
+
+  /**
    * One data-mode header:  `th scope="col"`, a `<button>` inside while it can sort.
    * - `sort`:  its `aria-sort`, in a static server render only.
    */
@@ -565,7 +574,7 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
         aria-sort={sort()}
         class={TableGrammar.cell(column) || undefined}
         {...{
-          [UIT.TABLE_SORT_KEY]: column.key,
+          [UIT.TABLE_SORT_KEY]: column.idKey ?? column.key,
           [UIT.TABLE_SORT_OPT_OUT.attribute]: optOut ? UIT.TABLE_SORT_OPT_OUT.value : undefined
         }}
       >
@@ -842,7 +851,7 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
         : rowIndex() === 0 && columnIndex() === 0
     }
     const isEditing = () => isCursor() && this.editing !== undefined
-    const value = () => row?.[column.key]
+    const value = () => TableEditing.valueIn(row, column)
     return (
       <td
         class={[TableGrammar.cell(column) || undefined, { [CURSOR]: isCursor() && !!this.cursor }]}

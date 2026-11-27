@@ -52700,12 +52700,12 @@ export interface UITableAttributes {
    */
   "prop:clientSort"?: boolean | ""
   /**
-   * Data mode:  `TableColumn[]` (`key`, `header`, `textAlign`, `sortable`, `width`;  for `editable`, `type`, `choices`, `readOnly`);  default the first row's keys (its `toJSON()`'s, for a row that has one).
+   * Data mode:  `TableColumn[]` (`key`, `header`, `textAlign`, `sortable`, `width`;  for `editable`, `type`, `choices`, `readOnly`;  a `link`'s `idKey`, the key holding its row's id, which its cells show as a link and sort by, never reading `key`);  default the first row's keys (its `toJSON()`'s, for a row that has one).
    * - a JS property (rich data):  an object, array or function, given as it is
    */
   columnDefs?: unknown
   /**
-   * Data mode:  `TableColumn[]` (`key`, `header`, `textAlign`, `sortable`, `width`;  for `editable`, `type`, `choices`, `readOnly`);  default the first row's keys (its `toJSON()`'s, for a row that has one).
+   * Data mode:  `TableColumn[]` (`key`, `header`, `textAlign`, `sortable`, `width`;  for `editable`, `type`, `choices`, `readOnly`;  a `link`'s `idKey`, the key holding its row's id, which its cells show as a link and sort by, never reading `key`);  default the first row's keys (its `toJSON()`'s, for a row that has one).
    * - a JS property (rich data):  an object, array or function, given as it is
    * @deprecated write `columnDefs` -- `prop:` stays only for compiled spell
    */

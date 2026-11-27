@@ -1593,10 +1593,15 @@ export class JSWriter extends ProgramWriter {
     return `{ return ${this.propertyRead(node)} }`
   }
 
-  /** How `node` reads:  its stored value, or what its address names (`core.linked()`). */
+  /**
+   * How `node` reads:  its stored value, or what its address names (`core.linked()`);
+   * a link loaded by an id, what the id its `loadedBy` property holds names:  `core.linked(this, "job", Job, "jobId")`.
+   */
   propertyRead(node: P.ASTReactiveProperty): string {
     const key = this.propertyKey(node)
-    return node.linksTo ? `core.linked(this, ${key}, ${this.write(node.linksTo)})` : `this.getProp(${key})`
+    if (!node.linksTo) return `this.getProp(${key})`
+    const loadedBy = node.loadedBy ? `, ${this.quoted(this.propertyName(node.loadedBy))}` : ""
+    return `core.linked(this, ${key}, ${this.write(node.linksTo)}${loadedBy})`
   }
 
   /** `: type` after its getter's parens:  javascript has none -- see `TSWriter`. */
@@ -1614,8 +1619,13 @@ export class JSWriter extends ProgramWriter {
     return ""
   }
 
-  /** `{ this.setProp("name", value) }`:  its `check`, if any, is in its class's schema -- see `declaration()`. */
+  /**
+   * `{ this.setProp("name", value) }`:  its `check`, if any, is in its class's schema -- see `declaration()`.
+   * - A link loaded by an id sets that id:  `{ core.setLinkedId(this, "jobId", value) }` (epic `data-explorer` P7).
+   */
   setterBody(node: P.ASTReactiveProperty): string {
+    if (node.linksTo && node.loadedBy)
+      return `{ core.setLinkedId(this, ${this.quoted(this.propertyName(node.loadedBy))}, value) }`
     return `{ this.setProp(${this.propertyKey(node)}, value) }`
   }
 
@@ -1627,11 +1637,21 @@ export class JSWriter extends ProgramWriter {
    */
   declaration(node: P.ASTReactiveProperty): string | undefined {
     const parts = (node.check?.properties ?? []).map((property) => this.write(property))
+    const loadedBy = this.loadedByOf(node)
+    if (loadedBy) parts.push(loadedBy)
     if (node.initializer) parts.push(`init: () => ${this.bare(node.initializer)}`)
     if (this.madeEarly(node)) parts.push("early: true")
     const declaredAt = this.declaredAtOf(node)
     if (declaredAt) parts.push(declaredAt)
     return parts.length ? `{ ${parts.join(", ")} }` : undefined
+  }
+
+  /**
+   * `loadedBy: "jobId"`, the property a link loaded by an id reads its id from, for its class's schema:
+   * a table's column of it shows that id (`core`'s `nameTableColumns()`).  `undefined` for any other property.
+   */
+  loadedByOf(node: P.ASTReactiveProperty): string | undefined {
+    return node.linksTo && node.loadedBy ? `loadedBy: ${this.quoted(this.propertyName(node.loadedBy))}` : undefined
   }
 
   /**

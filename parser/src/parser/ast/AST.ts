@@ -1769,6 +1769,7 @@ export type ASTReactivePropertyProps = Prettify<{
   check?: ASTObjectLiteral
   initializer?: ASTExpression
   linksTo?: ASTTypeExpression
+  loadedBy?: ASTPropertyLiteral
   early?: boolean
 }>
 
@@ -1778,6 +1779,11 @@ export class ASTReactiveProperty extends ASTClassMember {
   declare initializer: ASTExpression | undefined
   /** The saved type whose thing it holds the address of:  so reading it follows the address, `core.linked()` (epic `data` I33). */
   declare linksTo: ASTTypeExpression | undefined
+  /**
+   * The property holding the id it's loaded by, with `linksTo`:  `jobId` for `its "job" is a job, loaded by job id`
+   * (epic `data-explorer` P7).  It holds nothing itself:  reading it follows that id, `core.linked()`.
+   */
+  declare loadedBy: ASTPropertyLiteral | undefined
   /** Is its default made as its instance is, not on first read? */
   declare early: boolean | undefined
   constructor(match: P.AnyMatch, props: ASTReactivePropertyProps) {
@@ -1786,6 +1792,7 @@ export class ASTReactiveProperty extends ASTClassMember {
     this.assertType("property", ASTPropertyLiteral)
     this.assertType("check", ASTObjectLiteral, OPTIONAL)
     this.assertType("initializer", ASTExpression, OPTIONAL)
+    this.assertType("loadedBy", ASTPropertyLiteral, OPTIONAL)
   }
 }
 

@@ -193,10 +193,29 @@ a "card" is a draggable two sided view, aka "playing card"
   - A `--` at the end of a drawing's line or a type's line stays:  `to draw its placeholder  -- a grey ace`.
 - The line that declares a thing can say more about it, after a comma:
   - a template's short name, `, aka "playing card"`
-  - a property's start, `, starting at -1`, and a list's first value, `, with default down`
+  - a property's start, `, starting at -1`, and a list's first value, `, with default down`;  a yes or no's,
+    `its "picked" is yes or no, with default yes`
   - an action's title, icon, shortcuts and undo, its name in quotes:  `to "deal the cards" with title "Deal", ...`
   - The lines that say the same under it still read.
 - A colon still reads where one is written:  `a game:`, `its "color" is one of red, black:`.
+- A PREFERENCE is a value kept for the person, from one visit to the next:  its kind after the colon, as a sort's is.
+
+  ```spell
+  a "cookbook page" is a page
+  	its "theme" is a preference:  one of light or dark, with default light
+  	its "servings" is a preference:  a number starting at 4
+  	its "draft" is a preference, for each tab:  text
+  ```
+
+  - Kept on this device unless the line says otherwise;  `, stored on this device` may say so, the words a place has.
+  - `, for each tab`:  this browser tab only, kept across a reload, gone when the tab closes, as
+    `scratch is stored on this device, for each tab` keeps a place's.
+  - Text, a number, yes or no, or a choice;  a choice it no longer has starts afresh.
+  - Kept under the project, then the page's class:  `@nana/cookbook:CookbookPage.theme`;  an app's by its name alone.
+  - Spanish:  `su "tema" es una preferencia:  uno de claro u oscuro`, `, se guarda en este dispositivo`,
+    `, para cada pestaña`.
+  - Spell UI's `remember="..."` attribute is something else:  where an element keeps its own layout (a toolbar's
+    tabs, a diagram's boxes), not a value the program reads.
 - Spanish, the same lines its own way:  `una "carta" es una vista reversible arrastrable`, `, alias "carta"`,
   `, empezando en -1`, `, por defecto abajo`, `para "repartir las cartas" con título "Repartir", icono "carta", atajo "meta+N"`.
 
@@ -975,8 +994,19 @@ galaxy guide is a site at "owen@spell/galaxy"
   `section`, as any form control is, put the tab picked in `/settings/billing`.  The page isn't drawn again (its other
   tabs, scroll and typing stay), and Back and Forward pick the tab again.  A parameter naming a thing (`:film`) is
   left to `go to`.
+- What a page keeps in its address's `?...` part is named at the end, as the web writes it (URI Template's
+  `{?...}`):  `it has a recipes page at "/recipes/:course?{?order,searches}"`.
+  - Each is the page's own property:  a sort (`its "order" is a sort:  title`), a search (`its "searches" is a
+    search`), or text.
+  - A sort is its words with dashes, a `-` before it newest first:  `/recipes/desserts?order=-created-at`.  A search
+    is a part for each property searched:  `?order=-created-at&title=cake&cook=nana`.
+  - Followed as a text parameter is:  each at its starting value is left out, and the page isn't drawn again.  A
+    sort clicked is a step in the history;  a search typed replaces the address, so Back doesn't step back letter by
+    letter.  A copied address opens the page sorted and searched.
+  - `theme` and `scheme` are Spell UI's theme menu's, read from every address:  a page can't keep them.
 - Every site lists a not found page and an error page.
-- A `:name` the page has no property for, or two pages at one address, is refused at its line.
+- A `:name` the page has no property for, or two pages at one address, is refused at its line;  so is a `{?name}`
+  the page has no property for, or one named `theme` or `scheme`.
 - A site wears a theme, named on its line:  `galaxy guide is a site with theme "mockup"`.
   - The project's own, a `mockup.theme.json5` beside the site's Spell, else one of Spell UI's
     ([Spell UI's themes page](https://github.com/spell-app/spell/blob/main/ui/README-themes.md#6-a-projects-own-theme)).
@@ -1559,6 +1589,16 @@ recipe box is an app
     a place gets it as its query too.
   - A field holding another thing may be nothing, and the X of nothing is nothing:
     `the name of its homeworld`, with no homeworld, is nothing, not a throw.
+  - A property holding only another thing's id keeps it, and a link beside it is loaded by it:
+    `its "author key" is a list of text`, then `its "authors" is a list of authors, loaded by author key`.
+    - `its author key` reads the id, asking for nothing;  reading `its authors` asks the authors' place for each,
+      only then, once per author, kept as the authors' own reads are.
+    - Setting the link sets its id property.  The id property must be on the same type, and what it links to kept in
+      a place:  Spell says so if not.
+    - In a table of things the two are one column, of kind `link`:  its cells show the id, as a link, reading nothing.
+    - `spell place ingest` writes one beside each id property it can match to a list:  a read found the id, a list's
+      id has its name (the closest name wins when two do), or its description says a filter's values come from that
+      list.
 - What a real server is like, a line each under it, which the ingest writes when it finds it:
   - a secret it can't go without:  `it is authenticated with the secret "JOBS_TOKEN"`;
     a page reads it through Spell's page server, which adds the secret from its environment and never sends it back

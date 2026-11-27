@@ -60,6 +60,10 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
     '"{text}" envuelve la acción del servidor, pero nunca llama al servidor:  di "llamar al servidor" donde va la llamada',
   "after-names-no-action":
     '"{text}" se ejecuta después de una acción, pero ninguna acción antes se lee así:  como en "después de poner una carta en una pila", para "para poner una carta en una pila"',
+  "loaded-by-no-property":
+    '{AType} no tiene "{name}" por el que cargar su {property}:  declárala en una línea propia, como en \'su "{name}" es texto\'',
+  "loaded-by-not-saved":
+    '{AType} no se guarda en ningún lugar, así que su {property} no puede cargarse por un identificador:  di dónde vive, como en "vive en ..."',
   "made-from-each-other":
     '{circle}:  cada uno hace el siguiente al hacerse, así que ninguno puede hacerse nunca.  Guarda uno sin "nuevo", y hazlo en una acción',
   "not-made-yet":
@@ -187,6 +191,10 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
     'Un enlace va fuera del sitio, a una dirección completa como "https://example.com";  "{address}" es del propio sitio:  lista su página, - tiene una página de ayuda en "{address}"',
   "site-param-not-on-page":
     'La {page} no tiene nada llamado {param} que ":{param}" pueda llenar:  di qué es en la página, p. ej. - tiene un {param}',
+  "site-query-not-on-page":
+    'La {page} no tiene nada llamado {param} que guardar en el "?..." de su dirección:  di qué es en la página, p. ej. - su "{param}" es texto',
+  "site-query-reserved":
+    'Una dirección no puede guardar "{param}" en su "?...":  el menú de temas de Spell lee "?{param}=" de cada dirección.  Llámalo de otra forma',
   "page-part-names-a-page": '"{name}" es el nombre de {page}, una página de este proyecto:  ponle otro nombre',
   "site-address-taken": 'La {page} ya está en "{address}":  cada página necesita su propia dirección',
   "site-card-place-not-whole":
