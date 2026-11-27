@@ -17,7 +17,7 @@
 |   it gives up to _2000_ at a time
 |   its lists give only each one's _"name"_
 |   check it once a day
-|   keep a copy on this device
+|   keep a copy on each device
 |   it writes names like _"base_experience"_
 |   **pokemon** live at _"/pokemon"_
 |   **pokemon species** live at _"/pokemon-species"_

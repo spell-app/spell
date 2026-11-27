@@ -20,7 +20,7 @@
 |   it writes names like _"hair_color"_
 |   it searches **names** and **titles** with _"search"_
 |   check it once a day at _5_am
-|   keep a copy on this device
+|   keep a copy on each device
 |   **characters** live at _"/people/"_
 |   **planets** live at _"/planets/"_
 |   **films** live at _"/films/"_
