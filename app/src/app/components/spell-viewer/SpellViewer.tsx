@@ -26,7 +26,7 @@ import { COMPILED_JS, DECLARATIONS_JSON, SCOPES_JS, WORDS_JS, editorUrlFor, proj
 
 import "./SpellViewer.css"
 
-// Every Solid computation follows spell cells.
+// Every Solid computation follows trackers.
 import "spell/app/app/solid/cellsBridge"
 
 /****************

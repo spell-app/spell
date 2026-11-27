@@ -6,6 +6,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from "vite
 import { bridgeSolid, observe, sourcesReadBy } from "spell/util"
 import { core, Thing, h } from "spell/parser/core"
 import { registerTestComponentPack, runSpellFiles } from "spell/parser/spell/test"
+import type { Drawing } from "spell/parser/core/drawing"
 import { InOrder } from "spell/test-helpers/InOrder"
 
 /**
@@ -159,6 +160,7 @@ describe("what programs see", () => {
     const stop = observe(() => {
       seen.push(counter.count)
       counter.other = counter.count * 2
+      // oxlint-disable-next-line no-self-assign -- an equal write, as a program can make one, is what's tested
       counter.count = counter.count // an equal write:  nothing
     })
     cleanups.push(stop)
@@ -239,6 +241,7 @@ describe("a drawing that writes what it read (engine-b.md's loop checks)", () =>
     drawn(() =>
       h("p", {}, () => {
         runs++
+        // oxlint-disable-next-line no-self-assign -- an equal write, as a program can make one, is what's tested
         counter.count = counter.count
         return `${counter.count}`
       })
@@ -335,10 +338,10 @@ describe("a drawing that writes what it read (engine-b.md's loop checks)", () =>
   test("a thing's own drawing (`drawThing()`) that writes what it read:  runs once", () => {
     let runs = 0
     class Board extends Counter {
-      draw() {
-        if (++runs > MOST_RUNS) return "looped"
+      draw(): Drawing {
+        if (++runs > MOST_RUNS) return "looped" as unknown as Drawing
         this.count = this.count + 1
-        return h("p", {}, `board ${this.count}`)
+        return h("p", {}, `board ${this.count}`) as unknown as Drawing
       }
     }
     const board = new Board()

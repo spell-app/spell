@@ -43,7 +43,7 @@ import { staticFiles } from "spell/app/app/static/StaticFiles"
 
 /**
  * The editor:  what the app shows -- project root, project, file, selection, notices -- and everything it does.
- * - Its state is spell cells (`@prop`):
+ * - Its state is trackers (`@prop`):
  *   `editor.x = y` anywhere, and Solid code reading `editor.x` re-runs
  *   (through the cells bridge, `spell/app/app/solid/cellsBridge`).
  *   A read right after a write sees it.

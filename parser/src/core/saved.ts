@@ -11,7 +11,7 @@
  * - `spell/places` is loaded the first time a program names one, by a dynamic `import()`:
  *   that folder knows nothing of `core`, so the chunk is one for every runtime copy on a page, and a program with no
  *   place never loads it.  `places.ts`, which does know `core`, is in the runtime itself.
- * - What drives the things is the read's own `changes` cell:  a memo reading `core.savedThings()` follows it, so a new
+ * - What drives the things is the read's own `changes` tracker:  a memo reading `core.savedThings()` follows it, so a new
  *   answer, a write or a heal runs the memo again.  `PlaceThings.thingsFrom()` runs inside that, never by itself (J).
  * - It NEVER reads ahead:  a page reads only what it draws, as it draws it.  Lists asked for in the same moment still go
  *   in one request where the place can take several (`PlaceBatch`).
@@ -58,7 +58,7 @@ import { rateLimitLeft, rateLimitResetAt, retryAfter } from "spell/util/retrying
 import { snakeCase } from "spell/util"
 import { whenIdle } from "spell/util/timing"
 
-import { Cell, getProp, isOnlyShowing, schemaOf, untrackCells } from "spell/util/reactive"
+import { Tracker, getProp, isOnlyShowing, schemaOf, untrackReads } from "spell/util/reactive"
 import { MOST_AT_ONCE, drawnInWindow, rowAt, type MorePages } from "spell/element/drawnWindow"
 import type * as PlacesFolder from "spell/places"
 import type { Places } from "spell/places/Places"
@@ -557,7 +557,7 @@ class ProgramPlaces {
   /** Who's at this page's name and id, which change when they sign in. */
   private personNow = personOnThisPage((number) => core.message("guest-person", { number }))
   /** What reads `person` follows. */
-  private readonly personChanged = new Cell()
+  private readonly personChanged = new Tracker()
 
   /** Who's at this page:  the same object as long as the program runs, so what read their name reads it again when they sign in. */
   readonly person: PersonHere = this.followedPerson()
@@ -567,7 +567,7 @@ class ProgramPlaces {
     const followed = (read: () => string) => ({
       enumerable: true,
       get: () => {
-        this.personChanged.read()
+        this.personChanged.track()
         return read()
       }
     })
@@ -637,7 +637,7 @@ class ProgramPlaces {
       if (person.page) this.knownPeople.set(person.page, known)
       return known
     })
-    untrackCells(() => {
+    untrackReads(() => {
       whileReading(() => {
         this.peopleList!.items = items
       })
@@ -658,7 +658,7 @@ class ProgramPlaces {
    */
   private readonly linksFound = new Map<string, Thing | null>()
   /** What a link follows:  changed when what links found was forgotten, or a link's read said something new. */
-  private readonly linksChanged = new Cell()
+  private readonly linksChanged = new Tracker()
   /**
    * The things a read brought since someone else signed in:  only these answer a link with no read of its own.
    * - `undefined`:  nobody else has, so every thing a read made does.
@@ -669,7 +669,7 @@ class ProgramPlaces {
 
   /** The thing at `address`, if it's known already:  `null` if the place holds nothing there, `undefined` if nobody knows yet. */
   linkKnown(Class: SavedClass, address: string): Thing | null | undefined {
-    this.linksChanged.read()
+    this.linksChanged.track()
     const found = this.linksFound.get(`${Class.name}\n${address}`)
     if (found !== undefined) return found
     const known = this.things?.thingKnownAs(Class.name, address) as Thing | undefined
@@ -734,7 +734,7 @@ class ProgramPlaces {
    *   so `the user whose id is ...` reads it whole, and a failure says so rather than showing the row.
    */
   private readById(Class: SavedClass, address: string, whole: SavedRead | undefined): Thing | null | undefined {
-    this.linksChanged.read()
+    this.linksChanged.track()
     const found = this.linksFound.get(`${Class.name}\n${address}`)
     if (found !== undefined) return found
     const known = this.things?.thingKnownAs(Class.name, address) as Thing | undefined
@@ -755,7 +755,7 @@ class ProgramPlaces {
     const kept = lists.get(field)
     if (kept?.addresses === said && kept.found.every((thing, at) => thing === found[at])) return kept.list
     const list = core.newScratch(List) as List
-    untrackCells(() => {
+    untrackReads(() => {
       whileReading(() => {
         list.items = found.filter(Boolean)
       })
@@ -1227,12 +1227,12 @@ function withoutEmptySearch(query: ListQuery): ListQuery {
  * ### `SavedRead`
  * One type and query read from its place, for however many computations read it.
  * - Its things are ONE scratch list, the same object for its whole life:  so what draws it keeps what it drew.
- * - `changes` is the cell a computation follows.
+ * - `changes` is the tracker a computation follows.
  * - Goes through `PlaceResult`, so `PlaceReads` shares its requests, and `PlaceQuery` does what the place can't.
  ****************/
 class SavedRead {
   /** What its computations follow. */
-  readonly changes = new Cell()
+  readonly changes = new Tracker()
   /** Its things. */
   readonly list = core.newScratch(List) as List
   /** The read itself. */
@@ -1626,7 +1626,7 @@ class SavedRead {
 
   /** The list is now `things`, and whoever follows it looks again. */
   private fill(things: Thing[]): void {
-    untrackCells(() => {
+    untrackReads(() => {
       whileReading(() => {
         this.list.items = things
       })
@@ -1824,7 +1824,7 @@ export const savedMethods = defineCoreModule({
   ): Promise<List<InstanceType<Class>>> {
     const program = programPlaces()
     const read = program.readOf(Class as unknown as SavedClass, withoutEmptySearch(query))
-    read.changes.read()
+    read.changes.track()
     const answering = until
       ? read.firstPassing(until as ReadUntil<unknown>)
       : how === "as drawn"
@@ -1887,7 +1887,7 @@ export const savedMethods = defineCoreModule({
   ): Promise<number | undefined> {
     const program = programPlaces()
     const read = program.readOf(Class as unknown as SavedClass, { ...withoutEmptySearch(query), page: { size: 1 } })
-    read.changes.read()
+    read.changes.track()
     const answering = read.firstPage()
     read.hold(answering)
     await answering
@@ -1896,7 +1896,7 @@ export const savedMethods = defineCoreModule({
     if (lastPage) {
       const { at, size, rowsBefore } = lastPage
       const last = program.readOf(Class as unknown as SavedClass, { ...withoutEmptySearch(query), page: { at, size } })
-      last.changes.read()
+      last.changes.track()
       const reading = last.firstPage()
       last.hold(reading)
       const rows = core.itemCountOf(await reading)
@@ -1908,7 +1908,7 @@ export const savedMethods = defineCoreModule({
     }
     // paged, and not counted:  one page at its own size, counted only if it's all of them
     const first = program.readOf(Class as unknown as SavedClass, withoutEmptySearch(query))
-    first.changes.read()
+    first.changes.track()
     const page = first.firstPage()
     first.hold(page)
     const rows = await page
@@ -1996,7 +1996,7 @@ export const savedMethods = defineCoreModule({
       if (!said.length) return held
       const known = said.map((address) => program.linkKnown(saved, address))
       if (known.every((one) => one !== undefined)) {
-        return untrackCells(() => program.linkedList(owner, name, said, known))
+        return untrackReads(() => program.linkedList(owner, name, said, known))
       }
       for (const address of said) program.holdLink(saved, address)
       return core.waitedValue(owner, name, async () => {
@@ -2304,9 +2304,9 @@ export const savedMethods = defineCoreModule({
     const current = read.constructor.name === ASYNC_FUNCTION ? (createDeferred(read as never) as typeof read) : read
     ////// A table's header asking its place for another order:  shown until the read itself changes
     let sorted: { base: unknown; list: object } | undefined
-    const sortChanged = new Cell()
+    const sortChanged = new Tracker()
     const listShown = () => {
-      sortChanged.read()
+      sortChanged.track()
       const base = current()
       const now = sorted
       return now && now.base === base ? now.list : base
@@ -2544,15 +2544,15 @@ function drawnInPages<Item>({
   more: () => MorePages | undefined
   atOnce: number
 }): { list: JSX.Element; pager: JSX.Element } {
-  const pageChanged = new Cell()
+  const pageChanged = new Tracker()
   let page = 0
   let size = atOnce
   const pageNow = () => {
-    pageChanged.read()
+    pageChanged.track()
     return page
   }
   const sizeNow = () => {
-    pageChanged.read()
+    pageChanged.track()
     return size
   }
   const goTo = (to: number) => {

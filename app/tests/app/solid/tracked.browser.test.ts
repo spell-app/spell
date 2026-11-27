@@ -5,11 +5,11 @@ import { reactiveObject } from "spell/util"
 import { tracked } from "spell/app/app/solid"
 
 /**
- * `tracked()`:  a Solid memo over a read of spell cells.  In the browser, so Solid's CLIENT build:  staged writes,
+ * `tracked()`:  a Solid memo over a read of trackers.  In the browser, so Solid's CLIENT build:  staged writes,
  * effects.  The bridge under it is pinned by `cellsBridge.browser.test.tsx`.
  */
 
-/** State shaped like the editor's:  a nested object and a list -- spell cells, so each REPLACED to change. */
+/** State shaped like the editor's:  a nested object and a list -- trackers, so each REPLACED to change. */
 function newState() {
   return reactiveObject({ project: reactiveObject({ title: "One" }), tasks: [] as string[] })
 }

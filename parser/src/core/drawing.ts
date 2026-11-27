@@ -26,8 +26,8 @@ import solidH from "@solidjs/h"
 import { createComponent, insert, render, spread, type JSX } from "@solidjs/web"
 import { Errored, createEffect, createMemo, createRoot, getOwner, onCleanup, runWithOwner, untrack } from "solid-js"
 
-import { Cell, initialCaps } from "spell/util"
-import { untrackCells } from "spell/util/reactive"
+import { Tracker, initialCaps } from "spell/util"
+import { untrackReads } from "spell/util/reactive"
 import { MOST_AT_ONCE, canDrawInWindows, drawnInWindow, rowAt } from "spell/element/drawnWindow"
 
 import { core } from "./core"
@@ -145,14 +145,21 @@ export const drawingMethods = defineCoreModule({
       return kept.drawing
     }
     const type = (thing as object | undefined)?.constructor?.name
-    const part: DrawnPart = { thing: thing as object, type, make, again: new Cell(), drawing: null, owner: partsOwner }
+    const part: DrawnPart = {
+      thing: thing as object,
+      type,
+      make,
+      again: new Tracker(),
+      drawing: null,
+      owner: partsOwner
+    }
     // in a boundary of its own:  a part that throws while drawing is that part's problem (epic `notebook` I5)
     const draw = () =>
       createComponent(Errored, {
         fallback: (error: () => unknown) => drawingFailed((thing as object | undefined) ?? part, error()),
         get children() {
           return createMemo(() => {
-            part.again.read()
+            part.again.track()
             // its boundary holds what it draws, even drawn again alone:  the parts inside it stay keepable
             return withPartsOwner(part.owner, () => madeOnce(part.make()))
           }) as unknown as Drawing
@@ -183,7 +190,7 @@ export const drawingMethods = defineCoreModule({
     return createMemo(() => {
       const shown = shownIn(name)
       // what it draws is its own, as a drawing's is:  only being shown with something else draws it again
-      return untrack(() => untrackCells(() => madeOnce(draw(shown === undefined ? thing : shown))))
+      return untrack(() => untrackReads(() => madeOnce(draw(shown === undefined ? thing : shown))))
     }) as unknown as Drawing
   },
 
@@ -208,7 +215,7 @@ export const drawingMethods = defineCoreModule({
       const at = shown()
       if (at < 0) return null
       // what it draws is its own, as a drawing's is:  only a flip draws it again
-      return untrack(() => untrackCells(() => madeOnce(parts[at]!() as Drawing)))
+      return untrack(() => untrackReads(() => madeOnce(parts[at]!() as Drawing)))
     }) as unknown as Drawing
   },
 
@@ -617,8 +624,8 @@ function drawInBoundary(thing: object, draw: () => Drawing): Drawing {
       const drawing = () =>
         createMemo(() => {
           // an edit to its type draws it again (`drawAgain()`)
-          everyDrawing.read()
-          drawingOfType(thing.constructor.name).read()
+          everyDrawing.track()
+          drawingOfType(thing.constructor.name).track()
           return withPartsOwner(boundary, () => madeOnce(draw()))
         }) as unknown as Drawing
       if (!drawsWaiting(thing)) return drawing()
@@ -634,15 +641,15 @@ function drawInBoundary(thing: object, draw: () => Drawing): Drawing {
 ////////////////
 
 /** Read by every drawing:  an edit that changes them all changes it. */
-const everyDrawing = new Cell()
+const everyDrawing = new Tracker()
 
 /** Read by each type's drawings, by the type's name:  it outlives the type's class, which an edit replaces. */
-const DRAWINGS_OF_TYPES = new Map<string, Cell>()
+const DRAWINGS_OF_TYPES = new Map<string, Tracker>()
 
-/** The cell the drawings of type `name` read. */
-function drawingOfType(name: string): Cell {
+/** The tracker the drawings of type `name` read. */
+function drawingOfType(name: string): Tracker {
   let cell = DRAWINGS_OF_TYPES.get(name)
-  if (!cell) DRAWINGS_OF_TYPES.set(name, (cell = new Cell()))
+  if (!cell) DRAWINGS_OF_TYPES.set(name, (cell = new Tracker()))
   return cell
 }
 
@@ -653,8 +660,8 @@ function drawingOfType(name: string): Cell {
  *   (`SiteBase.drawSlot()`;  epic `editor` P35).
  */
 export function followsEditsOf(thing: object): void {
-  everyDrawing.read()
-  drawingOfType(thing.constructor.name).read()
+  everyDrawing.track()
+  drawingOfType(thing.constructor.name).track()
 }
 
 /** One part of a drawing, `drawPart()`'s. */
@@ -666,7 +673,7 @@ type DrawnPart = {
   /** what it draws with now */
   make: () => Drawing
   /** changed to draw it again */
-  again: Cell
+  again: Tracker
   /** what it drew:  a live value, handed to the drawing around it */
   drawing: Drawing
   /** ends its drawing;  `undefined` when its drawing is ended with the drawing around it, so it can't be kept */
@@ -811,7 +818,7 @@ function partsDrawnBy(thing: object, member: string): Array<() => Drawing> {
   try {
     createRoot((dispose) => {
       try {
-        untrackCells(() => draw.call(thing))
+        untrackReads(() => draw.call(thing))
       } finally {
         dispose()
       }

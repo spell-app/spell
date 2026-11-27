@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, afterEach } from "vite-plus/test"
 
-import { Observable, derived, flushCells, observe, prop, state, thing } from "spell/util"
+import { Observable, derived, flushTrackers, observe, prop, state, thing } from "spell/util"
 
 /**
  * The shared decorators beyond what `cells.test.ts` pins for `@prop` / `@derived` on an `Observable`:
@@ -141,11 +141,11 @@ describe("@derived({ equals })", () => {
       void hand.faces
     })
     hand.cards = ["Q", "10"] // same faces:  ["10"]
-    flushCells()
+    flushTrackers()
     expect(hand.faces).toBe(first)
     expect(readerRuns).toBe(1)
     hand.cards = ["10", "J", "11"]
-    flushCells()
+    flushTrackers()
     expect(hand.faces).toEqual(["10", "11"])
     expect(readerRuns).toBe(2)
     stop()

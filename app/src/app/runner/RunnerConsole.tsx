@@ -8,7 +8,7 @@ import "./RunnerConsole.css"
 /****************
  * ### `<RunnerConsole>`
  * A `core.console`, e.g. what `print` statements say.
- * - Its lines are spell cells:  read through `tracked()`, so a line logged adds a row.
+ * - Its lines are trackers:  read through `tracked()`, so a line logged adds a row.
  * - `console` is a prop, NOT the imported `core`'s:  `<spell-viewer>` shows each app's own copy's.
  * - `console` is read ONCE:  remount for another, e.g. `<Show when={loaded()} keyed>`.
  * - SEE:  its page in App UI's guide, `/components/app/runner-console`.

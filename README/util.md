@@ -10,10 +10,10 @@ count()                // 0:  Solid 2 holds the write back until it flushes
 
 const card = reactiveObject({ direction: "down" })
 card.direction = "up"
-card.direction         // "up":  a Spell cell is fresh the moment it's written
+card.direction         // "up":  a tracker is fresh the moment it's written
 ```
 
-_One run in Solid 2.0.0-rc.13's browser build, beside this folder's cells:  each comment is what its line printed.
+_One run in Solid 2.0.0-rc.13's browser build, beside this folder's trackers:  each comment is what its line printed.
 Plain node loads Solid's server build instead, and `count()` reads 1 there._
 
 Four lines, and the reason this folder has a reactive engine of its own.
@@ -29,11 +29,11 @@ _Two lines of `test card setup`, in Solitaire's [Card.spell](https://github.com/
 the test passes, all 19 checks._
 
 On signals that hold a write back, the second line would still read the card face down, and the language would fail its own test.
-It stands on Spell cells instead, and so does the editor.
+It stands on Trackers instead, and so does the editor.
 
 `spell/util` is the floor of every Spell repo:  the small things more than one package needs,
 in one folder of the kit, under one import name.
-The cells are its middle layer.
+The trackers are its middle layer.
 Under them sit plain helpers with no dependencies at all;  over them, Spell's own utilities,
 and beside those what an app keeps for people:  its preferences, and the history they undo.
 
@@ -46,7 +46,7 @@ Util re-exports five of lodash's string functions, and that's all:
 `toLower()`, `lowerFirst()`, `upperFirst()`, `toSnakeCase()`, and `snakeCase()`, the same one memoized.
 
 What util holds is what lodash can't give you:
-the things it has no shape for (class-default decorators, DOM helpers that cross shadow roots, the cells),
+the things it has no shape for (class-default decorators, DOM helpers that cross shadow roots, the trackers),
 Spell's own utilities, and three it has but does differently:
 
 | You want | lodash | util | Why util's |
@@ -69,7 +69,7 @@ One barrel, and every helper by its own name:  there's no namespace object, unli
 %%{init: {"theme":"base","themeVariables":{"fontFamily":"-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif","fontSize":"15px","primaryColor":"#EFECFB","primaryBorderColor":"#6550CA","primaryTextColor":"#1A1C27","secondaryColor":"#F4F1E9","tertiaryColor":"#F7F6FC","lineColor":"#7F6FD6","textColor":"#7F6FD6","clusterBkg":"#F7F6FC","clusterBorder":"#B9B0E8","titleColor":"#1A1C27","edgeLabelBackground":"#F7F6FC","actorBkg":"#EFECFB","actorBorder":"#6550CA","actorTextColor":"#1A1C27","actorLineColor":"#9C90DE","signalColor":"#7F6FD6","signalTextColor":"#7F6FD6","labelBoxBkgColor":"#EFECFB","labelBoxBorderColor":"#6550CA","labelTextColor":"#1A1C27","loopTextColor":"#7F6FD6","noteBkgColor":"#F1E7D4","noteBorderColor":"#C9B48A","noteTextColor":"#1A1C27","activationBkgColor":"#DCD6F7","activationBorderColor":"#6550CA","sequenceNumberColor":"#FFFFFF"},"flowchart":{"curve":"basis","padding":12,"nodeSpacing":40,"rankSpacing":44}}}%%
 flowchart TB
   spell["Spell's own<br/>Observable · Loadable · $fetch · Logger · Task"]
-  reactive["Spell cells, the reactive engine<br/>records · @prop @state @derived · bridgeSolid()"]
+  reactive["Trackers, the reactive engine<br/>records · @prop @state @derived · bridgeSolid()"]
   generic["generic helpers<br/>@proto @lazy @once · class · string · dom"]
   persist["what an app keeps for people<br/>PrefStore · UndoStack"]
   spell --> reactive --> generic
@@ -93,13 +93,13 @@ they take the generic files, and re-export them as their own.
 The code is in [src/util/](../src/util/), its tests in [tests/util/](../tests/util/),
 and the rules for working on it in [util's AGENTS.md](../src/util/AGENTS.md).
 
-Every file also has a name of its own, the package's plus its path under `src/` (`spell/util/reactive/cells`).
+Every file also has a name of its own, the package's plus its path under `src/` (`spell/util/reactive/trackers`).
 Use the barrel, except for these:
 
 | Import | Why not the barrel | Who imports it so |
 | --- | --- | --- |
 | `spell/util/class`, `/decorators`, `/dom`, `/string`, `/util.types` | the generic files one by one, so lodash, `chalk` and the rest never reach a bundle that doesn't want them | [Spell UI's util barrel](https://github.com/spell-app/spell/blob/main/ui/src/util/index.ts), [the element framework's](../src/element/index.ts), the kit's test helpers |
-| `spell/util/reactive` | the cells without Spell's layer | util's own `spell/` files:  through the barrel, which re-exports them, it'd be a cycle |
+| `spell/util/reactive` | the trackers without Spell's layer | util's own `spell/` files:  through the barrel, which re-exports them, it'd be a cycle |
 | `spell/util/persist` | the preferences and undo, without lodash:  the barrel would bundle it into every page | the kit's site header (`spell/server/site`) |
 | `spell/util/persist/PrefStore` | the pref store alone:  in Spell UI's core bundle the whole folder cost every page 1.9 kB | Spell UI's theme, nav, saved-theme and site-fold preferences |
 | `spell/util/spell/Derivative`, `/spell/Logger` | one class, and nothing else | spell-parser's parser:  its `Rule` and its tokenizer |
@@ -311,21 +311,21 @@ _One run under node 24:  each comment is what its line did._
 - A run of steps with the same title AND target folds into one:  typing "hello" into one field undoes in one go.
   A step with no target never folds.
 - A new step empties the redo stack;  past `limit`, the oldest step goes;  `clear()` forgets them all.
-- `canUndo`, `canRedo`, `undoTitle` and `redoTitle` read Spell cells:  a menu reading them redraws by itself.
+- `canUndo`, `canRedo`, `undoTitle` and `redoTitle` read Trackers:  a menu reading them redraws by itself.
 - The edges:
   - while it undoes or redoes, nothing records, so the changes it puts back aren't new steps
   - something else that changes state while an action waits joins that action's step
   - the titles are English by default;  `titleFor` words them whole in another language
 
-## Spell cells:  a read after a write is always fresh
+## Trackers:  a read after a write is always fresh
 
-If you know Solid's signals or MobX, cells will feel familiar:
+If you know Solid's signals or MobX, trackers will feel familiar:
 a reader runs, the engine notes what it read, and re-runs it when one of those changes.
 Two things differ, and the hook showed you the first.
 
-- **The value lives in the object, not in the cell.**
+- **The value lives in the object, not in the tracker.**
   Each object keeps its values in one record, a `Map`, read and written synchronously;
-  a cell only knows who read what.
+  a tracker only knows who read what.
   So a read after a write is fresh, with no flush.
 - **No proxies.**
   A list a prop holds is the same list, and `===` holds everywhere.
@@ -370,22 +370,22 @@ The same holds one step further on:  `isFaceUp` recomputed to what it was leaves
 
 Who hears of a write depends on who's listening, and the two listeners behave in opposite ways:
 - **JSX, through Solid's bridge:**  a reader of `card.isFaceUp` redraws on Solid's schedule,
-  so ten writes in a row redraw it ONCE, when Solid next runs, or at `flushCells()` (below).
+  so ten writes in a row redraw it ONCE, when Solid next runs, or at `flushTrackers()` (below).
 - **Plain code, through `observe(fn)`:**  `fn` runs again synchronously, so ten writes run it ten times.
   Only a change to a derived value it read waits for a microtask.
   The editor follows a file's `contents` into its CodeMirror state this way (`FileStates`).
 
 <details>
-<summary>Wiring cells to Solid:  the host's job</summary>
+<summary>Wiring trackers to Solid:  the host's job</summary>
 
 - `bridgeSolid({ enableExternalSource, flush })`, from `solid-js`, makes every Solid computation
-  (a memo, an effect, a JSX expression) re-run when a cell it read changes.
+  (a memo, an effect, a JSX expression) re-run when a tracker it read changes.
   - The HOST calls it, with its own Solid:  [the editor's bridge](https://github.com/spell-app/spell/blob/main/app/src/app/solid/cellsBridge.ts),
     the command line's runner.
     Util never imports Solid, so the runtime compiled Spell loads (`spell-runtime.js`) holds none.
-  - Once per Solid, however many hosts call it, and before anything that reads cells is drawn.
+  - Once per Solid, however many hosts call it, and before anything that reads trackers is drawn.
   - Solid re-runs readers on ITS schedule, a microtask or a flush:  never in the middle of a program's own writes.
-- `flushCells()` settles everything now:  pending derived checks, then the host's Solid `flush()`.
+- `flushTrackers()` settles everything now:  pending derived checks, then the host's Solid `flush()`.
   Compiled Spell calls it `core.flush()`;  tests call it, never Solid's `flush()` alone, which skips the checks.
 - One context per page, on `globalThis`.
   The editor's own copy of util and each `<spell-viewer>`'s runtime share it, so one bridge sees every program's things.
@@ -418,7 +418,7 @@ a prop typed as a class has none, so it reads as nothing.
 Python's runtime reads the same.
 
 The catch:  only an `Observable`'s class keeps a schema its props read.
-The plain `Card` under "Spell cells" above is none, so its `direction` reads `undefined` until it's set,
+The plain `Card` under "Trackers" above is none, so its `direction` reads `undefined` until it's set,
 its `default: "down"` notwithstanding.
 
 - A drawn thing's element shows no attribute for an implied default, only for what was set:
@@ -527,7 +527,7 @@ so the editor and the command line load a project the same way, from a server or
 
 | Name | What it is |
 | --- | --- |
-| `Observable` | the base class with props and state on cells:  every compiled `Thing` and `List` extends it.  `@thing` runs a hand-written thing's `create()` after its field initializers, so a field can't clobber what `create()` set |
+| `Observable` | the base class with props and state on trackers:  every compiled `Thing` and `List` extends it.  `@thing` runs a hand-written thing's `create()` after its field initializers, so a field can't clobber what `create()` set |
 | `Loadable`, `LoadableFile` | a resource that loads and saves itself:  subclass, write `getLoader()` and `getSaver()`.  `TextFile`, `JSONFile`, `JSON5File`, `ImageFile` are ready-made, and every file fetches through `LoadableFile.fetch`, which spell-app swaps for one that reads the disk under node |
 | `Task`, `TaskList` | an async function in an object you can inspect, `cancel()` and `restart()`;  a list runs them in order, each given the last one's result, stopping at a failure unless the task is `optional` or the list says `continueOnError` |
 | `Logger` | named, levelled logging:  `new Logger({ prefix: "Foo", level: Logger.INFO })`, from `OFF` through `ERROR`, `WARN` (the default), `INFO` to `DEBUG`, the prefix in colour |
@@ -623,7 +623,7 @@ And when you're in there:
 | [timing.ts](../src/util/timing.ts) | when to run something:  `afterSolidUpdate()`, `beforeNextPaint()`, `soon()`, `after()`, `every()`;  waiting:  `waitUntil()`, `within()` |
 | [dom.ts](../src/util/dom.ts) | `NodeType`, `byDocumentOrder()`, `isBrowser()`, `nextFrame()`, `whenDefined()`, `closestAcrossShadow()`, `flatParentFor()` |
 | [util.types.ts](../src/util/util.types.ts) | `Constructor`, `AbstractClass`, `Prettify` |
-| [reactive/](../src/util/reactive/) | the engine:  `cells.ts` (the page-wide context, tracking, `flushCells()`), `Cell`, `Derived`, `Reaction`, `extend.ts` (the records:  `getProp()` / `setProp()`, `getState()` / `setState()`, `reactiveObject()`, `typedJSON()`), `Schema`, `PropRules`, `decorators.ts` (`@prop`, `@state`, `@derived`), `bridges.ts` (`bridgeSolid()`, `observe()`) |
+| [reactive/](../src/util/reactive/) | the engine:  `trackers.ts` (the page-wide context, tracking, `flushTrackers()`), `Tracker`, `Derived`, `Reaction`, `extend.ts` (the records:  `getProp()` / `setProp()`, `getState()` / `setState()`, `reactiveObject()`, `typedJSON()`), `Schema`, `PropRules`, `decorators.ts` (`@prop`, `@state`, `@derived`), `bridges.ts` (`bridgeSolid()`, `observe()`) |
 | [persist/](../src/util/persist/) | what an app keeps for people:  `PrefStore`, and where it keeps them, `PrefPlace` (the quick `StoragePlace`, over the browser's storage or a `MemoryStorage`;  the waited-on `WaitedOnPlace`, `DatabasePlace` and `ServerPlace`);  `UndoStack`;  `values.ts` (`textForValue()`, `valueForText()`, `defaultFor()`, `isAllowed()`);  `persist.types.ts` (the server's protocol too) |
 | places/ | *(none -- [spell/places](../src/places/), a folder of its own since epic `data` P39)* |
 | [`spell/`](../src/util/spell/) | Spell's own:  `Observable`, `Derivative`, `Loadable`, `LoadableFile`, `Task`, `TaskList`, `$fetch`, `abortableFetch`, `ResponseErrors`, `CustomError`, `Logger`, `assert`, `die`, `Assertable`, `spellDecorators` (`@thing`), `view` (`elementTagFor()`, `viewAttributeFor()`), `json` (`parseJSON()`, `readJSON5()`:  JSON5 with its reader loaded on first use), `parseJSON5` (by file, in no barrel:  synchronous, for node and the editor), `paths` (`getPath()`, `setPath()`), `array` (`itemsWithHighest()`), `string` (`typeCase()`, `instanceCase()`, `singularize()`, `pluralize()`), `constants` (`KnownFormat`, `TaskStatus`, `CONFIRM`, `PACKAGE_VERSION` ...) |
@@ -634,7 +634,7 @@ And when you're in there:
 
 ## 🌱 Coming
 
-Spell UI's components on Spell cells.
+Spell UI's components on Trackers.
 The engine is generic so that Spell UI can import it file by file, as it does the helpers;
 today its components still keep their own reactive members, in the element framework.
 Where it stands:  planned, with the move's costs still to weigh.
@@ -645,7 +645,7 @@ Where it stands:  planned, with the move's costs still to weigh.
 These guides live in the epic folder, so they need a checkout with `spell.epics` beside the repos and the page
 server running (`spell server start`, then the URL it prints):
 
-- "Spell on Solid 2", the rules for any Solid code, cells included, and the measurements behind them:
+- "Spell on Solid 2", the rules for any Solid code, trackers included, and the measurements behind them:
   `/guides/solid/solid-2.html`
 
 </details>

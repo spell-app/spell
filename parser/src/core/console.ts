@@ -1,5 +1,5 @@
 import { Observable, prop } from "spell/util"
-import { untrackCells } from "spell/util/reactive"
+import { untrackReads } from "spell/util/reactive"
 import { core } from "./core"
 import { defineCoreModule } from "./core.types"
 
@@ -41,7 +41,7 @@ export class SpellConsoleGroup extends Observable<
   }
   /**
    * Nested lines logged while this group was the active group -- see `SpellConsole._addLogLine()`.
-   * - Replaced, never changed in place:  a spell cell notifies on a new value only.
+   * - Replaced, never changed in place:  a tracker notifies on a new value only.
    */
   // REFACTOR: can we make this `state`?
   @prop({ type: "list", init: () => [] })
@@ -77,7 +77,7 @@ export class SpellConsole extends Observable<Record<string, unknown>, { lines: C
 
   /**
    * Logged `lines` -- `group` lines have their own nested `lines`, not flattened in here.
-   * - Replaced, never changed in place:  a spell cell notifies on a new value only.
+   * - Replaced, never changed in place:  a tracker notifies on a new value only.
    */
   // REFACTOR: can we make this `state`?
   @prop({ type: "list", init: () => [] })
@@ -98,7 +98,7 @@ export class SpellConsole extends Observable<Record<string, unknown>, { lines: C
   _addLogLine(line: ConsoleLine | SpellConsoleGroup): void {
     ;(line as { logged?: number }).logged = Date.now()
     const activeGroup: SpellConsole | SpellConsoleGroup = this.groups[0] || this
-    activeGroup.lines = [...untrackCells(() => activeGroup.lines), line as ConsoleLine]
+    activeGroup.lines = [...untrackReads(() => activeGroup.lines), line as ConsoleLine]
 
     // if we got a `group`, push it into our `groups`.
     if ((line as ConsoleLine).level === "group") this.groups.unshift(line as SpellConsoleGroup)

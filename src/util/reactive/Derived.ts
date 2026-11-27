@@ -1,14 +1,14 @@
 import {
-  CELL_CHECK,
-  CELL_CLEAN,
-  CELL_DIRTY,
-  linkCell,
-  cellSourcesChanged,
-  trackCells,
-  type CellReader,
-  type CellSource,
-  type CellState
-} from "./cells"
+  READER_CHECK,
+  READER_CLEAN,
+  READER_DIRTY,
+  linkTracker,
+  sourcesChanged,
+  trackReads,
+  type TrackerReader,
+  type TrackerSource,
+  type ReaderState
+} from "./trackers"
 
 /**
  * A memoized derived value -- `this.derive(name, fn)`, `@derived get x()`:  re-computed only when what it read
@@ -18,15 +18,15 @@ import {
  * - Only for pure, worth-it getters (loops, list aggregates):  memoizing a cheap getter is ~2x SLOWER
  *   (`agents/solid/solid-2.md`).
  */
-export class Derived<T = unknown> implements CellSource, CellReader {
+export class Derived<T = unknown> implements TrackerSource, TrackerReader {
   /** Readers that read it since they last re-ran. */
-  subs = new Set<CellReader>()
+  subs = new Set<TrackerReader>()
   /** Each source `fn` read last run, with the version it saw. */
-  srcs = new Map<CellSource, number>()
+  srcs = new Map<TrackerSource, number>()
   /** Bumped when its value REALLY changes -- not on every re-compute. */
   version = 0
   /** Up to date, maybe stale, or stale -- see `mark()`. */
-  state: CellState = CELL_DIRTY
+  state: ReaderState = READER_DIRTY
   /** Its value as of the last compute. */
   value!: T
 
@@ -42,22 +42,22 @@ export class Derived<T = unknown> implements CellSource, CellReader {
   ) {}
 
   /**
-   * A source changed (`CELL_DIRTY`), or a derived source MAY have (`CELL_CHECK`).
-   * - Passes CELL_CHECK on to its own readers, once:  they re-validate by pulling, see `refresh()`.
+   * A source changed (`READER_DIRTY`), or a derived source MAY have (`READER_CHECK`).
+   * - Passes READER_CHECK on to its own readers, once:  they re-validate by pulling, see `refresh()`.
    */
-  mark(state: CellState): void {
+  mark(state: ReaderState): void {
     if (this.state >= state) return
-    const wasClean = this.state === CELL_CLEAN
+    const wasClean = this.state === READER_CLEAN
     this.state = state
-    if (wasClean && this.subs.size) for (const reader of [...this.subs]) reader.mark(CELL_CHECK)
+    if (wasClean && this.subs.size) for (const reader of [...this.subs]) reader.mark(READER_CHECK)
   }
 
   /** Bring `value` up to date;  bump `version` only if the new value differs. */
   refresh(): void {
-    if (this.state === CELL_CHECK) this.state = cellSourcesChanged(this) ? CELL_DIRTY : CELL_CLEAN
-    if (this.state !== CELL_DIRTY) return
-    const next = trackCells(this, () => this.fn.call(this.self))
-    this.state = CELL_CLEAN
+    if (this.state === READER_CHECK) this.state = sourcesChanged(this) ? READER_DIRTY : READER_CLEAN
+    if (this.state !== READER_DIRTY) return
+    const next = trackReads(this, () => this.fn.call(this.self))
+    this.state = READER_CLEAN
     if (this.version === 0 || !this.equals(this.value, next)) {
       this.value = next
       this.version++
@@ -67,7 +67,7 @@ export class Derived<T = unknown> implements CellSource, CellReader {
   /** Its value, up to date -- and the reader collecting now, if any, depends on it. */
   get(): T {
     this.refresh()
-    linkCell(this)
+    linkTracker(this)
     return this.value
   }
 }

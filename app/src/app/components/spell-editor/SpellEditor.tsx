@@ -26,7 +26,7 @@ import { spellEditorVocabulary } from "./SpellEditor.en"
 // Spell UI's names:  `loadSpellUINames()`.
 import "spell/app/spaces/models/projectGroups"
 
-// Every Solid computation follows spell cells (the project's files).
+// Every Solid computation follows trackers (the project's files).
 import "spell/app/app/solid/cellsBridge"
 
 /****************

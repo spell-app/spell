@@ -872,7 +872,7 @@ A press held still, about half a second:  `ui-long-press` on what was pressed, t
 
 ### What a value was worked out from
 
-- **It is:**  `sourcesReadBy()` (`spell/util/reactive`), with `cellsOf()` to say whose a cell is;  epic `data` P9
+- **It is:**  `sourcesReadBy()` (`spell/util/reactive`), with `trackersOf()` to say whose a tracker is;  epic `data` P9
 - **Use it when:**  asking what a value depends on, once.  To react to it:  `observe()`, or a `Derived`.
 - **Copies:**  `--`
 

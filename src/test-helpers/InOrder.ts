@@ -63,7 +63,8 @@ export class InOrder {
   private answerNamed(name: string): Answer {
     let answer = this.answers.get(name)
     if (!answer) {
-      const { promise, resolve } = Promise.withResolvers<unknown>()
+      let resolve!: (value: unknown) => void
+      const promise = new Promise<unknown>((resolved) => (resolve = resolved))
       this.answers.set(name, (answer = { promise, resolve, isAnswered: false }))
     }
     return answer

@@ -1,7 +1,7 @@
 /**
  * Barrel for `spell/util/reactive`:  the reactive engine every reactive class shares.
  * - Flattened into `spell/util` by `../index.ts`.
- * - Spell cells (`cells.ts`, `Cell`, `Derived`, `Reaction`):  who read what, and telling them when it changed.
+ * - Trackers (`trackers.ts`, `Tracker`, `Derived`, `Reaction`):  who read what, and telling them when it changed.
  * - The records (`extend.ts`):  each object's props and state, read and written synchronously:
  *   `getProp()` / `setProp()`, `getState()` / `setState()`, `derive()`.
  * - `Schema`:  each class's declared prop types.
@@ -15,8 +15,8 @@
  * - NOTE: its files import each other as peers, never through `spell/util`, which re-exports this folder:  a cycle.
  */
 
-export * from "./cells"
-export * from "./Cell"
+export * from "./trackers"
+export * from "./Tracker"
 export * from "./Derived"
 export * from "./Reaction"
 export * from "./bridges"

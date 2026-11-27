@@ -88,9 +88,9 @@ export type InputRootProps = {
   - accessors vs. inner `function`s:
     SEE WWOD §9 › "Inner helpers are regular `function`s, defined at the bottom of the method"
 
-- **Spell app state is spell cells, not signals:**
+- **Spell app state is trackers, not signals:**
   - a separate pattern from a component's own signals:  the editor's state (`editor`) and a spell program's Things
-    are `Observable`s, their props spell cells (WWOD §13)
+    are `Observable`s, their props trackers (WWOD §13)
   - read them plainly in JSX (`editor.file`):  the bridge makes the read reactive;  `tracked()` shares ONE read
     among several readers (`solid-2.md` "Spell's decisions")
   - read NARROW:  one `tracked()` returning just what the component shows (`trackProjectFiles()` in `FileTabs.tsx`), never
@@ -100,7 +100,7 @@ export type InputRootProps = {
   - signals are for state the component itself owns:  open / closed, a selection, a cache counter
 
 - **New values, never in-place changes:**
-  - build the next value and set it (why:  `solid-2.md` "Spell's decisions" › "Spell cells", values are NOT made
+  - build the next value and set it (why:  `solid-2.md` "Spell's decisions" › "Trackers", values are NOT made
     reactive):  `update()` and `toggled()` in `TypeExplorer.tsx`
   - data the UI must NOT follow entry by entry (caches, lookups per object) goes in a plain `Map` / `WeakMap`, with a
     comment saying so, plus ONE counter signal bumped when readers must redraw (`detailsByTree` + `loads`,

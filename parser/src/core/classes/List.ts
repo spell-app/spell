@@ -4,8 +4,8 @@
 import { range } from "lodash-es"
 
 import {
-  Cell,
-  isTrackingCells,
+  Tracker,
+  isTracking,
   ITEMS_KEY,
   Observable,
   peekState,
@@ -31,7 +31,7 @@ import { ID_PROP } from "./ids"
  * - Backed by reactive `items` state rather than a raw JS array,
  *   so mutations (`add`, `setItem`, ...) trigger re-renders of anything observing this `List`.
  * - Copy on write:  each mutation sets `items` to a NEW array --
- *   a spell cell notifies on a new value, never on a change made in place.
+ *   a tracker notifies on a new value, never on a change made in place.
  * - Delegates JS collection duck-typing (`itemCount`, `getKeys`, `getItem`, ...)
  *   to `core`'s generic collection methods -- see `CollectionLike` in `collection-core.ts`.
  * - Has its own list methods for hand-written TypeScript, e.g. `pile.filter(...)`, `pile.lastItem`:
@@ -789,17 +789,17 @@ const FAMILIES = new WeakMap<typeof List, ListFamily>()
 /**
  * Who holds each item, for ONE family of exclusive lists, e.g. every `Pile` -- see `List`'s class docs.
  * - Plain `WeakMap`s:  an item, or a list, that's gone is forgotten.
- * - Each item's owner is tracked with its own `Cell`, made when someone reads it.
+ * - Each item's owner is tracked with its own `Tracker`, made when someone reads it.
  */
 class ListFamily {
   /** Each item's list. */
   owners = new WeakMap<object, List>()
-  /** Each item's cell, once someone has read its owner. */
-  cells = new WeakMap<object, Cell>()
+  /** Each item's tracker, once someone has read its owner. */
+  trackers = new WeakMap<object, Tracker>()
   /** Each item's list before its latest move:  `List.lastOwnerOf()`. */
   lastOwners = new WeakMap<object, List>()
-  /** Each item's cell, once someone has read its last owner. */
-  lastCells = new WeakMap<object, Cell>()
+  /** Each item's tracker, once someone has read its last owner. */
+  lastTrackers = new WeakMap<object, Tracker>()
   /** What the undo history and a cancel call this family's last owners (`noteKept()`):  one per family. */
   readonly lastKey = `last-owner-${++familiesMade}`
 
@@ -818,10 +818,10 @@ class ListFamily {
   /** `item`'s list -- tracked, unless `UNTRACKED`. */
   ownerOf(item: unknown, untracked?: "UNTRACKED"): List | undefined {
     if (!isOwnable(item)) return undefined
-    if (!untracked && isTrackingCells()) {
-      let cell = this.cells.get(item)
-      if (!cell) this.cells.set(item, (cell = new Cell()))
-      cell.read()
+    if (!untracked && isTracking()) {
+      let tracker = this.trackers.get(item)
+      if (!tracker) this.trackers.set(item, (tracker = new Tracker()))
+      tracker.track()
     }
     return this.owners.get(item)
   }
@@ -829,10 +829,10 @@ class ListFamily {
   /** `item`'s list before its latest move -- tracked.  See `List.lastOwnerOf()`. */
   lastOwnerOf(item: unknown): List | undefined {
     if (!isOwnable(item)) return undefined
-    if (isTrackingCells()) {
-      let cell = this.lastCells.get(item)
-      if (!cell) this.lastCells.set(item, (cell = new Cell()))
-      cell.read()
+    if (isTracking()) {
+      let tracker = this.lastTrackers.get(item)
+      if (!tracker) this.lastTrackers.set(item, (tracker = new Tracker()))
+      tracker.track()
     }
     return this.lastOwners.get(item)
   }
@@ -847,7 +847,7 @@ class ListFamily {
     const was = this.owners.get(item)
     if (owner) this.owners.set(item, owner)
     else this.owners.delete(item)
-    this.cells.get(item)?.changed()
+    this.trackers.get(item)?.changed()
     if (owner) HOLDERS.set(item, owner)
     else if (HOLDERS.get(item) === was) HOLDERS.delete(item)
     if (!core.RUNTIME?.history.isApplying) this.moved(item, was)
@@ -863,7 +863,7 @@ class ListFamily {
     noteKept(item, this.lastKey, was, from, (value) => this.moved(item, value as List | undefined))
     if (from) this.lastOwners.set(item, from)
     else this.lastOwners.delete(item)
-    this.lastCells.get(item)?.changed()
+    this.lastTrackers.get(item)?.changed()
   }
 }
 

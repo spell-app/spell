@@ -10,7 +10,7 @@ import {
 } from "solid-js"
 import { render } from "@solidjs/web"
 
-import { Observable, cellsContext, derived, flushCells, prop, thing } from "spell/util"
+import { Observable, trackersContext, derived, flushTrackers, prop, thing } from "spell/util"
 
 import "spell/app/app/solid/cellsBridge"
 
@@ -165,15 +165,15 @@ describe("Solid's facts the design rests on", () => {
 
 describe("the bridge", () => {
   test("is installed once per Solid, in the page's shared context", () => {
-    expect(cellsContext.bridged.has(enableExternalSource)).toBe(true)
-    expect(cellsContext.hostFlushes.has(flush)).toBe(true)
+    expect(trackersContext.bridged.has(enableExternalSource)).toBe(true)
+    expect(trackersContext.hostFlushes.has(flush)).toBe(true)
   })
 
   for (const [name, Class] of [
     ["compiled-style", Card],
     ["decorated", DecoratedCard]
   ] as const) {
-    test(`${name}:  set -> read at once;  the effect re-runs after \`flushCells()\`, once`, () => {
+    test(`${name}:  set -> read at once;  the effect re-runs after \`flushTrackers()\`, once`, () => {
       const card = new Class({ rank: 7 }) as Card
       const drawn: string[] = []
       inRoot(() => {
@@ -184,11 +184,11 @@ describe("the bridge", () => {
           }
         )
       })
-      flushCells()
+      flushTrackers()
       card.suit = "spades"
       expect(card.label.startsWith("7 of spades")).toBe(true)
       expect(drawn).toHaveLength(1) // Solid hasn't re-run it yet:  never mid-write
-      flushCells()
+      flushTrackers()
       expect(drawn).toHaveLength(2)
       expect(drawn.at(-1)!.startsWith("7 of spades")).toBe(true)
     })
@@ -205,17 +205,17 @@ describe("the bridge", () => {
         }
       )
     })
-    flushCells()
+    flushTrackers()
     card.suit = "clubs"
     card.rank = 3
     card.set("nickname", "Ace")
-    flushCells()
+    flushTrackers()
     card.suit = "diamonds"
-    flushCells()
+    flushTrackers()
     card.deleteProp("rank")
-    flushCells()
+    flushTrackers()
     card.rank = 9
-    flushCells()
+    flushTrackers()
     expect(seen).toEqual([[], ["suit", "rank", "nickname"], ["suit", "nickname"], ["suit", "nickname", "rank"]])
   })
 
@@ -232,17 +232,17 @@ describe("the bridge", () => {
           () => {}
         )
       })
-      flushCells()
+      flushTrackers()
       card.suit = "diamonds" // still red
-      flushCells()
+      flushTrackers()
       expect([runs.plain, runs.cached]).toEqual([2, 1])
       card.suit = "clubs"
-      flushCells()
+      flushTrackers()
       expect([runs.plain, runs.cached]).toEqual([3, 2])
     }
   })
 
-  test("a reader of only a derived value hears of a change on a microtask -- or `flushCells()`", async () => {
+  test("a reader of only a derived value hears of a change on a microtask -- or `flushTrackers()`", async () => {
     const card = new Card({})
     let runs = 0
     inRoot(() => {
@@ -251,7 +251,7 @@ describe("the bridge", () => {
         () => {}
       )
     })
-    flushCells()
+    flushTrackers()
     card.suit = "clubs"
     flush() // Solid's own flush:  the check hasn't run
     expect(runs).toBe(1)
@@ -275,12 +275,12 @@ describe("the bridge", () => {
         }
       )
     })
-    expect(() => flushCells()).not.toThrow()
+    expect(() => flushTrackers()).not.toThrow()
     expect(label).toBe("9 of hearts (red)")
     expect(other.suit).toBe("spades")
   })
 
-  test("a plain read in JSX is reactive:  the DOM follows after `flushCells()`", () => {
+  test("a plain read in JSX is reactive:  the DOM follows after `flushTrackers()`", () => {
     const card = new Card({ rank: 2 })
     const host = document.createElement("div")
     document.body.append(host)
@@ -289,36 +289,36 @@ describe("the bridge", () => {
       dispose()
       host.remove()
     })
-    flushCells()
+    flushTrackers()
     expect(host.textContent).toBe("2 of hearts (red)")
     card.rank = 3
     card.suit = "clubs"
     expect(host.textContent).toBe("2 of hearts (red)")
-    flushCells()
+    flushTrackers()
     expect(host.textContent).toBe("3 of clubs (black)")
   })
 
   test("follows the cells of ANOTHER copy of the cells module -- e.g. a `<spell-viewer>`'s `spell-runtime.js`", async () => {
     // `?copy`:  a separate instance of the module, as each runtime bundle has its own `spell/util`
     // @ts-expect-error -- a query on purpose:  Vite loads the file again, a second module
-    const copy = (await import("spell/util/reactive/cells?copy")) as typeof import("spell/util")
+    const copy = (await import("spell/util/reactive/trackers?copy")) as typeof import("spell/util")
     const source = { subs: new Set<any>(), version: 0 }
     let runs = 0
     inRoot(() => {
       createRenderEffect(
         () => {
           runs++
-          copy.linkCell(source)
+          copy.linkTracker(source)
         },
         () => {}
       )
     })
-    flushCells()
-    // what that copy's `Cell.changed()` does
+    flushTrackers()
+    // what that copy's `Tracker.changed()` does
     source.version++
-    for (const reader of [...source.subs]) reader.mark(copy.CELL_DIRTY)
-    flushCells()
-    expect(copy.cellsContext).toBe(cellsContext)
+    for (const reader of [...source.subs]) reader.mark(copy.READER_DIRTY)
+    flushTrackers()
+    expect(copy.trackersContext).toBe(trackersContext)
     expect(runs).toBe(2)
   })
 })

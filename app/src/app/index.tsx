@@ -30,7 +30,7 @@ import { reloadOutOfSight } from "spell/app/app/reloadOutOfSight"
 import { keepEditorOnReload } from "spell/app/app/editorTab"
 import { stepsOnLoadingScreen } from "spell/app/app/solid/loadingSteps"
 
-// Solid follows spell cells:  BEFORE anything renders
+// Solid follows trackers:  BEFORE anything renders
 import "spell/app/app/solid/cellsBridge"
 // the page's own copy of spell's grammar loads on first use (a Spell Console line ...):  the worker holds the
 // editor's (epic `solid-2-final` P20)

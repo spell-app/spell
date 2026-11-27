@@ -28,7 +28,7 @@ import "./ThingExplorer.css"
  * - Keeps what's selected and open as a `UI.ThingExplorerState` through `state` + `onStateChange`,
  *   else just while it's showing.
  *   `state` is read ONCE, as it mounts:  echoing `onStateChange` back into it is fine.
- * - LIVE, and narrowly:  each piece reads the program's things (spell cells) through its OWN accessor, so a
+ * - LIVE, and narrowly:  each piece reads the program's things (trackers) through its OWN accessor, so a
  *   change redraws just what read it:
  *   - the tree's lists:  the registry's `version` (things made and dropped), through `tracked()`
  *   - each row's label;  each property's value;  a list's items:  through `tracked()` too

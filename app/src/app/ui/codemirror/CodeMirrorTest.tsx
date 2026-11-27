@@ -20,7 +20,7 @@ import {
 } from "spell/app/app/solid/codemirror"
 import { CodeMirrorMenu } from "./CodeMirrorMenu"
 
-// Every Solid computation follows spell cells (the project's files)
+// Every Solid computation follows trackers (the project's files)
 import "spell/app/app/solid/cellsBridge"
 // Spell's project groups (`@spell/examples` ...), so the project resolves
 import "spell/app/spaces/models/projectGroups"

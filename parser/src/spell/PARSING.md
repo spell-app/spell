@@ -3153,7 +3153,7 @@ sidebars any of them opens.
       Solitaire's card extends jokers' card extends the library's.
     - A library's own `a new card`, for a type its project file `exports`:  `new (core.classToMake(Card))()`,
       the running program's card;  the subclass registers when it's defined (`core.registerClass()`).
-  - A property is a getter / setter pair over the instance's reactive props (spell cells, `P.ASTReactiveProperty`).
+  - A property is a getter / setter pair over the instance's reactive props (trackers, `P.ASTReactiveProperty`).
     - `this.getProp("title")` / `this.setProp("title", value)`
     - NEVER a class field:  that would shadow the accessor, and nothing would redraw.
     - What it's checked against, and its default, go in the class's SCHEMA, declared once:

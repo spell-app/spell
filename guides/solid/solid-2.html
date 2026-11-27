@@ -339,7 +339,7 @@
               </li>
               <li>
                 <b>The DOM lags Spell by one microtask.</b> Tests and imperative code call
-                <code>core.flush()</code> (<code>flushCells()</code>): pending derived checks, then the host's Solid
+                <code>core.flush()</code> (<code>flushTrackers()</code>): pending derived checks, then the host's Solid
                 <code>flush()</code>. Never Solid's own directly.
               </li>
               <li>

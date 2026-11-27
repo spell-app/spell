@@ -3,10 +3,10 @@ import { describe, test, expect, vi, afterEach } from "vite-plus/test"
 import {
   Observable,
   TYPE_KEY,
-  cellsContext,
-  cellsOf,
+  trackersContext,
+  trackersOf,
   derived,
-  flushCells,
+  flushTrackers,
   getProps,
   observe,
   prop,
@@ -18,7 +18,7 @@ import {
 } from "spell/util"
 
 /**
- * Spell cells, pinned:  the measured design of `guides/solid/experiments/spell-cells.ts` and `decorators.ts`,
+ * Trackers, pinned:  the measured design of `guides/solid/experiments/spell-cells.ts` and `decorators.ts`,
  * on the REAL `Observable`.  Solid's half (the bridge, staged DOM writes) is `packages/app`'s
  * `src/solid/cellsBridge.browser.test.tsx`:  it needs Solid's client build.
  * - `observe()` stands in for a Solid computation here:  both are a `Reaction`.
@@ -297,10 +297,10 @@ describe("updates only on differences:  the equality cutoff", () => {
       })
     ]
     card.suit = "diamonds" // still red
-    flushCells()
+    flushTrackers()
     expect([runs.plain, runs.cached]).toEqual([2, 1])
     card.suit = "clubs" // black
-    flushCells()
+    flushTrackers()
     expect([runs.plain, runs.cached]).toEqual([3, 2])
     stops.forEach((stop) => stop())
   })
@@ -395,10 +395,10 @@ describe("decorators:  the same runtime shape as compiled spell", () => {
       void card.cachedColor
     })
     card.suit = "diamonds"
-    flushCells()
+    flushTrackers()
     expect(readerRuns).toBe(1)
     card.suit = "clubs"
-    flushCells()
+    flushTrackers()
     expect(readerRuns).toBe(2)
     stop()
   })
@@ -436,10 +436,10 @@ describe("one context per page", () => {
   test("a second copy of the module shares the page's context", async () => {
     // `?copy`:  Vite loads the file again, as a separate module -- as a `spell-runtime.js` beside the app's
     // `spell/util`
-    type Cells = typeof import("spell/util/reactive/cells")
+    type Trackers = typeof import("spell/util/reactive/trackers")
     // @ts-expect-error -- a query on purpose:  Vite loads the file again, a second module
-    const copy = (await import("spell/util/reactive/cells.ts?copy")) as Cells
-    expect(copy.cellsContext).toBe(cellsContext)
+    const copy = (await import("spell/util/reactive/trackers.ts?copy")) as Trackers
+    expect(copy.trackersContext).toBe(trackersContext)
   })
 })
 
@@ -457,8 +457,8 @@ describe("sourcesReadBy()", () => {
     }
   }
 
-  /** Has anything read one of `dish`'s cells? */
-  const hasRead = (sources: Set<unknown>, dish: object) => cellsOf(dish).some((cell) => sources.has(cell))
+  /** Has anything read one of `dish`'s trackers? */
+  const hasRead = (sources: Set<unknown>, dish: object) => trackersOf(dish).some((cell) => sources.has(cell))
 
   test("what a getter read, through other getters", () => {
     const dish = new Dish()
@@ -482,7 +482,7 @@ describe("sourcesReadBy()", () => {
   test("leaves nothing linked:  nothing's told of a later change", () => {
     const dish = new Dish()
     sourcesReadBy(() => dish.title)
-    expect(cellsOf(dish).every((cell) => cell.subs.size === 0)).toBe(true)
+    expect(trackersOf(dish).every((cell) => cell.subs.size === 0)).toBe(true)
   })
 
   test("only what this run read:  a branch not taken isn't there", () => {
@@ -503,6 +503,6 @@ describe("sourcesReadBy()", () => {
       throw new Error("no")
     }
     expect(() => sourcesReadBy(read)).toThrow("no")
-    expect(cellsOf(dish).every((cell) => cell.subs.size === 0)).toBe(true)
+    expect(trackersOf(dish).every((cell) => cell.subs.size === 0)).toBe(true)
   })
 })

@@ -23,7 +23,7 @@ afterEach(() => {
 const rowsDrawn = () => box!.querySelectorAll(".row").length
 
 describe("a long list in a Spell drawing", () => {
-  test("draws more as you scroll, said through a spell cell", async () => {
+  test("draws more as you scroll, said through a tracker", async () => {
     box = document.createElement("div")
     box.style.cssText = "height: 200px; overflow: auto"
     document.body.append(box)
