@@ -1,0 +1,173 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "The nine steps of a compile",
+    "output": "guides/overview/pictures/nine-steps.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "lanes": [
+    {
+      "id": "reading",
+      "label": "Reading, once"
+    },
+    {
+      "id": "meaning",
+      "label": "What it means"
+    },
+    {
+      "id": "writing",
+      "label": "Writing, once per target"
+    }
+  ],
+  "mainPath": [
+    "source",
+    "tokens",
+    "rules",
+    "matching",
+    "matches",
+    "tree"
+  ],
+  "nodes": [
+    {
+      "id": "source",
+      "lane": "reading",
+      "col": 0,
+      "type": "external",
+      "label": "1 · Source text",
+      "sublabel": "the .spell files a project lists"
+    },
+    {
+      "id": "tokens",
+      "lane": "reading",
+      "col": 1,
+      "type": "backend",
+      "label": "2 · Tokens",
+      "sublabel": "words, numbers, quotes, indents"
+    },
+    {
+      "id": "rules",
+      "lane": "reading",
+      "col": 2,
+      "type": "backend",
+      "label": "3 · Rules",
+      "sublabel": "each a class, its syntax in Rulex"
+    },
+    {
+      "id": "matching",
+      "lane": "reading",
+      "col": 3,
+      "type": "backend",
+      "label": "4 · Matching",
+      "sublabel": "every reading tried, one wins"
+    },
+    {
+      "id": "matches",
+      "lane": "reading",
+      "col": 4,
+      "type": "backend",
+      "label": "5 · Matches and scope",
+      "sublabel": "what each line declares"
+    },
+    {
+      "id": "tree",
+      "lane": "meaning",
+      "col": 4,
+      "type": "database",
+      "label": "6 · The Spell tree",
+      "sublabel": "84 kinds of node, no target's words"
+    },
+    {
+      "id": "writer",
+      "lane": "writing",
+      "col": 2,
+      "type": "backend",
+      "label": "7 · A writer per target",
+      "sublabel": "a method per kind of node"
+    },
+    {
+      "id": "files",
+      "lane": "writing",
+      "col": 3,
+      "type": "database",
+      "label": "8 · Output files",
+      "sublabel": ".spell.js, .spell.tsx, .spell.py"
+    },
+    {
+      "id": "runtime",
+      "lane": "writing",
+      "col": 4,
+      "type": "cloud",
+      "label": "9 · The runtime",
+      "sublabel": "@spell/core or spell_core"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "source",
+      "to": "tokens"
+    },
+    {
+      "id": "e2",
+      "from": "tokens",
+      "to": "rules"
+    },
+    {
+      "id": "e3",
+      "from": "rules",
+      "to": "matching"
+    },
+    {
+      "id": "e4",
+      "from": "matching",
+      "to": "matches"
+    },
+    {
+      "id": "e5",
+      "from": "matches",
+      "to": "tree",
+      "label": "builds",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e6",
+      "from": "tree",
+      "to": "writer",
+      "label": "per target",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e7",
+      "from": "writer",
+      "to": "files"
+    },
+    {
+      "id": "e8",
+      "from": "files",
+      "to": "runtime",
+      "label": "imports"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "violet",
+      "title": "Read once",
+      "items": [
+        "Steps 1 to 5 run once, whatever language the program is written in: English or Spanish"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Written once per target",
+      "items": [
+        "Steps 7 to 9 run once for each of JavaScript, TypeScript and Python, from the same tree",
+        "The output files go in a build folder that's never committed"
+      ]
+    }
+  ]
+}
