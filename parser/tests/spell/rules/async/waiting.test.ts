@@ -35,13 +35,14 @@ function compiled(spell: string, target = "js/solid", path = "/Test.spell"): str
 describe("what waits", () => {
   test("a function that calls what waits waits, however far off", () => {
     const js = compiled(PROJECT(`	- to go it:\n		bump it`))
-    expect(js).toContain("async slow()")
-    expect(js).toContain("await core.pauseFor(1")
-    expect(js).toContain("async bump()")
-    expect(js).toContain("await this.slow()")
-    expect(js).toContain("async go()")
-    expect(js).toContain("await this.bump()")
-    expect(js).not.toMatch(/async rest/)
+    // each runs as steps (epic `solid-2-final` P27):  a generator, each wait a `yield`
+    expect(js).toContain("return core.steps(this, function* slow() {")
+    expect(js).toContain("yield core.pauseFor(1")
+    expect(js).toContain("return core.steps(this, function* bump() {")
+    expect(js).toContain("yield this.slow()")
+    expect(js).toContain("return core.steps(this, function* go() {")
+    expect(js).toContain("yield this.bump()")
+    expect(js).not.toMatch(/function\* rest/)
     const py = compiled(PROJECT(`	- to go it:\n		bump it`), "py")
     expect(py).toContain("async def go(self)")
     expect(py).toContain("await self.bump()")
@@ -49,8 +50,8 @@ describe("what waits", () => {
 
   test("a last line calling what gives nothing is the call alone, in every target;  Python's `-> None`", () => {
     const js = compiled(PROJECT(`	- to go it:\n		bump it`))
-    expect(js).toContain("await this.bump()")
-    expect(js).not.toContain("return await this.bump()")
+    expect(js).toContain("yield this.bump()")
+    expect(js).not.toContain("return yield this.bump()")
     const py = compiled(PROJECT(`	- to go it:\n		bump it`), "py")
     expect(py).toContain("async def go(self) -> None:")
     expect(py).not.toContain("return await self.bump()")
@@ -83,11 +84,11 @@ describe("what waits", () => {
     const js = compiled(AUTO_PLAY)
     // in a loop:  it leaves the action, not just the loop's turn
     expect(js).toMatch(
-      /for \(const card of candidates\) \{\s+await this\.rest\(\)\s+await this\.autoPlay\(\)\s+return\s+\}/
+      /for \(const card of candidates\) \{\s+yield this\.rest\(\)\s+yield this\.autoPlay\(\)\s+return\s+\}/
     )
     // in an `if`, with a line after it
-    expect(js).toMatch(/if \(this\.score === 1\) \{\s+await this\.rest\(\)\s+return\s+\}\s+this\.score = 2/)
-    expect(compiled(AUTO_PLAY, "ts/solid")).toMatch(/await this\.autoPlay\(\)\s+return\s+\}/)
+    expect(js).toMatch(/if \(this\.score === 1\) \{\s+yield this\.rest\(\)\s+return\s+\}\s+this\.score = 2/)
+    expect(compiled(AUTO_PLAY, "ts/solid")).toMatch(/yield\* core\.waitFor\(this\.autoPlay\(\)\)\s+return\s+\}/)
     const py = compiled(AUTO_PLAY, "py")
     expect(py).toMatch(/for card in candidates:\s+await self\.rest\(\)\s+await self\.auto_play\(\)\s+return\n/)
     expect(py).toMatch(/if self\.score == 1:\s+await self\.rest\(\)\s+return\n/)
@@ -97,9 +98,9 @@ describe("what waits", () => {
 
   test("a `return` calling what gives nothing at the end of the action is the call alone, each branch's too", () => {
     const js = compiled(AUTO_PLAY)
-    const finish = js.slice(js.indexOf("async finish()"))
+    const finish = js.slice(js.indexOf("function* finish()"))
     expect(finish).toMatch(
-      /if \(this\.score === 1\) await this\.rest\(\)\s+else \{\s+this\.score = 2\s+await this\.rest\(\)\s+\}/
+      /if \(this\.score === 1\) yield this\.rest\(\)\s+else \{\s+this\.score = 2\s+yield this\.rest\(\)\s+\}/
     )
     const py = compiled(AUTO_PLAY, "py")
     expect(py.slice(py.indexOf("def finish"))).not.toMatch(/self\.rest\(\)\s+return/)
@@ -118,7 +119,7 @@ describe("what waits", () => {
 `
     const js = compiled(spell, "js/solid", "/Test.es.spell")
     expect(js).toMatch(
-      /for \(const carta of candidatas\) \{\s+await this\.descansar\(\)\s+await this\.jugarSolo\(\)\s+return\s+\}/
+      /for \(const carta of candidatas\) \{\s+yield this\.descansar\(\)\s+yield this\.jugarSolo\(\)\s+return\s+\}/
     )
     expect(compiled(spell, "py", "/Test.es.spell")).toMatch(/await self\.jugar_solo\(\)\s+return\n/)
   })
@@ -132,14 +133,14 @@ describe("what waits", () => {
 
   test("a call in a condition is waited for, with no double await", () => {
     const js = compiled(PROJECT(`	- to go it:\n		if bump it is 5\n			rest it`))
-    expect(js).toMatch(/if \(await this\.bump\(\) === 5\)|if \(\(await this\.bump\(\)\) === 5\)/)
-    expect(js).not.toMatch(/await await/)
+    expect(js).toContain("if ((yield this.bump()) === 5)")
+    expect(js).not.toMatch(/yield \(?yield/)
   })
 
   test("a loop calling what waits goes one by one, in every target", () => {
     const spell = PROJECT(`	- to go it:\n		set deck to a new list\n		for each card in deck\n			bump the card`)
     const js = compiled(spell)
-    expect(js).toMatch(/for \(const card of [\w.]+\) \{\s+await card\.bump\(\)/)
+    expect(js).toMatch(/for \(const card of [\w.]+\) \{\s+yield card\.bump\(\)/)
     expect(compiled(spell, "py")).toMatch(/for card in \w+:\s+await card\.bump\(\)/)
   })
 
@@ -152,7 +153,7 @@ describe("what waits", () => {
     const spell = PROJECT(
       `	- to answer it:\n		pause for 1 sec\n		return true\n	- to go it:\n		set deck to a new list\n		set kept to the cards in deck where answer it\n		return kept`
     )
-    expect(compiled(spell)).toMatch(/await core\.filterInTurn\(/)
+    expect(compiled(spell)).toMatch(/yield core\.filterInTurn\(/)
     expect(compiled(spell, "py")).toMatch(/await core\.filter_in_turn\(/)
   })
 })
@@ -194,9 +195,9 @@ describe("places that can't simply wait", () => {
 describe("sending", () => {
   test("a sender waits only if a handler of the event does", () => {
     const waits = compiled(PROJECT(`	- on hit:\n		bump it\n	- to go it:\n		send hit`))
-    expect(waits).toMatch(/await send\(/)
+    expect(waits).toMatch(/yield send\(/)
     const doesnt = compiled(PROJECT(`	- on hit:\n		rest it\n	- to go it:\n		send hit`))
-    expect(doesnt).not.toMatch(/await send\(/)
+    expect(doesnt).not.toMatch(/(yield|await) send\(/)
   })
 })
 
@@ -226,9 +227,12 @@ describe("what a person presses", () => {
 
   test("a click in a drawing waits its turn, written `core.pressed()`;  what keeps up with the person doesn't", () => {
     const js = compiled(DRAWN)
-    expect(js).toContain("onClick: core.pressed(this, async () => await this.deal())")
+    // a press that waits is steps, so its action is held (epic `solid-2-final` P27)
+    expect(js).toContain("onClick: core.pressed(this, () => core.steps(this, function* () { yield this.deal() }))")
     expect(js).toContain("onInput: async () => await this.deal()")
-    expect(compiled(DRAWN, "ts/solid")).toContain("onClick={core.pressed(this, async () => await this.deal())}")
+    expect(compiled(DRAWN, "ts/solid")).toContain(
+      "onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.deal()) }))}"
+    )
   })
 
   test("a dialog waits in Python too, and `notify ... and wait`;  a plain `notify` doesn't", () => {
@@ -248,7 +252,7 @@ describe("what a person presses", () => {
 
   test("an action that waits holds no guard of its own:  that's the queue's job", () => {
     const js = compiled("a card is a thing:\n\t- to deal it:\n\t\tpause for 1 sec\n")
-    expect(js).toContain("async deal()")
+    expect(js).toContain("function* deal()")
     expect(js).not.toContain("processIsRunning")
   })
 
@@ -268,8 +272,11 @@ describe("saying not to wait", () => {
 
   test("`at the same time:` runs each line, and waits if any does", () => {
     const js = compiled(PROJECT(SAME_TIME))
-    expect(js).toContain("async go()")
-    expect(js).toMatch(/await core\.together\(\s*async \(\) => await this\.slow\(\),\s*\(\) => this\.rest\(\)/)
+    expect(js).toContain("function* go()")
+    // a line that waits runs as steps, part of the action's
+    expect(js).toMatch(
+      /yield core\.together\(\s*\(\) => core\.steps\(this, function\* \(\) \{ yield this\.slow\(\) \}\),\s*\(\) => this\.rest\(\)/
+    )
     const py = compiled(PROJECT(SAME_TIME), "py")
     expect(py).toContain("async def go(self)")
     expect(py).toMatch(/await core\.together\(/)
@@ -277,8 +284,8 @@ describe("saying not to wait", () => {
 
   test("`at the same time:` with nothing that waits doesn't wait", () => {
     const js = compiled(PROJECT(`	- to go it:\n		at the same time:\n			rest it\n			rest it`))
-    expect(js).not.toContain("async go()")
-    expect(js).not.toContain("await core.together")
+    expect(js).not.toContain("function* go()")
+    expect(js).not.toContain("yield core.together")
   })
 
   test("a loop in `at the same time:` runs its items together", () => {
@@ -311,7 +318,7 @@ describe("saying not to wait", () => {
       files.map(({ match }) => match?.AST as P.ASTStatementGroup),
       SP.TARGETS["js/solid"]!.writer
     )
-    expect(js).toContain("await core.together(")
+    expect(js).toContain("yield core.together(")
     expect(js).toContain("core.meanwhile(")
   })
 
@@ -340,10 +347,11 @@ to wait its own time:
     expect(js).toContain('core.notify("Aside")')
     expect(js).toContain("export function showIt()")
     expect(js).not.toContain('await core.notify("A while"')
-    expect(js).toContain("export async function waitForIt()")
-    expect(js).toMatch(/await core\.notify\("Bye", \{/)
-    expect(js).toContain('await core.notify("Bye")')
-    expect(compiled(spell, "ts/solid")).toMatch(/await core\.notify\("Bye"/)
+    expect(js).toContain("export function waitForIt()")
+    expect(js).toContain('core.asAction({ undoneAs: "Wait for It" }, function* () {')
+    expect(js).toMatch(/yield core\.notify\("Bye", \{/)
+    expect(js).toContain('yield core.notify("Bye")')
+    expect(compiled(spell, "ts/solid")).toMatch(/yield\* core\.waitFor\(core\.notify\("Bye"/)
     expect(compiled(spell, "py")).toContain("async def wait_for_it(")
     expect(compiled(spell, "py")).not.toContain("async def show_it(")
   })
@@ -418,8 +426,8 @@ to wait its own time:
       SP.TARGETS["js/solid"]!.writer
     )
     expect(js).toContain("core.meanwhile(async () =>")
-    expect(js).toMatch(/async avisar\w*\(\)/)
-    expect(js).not.toMatch(/async decir\w*\(\)/)
+    expect(js).toMatch(/function\* avisar\w*\(\)/)
+    expect(js).not.toMatch(/function\* decir\w*\(\)/)
     const { files: stays } = parseSpellProject([
       { path: "/Test.es.spell", contents: `para decir:\n\tnotificar "Hola" hasta un clic y esperar\n` }
     ])
@@ -475,9 +483,9 @@ recipe box is an app:
 
   test("an action waits for its answer, a getter over one's too", () => {
     const js = compiled(GAME(`	- to go it:\n		set x to the doubled\n		print the total\n		return x`))
-    expect(js).toContain("async go()")
-    expect(js).toContain('const x = await core.answerOf(this, "doubled")')
-    expect(js).toContain('core.console.log(await core.answerOf(this, "total"))')
+    expect(js).toContain("function* go()")
+    expect(js).toContain('const x = yield core.answerOf(this, "doubled")')
+    expect(js).toContain('core.console.log(yield core.answerOf(this, "total"))')
   })
 
   test("what isn't a value that waits is read as it is", () => {

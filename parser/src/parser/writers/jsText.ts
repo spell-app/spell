@@ -10,6 +10,40 @@
 import { escapeRegExp, indented as indentedBy } from "spell/util"
 
 ////////////////
+// ## Waits
+////////////////
+
+/** A wait in parentheses, javascript's or TypeScript's:  `(yield x)`, `(yield* core.waitFor(x))`. */
+const WAIT_IN_PARENS = /^\(yield\*? /
+
+/**
+ * `text`, a line or a value given back, without the parentheses around a wait that's all of it:
+ * `(yield core.pauseFor(20, "msec"))` => `yield core.pauseFor(20, "msec")` -- see `JSWriter.waited()`.
+ */
+export function withoutWaitParens(text: string): string {
+  if (!WAIT_IN_PARENS.test(text) || !text.endsWith(")")) return text
+  // only when the first `(` closes at the very end
+  let depth = 0
+  for (let at = 0; at < text.length; at++) {
+    const char = text[at]
+    if (char === "(") depth++
+    else if (char === ")" && --depth === 0) return at === text.length - 1 ? text.slice(1, -1) : text
+    else if (char === '"' || char === "'" || char === "`") at = closingQuote(text, at)
+  }
+  return text
+}
+
+/** Where the quote opened at `at` in `text` closes:  its last character, if it never does. */
+function closingQuote(text: string, at: number): number {
+  const quote = text[at]
+  for (let next = at + 1; next < text.length; next++) {
+    if (text[next] === "\\") next++
+    else if (text[next] === quote) return next
+  }
+  return text.length - 1
+}
+
+////////////////
 // ## Identifiers
 ////////////////
 
@@ -82,8 +116,11 @@ const CONTINUES_LINE_ABOVE = /^[([`]/
  * - Why:  with no semicolons, javascript reads `core.clear(tasks)` then `[a, b].forEach(...)` as ONE call,
  *   `core.clear(tasks)[a, b]...` -- "is not a function" as it runs (epic `language` T61).
  * - The usual javascript style without semicolons does the same.
+ * - A line that's only a wait drops its parentheses (`withoutWaitParens()`).
  */
-export function statement(code: string): string {
+export function statement(_code: string): string {
+  // a line that's only a wait needs no parentheses:  `yield core.pauseFor(1, "seconds")`
+  const code = withoutWaitParens(_code)
   return CONTINUES_LINE_ABOVE.test(code) ? `;${code}` : code
 }
 

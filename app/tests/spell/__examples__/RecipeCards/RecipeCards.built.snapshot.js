@@ -38,24 +38,26 @@ export class Recipe extends View {
     recipeCards.editing = this
   }
 
-  async addThePickedToTheShoppingList() {
-    const dish = this.title
-    await core.forEachSequential(this.ingredients, async (ingredient) => {
-      if (ingredient.picked) {
-        const measure = ingredient.shown
-        const same = core.getItemAt(core.filter(await core.savedThings(Item, { filter: { got: false } }), (item) => item.name === ingredient.name && item.unit === measure.unit), 0)
-        if (same !== undefined) same.amount = same.amount + measure.number
-        else {
-          core.saveThing(new Item({
-            name: ingredient.name,
-            amount: measure.number,
-            unit: measure.unit,
-            aisle: ingredient.aisle,
-            recipe: dish
-          }))
+  addThePickedToTheShoppingList() {
+    return core.steps(this, function* addThePickedToTheShoppingList() {
+      const dish = this.title
+      yield core.forEachSequential(this.ingredients, (ingredient) => core.steps(this, function* () {
+        if (ingredient.picked) {
+          const measure = ingredient.shown
+          const same = core.getItemAt(core.filter(yield core.savedThings(Item, { filter: { got: false } }), (item) => item.name === ingredient.name && item.unit === measure.unit), 0)
+          if (same !== undefined) same.amount = same.amount + measure.number
+          else {
+            core.saveThing(new Item({
+              name: ingredient.name,
+              amount: measure.number,
+              unit: measure.unit,
+              aisle: ingredient.aisle,
+              recipe: dish
+            }))
+          }
+          ingredient.picked = false
         }
-        ingredient.picked = false
-      }
+      }))
     })
   }
 
@@ -86,7 +88,7 @@ export class Recipe extends View {
               color: "primary",
               icon: "cart plus",
               disabled: () => this.pickedCount === 0,
-              onClick: core.pressed(this, async () => await this.addThePickedToTheShoppingList()),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.addThePickedToTheShoppingList() })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "Add ", () => this.pickedCount, " ticked items to the shopping list")
           ),
@@ -553,18 +555,20 @@ export class RecipeCard extends App {
   get aisleList() { return this.getProp("aisleList") }
   set aisleList(value) { this.setProp("aisleList", value) }
 
-  async create() {
-    try {
-      if (core.itemCountOf(await core.savedThings(Recipe)) === 0) {
-        addTheTomatoSoup()
-        addTheRedLentilDal()
-        addThePancakes()
+  create() {
+    return core.steps(this, function* create() {
+      try {
+        if (core.itemCountOf(yield core.savedThings(Recipe)) === 0) {
+          addTheTomatoSoup()
+          addTheRedLentilDal()
+          addThePancakes()
+        }
       }
-    }
-    catch (error) {
-      return
-    }
-    this.chosen = core.getItemAt(await core.savedThings(Recipe), 0)
+      catch (error) {
+        return
+      }
+      this.chosen = core.getItemAt((yield core.savedThings(Recipe)), 0)
+    })
   }
 
   showMetric() {

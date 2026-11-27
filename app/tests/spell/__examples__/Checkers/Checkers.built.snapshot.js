@@ -108,15 +108,17 @@ export class Piece extends View {
     return threats === 0
   }
 
-  async afterMoveToSquare(square) {
-    const board = square.board
-    if (board === checkers.turnedBoard) board.copyOntoOther(checkers.board)
-    else board.copyOntoOther(checkers.turnedBoard)
-    if (checkers.table !== undefined) board.shareInTable(checkers.table)
-    if (checkers.opponent === "computer" && board.turn === "red" && !board.isOver) {
-      await core.pauseFor(600, "msec")
-      core.answered(board.playForTheComputerOnBoard())
-    }
+  afterMoveToSquare(square) {
+    return core.steps(this, function* afterMoveToSquare() {
+      const board = square.board
+      if (board === checkers.turnedBoard) board.copyOntoOther(checkers.board)
+      else board.copyOntoOther(checkers.turnedBoard)
+      if (checkers.table !== undefined) board.shareInTable(checkers.table)
+      if (checkers.opponent === "computer" && board.turn === "red" && !board.isOver) {
+        yield core.pauseFor(600, "msec")
+        core.answered(board.playForTheComputerOnBoard())
+      }
+    })
   }
 
   static { this.declareProp("isYours", { readsFrom: ["checkers_room"] }) }
@@ -775,18 +777,20 @@ export class Checker extends App {
     return this.opponent === "yourself"
   }
 
-  async playSomeone() {
-    this.opponent = "someone"
-    let found = core.getItemAt(await core.savedThings(Table), 0)
-    if (found === undefined) {
-      found = new Table()
-      this.board.shareInTable(found)
-      core.saveThing(found)
-    }
-    if (found?.blackSeat === "") found.blackSeat = this.seat
-    else if (found?.redSeat === "" && found?.blackSeat !== this.seat) found.redSeat = this.seat
-    this.table = found
-    found?.showOnBoard(this.board)
+  playSomeone() {
+    return core.steps(this, function* playSomeone() {
+      this.opponent = "someone"
+      let found = core.getItemAt((yield core.savedThings(Table)), 0)
+      if (found === undefined) {
+        found = new Table()
+        this.board.shareInTable(found)
+        core.saveThing(found)
+      }
+      if (found?.blackSeat === "") found.blackSeat = this.seat
+      else if (found?.redSeat === "" && found?.blackSeat !== this.seat) found.redSeat = this.seat
+      this.table = found
+      found?.showOnBoard(this.board)
+    })
   }
   get playSomeoneIsSelected() {
     return this.opponent === "someone"

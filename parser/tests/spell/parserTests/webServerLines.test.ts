@@ -400,7 +400,7 @@ describe("a server that searches (epic `data` P26, T70)", () => {
     expect(errors).toEqual([])
     expect(compiled).toContain(`searches: { param: "search", fields: ["names", "titles"] }`)
     expect(compiled).toContain(
-      `core.filter(await core.savedThings(Move, { search: { name: words } }, "looks through"), (move) => core.includes(move.name, words))`
+      `core.filter(yield core.savedThings(Move, { search: { name: words } }, "looks through"), (move) => core.includes(move.name, words))`
     )
     expect(warnings.join("\n")).not.toContain("looks through them here")
   })
@@ -851,7 +851,7 @@ describe("the checks that moved to compile (epic `data` P42)", () => {
     )
     expect(errors).toEqual([])
     expect(code).toContain("let found = undefined")
-    expect(code).toContain("found = await core.savedThings(Review)")
+    expect(code).toContain("found = yield core.savedThings(Review)")
     expect(code).toMatch(/catch \(error\) \{\n\s*core\.console\.log\("Oops"\)/)
     expect(compiled('to go:\n\tif that fails:\n\t\tprint "x"').errors.join()).toMatch(/under the line/)
   })

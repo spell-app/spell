@@ -104,12 +104,16 @@ export class Cookbook extends App {
   get newRecipe() { return this.getProp("newRecipe") }
   set newRecipe(value) { this.setProp("newRecipe", value) }
 
-  async openAFile() {
-    await core.pickFileFor("cookbook_file")
+  openAFile() {
+    return core.steps(this, function* openAFile() {
+      yield core.pickFileFor("cookbook_file")
+    })
   }
 
-  async saveTheFile() {
-    await core.savePickedFile("cookbook_file")
+  saveTheFile() {
+    return core.steps(this, function* saveTheFile() {
+      yield core.savePickedFile("cookbook_file")
+    })
   }
 
   addTheNewRecipe() {

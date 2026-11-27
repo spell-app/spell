@@ -449,6 +449,23 @@ export function defineCoreModule<T extends object>(methods: T): T {
   return methods
 }
 
+/**
+ * SIDE EFFECT:  marks `method`, one of `core`'s that gives back steps (`core.steps()`), as one that waits:
+ * the core's declarations say so (`coreDeclarations()`), as they do of an `async` one.
+ */
+export function waitsAsSteps<F extends Function>(method: F): F {
+  Object.defineProperty(method, WAITS_AS_STEPS, { value: true })
+  return method
+}
+
+/** Does `method` give back steps that wait (`waitsAsSteps()`)? */
+export function isWaitingSteps(method: Function): boolean {
+  return (method as unknown as Record<symbol, unknown>)[WAITS_AS_STEPS] === true
+}
+
+/** Marks a method `waitsAsSteps()`. */
+const WAITS_AS_STEPS = Symbol("waits as steps")
+
 // ## Sites
 
 /**

@@ -218,24 +218,26 @@ export class CajaDeRecetas extends App {
   set editando(value) { this.setProp("editando", value) }
 
   /** Si todavía no hay nada guardado, unas cuantas para empezar */
-  async create() {
-    if (core.itemCountOf(await core.savedThings(Receta)) === 0) {
-      core.saveThing(new Receta({
-        título: "Sopa de tomate",
-        porciones: 4,
-        notas: "Asa los tomates primero."
-      }))
-      core.saveThing(new Receta({
-        título: "Dal",
-        porciones: 6,
-        notas: "Agrega las especias al final."
-      }))
-      core.saveThing(new Receta({
-        título: "Pizza Margarita",
-        porciones: 2,
-        notas: "El horno bien caliente."
-      }))
-    }
+  create() {
+    return core.steps(this, function* create() {
+      if (core.itemCountOf(yield core.savedThings(Receta)) === 0) {
+        core.saveThing(new Receta({
+          título: "Sopa de tomate",
+          porciones: 4,
+          notas: "Asa los tomates primero."
+        }))
+        core.saveThing(new Receta({
+          título: "Dal",
+          porciones: 6,
+          notas: "Agrega las especias al final."
+        }))
+        core.saveThing(new Receta({
+          título: "Pizza Margarita",
+          porciones: 2,
+          notas: "El horno bien caliente."
+        }))
+      }
+    })
   }
 
   /** Las más nuevas primero, por cuándo se guardó cada una */

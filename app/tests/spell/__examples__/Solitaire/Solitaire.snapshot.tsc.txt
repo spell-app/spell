@@ -1,2 +1,2 @@
-689:13 TS2339 Property 'spacer' does not exist on type 'JSX.IntrinsicElements'.
-702:11 TS2339 Property 'spacer' does not exist on type 'JSX.IntrinsicElements'.
+695:13 TS2339 Property 'spacer' does not exist on type 'JSX.IntrinsicElements'.
+708:11 TS2339 Property 'spacer' does not exist on type 'JSX.IntrinsicElements'.

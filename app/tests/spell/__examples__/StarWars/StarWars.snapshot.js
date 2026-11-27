@@ -361,12 +361,16 @@ export class Film extends Thing {
     })
   }
 
-  async play() {
-    guide.playing = this
+  play() {
+    return core.steps(this, function* play() {
+      guide.playing = this
+    })
   }
 
-  async end() {
-    guide.playing = undefined
+  end() {
+    return core.steps(this, function* end() {
+      guide.playing = undefined
+    })
   }
 
   draw() {
@@ -388,7 +392,7 @@ export class Film extends Thing {
       h("ui-button", {
         class: "play-opening",
         font: "all-caps",
-        onClick: core.pressed(this, async () => await this.play()),
+        onClick: core.pressed(this, () => core.steps(this, function* () { yield this.play() })),
         style: "cursor:var(--ui-control-cursor,pointer);user-select:none",
         part: "page"
       }, "Play the opening"),
@@ -426,7 +430,7 @@ export class Film extends Thing {
       ),
       h("ui-button", {
         class: "stop",
-        onClick: core.pressed(this, async () => await this.end()),
+        onClick: core.pressed(this, () => core.steps(this, function* () { yield this.end() })),
         style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
       }, "Stop")
     )
@@ -1437,17 +1441,21 @@ export class Guide extends App {
     core.scrollToTop()
   }
 
-  async playTheOpening() {
-    this.playing = await core.savedThingAt(Film, 1)
+  playTheOpening() {
+    return core.steps(this, function* playTheOpening() {
+      this.playing = yield core.savedThingAt(Film, 1)
+    })
   }
 
   /** A jump to light speed, and wherever it lands */
-  async punch() {
-    this.jumping = true
-    const landing = core.randomItemOf(await core.savedThings(Character))
-    await core.pauseFor(2600, "msec")
-    landing?.open()
-    this.jumping = false
+  punch() {
+    return core.steps(this, function* punch() {
+      this.jumping = true
+      const landing = core.randomItemOf(yield core.savedThings(Character))
+      yield core.pauseFor(2600, "msec")
+      landing?.open()
+      this.jumping = false
+    })
   }
 
   static drawsWaiting = true
@@ -1471,7 +1479,7 @@ export class Guide extends App {
           class: "punch",
           color: "primary",
           font: "all-caps",
-          onClick: core.pressed(this, async () => await this.punch()),
+          onClick: core.pressed(this, () => core.steps(this, function* () { yield this.punch() })),
           title: "Jump to light speed, and land on someone",
           style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
         }, "Punch it")
@@ -1541,7 +1549,7 @@ export class Guide extends App {
             class: "play-opening",
             size: "massive",
             font: "all-caps",
-            onClick: core.pressed(this, async () => await this.playTheOpening()),
+            onClick: core.pressed(this, () => core.steps(this, function* () { yield this.playTheOpening() })),
             style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
           }, "Play the opening")
         ),

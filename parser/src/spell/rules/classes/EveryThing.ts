@@ -206,7 +206,11 @@ export class EveryThing extends SpellExpression<"type"> {
   static savedAST(
     match: P.Match,
     type: P.Match,
-    { predicate, first, filteredHere }: { predicate?: P.ASTMethodDefinition; first?: number; filteredHere?: boolean } = {}
+    {
+      predicate,
+      first,
+      filteredHere
+    }: { predicate?: P.ASTMethodDefinition; first?: number; filteredHere?: boolean } = {}
   ): P.ASTExpression | undefined {
     const saved = savedPlaceOfMatch(type)
     if (!saved) return undefined

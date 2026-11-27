@@ -613,24 +613,28 @@ export class TaskList extends App {
   @prop({ type: "TaskKeeper" })
   accessor keeper!: TaskKeeper
 
-  async onStorageChange(event: StorageChangeEvent) {
-    if (this.storage === "server") this.keeper = new ServerKeeper()
-    else if (this.storage === "csv") this.keeper = new SheetKeeper()
-    else if (this.storage === "atmosphere") this.keeper = new SkyKeeper()
-    else this.keeper = new BrowserKeeper()
-    await this.fillTheChecklist()
+  onStorageChange(event: StorageChangeEvent): PromiseLike<void> {
+    return core.steps(this, function* onStorageChange() {
+      if (this.storage === "server") this.keeper = new ServerKeeper()
+      else if (this.storage === "csv") this.keeper = new SheetKeeper()
+      else if (this.storage === "atmosphere") this.keeper = new SkyKeeper()
+      else this.keeper = new BrowserKeeper()
+      yield* core.waitFor(this.fillTheChecklist())
+    })
   }
 
   /** The keeper's tasks, in the list;  a keeper with none starts with a few */
-  async fillTheChecklist() {
-    core.clear(this.checklist)
-    core.map(core.sortedBy((await core.answerOf(this.keeper, "keptTasks"))!, (item: Task) => item.order), (task: Task) => this.checklist.append(task))
-    if (!this.checklist.isEmpty) return
-    this.addTheStartingTaskTitleWithPriorityLevel("Write the Task List example", "high")
-    this.addTheStartingTaskTitleWithPriorityLevel("Teach it to draw", "normal")
-    this.addTheStartingTaskTitleWithPriorityLevel("Select some tasks, then edit them together", "normal")
-    this.addTheStartingTaskTitleWithPriorityLevel("Drag tasks to reorder them", "low")
-    this.checklist.firstItem!.done = true
+  fillTheChecklist(): PromiseLike<void> {
+    return core.steps(this, function* fillTheChecklist() {
+      core.clear(this.checklist)
+      core.map(core.sortedBy((yield* core.waitFor(core.answerOf(this.keeper, "keptTasks")))!, (item: Task) => item.order), (task: Task) => this.checklist.append(task))
+      if (!this.checklist.isEmpty) return
+      this.addTheStartingTaskTitleWithPriorityLevel("Write the Task List example", "high")
+      this.addTheStartingTaskTitleWithPriorityLevel("Teach it to draw", "normal")
+      this.addTheStartingTaskTitleWithPriorityLevel("Select some tasks, then edit them together", "normal")
+      this.addTheStartingTaskTitleWithPriorityLevel("Drag tasks to reorder them", "low")
+      this.checklist.firstItem!.done = true
+    })
   }
 
   /** A new task list keeps its tasks in this browser, and shows every one */

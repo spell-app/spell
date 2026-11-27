@@ -127,7 +127,7 @@ my todos is an app:
 
   it("compiles to a loop round a copy", () => {
     expect(compiled("/Test.spell", BOX).compiled).toContain(
-      "core.duplicateList(await core.savedThings(Todo, { filter: { user: 1 } }))"
+      "core.duplicateList(yield core.savedThings(Todo, { filter: { user: 1 } }))"
     )
   })
 

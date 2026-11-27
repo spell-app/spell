@@ -320,9 +320,9 @@ describe("the file uploader's words, English and Spanish (epic `language` P67, r
       "\tprint the file as binary",
       "\tprint 1 as text"
     ])
-    expect(code).toContain('core.console.log(await core.readFile(file, "text"))')
-    expect(code).toContain('core.console.log(await core.readFile(file, "json"))')
-    expect(code).toContain('core.console.log(await core.readFile(file, "binary"))')
+    expect(code).toContain('core.console.log(yield core.readFile(file, "text"))')
+    expect(code).toContain('core.console.log(yield core.readFile(file, "json"))')
+    expect(code).toContain('core.console.log(yield core.readFile(file, "binary"))')
     // anything else `as text` is still the cast
     expect(code).toContain("core.console.log(`${1}`)")
     const es = view(
@@ -333,8 +333,8 @@ describe("the file uploader's words, English and Spanish (epic `language` P67, r
       ],
       "es"
     )
-    expect(es).toContain('core.console.log(await core.readFile(archivo, "text"))')
-    expect(es).toContain('core.console.log(await core.readFile(archivo, "binary"))')
+    expect(es).toContain('core.console.log(yield core.readFile(archivo, "text"))')
+    expect(es).toContain('core.console.log(yield core.readFile(archivo, "binary"))')
   })
 
   test("`while uploading` asks for no subject:  it's this view's own uploader", () => {

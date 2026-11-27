@@ -1,4 +1,4 @@
-import { CanceledError } from "spell/util"
+import { CanceledError, Steps } from "spell/util"
 import { after } from "spell/util/timing"
 
 import { core } from "./core"
@@ -25,6 +25,8 @@ export type QueuedAction = {
 type Entry = QueuedAction & {
   /** Told when it's canceled;  `aborted` from then on. */
   controller: AbortController
+  /** What it runs as, once it's started:  a program's action that waits is steps (`Steps`). */
+  steps?: Steps
   /** Ended, or dropped. */
   finished: Promise<void>
   finish: () => void
@@ -46,7 +48,16 @@ type Entry = QueuedAction & {
  *   - Nor does what only reads:  a waiting getter, a drawing's read, so a click never waits behind a slow load.
  * - An action that doesn't wait starts and ends right there, with nothing to wait for:  no turn goes by.
  * - One that fails is said on the program's console, and the next one runs.
- * - Canceling (`cancel()`) stops an action at its next wait, with a `CanceledError`, which nothing reports:
+ * - An action compiled as steps (a generator, `core.steps()`) is HELD (epic `solid-2-final` P27, `Steps.held()`):
+ *   - what it changes before its first wait shows at once:  "clear the box, close the menu"
+ *   - from its first wait on it runs inside the page's Solid `action()`:  what it changes reaches the screen
+ *     together, when it ends, so a deal never shows half dealt
+ *   - the program reads its own changes at once all the way
+ *   - not while a debugging build steps through it (`core._stepper.isStepping`):  each line's change shows as it's stepped
+ *   - one compiled before, which hands back a promise, runs as before:  only the screen isn't held
+ * - Canceling (`cancel()`) stops an action at its next wait, which nothing reports:
+ *   - steps end at the wait they're in, their `finally` blocks run, and nothing is thrown into them after;
+ *     one compiled before hears a `CanceledError` at its next wait
  *   - what it wrote to properties stays;  its `signal` tells who started it, to drop what's theirs
  *   - except a thing kept in a place:  its writes hadn't left, and go back (`spell/parser/core/places`, epic `data` P3)
  *   - the next action waits until it has really ended, so two never overlap:
@@ -120,8 +131,10 @@ export class ActionQueue {
       this.waiting = undefined
       any = true
     }
-    if (this.running && matches(this.running) && !this.running.controller.signal.aborted) {
-      this.running.controller.abort()
+    const { running } = this
+    if (running && matches(running) && !running.controller.signal.aborted) {
+      running.controller.abort()
+      running.steps?.cancel(new CanceledError(`${running.title}:  canceled`))
       any = true
     }
     return any
@@ -197,9 +210,18 @@ export class ActionQueue {
     } catch (error) {
       return fail(error)
     }
-    if (result instanceof Promise) result.then(end, fail)
+    if (Steps.isSteps(result) && !result.isDone) {
+      entry.steps = result
+      if (!(core as { _stepper?: { isStepping: boolean } })._stepper?.isStepping) result = Steps.held(result)
+    }
+    if (isThenable(result)) result.then(end, fail)
     else end()
   }
+}
+
+/** Is `value` something to wait for:  a promise, or steps? */
+function isThenable(value: unknown): value is PromiseLike<unknown> {
+  return typeof (value as { then?: unknown } | null | undefined)?.then === "function"
 }
 
 /** Is `action` the same as `entry`:  the same name, on the same thing? */

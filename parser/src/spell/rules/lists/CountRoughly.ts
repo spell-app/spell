@@ -1,7 +1,12 @@
 import { proto } from "spell/util"
 import { P } from "spell/parser/parser"
 // Import directly to avoid circular import
-import { PostfixOperatorSuffix, Precedence, SuffixLeft, type OperatorOperands } from "spell/parser/spell/rules/expressions"
+import {
+  PostfixOperatorSuffix,
+  Precedence,
+  SuffixLeft,
+  type OperatorOperands
+} from "spell/parser/spell/rules/expressions"
 import { isItemScope } from "./lists.shared"
 
 /** What `, roughly` notes on the count it follows (`CountRoughly`):  the place's estimate will do. */

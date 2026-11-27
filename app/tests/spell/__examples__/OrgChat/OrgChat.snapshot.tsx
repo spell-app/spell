@@ -184,11 +184,13 @@ export class ChatPage extends App {
     this.drawerOpen = false
   }
 
-  async send() {
-    this.newMessage.sent = new Date()
-    this.newMessage.thread = (await core.answerOf(this, "picked")).topic
-    core.saveThing(this.newMessage)
-    this.newMessage = new Message()
+  send(): PromiseLike<void> {
+    return core.steps(this, function* send() {
+      this.newMessage.sent = new Date()
+      this.newMessage.thread = (yield* core.waitFor(core.answerOf(this, "picked"))).topic
+      core.saveThing(this.newMessage)
+      this.newMessage = new Message()
+    })
   }
 
   @drawn draw() {
@@ -221,7 +223,7 @@ export class ChatPage extends App {
               <ui-form class="composer" prop:value={this.newMessage}>
                 <ui-stack direction="horizontal" spacing="sm" align="end">
                   {core.drawWaiting(() => <ui-textarea name="text" fluid={true} grow={true} max-rows={8} send-on-enter={true} placeholder={this.boxWords} aria-label="Your message" on-ui-send={async () => await this.send()} />, "ui-textarea")}
-                  <ui-button class="send" color="primary" disabled={this.newMessage.text === ""} onClick={core.pressed(this, async () => await this.send())} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+                  <ui-button class="send" color="primary" disabled={this.newMessage.text === ""} onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.send()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
                     Send
                   </ui-button>
                 </ui-stack>

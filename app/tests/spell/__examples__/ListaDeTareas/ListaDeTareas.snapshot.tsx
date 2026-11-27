@@ -306,15 +306,17 @@ export class ListaDeTareas extends App {
   }
 
   /** Las tareas guardadas en este dispositivo, en su orden;  la primera vez, sin ninguna guardada, unas cuantas para empezar */
-  async llenarLaAgenda() {
-    core.clear(this.agenda)
-    core.map(core.sortedBy(await core.savedThings(Tarea), (item: Tarea) => item.orden), (tarea: Tarea) => this.agenda.append(tarea))
-    if (!this.agenda.isEmpty) return
-    this.agregarLaTareaInicialTítuloConPrioridadNivel("Escribir el ejemplo Lista de tareas", "alta")
-    this.agregarLaTareaInicialTítuloConPrioridadNivel("Enseñarle a dibujar", "normal")
-    this.agregarLaTareaInicialTítuloConPrioridadNivel("Seleccionar unas tareas, y editarlas juntas", "normal")
-    this.agregarLaTareaInicialTítuloConPrioridadNivel("Arrastrar tareas para reordenarlas", "baja")
-    this.agenda.firstItem!.hecha = true
+  llenarLaAgenda(): PromiseLike<void> {
+    return core.steps(this, function* llenarLaAgenda() {
+      core.clear(this.agenda)
+      core.map(core.sortedBy((yield* core.waitFor(core.savedThings(Tarea))), (item: Tarea) => item.orden), (tarea: Tarea) => this.agenda.append(tarea))
+      if (!this.agenda.isEmpty) return
+      this.agregarLaTareaInicialTítuloConPrioridadNivel("Escribir el ejemplo Lista de tareas", "alta")
+      this.agregarLaTareaInicialTítuloConPrioridadNivel("Enseñarle a dibujar", "normal")
+      this.agregarLaTareaInicialTítuloConPrioridadNivel("Seleccionar unas tareas, y editarlas juntas", "normal")
+      this.agregarLaTareaInicialTítuloConPrioridadNivel("Arrastrar tareas para reordenarlas", "baja")
+      this.agenda.firstItem!.hecha = true
+    })
   }
 
   /** Una lista de tareas nueva muestra todas sus tareas */
