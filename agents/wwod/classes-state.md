@@ -53,7 +53,8 @@ This spoke is house style on top.
   - NOT:  free functions that each take the record and return `{ ...record, changed }`.
     Immutable-record-plus-spread forces every caller to re-assign the result,
     and a caller that forgets silently keeps a stale object.
-  - What a prop HOLDS is not made reactive:  replace a held list / plain object, don't change it in place.
+  - What a prop HOLDS is not made reactive, but for a program's things:  replace a held list / plain object, don't
+    change it in place.  A `Thing`'s nested JSON is reactive (epic `solid-2-final` P28).
     SEE:  [the Solid 2 rules](../solid/solid-2.md), "Spell's decisions" › "Trackers".
 - **Say what the class does NOT know about:**
   SEE:  WWOD §6 › "A module or class docstring states its POSITION IN THE IMPORT GRAPH".

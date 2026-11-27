@@ -130,7 +130,7 @@ export class BrowserTask extends Task {
   }
 
   static savedIn = {
-    place: "browser_storage",
+    place: "@spell/test/tasks-in-four-places#browser_storage",
     collection: "browser_tasks",
     times: ["created", "modified"]
   }
@@ -147,7 +147,7 @@ export class BrowserTask extends Task {
 }
 
 export class BrowserKeeper extends TaskKeeper {
-  static { this.declareProp("keptTasks", { declaredAt: { path: "/TaskList.browser.api.spell", start: 392, end: 430 }, readsFrom: ["browser_storage"] }) }
+  static { this.declareProp("keptTasks", { declaredAt: { path: "/TaskList.browser.api.spell", start: 392, end: 430 }, readsFrom: ["@spell/test/tasks-in-four-places#browser_storage"] }) }
   get keptTasks() { return core.waitedValue(this, "keptTasks", async () => {
     return await core.savedThings(BrowserTask)
   }) }
@@ -182,7 +182,7 @@ export class ServerTask extends Task {
   }
 
   static savedIn = {
-    place: "task_files",
+    place: "@spell/test/tasks-in-four-places#task_files",
     collection: "server_tasks",
     times: ["created", "modified"]
   }
@@ -199,7 +199,7 @@ export class ServerTask extends Task {
 }
 
 export class ServerKeeper extends TaskKeeper {
-  static { this.declareProp("keptTasks", { declaredAt: { path: "/TaskList.server.api.spell", start: 528, end: 565 }, readsFrom: ["task_files"] }) }
+  static { this.declareProp("keptTasks", { declaredAt: { path: "/TaskList.server.api.spell", start: 528, end: 565 }, readsFrom: ["@spell/test/tasks-in-four-places#task_files"] }) }
   get keptTasks() { return core.waitedValue(this, "keptTasks", async () => {
     return await core.savedThings(ServerTask)
   }) }
@@ -235,7 +235,7 @@ export class SheetTask extends Task {
   }
 
   static savedIn = {
-    place: "task_sheet",
+    place: "@spell/test/tasks-in-four-places#task_sheet",
     collection: "sheet_tasks",
     times: ["created", "modified"]
   }
@@ -252,7 +252,7 @@ export class SheetTask extends Task {
 }
 
 export class SheetKeeper extends TaskKeeper {
-  static { this.declareProp("keptTasks", { declaredAt: { path: "/TaskList.csv.api.spell", start: 679, end: 715 }, readsFrom: ["task_sheet"] }) }
+  static { this.declareProp("keptTasks", { declaredAt: { path: "/TaskList.csv.api.spell", start: 679, end: 715 }, readsFrom: ["@spell/test/tasks-in-four-places#task_sheet"] }) }
   get keptTasks() { return core.waitedValue(this, "keptTasks", async () => {
     return await core.savedThings(SheetTask)
   }) }
@@ -295,7 +295,7 @@ export class SkyTask extends Task {
   set owner(value) { this.setProp("owner", value) }
 
   static savedIn = {
-    place: "task_sky",
+    place: "@spell/test/tasks-in-four-places#task_sky",
     collection: "sky_tasks",
     times: ["created", "modified"]
   }
@@ -313,7 +313,7 @@ export class SkyTask extends Task {
 
 export class SkyKeeper extends TaskKeeper {
   /** only your own:  everyone's tasks are in their own accounts */
-  static { this.declareProp("keptTasks", { declaredAt: { path: "/TaskList.atmosphere.api.spell", start: 621, end: 683 }, readsFrom: ["task_sky"] }) }
+  static { this.declareProp("keptTasks", { declaredAt: { path: "/TaskList.atmosphere.api.spell", start: 621, end: 683 }, readsFrom: ["@spell/test/tasks-in-four-places#task_sky"] }) }
   get keptTasks() { return core.waitedValue(this, "keptTasks", async () => {
     return await core.savedThings(SkyTask, { filter: { owner: core.currentPerson().id } })
   }) }

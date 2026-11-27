@@ -40,7 +40,7 @@ async function open(page: Page, project: string): Promise<void> {
 
 /** The top bar's compiled-code button (epic `editor` T76). */
 function compiledCodeButton(page: Page) {
-  return page.locator(".ModeTabs .CompiledCodeToggle [part~=item]").first()
+  return page.locator(".ModeTools .CompiledCodeToggle [part~=item]").first()
 }
 
 /** Show the compiled code with the top bar's button, if it isn't showing, then click its tab `words`. */
@@ -162,13 +162,13 @@ describe.skipIf(!SERVING)("code follows along", () => {
       .toContain("TypeScript")
 
     // the top bar's button says a click hides it (I230), pressed;  a click hides it
-    const button = page.locator(".ModeTabs .CompiledCodeToggle").first()
+    const button = page.locator(".ModeTools .CompiledCodeToggle").first()
     expect(await button.getAttribute("data-tooltip")).toBe("Hide Compiled TypeScript")
-    expect(await button.getAttribute("aria-pressed")).toBe("true")
+    expect(await button.getAttribute("pressed")).toBe("true")
     await compiledCodeButton(page).click()
     await page.waitForTimeout(1000)
     expect((await following(page)).outputShows).toBe(false)
-    expect(await button.getAttribute("aria-pressed")).toBe("false")
+    expect(await button.getAttribute("pressed")).toBe("false")
   })
 
   test("the compiled code shows with the code closed, alone in its column (I366)", { timeout: 150_000 }, async () => {
@@ -182,7 +182,7 @@ describe.skipIf(!SERVING)("code follows along", () => {
     const shot = async (name: string) => {
       if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `js-only-${name}.png`) })
     }
-    const codeButton = page.locator(".ModeTabs .CodeToggle [part~=item]").first()
+    const codeButton = page.locator(".ModeTools .CodeToggle [part~=item]").first()
     /** Which of the code's column's panes show, and the column's width. */
     const panes = () =>
       page.evaluate(() => {

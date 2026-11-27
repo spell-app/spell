@@ -37,7 +37,7 @@ export class Volunteer extends Thing {
   }
 
   static savedIn = {
-    place: "sign_up_sheet",
+    place: "@spell/examples/SignUpSheet#sign_up_sheet",
     collection: "volunteers",
     times: ["created", "modified"]
   }
@@ -92,7 +92,7 @@ export class Attendee extends Thing {
   }
 
   static savedIn = {
-    place: "sign_up_sheet",
+    place: "@spell/examples/SignUpSheet#sign_up_sheet",
     collection: "attendees",
     times: ["created", "modified"]
   }
@@ -147,7 +147,7 @@ export class Ticket extends Thing {
   }
 
   static savedIn = {
-    place: "sign_up_sheet",
+    place: "@spell/examples/SignUpSheet#sign_up_sheet",
     collection: "tickets",
     times: ["created", "modified"]
   }
@@ -200,7 +200,7 @@ export class Message extends Thing {
   }
 
   static savedIn = {
-    place: "my_inbox",
+    place: "@spell/examples/SignUpSheet#my_inbox",
     collection: "messages",
     times: ["created", "modified"]
   }
@@ -235,7 +235,7 @@ export class PublishedVolunteer extends Thing {
   }
 
   static savedIn = {
-    place: "published_sheet",
+    place: "@spell/examples/SignUpSheet#published_sheet",
     collection: "published_volunteers",
     times: ["created", "modified"], select: ["person", "shift"] }
 
@@ -260,7 +260,7 @@ export class PublishedVolunteer extends Thing {
  */
 export class SignUpSheet extends Place {}
 export const signUpSheet = core.place(new SignUpSheet(), {
-  name: "sign_up_sheet",
+  name: "@spell/examples/SignUpSheet#sign_up_sheet",
   kind: "data folder",
   at: "/api/places/spaces/picnic@rs/__private/signups",
   sheet: {
@@ -276,7 +276,7 @@ export const signUpSheet = core.place(new SignUpSheet(), {
 /** What everyone in the picnic sees:  who's on which shift, never an organizer's note. */
 export class PublishedSheet extends Place {}
 export const publishedSheet = core.place(new PublishedSheet(), {
-  name: "published_sheet",
+  name: "@spell/examples/SignUpSheet#published_sheet",
   kind: "data folder",
   at: "/api/places/spaces/picnic@rs/sheet",
   collections: { publishedVolunteers: { at: "volunteers" } },
@@ -291,7 +291,7 @@ export const publishedSheet = core.place(new PublishedSheet(), {
 /** Your inbox in RS:  Spell writes how many invitations you've used there, as an update. */
 export class MyInbox extends Place {}
 export const myInbox = core.place(new MyInbox(), {
-  name: "my_inbox",
+  name: "@spell/examples/SignUpSheet#my_inbox",
   kind: "data folder",
   at: "/api/places/spaces/@rs/__inbox",
   checkedEvery: 30
@@ -331,7 +331,7 @@ export class SignUpPage extends App {
   get newTicket() { return this.getProp("newTicket") }
   set newTicket(value) { this.setProp("newTicket", value) }
 
-  static { this.declareProp("counts", { declaredAt: { path: "/SignUpSheet.spell", start: 2087, end: 2150 }, readsFrom: ["my_inbox"] }) }
+  static { this.declareProp("counts", { declaredAt: { path: "/SignUpSheet.spell", start: 2087, end: 2150 }, readsFrom: ["@spell/examples/SignUpSheet#my_inbox"] }) }
   get counts() { return core.waitedValue(this, "counts", async () => {
     return await core.savedThings(Message, { filter: { thread: "invitations" } })
   }) }

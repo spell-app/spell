@@ -34,6 +34,13 @@
   visibility: hidden;
 }
 
+/* the code's focus ring, while the keyboard brought the focus in (`CodeMirrorSetup`'s `KEYBOARD_FOCUS`;
+   epic `solid-2-final` P29):  the page's ring, inside the box, so the pane's edge never cuts it */
+.cm-editor.cmb.cm-keyboard-focus {
+  outline: var(--ui-focus-width, 2px) solid var(--ui-focus-color, Highlight);
+  outline-offset: calc(var(--ui-focus-width, 2px) * -1);
+}
+
 /* every CodeMirror editor's popups, the look on or off;  the find bar's below */
 .cm-editor.cmb {
   /****** popups:  go to line, suggestions, hover, problems, in the page's colours ******/

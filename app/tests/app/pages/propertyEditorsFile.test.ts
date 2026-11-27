@@ -30,7 +30,7 @@ function shownLabels(page: Page): Promise<string[]> {
 
 /** Select the first card on the table by a click on it, with Inspect app on. */
 async function selectACard(page: Page): Promise<void> {
-  if ((await page.locator(".InspectAppButton").first().getAttribute("aria-pressed")) !== "true") {
+  if ((await page.locator(".InspectAppButton").first().getAttribute("pressed")) !== "true") {
     await page.locator(".InspectAppButton [part~=item]").first().click()
   }
   const at = await page.evaluate(() => {

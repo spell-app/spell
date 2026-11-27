@@ -3,6 +3,7 @@ import { render, type JSX } from "@solidjs/web"
 import type { EditorView } from "@codemirror/view"
 
 import { setDebugGlobal } from "spell/util"
+import { AddressRoutes, type ClickedLink } from "spell/util/AddressRoutes"
 import { after } from "spell/element"
 import { SourceMarks, type SourcePlace } from "spell/parser/parser/writers/SourceMarks"
 import { SP } from "spell/parser/spell"
@@ -164,12 +165,7 @@ export function NotebookPage(props: {
  * - `children`:  its own buttons, in its header's row.
  * - A link scrolls its section into view within the page, never changing the editor's address;  then `onPick`.
  */
-function Contents(props: {
-  scroller: string
-  title?: string
-  onPick?: () => void
-  children?: JSX.Element
-}) {
+function Contents(props: { scroller: string; title?: string; onPick?: () => void; children?: JSX.Element }) {
   return (
     <ui-toc
       class="NotebookToc"
@@ -333,15 +329,15 @@ function deepActiveElement(): Element | null {
 }
 
 /**
- * A click on a link in the page:
+ * A click on a link in the page, a plain one (`AddressRoutes.linkClicked()`, the client routers' one test):
  * - another notebook of the project (the tab bar's):  shown through the app's router, never a reload
  * - a section of the page (its contents' links):  scrolled to within the page
  */
 function followLinks(event: MouseEvent, controller: NotebookController) {
-  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return
+  const clicked = AddressRoutes.linkClicked(event)
+  if (!clicked) return
   if (scrollTo(event, event.currentTarget as HTMLElement)) return
-  const link = event.composedPath().find((node): node is HTMLAnchorElement => node instanceof HTMLAnchorElement)
-  const notebook = link && notebookAt(link, controller)
+  const notebook = notebookAt(clicked, controller)
   if (!notebook) return
   event.preventDefault()
   if (notebook.path !== controller.file.path) showNotebook(notebook.path)
@@ -362,11 +358,10 @@ const EXAMPLE_TAG = "spell-example"
 /**
  * Scroll the section a `#...` link names into view, within `within`:  the page scrolls, not the window,
  * and the editor's address keeps no hash.
- * - Returns whether it was such a link.
+ * - Returns whether it was such a link, clicked plainly (`AddressRoutes.linkClicked()`).
  */
 function scrollTo(event: MouseEvent, within: ParentNode): boolean {
-  const link = event.composedPath().find((node): node is HTMLAnchorElement => node instanceof HTMLAnchorElement)
-  const href = link?.getAttribute("href") ?? ""
+  const href = AddressRoutes.linkClicked(event)?.href ?? ""
   if (!href.startsWith("#")) return false
   const target = within.querySelector(`[id="${CSS.escape(href.slice(1))}"]`)
   event.preventDefault()
@@ -374,9 +369,9 @@ function scrollTo(event: MouseEvent, within: ParentNode): boolean {
   return true
 }
 
-/** The project's notebook `link` points at (`/edit/...`, `/run/...`), if it's one of `controller`'s project's. */
-function notebookAt(link: HTMLAnchorElement, controller: NotebookController): SP.AnySpellFile | undefined {
-  const url = new URL(link.href, location.href)
+/** The project's notebook `href` points at (`/edit/...`, `/run/...`), if it's one of `controller`'s project's. */
+function notebookAt({ href }: ClickedLink, controller: NotebookController): SP.AnySpellFile | undefined {
+  const url = new URL(href, location.href)
   if (url.origin !== location.origin) return undefined
   const named = NotebookController.notebooksIn(controller.project).find((file) => {
     const location = new SP.SpellLocation(file.path)

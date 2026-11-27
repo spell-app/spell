@@ -38,7 +38,7 @@ export class Receta extends View {
   get pasos() { return this.getProp("pasos") }
   set pasos(value) { this.setProp("pasos", value) }
 
-  static { this.declareProp("totalMarcados", { declaredAt: { path: "/Ficha.es.spell", start: 239, end: 331 }, readsFrom: ["recetario"] }) }
+  static { this.declareProp("totalMarcados", { declaredAt: { path: "/Ficha.es.spell", start: 239, end: 331 }, readsFrom: ["@spell/examples/FichasDeRecetas#recetario"] }) }
   get totalMarcados() {
     return core.itemCountOf(core.filter(this.ingredientes, (ingrediente) => ingrediente.marcado))
   }
@@ -135,7 +135,7 @@ export class Receta extends View {
   }
 
   static savedIn = {
-    place: "recetario",
+    place: "@spell/examples/FichasDeRecetas#recetario",
     collection: "recetas",
     times: ["created", "modified"]
   }
@@ -194,13 +194,13 @@ export class Ingrediente extends View {
   set marcado(value) { this.setProp("marcado", value) }
 
   /** Para cuantos comen:  su `cantidad` por `comensales` entre `raciones` */
-  static { this.declareProp("cantidadEscalada", { declaredAt: { path: "/Ingrediente.es.spell", start: 273, end: 332 }, readsFrom: ["recetario"] }) }
+  static { this.declareProp("cantidadEscalada", { declaredAt: { path: "/Ingrediente.es.spell", start: 273, end: 332 }, readsFrom: ["@spell/examples/FichasDeRecetas#recetario"] }) }
   get cantidadEscalada() {
     return this.cantidad * fichas.escala
   }
 
   /** Su `cantidad escalada` en las unidades de quien cocina */
-  static { this.declareProp("mostrada", { declaredAt: { path: "/Ingrediente.es.spell", start: 408, end: 1457 }, readsFrom: ["recetario"] }) }
+  static { this.declareProp("mostrada", { declaredAt: { path: "/Ingrediente.es.spell", start: 408, end: 1457 }, readsFrom: ["@spell/examples/FichasDeRecetas#recetario"] }) }
   get mostrada() {
     const escalada = this.cantidadEscalada
     if (fichas.unidades === "tazas") {
@@ -284,7 +284,7 @@ export class Paso extends View {
  */
 export class Recetario extends Place {}
 export const recetario = core.place(new Recetario(), {
-  name: "recetario",
+  name: "@spell/examples/FichasDeRecetas#recetario",
   kind: "file",
   at: "/api/places/spaces/@spell/examples/FichasDeRecetas/__data/recetas.json",
   checkedEvery: 30,
@@ -635,7 +635,7 @@ export class Ficha extends App {
   set unidades(value) { this.setProp("unidades", value) }
 
   /** Cuánto más, o menos, de lo que dice la receta */
-  static { this.declareProp("escala", { declaredAt: { path: "/FichasDeRecetas.es.spell", start: 671, end: 862 }, readsFrom: ["recetario"] }) }
+  static { this.declareProp("escala", { declaredAt: { path: "/FichasDeRecetas.es.spell", start: 671, end: 862 }, readsFrom: ["@spell/examples/FichasDeRecetas#recetario"] }) }
   get escala() {
     if (this.elegida === undefined || this.elegida?.raciones === 0) return 1
     return this.comensales / this.elegida?.raciones

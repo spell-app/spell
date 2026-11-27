@@ -90,6 +90,7 @@
       "superType": "Place",
       "place": {
         "name": "my_feed",
+        "project": "@spell/library/OrgFeed",
         "kind": "data folder",
         "at": "/api/places/spaces/@rs/__feed",
         "details": {

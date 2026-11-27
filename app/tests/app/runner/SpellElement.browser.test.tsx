@@ -2,7 +2,7 @@ import { describe, expect, onTestFinished, test, vi } from "vite-plus/test"
 import { flush } from "solid-js"
 import h from "@solidjs/h"
 
-import { peekProp } from "spell/util"
+import { Steps, peekProp } from "spell/util"
 import { core, App, List, View, ViewableList, Thing } from "spell/parser/core"
 import { TSWriter } from "spell/parser/parser/writers/TSWriter"
 import { E } from "spell/ui/core"
@@ -1710,6 +1710,49 @@ describe("SpellElement", () => {
       const moved = root.querySelectorAll("game-pot")[1]!.firstElementChild as HTMLElement
       expect(moved.localName).toBe("game-chip")
       expect(moved.getAnimations()).toHaveLength(1)
+      done()
+    })
+
+    test("a chip moved inside an action that holds the screen glides once it's drawn, as the action ends (P33)", async () => {
+      motionOn()
+      const [from, to] = [new Pot(), new Pot()]
+      const chip = new Chip("a")
+      core.append(from, new Chip("stays"), chip)
+      const { root, done } = await drawPots(from, to)
+      let answer!: () => void
+      const answered = new Promise<void>((resolve) => (answer = resolve))
+      const steps = new Steps(
+        (function* () {
+          yield answered
+          core.append(to, chip)
+          // a wait for data:  the screen stays held, past a paint or two
+          yield new Promise((resolve) => setTimeout(resolve, 60))
+        })()
+      )
+      const held = Steps.held(steps)
+      answer()
+      await held
+      core.flush()
+      await ElementFixture.settle(root)
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+      const moved = root.querySelectorAll("game-pot")[1]!.firstElementChild as HTMLElement
+      expect(moved.localName).toBe("game-chip")
+      expect(moved.getAnimations()).toHaveLength(1)
+      done()
+    })
+
+    test("a pot put in another order:  each chip glides to its new place (P33)", async () => {
+      motionOn()
+      const pot = new Pot()
+      const [a, b] = [new Chip("a"), new Chip("b")]
+      core.append(pot, a, b)
+      const { root, done } = await drawPots(pot)
+      pot.items = [b, a]
+      core.flush()
+      await ElementFixture.settle(root)
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+      const chips = [...root.querySelector("game-pot")!.children] as HTMLElement[]
+      expect(chips.filter((chip) => chip.getAnimations().length > 0)).toHaveLength(2)
       done()
     })
 

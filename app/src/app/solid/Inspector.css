@@ -565,7 +565,7 @@ ui-button.InspectorAddAction::part(icon) {
 }
 
 /* Inspect app (`<InspectAppButton>`), in the card's header as in the top bar:  Spell UI's circular item, pressed
-   while inspecting (`appearance="circular"`, `aria-pressed`;  epic `editor` T91) */
+   while inspecting (`appearance="circular"`, `pressed`;  epic `editor` T91) */
 
 /* Inspect app's help (`<InspectHelp>`):  a small popup under its button, its words then a close */
 ui-popup.InspectHelp::part(popup) {

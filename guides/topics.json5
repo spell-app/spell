@@ -1,0 +1,17 @@
+{
+  "//": "The topics the Guides page sorts the shipped guides under, in its order:  the overview's twelve groups (epic `docs` P4).  Each guide's `spell-topic` meta names one;  `section` is where the overview says what the topic holds, and `epic guides check` fails a topic whose section doesn't name it.",
+  "topics": [
+    { "name": "Write it in English", "section": "guides/overview/overview.html#english" },
+    { "name": "One program, many outputs", "section": "guides/overview/overview.html#outputs" },
+    { "name": "Things that draw", "section": "guides/overview/overview.html#drawing" },
+    { "name": "Spell UI", "section": "guides/overview/overview.html#spell-ui" },
+    { "name": "Data", "section": "guides/overview/overview.html#data" },
+    { "name": "Accounts and people", "section": "guides/overview/overview.html#accounts" },
+    { "name": "Spaces", "section": "guides/overview/overview.html#spaces" },
+    { "name": "Servers and hosting", "section": "guides/overview/overview.html#hosting" },
+    { "name": "The editor", "section": "guides/overview/overview.html#editor" },
+    { "name": "VS Code and the command line", "section": "guides/overview/overview.html#tools" },
+    { "name": "Epics", "section": "guides/overview/overview.html#epics" },
+    { "name": "Getting started", "section": "guides/overview/overview.html#start" }
+  ]
+}

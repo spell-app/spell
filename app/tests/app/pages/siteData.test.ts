@@ -75,7 +75,7 @@ describe.skipIf(!SERVING)("the site editor's Data tab", { timeout: 120_000 }, ()
           key!,
           JSON.stringify({ characters: [{ id: "z-1", name: "Zed Orbit", hairColor: "green", url: "z-1" }] })
         ),
-      [`spell-samples:${PROJECT}/star_wars`]
+      [`spell-samples:${PROJECT}/${PROJECT}#star_wars`]
     )
     await page.reload()
     await page.locator(".SiteCard [part~=card]").first().waitFor({ timeout: 30_000 })

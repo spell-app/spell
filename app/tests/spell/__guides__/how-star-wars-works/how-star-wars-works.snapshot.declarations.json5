@@ -378,6 +378,7 @@
       "superType": "Place",
       "place": {
         "name": "star_wars",
+        "project": "@spell/guides/how-star-wars-works",
         "kind": "web server",
         "details": {
           "checkedEvery": 86400,

@@ -24,12 +24,12 @@ export class Tarea extends View {
   get orden() { return this.getProp("orden") }
   set orden(value) { this.setProp("orden", value) }
 
-  static { this.declareProp("estáHecha", { readsFrom: ["mis_tareas"] }) }
+  static { this.declareProp("estáHecha", { readsFrom: ["@spell/examples/ListaDeTareas#mis_tareas"] }) }
   get estáHecha() {
     return this.hecha
   }
 
-  static { this.declareProp("estáPendiente", { readsFrom: ["mis_tareas"] }) }
+  static { this.declareProp("estáPendiente", { readsFrom: ["@spell/examples/ListaDeTareas#mis_tareas"] }) }
   get estáPendiente() {
     return !this.hecha
   }
@@ -58,7 +58,7 @@ export class Tarea extends View {
   static draggable = true
 
   static savedIn = {
-    place: "mis_tareas",
+    place: "@spell/examples/ListaDeTareas#mis_tareas",
     collection: "tareas",
     times: ["created", "modified"]
   }
@@ -95,7 +95,7 @@ export function testMarcarUna() {
 // -----------
 export class MisTareas extends Place {}
 export const misTareas = core.place(new MisTareas(), {
-  name: "mis_tareas",
+  name: "@spell/examples/ListaDeTareas#mis_tareas",
   kind: "database on this device",
   unclearNumbers: ","
 })
@@ -183,7 +183,7 @@ export class ListaDeTareas extends App {
   get borrador() { return this.getProp("borrador") }
   set borrador(value) { this.setProp("borrador", value) }
 
-  static { this.declareProp("cuentaPendiente", { readsFrom: ["mis_tareas"] }) }
+  static { this.declareProp("cuentaPendiente", { readsFrom: ["@spell/examples/ListaDeTareas#mis_tareas"] }) }
   get cuentaPendiente() {
     return this.agenda.filter((tarea) => tarea.estáPendiente).length
   }

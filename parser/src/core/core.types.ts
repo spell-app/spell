@@ -575,6 +575,13 @@ export type SiteHost = {
    */
   pageNeeded?(className: string): Promise<boolean> | boolean | undefined
   /**
+   * Page class `className` is likely to show soon (a link to it rested on, focused or pressed:
+   * `SiteBase.loadAhead()`):  a host that compiles pages one at a time fetches its code now, and runs nothing.
+   * - None:  the program has every page already.
+   * - NEVER throws:  a fetch that fails is tried again by `pageNeeded()`.
+   */
+  loadAhead?(className: string): void
+  /**
    * Scroll to the section `id` of the page being shown, once it's drawn:  a link's `#section`.
    * - Asked once the page is shown (`SiteBase.followLink()`), so the section is looked for on it, not the page left.
    */

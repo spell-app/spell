@@ -58,6 +58,7 @@
       "superType": "Place",
       "place": {
         "name": "recetario_familiar",
+        "project": "@spell/examples/CajaDeRecetas",
         "kind": "database on this device"
       },
       "defined": "/CajaDeRecetas.api.es.spell:718-766"

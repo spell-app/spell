@@ -84,10 +84,16 @@ export class CompoundExpression extends SpellExpression<"lhs|rhsChain"> {
    */
   private static refuseIfJoinedWrong(match: P.Match, suffixes: P.Match[]): void {
     if (!suffixes.some((suffix) => suffix.rule instanceof And || suffix.rule instanceof Or)) return
+    // read as the line has it:  a copy the parse memo handed out (the same `data`) is named as its caller named it,
+    // e.g. an `if`'s `condition`, where a value joined to a question is a test that it's there (epic `language` I196)
+    let asNamed = match
     SP.SpellWarnings.refuseIf(
       match,
-      () => JoinedValues.of(match).problem ?? "",
-      () => !!JoinedValues.of(match).problem
+      () => JoinedValues.of(asNamed).problem ?? "",
+      (holder) => {
+        asNamed = holder.data === match.data ? holder : match
+        return !!JoinedValues.of(asNamed).problem
+      }
     )
   }
 

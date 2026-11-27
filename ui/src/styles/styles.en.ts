@@ -203,16 +203,18 @@ export const onColors = {
  * Text alpha roles:  Fomantic's "Neutral Text" (`@mutedTextColor: rgb(0 0 0 / 0.6)`) and their
  * `inverted` counterparts (`@invertedMutedTextColor: rgb(255 255 255 / 0.8)`), as alphas of `ink`.
  * - `default` ~== `--ui-text-color` (Fomantic's `@textColor`).
- * - `light` / `unselected` are 0.58 on light surfaces, not Fomantic's 0.4 (2.7:1 on white):
- *   the lowest alpha of `ink` that still reaches WCAG AA 4.5:1 on white.
+ * - `light` / `unselected` are 0.62 on light surfaces, not Fomantic's 0.4 (2.7:1 on white):
+ *   about 4.7:1 on white, over WCAG AA's 4.5:1 with room for a tinted panel.
+ *   - 0.58 until epic `solid-2-final` P29:  meant as the lowest alpha reaching 4.5:1, it measured 4.16:1 (`#7c7c7d`)
+ *     on today's `ink`, and a secondary menu's items failed axe's contrast check.
  * - `disabled` stays faint (inactive controls are exempt).
  */
 export const textAlphas = {
   default: { onLight: 0.87, onDark: 0.9 },
   dark: { onLight: 0.85, onDark: 0.95 },
   muted: { onLight: 0.6, onDark: 0.8 },
-  light: { onLight: 0.58, onDark: 0.7 },
-  unselected: { onLight: 0.58, onDark: 0.5 },
+  light: { onLight: 0.62, onDark: 0.7 },
+  unselected: { onLight: 0.62, onDark: 0.5 },
   hovered: { onLight: 0.8, onDark: 1 },
   pressed: { onLight: 0.9, onDark: 1 },
   selected: { onLight: 0.95, onDark: 1 },

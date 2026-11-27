@@ -1740,6 +1740,7 @@
       "superType": "Place",
       "place": {
         "name": "poke_api",
+        "project": "@spell/examples/PokeSpell",
         "kind": "web server",
         "details": {
           "checkedEvery": 86400,
@@ -1816,6 +1817,7 @@
       "superType": "Place",
       "place": {
         "name": "my_favourites",
+        "project": "@spell/examples/PokeSpell",
         "kind": "database on this device"
       },
       "defined": "/Favourites.api.spell:214-252"

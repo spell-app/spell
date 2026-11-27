@@ -26,10 +26,12 @@ import { noteHeldRun, runningGuess, trackersContext } from "./trackers"
  *     what they run, a hook after an action, say, runs as part of the action too.
  *   - Unlike a promise's, a callback runs at once when the steps have already ended.
  * - Held:  `held(run)` runs steps inside the page's Solid `action()` (`useSolid()`), from their first wait to their end.
- *   - So every write they make from then on reaches the screen together, as they end:  never a half-dealt board.
+ *   - So every write they make from then on reaches the screen together, as they end:  never a half-loaded board.
  *   - The program still reads its own writes at once:  each value's record is the truth (`extend.ts`).
  *   - Steps they start that go on after them (`without waiting`) are held while they run, then go on as they are.
  *   - Asking the person something (a dialog, a modal):  `showNow()` first, so the screen has what they changed.
+ *   - A pause (core's `pauseFor()`) calls `showNow()` too, so a deal that pauses between cards shows each one
+ *     (epic `solid-2-final` J100);  a wait for data stays held.
  * - Canceled (`cancel()`):  they end at the wait they're in, their `finally` blocks run, and no error is thrown
  *   into them later.  What waits for them hears a `CanceledError`.
  * - GENERIC:  no Solid of its own (the page's, through the trackers' context), nothing spell-specific.

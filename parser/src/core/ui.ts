@@ -98,8 +98,13 @@ export const uiMethods = defineCoreModule({
    *   - what its top level sets going stops at its first pause, e.g. `reset the game`'s new deal
    *   - and the game in progress carries on instead
    * - An action canceled while it waits here stops at once (`CanceledError`, `ActionQueue`).
+   * - Inside a held action (`Steps.held()`):  the screen shows what the action changed so far first (`showNow()`),
+   *   so a deal that pauses between cards shows each card as it's dealt (epic `solid-2-final` J100).
+   *   - A wait for data (a place, a fetch, a promise) stays held:  only a pause lets the screen catch up.
    */
   pauseFor(number: number, units = "seconds"): Promise<void> {
+    // inside a held action:  a pause is a moment the person should see, so the screen catches up first
+    showNow()
     if (core.isCarryingOver) return new Promise(() => {})
     const multiplier = core.TIME_UNITS_MAP[units] || 1000
     // default to 0 if `isNaN`

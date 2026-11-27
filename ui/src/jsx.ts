@@ -707,6 +707,16 @@ export interface UIActionAttributes {
    */
   "prop:selected"?: boolean | ""
   /**
+   * Menu:  a toggle beside the options, never the chosen one (the editor's Code beside Run | Edit):  `"true"` or `"false"`, its button says whether it's on (`aria-pressed`);  on, it's filled and pressed in.  Write it here, never `aria-pressed` on the item:  an item's own element has no role for a screen reader to read that on.
+   * - takes:  `true` · `false`
+   */
+  pressed?: "true" | "false"
+  /**
+   * `pressed`, as the DOM element's property.
+   * @deprecated write `pressed` -- `prop:` stays only for compiled spell
+   */
+  "prop:pressed"?: "true" | "false"
+  /**
    * Menu:  `none`, no padding;  `none-x` / `none-y` drop only the left and right, or top and bottom.  Its old name was `fitted` (`horizontally`, `vertically`).
    * - takes:  `none` · `none-x` · `none-y`
    */
@@ -24183,6 +24193,16 @@ export interface UIItemAttributes {
    */
   "prop:selected"?: boolean | ""
   /**
+   * Menu:  a toggle beside the options, never the chosen one (the editor's Code beside Run | Edit):  `"true"` or `"false"`, its button says whether it's on (`aria-pressed`);  on, it's filled and pressed in.  Write it here, never `aria-pressed` on the item:  an item's own element has no role for a screen reader to read that on.
+   * - takes:  `true` · `false`
+   */
+  pressed?: "true" | "false"
+  /**
+   * `pressed`, as the DOM element's property.
+   * @deprecated write `pressed` -- `prop:` stays only for compiled spell
+   */
+  "prop:pressed"?: "true" | "false"
+  /**
    * Menu:  `none`, no padding;  `none-x` / `none-y` drop only the left and right, or top and bottom.  Its old name was `fitted` (`horizontally`, `vertically`).
    * - takes:  `none` · `none-x` · `none-y`
    */
@@ -47061,6 +47081,16 @@ export interface UISiteNavButtonAttributes {
    * @deprecated write `selected` -- `prop:` stays only for compiled spell
    */
   "prop:selected"?: boolean | ""
+  /**
+   * Menu:  a toggle beside the options, never the chosen one (the editor's Code beside Run | Edit):  `"true"` or `"false"`, its button says whether it's on (`aria-pressed`);  on, it's filled and pressed in.  Write it here, never `aria-pressed` on the item:  an item's own element has no role for a screen reader to read that on.
+   * - takes:  `true` · `false`
+   */
+  pressed?: "true" | "false"
+  /**
+   * `pressed`, as the DOM element's property.
+   * @deprecated write `pressed` -- `prop:` stays only for compiled spell
+   */
+  "prop:pressed"?: "true" | "false"
   /**
    * Menu:  `none`, no padding;  `none-x` / `none-y` drop only the left and right, or top and bottom.  Its old name was `fitted` (`horizontally`, `vertically`).
    * - takes:  `none` · `none-x` · `none-y`

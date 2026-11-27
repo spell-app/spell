@@ -1,6 +1,6 @@
 import { snakeCase } from "spell/util"
 import { ourNameFor } from "spell/places/FieldNames"
-import { SAMPLE_STORE } from "spell/places/places.types"
+import { SAMPLE_STORE, placeIdFor } from "spell/places/places.types"
 import { PrefStore } from "spell/util/persist/PrefStore"
 import { P } from "spell/parser/parser"
 import { SP } from "spell/parser/spell"
@@ -97,11 +97,12 @@ export class SitePlaces {
   }
 
   /**
-   * Where `useSample()` keeps `place`'s sample when project `projectId` runs:  `spell-samples:<project>/<place>`.
-   * - The place by the program's name for it:  `star wars` is `star_wars`.
+   * Where `useSample()` keeps `place`'s sample when project `projectId` runs:  `spell-samples:<project>/<place's id>`.
+   * - The place by its id as the program knows it, its project and its name (epic `language` J310):
+   *   `star wars` in `@owen/films` is `@owen/films#star_wars`.
    */
   private static keyOf(projectId: string, place: SitePlace): string {
-    return `${SAMPLE_STORE}:${projectId}/${snakeCase(place.name)}`
+    return `${SAMPLE_STORE}:${projectId}/${placeIdFor(projectId, snakeCase(place.name))}`
   }
 
   /** The program's name for `collection`:  its type, made plural (`people`, a `character`, is `characters`). */

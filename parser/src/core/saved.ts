@@ -2,12 +2,14 @@
  * What compiled spell calls for a type that's saved in a place (epic `data` P11):  the words reach `places.ts` here.
  *
  * ```js
- * export const familyCookbook = core.place(new FamilyCookbook(), { name: "family cookbook", kind: "web server", at: "..." })
- * Recipe.savedIn = { place: "family cookbook", collection: "recipes" }
+ * export const familyCookbook = core.place(new FamilyCookbook(), { name: "@owen/cookbook#family_cookbook", kind: "web server", at: "..." })
+ * Recipe.savedIn = { place: "@owen/cookbook#family_cookbook", collection: "recipes" }
  * get matches() { return core.waitedValue(this, "matches", async () => core.filter(await core.savedThings(Recipe), ...)) }
  * ```
  *
  * - Each run of a program has ONE `ProgramPlaces`, made when it first names a place:  no place named, nothing here runs.
+ * - A place is known by its ID, its project and its name (epic `language` J310):  two libraries' `store`s both work.
+ *   What people see names it alone (`placeNameOf()`).
  * - `spell/places` is loaded the first time a program names one, by a dynamic `import()`:
  *   that folder knows nothing of `core`, so the chunk is one for every runtime copy on a page, and a program with no
  *   place never loads it.  `places.ts`, which does know `core`, is in the runtime itself.
@@ -70,7 +72,8 @@ import {
   type PersonHere,
   type Place as PlaceBehind,
   type PlaceRow,
-  type SortField
+  type SortField,
+  placeNameOf
 } from "spell/places/places.types"
 import type { PlaceRowsChange } from "spell/places/PendingChanges"
 import type { PlaceSaved } from "spell/places/Places"
@@ -315,6 +318,8 @@ class ProgramPlaces {
       console.warn(message)
     }
     this.declared.set(details.name, { thing, details })
+    // a place declared after the folder loaded (a page's chunk):  what it kept under its old name moves now
+    if (this.places) this.places.moveKept(placeNameOf(details.name), details.name)
     this.load().catch((ignored) => console.error("core.place():  couldn't load the places folder", ignored))
   }
 
@@ -330,6 +335,9 @@ class ProgramPlaces {
     const keepPendingAs = (core.RUNTIME as { remembered?: { store: { name: string } } }).remembered?.store.name
     this.programName = keepPendingAs ?? globalThis.location?.pathname ?? ""
     this.places = new folder.Places({ ...(keepPendingAs !== undefined && { keepPendingAs }) })
+    // what this device kept under each place's name alone, before its name carried its project (epic `language` J310):
+    // moved once, before anything reads it, so changes left unsent still go
+    for (const name of this.declared.keys()) this.places.moveKept(placeNameOf(name), name)
     this.things = new PlaceThings({ places: this.places, classNamed: (name) => this.classNamed(name) })
     this.places.onRows((change) => this.rowsChanged(change))
     this.places.onSaved((saved) => this.savedHere(saved))
@@ -406,7 +414,8 @@ class ProgramPlaces {
    * - Call after `load()`.
    * - `undefined` for any other place, or none.
    */
-  pickedFile(name: string): PlacesFolder.PickedFilePlace | undefined {
+  pickedFile(nameOrId: string): PlacesFolder.PickedFilePlace | undefined {
+    const name = this.idFor(nameOrId)
     const declared = this.declared.get(name)
     if (!declared?.details.picked) return undefined
     let behind = this.places!.placeFor(name)
@@ -415,6 +424,16 @@ class ProgramPlaces {
       this.places!.add(name, behind)
     }
     return behind instanceof this.folder!.PickedFilePlace ? behind : undefined
+  }
+
+  /**
+   * The id of the place called `name` (epic `language` J310):  `@test/store-b#store` for `store`.
+   * - A person's words name a place alone, `<uploader for="cookbook file">`:  the first one declared by that name.
+   * - An id already, or no such place:  `name`, as it is.
+   */
+  private idFor(name: string): string {
+    if (this.declared.has(name)) return name
+    return [...this.declared.keys()].find((id) => placeNameOf(id) === name) ?? name
   }
 
   /** Stops handing files dropped on an uploader to the place it names:  set once a picked file is declared. */
@@ -574,6 +593,8 @@ class ProgramPlaces {
     if (copy) return copy
     copy = new this.folder!.DeviceCopy({
       scope: `${this.programName}:${name}`,
+      // kept under its name alone before its name carried its project (epic `language` J310)
+      movedFrom: `${this.programName}:${placeNameOf(name)}`,
       ...(typeof keptOnDevice === "number" && { maxSize: keptOnDevice }),
       freshFor: () => (checkedAt ? msUntil(checkedAt) : (checkedEvery ?? 0) * 1000),
       // a key's, or a data folder's (whose lists are whoever's signed in's):  each person's apart
@@ -1740,7 +1761,7 @@ class SavedRead {
     const { rows } = { ...folder.DEFAULT_CEILING, ...behind.describe().ceiling }
     if (this.list.items.length <= rows) return
     throw new folder.PlaceError(
-      `"${name}" has more than ${rows} of these to look through here;  say what you want in a way it can answer`,
+      `"${placeNameOf(name).replace(/_/g, " ")}" has more than ${rows} of these to look through here;  say what you want in a way it can answer`,
       {
         cause: { kind: "over the ceiling" }
       }
@@ -2414,27 +2435,31 @@ export const savedMethods = defineCoreModule({
       riders.waiting ??
       (riders.waitingSay ? () => saidLoader(riders.waitingSay!()) : undefined) ??
       (drawEach ? () => waitingLoader() : undefined)
-    const body = () =>
+    const failedOrDrawn = () =>
+      createComponent(Errored, {
+        // Solid hands the error as an accessor:  read as it was, it said "function () { [native code] }"
+        fallback: (error: () => unknown) =>
+          riders.failed
+            ? riders.failed(whyOf(error()))
+            : listFailed(error(), riders.failedSay ? `${riders.failedSay()}` : undefined),
+        get children() {
+          return drawn()
+        }
+      }) as Drawing
+    // its `<Loading>` outside its `<Errored>`:  a page's `<Reveal>` sees it (`drawInBoundary()`), an error boundary
+    // between them hides it
+    const whole = (
       whileLoading
         ? createComponent(Loading, {
             get fallback() {
               return whileLoading()
             },
             get children() {
-              return drawn()
+              return failedOrDrawn()
             }
           })
-        : standInFor(drawn)
-    const whole = createComponent(Errored, {
-      // Solid hands the error as an accessor:  read as it was, it said "function () { [native code] }"
-      fallback: (error: () => unknown) =>
-        riders.failed
-          ? riders.failed(whyOf(error()))
-          : listFailed(error(), riders.failedSay ? `${riders.failedSay()}` : undefined),
-      get children() {
-        return body()
-      }
-    }) as Drawing
+        : standInFor(failedOrDrawn)
+    ) as Drawing
     const section = elementOf(riders.whole?.())
     return section ? (drawnIn(section, whole as JSX.Element) as Drawing) : whole
   }

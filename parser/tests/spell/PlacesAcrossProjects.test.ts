@@ -3,12 +3,15 @@
  * or a project's own `store` beside an import's.
  * - Importing a project runs its whole module, so each of its places is declared, picked or not;
  *   two of one name would mix up silently, the last one declared winning.
- * - The compiler refuses them (`SP.SpellDeclarations.importScope()`, `checkImportClashes()`);
- *   the core says so too, as a safety net (`ProgramPlaces.declare()`).
+ * - Each place is known by its project as well as its name (epic `language` J310):  `@test/store-a#store` beside
+ *   `@test/store-b#store`, so both work side by side, whatever the import order.
+ * - Only places of projects with no address (a test's) can still share an id:  the compiler refuses them
+ *   (`SP.SpellDeclarations.importScope()`, `checkImportClashes()`), and the core says so too, as a safety net
+ *   (`ProgramPlaces.declare()`).
  */
-import { describe, expect, it } from "vite-plus/test"
+import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { core, Place } from "spell/parser/core"
+import { core, Place, Thing } from "spell/parser/core"
 import { SP } from "spell/parser/spell"
 import { compiledSpellProject, parseSpellProject } from "spell/parser/spell/test"
 
@@ -28,9 +31,14 @@ const STORE_B = [
   '\t- its "name" is text'
 ].join("\n")
 
-/** A library's declarations, compiled from `contents`. */
+/** A library's declarations, compiled from `contents`, in a project with no address. */
 function declarationsOf(contents: string) {
   return compiledSpellProject([{ path: "/Library.spell", contents }]).declarations
+}
+
+/** A library compiled from `contents` as project `projectPath`:  its code and declarations. */
+function library(projectPath: string, contents: string) {
+  return compiledSpellProject([{ path: "/Library.spell", contents }], { projectPath })
 }
 
 /** The import layer for `imports`, each `[project, declarations, picks]`. */
@@ -40,6 +48,99 @@ function importsOf(imports: Array<[string, SP.SpellDeclarationsData, string[]?]>
     root,
     imports.map(([from, declarations, picks]) => ({ from, declarations, ...(picks && { import: picks }) }))
   )
+}
+
+describe("each place known by its project (J310):  the write-up's three projects", () => {
+  const a = library("@test/store-a", STORE_A)
+  const b = library("@test/store-b", STORE_B)
+  /** `@test/store-a` whole, `@test/store-b` for `Film` alone, in `order`. */
+  const IMPORTS = {
+    "a first": [
+      { from: "@test/store-a", declarations: a.declarations, module: "@spell/project/@test/store-a" },
+      { from: "@test/store-b", declarations: b.declarations, import: ["Film"], module: "@spell/project/@test/store-b" }
+    ],
+    "b first": [
+      { from: "@test/store-b", declarations: b.declarations, import: ["Film"], module: "@spell/project/@test/store-b" },
+      { from: "@test/store-a", declarations: a.declarations, module: "@spell/project/@test/store-a" }
+    ]
+  } satisfies Record<string, SP.DeclarationsImport[]>
+  const APP = "to look:\n\tset books to every book\n\tset films to every film"
+
+  /** The app, compiled against its imports in `order`. */
+  function app(order: keyof typeof IMPORTS) {
+    const root = SP.Language.rootScopeFor([SP.Language.forFile("/App.spell")])
+    const imports = SP.SpellDeclarations.importScope(root, IMPORTS[order])
+    return compiledSpellProject([{ path: "/App.spell", contents: APP }], {
+      parentScope: imports,
+      projectPath: "@test/app"
+    })
+  }
+
+  it("each library's place, and what's saved in it, by its project and name", () => {
+    expect(a.code).toContain('name: "@test/store-a#store"')
+    expect(a.code).toContain('place: "@test/store-a#store"')
+    expect(b.code).toContain('name: "@test/store-b#store"')
+    expect(b.code).toContain('place: "@test/store-b#store"')
+    // its declarations keep the name people write, and say the project
+    const place = b.declarations.statements.find(({ place }) => place)?.place
+    expect(place).toMatchObject({ name: "store", project: "@test/store-b" })
+  })
+
+  it("the app compiles in either order;  B's place type stays off its import line", () => {
+    for (const order of ["a first", "b first"] as const) {
+      const { code } = app(order)
+      expect(code).toContain('import { Book, Store } from "@spell/project/@test/store-a"')
+      expect(code).toContain('import { Film } from "@spell/project/@test/store-b"')
+    }
+  })
+
+  it("B's place is still films' place to the compiler:  its kind, as B says it", () => {
+    const root = SP.Language.rootScopeFor([SP.Language.forFile("/App.spell")])
+    const imports = SP.SpellDeclarations.importScope(root, IMPORTS["b first"])
+    const film = imports.types.get("Film", "LOCAL_ONLY")?.savedPlace()
+    expect(film?.placeType.placeProject).toBe("@test/store-b")
+    expect(film?.placeType.placeKind).toBe("web server")
+    expect(imports.types.get("Store", "LOCAL_ONLY")?.placeProject).toBe("@test/store-a")
+  })
+
+  describe("as the program runs", () => {
+    afterEach(() => vi.unstubAllGlobals())
+
+    /** Every address asked, as A's module, B's and the app's run in `order`, and the app reads books and films. */
+    async function asked(order: keyof typeof IMPORTS): Promise<string[]> {
+      const urls: string[] = []
+      vi.stubGlobal("fetch", (input: RequestInfo | URL) => {
+        urls.push(String(input instanceof Request ? input.url : input))
+        return Promise.resolve(Response.json([]))
+      })
+      core.resetRuntime()
+      const modules = order === "a first" ? [a.code, b.code] : [b.code, a.code]
+      const classes: Record<string, unknown> = {}
+      for (const code of modules) Object.assign(classes, runModule(code))
+      const { Book, Film } = classes as Record<string, typeof Thing>
+      await core.savedThings(Book!)
+      await core.savedThings(Film!)
+      return urls
+    }
+
+    it("books read from A's address and films from B's, whatever the import order", async () => {
+      for (const order of ["a first", "b first"] as const) {
+        const urls = await asked(order)
+        expect(urls.some((url) => url.startsWith("https://a.example.com") && url.includes("books"))).toBe(true)
+        expect(urls.some((url) => url.startsWith("https://b.example.com") && url.includes("films"))).toBe(true)
+        expect(urls.some((url) => url.startsWith("https://b.example.com") && url.includes("books"))).toBe(false)
+      }
+    })
+  })
+})
+
+/** Run a library's compiled `code` on the core, as its module would:  what it exports, by name. */
+function runModule(code: string): Record<string, unknown> {
+  const body = code.replace(/^import .*$/gm, "").replace(/^export /gm, "")
+  const names = [...code.matchAll(/^export (?:class|const|function) (\w+)/gm)].map(([, name]) => name)
+  // oxlint-disable-next-line no-implied-eval -- running compiled spell, as a runner does, is the test
+  const run = new Function("core", "Thing", "Place", `${body}\nreturn { ${names.join(", ")} }`)
+  return run(core, Thing, Place) as Record<string, unknown>
 }
 
 describe("two places of one name in one program", () => {

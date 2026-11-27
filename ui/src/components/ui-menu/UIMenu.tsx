@@ -1075,7 +1075,7 @@ export class UIMenu extends E.UIComponent<typeof menuVocabulary> implements UIT.
   }
 
   /** The name of its landmark or menubar:  its `aria-label`, else its `label`. */
-  private get landmarkLabel(): string | undefined {
+  protected get landmarkLabel(): string | undefined {
     return this.attributes["aria-label"] ?? this.sharedLabel ?? undefined
   }
 

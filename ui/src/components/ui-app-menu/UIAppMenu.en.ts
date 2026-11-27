@@ -47,5 +47,15 @@ export const appMenuVocabulary = {
     { name: "start", description: "The start section's box:  it shares the room the middle leaves with the end." },
     { name: "middle", description: "The middle section's box, its content's width." },
     { name: "end", description: "The end section's box, what's in it pushed to the bar's end." }
+  ],
+  texts: [
+    ...menuVocabulary.texts,
+    {
+      key: "bar",
+      text: "App menu",
+      description:
+        "The bar's name for a screen reader, when it has no `aria-label` or `label`:  " +
+        "so it never stands as a second unnamed navigation beside the page's others."
+    }
   ]
 } as const satisfies E.ComponentVocabulary

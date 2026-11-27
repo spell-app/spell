@@ -38,13 +38,13 @@ export class Artículo extends View {
   @prop({ type: "text", declaredAt: { path: "/ListaDeLaCompra.api.es.spell", start: 933, end: 1019 } })
   accessor receta!: string
 
-  static { this.declareProp("seNecesita", { declaredAt: { path: "/ListaDeLaCompra.api.es.spell", start: 1021, end: 1055 }, readsFrom: ["planilla"] }) }
+  static { this.declareProp("seNecesita", { declaredAt: { path: "/ListaDeLaCompra.api.es.spell", start: 1021, end: 1055 }, readsFrom: ["@spell/examples/ListaDeLaCompra#planilla"] }) }
   get seNecesita() {
     return !this.comprado
   }
 
   /** Su cantidad y unidad como las escribe la gente:  "2", "200 g", "1 1/2 tazas";  nada si no hay cantidad */
-  static { this.declareProp("porción", { declaredAt: { path: "/Artículo.es.spell", start: 267, end: 488 }, readsFrom: ["planilla"] }) }
+  static { this.declareProp("porción", { declaredAt: { path: "/Artículo.es.spell", start: 267, end: 488 }, readsFrom: ["@spell/examples/ListaDeLaCompra#planilla"] }) }
   get porción() {
     if (this.cantidad === undefined || this.cantidad === 0) return ""
     return core.joined(this.cantidad, this.unidad, " ")
@@ -72,7 +72,7 @@ export class Artículo extends View {
   }
 
   static savedIn = {
-    place: "planilla",
+    place: "@spell/examples/ListaDeLaCompra#planilla",
     collection: "artículos",
     times: ["created", "modified"]
   }
@@ -119,7 +119,7 @@ core.describeAction(Artículo, "sacar", { title: "Sacar", icon: "close", undoneA
  */
 export class Planilla extends Place {}
 export const planilla = core.place(new Planilla(), {
-  name: "planilla",
+  name: "@spell/examples/ListaDeLaCompra#planilla",
   kind: "sheet",
   at: "/api/places/spaces/@spell/examples/ListaDeLaCompra/__data/shopping.csv",
   unclearNumbers: ","
@@ -196,7 +196,7 @@ export class Recorrido extends View {
   static elementTag = core.defineElement(this, "test-project")
 
   /** Cada pasillo con algo que falta comprar, una sola vez, en el orden de sus nombres */
-  static { this.declareProp("pasillos", { declaredAt: { path: "/Recorrido.es.spell", start: 611, end: 1145 }, readsFrom: ["planilla"] }) }
+  static { this.declareProp("pasillos", { declaredAt: { path: "/Recorrido.es.spell", start: 611, end: 1145 }, readsFrom: ["@spell/examples/ListaDeLaCompra#planilla"] }) }
   get pasillos() { return core.waitedValue(this, "pasillos", async () => {
     const encontrados = new List<Pasillo>({ instanceType: "Pasillo" })
     core.map(core.sortedBy(await core.savedThings(Artículo, { filter: { comprado: false } }), (item: Artículo) => item.pasillo), (artículo: Artículo) => {
@@ -211,7 +211,7 @@ export class Recorrido extends View {
   }) }
 
   /** Ya en el carrito */
-  static { this.declareProp("comprado", { declaredAt: { path: "/Recorrido.es.spell", start: 1147, end: 1201 }, readsFrom: ["planilla"] }) }
+  static { this.declareProp("comprado", { declaredAt: { path: "/Recorrido.es.spell", start: 1147, end: 1201 }, readsFrom: ["@spell/examples/ListaDeLaCompra#planilla"] }) }
   get comprado() { return core.waitedValue(this, "comprado", async () => {
     return await core.savedThings(Artículo, { filter: { comprado: true } })
   }) }

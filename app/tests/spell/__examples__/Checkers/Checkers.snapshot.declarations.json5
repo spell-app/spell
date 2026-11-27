@@ -737,6 +737,7 @@
       "superType": "Place",
       "place": {
         "name": "checkers_room",
+        "project": "@spell/examples/Checkers",
         "kind": "room",
         "at": "/api/rooms/spaces/owen@spell/tables"
       },

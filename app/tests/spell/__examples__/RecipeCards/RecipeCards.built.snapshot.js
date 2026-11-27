@@ -24,7 +24,7 @@ export class Recipe extends View {
   get steps() { return this.getProp("steps") }
   set steps(value) { this.setProp("steps", value) }
 
-  static { this.declareProp("pickedCount", { readsFrom: ["recipe_file"] }) }
+  static { this.declareProp("pickedCount", { readsFrom: ["@spell/examples/RecipeCards#recipe_file"] }) }
   get pickedCount() {
     return core.itemCountOf(core.filter(this.ingredients, (ingredient) => ingredient.picked))
   }
@@ -111,7 +111,7 @@ export class Recipe extends View {
   }
 
   static savedIn = {
-    place: "recipe_file",
+    place: "@spell/examples/RecipeCards#recipe_file",
     collection: "recipes",
     times: ["created", "modified"]
   }
@@ -155,12 +155,12 @@ export class Ingredient extends View {
   get picked() { return this.getProp("picked") }
   set picked(value) { this.setProp("picked", value) }
 
-  static { this.declareProp("scaledAmount", { readsFrom: ["recipe_file"] }) }
+  static { this.declareProp("scaledAmount", { readsFrom: ["@spell/examples/RecipeCards#recipe_file"] }) }
   get scaledAmount() {
     return this.amount * recipeCards.scale
   }
 
-  static { this.declareProp("shown", { readsFrom: ["recipe_file"] }) }
+  static { this.declareProp("shown", { readsFrom: ["@spell/examples/RecipeCards#recipe_file"] }) }
   get shown() {
     const scaled = this.scaledAmount
     if (recipeCards.units === "cups") {
@@ -235,7 +235,7 @@ export class Step extends View {
 
 export class RecipeFile extends Place {}
 export const recipeFile = core.place(new RecipeFile(), {
-  name: "recipe_file",
+  name: "@spell/examples/RecipeCards#recipe_file",
   kind: "file",
   at: "/api/places/spaces/@spell/examples/RecipeCards/__data/recipes.json",
   checkedEvery: 30
@@ -545,7 +545,7 @@ export class RecipeCard extends App {
   get units() { return this.getProp("units") }
   set units(value) { this.setProp("units", value) }
 
-  static { this.declareProp("scale", { readsFrom: ["recipe_file"] }) }
+  static { this.declareProp("scale", { readsFrom: ["@spell/examples/RecipeCards#recipe_file"] }) }
   get scale() {
     if (this.chosen === undefined || this.chosen?.serves === 0) return 1
     return this.diners / this.chosen?.serves

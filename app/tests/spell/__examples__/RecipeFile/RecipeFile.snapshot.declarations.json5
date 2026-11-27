@@ -52,6 +52,7 @@
       "superType": "Place",
       "place": {
         "name": "cookbook_file",
+        "project": "@spell/examples/RecipeFile",
         "kind": "file"
       },
       "defined": "/RecipeFile.api.spell:300-337"

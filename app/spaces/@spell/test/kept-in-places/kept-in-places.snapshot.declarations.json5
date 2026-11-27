@@ -57,6 +57,7 @@
       "superType": "Place",
       "place": {
         "name": "this_device",
+        "project": "@spell/test/kept-in-places",
         "kind": "database on this device"
       },
       "defined": "/KeptInPlaces.spell:475-515"
@@ -66,6 +67,7 @@
       "superType": "Place",
       "place": {
         "name": "note_folder",
+        "project": "@spell/test/kept-in-places",
         "kind": "data folder",
         "at": "/api/places/spaces/@spell/test/kept-in-places/__data/notes",
         "details": {
@@ -79,6 +81,7 @@
       "superType": "Place",
       "place": {
         "name": "note_sheet",
+        "project": "@spell/test/kept-in-places",
         "kind": "sheet",
         "at": "/api/places/spaces/@spell/test/kept-in-places/__data/notes.csv",
         "details": {

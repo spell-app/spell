@@ -38,7 +38,7 @@ export class Recipe extends View {
   get steps() { return this.getProp("steps") }
   set steps(value) { this.setProp("steps", value) }
 
-  static { this.declareProp("pickedCount", { declaredAt: { path: "/RecipeCard.spell", start: 210, end: 302 }, readsFrom: ["recipe_file"] }) }
+  static { this.declareProp("pickedCount", { declaredAt: { path: "/RecipeCard.spell", start: 210, end: 302 }, readsFrom: ["@spell/examples/RecipeCards#recipe_file"] }) }
   get pickedCount() {
     return core.itemCountOf(core.filter(this.ingredients, (ingredient) => ingredient.picked))
   }
@@ -129,7 +129,7 @@ export class Recipe extends View {
   }
 
   static savedIn = {
-    place: "recipe_file",
+    place: "@spell/examples/RecipeCards#recipe_file",
     collection: "recipes",
     times: ["created", "modified"]
   }
@@ -188,13 +188,13 @@ export class Ingredient extends View {
   set picked(value) { this.setProp("picked", value) }
 
   /** For how many are eating:  its amount times diners over servings */
-  static { this.declareProp("scaledAmount", { declaredAt: { path: "/Ingredient.spell", start: 236, end: 297 }, readsFrom: ["recipe_file"] }) }
+  static { this.declareProp("scaledAmount", { declaredAt: { path: "/Ingredient.spell", start: 236, end: 297 }, readsFrom: ["@spell/examples/RecipeCards#recipe_file"] }) }
   get scaledAmount() {
     return this.amount * recipeCards.scale
   }
 
   /** Its scaled amount in the cook's units */
-  static { this.declareProp("shown", { declaredAt: { path: "/Ingredient.spell", start: 368, end: 1365 }, readsFrom: ["recipe_file"] }) }
+  static { this.declareProp("shown", { declaredAt: { path: "/Ingredient.spell", start: 368, end: 1365 }, readsFrom: ["@spell/examples/RecipeCards#recipe_file"] }) }
   get shown() {
     const scaled = this.scaledAmount
     if (recipeCards.units === "cups") {
@@ -278,7 +278,7 @@ export class Step extends View {
  */
 export class RecipeFile extends Place {}
 export const recipeFile = core.place(new RecipeFile(), {
-  name: "recipe_file",
+  name: "@spell/examples/RecipeCards#recipe_file",
   kind: "file",
   at: "/api/places/spaces/@spell/examples/RecipeCards/__data/recipes.json",
   checkedEvery: 30
@@ -628,7 +628,7 @@ export class RecipeCard extends App {
   set units(value) { this.setProp("units", value) }
 
   /** How much more, or less, than the recipe says */
-  static { this.declareProp("scale", { declaredAt: { path: "/RecipeCards.spell", start: 613, end: 797 }, readsFrom: ["recipe_file"] }) }
+  static { this.declareProp("scale", { declaredAt: { path: "/RecipeCards.spell", start: 613, end: 797 }, readsFrom: ["@spell/examples/RecipeCards#recipe_file"] }) }
   get scale() {
     if (this.chosen === undefined || this.chosen?.serves === 0) return 1
     return this.diners / this.chosen?.serves

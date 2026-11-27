@@ -142,6 +142,7 @@
       "superType": "Place",
       "place": {
         "name": "my_inbox",
+        "project": "@spell/library/Inbox",
         "kind": "data folder",
         "at": "/api/places/spaces/@rs/__inbox",
         "details": {

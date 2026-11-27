@@ -101,6 +101,28 @@ export function idOfRow(row: PlaceRow, idField: string | undefined): string | un
 }
 
 ////////////////
+// ## A place's id
+////////////////
+
+/** Between a place's project and its name, in its id:  `@test/store-b#store`. */
+export const PLACE_ID_MARK = "#"
+
+/**
+ * The id a running program knows a place by:  its project, then its name, `@test/store-b#store` (epic `language` J310).
+ * - So two projects' places of one name both work in one program, each its own.
+ * - A place in a project with no address (a test's):  its name alone, `store`.
+ * - What a person sees is its name alone:  `placeNameOf()`.
+ */
+export function placeIdFor(project: string | undefined, name: string): string {
+  return project ? `${project}${PLACE_ID_MARK}${name}` : name
+}
+
+/** A place's name alone, as people know it, from its id:  `@test/store-b#store` => `store`. */
+export function placeNameOf(id: string): string {
+  return id.slice(id.lastIndexOf(PLACE_ID_MARK) + 1)
+}
+
+////////////////
 // ## What a place can do
 ////////////////
 
@@ -1490,3 +1512,15 @@ TooSoonError.prototype.name = "TooSoonError"
  * - The site editor's Data tab reads and writes the same (epic `mockup` P14, T22).
  */
 export const SAMPLE_STORE = "spell-samples"
+
+/** The store a draft of a saved thing is kept in on this device (the parser's core, `PlaceDraft`):  `spell-place-drafts:<program>/<place>/<type>#<id>`. */
+export const DRAFT_STORE = "spell-place-drafts"
+
+/** The store the browser's copy of what's not sent yet is kept in (`PendingChanges`):  `spell-pending-changes:<program>/<place>`. */
+export const PENDING_STORE = "spell-pending-changes"
+
+/**
+ * Every store this device keeps a place's things in, under the place's id:  what `Places.moveKept()` moves.
+ * - Not samples':  `useSample()` moves its own, so a built app, which never loads samples, names none of them.
+ */
+export const STORES_BY_PLACE = [PENDING_STORE, DRAFT_STORE] as const

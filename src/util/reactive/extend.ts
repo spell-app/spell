@@ -5,6 +5,7 @@ import { defaultFor } from "spell/util/persist/values"
 import { NOT_HELD, heldBefore, isTracking, noteHeldWrite, refusesWrite, trackersContext } from "./trackers"
 import { Tracker } from "./Tracker"
 import { Derived } from "./Derived"
+import { nestedFor, rawOf } from "./Nested"
 import { HAS_SCHEMA, schemaOf, type PropInfo } from "./Schema"
 
 /** Export all `extend` functionality as a barrel. */
@@ -21,10 +22,13 @@ export * as extend from "./extend"
  *   `Object.keys()`, JSON and the Thing Explorer's plain-field scan don't see them.
  *   - `Observable` makes them as it's constructed (one shape for every instance).
  *   - Any other object gets them on first use.
- * - Values are NOT made reactive themselves:  no proxies, so `===` holds everywhere.
- *   - A list or plain object a prop holds is the same object.
- *   - Changing it IN PLACE notifies nobody:  set the prop to a new one.
- *   - Spell's `List`s copy on write, so a program's lists are fine.
+ * - Nested JSON a program's thing holds is reactive (epic `solid-2-final` P28, `Nested.ts`):
+ *   - a plain object or array a prop holds reads as a proxy on trackers, the same one every read, so `===` holds
+ *   - changing it IN PLACE tells only what read the key that changed, and the thing's owner hears it (undo, places)
+ *   - only for a class that says so (`nestedIsReactiveIn()`):  core's `Thing`.  Any other object's values are as
+ *     they are, so changing one in place notifies nobody:  set the prop to a new one.
+ *   - the record holds the raw value:  a write unwraps a proxy (`rawOf()`)
+ *   - Spell's `List`s are Things, never proxied:  they copy on write, as before.
  */
 
 ////////////////
@@ -121,11 +125,16 @@ export function getProp<T>(target: any, property: string, initializer?: () => T)
     if (trackersContext.before !== null) {
       const before = heldBefore(target, property)
       if (before === UNSET_BEFORE) return unsetValueOf(target, declared(target, property))
-      if (before !== NOT_HELD) return before
+      if (before !== NOT_HELD)
+        return typeof before === "object" && before !== null ? nestedFor(before, target, property) : before
     }
   }
   const record = extended[PROPS]
-  if (record.has(property)) return record.get(property)
+  if (record.has(property)) {
+    const value = record.get(property)
+    // nested JSON a program holds reads through its proxy (`Nested.ts`):  one check for anything else
+    return typeof value === "object" && value !== null ? nestedFor(value, target, property) : value
+  }
   let info: PropInfo | undefined
   if (!initializer) {
     info = declared(target, property)
@@ -136,9 +145,9 @@ export function getProp<T>(target: any, property: string, initializer?: () => T)
   const value = initializer.call(target)
   // a passed `initializer` that makes nothing:  its declared default all the same
   if (value === undefined) return unsetValueOf(target, info ?? declared(target, property))
-  record.set(property, value)
+  record.set(property, rawOf(value))
   extended[KEYS]?.changed()
-  return value
+  return typeof value === "object" && value !== null ? nestedFor(value, target, property) : value
 }
 
 /**
@@ -160,6 +169,7 @@ function unsetValueOf(target: any, info: PropInfo | undefined): unknown {
 /**
  * Set prop `property` of `target` to `value` -- returns `value`.
  * - `undefined` deletes it instead, see `deleteProp()`.
+ * - A proxy of nested JSON (`Nested.ts`) is stored as the raw object behind it.
  * - `===` its current value:  nothing happens, nobody's notified.
  * - Overwriting keeps its place in `keysOf()`;  a new key goes last.
  */
@@ -172,8 +182,10 @@ export function setProp<T>(target: any, property: string, value: T): T {
  * Set prop `property` of `target` to `value`, as `setProp()` -- returns whether it CHANGED.
  * - For `Observable.setProp()`, which checks the type of a changed value only.
  */
-export function storeProp(target: any, property: string, value: unknown): boolean {
-  if (value === undefined) return deleteProp(target, property)
+export function storeProp(target: any, property: string, _value: unknown): boolean {
+  if (_value === undefined) return deleteProp(target, property)
+  // the record holds nested JSON raw:  a proxy read from it is written back as what's behind it
+  const value = rawOf(_value)
   const extended = extendedFor(target)
   const record = extended[PROPS]
   const added = !record.has(property)

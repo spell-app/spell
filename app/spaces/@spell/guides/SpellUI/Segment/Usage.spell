@@ -22,6 +22,18 @@
 		</>
 	</>
 
+	<section label="A row of segments">
+		<markdown>
+			`<ui-segments direction="horizontal">` lays its segments out in one row. Two words change what happens when
+			the row runs out of room:
+
+			- `wrapping` wraps the segments onto more rows when they don't fit, at any width.
+			- `stackable` stacks them, one segment a row, but only below 768px of the VIEWPORT (a phone);
+			  `stackable="tablet"` stacks below 992px too. Wider than that, a stackable row stays one row: it never wraps.
+			- The same words and widths as a stackable table.
+		</>
+	</>
+
 	<section label="Sizing the box">
 		<markdown>
 			Size and shape a segment with `::part(segment)`, since the host has no box of its own. A `circular` segment is

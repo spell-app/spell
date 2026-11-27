@@ -529,6 +529,7 @@
       "superType": "Place",
       "place": {
         "name": "met_museum",
+        "project": "@spell/examples/MetArtworks",
         "kind": "web server",
         "details": {
           "checkedEvery": 30,

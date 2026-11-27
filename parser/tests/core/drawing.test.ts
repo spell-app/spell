@@ -1,10 +1,10 @@
 import { parseHTML } from "linkedom"
-import { Errored, flush, createSignal, getObserver } from "solid-js"
+import { Errored, flush, createMemo, createSignal, getObserver } from "solid-js"
 import { render } from "@solidjs/web"
 import { describe, test, expect, vi, beforeAll, beforeEach, afterEach } from "vite-plus/test"
 
 import { useSolid } from "spell/util"
-import { core, App, Thing, List, ViewableList, prop, drawn, h } from "spell/parser/core"
+import { core, App, Page, Thing, List, ViewableList, prop, drawn, h } from "spell/parser/core"
 import type { MenuItem } from "spell/parser/core/acting"
 import { isElementThunk, type ContextMenuElement, type Drawing } from "spell/parser/core/drawing"
 
@@ -550,5 +550,91 @@ describe("@drawn", () => {
 
   test("@prop takes a read-only `as const` list", () => {
     expect(new Card({ rank: "king" }).value).toBe(3)
+  })
+})
+
+describe("a page's sections appear top-down as their reads answer (epic `solid-2-final` P33, TLDR 68)", () => {
+  let page: ReturnType<typeof parseHTML>
+  let element: HTMLElement
+  let dispose: (() => void) | undefined
+
+  beforeAll(() => {
+    page = parseHTML("<!doctype html><html><head></head><body></body></html>")
+    for (const name of ["window", "document", "Node", "Element", "HTMLElement", "Event", "CustomEvent"]) {
+      vi.stubGlobal(name, page[name as keyof typeof page])
+    }
+    useSolid({ createSignal, getObserver, flush })
+  })
+
+  beforeEach(() => {
+    element = page.document.createElement("div")
+    page.document.body.appendChild(element)
+    core.appRoot = element
+    vi.spyOn(core.console, "error").mockImplementation(() => undefined)
+  })
+
+  afterEach(() => {
+    dispose?.()
+    dispose = undefined
+    element.remove()
+    core.appRoot = undefined
+    vi.restoreAllMocks()
+  })
+
+  /** A moment for the answers to land, then a flush. */
+  async function settle() {
+    await new Promise((resolve) => setTimeout(resolve, 5))
+    core.flush()
+  }
+
+  /** What each of a drawing's sections shows, top-down. */
+  function shown(): string[] {
+    return [...element.querySelectorAll("section")].map((section) => section.textContent ?? "")
+  }
+
+  /**
+   * Three sections, each a read that waits for its own answer:  what `answer` resolves.
+   * - `Kind`:  the class drawing them, a page or a plain thing.
+   */
+  function drawThreeSlowSections(Kind: typeof Page | typeof Thing) {
+    const answers: Record<string, (text: string) => void> = {}
+    class Sections extends (Kind as typeof Thing) {
+      draw(): Drawing {
+        return ["top", "middle", "bottom"].map((name) => {
+          const answer = new Promise<string>((resolve) => (answers[name] = resolve))
+          const read = createMemo(() => answer)
+          return h("section", {}, () => core.whileWaiting(() => read() as unknown as Drawing))
+        }) as unknown as Drawing
+      }
+    }
+    dispose = render(() => core.drawThing(new Sections()), element)
+    core.flush()
+    return answers
+  }
+
+  test("on a page:  the bottom read answering first waits for the two above it", async () => {
+    const answers = drawThreeSlowSections(Page)
+    const waiting = core.message("waiting")
+    expect(shown()).toEqual([waiting, waiting, waiting])
+
+    answers.bottom("Bottom")
+    await settle()
+    expect(shown()).toEqual([waiting, waiting, waiting])
+
+    answers.top("Top")
+    await settle()
+    expect(shown()).toEqual(["Top", waiting, waiting])
+
+    answers.middle("Middle")
+    await settle()
+    expect(shown()).toEqual(["Top", "Middle", "Bottom"])
+  })
+
+  test("anywhere else, each shows as it answers", async () => {
+    const answers = drawThreeSlowSections(Thing)
+    const waiting = core.message("waiting")
+    answers.bottom("Bottom")
+    await settle()
+    expect(shown()).toEqual([waiting, waiting, "Bottom"])
   })
 })

@@ -208,6 +208,7 @@
       "superType": "Place",
       "place": {
         "name": "recipe_file",
+        "project": "@spell/examples/RecipeCards",
         "kind": "file",
         "at": "/api/places/spaces/@spell/examples/RecipeCards/__data/recipes.json",
         "details": {
