@@ -1,6 +1,7 @@
 import { createEffect, createMemo, createSignal, Errored, For, Loading, Show } from "solid-js"
 import { useNavigate, type RouteSectionProps } from "@solidjs/router"
 
+import { AddressRoutes } from "spell/util/AddressRoutes"
 import { appTexts } from "spell/app/app/ui/AppTexts"
 import { SPACES } from "spell/app/spaces"
 import { Actions, on, SpellPage } from "spell/app/app/solid"
@@ -253,14 +254,16 @@ function onTitle(title: string): void {
 /**
  * A click in a guide:  a link to another shipped guide (`/guides/...`) opens it here;  a link within the page scrolls;
  * any other opens in a new tab.
+ * - Only a plain click (`AddressRoutes.linkClicked()`, the client routers' one test):  with a modifier key, the
+ *   browser's own.
  */
 function followLink(event: MouseEvent, navigate: (url: string) => void): void {
-  const link = (event.target as HTMLElement).closest("a")
-  const href = link?.getAttribute("href")
-  if (!link || !href) return
+  const clicked = AddressRoutes.linkClicked(event)
+  if (!clicked) return
+  const { link, href } = clicked
   if (href.startsWith("#")) {
     event.preventDefault()
-    scrollToHash(link.closest("article")!, href)
+    scrollToHash(link.closest("article") as HTMLElement, href)
   } else if (/^\/guides\/.+\.html(#.*)?$/.test(href)) {
     event.preventDefault()
     const [path, anchor] = href.slice(1).split("#")
