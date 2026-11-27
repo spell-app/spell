@@ -2440,15 +2440,20 @@ export class PlanDoc extends PlanReader {
    * - the rest stay open, ORANGE, light orange from his own words (`requested`):
    *   Owen's Accept the fix closes it (`acceptFix()`), his Revisit with a note sends it back, red
    * - fixed again when grey already:  only `summary` added
+   * - an open TODO is built, not fixed:  it closes, as `done` closes it (`closeBuiltTodo()`;  epic `epic-engine` I446),
+   *   light orange from his own words (`requested`) until he's seen it, else green;  its Underway cards end
+   *   - why:  an agent that built requested T158 said `fixed`, was refused, and the item stayed Underway, blue
    * - its latest underway card turns Done with `summary` under it;  no underway card:  `summary` is a Done card
-   * - throws on anything but an open issue or call, or a self fix:  a todo's `done` closes it, a question is decided
+   * - throws on anything but an open issue, call or todo, or a self fix:  a question is decided
    */
   fixedForReview(id: string, summary?: string): string {
     const item = this.item(id)
     const alreadyGrey = item.hasAttribute("self-fixed")
+    if (!alreadyGrey && TODO_ID.test(item.id) && item.getAttribute("status") === "open")
+      return this.closeBuiltTodo(item, summary)
     if (!alreadyGrey && (!CALM_ID.test(item.id) || item.getAttribute("status") !== "open"))
       throw new PlanDocError(
-        `${item.id.toUpperCase()}:  only an open issue or judgement call waits for review of a fix`
+        `${item.id.toUpperCase()}:  only an open issue, judgement call or todo can be marked fixed`
       )
     const title = this.underwayCard(item)
       ? this.finishStatus(item.id, summary)
@@ -2456,6 +2461,23 @@ export class PlanDoc extends PlanReader {
         ? this.addStatus(item.id, summary, { state: "done" })
         : PlanItem.titleOf(item)
     if (!alreadyGrey) this.markFixed(item, title)
+    return title
+  }
+
+  /**
+   * Todo `item` is built (`fixed` said of a todo, I446):  its cards finished, `summary` under them, and it closes,
+   * as `finishWork()` closes one.  Returns its title.
+   * - no underway card:  `summary` is a Done card
+   */
+  private closeBuiltTodo(item: Element, summary?: string): string {
+    const title = this.underwayCard(item)
+      ? this.finishStatus(item.id, summary)
+      : summary
+        ? this.addStatus(item.id, summary, { state: "done" })
+        : PlanItem.titleOf(item)
+    this.setItem(item.id, "done")
+    this.log(`${item.id.toUpperCase()} closed:  ${title}`)
+    this.fixHandedOn()
     return title
   }
 
