@@ -1696,7 +1696,9 @@ would.
     - Cells an inner `<for>` makes, their columns known only as the page runs:  the head holds a loop of its own over
       the same list, a heading each, its attributes worked out for that loop's item (`sort={its name}`)
       (`innerLoopAt()`);  one with no name is headed by what it sorts or searches by, `{its name}` (`namedBy()`).
-    - A cell's `value={...}`, with nothing inside it, is what it shows, drawn as `{...}` is (`SpellJSX.cellValueOf()`).
+    - A cell's `value={...}`, with nothing inside it, is what it shows, drawn as `{...}` is (`SpellJSX.cellValueOf()`):
+      through `SpellJSXExpression.shownAST()`, so a date shows in words, and a property read by a name held in a
+      variable, or a property of a record's type, is `core.propertyShown()` (epic `data-explorer` I15, I17).
     - Its riders that draw (`items`, `whole`, `waiting`, `none`, `failed`) are drawn functions, as the loop's own
       (`WriterProject.drawnFunctionsOf()`):  a head reading a page's value that waits draws it, never `await`s.
       So it's drawn with the table, at once, while the list waits (`core.drawRead()`'s `waitingTable()`).

@@ -421,7 +421,7 @@ export class User extends Thing {
         h("ui-stack", { spacing: "sm" },
           h("ui-text", { color: "grey" }, () => this.login, " · ", () => this.kind),
           () => core.drawIf(() => this.bio, () => [h("ui-text", () => this.bio)]),
-          () => core.drawIf(() => core.dateShown(this.createdAt), () => [
+          () => core.drawIf(() => this.createdAt, () => [
             h("ui-text", { size: "small", color: "grey" },
               () => this.publicRepos,
               " public repositories · ",

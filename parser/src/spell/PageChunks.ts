@@ -11,7 +11,8 @@
  * - Read from the compiled TEXT alone, by its file sections (`P.JSWriter.FILE_SEPARATOR`):  no parse, so the page
  *   server cuts a built file as it serves it.
  * - A file is a page's chunk only when nothing else could need it before it's shown:
- *   - it declares exactly ONE page (`export class Home extends Page`), and no other file names anything it exports
+ *   - it declares exactly ONE page (`export class Home extends Page`, or a class built on a page template), and no
+ *     other file names anything it exports
  *     (a page shown by its class's name, the site's `page: "Home"`, is fine:  the site asks before it shows one)
  *   - and no dialog or sidebar of the site draws a view it exports, named in the site's `view: "AddAssetDialog"`:
  *     the site makes that view as it opens, from any page, asking nobody first
@@ -38,10 +39,11 @@ export class PageChunks {
     const imports = code.match(IMPORT_LINES)?.join("\n") ?? ""
     const names = sections.map((section) => wordsIn(section))
     const overlayViews = new Set([...code.matchAll(OVERLAY_VIEW)].map(([, name]) => name!))
+    const pageClasses = pageClassesIn(code)
     const pages = new Map<string, string>()
     const cut = new Set<number>()
     sections.forEach((section, at) => {
-      const page = PageChunks.pageIn(section)
+      const page = PageChunks.pageIn(section, pageClasses)
       if (!page) return
       const exported = [...section.matchAll(EXPORTED_NAME)].map(([, , name]) => name!)
       const namedElsewhere = exported.some(
@@ -101,12 +103,34 @@ export class PageChunks {
   /**
    * The class of the ONE page `section` declares, when it could be a chunk of its own;  `undefined` otherwise:
    * none, two, or a file that starts something or imports something.
+   * - A page is any class built on `Page`, a page template's too (`pageClasses`):  a file holding a template and a
+   *   page built on it, `a "film page" is a page` then `Home is a film page`, holds two, and stays in the main chunk
+   *   (epic `data-explorer` I14).  The compiler puts a template beside the first page built on it, so counting only
+   *   `extends Page` cut the template's file under the template's name, and the site never found its page.
    */
-  private static pageIn(section: string): string | undefined {
+  private static pageIn(section: string, pageClasses: ReadonlySet<string>): string | undefined {
     if (START_LINE.test(section) || /^import\b/m.test(section)) return undefined
-    const pages = [...section.matchAll(PAGE_CLASS)]
+    const pages = [...section.matchAll(CLASS_BUILT_ON)].filter(([, name]) => pageClasses.has(name!))
     return pages.length === 1 ? pages[0]![1] : undefined
   }
+}
+
+/**
+ * Every class `code` declares that's built on `Page`, however far down:  `Home extends Page`, and
+ * `LabScreen extends FilmPage` when `FilmPage extends Page`, a page template.
+ */
+function pageClassesIn(code: string): Set<string> {
+  const bases = new Map([...code.matchAll(CLASS_BUILT_ON)].map(([, name, base]) => [name!, base!] as const))
+  const pages = new Set<string>()
+  for (let grew = true; grew; ) {
+    grew = false
+    for (const [name, base] of bases) {
+      if (pages.has(name) || (base !== PAGE && !pages.has(base))) continue
+      pages.add(name)
+      grew = true
+    }
+  }
+  return pages
 }
 
 /** Every word that could be a name in `code`, its text and comments left out:  what another file may need of one. */
@@ -129,6 +153,12 @@ const IMPORT_LINES = /^import\s*\{[^}]*\}\s*from\s*"[^"]+";?[ \t]*$/gm
 
 /** A page's class:  `export class Home extends Page`. */
 const PAGE_CLASS = /^export class ([\p{L}_$][\p{L}\p{N}_$]*) extends Page\b/gmu
+
+/** A class declared on a line of its own, and the class it's built on:  `export class Home extends Page`. */
+const CLASS_BUILT_ON = /^export class ([\p{L}_$][\p{L}\p{N}_$]*) extends ([\p{L}_$][\p{L}\p{N}_$]*)\b/gmu
+
+/** The core's class every page is built on. */
+const PAGE = "Page"
 
 /** A site's dialog or sidebar, naming the view it draws:  `{ name: "add asset dialog", view: "AddAssetDialog" }`. */
 const OVERLAY_VIEW = /\bview: "([\p{L}_$][\p{L}\p{N}_$]*)"/gu

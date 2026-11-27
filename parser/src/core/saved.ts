@@ -2507,6 +2507,8 @@ export const savedMethods = defineCoreModule({
    * - `read`:  the list, which may not have an answer yet.
    * - Waiting, with no rider:  the "…" every value that waits shows.
    * - Nothing in it, with no rider:  nothing.
+   *   - A list's table with a head (`<for ... as="table">`) keeps its head, with its search boxes, and what
+   *     `if there are none:` says goes under it (epic `data-explorer` I16).
    * - Failed, with no rider:  a message, and Try again:  never a blank page.
    * - So a drawing needs no `<Loading>` of its own.
    */
@@ -2539,7 +2541,7 @@ export const savedMethods = defineCoreModule({
       const paging = riders.paging?.()
       const atOnce = riders.pageSize?.() ?? MOST_AT_ONCE
       const around = elementOf(riders.items?.())
-      const row = around ? tablePartsOf(around).row : undefined
+      const { head, row } = around ? tablePartsOf(around) : {}
       // its position read only when `drawEach` takes one (`rowAt()`)
       const drawItem = (item: Item, position: () => number) =>
         rowAt(position, drawEach.length > 1, (at) => {
@@ -2593,7 +2595,13 @@ export const savedMethods = defineCoreModule({
       // the pager comes AFTER what's around the items:  never one more card, or a row of the table
       const shown = paged ? ([inside, paged.pager] as unknown as JSX.Element) : inside
       const isEmpty = createMemo(() => !items().length)
-      return (() => (isEmpty() ? (riders.none?.() ?? null) : shown)) as unknown as Drawing
+      // a table with a head keeps it while it's empty, what it says under it (epic `data-explorer` I16):  its
+      // search boxes stay, so a search that matches nothing can be changed back
+      const whenEmpty = () => {
+        const none = riders.none?.() ?? null
+        return head && row ? ([shown, none] as unknown as JSX.Element) : none
+      }
+      return (() => (isEmpty() ? whenEmpty() : shown)) as unknown as Drawing
     }
     const loader =
       riders.waiting ??
@@ -2681,9 +2689,13 @@ function elementOf(drawing: unknown): Element | undefined {
   return value instanceof Element ? value : undefined
 }
 
-/** `drawing`, inside `element`:  what's around a list's items, or its section. */
+/**
+ * `drawing`, inside `element`:  what's around a list's items, or its section.
+ * - After what's in it already, which stays:  a table's head stays while its list is empty (epic `data-explorer` I16).
+ *   With no place to go (`undefined`), Solid emptied the whole element when the drawing turned to nothing.
+ */
 function drawnIn(element: Element, drawing: JSX.Element): JSX.Element {
-  insert(element, () => drawing)
+  insert(element, () => drawing, null)
   return element as unknown as JSX.Element
 }
 

@@ -156,8 +156,9 @@ describe("a property read by a name held in a variable", () => {
       )
     )
     expect(errors).toEqual([])
-    expect(code).toContain(`core.propertyNamed(row, prop)`)
-    expect(code).toContain(`core.propertyNamed(row, prop.name)`)
+    // drawn in braces:  shown as Spell shows its kind, whatever it turns out to be (epic `data-explorer` I15)
+    expect(code).toContain(`core.propertyShown(row, prop)`)
+    expect(code).toContain(`core.propertyShown(row, prop.name)`)
   })
 
   test("in Spanish:  `la propiedad (prop) de la fila`", () => {
@@ -173,7 +174,7 @@ describe("a property read by a name held in a variable", () => {
       "/A.es.spell"
     )
     expect(errors).toEqual([])
-    expect(code).toContain(`core.propertyNamed(fila, prop)`)
+    expect(code).toContain(`core.propertyShown(fila, prop)`)
   })
 })
 
@@ -212,7 +213,7 @@ describe("a list table searching and sorting by column", () => {
     expect(code).toContain(`"prop:search": () => core.searchShown(this, "searches")`)
     // each row's cell:  its value, drawn as `{...}` is
     expect(code).toContain(
-      `h("ui-cell", { sort: () => property.name, search: () => property.name }, () => core.propertyNamed(row, property.name))`
+      `h("ui-cell", { sort: () => property.name, search: () => property.name }, () => core.propertyShown(row, property.name))`
     )
     // its heading:  a loop of its own, each headed by the property it sorts by
     expect(code).toContain(

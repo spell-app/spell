@@ -161,13 +161,23 @@ describe("a list's table draws its head at once, with waiting rows under it", ()
     expect(rows()).toHaveLength(0)
   })
 
-  test("empty:  as before, its <empty> drawing", async () => {
+  test("empty:  its head stays, its <empty> drawing under it (epic `data-explorer` I16)", async () => {
     const shelf = new Shelf()
     shelf.riders = { none: () => h("p", "No films") as unknown as Drawing }
     draw(shelf)
     await shelf.work.answer([])
-    expect(container.querySelector("ui-table")).toBeNull()
-    expect(container.textContent).toBe("No films")
+    // a search that matched nothing keeps its boxes, so it can be changed back
+    expect(head()).toEqual(["Title", "Year"])
+    expect(rows()).toHaveLength(0)
+    expect(container.querySelector("ui-table + p")?.textContent).toBe("No films")
+  })
+
+  test("empty with no <empty>:  the head alone", async () => {
+    const shelf = new Shelf()
+    draw(shelf)
+    await shelf.work.answer([])
+    expect(head()).toEqual(["Title", "Year"])
+    expect(rows()).toHaveLength(0)
   })
 })
 

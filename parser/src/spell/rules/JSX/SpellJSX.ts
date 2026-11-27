@@ -39,6 +39,7 @@ import { ContextMenuBlock } from "./ContextMenuBlock"
 import { ExampleBlock } from "./ExampleBlock"
 import { MarkdownBlock } from "./MarkdownBlock"
 import { SpellJSXContent } from "./SpellJSXContent"
+import { SpellJSXExpression } from "./SpellJSXExpression"
 
 /** The table's tag:  `sort="the order"` shows and sets a sort a page holds. */
 const TABLE_TAG = "ui-table"
@@ -787,9 +788,14 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
     return attrs?.find((attr) => attr?.name === CELL_VALUE_ATTRIBUTE)
   }
 
-  /** `value`'s value, drawn as a child is:  `{...}`. */
+  /**
+   * `value`'s value, drawn as a child is:  `{...}`, shown as it shows (`SpellJSXExpression.shownAST()`):  a date in
+   * words, a record by its name, a link loaded by an id its id (epic `data-explorer` I15).
+   */
   private static drawnValue(match: P.MatchFor<SpellJSX>, value: P.ASTJSXAttribute): P.ASTJSXExpression {
-    return new P.ASTJSXExpression(match, { expression: value.value as P.ASTExpression })
+    const expression = value.value as P.ASTExpression
+    const shown = SpellJSXExpression.shownAST(match, expression.match as P.Match | undefined, expression)
+    return new P.ASTJSXExpression(match, { expression: shown })
   }
 
   /**
@@ -1422,7 +1428,13 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
 
   /** Branch `branch`'s condition, its phrase's expression -- none for `<otherwise>`, or a phrase that didn't parse. */
   private static conditionOf(branch: P.MatchFor<SpellJSX>): P.ASTExpression | undefined {
-    const ast = branch.data.condition?.AST
+    const { condition } = branch.data
+    // tested, never shown:  its value as read, not as a page shows it (`SpellJSXExpression.shownAST()`)
+    const value = condition?.is(SpellJSXExpression)
+      ? SpellJSXExpression.valueAST(condition as P.MatchFor<SpellJSXExpression>)
+      : undefined
+    if (value) return value
+    const ast = condition?.AST
     return ast instanceof P.ASTJSXExpression ? ast.expression : undefined
   }
 
