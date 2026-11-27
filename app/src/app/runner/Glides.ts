@@ -1,3 +1,4 @@
+import { isScreenHeld } from "spell/util"
 import { E } from "spell/ui/core"
 
 /****************
@@ -22,6 +23,10 @@ import { E } from "spell/ui/core"
  *   then turns as it glides, both in one motion (epic `editor` I100).
  *   - Its side is its element's `direction` attribute, a two sided view's (`up`, `down`):
  *     the one thing it reads of what an element draws.
+ * - A move inside a program's action that holds the screen (epic `solid-2-final` P27) is drawn when the action ends,
+ *   or at its next pause:  the note waits for it, measured again before each paint while the screen is held
+ *   (`isScreenHeld()`, epic `solid-2-final` P33), up to `NOTE_KEPT_S` seconds.
+ * - A list put in another order (a sort, a shuffle) glides its things too:  core says so as it moves them.
  * - The list a thing LEAVES keeps its gap until the thing has gone (`closeGap()`):
  *   the other elements beside it stay where they were while it waits, then slide together as it glides away.
  *   - Without it, a column's cards below a card taken from its middle jump up under it at once,
@@ -87,6 +92,7 @@ export class Glides {
       const element = Glides.elementOf(thing)
       if (!element?.isConnected) continue
       Glides.startedAt.set(thing, element.getBoundingClientRect())
+      Glides.notedAt.set(thing, performance.now())
       Glides.gapAround.delete(thing)
       const side = element.getAttribute(SIDE_ATTRIBUTE)
       if (side) Glides.sideAt.set(thing, side)
@@ -106,13 +112,18 @@ export class Glides {
     const element = Glides.elementOf(thing)
     const gap = Glides.gapAround.get(thing) ?? []
     if (!from || !element?.isConnected) return
+    const to = element.getBoundingClientRect()
+    const dx = from.left - to.left
+    const dy = from.top - to.top
+    // not drawn yet:  the program's action holds the screen until it ends, or pauses
+    if (!dx && !dy && isScreenHeld() && performance.now() - (Glides.notedAt.get(thing) ?? 0) < NOTE_KEPT_S * 1000) {
+      E.beforeNextPaint(() => Glides.glide(thing))
+      return
+    }
     const wasSide = Glides.sideAt.get(thing)
     Glides.startedAt.delete(thing)
     Glides.sideAt.delete(thing)
     Glides.gapAround.delete(thing)
-    const to = element.getBoundingClientRect()
-    const dx = from.left - to.left
-    const dy = from.top - to.top
     if (!dx && !dy) return Glides.closeGap(gap, { waitMs: 0, durationMs: GLIDE_MS, easing: GLIDE_EASING })
     const side = element.getAttribute(SIDE_ATTRIBUTE)
     if (wasSide && side && side !== wasSide) {
@@ -201,6 +212,9 @@ export class Glides {
   /** Where each moving thing's element was, noted just before it moved;  gone once it has glided. */
   private static readonly startedAt = new WeakMap<object, DOMRect>()
 
+  /** When each moving thing was noted, in `performance.now()`'s milliseconds:  how long its note waits while held. */
+  private static readonly notedAt = new WeakMap<object, number>()
+
   /** The elements beside each moving thing where it was, and where they were:  its gap (`closeGap()`). */
   private static readonly gapAround = new WeakMap<object, NotedElement[]>()
 
@@ -222,7 +236,10 @@ const GLIDE_MS = 250
 /** How it slides:  quickly at first, settling into place. */
 const GLIDE_EASING = "cubic-bezier(0.2, 0.7, 0.3, 1)"
 
-/** How long a note kept for later lasts, in seconds, if nothing glides it (`noteForLater()`). */
+/**
+ * How long a note lasts, in seconds, if nothing glides it:  kept for later (`noteForLater()`), or waiting for a held
+ * action to be drawn (`glide()`).
+ */
 const NOTE_KEPT_S = 3
 
 /** Above the board while it slides. */

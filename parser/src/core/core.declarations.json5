@@ -2866,7 +2866,7 @@
       "property": "beforeMove",
       "of": "core",
       "module": "elements",
-      "description": "What the page does just before things MOVE from one list to another, e.g. a card onto the discards -- `undefined` until the page running programs sets it."
+      "description": "What the page does just before things MOVE, from one list to another or within one, e.g. a card onto the discards -- `undefined` until the page running programs sets it."
     },
     {
       "property": "remote",

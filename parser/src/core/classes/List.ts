@@ -649,21 +649,19 @@ export class List<T = unknown> extends Observable<Record<string, unknown>, { ite
   private writeItemsNow(next: T[]): void {
     // a drawing's second change to them is skipped BEFORE anyone hears of it (`Thing.setProp()`)
     if (refusesStateWrite(this, "items")) return
-    noteItems(this, peekState<T[]>(this, "items") ?? [], next)
+    const before = peekState<T[]>(this, "items") ?? []
+    noteItems(this, before, next)
     const { family } = this
+    // the page hears of what's moving FIRST, while its elements are where they were:  they slide to where they land
+    if (core.beforeMove) {
+      const moving = [...this.reordered(before, next), ...(family ? this.arriving(next) : [])]
+      if (moving.length) core.beforeMove(moving)
+    }
     if (!family) {
       this.setState("items", next)
       return
     }
     const previous = this.items
-    // the page hears of what's moving here from another list of ours FIRST, while its elements are where they were
-    if (core.beforeMove) {
-      const arriving = next.filter((item) => {
-        const owner = family.ownerOf(item, "UNTRACKED")
-        return owner !== undefined && owner !== this
-      })
-      if (arriving.length) core.beforeMove(arriving)
-    }
     this.setState("items", next)
     const kept = new Set(next)
     for (const item of previous) {
@@ -675,6 +673,31 @@ export class List<T = unknown> extends Observable<Record<string, unknown>, { ite
       family.setOwner(item, this)
       owner?.release(item)
     }
+  }
+
+  /** What in `next` is moving here from another list of our family:  `writeItems()`'s `core.beforeMove`. */
+  private arriving(next: T[]): T[] {
+    const { family } = this
+    return next.filter((item) => {
+      const owner = family!.ownerOf(item, "UNTRACKED")
+      return owner !== undefined && owner !== this
+    })
+  }
+
+  /**
+   * What we hold before and after, when `next` puts it in another ORDER (epic `solid-2-final` P33):
+   * `writeItems()`'s `core.beforeMove`, so each slides to its new place (a sort, a shuffle, a card moved up).
+   * - None when only some came or went:  the rest close up by themselves, the page's gap (app's `Glides`).
+   * - None past `MOST_REORDERED` items:  measuring each would cost more than the slide is worth.
+   */
+  private reordered(before: readonly T[], next: readonly T[]): T[] {
+    if (before.length < 2 || next.length < 2 || next.length > MOST_REORDERED) return []
+    const wasHere = new Set(before)
+    const stays = new Set(next.filter((item) => wasHere.has(item) && typeof item === "object" && item !== null))
+    if (stays.size < 2) return []
+    const was = before.filter((item) => stays.has(item))
+    const now = next.filter((item) => stays.has(item))
+    return was.some((item, at) => item !== now[at]) ? now : []
   }
 
   /** SIDE EFFECT:  `item` leaves us, wherever it is -- it's joining another list of our family. */
@@ -815,6 +838,9 @@ type Callback<T> = CollectionIterationCallback<T>
  * - A `WeakSet`, as `items` may be set before our fields are.
  */
 const SCRATCH_LISTS = new WeakSet<List>()
+
+/** The most items a list reordered tells the page of, to slide them:  `reordered()`. */
+const MOST_REORDERED = 200
 
 /** How many families have been made:  each one's `lastKey`. */
 let familiesMade = 0

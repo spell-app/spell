@@ -422,6 +422,16 @@ export function actionRunning(): boolean {
   return runningGuess()?.[0]() ?? false
 }
 
+/**
+ * Is the screen held for a program's action right now (`Steps.held()`)?  Then what it changed shows when it ends,
+ * or at its next pause.
+ * - Plain, not followed:  for code measuring the page, e.g. a slide waiting to see where a card lands (app's `Glides`).
+ * - Every runtime copy on the page shares it (the page-wide trackers context).
+ */
+export function isScreenHeld(): boolean {
+  return trackersContext.heldRuns > 0
+}
+
 /** The page's guess `actionRunning()` reads, made on first use;  `undefined` with no `createOptimistic`. */
 export function runningGuess(): TrackersContext["running"] | undefined {
   const context = trackersContext
