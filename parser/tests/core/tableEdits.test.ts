@@ -81,6 +81,27 @@ describe("nameTableColumns()", () => {
     }
     expect(headersOf(Dated)).toEqual(["film", "stars", "created"])
   })
+
+  // epic `data-explorer` P7:  `its "director id" is text`, `its "director" is a director, loaded by director id`
+  test("a link loaded by an id is ONE column with its id property, of kind link, where the id property is", () => {
+    class Directed extends Review {
+      static {
+        this.declareProp("directorId", { type: "text" })
+        this.declareProp("director", { type: "Director", link: true, inPlaces: false, loadedBy: "directorId" })
+        this.declareProp("studio", { type: "Studio", link: true })
+        this.declareProp("year", { type: "number" })
+      }
+    }
+    const list = {}
+    nameTableColumns(list, Directed)
+    expect((list as { tableColumns: unknown[] }).tableColumns).toEqual([
+      { key: "film", header: "film", type: "text" },
+      { key: "stars", header: "stars", type: "number" },
+      { key: "director", header: "director", type: "link", idKey: "directorId", readOnly: true },
+      // a link by address isn't a column:  showing one would read it
+      { key: "year", header: "year", type: "number" }
+    ])
+  })
 })
 
 describe("listenForTableEdits()", () => {

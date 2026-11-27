@@ -523,7 +523,9 @@ function fieldsNeverFilled(Class: new () => unknown, things: readonly unknown[])
   }
   // Spell's own two times, which no line asked for, are no field the place was meant to fill
   const { times = [] } = (Class as { savedIn?: { times?: readonly string[] } }).savedIn ?? {}
+  // nor what no place holds:  a link loaded by an id (epic `data-explorer` P7), whose id property is checked
   return [...schemaOf(Class).declared]
+    .filter(([, info]) => (info as { inPlaces?: boolean }).inPlaces !== false)
     .filter(([field, info]) => !times.includes((info as { storedAs?: string }).storedAs ?? field))
     .map(([field]) => field)
     .filter((field) => !things.some((thing) => isFilled(thing, field)))

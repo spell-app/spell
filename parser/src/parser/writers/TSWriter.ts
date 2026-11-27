@@ -779,6 +779,8 @@ export class TSWriter extends JSWriter {
       // read when set:  the decorator runs while the class is being made -- see `TSList`
       return `oneOf: () => ${this.listRef(list)}`
     })
+    const loadedBy = this.loadedByOf(node)
+    if (loadedBy) parts.push(loadedBy)
     if (node.initializer) parts.push(`init: () => ${this.bare(node.initializer)}`)
     if (this.madeEarly(node)) parts.push("early: true")
     const declaredAt = this.declaredAtOf(node)

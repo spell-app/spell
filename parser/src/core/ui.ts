@@ -805,6 +805,9 @@ export function listenForTableSorts(element: HTMLElement): () => void {
  * - Each declared property, in the order declared (a parent class's first), headed by its words
  *   (`filmTitle` => `film title`), of its kind:  `number`, `date`, `choice` (true or false:
  *   a tick box), one of its values (`its "size" is small or large`);  a list, or a thing, isn't a column.
+ * - A link loaded by an id (`its "job" is a job, loaded by job id`, epic `data-explorer` P7) is ONE column with its
+ *   id property, of kind `link`, where the id property is:  its cells show the id, as a link (`idKey`), and read
+ *   no job;  it's read only, as its id is.
  * - NOT Spell's own `created` and `modified` (`savedIn.times`, epic `data` T57):  it stamps them, nobody types them.
  *   A type that declares its own `created` has it as a column, like any property.
  * - SIDE EFFECT:  a getter on `list`, not enumerable, so its JSON and its items don't change.
@@ -831,14 +834,25 @@ function columnsFor(Class: Function): TableColumn[] {
     schemas.unshift(schema)
   const times = (Class as { savedIn?: { times?: readonly string[] } }).savedIn?.times ?? []
   const columns: TableColumn[] = []
+  const headerOf = (key: string) => key.replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase()
+  // each link loaded by an id, by the property holding its id:  its column goes where that property's would
+  const loadedBy = new Map<string, string>()
+  for (const schema of schemas) {
+    for (const [key, info] of schema.declared) if (info.link && info.loadedBy) loadedBy.set(info.loadedBy, key)
+  }
   for (const schema of schemas) {
     for (const [key, info] of schema.declared) {
       if (info.itemType || columns.some((column) => column.key === key)) continue
       const type = info.type
       const values = typeof info.oneOf === "function" ? info.oneOf() : info.oneOf
-      const header = key.replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase()
+      const header = headerOf(key)
       if (key === "id" || times.includes(key)) continue
-      if (values?.length) columns.push({ key, header, type: "choice", choices: values.map((value) => ({ value })) })
+      const link = loadedBy.get(key)
+      if (info.link && info.loadedBy) continue
+      if (link !== undefined && !columns.some((column) => column.key === link)) {
+        columns.push({ key: link, header: headerOf(link), type: "link", idKey: key, readOnly: true })
+      } else if (values?.length)
+        columns.push({ key, header, type: "choice", choices: values.map((value) => ({ value })) })
       else if (type === "number" || type === "date") columns.push({ key, header, type })
       else if (type === "choice") columns.push({ key, header, type: "yes-no" })
       else if (!type || type === "text") columns.push({ key, header, type: "text" })
@@ -854,9 +868,13 @@ type TableColumn = {
   /** its words */
   header: string
   /** what it holds */
-  type: "text" | "number" | "date" | "yes-no" | "choice"
+  type: "text" | "number" | "date" | "yes-no" | "choice" | "link"
   /** `choice`:  its values */
   choices?: { value: unknown }[]
+  /** `link`:  the property holding its id, which its cells show */
+  idKey?: string
+  /** `link`:  a person can't change it in the table */
+  readOnly?: boolean
 }
 
 /** Does a table of `rows`, edited by `edits`, hold things, not plain data?  A list the core named does, empty too. */
