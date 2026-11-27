@@ -1,9 +1,9 @@
 import { parseHTML } from "linkedom"
-import { Errored, enableExternalSource, flush } from "solid-js"
+import { Errored, flush, createSignal, getObserver } from "solid-js"
 import { render } from "@solidjs/web"
 import { describe, test, expect, vi, beforeAll, beforeEach, afterEach } from "vite-plus/test"
 
-import { bridgeSolid } from "spell/util"
+import { useSolid } from "spell/util"
 import { core, App, Thing, List, ViewableList, prop, drawn, h } from "spell/parser/core"
 import type { MenuItem } from "spell/parser/core/acting"
 import { isElementThunk, type ContextMenuElement, type Drawing } from "spell/parser/core/drawing"
@@ -130,7 +130,7 @@ describe("@drawn", () => {
     for (const name of ["window", "document", "Node", "Element", "HTMLElement", "Event", "CustomEvent"]) {
       vi.stubGlobal(name, page[name as keyof typeof page])
     }
-    bridgeSolid({ enableExternalSource, flush })
+    useSolid({ createSignal, getObserver, flush })
   })
 
   beforeEach(() => {

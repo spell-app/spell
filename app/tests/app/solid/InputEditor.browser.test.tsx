@@ -28,7 +28,7 @@ import { LazyCodeMirror } from "spell/app/app/solid/LazyCodeMirror"
 /**
  * The Solid source editors on real CodeMirror, in the browser:
  * `<InputEditor>` (lazy `<FileEditor>`, its error fallback), `<FileTabs>` and its `trackProjectFiles()`.
- * - Files are FAKES, as spell cells (`reactiveObject()`):
+ * - Files are FAKES, as trackers (`reactiveObject()`):
  *   a `.js` file (no parse) with just what `FileStates` and `editor` read.
  * - Why:  a real `SpellProject` loads from the API server, which tests don't have.
  */
@@ -451,8 +451,8 @@ function forgetChoices() {
 }
 
 /**
- * A fake file of a fake loaded project, as spell cells (`reactiveObject()`), with the other file `two.js`.
- * - Each import's `file` is a cell too:  `one.js` is this one when `path` names it, else a fake of its own.
+ * A fake file of a fake loaded project, as trackers (`reactiveObject()`), with the other file `two.js`.
+ * - Each import's `file` is reactive too:  `one.js` is this one when `path` names it, else a fake of its own.
  * - `more`:  that many more files after them, `file3.js` ...
  */
 function fakeFile(path: string, contents: string, more = 0): FakeFile {

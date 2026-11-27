@@ -82,6 +82,14 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - `h()` returns a thunk:  the error boundary makes it, once, and a throw while it's made shows the stand-in.
     - `core.element()`, what it called before, is gone (epic `output-targets` P22):
       every committed example is recompiled, and a program compiled before P20 no longer draws.
+  - Every live value and every drawing is GUARDED (epic `solid-2-final` P25):  a write it makes to what it read never
+    runs it again (`guardedDrawing()`, `spell/util/reactive`).
+    - The core's own classes and templates draw with [liveValues.ts](liveValues.ts)'s `h`, Solid's own with each live
+      value guarded:  it imports nothing of the core's, so a class needs no `drawing.ts`;  `drawing.ts`'s `h` is on it.
+    - A memo or effect here that runs a program's code (an if-chain's conditions, a part, a waited value) is guarded too.
+    - A drawing's SECOND write to one property before things settle is skipped, with a dev warning:  `Thing.setProp()`,
+      `List.setProp()` and `List.writeItems()` ask (`refusesPropWrite()`, `refusesStateWrite()`) BEFORE `noteSetting()`
+      / `noteItems()`, so undo, places and `when it changes` never hear it.
 - A long list draws what fits, and more as you scroll (`drawnInWindow()`, epic `data` T76).
   Every long list comes there:
   - every loop in a drawing (`core.drawEach()`)
@@ -90,7 +98,7 @@ Only what's local is below;  a section named like a WWOD rule extends it.
   - It's the kit's, [spell/element/drawnWindow](../../../src/element/drawnWindow.ts), since an epic moved it,
     so Spell UI's `<ui-tree>` draws its columns with it too;  this folder's until then.
   - Each call spreads in `SPELL_WINDOW` ([ui.ts](ui.ts)):
-    a spell cell says how many are drawn, and `scroll to the top` keeps a list coming back at the top.
+    a tracker says how many are drawn, and `scroll to the top` keeps a list coming back at the top.
   - Up to 24 items it's a plain drawing, no different;  past that, 24 at a time, as the end of the list comes near the view.
   - Past 300 items, only the items within a few screens of the view stay drawn, the rest taken down as they scroll away
     and drawn again as they come back (epic `solid-2-final` P17):  never the one with the focus, nor one whose form was
@@ -170,7 +178,7 @@ Only what's local is below;  a section named like a WWOD rule extends it.
 - An item is in at most ONE list of a family (epic page D7, D8 of precedence-and-types):
   - adding it takes it out of the list that held it, and adding one a list holds moves it
   - removing it leaves it with no owner
-  - `Pile.ownerOf(card)` is who holds it, TRACKED with a spell cell per item
+  - `Pile.ownerOf(card)` is who holds it, TRACKED with a tracker per item
     - ONE `WeakMap` per family, by its root class (`ListFamily`, [List.ts](classes/List.ts))
     - compiled spell's `the pile of a card` is a getter calling it
   - only objects can be owned:  a number or text is just held
@@ -395,7 +403,7 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - ONE sign-in bar for each sign-in:  two places on one server (a sign-up sheet and its published sheet) share one,
       and show one bar (`showSignIn()`).
     - A kind a library adds is a class on [Place](classes/Place.ts), with its own `makePlace()`.
-  - One `SavedRead` per type and query:  its things are ONE scratch list, and a `changes` cell is what a memo follows:  so a new answer,
+  - One `SavedRead` per type and query:  its things are ONE scratch list, and a `changes` tracker is what a memo follows:  so a new answer,
     a write or a heal runs it again.  Each computation reading one holds it until it's disposed, and a read from an action until its answer;
     the last one letting go aborts its request.  It still hears rows, so its list stays true.
     - A link followed (`core.linked()`) whose read was given up on that way, and is held again by its answer
@@ -421,7 +429,7 @@ Only what's local is below;  a section named like a WWOD rule extends it.
         whole, once.  Asked of the compiled list alone, a library's `select: []` passed, every field was hidden after
         it came, and the first one read asked the whole list again:  every list read twice.
     - A left-out field read anyway (`PropInfo.whenUnset`, which costs only a read that finds nothing set):  every read of
-      that type asks once more, for all of it, and whoever read the field sees it appear, by its cell.
+      that type asks once more, for all of it, and whoever read the field sees it appear, by its tracker.
       - A LIST field is never unset:  `PlaceThings` makes it, empty, as it keeps the thing, so its read would find it
         set and never ask.  Its getter asks instead (`onGet()`).
     - A drawn view's element reads every property, to mirror them as attributes:  `whileOnlyShowing()`, so that isn't needing them.
@@ -443,7 +451,7 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - With no sign-in, who someone says they are:  `personOnThisPage()`.
     - A place where each person is someone (`Place.signIn`) is made as the program starts:
       an atmosphere account (epic `data` P16), the cloud (epic `atmosphere` P8).
-      - Whoever's signed in is `core.currentPerson()`, the same object, its `name` and `id` read through a cell, so what shows them follows.
+      - Whoever's signed in is `core.currentPerson()`, the same object, its `name` and `id` read through a tracker, so what shows them follows.
       - Its bar shows only once the program first reads or writes the place (`startSignIn()`, epic `language` T67):
         a program that picks among places (Task List) shows none for a place it hasn't picked.
       - [signInBar.ts](signInBar.ts), `showSignIn()`:  who's signed in, and the way in and out, with no line of the program's;  and when it's ended, that it has.

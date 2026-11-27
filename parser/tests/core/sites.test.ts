@@ -1,9 +1,9 @@
 import { parseHTML } from "linkedom"
-import { enableExternalSource, flush } from "solid-js"
+import { flush, createSignal, getObserver } from "solid-js"
 import { render } from "@solidjs/web"
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vite-plus/test"
 
-import { bridgeSolid, PrefStore } from "spell/util"
+import { useSolid, PrefStore } from "spell/util"
 import { core, Page, PageLayout, Site, Thing, View, h } from "spell/parser/core"
 import type { SiteHost } from "spell/parser/core/core.types"
 import type { Drawing } from "spell/parser/core/drawing"
@@ -320,7 +320,7 @@ describe("a running site", () => {
     for (const name of ["window", "document", "Node", "Element", "HTMLElement", "Event", "CustomEvent"]) {
       vi.stubGlobal(name, page[name as keyof typeof page])
     }
-    bridgeSolid({ enableExternalSource, flush })
+    useSolid({ createSignal, getObserver, flush })
   })
 
   beforeEach(() => {

@@ -67,7 +67,7 @@
  */
 import {
   CanceledError,
-  cellsOf,
+  trackersOf,
   ITEMS_KEY,
   keysOf,
   schemaOf,
@@ -76,11 +76,11 @@ import {
   setProp,
   sourcesReadBy,
   TYPE_KEY,
-  untrackCells,
+  untrackReads,
   unsetReadsNothing,
   type Schema
 } from "spell/util"
-import { Cell } from "spell/util/reactive"
+import { Tracker } from "spell/util/reactive"
 import type { UndoRecord } from "spell/util/persist/persist.types"
 import type { UndoStack } from "spell/util/persist/UndoStack"
 import type {
@@ -525,7 +525,7 @@ export class PlaceThings extends Loader implements PlaceThingMaker {
     const { placeName, collection } = result
     const { idOf, live } = result.place.describe()
     if (this.places && live === "push") this.followPlace(placeName, collection, type, reader)
-    return untrackCells(() =>
+    return untrackReads(() =>
       whileReading(() =>
         contents.map((row) => {
           const thing = this.thingFrom(type, row, idOf, { tellsChanges: !quietly })
@@ -683,10 +683,10 @@ export class PlaceThings extends Loader implements PlaceThingMaker {
     if (draft && !draft.isStillGood) draft = undefined
     // untracked:  a drawing asking for it hears when it ends, not of each field it copies
     if (!draft) {
-      draft = untrackCells(() => new PlaceDraft(thing, home, () => this.draftEnded(thing)))
+      draft = untrackReads(() => new PlaceDraft(thing, home, () => this.draftEnded(thing)))
       this.drafts.set(thing, draft)
     }
-    this.anyDraftEnded.read()
+    this.anyDraftEnded.track()
     return draft
   }
 
@@ -697,7 +697,7 @@ export class PlaceThings extends Loader implements PlaceThingMaker {
   }
 
   /** Read by whoever asks for a draft:  a draft kept in a property, `its draft`, is a new one once this one ends. */
-  private readonly anyDraftEnded = new Cell()
+  private readonly anyDraftEnded = new Tracker()
 
   /** Each thing's draft, while it has one. */
   private readonly drafts = new WeakMap<SpellObject, PlaceDraft>()
@@ -754,7 +754,7 @@ export class PlaceThings extends Loader implements PlaceThingMaker {
    * - throws `TypeError` if nothing is known by the name `type`
    */
   thingForRow({ placeName, collection, type, row, idField }: PlaceRowOf): SpellObject {
-    const thing = untrackCells(() => whileReading(() => this.thingFrom(type, row, idField)))
+    const thing = untrackReads(() => whileReading(() => this.thingFrom(type, row, idField)))
     const id = idOfRow(row, idField)
     if (id !== undefined) this.remember(thing, { things: this, placeName, collection, type, id })
     return thing
@@ -838,12 +838,12 @@ export class PlaceThings extends Loader implements PlaceThingMaker {
     return { placeName, collection, type, id, field, isIdentity: field === "id", ...declared }
   }
 
-  /** The name of the place of each thing whose cells are among `sources`. */
+  /** The name of the place of each thing whose trackers are among `sources`. */
   private placesHolding(sources: ReadonlySet<unknown>): string[] {
     const names = new Set<string>()
     for (const thing of this.loaded.values()) {
       const placeName = HOMES.get(thing)?.placeName
-      if (placeName !== undefined && cellsOf(thing).some((cell) => sources.has(cell))) names.add(placeName)
+      if (placeName !== undefined && trackersOf(thing).some((tracker) => sources.has(tracker))) names.add(placeName)
     }
     return [...names]
   }

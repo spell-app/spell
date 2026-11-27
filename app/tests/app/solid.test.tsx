@@ -27,7 +27,7 @@ describe("Solid in the app", () => {
 
   test("node runs Solid's SERVER build:  writes are NOT staged here", () => {
     // Pins a trap:  in the browser a read right after a write returns the OLD value until `flush()`.  Tests of
-    // client reactivity (P4's cells bridge) need the browser conditions, not this project.
+    // client reactivity (trackers on Solid signals) need the browser conditions, not this project.
     const [count, setCount] = createSignal(1)
     setCount(2)
     expect(count()).toBe(2)

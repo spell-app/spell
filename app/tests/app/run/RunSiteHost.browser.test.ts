@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from "vite-plus/test"
 import { flush } from "solid-js"
 import { render } from "@solidjs/web"
 
-import "spell/app/app/solid/cellsBridge"
+import "spell/app/app/solid/trackersOnSolid"
 import { core, h, Page, Site, View } from "spell/parser/core"
 import type { Drawing } from "spell/parser/core/drawing"
 import { RunSiteHost } from "spell/app/app/run/RunSiteHost"

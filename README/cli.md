@@ -442,6 +442,9 @@ spell keeper add proxy --check 8080 --start "yarn proxy"   # one of your project
       The rest (CodeMirror, Solid, Vite+ ...) publishes as optional peers, the kit's `"spellPublish": { "optionalPeers" }`.
     - A command that needs one prints the `npm install spell@next ...` line to paste.
   - `spell-ui`:  Spell UI on its own, its Vite library build, with the element code inside.
+  - Solid's peers are a RANGE in both, `^2.0.4`, the kit's `"spellPublish": { "peerRanges" }` (epic `solid-2-final`
+    P24):  an app on its own Solid 2 installs them beside it, while the kit itself stays on one exact Solid.
+  - Each ships the kit's `LICENSE`:  MIT, and Fomantic UI's notice, the CSS Spell UI grew from.
   - `spell-epic`:  the epic plugin for Claude Code, its parts at its root, its code `spell`'s.
   - The code is built to JavaScript, one file per source file, so every name its `exports` gives still finds its file;
     types stripped, standard decorators lowered, Solid's JSX compiled.
@@ -449,11 +452,13 @@ spell keeper add proxy --check 8080 --start "yarn proxy"   # one of your project
     no `private`, `workspaces`, scripts or dev dependencies;  the checkout's own never changes.
   - One version for all, the kit's `package.json` `version`.
   - Then `npm pack` into `dist-packs/`, the checks (built code only, every `exports` file packed, one `DOMElement`),
-    and two scratch projects outside the checkout:
+    and three scratch projects outside the checkout:
     - lean, `spell` alone:  under a size limit, `npx spell help`, `spell epic init` starting the epic server with its page and
       pack answering, an item saved, and the line to paste for a package left out
     - whole, every package and the add-ons:  a node import, a Vite page that draws a `<ui-button>`, `npx spell help`,
       a command that needs an add-on, `npx epic --help`, and the epic server again
+    - a Solid app, `spell-ui` beside the app's own Solid 2.0.4:  npm warns of no peer, one `solid-js` and one
+      `@solidjs/web` installed, and a Vite page whose Solid `render()` draws a `<ui-button>`, on one Solid
   - Without `--dry-run`, and only when every check passed:  `npm publish --tag <tag>` for each, lowest first.
   - Where a real publish runs:  the publish workflow (`.github/workflows/publish.yml`), started by hand from GitHub's
     Actions tab;  npm trusts it by name, so it needs no token (epic `repo-split` P29).
@@ -1717,7 +1722,7 @@ If you find yourself writing a second copy of any of these, stop and reuse.
 | [commands/publishCommand.ts](../src/cli/commands/publishCommand.ts) | `spell publish`:  which repos, the version, the order, the publish |
 | [publish/PackageBuild.ts](../src/cli/publish/PackageBuild.ts) | one repo's `src/` built into the JavaScript its package ships |
 | [publish/PublishedPackage.ts](../src/cli/publish/PublishedPackage.ts) | one package's staging folder, its published `package.json`, `npm pack`, the checks |
-| [publish/ScratchInstall.ts](../src/cli/publish/ScratchInstall.ts) | the packed packages installed in a scratch project, and its three checks |
+| [publish/ScratchInstall.ts](../src/cli/publish/ScratchInstall.ts) | the packed packages installed in scratch projects (lean, whole, a Solid app), and their checks |
 | [publish/publish.types.ts](../src/cli/publish/publish.types.ts) | `"spellPublish"`'s shape, the reports, the folders |
 | [commands/runbookCommand.ts](../src/cli/commands/runbookCommand.ts) | `spell runbook`:  its five verbs |
 | [runbook/](../src/cli/runbook/index.ts) | `Runbook` (a runbook read), `RunbookWalk` (the walk), `RunbookProgress` (how far it got), `Runbooks` (finding one) |

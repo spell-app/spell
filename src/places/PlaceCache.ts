@@ -6,7 +6,7 @@ import type { PlaceRow } from "./places.types"
  * ### `PlaceCache`
  * Every row we hold, by its type and its id:  ONE row per id, handed to everyone who asks.
  * - So two parts showing one recipe show one thing, and a change appears in both.
- * - A row's fields are reactive (spell cells):  what read one re-runs when it really changes.
+ * - A row's fields are reactive (trackers):  what read one re-runs when it really changes.
  *   - A field the row didn't have when something read it tells nobody.
  * - Keyed by type, then id, never by text (`refText()`):
  *   a place's own ids may hold what a saved reference can't, e.g. an email address's `@`.
@@ -46,7 +46,7 @@ export class PlaceCache {
   }
 }
 
-/** Make `field` of `row` reactive:  a getter and a setter over its spell cell. */
+/** Make `field` of `row` reactive:  a getter and a setter over its tracker. */
 function defineField(row: PlaceRow, field: string): void {
   Object.defineProperty(row, field, {
     get: () => getProp(row, field),

@@ -2,23 +2,23 @@ import { describe, test, expect } from "vite-plus/test"
 import { createEffect, createMemo, createRoot, flush } from "solid-js"
 
 import { reactiveObject } from "spell/util"
-import { tracked } from "spell/app/app/solid"
+import { memoOf } from "spell/app/app/solid"
 
 /**
- * `tracked()`:  a Solid memo over a read of spell cells.  In the browser, so Solid's CLIENT build:  staged writes,
- * effects.  The bridge under it is pinned by `cellsBridge.browser.test.tsx`.
+ * `memoOf()`:  a Solid memo over a read of trackers.  In the browser, so Solid's CLIENT build:  staged writes,
+ * effects.  The trackers under it are pinned by `trackersOnSolid.browser.test.tsx`.
  */
 
-/** State shaped like the editor's:  a nested object and a list -- spell cells, so each REPLACED to change. */
+/** State shaped like the editor's:  a nested object and a list -- trackers, so each REPLACED to change. */
 function newState() {
   return reactiveObject({ project: reactiveObject({ title: "One" }), tasks: [] as string[] })
 }
 
-describe("tracked()", () => {
+describe("memoOf()", () => {
   test("starts with the current value", () => {
     const state = newState()
     createRoot((dispose) => {
-      const title = tracked(() => state.project.title)
+      const title = memoOf(() => state.project.title)
       expect(title()).toBe("One")
       dispose()
     })
@@ -27,7 +27,7 @@ describe("tracked()", () => {
   test("a spell write reaches a Solid memo after `flush()`", () => {
     const state = newState()
     createRoot((dispose) => {
-      const title = tracked(() => state.project.title)
+      const title = memoOf(() => state.project.title)
       const loud = createMemo(() => title().toUpperCase())
       flush()
       state.project.title = "Two"
@@ -44,7 +44,7 @@ describe("tracked()", () => {
     const state = newState()
     const seen: number[] = []
     const dispose = createRoot((dispose) => {
-      const tasks = tracked(() => state.tasks)
+      const tasks = memoOf(() => state.tasks)
       createEffect(
         () => tasks().length,
         (length) => {
@@ -69,7 +69,7 @@ describe("tracked()", () => {
     let reads = 0
     const titles: string[] = []
     const dispose = createRoot((dispose) => {
-      const title = tracked(() => {
+      const title = memoOf(() => {
         reads++
         return state.project.title
       })
@@ -94,7 +94,7 @@ describe("tracked()", () => {
     const state = newState()
     let reads = 0
     const dispose = createRoot((dispose) => {
-      const tasks = tracked(() => {
+      const tasks = memoOf(() => {
         reads++
         // like a Solitaire computed property filling a new pile on every read
         state.tasks = [...state.tasks, "made"]
@@ -115,7 +115,7 @@ describe("tracked()", () => {
   test("a write from inside a Solid effect's apply doesn't throw", () => {
     const state = newState()
     const dispose = createRoot((dispose) => {
-      const title = tracked(() => state.project.title)
+      const title = memoOf(() => state.project.title)
       createEffect(
         () => title(),
         (value) => {
@@ -134,7 +134,7 @@ describe("tracked()", () => {
     const state = reactiveObject({ handler: undefined as undefined | (() => string) })
     state.handler = () => "first"
     createRoot((dispose) => {
-      const handler = tracked(() => state.handler)
+      const handler = memoOf(() => state.handler)
       expect(handler()!()).toBe("first")
       state.handler = () => "second"
       flush()
@@ -147,7 +147,7 @@ describe("tracked()", () => {
     const state = newState()
     let reads = 0
     const dispose = createRoot((dispose) => {
-      tracked(() => {
+      memoOf(() => {
         reads++
         return state.project.title
       })
@@ -166,7 +166,7 @@ describe("tracked()", () => {
   test("with no owner, `dispose()` stops it", () => {
     const state = newState()
     let reads = 0
-    const title = tracked(() => {
+    const title = memoOf(() => {
       reads++
       return state.project.title
     })

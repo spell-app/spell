@@ -15,7 +15,7 @@
 import chalk from "chalk"
 import { format } from "util"
 
-import { bridgeSolid } from "spell/util"
+import { useSolid } from "spell/util"
 import { App, core, type TestResult } from "spell/parser/core"
 import { testReportsOf } from "spell/app/app/runner/testResults"
 import type { CLI } from "spell/app/cli"
@@ -194,9 +194,10 @@ async function fakeDom() {
   const { RichAttributes } = await import("spell/element/RichAttributes")
   RichAttributes.installPatch()
   core.installStyles = () => {}
-  // Solid follows spell's values, as a runner's page does (`cellsBridge.ts`):  the hooks give us its browser build
-  const { enableExternalSource, flush } = await import("solid-js")
-  bridgeSolid({ enableExternalSource, flush })
+  // Solid follows spell's values, as a runner's page does (`trackersOnSolid.ts`):  the hooks give us its browser build
+  const { createSignal, getObserver, flush } = await import("solid-js")
+  // oxlint-disable-next-line react-hooks/rules-of-hooks -- the trackers' `useSolid()` is no React hook
+  useSolid({ createSignal, getObserver, flush })
   await fakeElements()
   process.once("beforeExit", () => {
     core.flush()

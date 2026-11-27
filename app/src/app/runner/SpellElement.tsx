@@ -1,7 +1,7 @@
 import { createEffect, getOwner, runWithOwner, type Owner } from "solid-js"
 import { insert, type JSX } from "@solidjs/web"
 
-import { readsAsImpliedDefault, viewAttributeFor, kebabCase, whileOnlyShowing } from "spell/util"
+import { guardedDrawing, readsAsImpliedDefault, viewAttributeFor, kebabCase, whileOnlyShowing } from "spell/util"
 import { E, UI } from "spell/ui/core"
 import { RootLoader } from "spell/ui/components/ui-root"
 // By file:  a click's rule is all this needs
@@ -1662,10 +1662,11 @@ export class SpellElement<Thing extends object = object> extends E.UIComponent<t
     // the thing this property last agreed with:  a new one the page wrote an attribute for took it, above
     let agreedWith: object | undefined
     createEffect(
-      () => {
+      // runs the program's getters:  a write one makes to what it read never runs it again
+      guardedDrawing(() => {
         const thing = this.currentThing
         return [thing, thing && this.shownValueOf(property, thing)] as const
-      },
+      }),
       ([thing]) => {
         if (!thing) return
         const isNew = thing !== agreedWith

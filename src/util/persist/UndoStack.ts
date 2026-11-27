@@ -14,8 +14,8 @@ import type { UndoAction, UndoRecord, UndoStep } from "./persist.types"
  * - Undo and redo put the recorded changes back at once:  nothing is run again, nothing waited on,
  *   so an async action's redo is instant.
  * - While it undoes or redoes it records nothing (`isApplying`):  the changes it puts back aren't new steps.
- * - Live:  `canUndo`, `undoTitle` ... read spell cells, so a menu that reads them redraws by itself
- *   (`observe()`, or Solid through the cells bridge).
+ * - Live:  `canUndo`, `undoTitle` ... read trackers, so a menu that reads them redraws by itself
+ *   (`observe()`, or Solid through each tracker's signal).
  * - Generic, on util's reactive engine:
  *   a step's records say how to undo and redo themselves, and what they hold is the recorder's.
  *   Spell's runtime records the properties an action set;  an app may record its own.

@@ -1748,7 +1748,7 @@ export class ASTPropertyDefinition extends ASTClassMember {
 }
 
 /**
- * ReactiveProperty -- a property stored in its instance's spell cells, so drawing it redraws when it changes.
+ * ReactiveProperty -- a property stored in its instance's trackers, so drawing it redraws when it changes.
  * - `type` (required) is its class, as a TypeExpression or bare name.
  * - `property` (required) is PropertyLiteral or string.
  * - `check` (optional) is what its setter warns about, e.g. `{ type: 'text' }` -- see `SC.PropCheck`.

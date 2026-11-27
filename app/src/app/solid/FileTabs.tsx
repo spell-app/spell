@@ -13,7 +13,7 @@ import { appTexts } from "spell/app/app/ui/AppTexts"
 import { editorSpellWithActions } from "./MenuBar"
 import { fileIconFor } from "./chrome"
 import { CodeShown } from "./EditorMode"
-import { tracked } from "./tracked"
+import { memoOf } from "./memoOf"
 
 import "./FileTabs.css"
 
@@ -52,7 +52,7 @@ import "./FileTabs.css"
  ****************/
 export function FileTabs() {
   const state = trackProjectFiles()
-  const drafted = tracked(() => editor.draftedFiles ?? [])
+  const drafted = memoOf(() => editor.draftedFiles ?? [])
   const [spell, setSpell] = createSignal<EditorSpell>()
   const [bar, setBar] = createSignal<FileTabBar>()
   let isGone = false
@@ -70,7 +70,7 @@ export function FileTabs() {
     (problem: unknown) => console.error("<FileTabs>:  can't load its Spell", problem)
   )
 
-  const tipWords = tracked(() => ({
+  const tipWords = memoOf(() => ({
     note: appTexts.text("updatedInYourDraft"),
     discard: appTexts.text("discardChanges"),
     hide: appTexts.text("hideCode")
@@ -248,12 +248,12 @@ export type ProjectFileRow = {
 }
 
 /**
- * `editor`'s project's files and the one shown, read in one go through `tracked()`.
+ * `editor`'s project's files and the one shown, read in one go through `memoOf()`.
  * - A file the project doesn't import (an extra file beside its imports) is listed after its imports, by its name.
- * - Call in a component body:  `tracked()` goes with the component.
+ * - Call in a component body:  `memoOf()` goes with the component.
  */
 export function trackProjectFiles(): () => ProjectFilesState {
-  return tracked(() => {
+  return memoOf(() => {
     const { project, file } = editor
     const ready = !!project?.isLoaded && !!file
     const files = ready

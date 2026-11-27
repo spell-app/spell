@@ -231,7 +231,8 @@ import "spell-ui/ui-root"
 
 Then the same `<ui-root>` markup, in your page or in your components' templates.
 
-- Solid 2 is a peer:  your app and Spell UI share one copy.
+- Solid 2 is a peer (`^2.0.4`):  your app and Spell UI share one copy, your app's own.
+  Install Spell UI beside it, never a second Solid.
 - Spell UI is also inside `spell`, the whole kit's package, under the kit's names:
   `npm install spell@next`, then `import "spell/ui/ui-root"`.
   A page loads one or the other, never both:  each has its own copy of the element code.
@@ -448,8 +449,8 @@ Spell UI assumes a current browser, with no polyfills:
 - Where Safari still has gaps, the runtime's `UI.browser.supports` flags them,
   and the element takes another way (invoker commands, for one).
 
-And one more edge to plan around:  Spell UI pins `solid-js` and `@solidjs/web` at 2.0.4 exactly, as peers,
-so your app and Spell UI share the one copy, and your app runs that release too.
+And one more edge to plan around:  Spell UI asks for `solid-js` and `@solidjs/web` `^2.0.4`, as peers,
+so your app and Spell UI share the one copy, your app's own, any Solid 2 from 2.0.4.
 
 ## Working on it
 

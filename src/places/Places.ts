@@ -1,5 +1,5 @@
 import type { StorageLike } from "spell/util/persist/persist.types"
-import { Cell, cellsOf, untrackCells, type CellSource, type PropDeclaredAt } from "spell/util/reactive"
+import { Tracker, trackersOf, untrackReads, type TrackerSource, type PropDeclaredAt } from "spell/util/reactive"
 
 import {
   PendingChanges,
@@ -64,7 +64,7 @@ export class Places {
   /** Who hears that another place went behind a name, or left. */
   private readonly swapListeners = new Set<(placeName: string) => void>()
   /** Changes when another place goes behind a name, or leaves:  so a side bar's `originOf()` is asked again. */
-  private readonly swaps = new Cell()
+  private readonly swaps = new Tracker()
   /** The ids of each type's rows in the cache that came from each place, by its name. */
   private readonly rowsFromPlace = new Map<string, Map<string, Set<string>>>()
   /** Which type each collection of each place is read as. */
@@ -397,7 +397,7 @@ export class Places {
    */
   read(props: PlaceResultProps): PlaceResult {
     if (props.type !== undefined) this.typesRead.set(`${props.placeName}\n${props.collection}`, props.type)
-    return untrackCells(() => {
+    return untrackReads(() => {
       const result = new PlaceResult(props, { places: this })
       const earlier = this.reads.releasedFor(props)
       if (earlier) result.showFromEarlierVisit(earlier.rows, earlier.answer, earlier.askedAt)
@@ -426,8 +426,8 @@ export class Places {
    * - NEVER throws:  a worked-out value that throws when it's read is logged, and has no origin to give.
    */
   originOf(thing: object, property: string, { identity }: { identity?: string } = {}): ValueOrigin | undefined {
-    this.swaps.read()
-    return untrackCells(() => {
+    this.swaps.track()
+    return untrackReads(() => {
       for (const maker of this.thingMakers) {
         const found = maker.describeValue(thing, property)
         if (!found) continue
@@ -466,7 +466,7 @@ export class Places {
 
   /**
    * What's known of a worked-out value:  `undefined` when it read no place.
-   * - Whose a cell is:  a thing's (its maker says), a reader's rows, or a row in the cache.
+   * - Whose a tracker is:  a thing's (its maker says), a reader's rows, or a row in the cache.
    */
   private workedOutOrigin({ workedOutFrom, readsFrom, declaredAt }: WorkedOutValue): WorkedOutOrigin | undefined {
     const names = new Set(readsFrom)
@@ -502,9 +502,9 @@ export type PlaceSaved = {
   collections: readonly string[]
 }
 
-/** Has anything read one of `target`'s cells? */
-function isAmong(target: object, sources: ReadonlySet<CellSource>): boolean {
-  return cellsOf(target).some((cell) => sources.has(cell))
+/** Has anything read one of `target`'s trackers? */
+function isAmong(target: object, sources: ReadonlySet<TrackerSource>): boolean {
+  return trackersOf(target).some((tracker) => sources.has(tracker))
 }
 
 /** What a saved value's place says about it:  one of the answers of `Places.originOf()`. */
@@ -565,7 +565,7 @@ export type SavedValue = {
 /** What a thing's maker knows of a value worked out from others. */
 export type WorkedOutValue = {
   /** Everything reading it read, this time. */
-  workedOutFrom: ReadonlySet<CellSource>
+  workedOutFrom: ReadonlySet<TrackerSource>
   /** The name of the place of each thing among those. */
   readsFrom: readonly string[]
   /** The line that works it out. */

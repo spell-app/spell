@@ -1,4 +1,3 @@
-import h from "@solidjs/h"
 import {
   For,
   createEffect,
@@ -11,7 +10,7 @@ import {
   type Owner
 } from "solid-js"
 
-import { PrefStore, schemaOf } from "spell/util"
+import { PrefStore, guardedDrawing, schemaOf } from "spell/util"
 import { MostRecent } from "spell/util/MostRecent"
 import { waitUntil } from "spell/util/timing"
 import {
@@ -23,6 +22,8 @@ import {
   type AddressParams
 } from "spell/util/addressPattern"
 
+// its live values guarded:  a write one makes to what it read never runs it again
+import { h } from "spell/parser/core/liveValues"
 import { core } from "spell/parser/core/core"
 import type { SiteHost, SiteLinkEntry, SiteOverlayEntry, SitePageEntry } from "spell/parser/core/core.types"
 import { followsEditsOf, isElementThunk, type Drawing } from "spell/parser/core/drawing"
@@ -842,7 +843,8 @@ export class SiteBase extends App {
     if (!nav.hasAttribute("appearance")) nav.setAttribute("appearance", "nav")
     if (!nav.hasAttribute("remember")) nav.setAttribute("remember", this.constructor.name)
     for (const [name, value] of Object.entries(this.navValues(nav.getAttribute("groups") === "headings")))
-      createEffect(value, (text) => {
+      // the program's getters:  a write one makes to what it read never runs them again
+      createEffect(guardedDrawing(value), (text) => {
         if (text === undefined) nav.removeAttribute(name)
         else nav.setAttribute(name, text)
       })

@@ -3,7 +3,7 @@ import { createSignal, flush, getOwner, type Owner } from "solid-js"
 import { render } from "@solidjs/web"
 import h from "@solidjs/h"
 
-import "spell/app/app/solid/cellsBridge"
+import "spell/app/app/solid/trackersOnSolid"
 import { core } from "spell/parser/core"
 import { MOST_AT_ONCE } from "spell/element/drawnWindow"
 

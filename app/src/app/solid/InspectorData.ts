@@ -1,4 +1,4 @@
-import { Cell } from "spell/util/reactive"
+import { Tracker } from "spell/util/reactive"
 import type { Places, SavedOrigin, ValueOrigin, WorkedOutOrigin } from "spell/places/Places"
 import type { SampleStart } from "spell/places/SamplePlace"
 import type { WhyNotWritable } from "spell/places/places.types"
@@ -229,7 +229,7 @@ export class InspectorData {
    * - Reactive:  a reader follows samples going in and out.
    */
   static get samplesInUse(): string[] {
-    InspectorData.swapped.read()
+    InspectorData.swapped.track()
     const places = InspectorData.placesNow()?.places
     if (!places) return []
     return [...InspectorData.sampled].filter((name) => places.placeFor(name)?.describe().isSample)
@@ -239,7 +239,7 @@ export class InspectorData {
   private static readonly sampled = new Set<string>()
 
   /** Changes as a sample goes in or out. */
-  private static readonly swapped = new Cell()
+  private static readonly swapped = new Tracker()
 
   /** The program's places whose swaps it follows:  a new run's are new. */
   private static readonly followed = new WeakSet<Places>()

@@ -46,7 +46,7 @@ export function stepsOnLoadingScreen({ opening, waitsOn }: LoadingStepsProps): (
 
 /** What the loading screen follows:  `stepsOnLoadingScreen()`'s props. */
 export type LoadingStepsProps = {
-  /** How far the editor's got opening a project:  `editor.opening`, read in a cell, so it's followed. */
+  /** How far the editor's got opening a project:  `editor.opening`, read through a tracker, so it's followed. */
   opening: () => OpeningStep | undefined
   /** Does the project being opened wait on a build of `projectId`?  `editor.waitsOnBuildOf()`. */
   waitsOn: (projectId: string) => boolean

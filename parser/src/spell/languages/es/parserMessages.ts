@@ -21,6 +21,8 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
     "Encanto no sabe qué campo nombra esto, así que {what} se lee entero:  nombra el campo con palabras si puedes",
   "read-whole-element-reads-it": "Encanto no ve qué lee de ello este elemento, así que {what} se lee entero",
   "read-whole-library-reads-it": "Encanto no ve qué lee esta biblioteca, así que {what} se lee entero",
+  "drawing-writes":
+    'Un dibujo muestra cosas, no las cambia:  pasa "poner {theProperty} ..." a una acción, o a "cuando {property} cambia"',
   "files-not-in-python":
     "Tu proyecto también está preparado para convertirse en un programa de Python, que funciona fuera de una página web.  Esa versión no puede recibir archivos de tu computadora, así que esta línea no hace nada allí.  No necesitas cambiar nada.",
   "own-file-type":

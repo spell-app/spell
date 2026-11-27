@@ -4,10 +4,10 @@
  * - a warning where an add or remove only changes what a property read, and saves nothing
  * - a loop over a read, removing as it goes, reaches every one
  */
-import { enableExternalSource, flush } from "solid-js"
+import { flush, createSignal, getObserver } from "solid-js"
 import { beforeAll, beforeEach, describe, expect, it } from "vite-plus/test"
 
-import { bridgeSolid } from "spell/util"
+import { useSolid } from "spell/util"
 
 import { core } from "spell/parser/core"
 import { parseSpellProject, runSpellFiles } from "spell/parser/spell/test"
@@ -108,7 +108,7 @@ describe("I61:  the saved todos, and a warning on a write to a read", () => {
 })
 
 describe("I64:  a loop removing what it reads reaches every one", () => {
-  beforeAll(() => bridgeSolid({ enableExternalSource, flush }))
+  beforeAll(() => useSolid({ createSignal, getObserver, flush }))
   beforeEach(() => core.resetRuntime())
 
   const BOX = `${TODOS}

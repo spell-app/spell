@@ -120,8 +120,9 @@
 		<header level="4" id="framework-solid">Solid 2</>
 		<markdown>
 			```jsx
-			// events and rich data are plain props:  `on-<event>={...}`, `options={...}`
-			<ui-visibility once="false" on-ui-bottom-in-view={loadMore}>
+			// Solid's own way:  `prop:` for rich data, a `ref` for events, as for any custom element;
+			// Spell UI's elements also take them as plain props:  `options={...}`, `on-<event>={...}`
+			<ui-visibility once="false" ref={(visibility) => visibility.addEventListener("ui-bottom-in-view", loadMore)}>
 			  ...
 			</ui-visibility>
 			```

@@ -1,6 +1,6 @@
 import { SPELL_COLORS } from "spell/util/spell/constants"
 import { after, soon } from "spell/util/timing"
-import { Cell, schemaOf, type Schema } from "spell/util/reactive"
+import { Tracker, schemaOf, type Schema } from "spell/util/reactive"
 import type { DrawnWindow } from "spell/element/drawnWindow"
 
 import { core, whileReading } from "./core"
@@ -22,11 +22,11 @@ export function isGoingToTheTop(): boolean {
 
 /**
  * What a Spell drawing hands every long list it draws (`drawnInWindow()`, `spell/element`'s), spread into its settings.
- * - `changes`:  a spell cell says how many are drawn, so a Spell action waiting on a read never holds it back.
+ * - `changes`:  a tracker says how many are drawn, so a Spell action waiting on a read never holds it back.
  * - `isGoingToTheTop`:  `scroll to the top` keeps a list coming back at the top.
  */
 export const SPELL_WINDOW = {
-  changes: () => new Cell(),
+  changes: () => new Tracker(),
   isGoingToTheTop
 } satisfies Partial<DrawnWindow<unknown>>
 
@@ -665,7 +665,7 @@ const MENU_DIVIDER = "divider"
 ////////////////
 
 /** What each modal was last shown with, by its id (`drawnIdOf()`), and how its drawing hears it change. */
-type ShownThing = { thing: unknown; changed: Cell }
+type ShownThing = { thing: unknown; changed: Tracker }
 
 /** Each modal's `ShownThing`, by its id:  this run's (`core.getRuntimeState()`). */
 function shownThings(): Map<string, ShownThing> {
@@ -677,7 +677,7 @@ function shownThingOf(name: string): ShownThing {
   const id = drawnIdOf(name)
   const things = shownThings()
   let shown = things.get(id)
-  if (!shown) things.set(id, (shown = { thing: undefined, changed: new Cell() }))
+  if (!shown) things.set(id, (shown = { thing: undefined, changed: new Tracker() }))
   return shown
 }
 
@@ -695,7 +695,7 @@ function showIn(name: string, thing: unknown): void {
  */
 export function shownIn(name: string): unknown {
   const shown = shownThingOf(name)
-  shown.changed.read()
+  shown.changed.track()
   return shown.thing
 }
 

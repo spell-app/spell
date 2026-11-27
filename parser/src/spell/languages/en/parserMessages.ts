@@ -90,6 +90,12 @@ export const PARSER_MESSAGES = {
     'This sets "{thing}", it doesn\'t ask:  to ask, end the line with "and";  to set it, write "set {thing} to {value}"',
   /** A property a `set` declares, from a value that doesn't say what it is. */
   "untyped-set-property": 'Say what "{name}" is:  declare it, e.g. "{aType} has a {name} as {type}"',
+  /**
+   * A drawing that changes a property, `set its count to its count + 1` in `to draw it` (epic `solid-2-final` P25):
+   * what a drawing shows can't change as it's drawn.  The line still runs.
+   */
+  "drawing-writes":
+    'A drawing shows things, it doesn\'t change them:  move "set {theProperty} ..." into an action, or into "when {property} changes"',
   /** A read of a member its type never declares, `the name of the pile`. */
   "undeclared-member": '{AType} never says it has {aName}:  declare it, e.g. "{aType} has {aName} as {type}"',
   /** A local, argument or loop variable with the name of a property of the action's thing. */

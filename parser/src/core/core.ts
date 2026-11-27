@@ -8,7 +8,7 @@
  */
 import { isArrayLike as _isArrayLike, isEqual } from "lodash-es"
 
-import { brokenRule, flushCells, onThingMade, peekProp, ruleWarning, withoutCreate } from "spell/util"
+import { brokenRule, flushTrackers, onThingMade, peekProp, ruleWarning, withoutCreate } from "spell/util"
 // Import directly, never through the barrel:
 // `spell/parser/core/model` loads this file, and must not load drawing (Solid)
 import { assert } from "./assert"
@@ -356,13 +356,13 @@ export const coreMethods = defineCoreModule({
 
   /**
    * Settle everything that follows spell state NOW:  pending derived checks, then the host's Solid.
-   * - See `flushCells()` in `spell/util`.
+   * - See `flushTrackers()` in `spell/util`.
    * - Spell state itself never needs it:  a read right after a write sees the write.
    *   It's for what DRAWS it:  a test asserting on the DOM, imperative code measuring it.
    * - NEVER Solid's `flush()` directly:  a reader of only a derived value hears of a change on a microtask.
    */
   flush(): void {
-    flushCells()
+    flushTrackers()
   },
 
   ////////////////

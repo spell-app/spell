@@ -30,7 +30,7 @@
  *   - Then it answers:  `{ "answer": 3, "value": true }`.
  * - ONE page at a time:  the messages go to the last one started.
  */
-import { Cell } from "spell/util"
+import { Tracker } from "spell/util"
 
 import { core, whileReading } from "./core"
 import type { RemoteProgram } from "./elements"
@@ -152,7 +152,7 @@ function isThingId(value: unknown): value is { [ID_KEY]: string } {
 let history: ShownHistory | undefined
 
 /** Told each time `history` changes:  what reads `REMOTE.history` redraws. */
-const historyChanged = new Cell()
+const historyChanged = new Tracker()
 
 /**
  * SIDE EFFECT:  keep the app's undo history `frame` holds, if it holds one (`"$history"`), as `REMOTE.history`.
@@ -193,7 +193,7 @@ const REMOTE: RemoteProgram = {
   },
   trigger: (name, details) => sendTrigger(name, details),
   get history() {
-    historyChanged.read()
+    historyChanged.track()
     return history
   }
 }

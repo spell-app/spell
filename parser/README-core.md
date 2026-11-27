@@ -289,7 +289,7 @@ Spell can't work that way, because it's imperative:  `set x to 1` then `print x`
 
 So a thing's properties aren't Solid's signals but cells, from [the kit's util](https://github.com/spell-app/spell/blob/main/README/util.md):
 small reactive values, read and written synchronously.
-- Drawing still follows:  Solid redraws only what read a changed cell, on its own schedule, so ten writes redraw once.
+- Drawing still follows:  Solid redraws only what read a changed tracker, on its own schedule, so ten writes redraw once.
 - A write of the value already there (`===`) tells nobody.
 - The Python twin prints the same two lines.
 

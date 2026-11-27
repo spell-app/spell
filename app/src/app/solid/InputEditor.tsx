@@ -4,7 +4,7 @@ import type { EditorView } from "@codemirror/view"
 import { editor } from "spell/app/app/editor"
 import { editorPrefs } from "spell/app/app/editorPrefs"
 import type { SpellCodeMirror } from "spell/app/app/solid/codemirror"
-import { ErrorBoundary, tracked } from "spell/app/app/solid"
+import { ErrorBoundary, memoOf } from "spell/app/app/solid"
 import { EDITOR_HOTKEYS } from "spell/app/app/pages/editorHotkeys"
 import { CodeSettings, CodeSettingsPanel } from "./CodeSettings"
 import { Debugger } from "./Debugger"
@@ -120,7 +120,7 @@ export type InputEditorProps = {
  * `<InputEditor>`'s normal editor:  `<FileEditor>` on `editor.file`, ONE view, showing each file in turn.
  ****************/
 function FileInputEditor() {
-  const file = tracked(() => editor.file)
+  const file = memoOf(() => editor.file)
   const release = PageLoading.hold()
   onCleanup(release)
   followInitialSelection()
@@ -165,7 +165,7 @@ async function codeMirrorMenu() {
  * - It has no file state, so edits go in through `editor.onInputChanged()`.
  ****************/
 function FallbackEditor() {
-  const contents = tracked(() => editor.file?.contents ?? "Loading")
+  const contents = memoOf(() => editor.file?.contents ?? "Loading")
   return (
     <Loading fallback={<LazyCodeMirror.Loading />}>
       <LazyCodeMirror.CodeMirrorEditor value={contents()} onChange={editor.onInputChanged} />
@@ -189,11 +189,11 @@ function didMount(inputEditor: SpellCodeMirror) {
  * Scroll to and select `file.initialSelection` (`editor.onInputEffect()`)
  * whenever `editor.file`, its `isLoaded` or its `initialSelection` change;  and show its line numbers or not,
  * as its state keeps its own.
- * - Call in a component body:  the effect and its `tracked()` go with the component.
+ * - Call in a component body:  the effect and its `memoOf()` go with the component.
  * - In a microtask:  after `<FileEditor>` shows the new file in its view.
  */
 function followInitialSelection() {
-  const wanted = tracked(() => {
+  const wanted = memoOf(() => {
     const { file } = editor
     return [file, file?.isLoaded, file?.initialSelection] as const
   })

@@ -4,10 +4,10 @@
  * - Python's twin reads the same rows:  `tests/py/core/tests/test_places.py`.
  */
 import { fileURLToPath } from "node:url"
-import { enableExternalSource, flush } from "solid-js"
+import { flush, createSignal, getObserver } from "solid-js"
 import { beforeAll, describe, expect, test, vi } from "vite-plus/test"
 
-import { bridgeSolid } from "spell/util"
+import { useSolid } from "spell/util"
 import { readJSON5File } from "spell/util/node/json5.ts"
 import { core, Place, Thing } from "spell/parser/core"
 import { MemoryPlace, type PlaceCapabilities, type PlaceChange, type PlaceContext, type PlaceRow } from "spell/places"
@@ -73,7 +73,7 @@ const holding = (rows: PlaceRow[], can: Partial<PlaceCapabilities> = {}) =>
 const sentAtLeast = (place: KeepingPlace, count: number) =>
   vi.waitFor(() => expect(place.sent.length).toBeGreaterThanOrEqual(count), { timeout: 3000 })
 
-beforeAll(() => bridgeSolid({ enableExternalSource, flush }))
+beforeAll(() => useSolid({ createSignal, getObserver, flush }))
 
 describe("stamped when it's saved", () => {
   test("a new thing has both, and shows them at once", async () => {

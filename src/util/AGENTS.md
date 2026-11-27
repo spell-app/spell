@@ -155,7 +155,7 @@ Only what's local is below;  a section named like a WWOD rule extends it.
 
 - `spell/util/reactive`:  the ONE reactive engine every reactive class shares (epic `output-targets` P10, Q20).
   - Flattened into the `spell/util` barrel too.
-  - spell CELLS:  `cells.ts` (the page-wide context, tracking, `flushCells()`), `Cell`, `Derived`, `Reaction`
+  - TRACKERS:  `trackers.ts` (the page-wide context, tracking, `flushTrackers()`), `Tracker`, `Derived`, `Reaction`
   - the records, [extend.ts](reactive/extend.ts):
     - `getProp` / `setProp`, `getState` / `setState`, `derive()`
     - `typedJSON()`:  an object's props, its class's name first, `"$type"` (what a spell object's JSON says)
@@ -163,13 +163,15 @@ Only what's local is below;  a section named like a WWOD rule extends it.
   - the decorators, [decorators.ts](reactive/decorators.ts):  `@prop`, `@state`, `@derived`
     - `{ equals }` on the last two
     - the same names and options as Spell UI's `Reactive.ts`
-  - `whileOnlyShowing()`, in `cells.ts`:  a read that follows a value without needing it, an element mirroring its thing.
-  - `bridges.ts`:
-    - `bridgeSolid()`:  every Solid computation reads cells
-      - The host (the app, a runner, `<spell-viewer>`) calls it once with its Solid:  util never imports Solid.
-    - `observe()`:  a plain function re-run as what it read changes
+  - `whileOnlyShowing()`, in `trackers.ts`:  a read that follows a value without needing it, an element mirroring its thing.
+  - Solid, in `trackers.ts` (epic `solid-2-final` P25):
+    - `useSolid()`:  the page's Solid, handed in once by the host (the app, a runner, `<spell-viewer>`):
+      util never imports Solid.  Each tracker then keeps a value-less Solid signal, which Solid follows natively.
+    - the guard:  `guardedDrawing()` (a drawing never wakes itself) and `refusesWrite()` (a computation's second write
+      to one tracker before things settle is skipped)
+  - `observe()`, in `Reaction.ts`:  a plain function re-run as what it read changes
 - GENERIC, like the files beside `index.ts`:  no lodash, no Solid, nothing spell-specific.
-  - So Spell UI may import it file by file, once it moves onto spell cells
+  - So Spell UI may import it file by file, once it moves onto trackers
     (caveat C12 of `output-targets`;  epic `spell-element`, which that waited on, is in `main`).
 - Its files import each other as peers.
   - Spell's utilities (`spell/`) import it as `spell/util/reactive`, never through the barrel.

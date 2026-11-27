@@ -43,7 +43,7 @@
  *   as Spell UI's `<ui-tree>` and `<ui-table>` and the parser's core (`drawing.ts`, `saved.ts`) all draw with it.
  *   - It imports only Solid and util's generic `dom.ts`:  it knows nothing of Things, places or Spell UI.
  *   - Spell's core hands it what's Spell's own:
- *     its `Cell` to say the count changed (`changes`), and `scroll to the top`.
+ *     its `Tracker` to say the count changed (`changes`), and `scroll to the top`.
  *     It lived in the parser's core until an epic moved it here.
  */
 import { createComponent, type JSX } from "@solidjs/web"
@@ -114,10 +114,10 @@ export type DrawnWindow<Item> = {
   through?: () => number | undefined
   /**
    * What tells the drawing that how many to draw changed, when that isn't a Solid signal:
-   * Spell's core hands its `Cell`.
+   * Spell's core hands its `Tracker`.
    * - Why:  a signal's write waits for whatever else is pending on the page,
    *   and a Spell action may be waiting all this while;
-   *   a cell's write reaches the drawing at once, through the page's cells bridge.
+   *   a tracker's write reaches the drawing at once.
    */
   changes?: () => CountChanges
   /** Is the page going to its top, so a list coming back stays there rather than scrolling to where it was? */
@@ -131,10 +131,10 @@ export type DrawnWindow<Item> = {
   standIn?: () => HTMLElement
 }
 
-/** What says how many are drawn changed:  `read()` where it's read, `changed()` after it changes. */
+/** What says how many are drawn changed:  `track()` where it's read, `changed()` after it changes. */
 export type CountChanges = {
   /** It's being read:  the drawing reading it follows it. */
-  read(): void
+  track(): void
   /** It changed. */
   changed(): void
 }
@@ -147,11 +147,11 @@ export type MorePages = {
   readNextPage(): Promise<void>
 }
 
-/** Says the count changed through a Solid signal:  the default, for a page with no cells bridge. */
+/** Says the count changed through a Solid signal:  the default, for a page with no trackers. */
 function signalChanges(): CountChanges {
   const [read, write] = createSignal(undefined, { equals: false })
   return {
-    read() {
+    track() {
       read()
     },
     changed() {
@@ -321,7 +321,7 @@ class ListWindow<Item> {
     this.layout = createMemo(() => {
       const all = this.items()
       if (!this.isKeyed) this.comeBack()
-      this.countChanged.read()
+      this.countChanged.track()
       this.drawThrough(settings.through?.() ?? -1, all.length)
       return this.layoutOf(all)
     })

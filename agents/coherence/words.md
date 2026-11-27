@@ -372,6 +372,20 @@ The `@spell` space's built-in projects, and the tests that read them (epic `cont
   epic repo from now on");  "change spell.epics folder to epic folder not content folder" (epic `epic-engine` r48);
   built in epic `epic-engine` P56.
 
+## Reactive state
+
+### tracker
+
+- **Say:**  tracker, for the reactive slot under a value:  one per property of a thing, one per key set
+  (`Tracker`, `trackersOf()`, `flushTrackers()`, `spell/util/reactive`).
+  - It holds no value:  the value stays in its thing's record.  A tracker knows who read it, and tells them it changed:
+    `tracker.track()` where it's read, `tracker.changed()` after a real change.
+- **Not:**  cell, spell cell.
+  - "cell" stays for a table's cell and a notebook's cell.
+- **Score:**  `\b(Cell|cellsOf|flushCells|untrackCells|isTrackingCells|cellsContext)\b` · in `src/util/reactive/`
+- **Decided:**  Owen, 2026-11-20, epic `solid-2-final` Q7;  its P25 made the renames.
+  - `E.Cell` in `spell/element`, a Solid signal in a box, is another thing:  P26 folds it away.
+
 ## Running
 
 ### place

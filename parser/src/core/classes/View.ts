@@ -1,6 +1,6 @@
-import h from "@solidjs/h"
-
 import { prop } from "spell/util"
+// its live values guarded:  a write one makes to what it read never runs it again
+import { h } from "spell/parser/core/liveValues"
 import { noAbilities } from "spell/parser/core/abilities"
 import { core } from "spell/parser/core/core"
 import { VIEW_MARK } from "spell/parser/core/core.types"

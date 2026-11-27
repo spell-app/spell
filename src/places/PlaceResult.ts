@@ -1,4 +1,4 @@
-import { untrackCells } from "spell/util/reactive"
+import { untrackReads } from "spell/util/reactive"
 import { Loadable } from "spell/util/spell/Loadable"
 
 import type { Places } from "./Places"
@@ -212,7 +212,7 @@ export class PlaceResult extends Loadable<PlaceRow[]> {
    * As `Loadable.load()`, following nothing:  a read made inside a memo mustn't re-run it as its own state changes.
    */
   load(query?: ListQuery) {
-    return untrackCells(() => super.load(query))
+    return untrackReads(() => super.load(query))
   }
 
   /**
@@ -222,7 +222,7 @@ export class PlaceResult extends Loadable<PlaceRow[]> {
   reload(query: ListQuery | undefined = this.loadState.loadParams) {
     this.wantsFreshAnswer = true
     try {
-      return untrackCells(() => super.reload(query))
+      return untrackReads(() => super.reload(query))
     } finally {
       this.wantsFreshAnswer = false
     }

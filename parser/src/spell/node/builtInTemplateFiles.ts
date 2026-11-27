@@ -152,7 +152,7 @@ function classFile(className: string, typescript: string): string {
       className +
       ".spell`:  NEVER edit by hand -- edit the",
     "// template, then run that (epic `elemental-spell` Q71).",
-    ...(drawsSlots ? ['import h from "@solidjs/h"', ""] : []),
+    ...(drawsSlots ? ['import { h } from "spell/parser/core/liveValues"', ""] : []),
     ...(usesProp ? ['import { prop } from "spell/util"'] : []),
     // a template that draws nothing has no use for it:  a site's parts are drawn by its pages
     ...(body.some((line) => line.includes("Drawing")) || slotMethods.length

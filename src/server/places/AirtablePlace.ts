@@ -254,7 +254,9 @@ export class AirtablePlace extends WebPlace implements Place {
   /** What changed in `collection` since `token`, found by comparing what's there now.  - throws as `list()` */
   async changesSince(collection: string, token: string, context: PlaceContext): Promise<ChangesAnswer> {
     const { rows } = await this.list(collection, {}, context)
-    return this.events.changesSince(collection, token) ?? { rows, removed: [], token: this.events.version, startsOver: true }
+    return (
+      this.events.changesSince(collection, token) ?? { rows, removed: [], token: this.events.version, startsOver: true }
+    )
   }
 
   /** Tell `onEvent` of each change to `target`:  all the watchers share one poll, on `every()`.  Returns what stops it. */
@@ -575,13 +577,13 @@ export class AirtablePlace extends WebPlace implements Place {
       if (field === ID_FIELD) continue
       const column = this.columnOf(collection, field)!
       const type = this.knownSchema?.get(table)?.fields.get(column)
-      cells[column] = type?.type === LINK_TYPE ? await this.linkCell(value, type) : value
+      cells[column] = type?.type === LINK_TYPE ? await this.linkTracker(value, type) : value
     }
     return cells
   }
 
   /** What a link column is sent:  always a list of `rec...`, from one id or several. */
-  private async linkCell(value: unknown, field: SchemaField): Promise<string[]> {
+  private async linkTracker(value: unknown, field: SchemaField): Promise<string[]> {
     const ids = (Array.isArray(value) ? value : [value]).filter((id) => id !== "" && id !== null && id !== undefined)
     const table = this.tableById(field.options?.linkedTableId)
     if (!table) return ids as string[]

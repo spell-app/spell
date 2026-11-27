@@ -3,10 +3,10 @@
  * field.  Held whole:  every key, one row's own too, and everything inside;  and written back whole.
  * - The words that write it:  `tests/spell/ingest/PlaceSpecFreeForm.test.ts`.
  */
-import { enableExternalSource, flush } from "solid-js"
+import { flush, createSignal, getObserver } from "solid-js"
 import { beforeAll, beforeEach, describe, expect, test, vi } from "vite-plus/test"
 
-import { bridgeSolid } from "spell/util"
+import { useSolid } from "spell/util"
 import { core, Place, Thing } from "spell/parser/core"
 import { MemoryPlace, type PlaceChange, type PlaceContext } from "spell/places"
 
@@ -62,7 +62,7 @@ function holding(rows: Array<Record<string, unknown>>): KeepingPlace {
   return place
 }
 
-beforeAll(() => bridgeSolid({ enableExternalSource, flush }))
+beforeAll(() => useSolid({ createSignal, getObserver, flush }))
 beforeEach(() => core.resetRuntime())
 
 describe("an object field", () => {

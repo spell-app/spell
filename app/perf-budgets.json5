@@ -40,7 +40,8 @@
       name: "A cloud app:  <spell-viewer> and its runtime",
       budget: 150,
       // P11:  309 => 307 KB (lodash-es)
-      ceiling: 313,
+      // J79:  317 KB, Solid 2.0.4's own code (311 KB before), raised as Owen chose
+      ceiling: 323,
       build: "element",
       entries: ["spell-viewer.js", "spell-solid.js", "spell-runtime.js"],
       only: "\\.js$"
@@ -69,7 +70,8 @@
       id: "ui-site-page",
       name: "A Spell UI site page",
       budget: 200,
-      ceiling: 191,
+      // J79:  193 KB, Solid 2.0.4's own code (188 KB before), raised as Owen chose
+      ceiling: 197,
       folder: "ui/site/_assets",
       entries: ["site.js", "site.css"]
     },
@@ -77,7 +79,8 @@
       id: "editor-lazy-piece",
       name: "Any lazy piece of the editor",
       budget: 150,
-      ceiling: 351,
+      // J79:  354 KB, the language worker, Solid 2.0.4's own code (350 KB before), raised by the size rule
+      ceiling: 361,
       build: "editor",
       entries: ["index.html"],
       only: "\\.js$",

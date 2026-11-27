@@ -1,11 +1,11 @@
 # WWOD spoke -- Classes & state
 
-Classes, decorators, spell-cell state, `Loadable`, value objects and records.
+Classes, decorators, tracker state, `Loadable`, value objects and records.
 - Read with the hub, [WWOD.md](WWOD.md).
 - From:  original WWOD §12-16, root `AGENTS.md` "Decorators",
   [Spell UI's AGENTS.md](../../ui/AGENTS.md) "UI rules" (its classes rule, widened).
 
-Solid mechanics of spell cells (bridge, flush, `tracked()`):
+Solid mechanics of trackers (bridge, flush, `memoOf()`):
 [the Solid 2 rules](../solid/solid-2.md), "Spell's decisions".
 This spoke is house style on top.
 
@@ -54,7 +54,7 @@ This spoke is house style on top.
     Immutable-record-plus-spread forces every caller to re-assign the result,
     and a caller that forgets silently keeps a stale object.
   - What a prop HOLDS is not made reactive:  replace a held list / plain object, don't change it in place.
-    SEE:  [the Solid 2 rules](../solid/solid-2.md), "Spell's decisions" › "Spell cells".
+    SEE:  [the Solid 2 rules](../solid/solid-2.md), "Spell's decisions" › "Trackers".
 - **Say what the class does NOT know about:**
   SEE:  WWOD §6 › "A module or class docstring states its POSITION IN THE IMPORT GRAPH".
 - **Constructor takes ONE `props` object, normalized inside, and maybe a separate `context` object for dependency
@@ -107,7 +107,7 @@ This spoke is house style on top.
     - on a global the environment lacks (`Element` / `Node` under node or linkedom)
   - There, and only there:  `static __isX__ = true` + an exported `isX()` guard above the class, with
     `// NOTE: use this rather than instanceof -- <which bundles / HMR / environment>.`
-  - Or duck-type the shape, as cells do ([cells.ts](../../src/util/reactive/cells.ts)):
+  - Or duck-type the shape, as trackers do ([trackers.ts](../../src/util/reactive/trackers.ts)):
     "a source is `{ subs, version, refresh? }`, never checked with `instanceof`".
 - **Backing field declared immediately AFTER its getter:**  `get record() { ... }` then `private _record`.
 - **Reach the owner's collaborators through one-line delegating getters, not stored copies:**
@@ -240,13 +240,13 @@ This spoke is house style on top.
     - `@aria("busy")`:  `internals.ariaBusy` follows the member
     - `@onChange("a", "b") onXChanged(a, b)`:  an effect calling the method
   - All over ONE record per instance:  a read right after a write is fresh (no flush), and Solid follows the reads.
-    - `@derived` is a self-tracking cache over the record (spell cells' idea), never a Solid memo,
+    - `@derived` is a self-tracking cache over the record (trackers' idea), never a Solid memo,
       so it MUST read only record members;  else a plain getter.
   - A plain getter for a cheap derived value, as "Derived reads are plain getters" says.
   - Where they live:  `spell/element`'s [Reactive.ts](../../src/element/Reactive.ts).
   - The details:  [Spell UI's AGENTS.md](../../ui/AGENTS.md), "Solid authoring".
   - Hand-written spell `Observable`s keep `@prop` / `@derived` from `spellDecorators.ts`:
-    the same idea on spell cells.
+    the same idea on trackers.
 - **A decorator starts its line:**
   - A decorator MUST be the first thing on its line, or the decorator pre-pass won't notice the file.
   - The decorator and its field on ONE line is preferred:  `@proto static inlineInitialType = false`.
@@ -269,14 +269,14 @@ This spoke is house style on top.
 
 - **The instance IS the store:**
   - A class with reactive state extends `Observable` ([Observable.ts](../../src/util/spell/Observable.ts)):
-    its props and state are spell cells.
+    its props and state are trackers.
     No separate store object (why:  the `solid-2.md` SEE below).
   - Readers (Solid computations through the host's bridge, React through `view()`, `observe()`)
     re-run when a value they read REALLY changes.
     Reads are synchronous:  a read right after a write sees it.
   - e.g. `EditorStore` ([editor.ts](../../app/src/app/editor.ts)):
     `editor.x = y` anywhere, and Solid code reading `editor.x` re-runs.
-  - SEE:  [the Solid 2 rules](../solid/solid-2.md), "Spell's decisions" › "Spell cells".
+  - SEE:  [the Solid 2 rules](../solid/solid-2.md), "Spell's decisions" › "Trackers".
 - **Props are public, state is transient:**
   - Props:  persisted, listed by `keys()` and `toJSON()` (§16).
     - declared `@prop(info) accessor x!: T` in hand-written classes,
