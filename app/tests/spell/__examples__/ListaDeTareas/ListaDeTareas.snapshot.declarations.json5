@@ -115,6 +115,7 @@
       "superType": "Place",
       "place": {
         "name": "mis_tareas",
+        "project": "@spell/examples/ListaDeTareas",
         "kind": "database on this device"
       },
       "defined": "/ListaDeTareas.api.es.spell:415-455"
@@ -358,12 +359,12 @@
     245,
     250,
     256,
-    268,
-    273,
-    281,
-    290,
-    297,
-    304,
-    311
+    270,
+    275,
+    283,
+    292,
+    299,
+    306,
+    313
   ]
 }

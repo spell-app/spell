@@ -17,7 +17,7 @@ export class Perfil extends Thing {
   accessor espacio!: string
 
   static savedIn = {
-    place: "roles_de_la_org",
+    place: "@spell/library/AdministracionDeLaOrg#roles_de_la_org",
     collection: "perfiles",
     times: ["created", "modified"], select: ["nombre", "espacio"] }
 
@@ -37,7 +37,7 @@ export class Función extends Thing {
   accessor nombre!: string
 
   static savedIn = {
-    place: "roles_de_la_org",
+    place: "@spell/library/AdministracionDeLaOrg#roles_de_la_org",
     collection: "funciones",
     times: ["created", "modified"], select: ["nombre"] }
 
@@ -68,7 +68,7 @@ export class Miembro extends Thing {
   accessor cargo!: string
 
   static savedIn = {
-    place: "roles_de_la_org",
+    place: "@spell/library/AdministracionDeLaOrg#roles_de_la_org",
     collection: "miembros",
     times: ["created", "modified"]
   }
@@ -92,7 +92,7 @@ export class Equipo extends Thing {
   accessor espacio!: string
 
   static savedIn = {
-    place: "roles_de_la_org",
+    place: "@spell/library/AdministracionDeLaOrg#roles_de_la_org",
     collection: "equipos",
     times: ["created", "modified"]
   }
@@ -120,7 +120,7 @@ export class Proyecto extends Thing {
   accessor espacio!: string
 
   static savedIn = {
-    place: "roles_de_la_org",
+    place: "@spell/library/AdministracionDeLaOrg#roles_de_la_org",
     collection: "proyectos",
     times: ["created", "modified"]
   }
@@ -168,7 +168,7 @@ export class Mandato extends Thing {
   accessor fin!: string
 
   static savedIn = {
-    place: "roles_de_la_org",
+    place: "@spell/library/AdministracionDeLaOrg#roles_de_la_org",
     collection: "mandatos",
     times: ["created", "modified"]
   }
@@ -192,7 +192,7 @@ export class Aprobación extends Thing {
   accessor versión!: string
 
   static savedIn = {
-    place: "roles_de_la_org",
+    place: "@spell/library/AdministracionDeLaOrg#roles_de_la_org",
     collection: "aprobaciones",
     times: ["created", "modified"]
   }
@@ -221,7 +221,7 @@ export class Diseñador extends Thing {
   accessor nombrePersona!: string
 
   static savedIn = {
-    place: "roles_de_la_org",
+    place: "@spell/library/AdministracionDeLaOrg#roles_de_la_org",
     collection: "diseñadores",
     times: ["created", "modified"]
   }
@@ -250,7 +250,7 @@ export class Etapa extends Thing {
   accessor quiénMueve!: string
 
   static savedIn = {
-    place: "roles_de_la_org",
+    place: "@spell/library/AdministracionDeLaOrg#roles_de_la_org",
     collection: "etapas",
     times: ["created", "modified"]
   }
@@ -286,7 +286,7 @@ export class Cambio extends Thing {
   accessor porQué!: string
 
   static savedIn = {
-    place: "roles_de_la_org",
+    place: "@spell/library/AdministracionDeLaOrg#roles_de_la_org",
     collection: "cambios",
     times: ["created", "modified"], select: ["cuándo", "quién", "hecho", "qué", "porQué"] }
 
@@ -307,7 +307,7 @@ export class Cambio extends Thing {
  */
 export class RolDeLaOrg extends Place {}
 export const rolesDeLaOrg = core.place(new RolDeLaOrg(), {
-  name: "roles_de_la_org",
+  name: "@spell/library/AdministracionDeLaOrg#roles_de_la_org",
   kind: "data folder",
   at: "/api/places/spaces/@rs/__admin/roles",
   checkedEvery: 30,

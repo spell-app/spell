@@ -17,13 +17,13 @@ export class Piece extends View {
     return this.rank === "king"
   }
 
-  static { this.declareProp("forward", { readsFrom: ["checkers_room"] }) }
+  static { this.declareProp("forward", { readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get forward() {
     if (this.side === "black") return -1
     return 1
   }
 
-  static { this.declareProp("farRow", { readsFrom: ["checkers_room"] }) }
+  static { this.declareProp("farRow", { readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get farRow() {
     if (this.side === "black") return 1
     return 8
@@ -41,7 +41,7 @@ export class Piece extends View {
     return enemy !== undefined && enemy.side !== this.side
   }
 
-  static { this.declareProp("hasAJump", { readsFrom: ["checkers_room"] }) }
+  static { this.declareProp("hasAJump", { readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get hasAJump() {
     return this.square.board.any((square) => this.canJumpToSquare(square))
   }
@@ -59,12 +59,12 @@ export class Piece extends View {
     return false
   }
 
-  static { this.declareProp("canMove", { readsFrom: ["checkers_room"] }) }
+  static { this.declareProp("canMove", { readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get canMove() {
     return this.square.board.any((square) => this.canGoToSquare(square))
   }
 
-  static { this.declareProp("letter", { readsFrom: ["checkers_room"] }) }
+  static { this.declareProp("letter", { readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get letter() {
     if (this.side === "black" && this.isAKing) return "B"
     if (this.side === "black") return "b"
@@ -108,18 +108,20 @@ export class Piece extends View {
     return threats === 0
   }
 
-  async afterMoveToSquare(square) {
-    const board = square.board
-    if (board === checkers.turnedBoard) board.copyOntoOther(checkers.board)
-    else board.copyOntoOther(checkers.turnedBoard)
-    if (checkers.table !== undefined) board.shareInTable(checkers.table)
-    if (checkers.opponent === "computer" && board.turn === "red" && !board.isOver) {
-      await core.pauseFor(600, "msec")
-      core.answered(board.playForTheComputerOnBoard())
-    }
+  afterMoveToSquare(square) {
+    return core.steps(this, function* afterMoveToSquare() {
+      const board = square.board
+      if (board === checkers.turnedBoard) board.copyOntoOther(checkers.board)
+      else board.copyOntoOther(checkers.turnedBoard)
+      if (checkers.table !== undefined) board.shareInTable(checkers.table)
+      if (checkers.opponent === "computer" && board.turn === "red" && !board.isOver) {
+        yield core.pauseFor(600, "msec")
+        core.answered(board.playForTheComputerOnBoard())
+      }
+    })
   }
 
-  static { this.declareProp("isYours", { readsFrom: ["checkers_room"] }) }
+  static { this.declareProp("isYours", { readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get isYours() {
     const board = this.square.board
     if (checkers.opponent === "computer") return this.side === "black"
@@ -175,7 +177,7 @@ export class Square extends ViewableList {
     return core.absoluteValue(this.row - square.row) === 1 && core.absoluteValue(this.column - square.column) === 1
   }
 
-  static { this.declareProp("lit", { readsFrom: ["checkers_room"] }) }
+  static { this.declareProp("lit", { readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get lit() {
     if (this.board.pickedPiece !== undefined && this.board.pickedPiece.canGoToSquare(this)) return true
     return false
@@ -269,17 +271,17 @@ export class Board extends ViewableList {
     return this.getItem(position(index))
   }
 
-  static { this.declareProp("isForcedToJump", { readsFrom: ["checkers_room"] }) }
+  static { this.declareProp("isForcedToJump", { readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get isForcedToJump() {
     return this.any((square) => square.piece !== undefined && square.piece.side === this.turn && square.piece.hasAJump)
   }
 
-  static { this.declareProp("hasAMove", { readsFrom: ["checkers_room"] }) }
+  static { this.declareProp("hasAMove", { readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get hasAMove() {
     return this.any((square) => square.piece !== undefined && square.piece.canMove)
   }
 
-  static { this.declareProp("diagram", { readsFrom: ["checkers_room"] }) }
+  static { this.declareProp("diagram", { readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get diagram() {
     const letters = new List({ instanceType: "text" })
     this.forEach((square) => letters.append(!square.isEmpty ? square.piece.letter : ""))
@@ -339,7 +341,7 @@ export class Board extends ViewableList {
     core.append(this.theSquareAtRowAndColumnOnBoard(row, column), new Piece({ side: side, rank: rank }))
   }
 
-  static { this.declareProp("moves", { readsFrom: ["checkers_room"] }) }
+  static { this.declareProp("moves", { readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get moves() {
     let found = new List({ instanceType: "Move" })
     this.filter((start) => start.piece !== undefined && start.piece.side === this.turn).forEach((start) => {
@@ -684,7 +686,7 @@ export class Table extends Thing {
   }
 
   static savedIn = {
-    place: "checkers_room",
+    place: "@spell/examples/Checkers#checkers_room",
     collection: "tables",
     times: ["created", "modified"]
   }
@@ -701,7 +703,7 @@ core.describeAction(Table, "showOnBoard", { title: "Show Table on Board", undone
 
 export class CheckersRoom extends Place {}
 export const checkersRoom = core.place(new CheckersRoom(), {
-  name: "checkers_room",
+  name: "@spell/examples/Checkers#checkers_room",
   kind: "room",
   at: "/api/rooms/spaces/owen@spell/tables"
 })
@@ -737,14 +739,14 @@ export class Checker extends App {
     this.board.copyOntoOther(this.turnedBoard)
   }
 
-  static { this.declareProp("side", { readsFrom: ["checkers_room"] }) }
+  static { this.declareProp("side", { readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get side() {
     if (this.table !== undefined && this.table.blackSeat === this.seat) return "black"
     if (this.table !== undefined && this.table.redSeat === this.seat) return "red"
     return "nobody"
   }
 
-  static { this.declareProp("message", { readsFrom: ["checkers_room"] }) }
+  static { this.declareProp("message", { readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get message() {
     const game = this.board
     const turn = core.titleCase(game.turn)
@@ -775,18 +777,20 @@ export class Checker extends App {
     return this.opponent === "yourself"
   }
 
-  async playSomeone() {
-    this.opponent = "someone"
-    let found = core.getItemAt(await core.savedThings(Table), 0)
-    if (found === undefined) {
-      found = new Table()
-      this.board.shareInTable(found)
-      core.saveThing(found)
-    }
-    if (found?.blackSeat === "") found.blackSeat = this.seat
-    else if (found?.redSeat === "" && found?.blackSeat !== this.seat) found.redSeat = this.seat
-    this.table = found
-    found?.showOnBoard(this.board)
+  playSomeone() {
+    return core.steps(this, function* playSomeone() {
+      this.opponent = "someone"
+      let found = core.getItemAt((yield core.savedThings(Table)), 0)
+      if (found === undefined) {
+        found = new Table()
+        this.board.shareInTable(found)
+        core.saveThing(found)
+      }
+      if (found?.blackSeat === "") found.blackSeat = this.seat
+      else if (found?.redSeat === "" && found?.blackSeat !== this.seat) found.redSeat = this.seat
+      this.table = found
+      found?.showOnBoard(this.board)
+    })
   }
   get playSomeoneIsSelected() {
     return this.opponent === "someone"

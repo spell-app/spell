@@ -231,7 +231,9 @@ export const elementsMethods = defineCoreModule({
    */
   thingFor(Class: Function, id?: string): object | undefined {
     if (id !== undefined) return core.thingCalled(Class as abstract new () => object, id)
-    const things = core.things.ofClass(Class as abstract new () => object).filter((thing) => thing.constructor === Class)
+    const things = core.things
+      .ofClass(Class as abstract new () => object)
+      .filter((thing) => thing.constructor === Class)
     return things.length === 1 ? things[0] : undefined
   },
 

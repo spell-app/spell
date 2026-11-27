@@ -1,4 +1,4 @@
-import { getProp, setProp } from "spell/util/reactive"
+import { getProp, markRaw, setProp } from "spell/util/reactive"
 
 import type { PlaceRow } from "./places.types"
 
@@ -7,6 +7,7 @@ import type { PlaceRow } from "./places.types"
  * Every row we hold, by its type and its id:  ONE row per id, handed to everyone who asks.
  * - So two parts showing one recipe show one thing, and a change appears in both.
  * - A row's fields are reactive (trackers):  what read one re-runs when it really changes.
+ *   - So a row is marked raw (`markRaw()`):  a thing holding it never reads it through a proxy.
  *   - A field the row didn't have when something read it tells nobody.
  * - Keyed by type, then id, never by text (`refText()`):
  *   a place's own ids may hold what a saved reference can't, e.g. an email address's `@`.
@@ -24,7 +25,8 @@ export class PlaceCache {
     let rowsOfType = this.rows.get(type)
     if (!rowsOfType) this.rows.set(type, (rowsOfType = new Map()))
     let row = rowsOfType.get(id)
-    if (!row) rowsOfType.set(id, (row = {}))
+    // reactive field by field already:  never a nested proxy over it too, held in a thing's prop
+    if (!row) rowsOfType.set(id, (row = markRaw({})))
     for (const [field, value] of Object.entries(fields)) {
       if (!(field in row)) defineField(row, field)
       row[field] = value

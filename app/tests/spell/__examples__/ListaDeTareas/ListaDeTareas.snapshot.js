@@ -41,12 +41,12 @@ export class Tarea extends View {
   get orden() { return this.getProp("orden") }
   set orden(value) { this.setProp("orden", value) }
 
-  static { this.declareProp("estáHecha", { declaredAt: { path: "/Tarea.es.spell", start: 714, end: 744 }, readsFrom: ["mis_tareas"] }) }
+  static { this.declareProp("estáHecha", { declaredAt: { path: "/Tarea.es.spell", start: 714, end: 744 }, readsFrom: ["@spell/examples/ListaDeTareas#mis_tareas"] }) }
   get estáHecha() {
     return this.hecha
   }
 
-  static { this.declareProp("estáPendiente", { declaredAt: { path: "/Tarea.es.spell", start: 746, end: 780 }, readsFrom: ["mis_tareas"] }) }
+  static { this.declareProp("estáPendiente", { declaredAt: { path: "/Tarea.es.spell", start: 746, end: 780 }, readsFrom: ["@spell/examples/ListaDeTareas#mis_tareas"] }) }
   get estáPendiente() {
     return !this.hecha
   }
@@ -77,7 +77,7 @@ export class Tarea extends View {
   static draggable = true
 
   static savedIn = {
-    place: "mis_tareas",
+    place: "@spell/examples/ListaDeTareas#mis_tareas",
     collection: "tareas",
     times: ["created", "modified"]
   }
@@ -128,7 +128,7 @@ core.heading("Lista de tareas:  dónde se guardan las tareas")
  */
 export class MisTareas extends Place {}
 export const misTareas = core.place(new MisTareas(), {
-  name: "mis_tareas",
+  name: "@spell/examples/ListaDeTareas#mis_tareas",
   kind: "database on this device",
   unclearNumbers: ","
 })
@@ -248,21 +248,23 @@ export class ListaDeTareas extends App {
   get borrador() { return this.getProp("borrador") }
   set borrador(value) { this.setProp("borrador", value) }
 
-  static { this.declareProp("cuentaPendiente", { declaredAt: { path: "/ListaDeTareas.es.spell", start: 2727, end: 2806 }, readsFrom: ["mis_tareas"] }) }
+  static { this.declareProp("cuentaPendiente", { declaredAt: { path: "/ListaDeTareas.es.spell", start: 2727, end: 2806 }, readsFrom: ["@spell/examples/ListaDeTareas#mis_tareas"] }) }
   get cuentaPendiente() {
     return this.agenda.filter((tarea) => tarea.estáPendiente).length
   }
 
   /** Las tareas guardadas en este dispositivo, en su orden;  la primera vez, sin ninguna guardada, unas cuantas para empezar */
-  async llenarLaAgenda() {
-    core.clear(this.agenda)
-    core.map(core.sortedBy(await core.savedThings(Tarea), (item) => item.orden), (tarea) => this.agenda.append(tarea))
-    if (!this.agenda.isEmpty) return
-    this.agregarLaTareaInicialTítuloConPrioridadNivel("Escribir el ejemplo Lista de tareas", "alta")
-    this.agregarLaTareaInicialTítuloConPrioridadNivel("Enseñarle a dibujar", "normal")
-    this.agregarLaTareaInicialTítuloConPrioridadNivel("Seleccionar unas tareas, y editarlas juntas", "normal")
-    this.agregarLaTareaInicialTítuloConPrioridadNivel("Arrastrar tareas para reordenarlas", "baja")
-    this.agenda.firstItem.hecha = true
+  llenarLaAgenda() {
+    return core.steps(this, function* llenarLaAgenda() {
+      core.clear(this.agenda)
+      core.map(core.sortedBy(yield core.savedThings(Tarea), (item) => item.orden), (tarea) => this.agenda.append(tarea))
+      if (!this.agenda.isEmpty) return
+      this.agregarLaTareaInicialTítuloConPrioridadNivel("Escribir el ejemplo Lista de tareas", "alta")
+      this.agregarLaTareaInicialTítuloConPrioridadNivel("Enseñarle a dibujar", "normal")
+      this.agregarLaTareaInicialTítuloConPrioridadNivel("Seleccionar unas tareas, y editarlas juntas", "normal")
+      this.agregarLaTareaInicialTítuloConPrioridadNivel("Arrastrar tareas para reordenarlas", "baja")
+      this.agenda.firstItem.hecha = true
+    })
   }
 
   /** Una lista de tareas nueva muestra todas sus tareas */

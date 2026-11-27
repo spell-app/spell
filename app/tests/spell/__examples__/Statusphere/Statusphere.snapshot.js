@@ -22,7 +22,7 @@ export class Status extends Thing {
   set owner(value) { this.setProp("owner", value) }
 
   /** Its owner's handle, once their account says so;  else the account itself */
-  static { this.declareProp("who", { declaredAt: { path: "/Statusphere.spell", start: 415, end: 670 }, readsFrom: ["status_board"] }) }
+  static { this.declareProp("who", { declaredAt: { path: "/Statusphere.spell", start: 415, end: 670 }, readsFrom: ["@spell/examples/Statusphere#status_board"] }) }
   get who() {
     const account = this.owner
     const person = core.getItemAt(core.filter(core.peopleHere(), (person) => person.id === account), 0)
@@ -41,7 +41,7 @@ export class Status extends Thing {
   static publishedAs = "xyz.statusphere.status"
 
   static savedIn = {
-    place: "status_board",
+    place: "@spell/examples/Statusphere#status_board",
     collection: "statuses",
     times: ["created", "modified"], select: ["status", "createdAt", "owner", "created"] }
 
@@ -67,7 +67,7 @@ core.heading("Statusphere:  where the statuses are kept")
  */
 export class StatusBoard extends Place {}
 export const statusBoard = core.place(new StatusBoard(), {
-  name: "status_board",
+  name: "@spell/examples/Statusphere#status_board",
   kind: "personal atmosphere account",
   collections: { statuses: { at: "xyz.statusphere.status", fields: { created: "created at" } } }
 })
@@ -95,7 +95,7 @@ export class Statusphere extends App {
   static elementTag = core.defineElement(this, "test-project", "App")
 
   /** Newest first:  by when each was set */
-  static { this.declareProp("recent", { declaredAt: { path: "/Statusphere.spell", start: 965, end: 1079 }, readsFrom: ["status_board"] }) }
+  static { this.declareProp("recent", { declaredAt: { path: "/Statusphere.spell", start: 965, end: 1079 }, readsFrom: ["@spell/examples/Statusphere#status_board"] }) }
   get recent() { return core.waitedValue(this, "recent", async () => {
     return await core.savedThings(Status, { sort: [{ field: "created", descending: true }] })
   }) }

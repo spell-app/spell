@@ -213,8 +213,8 @@ export type ItemRole = "menuitem" | "menuitemradio" | "menuitemcheckbox" | "opti
 export type ItemOwner = {
   /**
    * How `item` (the `<ui-item>`) renders;  tracked, so an owner attribute change re-renders it.
-   * - MUST read only reactive members (`@state`, `@controlled`, vocabulary getters, `@derived`):
-   *   `UIItem` caches it in a `@derived`, which can't see a `Cell` or a Solid memo change.
+   * - MUST read only tracked values (`@state`, `@controlled`, vocabulary getters, `@derived`, a program's Things):
+   *   `UIItem` caches it in a `@derived`, which can't see a Solid signal or memo change.
    */
   itemContext(item: Element): ItemContext
 }

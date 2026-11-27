@@ -361,11 +361,14 @@ properties.addRule(PossessiveQuotedKeyRead, {
       title: "a key in quotes, read as written, after an `'s`",
       compileAs: "expression",
       beforeEach(scope: P.Scope) {
-        scope.compile(["a gadget is a thing", "a gadget has a raw as an object", "the gadget is a new gadget"].join("\n"), "block")
+        scope.compile(
+          ["a gadget is a thing", "a gadget has a raw as an object", "the gadget is a new gadget"].join("\n"),
+          "block"
+        )
       },
       tests: [
         ['the gadget\'s "run_by"', "gadget.run_by"],
-        ['the gadget\'s raw\'s "x-total"', 'gadget.raw["x-total"]']
+        ["the gadget's raw's \"x-total\"", 'gadget.raw["x-total"]']
       ]
     }
   ]

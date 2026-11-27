@@ -107,8 +107,8 @@ export abstract class FormComponent<V extends E.ComponentVocabulary = E.Componen
 
   /**
    * `validationRules` checked against `validationValue`.
-   * - A plain getter for now:  `brand`'s hooks still read `Cell`s and memos, which a `@derived` cache can't see change.
-   *   It becomes `@derived` once they read record members (`TextControl`'s override is one already).
+   * - A plain getter for now:  it was kept plain for `brand`'s hooks, which read Solid signals a `@derived` can't see
+   *   change;  they went with spell-brand, so it may become `@derived` (`TextControl`'s override is one already).
    */
   get validation(): E.ValidationResult {
     return FormComponent.validator.validate(this.validationValue, this.validationRules, { label: this.validationLabel })

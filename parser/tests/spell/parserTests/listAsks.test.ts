@@ -135,7 +135,9 @@ describe("a `where`, sent in parts", () => {
   })
 
   test("`the first X where`:  its `where` knows the thing's fields, a name of several words too", () => {
-    const { errors, compiled: code } = compiled(PLACE(`the first job where its session id is "s1" and its kind is "big"`))
+    const { errors, compiled: code } = compiled(
+      PLACE(`the first job where its session id is "s1" and its kind is "big"`)
+    )
     expect(errors).toEqual([])
     expect(code).toContain(`(job) => job.sessionId === "s1" && job.kind === "big"`)
   })
@@ -187,7 +189,9 @@ describe("`, filtered here` beside a sort, after `there are`, and `the first X w
   })
 
   test("`the first X where`:  its `where` knows the thing's fields, a name of several words too", () => {
-    const { errors, compiled: code } = compiled(PLACE(`the first job where its session id is "s1" and its kind is "big"`))
+    const { errors, compiled: code } = compiled(
+      PLACE(`the first job where its session id is "s1" and its kind is "big"`)
+    )
     expect(errors).toEqual([])
     expect(code).toContain(`(job) => job.sessionId === "s1" && job.kind === "big"`)
   })
@@ -196,7 +200,11 @@ describe("`, filtered here` beside a sort, after `there are`, and `the first X w
 describe("a field of two words its list filters by (epic `data` I65)", () => {
   // `it filters by session-id` names the field `sessionId`;  `its session id is ...` says `session_id`:  the same field
   test("sent, and no warning:  a value, a local, a page's property inside an `and`", () => {
-    const { errors, warnings, compiled: code } = compiled([
+    const {
+      errors,
+      warnings,
+      compiled: code
+    } = compiled([
       ...PLACE(
         `every job where its session id is "s1"`,
         `every job where its status is "open" and its session id is the picked's id`,
@@ -269,8 +277,8 @@ describe("the number of, waited for (epic `data` I64)", () => {
   test("in a method's body:  the method waits for it", () => {
     const { errors, compiled: code } = SHELF(`to count:`, `\tset its counted to the number of jobs`)
     expect(errors).toEqual([])
-    expect(code).toContain("async count() {")
-    expect(code).toContain("this.counted = await core.savedCount(Job)")
+    expect(code).toContain("return core.steps(this, function* count() {")
+    expect(code).toContain("this.counted = yield core.savedCount(Job)")
   })
 
   test("in a drawing's attribute:  a waited value, as a read there is", () => {
@@ -418,7 +426,7 @@ describe("a list filtered by any field, with a field and a value", () => {
     expect(code).toContain(`core.savedThings(Job, { filter: { status: "open" } }`)
   })
 
-  test("Spanish:  `los trabajos se pueden filtrar por cualquier campo, con \"field\" y \"value\"`", () => {
+  test('Spanish:  `los trabajos se pueden filtrar por cualquier campo, con "field" y "value"`', () => {
     const { errors, compiled: code } = compiled(
       [
         `acme es un servidor web en "https://acme.test"`,

@@ -1,9 +1,18 @@
 import { parseHTML } from "linkedom"
-import { action, createEffect, createRenderEffect, createRoot, flush, createSignal, getObserver } from "solid-js"
+import {
+  action,
+  createEffect,
+  createOptimistic,
+  createRenderEffect,
+  createRoot,
+  flush,
+  createSignal,
+  getObserver
+} from "solid-js"
 import { render } from "@solidjs/web"
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from "vite-plus/test"
 
-import { useSolid, observe, sourcesReadBy } from "spell/util"
+import { useSolid, observe, showNow, sourcesReadBy } from "spell/util"
 import { core, Thing, h } from "spell/parser/core"
 import { registerTestComponentPack, runSpellFiles } from "spell/parser/spell/test"
 import type { Drawing } from "spell/parser/core/drawing"
@@ -65,11 +74,16 @@ let page: ReturnType<typeof parseHTML>
 beforeAll(() => {
   registerTestComponentPack()
   page = parseHTML("<!doctype html><html><head></head><body></body></html>")
+  stubPage()
+  useSolid({ createSignal, getObserver, flush, action, createOptimistic })
+})
+
+/** The fake page's globals, for what draws:  again after a test drops every stub (`vi.unstubAllGlobals()`). */
+function stubPage(): void {
   for (const name of ["window", "document", "Node", "Element", "HTMLElement", "Event", "CustomEvent"]) {
     vi.stubGlobal(name, page[name as keyof typeof page])
   }
-  useSolid({ createSignal, getObserver, flush })
-})
+}
 
 afterAll(() => void vi.unstubAllGlobals())
 
@@ -461,5 +475,215 @@ describe("clicks and answers in a set order", () => {
         }
       }
     ])
+  })
+})
+
+////////////////
+// ## A person's action that waits:  held (epic `solid-2-final` P27)
+////////////////
+
+/**
+ * A board a three-step deal fills, a pause between each step:  Spell, as a person writes it.
+ * - Its `load`, added by `withLoad()`, fills it the same way, waiting for data between each step instead.
+ */
+const BOARD = `a "board" is a view
+	its "first" is a number
+	its "second" is a number
+	its "third" is a number
+	its "later" is a number
+	to deal
+		set its first to 1
+		pause for 20 msec
+		set its second to 1
+		pause for 20 msec
+		set its third to 1
+	to deal slowly
+		set its first to 1
+		pause for 20 msec
+		set its second to 1
+		pause for 2 seconds
+		set its third to 1
+	to count later
+		set its later to its later + 1
+	to draw it
+		<text>{its first}{its second}{its third}</text>
+
+set board to a new board
+`
+
+/** The board's program, run, and what its screen showed, each time it changed. */
+function boardOnScreen(theme?: () => string) {
+  core.resetRuntime()
+  const { board } = runSpellFiles([{ path: "/Board.spell", contents: BOARD }], { registered: true })("board") as {
+    board: Thing & Record<string, unknown>
+  }
+  const screen: string[] = []
+  const reads: unknown[] = []
+  inRoot(() =>
+    createRenderEffect(
+      () => `${theme ? `${theme()} ` : ""}${board.first}${board.second}${board.third}`,
+      (shown: string) => {
+        screen.push(shown)
+      }
+    )
+  )
+  core.flush()
+  return { board, screen, reads }
+}
+
+/**
+ * SIDE EFFECT:  gives `board` an action `load`, three steps with a wait for data between each (as a place's or a
+ * fetch's answer would come, `ms` later):  steps, as compiled spell's `yield core.savedThings(...)` is.
+ */
+function withLoad(board: Thing & Record<string, unknown>, ms = 20): void {
+  const dataIn = () => new Promise<void>((resolve) => setTimeout(resolve, ms))
+  Object.assign(board, {
+    load(this: Thing & Record<string, number>): PromiseLike<void> {
+      return core.steps(this, function* (this: Thing & Record<string, number>) {
+        this.first = 1
+        yield dataIn()
+        this.second = 1
+        yield dataIn()
+        this.third = 1
+      })
+    }
+  })
+}
+
+/** A microtask, then the page's staged writes:  what the screen shows next. */
+async function nextShown(): Promise<void> {
+  await Promise.resolve()
+  await Promise.resolve()
+  core.flush()
+}
+
+describe("a person's action that waits:  held, its changes on screen together", () => {
+  beforeAll(stubPage)
+
+  test("a three-step load that waits for data:  the board before, the change before its first wait, then all of it;  nothing between", async () => {
+    const { board, screen } = boardOnScreen()
+    withLoad(board)
+    const element = drawn(() => core.drawThing(board))
+    expect(core.runAction(board, "load", "click")).toBe(true)
+    // the program reads its own writes at once, all the way
+    expect(board.first).toBe(1)
+    await nextShown()
+    expect(screen).toEqual(["000", "100"])
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    core.flush()
+    // its second step is written, and read, but held from the screen
+    expect(board.second).toBe(1)
+    expect(screen).toEqual(["000", "100"])
+    expect(element.textContent).toBe("100")
+    await settled()
+    expect(screen).toEqual(["000", "100", "111"])
+    expect(element.textContent).toBe("111")
+  })
+
+  test("a three-step deal that pauses:  each pause shows what was changed before it, so it deals card by card (J100)", async () => {
+    const { board, screen } = boardOnScreen()
+    const element = drawn(() => core.drawThing(board))
+    expect(core.runAction(board, "deal", "click")).toBe(true)
+    await nextShown()
+    expect(screen).toEqual(["000", "100"])
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    core.flush()
+    // in its second pause:  its second step is on screen
+    expect(screen).toEqual(["000", "100", "110"])
+    expect(element.textContent).toBe("110")
+    await settled()
+    expect(screen).toEqual(["000", "100", "110", "111"])
+    expect(element.textContent).toBe("111")
+  })
+
+  test("a change before the first wait shows at once:  clear the box, close the menu", async () => {
+    const { board, screen } = boardOnScreen()
+    core.runAction(board, "dealSlowly", "click")
+    await nextShown()
+    expect(screen).toEqual(["000", "100"])
+    core.cancelActions(board)
+    await settled()
+  })
+
+  test("cancel is exact:  it ends at the wait it's in, nothing after it runs, nothing reports it, the next action runs", async () => {
+    const { board, screen } = boardOnScreen()
+    const failures = vi.spyOn(core.console, "error")
+    core.runAction(board, "dealSlowly", "click")
+    await new Promise((resolve) => setTimeout(resolve, 40))
+    // in its 2 second pause:  the second written, and on screen (J100)
+    expect(board.second).toBe(1)
+    expect(core.cancelActions(board, "dealSlowly")).toBe(true)
+    core.runAction(board, "countLater", "click")
+    await settled()
+    expect(board.third).toBe(0)
+    expect(board.later).toBe(1)
+    // what it wrote stays;  nothing after the wait it was in runs
+    expect(screen).toEqual(["000", "100", "110"])
+    expect(failures).not.toHaveBeenCalled()
+    failures.mockRestore()
+  })
+
+  test("cancel is exact:  steps end at their wait, their `finally` runs, and no error is thrown into them later", async () => {
+    core.resetRuntime()
+    const ran: string[] = []
+    const thing = new Counter() as Counter & { dealSlowly(): PromiseLike<void> }
+    Object.assign(thing, {
+      dealSlowly(this: Counter): PromiseLike<void> {
+        return core.steps(this, function* (this: Counter) {
+          try {
+            this.count = 1
+            yield core.pauseFor(2, "seconds")
+            this.count = 2
+          } catch (error) {
+            ran.push(`caught ${(error as Error).name}`)
+          } finally {
+            ran.push("finally")
+          }
+        })
+      }
+    })
+    core.runAction(thing, "dealSlowly", "click")
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    core.cancelActions(thing)
+    expect(ran).toEqual(["finally"])
+    await settled()
+    expect(ran).toEqual(["finally"])
+    expect(thing.count).toBe(1)
+  })
+
+  test("asking the person something mid-action shows what it changed so far first:  a dialog is never held behind it", async () => {
+    const { board, screen } = boardOnScreen()
+    let answer!: () => void
+    Object.assign(board, {
+      ask(this: Thing & Record<string, number>): PromiseLike<void> {
+        return core.steps(this, function* (this: Thing & Record<string, number>) {
+          this.first = 1
+          yield core.pauseFor(10, "msec")
+          this.second = 1
+          // as `alert`, `show "you won"` ... do:  the screen catches up, then the dialog waits for the person
+          showNow()
+          yield new Promise<void>((resolve) => (answer = resolve))
+          this.third = 1
+        })
+      }
+    })
+    core.runAction(board, "ask", "click")
+    await settled()
+    expect(screen).toEqual(["000", "100", "110"])
+    answer()
+    await settled()
+    expect(screen).toEqual(["000", "100", "110", "111"])
+  })
+
+  test("the midway tear:  a reader that runs again for another reason mid-action shows the board as it was", async () => {
+    const [theme, setTheme] = createSignal("light")
+    const { board, screen } = boardOnScreen(theme)
+    withLoad(board)
+    core.runAction(board, "load", "click")
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    setTheme("dark")
+    core.flush()
+    await settled()
+    expect(screen).toEqual(["light 000", "light 100", "dark 100", "dark 111"])
   })
 })

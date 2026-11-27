@@ -1,3 +1,4 @@
+import { proto } from "spell/util"
 import { P } from "spell/parser/parser"
 import { SpellType } from "spell/parser/spell/rules/types"
 import { BareTypeArg } from "./BareTypeArg"
@@ -18,6 +19,9 @@ import type { MethodArgData, MethodSignatureData } from "./methods.shared"
  *   - `extraVars`, `props`
  */
 export class MethodSignature extends P.Repeat<never, MethodSignatureData> {
+  /** Never remembered by place (`P.ParseMemo`):  each definition splices our `args` as it reads them. */
+  @proto static memoized = false
+
   /**
    * Build `match.data`, then reject the match entirely if no keyword was found:
    * an arg-only signature (e.g. `to (foo)`) is invalid.

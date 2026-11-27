@@ -34,7 +34,7 @@
 ////////////////
 
 /** Shape version of `TrackersContext` -- see the header. */
-const CONTEXT_VERSION = 4
+const CONTEXT_VERSION = 5
 
 /** Key of the page's `TrackersContext` on `globalThis`. */
 const CONTEXT_KEY = Symbol.for("spell:trackers")
@@ -58,8 +58,8 @@ const SIGNAL_OPTIONS = { equals: false, ownedWrite: true } as const
  *   `useSolid({ createSignal, getObserver, flush })` from `solid-js`.
  *   `util` and `core` never import Solid, so `spell-runtime.js` holds none.
  * - Kept in the page's shared context, so every `spell-runtime.js` copy's trackers use the page's one Solid.
- * - A second call with the same Solid does nothing;  with another one, it warns and keeps the first:
- *   one Solid per page.
+ * - A second call with the same Solid does nothing, but add its `action` if the first had none;
+ *   with another Solid, it warns and keeps the first:  one Solid per page.
  * - SIDE EFFECT:  `flushTrackers()` (`core.flush()`) now also calls this Solid's `flush()`.
  */
 export function useSolid(solid: SolidForTrackers): void {
@@ -68,11 +68,16 @@ export function useSolid(solid: SolidForTrackers): void {
     context.solid = solid
     return
   }
-  if (context.solid.createSignal !== solid.createSignal) {
-    console.warn(
-      "useSolid():  this page already hands the trackers another Solid;  keeping the first (one Solid per page)"
-    )
+  if (context.solid.createSignal === solid.createSignal) {
+    // the same Solid, handed in again with more of it:  a host that runs actions after Spell UI handed it in
+    if (!context.solid.action && solid.action) {
+      context.solid = { ...context.solid, action: solid.action, createOptimistic: solid.createOptimistic }
+    }
+    return
   }
+  console.warn(
+    "useSolid():  this page already hands the trackers another Solid;  keeping the first (one Solid per page)"
+  )
 }
 
 /** The bits of Solid (`solid-js`) the trackers need -- typed here, so `util` never imports Solid. */
@@ -83,6 +88,20 @@ export type SolidForTrackers = {
   getObserver(): unknown
   /** `solid-js`'s `flush`. */
   flush(): void
+  /**
+   * `solid-js`'s `action`:  what a program's action runs inside, so the screen shows its writes together when it ends
+   * (core's `Steps`, epic `solid-2-final` P27).
+   * - Optional:  a host that runs no program (a page with only Spell UI on it) leaves it out.
+   */
+  action?<Args extends unknown[], R>(
+    run: (...args: Args) => Generator<unknown, R, unknown>
+  ): (...args: Args) => Promise<R>
+  /**
+   * `solid-js`'s `createOptimistic`:  the page's "a program's action is running" guess, `actionRunning()`,
+   * set as a held action starts and back by itself when it ends -- see `Steps.held()`.
+   * - Optional, with `action`.
+   */
+  createOptimistic?(value: boolean): readonly [() => boolean, (value: boolean) => unknown]
 }
 
 /** A tracker's Solid signal:  `[read, write]`, value-less. */
@@ -346,11 +365,76 @@ export function runTrackerChecks(): void {
  *   computation reading only a derived value hears of a change on a microtask -- see `scheduleTrackerCheck()`.
  * - Things settle:  the guard forgets who wrote what (`refusesWrite()`).
  * - NEVER inside a Solid `action`, effect apply or `onSettled`:  Solid's own rule for its `flush()`.
+ *   - Except a program's held action (`Steps.held()`):  there it runs the checks, and leaves Solid alone,
+ *     which refuses a flush inside an action (`FLUSH_IN_ACTION`):  the screen has its writes when the action ends.
  */
 export function flushTrackers(): void {
   forgetWrites()
   runTrackerChecks()
-  trackersContext.solid?.flush()
+  if (!trackersContext.heldTurns) trackersContext.solid?.flush()
+}
+
+////////////////
+// ## Held runs:  the board as it was, until the action ends
+////////////////
+
+/** What `heldBefore()` gives for a value nobody's holding. */
+export const NOT_HELD: unique symbol = Symbol("not held")
+
+/**
+ * SIDE EFFECT:  `target`'s `property` is changing in a held run's turn (`Steps.held()`):  keep what it was, the first time,
+ * so a Solid reader that runs mid-action for another reason reads that (`heldBefore()`).
+ * - `was`:  its value before;  `NOT_HELD` when it had none.
+ * - Nothing outside a held turn, or with the switch off (`showsBefore`).
+ */
+export function noteHeldWrite(target: object, property: string, was: unknown): void {
+  const context = trackersContext
+  if (!context.heldTurns || !context.showsBefore) return
+  const before = (context.before ??= new Map())
+  let values = before.get(target)
+  if (!values) before.set(target, (values = new Map()))
+  if (!values.has(property)) values.set(property, was)
+}
+
+/**
+ * What `target`'s `property` reads as to a Solid reader running mid-action, for another reason:
+ * its value before the held run changed it, so the screen never shows a half-dealt board (epic `solid-2-final` P27,
+ * "the midway tear").
+ * - `NOT_HELD` for anything else:  the action itself, plain code, or a value no held run changed.
+ * - Read only while `trackersContext.before` holds something:  costs a check of `null` otherwise.
+ */
+export function heldBefore(target: object, property: string): unknown {
+  const context = trackersContext
+  const values = context.before!.get(target)
+  if (!values?.has(property) || context.heldTurns || !context.solid?.getObserver()) return NOT_HELD
+  return values.get(property)
+}
+
+/**
+ * Is a program's held action running (`Steps.held()`)?  A Solid optimistic value:  true from its first wait, false again
+ * by itself as it ends.
+ * - Read in a computation, it follows:  a page can show it's busy, `aria-busy` or a progress cursor.
+ * - It's also what tells Solid the screen knows of the action (`SILENT_HOLD`'s acknowledgement):
+ *   a held action with a pause showed nothing for its wait, which Solid's dev build warns of.
+ * - `false` with no Solid, or one with no `createOptimistic`.
+ */
+export function actionRunning(): boolean {
+  return runningGuess()?.[0]() ?? false
+}
+
+/** The page's guess `actionRunning()` reads, made on first use;  `undefined` with no `createOptimistic`. */
+export function runningGuess(): TrackersContext["running"] | undefined {
+  const context = trackersContext
+  const make = context.solid?.createOptimistic
+  if (!make) return undefined
+  return (context.running ??= make(false))
+}
+
+/** SIDE EFFECT:  a held run starts, or ends (`Steps.held()`):  the last to end forgets what was held. */
+export function noteHeldRun(running: boolean): void {
+  const context = trackersContext
+  context.heldRuns += running ? 1 : -1
+  if (!context.heldRuns) context.before = null
 }
 
 ////////////////
@@ -427,6 +511,19 @@ export type TrackersContext = {
   written: Map<unknown, Set<TrackerSource>> | null
   /** Trackers the guard warned about since things last settled. */
   warned: Set<TrackerSource>
+  /** How many held runs are taking a turn now, inside the page's Solid `action()` -- see `Steps.held()`. */
+  heldTurns: number
+  /** How many held runs are running -- see `Steps.held()`. */
+  heldRuns: number
+  /**
+   * While a held run runs:  each value its turns changed, as it was before, by object, then name -- see `heldBefore()`.
+   * - `null` while none runs, or nothing changed.
+   */
+  before: Map<object, Map<string, unknown>> | null
+  /** Do Solid readers read what a held run changed as it was before, until it ends?  See `heldBefore()`. */
+  showsBefore: boolean
+  /** The page's "a program's action is running" guess, made on first use -- see `actionRunning()`. */
+  running: readonly [() => boolean, (value: boolean) => unknown] | null
 }
 
 ////////////////
@@ -485,7 +582,12 @@ function sharedContext(): TrackersContext {
     isOnlyShowing: false,
     drawing: null,
     written: null,
-    warned: new Set()
+    warned: new Set(),
+    heldTurns: 0,
+    heldRuns: 0,
+    before: null,
+    showsBefore: true,
+    running: null
   }
   Object.defineProperty(holder, CONTEXT_KEY, { value: context })
   return context

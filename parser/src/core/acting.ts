@@ -22,7 +22,7 @@
  * - Knows nothing of the page:
  *   the runner calls it from its keys and clicks, and Spell UI's `<ui-action>` draws what `menuOf()` gives.
  */
-import { CanceledError, initialCaps } from "spell/util"
+import { CanceledError, Steps, initialCaps } from "spell/util"
 
 import { core } from "./core"
 import { ActionQueue } from "./ActionQueue"
@@ -92,6 +92,12 @@ export type MenuItem =
  */
 export type MenuDescription = { items: string[]; title?: string; titleFrom?: string; each?: string; action?: string }
 
+/**
+ * A function `core.steps()` runs:  a generator, on `this`, ending with a `T`.
+ * - Each `yield`'s answer is whatever it waited for, as `await`'s is:  so compiled TypeScript reads it untyped.
+ */
+export type StepsRun<S, T> = (this: S) => Generator<unknown, T, any>
+
 /** What's listening for actions run:  `core.onActionRun()`. */
 const LISTENERS = new Set<(run: ActionRun) => void>()
 
@@ -155,6 +161,40 @@ export const actingMethods = defineCoreModule({
   },
 
   /**
+   * Steps running `run`, a generator function, on `self`:  what compiled spell's actions that wait are
+   * (epic `solid-2-final` P27).
+   *
+   * ```js
+   * dealTheCards() {
+   *   return core.steps(this, function* dealTheCards() {
+   *     this.score = 0
+   *     yield core.pauseFor(20, "msec")
+   *     yield this.turnOverTheNextCard()
+   *   })
+   * }
+   * ```
+   *
+   * - Starts at once, as an `async` function does, and is a promise to whatever waits for it.
+   * - Each `yield` is a wait:  a promise's answer, or other steps run as part of these.
+   * - A person's action that is steps is held (`ActionQueue`):  the screen shows what it changes from its first wait on
+   *   together, when it ends;  each pause (`core.pauseFor()`) shows what it changed so far.
+   * - See `Steps`, in `spell/util`.
+   */
+  steps<S, T>(self: S, run: StepsRun<S, T>): Steps<T> {
+    return Steps.of(self, run)
+  },
+
+  /**
+   * Wait for `value` in steps, its answer typed:  what compiled TypeScript writes for each wait,
+   * `const card = yield* core.waitFor(core.choose(cards))` (epic `solid-2-final` P27).
+   * - A plain `yield`'s answer has no type, as its generator can't say what each wait gives;  this one's is `value`'s.
+   * - Compiled javascript writes a plain `yield`:  the same wait.
+   */
+  *waitFor<T>(value: T): Generator<unknown, Awaited<T>, unknown> {
+    return (yield value) as Awaited<T>
+  },
+
+  /**
    * Run `run` now, not holding the caller up:  it goes on beside whatever comes next, and its failure is said on the
    * program's console, rather than vanishing.
    * - Outside the queue:  people's actions don't wait for it.
@@ -195,6 +235,7 @@ export const actingMethods = defineCoreModule({
    * Run `run`, one of the program's own top-level steps, as `core.meanwhile()`, with people's actions waiting for it:
    * `core.holdWhile(() => solitaire.startANewGame())`.
    * - So the first draw comes at once, and a click during the opening deal waits its turn.
+   * - Steps (`core.steps()`) are held, as a person's action is:  the opening deal shows dealt, never half dealt.
    * - Not while a recompiled program loads:  its pauses never end, so it would hold everything back for good.
    * - No undo step:  what the program does to start (the opening deal) is no one's to undo, as an action run by it
    *   that `can't be undone` -- even an action it calls, every one being undoable (epic `language` P55, Q60).
@@ -203,7 +244,13 @@ export const actingMethods = defineCoreModule({
   holdWhile(run: () => unknown): void {
     const history = core.RUNTIME?.history
     const unrecorded = history ? () => history.run({ cantBeUndone: "keeps history" }, run) : run
-    const step = actingMethods.meanwhile(unrecorded)
+    const step = actingMethods.meanwhile(() => {
+      const ran = unrecorded()
+      // steps:  the opening deal is held too, as an action is (`ActionQueue`):  its pauses show it card by card
+      // not while a recompiled program loads:  its pauses never end, and a held run would keep the page's changes
+      const holds = Steps.isSteps(ran) && !ran.isDone && !isStepping() && !core.isCarryingOver
+      return holds ? Steps.held(ran) : ran
+    })
     if (!core.isCarryingOver) core.RUNTIME?.actions.holdFor(step)
   },
 
@@ -238,14 +285,16 @@ export const actingMethods = defineCoreModule({
    * }
    * ```
    *
+   * - `act`, one that waits:  a generator function, run as steps (`core.steps()`), `function* () { ... }`.
    * - What compiled spell writes for an action outside any type (`to deal the cards`, epic `language` J149):
    *   a type's is declared on its class instead (`describeAction()`), which a function has none of.
    * - As a declared action runs (`UndoHistory.run()`):  one it's called by takes it in, its step and all.
    * - `cancels`:  it may `cancel` -- see `cancel()`.
    * - No program running:  `act` just runs.
    */
-  asAction<T>(info: ActionInfo, act: () => T): T {
-    const acting = () => runActing(act, { cancels: info.cancels, after: [] }) as T
+  asAction<T>(info: ActionInfo, act: (() => T) | (() => Generator<unknown, T, unknown>)): T {
+    const run = isGeneratorFunction(act) ? () => Steps.of(undefined, act) as T : (act as () => T)
+    const acting = () => runActing(run, { cancels: info.cancels, after: [] }) as T
     const history = core.RUNTIME?.history
     return history ? history.run(info, acting) : acting()
   },
@@ -654,4 +703,17 @@ async function allEnded(waits: Iterable<unknown>): Promise<void> {
   const ended = await Promise.allSettled(waits)
   const failed = ended.find((each) => each.status === "rejected")
   if (failed) throw (failed as PromiseRejectedResult).reason
+}
+
+/** Is `run` a generator function, `function* () {...}`? */
+function isGeneratorFunction(run: Function): run is () => Generator<unknown, unknown, unknown> {
+  return run instanceof GENERATOR_FUNCTION
+}
+
+/** The class of every generator function. */
+const GENERATOR_FUNCTION = function* () {}.constructor
+
+/** Is a debugging build's function running (`core._stepper.isStepping`)?  Then nothing is held. */
+function isStepping(): boolean {
+  return !!(core as { _stepper?: { isStepping: boolean } })._stepper?.isStepping
 }

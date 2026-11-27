@@ -38,28 +38,31 @@ describe("P.DebugSteps:  a debugging build", () => {
 
   test("each action and handler waits, and opens a frame:  its file, the line it's declared on, its inputs", () => {
     expect(debugging).toContain(
-      `  async moveToPile(pile) {\n    const frame$ = core._stepper.frame("/Game.spell", 11, this, () => ({ "pile": pile }))`
+      `  moveToPile(pile) {\n    return core.steps(this, function* moveToPile() {\n      const frame$ = core._stepper.frame("/Game.spell", 11, this, () => ({ "pile": pile }))`
     )
-    expect(debugging).toContain(`  async whenCardDroppedOn(card) {`)
-    expect(debugging).toContain(`  async afterMoveToPile(pile) {`)
+    // as steps, as a shipped action that waits is (epic `solid-2-final` P27)
+    expect(debugging).toContain(`    return core.steps(this, function* whenCardDroppedOn() {`)
+    expect(debugging).toContain(`    return core.steps(this, function* afterMoveToPile() {`)
   })
 
-  test("each line asks first, with the values set so far;  a call of an action that now waits is awaited", () => {
+  test("each line asks first, with the values set so far;  a call of an action that now waits is waited for", () => {
     expect(debugging).toContain(
       [
-        "    try {",
-        "      if (frame$.at(12)) await frame$.held()",
-        "      if (this.isHigh) core.cancel()",
-        "      if (frame$.at(13)) await frame$.held()",
-        "      const points = await this.thePointsForCard()",
-        `      if (frame$.at(14, () => ({ "points": points }))) await frame$.held()`,
-        "      pile.append(this)"
+        "      try {",
+        "        if (frame$.at(12)) yield frame$.held()",
+        "        if (this.isHigh) core.cancel()",
+        "        if (frame$.at(13)) yield frame$.held()",
+        "        const points = yield this.thePointsForCard()",
+        `        if (frame$.at(14, () => ({ "points": points }))) yield frame$.held()`,
+        "        pile.append(this)"
       ].join("\n")
     )
   })
 
   test("each frame is done however its function ends", () => {
-    expect(debugging).toContain(["      return 5", "    } finally {", "      frame$.done()", "    }", "  }"].join("\n"))
+    expect(debugging).toContain(
+      ["        return 5", "      } finally {", "        frame$.done()", "      }", "    })", "  }"].join("\n")
+    )
   })
 
   test("a getter and a question answer at once:  no steps, no waiting", () => {
@@ -68,13 +71,17 @@ describe("P.DebugSteps:  a debugging build", () => {
   })
 
   test("past its steps and waiting, the same code as shipped", () => {
+    // past each function's steps (`core.steps(...)` around it) and its waits too
     const bare = (code: string) =>
       code
         .split("\n")
-        .filter((line) => !/frame\$|^\s*(try \{|\} finally \{|\})$/.test(line))
+        .filter(
+          (line) =>
+            !/frame\$|^\s*(try \{|\} finally \{|\}\)?|return core\.steps\(this, function\* \w*\(\) \{)$/.test(line)
+        )
         .map((line) => line.trim())
         .join("\n")
-        .replace(/async |await /g, "")
+        .replace(/yield /g, "")
     expect(bare(debugging)).toBe(bare(shipped))
   })
 })

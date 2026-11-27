@@ -36,9 +36,9 @@ describe("a named modal, menu or popup, and show / hide by its name", () => {
       'h("ui-modal", { id: "you-won", heading: "you won" }, h("ui-content", h("ui-text", "Well done")))'
     )
     // `show` waits until it closes, `hide` never does (T155)
-    expect(file.compiled).toContain('await core.showDrawn("you won")')
+    expect(file.compiled).toContain('yield core.showDrawn("you won")')
     expect(file.compiled).toContain('core.hideDrawn("you won")')
-    expect(file.compiled).not.toContain('await core.hideDrawn("you won")')
+    expect(file.compiled).not.toContain('yield core.hideDrawn("you won")')
   })
 
   test("`transparent` keeps its drawing as written, its action where it is (J245)", () => {
@@ -202,7 +202,9 @@ describe("a named modal, menu or popup, and show / hide by its name", () => {
     expect(file.compiled).toContain(
       "core.keepOpen()\n    core.console.log(1)\n    core.keepOpen()\n    core.console.log(2)"
     )
-    expect(file.compiled).toContain('core.meanwhile(async () => await core.showDrawn("you won"))')
+    expect(file.compiled).toContain(
+      'core.meanwhile(() => core.steps(this, function* () { return yield core.showDrawn("you won") }))'
+    )
     const python = String(PY.PyWriter.instance.writeMatch(file.match!))
     expect(python).toContain('if core.result_is("ok"):')
     expect(python).toContain("core.keep_open()")
@@ -275,7 +277,7 @@ describe("a named modal, menu or popup, and show / hide by its name", () => {
     expect(file.errors).toEqual([])
     expect(file.compiled).toContain('h("es-modal", { id: "ganaste", encabezado: "ganaste" },')
     expect(file.compiled).toContain('h("es-emergente", { id: "pista", encabezado: "pista" },')
-    expect(file.compiled).toContain('await core.showDrawn("ganaste")')
+    expect(file.compiled).toContain('yield core.showDrawn("ganaste")')
     expect(file.compiled).toContain('core.hideDrawn("ganaste")')
   })
 })

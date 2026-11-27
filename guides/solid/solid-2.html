@@ -325,11 +325,18 @@
                 <code>CONTEXT_VERSION</code> guards its shape.
               </li>
               <li>
-                <b>Values aren't made reactive:</b> no proxies, so <code>===</code> holds everywhere.
+                <b>Nested JSON a program holds is reactive</b> (epic <code>solid-2-final</code> P28): a plain object or
+                array a thing's prop holds reads through a proxy on trackers, the same proxy every read, so
+                <code>===</code> holds.
                 <ul>
+                  <li>Change one row in place, and only what read that row's field hears.</li>
                   <li>
-                    The catch: change a list or object a prop holds IN PLACE, and nobody hears. Set the prop to a new
-                    one instead; Spell's <code>List</code> copies on write.
+                    Never wrapped: Things and other class instances, frozen objects, a place's rows. Spell's
+                    <code>List</code> still copies on write.
+                  </li>
+                  <li>
+                    Any other reactive class (the editor's store, Spell UI's members) keeps its values as they are:
+                    change one in place, and nobody hears.
                   </li>
                 </ul>
               </li>

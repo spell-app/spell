@@ -321,7 +321,7 @@ for (const row of core.getRange(1, 7)) {
   this.stock.lastItem?.turnFaceUp()
   for (const column of core.getRange(row, 7)) {
     core.getItemAt(core.everyThing(Tableau), position(column))?.append(this.stock.lastItem)
-    await core.pauseFor(50, "msec")
+    yield core.pauseFor(50, "msec")
   }
 }
 ```

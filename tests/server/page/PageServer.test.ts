@@ -246,6 +246,35 @@ describe("PageServer.codeFor()", () => {
       expect(PageServer.foreignCodeFor(root)).toBeUndefined()
     }
   })
+
+  it("refuses a kit whose node_modules are another checkout's, saying to run yarn install there (epic-engine I502)", () => {
+    const other = kitWithCode(join(scratch, "other"), true)
+    symlinkSync("..", join(other, "node_modules/spell"))
+    const mixed = kitWithCode(join(scratch, "mixed"), false)
+    symlinkSync(join(other, "node_modules"), join(mixed, "node_modules"))
+    for (const code of [undefined, mixed, other]) {
+      expect(() => PageServer.refuseMixedCode(mixed, code)).toThrow(SRV.HttpError)
+      expect(() => PageServer.refuseMixedCode(mixed, code)).toThrow(`points to another copy, ${realpathSync(other)}`)
+    }
+    expect(() => PageServer.refuseMixedCode(mixed)).toThrow(`type  yarn install  in a terminal in ${mixed}`)
+  })
+
+  it("refuses to serve a kit with another checkout's code, though its own packages are its own", () => {
+    const own = kitWithCode(join(scratch, "own"), true)
+    symlinkSync("..", join(own, "node_modules/spell"))
+    const elsewhere = join(scratch, "elsewhere")
+    expect(() => PageServer.refuseMixedCode(own, elsewhere)).toThrow(`another copy, ${elsewhere}`)
+    expect(() => PageServer.refuseMixedCode(own, own)).not.toThrow()
+    expect(() => PageServer.refuseMixedCode(own)).not.toThrow()
+  })
+
+  it("lets a kit not installed yet, or a folder that isn't a kit, be served by any code", () => {
+    const fresh = kitWithCode(join(scratch, "fresh-mixed"), false)
+    const project = join(scratch, "project")
+    mkdirSync(join(project, "node_modules"), { recursive: true })
+    symlinkSync(scratch, join(project, "node_modules/spell"))
+    for (const root of [fresh, project]) expect(() => PageServer.refuseMixedCode(root, scratch)).not.toThrow()
+  })
 })
 
 describe("replaceById()", () => {

@@ -1090,7 +1090,20 @@ methods.addRule(CreateAnimation, {
         },
         {
           input: ["animation deal the cards", "\tpause for 10 seconds"],
-          js: ["export async function dealTheCards() {", '  await core.pauseFor(10, "seconds")', "}"]
+          js: [
+            "export function dealTheCards() {",
+            "  return core.steps(this, function* dealTheCards() {",
+            '    yield core.pauseFor(10, "seconds")',
+            "  })",
+            "}"
+          ],
+          ts: [
+            "export function dealTheCards() {",
+            "  return core.steps(this, function* dealTheCards() {",
+            '    yield* core.waitFor(core.pauseFor(10, "seconds"))',
+            "  })",
+            "}"
+          ]
         }
       ]
     }

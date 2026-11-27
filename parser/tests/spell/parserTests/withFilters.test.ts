@@ -38,7 +38,7 @@ const ACTION = (...lines: string[]) => [
 
 /** What removing each favourite the test passes from the place compiles to. */
 const REMOVES = (filter: string, test: string) =>
-  `core.inOneGo(async () => core.map(core.filter(await core.savedThings(Favourite, { filter: ${filter} }), (favourite) => ${test}), (favourite) => core.removeSaved(favourite)))`
+  `core.inOneGo(() => core.steps(this, function* () { return core.map(core.filter(yield core.savedThings(Favourite, { filter: ${filter} }), (favourite) => ${test}), (favourite) => core.removeSaved(favourite)) }))`
 
 describe("a read with `with`", () => {
   it("`every favourite with the same address` is `every favourite where its address is address`", () => {
@@ -72,7 +72,7 @@ describe("a read with `with`", () => {
     )
     expect(made.errors).toEqual([])
     expect(made.compiled).toContain(
-      'core.filter(await core.savedThings(Favourite, { filter: { address: address } }, "looks through"), (favourite) => favourite.address === address && core.startsWith(favourite.name, "P"))'
+      'core.filter(yield core.savedThings(Favourite, { filter: { address: address } }, "looks through"), (favourite) => favourite.address === address && core.startsWith(favourite.name, "P"))'
     )
   })
 
@@ -240,7 +240,7 @@ un pokemon es una cosa:
     const removed = compiled("/Test.es.spell", CASA, "\t\tquitar los favoritos guardados con la misma dirección")
     expect(removed.errors).toEqual([])
     expect(removed.compiled).toContain(
-      "core.inOneGo(async () => core.map(core.filter(await core.savedThings(Favorito, { filter: { dirección: dirección } }), (favorito) => favorito.dirección === dirección), (favorito) => core.removeSaved(favorito)))"
+      "core.inOneGo(() => core.steps(this, function* () { return core.map(core.filter(yield core.savedThings(Favorito, { filter: { dirección: dirección } }), (favorito) => favorito.dirección === dirección), (favorito) => core.removeSaved(favorito)) }))"
     )
   })
 })

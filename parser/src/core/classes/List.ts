@@ -12,6 +12,8 @@ import {
   peekState,
   untrackReads,
   isLastToConstruct,
+  nestedIsReactiveIn,
+  rawOf,
   refusesPropWrite,
   refusesStateWrite,
   runsCreate,
@@ -156,7 +158,9 @@ export class List<T = unknown> extends Observable<Record<string, unknown>, { ite
    * Set reactive `property` to `value` -- see `Thing.setProp()`, which this mirrors.
    * - `check`:  how compiled spell said it before the class schema, still honoured.
    */
-  protected setProp<T>(property: string, value: T, check?: PropCheck) {
+  protected setProp<T>(property: string, _value: T, check?: PropCheck) {
+    // nested JSON read through its proxy is written back as what's behind it (`Nested.ts`):  the record holds it raw
+    const value = rawOf(_value)
     if (check) core.checkProp(property, value, check)
     // a drawing's second change to it is skipped BEFORE anyone hears of it (`Thing.setProp()`)
     if (peekProp(this, property) !== value && refusesPropWrite(this, property)) return value
@@ -777,6 +781,9 @@ export class List<T = unknown> extends Observable<Record<string, unknown>, { ite
     return [...this.items][Symbol.iterator]()
   }
 }
+
+// a list's own props' JSON is reactive, as a thing's (`Thing.ts`);  its items are its own, copied on write
+nestedIsReactiveIn(List)
 
 /** `List`'s members declared beside it, for TypeScript:  see each one. */
 export interface List<T = unknown> {

@@ -998,6 +998,27 @@ card.turnOver()
     await waitFor(() => discards().children.length === 2)
   })
 
+  test("`Solitaire` deals card by card:  its pauses let the screen catch up, so the frames climb through the deal (epic `solid-2-final` J100)", async () => {
+    const host = await mount(await solitaireSource())
+    const dealt = () =>
+      [...host.querySelectorAll("test-project-column")].reduce((count, column) => count + column.children.length, 0)
+    // what each frame showed, while it deals
+    const frames = new Set<number>()
+    let watching = true
+    const watch = () => {
+      frames.add(dealt())
+      if (watching) requestAnimationFrame(watch)
+    }
+    requestAnimationFrame(watch)
+    await waitFor(() => dealtAndPlayed(host), 10_000)
+    watching = false
+    // each pause inside the deal shows what it dealt so far:  many frames between the empty board and the dealt one,
+    // not 0, 1, then 28 at once as when the whole deal was held (P27)
+    const between = [...frames].filter((count) => count > 1 && count < 28)
+    expect(between.length).toBeGreaterThan(10)
+    expect(frames.has(28)).toBe(true)
+  })
+
   test("an edit with its app on the page runs nothing again:  its tests, its app's start, a print (epic `editor`)", async () => {
     let controls: SpellAppControls | undefined
     const { host, setSource } = await mountSettable(source(TESTED_COUNTER), (it) => (controls = it))
@@ -1298,6 +1319,61 @@ describe("<VSCodeRunner>", () => {
     tellRunner({ type: "native", module: SHOUT_MODULE, error: "Couldn't load shout.ts" })
     const error = await waitFor(() => host.querySelector(".VSCodeRunnerToolbar .error"))
     expect(error.textContent).toContain("Couldn't load shout.ts")
+  })
+})
+
+describe("<VSCodeRunner>, a site's theme (editor I378)", () => {
+  /** A site of one page wearing theme `name`, as spell compiles `shop is a site with theme "<name>"`. */
+  const themedSite = (name: string) => `
+import { core, Page, Site, h } from "@spell/core"
+export class HomePage extends Page {
+  draw() { return h("p", { class: "welcome" }, "Welcome") }
+}
+export class Shop extends Site {
+  get theme() { return "${name}" }
+  static pages = [{ name: "home page", page: "HomePage", address: "/", title: "Home" }]
+}
+export const shop = new Shop()
+if (!core.isCarryingOver) shop.start()
+`
+
+  /** The project's own theme file, `shop.theme.json5`:  Matrix, with a token of its own. */
+  const SHOP_THEME = `{ "extends": "matrix", "own": { "shop-rail": "#0a6f8f" } }`
+
+  /** The inline style of the site's frame in `host`, once it wears a theme. */
+  const frameStyle = (host: HTMLElement) =>
+    waitFor(() => host.querySelector<HTMLElement>(".spell-site-frame")?.getAttribute("style"), 10_000)
+
+  test("one of Spell UI's, `with theme \"mockup\"`:  the site's frame wears Mockup's tokens", async () => {
+    const { host, posted } = await mountVSCode()
+    await waitFor(() => posted.some(({ type }) => type === "ready"))
+    tellRunner({ type: "run", compiled: themedSite("mockup") })
+    // the project has no `mockup.theme.json5`:  Spell UI's Mockup
+    const asked = await waitFor(() => posted.find((message) => message.type === "loadThemeFile"))
+    expect(asked).toEqual({ type: "loadThemeFile", fileName: "mockup.theme.json5" })
+    tellRunner({ type: "themeFile", fileName: "mockup.theme.json5" })
+    const style = await frameStyle(host)
+    expect(style).toContain("--ui-")
+    expect(host.querySelector(".spell-site-frame")!.getAttribute("data-theme")).toBe("mockup")
+    expect(host.querySelector(".VSCodeRunnerToolbar .error")).toBeNull()
+  })
+
+  test("the project's own, `shop.theme.json5` beside its Spell:  read through the extension", async () => {
+    const { host, posted } = await mountVSCode()
+    await waitFor(() => posted.some(({ type }) => type === "ready"))
+    tellRunner({ type: "run", compiled: themedSite("shop") })
+    await waitFor(() => posted.some((message) => message.type === "loadThemeFile"))
+    tellRunner({ type: "themeFile", fileName: "shop.theme.json5", text: SHOP_THEME })
+    // what it extends, Matrix, is looked for in the project first:  it has none, so Spell UI's
+    const extended = await waitFor(() =>
+      posted.find((message) => message.type === "loadThemeFile" && message.fileName !== "shop.theme.json5")
+    )
+    expect(extended).toEqual({ type: "loadThemeFile", fileName: "matrix.theme.json5" })
+    tellRunner({ type: "themeFile", fileName: "matrix.theme.json5" })
+    const style = await frameStyle(host)
+    // its own token, and Matrix's, which it extends
+    expect(style).toContain("--shop-rail: #0a6f8f")
+    expect(style).toContain("--matrix-page")
   })
 })
 

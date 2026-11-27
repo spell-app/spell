@@ -30,7 +30,7 @@ export class Recipe extends View {
   }
 
   static savedIn = {
-    place: "family_cookbook",
+    place: "@spell/test/recipe-box#family_cookbook",
     collection: "recipes",
     times: ["created", "modified"]
   }
@@ -48,7 +48,7 @@ export class Recipe extends View {
 
 /** The line a different back-end changes:  tests/spell/recipeBox.test.ts changes only this, for each one it runs */
 export class FamilyCookbook extends Place {}
-export const familyCookbook = core.place(new FamilyCookbook(), { name: "family_cookbook", kind: "in memory database" })
+export const familyCookbook = core.place(new FamilyCookbook(), { name: "@spell/test/recipe-box#family_cookbook", kind: "in memory database" })
 
 core.describeAction(Recipe, "remove", { title: "Remove It", undoneAs: "Remove Recipe" })
 
@@ -65,7 +65,7 @@ export class RecipeBox extends App {
   get draft() { return this.getProp("draft") }
   set draft(value) { this.setProp("draft", value) }
 
-  static { this.declareProp("matches", { declaredAt: { path: "/RecipeBox.spell", start: 662, end: 763 }, readsFrom: ["family_cookbook"] }) }
+  static { this.declareProp("matches", { declaredAt: { path: "/RecipeBox.spell", start: 662, end: 763 }, readsFrom: ["@spell/test/recipe-box#family_cookbook"] }) }
   get matches() { return core.waitedValue(this, "matches", async () => {
     return core.sortedBy(core.filter(await core.savedThings(Recipe, {}, "looks through"), (recipe) => core.includes(recipe.title, this.search)), (item) => item.title)
   }, () => [this.search]) }

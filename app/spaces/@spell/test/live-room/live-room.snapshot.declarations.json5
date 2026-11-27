@@ -41,6 +41,7 @@
       "superType": "Place",
       "place": {
         "name": "family_cookbook",
+        "project": "@spell/test/live-room",
         "kind": "room"
       },
       "defined": "/LiveRoom.spell:94-143"

@@ -33,9 +33,9 @@ export class UIRadio extends CheckControl<typeof radioVocabulary> implements Rad
    * The group it's in, if named and connected;  tracked.
    * - Starts as the group found at construction (joined in the constructor), so the first render is final.
    * - Then written ONLY by `joinGroup()`, together with the membership, so readers never see one without the other.
-   * - `ownedWrite`:  `joinGroup()` runs from the lifecycle methods, possibly inside a Solid render.
+   * - `joinGroup()` runs from the lifecycle methods, possibly inside a Solid render:  fine for a member.
    */
-  @E.state({ ownedWrite: true }) accessor group: RadioGroup | undefined = this.findGroup()
+  @E.state accessor group: RadioGroup | undefined = this.findGroup()
 
   constructor(...args: ConstructorParameters<typeof CheckControl>) {
     super(...args)

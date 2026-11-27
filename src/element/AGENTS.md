@@ -47,7 +47,9 @@ then [ui's AGENTS.md](../../ui/AGENTS.md), "Solid authoring":  how an element is
     - `@state`, `@controlled`, `@derived`
     - `@cssState`, `@aria`
     - `@onChange`, `@whileConnected`, `@watches`, `@on`, `@untracked`
-  - [Cell](Cell.ts), [SlotContent](SlotContent.ts)
+    - each member is a tracker of `spell/util/reactive`, the engine Spell's programs run on too (epic `solid-2-final`
+      P26);  `flushTrackers()`, re-exported, settles them
+  - [SlotContent](SlotContent.ts)
   - [Disclosure](Disclosure.ts):  one open / closed state for anything that shows and hides a box (a fold, a section,
     a popover, an overlay):  a guarded request with `ui-opening` / `ui-closing`, then `ui-opened` / `ui-closed`,
     `aria-expanded`, find-in-page opening it (epic `coherence` P8)
@@ -82,7 +84,7 @@ then [ui's AGENTS.md](../../ui/AGENTS.md), "Solid authoring":  how an element is
       - a long `<ui-table>`'s data rows (Spell UI's `UITable`:  its own windowing until epic `solid-2-final` P17)
     - the parser's core's until an epic moved it here, so Spell UI could use it too
     - Spell's own parts are handed in:
-      - its `Cell`, to say the count changed (`changes`)
+      - its `Tracker`, to say the count changed (`changes`)
       - `scroll to the top` (`isGoingToTheTop`)
   - [SkeletonText](SkeletonText.ts):  a vocabulary's skeleton, written as one line of text, parsed in node
     - NOT in the barrel:  reached by path, `spell/element/SkeletonText`
@@ -183,6 +185,9 @@ As WWOD §4, plus:
   - `spell/util/class`, `decorators`, `dom`, `string`, `util.types`
   - and, loaded only when first used, `spell/util/Dragging` and `spell/util/persist/PrefStore`:
     `MoveAndResize`'s drag and what it remembers (epic `mockup` P14)
+  - and the trackers, file by file (epic `solid-2-final` P26):  `spell/util/reactive/trackers`, `Tracker`, `Derived`
+    - generic, like the rest:  no lodash, no Solid of its own, nothing spell-specific
+    - so each reactive member is a tracker, the same engine as a Spell program's values
   - NEVER Spell UI, or any other package:  every set's elements are written on it, Spell UI's included.
   - The barrel re-exports those util files,
     so a component file reads them through `E` too (`@E.proto`).

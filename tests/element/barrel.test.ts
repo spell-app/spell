@@ -37,14 +37,14 @@ describe("spell/element", () => {
     expect(ran).toEqual(["now"])
   })
 
-  it("imports nothing but util's generic files, Solid, and itself", () => {
+  it("imports nothing but util's generic files (the trackers' among them), Solid, and itself", () => {
     const sources = import.meta.glob<string>("../../src/element/**/*.{ts,tsx}", {
       eager: true,
       query: "?raw",
       import: "default"
     })
     const allowed =
-      /^(\.\/|\.$|spell\/element$|spell\/util\/(class|decorators|dom|string|timing|util\.types|Dragging|platform|persist\/PrefStore)$|solid-js$|@solidjs\/web$)/
+      /^(\.\/|\.$|spell\/element$|spell\/util\/(class|decorators|dom|string|timing|util\.types|Dragging|platform|persist\/PrefStore|reactive\/(trackers|Tracker|Derived))$|solid-js$|@solidjs\/web$)/
     const strays = Object.entries(sources).flatMap(([file, text]) =>
       [...text.matchAll(/^\s*(?:import|export)\b[^"']*?from\s+["']([^"']+)["']/gm)]
         .map((match) => match[1]!)

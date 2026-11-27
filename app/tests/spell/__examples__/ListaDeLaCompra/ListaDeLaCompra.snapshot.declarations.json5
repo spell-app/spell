@@ -95,6 +95,7 @@
       "superType": "Place",
       "place": {
         "name": "planilla",
+        "project": "@spell/examples/ListaDeLaCompra",
         "kind": "sheet",
         "at": "/api/places/spaces/@spell/examples/ListaDeLaCompra/__data/shopping.csv"
       },
@@ -240,8 +241,8 @@
     204,
     210,
     216,
-    265,
-    272,
-    277
+    267,
+    274,
+    281
   ]
 }

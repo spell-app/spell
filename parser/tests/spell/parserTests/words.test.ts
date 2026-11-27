@@ -173,7 +173,7 @@ describe("what compiles", () => {
   it("I46:  `remove recipes in every recipe where ...` removes each from the place, in one go;  read only, it won't compile", () => {
     const go = ["recipe box is an app:", "\t- to go:"]
     const removes =
-      'core.inOneGo(async () => core.map(core.filter(await core.savedThings(Recipe, { filter: { title: "x" } }), (recipe) => recipe.title === "x"), (recipe) => core.removeSaved(recipe)))'
+      'core.inOneGo(() => core.steps(this, function* () { return core.map(core.filter(yield core.savedThings(Recipe, { filter: { title: "x" } }), (recipe) => recipe.title === "x"), (recipe) => core.removeSaved(recipe)) }))'
     for (const line of [
       'remove recipes in every recipe where its title is "x"',
       'remove recipes from the recipes where its title is "x"',
@@ -459,7 +459,7 @@ una receta es una vista:
     const { errors, compiled: code } = inSpanish(CASA, ...action)
     expect(errors).toEqual([])
     expect(code).toContain(
-      'core.inOneGo(async () => core.map(core.filter(await core.savedThings(Receta, { filter: { título: "x" } }), (receta) => receta.título === "x"), (receta) => core.removeSaved(receta)))'
+      'core.inOneGo(() => core.steps(this, function* () { return core.map(core.filter(yield core.savedThings(Receta, { filter: { título: "x" } }), (receta) => receta.título === "x"), (receta) => core.removeSaved(receta)) }))'
     )
     const hoja = CASA.replace("una base de datos en memoria", 'una hoja en "recetas.csv"')
     expect(inSpanish(hoja, ...action).errors.length).toBeGreaterThan(0)

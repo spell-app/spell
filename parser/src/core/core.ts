@@ -8,7 +8,16 @@
  */
 import { isArrayLike as _isArrayLike, isEqual } from "lodash-es"
 
-import { brokenRule, flushTrackers, onThingMade, peekProp, ruleWarning, withoutCreate } from "spell/util"
+import {
+  brokenRule,
+  flushTrackers,
+  onNestedWrite,
+  onThingMade,
+  peekProp,
+  ruleWarning,
+  withoutCreate,
+  type NestedWrite
+} from "spell/util"
 // Import directly, never through the barrel:
 // `spell/parser/core/model` loads this file, and must not load drawing (Solid)
 import { assert } from "./assert"
@@ -145,6 +154,31 @@ export function noteSetting(target: object, property: string, value: unknown): v
   }
   if (madeThings.has(target) && !core.isCarryingOver) changeListener?.(target, property, was, value)
 }
+
+/**
+ * SIDE EFFECT:  nested JSON a made thing holds has just changed IN PLACE, through its proxy (`spell/util`'s
+ * `Nested.ts`, epic `solid-2-final` P28):  `the task's tags` pushed to, `rows[3].done` set.
+ * - Each hears of it as it would a write of the prop holding it:
+ *   - an undoable action running:  its undo step keeps the key's value before (`noteKept()`), put back through the proxy
+ *   - a canceling action:  the same, to put back
+ *   - a program running elsewhere (`core.remote`):  the prop, set whole
+ *   - a place, for a thing kept in one:  the prop's field, written whole
+ *   - the thing's `when <property> changes` handler:  the prop changed, the same object before and after
+ * - Not what's being read in (`whileReading()`), and not a `while` handler's put-back:  it puts back props, set whole.
+ * - `onNestedWrite()` hands it every write, as `spell/util` makes them.
+ */
+function noteNestedSetting({ target, property, holder, key, was, value, put }: NestedWrite): void {
+  if (!madeThings.has(target)) return
+  const root = peekProp(target, property)
+  if (!isReadingIn) {
+    core.RUNTIME?.history.noteKept(holder, key, was, value, put)
+    for (const changes of changesBeingMade) changes.noteKept(holder, key, was, put)
+    ;(core as Partial<Pick<Core, "remote">>).remote?.set(target, property, root)
+    placeWrites?.setting(target, property, root, root)
+  }
+  if (!core.isCarryingOver) changeListener?.(target, property, root, root)
+}
+onNestedWrite(noteNestedSetting)
 
 /**
  * Hear every write to a property or a list:  what sends a saved thing's changes to its place (`places.ts`).

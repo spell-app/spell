@@ -1,4 +1,9 @@
-import { CLOUD_KIND, SPACE_FOLDER_CHECKS_AT_MOST_EVERY, isPlaceServerAddress } from "spell/places/places.types"
+import {
+  CLOUD_KIND,
+  SPACE_FOLDER_CHECKS_AT_MOST_EVERY,
+  isPlaceServerAddress,
+  placeIdFor
+} from "spell/places/places.types"
 import { P } from "spell/parser/parser"
 import { SP } from "spell/parser/spell"
 
@@ -138,7 +143,16 @@ export function pickedPlaceNameOf(scope: P.Scope, expression: P.Match | undefine
         ? scope.getType(`${expression.datatype}`)
         : undefined
   if (!type?.placeName) return undefined
-  return (type.declaredBy?.data as { picked?: boolean } | undefined)?.picked ? type.placeName : undefined
+  return (type.declaredBy?.data as { picked?: boolean } | undefined)?.picked ? placeIdOf(type) : undefined
+}
+
+/**
+ * The id the running program knows place `type` by:  its project and its name, `@test/store-b#store`
+ * (epic `language` J310);  its name alone for a place in a project with no address.
+ * - What every line naming the place compiles to:  `core.place()`, a saved type's `savedIn`, `core.callPlace()`.
+ */
+export function placeIdOf(type: P.TypeScope): string {
+  return placeIdFor(type.placeProject, type.placeName ?? "")
 }
 
 /** `isReadOnlyPlace()` of the place `type` is:  a place another project declared says so itself. */

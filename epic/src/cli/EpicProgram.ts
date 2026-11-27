@@ -1436,7 +1436,8 @@ word after the target, never with fields:
                                                           (light orange from your words) until Approve closes it;
                                                           an issue Claude found that you hadn't got to:  grey by
                                                           itself, "FIXED - <title>";  a Do this's done means this
-                                                          too, and done on an issue Claude found
+                                                          too, and done on an issue Claude found;  on a todo it
+                                                          means done:  closed, light orange from your words
   noted "<what>"                                          a STEP done, the item not finished:  your choice
                                                           recorded, an answer or details written:  a Noted card
   A card's text:  a short lead sentence, then short paragraphs or bullets, one idea each:

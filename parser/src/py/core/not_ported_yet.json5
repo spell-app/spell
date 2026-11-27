@@ -68,6 +68,10 @@
       "names": ["isAble"]
     },
     {
+      "why": "An action that waits run as steps, its writes reaching the screen together (epic solid-2-final P27):  Python's page draws from mirrored state, its actions stay async",
+      "names": ["steps", "waitFor"]
+    },
+    {
       "why": "Pauses and events (P11):  Python's runtime hasn't needed these",
       "names": [
         "forEachSequential",

@@ -5177,7 +5177,7 @@
           "ruleNames": ["list_sorted_here"],
           "internal": false,
           "file": "src/spell/rules/lists/ListSortedHere.ts",
-          "line": 22,
+          "line": 27,
           "purpose": "A read of a place sorted on the Spell server, when its server can't sort it that way.",
           "syntaxes": [
             {
@@ -5191,7 +5191,7 @@
           "ruleNames": ["count_roughly"],
           "internal": false,
           "file": "src/spell/rules/lists/CountRoughly.ts",
-          "line": 21,
+          "line": 26,
           "purpose": "An ending on `the number of`, saying the place's estimate will do.",
           "syntaxes": [
             {
@@ -9157,10 +9157,10 @@
               "example": "a job is a thing\nwork is a web server at \"https://jobs.test\":\n\t- to complete a job is at \"/jobs/{id}/complete\"\na job:\n\t- it lives in work\nto finish\n\tcomplete job 7151",
               "outputs": {
                 "js": {
-                  "code": "export class Job extends Thing {\n  async complete() {\n    return await core.callPlace(\"work\", \"complete\", this)\n  }\n\n  static savedIn = {\n    place: \"work\",\n    collection: \"jobs\",\n    times: [\"created\", \"modified\"]\n  }\n\n  static { this.declareProp(\"created\", { type: \"date\" }) }\n  get created() { return this.getProp(\"created\") }\n  set created(value) { this.setProp(\"created\", value) }\n\n  static { this.declareProp(\"modified\", { type: \"date\" }) }\n  get modified() { return this.getProp(\"modified\") }\n  set modified(value) { this.setProp(\"modified\", value) }\n}\ncore.describeAction(Job, \"complete\", { title: \"Complete Job\", callsServer: true, cantBeUndone: \"keeps history\" })\nexport class Work extends Place {}\nexport const work = core.place(new Work(), {\n  name: \"work\",\n  kind: \"web server\",\n  at: \"https://jobs.test\",\n  operations: { complete: \"/jobs/{id}/complete\" }\n})\nexport async function finish() {\n  return core.asAction({ undoneAs: \"Finish\" }, async () => await (await core.savedThingOrMissing(Job, 7151)).complete())\n}"
+                  "code": "export class Job extends Thing {\n  complete() {\n    return core.steps(this, function* complete() {\n      return yield core.callPlace(\"work\", \"complete\", this)\n    })\n  }\n\n  static savedIn = {\n    place: \"work\",\n    collection: \"jobs\",\n    times: [\"created\", \"modified\"]\n  }\n\n  static { this.declareProp(\"created\", { type: \"date\" }) }\n  get created() { return this.getProp(\"created\") }\n  set created(value) { this.setProp(\"created\", value) }\n\n  static { this.declareProp(\"modified\", { type: \"date\" }) }\n  get modified() { return this.getProp(\"modified\") }\n  set modified(value) { this.setProp(\"modified\", value) }\n}\ncore.describeAction(Job, \"complete\", { title: \"Complete Job\", callsServer: true, cantBeUndone: \"keeps history\" })\nexport class Work extends Place {}\nexport const work = core.place(new Work(), {\n  name: \"work\",\n  kind: \"web server\",\n  at: \"https://jobs.test\",\n  operations: { complete: \"/jobs/{id}/complete\" }\n})\nexport function finish() {\n  return core.asAction({ undoneAs: \"Finish\" }, function* () {\n    return yield (yield core.savedThingOrMissing(Job, 7151)).complete()\n  })\n}"
                 },
                 "ts": {
-                  "code": "export class Job extends Thing {\n  async complete() {\n    return await core.callPlace(\"work\", \"complete\", this)\n  }\n\n  static savedIn = {\n    place: \"work\",\n    collection: \"jobs\",\n    times: [\"created\", \"modified\"]\n  }\n\n  @prop({ type: \"date\" })\n  accessor created!: any\n\n  @prop({ type: \"date\" })\n  accessor modified!: any\n}\ncore.describeAction(Job, \"complete\", { title: \"Complete Job\", callsServer: true, cantBeUndone: \"keeps history\" })\nexport class Work extends Place {}\nexport const work = core.place(new Work(), {\n  name: \"work\",\n  kind: \"web server\",\n  at: \"https://jobs.test\",\n  operations: { complete: \"/jobs/{id}/complete\" }\n})\nexport async function finish() {\n  return core.asAction({ undoneAs: \"Finish\" }, async () => await (await core.savedThingOrMissing(Job, 7151)).complete())\n}"
+                  "code": "export class Job extends Thing {\n  complete() {\n    return core.steps(this, function* complete() {\n      return yield* core.waitFor(core.callPlace(\"work\", \"complete\", this))\n    })\n  }\n\n  static savedIn = {\n    place: \"work\",\n    collection: \"jobs\",\n    times: [\"created\", \"modified\"]\n  }\n\n  @prop({ type: \"date\" })\n  accessor created!: any\n\n  @prop({ type: \"date\" })\n  accessor modified!: any\n}\ncore.describeAction(Job, \"complete\", { title: \"Complete Job\", callsServer: true, cantBeUndone: \"keeps history\" })\nexport class Work extends Place {}\nexport const work = core.place(new Work(), {\n  name: \"work\",\n  kind: \"web server\",\n  at: \"https://jobs.test\",\n  operations: { complete: \"/jobs/{id}/complete\" }\n})\nexport function finish() {\n  return core.asAction({ undoneAs: \"Finish\" }, function* () {\n    return yield* core.waitFor((yield* core.waitFor(core.savedThingOrMissing(Job, 7151))).complete())\n  })\n}"
                 },
                 "py": {
                   "code": "class Job(Thing):\n    async def complete(self) -> Any:\n        return await core.call_place(\"work\", \"complete\", self)\n\n    saved_in = {\"place\": \"work\", \"collection\": \"jobs\", \"times\": [\"created\", \"modified\"]}\n\n    created = prop(type=\"date\")\n\n    modified = prop(type=\"date\")\n\ncore.describe_action(Job, \"complete\", {\"title\": \"Complete Job\", \"calls_server\": True, \"cant_be_undone\": \"keeps history\"})\n\nclass Work(Place):\n    pass\n\nwork = core.place(\n    Work(),\n    {\n        \"name\": \"work\",\n        \"kind\": \"web server\",\n        \"at\": \"https://jobs.test\",\n        \"operations\": {\"complete\": \"/jobs/{id}/complete\"},\n    },\n)\n\n@core.as_action({\"undone_as\": \"Finish\"})\nasync def finish() -> Any:\n    return await (await core.saved_thing_or_missing(Job, 7151)).complete()"
@@ -9422,7 +9422,7 @@
           "ruleNames": ["create_place"],
           "internal": false,
           "file": "src/spell/rules/places/CreatePlace.ts",
-          "line": 103,
+          "line": 104,
           "purpose": "A program's data lives here (epic `data` P11, Q2).",
           "syntaxes": [
             {
@@ -10484,10 +10484,10 @@
               "example": "family cookbook is a json file you pick\nto keep it\n\tsave family cookbook",
               "outputs": {
                 "js": {
-                  "code": "export class FamilyCookbook extends Place {}\nexport const familyCookbook = core.place(new FamilyCookbook(), {\n  name: \"family_cookbook\",\n  kind: \"file\",\n  picked: true\n})\nexport async function keepIt() {\n  return core.asAction({ undoneAs: \"Keep It\" }, async () => {\n    await core.savePickedFile(\"family_cookbook\")\n  })\n}"
+                  "code": "export class FamilyCookbook extends Place {}\nexport const familyCookbook = core.place(new FamilyCookbook(), {\n  name: \"family_cookbook\",\n  kind: \"file\",\n  picked: true\n})\nexport function keepIt() {\n  return core.asAction({ undoneAs: \"Keep It\" }, function* () {\n    yield core.savePickedFile(\"family_cookbook\")\n  })\n}"
                 },
                 "ts": {
-                  "code": "export class FamilyCookbook extends Place {}\nexport const familyCookbook = core.place(new FamilyCookbook(), {\n  name: \"family_cookbook\",\n  kind: \"file\",\n  picked: true\n})\nexport async function keepIt() {\n  return core.asAction({ undoneAs: \"Keep It\" }, async () => {\n    await core.savePickedFile(\"family_cookbook\")\n  })\n}"
+                  "code": "export class FamilyCookbook extends Place {}\nexport const familyCookbook = core.place(new FamilyCookbook(), {\n  name: \"family_cookbook\",\n  kind: \"file\",\n  picked: true\n})\nexport function keepIt() {\n  return core.asAction({ undoneAs: \"Keep It\" }, function* () {\n    yield* core.waitFor(core.savePickedFile(\"family_cookbook\"))\n  })\n}"
                 },
                 "py": {
                   "code": "class FamilyCookbook(Place):\n    pass\n\nfamily_cookbook = core.place(\n    FamilyCookbook(),\n    {\"name\": \"family_cookbook\", \"kind\": \"file\", \"picked\": True},\n)\n\n@core.as_action({\"undone_as\": \"Keep It\"})\nasync def keep_it() -> None:\n    core.save_picked_file(\"family_cookbook\")"
@@ -10513,10 +10513,10 @@
               "example": "family cookbook is a json file you pick\nto open\n\tpick a file for family cookbook",
               "outputs": {
                 "js": {
-                  "code": "export class FamilyCookbook extends Place {}\nexport const familyCookbook = core.place(new FamilyCookbook(), {\n  name: \"family_cookbook\",\n  kind: \"file\",\n  picked: true\n})\nexport async function open() {\n  return core.asAction({ undoneAs: \"Open\" }, async () => {\n    await core.pickFileFor(\"family_cookbook\")\n  })\n}"
+                  "code": "export class FamilyCookbook extends Place {}\nexport const familyCookbook = core.place(new FamilyCookbook(), {\n  name: \"family_cookbook\",\n  kind: \"file\",\n  picked: true\n})\nexport function open() {\n  return core.asAction({ undoneAs: \"Open\" }, function* () {\n    yield core.pickFileFor(\"family_cookbook\")\n  })\n}"
                 },
                 "ts": {
-                  "code": "export class FamilyCookbook extends Place {}\nexport const familyCookbook = core.place(new FamilyCookbook(), {\n  name: \"family_cookbook\",\n  kind: \"file\",\n  picked: true\n})\nexport async function open() {\n  return core.asAction({ undoneAs: \"Open\" }, async () => {\n    await core.pickFileFor(\"family_cookbook\")\n  })\n}"
+                  "code": "export class FamilyCookbook extends Place {}\nexport const familyCookbook = core.place(new FamilyCookbook(), {\n  name: \"family_cookbook\",\n  kind: \"file\",\n  picked: true\n})\nexport function open() {\n  return core.asAction({ undoneAs: \"Open\" }, function* () {\n    yield* core.waitFor(core.pickFileFor(\"family_cookbook\"))\n  })\n}"
                 },
                 "py": {
                   "code": "class FamilyCookbook(Place):\n    pass\n\nfamily_cookbook = core.place(\n    FamilyCookbook(),\n    {\"name\": \"family_cookbook\", \"kind\": \"file\", \"picked\": True},\n)\n\n@core.as_action({\"undone_as\": \"Open\"})\nasync def open() -> None:\n    core.pick_file_for(\"family_cookbook\")"
@@ -10539,10 +10539,10 @@
               "example": "a job is a thing\nwork is a web server at \"https://jobs.test\":\n\t- to complete a job is at \"/jobs/{id}/complete\"\na job:\n\t- it lives in work\nto complete a job\n\tprint \"about to\"\n\tcall work\n\tprint \"done\"",
               "outputs": {
                 "js": {
-                  "code": "export class Job extends Thing {\n  async complete() {\n    return await core.callPlace(\"work\", \"complete\", this)\n  }\n\n  async aroundComplete(serverCall) {\n    core.console.log(\"about to\")\n    await serverCall()\n    core.console.log(\"done\")\n  }\n\n  static savedIn = {\n    place: \"work\",\n    collection: \"jobs\",\n    times: [\"created\", \"modified\"]\n  }\n\n  static { this.declareProp(\"created\", { type: \"date\" }) }\n  get created() { return this.getProp(\"created\") }\n  set created(value) { this.setProp(\"created\", value) }\n\n  static { this.declareProp(\"modified\", { type: \"date\" }) }\n  get modified() { return this.getProp(\"modified\") }\n  set modified(value) { this.setProp(\"modified\", value) }\n}\ncore.describeAction(Job, \"complete\", { title: \"Complete Job\", callsServer: true, cantBeUndone: \"keeps history\" })\ncore.addActionHook(Job, \"complete\", { moment: \"around\", hook: \"aroundComplete\", level: \"app\" })\nexport class Work extends Place {}\nexport const work = core.place(new Work(), {\n  name: \"work\",\n  kind: \"web server\",\n  at: \"https://jobs.test\",\n  operations: { complete: \"/jobs/{id}/complete\" }\n})"
+                  "code": "export class Job extends Thing {\n  complete() {\n    return core.steps(this, function* complete() {\n      return yield core.callPlace(\"work\", \"complete\", this)\n    })\n  }\n\n  aroundComplete(serverCall) {\n    return core.steps(this, function* aroundComplete() {\n      core.console.log(\"about to\")\n      yield serverCall()\n      core.console.log(\"done\")\n    })\n  }\n\n  static savedIn = {\n    place: \"work\",\n    collection: \"jobs\",\n    times: [\"created\", \"modified\"]\n  }\n\n  static { this.declareProp(\"created\", { type: \"date\" }) }\n  get created() { return this.getProp(\"created\") }\n  set created(value) { this.setProp(\"created\", value) }\n\n  static { this.declareProp(\"modified\", { type: \"date\" }) }\n  get modified() { return this.getProp(\"modified\") }\n  set modified(value) { this.setProp(\"modified\", value) }\n}\ncore.describeAction(Job, \"complete\", { title: \"Complete Job\", callsServer: true, cantBeUndone: \"keeps history\" })\ncore.addActionHook(Job, \"complete\", { moment: \"around\", hook: \"aroundComplete\", level: \"app\" })\nexport class Work extends Place {}\nexport const work = core.place(new Work(), {\n  name: \"work\",\n  kind: \"web server\",\n  at: \"https://jobs.test\",\n  operations: { complete: \"/jobs/{id}/complete\" }\n})"
                 },
                 "ts": {
-                  "code": "export class Job extends Thing {\n  async complete() {\n    return await core.callPlace(\"work\", \"complete\", this)\n  }\n\n  async aroundComplete(serverCall: any ) {\n    core.console.log(\"about to\")\n    await serverCall()\n    core.console.log(\"done\")\n  }\n\n  static savedIn = {\n    place: \"work\",\n    collection: \"jobs\",\n    times: [\"created\", \"modified\"]\n  }\n\n  @prop({ type: \"date\" })\n  accessor created!: any\n\n  @prop({ type: \"date\" })\n  accessor modified!: any\n}\ncore.describeAction(Job, \"complete\", { title: \"Complete Job\", callsServer: true, cantBeUndone: \"keeps history\" })\ncore.addActionHook(Job, \"complete\", { moment: \"around\", hook: \"aroundComplete\", level: \"app\" })\nexport class Work extends Place {}\nexport const work = core.place(new Work(), {\n  name: \"work\",\n  kind: \"web server\",\n  at: \"https://jobs.test\",\n  operations: { complete: \"/jobs/{id}/complete\" }\n})"
+                  "code": "export class Job extends Thing {\n  complete() {\n    return core.steps(this, function* complete() {\n      return yield* core.waitFor(core.callPlace(\"work\", \"complete\", this))\n    })\n  }\n\n  aroundComplete(serverCall: any ): PromiseLike<void> {\n    return core.steps(this, function* aroundComplete() {\n      core.console.log(\"about to\")\n      yield* core.waitFor(serverCall())\n      core.console.log(\"done\")\n    })\n  }\n\n  static savedIn = {\n    place: \"work\",\n    collection: \"jobs\",\n    times: [\"created\", \"modified\"]\n  }\n\n  @prop({ type: \"date\" })\n  accessor created!: any\n\n  @prop({ type: \"date\" })\n  accessor modified!: any\n}\ncore.describeAction(Job, \"complete\", { title: \"Complete Job\", callsServer: true, cantBeUndone: \"keeps history\" })\ncore.addActionHook(Job, \"complete\", { moment: \"around\", hook: \"aroundComplete\", level: \"app\" })\nexport class Work extends Place {}\nexport const work = core.place(new Work(), {\n  name: \"work\",\n  kind: \"web server\",\n  at: \"https://jobs.test\",\n  operations: { complete: \"/jobs/{id}/complete\" }\n})"
                 },
                 "py": {
                   "code": "class Job(Thing):\n    async def complete(self) -> Any:\n        return await core.call_place(\"work\", \"complete\", self)\n\n    async def around_complete(self, server_call: Any) -> None:\n        print(\"about to\")\n        server_call()\n        print(\"done\")\n\n    saved_in = {\"place\": \"work\", \"collection\": \"jobs\", \"times\": [\"created\", \"modified\"]}\n\n    created = prop(type=\"date\")\n\n    modified = prop(type=\"date\")\n\ncore.describe_action(Job, \"complete\", {\"title\": \"Complete Job\", \"calls_server\": True, \"cant_be_undone\": \"keeps history\"})\ncore.add_action_hook(Job, \"complete\", {\"moment\": \"around\", \"hook\": \"around_complete\", \"level\": \"app\"})\n\nclass Work(Place):\n    pass\n\nwork = core.place(\n    Work(),\n    {\n        \"name\": \"work\",\n        \"kind\": \"web server\",\n        \"at\": \"https://jobs.test\",\n        \"operations\": {\"complete\": \"/jobs/{id}/complete\"},\n    },\n)"
@@ -12909,7 +12909,7 @@
           "ruleNames": ["method_signature"],
           "internal": false,
           "file": "src/spell/rules/methods/MethodSignature.ts",
-          "line": 20,
+          "line": 21,
           "purpose": "A full method signature, alternating keywords and args.",
           "syntaxes": [
             {

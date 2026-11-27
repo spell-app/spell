@@ -160,7 +160,7 @@ class BrowserTask(Task):
         core.remove_saved(self)
 
     saved_in = {
-        "place": "browser_storage",
+        "place": "@spell/test/tasks-in-four-places#browser_storage",
         "collection": "browser_tasks",
         "times": ["created", "modified"],
     }
@@ -192,7 +192,10 @@ class BrowserStorage(Place):
 
 browser_storage = core.place(
     BrowserStorage(),
-    {"name": "browser_storage", "kind": "database on this device"},
+    {
+        "name": "@spell/test/tasks-in-four-places#browser_storage",
+        "kind": "database on this device",
+    },
 )
 
 core.describe_action(BrowserTask, "throw_away", {"title": "Throw It Away", "undone_as": "Throw It Away"})
@@ -214,7 +217,11 @@ class ServerTask(Task):
     def throw_away(self) -> None:
         core.remove_saved(self)
 
-    saved_in = {"place": "task_files", "collection": "server_tasks", "times": ["created", "modified"]}
+    saved_in = {
+        "place": "@spell/test/tasks-in-four-places#task_files",
+        "collection": "server_tasks",
+        "times": ["created", "modified"],
+    }
 
     # - it lives in task files
     created = prop(type="date")
@@ -245,7 +252,7 @@ class TaskFile(Place):
 task_files = core.place(
     TaskFile(),
     {
-        "name": "task_files",
+        "name": "@spell/test/tasks-in-four-places#task_files",
         "kind": "data folder",
         "at": "/api/places/spaces/@spell/test/tasks-in-four-places/__data/tasks",
         "checked_every": 30,
@@ -271,7 +278,11 @@ class SheetTask(Task):
     def throw_away(self) -> None:
         core.remove_saved(self)
 
-    saved_in = {"place": "task_sheet", "collection": "sheet_tasks", "times": ["created", "modified"]}
+    saved_in = {
+        "place": "@spell/test/tasks-in-four-places#task_sheet",
+        "collection": "sheet_tasks",
+        "times": ["created", "modified"],
+    }
 
     # - it lives in task sheet
     created = prop(type="date")
@@ -303,7 +314,7 @@ class TaskSheet(Place):
 task_sheet = core.place(
     TaskSheet(),
     {
-        "name": "task_sheet",
+        "name": "@spell/test/tasks-in-four-places#task_sheet",
         "kind": "sheet",
         "at": "/api/places/spaces/@spell/test/tasks-in-four-places/__data/tasks.csv",
         "id_column": "id",
@@ -334,7 +345,11 @@ class SkyTask(Task):
     # a sky task has an owner as text
     owner = prop(type="text")
 
-    saved_in = {"place": "task_sky", "collection": "sky_tasks", "times": ["created", "modified"]}
+    saved_in = {
+        "place": "@spell/test/tasks-in-four-places#task_sky",
+        "collection": "sky_tasks",
+        "times": ["created", "modified"],
+    }
 
     # - it lives in task sky
     created = prop(type="date")
@@ -366,7 +381,7 @@ class TaskSky(Place):
 task_sky = core.place(
     TaskSky(),
     {
-        "name": "task_sky",
+        "name": "@spell/test/tasks-in-four-places#task_sky",
         "kind": "personal atmosphere account",
         "collections": {"sky_tasks": {"at": "spaces.spell.examples.tasklist.task"}},
     },

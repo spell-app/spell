@@ -60,7 +60,7 @@ export class Message extends Thing {
   }
 
   static savedIn = {
-    place: "my_inbox",
+    place: "@spell/library/Inbox#my_inbox",
     collection: "messages",
     times: ["created", "modified"]
   }
@@ -92,7 +92,7 @@ export class MailChoice extends Thing {
   }
 
   static savedIn = {
-    place: "my_inbox",
+    place: "@spell/library/Inbox#my_inbox",
     collection: "mail_choices",
     times: ["created", "modified"], select: ["how"] }
 
@@ -127,7 +127,7 @@ export class Subscription extends Thing {
   }
 
   static savedIn = {
-    place: "my_inbox",
+    place: "@spell/library/Inbox#my_inbox",
     collection: "subscriptions",
     times: ["created", "modified"]
   }
@@ -143,7 +143,7 @@ export class Subscription extends Thing {
 
 export class MyInbox extends Place {}
 export const myInbox = core.place(new MyInbox(), {
-  name: "my_inbox",
+  name: "@spell/library/Inbox#my_inbox",
   kind: "data folder",
   at: "/api/places/spaces/@rs/__inbox",
   checkedEvery: 30

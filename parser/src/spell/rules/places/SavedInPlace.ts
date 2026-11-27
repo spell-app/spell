@@ -5,7 +5,7 @@ import { SP } from "spell/parser/spell"
 import { Priority } from "spell/parser/spell/rules/rules.types"
 import { SpellStatement } from "spell/parser/spell/rules/Statement"
 import { getKnownType } from "spell/parser/spell/rules/types"
-import { collectionNameFor } from "./places.shared"
+import { collectionNameFor, placeIdOf } from "./places.shared"
 
 /**
  * `saved_in_place` rule:  a type lives in a place (epic `data` P11, Q1).
@@ -56,7 +56,8 @@ export class SavedInPlace extends SpellStatement<"type|place"> {
     const times = this.timesOf(match, known)
     const value = new P.ASTObjectLiteral(match, {
       properties: [
-        property("place", text(saved?.place)),
+        // the place by its id, its project and name (epic `language` J310):  `savedIn.place`, as `core.place()` knows it
+        property("place", text(saved && placeIdOf(saved.placeType))),
         property("collection", text(saved?.collection)),
         ...(times.length
           ? [property("times", new P.ASTArrayLiteral(match, { items: times.map(({ field }) => text(field)) }))]
