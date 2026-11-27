@@ -72,8 +72,9 @@ export class Task extends View {
 
 </details>
 
-**Not yet:  the editor has no AI of its own** ([below](#-ai-in-the-editor)).
-Today the AI is a coding assistant, such as Claude Code, working in your project's folder:
+**The editor's AI is Claude Code, on your own machine** ([below](#ai-in-the-editor)):
+select something and press ⌘K to have it changed, or right-click a line to have it explained.
+Anything bigger is a coding assistant working in your project's folder:
 it writes Spell the way it writes any code, and you open the result here.
 
 This is the editor's home, `spell-app`:  its code, its examples, and the parts it stands on.
@@ -224,7 +225,8 @@ All of this runs now, on your own machine.
 Spell lets you build a program by typing it, and now by placing things on the page too.
 The plan is to build it the way people already make slides and spreadsheets:
 by placing things, by working on one together, and by asking for help.
-Placing things is built;  the other two are planned, not started, and each stands on something already built.
+Placing things is built, and asking for help partly:  Change This and Explain This;
+working on one together is planned, not started.  Each stands on something already built.
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"fontFamily":"-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif","fontSize":"15px","primaryColor":"#EFECFB","primaryBorderColor":"#6550CA","primaryTextColor":"#1A1C27","secondaryColor":"#F4F1E9","tertiaryColor":"#F7F6FC","lineColor":"#7F6FD6","textColor":"#7F6FD6","clusterBkg":"#F7F6FC","clusterBorder":"#B9B0E8","titleColor":"#1A1C27","edgeLabelBackground":"#F7F6FC","actorBkg":"#EFECFB","actorBorder":"#6550CA","actorTextColor":"#1A1C27","actorLineColor":"#9C90DE","signalColor":"#7F6FD6","signalTextColor":"#7F6FD6","labelBoxBkgColor":"#EFECFB","labelBoxBorderColor":"#6550CA","labelTextColor":"#1A1C27","loopTextColor":"#7F6FD6","noteBkgColor":"#F1E7D4","noteBorderColor":"#C9B48A","noteTextColor":"#1A1C27","activationBkgColor":"#DCD6F7","activationBorderColor":"#6550CA","sequenceNumberColor":"#FFFFFF"},"flowchart":{"curve":"basis","padding":12,"nodeSpacing":40,"rankSpacing":44}}}%%
@@ -232,15 +234,15 @@ flowchart LR
   drawable["views:  templates that are pieces of the page"] --> place["Build by placing things"]
   props["the property editor:  a form from a template"] --> place
   patches["the Python web apps:  the whole state, then only what changed"] --> share["🌱 Several people in one project"]
-  agents["coding assistants that write Spell"] --> ai["🌱 AI in the editor"]
+  agents["coding assistants that write Spell"] --> ai["AI in the editor:  partly"]
   fixes["suggestions and quick fixes as you type"] --> ai
   %% the Spell look:  yarn mermaid:pretty
   classDef default fill:#EFECFB,stroke:#6550CA,stroke-width:1.5px,color:#1A1C27,rx:8px,ry:8px
   classDef coming fill:#F2F7EE,stroke:#7BA05B,stroke-width:1.5px,stroke-dasharray:5 4,color:#3D5A2A,rx:8px,ry:8px
-  class share,ai coming
+  class share coming
 ```
 
-_What each piece stands on:  everything on the left runs today, and so does placing things._
+_What each piece stands on:  everything on the left runs today, so does placing things, and AI in the editor partly._
 
 ### Build by placing things, not only by typing
 
@@ -283,15 +285,20 @@ It comes in two stages:
 - **What it stands on:**  the Python target's web apps already send a game's whole state to a page when it opens,
   then a patch, just what changed, after each move ([the Python server](README-spaces.md#the-python-server)).
 
-### 🌱 AI in the editor
+### AI in the editor
 
-Explain this line, write the next part, fix this error, translate the program into another human language:
-in the editor, beside the text.
+Ask Claude about your program, or ask it to change your app, without leaving the editor.
 
-- **Where it stands:**  an idea, with one thing decided:
-  you'd choose how much it teaches you, from "do it all for me" to "walk me through every change".
-- **What it stands on:**  coding assistants write Spell today,
-  and the language server's suggestions and quick fixes help you write it yourself.
+- **Where it stands:**  partly built.
+  - Change This:  select something in the running app, press ⌘K, and say what should change.
+    Claude Code makes the change on your own machine, and the app shows it with its state kept
+    ([asking for a change](README-app.md#asking-for-a-change)).
+  - Explain This:  right-click a line of code.
+    Each line's own hover words show first, then Claude Code's summary when it arrives.
+  - 🌱 Still to come:  writing the next part, fixing an error, translating the program into another human language;
+    and choosing how much it teaches you, from "do it all for me" to "walk me through every change".
+- **What it stands on:**  a Claude Code session on this machine, which the page server starts itself when none is
+  listening;  and the language server's suggestions and quick fixes as you type.
 
 ## The example apps:  fourteen to open, two to build on
 
