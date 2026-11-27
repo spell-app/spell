@@ -1,9 +1,9 @@
 import { parseHTML } from "linkedom"
-import { enableExternalSource, flush } from "solid-js"
+import { flush, createSignal, getObserver } from "solid-js"
 import { render } from "@solidjs/web"
 import { describe, test, expect, vi, beforeAll, afterAll } from "vite-plus/test"
 
-import { bridgeSolid } from "spell/util"
+import { useSolid } from "spell/util"
 import { core } from "spell/parser/core"
 import type { Drawing } from "spell/parser/core/drawing"
 import { parseSpellProject, registerTestComponentPack, runSpellFiles } from "spell/parser/spell/test"
@@ -48,7 +48,7 @@ describe("(a or b) as upper case", () => {
       for (const name of ["window", "document", "Node", "Element", "HTMLElement", "Event", "CustomEvent"]) {
         vi.stubGlobal(name, page[name as keyof typeof page])
       }
-      bridgeSolid({ enableExternalSource, flush })
+      useSolid({ createSignal, getObserver, flush })
     })
 
     afterAll(() => {
