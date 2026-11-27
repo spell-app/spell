@@ -248,7 +248,7 @@
 | a «"wiki page"» is a **thing**
 |   it lives in **wikipedia**    ‾value(wikipedia)
 |   [property define_property_has L1]
-|   | its «"kind"» is **text**, stored as «"type"»
+|   | its «"type"» is **text**
 |   [property define_property_has L1]
 |   | its «"displaytitle"» is **text**
 |   [property define_property_has L1]
@@ -289,7 +289,7 @@
 [thing create_type L0]
 | a «"namespace"» is a **thing**
 |   [property define_property_has L1]
-|   | its «"number"» is a **number**, stored as «"id"»
+|   | its «"id"» is a **number**
 |   [property define_property_has L1]
 |   | its «"text"» is **text**
 

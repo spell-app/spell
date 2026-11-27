@@ -118,7 +118,7 @@ export const words = {
       draw: "draw it"
     },
     WikiPage: {
-      kind: "kind",
+      type: "type",
       displaytitle: "displaytitle",
       namespace: "namespace",
       wikibaseItem: "wikibase item",
@@ -140,7 +140,7 @@ export const words = {
       fits: "fits"
     },
     Namespace: {
-      number: "number",
+      id: "id",
       text: "text"
     },
     Title: {

@@ -21,7 +21,7 @@
     "Author",
     "Edition",
     "Link",
-    "Kind",
+    "Type",
     "RemoteId",
     "Created",
     "LastModified",
@@ -288,7 +288,7 @@
         "placeType": "Github",
         "collection": "contributors"
       },
-      "defined": "/GitHub.api.spell:2754-3526"
+      "defined": "/GitHub.api.spell:2754-3508"
     },
     {
       "property": "login",
@@ -394,30 +394,30 @@
       "defined": "/GitHub.api.spell:3345-3394"
     },
     {
-      "property": "kind",
+      "property": "type",
       "of": "Contributor",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:3396-3432"
+      "defined": "/GitHub.api.spell:3396-3414"
     },
     {
       "property": "user_view_type",
       "asWritten": "user view type",
       "of": "Contributor",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:3434-3462"
+      "defined": "/GitHub.api.spell:3416-3444"
     },
     {
       "property": "site_admin",
       "asWritten": "site admin",
       "of": "Contributor",
       "datatype": "choice",
-      "defined": "/GitHub.api.spell:3464-3493"
+      "defined": "/GitHub.api.spell:3446-3475"
     },
     {
       "property": "contributions",
       "of": "Contributor",
       "datatype": "number",
-      "defined": "/GitHub.api.spell:3495-3526"
+      "defined": "/GitHub.api.spell:3477-3508"
     },
     {
       "type": "User",
@@ -427,219 +427,220 @@
         "placeType": "Github",
         "collection": "users"
       },
-      "defined": "/GitHub.api.spell:3528-4655"
+      "defined": "/GitHub.api.spell:3510-4599"
     },
     {
       "property": "login",
       "of": "User",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:3569-3588"
+      "defined": "/GitHub.api.spell:3551-3570"
     },
     {
-      "property": "number",
+      "property": "id",
+      "output": "idField",
       "of": "User",
       "datatype": "number",
-      "defined": "/GitHub.api.spell:3590-3630"
+      "defined": "/GitHub.api.spell:3572-3592"
     },
     {
       "property": "node_id",
       "asWritten": "node id",
       "of": "User",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:3632-3653"
+      "defined": "/GitHub.api.spell:3594-3615"
     },
     {
       "property": "avatar_url",
       "asWritten": "avatar url",
       "of": "User",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:3655-3695"
+      "defined": "/GitHub.api.spell:3617-3657"
     },
     {
       "property": "gravatar_id",
       "asWritten": "gravatar id",
       "of": "User",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:3697-3722"
+      "defined": "/GitHub.api.spell:3659-3684"
     },
     {
       "property": "url",
       "of": "User",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:3724-3757"
+      "defined": "/GitHub.api.spell:3686-3719"
     },
     {
       "property": "html_url",
       "asWritten": "html url",
       "of": "User",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:3759-3797"
+      "defined": "/GitHub.api.spell:3721-3759"
     },
     {
       "property": "followers_url",
       "asWritten": "followers url",
       "of": "User",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:3799-3842"
+      "defined": "/GitHub.api.spell:3761-3804"
     },
     {
       "property": "following_url",
       "asWritten": "following url",
       "of": "User",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:3844-3887"
+      "defined": "/GitHub.api.spell:3806-3849"
     },
     {
       "property": "gists_url",
       "asWritten": "gists url",
       "of": "User",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:3889-3928"
+      "defined": "/GitHub.api.spell:3851-3890"
     },
     {
       "property": "starred_url",
       "asWritten": "starred url",
       "of": "User",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:3930-3971"
+      "defined": "/GitHub.api.spell:3892-3933"
     },
     {
       "property": "subscriptions_url",
       "asWritten": "subscriptions url",
       "of": "User",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:3973-4020"
+      "defined": "/GitHub.api.spell:3935-3982"
     },
     {
       "property": "organizations_url",
       "asWritten": "organizations url",
       "of": "User",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:4022-4069"
+      "defined": "/GitHub.api.spell:3984-4031"
     },
     {
       "property": "repos_url",
       "asWritten": "repos url",
       "of": "User",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:4071-4110"
+      "defined": "/GitHub.api.spell:4033-4072"
     },
     {
       "property": "events_url",
       "asWritten": "events url",
       "of": "User",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:4112-4152"
+      "defined": "/GitHub.api.spell:4074-4114"
     },
     {
       "property": "received_events_url",
       "asWritten": "received events url",
       "of": "User",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:4154-4203"
+      "defined": "/GitHub.api.spell:4116-4165"
     },
     {
-      "property": "kind",
+      "property": "type",
       "of": "User",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:4205-4241"
+      "defined": "/GitHub.api.spell:4167-4185"
     },
     {
       "property": "user_view_type",
       "asWritten": "user view type",
       "of": "User",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:4243-4271"
+      "defined": "/GitHub.api.spell:4187-4215"
     },
     {
       "property": "site_admin",
       "asWritten": "site admin",
       "of": "User",
       "datatype": "choice",
-      "defined": "/GitHub.api.spell:4273-4302"
+      "defined": "/GitHub.api.spell:4217-4246"
     },
     {
       "property": "name",
       "of": "User",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:4304-4322"
+      "defined": "/GitHub.api.spell:4248-4266"
     },
     {
       "property": "company",
       "of": "User",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:4324-4345"
+      "defined": "/GitHub.api.spell:4268-4289"
     },
     {
       "property": "blog",
       "of": "User",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:4347-4381"
+      "defined": "/GitHub.api.spell:4291-4325"
     },
     {
       "property": "location",
       "of": "User",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:4383-4405"
+      "defined": "/GitHub.api.spell:4327-4349"
     },
     {
       "property": "email",
       "of": "User",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:4407-4426"
+      "defined": "/GitHub.api.spell:4351-4370"
     },
     {
       "property": "twitter_username",
       "asWritten": "twitter username",
       "of": "User",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:4428-4458"
+      "defined": "/GitHub.api.spell:4372-4402"
     },
     {
       "property": "public_repos",
       "asWritten": "public repos",
       "of": "User",
       "datatype": "number",
-      "defined": "/GitHub.api.spell:4460-4490"
+      "defined": "/GitHub.api.spell:4404-4434"
     },
     {
       "property": "public_gists",
       "asWritten": "public gists",
       "of": "User",
       "datatype": "number",
-      "defined": "/GitHub.api.spell:4492-4522"
+      "defined": "/GitHub.api.spell:4436-4466"
     },
     {
       "property": "followers",
       "of": "User",
       "datatype": "number",
-      "defined": "/GitHub.api.spell:4524-4551"
+      "defined": "/GitHub.api.spell:4468-4495"
     },
     {
       "property": "following",
       "of": "User",
       "datatype": "number",
-      "defined": "/GitHub.api.spell:4553-4580"
+      "defined": "/GitHub.api.spell:4497-4524"
     },
     {
       "property": "created_at",
       "asWritten": "created at",
       "of": "User",
       "datatype": "date",
-      "defined": "/GitHub.api.spell:4582-4608"
+      "defined": "/GitHub.api.spell:4526-4552"
     },
     {
       "property": "updated_at",
       "asWritten": "updated at",
       "of": "User",
       "datatype": "date",
-      "defined": "/GitHub.api.spell:4610-4636"
+      "defined": "/GitHub.api.spell:4554-4580"
     },
     {
       "property": "bio",
       "of": "User",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:4638-4655"
+      "defined": "/GitHub.api.spell:4582-4599"
     },
     {
       "syntax": "look at {thisArg:expression}",
@@ -687,642 +688,646 @@
     {
       "type": "IssueUser",
       "superType": "Thing",
-      "defined": "/GitHub.api.spell:4657-5418"
+      "defined": "/GitHub.api.spell:4601-5324"
     },
     {
       "property": "login",
       "of": "IssueUser",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:4685-4704"
+      "defined": "/GitHub.api.spell:4629-4648"
     },
     {
-      "property": "number",
+      "property": "id",
+      "output": "idField",
       "of": "IssueUser",
       "datatype": "number",
-      "defined": "/GitHub.api.spell:4706-4746"
+      "defined": "/GitHub.api.spell:4650-4670"
     },
     {
       "property": "node_id",
       "asWritten": "node id",
       "of": "IssueUser",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:4748-4769"
+      "defined": "/GitHub.api.spell:4672-4693"
     },
     {
       "property": "avatar_url",
       "asWritten": "avatar url",
       "of": "IssueUser",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:4771-4811"
+      "defined": "/GitHub.api.spell:4695-4735"
     },
     {
       "property": "gravatar_id",
       "asWritten": "gravatar id",
       "of": "IssueUser",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:4813-4838"
+      "defined": "/GitHub.api.spell:4737-4762"
     },
     {
       "property": "url",
       "of": "IssueUser",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:4840-4873"
+      "defined": "/GitHub.api.spell:4764-4797"
     },
     {
       "property": "html_url",
       "asWritten": "html url",
       "of": "IssueUser",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:4875-4913"
+      "defined": "/GitHub.api.spell:4799-4837"
     },
     {
       "property": "followers_url",
       "asWritten": "followers url",
       "of": "IssueUser",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:4915-4958"
+      "defined": "/GitHub.api.spell:4839-4882"
     },
     {
       "property": "following_url",
       "asWritten": "following url",
       "of": "IssueUser",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:4960-5003"
+      "defined": "/GitHub.api.spell:4884-4927"
     },
     {
       "property": "gists_url",
       "asWritten": "gists url",
       "of": "IssueUser",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:5005-5044"
+      "defined": "/GitHub.api.spell:4929-4968"
     },
     {
       "property": "starred_url",
       "asWritten": "starred url",
       "of": "IssueUser",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:5046-5087"
+      "defined": "/GitHub.api.spell:4970-5011"
     },
     {
       "property": "subscriptions_url",
       "asWritten": "subscriptions url",
       "of": "IssueUser",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:5089-5136"
+      "defined": "/GitHub.api.spell:5013-5060"
     },
     {
       "property": "organizations_url",
       "asWritten": "organizations url",
       "of": "IssueUser",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:5138-5185"
+      "defined": "/GitHub.api.spell:5062-5109"
     },
     {
       "property": "repos_url",
       "asWritten": "repos url",
       "of": "IssueUser",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:5187-5226"
+      "defined": "/GitHub.api.spell:5111-5150"
     },
     {
       "property": "events_url",
       "asWritten": "events url",
       "of": "IssueUser",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:5228-5268"
+      "defined": "/GitHub.api.spell:5152-5192"
     },
     {
       "property": "received_events_url",
       "asWritten": "received events url",
       "of": "IssueUser",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:5270-5319"
+      "defined": "/GitHub.api.spell:5194-5243"
     },
     {
-      "property": "kind",
+      "property": "type",
       "of": "IssueUser",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:5321-5357"
+      "defined": "/GitHub.api.spell:5245-5263"
     },
     {
       "property": "user_view_type",
       "asWritten": "user view type",
       "of": "IssueUser",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:5359-5387"
+      "defined": "/GitHub.api.spell:5265-5293"
     },
     {
       "property": "site_admin",
       "asWritten": "site admin",
       "of": "IssueUser",
       "datatype": "choice",
-      "defined": "/GitHub.api.spell:5389-5418"
+      "defined": "/GitHub.api.spell:5295-5324"
     },
     {
       "type": "Label",
       "superType": "Thing",
-      "defined": "/GitHub.api.spell:5420-5636"
+      "defined": "/GitHub.api.spell:5326-5522"
     },
     {
-      "property": "number",
+      "property": "id",
+      "output": "idField",
       "of": "Label",
       "datatype": "number",
-      "defined": "/GitHub.api.spell:5442-5482"
+      "defined": "/GitHub.api.spell:5348-5368"
     },
     {
       "property": "node_id",
       "asWritten": "node id",
       "of": "Label",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:5484-5505"
+      "defined": "/GitHub.api.spell:5370-5391"
     },
     {
       "property": "url",
       "of": "Label",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:5507-5540"
+      "defined": "/GitHub.api.spell:5393-5426"
     },
     {
       "property": "name",
       "of": "Label",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:5542-5560"
+      "defined": "/GitHub.api.spell:5428-5446"
     },
     {
       "property": "color",
       "of": "Label",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:5562-5581"
+      "defined": "/GitHub.api.spell:5448-5467"
     },
     {
       "property": "default",
       "of": "Label",
       "datatype": "choice",
-      "defined": "/GitHub.api.spell:5583-5609"
+      "defined": "/GitHub.api.spell:5469-5495"
     },
     {
       "property": "description",
       "of": "Label",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:5611-5636"
+      "defined": "/GitHub.api.spell:5497-5522"
     },
     {
       "type": "SubIssuesSummary",
       "superType": "Thing",
-      "defined": "/GitHub.api.spell:5638-5762"
+      "defined": "/GitHub.api.spell:5524-5648"
     },
     {
       "property": "total",
       "of": "SubIssuesSummary",
       "datatype": "number",
-      "defined": "/GitHub.api.spell:5673-5696"
+      "defined": "/GitHub.api.spell:5559-5582"
     },
     {
       "property": "completed",
       "of": "SubIssuesSummary",
       "datatype": "number",
-      "defined": "/GitHub.api.spell:5698-5725"
+      "defined": "/GitHub.api.spell:5584-5611"
     },
     {
       "property": "percent_completed",
       "asWritten": "percent completed",
       "of": "SubIssuesSummary",
       "datatype": "number",
-      "defined": "/GitHub.api.spell:5727-5762"
+      "defined": "/GitHub.api.spell:5613-5648"
     },
     {
       "type": "IssueDependenciesSummary",
       "superType": "Thing",
-      "defined": "/GitHub.api.spell:5764-5934"
+      "defined": "/GitHub.api.spell:5650-5820"
     },
     {
       "property": "blocked_by",
       "asWritten": "blocked by",
       "of": "IssueDependenciesSummary",
       "datatype": "number",
-      "defined": "/GitHub.api.spell:5808-5836"
+      "defined": "/GitHub.api.spell:5694-5722"
     },
     {
       "property": "total_blocked_by",
       "asWritten": "total blocked by",
       "of": "IssueDependenciesSummary",
       "datatype": "number",
-      "defined": "/GitHub.api.spell:5838-5872"
+      "defined": "/GitHub.api.spell:5724-5758"
     },
     {
       "property": "blocking",
       "of": "IssueDependenciesSummary",
       "datatype": "number",
-      "defined": "/GitHub.api.spell:5874-5900"
+      "defined": "/GitHub.api.spell:5760-5786"
     },
     {
       "property": "total_blocking",
       "asWritten": "total blocking",
       "of": "IssueDependenciesSummary",
       "datatype": "number",
-      "defined": "/GitHub.api.spell:5902-5934"
+      "defined": "/GitHub.api.spell:5788-5820"
     },
     {
       "type": "Reaction",
       "superType": "Thing",
-      "defined": "/GitHub.api.spell:5936-6179"
+      "defined": "/GitHub.api.spell:5822-6065"
     },
     {
       "property": "url",
       "of": "Reaction",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:5961-5994"
+      "defined": "/GitHub.api.spell:5847-5880"
     },
     {
       "property": "total_count",
       "asWritten": "total count",
       "of": "Reaction",
       "datatype": "number",
-      "defined": "/GitHub.api.spell:5996-6025"
+      "defined": "/GitHub.api.spell:5882-5911"
     },
     {
       "property": "laugh",
       "of": "Reaction",
       "datatype": "number",
-      "defined": "/GitHub.api.spell:6027-6050"
+      "defined": "/GitHub.api.spell:5913-5936"
     },
     {
       "property": "hooray",
       "of": "Reaction",
       "datatype": "number",
-      "defined": "/GitHub.api.spell:6052-6076"
+      "defined": "/GitHub.api.spell:5938-5962"
     },
     {
       "property": "confused",
       "of": "Reaction",
       "datatype": "number",
-      "defined": "/GitHub.api.spell:6078-6104"
+      "defined": "/GitHub.api.spell:5964-5990"
     },
     {
       "property": "heart",
       "of": "Reaction",
       "datatype": "number",
-      "defined": "/GitHub.api.spell:6106-6129"
+      "defined": "/GitHub.api.spell:5992-6015"
     },
     {
       "property": "rocket",
       "of": "Reaction",
       "datatype": "number",
-      "defined": "/GitHub.api.spell:6131-6155"
+      "defined": "/GitHub.api.spell:6017-6041"
     },
     {
       "property": "eyes",
       "of": "Reaction",
       "datatype": "number",
-      "defined": "/GitHub.api.spell:6157-6179"
+      "defined": "/GitHub.api.spell:6043-6065"
     },
     {
       "type": "PerformedViaGithubApp",
       "superType": "Thing",
-      "defined": "/GitHub.api.spell:6181-6609"
+      "defined": "/GitHub.api.spell:6067-6475"
     },
     {
-      "property": "number",
+      "property": "id",
+      "output": "idField",
       "of": "PerformedViaGithubApp",
       "datatype": "number",
-      "defined": "/GitHub.api.spell:6222-6262"
+      "defined": "/GitHub.api.spell:6108-6128"
     },
     {
       "property": "client_id",
       "asWritten": "client id",
       "of": "PerformedViaGithubApp",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:6264-6287"
+      "defined": "/GitHub.api.spell:6130-6153"
     },
     {
       "property": "slug",
       "of": "PerformedViaGithubApp",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:6289-6307"
+      "defined": "/GitHub.api.spell:6155-6173"
     },
     {
       "property": "node_id",
       "asWritten": "node id",
       "of": "PerformedViaGithubApp",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:6309-6330"
+      "defined": "/GitHub.api.spell:6175-6196"
     },
     {
       "property": "owner",
       "of": "PerformedViaGithubApp",
       "datatype": "Owner",
-      "defined": "/GitHub.api.spell:6332-6355"
+      "defined": "/GitHub.api.spell:6198-6221"
     },
     {
       "property": "name",
       "of": "PerformedViaGithubApp",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:6357-6375"
+      "defined": "/GitHub.api.spell:6223-6241"
     },
     {
       "property": "description",
       "of": "PerformedViaGithubApp",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:6377-6402"
+      "defined": "/GitHub.api.spell:6243-6268"
     },
     {
       "property": "external_url",
       "asWritten": "external url",
       "of": "PerformedViaGithubApp",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:6404-6446"
+      "defined": "/GitHub.api.spell:6270-6312"
     },
     {
       "property": "html_url",
       "asWritten": "html url",
       "of": "PerformedViaGithubApp",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:6448-6486"
+      "defined": "/GitHub.api.spell:6314-6352"
     },
     {
       "property": "created_at",
       "asWritten": "created at",
       "of": "PerformedViaGithubApp",
       "datatype": "date",
-      "defined": "/GitHub.api.spell:6488-6514"
+      "defined": "/GitHub.api.spell:6354-6380"
     },
     {
       "property": "updated_at",
       "asWritten": "updated at",
       "of": "PerformedViaGithubApp",
       "datatype": "date",
-      "defined": "/GitHub.api.spell:6516-6542"
+      "defined": "/GitHub.api.spell:6382-6408"
     },
     {
       "property": "permissions",
       "of": "PerformedViaGithubApp",
       "datatype": "Permission",
-      "defined": "/GitHub.api.spell:6544-6577"
+      "defined": "/GitHub.api.spell:6410-6443"
     },
     {
       "property": "events",
       "of": "PerformedViaGithubApp",
       "datatype": "list of texts",
-      "defined": "/GitHub.api.spell:6579-6609"
+      "defined": "/GitHub.api.spell:6445-6475"
     },
     {
       "type": "Owner",
       "superType": "Thing",
-      "defined": "/GitHub.api.spell:6611-7367"
+      "defined": "/GitHub.api.spell:6477-7195"
     },
     {
       "property": "login",
       "of": "Owner",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:6634-6653"
+      "defined": "/GitHub.api.spell:6500-6519"
     },
     {
-      "property": "number",
+      "property": "id",
+      "output": "idField",
       "of": "Owner",
       "datatype": "number",
-      "defined": "/GitHub.api.spell:6655-6695"
+      "defined": "/GitHub.api.spell:6521-6541"
     },
     {
       "property": "node_id",
       "asWritten": "node id",
       "of": "Owner",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:6697-6718"
+      "defined": "/GitHub.api.spell:6543-6564"
     },
     {
       "property": "avatar_url",
       "asWritten": "avatar url",
       "of": "Owner",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:6720-6760"
+      "defined": "/GitHub.api.spell:6566-6606"
     },
     {
       "property": "gravatar_id",
       "asWritten": "gravatar id",
       "of": "Owner",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:6762-6787"
+      "defined": "/GitHub.api.spell:6608-6633"
     },
     {
       "property": "url",
       "of": "Owner",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:6789-6822"
+      "defined": "/GitHub.api.spell:6635-6668"
     },
     {
       "property": "html_url",
       "asWritten": "html url",
       "of": "Owner",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:6824-6862"
+      "defined": "/GitHub.api.spell:6670-6708"
     },
     {
       "property": "followers_url",
       "asWritten": "followers url",
       "of": "Owner",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:6864-6907"
+      "defined": "/GitHub.api.spell:6710-6753"
     },
     {
       "property": "following_url",
       "asWritten": "following url",
       "of": "Owner",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:6909-6952"
+      "defined": "/GitHub.api.spell:6755-6798"
     },
     {
       "property": "gists_url",
       "asWritten": "gists url",
       "of": "Owner",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:6954-6993"
+      "defined": "/GitHub.api.spell:6800-6839"
     },
     {
       "property": "starred_url",
       "asWritten": "starred url",
       "of": "Owner",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:6995-7036"
+      "defined": "/GitHub.api.spell:6841-6882"
     },
     {
       "property": "subscriptions_url",
       "asWritten": "subscriptions url",
       "of": "Owner",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:7038-7085"
+      "defined": "/GitHub.api.spell:6884-6931"
     },
     {
       "property": "organizations_url",
       "asWritten": "organizations url",
       "of": "Owner",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:7087-7134"
+      "defined": "/GitHub.api.spell:6933-6980"
     },
     {
       "property": "repos_url",
       "asWritten": "repos url",
       "of": "Owner",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:7136-7175"
+      "defined": "/GitHub.api.spell:6982-7021"
     },
     {
       "property": "events_url",
       "asWritten": "events url",
       "of": "Owner",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:7177-7217"
+      "defined": "/GitHub.api.spell:7023-7063"
     },
     {
       "property": "received_events_url",
       "asWritten": "received events url",
       "of": "Owner",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:7219-7268"
+      "defined": "/GitHub.api.spell:7065-7114"
     },
     {
-      "property": "kind",
+      "property": "type",
       "of": "Owner",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:7270-7306"
+      "defined": "/GitHub.api.spell:7116-7134"
     },
     {
       "property": "user_view_type",
       "asWritten": "user view type",
       "of": "Owner",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:7308-7336"
+      "defined": "/GitHub.api.spell:7136-7164"
     },
     {
       "property": "site_admin",
       "asWritten": "site admin",
       "of": "Owner",
       "datatype": "choice",
-      "defined": "/GitHub.api.spell:7338-7367"
+      "defined": "/GitHub.api.spell:7166-7195"
     },
     {
       "type": "Permission",
       "superType": "Thing",
-      "defined": "/GitHub.api.spell:7369-7762"
+      "defined": "/GitHub.api.spell:7197-7590"
     },
     {
       "property": "actions",
       "of": "Permission",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:7396-7417"
+      "defined": "/GitHub.api.spell:7224-7245"
     },
     {
       "property": "administration",
       "of": "Permission",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:7419-7447"
+      "defined": "/GitHub.api.spell:7247-7275"
     },
     {
       "property": "checks",
       "of": "Permission",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:7449-7469"
+      "defined": "/GitHub.api.spell:7277-7297"
     },
     {
       "property": "contents",
       "of": "Permission",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:7471-7493"
+      "defined": "/GitHub.api.spell:7299-7321"
     },
     {
       "property": "discussions",
       "of": "Permission",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:7495-7520"
+      "defined": "/GitHub.api.spell:7323-7348"
     },
     {
       "property": "issues",
       "of": "Permission",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:7522-7542"
+      "defined": "/GitHub.api.spell:7350-7370"
     },
     {
       "property": "members",
       "of": "Permission",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:7544-7565"
+      "defined": "/GitHub.api.spell:7372-7393"
     },
     {
       "property": "merge_queues",
       "asWritten": "merge queues",
       "of": "Permission",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:7567-7593"
+      "defined": "/GitHub.api.spell:7395-7421"
     },
     {
       "property": "metadata",
       "of": "Permission",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:7595-7617"
+      "defined": "/GitHub.api.spell:7423-7445"
     },
     {
       "property": "pull_requests",
       "asWritten": "pull requests",
       "of": "Permission",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:7619-7646"
+      "defined": "/GitHub.api.spell:7447-7474"
     },
     {
       "property": "repository_hooks",
       "asWritten": "repository hooks",
       "of": "Permission",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:7648-7678"
+      "defined": "/GitHub.api.spell:7476-7506"
     },
     {
       "property": "statuses",
       "of": "Permission",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:7680-7702"
+      "defined": "/GitHub.api.spell:7508-7530"
     },
     {
       "property": "workflows",
       "of": "Permission",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:7704-7727"
+      "defined": "/GitHub.api.spell:7532-7555"
     },
     {
       "property": "repository_creation",
       "asWritten": "repository creation",
       "of": "Permission",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:7729-7762"
+      "defined": "/GitHub.api.spell:7557-7590"
     },
     {
       "type": "PullRequest",
       "superType": "Thing",
-      "defined": "/GitHub.api.spell:7764-7947"
+      "defined": "/GitHub.api.spell:7592-7775"
     },
     {
       "property": "url",
       "of": "PullRequest",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:7793-7826"
+      "defined": "/GitHub.api.spell:7621-7654"
     },
     {
       "property": "html_url",
       "asWritten": "html url",
       "of": "PullRequest",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:7828-7866"
+      "defined": "/GitHub.api.spell:7656-7694"
     },
     {
       "property": "diff_url",
       "asWritten": "diff url",
       "of": "PullRequest",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:7868-7906"
+      "defined": "/GitHub.api.spell:7696-7734"
     },
     {
       "property": "patch_url",
       "asWritten": "patch url",
       "of": "PullRequest",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:7908-7947"
+      "defined": "/GitHub.api.spell:7736-7775"
     },
     {
       "type": "Repository",
@@ -1332,549 +1337,549 @@
         "placeType": "Github",
         "collection": "repositories"
       },
-      "defined": "/GitHub.api.spell:7949-11135"
+      "defined": "/GitHub.api.spell:7777-10963"
     },
     {
       "property": "node_id",
       "asWritten": "node id",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:7996-8017"
+      "defined": "/GitHub.api.spell:7824-7845"
     },
     {
       "property": "name",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:8019-8037"
+      "defined": "/GitHub.api.spell:7847-7865"
     },
     {
       "property": "full_name",
       "asWritten": "full name",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:8039-8062"
+      "defined": "/GitHub.api.spell:7867-7890"
     },
     {
       "property": "private",
       "of": "Repository",
       "datatype": "choice",
-      "defined": "/GitHub.api.spell:8064-8090"
+      "defined": "/GitHub.api.spell:7892-7918"
     },
     {
       "property": "owner",
       "of": "Repository",
       "datatype": "Owner",
-      "defined": "/GitHub.api.spell:8092-8115"
+      "defined": "/GitHub.api.spell:7920-7943"
     },
     {
       "property": "html_url",
       "asWritten": "html url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:8117-8155"
+      "defined": "/GitHub.api.spell:7945-7983"
     },
     {
       "property": "description",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:8157-8182"
+      "defined": "/GitHub.api.spell:7985-8010"
     },
     {
       "property": "fork",
       "of": "Repository",
       "datatype": "choice",
-      "defined": "/GitHub.api.spell:8184-8207"
+      "defined": "/GitHub.api.spell:8012-8035"
     },
     {
       "property": "url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:8209-8242"
+      "defined": "/GitHub.api.spell:8037-8070"
     },
     {
       "property": "forks_url",
       "asWritten": "forks url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:8244-8283"
+      "defined": "/GitHub.api.spell:8072-8111"
     },
     {
       "property": "keys_url",
       "asWritten": "keys url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:8285-8323"
+      "defined": "/GitHub.api.spell:8113-8151"
     },
     {
       "property": "collaborators_url",
       "asWritten": "collaborators url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:8325-8372"
+      "defined": "/GitHub.api.spell:8153-8200"
     },
     {
       "property": "teams_url",
       "asWritten": "teams url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:8374-8413"
+      "defined": "/GitHub.api.spell:8202-8241"
     },
     {
       "property": "hooks_url",
       "asWritten": "hooks url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:8415-8454"
+      "defined": "/GitHub.api.spell:8243-8282"
     },
     {
       "property": "issue_events_url",
       "asWritten": "issue events url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:8456-8502"
+      "defined": "/GitHub.api.spell:8284-8330"
     },
     {
       "property": "events_url",
       "asWritten": "events url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:8504-8544"
+      "defined": "/GitHub.api.spell:8332-8372"
     },
     {
       "property": "assignees_url",
       "asWritten": "assignees url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:8546-8589"
+      "defined": "/GitHub.api.spell:8374-8417"
     },
     {
       "property": "branches_url",
       "asWritten": "branches url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:8591-8633"
+      "defined": "/GitHub.api.spell:8419-8461"
     },
     {
       "property": "tags_url",
       "asWritten": "tags url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:8635-8673"
+      "defined": "/GitHub.api.spell:8463-8501"
     },
     {
       "property": "blobs_url",
       "asWritten": "blobs url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:8675-8714"
+      "defined": "/GitHub.api.spell:8503-8542"
     },
     {
       "property": "git_tags_url",
       "asWritten": "git tags url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:8716-8758"
+      "defined": "/GitHub.api.spell:8544-8586"
     },
     {
       "property": "git_refs_url",
       "asWritten": "git refs url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:8760-8802"
+      "defined": "/GitHub.api.spell:8588-8630"
     },
     {
       "property": "trees_url",
       "asWritten": "trees url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:8804-8843"
+      "defined": "/GitHub.api.spell:8632-8671"
     },
     {
       "property": "statuses_url",
       "asWritten": "statuses url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:8845-8887"
+      "defined": "/GitHub.api.spell:8673-8715"
     },
     {
       "property": "languages_url",
       "asWritten": "languages url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:8889-8932"
+      "defined": "/GitHub.api.spell:8717-8760"
     },
     {
       "property": "stargazers_url",
       "asWritten": "stargazers url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:8934-8978"
+      "defined": "/GitHub.api.spell:8762-8806"
     },
     {
       "property": "contributors_url",
       "asWritten": "contributors url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:8980-9026"
+      "defined": "/GitHub.api.spell:8808-8854"
     },
     {
       "property": "subscribers_url",
       "asWritten": "subscribers url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:9028-9073"
+      "defined": "/GitHub.api.spell:8856-8901"
     },
     {
       "property": "subscription_url",
       "asWritten": "subscription url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:9075-9121"
+      "defined": "/GitHub.api.spell:8903-8949"
     },
     {
       "property": "commits_url",
       "asWritten": "commits url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:9123-9164"
+      "defined": "/GitHub.api.spell:8951-8992"
     },
     {
       "property": "git_commits_url",
       "asWritten": "git commits url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:9166-9211"
+      "defined": "/GitHub.api.spell:8994-9039"
     },
     {
       "property": "comments_url",
       "asWritten": "comments url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:9213-9255"
+      "defined": "/GitHub.api.spell:9041-9083"
     },
     {
       "property": "issue_comment_url",
       "asWritten": "issue comment url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:9257-9304"
+      "defined": "/GitHub.api.spell:9085-9132"
     },
     {
       "property": "contents_url",
       "asWritten": "contents url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:9306-9348"
+      "defined": "/GitHub.api.spell:9134-9176"
     },
     {
       "property": "compare_url",
       "asWritten": "compare url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:9350-9391"
+      "defined": "/GitHub.api.spell:9178-9219"
     },
     {
       "property": "merges_url",
       "asWritten": "merges url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:9393-9433"
+      "defined": "/GitHub.api.spell:9221-9261"
     },
     {
       "property": "archive_url",
       "asWritten": "archive url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:9435-9476"
+      "defined": "/GitHub.api.spell:9263-9304"
     },
     {
       "property": "downloads_url",
       "asWritten": "downloads url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:9478-9521"
+      "defined": "/GitHub.api.spell:9306-9349"
     },
     {
       "property": "issues_url",
       "asWritten": "issues url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:9523-9563"
+      "defined": "/GitHub.api.spell:9351-9391"
     },
     {
       "property": "pulls_url",
       "asWritten": "pulls url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:9565-9604"
+      "defined": "/GitHub.api.spell:9393-9432"
     },
     {
       "property": "milestones_url",
       "asWritten": "milestones url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:9606-9650"
+      "defined": "/GitHub.api.spell:9434-9478"
     },
     {
       "property": "notifications_url",
       "asWritten": "notifications url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:9652-9699"
+      "defined": "/GitHub.api.spell:9480-9527"
     },
     {
       "property": "labels_url",
       "asWritten": "labels url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:9701-9741"
+      "defined": "/GitHub.api.spell:9529-9569"
     },
     {
       "property": "releases_url",
       "asWritten": "releases url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:9743-9785"
+      "defined": "/GitHub.api.spell:9571-9613"
     },
     {
       "property": "deployments_url",
       "asWritten": "deployments url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:9787-9832"
+      "defined": "/GitHub.api.spell:9615-9660"
     },
     {
       "property": "created_at",
       "asWritten": "created at",
       "of": "Repository",
       "datatype": "date",
-      "defined": "/GitHub.api.spell:9834-9860"
+      "defined": "/GitHub.api.spell:9662-9688"
     },
     {
       "property": "updated_at",
       "asWritten": "updated at",
       "of": "Repository",
       "datatype": "date",
-      "defined": "/GitHub.api.spell:9862-9888"
+      "defined": "/GitHub.api.spell:9690-9716"
     },
     {
       "property": "pushed_at",
       "asWritten": "pushed at",
       "of": "Repository",
       "datatype": "date",
-      "defined": "/GitHub.api.spell:9890-9915"
+      "defined": "/GitHub.api.spell:9718-9743"
     },
     {
       "property": "git_url",
       "asWritten": "git url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:9917-9938"
+      "defined": "/GitHub.api.spell:9745-9766"
     },
     {
       "property": "ssh_url",
       "asWritten": "ssh url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:9940-9961"
+      "defined": "/GitHub.api.spell:9768-9789"
     },
     {
       "property": "clone_url",
       "asWritten": "clone url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:9963-10002"
+      "defined": "/GitHub.api.spell:9791-9830"
     },
     {
       "property": "svn_url",
       "asWritten": "svn url",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:10004-10041"
+      "defined": "/GitHub.api.spell:9832-9869"
     },
     {
       "property": "homepage",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:10043-10065"
+      "defined": "/GitHub.api.spell:9871-9893"
     },
     {
       "property": "size",
       "of": "Repository",
       "datatype": "number",
-      "defined": "/GitHub.api.spell:10067-10089"
+      "defined": "/GitHub.api.spell:9895-9917"
     },
     {
       "property": "stargazers_count",
       "asWritten": "stargazers count",
       "of": "Repository",
       "datatype": "number",
-      "defined": "/GitHub.api.spell:10091-10125"
+      "defined": "/GitHub.api.spell:9919-9953"
     },
     {
       "property": "watchers_count",
       "asWritten": "watchers count",
       "of": "Repository",
       "datatype": "number",
-      "defined": "/GitHub.api.spell:10127-10159"
+      "defined": "/GitHub.api.spell:9955-9987"
     },
     {
       "property": "language",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:10161-10183"
+      "defined": "/GitHub.api.spell:9989-10011"
     },
     {
       "property": "issues",
       "of": "Repository",
       "datatype": "choice",
-      "defined": "/GitHub.api.spell:10185-10234"
+      "defined": "/GitHub.api.spell:10013-10062"
     },
     {
       "property": "projects",
       "of": "Repository",
       "datatype": "choice",
-      "defined": "/GitHub.api.spell:10236-10289"
+      "defined": "/GitHub.api.spell:10064-10117"
     },
     {
       "property": "downloads",
       "of": "Repository",
       "datatype": "choice",
-      "defined": "/GitHub.api.spell:10291-10346"
+      "defined": "/GitHub.api.spell:10119-10174"
     },
     {
       "property": "wiki",
       "of": "Repository",
       "datatype": "choice",
-      "defined": "/GitHub.api.spell:10348-10393"
+      "defined": "/GitHub.api.spell:10176-10221"
     },
     {
       "property": "pages",
       "of": "Repository",
       "datatype": "choice",
-      "defined": "/GitHub.api.spell:10395-10442"
+      "defined": "/GitHub.api.spell:10223-10270"
     },
     {
       "property": "discussions",
       "of": "Repository",
       "datatype": "choice",
-      "defined": "/GitHub.api.spell:10444-10503"
+      "defined": "/GitHub.api.spell:10272-10331"
     },
     {
       "property": "forks_count",
       "asWritten": "forks count",
       "of": "Repository",
       "datatype": "number",
-      "defined": "/GitHub.api.spell:10505-10534"
+      "defined": "/GitHub.api.spell:10333-10362"
     },
     {
       "property": "archived",
       "of": "Repository",
       "datatype": "choice",
-      "defined": "/GitHub.api.spell:10536-10563"
+      "defined": "/GitHub.api.spell:10364-10391"
     },
     {
       "property": "disabled",
       "of": "Repository",
       "datatype": "choice",
-      "defined": "/GitHub.api.spell:10565-10592"
+      "defined": "/GitHub.api.spell:10393-10420"
     },
     {
       "property": "open_issues_count",
       "asWritten": "open issues count",
       "of": "Repository",
       "datatype": "number",
-      "defined": "/GitHub.api.spell:10594-10629"
+      "defined": "/GitHub.api.spell:10422-10457"
     },
     {
       "property": "license",
       "of": "Repository",
       "datatype": "License",
-      "defined": "/GitHub.api.spell:10631-10657"
+      "defined": "/GitHub.api.spell:10459-10485"
     },
     {
       "property": "allow_forking",
       "asWritten": "allow forking",
       "of": "Repository",
       "datatype": "choice",
-      "defined": "/GitHub.api.spell:10659-10691"
+      "defined": "/GitHub.api.spell:10487-10519"
     },
     {
       "property": "template",
       "of": "Repository",
       "datatype": "choice",
-      "defined": "/GitHub.api.spell:10693-10745"
+      "defined": "/GitHub.api.spell:10521-10573"
     },
     {
       "property": "web_commit_signoff_required",
       "asWritten": "web commit signoff required",
       "of": "Repository",
       "datatype": "choice",
-      "defined": "/GitHub.api.spell:10747-10793"
+      "defined": "/GitHub.api.spell:10575-10621"
     },
     {
       "property": "pull_requests",
       "asWritten": "pull requests",
       "of": "Repository",
       "datatype": "choice",
-      "defined": "/GitHub.api.spell:10795-10858"
+      "defined": "/GitHub.api.spell:10623-10686"
     },
     {
       "property": "pull_request_creation_policy",
       "asWritten": "pull request creation policy",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:10860-10902"
+      "defined": "/GitHub.api.spell:10688-10730"
     },
     {
       "property": "topics",
       "of": "Repository",
       "datatype": "list of users",
-      "defined": "/GitHub.api.spell:10904-10935"
+      "defined": "/GitHub.api.spell:10732-10763"
     },
     {
       "property": "visibility",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:10937-10961"
+      "defined": "/GitHub.api.spell:10765-10789"
     },
     {
       "property": "forks",
       "of": "Repository",
       "datatype": "number",
-      "defined": "/GitHub.api.spell:10963-10986"
+      "defined": "/GitHub.api.spell:10791-10814"
     },
     {
       "property": "open_issues",
       "asWritten": "open issues",
       "of": "Repository",
       "datatype": "number",
-      "defined": "/GitHub.api.spell:10988-11017"
+      "defined": "/GitHub.api.spell:10816-10845"
     },
     {
       "property": "watchers",
       "of": "Repository",
       "datatype": "number",
-      "defined": "/GitHub.api.spell:11019-11045"
+      "defined": "/GitHub.api.spell:10847-10873"
     },
     {
       "property": "default_branch",
       "asWritten": "default branch",
       "of": "Repository",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:11047-11075"
+      "defined": "/GitHub.api.spell:10875-10903"
     },
     {
       "property": "permissions",
       "of": "Repository",
       "datatype": "Permission",
-      "defined": "/GitHub.api.spell:11077-11110"
+      "defined": "/GitHub.api.spell:10905-10938"
     },
     {
       "property": "score",
       "of": "Repository",
       "datatype": "number",
-      "defined": "/GitHub.api.spell:11112-11135"
+      "defined": "/GitHub.api.spell:10940-10963"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -1892,173 +1897,174 @@
     {
       "type": "Assignee",
       "superType": "Thing",
-      "defined": "/GitHub.api.spell:11137-11896"
+      "defined": "/GitHub.api.spell:10965-11686"
     },
     {
       "property": "login",
       "of": "Assignee",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:11163-11182"
+      "defined": "/GitHub.api.spell:10991-11010"
     },
     {
-      "property": "number",
+      "property": "id",
+      "output": "idField",
       "of": "Assignee",
       "datatype": "number",
-      "defined": "/GitHub.api.spell:11184-11224"
+      "defined": "/GitHub.api.spell:11012-11032"
     },
     {
       "property": "node_id",
       "asWritten": "node id",
       "of": "Assignee",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:11226-11247"
+      "defined": "/GitHub.api.spell:11034-11055"
     },
     {
       "property": "avatar_url",
       "asWritten": "avatar url",
       "of": "Assignee",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:11249-11289"
+      "defined": "/GitHub.api.spell:11057-11097"
     },
     {
       "property": "gravatar_id",
       "asWritten": "gravatar id",
       "of": "Assignee",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:11291-11316"
+      "defined": "/GitHub.api.spell:11099-11124"
     },
     {
       "property": "url",
       "of": "Assignee",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:11318-11351"
+      "defined": "/GitHub.api.spell:11126-11159"
     },
     {
       "property": "html_url",
       "asWritten": "html url",
       "of": "Assignee",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:11353-11391"
+      "defined": "/GitHub.api.spell:11161-11199"
     },
     {
       "property": "followers_url",
       "asWritten": "followers url",
       "of": "Assignee",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:11393-11436"
+      "defined": "/GitHub.api.spell:11201-11244"
     },
     {
       "property": "following_url",
       "asWritten": "following url",
       "of": "Assignee",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:11438-11481"
+      "defined": "/GitHub.api.spell:11246-11289"
     },
     {
       "property": "gists_url",
       "asWritten": "gists url",
       "of": "Assignee",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:11483-11522"
+      "defined": "/GitHub.api.spell:11291-11330"
     },
     {
       "property": "starred_url",
       "asWritten": "starred url",
       "of": "Assignee",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:11524-11565"
+      "defined": "/GitHub.api.spell:11332-11373"
     },
     {
       "property": "subscriptions_url",
       "asWritten": "subscriptions url",
       "of": "Assignee",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:11567-11614"
+      "defined": "/GitHub.api.spell:11375-11422"
     },
     {
       "property": "organizations_url",
       "asWritten": "organizations url",
       "of": "Assignee",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:11616-11663"
+      "defined": "/GitHub.api.spell:11424-11471"
     },
     {
       "property": "repos_url",
       "asWritten": "repos url",
       "of": "Assignee",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:11665-11704"
+      "defined": "/GitHub.api.spell:11473-11512"
     },
     {
       "property": "events_url",
       "asWritten": "events url",
       "of": "Assignee",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:11706-11746"
+      "defined": "/GitHub.api.spell:11514-11554"
     },
     {
       "property": "received_events_url",
       "asWritten": "received events url",
       "of": "Assignee",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:11748-11797"
+      "defined": "/GitHub.api.spell:11556-11605"
     },
     {
-      "property": "kind",
+      "property": "type",
       "of": "Assignee",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:11799-11835"
+      "defined": "/GitHub.api.spell:11607-11625"
     },
     {
       "property": "user_view_type",
       "asWritten": "user view type",
       "of": "Assignee",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:11837-11865"
+      "defined": "/GitHub.api.spell:11627-11655"
     },
     {
       "property": "site_admin",
       "asWritten": "site admin",
       "of": "Assignee",
       "datatype": "choice",
-      "defined": "/GitHub.api.spell:11867-11896"
+      "defined": "/GitHub.api.spell:11657-11686"
     },
     {
       "type": "License",
       "superType": "Thing",
-      "defined": "/GitHub.api.spell:11898-12040"
+      "defined": "/GitHub.api.spell:11688-11830"
     },
     {
       "property": "key",
       "of": "License",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:11922-11939"
+      "defined": "/GitHub.api.spell:11712-11729"
     },
     {
       "property": "name",
       "of": "License",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:11941-11959"
+      "defined": "/GitHub.api.spell:11731-11749"
     },
     {
       "property": "spdx_id",
       "asWritten": "spdx id",
       "of": "License",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:11961-11982"
+      "defined": "/GitHub.api.spell:11751-11772"
     },
     {
       "property": "url",
       "of": "License",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:11984-12017"
+      "defined": "/GitHub.api.spell:11774-11807"
     },
     {
       "property": "node_id",
       "asWritten": "node id",
       "of": "License",
       "datatype": "text",
-      "defined": "/GitHub.api.spell:12019-12040"
+      "defined": "/GitHub.api.spell:11809-11830"
     },
     {
       "type": "Github",
@@ -2163,154 +2169,168 @@
         "placeType": "OpenLibrary",
         "collection": "books"
       },
-      "defined": "/OpenLibrary.api.spell:1547-2421"
+      "defined": "/OpenLibrary.api.spell:1547-2520"
+    },
+    {
+      "property": "author_keys",
+      "asWritten": "author keys",
+      "of": "Book",
+      "datatype": "list of texts",
+      "defined": "/OpenLibrary.api.spell:1594-1653"
     },
     {
       "property": "authors",
       "of": "Book",
       "datatype": "list of authors",
-      "defined": "/OpenLibrary.api.spell:1594-1652"
+      "defined": "/OpenLibrary.api.spell:1655-1714"
     },
     {
       "property": "author_name",
       "asWritten": "author name",
       "of": "Book",
       "datatype": "list of texts",
-      "defined": "/OpenLibrary.api.spell:1654-1689"
+      "defined": "/OpenLibrary.api.spell:1716-1751"
+    },
+    {
+      "property": "cover_edition_key",
+      "asWritten": "cover edition key",
+      "of": "Book",
+      "datatype": "text",
+      "defined": "/OpenLibrary.api.spell:1753-1784"
     },
     {
       "property": "cover_edition",
       "asWritten": "cover edition",
       "of": "Book",
       "datatype": "Edition",
-      "defined": "/OpenLibrary.api.spell:1691-1755"
+      "defined": "/OpenLibrary.api.spell:1786-1854"
     },
     {
       "property": "cover_height",
       "asWritten": "cover height",
       "of": "Book",
       "datatype": "number",
-      "defined": "/OpenLibrary.api.spell:1757-1787"
+      "defined": "/OpenLibrary.api.spell:1856-1886"
     },
     {
       "property": "cover_i",
       "asWritten": "cover i",
       "of": "Book",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:1789-1835"
+      "defined": "/OpenLibrary.api.spell:1888-1934"
     },
     {
       "property": "cover_width",
       "asWritten": "cover width",
       "of": "Book",
       "datatype": "number",
-      "defined": "/OpenLibrary.api.spell:1837-1866"
+      "defined": "/OpenLibrary.api.spell:1936-1965"
     },
     {
       "property": "ebook_access",
       "asWritten": "ebook access",
       "of": "Book",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:1868-1894"
+      "defined": "/OpenLibrary.api.spell:1967-1993"
     },
     {
       "property": "edition_count",
       "asWritten": "edition count",
       "of": "Book",
       "datatype": "number",
-      "defined": "/OpenLibrary.api.spell:1896-1927"
+      "defined": "/OpenLibrary.api.spell:1995-2026"
     },
     {
       "property": "first_publish_year",
       "asWritten": "first publish year",
       "of": "Book",
       "datatype": "number",
-      "defined": "/OpenLibrary.api.spell:1929-1965"
+      "defined": "/OpenLibrary.api.spell:2028-2064"
     },
     {
       "property": "fulltext",
       "of": "Book",
       "datatype": "choice",
-      "defined": "/OpenLibrary.api.spell:1967-2020"
+      "defined": "/OpenLibrary.api.spell:2066-2119"
     },
     {
       "property": "ia",
       "of": "Book",
       "datatype": "list of texts",
-      "defined": "/OpenLibrary.api.spell:2022-2048"
+      "defined": "/OpenLibrary.api.spell:2121-2147"
     },
     {
       "property": "ia_collection",
       "asWritten": "ia collection",
       "of": "Book",
       "datatype": "list of texts",
-      "defined": "/OpenLibrary.api.spell:2050-2087"
+      "defined": "/OpenLibrary.api.spell:2149-2186"
     },
     {
       "property": "language",
       "of": "Book",
       "datatype": "list of texts",
-      "defined": "/OpenLibrary.api.spell:2089-2121"
+      "defined": "/OpenLibrary.api.spell:2188-2220"
     },
     {
       "property": "lending_edition_s",
       "asWritten": "lending edition s",
       "of": "Book",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:2123-2154"
+      "defined": "/OpenLibrary.api.spell:2222-2253"
     },
     {
       "property": "lending_identifier_s",
       "asWritten": "lending identifier s",
       "of": "Book",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:2156-2190"
+      "defined": "/OpenLibrary.api.spell:2255-2289"
     },
     {
       "property": "public_scan_b",
       "asWritten": "public scan b",
       "of": "Book",
       "datatype": "choice",
-      "defined": "/OpenLibrary.api.spell:2192-2224"
+      "defined": "/OpenLibrary.api.spell:2291-2323"
     },
     {
       "property": "editions",
       "of": "Book",
       "datatype": "list of editions",
-      "defined": "/OpenLibrary.api.spell:2226-2262"
+      "defined": "/OpenLibrary.api.spell:2325-2361"
     },
     {
       "property": "series_key",
       "asWritten": "series key",
       "of": "Book",
       "datatype": "list of texts",
-      "defined": "/OpenLibrary.api.spell:2264-2298"
+      "defined": "/OpenLibrary.api.spell:2363-2397"
     },
     {
       "property": "series_name",
       "asWritten": "series name",
       "of": "Book",
       "datatype": "list of texts",
-      "defined": "/OpenLibrary.api.spell:2300-2335"
+      "defined": "/OpenLibrary.api.spell:2399-2434"
     },
     {
       "property": "series_position",
       "asWritten": "series position",
       "of": "Book",
       "datatype": "list of texts",
-      "defined": "/OpenLibrary.api.spell:2337-2376"
+      "defined": "/OpenLibrary.api.spell:2436-2475"
     },
     {
       "property": "title",
       "of": "Book",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:2378-2397"
+      "defined": "/OpenLibrary.api.spell:2477-2496"
     },
     {
       "property": "subtitle",
       "of": "Book",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:2399-2421"
+      "defined": "/OpenLibrary.api.spell:2498-2520"
     },
     {
       "property": "writer",
@@ -2369,111 +2389,111 @@
         "placeType": "OpenLibrary",
         "collection": "authors"
       },
-      "defined": "/OpenLibrary.api.spell:2423-2983"
+      "defined": "/OpenLibrary.api.spell:2522-3064"
     },
     {
       "property": "links",
       "of": "Author",
       "datatype": "list of links",
-      "defined": "/OpenLibrary.api.spell:2473-2503"
+      "defined": "/OpenLibrary.api.spell:2572-2602"
     },
     {
-      "property": "kind",
+      "property": "type",
       "of": "Author",
-      "datatype": "Kind",
-      "defined": "/OpenLibrary.api.spell:2505-2543"
+      "datatype": "Type",
+      "defined": "/OpenLibrary.api.spell:2604-2624"
     },
     {
       "property": "key",
       "of": "Author",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:2545-2562"
+      "defined": "/OpenLibrary.api.spell:2626-2643"
     },
     {
       "property": "name",
       "of": "Author",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:2564-2582"
+      "defined": "/OpenLibrary.api.spell:2645-2663"
     },
     {
       "property": "source_records",
       "asWritten": "source records",
       "of": "Author",
       "datatype": "list of texts",
-      "defined": "/OpenLibrary.api.spell:2584-2622"
+      "defined": "/OpenLibrary.api.spell:2665-2703"
     },
     {
       "property": "birth_date",
       "asWritten": "birth date",
       "of": "Author",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:2624-2648"
+      "defined": "/OpenLibrary.api.spell:2705-2729"
     },
     {
       "property": "bio",
       "of": "Author",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:2650-2667"
+      "defined": "/OpenLibrary.api.spell:2731-2748"
     },
     {
       "property": "title",
       "of": "Author",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:2669-2688"
+      "defined": "/OpenLibrary.api.spell:2750-2769"
     },
     {
       "property": "alternate_names",
       "asWritten": "alternate names",
       "of": "Author",
       "datatype": "list of texts",
-      "defined": "/OpenLibrary.api.spell:2690-2729"
+      "defined": "/OpenLibrary.api.spell:2771-2810"
     },
     {
       "property": "remote_ids",
       "asWritten": "remote ids",
       "of": "Author",
       "datatype": "RemoteId",
-      "defined": "/OpenLibrary.api.spell:2731-2762"
+      "defined": "/OpenLibrary.api.spell:2812-2843"
     },
     {
       "property": "photos",
       "of": "Author",
       "datatype": "list of numbers",
-      "defined": "/OpenLibrary.api.spell:2764-2797"
+      "defined": "/OpenLibrary.api.spell:2845-2878"
     },
     {
       "property": "death_date",
       "asWritten": "death date",
       "of": "Author",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:2799-2823"
+      "defined": "/OpenLibrary.api.spell:2880-2904"
     },
     {
       "property": "personal_name",
       "asWritten": "personal name",
       "of": "Author",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:2825-2852"
+      "defined": "/OpenLibrary.api.spell:2906-2933"
     },
     {
       "property": "latest_revision",
       "asWritten": "latest revision",
       "of": "Author",
       "datatype": "number",
-      "defined": "/OpenLibrary.api.spell:2854-2887"
+      "defined": "/OpenLibrary.api.spell:2935-2968"
     },
     {
       "property": "revision",
       "of": "Author",
       "datatype": "number",
-      "defined": "/OpenLibrary.api.spell:2889-2915"
+      "defined": "/OpenLibrary.api.spell:2970-2996"
     },
     {
       "property": "last_modified",
       "asWritten": "last modified",
       "of": "Author",
       "datatype": "LastModified",
-      "defined": "/OpenLibrary.api.spell:2945-2983"
+      "defined": "/OpenLibrary.api.spell:3026-3064"
     },
     {
       "type": "Edition",
@@ -2483,117 +2503,117 @@
         "placeType": "OpenLibrary",
         "collection": "editions"
       },
-      "defined": "/OpenLibrary.api.spell:2985-3609"
+      "defined": "/OpenLibrary.api.spell:3066-3672"
     },
     {
-      "property": "kind",
+      "property": "type",
       "of": "Edition",
-      "datatype": "Kind",
-      "defined": "/OpenLibrary.api.spell:3036-3074"
+      "datatype": "Type",
+      "defined": "/OpenLibrary.api.spell:3117-3137"
     },
     {
       "property": "title",
       "of": "Edition",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:3076-3095"
+      "defined": "/OpenLibrary.api.spell:3139-3158"
     },
     {
       "property": "authors",
       "of": "Edition",
       "datatype": "list of edition-authors",
-      "defined": "/OpenLibrary.api.spell:3097-3139"
+      "defined": "/OpenLibrary.api.spell:3160-3202"
     },
     {
       "property": "publish_date",
       "asWritten": "publish date",
       "of": "Edition",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:3141-3167"
+      "defined": "/OpenLibrary.api.spell:3204-3230"
     },
     {
       "property": "source_records",
       "asWritten": "source records",
       "of": "Edition",
       "datatype": "list of texts",
-      "defined": "/OpenLibrary.api.spell:3169-3207"
+      "defined": "/OpenLibrary.api.spell:3232-3270"
     },
     {
       "property": "number_of_pages",
       "asWritten": "number of pages",
       "of": "Edition",
       "datatype": "number",
-      "defined": "/OpenLibrary.api.spell:3209-3242"
+      "defined": "/OpenLibrary.api.spell:3272-3305"
     },
     {
       "property": "publishers",
       "of": "Edition",
       "datatype": "list of texts",
-      "defined": "/OpenLibrary.api.spell:3244-3278"
+      "defined": "/OpenLibrary.api.spell:3307-3341"
     },
     {
       "property": "physical_format",
       "asWritten": "physical format",
       "of": "Edition",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:3280-3309"
+      "defined": "/OpenLibrary.api.spell:3343-3372"
     },
     {
       "property": "notes",
       "of": "Edition",
       "datatype": "Note",
-      "defined": "/OpenLibrary.api.spell:3311-3332"
+      "defined": "/OpenLibrary.api.spell:3374-3395"
     },
     {
       "property": "full_title",
       "asWritten": "full title",
       "of": "Edition",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:3334-3358"
+      "defined": "/OpenLibrary.api.spell:3397-3421"
     },
     {
       "property": "covers",
       "of": "Edition",
       "datatype": "list of numbers",
-      "defined": "/OpenLibrary.api.spell:3360-3393"
+      "defined": "/OpenLibrary.api.spell:3423-3456"
     },
     {
       "property": "works",
       "of": "Edition",
       "datatype": "list of works",
-      "defined": "/OpenLibrary.api.spell:3395-3425"
+      "defined": "/OpenLibrary.api.spell:3458-3488"
     },
     {
       "property": "key",
       "of": "Edition",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:3427-3444"
+      "defined": "/OpenLibrary.api.spell:3490-3507"
     },
     {
       "property": "local_id",
       "asWritten": "local id",
       "of": "Edition",
       "datatype": "list of texts",
-      "defined": "/OpenLibrary.api.spell:3446-3478"
+      "defined": "/OpenLibrary.api.spell:3509-3541"
     },
     {
       "property": "latest_revision",
       "asWritten": "latest revision",
       "of": "Edition",
       "datatype": "number",
-      "defined": "/OpenLibrary.api.spell:3480-3513"
+      "defined": "/OpenLibrary.api.spell:3543-3576"
     },
     {
       "property": "revision",
       "of": "Edition",
       "datatype": "number",
-      "defined": "/OpenLibrary.api.spell:3515-3541"
+      "defined": "/OpenLibrary.api.spell:3578-3604"
     },
     {
       "property": "last_modified",
       "asWritten": "last modified",
       "of": "Edition",
       "datatype": "LastModified",
-      "defined": "/OpenLibrary.api.spell:3571-3609"
+      "defined": "/OpenLibrary.api.spell:3634-3672"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -2611,213 +2631,213 @@
     {
       "type": "Link",
       "superType": "Thing",
-      "defined": "/OpenLibrary.api.spell:3611-3726"
+      "defined": "/OpenLibrary.api.spell:3674-3771"
     },
     {
       "property": "title",
       "of": "Link",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:3632-3651"
+      "defined": "/OpenLibrary.api.spell:3695-3714"
     },
     {
       "property": "url",
       "of": "Link",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:3653-3686"
+      "defined": "/OpenLibrary.api.spell:3716-3749"
     },
     {
-      "property": "kind",
+      "property": "type",
       "of": "Link",
-      "datatype": "Kind",
-      "defined": "/OpenLibrary.api.spell:3688-3726"
+      "datatype": "Type",
+      "defined": "/OpenLibrary.api.spell:3751-3771"
     },
     {
-      "type": "Kind",
+      "type": "Type",
       "superType": "Thing",
-      "defined": "/OpenLibrary.api.spell:3728-3766"
+      "defined": "/OpenLibrary.api.spell:3773-3811"
     },
     {
       "property": "key",
-      "of": "Kind",
+      "of": "Type",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:3749-3766"
+      "defined": "/OpenLibrary.api.spell:3794-3811"
     },
     {
       "type": "RemoteId",
       "superType": "Thing",
-      "defined": "/OpenLibrary.api.spell:3768-4202"
+      "defined": "/OpenLibrary.api.spell:3813-4247"
     },
     {
       "property": "viaf",
       "of": "RemoteId",
       "datatype": "number",
-      "defined": "/OpenLibrary.api.spell:3794-3816"
+      "defined": "/OpenLibrary.api.spell:3839-3861"
     },
     {
       "property": "wikidata",
       "of": "RemoteId",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:3818-3840"
+      "defined": "/OpenLibrary.api.spell:3863-3885"
     },
     {
       "property": "isni",
       "of": "RemoteId",
       "datatype": "number",
-      "defined": "/OpenLibrary.api.spell:3842-3864"
+      "defined": "/OpenLibrary.api.spell:3887-3909"
     },
     {
       "property": "amazon",
       "of": "RemoteId",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:3866-3886"
+      "defined": "/OpenLibrary.api.spell:3911-3931"
     },
     {
       "property": "bookbrainz",
       "of": "RemoteId",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:3888-3912"
+      "defined": "/OpenLibrary.api.spell:3933-3957"
     },
     {
       "property": "goodreads",
       "of": "RemoteId",
       "datatype": "number",
-      "defined": "/OpenLibrary.api.spell:3914-3941"
+      "defined": "/OpenLibrary.api.spell:3959-3986"
     },
     {
       "property": "gnd",
       "of": "RemoteId",
       "datatype": "number",
-      "defined": "/OpenLibrary.api.spell:3943-3964"
+      "defined": "/OpenLibrary.api.spell:3988-4009"
     },
     {
       "property": "imdb",
       "of": "RemoteId",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:3966-3984"
+      "defined": "/OpenLibrary.api.spell:4011-4029"
     },
     {
       "property": "lc_naf",
       "asWritten": "lc naf",
       "of": "RemoteId",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:3986-4006"
+      "defined": "/OpenLibrary.api.spell:4031-4051"
     },
     {
       "property": "librarything",
       "of": "RemoteId",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:4008-4034"
+      "defined": "/OpenLibrary.api.spell:4053-4079"
     },
     {
       "property": "musicbrainz",
       "of": "RemoteId",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:4036-4061"
+      "defined": "/OpenLibrary.api.spell:4081-4106"
     },
     {
       "property": "storygraph",
       "of": "RemoteId",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:4063-4087"
+      "defined": "/OpenLibrary.api.spell:4108-4132"
     },
     {
       "property": "inventaire",
       "of": "RemoteId",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:4089-4113"
+      "defined": "/OpenLibrary.api.spell:4134-4158"
     },
     {
       "property": "librivox",
       "of": "RemoteId",
       "datatype": "number",
-      "defined": "/OpenLibrary.api.spell:4115-4141"
+      "defined": "/OpenLibrary.api.spell:4160-4186"
     },
     {
       "property": "project_gutenberg",
       "asWritten": "project gutenberg",
       "of": "RemoteId",
       "datatype": "number",
-      "defined": "/OpenLibrary.api.spell:4143-4178"
+      "defined": "/OpenLibrary.api.spell:4188-4223"
     },
     {
       "property": "opac_sbn",
       "asWritten": "opac sbn",
       "of": "RemoteId",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:4180-4202"
+      "defined": "/OpenLibrary.api.spell:4225-4247"
     },
     {
       "type": "Created",
       "superType": "Thing",
-      "defined": "/OpenLibrary.api.spell:4204-4287"
+      "defined": "/OpenLibrary.api.spell:4249-4314"
     },
     {
-      "property": "kind",
+      "property": "type",
       "of": "Created",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:4228-4264"
+      "defined": "/OpenLibrary.api.spell:4273-4291"
     },
     {
       "property": "value",
       "of": "Created",
       "datatype": "date",
-      "defined": "/OpenLibrary.api.spell:4266-4287"
+      "defined": "/OpenLibrary.api.spell:4293-4314"
     },
     {
       "type": "LastModified",
       "superType": "Thing",
-      "defined": "/OpenLibrary.api.spell:4289-4378"
+      "defined": "/OpenLibrary.api.spell:4316-4387"
     },
     {
-      "property": "kind",
+      "property": "type",
       "of": "LastModified",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:4319-4355"
+      "defined": "/OpenLibrary.api.spell:4346-4364"
     },
     {
       "property": "value",
       "of": "LastModified",
       "datatype": "date",
-      "defined": "/OpenLibrary.api.spell:4357-4378"
+      "defined": "/OpenLibrary.api.spell:4366-4387"
     },
     {
       "type": "EditionAuthor",
       "superType": "Thing",
-      "defined": "/OpenLibrary.api.spell:4380-4429"
+      "defined": "/OpenLibrary.api.spell:4389-4438"
     },
     {
       "property": "key",
       "of": "EditionAuthor",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:4412-4429"
+      "defined": "/OpenLibrary.api.spell:4421-4438"
     },
     {
       "type": "Note",
       "superType": "Thing",
-      "defined": "/OpenLibrary.api.spell:4431-4509"
+      "defined": "/OpenLibrary.api.spell:4440-4500"
     },
     {
-      "property": "kind",
+      "property": "type",
       "of": "Note",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:4452-4488"
+      "defined": "/OpenLibrary.api.spell:4461-4479"
     },
     {
       "property": "value",
       "of": "Note",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:4490-4509"
+      "defined": "/OpenLibrary.api.spell:4481-4500"
     },
     {
       "type": "Work",
       "superType": "Thing",
-      "defined": "/OpenLibrary.api.spell:4511-4549"
+      "defined": "/OpenLibrary.api.spell:4502-4540"
     },
     {
       "property": "key",
       "of": "Work",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:4532-4549"
+      "defined": "/OpenLibrary.api.spell:4523-4540"
     },
     {
       "type": "OpenLibrary",
@@ -4886,9 +4906,9 @@
     2055,
     2060,
     2065,
-    2071,
-    2077,
-    2082,
+    2070,
+    2075,
+    2081,
     2087,
     2092,
     2097,
@@ -4904,13 +4924,13 @@
     2147,
     2152,
     2157,
-    2163,
-    2169,
-    2176,
-    2182,
-    2260,
-    2261,
-    2266,
+    2162,
+    2167,
+    2173,
+    2179,
+    2186,
+    2192,
+    2270,
     2271,
     2276,
     2281,
@@ -4924,10 +4944,10 @@
     2321,
     2326,
     2331,
+    2336,
     2341,
-    2367,
-    2368,
-    2373,
+    2351,
+    2377,
     2378,
     2383,
     2388,
@@ -4942,17 +4962,17 @@
     2433,
     2438,
     2443,
+    2448,
     2453,
-    2458,
-    2478,
-    2479,
-    2485,
-    2491,
-    2497,
-    2498,
-    2504,
-    2505,
-    2510,
+    2463,
+    2468,
+    2488,
+    2489,
+    2495,
+    2501,
+    2507,
+    2508,
+    2514,
     2515,
     2520,
     2525,
@@ -4967,41 +4987,41 @@
     2570,
     2575,
     2580,
-    2586,
-    2587,
-    2592,
-    2598,
-    2599,
-    2604,
-    2610,
-    2611,
-    2617,
-    2618,
-    2623,
-    2629,
-    2630,
-    2636,
-    2668,
-    2669,
-    2674,
+    2585,
+    2590,
+    2596,
+    2597,
+    2602,
+    2608,
+    2609,
+    2614,
+    2620,
+    2621,
+    2627,
+    2628,
+    2633,
+    2639,
+    2640,
+    2646,
+    2678,
     2679,
     2684,
     2689,
-    2757,
-    2758,
-    2763,
+    2694,
+    2699,
+    2767,
     2768,
     2773,
     2778,
-    2802,
-    2803,
-    2808,
+    2783,
+    2788,
+    2812,
     2813,
     2818,
     2823,
-    2848,
-    2849,
-    2854,
+    2828,
+    2833,
+    2858,
     2859,
     2864,
     2869,
@@ -5009,68 +5029,68 @@
     2879,
     2884,
     2889,
-    2910,
-    2911,
-    2916,
+    2894,
+    2899,
+    2920,
     2921,
     2926,
-    2960,
-    2961,
-    2966,
+    2931,
+    2936,
+    2970,
     2971,
     2976,
     2981,
-    2987,
-    2988,
-    2993,
-    2999,
-    3000,
-    3005,
+    2986,
+    2991,
+    2997,
+    2998,
+    3003,
+    3009,
     3010,
-    3016,
-    3042,
-    3043,
-    3049,
-    3055,
-    3060,
-    3067,
-    3156,
-    3157,
-    3162,
+    3015,
+    3020,
+    3026,
+    3052,
+    3053,
+    3059,
+    3065,
+    3070,
+    3077,
+    3166,
     3167,
     3172,
     3177,
     3182,
     3187,
     3192,
-    3237,
-    3238,
-    3243,
+    3197,
+    3202,
+    3247,
     3248,
     3253,
-    3259,
-    3279,
-    3280,
-    3285,
+    3258,
+    3263,
+    3269,
+    3289,
     3290,
-    3315,
-    3321,
-    3326,
-    3367,
-    3368,
-    3373,
+    3295,
+    3300,
+    3325,
+    3331,
+    3336,
+    3377,
     3378,
-    3384,
+    3383,
     3388,
-    3419,
-    3420,
-    3425,
+    3394,
+    3398,
+    3429,
     3430,
     3435,
-    3441,
-    3448,
-    3454,
-    3459,
+    3440,
+    3445,
+    3451,
+    3458,
     3464,
     3469,
     3474,
@@ -5089,10 +5109,10 @@
     3539,
     3544,
     3549,
-    3555,
-    3562,
-    3568,
-    3573,
+    3554,
+    3559,
+    3565,
+    3572,
     3578,
     3583,
     3588,
@@ -5114,42 +5134,42 @@
     3668,
     3673,
     3678,
-    3684,
-    3690,
-    3696,
-    3702,
-    3707,
+    3683,
+    3688,
+    3694,
+    3700,
+    3706,
     3712,
-    3763,
-    3764,
-    3769,
+    3717,
+    3722,
+    3773,
     3774,
-    3780,
-    3787,
-    3793,
-    3799,
-    3800,
-    3805,
+    3779,
+    3784,
+    3790,
+    3797,
+    3803,
+    3809,
     3810,
-    3816,
-    3817,
-    3822,
+    3815,
+    3820,
+    3826,
     3827,
     3832,
-    3838,
-    3839,
-    3845,
-    3852,
-    3859,
-    3889,
-    3890,
-    3895,
+    3837,
+    3842,
+    3848,
+    3849,
+    3855,
+    3862,
+    3869,
+    3899,
     3900,
     3905,
-    3911,
-    3993,
-    3994,
-    3999,
+    3910,
+    3915,
+    3921,
+    4003,
     4004,
     4009,
     4014,
@@ -5172,55 +5192,57 @@
     4099,
     4104,
     4109,
-    4130,
-    4131,
-    4136,
+    4114,
+    4119,
+    4140,
     4141,
-    4147,
-    4148,
-    4153,
+    4146,
+    4151,
+    4157,
     4158,
-    4164,
-    4165,
-    4170,
+    4163,
+    4168,
+    4174,
     4175,
     4180,
-    4191,
-    4192,
-    4197,
-    4203,
-    4204,
-    4209,
+    4185,
+    4190,
+    4201,
+    4202,
+    4207,
+    4213,
     4214,
     4219,
-    4220,
-    4225,
+    4224,
+    4229,
     4230,
-    4236,
-    4237,
-    4242,
-    4248,
-    4249,
-    4254,
-    4260,
-    4261,
-    4266,
-    4272,
-    4291,
-    4292,
-    4298,
-    4304,
-    4310,
-    4315,
-    4319,
-    4428,
-    4431,
-    4436,
+    4235,
+    4240,
+    4246,
+    4247,
+    4252,
+    4258,
+    4259,
+    4264,
+    4270,
+    4271,
+    4276,
+    4282,
+    4301,
+    4302,
+    4308,
+    4314,
+    4320,
+    4325,
+    4329,
+    4438,
     4441,
     4446,
     4451,
     4456,
     4461,
-    4465
+    4466,
+    4471,
+    4475
   ]
 }

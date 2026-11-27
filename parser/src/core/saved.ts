@@ -2535,15 +2535,19 @@ export const savedMethods = defineCoreModule({
    * - One the place holds nothing by is left out.
    * - throws what the read threw
    */
-  async savedThingsWithIds<Class extends new () => unknown>(Class: Class, ids: unknown): Promise<List> {
+  async savedThingsWithIds<Class extends new () => unknown>(
+    Class: Class,
+    ids: unknown
+  ): Promise<List<InstanceType<Class>>> {
     const given = ids instanceof List ? ids.items : Array.isArray(ids) ? ids : []
     const said = given.filter((id) => id !== undefined && id !== null && id !== "").map((id) => `${id as string}`)
     const program = programPlaces()
     const saved = Class as unknown as SavedClass
     for (const id of said) program.holdLink(saved, id)
     const found = await Promise.all(said.map((id) => program.follow(saved, id, { byId: true })))
-    const list = core.newScratch(List) as List
-    untrackReads(() => whileReading(() => void (list.items = found.filter(Boolean))))
+    const list = core.newScratch(List) as List<InstanceType<Class>>
+    const things = found.filter(Boolean) as Array<InstanceType<Class>>
+    untrackReads(() => whileReading(() => void (list.items = things)))
     return list
   },
 

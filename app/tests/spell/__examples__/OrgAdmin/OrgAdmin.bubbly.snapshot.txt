@@ -250,7 +250,7 @@
 |   |         <⟨input⟩ name=«"name"» placeholder=«"A new project:  2026 Q4"» aria-label=«"A new project"» fluid/>
 |   |         <⟨select⟩ name=«"team"» placeholder=«"Under the org itself"» aria-label=«"Under the team"»>
 |   |           <⟨for⟩ team in every team sorted by its name a-z>
-|   |             <⟨item⟩ value={its **id**}>{its **name**}</⟨item⟩>    code({its id}) code({its name})
+|   |             <⟨item⟩ value={its **spell id**}>{its **name**}</⟨item⟩>    code({its spell id}) code({its name})
 |   |           </⟨for⟩>
 |   |         </⟨select⟩>
 |   |         <⟨button⟩ class=«"add-project"» color=«"primary"» title=«"Add this project"» disabled={the **name** of the **new project** is _""_} onClick={add the new project}>Add project</⟨button⟩>    code({the name of the new project is ""}) code({add the new project})
@@ -275,20 +275,20 @@
 |   |             <⟨item⟩ value={its **person**}>{its **name**}</⟨item⟩>    code({its person}) code({its name})
 |   |           </⟨for⟩>
 |   |           <⟨for⟩ team in every team sorted by its name a-z>
-|   |             <⟨item⟩ value={its **id**}>{its **name**}</⟨item⟩>    code({its id}) code({its name})
+|   |             <⟨item⟩ value={its **spell id**}>{its **name**}</⟨item⟩>    code({its spell id}) code({its name})
 |   |           </⟨for⟩>
 |   |         </⟨select⟩>
 |   |         <⟨select⟩ name=«"role"» placeholder=«"Role"» aria-label=«"Role"»>
 |   |           <⟨for⟩ one in every org role>
-|   |             <⟨item⟩ value={its **id**}>{its **name**}</⟨item⟩>    code({its id}) code({its name})
+|   |             <⟨item⟩ value={its **spell id**}>{its **name**}</⟨item⟩>    code({its spell id}) code({its name})
 |   |           </⟨for⟩>
 |   |         </⟨select⟩>
 |   |         <⟨select⟩ name=«"manages"» placeholder=«"The whole org"» aria-label=«"Of"»>
 |   |           <⟨for⟩ team in every team sorted by its name a-z>
-|   |             <⟨item⟩ value={its **id**}>{its **name**}</⟨item⟩>    code({its id}) code({its name})
+|   |             <⟨item⟩ value={its **spell id**}>{its **name**}</⟨item⟩>    code({its spell id}) code({its name})
 |   |           </⟨for⟩>
 |   |           <⟨for⟩ project in every project sorted by its name a-z>
-|   |             <⟨item⟩ value={its **id**}>{its **name**}</⟨item⟩>    code({its id}) code({its name})
+|   |             <⟨item⟩ value={its **spell id**}>{its **name**}</⟨item⟩>    code({its spell id}) code({its name})
 |   |           </⟨for⟩>
 |   |         </⟨select⟩>
 |   |         <⟨input⟩ name=«"ends"» type=«"date"» aria-label=«"Until"»/>
@@ -368,7 +368,7 @@
 |   |         <⟨input⟩ name=«"name"» placeholder=«"A stage:  Rehearsal"» aria-label=«"Stage"» fluid/>
 |   |         <⟨select⟩ name=«"moves to"» placeholder=«"Moves to"» aria-label=«"Moves to"»>
 |   |           <⟨for⟩ stage in every stage>
-|   |             <⟨item⟩ value={its **id**}>{its **name**}</⟨item⟩>    code({its id}) code({its name})
+|   |             <⟨item⟩ value={its **spell id**}>{its **name**}</⟨item⟩>    code({its spell id}) code({its name})
 |   |           </⟨for⟩>
 |   |         </⟨select⟩>
 |   |         <⟨select⟩ name=«"moved by"» placeholder=«"Moved by"» aria-label=«"Moved by"»>

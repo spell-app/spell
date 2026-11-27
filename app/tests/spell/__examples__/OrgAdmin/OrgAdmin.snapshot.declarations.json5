@@ -348,7 +348,7 @@
     {
       "type": "OrgAdmin",
       "superType": "App",
-      "defined": "/OrgAdmin.spell:590-12901"
+      "defined": "/OrgAdmin.spell:590-12937"
     },
     {
       "property": "new_member",
