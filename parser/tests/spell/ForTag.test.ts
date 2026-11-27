@@ -78,6 +78,17 @@ describe("<for>", () => {
     expect(JSON.stringify(compiled(`\t\t<for its films as="table" />`).errors)).toContain("columns")
   })
 
+  test("a table's head is drawn from its cells as written:  each heading its cell's name, alignment and sort", () => {
+    const { code, errors } = compiled(
+      `\t\t<for its films as="table">\n\t\t\t<cell "Name" align="right" sort="title" id="n">{its title}</cell>\n\t\t\t<cell "Year">{its title}</cell>\n\t\t</for>`
+    )
+    expect(errors).toEqual([])
+    const items = code!.slice(code!.indexOf("items:"))
+    expect(items).toContain('h("ui-row", { "data-header-row": true }')
+    expect(items).toContain('h("ui-cell", { align: "right", sort: "title", "data-key": "Name" }, "Name")')
+    expect(items).toContain('h("ui-cell", { "data-key": "Year" }, "Year")')
+  })
+
   test("for stars from 1 to 240", () => {
     const { code, errors } = compiled(`\t\t<for stars from 1 to 240>\n\t\t\t<text>{star}</text>\n\t\t</for>`)
     expect(errors).toEqual([])

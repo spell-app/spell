@@ -842,6 +842,8 @@ export type PageForWords = {
   table: string
   /** A row's tag, in that table. */
   row: string
+  /** A cell's tag, in that table:  `<cell "Name">`. */
+  cell: string
   /** What a bare `empty` says. */
   nothingFound: string
 }

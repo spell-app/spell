@@ -764,6 +764,27 @@ a "recipe" is a thing
                 </li>
                 <li>Its attributes read from the drawing around the loop; only its body reads the item.</li>
                 <li>
+                  As a table, <code>as="table"</code>, its body is its cells, a column each:
+                  <code>&lt;cell "Title"&gt;{its title}&lt;/cell&gt;</code>.
+                  <ul class="list-table">
+                    <li>
+                      Its head is drawn from the cells as they're written, with the table: each heading its cell's
+                      name, aligned and sorted as its cell says. So it shows at once, before any row has come.
+                    </li>
+                    <li>
+                      While the list waits, waiting rows under the head, in the look around it: with the skeleton
+                      look, a skeleton line in each cell, as many rows as a page holds (<code>page-size</code>), at
+                      most 10, or 5 for a list drawn whole; with the spinner, one row across the table saying the
+                      <code>loading</code> words. <code>loading={no}</code>: the head, nothing under it.
+                    </li>
+                  </ul>
+                  <!-- prettier-ignore -->
+                  <ui-code language="spellml" collapsed>&lt;for film in its films as="table" paging="pages" page-size="10" loading="Loading films..."&gt;
+	&lt;cell "Title"&gt;{its title}&lt;/cell&gt;
+	&lt;cell "Year" align="right"&gt;{its year}&lt;/cell&gt;
+&lt;/for&gt;</ui-code>
+                </li>
+                <li>
                   An attribute is for a line of text. For more than that, the same three are slots in the loop's body:
                   <code>&lt;loading&gt;</code>, <code>&lt;empty&gt;</code>, <code>&lt;failed&gt;</code> (Spanish
                   <code>&lt;cargando&gt;</code>, <code>&lt;vacío&gt;</code>, <code>&lt;fallo&gt;</code>), as Recipe

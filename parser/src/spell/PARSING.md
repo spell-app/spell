@@ -1685,6 +1685,12 @@ would.
       a loading state of its own (a button) still turns its `error` on (the shared error look).
     - Any other goes on what's around its items:  `<for films as="cards" columns="4" />`.
   - Its slots, `<loading>`, `<empty>`, `<failed>`:  `while waiting :`, `if there are none :`, `if that fails :`.
+  - A table, `as="table"`:  `show them in : <table><row data-header-row>...</row><row></row></table>`
+    (`PageTwin.tableHead()`).
+    - Its head, made from the body's `<cell>`s as written:  a heading cell each, its name, every attribute of the
+      cell written as plain words but its name and `id`, and `data-key` its name.
+      So it's drawn with the table, at once, while the list waits (`core.drawRead()`'s `waitingTable()`).
+    - Then the row each item's cells go in, a copy each.
 - An `<html>` block (epic `elemental-spell` P16):  markup as written, the drawing's own lines.
   - `breakIntoIndentedBlocks()` takes its tag line out and puts its body's lines in its place (`unwrapCode()`).
   - Its closer stays, and compiles to nothing.

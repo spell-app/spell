@@ -1,0 +1,167 @@
+import { parseHTML } from "linkedom"
+import { enableExternalSource, flush } from "solid-js"
+import { render } from "@solidjs/web"
+import { afterEach, beforeAll, describe, expect, test } from "vite-plus/test"
+
+import { bridgeSolid } from "spell/util"
+import { core, Thing, h } from "spell/parser/core"
+import type { Drawing } from "spell/parser/core/drawing"
+import type { ReadRiders } from "spell/parser/core/saved"
+
+/**
+ * A list drawn as a table, `<for film in its films as="table">`:  `core.drawRead()`, as compiled javascript writes it,
+ * into a fake page (linkedom).
+ * - Its head is drawn from its cells as they're written (`PageTwin`), so it shows while the list waits.
+ * - The list's answer lands when the test says, through `Answers`:  no timers.
+ */
+
+/** A promise for the list, the test answering it. */
+class Answers {
+  private waiting: Array<(value: unknown) => void> = []
+
+  next = (): Promise<unknown> => new Promise((answer) => this.waiting.push(answer))
+
+  /** SIDE EFFECT:  answers the newest run, then lets the page take it in. */
+  async answer(value: unknown): Promise<void> {
+    this.waiting.pop()?.(value)
+    await settled()
+  }
+}
+
+/** A film, as a row of the table. */
+type Film = { title: string; year: number }
+
+/** A shelf of films that waits for them, drawn as a table with `riders` (its head and row as `PageTwin` writes them). */
+class Shelf extends Thing {
+  work = new Answers()
+  riders: Omit<ReadRiders, "items"> = {}
+
+  get films(): Film[] {
+    return core.waitedValue(this, "films", async () => (await this.work.next()) as Film[])
+  }
+
+  override draw(): Drawing {
+    return core.drawRead(
+      () => this.films,
+      (film: Film) =>
+        [
+          h("ui-cell", { "data-column": "Title" }, film.title),
+          h("ui-cell", { "data-column": "Year", align: "right" }, String(film.year))
+        ] as unknown as Drawing,
+      {
+        ...this.riders,
+        items: () =>
+          h(
+            "ui-table",
+            h(
+              "ui-row",
+              { "data-header-row": true },
+              h("ui-cell", { "data-key": "Title" }, "Title"),
+              h("ui-cell", { "data-key": "Year", align: "right" }, "Year")
+            ),
+            h("ui-row")
+          )
+      }
+    )
+  }
+}
+
+/** Waits for promises, and the page's staged writes. */
+async function settled(): Promise<void> {
+  for (let turns = 0; turns < 5; turns++) {
+    await Promise.resolve()
+    core.flush()
+    flush()
+  }
+}
+
+let container: HTMLElement
+let dispose: (() => void) | undefined
+
+beforeAll(() => {
+  const { document, window } = parseHTML("<!doctype html><html><body></body></html>")
+  Object.assign(globalThis, { document, window, Node: window.Node, Element: window.Element })
+  bridgeSolid({ enableExternalSource, flush })
+})
+
+afterEach(() => {
+  dispose?.()
+  dispose = undefined
+})
+
+/** Draws `thing` on a new page. */
+function draw(thing: object): void {
+  container = document.createElement("div")
+  document.body.appendChild(container)
+  dispose = render(() => core.drawThing(thing) as never, container)
+  flush()
+}
+
+/** The table's head:  its cells' text. */
+const head = () =>
+  [...container.querySelectorAll("ui-table > [data-header-row] > ui-cell")].map((cell) => cell.textContent)
+
+/** The table's rows under its head. */
+const rows = () => [...container.querySelectorAll("ui-table > ui-row:not([data-header-row])")]
+
+const FILMS: Film[] = [
+  { title: "Alien", year: 1979 },
+  { title: "Brazil", year: 1985 }
+]
+
+describe("a list's table draws its head at once, with waiting rows under it", () => {
+  test("a skeleton look:  the head, and a skeleton line in each cell of as many rows as a page holds;  then the rows", async () => {
+    const shelf = new Shelf()
+    shelf.riders = { waitingSay: () => "skeleton", paging: () => "pages", pageSize: () => 10 }
+    draw(shelf)
+    expect(head()).toEqual(["Title", "Year"])
+    expect(container.querySelector("ui-table > [data-header-row]")?.hasAttribute("header")).toBe(true)
+    expect(rows()).toHaveLength(10)
+    expect(rows()[0]!.querySelectorAll("ui-cell ui-placeholder-line")).toHaveLength(2)
+    expect(container.querySelectorAll("[role=status][aria-busy=true]")).toHaveLength(1)
+    await shelf.work.answer(FILMS)
+    expect(head()).toEqual(["Title", "Year"])
+    expect(rows().map((row) => row.textContent)).toEqual(["Alien1979", "Brazil1985"])
+    expect(container.querySelector("ui-placeholder")).toBeNull()
+  })
+
+  test("at most 10 rows, and 5 for a list drawn whole", () => {
+    const paged = new Shelf()
+    paged.riders = { waitingSay: () => "skeleton", paging: () => "pages", pageSize: () => 50 }
+    draw(paged)
+    expect(rows()).toHaveLength(10)
+    dispose?.()
+    const whole = new Shelf()
+    whole.riders = { waitingSay: () => "skeleton", paging: () => "all" }
+    draw(whole)
+    expect(rows()).toHaveLength(5)
+  })
+
+  test("a spinner:  one row across the table, saying the loading words", () => {
+    const shelf = new Shelf()
+    shelf.riders = { waitingSay: () => "Loading films..." }
+    draw(shelf)
+    expect(head()).toEqual(["Title", "Year"])
+    expect(rows()).toHaveLength(1)
+    const cell = rows()[0]!.querySelector("ui-cell")
+    expect(cell?.getAttribute("span")).toBe("2")
+    expect(cell?.querySelector("ui-loader")?.textContent).toBe("Loading films...")
+  })
+
+  test("loading={no}:  the head, nothing under it", () => {
+    const shelf = new Shelf()
+    shelf.riders = { waiting: () => undefined as unknown as Drawing }
+    draw(shelf)
+    expect(head()).toEqual(["Title", "Year"])
+    expect(rows()).toHaveLength(0)
+  })
+
+  test("empty:  as before, its <empty> drawing", async () => {
+    const shelf = new Shelf()
+    shelf.riders = { none: () => h("p", "No films") as unknown as Drawing }
+    draw(shelf)
+    await shelf.work.answer([])
+    expect(container.querySelector("ui-table")).toBeNull()
+    expect(container.textContent).toBe("No films")
+  })
+})

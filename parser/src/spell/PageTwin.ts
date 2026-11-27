@@ -116,8 +116,10 @@ export class PageTwin {
     if (this.tag.category === "page") return this.drawnPage()
     // a block of code is unwrapped as it's read:  its head never reaches here
     if (this.tag.category !== "control") return { line: this.line, takesNextItem: !!this.block, skipped: true }
-    const riders = this.forLines()
-    const twin = this.lineAndBlock(this.expand(this.words.controls[this.tag.kind] ?? "{phrase}"), riders)
+    const table = this.tableHead()
+    const riders = this.forLines(table?.head)
+    const words = this.expand(this.words.controls[this.tag.kind] ?? "{phrase}")
+    const twin = this.lineAndBlock(words, riders, table ? table.body : this.block)
     return riders.length ? { ...twin, riders: riders.length } : twin
   }
 
@@ -402,8 +404,8 @@ export class PageTwin {
    * The twin:  `tokens`, then the tag's body on its own line;  and its block.
    * - `before`:  lines at the top of its block, e.g. a loop's riders.
    */
-  private lineAndBlock(tokens: P.Token[], before: P.Token[][] = []): PageTwinLine {
-    const { line, block } = this
+  private lineAndBlock(tokens: P.Token[], before: P.Token[][] = [], block = this.block): PageTwinLine {
+    const { line } = this
     const inlineBody = this.inlineBody
     // nothing to open:  no `:` ending its words, e.g. `<empty/>` is `if there are none`
     const last = tokens.at(-1)
@@ -488,8 +490,9 @@ export class PageTwin {
    *   `loading="skeleton"` (`"spinner"`, `"none"`) names a look for this list alone (`core.drawLooking()`).
    * - `hide-empty` goes on the section, so nothing but a title needs it;  with it, no "nothing found" either.
    * - Whatever isn't its own goes on what's around its items:  `<for films as="cards" columns="4" />`.
+   * - A table's:  its head first, `tableHead`, then the row each item's cells are drawn in (`core.drawRead()`).
    */
-  private forLines(): P.Token[][] {
+  private forLines(tableHead?: P.JSXElementToken): P.Token[][] {
     const { tag } = this
     if (tag.kind !== "for each" || !tag.attributes.length) return []
     const words = this.words.forTag
@@ -527,7 +530,107 @@ export class PageTwin {
       const row = layout === words.table ? `<${words.row}></${words.row}>` : ""
       lines.push(`${words.items} <${head}>${row}</${layout}>`)
     }
-    return lines.map((line) => this.synthetic(line))
+    const twins = lines.map((line) => this.synthetic(line))
+    if (tableHead) PageTwin.withHead(twins.at(-1)!, tableHead)
+    return twins
+  }
+
+  ////////////////
+  // ## A list's table
+  ////////////////
+
+  /**
+   * A list's table's head, as its body's `<cell>`s are written:  drawn with the table, so it
+   * shows at once, before any row has come.
+   * - `head`:  `<row data-header-row>`, a heading cell for each cell, in order (`headingOf()`).
+   * - `body`:  the `<for>`'s body, as each item's row draws it.
+   * - `undefined`:  not a `<for ... as="table">`, or a body with no cells.
+   */
+  private tableHead(): { head: P.JSXElementToken; body: P.BlockToken | undefined } | undefined {
+    const { tag, block } = this
+    const words = this.words.forTag
+    if (tag.kind !== "for each" || !block) return undefined
+    const layout = tag.attributes.find((attribute) => attribute.name === "as")?.value?.text
+    if (layout !== words.table) return undefined
+    const headings: P.JSXElementToken[] = []
+    const inRow = (token: P.Token): P.Token => {
+      if (!(token instanceof P.JSXElementToken)) return token
+      if (!this.isTagWord(token, words.cell)) return token
+      const { heading, cell } = this.headingOf(token)
+      headings.push(heading)
+      return cell
+    }
+    const lines = block.tokens.map((item) => {
+      if (!(item instanceof P.LineToken)) return item
+      const tokens = item.tokens.map((token) =>
+        token instanceof P.JSXFragmentToken && token.isImplicit
+          ? new P.JSXFragmentToken({ ...token.record, children: token.children?.map(inRow) })
+          : inRow(token)
+      )
+      return new P.LineToken({ ...item.record, tokens })
+    })
+    if (!headings.length) return undefined
+    const at = this.head.start
+    const row = this.elementAt(at, words.row, [PageTwin.attributeAt(at, HEADER_ROW)], headings)
+    return { head: row, body: new P.BlockToken({ ...block.record, tokens: lines }) }
+  }
+
+  /**
+   * `cell`'s heading in its table's head, and the cell as each row draws it.
+   * - The heading:  its name;  with every attribute of the cell written as plain words but its name and `id`, so it's
+   *   aligned and sorts as its column does;  `data-key`, its column's name, what a header click sorts by.
+   * - An attribute worked out for each item (`align={...}`) stays the cell's:  no item to work it out for in the head.
+   */
+  private headingOf(cell: P.JSXElementToken): { heading: P.JSXElementToken; cell: P.JSXElementToken } {
+    const named = cell.attributes?.find((attribute) => attribute.name === COLUMN_NAME)
+    const name = named ? attributeText(named) : ""
+    const at = cell.start
+    const said = (cell.attributes ?? []).filter(
+      (attribute) =>
+        !HEADING_LEAVES_OUT.has(attribute.name) &&
+        !/^on[A-Z-]/.test(attribute.name) &&
+        !(attribute.value instanceof P.JSXExpressionToken)
+    )
+    const key = `"${name.replace(/[[\]]/g, "$&$&").replace(/"/g, "”")}"`
+    const attributes = [...said, PageTwin.attributeAt(at, COLUMN_KEY, key)]
+    const contents = name ? [new P.JSXTextToken({ value: name, raw: name, start: named!.start })] : []
+    return { heading: this.elementAt(at, cell.tagName, attributes, contents), cell }
+  }
+
+  /** An element the twin makes, `<tag ...attributes>...children</tag>`, standing at `start` (`isSynthetic()`). */
+  private elementAt(
+    start: number,
+    tag: string,
+    attributes: P.JSXAttributeToken[],
+    children: P.Token[]
+  ): P.JSXElementToken {
+    const closer = new P.JSXEndTagToken({ raw: `</${tag}>`, tagName: tag, start })
+    return new P.JSXElementToken({
+      tagName: tag,
+      start,
+      line: this.head.line,
+      ch: this.head.ch,
+      raw: "",
+      attributes,
+      children: [...children, closer] as P.JSXElementToken[],
+      synthetic: true
+    } as P.JSXElementTokenProps)
+  }
+
+  /** Is `element` the language's tag `word`, as written:  `cell`, `ui-cell`, `es-celda`? */
+  private isTagWord(element: P.JSXElementToken, word: string): boolean {
+    const name = withoutAccents(element.tagName.toLowerCase())
+    return name === word || name === `ui-${word}` || name === `${this.language.lang}-${word}`
+  }
+
+  /**
+   * `line`, the rider naming a list's table, `show them in : <table><row></row></table>`, with `head` first in its
+   * table.
+   * - SIDE EFFECT:  the table's children, made here (`synthetic()`).
+   */
+  private static withHead(line: P.Token[], head: P.JSXElementToken) {
+    const table = line.find((token) => token instanceof P.JSXElementToken)
+    ;(table?.record.children as P.Token[] | undefined)?.unshift(head)
   }
 
   /** `words`, the language's own, as synthetic tokens standing at the tag. */
@@ -624,6 +727,25 @@ function lineOfElements(line: P.LineToken, elements: P.Token[]): P.LineToken {
 function childrenOf(token: P.Token): P.Token[] {
   return token instanceof P.JSXFragmentToken && token.record.isImplicit ? (token.children ?? []) : [token]
 }
+
+/** The text an attribute says, without its quotes:  `head` in `slot="head"`. */
+function attributeText(attribute: P.JSXAttributeToken): string {
+  const value = attribute.value as P.Token | undefined
+  if (value instanceof P.TextToken) return value.innerText
+  return value ? `${value.value ?? ""}` : ""
+}
+
+/** What names a list table's cell's column, `<cell "Name">`:  the parser's quoted name for it. */
+const COLUMN_NAME = "data-column"
+
+/** What a header cell says it sorts by, Spell UI's:  its column's name. */
+const COLUMN_KEY = "data-key"
+
+/** The mark on a list table's head, its header row:  the core finds it by this. */
+const HEADER_ROW = "data-header-row"
+
+/** What a cell's heading never takes from it:  its name (said in `data-key`), its `id`. */
+const HEADING_LEAVES_OUT = new Set([COLUMN_NAME, "id"])
 
 /** `<for>`'s own attributes, by their English names:  any other goes on what's around its items. */
 const FOR_OWN_ATTRIBUTES = new Set(["title", "loading", "empty", "hide-empty", "failed", "paging", "page-size", "as"])
