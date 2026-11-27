@@ -975,6 +975,11 @@ a "recipe" is a thing
               <code>to move a job to (queue as text) is at "/api/jobs/{id}/move/{queue}"</code>.
             </li>
             <li>
+              Or its inputs go on lines under it, one each, <code>its "queue" is text</code>, and a call gives them by
+              name: <code>move the job with queue = "night"</code>. What fills no brace is sent beside the job. The
+              read-in writes these lines from a description.
+            </li>
+            <li>
               <code>before completing a job</code> runs first, and <code>cancel</code> there sends nothing.
               <code>while completing a job</code> sets what shows while the server works, put back when it answers.
               <code>after completing a job</code> runs once it has.
@@ -1038,6 +1043,17 @@ a "recipe" is a thing
               </ul>
             </li>
             <li>Only a name that really differs says so: <code>its "title" is text, stored as "dish_name"</code>.</li>
+            <li>
+              A server's own <code>type</code> or <code>id</code> keeps its name: <code>its "type" is text</code>.
+              <ul>
+                <li><code>its type</code> then reads it, and <code>its spell type</code> Spell's own.</li>
+                <li>The same for <code>id</code>: <code>its spell id</code> is what Spell saves it by.</li>
+              </ul>
+            </li>
+            <li>
+              One id of another thing keeps its name, and a line beside it loads the thing:
+              <code>its "owner" is the user whose id is its owner id</code>.
+            </li>
             <li>
               A number read as text is a number: <code>"172"</code>, <code>"1,200"</code>.
               <ul>

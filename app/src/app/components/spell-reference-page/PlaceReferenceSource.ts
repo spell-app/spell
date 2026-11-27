@@ -1,5 +1,6 @@
 import JSON5 from "json5"
 
+import { upperFirst } from "spell/util"
 import type {
   CollectionDescription,
   Deployment,
@@ -154,7 +155,8 @@ export class PlaceReferenceSource implements ReferenceSource {
     for (const tag of tagsOf(description, say("lists"))) {
       sections.push({
         id: `tag:${tag.name}`,
-        label: tag.name,
+        // a source's own tag, `dcim`, begins as the page's own sections do (epic `data` I128)
+        label: upperFirst(tag.name),
         badge: String(tag.collections.length),
         sections: tag.collections.map(([key, collection]) => this.listSection(key, collection))
       })

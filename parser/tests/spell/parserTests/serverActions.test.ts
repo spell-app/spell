@@ -80,7 +80,7 @@ describe("the place's action line above its type (epic `data` I103)", () => {
     const job = ["a job is a thing", "\t- it lives in work", "to finish a job", "\tcomplete the job"]
     const one = parseSpellProject([{ path: "/Jobs.spell", contents: [...place, ...job].join("\n") }]).files[0]!
     expect(one.errors).toEqual([])
-    expect(one.compiled).toContain("async complete() {")
+    expect(one.compiled).toContain("async complete(props = {}) {")
     expect(one.compiled).not.toContain("completeAJob")
     const run = runSpellFiles([
       { path: "/Work.api.spell", contents: place.join("\n") },
@@ -248,6 +248,49 @@ describe("the steps around a server's action (epic `data` P50)", () => {
     const job = (await read(Job))[0] as Job
     await job.moveToQueue("night")
     expect(asked.at(-1)).toBe(`POST ${HOST}/api/jobs/7/move/night {"id":"7","queue":"night"}`)
+  })
+})
+
+describe("an action's inputs, on lines under it (epic `data` I113, I114)", () => {
+  const PLACE_WITH_INPUTS = [
+    `netbox is a web server at "${HOST}"`,
+    '\tjobs live at "/api/jobs"',
+    '\tto move a job is at "/api/jobs/{id}/move/{queue}"',
+    '\t\tits "queue" is text',
+    '\t\tits "reason" is text',
+    '\tto refresh is at "/api/refresh"',
+    'a "job" is a thing',
+    "\tit lives in netbox",
+    "to dispatch (a job)",
+    '\tmove the job with queue = "night", reason = "late"',
+    "to tidy up",
+    "\trefresh"
+  ]
+
+  test("read as the action's, not its type's;  the call gives them by name", () => {
+    const { compiled, errors } = parseSpellProject([{ path: "/Jobs.spell", contents: PLACE_WITH_INPUTS.join("\n") }])
+      .files[0]!
+    expect(errors).toEqual([])
+    expect(compiled).not.toContain('declareProp("queue"')
+    expect(compiled).toContain('await this.move({ queue: "night", reason: "late" })')
+  })
+
+  test("each fills its brace, or goes beside the row;  an action given none sends nothing more", async () => {
+    const asked = serve({
+      [`GET ${HOST}/api/jobs`]: [{ id: 7 }],
+      [`POST ${HOST}/api/jobs/7/move/night`]: {},
+      [`POST ${HOST}/api/refresh`]: {}
+    })
+    core.resetRuntime()
+    const { Job, tidy_up } = runSpell(PLACE_WITH_INPUTS)("Job, tidy_up") as {
+      Job: unknown
+      tidy_up: () => Promise<unknown>
+    }
+    const job = (await read(Job))[0] as { dispatch(): Promise<unknown> }
+    await job.dispatch()
+    expect(asked.at(-1)).toBe(`POST ${HOST}/api/jobs/7/move/night {"id":"7","queue":"night","reason":"late"}`)
+    await tidy_up()
+    expect(asked.at(-1)).toBe(`POST ${HOST}/api/refresh`)
   })
 })
 

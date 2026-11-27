@@ -54,7 +54,7 @@
           "example": "{\"id\":0,\"text\":\"\"}",
           "inside": {
             "id": {
-              "words": "number",
+              "words": "id",
               "type": "number",
               "example": 0
             },

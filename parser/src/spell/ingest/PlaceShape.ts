@@ -616,6 +616,12 @@ function linkBySchema(
   }
 }
 
+/**
+ * Does the read-in write a list of ids as the things they load, `its "authors" are the authors whose ids are its
+ * author keys` (epic `data` P54)?  Not yet:  that line's read waits for good in a test, so it still links them.
+ */
+const LIST_IDS_LOAD = false
+
 /** A field's name that says it holds another's id:  `author_key`, `cover_edition_key`, `owner_id`. */
 const ID_WORDS = / (?:keys?|ids?)$/
 
@@ -623,8 +629,12 @@ const ID_WORDS = / (?:keys?|ids?)$/
  * SIDE EFFECT:  each field of `collection` holding the id of a thing found by name, or a list of them, links to it:
  * Open Library's book's `author_key`, `["OL79034A"]`, the authors found at `/authors/{name}.json` (epic `data` P29).
  * - Known by the names that collection was read by:  some row here holds one of them.
- * - Named for what it links to, as its name only says it's an id:  `author key` is the book's `authors`,
- *   `cover edition key` its `cover edition`, when nothing else has those words.
+ * - One id keeps its name, holding the id as the source wrote it, and loads the thing in a worked-out field of its own
+ *   (epic `data` P54, Owen:  "keeping the 'owner id' now and then having a derived property for loading 'owner'"):
+ *   `its "owner id" is text`, then `its "owner" is the user whose id is its owner id` (`loads`).
+ * - A list of them the same, in the plural (Owen's words):  `its "author keys" is a list of text`, then
+ *   `its "authors" are the authors whose ids are its author keys`, all asked at once.
+ * - A name that doesn't say it's an id, or whose thing's words another field has, links to it, as before.
  */
 function findIdLinks(
   rows: ReadonlyArray<Record<string, unknown>>,
@@ -639,11 +649,20 @@ function findIdLinks(
       ([, { samples, type }]) => type !== collection.type && samples!.some((one) => values.has(one))
     )
     if (!target) continue
-    field.linksTo = target[0]
     const base = field.words.replace(ID_WORDS, "")
+    const isTaken = (words: string) => Object.values(collection.fields).some((each) => each.words === words)
+    const isList = field.type === "list of text"
+    const loads = isList ? P.pluralize(base) : base
+    // NOTE:  a list of ids keeps linking, until `things_with_ids` loads in a drawing (`LIST_IDS_LOAD`)
+    if (base !== field.words && !isTaken(loads) && (!isList || LIST_IDS_LOAD)) {
+      // a list of ids is said in the plural:  `author key` holds `author keys`
+      if (isList) field.words = P.pluralize(field.words)
+      field.loads = { words: loads, collection: target[0] }
+      continue
+    }
+    field.linksTo = target[0]
     if (base === field.words) continue
-    const words = field.type === "list of text" ? P.pluralize(base) : base
-    if (!Object.values(collection.fields).some((each) => each.words === words)) field.words = words
+    if (!isTaken(loads)) field.words = loads
   }
 }
 

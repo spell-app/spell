@@ -16,7 +16,24 @@
     {
       path: "type:Thing/property:id",
       detail: "text",
-      description: "What names it among the others of its kind, e.g. `the id of the person`.\n- Every thing and list has one:  nobody declares it, and a type can't declare its own.\n- Made up the first time it's read, e.g. `person-k3x9q2mf`, unless you set it first:\n  `a new person with id = \"owen\"`, or `set the id of the person to \"owen\"`.\n- Saving uses it:  a thing saved in its own file is referred to by it."
+      description: "What names it among the others of its kind, e.g. `the id of the person`.\n- Every thing and list has one:  nobody declares it.\n- Made up the first time it's read, e.g. `person-k3x9q2mf`, unless you set it first:\n  `a new person with id = \"owen\"`, or `set the id of the person to \"owen\"`.\n- Saving uses it:  a thing saved in its own file is referred to by it.\n- A type whose data has an `id` of its own may declare it, `its \"id\" is a number`:\n  `its id` is then that, and `its spell id` this one (epic `data` P54)."
+    },
+    {
+      path: "type:Thing/property:spell_id",
+      name: "spell id",
+      detail: "text",
+      description: "Spell's own id for it, e.g. `the spell id of the cable`:  the same as `id`,\nunless its type declares an `id` of its own.\n- A place's rows may hold an `id` of their own, `its \"id\" is a number`:  `its id` reads that, `its spell id` this.\n- Saving refers to it by this one."
+    },
+    {
+      path: "type:Thing/property:type",
+      detail: "text",
+      description: "The name of its type, e.g. `Card` for a card.\n- A type whose data has a `type` of its own may declare it, `its \"type\" is text`:\n  `its type` is then that, and `its spell type` this (epic `data` P54)."
+    },
+    {
+      path: "type:Thing/property:spell_type",
+      name: "spell type",
+      detail: "text",
+      description: "Spell's own name for its type, e.g. `Cable`:  the same as `type`, unless its type declares a `type` of its own.\n- A cable's `its \"type\" is one of cat5 or cat6` is its own data:  `its type` reads that, `its spell type` this."
     },
     {
       path: "type:Thing/method:(a thing) belongs to one (list)",
@@ -49,7 +66,24 @@
     {
       path: "type:List/property:id",
       detail: "text",
-      description: "What names it among the others of its kind, e.g. `the id of the person`.\n- Every thing and list has one:  nobody declares it, and a type can't declare its own.\n- Made up the first time it's read, e.g. `person-k3x9q2mf`, unless you set it first:\n  `a new person with id = \"owen\"`, or `set the id of the person to \"owen\"`.\n- Saving uses it:  a thing saved in its own file is referred to by it."
+      description: "What names it among the others of its kind, e.g. `the id of the person`.\n- Every thing and list has one:  nobody declares it.\n- Made up the first time it's read, e.g. `person-k3x9q2mf`, unless you set it first:\n  `a new person with id = \"owen\"`, or `set the id of the person to \"owen\"`.\n- Saving uses it:  a thing saved in its own file is referred to by it.\n- A type whose data has an `id` of its own may declare it, `its \"id\" is a number`:\n  `its id` is then that, and `its spell id` this one (epic `data` P54)."
+    },
+    {
+      path: "type:List/property:spell_id",
+      name: "spell id",
+      detail: "text",
+      description: "Spell's own id for it, e.g. `the spell id of the cable`:  the same as `id`,\nunless its type declares an `id` of its own.\n- A place's rows may hold an `id` of their own, `its \"id\" is a number`:  `its id` reads that, `its spell id` this.\n- Saving refers to it by this one."
+    },
+    {
+      path: "type:List/property:type",
+      detail: "text",
+      description: "The name of its type, e.g. `Card` for a card.\n- A type whose data has a `type` of its own may declare it, `its \"type\" is text`:\n  `its type` is then that, and `its spell type` this (epic `data` P54)."
+    },
+    {
+      path: "type:List/property:spell_type",
+      name: "spell type",
+      detail: "text",
+      description: "Spell's own name for its type, e.g. `Cable`:  the same as `type`, unless its type declares a `type` of its own.\n- A cable's `its \"type\" is one of cat5 or cat6` is its own data:  `its type` reads that, `its spell type` this."
     },
     {
       path: "type:List/property:name",

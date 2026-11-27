@@ -967,6 +967,36 @@ describe("<ui-section> end chevron", () => {
   })
 })
 
+describe("`badge-place` (epic `data` I127)", () => {
+  it('`badge-place="start"`:  the badge right after the title;  the actions and an end chevron still at the far end', async () => {
+    const { host, title, header, badge, actions, foldIcon } = await section(
+      `<ui-section label="Tasks" badge="3" badge-place="start" collapsible fold-icon="end" style="width: 800px">` +
+        `<ui-button slot="actions" size="mini">Edit</ui-button>Body</ui-section>`
+    )
+    await expect.poll(() => foldIcon!.querySelector("svg")).not.toBeNull()
+    expect(host.matches(":state(badge-at-start)")).toBe(true)
+    const gap = badge!.getBoundingClientRect().left - header.getBoundingClientRect().right
+    // the title bar's gap, a multiple of 4px:  never the far end
+    expect(gap).toBeGreaterThan(0)
+    expect(gap).toBeLessThanOrEqual(12)
+    expect(gap % 4).toBe(0)
+    const bar = title.getBoundingClientRect()
+    expect(Math.abs(bar.right - foldIcon!.getBoundingClientRect().right)).toBeLessThan(1)
+    expect(actions!.getBoundingClientRect().left).toBeGreaterThan(bar.left + bar.width / 2)
+  })
+
+  it("its default, `end`:  the badge at the far end, before the actions, as before", async () => {
+    for (const html of [`badge-place="end"`, ""]) {
+      const { host, header, badge, title } = await section(
+        `<ui-section label="Tasks" badge="3" ${html} style="width: 800px">Body</ui-section>`
+      )
+      expect(host.matches(":state(badge-at-start)")).toBe(false)
+      expect(badge!.getBoundingClientRect().left - header.getBoundingClientRect().right).toBeGreaterThan(400)
+      expect(Math.abs(title.getBoundingClientRect().right - badge!.getBoundingClientRect().right)).toBeLessThan(1)
+    }
+  })
+})
+
 describe("<ui-section> description tip", () => {
   it("`info`:  a tooltip at the end of the title bar that describes the fold button", async () => {
     const { title, toggle, heading } = await section(

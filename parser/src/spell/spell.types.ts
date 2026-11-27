@@ -693,6 +693,18 @@ export type BuiltInMember = {
    */
   stored?: true
   /**
+   * The name a `stored` member compiles to, when it isn't its words':  `spell id` reads and sets `{it}.id`, as `id`
+   * does (epic `data` P54).
+   */
+  output?: string
+  /**
+   * A `stored` member a type may declare a field of the same name for anyway, its data's own:  a place's `"id": 25`
+   * (epic `data` P54, Owen:  "the collection thing wins").
+   * - The field compiles to a name of its own, its name and `field` (`idField`), `stored as` its name;  `its id` reads it.
+   * - `spell id` still reads the member:  see `SP.BUILT_IN_TYPE_TABLE`'s `spell` members.
+   */
+  givesWay?: true
+  /**
    * A `stored` member a type may still declare, with the member's own datatype or none, e.g. a list's `name`:
    * `a pile has a name as text` is fine, `a pile has a name as number` is refused.
    * - Without it, no type may declare it, e.g. `id` -- see `SpellStatement.refuseBuiltInType()`.

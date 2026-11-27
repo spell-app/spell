@@ -17,6 +17,7 @@ import {
   type PlaceDescription
 } from "spell/parser/spell/ingest/ingest.types"
 import type { ClaudeRunner } from "spell/parser/spell/translate/translate.types"
+import { parseSpellProject } from "spell/parser/spell/test"
 
 /**
  * `spell place ingest`'s steps (epic `data` P18):  against a source a test writes, and the demo's real servers, with a stubbed agent.
@@ -337,6 +338,31 @@ describe("adding a source", () => {
     expect(spell).toContain(`its "id" is a number`)
     const pages = descriptions.get("/W.json5")!.collections.wiki_pages!
     expect(pages).toMatchObject({ samples: ["Tatooine", "Hoth"], state: { is: "verified", rows: 1 } })
+  })
+
+  test("one id of a thing found by name keeps its name, and a field of its own loads the thing (epic `data` P54)", async () => {
+    const routes = {
+      [`${API}/repos`]: [
+        { id: 1, name: "spell", owner_id: "ada" },
+        { id: 2, name: "docs", owner_id: "bo" }
+      ],
+      [`${API}/users/ada`]: { login: "ada", name: "Ada" },
+      [`${API}/users/bo`]: { login: "bo", name: "Bo" }
+    }
+    const { ingest } = ingestOf(routes)
+    const { spell } = await ingest.add({
+      address: API,
+      kind: "web server",
+      into: "/G.spell",
+      name: "hub",
+      collections: ["repos=/repos", "users=/users/{name}"],
+      samples: ["users=ada", "users=bo"]
+    })
+    expect(spell).toContain(`\tits "owner id" is text\n\tits "owner" is the user whose id is its owner id\n`)
+    expect(spell).not.toMatch(/its "owner" is a user/)
+    const { files } = parseSpellProject([{ path: "/G.spell", contents: spell }])
+    expect(files[0]!.errors).toEqual([])
+    expect(files[0]!.compiled).toContain("core.savedThingWithId(User, this.ownerId)")
   })
 
   test("Open Library's way (epic `data` P29):  books only by a search, authors linked by their ids, covers on another server", async () => {

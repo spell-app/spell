@@ -1320,6 +1320,8 @@ export const HELP_TABLE: Readonly<
       open: 'Open; `open="false"` closes it, so only the title shows.',
       "fold-icon":
         "Where each band's open / close chevron sits: `end`, at the far end of the band after any actions (the panel's default), or `start`, before the title.",
+      "badge-place":
+        "Where the badge sits: `end`, at the far end of the title bar, before the actions (the default), or `start`, right after the title, so a wide bar keeps the two together; the actions stay at the end.",
       sticky:
         "The title bar sticks while the section is on screen; a sticky section inside another sticks just below its title.",
       offset: "With `sticky`: pixels between the top edge and a TOP-LEVEL section's stuck title (e.g.",
@@ -1512,6 +1514,8 @@ export const HELP_TABLE: Readonly<
       open: 'Open; `open="false"` closes it, so only the title shows.',
       "fold-icon":
         "With `collapsible`: where the open / close chevron sits: `start`, before the title (the default), or `end`, at the far end of the title bar, after the badge and actions (a click on it closes and opens too).",
+      "badge-place":
+        "Where the badge sits: `end`, at the far end of the title bar, before the actions (the default), or `start`, right after the title, so a wide bar keeps the two together; the actions stay at the end.",
       sticky:
         "The title bar sticks while the section is on screen; a sticky section inside another sticks just below its title.",
       offset: "With `sticky`: pixels between the top edge and a TOP-LEVEL section's stuck title (e.g.",
@@ -1553,6 +1557,8 @@ export const HELP_TABLE: Readonly<
       open: 'Open; `open="false"` closes it, so only the title shows.',
       "fold-icon":
         "With `collapsible`: where the open / close chevron sits: `start`, before the title (the default), or `end`, at the far end of the title bar, after the badge and actions (a click on it closes and opens too).",
+      "badge-place":
+        "Where the badge sits: `end`, at the far end of the title bar, before the actions (the default), or `start`, right after the title, so a wide bar keeps the two together; the actions stay at the end.",
       sticky:
         "The title bar sticks while the section is on screen; a sticky section inside another sticks just below its title.",
       offset: "With `sticky`: pixels between the top edge and a TOP-LEVEL section's stuck title (e.g.",
@@ -1762,6 +1768,8 @@ export const HELP_TABLE: Readonly<
       open: 'Open; `open="false"` closes it, so only the title shows.',
       "fold-icon":
         "With `collapsible`: where the open / close chevron sits: `start`, before the title (the default), or `end`, at the far end of the title bar, after the badge and actions (a click on it closes and opens too).",
+      "badge-place":
+        "Where the badge sits: `end`, at the far end of the title bar, before the actions (the default), or `start`, right after the title, so a wide bar keeps the two together; the actions stay at the end.",
       sticky:
         "The title bar sticks while the section is on screen; a sticky section inside another sticks just below its title.",
       offset: "With `sticky`: pixels between the top edge and a TOP-LEVEL section's stuck title (e.g.",

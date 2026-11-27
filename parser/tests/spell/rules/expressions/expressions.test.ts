@@ -195,6 +195,7 @@ describe("priority and precedence", () => {
         "one_thing_at:  Priority.declaration",
         "open_printing:  Priority.overridable",
         "operation_at:  Priority.declaration",
+        "operation_input:  Priority.aboveDeclaration",
         "or:  Precedence.or",
         "ordinal_of_expression:  Priority.mostSpecific",
         "ordinal_where_expression:  Priority.specific",

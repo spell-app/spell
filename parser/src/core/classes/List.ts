@@ -187,7 +187,23 @@ export class List<T = unknown> extends Observable<Record<string, unknown>, { ite
     this.setProp("id", id)
   }
 
-  /** Default `type` to the name of our constructor.  Instances can override via the setter. */
+  /**
+   * Spell's own name for our type:  our class's, `"Cable"`, unless set on this one (`thing.type = "..."`).
+   * - What `its spell type` reads (epic `data` P54):  ALWAYS Spell's, even when our type declares a field `type`
+   *   of its own, a place's `"type": "cat6"`, which `its type` then reads instead.
+   * - So the core reads this, never `type`.
+   */
+  get spellType(): string {
+    // set on this one, on a type with no `type` field of its own:  `overrideProp()` keeps it as an own getter
+    const own = Object.getOwnPropertyDescriptor(this, "type")
+    const said = own?.get?.call(this) as unknown
+    return typeof said === "string" ? said : this.constructor.name
+  }
+
+  /**
+   * Our type's name, as `spellType` -- unless our type declares a field `type` of its own, whose getter then wins.
+   * - Instances can override via the setter.
+   */
   get type(): string {
     return this.constructor.name
   }

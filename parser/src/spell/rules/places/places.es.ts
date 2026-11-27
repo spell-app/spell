@@ -37,6 +37,7 @@ import { ListsUnder } from "./ListsUnder"
 import { LoadThings } from "./LoadThings"
 import { NumberOfThingsWhere } from "./NumberOfThingsWhere"
 import { OperationAt } from "./OperationAt"
+import { OperationInput } from "./OperationInput"
 import { PictureAt } from "./PictureAt"
 import { ProjectedFields } from "./ProjectedFields"
 import { ProjectedInto } from "./ProjectedInto"
@@ -88,6 +89,7 @@ import { Nevermind, PassTheError } from "./FailureWords"
 import { ThingById } from "./ThingById"
 import { CallTheServer, WrapperAction } from "./WrapperAction"
 import { ThingWithId } from "./ThingWithId"
+import { ThingsWithIds } from "./ThingsWithIds"
 import { TotalOf } from "./TotalOf"
 import { TryAgain } from "./TryAgain"
 import { VersionsIn } from "./VersionsIn"
@@ -1286,7 +1288,11 @@ placesEs.addRule(ReadOnStartup, {
   ]
 })
 placesEs.addRule(AccountIncluded, { syntax: "{type:subject_implied} incluye la cuenta {account:text}" })
-placesEs.addRule(OperationAt, { syntax: "para {signature:method_signature} está en {path:text}" })
+placesEs.addRule(Synonyms.specialize({ ruleName: "operation_with" }), { syntax: "con" })
+placesEs.addRule(OperationAt, { syntax: "para {signature:method_signature} está en {path:text} {nested_statements}?" })
+placesEs.addRule(OperationInput, {
+  syntax: "su {input:quoted_member} (es|son) {specifier:outline_specifier}"
+})
 
 placesEs.addRule(SavedInPlace, { syntax: "{type:subject_it} (se guarda|vive) en {place:expression}" })
 placesEs.addRule(SavedInPlace, { syntax: `${A} {type:known_type} (se guarda|vive) en {place:expression}` })
@@ -1724,8 +1730,13 @@ placesEs.addRule(ThingById, {
           ],
           js: [
             "export class Tarea extends Thing {",
-            "  async completar() {",
-            '    return await core.callPlace("trabajo", "completar", this)',
+            "  async completar(props = {}) {",
+            "    return await core.callPlace(",
+            '      "trabajo",',
+            '      "completar",',
+            "      this,",
+            "      props",
+            "    )",
             "  }",
             "",
             "  static savedIn = {",
@@ -1759,8 +1770,8 @@ placesEs.addRule(ThingById, {
           ],
           ts: [
             "export class Tarea extends Thing {",
-            "  async completar() {",
-            '    return await core.callPlace("trabajo", "completar", this)',
+            "  async completar(props: Object = {}) {",
+            '    return await core.callPlace("trabajo", "completar", this, props)',
             "  }",
             "",
             "  static savedIn = {",
@@ -1814,8 +1825,13 @@ placesEs.addRule(WrapperAction, {
           ],
           js: [
             "export class Tarea extends Thing {",
-            "  async completar() {",
-            '    return await core.callPlace("trabajo", "completar", this)',
+            "  async completar(props = {}) {",
+            "    return await core.callPlace(",
+            '      "trabajo",',
+            '      "completar",',
+            "      this,",
+            "      props",
+            "    )",
             "  }",
             "",
             "  async aroundCompletar(serverCall) {",
@@ -1852,8 +1868,8 @@ placesEs.addRule(WrapperAction, {
           ],
           ts: [
             "export class Tarea extends Thing {",
-            "  async completar() {",
-            '    return await core.callPlace("trabajo", "completar", this)',
+            "  async completar(props: Object = {}) {",
+            '    return await core.callPlace("trabajo", "completar", this, props)',
             "  }",
             "",
             "  async aroundCompletar(serverCall: any /* spell: type unknown */) {",
@@ -1921,6 +1937,9 @@ placesEs.addRule(AnyServerCallFails, {
   ]
 })
 placesEs.addRule(ThingWithId, { syntax: "(el|la) {type:known_type} cuyo identificador es {id:expression}" })
+placesEs.addRule(ThingsWithIds, {
+  syntax: "(los|las) {type:plural_type} cuyos identificadores son {ids:expression}"
+})
 placesEs.addRule(EveryThingMatching, {
   syntax: "(cada|todo|toda) {type:known_type} que (coincide|coincida) con {words:expression}",
   tests: [

@@ -36,6 +36,7 @@ import { ListsUnder } from "./ListsUnder"
 import { LoadThings } from "./LoadThings"
 import { NumberOfThingsWhere } from "./NumberOfThingsWhere"
 import { OperationAt } from "./OperationAt"
+import { OperationInput } from "./OperationInput"
 import { PictureAt } from "./PictureAt"
 import { ProjectedFields } from "./ProjectedFields"
 import { ProjectedInto } from "./ProjectedInto"
@@ -105,6 +106,7 @@ import { Nevermind, PassTheError } from "./FailureWords"
 import { ThingById } from "./ThingById"
 import { CallTheServer, WrapperAction } from "./WrapperAction"
 import { ThingWithId } from "./ThingWithId"
+import { ThingsWithIds } from "./ThingsWithIds"
 import { TotalOf } from "./TotalOf"
 import { TryAgain } from "./TryAgain"
 import { VersionsIn } from "./VersionsIn"
@@ -1381,7 +1383,13 @@ places.addRule(ReadOnStartup, {
   ]
 })
 places.addRule(AccountIncluded, { syntax: "{type:subject_it} includes the account {account:text}" })
-places.addRule(OperationAt, { syntax: "to {signature:method_signature} is at {path:text}" })
+// the word a call gives a server's action its inputs after:  `move the job with queue = "night"` (epic `data` I113)
+places.addRule(Synonyms.specialize({ ruleName: "operation_with" }), { syntax: "with" })
+places.addRule(OperationAt, { syntax: "to {signature:method_signature} is at {path:text} {nested_statements}?" })
+// one input of the action above, on a line under it (epic `data` I113, Owen's pick):  `its "queue" is text`
+places.addRule(OperationInput, {
+  syntax: "its {input:quoted_member} is {specifier:outline_specifier}"
+})
 
 places.addRule(SavedInPlace, { syntax: "{type:subject_it} (is saved|lives) in {place:expression}" })
 places.addRule(SavedInPlace, { syntax: "(a|an) {type:known_type} (is saved|lives) in {place:expression}" })
@@ -1818,8 +1826,13 @@ places.addRule(ThingById, {
           ],
           js: [
             "export class Job extends Thing {",
-            "  async complete() {",
-            '    return await core.callPlace("work", "complete", this)',
+            "  async complete(props = {}) {",
+            "    return await core.callPlace(",
+            '      "work",',
+            '      "complete",',
+            "      this,",
+            "      props",
+            "    )",
             "  }",
             "",
             "  static savedIn = {",
@@ -1852,8 +1865,8 @@ places.addRule(ThingById, {
           ],
           ts: [
             "export class Job extends Thing {",
-            "  async complete() {",
-            '    return await core.callPlace("work", "complete", this)',
+            "  async complete(props: Object = {}) {",
+            '    return await core.callPlace("work", "complete", this, props)',
             "  }",
             "",
             "  static savedIn = {",
@@ -1908,8 +1921,13 @@ places.addRule(WrapperAction, {
           ],
           js: [
             "export class Job extends Thing {",
-            "  async complete() {",
-            '    return await core.callPlace("work", "complete", this)',
+            "  async complete(props = {}) {",
+            "    return await core.callPlace(",
+            '      "work",',
+            '      "complete",',
+            "      this,",
+            "      props",
+            "    )",
             "  }",
             "",
             "  async aroundComplete(serverCall) {",
@@ -1946,8 +1964,8 @@ places.addRule(WrapperAction, {
           ],
           ts: [
             "export class Job extends Thing {",
-            "  async complete() {",
-            '    return await core.callPlace("work", "complete", this)',
+            "  async complete(props: Object = {}) {",
+            '    return await core.callPlace("work", "complete", this, props)',
             "  }",
             "",
             "  async aroundComplete(serverCall: any /* spell: type unknown */) {",
@@ -1994,8 +2012,13 @@ places.addRule(WrapperAction, {
           ],
           js: [
             "export class Job extends Thing {",
-            "  async complete() {",
-            '    return await core.callPlace("work", "complete", this)',
+            "  async complete(props = {}) {",
+            "    return await core.callPlace(",
+            '      "work",',
+            '      "complete",',
+            "      this,",
+            "      props",
+            "    )",
             "  }",
             "",
             "  aroundComplete(serverCall) {",
@@ -2030,8 +2053,8 @@ places.addRule(WrapperAction, {
           ],
           ts: [
             "export class Job extends Thing {",
-            "  async complete() {",
-            '    return await core.callPlace("work", "complete", this)',
+            "  async complete(props: Object = {}) {",
+            '    return await core.callPlace("work", "complete", this, props)',
             "  }",
             "",
             "  aroundComplete(serverCall: any /* spell: type unknown */) {",
@@ -2110,6 +2133,7 @@ places.addRule(AnyServerCallFails, {
   ]
 })
 places.addRule(ThingWithId, { syntax: "the {type:known_type} whose id is {id:expression}" })
+places.addRule(ThingsWithIds, { syntax: "the {type:plural_type} whose ids are {ids:expression}" })
 places.addRule(EveryThingMatching, {
   syntax: "every {type:known_type} (matching|which matches) {words:expression}",
   tests: [

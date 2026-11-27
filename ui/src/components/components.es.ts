@@ -321,6 +321,7 @@ export const sharedEs = {
     level: "nivel",
     badge: "insignia",
     "fold-icon": "icono-plegar",
+    "badge-place": "lugar-insignia",
     sticky: "pegado",
     offset: "desplazamiento",
     dividing: "divisorio",

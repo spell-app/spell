@@ -36,7 +36,7 @@ const CREATE_HOOK = "create"
  * - Compiles to `core.callPlace()`;  `create_place` gathers the addresses into its `core.place()`.
  * - `Priority.declaration`:  `to_do_something` reads as far as the text, and this reads the whole line.
  */
-export class OperationAt extends MethodDefinition<"signature|path", OperationData> {
+export class OperationAt extends MethodDefinition<"signature|path|body?", OperationData> {
   @proto static alias = "statement"
   @proto static priority = Priority.declaration
   @proto static inlineInitialType = true
@@ -69,9 +69,26 @@ export class OperationAt extends MethodDefinition<"signature|path", OperationDat
     return match
   }
 
-  /** With a known type:  a method of it, as any action.  With none, a loose action, not the place's own. */
+  /**
+   * With a known type:  a method of it, as any action.  With none, a loose action, not the place's own.
+   * - Its inputs by name, as the lines under it list them (`- its "queue" is text`, `operation_input`;  epic `data`
+   *   I113):  its call takes `with queue = "night"`, as a `(with queue as text)` blank's does, unless it has one.
+   */
   processSignature(groups: P.MatchGroups, signature: MethodSignatureData, scope: P.Scope): MethodSignatureData {
-    return signature.types.some((type) => !type.isSimple) ? super.processSignature(groups, signature, scope) : signature
+    const processed = signature.types.some((type) => !type.isSimple)
+      ? super.processSignature(groups, signature, scope)
+      : signature
+    if (processed.props) return processed
+    processed.syntaxBits.push(`({${INPUTS_WORD}} {props:object_literal_properties})?`)
+    processed.args.push(
+      new P.ASTVariableExpression(groups.signature as P.Match, {
+        name: PROPS,
+        default: new P.ASTObjectLiteral(groups.signature as P.Match),
+        type: "argument"
+      })
+    )
+    processed.props = []
+    return processed
   }
 
   /** What the server did can't be taken back here:  a server's action can't be undone, whatever it says. */
@@ -126,6 +143,9 @@ export class OperationAt extends MethodDefinition<"signature|path", OperationDat
 
 /** What a `(with ...)` clause's values come in as:  `WithPropsArg`'s. */
 const PROPS = "props"
+
+/** The word a call gives an action's inputs after, `with` (Spanish `con`):  the word rule `operation_with`. */
+const INPUTS_WORD = "operation_with"
 
 /** What `operation_at` notes while parsing. */
 type OperationData = {

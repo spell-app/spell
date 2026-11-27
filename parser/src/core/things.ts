@@ -377,7 +377,7 @@ export class ThingRegistry {
       const own = this.read(thing, "name")
       if ("value" in own && typeof own.value === "string") name = own.value
     }
-    return name ? `${thing.type} ${name}` : thing.type
+    return name ? `${thing.spellType} ${name}` : thing.spellType
   }
 
   /**
@@ -416,7 +416,7 @@ export class ThingRegistry {
    * - Starts with its `type`, which an instance may override.
    */
   typeChainOf(thing: ThingLike): string[] {
-    const chain = [thing.type]
+    const chain = [thing.spellType]
     for (let proto = Object.getPrototypeOf(thing) as object | null; proto; proto = Object.getPrototypeOf(proto)) {
       const { name } = proto.constructor
       if (name && !chain.includes(name)) chain.push(name)

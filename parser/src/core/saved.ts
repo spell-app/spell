@@ -2464,6 +2464,27 @@ export const savedMethods = defineCoreModule({
   },
 
   /**
+   * The things of `Class` with these ids, from the place they're saved in, in their order:  what
+   * `the authors whose ids are its author keys` compiles to (epic `data` P54, Owen's words).
+   * - Asked in the same moment, so a place that takes many ids at once is asked ONCE (`PlaceBatch.getMany()`, P57):
+   *   `/authors?ids=OL1A,OL2A`;  any other, once per id, each shared as `savedThingWithId()`'s is.
+   * - `ids`:  a list of them, or a plain array;  an empty one, or none, is an empty list, and nothing's asked.
+   * - One the place holds nothing by is left out.
+   * - throws what the read threw
+   */
+  async savedThingsWithIds<Class extends new () => unknown>(Class: Class, ids: unknown): Promise<List> {
+    const given = ids instanceof List ? ids.items : Array.isArray(ids) ? ids : []
+    const said = given.filter((id) => id !== undefined && id !== null && id !== "").map((id) => `${id as string}`)
+    const program = programPlaces()
+    const saved = Class as unknown as SavedClass
+    for (const id of said) program.holdLink(saved, id)
+    const found = await Promise.all(said.map((id) => program.follow(saved, id, { byId: true })))
+    const list = core.newScratch(List) as List
+    untrackReads(() => whileReading(() => void (list.items = found.filter(Boolean))))
+    return list
+  },
+
+  /**
    * The id `thing` is kept under in the place it's saved in:  what a site's address names it by (epic `mockup` P2).
    * - `undefined` for a thing in no place.
    */
@@ -2744,7 +2765,9 @@ export const savedMethods = defineCoreModule({
     }
     const things = program.thingMakerNow!
     const row = input === undefined ? undefined : things.rowSent(input)
-    const sent = params.length ? Object.assign({ ...(row as object | undefined) }, ...params) : row
+    // an action's inputs given none (`refresh`, its `props` empty) send nothing more:  only what was given
+    const given = params.filter((each) => Object.keys(each).length)
+    const sent = given.length ? Object.assign({ ...(row as object | undefined) }, ...given) : row
     const { savedIn } = (input as { constructor?: SavedClass } | undefined)?.constructor ?? {}
     return program.placesNow!.pendingFor(placeName).callShownAtOnce(name, sent, {}, savedIn?.collection, holdNotice)
   },

@@ -30114,6 +30114,15 @@
           "description": "Where each band's open / close chevron sits:  `end`, at the far end of the band after any actions (the panel's default), or `start`, before the title."
         },
         {
+          "name": "badge-place",
+          "kind": "enum",
+          "values": [
+            "start",
+            "end"
+          ],
+          "description": "Where the badge sits:  `end`, at the far end of the title bar, before the actions (the default), or `start`, right after the title, so a wide bar keeps the two together;  the actions stay at the end."
+        },
+        {
           "name": "sticky",
           "kind": "keyOrValueAndKey",
           "values": [
@@ -30592,6 +30601,10 @@
         {
           "name": "collapsed",
           "description": "Closed."
+        },
+        {
+          "name": "badge-at-start",
+          "description": "With `badge-place=\"start\"`:  the badge right after the title."
         },
         {
           "name": "empty",
@@ -33857,6 +33870,15 @@
           "description": "With `collapsible`:  where the open / close chevron sits:  `start`, before the title (the default), or `end`, at the far end of the title bar, after the badge and actions (a click on it closes and opens too)."
         },
         {
+          "name": "badge-place",
+          "kind": "enum",
+          "values": [
+            "start",
+            "end"
+          ],
+          "description": "Where the badge sits:  `end`, at the far end of the title bar, before the actions (the default), or `start`, right after the title, so a wide bar keeps the two together;  the actions stay at the end."
+        },
+        {
           "name": "sticky",
           "kind": "keyOrValueAndKey",
           "values": [
@@ -34403,6 +34425,10 @@
           "description": "Closed."
         },
         {
+          "name": "badge-at-start",
+          "description": "With `badge-place=\"start\"`:  the badge right after the title."
+        },
+        {
           "name": "empty",
           "description": "With `hide-empty`:  nothing in it to see, so it's hidden."
         },
@@ -34699,6 +34725,15 @@
             "end"
           ],
           "description": "With `collapsible`:  where the open / close chevron sits:  `start`, before the title (the default), or `end`, at the far end of the title bar, after the badge and actions (a click on it closes and opens too)."
+        },
+        {
+          "name": "badge-place",
+          "kind": "enum",
+          "values": [
+            "start",
+            "end"
+          ],
+          "description": "Where the badge sits:  `end`, at the far end of the title bar, before the actions (the default), or `start`, right after the title, so a wide bar keeps the two together;  the actions stay at the end."
         },
         {
           "name": "sticky",
@@ -35179,6 +35214,10 @@
         {
           "name": "collapsed",
           "description": "Closed."
+        },
+        {
+          "name": "badge-at-start",
+          "description": "With `badge-place=\"start\"`:  the badge right after the title."
         },
         {
           "name": "empty",
@@ -39379,6 +39418,15 @@
           "description": "With `collapsible`:  where the open / close chevron sits:  `start`, before the title (the default), or `end`, at the far end of the title bar, after the badge and actions (a click on it closes and opens too)."
         },
         {
+          "name": "badge-place",
+          "kind": "enum",
+          "values": [
+            "start",
+            "end"
+          ],
+          "description": "Where the badge sits:  `end`, at the far end of the title bar, before the actions (the default), or `start`, right after the title, so a wide bar keeps the two together;  the actions stay at the end."
+        },
+        {
           "name": "sticky",
           "kind": "keyOrValueAndKey",
           "values": [
@@ -39837,6 +39885,10 @@
         {
           "name": "collapsed",
           "description": "Closed."
+        },
+        {
+          "name": "badge-at-start",
+          "description": "With `badge-place=\"start\"`:  the badge right after the title."
         },
         {
           "name": "empty",
