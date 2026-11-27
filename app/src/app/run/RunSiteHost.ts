@@ -85,11 +85,12 @@ export class RunSiteHost implements SiteHost {
    * - `keepScroll`:  the same page, a tab of it picked:  it stays where it's scrolled to.
    * - Its `?...` part, `/data?order=-created-at`, kept in the URL (epic `data-explorer` P4);  `replace`:  the URL
    *   replaced, no step in the history (a search typed).
+   * - Its `#...` part too, the dialog or sidebar open (`/data/jobs#record/job/1042`, epic `data-explorer` I20).
    */
   go(address: string, { keepScroll = false, replace = false }: { keepScroll?: boolean; replace?: boolean } = {}): void {
     const path = pathOfAddress(address)
     const url = `${path === "/" ? this.base || "/" : `${this.base}${path}`}${address.slice(path.length)}`
-    if (url === `${location.pathname}${location.search}` && !location.hash) return
+    if (url === `${location.pathname}${location.search}${location.hash}`) return
     if (replace) history.replaceState(null, "", url)
     else history.pushState(null, "", url)
     if (!keepScroll) scrollTo(0, 0)

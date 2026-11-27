@@ -273,6 +273,8 @@ const DRAWN_FAMILIES = [
  *   - `drawnWindow`, every long list's drawing, which the parser's core draws with:
  *     it imports only Solid and util's generic files, which come from the shared files as usual
  *   - `SkeletonText` and `SkeletonShapes`:  a skeleton's text read, and the shapes it's drawn with, pure data
+ *   - `OwnControls`, whether a click landed on a control inside an element, which a drawing's `onClick` asks
+ *     (`core.pressed()`, epic `data-explorer` I21):  plain DOM, reading only the event
  *   - `DroppedFiles`, the uploader's reading of a desktop drop, which a view that takes files reads too
  *     (epic `language` P67)
  *   - the theme tree, which a site's own theme is checked and built with (`SiteThemes`, I36):  `ThemeTokens` reads
@@ -302,6 +304,7 @@ const WHAT_BUILDS_SHARE: readonly SharedRow[] = [
       "spell/element/drawnWindow",
       "spell/element/SkeletonText",
       "spell/element/SkeletonShapes",
+      "spell/element/OwnControls",
       "spell/ui/util/SpellUIGuide",
       "spell/ui/components/ui-uploader/DroppedFiles",
       "spell/ui/components/ui-theme-editor/ThemeTokens",

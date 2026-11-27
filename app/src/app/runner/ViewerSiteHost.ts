@@ -19,9 +19,9 @@ export class ViewerSiteHost implements SiteHost {
     return this.here
   }
 
-  /** Go to `address`:  only remembered, for a run that keeps its things. */
+  /** Go to `address`:  only remembered, for a run that keeps its things;  its `#...` part, a side bar's, isn't. */
   go(address: string): void {
-    this.here = address
+    this.here = address.replace(/#.*$/s, "")
   }
 
   /** Nothing outside the site changes its address. */

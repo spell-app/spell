@@ -473,6 +473,9 @@ Its first line is how you call it, with each blank's type in brackets:
 - What a person starts runs one at a time:  a click, a key, a menu item, a drop.
   - The same action again, on the same thing, is ignored, so a double click on Deal deals once.
   - Another action waits its turn, and only the latest waits:  three clicks during a deal run the third.
+  - A click a control inside handled is that control's alone, as a browser's nested controls are:  a row's or a cell's
+    `onClick` doesn't run for a click on a link or a button in it (its own `onClick`, or one the browser follows), so
+    the row's doesn't follow the link's and replace it.  A cell that's only focusable isn't a control.
   - What the program calls itself never waits in that line, so a deal can't wait for itself.
     Nor does a drag's move, a `while`, or what a drawing reads:  a click never waits behind a slow load.
   - One that fails says so on the program's console, and the next one runs.
@@ -1131,6 +1134,8 @@ with dashes, then the id of the thing it was opened for, if any.
 - A thing kept in no place, holding one that is (`show the record sidebar for (a new open record with record = row,
   collection = the collection)`), is kept by that one's type and id:  `#record/job/1042`.  Opening the address makes a
   new one around it again:  the record read by its id, and the collection it's read from in the property holding one.
+- A page's tab changed while one is open (or in the same click that opens it:  `set the page's collection to ...`,
+  then `show the record sidebar for ...`) keeps it open, its hash after the tab's new address, one step in the history.
 - A hash that names no dialog or sidebar is a `#section` of the page to land on, as before.
 
 A page says what it must let people do before it's laid out, first in its own declaration:

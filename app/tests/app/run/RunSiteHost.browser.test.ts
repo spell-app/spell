@@ -190,6 +190,22 @@ describe("a dialog in the hash", () => {
     await startAt("/account#billing-history")
     expect(box.querySelector("ui-modal")).toBeNull()
   })
+
+  test("a tab picked and a dialog opened in the same click:  it stays open, in the tab's address, one step (epic `data-explorer` I20)", async () => {
+    await startAt("/account")
+    const length = history.length
+    account.section = "team"
+    core.showSitePart("confirm order dialog")
+    await settled()
+    expect(here()).toBe("/account/team#confirm-order")
+    expect(box.querySelector("ui-modal")?.textContent).toBe("Confirm?")
+    expect(history.length).toBe(length + 1)
+    // a tab picked under it:  still in the address
+    account.section = "api-keys"
+    await settled()
+    expect(here()).toBe("/account/api-keys#confirm-order")
+    expect(box.querySelector("ui-modal")?.textContent).toBe("Confirm?")
+  })
 })
 
 describe("a page's sort and searches in its address's `?...` part (epic `data-explorer` P4)", () => {
