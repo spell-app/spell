@@ -473,6 +473,9 @@ Its first line is how you call it, with each blank's type in brackets:
 - What a person starts runs one at a time:  a click, a key, a menu item, a drop.
   - The same action again, on the same thing, is ignored, so a double click on Deal deals once.
   - Another action waits its turn, and only the latest waits:  three clicks during a deal run the third.
+  - A click a control inside handled is that control's alone, as a browser's nested controls are:  a row's or a cell's
+    `onClick` doesn't run for a click on a link or a button in it (its own `onClick`, or one the browser follows), so
+    the row's doesn't follow the link's and replace it.  A cell that's only focusable isn't a control.
   - What the program calls itself never waits in that line, so a deal can't wait for itself.
     Nor does a drag's move, a `while`, or what a drawing reads:  a click never waits behind a slow load.
   - One that fails says so on the program's console, and the next one runs.

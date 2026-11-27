@@ -50,4 +50,27 @@ describe("OwnControls.isClicked()", () => {
     expect(answerFor(link, summary, { before: "summary" })).toBe(true)
     expect(answerFor(box.querySelector<HTMLElement>("#title")!, summary, { before: "summary" })).toBe(false)
   })
+
+  test("`focusable` false:  an element only focusable (a grid's cell) isn't a control;  a link still is", () => {
+    const box = page(`<div id="host"><span id="cell" tabindex="-1">cell <a id="link" href="#x">link</a></span></div>`)
+    const host = box.querySelector<HTMLElement>("#host")!
+    const link = box.querySelector<HTMLElement>("#link")!
+    link.addEventListener("click", (event) => event.preventDefault())
+    const walk = { upTo: host, focusable: false }
+    expect(answerFor(box.querySelector<HTMLElement>("#cell")!, host, walk)).toBe(false)
+    expect(answerFor(link, host, walk)).toBe(true)
+  })
+
+  test("`ownShadow` false:  what the element draws in its own shadow root is the element;  another's inside counts", () => {
+    const box = page(`<div id="host"><div id="inner"></div></div>`)
+    const host = box.querySelector<HTMLElement>("#host")!
+    const own = host.attachShadow({ mode: "open" })
+    own.innerHTML = `<button id="own">own</button><slot></slot>`
+    const inner = box.querySelector<HTMLElement>("#inner")!
+    inner.attachShadow({ mode: "open" }).innerHTML = `<button id="theirs">theirs</button>`
+    const walk = { upTo: host, ownShadow: false }
+    expect(answerFor(own.querySelector<HTMLElement>("#own")!, host, walk)).toBe(false)
+    expect(answerFor(own.querySelector<HTMLElement>("#own")!, host, { upTo: host })).toBe(true)
+    expect(answerFor(inner.shadowRoot!.querySelector<HTMLElement>("#theirs")!, host, walk)).toBe(true)
+  })
 })
