@@ -1,3 +1,4 @@
+import { AddressRoutes } from "spell/util/AddressRoutes"
 import { E, UI } from "spell/ui/core"
 // Leaves, not barrels:  a family's barrel defines its tags, which `<ui-root>` does on first use
 import { RootLoader } from "spell/ui/components/ui-root/RootLoader"
@@ -23,6 +24,7 @@ import { PAGE_MAIN } from "./site.types"
  *   or the scroll kept for back / forward), and focus to `main`.
  * - The new page's source, as fetched, is the live patch's baseline (`SitePatch.shown()`):  an edit to its file then
  *   shows in place.
+ * - Which clicks it takes is the client routers' ONE test (`AddressRoutes.linkClicked()`, epic `solid-2-final` P32).
  * - Anything that fails falls back to a full load of the URL.
  * - Plain DOM, no Solid.
  ****************/
@@ -140,12 +142,9 @@ export class SiteRouter {
 
   /** A plain left click on a link to another page of the site. */
   private onClick(event: MouseEvent): void {
-    if (event.defaultPrevented || event.button !== 0) return
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-    const anchor = event.composedPath().find((node): node is HTMLAnchorElement => node instanceof HTMLAnchorElement)
-    if (!anchor?.href || anchor.hasAttribute("download")) return
-    if (anchor.target && anchor.target !== "_self") return
-    const url = new URL(anchor.href)
+    const clicked = AddressRoutes.linkClicked(event)
+    if (!clicked) return
+    const url = new URL(clicked.href, location.href)
     if (!this.isRoutable(url) || this.isSamePage(url)) return
     event.preventDefault()
     void this.go(url.href)
