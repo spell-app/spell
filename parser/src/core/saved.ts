@@ -227,6 +227,15 @@ function deployedTo(details: PlaceDetails, deployment: PlaceDeployment | undefin
   }
 }
 
+/** Is `after` the same place's line as `before`, run again?  Its class, kind and address:  `ProgramPlaces.declare()`. */
+function isSameLine(before: { thing: Place; details: PlaceDetails }, after: { thing: Place; details: PlaceDetails }) {
+  return (
+    before.thing.constructor.name === after.thing.constructor.name &&
+    before.details.kind === after.details.kind &&
+    before.details.at === after.details.at
+  )
+}
+
 /** Where this run finds a place's key, when it runs on a server side:  `SpellRuntime.keyFrom`. */
 function keyFinder(): { keyFrom?: (name: string) => string | undefined } {
   const keyFrom = core.RUNTIME?.keyFrom
@@ -261,8 +270,22 @@ class ProgramPlaces {
   /** Loads the folder:  once. */
   private loading: Promise<void> | undefined
 
-  /** The place called `details.name` is declared, as `thing`. */
+  /**
+   * The place called `details.name` is declared, as `thing`.
+   * - Declared again from ANOTHER place's line (another project's `store`):  the last one wins, so it says so
+   *   (epic `language` P69, bug 3);  under a test, it throws.
+   *   - The compiler refuses the two first (`SP.SpellDeclarations.importScope()`):  this is the safety net.
+   *   - The same line run again (a program run once more) changes nothing it can see:  no warning.
+   */
   declare(thing: Place, details: PlaceDetails): void {
+    const before = this.declared.get(details.name)
+    if (before && !isSameLine(before, { thing, details })) {
+      const message =
+        `core.place():  "${details.name}" is declared twice, by two places' lines:  ` +
+        `everything saved in "${details.name}" now goes to the second (${details.at ?? details.kind ?? "?"})`
+      if (globalThis.process?.env?.VITEST) throw new TypeError(message)
+      console.warn(message)
+    }
     this.declared.set(details.name, { thing, details })
     this.load().catch((ignored) => console.error("core.place():  couldn't load the places folder", ignored))
   }

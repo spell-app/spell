@@ -327,8 +327,26 @@ export class SpellDeclarations {
       parser: parentScope.parser!.clone({ module: "imports" }),
       parentScope
     })
-    for (const it of imports) SpellDeclarations.load(scope, it)
+    for (const it of imports) {
+      SpellDeclarations.notePlaces(scope, it)
+      SpellDeclarations.load(scope, it)
+    }
     return scope
+  }
+
+  /**
+   * SIDE EFFECT:  every place `declarations` has goes in `scope.places`, picked or not (epic `language` P69, bug 3).
+   * - Importing a project runs its whole module, so each of its places is declared as the program runs:
+   *   two of one name would mix up silently, the last one declared winning.
+   * - Throws `P.ParserError` if another import already has a place of that name.
+   */
+  private static notePlaces(scope: P.ImportScope, { from, declarations }: SP.DeclarationsImport) {
+    for (const { place } of declarations.statements) {
+      if (!place) continue
+      const other = scope.places.get(place.name)
+      if (other !== undefined && other !== from) throw samePlaceError(place.name, [other, from])
+      scope.places.set(place.name, from)
+    }
   }
 
   /**
@@ -546,6 +564,11 @@ export class SpellDeclarations {
         params: { name: clash }
       })
     }
+    // a place of its own named like one an import has, which it didn't pick:  both run, and would mix up
+    const place = scope.types
+      .get()
+      .find((type) => !type.stub && type.placeName !== undefined && imports.places.has(type.placeName))?.placeName
+    if (place !== undefined) throw samePlaceError(place, [imports.places.get(place)!])
   }
 
   /**
@@ -1234,6 +1257,27 @@ function enumerationInitializer(enumeration: Array<string | number> | undefined)
  */
 function spellValues(enumeration: Array<string | number> | undefined): Array<string | number> | undefined {
   return enumeration?.map(P.spellValueOf)
+}
+
+/**
+ * Two places named `place` in one program (epic `language` P69, bug 3):  two imports' (`projects`, both),
+ * or the project's own and an import's (`projects`, the import alone).
+ * - Words checked with `epic voice check`:  the novice voice.
+ */
+function samePlaceError(place: string, projects: string[]): P.ParserError {
+  const name = place.replace(/_/g, " ")
+  const [first, second] = projects
+  const message =
+    second === undefined
+      ? `Your project and ${first}, a project it uses, both keep their data in a place named "${name}".  ` +
+        `Spell doesn't know which "${name}" you mean, so it can't run your project yet.  ` +
+        `You can fix this in two ways.  Rename your own "${name}" to something unique.  ` +
+        `Or remove ${first} from the list of projects yours uses.`
+      : `Your project uses two other projects, ${first} and ${second}, and both keep their data in a place named ` +
+        `"${name}".  Spell doesn't know which "${name}" you mean, so it can't run your project yet.  ` +
+        `You can fix this in two ways.  Remove one of the two from the list of projects yours uses.  ` +
+        `Or, if you wrote one of them, rename its "${name}" to something unique.`
+  return new P.ParserError({ message, activity: "SpellDeclarations.importScope", params: { place, projects } })
 }
 
 /** Where import layer `scope` got `name` from -- a root has no record of it. */

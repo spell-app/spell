@@ -24,4 +24,11 @@ export class ImportScope extends RootScope {
    * - Only imports given a `module` -- one read just to parse against needs none.
    */
   modules = new Map<string, string[]>()
+
+  /**
+   * Which import declares each place, by the place's name, e.g. `store` => `@test/store-a` -- picked or not.
+   * - Importing a project runs its whole module, so every place it has is declared as the program runs.
+   * - So `SP.SpellDeclarations.checkImportClashes()` can tell a project's own place from one of the same name here.
+   */
+  places = new Map<string, string>()
 }
