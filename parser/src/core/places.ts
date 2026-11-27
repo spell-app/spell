@@ -70,6 +70,7 @@ import {
   trackersOf,
   ITEMS_KEY,
   keysOf,
+  nestedFieldOf,
   schemaOf,
   getProp,
   safelyCallAll,
@@ -838,12 +839,21 @@ export class PlaceThings extends Loader implements PlaceThingMaker {
     return { placeName, collection, type, id, field, isIdentity: field === "id", ...declared }
   }
 
-  /** The name of the place of each thing whose trackers are among `sources`. */
+  /**
+   * The name of the place of each thing whose trackers are among `sources`:
+   * its own props', or those of the nested JSON its props hold (`nestedFieldOf()`).
+   */
   private placesHolding(sources: ReadonlySet<unknown>): string[] {
     const names = new Set<string>()
+    const nestedOwners = new Set<object>()
+    for (const source of sources) {
+      const field = nestedFieldOf(source)
+      if (field) nestedOwners.add(field.target)
+    }
     for (const thing of this.loaded.values()) {
       const placeName = HOMES.get(thing)?.placeName
-      if (placeName !== undefined && trackersOf(thing).some((tracker) => sources.has(tracker))) names.add(placeName)
+      if (placeName === undefined) continue
+      if (nestedOwners.has(thing) || trackersOf(thing).some((tracker) => sources.has(tracker))) names.add(placeName)
     }
     return [...names]
   }
