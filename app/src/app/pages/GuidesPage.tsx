@@ -11,8 +11,9 @@ import {
   readGuideList,
   startHereLine,
   type Audience,
-  type ShippedGuide,
-  type StartHere
+  type GuideList,
+  type GuideTopic,
+  type ShippedGuide
 } from "./GuideList"
 import { ProjectCards } from "./ProjectChooser"
 
@@ -23,7 +24,8 @@ import "./GuidesPage.css"
  * The guides that ship with Spell, read in the app (epic `epic-engine` P79):
  * `/guides` lists them, `/guides/<path>` shows one (`/guides/data/data.html`).
  * - The list:  "Start here" first, in its order (a chapter by its anchor:  Views, in The Spell Language);
- *   then a section per topic of the guides for people making things;
+ *   then a section per topic of the guides for people making things, in the topics' order (the overview's groups);
+ *   a topic with no guide yet among them, its one card opening the overview's section on it;
  *   then the programmers' guides, folded under their own heading, a section per topic;
  *   a search box over titles and descriptions above it all.
  * - Read from the INSTALLED `spell` package, through the app's server (`/api/guides/`, `appRoutes.ts`):
@@ -64,10 +66,12 @@ function GuideIndex() {
   const [search, setSearch] = createSignal("")
   const navigate = useNavigate()
   const shown = (guide: ShippedGuide) => matches(guide, search())
+  // the makers' list holds the topics with no guide yet too, in their place
   const topicsOf = (audience: Audience) =>
     topics(
+      list(),
       list().guides.filter((guide) => guide.audience === audience),
-      list().startHere
+      audience === "makers"
     )
   onTitle(appTexts.text("guidesTitle"))
   return (
@@ -100,7 +104,18 @@ function GuideIndex() {
         </ui-section>
       </Show>
       <For each={topicsOf("makers")}>
-        {(topic) => <TopicSection topic={topic} shown={shown} onOpen={(guide) => navigate(guideUrlFor(guide.path))} />}
+        {(topic) => (
+          <Show
+            when={topic.guides.length}
+            fallback={
+              <Show when={!search()}>
+                <NoGuideYet topic={topic} onOpen={(section) => navigate(sectionUrlFor(section))} />
+              </Show>
+            }
+          >
+            <TopicSection topic={topic} shown={shown} onOpen={(guide) => navigate(guideUrlFor(guide.path))} />
+          </Show>
+        )}
       </For>
       <Show when={!search()}>
         <ProjectCards
@@ -154,6 +169,24 @@ function TopicSection(props: {
         </ui-cards>
       </ui-section>
     </Show>
+  )
+}
+
+/****************
+ * ### `<NoGuideYet>`
+ * A topic no guide is under yet:  one card, opening the overview's section on it (epic `docs` P4).
+ ****************/
+function NoGuideYet(props: { topic: Topic; onOpen: (section: string) => void }) {
+  return (
+    <ui-section label={props.topic.name} dividing="">
+      <ui-cards class="GuideCards" columns="3" doubling="" stackable="">
+        <GuideCard
+          title={appTexts.text("guidesNoneYet")}
+          description={appTexts.text("guidesNoneYetLine")}
+          onOpen={() => props.onOpen(props.topic.section!)}
+        />
+      </ui-cards>
+    </ui-section>
   )
 }
 
@@ -216,23 +249,45 @@ function GuideBody(props: { path: string; hash: string }) {
   )
 }
 
-/** One topic's guides, in the list's order. */
-type Topic = { name: string; guides: ShippedGuide[] }
+/**
+ * One topic's guides, in the list's order.
+ * - `section`:  where the overview says what it holds;  a topic with no guides always has one
+ */
+type Topic = { name: string; guides: ShippedGuide[]; section?: string }
 
 /**
- * Each topic's guides:  the topics holding a Start here guide first, in Start here's order, then the rest by name;
- * each topic's guides in the list's order.
+ * Each topic of `guides`, with its guides in the list's order;  the topics in the list's order (the overview's groups),
+ * a topic it doesn't name after them, by name.
+ * - `withEmpty`:  the topics no guide at all is under, with none
+ * - a list from before epic `docs` P4 names no topics:  the topics holding a Start here guide first, in Start here's
+ *   order, then the rest by name
  */
-function topics(guides: ShippedGuide[], startHere: StartHere[]): Topic[] {
+function topics(list: GuideList, guides: ShippedGuide[], withEmpty: boolean): Topic[] {
   const byName = new Map<string, ShippedGuide[]>()
   for (const guide of guides) byName.set(guide.topic, [...(byName.get(guide.topic) ?? []), guide])
+  const sections = new Map((list.topics ?? []).map((topic) => [topic.name, topic.section]))
+  if (withEmpty) for (const topic of topicsWithoutGuides(list)) byName.set(topic.name, [])
+  const order = (list.topics ?? []).map((topic) => topic.name)
   const rank = (name: string) => {
-    const orders = startHere.filter((entry) => byName.get(name)!.some((guide) => guide.path === entry.path))
+    if (order.length) return order.includes(name) ? order.indexOf(name) : Infinity
+    const orders = list.startHere.filter((entry) => byName.get(name)!.some((guide) => guide.path === entry.path))
     return orders.length ? Math.min(...orders.map((entry) => entry.order)) : Infinity
   }
   return [...byName]
-    .map(([name, list]) => ({ name, guides: list }))
+    .map(([name, guides]) => ({ name, guides, section: sections.get(name) }))
     .sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name))
+}
+
+/** The topics no guide is under yet, that say where the overview tells of them, in the list's order. */
+function topicsWithoutGuides(list: GuideList): GuideTopic[] {
+  const named = new Set(list.guides.map((guide) => guide.topic))
+  return (list.topics ?? []).filter((topic) => topic.section && !named.has(topic.name))
+}
+
+/** A topic's section, `guides/overview/overview.html#accounts`, as the app's address of that guide's chapter. */
+function sectionUrlFor(section: string): string {
+  const [path, anchor] = section.split("#")
+  return guideUrlFor(path!, anchor)
 }
 
 /** Whether `guide` matches what's typed in the search box:  every word in its title or description. */

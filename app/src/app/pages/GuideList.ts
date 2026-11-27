@@ -13,11 +13,20 @@ export type Audience = "makers" | "programmers"
 /** One shipped guide, as `guides.json5` lists it (`ShippedGuides`, spell-epic's `epic guides index`). */
 export type ShippedGuide = { path: string; title: string; description: string; audience: Audience; topic: string }
 
+/**
+ * One topic of the Guides page, in the list's order (`topics.json5`, epic `docs` P4):  the overview's groups.
+ * - `section`:  where the overview says what the topic holds, `guides/overview/overview.html#data`
+ */
+export type GuideTopic = { name: string; section?: string }
+
 /** A Start here entry:  a guide, or a chapter of one (`anchor`). */
 export type StartHere = { order: number; path: string; title: string; anchor?: string }
 
-/** `guides.json5`. */
-export type GuideList = { guides: ShippedGuide[]; startHere: StartHere[] }
+/**
+ * `guides.json5`.
+ * - `topics`:  missing from a list written before epic `docs` P4;  then the topics sort by name
+ */
+export type GuideList = { topics?: GuideTopic[]; guides: ShippedGuide[]; startHere: StartHere[] }
 
 /** The shipped guides' list;  throws `$fetch()`'s error when the package has none. */
 export async function readGuideList(): Promise<GuideList> {
