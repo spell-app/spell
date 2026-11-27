@@ -3,7 +3,7 @@
  * - Plumbing:
  *   - `loadUI.ts`:  SIDE EFFECT, defines every `spell-ui` `<ui-*>` and adds the app's icon packs (`uiReady`).
  *     The ONE place the app loads `spell-ui`:  importing this barrel loads it.
- *   - `cellsBridge.ts`:  SIDE EFFECT, Solid follows trackers (spell Things, `SP.*`, the editor).
+ *   - `trackersOnSolid.ts`:  SIDE EFFECT, Solid follows trackers (spell Things, `SP.*`, the editor).
  *   - `memoOf()`:  a memo over a read of spell state.
  *   - `on()`:  a `ref` listening for a `ui-*` event.
  *   - `solid.types.ts`:  `<ui-*>` tags in Solid JSX, Spell UI's exact types (`spell/ui/jsx`).

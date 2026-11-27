@@ -21,7 +21,7 @@
  * </script>
  * ```
  */
-import "spell/app/app/solid/cellsBridge"
+import "spell/app/app/solid/trackersOnSolid"
 import "spell/app/app/solid/loadUI"
 import {
   core,

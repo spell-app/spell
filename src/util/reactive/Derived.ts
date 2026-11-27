@@ -3,11 +3,14 @@ import {
   READER_CLEAN,
   READER_DIRTY,
   linkTracker,
+  scheduleTrackerCheck,
   sourcesChanged,
   trackReads,
+  type CheckableReader,
+  type ReaderState,
   type TrackerReader,
-  type TrackerSource,
-  type ReaderState
+  type TrackerSignal,
+  type TrackerSource
 } from "./trackers"
 
 /**
@@ -15,16 +18,23 @@ import {
  * changed, and its readers re-run only when its VALUE changed (the equality cutoff, `===`).
  * - Both a source (its readers link to it) and a reader (it links to what `fn` reads).
  * - Lazy:  computed on read, never ahead.  A write only marks it, see `mark()`.
+ * - Its Solid readers follow a signal of its own:  a source changed, it's checked on a microtask (or
+ *   `flushTrackers()`), and tells them only if its value really moved (`tell()`).
+ * - What `fn` reads is its own, even when a Solid computation reads it:  that one follows the derived value alone.
  * - Only for pure, worth-it getters (loops, list aggregates):  memoizing a cheap getter is ~2x SLOWER
  *   (`agents/solid/solid-2.md`).
  */
-export class Derived<T = unknown> implements TrackerSource, TrackerReader {
-  /** Readers that read it since they last re-ran. */
-  subs = new Set<TrackerReader>()
+export class Derived<T = unknown> implements TrackerSource, TrackerReader, CheckableReader {
+  /** Plain readers that read it since they last re-ran, if any. */
+  subs: Set<TrackerReader> | null = null
   /** Each source `fn` read last run, with the version it saw. */
   srcs = new Map<TrackerSource, number>()
   /** Bumped when its value REALLY changes -- not on every re-compute. */
   version = 0
+  /** Its value-less Solid signal, once a Solid computation read it. */
+  signal: TrackerSignal | null = null
+  /** The version its Solid readers last heard of -- see `tell()`. */
+  told = 0
   /** Up to date, maybe stale, or stale -- see `mark()`. */
   state: ReaderState = READER_DIRTY
   /** Its value as of the last compute. */
@@ -43,13 +53,17 @@ export class Derived<T = unknown> implements TrackerSource, TrackerReader {
 
   /**
    * A source changed (`READER_DIRTY`), or a derived source MAY have (`READER_CHECK`).
-   * - Passes READER_CHECK on to its own readers, once:  they re-validate by pulling, see `refresh()`.
+   * - Passes READER_CHECK on to its own plain readers, once:  they re-validate by pulling, see `refresh()`.
+   * - Its Solid readers:  it checks itself on a microtask, see `check()`.
    */
   mark(state: ReaderState): void {
     if (this.state >= state) return
     const wasClean = this.state === READER_CLEAN
     this.state = state
-    if (wasClean && this.subs.size) for (const reader of [...this.subs]) reader.mark(READER_CHECK)
+    if (!wasClean) return
+    const subs = this.subs
+    if (subs !== null && subs.size) for (const reader of [...subs]) reader.mark(READER_CHECK)
+    if (this.signal !== null) scheduleTrackerCheck(this)
   }
 
   /** Bring `value` up to date;  bump `version` only if the new value differs. */
@@ -64,7 +78,20 @@ export class Derived<T = unknown> implements TrackerSource, TrackerReader {
     }
   }
 
-  /** Its value, up to date -- and the reader collecting now, if any, depends on it. */
+  /** A microtask after a source changed:  up to date, then its Solid readers told if its value moved. */
+  check(): void {
+    this.refresh()
+    this.tell()
+  }
+
+  /** Tell its Solid readers if its value moved since they last heard. */
+  tell(): void {
+    if (this.signal === null || this.version === this.told) return
+    this.told = this.version
+    this.signal[1]()
+  }
+
+  /** Its value, up to date -- and whoever is reading now depends on it. */
   get(): T {
     this.refresh()
     linkTracker(this)

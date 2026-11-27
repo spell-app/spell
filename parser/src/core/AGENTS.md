@@ -82,6 +82,14 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - `h()` returns a thunk:  the error boundary makes it, once, and a throw while it's made shows the stand-in.
     - `core.element()`, what it called before, is gone (epic `output-targets` P22):
       every committed example is recompiled, and a program compiled before P20 no longer draws.
+  - Every live value and every drawing is GUARDED (epic `solid-2-final` P25):  a write it makes to what it read never
+    runs it again (`guardedDrawing()`, `spell/util/reactive`).
+    - The core's own classes and templates draw with [liveValues.ts](liveValues.ts)'s `h`, Solid's own with each live
+      value guarded:  it imports nothing of the core's, so a class needs no `drawing.ts`;  `drawing.ts`'s `h` is on it.
+    - A memo or effect here that runs a program's code (an if-chain's conditions, a part, a waited value) is guarded too.
+    - A drawing's SECOND write to one property before things settle is skipped, with a dev warning:  `Thing.setProp()`,
+      `List.setProp()` and `List.writeItems()` ask (`refusesPropWrite()`, `refusesStateWrite()`) BEFORE `noteSetting()`
+      / `noteItems()`, so undo, places and `when it changes` never hear it.
 - A long list draws what fits, and more as you scroll (`drawnInWindow()`, epic `data` T76).
   Every long list comes there:
   - every loop in a drawing (`core.drawEach()`)

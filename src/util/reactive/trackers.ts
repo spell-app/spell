@@ -1,19 +1,30 @@
 /**
  * Trackers:  the small SYNCHRONOUS reactive core under spell state -- `Observable`, `Thing`, the editor.
- * - Why not Solid signals:  Solid 2 stages writes (a read right after a write sees the OLD value until a flush), and
- *   spell is imperative -- `set x to 1` then `print x` must print 1.  Measured:  `guides/solid/solid-2.html` §2.
- * - The truth is each object's record (a `Map`, see `extend.ts`), read and written synchronously.  Trackers only say WHO
- *   read WHAT, and tell them when it changes.
- * - Push-pull with an equality cutoff:  a write marks direct readers READER_DIRTY and everything further down READER_CHECK;  a
- *   READER_CHECK reader re-validates by pulling its derived sources, and only re-runs if one REALLY changed.
- * - Readers are `Reaction`s:  one per Solid computation (the host's bridge, see `bridgeSolid()`), or per
- *   `observe()`.  Derived values (`Derived`) are both reader and source.
+ * - Why not Solid signals for the values:  Solid 2 stages writes (a read right after a write sees the OLD value until a
+ *   flush), and spell is imperative -- `set x to 1` then `print x` must print 1.  Measured:  `guides/solid/solid-2.html` §2.
+ * - The truth is each object's record (a `Map`, see `extend.ts`), read and written synchronously:
+ *   the ONE copy of each value.
+ * - A tracker holds no value.  It knows who read it, and tells them when it changed:
+ *   - a Solid computation (a memo, an effect's compute, a JSX expression) through the tracker's own Solid signal,
+ *     value-less, made on its first read inside one (`linkTracker()`):  Solid follows it natively
+ *   - plain code (`observe()`, a `Derived` value, `sourcesReadBy()`) through the tracker's own list of readers
+ * - Push-pull with an equality cutoff, for plain readers:
+ *   a write marks direct readers READER_DIRTY and everything further down READER_CHECK;
+ *   a READER_CHECK reader re-validates by pulling its derived sources, and only re-runs if one REALLY changed.
+ *   - A derived value tells ITS Solid readers through a signal of its own, after a microtask check,
+ *     only if its value moved (`Derived.tell()`).
+ * - `spell/util` imports no Solid:  the host hands its Solid in, once (`useSolid()`).
+ *   A Solid computation that reads no tracker pays nothing.
+ * - A drawing that writes what it read never wakes itself (`guardedDrawing()`, "lean"),
+ *   and a computation's second write to one tracker before things settle is skipped, with a dev warning
+ *   (`refusesWrite()`, "refuse"):  epic `solid-2-final` P25, the epic's `research/engine-b.md`.
  *
  * ONE context per page, on `globalThis`:  every copy of this module shares it.
  * - A page holds several copies:  the app's own `spell/util`, plus each `spell-runtime.js` (one per `<spell-viewer>`, see
- *   `packages/app/src/runner/spellRuntime.ts`).  A Solid computation reads trackers of ALL of them, so they must share
- *   the "who's reading now" slot, the pending checks and the host's flush.
- * - Hence duck-typing across copies:  a source is `{ subs, version, refresh? }`, never checked with `instanceof`.
+ *   the app's `runner/spellRuntime.ts`).  A Solid computation reads trackers of ALL of them, so they must share
+ *   the "who's reading now" slot, the pending checks, the page's Solid and the guard's state.
+ * - Hence duck-typing across copies:  a source is `{ subs, version, signal, refresh?, tell? }`, never checked with
+ *   `instanceof`.
  * - NOTE: `CONTEXT_VERSION` guards the shape:  bump it when `TrackersContext` changes, so two builds never share a
  *   context they read differently.
  */
@@ -23,7 +34,7 @@
 ////////////////
 
 /** Shape version of `TrackersContext` -- see the header. */
-const CONTEXT_VERSION = 3
+const CONTEXT_VERSION = 4
 
 /** Key of the page's `TrackersContext` on `globalThis`. */
 const CONTEXT_KEY = Symbol.for("spell:trackers")
@@ -31,56 +42,112 @@ const CONTEXT_KEY = Symbol.for("spell:trackers")
 /** The page's context, shared by every copy of this module -- see the header. */
 export const trackersContext: TrackersContext = sharedContext()
 
+/** The reader collecting inside `untrackReads()`:  it links nothing. */
+const NOBODY: TrackerReader = { srcs: new Map(), mark() {} }
+
+/** Each tracker's Solid signal:  value-less, every write a change, written inside a computation on purpose. */
+const SIGNAL_OPTIONS = { equals: false, ownedWrite: true } as const
+
+////////////////
+// ## Solid
+////////////////
+
+/**
+ * Hand the page's Solid to the trackers:  every Solid computation then follows the trackers it reads.
+ * - The HOST calls it (the editor, a runner, `<spell-viewer>`), once, before it draws anything that reads spell state:
+ *   `useSolid({ createSignal, getObserver, flush })` from `solid-js`.
+ *   `util` and `core` never import Solid, so `spell-runtime.js` holds none.
+ * - Kept in the page's shared context, so every `spell-runtime.js` copy's trackers use the page's one Solid.
+ * - A second call with the same Solid does nothing;  with another one, it warns and keeps the first:
+ *   one Solid per page.
+ * - SIDE EFFECT:  `flushTrackers()` (`core.flush()`) now also calls this Solid's `flush()`.
+ */
+export function useSolid(solid: SolidForTrackers): void {
+  const context = trackersContext
+  if (!context.solid) {
+    context.solid = solid
+    return
+  }
+  if (context.solid.createSignal !== solid.createSignal) {
+    console.warn(
+      "useSolid():  this page already hands the trackers another Solid;  keeping the first (one Solid per page)"
+    )
+  }
+}
+
+/** The bits of Solid (`solid-js`) the trackers need -- typed here, so `util` never imports Solid. */
+export type SolidForTrackers = {
+  /** `solid-js`'s `createSignal`:  each tracker's value-less signal. */
+  createSignal(value: undefined, options: { equals: false; ownedWrite: true }): TrackerSignal
+  /** `solid-js`'s `getObserver`:  the computation running now, if any. */
+  getObserver(): unknown
+  /** `solid-js`'s `flush`. */
+  flush(): void
+}
+
+/** A tracker's Solid signal:  `[read, write]`, value-less. */
+export type TrackerSignal = readonly [() => unknown, (value?: undefined) => unknown]
+
 ////////////////
 // ## Tracking
 ////////////////
 
 /**
- * Is a reader collecting right now?  Cheap test before linking, e.g. in `getProp()`.
- * - NOTE: `false` inside `untrackReads()`, and outside any reader.
+ * Is anyone following reads right now:  a plain reader, a derived value, or a Solid computation?
+ * Cheap test before linking, e.g. in `getProp()`.
+ * - NOTE: `false` inside `untrackReads()` and Solid's `untrack()`, and outside any reader.
  */
 export function isTracking(): boolean {
-  return trackersContext.collector !== null
+  const context = trackersContext
+  const observer = context.solid === null ? null : context.solid.getObserver()
+  if (observer !== null && observer !== context.collectorObserver) return true
+  return context.collector !== null && context.collector !== NOBODY
 }
 
-/** Subscribe the current reader to `source`, remembering the version it saw.  No reader:  nothing. */
+/**
+ * `source` is being read:  whoever is reading follows it.
+ * - A plain reader or derived value collecting (`trackReads()`):  it's linked, with the version it saw.
+ * - Else a Solid computation:  it reads `source`'s signal, made now if it has none.
+ *   - Inside a guarded drawing (`guardedDrawing()`), the drawing reads it once it's done,
+ *     so a write it makes meanwhile never wakes it.
+ * - A Solid computation run INSIDE a plain reader's run is told apart by its observer:  its reads are its own.
+ */
 export function linkTracker(source: TrackerSource): void {
-  const reader = trackersContext.collector
-  if (!reader) return
-  source.subs.add(reader)
-  reader.srcs.set(source, source.version)
+  const context = trackersContext
+  const reader = context.collector
+  const solid = context.solid
+  const observer = solid === null ? null : solid.getObserver()
+  if (reader !== null && observer === context.collectorObserver) {
+    if (reader === NOBODY) return
+    ;(source.subs ??= new Set()).add(reader)
+    reader.srcs.set(source, source.version)
+    return
+  }
+  if (observer === null) return
+  const drawing = context.drawing
+  if (drawing !== null && drawing.observer === observer) drawing.reads.push(source)
+  else readSignal(source, solid!)
 }
 
 /** Forget everything `reader` read:  before it reads again, or when it's disposed. */
 export function unlinkTrackers(reader: TrackerReader): void {
-  for (const source of reader.srcs.keys()) source.subs.delete(reader)
+  for (const source of reader.srcs.keys()) source.subs?.delete(reader)
   reader.srcs.clear()
 }
 
 /**
  * Run `fn` with `reader` collecting what it reads -- forgetting what it read last time first.
  * - Nests:  the outer reader collects again once `fn` returns, or throws.
+ * - What `fn` reads is `reader`'s alone, even inside a Solid computation:  e.g. a derived value's sources.
  */
 export function trackReads<T>(reader: TrackerReader, fn: () => T): T {
   unlinkTrackers(reader)
-  const outer = trackersContext.collector
-  trackersContext.collector = reader
-  try {
-    return fn()
-  } finally {
-    trackersContext.collector = outer
-  }
+  return collecting(reader, fn)
 }
 
-/** Run `fn` with nobody collecting:  what it reads isn't a dependency of the reader running now. */
+/** Run `fn` with nobody collecting:  what it reads isn't a dependency of the reader running now, Solid's included. */
 export function untrackReads<T>(fn: () => T): T {
-  const outer = trackersContext.collector
-  trackersContext.collector = null
-  try {
-    return fn()
-  } finally {
-    trackersContext.collector = outer
-  }
+  return collecting(NOBODY, fn)
 }
 
 /**
@@ -142,6 +209,107 @@ export function sourcesChanged(reader: TrackerReader): boolean {
 }
 
 ////////////////
+// ## The guard:  a drawing never wakes itself
+////////////////
+
+/**
+ * `draw`, guarded:  a write it makes to what it read never runs it again ("lean", engine-b.md's guard).
+ * - Why:  Solid 2 (since rc.23) runs a computation again when it writes a signal it read in the same run,
+ *   so a drawing that writes `count + 1` would run forever.  Today's programs almost never do;  one that does
+ *   now draws once, as before.
+ * - How:  while `draw` runs, the trackers it reads are only noted;  once it's done, it reads their signals.
+ *   A write meanwhile told every OTHER reader, but this one hadn't linked yet:  only someone else's change runs it again.
+ *   - A derived value it read is brought up to date and tells its other readers first (`Derived.tell()`),
+ *     so a write to its source doesn't run it again either.
+ * - Only where it's wrapped:  core's `h()` (each live value), `drawThing()` / `@drawn`, the editor's `memoOf()`.
+ *   Any other computation that writes what it read runs twice, and the backstop stops it (`refusesWrite()`).
+ * - Keeps `draw`'s arity:  a zero-argument function stays one (Solid's `h()` reads those as getters).
+ * - Outside a Solid computation it's just `draw`.
+ */
+export function guardedDrawing<Draw extends (previous?: any) => any>(draw: Draw): Draw {
+  const guarded = (previous?: unknown): ReturnType<Draw> => {
+    const context = trackersContext
+    const solid = context.solid
+    const observer = solid === null ? null : solid.getObserver()
+    if (observer === null) return draw(previous)
+    const outer = context.drawing
+    const run: GuardedRun = { observer, reads: [] }
+    context.drawing = run
+    try {
+      return draw(previous)
+    } finally {
+      context.drawing = outer
+      for (const source of run.reads) {
+        source.refresh?.()
+        source.tell?.()
+        readSignal(source, solid!)
+      }
+    }
+  }
+  return (draw.length === 0 ? () => guarded() : guarded) as Draw
+}
+
+/**
+ * Would a write to `source` now be the running computation's SECOND to it, before things settle?
+ * Then it's skipped:  the backstop that stops two drawings feeding each other, or an unguarded one writing a new
+ * value every run ("refuse").
+ * - Call BEFORE anything hears of the write (`noteSetting()`, `noteItems()`):
+ *   else undo, places and `when it changes` would hear a write that never happened.
+ * - Only inside a Solid computation, and only for a tracker a computation follows:
+ *   event handlers, actions, places and effects' applies write as always.
+ * - SIDE EFFECT:  a dev warning naming `name`, once per tracker until things settle.
+ * - "Settle":  the microtask after the first write, or `flushTrackers()`.
+ */
+export function refusesWrite(source: TrackerSource, name: string): boolean {
+  const context = trackersContext
+  if (source.signal === null || context.written === null || context.solid === null) return false
+  const observer = context.solid.getObserver()
+  if (observer === null || !context.written.get(observer)?.has(source)) return false
+  if (!import.meta.env?.PROD && !context.warned.has(source)) {
+    context.warned.add(source)
+    console.warn(
+      `A drawing changes its "${name}" every time it draws:  the change is skipped from its second time on, so it ` +
+        `can't go on forever.  Change it in an action, or in "when ... changes", instead.`
+    )
+  }
+  return true
+}
+
+/** `source` was just written:  note who wrote it, for `refusesWrite()`.  Only inside a Solid computation. */
+function noteWritten(context: TrackersContext, source: TrackerSource): void {
+  const observer = context.solid!.getObserver()
+  if (observer === null) return
+  if (context.written === null) {
+    context.written = new Map()
+    queueMicrotask(forgetWrites)
+  }
+  let mine = context.written.get(observer)
+  if (!mine) context.written.set(observer, (mine = new Set()))
+  mine.add(source)
+}
+
+/** Things settled:  forget who wrote what -- see `refusesWrite()`. */
+function forgetWrites(): void {
+  trackersContext.written = null
+  trackersContext.warned.clear()
+}
+
+/**
+ * `source` REALLY changed:  tell its Solid readers (its signal), and mark its plain readers.
+ * - What `Tracker.changed()` does;  a derived value tells through `Derived.tell()`.
+ */
+export function sourceChanged(source: TrackerSource): void {
+  const context = trackersContext
+  const signal = source.signal
+  if (signal !== null) {
+    noteWritten(context, source)
+    signal[1]()
+  }
+  const subs = source.subs
+  if (subs !== null && subs.size) for (const reader of [...subs]) reader.mark(READER_DIRTY)
+}
+
+////////////////
 // ## Checks and flushing
 ////////////////
 
@@ -173,23 +341,16 @@ export function runTrackerChecks(): void {
 }
 
 /**
- * Settle spell state's readers NOW:  run pending derived checks, THEN each host's own flush, e.g. Solid's
- * `flush()`.
+ * Settle spell state's readers NOW:  run pending derived checks, THEN the page's Solid `flush()`.
  * - `core.flush()`.  Tests and imperative code call this, NEVER Solid's `flush()` directly:  a Solid
  *   computation reading only a derived value hears of a change on a microtask -- see `scheduleTrackerCheck()`.
+ * - Things settle:  the guard forgets who wrote what (`refusesWrite()`).
  * - NEVER inside a Solid `action`, effect apply or `onSettled`:  Solid's own rule for its `flush()`.
  */
 export function flushTrackers(): void {
+  forgetWrites()
   runTrackerChecks()
-  for (const hostFlush of trackersContext.hostFlushes) hostFlush()
-}
-
-/**
- * Have `flushTrackers()` call `hostFlush` too, e.g. Solid's `flush()` -- see `bridgeSolid()`.
- * - Once per function:  it's a `Set`.
- */
-export function addHostFlush(hostFlush: () => void): void {
-  trackersContext.hostFlushes.add(hostFlush)
+  trackersContext.solid?.flush()
 }
 
 ////////////////
@@ -198,15 +359,21 @@ export function addHostFlush(hostFlush: () => void): void {
 
 /** Anything a reader can read:  a `Tracker`, or a `Derived` value.  `version` bumps on every REAL change. */
 export type TrackerSource = {
-  /** Readers that read it since they last re-ran. */
-  subs: Set<TrackerReader>
+  /** Plain readers that read it since they last re-ran, if any. */
+  subs: Set<TrackerReader> | null
   /** Bumped on every real change -- readers compare it with what they saw. */
   version: number
+  /** Its Solid signal, once a Solid computation read it. */
+  signal: TrackerSignal | null
+  /** The version its Solid readers last heard of:  a derived value's, see `Derived.tell()`. */
+  told?: number
   /** Bring the value up to date, if it's derived -- see `sourcesChanged()`. */
   refresh?(): void
+  /** Tell its Solid readers if its value moved since they last heard, if it's derived -- see `Derived.tell()`. */
+  tell?(): void
 }
 
-/** Anything that reads sources:  a `Derived` value, or a `Reaction`. */
+/** Anything that reads sources as plain code:  a `Derived` value, or a `Reaction` (`observe()`). */
 export type TrackerReader = {
   /** Each source it read since it last ran, with the version it saw. */
   srcs: Map<TrackerSource, number>
@@ -214,9 +381,9 @@ export type TrackerReader = {
   mark(state: ReaderState): void
 }
 
-/** A reader `scheduleTrackerCheck()` can queue:  it re-validates itself. */
-export type CheckableReader = TrackerReader & {
-  /** Re-validate:  re-run if a source really changed -- see `sourcesChanged()`. */
+/** What `scheduleTrackerCheck()` can queue:  it re-validates itself. */
+export type CheckableReader = {
+  /** Re-validate:  re-run, or tell, if a source really changed -- see `sourcesChanged()`. */
   check(): void
 }
 
@@ -230,27 +397,67 @@ export const READER_CHECK = 1
 /** A tracker it read changed:  re-run. */
 export const READER_DIRTY = 2
 
+/** A guarded drawing running -- see `guardedDrawing()`. */
+type GuardedRun = {
+  /** Its Solid computation. */
+  observer: unknown
+  /** What it read so far:  it reads their signals once it's done. */
+  reads: TrackerSource[]
+}
+
 /** What every copy of this module on a page shares -- see the header. */
 export type TrackersContext = {
   /** Shape version -- see `CONTEXT_VERSION`. */
   version: number
-  /** The reader collecting right now, if any -- see `trackReads()`. */
+  /** The plain reader collecting right now, if any -- see `trackReads()`. */
   collector: TrackerReader | null
+  /** The Solid computation running when `collector` began:  one run inside it reads for itself -- see `linkTracker()`. */
+  collectorObserver: unknown
   /** Readers waiting for their check -- see `scheduleTrackerCheck()`. */
   pending: Set<CheckableReader>
   /** Is a `runTrackerChecks()` microtask queued? */
   checkScheduled: boolean
-  /** Each host's own flush, e.g. Solid's -- see `flushTrackers()`. */
-  hostFlushes: Set<() => void>
+  /** The page's Solid, once a host hands it in -- see `useSolid()`. */
+  solid: SolidForTrackers | null
   /** Is what's reading now only showing it?  See `whileOnlyShowing()`. */
   isOnlyShowing: boolean
-  /** Each Solid's `enableExternalSource` we've bridged, so we bridge each once -- see `bridgeSolid()`. */
-  bridged: WeakSet<Function>
+  /** The guarded drawing running now, if any -- see `guardedDrawing()`. */
+  drawing: GuardedRun | null
+  /** What each Solid computation wrote since things last settled -- see `refusesWrite()`. */
+  written: Map<unknown, Set<TrackerSource>> | null
+  /** Trackers the guard warned about since things last settled. */
+  warned: Set<TrackerSource>
 }
 
 ////////////////
 // ## Helpers
 ////////////////
+
+/** Run `fn` with `reader` collecting, in the Solid computation running now -- see `trackReads()`. */
+function collecting<T>(reader: TrackerReader, fn: () => T): T {
+  const context = trackersContext
+  const outer = context.collector
+  const outerObserver = context.collectorObserver
+  context.collector = reader
+  context.collectorObserver = context.solid === null ? null : context.solid.getObserver()
+  try {
+    return fn()
+  } finally {
+    context.collector = outer
+    context.collectorObserver = outerObserver
+  }
+}
+
+/** The running Solid computation reads `source`'s signal, made now if it has none. */
+function readSignal(source: TrackerSource, solid: SolidForTrackers): void {
+  let signal = source.signal
+  if (signal === null) {
+    signal = source.signal = solid.createSignal(undefined, SIGNAL_OPTIONS)
+    // nobody in Solid had read it:  they're told only of what changes from here
+    if (source.told !== undefined) source.told = source.version
+  }
+  signal[0]()
+}
 
 /**
  * The page's `TrackersContext`:  made by the first copy of this module to load, shared by the rest.
@@ -271,11 +478,14 @@ function sharedContext(): TrackersContext {
   const context: TrackersContext = {
     version: CONTEXT_VERSION,
     collector: null,
+    collectorObserver: null,
     pending: new Set(),
     checkScheduled: false,
-    hostFlushes: new Set(),
+    solid: null,
     isOnlyShowing: false,
-    bridged: new WeakSet()
+    drawing: null,
+    written: null,
+    warned: new Set()
   }
   Object.defineProperty(holder, CONTEXT_KEY, { value: context })
   return context

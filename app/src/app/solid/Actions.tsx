@@ -134,7 +134,7 @@ export type ActionProps = {
  * - Props given at the call site win over the entry's own (`title`, `icon`, `onClick` ...).
  * - An entry whose look depends on `editor` reads it through `memoOf()`, in its own body,
  *   and reads the accessor in JSX.
- *   (A plain `editor.x` read in JSX is reactive too, through the cells bridge:  `memoOf()` names it.)
+ *   (A plain `editor.x` read in JSX is reactive too, through each tracker's signal:  `memoOf()` names it.)
  * - Entries that only touch `editor` in `onClick` read nothing:  that runs after render.
  * - Same names and behaviour as the React app's `UI.Actions` had (its groups were element arrays).
  */

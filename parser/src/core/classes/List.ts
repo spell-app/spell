@@ -8,8 +8,12 @@ import {
   isTracking,
   ITEMS_KEY,
   Observable,
+  peekProp,
   peekState,
+  untrackReads,
   isLastToConstruct,
+  refusesPropWrite,
+  refusesStateWrite,
   runsCreate,
   typedJSON,
   type PropInfo
@@ -154,6 +158,8 @@ export class List<T = unknown> extends Observable<Record<string, unknown>, { ite
    */
   protected setProp<T>(property: string, value: T, check?: PropCheck) {
     if (check) core.checkProp(property, value, check)
+    // a drawing's second change to it is skipped BEFORE anyone hears of it (`Thing.setProp()`)
+    if (peekProp(this, property) !== value && refusesPropWrite(this, property)) return value
     noteSetting(this, property, value)
     return super.setProp(property, value)
   }
@@ -283,11 +289,14 @@ export class List<T = unknown> extends Observable<Record<string, unknown>, { ite
    *   e.g. while `reverse()` sets each position in turn.
    */
   setItem(index: number, value: T): void {
-    const zeroIndex = this._getZeroIndex(index)
-    if (zeroIndex === undefined) return
-    const items = [...this.items]
-    items[zeroIndex] = value
-    this.writeItems(items)
+    // what it reads to work out the change isn't followed:  see `writeItems()`
+    untrackReads(() => {
+      const zeroIndex = this._getZeroIndex(index)
+      if (zeroIndex === undefined) return
+      const items = [...this.items]
+      items[zeroIndex] = value
+      this.writeItems(items)
+    })
   }
   /**
    * Add one or more `things` to our items at index `start`, from 0, as `splice()` adds them.
@@ -298,6 +307,12 @@ export class List<T = unknown> extends Observable<Record<string, unknown>, { ite
   addAtPosition(start: number, ...things: T[]): void {
     things = things.filter(isSomething)
     if (!things.length) return
+    // what it reads to work out the change isn't followed:  see `writeItems()`
+    untrackReads(() => this.addAtPositionNow(start, things))
+  }
+
+  /** `addAtPosition()`'s change, untracked. */
+  private addAtPositionNow(start: number, things: T[]): void {
     let items = [...this.items]
     // past the end:  at the end;  negative from the end;  further back than the front:  the front
     let itemStart = start >= items.length ? items.length : (this._getZeroIndex(start) ?? 0)
@@ -314,11 +329,14 @@ export class List<T = unknown> extends Observable<Record<string, unknown>, { ite
    * - From 0;  negative counts from the end.
    */
   removeItem(index: number): void {
-    const zeroIndex = this._getZeroIndex(index)
-    if (zeroIndex === undefined || zeroIndex >= this.items.length) return
-    const items = [...this.items]
-    items.splice(zeroIndex, 1)
-    this.writeItems(items)
+    // what it reads to work out the change isn't followed:  see `writeItems()`
+    untrackReads(() => {
+      const zeroIndex = this._getZeroIndex(index)
+      if (zeroIndex === undefined || zeroIndex >= this.items.length) return
+      const items = [...this.items]
+      items.splice(zeroIndex, 1)
+      this.writeItems(items)
+    })
   }
   /** Clear all `items` from our list. */
   clear(): void {
@@ -615,8 +633,18 @@ export class List<T = unknown> extends Observable<Record<string, unknown>, { ite
    *   - an item coming in is ours, THEN leaves the list of our family that held it --
    *     in that order, so its owner changes once:  a reader never sees it ownerless mid-move
    * - SIDE EFFECT:  the list it left changes too, and readers of each item's owner re-run
+   * - What it reads, and what our other changes read to work out the next items, is NEVER followed:
+   *   a drawing filling a new list as it draws (`core.map()`, `filter()`) would read its items, then change them,
+   *   and Solid would run it again, making another list ... (epic `solid-2-final` P25).
    */
   private writeItems(next: T[]): void {
+    untrackReads(() => this.writeItemsNow(next))
+  }
+
+  /** `writeItems()`'s work, untracked. */
+  private writeItemsNow(next: T[]): void {
+    // a drawing's second change to them is skipped BEFORE anyone hears of it (`Thing.setProp()`)
+    if (refusesStateWrite(this, "items")) return
     noteItems(this, peekState<T[]>(this, "items") ?? [], next)
     const { family } = this
     if (!family) {
@@ -647,7 +675,7 @@ export class List<T = unknown> extends Observable<Record<string, unknown>, { ite
 
   /** SIDE EFFECT:  `item` leaves us, wherever it is -- it's joining another list of our family. */
   private release(item: unknown): void {
-    this.writeItems(this.items.filter((it) => it !== item))
+    this.writeItems(untrackReads(() => this.items).filter((it) => it !== item))
   }
 
   ////////////////
@@ -701,7 +729,8 @@ export class List<T = unknown> extends Observable<Record<string, unknown>, { ite
    * - Returns whether any moved.
    */
   moveBefore(items: T[], before?: T): boolean {
-    const current = this.items
+    // what it reads to work out the change isn't followed:  see `writeItems()`
+    const current = untrackReads(() => this.items)
     const moving = items.filter((item) => current.includes(item) || this.wouldTake(item))
     if (!moving.length) return false
     let place = before === undefined ? -1 : current.indexOf(before)

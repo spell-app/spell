@@ -3,10 +3,10 @@
  * - `parseSpellProject()`'s projects are written here, as every test in this folder's are.
  * - The whole recipe box, on real servers in a real browser, is the app folder's:  its `tests/spell/recipeBox.test.ts`.
  */
-import { enableExternalSource, flush } from "solid-js"
+import { flush, createSignal, getObserver } from "solid-js"
 import { beforeAll, beforeEach, describe, expect, it } from "vite-plus/test"
 
-import { bridgeSolid } from "spell/util"
+import { useSolid } from "spell/util"
 import { core } from "spell/parser/core"
 import { SP } from "spell/parser/spell"
 import { parseSpellProject, runSpellFiles } from "spell/parser/spell/test"
@@ -329,7 +329,7 @@ set spelled to every recipe where its title is "Soup" or its title is "Toast"
 })
 
 describe("what runs, on a place in memory", () => {
-  beforeAll(() => bridgeSolid({ enableExternalSource, flush }))
+  beforeAll(() => useSolid({ createSignal, getObserver, flush }))
   beforeEach(() => core.resetRuntime())
 
   it("reads, adds, filters and sorts, and every reader follows", async () => {

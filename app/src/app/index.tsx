@@ -31,7 +31,7 @@ import { keepEditorOnReload } from "spell/app/app/editorTab"
 import { stepsOnLoadingScreen } from "spell/app/app/solid/loadingSteps"
 
 // Solid follows trackers:  BEFORE anything renders
-import "spell/app/app/solid/cellsBridge"
+import "spell/app/app/solid/trackersOnSolid"
 // the page's own copy of spell's grammar loads on first use (a Spell Console line ...):  the worker holds the
 // editor's (epic `solid-2-final` P20)
 import "spell/parser/spell/grammarOnFirstUse"

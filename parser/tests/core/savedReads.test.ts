@@ -3,11 +3,11 @@
  * - The compiling half:  `tests/spell/parserTests/readGathering.test.ts`.
  */
 import { parseHTML } from "linkedom"
-import { createRoot, createSignal, enableExternalSource, flush } from "solid-js"
+import { createRoot, createSignal, flush, getObserver } from "solid-js"
 import { render } from "@solidjs/web"
 import { beforeAll, beforeEach, describe, expect, test, vi } from "vite-plus/test"
 
-import { bridgeSolid, observe } from "spell/util"
+import { useSolid, observe } from "spell/util"
 import { core, List, Place, Thing } from "spell/parser/core"
 import { waitAfter } from "spell/parser/core/saved"
 import { MemoryPlace, type ListAnswer, type ListAsk, type ListQuery, type PlaceContext } from "spell/places"
@@ -129,7 +129,7 @@ const WITH_IDS = {
   sort: "every field" as const
 }
 
-beforeAll(() => bridgeSolid({ enableExternalSource, flush }))
+beforeAll(() => useSolid({ createSignal, getObserver, flush }))
 beforeEach(() => core.resetRuntime())
 
 // Spell never reads ahead:  a page reads only what it draws.  These were the first reads' tests (every list a first

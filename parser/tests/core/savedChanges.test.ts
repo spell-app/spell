@@ -3,10 +3,10 @@
  * - The compiling half:  `tests/spell/parserTests/liveWords.test.ts`.
  * - On a real room, in two real pages:  the app folder's `tests/spell/liveRoom.test.ts`.
  */
-import { createRoot, enableExternalSource, flush } from "solid-js"
+import { createRoot, flush, createSignal, getObserver } from "solid-js"
 import { beforeAll, beforeEach, describe, expect, test, vi } from "vite-plus/test"
 
-import { bridgeSolid } from "spell/util"
+import { useSolid } from "spell/util"
 import { core, on, Place, Thing } from "spell/parser/core"
 import { MemoryPlace, type PersonHere, type PlaceCapabilities, type WatchTarget } from "spell/places"
 
@@ -85,7 +85,7 @@ function filled<T extends MemoryPlace>(place: T): T {
 
 const WITH_IDS = { idOf: "id", select: "every field" as const }
 
-beforeAll(() => bridgeSolid({ enableExternalSource, flush }))
+beforeAll(() => useSolid({ createSignal, getObserver, flush }))
 beforeEach(() => core.resetRuntime())
 
 describe("when someone else changes it", () => {

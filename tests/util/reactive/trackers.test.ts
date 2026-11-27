@@ -19,9 +19,9 @@ import {
 
 /**
  * Trackers, pinned:  the measured design of `guides/solid/experiments/spell-cells.ts` and `decorators.ts`,
- * on the REAL `Observable`.  Solid's half (the bridge, staged DOM writes) is `packages/app`'s
- * `src/solid/cellsBridge.browser.test.tsx`:  it needs Solid's client build.
- * - `observe()` stands in for a Solid computation here:  both are a `Reaction`.
+ * on the REAL `Observable`.  Solid's half (each tracker's signal, staged DOM writes) is the app's
+ * `trackersOnSolid.browser.test.tsx`:  it needs Solid's client build.
+ * - `observe()` stands in for a Solid computation here.
  */
 
 /** Rank and suit, as compiled spell declares them:  `static { this.declareProp(...) }` + accessor pairs. */
@@ -482,7 +482,7 @@ describe("sourcesReadBy()", () => {
   test("leaves nothing linked:  nothing's told of a later change", () => {
     const dish = new Dish()
     sourcesReadBy(() => dish.title)
-    expect(trackersOf(dish).every((cell) => cell.subs.size === 0)).toBe(true)
+    expect(trackersOf(dish).every((tracker) => !tracker.subs?.size)).toBe(true)
   })
 
   test("only what this run read:  a branch not taken isn't there", () => {
@@ -503,6 +503,6 @@ describe("sourcesReadBy()", () => {
       throw new Error("no")
     }
     expect(() => sourcesReadBy(read)).toThrow("no")
-    expect(trackersOf(dish).every((cell) => cell.subs.size === 0)).toBe(true)
+    expect(trackersOf(dish).every((tracker) => !tracker.subs?.size)).toBe(true)
   })
 })

@@ -1010,6 +1010,12 @@ A kind that says so is saved in a file of its own.
         no file is read again
       - the same look marked ONE field of the type NEW, of the same type of value:  the warning names it, and the
         language server offers "Change to ..." (`SP.PlaceFieldMarks.renameAt()`)
+    - a drawing that changes a property (epic `solid-2-final` P25)
+      - e.g. `set its count to its count + 1` in `to draw it` =>
+        `A drawing shows things, it doesn't change them:  move "set the count ..." into an action, or into "when count changes"`
+      - its rule:  `assignment` (`AssignmentStatement.isInDrawing()`:  its method's name starts `draw`, as
+        `MethodDefinition.returnsLastLine()` reads it);  the line still compiles, and runs once (the runtime's guard)
+      - only a write written in the drawing:  a getter or an action it calls slips through
     - an article that doesn't agree with its noun (epic `spanish` P8), the ONE warning no rule notes:
       - e.g. `a apple` => `Did you mean "an apple"?`
       - Spanish's:  `el carta` => `¿Querías decir "la carta"?`

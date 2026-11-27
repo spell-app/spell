@@ -4,10 +4,10 @@
  *   `remove saved favourites with the same address` takes them from the place
  * - a new thing:  `a new card with suit hearts, rank queen, short name "foo"`, `a new card with the suit`
  */
-import { enableExternalSource, flush } from "solid-js"
+import { flush, createSignal, getObserver } from "solid-js"
 import { beforeAll, beforeEach, describe, expect, it } from "vite-plus/test"
 
-import { bridgeSolid } from "spell/util"
+import { useSolid } from "spell/util"
 
 import { core } from "spell/parser/core"
 import { parseSpellProject, runSpellFiles } from "spell/parser/spell/test"
@@ -107,7 +107,7 @@ describe("a read with `with`", () => {
   })
 
   describe("run against a place in memory", () => {
-    beforeAll(() => bridgeSolid({ enableExternalSource, flush }))
+    beforeAll(() => useSolid({ createSignal, getObserver, flush }))
     beforeEach(() => core.resetRuntime())
 
     const BOX = `${FAVOURITES}

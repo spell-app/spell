@@ -1,9 +1,9 @@
 import { parseHTML } from "linkedom"
-import { action, createEffect, createRenderEffect, createRoot, enableExternalSource, flush } from "solid-js"
+import { action, createEffect, createRenderEffect, createRoot, flush, createSignal, getObserver } from "solid-js"
 import { render } from "@solidjs/web"
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from "vite-plus/test"
 
-import { bridgeSolid, observe, sourcesReadBy } from "spell/util"
+import { useSolid, observe, sourcesReadBy } from "spell/util"
 import { core, Thing, h } from "spell/parser/core"
 import { registerTestComponentPack, runSpellFiles } from "spell/parser/spell/test"
 import type { Drawing } from "spell/parser/core/drawing"
@@ -68,7 +68,7 @@ beforeAll(() => {
   for (const name of ["window", "document", "Node", "Element", "HTMLElement", "Event", "CustomEvent"]) {
     vi.stubGlobal(name, page[name as keyof typeof page])
   }
-  bridgeSolid({ enableExternalSource, flush })
+  useSolid({ createSignal, getObserver, flush })
 })
 
 afterAll(() => void vi.unstubAllGlobals())
@@ -349,8 +349,10 @@ describe("a drawing that writes what it read (engine-b.md's loop checks)", () =>
     expect([runs, element.textContent]).toEqual([1, "board 1"])
   })
 
-  // NOTE: the one check expected to CHANGE (P25's guard):  today's trackers loop here, the guard stops it
-  test("10:  two drawings feeding each other (A reads x, writes y;  B reads y, writes x + 1):  loops today", () => {
+  // NOTE: the one check that CHANGED with P25's guard:  the bridged trackers looped here
+  test("10:  two drawings feeding each other (A reads x, writes y;  B reads y, writes x + 1):  stopped, with a warning", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    cleanups.push(() => warn.mockRestore())
     const counter = new Counter({ count: 0, other: 0 })
     let runs = 0
     inRoot(() => {
@@ -370,7 +372,8 @@ describe("a drawing that writes what it read (engine-b.md's loop checks)", () =>
       )
     })
     core.flush()
-    expect(runs).toBeGreaterThan(MOST_RUNS)
+    expect(runs).toBeLessThanOrEqual(6) // 5 on 2.0.4:  each writer runs twice, the second write skipped
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('A drawing changes its "'))
   })
 })
 
@@ -428,7 +431,11 @@ describe("clicks and answers in a set order", () => {
     await steps.play([
       {
         step: "draw the table",
-        do: () => (element = drawn(() => core.drawThing(table))),
+        do: async () => {
+          element = drawn(() => core.drawThing(table))
+          // the first read goes out when the page is idle:  a busy machine takes longer
+          await vi.waitFor(() => expect(asked).toHaveLength(2))
+        },
         check: () => {
           expect(asked.toSorted()).toEqual([CARDS, SUITS])
           expect(text()).toBe("Clicked 0 times:")

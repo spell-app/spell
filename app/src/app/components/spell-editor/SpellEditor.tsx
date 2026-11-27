@@ -27,7 +27,7 @@ import { spellEditorVocabulary } from "./SpellEditor.en"
 import "spell/app/spaces/models/projectGroups"
 
 // Every Solid computation follows trackers (the project's files).
-import "spell/app/app/solid/cellsBridge"
+import "spell/app/app/solid/trackersOnSolid"
 
 /****************
  * ### `DOMSpellEditorElement`

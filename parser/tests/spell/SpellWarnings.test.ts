@@ -150,6 +150,34 @@ describe("SpellWarnings, in Spanish", () => {
   })
 })
 
+describe("a drawing that changes a property (epic `solid-2-final` P25)", () => {
+  const COUNTER = ["a counter is a view", "a counter has a count as a number"]
+
+  test("`set its count to ...` in `to draw it`:  under the line;  the line still compiles", () => {
+    const text = [
+      ...COUNTER,
+      "to draw (a counter):",
+      "\tset its count to its count + 1",
+      "\treturn <text>{its count}</text>"
+    ]
+    expect(describeWarnings(parse(text.join("\n"), "warnings-drawing-writes"))).toEqual([
+      '4:1 A drawing shows things, it doesn\'t change them:  move "set the count ..." into an action, or into "when count changes"'
+    ])
+  })
+
+  test("an action that changes it, and a drawing that sets a word of its own:  none", () => {
+    const text = [
+      ...COUNTER,
+      "to count up (a counter):",
+      "\tset its count to its count + 1",
+      "to draw (a counter):",
+      "\tset shown to its count",
+      "\treturn <text>{shown}</text>"
+    ]
+    expect(describeWarnings(parse(text.join("\n"), "warnings-drawing-reads"))).toEqual([])
+  })
+})
+
 describe("SP.Language.parserMessage()", () => {
   test("fills each `{name}` from its params;  one with no param stays as written", () => {
     expect(SP.english.parserMessage("dont-understand", { text: "x y" })).toBe('Don\'t understand "x y"')

@@ -12,7 +12,7 @@ import { SolidDiagnostics } from "spell/test-helpers/SolidDiagnostics"
 import { spanishMessages } from "spell/parser/spell/languages/es/messages"
 import { installSpellElements, SpellElement } from "spell/app/app/runner/SpellElement"
 
-import "spell/app/app/solid/cellsBridge"
+import "spell/app/app/solid/trackersOnSolid"
 
 /**
  * A view's own element (epic `drawable-thing`, P3).

@@ -9,7 +9,7 @@ import { registerTestComponentPack } from "spell/parser/spell/test/testComponent
 import { InOrder } from "spell/test-helpers/InOrder"
 import { uiReady } from "spell/app/app/solid/loadUI"
 
-import "spell/app/app/solid/cellsBridge"
+import "spell/app/app/solid/trackersOnSolid"
 import "spell/ui/components/ui-button"
 
 /**
@@ -87,8 +87,10 @@ describe("a drawing that writes what it read", () => {
     expect([runs, element.textContent, other.textContent]).toEqual([2, "count 11", "count 11"])
   })
 
-  // NOTE: expected to CHANGE with P25's guard:  today's trackers loop here, the guard stops it
-  test("two drawings feeding each other:  loops today", () => {
+  // NOTE: CHANGED with P25's guard:  the bridged trackers looped here
+  test("two drawings feeding each other:  stopped, with a warning", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    cleanups.push(() => warn.mockRestore())
     const counter = new Counter({ count: 0, other: 0 })
     let runs = 0
     createRoot((dispose) => {
@@ -109,7 +111,8 @@ describe("a drawing that writes what it read", () => {
       )
     })
     core.flush()
-    expect(runs).toBeGreaterThan(MOST_RUNS)
+    expect(runs).toBeLessThanOrEqual(6) // 5 on 2.0.4:  each writer runs twice, the second write skipped
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('A drawing changes its "'))
   })
 })
 
@@ -153,7 +156,11 @@ describe("clicks and answers in a set order", () => {
     await steps.play([
       {
         step: "draw the table",
-        do: () => (element = drawn(() => core.drawThing(table))),
+        do: async () => {
+          element = drawn(() => core.drawThing(table))
+          // the first read goes out when the page is idle:  a busy machine takes longer
+          await vi.waitFor(() => expect(asked).toHaveLength(1))
+        },
         check: () => {
           expect(asked).toEqual(["https://cards.test/cards"])
           expect(text()).toBe("Clicked 0 times")

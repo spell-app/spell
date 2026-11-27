@@ -6,7 +6,7 @@ import { memoOf } from "spell/app/app/solid"
 
 /**
  * `memoOf()`:  a Solid memo over a read of trackers.  In the browser, so Solid's CLIENT build:  staged writes,
- * effects.  The bridge under it is pinned by `cellsBridge.browser.test.tsx`.
+ * effects.  The trackers under it are pinned by `trackersOnSolid.browser.test.tsx`.
  */
 
 /** State shaped like the editor's:  a nested object and a list -- trackers, so each REPLACED to change. */

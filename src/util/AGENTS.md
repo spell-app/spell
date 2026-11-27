@@ -164,10 +164,12 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - `{ equals }` on the last two
     - the same names and options as Spell UI's `Reactive.ts`
   - `whileOnlyShowing()`, in `trackers.ts`:  a read that follows a value without needing it, an element mirroring its thing.
-  - `bridges.ts`:
-    - `bridgeSolid()`:  every Solid computation reads trackers
-      - The host (the app, a runner, `<spell-viewer>`) calls it once with its Solid:  util never imports Solid.
-    - `observe()`:  a plain function re-run as what it read changes
+  - Solid, in `trackers.ts` (epic `solid-2-final` P25):
+    - `useSolid()`:  the page's Solid, handed in once by the host (the app, a runner, `<spell-viewer>`):
+      util never imports Solid.  Each tracker then keeps a value-less Solid signal, which Solid follows natively.
+    - the guard:  `guardedDrawing()` (a drawing never wakes itself) and `refusesWrite()` (a computation's second write
+      to one tracker before things settle is skipped)
+  - `observe()`, in `Reaction.ts`:  a plain function re-run as what it read changes
 - GENERIC, like the files beside `index.ts`:  no lodash, no Solid, nothing spell-specific.
   - So Spell UI may import it file by file, once it moves onto trackers
     (caveat C12 of `output-targets`;  epic `spell-element`, which that waited on, is in `main`).

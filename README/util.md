@@ -69,7 +69,7 @@ One barrel, and every helper by its own name:  there's no namespace object, unli
 %%{init: {"theme":"base","themeVariables":{"fontFamily":"-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif","fontSize":"15px","primaryColor":"#EFECFB","primaryBorderColor":"#6550CA","primaryTextColor":"#1A1C27","secondaryColor":"#F4F1E9","tertiaryColor":"#F7F6FC","lineColor":"#7F6FD6","textColor":"#7F6FD6","clusterBkg":"#F7F6FC","clusterBorder":"#B9B0E8","titleColor":"#1A1C27","edgeLabelBackground":"#F7F6FC","actorBkg":"#EFECFB","actorBorder":"#6550CA","actorTextColor":"#1A1C27","actorLineColor":"#9C90DE","signalColor":"#7F6FD6","signalTextColor":"#7F6FD6","labelBoxBkgColor":"#EFECFB","labelBoxBorderColor":"#6550CA","labelTextColor":"#1A1C27","loopTextColor":"#7F6FD6","noteBkgColor":"#F1E7D4","noteBorderColor":"#C9B48A","noteTextColor":"#1A1C27","activationBkgColor":"#DCD6F7","activationBorderColor":"#6550CA","sequenceNumberColor":"#FFFFFF"},"flowchart":{"curve":"basis","padding":12,"nodeSpacing":40,"rankSpacing":44}}}%%
 flowchart TB
   spell["Spell's own<br/>Observable · Loadable · $fetch · Logger · Task"]
-  reactive["Trackers, the reactive engine<br/>records · @prop @state @derived · bridgeSolid()"]
+  reactive["Trackers, the reactive engine<br/>records · @prop @state @derived · useSolid()"]
   generic["generic helpers<br/>@proto @lazy @once · class · string · dom"]
   persist["what an app keeps for people<br/>PrefStore · UndoStack"]
   spell --> reactive --> generic
@@ -369,7 +369,7 @@ Turn the card face up when it's already up, and nothing re-runs:  a write of an 
 The same holds one step further on:  `isFaceUp` recomputed to what it was leaves its own readers alone.
 
 Who hears of a write depends on who's listening, and the two listeners behave in opposite ways:
-- **JSX, through Solid's bridge:**  a reader of `card.isFaceUp` redraws on Solid's schedule,
+- **JSX, through each tracker's own Solid signal:**  a reader of `card.isFaceUp` redraws on Solid's schedule,
   so ten writes in a row redraw it ONCE, when Solid next runs, or at `flushTrackers()` (below).
 - **Plain code, through `observe(fn)`:**  `fn` runs again synchronously, so ten writes run it ten times.
   Only a change to a derived value it read waits for a microtask.
@@ -378,17 +378,22 @@ Who hears of a write depends on who's listening, and the two listeners behave in
 <details>
 <summary>Wiring trackers to Solid:  the host's job</summary>
 
-- `bridgeSolid({ enableExternalSource, flush })`, from `solid-js`, makes every Solid computation
-  (a memo, an effect, a JSX expression) re-run when a tracker it read changes.
-  - The HOST calls it, with its own Solid:  [the editor's bridge](https://github.com/spell-app/spell/blob/main/app/src/app/solid/cellsBridge.ts),
+- `useSolid({ createSignal, getObserver, flush })`, from `solid-js`, hands the trackers the page's Solid:
+  each tracker then keeps a Solid signal with no value in it, which every Solid computation (a memo, an effect,
+  a JSX expression) reading it follows.
+  - The HOST calls it, with its own Solid:  [the editor's](https://github.com/spell-app/spell/blob/main/app/src/app/solid/trackersOnSolid.ts),
     the command line's runner.
     Util never imports Solid, so the runtime compiled Spell loads (`spell-runtime.js`) holds none.
-  - Once per Solid, however many hosts call it, and before anything that reads trackers is drawn.
+  - Once per page, however many hosts call it, and before anything that reads trackers is drawn.
   - Solid re-runs readers on ITS schedule, a microtask or a flush:  never in the middle of a program's own writes.
+  - A Solid computation that reads no tracker pays nothing.
+- A drawing that writes what it read never runs again for it:  `guardedDrawing()` wraps every live value Spell draws
+  (core's `h()`, a thing's drawing), and a computation's second write to one tracker before things settle is skipped,
+  with a warning, so two drawings feeding each other stop.
 - `flushTrackers()` settles everything now:  pending derived checks, then the host's Solid `flush()`.
   Compiled Spell calls it `core.flush()`;  tests call it, never Solid's `flush()` alone, which skips the checks.
 - One context per page, on `globalThis`.
-  The editor's own copy of util and each `<spell-viewer>`'s runtime share it, so one bridge sees every program's things.
+  The editor's own copy of util and each `<spell-viewer>`'s runtime share it, so every program's trackers use the page's one Solid.
   Two builds that disagree on its shape throw, rather than mis-track in silence.
 
 </details>
@@ -623,7 +628,7 @@ And when you're in there:
 | [timing.ts](../src/util/timing.ts) | when to run something:  `afterSolidUpdate()`, `beforeNextPaint()`, `soon()`, `after()`, `every()`;  waiting:  `waitUntil()`, `within()` |
 | [dom.ts](../src/util/dom.ts) | `NodeType`, `byDocumentOrder()`, `isBrowser()`, `nextFrame()`, `whenDefined()`, `closestAcrossShadow()`, `flatParentFor()` |
 | [util.types.ts](../src/util/util.types.ts) | `Constructor`, `AbstractClass`, `Prettify` |
-| [reactive/](../src/util/reactive/) | the engine:  `trackers.ts` (the page-wide context, tracking, `flushTrackers()`), `Tracker`, `Derived`, `Reaction`, `extend.ts` (the records:  `getProp()` / `setProp()`, `getState()` / `setState()`, `reactiveObject()`, `typedJSON()`), `Schema`, `PropRules`, `decorators.ts` (`@prop`, `@state`, `@derived`), `bridges.ts` (`bridgeSolid()`, `observe()`) |
+| [reactive/](../src/util/reactive/) | the engine:  `trackers.ts` (the page-wide context, tracking, `flushTrackers()`), `Tracker`, `Derived`, `Reaction`, `extend.ts` (the records:  `getProp()` / `setProp()`, `getState()` / `setState()`, `reactiveObject()`, `typedJSON()`), `Schema`, `PropRules`, `decorators.ts` (`@prop`, `@state`, `@derived`);  `useSolid()`, `guardedDrawing()` and `refusesWrite()` are in `trackers.ts`, `observe()` in `Reaction.ts` |
 | [persist/](../src/util/persist/) | what an app keeps for people:  `PrefStore`, and where it keeps them, `PrefPlace` (the quick `StoragePlace`, over the browser's storage or a `MemoryStorage`;  the waited-on `WaitedOnPlace`, `DatabasePlace` and `ServerPlace`);  `UndoStack`;  `values.ts` (`textForValue()`, `valueForText()`, `defaultFor()`, `isAllowed()`);  `persist.types.ts` (the server's protocol too) |
 | places/ | *(none -- [spell/places](../src/places/), a folder of its own since epic `data` P39)* |
 | [`spell/`](../src/util/spell/) | Spell's own:  `Observable`, `Derivative`, `Loadable`, `LoadableFile`, `Task`, `TaskList`, `$fetch`, `abortableFetch`, `ResponseErrors`, `CustomError`, `Logger`, `assert`, `die`, `Assertable`, `spellDecorators` (`@thing`), `view` (`elementTagFor()`, `viewAttributeFor()`), `json` (`parseJSON()`, `readJSON5()`:  JSON5 with its reader loaded on first use), `parseJSON5` (by file, in no barrel:  synchronous, for node and the editor), `paths` (`getPath()`, `setPath()`), `array` (`itemsWithHighest()`), `string` (`typeCase()`, `instanceCase()`, `singularize()`, `pluralize()`), `constants` (`KnownFormat`, `TaskStatus`, `CONFIRM`, `PACKAGE_VERSION` ...) |

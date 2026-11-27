@@ -17,7 +17,6 @@
  * - Part of `core`:  imported by `spell/parser/core`'s barrel for its side effect.
  */
 
-import h from "@solidjs/h"
 import { createComponent } from "@solidjs/web"
 import {
   Errored,
@@ -32,6 +31,9 @@ import {
   useContext
 } from "solid-js"
 
+import { guardedDrawing } from "spell/util/reactive"
+// its live values guarded:  a write one makes to what it read never runs it again
+import { h } from "spell/parser/core/liveValues"
 import { core } from "./core"
 import { defineCoreModule } from "./core.types"
 import type { Drawing } from "./drawing"
@@ -501,14 +503,15 @@ function newWaitedValue<Value>(compute: () => Promise<Value>, follows?: () => un
   value.read = runWithOwner(WAITING_OWNER, () =>
     createRoot(() =>
       createDeferred(
-        () => {
+        // the program's code:  a write it makes to what it read never runs it again
+        guardedDrawing(() => {
           try {
             follows?.()
           } catch (ignored) {
             // only to be followed:  `compute` says what's wrong when it reads it
           }
           return (value.latest = compute())
-        },
+        }),
         { lazy: true }
       )
     )

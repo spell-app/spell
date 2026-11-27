@@ -2,14 +2,14 @@ import { afterEach, describe, expect, test } from "vite-plus/test"
 import { flush } from "solid-js"
 import { render } from "@solidjs/web"
 
-import "spell/app/app/solid/cellsBridge"
+import "spell/app/app/solid/trackersOnSolid"
 import { MOST_AT_ONCE, drawnInWindow } from "spell/element/drawnWindow"
 import { SPELL_WINDOW, isGoingToTheTop, uiMethods } from "spell/parser/core/ui"
 
 /**
  * A long list in a Spell drawing:  `drawnInWindow()` (`spell/element`'s, its own tests in the kit's `tests/element/`)
  * on what Spell's core hands it, `SPELL_WINDOW`.
- * - Rows 20 px high, in a box 200 px high that scrolls;  the cells bridge on, as in every Spell host.
+ * - Rows 20 px high, in a box 200 px high that scrolls;  the trackers on Solid, as in every Spell host.
  */
 
 let box: HTMLElement | undefined

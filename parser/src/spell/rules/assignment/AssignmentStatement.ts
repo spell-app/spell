@@ -59,6 +59,13 @@ export class AssignmentStatement extends SpellStatement<"thing|value", Assignmen
       const { expression } = match.groups.thing.groups as { expression?: P.Match }
       refuseWriteIfReadOnly(match, read.type ?? scope.getType(expression?.datatype))
     }
+    // a drawing that changes what it shows:  it still runs, once (epic `solid-2-final` P25)
+    if (match && read && AssignmentStatement.isInDrawing(scope)) {
+      const language = SP.Language.of(scope)
+      const property = `${read.property.raw}`
+      const theProperty = language.withArticle("definite", property)
+      SP.SpellWarnings.note(match, language.parserMessage("drawing-writes", { property, theProperty }))
+    }
     const member = read?.member
     if (!match || !read || !(member instanceof P.ScopeVariable) || !(member.readAs || member.exclusive)) return match
     const language = SP.Language.of(scope)
@@ -85,6 +92,17 @@ export class AssignmentStatement extends SpellStatement<"thing|value", Assignmen
         aHolder: language.withArticle("indefinite", holderWords, holderType)
       })
     )
+  }
+
+  /**
+   * Is `scope` inside a drawing, `to draw it` (`draw()`), a slot's or a list's (`drawFront()`, `drawEachItem()`)?
+   * - The method's name, as `MethodDefinition.returnsLastLine()` reads it.
+   */
+  static isInDrawing(scope: P.Scope): boolean {
+    for (let at: P.Scope | undefined = scope; at; at = at.parentScope) {
+      if (at instanceof P.MethodScope) return /^draw/.test(at.name ?? "")
+    }
+    return false
   }
 
   /**

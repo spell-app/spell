@@ -1,9 +1,9 @@
 import { parseHTML } from "linkedom"
-import { enableExternalSource, flush } from "solid-js"
+import { flush, createSignal, getObserver } from "solid-js"
 import { render } from "@solidjs/web"
 import { afterEach, beforeAll, describe, expect, test } from "vite-plus/test"
 
-import { bridgeSolid } from "spell/util"
+import { useSolid } from "spell/util"
 import { core, Thing, prop, h } from "spell/parser/core"
 import type { Drawing } from "spell/parser/core/drawing"
 import { SkeletonText } from "spell/element/SkeletonText"
@@ -127,7 +127,7 @@ let dispose: (() => void) | undefined
 beforeAll(() => {
   const { document, window } = parseHTML("<!doctype html><html><body></body></html>")
   Object.assign(globalThis, { document, window, Node: window.Node, Element: window.Element })
-  bridgeSolid({ enableExternalSource, flush })
+  useSolid({ createSignal, getObserver, flush })
 })
 
 afterEach(() => {

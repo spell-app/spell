@@ -2,7 +2,7 @@ import { hasOwnProp } from "spell/util/class"
 // Import directly:  the defaults rule a pref and a prop share, from a leaf of persist/ that imports only types
 import { defaultFor } from "spell/util/persist/values"
 
-import { isTracking } from "./trackers"
+import { isTracking, refusesWrite } from "./trackers"
 import { Tracker } from "./Tracker"
 import { Derived } from "./Derived"
 import { HAS_SCHEMA, schemaOf, type PropInfo } from "./Schema"
@@ -166,10 +166,29 @@ export function storeProp(target: any, property: string, value: unknown): boolea
   const record = extended[PROPS]
   const added = !record.has(property)
   if (!added && record.get(property) === value) return false
+  const tracker = extended[PROP_TRACKERS]?.get(property)
+  if (tracker && refusesWrite(tracker, property)) return false
   record.set(property, value)
-  extended[PROP_TRACKERS]?.get(property)?.changed()
+  tracker?.changed()
   if (added) extended[KEYS]?.changed()
   return true
+}
+
+/**
+ * Would a write of prop `property` of `target` be skipped, as a drawing's second change to it (`refusesWrite()`)?
+ * - For a `setProp()` that notes the write first (core's `Thing`, `List`):  ask BEFORE noting it,
+ *   so undo, places and `when it changes` never hear a write that doesn't happen.
+ * - SIDE EFFECT:  the guard's dev warning, when it's skipped.
+ */
+export function refusesPropWrite(target: any, property: string): boolean {
+  const tracker = (target as Partial<Extended>)[PROP_TRACKERS]?.get(property)
+  return tracker !== undefined && refusesWrite(tracker, property)
+}
+
+/** As `refusesPropWrite()`, for state `property`, e.g. a list's `items` (`List.writeItems()`). */
+export function refusesStateWrite(target: any, property: string): boolean {
+  const tracker = (target as Partial<Extended>)[STATE_TRACKERS]?.get(property)
+  return tracker !== undefined && refusesWrite(tracker, property)
 }
 
 /**
@@ -200,8 +219,10 @@ export function readsAsImpliedDefault(target: any, property: string, value: unkn
 /** Delete prop `property` of `target`:  it leaves `keysOf()`, and a later set appends it.  Returns whether it was set. */
 export function deleteProp(target: any, property: string): boolean {
   const extended = extendedFor(target)
-  if (!extended[PROPS].delete(property)) return false
-  extended[PROP_TRACKERS]?.get(property)?.changed()
+  const tracker = extended[PROP_TRACKERS]?.get(property)
+  if (!extended[PROPS].has(property) || (tracker && refusesWrite(tracker, property))) return false
+  extended[PROPS].delete(property)
+  tracker?.changed()
   extended[KEYS]?.changed()
   return true
 }
@@ -324,12 +345,12 @@ export function setState<T>(target: any, property: string, value: T): T {
   const record = (extended[STATE] ??= new Map())
   const dot = property.indexOf(".")
   if (dot === -1) {
-    if (value === undefined) {
-      if (record.delete(property)) extended[STATE_TRACKERS]?.get(property)?.changed()
-    } else if (!record.has(property) || record.get(property) !== value) {
-      record.set(property, value)
-      extended[STATE_TRACKERS]?.get(property)?.changed()
-    }
+    const tracker = extended[STATE_TRACKERS]?.get(property)
+    if (value === undefined ? !record.has(property) : record.has(property) && record.get(property) === value) return value
+    if (tracker && refusesWrite(tracker, property)) return value
+    if (value === undefined) record.delete(property)
+    else record.set(property, value)
+    tracker?.changed()
     return value
   }
   const top = property.slice(0, dot)

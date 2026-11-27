@@ -5,23 +5,23 @@ import {
   createRenderEffect,
   createRoot,
   createSignal,
-  enableExternalSource,
-  flush
+  flush,
+  getObserver
 } from "solid-js"
 import { render } from "@solidjs/web"
 
 import { Observable, trackersContext, derived, flushTrackers, prop, thing } from "spell/util"
 
-import "spell/app/app/solid/cellsBridge"
+import "spell/app/app/solid/trackersOnSolid"
 
 /**
- * The cells -> Solid bridge, and the Solid facts spell cells are designed around -- the experiments of
- * `guides/solid/experiments/` pinned in Solid's CLIENT build (the scripts stay, to re-measure on RC bumps):
+ * Trackers on Solid signals (epic `solid-2-final` P25), and the Solid facts trackers are designed around -- the
+ * experiments of `guides/solid/experiments/` pinned in Solid's CLIENT build (the scripts stay, to re-measure):
  * - `read-after-write.mjs`, `entanglement.mjs`, `flush-cost-and-holds.mjs`:  Solid stages and holds writes
- * - `spell-cells.ts` (strategy A) and `decorators.ts` (strategy D):  cells read-after-write, the bridge, keys,
- *   the equality cutoff
- * - `cells-vs-notifiers.mjs` (X):  a cell write is immune to Solid's held writes
- * The cells core alone (no Solid) is the kit's `tests/util/reactive/cells.test.ts`.
+ * - `spell-cells.ts` (strategy A) and `decorators.ts` (strategy D):  read-after-write, keys, the equality cutoff
+ * - `cells-vs-notifiers.mjs` (X):  a program reads a tracker's write back at once, whatever Solid holds
+ * The trackers alone (no Solid) are the kit's `tests/util/reactive/trackers.test.ts`;
+ * what programs see, step by step, `trackerTiming.browser.test.tsx` beside this one.
  */
 
 /** A card, as compiled spell declares one:  `declareProp()` + accessor pairs. */
@@ -140,7 +140,7 @@ describe("Solid's facts the design rests on", () => {
     expect(b()).toBe(2)
   })
 
-  test("...while a spell cell, written meanwhile, reads back at once (cells-vs-notifiers X)", async () => {
+  test("...while a tracker, written meanwhile, reads back at once (cells-vs-notifiers X)", async () => {
     const [a, setA] = createSignal(1)
     const resolvers: Array<() => void> = []
     const card = new Card({})
@@ -163,10 +163,11 @@ describe("Solid's facts the design rests on", () => {
   })
 })
 
-describe("the bridge", () => {
-  test("is installed once per Solid, in the page's shared context", () => {
-    expect(trackersContext.bridged.has(enableExternalSource)).toBe(true)
-    expect(trackersContext.hostFlushes.has(flush)).toBe(true)
+describe("trackers on Solid signals", () => {
+  test("the page's Solid is handed in once, in the page's shared context", () => {
+    expect(trackersContext.solid?.createSignal).toBe(createSignal)
+    expect(trackersContext.solid?.getObserver).toBe(getObserver)
+    expect(trackersContext.solid?.flush).toBe(flush)
   })
 
   for (const [name, Class] of [
@@ -260,7 +261,7 @@ describe("the bridge", () => {
     expect(runs).toBe(2)
   })
 
-  test("a cell written inside a Solid computation doesn't throw (cells aren't Solid signals)", () => {
+  test("a tracker written inside a Solid computation doesn't throw (its signal allows an owned write)", () => {
     const card = new Card({ rank: 9 })
     const other = new Card({})
     let label = ""
@@ -298,11 +299,11 @@ describe("the bridge", () => {
     expect(host.textContent).toBe("3 of clubs (black)")
   })
 
-  test("follows the cells of ANOTHER copy of the cells module -- e.g. a `<spell-viewer>`'s `spell-runtime.js`", async () => {
+  test("follows the trackers of ANOTHER copy of the module -- e.g. a `<spell-viewer>`'s `spell-runtime.js`", async () => {
     // `?copy`:  a separate instance of the module, as each runtime bundle has its own `spell/util`
     // @ts-expect-error -- a query on purpose:  Vite loads the file again, a second module
     const copy = (await import("spell/util/reactive/trackers?copy")) as typeof import("spell/util")
-    const source = { subs: new Set<any>(), version: 0 }
+    const source = { subs: null, version: 0, signal: null }
     let runs = 0
     inRoot(() => {
       createRenderEffect(
@@ -316,7 +317,7 @@ describe("the bridge", () => {
     flushTrackers()
     // what that copy's `Tracker.changed()` does
     source.version++
-    for (const reader of [...source.subs]) reader.mark(copy.READER_DIRTY)
+    copy.sourceChanged(source)
     flushTrackers()
     expect(copy.trackersContext).toBe(trackersContext)
     expect(runs).toBe(2)

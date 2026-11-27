@@ -14,7 +14,7 @@ import {
 /**
  * A long list draws what fits, and more as you scroll (epic `data` T76):  in a real browser, as it takes its layout to tell.
  * - Rows 20 px high, in a box 200 px high that scrolls.
- * - On its own way of saying the count changed, a Solid signal:  no cells bridge on this page.
+ * - On its own way of saying the count changed, a Solid signal:  no trackers on this page.
  *   Spell's, a tracker, is the app's `drawnWindow.browser.test.tsx`.
  */
 
