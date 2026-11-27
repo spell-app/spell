@@ -1,7 +1,7 @@
 import { Tracker } from "spell/util/reactive"
 import type { Places, SavedOrigin, ValueOrigin, WorkedOutOrigin } from "spell/places/Places"
 import type { SampleStart } from "spell/places/SamplePlace"
-import type { WhyNotWritable } from "spell/places/places.types"
+import { placeNameOf, type WhyNotWritable } from "spell/places/places.types"
 import type { PlaceEdit, PlaceThings } from "spell/parser/core/places"
 import type { PropertyOrigin } from "spell/ui/components/ui-property-editor/UIPropertyEditor.types"
 import { editor, runtimeCore } from "spell/app/app/editor"
@@ -257,7 +257,8 @@ export class InspectorData {
 
   /** A place's or collection's name as the program writes it:  `family_cookbook` => `family cookbook`. */
   static placeWords(name: string): string {
-    return name.replaceAll("_", " ").trim()
+    // a place's id carries its project (`@owen/films#star_wars`, epic `language` J310):  people see its name alone
+    return placeNameOf(name).replaceAll("_", " ").trim()
   }
 
   /** Several names as one phrase, in the page's language:  `star wars and wikipedia`. */

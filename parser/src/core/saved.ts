@@ -2,12 +2,14 @@
  * What compiled spell calls for a type that's saved in a place (epic `data` P11):  the words reach `places.ts` here.
  *
  * ```js
- * export const familyCookbook = core.place(new FamilyCookbook(), { name: "family cookbook", kind: "web server", at: "..." })
- * Recipe.savedIn = { place: "family cookbook", collection: "recipes" }
+ * export const familyCookbook = core.place(new FamilyCookbook(), { name: "@owen/cookbook#family_cookbook", kind: "web server", at: "..." })
+ * Recipe.savedIn = { place: "@owen/cookbook#family_cookbook", collection: "recipes" }
  * get matches() { return core.waitedValue(this, "matches", async () => core.filter(await core.savedThings(Recipe), ...)) }
  * ```
  *
  * - Each run of a program has ONE `ProgramPlaces`, made when it first names a place:  no place named, nothing here runs.
+ * - A place is known by its ID, its project and its name (epic `language` J310):  two libraries' `store`s both work.
+ *   What people see names it alone (`placeNameOf()`).
  * - `spell/places` is loaded the first time a program names one, by a dynamic `import()`:
  *   that folder knows nothing of `core`, so the chunk is one for every runtime copy on a page, and a program with no
  *   place never loads it.  `places.ts`, which does know `core`, is in the runtime itself.
