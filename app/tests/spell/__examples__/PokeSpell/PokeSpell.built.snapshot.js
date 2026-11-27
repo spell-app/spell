@@ -1,4 +1,3 @@
-// PARSE ERROR /PokeSpell.spell:72:5 "its showing" is a question and "its search is """ isn't, so "and" can't join them:  join two questions, or two values of one kind
 import { core, Thing, List, App, Place, h } from "@spell/core"
 
 export class Pokemon extends Thing {

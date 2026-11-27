@@ -1,7 +1,3 @@
-// PARSE ERROR /StarWars.spell:91:5 "its showing" is a question and "its search is """ isn't, so "and" can't join them:  join two questions, or two values of one kind
-// PARSE ERROR /StarWars.spell:213:5 "its page" is a question and "its page's fits" isn't, so "and" can't join them:  join two questions, or two values of one kind
-// PARSE ERROR /StarWars.spell:297:5 "its page" is a question and "its page's fits" isn't, so "and" can't join them:  join two questions, or two values of one kind
-// PARSE ERROR /StarWarsPortrait.spell:13:5 "its page" is a question and "its page's fits" isn't, so "and" can't join them:  join two questions, or two values of one kind
 import { core, Thing, List, App, Place, h } from "@spell/core"
 
 core.heading("Star Wars:  where it all lives")

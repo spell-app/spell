@@ -687,6 +687,15 @@
           "description": "Chosen:  the dropdown's value, the list's / menu's current item (`aria-current`).  Alias:  `active`.  NOTE: Fomantic's word for it is `active`;  its `selected` means highlighted."
         },
         {
+          "name": "pressed",
+          "kind": "enum",
+          "values": [
+            "true",
+            "false"
+          ],
+          "description": "Menu:  a toggle beside the options, never the chosen one (the editor's Code beside Run | Edit):  `\"true\"` or `\"false\"`, its button says whether it's on (`aria-pressed`);  on, it's filled and pressed in.  Write it here, never `aria-pressed` on the item:  an item's own element has no role for a screen reader to read that on."
+        },
+        {
           "name": "padding",
           "kind": "valueOnly",
           "values": [
@@ -948,6 +957,10 @@
         {
           "name": "disabled",
           "description": "Can't be chosen."
+        },
+        {
+          "name": "pressed",
+          "description": "A toggle that's on (`pressed`)."
         },
         {
           "name": "dragged",
@@ -2243,6 +2256,11 @@
           "key": "more",
           "text": "More",
           "description": "`shrinkable`:  the overflow button's accessible name and tooltip, and its menu's name."
+        },
+        {
+          "key": "bar",
+          "text": "App menu",
+          "description": "The bar's name for a screen reader, when it has no `aria-label` or `label`:  so it never stands as a second unnamed navigation beside the page's others."
         }
       ],
       "mainTag": "ui-app-menu",
@@ -22216,6 +22234,15 @@
           "description": "Chosen:  the dropdown's value, the list's / menu's current item (`aria-current`).  Alias:  `active`.  NOTE: Fomantic's word for it is `active`;  its `selected` means highlighted."
         },
         {
+          "name": "pressed",
+          "kind": "enum",
+          "values": [
+            "true",
+            "false"
+          ],
+          "description": "Menu:  a toggle beside the options, never the chosen one (the editor's Code beside Run | Edit):  `\"true\"` or `\"false\"`, its button says whether it's on (`aria-pressed`);  on, it's filled and pressed in.  Write it here, never `aria-pressed` on the item:  an item's own element has no role for a screen reader to read that on."
+        },
+        {
           "name": "padding",
           "kind": "valueOnly",
           "values": [
@@ -22457,6 +22484,10 @@
         {
           "name": "disabled",
           "description": "Can't be chosen."
+        },
+        {
+          "name": "pressed",
+          "description": "A toggle that's on (`pressed`)."
         },
         {
           "name": "dragged",
@@ -43954,6 +43985,15 @@
           "description": "Chosen:  the dropdown's value, the list's / menu's current item (`aria-current`).  Alias:  `active`.  NOTE: Fomantic's word for it is `active`;  its `selected` means highlighted."
         },
         {
+          "name": "pressed",
+          "kind": "enum",
+          "values": [
+            "true",
+            "false"
+          ],
+          "description": "Menu:  a toggle beside the options, never the chosen one (the editor's Code beside Run | Edit):  `\"true\"` or `\"false\"`, its button says whether it's on (`aria-pressed`);  on, it's filled and pressed in.  Write it here, never `aria-pressed` on the item:  an item's own element has no role for a screen reader to read that on."
+        },
+        {
           "name": "padding",
           "kind": "valueOnly",
           "values": [
@@ -44206,6 +44246,10 @@
         {
           "name": "disabled",
           "description": "Can't be chosen."
+        },
+        {
+          "name": "pressed",
+          "description": "A toggle that's on (`pressed`)."
         },
         {
           "name": "dragged",
@@ -73144,13 +73188,13 @@
         },
         {
           "name": "--ui-text-light",
-          "default": "light-dark( oklch(from var(--ui-ink-on-light) l c h / 0.58), oklch(from var(--ui-ink-on-dark) l c h / 0.7) )",
+          "default": "light-dark( oklch(from var(--ui-ink-on-light) l c h / 0.62), oklch(from var(--ui-ink-on-dark) l c h / 0.7) )",
           "description": "Text role `light`:  an alpha of the ink.",
           "type": "color"
         },
         {
           "name": "--ui-text-unselected",
-          "default": "light-dark( oklch(from var(--ui-ink-on-light) l c h / 0.58), oklch(from var(--ui-ink-on-dark) l c h / 0.5) )",
+          "default": "light-dark( oklch(from var(--ui-ink-on-light) l c h / 0.62), oklch(from var(--ui-ink-on-dark) l c h / 0.5) )",
           "description": "Text role `unselected`:  an alpha of the ink.",
           "type": "color"
         },

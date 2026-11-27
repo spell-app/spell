@@ -14237,6 +14237,13 @@
       }
     },
     {
+      "name": ":state(pressed)",
+      "description": {
+        "kind": "markdown",
+        "value": "Custom state of:\n\n- `<ui-action>`:  A toggle that's on (`pressed`).\n- `<ui-item>`:  A toggle that's on (`pressed`).\n- `<ui-site-nav-button>`:  A toggle that's on (`pressed`)."
+      }
+    },
+    {
       "name": ":state(pushable)",
       "description": {
         "kind": "markdown",

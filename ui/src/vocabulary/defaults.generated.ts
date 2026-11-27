@@ -34,6 +34,7 @@ export const DEFAULTS_TABLE: Readonly<
     { name: "appearance", kind: "multiple", group: "appearance", values: ["link", "circular", "dashed"] },
     { name: "disabled", kind: "keyOnly", group: "states" },
     { name: "selected", kind: "keyOnly", group: "states" },
+    { name: "pressed", kind: "enum", group: "states", values: ["true", "false"] },
     { name: "padding", kind: "valueOnly", group: "layout", values: ["none", "none-x", "none-y"] },
     { name: "kind", kind: "enum", group: "content", values: ["item", "header", "divider"] },
     { name: "closable", kind: "string", group: "behaviour" },
@@ -813,6 +814,7 @@ export const DEFAULTS_TABLE: Readonly<
     { name: "appearance", kind: "multiple", group: "appearance", values: ["link", "circular", "dashed"] },
     { name: "disabled", kind: "keyOnly", group: "states" },
     { name: "selected", kind: "keyOnly", group: "states" },
+    { name: "pressed", kind: "enum", group: "states", values: ["true", "false"] },
     { name: "padding", kind: "valueOnly", group: "layout", values: ["none", "none-x", "none-y"] },
     { name: "kind", kind: "enum", group: "content", values: ["item", "header", "divider"] },
     { name: "closable", kind: "string", group: "behaviour" }
@@ -1621,6 +1623,7 @@ export const DEFAULTS_TABLE: Readonly<
     { name: "appearance", kind: "multiple", group: "appearance", values: ["link", "circular", "dashed"] },
     { name: "disabled", kind: "keyOnly", group: "states" },
     { name: "selected", kind: "keyOnly", group: "states" },
+    { name: "pressed", kind: "enum", group: "states", values: ["true", "false"] },
     { name: "padding", kind: "valueOnly", group: "layout", values: ["none", "none-x", "none-y"] },
     { name: "kind", kind: "enum", group: "content", values: ["item", "header", "divider"] },
     { name: "closable", kind: "string", group: "behaviour" },
