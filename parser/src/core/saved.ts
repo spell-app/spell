@@ -236,6 +236,12 @@ function isSameLine(before: { thing: Place; details: PlaceDetails }, after: { th
   )
 }
 
+/** Is this run under a test (Vitest)?  The core runs in pages too, where there's no `process`. */
+function underATest(): boolean {
+  const { process } = globalThis as { process?: { env?: Record<string, string | undefined> } }
+  return !!process?.env?.VITEST
+}
+
 /** Where this run finds a place's key, when it runs on a server side:  `SpellRuntime.keyFrom`. */
 function keyFinder(): { keyFrom?: (name: string) => string | undefined } {
   const keyFrom = core.RUNTIME?.keyFrom
@@ -283,7 +289,7 @@ class ProgramPlaces {
       const message =
         `core.place():  "${details.name}" is declared twice, by two places' lines:  ` +
         `everything saved in "${details.name}" now goes to the second (${details.at ?? details.kind ?? "?"})`
-      if (globalThis.process?.env?.VITEST) throw new TypeError(message)
+      if (underATest()) throw new TypeError(message)
       console.warn(message)
     }
     this.declared.set(details.name, { thing, details })
