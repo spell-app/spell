@@ -439,6 +439,9 @@ Only what's local is below;  a section named like a WWOD rule extends it.
   - While a drawing holds it, it follows a place that announces changes;  once none does, it stops following (epic
     `data` I150).  What an action read, or a link followed, follows for as long as the page is open.
   - It NEVER reads ahead:  a page reads only what it draws, as it draws it.
+    - But for a link a person reaches for (epic `solid-2-final` P32):  a link to one of a site's pages, rested on,
+      focused or pressed, reads the things its address names (`/films/4`'s film), which the page takes as it shows
+      (`SiteBase.loadAhead()`, on the kit's `AddressRoutes.aheadOfLinks()`);  never at idle, nor the page's other reads.
     - Lists asked for in the same moment still go in one request, where the place can take several (`PlaceBatch`).
     - The one way in, opt in, a line a collection:  `tags are read on startup` (`ReadOnStartup`) compiles to
       `readOnStartup: ["Tag"]` on the place's line;  `ProgramPlaces.readOnStartup()` reads its first page as

@@ -675,6 +675,43 @@ describe("a running site", () => {
     expect(await shown()).toContain("A New Hope")
   })
 
+  test("a link to one of its pages, reached for, loads that page ahead:  its code through the host, its film read once (P32)", async () => {
+    const ahead: string[] = []
+    core.siteHost = { address: () => "/films", go: () => {}, listen: () => {}, loadAhead: (page) => ahead.push(page) }
+    drawSite()
+    await site.showAddress("/films")
+    const link = page.document.createElement("a")
+    link.setAttribute("href", "/films/a-new-hope")
+    element.querySelector(".spell-site")!.appendChild(link)
+    // focus starts it at once (a resting pointer waits for the page's hover delay:  `AddressRoutes`' own tests)
+    link.dispatchEvent(new page.Event("focusin", { bubbles: true }))
+    expect(ahead).toEqual(["FilmPage"])
+    const readsAhead = (site as unknown as { readsAhead: { keys(): Iterable<string> } }).readsAhead
+    expect([...readsAhead.keys()]).toHaveLength(1)
+    // shown:  the film read ahead, then forgotten, so the next showing reads it again
+    await site.showAddress("/films/a-new-hope")
+    expect(await shown()).toBe("A New Hope")
+    expect([...readsAhead.keys()]).toEqual([])
+    // a link out of the site, or to no page, loads nothing
+    site.loadAhead("https://example.com/films/1")
+    site.loadAhead("/nowhere")
+    expect(ahead).toEqual(["FilmPage"])
+  })
+
+  test("a click with a modifier key, or on a link that downloads, is the browser's (P32)", async () => {
+    drawSite()
+    await site.showAddress("/films")
+    const link = page.document.createElement("a")
+    link.setAttribute("href", "/films/a-new-hope")
+    element.querySelector(".spell-site")!.appendChild(link)
+    const click = new page.Event("click", { bubbles: true, cancelable: true }) as Event & { button?: number }
+    Object.defineProperty(click, "button", { value: 0 })
+    Object.defineProperty(click, "altKey", { value: true })
+    link.dispatchEvent(click)
+    expect(click.defaultPrevented).toBe(false)
+    expect(site.currentAddress).toBe("/films")
+  })
+
   describe("with page layouts (T39)", () => {
     let charts: StarCharts
 
