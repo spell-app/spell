@@ -1521,12 +1521,24 @@ class SavedRead {
    * (epic `data` I152).  - throws what the read threw
    */
   private async readPage(): Promise<void> {
-    const things = await this.pagesAfter(this.pagesRead + 1)
     const known = new Set(this.ids)
-    this.fill([...this.keptThingsInOrder(), ...things.filter((thing) => !known.has(this.keyOf(thing)))], {
-      keepsPages: true
-    })
+    const things = await this.pagesAfter(this.pagesRead + 1)
+    const added = things.filter((thing) => !known.has(this.keyOf(thing)))
+    // a sort done here puts the whole list in order again;  else the page's rows go at its end, as they came
+    if (!this.comesInOrderNow()) {
+      this.fill(this.inOrder([...this.keptThingsInOrder(), ...added]), { keepsPages: true })
+      return
+    }
+    this.ids.push(...added.map((thing) => this.keyOf(thing)))
+    if (this.isListWanted || !this.readsPagesWhenDrawn) this.writeList(this.keptThingsInOrder())
+    this.writeShown()
+    this.changes.changed()
     this.keepWithinLimit()
+  }
+
+  /** Does what it holds stay in order as pages are added:  no sort, or one its place did? */
+  private comesInOrderNow(): boolean {
+    return !this.query.sort?.length || !!this.result?.handled?.sort
   }
 
   /** Is a read of it under way, or has it its answer, with someone holding it? */
@@ -1908,7 +1920,8 @@ class SavedRead {
     const page: HeldPage = { at, ids: [], isKept: true }
     for (const thing of things) {
       const id = this.keyOf(thing)
-      if (this.pageOfId.has(id) && this.heldPages.includes(this.pageOfId.get(id)!)) continue
+      // already on a page:  announced, then on this one too (epic `data` I152)
+      if (this.pageOfId.has(id)) continue
       page.ids.push(id)
       this.pageOfId.set(id, page)
       this.thingOf.set(id, thing)
