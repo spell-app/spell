@@ -4498,9 +4498,30 @@
         },
         {
           "name": "Class"
+        },
+        {
+          "name": "loadedBy"
         }
       ],
       "description": "`thing`'s field `name`, of a type saved in a place:  the thing or things its address names (epic `data` I33)."
+    },
+    {
+      "kind": "method",
+      "name": "setLinkedId",
+      "of": "core",
+      "module": "saved",
+      "params": [
+        {
+          "name": "thing"
+        },
+        {
+          "name": "loadedBy"
+        },
+        {
+          "name": "value"
+        }
+      ],
+      "description": "Set the id a link loaded by an id follows:  what setting `its job` compiles to, for `its \"job\" is a job, loaded by job id` (epic `data-explorer` P7)."
     },
     {
       "kind": "method",

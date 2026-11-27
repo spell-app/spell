@@ -1559,6 +1559,16 @@ recipe box is an app
     a place gets it as its query too.
   - A field holding another thing may be nothing, and the X of nothing is nothing:
     `the name of its homeworld`, with no homeworld, is nothing, not a throw.
+  - A property holding only another thing's id keeps it, and a link beside it is loaded by it:
+    `its "author key" is a list of text`, then `its "authors" is a list of authors, loaded by author key`.
+    - `its author key` reads the id, asking for nothing;  reading `its authors` asks the authors' place for each,
+      only then, once per author, kept as the authors' own reads are.
+    - Setting the link sets its id property.  The id property must be on the same type, and what it links to kept in
+      a place:  Spell says so if not.
+    - In a table of things the two are one column, of kind `link`:  its cells show the id, as a link, reading nothing.
+    - `spell place ingest` writes one beside each id property it can match to a list:  a read found the id, a list's
+      id has its name (the closest name wins when two do), or its description says a filter's values come from that
+      list.
 - What a real server is like, a line each under it, which the ingest writes when it finds it:
   - a secret it can't go without:  `it is authenticated with the secret "JOBS_TOKEN"`;
     a page reads it through Spell's page server, which adds the secret from its environment and never sends it back

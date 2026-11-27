@@ -99,9 +99,9 @@ import { WithNestedStatements } from "./WithNestedStatements"
 /** Spanish's `classes` rules. */
 export const classesEs = new SpellParser({ module: "classes" })
 
-/** What may follow a property's declaration:  its rules, `, con una longitud máxima de 1`, `, que debe ...` -- English's `RULES`. */
+/** What may follow a property's declaration:  its rules, `, con una longitud máxima de 1`, `, que debe ...`, `, cargado por clave de autor` -- English's `RULES`. */
 const RULES =
-  "((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
+  "((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
 
 /** What a list takes or gives up, after its subject:  `puede tomar una carta si: ...` -- English's `CAN_MOVE`. */
 const CAN_MOVE = "(puede|pueden) {verb:take_or_give_up} (un|una) {item:type} {when:when_or_if} :? {expression_body}?"

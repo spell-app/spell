@@ -372,7 +372,10 @@ describe("adding a source", () => {
     // what's said of lists is said of those that list:  authors are read one at a time
     expect(spell).toContain(`its rows are its "docs"`)
     expect(spell).toContain(`authors are found at "/authors/{name}.json"`)
-    expect(spell).toContain(`its "authors" is a list of authors, stored as "author_key"`)
+    // the id property kept, and a link loaded by it beside it (epic `data-explorer` P7)
+    expect(spell).toContain(
+      `its "author key" is a list of text\n\tits "authors" is a list of authors, loaded by author key`
+    )
     expect(spell).toContain(`a book's "cover i" is a picture at "${COVERS}"`)
     expect(spell).toContain(`its "cover i" is text\n\t\t-- a picture's address`)
     const { collections, about } = descriptions.get("/L.json5")!
@@ -544,7 +547,10 @@ describe("adding a source", () => {
     const fetch = (async (input: RequestInfo | URL) => {
       const url = new URL(`${input instanceof Request ? input.url : input instanceof URL ? input.href : input}`)
       return url.pathname === "/countries.json"
-        ? Response.json([{ name: "France", cca2: "FR" }, { name: "Aruba", cca2: "AW" }])
+        ? Response.json([
+            { name: "France", cca2: "FR" },
+            { name: "Aruba", cca2: "AW" }
+          ])
         : new Response("nope", { status: 404 })
     }) as typeof globalThis.fetch
     const { ingest, texts } = ingestOf({}, { fetch })

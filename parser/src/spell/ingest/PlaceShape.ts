@@ -613,15 +613,12 @@ function linkBySchema(
   }
 }
 
-/** A field's name that says it holds another's id:  `author_key`, `cover_edition_key`, `owner_id`. */
-const ID_WORDS = / (?:keys?|ids?)$/
-
 /**
- * SIDE EFFECT:  each field of `collection` holding the id of a thing found by name, or a list of them, links to it:
+ * SIDE EFFECT:  each field of `collection` holding the id of a thing found by name, or a list of them, says whose:
  * Open Library's book's `author_key`, `["OL79034A"]`, the authors found at `/authors/{name}.json` (epic `data` P29).
  * - Known by the names that collection was read by:  some row here holds one of them.
- * - Named for what it links to, as its name only says it's an id:  `author key` is the book's `authors`,
- *   `cover edition key` its `cover edition`, when nothing else has those words.
+ * - It keeps its words, and its line:  a link loaded by it is written beside it, named for what it links to
+ *   (`idLinksOf()`, epic `data-explorer` P7):  `author key`'s is the book's `authors`.
  */
 function findIdLinks(
   rows: ReadonlyArray<Record<string, unknown>>,
@@ -635,12 +632,7 @@ function findIdLinks(
     const target = named.find(
       ([, { samples, type }]) => type !== collection.type && samples!.some((one) => values.has(one))
     )
-    if (!target) continue
-    field.linksTo = target[0]
-    const base = field.words.replace(ID_WORDS, "")
-    if (base === field.words) continue
-    const words = field.type === "list of text" ? P.pluralize(base) : base
-    if (!Object.values(collection.fields).some((each) => each.words === words)) field.words = words
+    if (target) field.idOf = target[0]
   }
 }
 
