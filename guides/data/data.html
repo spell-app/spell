@@ -336,6 +336,23 @@ a "recipe" is a thing
                   kept, though other rows don't hold it.
                 </li>
                 <li>
+                  A field holding another list's ids keeps its line, and gets a link loaded by it beside it:
+                  <code>its "author key" is a list of text</code>, then
+                  <code>its "authors" is a list of authors, loaded by author key</code>. Whose ids, from the first of:
+                  <ul>
+                    <li>a read found them: a row's value is a name that list was read by;</li>
+                    <li>
+                      its name: a list's id is a field of that name (<code>film_id</code>), or the end of it
+                      (<code>first_film_id</code>). When two lists' ids have that name, the closest name wins: a
+                      character's <code>species_id</code> links to <code>species</code> rather than to
+                      <code>species summaries</code>, and two just as close get no link;
+                    </li>
+                    <li>its description: the list a filter of that name takes its values from.</li>
+                  </ul>
+                  A reference whose kind changes row by row (an <code>entity_kind</code> beside an
+                  <code>entity_id</code>) gets no link.
+                </li>
+                <li>
                   A line you wrote for a field stays when it looks again, and no second line for that field is added
                   beside it.
                 </li>
@@ -806,6 +823,30 @@ a "recipe" is a thing
             <li>
               A field that holds an address follows it: <code>its "homeworld" is a planet</code>, then
               <code>the name of its homeworld</code>.
+            </li>
+            <li>
+              A property that holds only another thing's id keeps it, and a link beside it is loaded by it:
+              <code>its "author key" is a list of text</code>, then
+              <code>its "authors" is a list of authors, loaded by author key</code>.
+              <ul>
+                <li>
+                  <code>its author key</code> reads the id, as ever, and asks for nothing;
+                  <code>the name of the first item of its authors</code> asks the authors' place for each by its id.
+                </li>
+                <li>
+                  Nothing is asked until something reads the link. Each author is asked for once, and every book that
+                  names that author takes the same answer, kept as the authors' own reads are kept (their place's
+                  <code>check it every ...</code>, and its <code>keep a copy on this device</code>).
+                </li>
+                <li>
+                  Setting the link sets its id property. The id property must be on the same type, and the thing
+                  linked to kept in a place: Spell says so if not.
+                </li>
+                <li>
+                  In a table of things, the two are one column, of kind <code>link</code>: each cell shows the id, drawn
+                  as a link, and drawing it reads no author.
+                </li>
+              </ul>
             </li>
             <li>
               The X of nothing is nothing: <code>the name of its homeworld</code> is nothing when it has no homeworld,

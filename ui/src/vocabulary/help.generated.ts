@@ -2195,7 +2195,7 @@ export const HELP_TABLE: Readonly<
       "client-sort":
         "Slotted tables: reorder the `tbody` rows by the sorted column's cell text on `ui-sorting` (numeric-aware).",
       "column-defs":
-        "Data mode: `TableColumn[]` (`key`, `header`, `textAlign`, `sortable`, `width`; for `editable`, `type`, `choices`, `readOnly`); default the first row's keys (its `toJSON()`'s, for a row that has one).",
+        "Data mode: `TableColumn[]` (`key`, `header`, `textAlign`, `sortable`, `width`; for `editable`, `type`, `choices`, `readOnly`; a `link`'s `idKey`, the key holding its row's id, which its cells show as a link and sort by, never reading `key`); default the first row's keys (its `toJSON()`'s, for a row that has one).",
       caption: "The table's title, drawn above it and naming it for screen readers.",
       rows: "Data mode: `Record<string, unknown>[]`, or any list of them (an iterable); with no slotted `<table>`, the element renders one (text only) into its light DOM."
     }

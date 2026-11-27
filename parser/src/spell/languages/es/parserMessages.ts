@@ -60,6 +60,10 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
     '"{text}" envuelve la acción del servidor, pero nunca llama al servidor:  di "llamar al servidor" donde va la llamada',
   "after-names-no-action":
     '"{text}" se ejecuta después de una acción, pero ninguna acción antes se lee así:  como en "después de poner una carta en una pila", para "para poner una carta en una pila"',
+  "loaded-by-no-property":
+    '{AType} no tiene "{name}" por el que cargar su {property}:  declárala en una línea propia, como en \'su "{name}" es texto\'',
+  "loaded-by-not-saved":
+    '{AType} no se guarda en ningún lugar, así que su {property} no puede cargarse por un identificador:  di dónde vive, como en "vive en ..."',
   "made-from-each-other":
     '{circle}:  cada uno hace el siguiente al hacerse, así que ninguno puede hacerse nunca.  Guarda uno sin "nuevo", y hazlo en una acción',
   "not-made-yet":
