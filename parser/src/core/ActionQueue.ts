@@ -51,7 +51,8 @@ type Entry = QueuedAction & {
  * - An action compiled as steps (a generator, `core.steps()`) is HELD (epic `solid-2-final` P27, `Steps.held()`):
  *   - what it changes before its first wait shows at once:  "clear the box, close the menu"
  *   - from its first wait on it runs inside the page's Solid `action()`:  what it changes reaches the screen
- *     together, when it ends, so a deal never shows half dealt
+ *     together, when it ends, so a board never shows half loaded
+ *   - but a pause lets the screen catch up (`core.pauseFor()`, J100):  a deal shows card by card
  *   - the program reads its own changes at once all the way
  *   - not while a debugging build steps through it (`core._stepper.isStepping`):  each line's change shows as it's stepped
  *   - one compiled before, which hands back a promise, runs as before:  only the screen isn't held
