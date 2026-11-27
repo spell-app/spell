@@ -380,8 +380,11 @@ export class SiteBase extends App {
     const optional = new Set(optionalParamsOf(entry.address))
     let pending: ReturnType<typeof setTimeout> | undefined
     createRoot((dispose) => {
+      this.addressDue = () => this.paramsAddress(page, entry, params, starting, optional)?.address
       this.stopFollowing = () => {
         clearTimeout(pending)
+        this.addressDue = undefined
+        this.partWaiting = undefined
         dispose()
       }
       createEffect(
@@ -399,6 +402,10 @@ export class SiteBase extends App {
   /**
    * Write page `page`'s address as its text parameters `params` now are, `followParams()`'s:  through the host, a step
    * in the history, the drawing kept;  nothing when it's its address already, or another page is shown.
+   * - The dialog or sidebar open stays in it, its hash after the new address:  a tab changed under a side bar doesn't
+   *   take the side bar out of the address (epic `data-explorer` I20).
+   *   - One opened while the address was due (the same click set a tab and opened it) goes in with it:  ONE step in
+   *     the history (`partWaiting`, `openOverlay()`).
    */
   private writeParams(
     page: Page,
@@ -407,11 +414,43 @@ export class SiteBase extends App {
     starting: Record<string, unknown>,
     optional: Set<string>
   ): void {
+    const waiting = this.partWaiting
+    this.partWaiting = undefined
+    const open = this.getState<OpenOverlay>("overlay")
+    const due = this.paramsAddress(page, entry, params, starting, optional)
+    if (!due) {
+      // the address stays as it was:  the part opened meanwhile goes in by itself
+      if (waiting !== undefined && open?.hash === waiting) core.siteHost?.partOpened?.(waiting)
+      return
+    }
+    const { current, address, searchOnly } = due
+    this.moveDrawing(current.address, address)
+    this.setProp("currentAddress", address)
+    this.showNow({ ...current, address })
+    core.siteHost?.go(open ? `${address}#${open.hash}` : address, {
+      keepScroll: true,
+      ...(searchOnly && !waiting && { replace: true })
+    })
+  }
+
+  /**
+   * The address page `page`'s text parameters `params` name now, when it isn't the one it's shown at
+   * (`writeParams()`):  `undefined` when it is, or another page is shown.
+   * - `searchOnly`:  only a search typed changed it, so the address is replaced and Back doesn't step back letter by
+   *   letter.
+   */
+  private paramsAddress(
+    page: Page,
+    entry: SitePageEntry,
+    params: string[],
+    starting: Record<string, unknown>,
+    optional: Set<string>
+  ): { current: Extract<Showing, { kind: "page" }>; address: string; searchOnly: boolean } | undefined {
     const record = page as unknown as Record<string, unknown>
     const values = params.map((param) => record[propertyFor(param)])
     const current = this.getState<Showing>("showing")
     // another page shown since, or another site the program's now (a new run)
-    if (current?.kind !== "page" || current.page !== page || core.RUNTIME?.site !== this) return
+    if (current?.kind !== "page" || current.page !== page || core.RUNTIME?.site !== this) return undefined
     const shownAt = this.pageFor(current.address)?.params ?? {}
     const query = new Set(queryParamsOf(entry.address))
     const shownQuery = this.queryValues(page, entry, current.address, starting)
@@ -420,7 +459,7 @@ export class SiteBase extends App {
         ? !sameInAddress(shownQuery[param], values[at])
         : (shownAt[param] ?? starting[param] ?? "") !== (values[at] ?? "")
     )
-    if (!changed.length) return
+    if (!changed.length) return undefined
     // left out from the end while at its starting value
     const filled: Record<string, unknown> = { ...shownAt }
     params.forEach((param, at) => {
@@ -436,15 +475,11 @@ export class SiteBase extends App {
     try {
       address = filledPattern(entry.address, filled as Record<string, AddressValue>)
     } catch {
-      return
+      return undefined
     }
-    if (address === current.address) return
-    // only a search typed:  the address replaced, so Back doesn't step back letter by letter
+    if (address === current.address) return undefined
     const searchOnly = changed.every((param) => query.has(param) && isPageSearch(record[propertyFor(param)]))
-    this.moveDrawing(current.address, address)
-    this.setProp("currentAddress", address)
-    this.showNow({ ...current, address })
-    core.siteHost?.go(address, { keepScroll: true, ...(searchOnly && { replace: true }) })
+    return { current, address, searchOnly }
   }
 
   /**
@@ -516,6 +551,12 @@ export class SiteBase extends App {
   /** Lets go of what `followParams()` follows. */
   private stopFollowing?: () => void
 
+  /** The new address the page shown's text parameters name, not written yet (`followParams()`):  `undefined` for none. */
+  private addressDue?: () => string | undefined
+
+  /** The hash of the dialog or sidebar opened while the page's new address waited:  written with it (`writeParams()`). */
+  private partWaiting?: string
+
   /**
    * Show the error page for page `name`, which failed with `error`:  what a page that throws as it draws comes to
    * (`core.drawingFailed()` asks `pageFailed()` first).
@@ -545,27 +586,41 @@ export class SiteBase extends App {
   /**
    * Open dialog or sidebar `entry`, its view's first property set to `thing`, if any.
    * - Its name goes in the address's hash, a step in the history (`SiteHost.partOpened()`, `hashOf()`):
-   *   `#confirm-order/1042`.  `fromAddress`:  the address named it already, so it isn't written again.
+   *   `#confirm-order/1042`.  `fromAddress`:  the hash the address named it by already, so it isn't written again.
+   *   - Opened while the page's new address waits to be written (`followParams()`):  written with it, one step
+   *     (`writeParams()`;  epic `data-explorer` I20).
    */
   openOverlay(
     kind: "dialog" | "sidebar",
     entry: SiteOverlayEntry,
     thing?: unknown,
-    { fromAddress = false }: { fromAddress?: boolean } = {}
+    { fromAddress }: { fromAddress?: string } = {}
   ): void {
     const view = this.overlayView(entry)
     if (view) {
       const property = thing === undefined ? undefined : firstPropertyOf(view.constructor, thing)
       if (property) (view as Record<string, unknown>)[property] = thing
     }
-    this.setState("overlay", { kind, entry, view } satisfies OpenOverlay)
-    if (!fromAddress) {
-      const held = heldInAddressOf(thing)
-      const hash = held
+    const held = fromAddress === undefined ? heldInAddressOf(thing) : undefined
+    const hash =
+      fromAddress ??
+      (held
         ? `${hashOf(entry.name)}/${held.type}/${encodeURIComponent(String(held.id))}`
-        : hashOf(entry.name, idInAddressOf(thing))
+        : hashOf(entry.name, idInAddressOf(thing)))
+    this.setState("overlay", { kind, entry, view, hash } satisfies OpenOverlay)
+    if (fromAddress !== undefined) return
+    // the page's new address is still to be written (a tab set in the same click):  the hash goes in with it (I20)
+    if (this.addressDue?.() === undefined) {
       core.siteHost?.partOpened?.(hash)
+      return
     }
+    this.partWaiting = hash
+    // a write that never comes (the tab set back before it):  written by itself
+    setTimeout(() => {
+      if (this.partWaiting !== hash) return
+      this.partWaiting = undefined
+      if (this.getState<OpenOverlay>("overlay")?.hash === hash) core.siteHost?.partOpened?.(hash)
+    }, PART_WAIT)
   }
 
   /** The view dialog or sidebar `entry` draws, made the first time it opens:  `undefined` for one with none. */
@@ -640,7 +695,7 @@ export class SiteBase extends App {
       }
     }
     if (open?.entry === part.entry && thing === undefined) return true
-    this.openOverlay(part.kind, part.entry, thing, { fromAddress: true })
+    this.openOverlay(part.kind, part.entry, thing, { fromAddress: hash })
     return true
   }
 
@@ -1489,7 +1544,8 @@ function isAPage(showing: Showing | undefined): showing is Extract<Showing, { ki
 }
 
 /** The dialog or sidebar open over the page, and the view it draws, if it has one. */
-type OpenOverlay = { kind: "dialog" | "sidebar"; entry: SiteOverlayEntry; view?: object }
+/** The dialog or sidebar open:  `hash`, what the address names it by, `confirm-order/1042` (`hashOf()`). */
+type OpenOverlay = { kind: "dialog" | "sidebar"; entry: SiteOverlayEntry; view?: object; hash: string }
 
 /**
  * `drawing` made now, if it's `h()`'s thunk:  a live part of the site's drawing that changes to nothing takes its
@@ -1689,6 +1745,9 @@ async function thingWithId(Class: Function & { savedIn?: unknown }, id: string):
   const { items } = await core.savedThings(Class as new () => unknown)
   return items.find((thing) => isNamedBy(core.savedIdOf(thing) ?? (thing as { id?: unknown }).id, id))
 }
+
+/** How long a dialog or sidebar opened as a page's address is due waits for it to be written, in ms (`openOverlay()`). */
+const PART_WAIT = 100
 
 /** How long a parameter's lookup waits for its type's class to be known, in seconds:  see `valueFor()`. */
 const CLASS_WAIT = 5

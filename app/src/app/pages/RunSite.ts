@@ -55,10 +55,12 @@ export class RunSite implements SiteHost {
   /**
    * Go to `address`, as a page of the site does:  the URL follows, a step the back button takes back.
    * - Its `?...` part too (epic `data-explorer` P4);  `replace`:  no step, the URL replaced (a search typed).
+   * - Its `#...` part, the dialog or sidebar open (epic `data-explorer` I20), goes in the URL, not in `here`:  the
+   *   route hears the address without it.
    */
   go(address: string, { replace = false }: { keepScroll?: boolean; replace?: boolean } = {}): void {
     if (address === this.here) return
-    this.here = address
+    this.here = address.replace(/#.*$/s, "")
     this.hereFile = undefined
     const url = this.urlFor(address)
     if (url) navigate(url, { replace })

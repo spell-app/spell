@@ -543,6 +543,8 @@ export type SiteHost = {
   /**
    * Go to `address`, as the site does when a page goes to another:  the host's own address follows.
    * - `address` may have a `?...` part:  the host's address keeps it.
+   * - And a `#...` part:  the dialog or sidebar open, `#record/job/1042`, which stays open as a page's tab changes
+   *   under it (`SiteBase.writeParams()`, epic `data-explorer` I20);  the host's address keeps it too.
    * - `keepScroll`:  the same page, its text parameter changed on it (its tabs):  where it's scrolled to stays.
    * - `replace`:  no step in the history, the address replaced:  a search typed, letter by letter.
    */

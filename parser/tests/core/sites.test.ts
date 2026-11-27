@@ -1220,6 +1220,45 @@ describe("a running site", () => {
       await shown()
       expect(element.querySelector("ui-flyout")?.textContent).toBe("Worth the wait in reviews")
     })
+
+    test("a tab set and a side bar opened in the same click:  the side bar stays, in the tab's new address, one step (data-explorer I20)", async () => {
+      const reviews = { name: "reviews", place: "reviews place", type: "review", properties: [], namedSorts: [] }
+      await library.showAddress("/shelf")
+      await shown()
+      shelf.tab = "magazines"
+      core.showSitePart(
+        "review sidebar",
+        new OpenReview({ record: new Review({ id: "r9", verdict: "Glossy" }), collection: reviews })
+      )
+      await shown()
+      // written with the tab's address, not a step of its own
+      expect(opened).toEqual([])
+      expect(went).toEqual([["/shelf/magazines#review/review/r9", { keepScroll: true }]])
+      expect(library.currentAddress).toBe("/shelf/magazines")
+      expect(element.querySelector("ui-flyout")?.textContent).toBe("Glossy in reviews")
+    })
+
+    test("a tab changed under a side bar open:  the side bar stays in the address (data-explorer I20)", async () => {
+      await library.showAddress("/shelf")
+      await shown()
+      core.showSitePart("film sidebar", hope)
+      expect(opened).toEqual(["film/a-new-hope"])
+      shelf.tab = "magazines"
+      await shown()
+      expect(went).toEqual([["/shelf/magazines#film/a-new-hope", { keepScroll: true }]])
+      expect(element.querySelector("ui-flyout")).not.toBeNull()
+    })
+
+    test("a side bar opened in the same click as a tab set back to where it was:  written by itself (data-explorer I20)", async () => {
+      await library.showAddress("/shelf")
+      await shown()
+      shelf.tab = "magazines"
+      shelf.tab = "books"
+      core.showSitePart("film sidebar", hope)
+      await shown()
+      expect(went).toEqual([])
+      expect(opened).toEqual(["film/a-new-hope"])
+    })
   })
 
   describe("a page's sort and searches in its address's `?...` part (epic `data-explorer` P4)", () => {
