@@ -88,6 +88,7 @@ import { CallTheServer, WrapperAction } from "./WrapperAction"
 import { ThingWithId } from "./ThingWithId"
 import { TotalOf } from "./TotalOf"
 import { EveryCollectionIn } from "./EveryCollectionIn"
+import { EveryPropertyWhere } from "./EveryPropertyWhere"
 import { FirstFewThingsIn } from "./FirstFewThingsIn"
 import { EveryThingIn } from "./EveryThingIn"
 import { TryAgain } from "./TryAgain"
@@ -1952,6 +1953,19 @@ placesEs.addRule(EveryThingIn, {
         scope.variables?.add({ name: "colección", datatype: "collection" })
       },
       tests: [["cada cosa en la colección", "await core.savedThings(core.collectionType(colección))"]]
+    }
+  ]
+})
+
+placesEs.addRule(EveryPropertyWhere, {
+  syntax: "cada propiedad {word:identifier} en {collection:operand}",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add({ name: "colección", datatype: "collection" })
+      },
+      tests: [["cada propiedad ordenable en la colección", 'core.propertiesWhere(colección, "sortable")']]
     }
   ]
 })

@@ -105,6 +105,7 @@ import { CallTheServer, WrapperAction } from "./WrapperAction"
 import { ThingWithId } from "./ThingWithId"
 import { TotalOf } from "./TotalOf"
 import { EveryCollectionIn } from "./EveryCollectionIn"
+import { EveryPropertyWhere } from "./EveryPropertyWhere"
 import { FirstFewThingsIn } from "./FirstFewThingsIn"
 import { EveryThingIn } from "./EveryThingIn"
 import { TryAgain } from "./TryAgain"
@@ -2150,6 +2151,20 @@ places.addRule(EveryThingIn, {
         scope.variables?.add({ name: "collection", datatype: "collection" })
       },
       tests: [["every thing in the collection", "await core.savedThings(core.collectionType(collection))"]]
+    }
+  ]
+})
+
+places.addRule(EveryPropertyWhere, {
+  syntax: "every {word:identifier} property in {collection:operand}",
+  tests: [
+    {
+      title: "a yes or no every property has, as a describing word",
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add({ name: "collection", datatype: "collection" })
+      },
+      tests: [["every sortable property in the collection", 'core.propertiesWhere(collection, "sortable")']]
     }
   ]
 })

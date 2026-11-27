@@ -414,6 +414,12 @@ export const PARSER_MESSAGES = {
   /** `every collection in x` where `x` is no place the program declares (epic `data-explorer` P2). */
   "collections-of-no-place":
     '"{words}" isn\'t a place:  "every collection in ..." names one the program declares, e.g. every collection in family cookbook',
+  /** `for each property in the collection` anywhere but a preference per collection's body (epic `data-explorer` I5). */
+  "for-each-property-outside-preference":
+    '"for each property in the collection" goes under a preference per collection, e.g. "visible properties" is a preference per collection, then for each property in the collection indented under it',
+  /** `every x property in ...` where `x` is no yes or no a property has (epic `data-explorer` I5). */
+  "property-describing-word-unknown":
+    '"{word}" isn\'t a yes or no a property has:  declare it under a preference per collection, e.g. its "{word}" is yes or no, with default yes',
   /** A dotted tag, `<UI.Form>`. */
   "not-an-element": "<{tag}> isn't an element:  write Spell UI's own tag, e.g. <ui-form>",
   /** A bare tag in a page's drawing that no pack has (epic `elemental-spell` P7). */

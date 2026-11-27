@@ -216,6 +216,33 @@ a "card" is a draggable two sided view, aka "playing card"
     `, para cada pestaña`.
   - Spell UI's `remember="..."` attribute is something else:  where an element keeps its own layout (a toolbar's
     tabs, a diagram's boxes), not a value the program reads.
+- A PREFERENCE PER COLLECTION keeps values for each property of each collection a page shows, a place's
+  (`every collection in family cookbook`):
+
+  ```spell
+  "visible properties" is a preference per collection, stored on this device
+  	for each property in the collection
+  		its "visible" is yes or no, with default yes
+
+  a "cookbook page" is a page
+  	its "collection" is a collection
+  	to draw it
+  		<for prop in every visible property in the collection>
+  			<text>{its name}</text>
+  		</for>
+  ```
+
+  - Its values are preferences, each kept for each property of each collection, under its place's name and its
+    collection's:  `@nana/cookbook:visible properties/family cookbook/recipes/title.visible`.  A column hidden in one
+    collection changes no other, nor another place's collection of the same name.
+  - `every visible property in the collection` is the properties whose `visible` is yes, a yes or no as a describing
+    word;  each reads as its property does (`its name`, `the row's (prop) property`), and `set prop's visible to no`
+    keeps it.  A yes or no every property has reads the same way:  `every sortable property in the collection`.
+  - `, for each tab` keeps them for this browser tab only;  `its` may come first, `its "visible properties" is ...`.
+  - Its type is named for it, made singular (`visible property`), made from `property`:  `to hide (column as a
+    visible property)`.
+  - Spanish:  `"propiedades visibles" es una preferencia por colección`, `para cada propiedad de la colección`,
+    `cada propiedad visible en la colección`.
 - Spanish, the same lines its own way:  `una "carta" es una vista reversible arrastrable`, `, alias "carta"`,
   `, empezando en -1`, `, por defecto abajo`, `para "repartir las cartas" con título "Repartir", icono "carta", atajo "meta+N"`.
 
@@ -1597,8 +1624,9 @@ recipe box is an app
       a place:  Spell says so if not.
     - In a table of things the two are one column, of kind `link`:  its cells show the id, as a link, reading nothing.
     - `spell place ingest` writes one beside each id property it can match to a list:  a read found the id, a list's
-      id has its name (the closest name wins when two do), or its description says a filter's values come from that
-      list.
+      id has its name (the closest name wins when two do;  a list whose type is the field's words wins over one whose
+      id ends its name, `order_item_id` an order item's, and none at all when that list's id is named otherwise), or
+      its description says a filter's values come from that list.
 - What a real server is like, a line each under it, which the ingest writes when it finds it:
   - a secret it can't go without:  `it is authenticated with the secret "JOBS_TOKEN"`;
     a page reads it through Spell's page server, which adds the secret from its environment and never sends it back

@@ -7512,7 +7512,7 @@
           "ruleNames": ["define_property_has"],
           "internal": false,
           "file": "src/spell/rules/classes/DefinePropertyHas.ts",
-          "line": 80,
+          "line": 81,
           "purpose": "Declares an instance property on `type`, optionally constrained/initialized by a `type_specifier`.",
           "syntaxes": [
             {
@@ -8627,6 +8627,34 @@
           "aliases": ["statement"]
         },
         {
+          "className": "PreferencePerCollection",
+          "ruleNames": ["preference_per_collection"],
+          "internal": false,
+          "file": "src/spell/rules/classes/PreferencePerCollection.ts",
+          "line": 31,
+          "purpose": "Values kept for the person for each property of each collection a page shows (epic `data-explorer` P4, I5): ```spell \"visible properties\" is a preference per collection, stored on this device for each property in the collection its \"visible\" is yes or no, with default yes ```",
+          "syntaxes": [
+            {
+              "syntax": "its? {type:quoted_type} is a preference per collection (, stored on this device)? (each_tab:, for each tab)? {with_nested_statements}?"
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "PreferenceForEachProperty",
+          "ruleNames": ["preference_for_each_property"],
+          "internal": false,
+          "file": "src/spell/rules/classes/PreferencePerCollection.ts",
+          "line": 104,
+          "purpose": "A preference per collection's body, `for each property in the collection`, the values it keeps for each property indented under it -- see `PreferencePerCollection`.",
+          "syntaxes": [
+            {
+              "syntax": "for each property in the collection {with_nested_statements}?"
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
           "className": "ValueKind",
           "ruleNames": ["value_kind"],
           "internal": false,
@@ -9417,6 +9445,32 @@
                 },
                 "py": {
                   "code": "await core.saved_things(core.collection_type(collection))"
+                }
+              }
+            }
+          ],
+          "aliases": ["expression"]
+        },
+        {
+          "className": "EveryPropertyWhere",
+          "ruleNames": ["every_property_where"],
+          "internal": false,
+          "file": "src/spell/rules/places/EveryPropertyWhere.ts",
+          "line": 30,
+          "purpose": "A collection's properties whose yes or no, said as a describing word, is yes (epic `data-explorer` P4, I5).",
+          "syntaxes": [
+            {
+              "syntax": "every {word:identifier} property in {collection:operand}",
+              "example": "every sortable property in the collection",
+              "outputs": {
+                "js": {
+                  "code": "core.propertiesWhere(collection, \"sortable\")"
+                },
+                "ts": {
+                  "code": "core.propertiesWhere(collection, \"sortable\")"
+                },
+                "py": {
+                  "code": "core.properties_where(collection, \"sortable\")"
                 }
               }
             }

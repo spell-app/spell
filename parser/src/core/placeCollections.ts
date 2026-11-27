@@ -9,9 +9,10 @@
  *   their declared properties (`declaredPropertiesOf()`, the table's columns' walk).
  * - Plain frozen values:  a page reads them, nothing writes them.
  */
+import { schemaOf } from "spell/util"
 import type { FieldAbility, ListQuery, Place as PlaceBehind } from "spell/places/places.types"
 
-import { declaredClassNamed } from "./core"
+import { core, declaredClassNamed } from "./core"
 import type { PlaceDetails } from "./placeKinds"
 import { declaredPropertiesOf } from "./ui"
 
@@ -19,6 +20,8 @@ import { declaredPropertiesOf } from "./ui"
 export type PlaceCollection = {
   /** Its name, in words, as its `live at` line names it:  `recipes`, `wiki pages`. */
   readonly name: string
+  /** Its place's name, in words:  `family cookbook`.  What a preference kept per collection is kept under, with its own. */
+  readonly place: string
   /** The name of the type its rows are, in words:  `recipe`. */
   readonly type: string
   /** Its type's declared properties, in the order declared. */
@@ -93,7 +96,7 @@ export function collectionsOfPlace(
   const links: { property: Record<string, unknown>; Class: Function }[] = []
   const collectionOf = new Map<Function, PlaceCollection>()
   const collections = [...byCollection].map(([collection, Class]) => {
-    const made = collectionFor(collection, Class, details, placeOf(Class), links)
+    const made = collectionFor(name, collection, Class, details, placeOf(Class), links)
     collectionOf.set(Class, made)
     return made
   })
@@ -109,6 +112,7 @@ export function collectionsOfPlace(
 
 /** One collection, its properties not frozen yet:  their links are filled in after (`links`). */
 function collectionFor(
+  placeName: string,
   collection: string,
   Class: Function,
   details: PlaceDetails,
@@ -136,12 +140,73 @@ function collectionFor(
   }
   const made: PlaceCollection = {
     name: wordsOf(collection),
+    place: wordsOf(placeName),
     type: wordsOf(Class.name),
     properties: Object.freeze(properties),
     namedSorts: Object.freeze(sortOrders.map((order) => wordsOf(order.name)))
   }
   COLLECTION_CLASSES.set(made, Class)
   return made
+}
+
+////////////////
+// ## A preference per collection
+////////////////
+
+/**
+ * A preference per collection's class:  `"visible properties" is a preference per collection` compiles to one, its
+ * name in `preference`, its values its declared props (epic `data-explorer` I5).
+ */
+export type PreferenceClass = (new (props?: Record<string, unknown>) => object) & { readonly preference: string }
+
+/** What a preference's thing says of its property, read off the property itself:  `PlaceProperty`'s own words. */
+const PROPERTY_FACTS = ["name", "kind", "choices", "link", "filterable", "searchable", "sortable"] as const
+
+/**
+ * Each preference's things, by the run, its class, then their ids:  the same thing for a property each time.
+ * - A run's own:  a new run reads its values afresh (`core.resetRuntime()`, `core.remember()`).
+ */
+const PREFERRED = new WeakMap<object, WeakMap<Function, Map<string, object>>>()
+
+/**
+ * The things `Class`, a preference per collection, keeps for `collection`'s properties:  one for each, in their order.
+ * - Each one's id says its preference, place, collection and property:
+ *   `visible properties/family cookbook/recipes/title`, so its values are kept under it (`<id>.visible`), and a column
+ *   hidden in one collection changes no other, in this place or another.
+ * - Each reads as its property does (`its name`, `its kind` ...), and holds `property` and `collection`.
+ * - The same thing for a property each time:  a value set on one is the one every page reads.
+ */
+export function preferredPropertiesOf(Class: PreferenceClass, collection: PlaceCollection): readonly object[] {
+  const run = (core.RUNTIME ?? PREFERRED) as object
+  let byClass = PREFERRED.get(run)
+  if (!byClass) PREFERRED.set(run, (byClass = new WeakMap()))
+  let made = byClass.get(Class)
+  if (!made) byClass.set(Class, (made = new Map()))
+  return collection.properties.map((property) => {
+    const id = [Class.preference, collection.place, collection.name, property.name].join("/")
+    let thing = made.get(id)
+    if (!thing) {
+      thing = new Class({ id })
+      made.set(id, thing)
+      const facts: PropertyDescriptorMap = {
+        property: { value: property },
+        collection: { value: collection }
+      }
+      for (const fact of PROPERTY_FACTS) facts[fact] = { get: () => property[fact] }
+      Object.defineProperties(thing, facts)
+    }
+    return thing
+  })
+}
+
+/**
+ * The class of the preference per collection among `classes` whose things hold `word`, a yes or no:  `visible`.
+ * - `undefined` when none does.
+ */
+export function preferenceHolding(word: string, classes: readonly Function[]): PreferenceClass | undefined {
+  return classes.find(
+    (Class) => typeof (Class as Partial<PreferenceClass>).preference === "string" && schemaOf(Class).info(word)
+  ) as PreferenceClass | undefined
 }
 
 /** A value to ask a place about a filter or a search with:  what it would do with any text. */

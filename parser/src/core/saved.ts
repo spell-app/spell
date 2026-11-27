@@ -93,7 +93,14 @@ import type { Drawing } from "./drawing"
 import type { SkeletonSpec } from "spell/element/vocabulary.types"
 import { listenForDroppedFiles } from "./pickedFiles"
 import { knowCollection, limitOperations, placeBehind, type PlaceDetails } from "./placeKinds"
-import { COLLECTION_CLASSES, collectionsOfPlace, type PlaceCollection } from "./placeCollections"
+import {
+  COLLECTION_CLASSES,
+  collectionsOfPlace,
+  preferenceHolding,
+  preferredPropertiesOf,
+  type PlaceCollection,
+  type PreferenceClass
+} from "./placeCollections"
 import { PlaceThings, addressOfLinked, heldBy, rememberLinkedList } from "./places"
 import type { PlaceDeployment } from "./runtime"
 import { readNumbersAs } from "./saving"
@@ -1904,6 +1911,22 @@ export const savedMethods = defineCoreModule({
    */
   async collectionsIn(place: string): Promise<readonly PlaceCollection[]> {
     return programPlaces().collectionsOf(place)
+  },
+
+  /**
+   * `collection`'s properties whose yes or no `key` is yes:  what `every visible property in the collection` compiles
+   * to, `core.propertiesWhere(this.collection, "visible", VisibleProperty)` (epic `data-explorer` I5).
+   * - `Class`:  the preference per collection holding `key`, `"visible properties" is a preference per collection`;
+   *   its things, one per property, are what's answered (`preferredPropertiesOf()`), each read as its property is.
+   *   Left out:  the program's class holding it, found now;  else `key` is the property's own, `sortable`.
+   * - Read again as a value it reads changes:  `set prop's visible to no` takes that one out.
+   * - Nothing for no collection.
+   */
+  propertiesWhere(collection: PlaceCollection | undefined, key: string, Class?: PreferenceClass): readonly object[] {
+    if (!collection) return []
+    const holding = Class ?? preferenceHolding(key, declaredClasses())
+    const properties: readonly object[] = holding ? preferredPropertiesOf(holding, collection) : collection.properties
+    return properties.filter((property) => (property as Record<string, unknown>)[key] === true)
   },
 
   /**
