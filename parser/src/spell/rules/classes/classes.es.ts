@@ -32,6 +32,7 @@ import { OutlineSpecifierMeasure } from "./OutlineSpecifierMeasure"
 import { OutlineSpecifierPercent } from "./OutlineSpecifierPercent"
 import { OutlineSpecifierMedia } from "./OutlineSpecifierMedia"
 import { OutlineSpecifierSort, PageSortBy } from "./OutlineSpecifierSort"
+import { PreferenceForEachProperty, PreferencePerCollection } from "./PreferencePerCollection"
 import { OutlineSpecifierSearch } from "./OutlineSpecifierSearch"
 import { SORT_ORDER_WORDS } from "spell/parser/spell/rules/lists/sortOrderWords"
 import { CreateThing } from "./CreateThing"
@@ -1931,6 +1932,16 @@ classesEs.addRule(DefinePropertyHas, {
 
 // una preferencia:  un valor que se guarda para la persona, de una visita a la siguiente (epic `data-explorer` P4) --
 // `- su "tema" es una preferencia:  uno de claro u oscuro`;  `, para cada pestaña`, solo esta pestaña
+// una preferencia por colección (epic `data-explorer` I5):  `"propiedades visibles" es una preferencia por colección`,
+// bajo ella `para cada propiedad de la colección`, y bajo eso `su "visible" es sí o no, por defecto sí`
+classesEs.addRule(PreferencePerCollection, {
+  syntax: `su? {type:quoted_type} es una preferencia por colección (, se guarda en este dispositivo)? (each_tab:, para cada pestaña)? {with_nested_statements}?`
+})
+
+classesEs.addRule(PreferenceForEachProperty, {
+  syntax: `para cada propiedad de la colección {with_nested_statements}?`
+})
+
 classesEs.addRule(DefinePropertyHas, {
   syntax: `{type:subject_its} {property:quoted_member} es una (preference:preferencia) (, se guarda en este dispositivo)? (each_tab:, para cada pestaña)? :? {specifier:outline_specifier} ${RULES}`
 })

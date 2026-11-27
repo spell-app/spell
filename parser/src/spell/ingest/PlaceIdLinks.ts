@@ -10,6 +10,9 @@ import type { CollectionDescription, FieldDescription } from "./ingest.types"
  *   2. its name:  a collection's id is a field of that name, `job_id`, or the end of it, `origin_job_id`;
  *      when several collections' ids have that name (a job session's and a traversal's are both `session_id`),
  *      the closest name wins (`closest()`)
+ *      - but when the link's words are a collection's own type (`order item id`, an `order item`), that collection
+ *        wins over the end of the name (`item_id`, an item's);  and when its id has another name (`line_id`), no
+ *        link at all, rather than the wrong one (data-explorer I6)
  *   3. its description:  the collection a filter of that name takes its values from (`asksFrom`), unless that
  *      collection's things hold a field of that name that isn't their id (the values are that field's, not ids)
  * - None for a reference whose kind changes row by row (`entity_kind` beside `entity_id`):  no one type to read.
@@ -86,6 +89,18 @@ function targetOf(
   const isShown = (name: string | undefined) => name !== undefined && !!collections[name] && !collections[name].leftOut
   if (isShown(about.idOf)) return about.idOf
   const one = about.type.startsWith("list of") ? field.replace(/s$/, "") : field
+  // the link's words are a collection's own type:  that one, or none;  never another's id the name ends in
+  const words = about.words.replace(ID_WORDS, "")
+  const named = Object.entries(collections).find(([, other]) => other.type === words && !other.leftOut)
+  if (named) {
+    const [name, { idField }] = named
+    const isItsId =
+      !!idField &&
+      NAMED_ID.test(idField) &&
+      (one === idField || one.endsWith(`_${idField}`) || one.endsWith(`-${idField}`))
+    // its own id is no link
+    return isItsId && !(named[1] === collection && one === idField) ? name : undefined
+  }
   const claiming = Object.entries(collections).filter(([, other]) => {
     const { idField } = other
     if (other.leftOut || !idField || !NAMED_ID.test(idField)) return false

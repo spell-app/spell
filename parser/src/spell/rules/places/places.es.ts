@@ -88,6 +88,7 @@ import { CallTheServer, WrapperAction } from "./WrapperAction"
 import { ThingWithId } from "./ThingWithId"
 import { TotalOf } from "./TotalOf"
 import { EveryCollectionIn } from "./EveryCollectionIn"
+import { EveryPropertyWhere } from "./EveryPropertyWhere"
 import { FirstFewThingsIn } from "./FirstFewThingsIn"
 import { TryAgain } from "./TryAgain"
 import { VersionsIn } from "./VersionsIn"
@@ -1938,6 +1939,19 @@ placesEs.addRule(EveryCollectionIn, {
         scope.compile('recetario familiar es un servidor web en "https://api.example.com/v1"', "block")
       },
       tests: [["cada colección en recetario familiar", 'await core.collectionsIn("recetario_familiar")']]
+    }
+  ]
+})
+
+placesEs.addRule(EveryPropertyWhere, {
+  syntax: "cada propiedad {word:identifier} en {collection:operand}",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add({ name: "colección", datatype: "collection" })
+      },
+      tests: [["cada propiedad ordenable en la colección", 'core.propertiesWhere(colección, "sortable")']]
     }
   ]
 })

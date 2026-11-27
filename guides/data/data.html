@@ -345,7 +345,10 @@ a "recipe" is a thing
                       its name: a list's id is a field of that name (<code>film_id</code>), or the end of it
                       (<code>first_film_id</code>). When two lists' ids have that name, the closest name wins: a
                       character's <code>species_id</code> links to <code>species</code> rather than to
-                      <code>species summaries</code>, and two just as close get no link;
+                      <code>species summaries</code>, and two just as close get no link. A field whose words name a
+                      list's own type goes to that list rather than to the one its name ends in: an
+                      <code>order_item_id</code> is an order item's, not an item's, and when an order item's id is
+                      named otherwise (<code>line_id</code>) it gets no link at all;
                     </li>
                     <li>its description: the list a filter of that name takes its values from.</li>
                   </ul>
@@ -841,6 +844,23 @@ a "cookbook page" is a view
                   or one of <code>collection's properties</code>. On a thing, a name its type doesn't declare reads
                   nothing; on a plain object, the key as written, else one of the same words.
                 </li>
+                <li>
+                  Which columns are shown is a preference per collection, kept for the person:
+                  <code>"visible properties" is a preference per collection, stored on this device</code>, then
+                  <code>for each property in the collection</code> under it, and under that
+                  <code>its "visible" is yes or no, with default yes</code>. Each property of each collection keeps
+                  its own, under its place's name and its collection's
+                  (<code>visible properties/family cookbook/recipes/title</code>), so a column hidden in one
+                  collection changes no other. <code>, for each tab</code> keeps them for this browser tab only.
+                </li>
+                <li>
+                  <code>every visible property in the collection</code> (Spanish
+                  <code>cada propiedad visible en la colección</code>) is the properties whose <code>visible</code>
+                  is yes: each reads as its property does (<code>its name</code>,
+                  <code>the row's (prop) property</code>), and <code>set prop's visible to no</code> keeps it and
+                  takes its column away. A yes or no every property has reads the same way:
+                  <code>every sortable property in the collection</code>.
+                </li>
               </ul>
               <ui-code language="spell" collapsed>a "cookbook page" is a view
 	its "collection" is a collection
@@ -851,6 +871,19 @@ a "cookbook page" is a view
 		&lt;for row in its rows as="table" sortable sort={the order} search={the searches}&gt;
 			&lt;for property in the collection's properties&gt;
 				&lt;cell value={the row's (its name) property} sort={its name} search={its name} /&gt;
+			&lt;/for&gt;
+		&lt;/for&gt;</ui-code>
+              <ui-code language="spell" collapsed>"visible properties" is a preference per collection, stored on this device
+	for each property in the collection
+		its "visible" is yes or no, with default yes
+
+a "cookbook page" is a view
+	its "collection" is a collection
+	its "rows" is the first 50 things in its collection
+	to draw it
+		&lt;for row in its rows as="table"&gt;
+			&lt;for prop in every visible property in the collection&gt;
+				&lt;cell value={the row's (prop) property} sort={its name} search={its name} /&gt;
 			&lt;/for&gt;
 		&lt;/for&gt;</ui-code>
             </li>

@@ -79,3 +79,118 @@ describe("a yes or no's default (epic `data-explorer` P4)", () => {
     expect(code).toContain(`this.declareProp("elegida", { type: "choice", init: () => true })`)
   })
 })
+
+describe("a preference per collection (epic `data-explorer` P4, I5)", () => {
+  beforeAll(registerTestComponentPack)
+
+  /** A place with a collection, a preference per collection, and a page reading it:  `lines` in the page's body. */
+  const PROGRAM = (...lines: string[]) => [
+    `family cookbook is a web server at "https://api.example.com/v1"`,
+    `\trecipes live at "/dishes"`,
+    `a "recipe" is a thing`,
+    `\tit is saved in family cookbook`,
+    `\tits "title" is text`,
+    `"visible properties" is a preference per collection, stored on this device`,
+    `\tfor each property in the collection`,
+    `\t\tits "visible" is yes or no, with default yes`,
+    `\t\tits "width" is a number starting at 120`,
+    `a "cookbook page" is a page`,
+    `\tits "collection" is a collection`,
+    ...lines
+  ]
+
+  test("a type of its own, made from `property`:  its values kept as any preference is", () => {
+    const { errors, compiled: code } = compiled(PROGRAM())
+    expect(errors).toEqual([])
+    expect(code).toMatch(/export class VisibleProperty extends Thing \{\s*static preference = "visible properties"/)
+    expect(code).toContain(`this.declareProp("visible", { type: "choice", remembered: true, init: () => true })`)
+    expect(code).toMatch(/declareProp\("width", \{ type: "number", remembered: true, init: \(\) => 120 \}/)
+  })
+
+  test("`every visible property in the collection`:  the preference's things whose yes or no is yes", () => {
+    const { errors, compiled: code } = compiled(
+      PROGRAM(
+        `\tto draw it`,
+        `\t\t<for prop in every visible property in the collection>`,
+        `\t\t\t<text>{its name} {prop's width}</text>`,
+        `\t\t</for>`,
+        `\tto hide (column as a visible property)`,
+        `\t\tset the column's visible to no`
+      )
+    )
+    expect(errors).toEqual([])
+    expect(code).toContain(`core.propertiesWhere(this.collection, "visible", VisibleProperty)`)
+    expect(code).toContain(`prop.name`)
+    expect(code).toContain(`prop.width`)
+    expect(code).toContain(`this.visible = false`)
+  })
+
+  test("a yes or no every property has reads the same way:  `every sortable property in the collection`", () => {
+    const { errors, compiled: code } = compiled(
+      PROGRAM(
+        `\tto draw it`,
+        `\t\t<for prop in every sortable property in the collection><text>{its name}</text></for>`
+      )
+    )
+    expect(errors).toEqual([])
+    expect(code).toContain(`core.propertiesWhere(this.collection, "sortable")`)
+  })
+
+  test("in a page's body too, its type the program's own", () => {
+    const { errors, compiled: code } = compiled([
+      `a "cookbook page" is a page`,
+      `\tits "collection" is a collection`,
+      `\t"visible properties" is a preference per collection`,
+      `\t\tfor each property in the collection`,
+      `\t\t\tits "visible" is yes or no, with default yes`,
+      `\tto draw it`,
+      `\t\t<for prop in every visible property in the collection><text>{its name}</text></for>`
+    ])
+    expect(errors).toEqual([])
+    expect(code).toMatch(/export class VisibleProperty extends Thing \{\s*static preference = "visible properties"/)
+    expect(code).toContain(`this.declareProp("visible", { type: "choice", remembered: true, init: () => true })`)
+    expect(code).toContain(`core.propertiesWhere(this.collection, "visible", VisibleProperty)`)
+  })
+
+  test("`, for each tab`, and `its` before its name", () => {
+    const { errors, compiled: code } = compiled([
+      `its "column widths" is a preference per collection, for each tab`,
+      `\tfor each property in the collection`,
+      `\t\tits "width" is a number`
+    ])
+    expect(errors).toEqual([])
+    expect(code).toMatch(/declareProp\("width", \{ type: "number", remembered: "tab" \}/)
+  })
+
+  test("a word no property's yes or no goes by, and `for each property` anywhere else:  errors saying so", () => {
+    const { errors } = compiled(
+      PROGRAM(`\tto draw it`, `\t\t<for prop in every hidden property in the collection><text>{its name}</text></for>`)
+    )
+    expect(errors.join("\n")).toContain(`"hidden" isn't a yes or no a property has`)
+    const outside = compiled([
+      `a "cookbook page" is a page`,
+      `\tfor each property in the collection`,
+      `\t\tits "x" is text`
+    ])
+    expect(outside.errors.join("\n")).toContain(`goes under a preference per collection`)
+  })
+
+  test("in Spanish:  `es una preferencia por colección`, `para cada propiedad de la colección`", () => {
+    const { errors, compiled: code } = compiled(
+      [
+        `"propiedades visibles" es una preferencia por colección, se guarda en este dispositivo`,
+        `\tpara cada propiedad de la colección`,
+        `\t\tsu "visible" es sí o no, por defecto sí`,
+        `una "página de recetas" es una página`,
+        `\tsu "colección" es una colección`,
+        `\tpara dibujarla`,
+        `\t\t<para prop en cada propiedad visible en la colección><text>{su nombre}</text></para>`
+      ],
+      "/A.es.spell"
+    )
+    expect(errors).toEqual([])
+    expect(code).toContain(`this.declareProp("visible", { type: "choice", remembered: true, init: () => true })`)
+    // its type named as Spanish makes its name singular
+    expect(code).toMatch(/core\.propertiesWhere\(this\.colección, "visible", PropiedadVisibl\w*\)/)
+  })
+})

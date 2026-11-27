@@ -530,6 +530,15 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     (`session`;  `core.remember()`'s `tabPlace`), kept across a reload, gone when the tab closes.
   - A page's are kept under its class's name, `@owen/cookbook:CookbookPage.theme` (`Page.rememberedKeyFor()`):
     a program has one of each page, with no id of its own.
+- A PREFERENCE PER COLLECTION's values are remembered props too (epic `data-explorer` I5):
+  `"visible properties" is a preference per collection` compiles to a class, `static preference = "visible properties"`,
+  its body's values declared `remembered`.
+  - Its things are the core's, one per property of each collection, made once a run (`preferredPropertiesOf()`,
+    `placeCollections.ts`):  each one's id is `visible properties/<place>/<collection>/<property>`, so its values are
+    kept as any thing's with a chosen id, `<id>.visible`.  Each reads as its property does (own getters).
+  - `core.propertiesWhere(collection, "visible", Class)`:  those whose yes or no is yes, `every visible property in
+    the collection`;  no class, the program's holding it, else the property's own (`sortable`).
+  - A collection says its place (`PlaceCollection.place`) for the key.
 
 ## Undo and redo
 
