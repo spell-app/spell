@@ -124,12 +124,14 @@ describe("ShippedGuides", () => {
     const root = repo("check", {
       "src/server/PageServer.ts": "export {}\n",
       "guides/server.html": SERVER,
+      "guides/pictures/flow.html": "<p>an interactive picture</p>\n",
       "guides/bad.html": page(
         "Bad",
         '    <meta name="spell-audience" content="programmers" />\n',
         '<a href="/epics/seo/seo.plan.html">plan</a> <a href="SAGA:/spell">saga</a> <a href="private.html">x</a>' +
           '<epic-link epic="seo"></epic-link> <code>spell parser check</code> <code>src/server/Gone.ts</code>' +
-          ' <a href="https://example.com/">fine</a> <a href="#here">fine</a> <a href="server.html">fine</a>'
+          ' <a href="https://example.com/">fine</a> <a href="#here">fine</a> <a href="server.html">fine</a>' +
+          ' <a href="pictures/flow.html">fine</a> <a href="pictures/gone.html">x</a>'
       )
     })
     const shipped = new ShippedGuides(root)
@@ -139,6 +141,7 @@ describe("ShippedGuides", () => {
       "guides/bad.html:  links /epics/seo/seo.plan.html, in the epic repo",
       "guides/bad.html:  links SAGA:/spell, in the epic repo",
       "guides/bad.html:  links private.html, a guide that doesn't ship",
+      "guides/bad.html:  links pictures/gone.html, a guide that doesn't ship",
       "guides/bad.html:  names `spell parser check`, which isn't a command",
       "guides/bad.html:  names src/server/Gone.ts, which isn't there",
       "guides/guides.json5:  stale:  epic guides index"

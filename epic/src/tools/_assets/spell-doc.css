@@ -1147,56 +1147,6 @@ pre > .spell-code-copy {
   height: auto;
   margin-inline: auto;
 }
-/*
- * An Archify picture in the Spell look (epic `docs` P3):  drawn inline, so the page sets its colours and font.
- * - Archify's own colour names, each set from Spell UI's theme colours:  light and dark follow the page
- * - no font built in:  the page's monospace, which Archify's box sizes are measured for
- */
-.spell-doc-main svg.archify-picture,
-svg.archify-picture {
-  display: block;
-  width: 100%;
-  height: auto;
-  margin-inline: auto;
-  font-family: var(--spell-mono, ui-monospace, "SF Mono", Menlo, monospace);
-  /* each box's small icon draws in this */
-  color: var(--spell-muted, GrayText);
-
-  --bg: var(--spell-bg, Canvas);
-  --mask: var(--spell-bg, Canvas);
-  --grid: transparent;
-  --text: var(--spell-ink, CanvasText);
-  --text-muted: var(--spell-muted, GrayText);
-  --text-dim: color-mix(in oklab, var(--spell-muted, GrayText) 80%, transparent);
-  --panel: var(--spell-tint, transparent);
-  --panel-border: var(--spell-rule, GrayText);
-  --lane-fill: color-mix(in oklab, var(--spell-tint, Canvas) 60%, transparent);
-  --lane-stroke: var(--spell-rule, GrayText);
-  --toolbar-border: var(--spell-rule, GrayText);
-
-  --arrow: var(--spell-muted, GrayText);
-  --arrow-emphasis: var(--ui-green-text, var(--ui-green, #21ba45));
-  --arrow-security: var(--ui-red-text, var(--ui-red, #db2828));
-  --arrow-dashed: var(--ui-violet-text, var(--ui-violet, #6435c9));
-  --edge-label: var(--spell-muted, GrayText);
-
-  /* each kind of box:  its Spell UI colour, a faint fill of it */
-  --frontend-stroke: var(--ui-blue-text, var(--ui-blue, #2185d0));
-  --frontend-fill: color-mix(in oklab, var(--ui-blue, #2185d0) 10%, transparent);
-  --backend-stroke: var(--ui-green-text, var(--ui-green, #21ba45));
-  --backend-fill: color-mix(in oklab, var(--ui-green, #21ba45) 10%, transparent);
-  --database-stroke: var(--ui-violet-text, var(--ui-violet, #6435c9));
-  --database-fill: color-mix(in oklab, var(--ui-violet, #6435c9) 10%, transparent);
-  --cloud-stroke: var(--ui-orange-text, var(--ui-orange, #f2711c));
-  --cloud-fill: color-mix(in oklab, var(--ui-orange, #f2711c) 10%, transparent);
-  --security-stroke: var(--ui-red-text, var(--ui-red, #db2828));
-  --security-fill: color-mix(in oklab, var(--ui-red, #db2828) 10%, transparent);
-  --messagebus-stroke: var(--ui-teal-text, var(--ui-teal, #00b5ad));
-  --messagebus-fill: color-mix(in oklab, var(--ui-teal, #00b5ad) 10%, transparent);
-  --external-stroke: var(--ui-grey-text, var(--spell-muted, GrayText));
-  --external-fill: color-mix(in oklab, var(--spell-muted, GrayText) 8%, transparent);
-}
-
 .spell-doc-main figure.spell-picture figcaption {
   margin-top: 8px;
   color: var(--spell-muted);
