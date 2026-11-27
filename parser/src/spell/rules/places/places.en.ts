@@ -107,6 +107,7 @@ import { TotalOf } from "./TotalOf"
 import { EveryCollectionIn } from "./EveryCollectionIn"
 import { EveryPropertyWhere } from "./EveryPropertyWhere"
 import { FirstFewThingsIn } from "./FirstFewThingsIn"
+import { EveryThingIn } from "./EveryThingIn"
 import { TryAgain } from "./TryAgain"
 import { VersionsIn } from "./VersionsIn"
 
@@ -2137,6 +2138,19 @@ places.addRule(EveryCollectionIn, {
         scope.compile('family cookbook is a web server at "https://api.example.com/v1"', "block")
       },
       tests: [["every collection in family cookbook", 'await core.collectionsIn("family_cookbook")']]
+    }
+  ]
+})
+
+places.addRule(EveryThingIn, {
+  syntax: "every thing in {collection:operand}",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add({ name: "collection", datatype: "collection" })
+      },
+      tests: [["every thing in the collection", "await core.savedThings(core.collectionType(collection))"]]
     }
   ]
 })

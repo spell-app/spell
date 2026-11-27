@@ -76,6 +76,22 @@ describe("every collection in a place", () => {
     }
   })
 
+  test("its properties where ...:  a filter of them, as of any list's items (epic `data-explorer` I9)", () => {
+    const { "/Page.spell": page } = compiled({
+      "/Place.spell": PLACE,
+      "/Page.spell": PAGE(
+        `\tits "searched" is the properties in its collection's properties where its searchable is yes`,
+        `\tto draw it`,
+        `\t\t<for prop in the properties in its collection's properties where its kind is "date">`,
+        `\t\t\t<text>{its name}</text>`,
+        `\t\t</for>`
+      )
+    })
+    expect(page!.errors).toEqual([])
+    expect(page!.compiled).toContain(`core.filter(this.collection.properties, (property) => property.searchable`)
+    expect(page!.compiled).toContain(`core.filter(this.collection.properties, (property) => property.kind === "date")`)
+  })
+
   test("a loop over a loop's collection's properties, its item called `property`", () => {
     const { "/Page.spell": page } = compiled({
       "/Place.spell": PLACE,
@@ -172,5 +188,49 @@ describe("the first few things in a collection picked at run time", () => {
     })
     expect(page!.errors).toEqual([])
     expect(page!.compiled).toContain(`sort: [{ field: "order" }]`)
+  })
+})
+
+describe("every thing in a collection picked at run time (epic `data-explorer` I11)", () => {
+  test("a read of its type, as `every recipe` is:  drawn, its later pages read as they come near the view", () => {
+    const { "/Page.spell": page } = compiled({
+      "/Place.spell": PLACE,
+      "/Page.spell": PAGE(
+        `\tits "rows" is every thing in its collection`,
+        `\tto draw it`,
+        `\t\t<for row in every thing in its collection as="table">`,
+        `\t\t\t<cell "Id">{row's id}</cell>`,
+        `\t\t</for>`
+      )
+    })
+    expect(page!.errors).toEqual([])
+    expect(page!.compiled).toContain(`await core.savedThings(core.collectionType(this.collection))`)
+    expect(page!.compiled).toContain(`core.savedThings(core.collectionType(this.collection), {}, "as drawn")`)
+  })
+
+  test("sorted by a sort the page holds, matching its searches:  handed to its place as a read of a type is", () => {
+    const { "/Page.spell": page } = compiled({
+      "/Place.spell": PLACE,
+      "/Page.spell": PAGE(
+        `\tits "searches" is a search`,
+        `\tits "rows" is every thing in its collection, sorted by the order, matching its searches`
+      )
+    })
+    expect(page!.errors).toEqual([])
+    expect(page!.compiled).toMatch(
+      /core\.savedThingsMatching\(\s*this\.searches,\s*this\.order,\s*core\.collectionType\(this\.collection\),\s*\{\}\s*\)/
+    )
+  })
+
+  test("in Spanish:  `cada cosa en su colección`", () => {
+    const { "/Pagina.es.spell": page } = compiled({
+      "/Pagina.es.spell": [
+        `una "página de recetas" es una vista`,
+        `\tsu "colección" es una colección`,
+        `\tsus "filas" son cada cosa en su colección`
+      ]
+    })
+    expect(page!.errors).toEqual([])
+    expect(page!.compiled).toContain(`await core.savedThings(core.collectionType(this.colección))`)
   })
 })

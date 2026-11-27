@@ -566,6 +566,12 @@ export class PageTwin {
           ...token.record,
           children: token.children?.map((child) => inRow(child)) as P.JSXElementToken[] | undefined
         })
+      // an inner `<for>` in the row, making cells:  its heads made by a loop of their own, as on a line of its own
+      const loop = this.innerLoopIn(token)
+      if (loop) {
+        headings.push(loop.head)
+        return token
+      }
       if (!this.isTagWord(token, words.cell)) return token
       const { heading, cell } = this.headingOf(token)
       headings.push(heading)
@@ -666,25 +672,53 @@ export class PageTwin {
           )
         : []
     )
+    return this.loopHead(tag.tag.word, tag.tag.phrase?.text ?? "", cells, tag)
+  }
+
+  /**
+   * An inner `<for>` written in markup, inside a list table's `<row>`, making cells:  its heads, as `innerLoopAt()`
+   * makes them for one on a line of its own (epic `data-explorer` I7).
+   * - The row draws it as written:  `SpellJSX` reads it again from its text.
+   * - `undefined`:  not a `<for>`, or one making no cells.
+   */
+  private innerLoopIn(token: P.JSXElementToken): { head: P.JSXElementToken } | undefined {
+    const word = this.tag.word
+    if (token.tagName !== word) return undefined
+    const opened = new RegExp(`^<${word}\\s+([^>]*)>`).exec(token.raw ?? "")
+    if (!opened) return undefined
+    return this.loopHead(word, opened[1]!.trim(), (token.children ?? []) as P.Token[], token)
+  }
+
+  /**
+   * The head's loop for an inner `<for>` (`word`, its `phrase`) making `cells`:  `undefined` when none is a cell.
+   * - Each head as `headingOf()` makes it, written out:  `SpellJSX` reads a `<for>` in markup again from its text.
+   *   Its attributes worked out for each of its items stay (`sort={its name}`):  the loop's item is there.
+   */
+  private loopHead(
+    word: string,
+    phrase: string,
+    cells: readonly P.Token[],
+    at: { start: number; line?: number; ch?: number }
+  ): { head: P.JSXElementToken } | undefined {
     const heads = cells.filter(
       (token): token is P.JSXElementToken =>
         token instanceof P.JSXElementToken && this.isTagWord(token, this.words.forTag.cell)
     )
     if (!heads.length) return undefined
-    const ch = tag.ch ?? 0
+    const ch = at.ch ?? 0
     const text = [
-      `<${tag.tag.word} ${tag.tag.phrase?.text ?? ""}>`,
+      `<${word} ${phrase}>`,
       ...heads.map((cell) => "\t".repeat(ch + 1) + this.headingText(cell)),
-      `${"\t".repeat(ch)}</${tag.tag.word}>`
+      `${"\t".repeat(ch)}</${word}>`
     ].join("\n")
     const head = new P.JSXElementToken({
-      tagName: tag.tag.word,
-      start: tag.start,
-      line: tag.line,
+      tagName: word,
+      start: at.start,
+      line: at.line,
       ch,
       raw: text,
       children: [
-        new P.JSXEndTagToken({ raw: `</${tag.tag.word}>`, tagName: tag.tag.word, start: tag.start })
+        new P.JSXEndTagToken({ raw: `</${word}>`, tagName: word, start: at.start })
       ] as unknown as P.JSXElementToken[],
       synthetic: true
     } as P.JSXElementTokenProps)

@@ -12366,6 +12366,13 @@
       }
     },
     {
+      "name": "::part(on-page)",
+      "description": {
+        "kind": "markdown",
+        "value": "Part of:\n\n- `<ui-cell>`:  The same box, while its text is matched on this page, over the rows read, not by their server (the table's `search`, its `onPage`)."
+      }
+    },
+    {
       "name": "::part(opener)",
       "description": {
         "kind": "markdown",

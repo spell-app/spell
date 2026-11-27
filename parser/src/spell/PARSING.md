@@ -1703,6 +1703,8 @@ would.
     - Then the row each item's cells go in, a copy each.
     - Or the body's own `<row ...>` around its cells, its only tag:  each item draws that row, its attributes worked out
       for the item (`link`, `onClick` ...), and the core takes it as the item's row (`ownRowsOf()`).
+      An inner `<for>` inside that row making cells is headed as one on a line of its own is, by a loop of its own in
+      the head (`innerLoopIn()`).
       One beside other tags is an error on the `<for>`'s line (`page-for-table-row-alone`).
 - An `<html>` block (epic `elemental-spell` P16):  markup as written, the drawing's own lines.
   - `breakIntoIndentedBlocks()` takes its tag line out and puts its body's lines in its place (`unwrapCode()`).

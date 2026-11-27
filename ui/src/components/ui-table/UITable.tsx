@@ -783,7 +783,8 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
   /** The header box `event` came from, a cell's `search` part, if it did. */
   private static searchBoxOf(event: Event): HTMLInputElement | undefined {
     const origin = event.composedPath()[0] as Element | undefined
-    return origin?.localName === "input" && origin.getAttribute("part") === SEARCH_PART
+    // `search`, and `on-page` beside it while its text is matched on the page
+    return origin?.localName === "input" && !!origin.part?.contains(SEARCH_PART)
       ? (origin as HTMLInputElement)
       : undefined
   }

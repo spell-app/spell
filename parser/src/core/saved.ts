@@ -81,6 +81,7 @@ import {
   compareSortKeys,
   declaredFieldNamed,
   isPageSearch,
+  noteSearchedOnPage,
   isPageSort,
   type PageSearch,
   type PageSort
@@ -2011,6 +2012,7 @@ export const savedMethods = defineCoreModule({
    *   filter (`?cuisine=thai`):  as a read asks it (`Place.takes()`, else `describe()`).
    * - The rest is matched here, over what was read, capitals aside (`core.matchingValue()`):  the first 50 of a read
    *   of the first 50, no more read.  A property its type doesn't declare matches nothing.
+   *   - Noted, so a table showing the search marks those boxes (`noteSearchedOnPage()`, `core.searchShown()`).
    * - Followed as any read is;  a new search is a new read, asked again.
    * - `sort`:  as `core.savedThingsSortedBy()` does it;  `query`, `how`, `until`:  `core.savedThings()`'s.
    * - throws what the read threw
@@ -2029,6 +2031,7 @@ export const savedMethods = defineCoreModule({
     const program = programPlaces()
     await program.load()
     const { asked, rest } = program.searchOf(Class as unknown as SavedClass, search)
+    noteSearchedOnPage(search, Object.keys(rest.texts))
     const handed: ListQuery = {
       ...query,
       ...(asked.filter && { filter: { ...query.filter, ...asked.filter } }),

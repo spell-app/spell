@@ -22,6 +22,9 @@ import { TableRows } from "./TableRows"
  * - A header cell with a `search`, in a header row of a table with a `search` (`TableSearchValue`), draws a box under
  *   its heading, its `search` part, holding the table's text for it (epic `data-explorer` P3).  Typing in it bubbles
  *   an `input` the table hears (`UITable`), which asks for the next search (`ui-searching`):  the cell holds no state.
+ *   - Its look is the table's page sheet's (`::part(search)`):  Spell UI's field, small, filling its column.
+ *   - Its text matched on this page, not by the rows' server (the search's `onPage`):  part `on-page` too, a dashed
+ *     frame, and its title says so (epic `data-explorer` I10).
  ****************/
 export class UICell extends E.UIComponent<typeof cellVocabulary> {
   @E.proto static vocabulary = cellVocabulary
@@ -88,13 +91,31 @@ export class UICell extends E.UIComponent<typeof cellVocabulary> {
     return search ? (search.texts?.[key] ?? "") : undefined
   }
 
+  /**
+   * Is the text of the box under its heading matched on this page, over the rows read, not by their server:  its
+   * `search` one of the table's search's `onPage`?
+   */
+  @E.derived
+  get searchedOnPage(): boolean {
+    const key = this.searchText === undefined ? undefined : this.search?.trim()
+    const search = key && this.context.ownerComponent<{ search?: UIT.TableSearchValue }>()?.search
+    return !!search && !!search.texts?.[key] && !!search.onPage?.includes(key)
+  }
+
   render(): JSX.Element {
     const label = this.translationForKey("search")
     return (
       <>
         <slot />
         <Show when={this.searchText !== undefined}>
-          <input part="search" type="search" placeholder={label} aria-label={label} value={this.searchText ?? ""} />
+          <input
+            part={this.searchedOnPage ? "search on-page" : "search"}
+            type="search"
+            placeholder={label}
+            aria-label={label}
+            title={this.searchedOnPage ? this.translationForKey("searchOnPage") : undefined}
+            value={this.searchText ?? ""}
+          />
         </Show>
       </>
     )

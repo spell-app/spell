@@ -1789,6 +1789,52 @@
     padding: var(--_ui-table-very-compact-padding-block) var(--_ui-table-very-compact-padding-inline);
   }
 
+  /*
+   * The box under a heading (`<ui-cell search>`'s `search` part, epic `data-explorer` I10):  Spell UI's own field, as
+   * `<ui-input>` draws it, small, on a line of its own, filling its column however narrow (never cut by `fixed`).
+   * - Read through the field's tokens (`--ui-input-*`), so a theme that restyles fields restyles it too.
+   * - Matched on this page, over what was read, not by the place (`TableSearchValue.onPage`):  a dashed frame, and
+   *   its title says so.
+   */
+  .ui.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda)::part(search) {
+    display: block;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    margin: var(--ui-space-xs) 0 0;
+    padding: 0.3em 0.6em;
+    border: var(--ui-input-border-width, var(--ui-border-width)) solid
+      var(--ui-input-border-color, var(--ui-border-color));
+    border-radius: var(--ui-input-radius, var(--ui-radius));
+    outline: none;
+    background: var(--ui-input-background, var(--ui-surface));
+    box-shadow: none;
+    color: var(--ui-input-color, var(--ui-text-color));
+    font-family: var(--ui-font-family);
+    font-size: 0.85714em;
+    font-weight: var(--ui-font-weight-normal);
+    line-height: var(--ui-input-line-height, 1.21428em);
+    text-align: start;
+    text-transform: none;
+    white-space: normal;
+    appearance: none;
+    transition: border-color var(--ui-input-duration, var(--ui-duration-fast)) var(--ui-ease);
+  }
+  .ui.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda)::part(search):hover {
+    border-color: var(--ui-input-border-color-hover, var(--ui-border-color-selected));
+  }
+  .ui.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda)::part(search):focus {
+    border-color: var(--ui-input-border-color-focus, var(--ui-focus-border));
+    color: var(--ui-input-color-focus, var(--ui-text-hovered));
+  }
+  .ui.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda)::part(search)::placeholder {
+    color: var(--ui-input-placeholder-color, color-mix(in oklab, var(--ui-text-light) 55%, transparent));
+    opacity: 1;
+  }
+  .ui.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda)::part(search on-page) {
+    border-style: dashed;
+  }
+
   /* Single line */
   .ui[class*="single line"].table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) {
     white-space: nowrap;

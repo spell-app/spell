@@ -8,7 +8,7 @@
  * - TODO: collections for `words`, `lines`, etc?
  */
 import { textOrder } from "spell/util/string"
-import { schemaOf } from "spell/util/reactive"
+import { Cell, schemaOf } from "spell/util/reactive"
 import { core } from "./core"
 // Import directly, never through the barrel:
 // `spell/parser/core/model` loads this file, and must not load drawing (Solid)
@@ -111,6 +111,30 @@ export type PageSearch = {
 
 /** Where each search a table shows lives:  the thing and its property a box writes the next one into (`core.searchShown()`). */
 export const SEARCH_HOMES = new WeakMap<PageSearch, { owner: object; property: string }>()
+
+/**
+ * A search as a table shows it (`core.searchShown()`):  the page's, and which of its texts were matched on this page,
+ * over the rows read, not by their place (`onPage`), so its boxes can say so (epic `data-explorer` I10).
+ */
+export type ShownSearch = PageSearch & { readonly onPage?: readonly string[] }
+
+/** Which of each search's texts the last read matching it matched here:  `noteSearchedOnPage()`. */
+const SEARCHED_ON_PAGE = new WeakMap<PageSearch, { keys: readonly string[]; shown: ShownSearch }>()
+
+/** Changes when a search's `SEARCHED_ON_PAGE` does:  a table showing it draws its boxes again. */
+const searchedOnPageChanged = new Cell()
+
+/**
+ * SIDE EFFECT:  the read of `search` just made matched `keys` on this page, the rest at its place
+ * (`core.savedThingsMatching()`):  a table showing `search` marks their boxes (`core.searchShown()`).
+ */
+export function noteSearchedOnPage(search: PageSearch, keys: readonly string[]): void {
+  const was = SEARCHED_ON_PAGE.get(search)?.keys ?? []
+  if (was.length === keys.length && was.every((key, at) => key === keys[at])) return
+  const shown: ShownSearch = Object.freeze({ texts: search.texts, onPage: Object.freeze([...keys]) })
+  SEARCHED_ON_PAGE.set(search, { keys, shown })
+  searchedOnPageChanged.changed()
+}
 
 /** `value` as text, to look for or look in:  a text, a number, yes or no, a date;  anything else, nothing. */
 function textOf(value: unknown): string {
@@ -716,12 +740,19 @@ export const collectionOtherMethods = defineCoreModule({
    * `"prop:search": () => core.searchShown(this, "searches")`.
    * - SIDE EFFECT:  remembers where it lives (`SEARCH_HOMES`), so a box typed in writes the next one there
    *   (`listenForTableSearches()`).
+   * - Once a read matching it matched some of its texts on this page, not at its place (`noteSearchedOnPage()`):
+   *   the same texts with those keys as `onPage`, so the table marks their boxes (epic `data-explorer` I10).
    */
-  searchShown(owner: object, property: string): PageSearch | undefined {
+  searchShown(owner: object, property: string): ShownSearch | undefined {
     const search = (owner as Record<string, unknown>)[property]
     if (!isPageSearch(search)) return undefined
     SEARCH_HOMES.set(search, { owner, property })
-    return search
+    // which of its texts were matched on this page (`noteSearchedOnPage()`):  the same texts, their boxes marked
+    searchedOnPageChanged.read()
+    const shown = SEARCHED_ON_PAGE.get(search)?.shown
+    if (!shown?.onPage?.length) return search
+    SEARCH_HOMES.set(shown, { owner, property })
+    return shown
   },
 
   /** The search after `current` once the box under the heading for `key` holds `text`:  the rest as they were. */

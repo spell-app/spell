@@ -1,4 +1,4 @@
-import { state } from "spell/util/reactive"
+import { state, untrackCells } from "spell/util/reactive"
 import type { UndoAction, UndoRecord, UndoStep } from "./persist.types"
 
 /****************
@@ -221,8 +221,16 @@ export class UndoStack {
     if (!this.open) this.afterClose.splice(0).forEach((callback) => callback())
   }
 
-  /** Put `step` on top, folding it into the newest when it can (`fold()`);  the redo stack is emptied. */
+  /**
+   * Put `step` on top, folding it into the newest when it can (`fold()`);  the redo stack is emptied.
+   * - Reads the stacks untracked:  a step recorded while a reader runs (a drawing calling an action) mustn't make it
+   *   depend on the history, or the step it writes would run it again, and again (epic `data-explorer` I9).
+   */
   private push(step: UndoStep): void {
+    untrackCells(() => this.pushing(step))
+  }
+
+  private pushing(step: UndoStep): void {
     const newest = this.undoSteps.at(-1)
     const folds = newest && step.target !== undefined && newest.target === step.target && newest.title === step.title
     if (folds) this.fold(newest, step)
