@@ -196,13 +196,18 @@ export const englishWords: SP.LanguageWords = {
     animation: "animation",
     "create animation": "animation",
     await: "wait-for",
-    "wait for": "wait-for"
+    "wait for": "wait-for",
+    "this device": "each-device"
   },
-  /** A process was once also an animation. */
+  /**
+   * A process was once also an animation.
+   * - A place's copy was once kept on `this device`, now on `each device` (epic `data` Q126).
+   */
   retiredRuleWords: {
     start_process: { animation: "process" },
     stop_process: { animation: "process" },
-    check_process: { animation: "process" }
+    check_process: { animation: "process" },
+    kept_on_device: { "this device": "each device" }
   },
 
   /** The line saying a thing has an ability:  what `DragAndDrop`'s warning for the old words says to write. */

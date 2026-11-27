@@ -246,7 +246,7 @@ function starWars(freshFor: number) {
   return { time, store, copy, place: placeWith(copy), nextVisit: () => placeWith(made()) }
 }
 
-describe("WebPlace with a copy on this device", () => {
+describe("WebPlace keeping a copy on each device", () => {
   test("no copy:  every read asks the server", async () => {
     const server = swapi([{ title: "A New Hope" }])
     const place = new RestPlace({ url: "https://swapi.test/api", collections: { films: { rowsAt: "results" } } })

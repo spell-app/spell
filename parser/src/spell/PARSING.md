@@ -640,7 +640,8 @@ Numbers with units (epic `language` P23):  a DIMENSION is a type whose record ho
   `dimension` and `unit` (`SpellJSX.withMeasure()`).  The reader's system is the kit's `MeasureSystem`.
   - The Spanish twin pairs with the English line by line, so `pulgada` is the inch's id.
 - A DURATION (T140):  the built-in dimension of how long, its units millisecond (`ms`, `msec`), second, a tick (1/60 of a
-  second, HyperCard's), minute, hour and day.  `pause for 300 msec` and a place's `check it every 5 minutes` read one
+  second, HyperCard's), minute, hour and day.  `pause for 300 msec` and a place's `check it every 5 minutes`
+  (and `hold what it read for`, `it is fresh for`:  `PlaceDuration`) read one
   (`SP.durationUnitOf()`):  a measure written out, anything that measures one (`pause for the delay`), or a number then a
   duration's unit (`pause for (10 + 10) sec`);  a pause compiles to the core's name for its unit, `SP.CORE_TIME_UNITS`.
 - A property that measures:  `its "height" is a length in cm` (`outline_specifier_measure`) holds a `number`, and its
@@ -2068,7 +2069,8 @@ one step.
   - It's dropped in the next major by default (`1.0.0` for `0.8.0` and `0.9.0`), unless its own `droppedIn` says
     otherwise (J287).
   - Today's:  `parts` (elemental-spell P27), `animation` and `wait-for` (language P13), all from `0.8.0`;
-    `line-end-comment` (T166), from `0.9.0`.
+    `line-end-comment` (T166) and `each-device` (data Q126:  a place's `keep a copy on this device`, two words of one
+    rule's, its language's `retiredRuleWords`), from `0.9.0`.
 - Until its drop version, each use is a WARNING (Q81):  the line still compiles and runs.
   - Its words:  the language pack's own for the form, then `old-form-deprecated`, the Spell that changed it, the day,
     and the Spell that drops it (`OldForms.messageFor()`).

@@ -12,6 +12,8 @@ import { AccountIncluded } from "./AccountIncluded"
 import { CheckedAt } from "./CheckedAt"
 import { KeptOnDevice } from "./KeptOnDevice"
 import { CheckedEvery } from "./CheckedEvery"
+import { HeldFor } from "./HeldFor"
+import { FreshFor } from "./FreshFor"
 import { CollectionAt } from "./CollectionAt"
 import { OneThingAt } from "./OneThingAt"
 import { CreatePlace } from "./CreatePlace"
@@ -677,6 +679,50 @@ places.addRule(OLD_KEY_GOES_IN_ADDRESS, { syntax: "{type:subject_its} key goes i
 places.addRule(CheckedEvery, { syntax: "check {type:subject_it} every {interval:measure_literal}" })
 places.addRule(CheckedEvery, { syntax: "check {type:subject_it} every {number}" })
 places.addRule(CheckedEvery, { syntax: "check {type:subject_it} every {unit:unit_words}" })
+places.addRule(HeldFor, {
+  syntax: "hold what {type:subject_it} read for {interval:measure_literal} after nothing uses it",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        [
+          'film archive is a web server at "https://swapi.py4e.com/api"\n\t- hold what it read for 5 minutes after nothing uses it',
+          [
+            "export class FilmArchive extends Place {}",
+            "export const filmArchive = core.place(new FilmArchive(), {",
+            '  name: "film_archive",',
+            '  kind: "web server",',
+            '  at: "https://swapi.py4e.com/api",',
+            "  holdFor: 300",
+            "})"
+          ]
+        ]
+      ]
+    }
+  ]
+})
+places.addRule(FreshFor, {
+  syntax: "{type:subject_it} is fresh for {interval:measure_literal}",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        [
+          'film archive is a web server at "https://swapi.py4e.com/api"\n\t- it is fresh for 30 seconds',
+          [
+            "export class FilmArchive extends Place {}",
+            "export const filmArchive = core.place(new FilmArchive(), {",
+            '  name: "film_archive",',
+            '  kind: "web server",',
+            '  at: "https://swapi.py4e.com/api",',
+            "  freshFor: 30",
+            "})"
+          ]
+        ]
+      ]
+    }
+  ]
+})
 places.addRule(Wording.specialize({ ruleName: "day_half", meanings: ["am", "pm"] }), {
   syntax: "((am:am|AM)|(pm:pm|PM))"
 })
@@ -694,13 +740,13 @@ places.addRule(Wording.specialize({ ruleName: "size_unit", meanings: ["kb", "mb"
   syntax: "((kb:KB|kilobytes)|(mb:MB|megabytes)|(gb:GB|gigabytes))"
 })
 places.addRule(KeptOnDevice, {
-  syntax: "keep a copy on this device (, up to {size:number} {unit:size_unit})?",
+  syntax: "keep a copy on each device (, up to {size:number} {unit:size_unit})?",
   tests: [
     {
       compileAs: "block",
       tests: [
         [
-          'film archive is a web server at "https://swapi.py4e.com/api"\n\t- keep a copy on this device',
+          'film archive is a web server at "https://swapi.py4e.com/api"\n\t- keep a copy on each device',
           [
             "export class FilmArchive extends Place {}",
             "export const filmArchive = core.place(new FilmArchive(), {",
@@ -712,7 +758,7 @@ places.addRule(KeptOnDevice, {
           ]
         ],
         [
-          'film archive is a web server at "https://swapi.py4e.com/api"\n\t- keep a copy on this device, up to 20 MB',
+          'film archive is a web server at "https://swapi.py4e.com/api"\n\t- keep a copy on each device, up to 20 MB',
           [
             "export class FilmArchive extends Place {}",
             "export const filmArchive = core.place(new FilmArchive(), {",
@@ -727,6 +773,8 @@ places.addRule(KeptOnDevice, {
     }
   ]
 })
+// its old words, `this device`:  the same, with a warning (an old form, `each-device`;  epic `data` Q126)
+places.addRule(KeptOnDevice, { syntax: "keep a copy on this device (, up to {size:number} {unit:size_unit})?" })
 places.addRule(VersionsIn, { syntax: "{type:subject_its} version is its? {field:text}" })
 places.addRule(IdColumn, { syntax: "{type:subject_its} id is its? {column:text}" })
 places.addRule(RowsIn, {

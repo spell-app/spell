@@ -40,7 +40,7 @@ export const FEED_SPACE_FIELD = "space"
  *
  * ```spell
  * my feed is a data folder at "@rs/__feed":
- * 	- keep a copy on this device
+ * 	- keep a copy on each device
  * ```
  *
  * - `@rs/__feed` is whoever's asking's own (`SpaceFolders`, the kit's `PERSON_FEED_ADDRESS`):  one program, each

@@ -13,6 +13,7 @@
  * - The forms:
  *   - retired words, `it has parts "front"` => `it has slots "front"`:  each language's `retiredWords`, the form each
  *     belongs to its `oldForms`;  found by `SpellType.noteRetiredLiterals()`, reported by `BlockLine`
+ *     - two words of one rule's, `retiredRuleWords`:  a place's `keep a copy on this device` => `... on each device`
  *   - a note after a line's code, `x is 3  // the count` => `-- the count` on the line under it:
  *     `SP.LineEndComments` (epic `language` T166)
  * - Reported while parsing (`report()`), each problem's `data.oldForm` naming its form:
@@ -33,7 +34,7 @@ import { SP } from "spell/parser/spell"
 import { SPELL_VERSION } from "./spell.types"
 
 /** Which old form a problem is about:  `OLD_FORMS`' ids. */
-export type OldFormId = "parts" | "animation" | "wait-for" | "line-end-comment"
+export type OldFormId = "parts" | "animation" | "wait-for" | "line-end-comment" | "each-device"
 
 /** One of Spell's old forms:  a deprecation. */
 export type OldForm = {
@@ -82,6 +83,13 @@ export const OLD_FORMS: readonly OldForm[] = [
     about: "a note goes on the line under its code, as `--`, not after it as `//`",
     date: "2026-11-19",
     changedIn: "language T166",
+    deprecatedIn: "0.9.0"
+  },
+  {
+    id: "each-device",
+    about: "a place keeps its copy on `each device`, not `this device`",
+    date: "2026-11-27",
+    changedIn: "data Q126",
     deprecatedIn: "0.9.0"
   }
 ]

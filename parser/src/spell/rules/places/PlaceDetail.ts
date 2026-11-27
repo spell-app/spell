@@ -36,6 +36,10 @@ export type PlaceDetailValue = {
   /** Where its key goes on a request:  see `KeyGoesInHeader`, `KeyGoesInAddress`. */
   keyGoes?: { header: string } | { inAddress: string }
   checkedEvery?: number
+  /** How long it holds what it read once nothing uses it, in seconds:  see `HeldFor` (epic `data` P59). */
+  holdFor?: number
+  /** How long what it read is used as it is, in seconds:  see `FreshFor` (epic `data` P59). */
+  freshFor?: number
   checkedAt?: { hour: number; minute: number; utc?: boolean }
   versionsIn?: string
   idColumn?: string

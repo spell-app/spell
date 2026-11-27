@@ -9089,8 +9089,18 @@
           "ruleNames": [],
           "internal": true,
           "file": "src/spell/rules/places/PlaceDetail.ts",
-          "line": 158,
+          "line": 162,
           "purpose": "A line under a place, saying something about it: the base of each one (epic `data` P11).",
+          "syntaxes": [],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "PlaceDuration",
+          "ruleNames": [],
+          "internal": true,
+          "file": "src/spell/rules/places/PlaceDuration.ts",
+          "line": 15,
+          "purpose": "The base of every place line that says HOW LONG, in seconds: `check it every 5 minutes` (`CheckedEvery`), `hold what it read for 5 minutes after nothing uses it` (`HeldFor`), `it is fresh for 30 seconds` (`FreshFor`).",
           "syntaxes": [],
           "aliases": ["statement"]
         },
@@ -9804,16 +9814,68 @@
           "aliases": ["statement"]
         },
         {
+          "className": "HeldFor",
+          "ruleNames": ["held_for"],
+          "internal": false,
+          "file": "src/spell/rules/places/HeldFor.ts",
+          "line": 15,
+          "purpose": "How long a place holds what it read in memory, once nothing reads or draws it (epic `data` P59, Q120).",
+          "syntaxes": [
+            {
+              "syntax": "hold what {type:subject_it} read for {interval:measure_literal} after nothing uses it",
+              "example": "film archive is a web server at \"https://swapi.py4e.com/api\"\n\t- hold what it read for 5 minutes after nothing uses it",
+              "outputs": {
+                "js": {
+                  "code": "export class FilmArchive extends Place {}\nexport const filmArchive = core.place(new FilmArchive(), {\n  name: \"film_archive\",\n  kind: \"web server\",\n  at: \"https://swapi.py4e.com/api\",\n  holdFor: 300\n})"
+                },
+                "ts": {
+                  "code": "export class FilmArchive extends Place {}\nexport const filmArchive = core.place(new FilmArchive(), {\n  name: \"film_archive\",\n  kind: \"web server\",\n  at: \"https://swapi.py4e.com/api\",\n  holdFor: 300\n})"
+                },
+                "py": {
+                  "code": "class FilmArchive(Place):\n    pass\n\nfilm_archive = core.place(\n    FilmArchive(),\n    {\n        \"name\": \"film_archive\",\n        \"kind\": \"web server\",\n        \"at\": \"https://swapi.py4e.com/api\",\n        \"hold_for\": 300,\n    },\n)"
+                }
+              }
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "FreshFor",
+          "ruleNames": ["fresh_for"],
+          "internal": false,
+          "file": "src/spell/rules/places/FreshFor.ts",
+          "line": 15,
+          "purpose": "For how long what a place read is used as it is, with no request, when something reads it again (epic `data` P59, Q125).",
+          "syntaxes": [
+            {
+              "syntax": "{type:subject_it} is fresh for {interval:measure_literal}",
+              "example": "film archive is a web server at \"https://swapi.py4e.com/api\"\n\t- it is fresh for 30 seconds",
+              "outputs": {
+                "js": {
+                  "code": "export class FilmArchive extends Place {}\nexport const filmArchive = core.place(new FilmArchive(), {\n  name: \"film_archive\",\n  kind: \"web server\",\n  at: \"https://swapi.py4e.com/api\",\n  freshFor: 30\n})"
+                },
+                "ts": {
+                  "code": "export class FilmArchive extends Place {}\nexport const filmArchive = core.place(new FilmArchive(), {\n  name: \"film_archive\",\n  kind: \"web server\",\n  at: \"https://swapi.py4e.com/api\",\n  freshFor: 30\n})"
+                },
+                "py": {
+                  "code": "class FilmArchive(Place):\n    pass\n\nfilm_archive = core.place(\n    FilmArchive(),\n    {\n        \"name\": \"film_archive\",\n        \"kind\": \"web server\",\n        \"at\": \"https://swapi.py4e.com/api\",\n        \"fresh_for\": 30,\n    },\n)"
+                }
+              }
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
           "className": "KeptOnDevice",
           "ruleNames": ["kept_on_device"],
           "internal": false,
           "file": "src/spell/rules/places/KeptOnDevice.ts",
-          "line": 18,
-          "purpose": "Keep a copy of what a place reads on this device (epic `data` P36).",
+          "line": 23,
+          "purpose": "Keep a copy of what a place reads on each device that reads it (epic `data` P36).",
           "syntaxes": [
             {
-              "syntax": "keep a copy on this device (, up to {size:number} {unit:size_unit})?",
-              "example": "film archive is a web server at \"https://swapi.py4e.com/api\"\n\t- keep a copy on this device",
+              "syntax": "keep a copy on each device (, up to {size:number} {unit:size_unit})?",
+              "example": "film archive is a web server at \"https://swapi.py4e.com/api\"\n\t- keep a copy on each device",
               "outputs": {
                 "js": {
                   "code": "export class FilmArchive extends Place {}\nexport const filmArchive = core.place(new FilmArchive(), {\n  name: \"film_archive\",\n  kind: \"web server\",\n  at: \"https://swapi.py4e.com/api\",\n  keptOnDevice: true\n})"
@@ -9825,6 +9887,9 @@
                   "code": "class FilmArchive(Place):\n    pass\n\nfilm_archive = core.place(\n    FilmArchive(),\n    {\n        \"name\": \"film_archive\",\n        \"kind\": \"web server\",\n        \"at\": \"https://swapi.py4e.com/api\",\n        \"kept_on_device\": True,\n    },\n)"
                 }
               }
+            },
+            {
+              "syntax": "keep a copy on this device (, up to {size:number} {unit:size_unit})?"
             }
           ],
           "aliases": ["statement"]
@@ -10797,7 +10862,7 @@
           "ruleNames": ["checked_every"],
           "internal": false,
           "file": "src/spell/rules/places/CheckedEvery.ts",
-          "line": 18,
+          "line": 17,
           "purpose": "How often to ask a place that can't announce what changed.",
           "syntaxes": [
             {

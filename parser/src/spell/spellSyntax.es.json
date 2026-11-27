@@ -9042,8 +9042,18 @@
           "ruleNames": [],
           "internal": true,
           "file": "src/spell/rules/places/PlaceDetail.ts",
-          "line": 158,
+          "line": 162,
           "purpose": "A line under a place, saying something about it: the base of each one (epic `data` P11).",
+          "syntaxes": [],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "PlaceDuration",
+          "ruleNames": [],
+          "internal": true,
+          "file": "src/spell/rules/places/PlaceDuration.ts",
+          "line": 15,
+          "purpose": "The base of every place line that says HOW LONG, in seconds: `check it every 5 minutes` (`CheckedEvery`), `hold what it read for 5 minutes after nothing uses it` (`HeldFor`), `it is fresh for 30 seconds` (`FreshFor`).",
           "syntaxes": [],
           "aliases": ["statement"]
         },
@@ -9757,16 +9767,68 @@
           "aliases": ["statement"]
         },
         {
+          "className": "HeldFor",
+          "ruleNames": ["held_for"],
+          "internal": false,
+          "file": "src/spell/rules/places/HeldFor.ts",
+          "line": 15,
+          "purpose": "How long a place holds what it read in memory, once nothing reads or draws it (epic `data` P59, Q120).",
+          "syntaxes": [
+            {
+              "syntax": "{type:subject_implied} conserva lo que leyó durante {interval:measure_literal} después de que nada lo use",
+              "example": "guerra de las galaxias es un servidor web en \"https://swapi.py4e.com/api\"\n\t- conserva lo que leyó durante 5 minutos después de que nada lo use",
+              "outputs": {
+                "js": {
+                  "code": "export class GuerraDeLasGalaxias extends Place {}\nexport const guerraDeLasGalaxias = core.place(new GuerraDeLasGalaxias(), {\n  name: \"guerra_de_las_galaxias\",\n  kind: \"web server\",\n  at: \"https://swapi.py4e.com/api\",\n  holdFor: 300,\n  unclearNumbers: \",\"\n})"
+                },
+                "ts": {
+                  "code": "export class GuerraDeLasGalaxias extends Place {}\nexport const guerraDeLasGalaxias = core.place(new GuerraDeLasGalaxias(), {\n  name: \"guerra_de_las_galaxias\",\n  kind: \"web server\",\n  at: \"https://swapi.py4e.com/api\",\n  holdFor: 300,\n  unclearNumbers: \",\"\n})"
+                },
+                "py": {
+                  "code": "class GuerraDeLasGalaxias(Place):\n    pass\n\nguerra_de_las_galaxias = core.place(\n    GuerraDeLasGalaxias(),\n    {\n        \"name\": \"guerra_de_las_galaxias\",\n        \"kind\": \"web server\",\n        \"at\": \"https://swapi.py4e.com/api\",\n        \"hold_for\": 300,\n        \"unclear_numbers\": \",\",\n    },\n)"
+                }
+              }
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "FreshFor",
+          "ruleNames": ["fresh_for"],
+          "internal": false,
+          "file": "src/spell/rules/places/FreshFor.ts",
+          "line": 15,
+          "purpose": "For how long what a place read is used as it is, with no request, when something reads it again (epic `data` P59, Q125).",
+          "syntaxes": [
+            {
+              "syntax": "{type:subject_implied} está al día durante {interval:measure_literal}",
+              "example": "guerra de las galaxias es un servidor web en \"https://swapi.py4e.com/api\"\n\t- está al día durante 30 segundos",
+              "outputs": {
+                "js": {
+                  "code": "export class GuerraDeLasGalaxias extends Place {}\nexport const guerraDeLasGalaxias = core.place(new GuerraDeLasGalaxias(), {\n  name: \"guerra_de_las_galaxias\",\n  kind: \"web server\",\n  at: \"https://swapi.py4e.com/api\",\n  freshFor: 30,\n  unclearNumbers: \",\"\n})"
+                },
+                "ts": {
+                  "code": "export class GuerraDeLasGalaxias extends Place {}\nexport const guerraDeLasGalaxias = core.place(new GuerraDeLasGalaxias(), {\n  name: \"guerra_de_las_galaxias\",\n  kind: \"web server\",\n  at: \"https://swapi.py4e.com/api\",\n  freshFor: 30,\n  unclearNumbers: \",\"\n})"
+                },
+                "py": {
+                  "code": "class GuerraDeLasGalaxias(Place):\n    pass\n\nguerra_de_las_galaxias = core.place(\n    GuerraDeLasGalaxias(),\n    {\n        \"name\": \"guerra_de_las_galaxias\",\n        \"kind\": \"web server\",\n        \"at\": \"https://swapi.py4e.com/api\",\n        \"fresh_for\": 30,\n        \"unclear_numbers\": \",\",\n    },\n)"
+                }
+              }
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
           "className": "KeptOnDevice",
           "ruleNames": ["kept_on_device"],
           "internal": false,
           "file": "src/spell/rules/places/KeptOnDevice.ts",
-          "line": 18,
-          "purpose": "Keep a copy of what a place reads on this device (epic `data` P36).",
+          "line": 23,
+          "purpose": "Keep a copy of what a place reads on each device that reads it (epic `data` P36).",
           "syntaxes": [
             {
-              "syntax": "guarda una copia en este dispositivo (, hasta {size:number} {unit:size_unit})?",
-              "example": "guerra de las galaxias es un servidor web en \"https://swapi.py4e.com/api\"\n\t- guarda una copia en este dispositivo, hasta 20 MB",
+              "syntax": "guarda una copia en cada dispositivo (, hasta {size:number} {unit:size_unit})?",
+              "example": "guerra de las galaxias es un servidor web en \"https://swapi.py4e.com/api\"\n\t- guarda una copia en cada dispositivo, hasta 20 MB",
               "outputs": {
                 "js": {
                   "code": "export class GuerraDeLasGalaxias extends Place {}\nexport const guerraDeLasGalaxias = core.place(new GuerraDeLasGalaxias(), {\n  name: \"guerra_de_las_galaxias\",\n  kind: \"web server\",\n  at: \"https://swapi.py4e.com/api\",\n  keptOnDevice: 20000000,\n  unclearNumbers: \",\"\n})"
@@ -9778,6 +9840,9 @@
                   "code": "class GuerraDeLasGalaxias(Place):\n    pass\n\nguerra_de_las_galaxias = core.place(\n    GuerraDeLasGalaxias(),\n    {\n        \"name\": \"guerra_de_las_galaxias\",\n        \"kind\": \"web server\",\n        \"at\": \"https://swapi.py4e.com/api\",\n        \"kept_on_device\": 20000000,\n        \"unclear_numbers\": \",\",\n    },\n)"
                 }
               }
+            },
+            {
+              "syntax": "guarda una copia en este dispositivo (, hasta {size:number} {unit:size_unit})?"
             }
           ],
           "aliases": ["statement"]
@@ -10750,7 +10815,7 @@
           "ruleNames": ["checked_every"],
           "internal": false,
           "file": "src/spell/rules/places/CheckedEvery.ts",
-          "line": 18,
+          "line": 17,
           "purpose": "How often to ask a place that can't announce what changed.",
           "syntaxes": [
             {

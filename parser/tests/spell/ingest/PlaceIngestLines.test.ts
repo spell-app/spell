@@ -126,14 +126,14 @@ describe("what a server does when it's asked (T162)", () => {
   test("a server that only reads:  the report suggests keeping a copy, unless a person's line says so already (T126)", async () => {
     const { ingest, texts } = ingestOn(kitchenServer().fetch)
     const { description } = await ingest.add({ address: API, into: "/K.spell", name: "kitchen" })
-    expect(description.notes.join("\n")).toMatch(/add `keep a copy on this device`/)
+    expect(description.notes.join("\n")).toMatch(/add `keep a copy on each device`/)
     texts.set(
       "/K.spell",
-      texts.get("/K.spell")!.replace("it is read only", "it is read only\n\tkeep a copy on this device")
+      texts.get("/K.spell")!.replace("it is read only", "it is read only\n\tkeep a copy on each device")
     )
     const again = await ingest.update("/K.spell")
     expect(again.description.notes.join("\n")).not.toMatch(/keep a copy/)
-    expect(texts.get("/K.spell")).toContain("keep a copy on this device")
+    expect(texts.get("/K.spell")).toContain("keep a copy on each device")
   })
 })
 

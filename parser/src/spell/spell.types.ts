@@ -284,6 +284,13 @@ export type ProjectManifestJSON5 = {
   /** Where its lists start counting, from its project file:  `1` (the default) or `0` -- see `P.WriterOptions`. */
   listsStartAt?: 0 | 1
   /**
+   * How long each of its places holds what it read once nothing uses it, in seconds, from its project file:
+   * `"holdReadsFor": 600` (epic `data` P59, Q120).
+   * - A place's own line wins:  `hold what it read for 5 minutes after nothing uses it`.
+   * - Compiled into each place's details as `holdFor` (`SpellProject.holdReadsForIn()`);  none:  the core's 5 minutes.
+   */
+  holdReadsFor?: number
+  /**
    * Where the server puts what compiling builds, e.g. `Solitaire.spell.py`, inside the checkout's `build/`.
    * - e.g. `spaces/@spell/examples/solitaire`, for a project in spell-app's built-ins (epic `people-and-orgs` J33)
    * - Not there:  beside its source.

@@ -199,3 +199,21 @@ describe("saving what a compile wrote", () => {
     }
   })
 })
+
+describe("SpellProject.holdReadsForIn():  a project's `holdReadsFor` (epic `data` P59, Q120)", () => {
+  const PLACE = 'film archive is a web server at "https://swapi.py4e.com/api"\n'
+
+  test("each place holds what it read as long as the project file says;  a place's own line wins", () => {
+    const own = `${PLACE}\t- hold what it read for 1 hour after nothing uses it\n`
+    const [byProject] = parseSpellProject([{ path: "/a.spell", contents: PLACE }], { holdReadsFor: 600 }).files
+    const [byLine] = parseSpellProject([{ path: "/a.spell", contents: own }], { holdReadsFor: 600 }).files
+    expect(byProject!.compiled).toContain("holdFor: 600")
+    expect(byLine!.compiled).toContain("holdFor: 3600")
+    expect(byLine!.compiled).not.toContain("holdFor: 600")
+  })
+
+  test("a project file that doesn't say:  no `holdFor`, the core's own 5 minutes", () => {
+    const [file] = parseSpellProject([{ path: "/a.spell", contents: PLACE }]).files
+    expect(file!.compiled).not.toContain("holdFor")
+  })
+})

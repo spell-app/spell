@@ -28,7 +28,8 @@ export function parseSpellProject(
     parentScope = SP.Language.rootScopeFor(languagesOf(files)),
     projectPath = "/test-project",
     natives = [],
-    targets = []
+    targets = [],
+    holdReadsFor
   }: {
     parentScope?: P.Scope
     /** The project's address, for a line that reads it:  `@spell/examples/recipe-box`.  Default:  none. */
@@ -40,6 +41,8 @@ export function parseSpellProject(
     natives?: SP.NativeSource[]
     /** What its project file says it compiles to besides javascript, e.g. `["py"]`, for a line that warns.  Default:  none. */
     targets?: string[]
+    /** What its project file says its places hold what they read for, in seconds (`holdReadsFor`).  Default:  none. */
+    holdReadsFor?: number
   } = {}
 ): ParsedSpellProject {
   const projectScope = new P.ProjectScope({
@@ -49,6 +52,7 @@ export function parseSpellProject(
     parentScope
   })
   SP.SpellWarnings.compilesTo(projectScope, targets)
+  SP.SpellProject.setHoldReadsFor(projectScope, holdReadsFor)
   if (natives.length) SP.NativeCode.listIn(projectScope, SP.NativeCode.of(natives, projectPath.replace(/^\//, "")))
   const parsers = files.map(({ path, contents }) => parserFor(projectScope, path, contents))
 

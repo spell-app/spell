@@ -513,6 +513,7 @@ export class CreatePlace extends TypeDeclaration<
       ...(picked && { picked }),
       ...((address || folderAt) && { at: folderAt ?? textIn(address) }),
       ...checkedByDefault(placeKind),
+      ...holdByDefault(match.scope),
       ...details,
       ...(servedAt && { servedAt }),
       ...unclearNumbersOf(match.scope)
@@ -571,6 +572,15 @@ function projectAddressOf(scope: P.Scope): string | undefined {
       return each.path && SP.SpellLocation.isAddress(each.path) ? each.path : undefined
   }
   return undefined
+}
+
+/**
+ * How long a place holds what it read once nothing uses it, when its project file says (`holdReadsFor`, epic `data` P59).
+ * - What its line says wins (`HeldFor`).
+ */
+function holdByDefault(scope: P.Scope): { holdFor?: number } {
+  const holdFor = SP.SpellProject.holdReadsForIn(scope)
+  return holdFor === undefined ? {} : { holdFor }
 }
 
 /**
