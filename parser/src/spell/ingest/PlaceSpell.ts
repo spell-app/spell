@@ -9,7 +9,14 @@ import type { KeyGoes } from "spell/places/keyGoes"
 import { BUILT_IN_DIMENSIONS } from "spell/util/measures/dimensions.generated"
 import { PROPORTION } from "spell/util/measures/Dimension"
 
-import type { CollectionDescription, FieldDescription, PagesWith, PlaceDescription, ServerTakes } from "./ingest.types"
+import type {
+  CollectionDescription,
+  FieldDescription,
+  OperationDescription,
+  PagesWith,
+  PlaceDescription,
+  ServerTakes
+} from "./ingest.types"
 import { isSpellsOwnType, oneNamedBy, wordsFor, yesOrNoWords } from "./PlaceShape"
 import { PlaceWords } from "./PlaceWords"
 
@@ -60,6 +67,11 @@ export type SpellLine = {
    * (epic `language` T166, never `// ...` after the line any more).
    */
   note?: string
+  /**
+   * The lines inside it, one deeper, after its note:  a server's action's inputs, `its "queue" is text`
+   * (epic `data` I114).
+   */
+  under?: string[]
 }
 
 /** A type's lines. */
@@ -303,9 +315,10 @@ function allSpellPartsFor(
   }
   // an action route under a thing, from its description:  `to sync a data source is at "/api/core/data-sources/{id}/sync/"`
   for (const [collection, description] of shown) {
-    for (const [verb, { at }] of actionsOf(description)) {
-      const text = `to ${verb} ${articled(description.type)} is at "${at}"`
-      placeLines.push({ key: `action:${collection}:${verb}`, text })
+    for (const [verb, operation] of actionsOf(description)) {
+      const text = `to ${verb} ${articled(description.type)} is at "${operation.at}"`
+      const under = inputLinesOf(operation, description)
+      placeLines.push({ key: `action:${collection}:${verb}`, text, ...(under.length && { under }) })
     }
   }
   // a server's own time fields are Spell's two times, so a thing read from one isn't stamped twice (epic `data` T57)
@@ -854,6 +867,15 @@ function typeLines(
     const what = schemaWordsFor(about, typeWordsFor(about, collections, description.type, own, place))
     const line = fieldLineFor(field, about, what)
     lines.push({ key: `field:${collection}:${field}`, text: line, note: noteFor(about, collections) })
+    // the thing its id loads, beside it:  `its "owner" is the user whose id is its owner id` (epic `data` P54)
+    const loaded = about.loads && collections[about.loads.collection]
+    if (about.loads && loaded) {
+      const isList = about.type === "list of text"
+      const text = isList
+        ? `its "${about.loads.words}" are the ${collectionWords(loaded)} whose ids are its ${about.words}`
+        : `its "${about.loads.words}" is the ${loaded.type} whose id is its ${about.words}`
+      lines.push({ key: `loads:${collection}:${field}`, text })
+    }
   }
   // each list it keeps under this one, read from there:  `its "comments" is a list of comments`;
   // or one thing:  `its "snapshot" is a snapshot`
@@ -880,11 +902,38 @@ const ACTION_VERB = /^\p{Ll}[\p{L}\d]*$/u
  * The action routes `description`'s line can say, by verb, each with its address (epic `data` P49):
  * one word each, and none named like Spell's own operations (`read`, `all`, a write).
  */
-function actionsOf({ operations = {} }: CollectionDescription): Array<[string, { at: string }]> {
+function actionsOf({ operations = {} }: CollectionDescription): Array<[string, OperationDescription]> {
   return Object.entries(operations).filter(
     ([verb, { state }]) =>
       ACTION_VERB.test(verb) && !["read", "all", ...WRITES].includes(verb) && state?.is !== "disabled"
   )
+}
+
+/**
+ * The lines under a server's action listing what it takes besides its thing (epic `data` I114, Owen's pick for I113):
+ * `its "queue" is text`, for `/api/jobs/{id}/move/{queue}`, or a field its body takes.
+ * - Not what the thing gives:  its id, its fields, or a brace with more of the address after it (`{job_id}` of
+ *   `/jobs/{job_id}/steps/{step_id}/retry`), which the place fills from where it read the thing.
+ * - A body's fields only when the description writes its body out for this action alone:  a body named in its
+ *   schemas (`bodyAt`, NetBox's `BackgroundTaskRequest`) is the thing's own row, which the action sends anyway.
+ * - Not a field holding something inside it:  no plain kind says what it is.
+ */
+function inputLinesOf(
+  { at, params = {}, bodyAt }: OperationDescription,
+  { fields, idField }: CollectionDescription
+): string[] {
+  const isBrace = (name: string) => at.includes(`{${name}}`)
+  const braces = [...at.matchAll(/\{([^{}/]+)\}/g)]
+  const isFilledByThing = (name: string) =>
+    name === "id" ||
+    name === idField ||
+    name in fields ||
+    braces.some((brace) => brace[1] === name && at.slice(brace.index! + brace[0].length).replace(/\/$/, "") !== "")
+  return Object.entries(params).flatMap(([name, kind]) => {
+    const said = SPELL_TYPES[kind]
+    if (isFilledByThing(name) || (bodyAt && !isBrace(name)) || kind === "inside" || !said) return []
+    return [`its "${wordsFor(name)}" is ${said}`]
+  })
 }
 
 /**
@@ -1033,8 +1082,9 @@ function noteFor(
 }
 
 /** `line` as a file's lines under its header, at `indent`:  the line, then its note, one deeper, `-- an address`. */
-function fileLinesOf({ text, note }: SpellLine, indent = "\t"): string[] {
-  return note ? [`${indent}${text}`, `${indent}\t-- ${note}`] : [`${indent}${text}`]
+function fileLinesOf({ text, note, under = [] }: SpellLine, indent = "\t"): string[] {
+  const inside = [...(note ? [`-- ${note}`] : []), ...under].map((line) => `${indent}\t${line}`)
+  return [`${indent}${text}`, ...inside]
 }
 
 /** The one value of `read` every collection has:  `undefined` when they differ, or any has none. */

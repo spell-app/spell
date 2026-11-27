@@ -18,7 +18,7 @@ star wars is a web server at "https://swapi.py4e.com/api"
 	it writes names like "hair_color"
 	it searches names and titles with "search"
 	check it once a day at 5am
-	keep a copy on this device
+	keep a copy on each device
 	characters live at "/people/"
 	planets live at "/planets/"
 	films live at "/films/"

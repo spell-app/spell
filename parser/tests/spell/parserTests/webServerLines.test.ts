@@ -785,7 +785,7 @@ describe("the checks that moved to compile (epic `data` P42)", () => {
       ].join("\n")
     )
     expect(errors).toEqual([])
-    expect(code).toContain('core.callPlace("archive", "refresh")')
+    expect(code).toMatch(/core\.callPlace\(\s*"archive",\s*"refresh",\s*undefined,\s*props\s*\)/)
     const es = parseSpellProject([
       {
         path: "/Lines.es.spell",

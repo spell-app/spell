@@ -13194,6 +13194,13 @@
       }
     },
     {
+      "name": ":state(badge-at-start)",
+      "description": {
+        "kind": "markdown",
+        "value": "Custom state of:\n\n- `<ui-panel>`:  With `badge-place=\"start\"`:  the badge right after the title.\n- `<ui-property-editor>`:  With `badge-place=\"start\"`:  the badge right after the title.\n- `<ui-property-group>`:  With `badge-place=\"start\"`:  the badge right after the title.\n- `<ui-section>`:  With `badge-place=\"start\"`:  the badge right after the title."
+      }
+    },
+    {
       "name": ":state(bar-only)",
       "description": {
         "kind": "markdown",

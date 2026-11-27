@@ -910,7 +910,27 @@ export class SpellProject extends JSON5File<SP.ProjectManifestJSON5> {
     })
     // a line may warn about what a target can't do (`SP.SpellWarnings.noteFilesNotInPython()`)
     SP.SpellWarnings.compilesTo(scope, this.contents?.targets ?? [])
+    // each place holds what it read this long, unless its own line says (`holdReadsForIn()`)
+    SpellProject.setHoldReadsFor(scope, this.contents?.holdReadsFor)
     return scope
+  }
+
+  /** Say how long the places of project `scope` hold what they read, from its project file:  see `holdReadsForIn()`. */
+  static setHoldReadsFor(scope: P.ProjectScope, seconds: number | undefined): void {
+    if (seconds === undefined) HOLD_READS_FOR.delete(scope)
+    else HOLD_READS_FOR.set(scope, seconds)
+  }
+
+  /**
+   * How long the places of the project `scope` is in hold what they read once nothing uses it, in seconds:
+   * its project file's `holdReadsFor` (epic `data` P59, Q120).
+   * - `undefined` when it doesn't say, or outside a project:  the core's own default.
+   */
+  static holdReadsForIn(scope: P.Scope): number | undefined {
+    for (let at: P.Scope | undefined = scope; at; at = at.parentScope) {
+      if (at instanceof P.ProjectScope && HOLD_READS_FOR.has(at)) return HOLD_READS_FOR.get(at)
+    }
+    return undefined
   }
 
   /**
@@ -2189,6 +2209,9 @@ function containsJSX(node: unknown): boolean {
 }
 
 /** The built-in types that start by themselves, whichever language's words made them. */
+/** Each project scope's `holdReadsFor`, from its project file:  see `SpellProject.holdReadsForIn()`. */
+const HOLD_READS_FOR = new WeakMap<P.ProjectScope, number>()
+
 const STARTING_TYPES = new Set(["App", "Page"])
 
 /** What a program with one starts, before any of its pages:  its site, which shows the page its address names. */

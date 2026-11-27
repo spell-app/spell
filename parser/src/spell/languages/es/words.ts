@@ -200,12 +200,14 @@ export const spanishWords: SP.LanguageWords = {
     "crear animación": "animation",
     "crear animacion": "animation",
     esperar: "wait-for",
-    "esperar a": "wait-for"
+    "esperar a": "wait-for",
+    "este dispositivo": "each-device"
   },
   retiredRuleWords: {
     start_process: { animación: "proceso", animacion: "proceso" },
     stop_process: { animación: "proceso", animacion: "proceso" },
-    check_process: { animación: "proceso", animacion: "proceso" }
+    check_process: { animación: "proceso", animacion: "proceso" },
+    kept_on_device: { "este dispositivo": "cada dispositivo" }
   },
 
   /** La línea que dice que una cosa tiene una capacidad:  lo que el aviso de `DragAndDrop` dice que se escriba. */
@@ -350,6 +352,10 @@ export const spanishWords: SP.LanguageWords = {
    */
   builtInMembers: {
     name: ["nombre"],
+    // lo de Encanto, aunque el tipo declare un campo `tipo` o `id` propio (épica `data` P54)
+    type: ["tipo"],
+    "spell type": ["tipo de encanto"],
+    "spell id": ["id de encanto"],
     length: ["largo", "longitud"],
     size: ["tamaño", "tamano"],
     characters: ["caracteres"],

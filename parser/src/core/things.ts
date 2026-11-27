@@ -244,10 +244,10 @@ export class ThingRegistry {
   }
 
   /**
-   * Things still alive, grouped by `type`, e.g. `Card`:
+   * Things still alive, grouped by `spellType`, e.g. `Card`:
    * types in order of their first thing, each type's things in the order they were made.
    * - Reads `version`, so a reader calling it re-runs as things come and go.
-   * - Groups by each thing's `type` NOW, which an instance may override.
+   * - Groups by each thing's `spellType` NOW, which an instance may override:  never a `type` its data has.
    */
   byType(): ThingsOfType[] {
     void this.version
@@ -255,7 +255,7 @@ export class ThingRegistry {
     for (const ref of this.entries.values()) {
       const thing = ref.deref()
       if (!thing) continue
-      const { type } = thing
+      const type = thing.spellType
       let things = byType.get(type)
       if (!things) byType.set(type, (things = []))
       things.push(thing)
@@ -377,7 +377,7 @@ export class ThingRegistry {
       const own = this.read(thing, "name")
       if ("value" in own && typeof own.value === "string") name = own.value
     }
-    return name ? `${thing.type} ${name}` : thing.type
+    return name ? `${thing.spellType} ${name}` : thing.spellType
   }
 
   /**
@@ -416,7 +416,7 @@ export class ThingRegistry {
    * - Starts with its `type`, which an instance may override.
    */
   typeChainOf(thing: ThingLike): string[] {
-    const chain = [thing.type]
+    const chain = [thing.spellType]
     for (let proto = Object.getPrototypeOf(thing) as object | null; proto; proto = Object.getPrototypeOf(proto)) {
       const { name } = proto.constructor
       if (name && !chain.includes(name)) chain.push(name)

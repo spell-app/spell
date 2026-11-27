@@ -92,8 +92,12 @@ export class NewThing extends SpellStatement<
     for (const item of match.groups.props?.items ?? []) {
       const key = `${(item.groups.property as P.Match | undefined)?.value ?? ""}`
       const variable = key ? NewThing.templateProperty(scopeType, key) : undefined
+      // a field of its own by a member's name, under a name of its own:  `a new cable with id = 25` sets `idField`
+      // (epic `data` P54);  Spell's own, `spell id`, sets `id`
+      const own = key ? scopeType.getMember(key) : undefined
       const name = key
-        ? (SP.builtInStoredMember(scopeType, key)?.name ??
+        ? ((own instanceof P.ScopeVariable ? own.output : undefined) ??
+          SP.builtInStoredMember(scopeType, key)?.name ??
           variable?.output ??
           NewThing.storedNameAhead(match, scopeType, key))
         : undefined

@@ -15,7 +15,7 @@ poke api is a web server at "https://pokeapi.co/api/v2"
 	it gives up to 2000 at a time
 	its lists give only each one's "name"
 	check it once a day
-	keep a copy on this device
+	keep a copy on each device
 	it writes names like "base_experience"
 	pokemon live at "/pokemon"
 	pokemon species live at "/pokemon-species"
@@ -27,7 +27,7 @@ poke api is a web server at "https://pokeapi.co/api/v2"
 
 a "pokemon" is a thing
 	it lives in poke api
-	its "number" is a number, stored as "id"
+	its "id" is a number
 	its "name" is text
 	its "base experience" is a number
 	its "height" is a number
@@ -52,7 +52,7 @@ a "pokemon" is a thing
 
 a "pokemon species" is a thing
 	it lives in poke api
-	its "number" is a number, stored as "id"
+	its "id" is a number
 	its "name" is text
 	its "order" is a number
 	its "gender rate" is a number
@@ -82,7 +82,7 @@ a "pokemon species" is a thing
 
 a "type" is a thing
 	it lives in poke api
-	its "number" is a number, stored as "id"
+	its "id" is a number
 	its "name" is text
 	its "damage relations" is a damage relation
 	its "past damage relations" is a list of text
@@ -95,7 +95,7 @@ a "type" is a thing
 
 an "ability" is a thing
 	it lives in poke api
-	its "number" is a number, stored as "id"
+	its "id" is a number
 	its "name" is text
 	its "main series" is yes or no, stored as "is_main_series"
 	its "generation" is a generation
@@ -107,7 +107,7 @@ an "ability" is a thing
 
 a "move" is a thing
 	it lives in poke api
-	its "number" is a number, stored as "id"
+	its "id" is a number
 	its "name" is text
 	its "accuracy" is a number
 	its "pp" is a number
@@ -126,19 +126,19 @@ a "move" is a thing
 	its "stat changes" is a list of text
 	its "super contest effect" is a poke api name
 	its "target" is a poke api name
-	its "kind" is a type, stored as "type"
+	its "type" is a type
 	its "machines" is a list of text
 	its "flavor text entries" is a list of flavor text entries
 	its "learned by pokemon" is a list of pokemon
 
 an "evolution chain" is a thing
 	it lives in poke api
-	its "number" is a number, stored as "id"
+	its "id" is a number
 	its "chain" is a chain
 
 a "generation" is a thing
 	it lives in poke api
-	its "number" is a number, stored as "id"
+	its "id" is a number
 	its "name" is text
 	its "abilities" is a list of text
 	its "main region" is a poke api name
@@ -235,7 +235,7 @@ a "past stat" is a thing
 
 a "pokemon type" is a thing
 	its "slot" is a number
-	its "kind" is a type, stored as "type"
+	its "type" is a type
 
 a "pokedex number" is a thing
 	its "entry number" is a number
@@ -311,7 +311,7 @@ a "meta" is a thing
 
 a "past value" is a thing
 	its "effect entries" is a list of text
-	its "kind" is a type, stored as "type"
+	its "type" is a type
 	its "version group" is a poke api name
 
 a "chain" is a thing

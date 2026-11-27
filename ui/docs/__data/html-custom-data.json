@@ -36530,6 +36530,21 @@
           ]
         },
         {
+          "name": "badge-place",
+          "description": {
+            "kind": "markdown",
+            "value": "Where the badge sits:  `end`, at the far end of the title bar, before the actions (the default), or `start`, right after the title, so a wide bar keeps the two together;  the actions stay at the end.\n\nTakes:  `start` · `end`"
+          },
+          "values": [
+            {
+              "name": "start"
+            },
+            {
+              "name": "end"
+            }
+          ]
+        },
+        {
           "name": "sticky",
           "description": {
             "kind": "markdown",
@@ -40915,6 +40930,21 @@
           ]
         },
         {
+          "name": "badge-place",
+          "description": {
+            "kind": "markdown",
+            "value": "Where the badge sits:  `end`, at the far end of the title bar, before the actions (the default), or `start`, right after the title, so a wide bar keeps the two together;  the actions stay at the end.\n\nTakes:  `start` · `end`"
+          },
+          "values": [
+            {
+              "name": "start"
+            },
+            {
+              "name": "end"
+            }
+          ]
+        },
+        {
           "name": "sticky",
           "description": {
             "kind": "markdown",
@@ -41592,6 +41622,21 @@
           "description": {
             "kind": "markdown",
             "value": "With `collapsible`:  where the open / close chevron sits:  `start`, before the title (the default), or `end`, at the far end of the title bar, after the badge and actions (a click on it closes and opens too).\n\nTakes:  `start` · `end`"
+          },
+          "values": [
+            {
+              "name": "start"
+            },
+            {
+              "name": "end"
+            }
+          ]
+        },
+        {
+          "name": "badge-place",
+          "description": {
+            "kind": "markdown",
+            "value": "Where the badge sits:  `end`, at the far end of the title bar, before the actions (the default), or `start`, right after the title, so a wide bar keeps the two together;  the actions stay at the end.\n\nTakes:  `start` · `end`"
           },
           "values": [
             {
@@ -47276,6 +47321,21 @@
           "description": {
             "kind": "markdown",
             "value": "With `collapsible`:  where the open / close chevron sits:  `start`, before the title (the default), or `end`, at the far end of the title bar, after the badge and actions (a click on it closes and opens too).\n\nTakes:  `start` · `end`"
+          },
+          "values": [
+            {
+              "name": "start"
+            },
+            {
+              "name": "end"
+            }
+          ]
+        },
+        {
+          "name": "badge-place",
+          "description": {
+            "kind": "markdown",
+            "value": "Where the badge sits:  `end`, at the far end of the title bar, before the actions (the default), or `start`, right after the title, so a wide bar keeps the two together;  the actions stay at the end.\n\nTakes:  `start` · `end`"
           },
           "values": [
             {

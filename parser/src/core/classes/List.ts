@@ -28,7 +28,7 @@ import type { PropCheck } from "spell/parser/core/core.types"
 import { zeroIndexOf } from "spell/parser/core/positions"
 import { declareAction, runCreate, type ActionInfo } from "spell/parser/core/undoing"
 
-import { ID_PROP } from "./ids"
+import { defineDefaultType, ID_PROP } from "./ids"
 
 /**
  * `List`: our array concept -- what `a deck is a list` extends.
@@ -85,6 +85,8 @@ export class List<T = unknown> extends Observable<Record<string, unknown>, { ite
   }
 
   static {
+    // `type`'s getter / setter, on the prototype, not in the class body:  see `List.type`, below the class
+    defineDefaultType(this.prototype)
     this.declareProp("id", ID_PROP)
     this.declareProp("name", { type: "text" })
     // `name`'s getter / setter, on the prototype, not in the class body:  see `List.name`, below the class
@@ -191,12 +193,17 @@ export class List<T = unknown> extends Observable<Record<string, unknown>, { ite
     this.setProp("id", id)
   }
 
-  /** Default `type` to the name of our constructor.  Instances can override via the setter. */
-  get type(): string {
-    return this.constructor.name
-  }
-  set type(type: string) {
-    this.override("type", type)
+  /**
+   * Spell's own name for our type:  our class's, `"Cable"`, unless set on this one (`thing.type = "..."`).
+   * - What `its spell type` reads (epic `data` P54):  ALWAYS Spell's, even when our type declares a field `type`
+   *   of its own, a place's `"type": "cat6"`, which `its type` then reads instead.
+   * - So the core reads this, never `type`.
+   */
+  get spellType(): string {
+    // set on this one, on a type with no `type` field of its own:  `overrideProp()` keeps it as an own getter
+    const own = Object.getOwnPropertyDescriptor(this, "type")
+    const said = own?.get?.call(this) as unknown
+    return typeof said === "string" ? said : this.constructor.name
   }
 
   /**
@@ -821,6 +828,11 @@ export interface List<T = unknown> {
    * - Finds one list by name:  `tableau T1` -- see `thingNamed()`.
    */
   name: string | undefined
+  /**
+   * The name of our type, `"Pile"`, unless our type declares a `type` of its own:  see `spellType`, Spell's own.
+   * - Declared HERE, not in the class body, as `name` is:  its getter goes on the prototype (`defineDefaultType()`).
+   */
+  type: unknown
 }
 
 /**

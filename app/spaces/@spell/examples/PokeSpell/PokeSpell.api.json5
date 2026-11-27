@@ -45,7 +45,7 @@
       "takesLimit": true,
       "fields": {
         "id": {
-          "words": "number",
+          "words": "id",
           "type": "number",
           "example": 1
         },
@@ -875,7 +875,7 @@
               "example": 1
             },
             "type": {
-              "words": "kind",
+              "words": "type",
               "type": "link",
               "example": "https://pokeapi.co/api/v2/type/12/",
               "isNamedLink": true,
@@ -910,7 +910,7 @@
       "takesLimit": true,
       "fields": {
         "id": {
-          "words": "number",
+          "words": "id",
           "type": "number",
           "example": 1
         },
@@ -1262,7 +1262,7 @@
       "takesLimit": true,
       "fields": {
         "id": {
-          "words": "number",
+          "words": "id",
           "type": "number",
           "example": 1
         },
@@ -1507,7 +1507,7 @@
       "takesLimit": true,
       "fields": {
         "id": {
-          "words": "number",
+          "words": "id",
           "type": "number",
           "example": 1
         },
@@ -1793,7 +1793,7 @@
       "takesLimit": true,
       "fields": {
         "id": {
-          "words": "number",
+          "words": "id",
           "type": "number",
           "example": 1
         },
@@ -2089,7 +2089,7 @@
               "type": "list of text"
             },
             "type": {
-              "words": "kind",
+              "words": "type",
               "type": "link",
               "example": "https://pokeapi.co/api/v2/type/1/",
               "isNamedLink": true,
@@ -2121,7 +2121,7 @@
           "isNamedLink": true
         },
         "type": {
-          "words": "kind",
+          "words": "type",
           "type": "link",
           "example": "https://pokeapi.co/api/v2/type/1/",
           "linksTo": "types",
@@ -2211,7 +2211,7 @@
       "takesLimit": true,
       "fields": {
         "id": {
-          "words": "number",
+          "words": "id",
           "type": "number",
           "example": 1
         },
@@ -2370,7 +2370,7 @@
       ],
       "fields": {
         "id": {
-          "words": "number",
+          "words": "id",
           "type": "number",
           "example": 1
         },

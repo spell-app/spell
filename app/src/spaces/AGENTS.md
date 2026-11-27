@@ -929,6 +929,9 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     then a patch after each message and at each pause (`core.before_pause`).
   - One loop serves every visitor, so nothing may wait on it:  a program's saves are sent off it (epic `data` P62).
     `saves_sent()` waits for them, as a visitor's last page closes and as the app stops (`app.after_serving`).
+  - A visitor who's left is let go (epic `data` I156):  no page of theirs open, and nothing from them for
+    `VISITOR_HOLD_SECONDS` (5 minutes), looked for as each new visitor comes.
+    - Their saves are sent first;  coming back, they start a new game.
 - `page_html()`:  the page.
   - It loads the page side (app's `yarn build:page`, into `dist-page/`), and the program's drawing half.
   - `assets_folder()` finds the page side in the app's folder, or at `$SPELL_PAGE_ASSETS`.

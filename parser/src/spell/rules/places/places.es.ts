@@ -13,6 +13,8 @@ import { AccountIncluded } from "./AccountIncluded"
 import { CheckedAt } from "./CheckedAt"
 import { KeptOnDevice } from "./KeptOnDevice"
 import { CheckedEvery } from "./CheckedEvery"
+import { HeldFor } from "./HeldFor"
+import { FreshFor } from "./FreshFor"
 import { CollectionAt } from "./CollectionAt"
 import { OneThingAt } from "./OneThingAt"
 import { CreatePlace } from "./CreatePlace"
@@ -35,6 +37,7 @@ import { ListsUnder } from "./ListsUnder"
 import { LoadThings } from "./LoadThings"
 import { NumberOfThingsWhere } from "./NumberOfThingsWhere"
 import { OperationAt } from "./OperationAt"
+import { OperationInput } from "./OperationInput"
 import { PictureAt } from "./PictureAt"
 import { ProjectedFields } from "./ProjectedFields"
 import { ProjectedInto } from "./ProjectedInto"
@@ -86,6 +89,7 @@ import { Nevermind, PassTheError } from "./FailureWords"
 import { ThingById } from "./ThingById"
 import { CallTheServer, WrapperAction } from "./WrapperAction"
 import { ThingWithId } from "./ThingWithId"
+import { ThingsWithIds } from "./ThingsWithIds"
 import { TotalOf } from "./TotalOf"
 import { TryAgain } from "./TryAgain"
 import { VersionsIn } from "./VersionsIn"
@@ -614,6 +618,52 @@ placesEs.addRule(OLD_KEY_GOES_IN_ADDRESS, { syntax: "{type:subject_its} clave va
 placesEs.addRule(CheckedEvery, { syntax: "{type:subject_implied} se revisa cada {interval:measure_literal}" })
 placesEs.addRule(CheckedEvery, { syntax: "{type:subject_implied} se revisa cada {number}" })
 placesEs.addRule(CheckedEvery, { syntax: "{type:subject_implied} se revisa cada {unit:unit_words}" })
+placesEs.addRule(HeldFor, {
+  syntax: "{type:subject_implied} conserva lo que leyó durante {interval:measure_literal} después de que nada lo use",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        [
+          'guerra de las galaxias es un servidor web en "https://swapi.py4e.com/api"\n\t- conserva lo que leyó durante 5 minutos después de que nada lo use',
+          [
+            "export class GuerraDeLasGalaxias extends Place {}",
+            "export const guerraDeLasGalaxias = core.place(new GuerraDeLasGalaxias(), {",
+            '  name: "guerra_de_las_galaxias",',
+            '  kind: "web server",',
+            '  at: "https://swapi.py4e.com/api",',
+            "  holdFor: 300,",
+            '  unclearNumbers: ","',
+            "})"
+          ]
+        ]
+      ]
+    }
+  ]
+})
+placesEs.addRule(FreshFor, {
+  syntax: "{type:subject_implied} está al día durante {interval:measure_literal}",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        [
+          'guerra de las galaxias es un servidor web en "https://swapi.py4e.com/api"\n\t- está al día durante 30 segundos',
+          [
+            "export class GuerraDeLasGalaxias extends Place {}",
+            "export const guerraDeLasGalaxias = core.place(new GuerraDeLasGalaxias(), {",
+            '  name: "guerra_de_las_galaxias",',
+            '  kind: "web server",',
+            '  at: "https://swapi.py4e.com/api",',
+            "  freshFor: 30,",
+            '  unclearNumbers: ","',
+            "})"
+          ]
+        ]
+      ]
+    }
+  ]
+})
 placesEs.addRule(Wording.specialize({ ruleName: "day_half", meanings: ["am", "pm"] }), {
   syntax: "((am:de la mañana|am|AM)|(pm:de la tarde|de la noche|pm|PM))"
 })
@@ -632,13 +682,13 @@ placesEs.addRule(Wording.specialize({ ruleName: "size_unit", meanings: ["kb", "m
   syntax: "((kb:KB|kilobytes)|(mb:MB|megabytes)|(gb:GB|gigabytes))"
 })
 placesEs.addRule(KeptOnDevice, {
-  syntax: "guarda una copia en este dispositivo (, hasta {size:number} {unit:size_unit})?",
+  syntax: "guarda una copia en cada dispositivo (, hasta {size:number} {unit:size_unit})?",
   tests: [
     {
       compileAs: "block",
       tests: [
         [
-          'guerra de las galaxias es un servidor web en "https://swapi.py4e.com/api"\n\t- guarda una copia en este dispositivo, hasta 20 MB',
+          'guerra de las galaxias es un servidor web en "https://swapi.py4e.com/api"\n\t- guarda una copia en cada dispositivo, hasta 20 MB',
           [
             "export class GuerraDeLasGalaxias extends Place {}",
             "export const guerraDeLasGalaxias = core.place(new GuerraDeLasGalaxias(), {",
@@ -653,6 +703,10 @@ placesEs.addRule(KeptOnDevice, {
       ]
     }
   ]
+})
+// sus palabras viejas, `este dispositivo`:  lo mismo, con un aviso (una forma vieja, `each-device`;  épica `data` Q126)
+placesEs.addRule(KeptOnDevice, {
+  syntax: "guarda una copia en este dispositivo (, hasta {size:number} {unit:size_unit})?"
 })
 placesEs.addRule(VersionsIn, { syntax: "{type:subject_its} versión está en {field:text}" })
 placesEs.addRule(IdColumn, { syntax: "{type:subject_its} identificador está en {column:text}" })
@@ -1234,7 +1288,11 @@ placesEs.addRule(ReadOnStartup, {
   ]
 })
 placesEs.addRule(AccountIncluded, { syntax: "{type:subject_implied} incluye la cuenta {account:text}" })
-placesEs.addRule(OperationAt, { syntax: "para {signature:method_signature} está en {path:text}" })
+placesEs.addRule(Synonyms.specialize({ ruleName: "operation_with" }), { syntax: "con" })
+placesEs.addRule(OperationAt, { syntax: "para {signature:method_signature} está en {path:text} {nested_statements}?" })
+placesEs.addRule(OperationInput, {
+  syntax: "su {input:quoted_member} (es|son) {specifier:outline_specifier}"
+})
 
 placesEs.addRule(SavedInPlace, { syntax: "{type:subject_it} (se guarda|vive) en {place:expression}" })
 placesEs.addRule(SavedInPlace, { syntax: `${A} {type:known_type} (se guarda|vive) en {place:expression}` })
@@ -1700,9 +1758,14 @@ placesEs.addRule(ThingById, {
           ],
           js: [
             "export class Tarea extends Thing {",
-            "  completar() {",
+            "  completar(props = {}) {",
             "    return core.steps(this, function* completar() {",
-            '      return yield core.callPlace("trabajo", "completar", this)',
+            "      return yield core.callPlace(",
+            '        "trabajo",',
+            '        "completar",',
+            "        this,",
+            "        props",
+            "      )",
             "    })",
             "  }",
             "",
@@ -1739,9 +1802,9 @@ placesEs.addRule(ThingById, {
           ],
           ts: [
             "export class Tarea extends Thing {",
-            "  completar() {",
+            "  completar(props: Object = {}) {",
             "    return core.steps(this, function* completar() {",
-            '      return yield* core.waitFor(core.callPlace("trabajo", "completar", this))',
+            '      return yield* core.waitFor(core.callPlace("trabajo", "completar", this, props))',
             "    })",
             "  }",
             "",
@@ -1798,9 +1861,14 @@ placesEs.addRule(WrapperAction, {
           ],
           js: [
             "export class Tarea extends Thing {",
-            "  completar() {",
+            "  completar(props = {}) {",
             "    return core.steps(this, function* completar() {",
-            '      return yield core.callPlace("trabajo", "completar", this)',
+            "      return yield core.callPlace(",
+            '        "trabajo",',
+            '        "completar",',
+            "        this,",
+            "        props",
+            "      )",
             "    })",
             "  }",
             "",
@@ -1840,9 +1908,9 @@ placesEs.addRule(WrapperAction, {
           ],
           ts: [
             "export class Tarea extends Thing {",
-            "  completar() {",
+            "  completar(props: Object = {}) {",
             "    return core.steps(this, function* completar() {",
-            '      return yield* core.waitFor(core.callPlace("trabajo", "completar", this))',
+            '      return yield* core.waitFor(core.callPlace("trabajo", "completar", this, props))',
             "    })",
             "  }",
             "",
@@ -1913,6 +1981,9 @@ placesEs.addRule(AnyServerCallFails, {
   ]
 })
 placesEs.addRule(ThingWithId, { syntax: "(el|la) {type:known_type} cuyo identificador es {id:expression}" })
+placesEs.addRule(ThingsWithIds, {
+  syntax: "(los|las) {type:plural_type} cuyos identificadores son {ids:expression}"
+})
 placesEs.addRule(EveryThingMatching, {
   syntax: "(cada|todo|toda) {type:known_type} que (coincide|coincida) con {words:expression}",
   tests: [

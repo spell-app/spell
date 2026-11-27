@@ -5,7 +5,7 @@
 // Kept on this device:  opening it again, and each check, asks only for what's new since.
 my feed is a data folder at "@rs/__feed"
 	check it every 30 seconds
-	keep a copy on this device
+	keep a copy on each device
 
 a "post" is a thing
 	// A post, as its space has it:  who wrote it, what about, when, and where it's from.

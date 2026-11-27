@@ -12,7 +12,7 @@ const FIELD_ATTRIBUTE = "name"
 const FORM_TAG = "ui-form"
 
 /** `core`'s calls that read a saved type from its place. */
-const SAVED_READS = new Set(["savedThings", "savedThingAt", "savedThingWithId"])
+const SAVED_READS = new Set(["savedThings", "savedThingAt", "savedThingWithId", "savedThingsWithIds"])
 
 /** `core`'s reads of a saved type sorted by a sort a page holds:  `core.savedThingsSortedBy(sort, Recipe, ...)`. */
 const SORTED_READ = "savedThingsSortedBy"

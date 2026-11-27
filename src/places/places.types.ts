@@ -100,6 +100,14 @@ export function idOfRow(row: PlaceRow, idField: string | undefined): string | un
   return id === undefined || id === null ? undefined : `${id as string | number}`
 }
 
+/**
+ * The id a row was ASKED for by, when it isn't the row's own:  a thing found at its own address by a name, Open
+ * Library's author at `/authors/{name}.json` for `OL1A`, whose own id is its `key`, `/authors/OL1A`.
+ * - `getMany()` notes it on each row it read one at a time (`RestPlace`), so `PlaceBatch` hands the row to its asker.
+ * - Weak:  nothing is kept for a row nobody holds, and the row's own fields are untouched.
+ */
+export const ROW_ASKED_AS = new WeakMap<PlaceRow, string>()
+
 ////////////////
 // ## A place's id
 ////////////////

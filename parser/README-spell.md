@@ -1596,9 +1596,16 @@ recipe box is an app
   - `every hour` works too.
   - Or `check it once a day at 5am`, which reads again when 5am comes round on the person's clock;
     `at 5am UTC` goes by the server's.
-- Keeping what it reads, so a visit before then asks the server nothing:  `keep a copy on this device`, or `..., up to 20 MB`.
+- Keeping what it reads, so a visit before then asks the server nothing:  `keep a copy on each device`, or `..., up to 20 MB`.
   - Only a place that says so:  what's kept is fresh until its next check, then shown at once while it's read again.
   - Past its limit (50 MB unless it says), what was read least recently goes;  `reload the films` asks the server whatever's kept.
+  - Each browser that runs the program keeps its own:  nothing is sent between devices.
+  - The old words, `keep a copy on this device`, still work, with a warning;  `spell lint --fix` writes the new ones.
+- How long it holds what it read once nothing reads or draws it:  `hold what it read for 5 minutes after nothing uses it`.
+  - Then it lets it go, and reads it again if asked;  writes waiting to go and a copy on the device are never let go.
+  - Without the line, the project file's `"holdReadsFor"` (in seconds), else 5 minutes.
+- How long what it read is used as it is, with no request, when something reads it again:  `it is fresh for 30 seconds`.
+  - Without the line, it asks again at once;  `check it every` stays the timer while a list is on screen.
 - Reading:  `every recipe`, `all recipes`.
   - `recipes where it is quick`, `recipes, sorted by title`
   - `load the recipes`

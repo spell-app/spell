@@ -377,7 +377,7 @@ export class Section extends Thing {
  * - "its id is its url":  each row's address is its id, and what another row links to it by
  * - "its rows are its results", "its next page is its next":  how its answers come, a page at a time
  * - "it writes names like hair_color":  so "birth year" here is "birth_year" there
- * - "keep a copy on this device":  a row asked for once is kept, until 5am, when it's asked for again
+ * - "keep a copy on each device":  a row asked for once is kept, until 5am, when it's asked for again
  */
 export class StarWar extends Place {}
 export const starWars = core.place(new StarWar(), {

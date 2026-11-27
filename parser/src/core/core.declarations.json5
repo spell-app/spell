@@ -4501,6 +4501,22 @@
     },
     {
       "kind": "method",
+      "name": "savedThingsWithIds",
+      "of": "core",
+      "module": "saved",
+      "waits": true,
+      "params": [
+        {
+          "name": "Class"
+        },
+        {
+          "name": "ids"
+        }
+      ],
+      "description": "The things of `Class` with these ids, from the place they're saved in, in their order:  what `the authors whose ids are its author keys` compiles to (epic `data` P54, Owen's words)."
+    },
+    {
+      "kind": "method",
       "name": "savedIdOf",
       "of": "core",
       "module": "saved",

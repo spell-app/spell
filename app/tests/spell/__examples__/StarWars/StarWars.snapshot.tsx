@@ -1,7 +1,3 @@
-// PARSE ERROR /StarWars.spell:91:5 "its showing" is a question and "its search is """ isn't, so "and" can't join them:  join two questions, or two values of one kind
-// PARSE ERROR /StarWars.spell:213:5 "its page" is a question and "its page's fits" isn't, so "and" can't join them:  join two questions, or two values of one kind
-// PARSE ERROR /StarWars.spell:297:5 "its page" is a question and "its page's fits" isn't, so "and" can't join them:  join two questions, or two values of one kind
-// PARSE ERROR /StarWarsPortrait.spell:13:5 "its page" is a question and "its page's fits" isn't, so "and" can't join them:  join two questions, or two values of one kind
 import { core, Thing, List, App, Place, prop, derived, thing, drawn } from "@spell/core"
 import { E, SpellElement } from "@spell/elements"
 
@@ -789,80 +785,80 @@ core.heading("Wikipedia:  a page each, by its name.  Not every name has one")
 // Its words belong to Wikipedia's writers.  They're asked for as it runs, never kept here, and the page says so.
 
 export class WikiPage extends Thing {
-  // - its "kind" is text, stored as "type"
-  @prop({ type: "text", storedAs: "type", declaredAt: { path: "/Wikipedia.api.spell", start: 1104, end: 1140 } })
-  accessor kind!: string
+  // - its "type" is text
+  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1104, end: 1122 } })
+  accessor type!: string
 
   // - its "displaytitle" is text
-  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1142, end: 1168 } })
+  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1124, end: 1150 } })
   accessor displaytitle!: string
 
   // - its "namespace" is a namespace
-  @prop({ type: "Namespace", declaredAt: { path: "/Wikipedia.api.spell", start: 1170, end: 1200 } })
+  @prop({ type: "Namespace", declaredAt: { path: "/Wikipedia.api.spell", start: 1152, end: 1182 } })
   accessor namespace!: Namespace
 
   // - its "wikibase item" is text
-  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1202, end: 1229 } })
+  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1184, end: 1211 } })
   accessor wikibaseItem!: string
 
   // - its "titles" is a title
-  @prop({ type: "Title", declaredAt: { path: "/Wikipedia.api.spell", start: 1231, end: 1254 } })
+  @prop({ type: "Title", declaredAt: { path: "/Wikipedia.api.spell", start: 1213, end: 1236 } })
   accessor titles!: Title
 
   // - its "pageid" is a number
-  @prop({ type: "number", declaredAt: { path: "/Wikipedia.api.spell", start: 1256, end: 1280 } })
+  @prop({ type: "number", declaredAt: { path: "/Wikipedia.api.spell", start: 1238, end: 1262 } })
   accessor pageid!: number
 
   // - its "thumbnail" is a thumbnail
-  @prop({ type: "Thumbnail", declaredAt: { path: "/Wikipedia.api.spell", start: 1282, end: 1312 } })
+  @prop({ type: "Thumbnail", declaredAt: { path: "/Wikipedia.api.spell", start: 1264, end: 1294 } })
   accessor thumbnail!: Thumbnail
 
   // - its "originalimage" is an originalimage
-  @prop({ type: "Originalimage", declaredAt: { path: "/Wikipedia.api.spell", start: 1314, end: 1353 } })
+  @prop({ type: "Originalimage", declaredAt: { path: "/Wikipedia.api.spell", start: 1296, end: 1335 } })
   accessor originalimage!: Originalimage
 
   // - its "lang" is text
-  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1355, end: 1373 } })
+  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1337, end: 1355 } })
   accessor lang!: string
 
   // - its "dir" is text
-  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1375, end: 1392 } })
+  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1357, end: 1374 } })
   accessor dir!: string
 
   // - its "revision" is a number
-  @prop({ type: "number", declaredAt: { path: "/Wikipedia.api.spell", start: 1394, end: 1420 } })
+  @prop({ type: "number", declaredAt: { path: "/Wikipedia.api.spell", start: 1376, end: 1402 } })
   accessor revision!: number
 
   // - its "tid" is text
-  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1422, end: 1439 } })
+  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1404, end: 1421 } })
   accessor tid!: string
 
   // - its "timestamp" is a date
-  @prop({ type: "date", declaredAt: { path: "/Wikipedia.api.spell", start: 1441, end: 1466 } })
+  @prop({ type: "date", declaredAt: { path: "/Wikipedia.api.spell", start: 1423, end: 1448 } })
   accessor timestamp!: Date
 
   // - its "about" is text, stored as "description"
-  @prop({ type: "text", storedAs: "description", declaredAt: { path: "/Wikipedia.api.spell", start: 1468, end: 1512 } })
+  @prop({ type: "text", storedAs: "description", declaredAt: { path: "/Wikipedia.api.spell", start: 1450, end: 1494 } })
   accessor about!: string
 
   // - its "description source" is text
-  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1514, end: 1546 } })
+  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1496, end: 1528 } })
   accessor descriptionSource!: string
 
   // - its "content urls" is a content url
-  @prop({ type: "ContentUrl", declaredAt: { path: "/Wikipedia.api.spell", start: 1548, end: 1583 } })
+  @prop({ type: "ContentUrl", declaredAt: { path: "/Wikipedia.api.spell", start: 1530, end: 1565 } })
   accessor contentUrls!: ContentUrl
 
   // - its "summary" is text, stored as "extract"
-  @prop({ type: "text", storedAs: "extract", declaredAt: { path: "/Wikipedia.api.spell", start: 1585, end: 1627 } })
+  @prop({ type: "text", storedAs: "extract", declaredAt: { path: "/Wikipedia.api.spell", start: 1567, end: 1609 } })
   accessor summary!: string
 
   // - its "extract html" is text
-  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1629, end: 1655 } })
+  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1611, end: 1637 } })
   accessor extractHtml!: string
 
   // - its "title" is text
-  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1657, end: 1676 } })
+  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1639, end: 1658 } })
   accessor title!: string
 
   static { this.declareProp("fits", { declaredAt: { path: "/StarWars.spell", start: 7601, end: 7766 }, readsFrom: ["@spell/examples/StarWars#wikipedia"] }) }
@@ -874,7 +870,7 @@ export class WikiPage extends Thing {
   static savedIn = {
     place: "@spell/examples/StarWars#wikipedia",
     collection: "wiki_pages",
-    times: ["created", "modified"], select: ["kind", "thumbnail", "about", "contentUrls", "summary", "title"] }
+    times: ["created", "modified"], select: ["thumbnail", "about", "contentUrls", "summary", "title"] }
 
   // - it lives in wikipedia
   @prop({ type: "date", declaredAt: { path: "/Wikipedia.api.spell", start: 1081, end: 1102 } })
@@ -886,9 +882,9 @@ export class WikiPage extends Thing {
 }
 
 export class Namespace extends Thing {
-  // - its "number" is a number, stored as "id"
+  // - its "id" is a number
   @prop({ type: "number", storedAs: "id" })
-  accessor number!: number
+  accessor idField!: number
 
   // - its "text" is text
   @prop({ type: "text" })

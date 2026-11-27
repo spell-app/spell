@@ -6,6 +6,7 @@ import {
   idOfRow,
   MovedVersions,
   PlaceError,
+  ROW_ASKED_AS,
   type ApplyAnswer,
   type FieldAbility,
   type ListAnswer,
@@ -467,6 +468,8 @@ export class RestPlace extends WebPlace implements Place {
     const { isOne } = this.mappingOf(collection)
     if (this.manyAtOnceBy !== undefined && ids.length > 1 && !isOne) return this.manyAtOnce(collection, ids, context)
     const rows = await Promise.all(ids.map((id) => this.rowOrNothing(collection, id, context)))
+    // each at its own address, by the id asked:  its own id may say otherwise (`ROW_ASKED_AS`)
+    rows.forEach((row, at) => row && ROW_ASKED_AS.set(row, ids[at]!))
     return rows.filter((row) => !!row)
   }
 

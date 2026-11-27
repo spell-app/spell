@@ -195,14 +195,16 @@ describe("<spell-reference-page>", () => {
     const sections = [...root.querySelectorAll(".SpellReferencePage > spell-reference-section > ui-section")]
     expect(sections.map((section) => section.getAttribute("label"))).toEqual([
       "Where it runs",
-      "core",
-      "tenancy",
+      "Core",
+      "Tenancy",
       "Good to know",
       "Notes"
     ])
     expect(sections.every((section) => section.getAttribute("open") === "false")).toBe(true)
+    // each one's count or state right after its title (epic `data` I127)
+    expect(sections.every((section) => section.matches(":state(badge-at-start)"))).toBe(true)
     expect(root.querySelectorAll("ui-section ui-section")).toHaveLength(0)
-    const core = await opened(root, "core")
+    const core = await opened(root, "Core")
     const lists = [...core.querySelectorAll("spell-reference-section > ui-section")]
     expect(lists.map((list) => [list.getAttribute("label"), list.getAttribute("hint")])).toEqual([
       ["jobs", "GET /core/jobs/"],
@@ -218,7 +220,7 @@ describe("<spell-reference-page>", () => {
   test("a list:  how trying it went, what it can change, its fields, each a line", async () => {
     serve()
     const root = await mount()
-    await opened(root, "core")
+    await opened(root, "Core")
     const jobs = await opened(root, "jobs")
     // a failure in plain words, with what to do next;  the answer itself in its tooltip
     const failure = [...jobs.querySelectorAll("p.quiet")].find(
@@ -237,7 +239,7 @@ describe("<spell-reference-page>", () => {
     expect(changes.querySelector("spell-reference-item .address")!.textContent).toBe("POST /core/jobs/{id}/enqueue/")
     // not tried, though its list failed:  its own label
     expect(changes.querySelector("spell-reference-item spell-reference-state")!.textContent).toBe("Not tried yet")
-    await opened(root, "tenancy")
+    await opened(root, "Tenancy")
     const tenants = await opened(root, "tenants")
     expect(tenants.querySelector("spell-reference-state[slot=badge] ui-label")!.getAttribute("title")).toMatch(
       /^Verified, tried on dev, .*\n3 rows read$/
@@ -257,7 +259,7 @@ describe("<spell-reference-page>", () => {
     expect(root.querySelector(".words.lede")!.textContent).toBe(
       "Acme's inventory:  tenants, and the jobs that sync them."
     )
-    await opened(root, "tenancy")
+    await opened(root, "Tenancy")
     const tenants = await opened(root, "tenants")
     expect(tenants.querySelector(":scope > .words")!.textContent).toBe("Someone the network is run for.")
     const fields = await opened(tenants, "Fields")
@@ -284,7 +286,7 @@ describe("<spell-reference-page>", () => {
   test("a write's own state:  its label, tried when and where, and its server's reason (epic `data` I125, I137)", async () => {
     serve()
     const root = await mount()
-    await opened(root, "tenancy")
+    await opened(root, "Tenancy")
     const tenants = await opened(root, "tenants")
     const changes = await opened(tenants, "What it can change")
     expect(itemsOf(changes)).toEqual([
@@ -325,7 +327,7 @@ describe("<spell-reference-page>", () => {
   test("editable:  an option-click opens a field's words;  ⌘-Enter saves them through the page, then they show", async () => {
     serve()
     const root = await mount(PATH, { editable: true })
-    await opened(root, "tenancy")
+    await opened(root, "Tenancy")
     const tenants = await opened(root, "tenants")
     const fields = await opened(tenants, "Fields")
     const status = fields.querySelectorAll("spell-reference-item")[2]!

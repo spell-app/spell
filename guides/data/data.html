@@ -77,7 +77,7 @@
               hand edits: PokéAPI for PokéSpell, and six more in the Public Servers example.
             </li>
             <li>
-              <b>A copy on this device, when asked.</b> <code>keep a copy on this device</code> makes a reload before
+              <b>A copy on each device, when asked.</b> <code>keep a copy on each device</code> makes a reload before
               the next check send no request at all: Star Wars' second load sends 0, its first 6.
             </li>
           </ul>
@@ -586,8 +586,8 @@ a "recipe" is a thing
                 <td>names its pace; the program and the ingest keep to it</td>
               </tr>
               <tr>
-                <td><code>keep a copy on this device</code>, <code>..., up to 20 MB</code></td>
-                <td>is worth keeping in this browser between visits (<a href="#7-device">A copy on this device</a>)</td>
+                <td><code>keep a copy on each device</code>, <code>..., up to 20 MB</code></td>
+                <td>is worth keeping in this browser between visits (<a href="#7-device">A copy on each device</a>)</td>
               </tr>
             </tbody>
           </table>
@@ -975,6 +975,11 @@ a "recipe" is a thing
               <code>to move a job to (queue as text) is at "/api/jobs/{id}/move/{queue}"</code>.
             </li>
             <li>
+              Or its inputs go on lines under it, one each, <code>its "queue" is text</code>, and a call gives them by
+              name: <code>move the job with queue = "night"</code>. What fills no brace is sent beside the job. The
+              read-in writes these lines from a description.
+            </li>
+            <li>
               <code>before completing a job</code> runs first, and <code>cancel</code> there sends nothing.
               <code>while completing a job</code> sets what shows while the server works, put back when it answers.
               <code>after completing a job</code> runs once it has.
@@ -1039,6 +1044,17 @@ a "recipe" is a thing
             </li>
             <li>Only a name that really differs says so: <code>its "title" is text, stored as "dish_name"</code>.</li>
             <li>
+              A server's own <code>type</code> or <code>id</code> keeps its name: <code>its "type" is text</code>.
+              <ul>
+                <li><code>its type</code> then reads it, and <code>its spell type</code> Spell's own.</li>
+                <li>The same for <code>id</code>: <code>its spell id</code> is what Spell saves it by.</li>
+              </ul>
+            </li>
+            <li>
+              One id of another thing keeps its name, and a line beside it loads the thing:
+              <code>its "owner" is the user whose id is its owner id</code>.
+            </li>
+            <li>
               A number read as text is a number: <code>"172"</code>, <code>"1,200"</code>.
               <ul>
                 <li>And <code>"1,5"</code>, <code>"1.200,5"</code>.</li>
@@ -1064,11 +1080,11 @@ a "recipe" is a thing
           </ul>
         </ui-section>
 
-        <ui-section id="7-device" label="8. A copy on this device" sticky collapsible dividing open="false">
+        <ui-section id="7-device" label="8. A copy on each device" sticky collapsible dividing open="false">
           <!-- prettier-ignore -->
           <ui-code language="spell" collapsed>poke api is a web server at "https://pokeapi.co/api/v2"
 	check it once a day
-	keep a copy on this device</ui-code>
+	keep a copy on each device</ui-code>
           <ul>
             <li>
               A place that says so keeps what it reads in the browser's database: its rows, its pages, the things its
@@ -1080,7 +1096,7 @@ a "recipe" is a thing
             </li>
             <li>A server's longer <code>max-age</code> wins; <code>no-store</code> keeps nothing.</li>
             <li>
-              50 MB a place, unless the line says (<code>keep a copy on this device, up to 20 MB</code>): what was read
+              50 MB a place, unless the line says (<code>keep a copy on each device, up to 20 MB</code>): what was read
               least recently goes first, and a full database discards the same way, then tries again.
             </li>
             <li>
@@ -1088,8 +1104,13 @@ a "recipe" is a thing
               place with a key keeps each person's copies apart, forgotten when they sign out.
             </li>
             <li>
-              Spanish: <code>guarda una copia en este dispositivo</code>, <code>hasta 20 MB</code>. Star Wars and
+              Spanish: <code>guarda una copia en cada dispositivo</code>, <code>hasta 20 MB</code>. Star Wars and
               PokéSpell keep one; the ingest never writes the line.
+            </li>
+            <li>
+              Each browser that runs the program keeps its own copy: nothing is sent between your devices. The old
+              words, <code>keep a copy on this device</code>, still work, with a warning, and <code>spell lint --fix</code>
+              writes the new ones.
             </li>
           </ul>
         </ui-section>

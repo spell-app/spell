@@ -66,6 +66,12 @@ const SHARE_OF_LIMIT = 0.1
 /** An hour, in seconds:  what most rate limits are for, GitHub's among them. */
 const HOUR_SECONDS = 3600
 
+/** A day, in seconds:  the longest a place goes unchecked, however long its answers say they stay the same. */
+const DAY_SECONDS = 86400
+
+/** An answer's `cache-control` saying how long it stays the same:  `public, max-age=604800`. */
+const MAX_AGE = /(?:^|[,\s])max-age=(\d+)/i
+
 /**
  * What the rows of each collection show, with no agent:  what `--no-ai` gets, and what an agent's reading goes on top of.
  * - `name`:  what the program calls the place.
@@ -124,14 +130,23 @@ export function paceIn(docs: string | undefined): number | undefined {
  * - A check asks each collection once, and takes at most a tenth of its limit, over the hour most limits are for,
  *   or the window its answers name:
  *   GitHub's 60 an hour with no key is a check every half hour, for three collections;  its 5000 with one, the usual.
+ * - No more often than its answers say they stay the same, their `cache-control: max-age` (epic `data` I79):
+ *   a file pinned to a version, `max-age=604800`, never changes, so it's checked once a day, at most a day apart.
  */
 export function checkSecondsWithin(headers: Record<string, string>, collections: number): number {
   const limit = Number(headers["x-ratelimit-limit"] ?? headers["ratelimit-limit"])
-  if (!(limit > 0)) return USUAL_CHECK_SECONDS
   // a limit for a window it names, Open-Meteo's 600 a minute (`x-ratelimit-window: 60`), else for an hour
   const window = Number(headers["x-ratelimit-window"])
-  const seconds = ((window > 0 ? window : HOUR_SECONDS) * Math.max(collections, 1)) / (limit * SHARE_OF_LIMIT)
+  const withinLimit =
+    limit > 0 ? ((window > 0 ? window : HOUR_SECONDS) * Math.max(collections, 1)) / (limit * SHARE_OF_LIMIT) : 0
+  const seconds = Math.max(withinLimit, Math.min(maxAgeIn(headers), DAY_SECONDS))
   return seconds <= USUAL_CHECK_SECONDS ? USUAL_CHECK_SECONDS : Math.ceil(seconds / 60) * 60
+}
+
+/** How long an answer says it stays the same, in seconds:  its `cache-control`'s `max-age`;  0 when it says none. */
+function maxAgeIn(headers: Record<string, string>): number {
+  const maxAge = Number(MAX_AGE.exec(headers["cache-control"] ?? "")?.[1])
+  return maxAge > 0 ? maxAge : 0
 }
 
 /** One collection's description. */
@@ -139,10 +154,6 @@ function describeCollection(look: CollectionLook, type: string): CollectionDescr
   // a schema says its fields:  read from the description, not guessed from rows (epic `data` P49)
   const fields = look.fields ?? fieldsOf(look.rows)
   const id = look.idAt ?? (look.samples && nameFieldOf(look.rows, look.samples)) ?? idFieldOf(look.rows, fields)
-  // an `id` that isn't its id (it's known by its address) is a number it has, as every thing has an id already:
-  // PokéAPI's pikachu is number 25
-  const own = fields[ID_FIELDS[0]!]
-  if (own && id !== ID_FIELDS[0] && !Object.values(fields).some(({ words }) => words === "number")) own.words = "number"
   return {
     type,
     at: look.at,
@@ -186,16 +197,11 @@ const DEEPEST_INSIDE = 3
  *   Marked `isNamedLink`:  one to a collection nobody asked for is held whole, its name and address (epic `data` I47).
  * - A field holding an object, or a list of them, is the fields inside it:  a type of its own in the Spell.
  *   No deeper than `DEEPEST_INSIDE`:  past that it's left out.
+ * - A `type` or an `id` keeps its name, as the source wrote it:  its type's own field (epic `data` P54).
  */
 export function fieldsOf(rows: ReadonlyArray<Record<string, unknown>>, depth = 0): Record<string, FieldDescription> {
+  // a source's own `type` and `id` keep their names:  Spell's own are `spell type` and `spell id` (epic `data` P54)
   const fields = fieldsOfRows(rows, depth)
-  const taken = (words: string) => Object.values(fields).some((field) => field.words === words)
-  // inside another, an `id` is a number it has:  every thing has an id of its own already, Wikipedia's `namespace`
-  const own = fields[ID_FIELDS[0]!]
-  if (depth && own && !taken("number")) own.words = "number"
-  // every thing has a type already:  Wikipedia's `"type": "standard"` is a kind
-  const type = fields[TYPE_FIELD]
-  if (type && !taken("kind")) type.words = "kind"
   noteUnits(rows, fields)
   return fields
 }
@@ -302,9 +308,6 @@ function rowsSideBySide(value: unknown): Array<Record<string, unknown>> {
   const lists = Object.entries(value as Record<string, unknown[]>)
   return lists[0]![1].map((_, at) => Object.fromEntries(lists.map(([field, list]) => [field, list[at]])))
 }
-
-/** A field every thing has already, whatever a place says:  its type. */
-const TYPE_FIELD = "type"
 
 /** Each field of `rows`:  see `fieldsOf()`. */
 function fieldsOfRows(rows: ReadonlyArray<Record<string, unknown>>, depth: number): Record<string, FieldDescription> {
@@ -620,8 +623,12 @@ const ID_WORDS = / (?:keys?|ids?)$/
  * SIDE EFFECT:  each field of `collection` holding the id of a thing found by name, or a list of them, links to it:
  * Open Library's book's `author_key`, `["OL79034A"]`, the authors found at `/authors/{name}.json` (epic `data` P29).
  * - Known by the names that collection was read by:  some row here holds one of them.
- * - Named for what it links to, as its name only says it's an id:  `author key` is the book's `authors`,
- *   `cover edition key` its `cover edition`, when nothing else has those words.
+ * - One id keeps its name, holding the id as the source wrote it, and loads the thing in a worked-out field of its own
+ *   (epic `data` P54, Owen:  "keeping the 'owner id' now and then having a derived property for loading 'owner'"):
+ *   `its "owner id" is text`, then `its "owner" is the user whose id is its owner id` (`loads`).
+ * - A list of them the same, in the plural (Owen's words):  `its "author keys" is a list of text`, then
+ *   `its "authors" are the authors whose ids are its author keys`, all asked at once.
+ * - A name that doesn't say it's an id, or whose thing's words another field has, links to it, as before.
  */
 function findIdLinks(
   rows: ReadonlyArray<Record<string, unknown>>,
@@ -636,11 +643,17 @@ function findIdLinks(
       ([, { samples, type }]) => type !== collection.type && samples!.some((one) => values.has(one))
     )
     if (!target) continue
-    field.linksTo = target[0]
     const base = field.words.replace(ID_WORDS, "")
-    if (base === field.words) continue
-    const words = field.type === "list of text" ? P.pluralize(base) : base
-    if (!Object.values(collection.fields).some((each) => each.words === words)) field.words = words
+    const isTaken = (words: string) => Object.values(collection.fields).some((each) => each.words === words)
+    const isList = field.type === "list of text"
+    const loads = isList ? P.pluralize(base) : base
+    if (base !== field.words && !isTaken(loads)) {
+      // a list of ids is said in the plural:  `author key` holds `author keys`
+      if (isList) field.words = P.pluralize(field.words)
+      field.loads = { words: loads, collection: target[0] }
+      continue
+    }
+    field.linksTo = target[0]
   }
 }
 

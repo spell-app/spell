@@ -934,7 +934,7 @@ function drawsWaiting(thing: object): boolean {
  * SIDE EFFECT:  says on the program's console that `app`'s whole drawing (or a page's) stays hidden until it answers.
  */
 function warnOfWholeAppHeld(app: object): void {
-  const type = (app as { type?: string }).type ?? app.constructor?.name ?? "app"
+  const type = (app as { spellType?: string }).spellType ?? app.constructor?.name ?? "app"
   core.console.warn(
     `${type}:  its draw() reads a value that waits, so nothing shows until it answers:  read it in a small part instead`
   )
@@ -1091,7 +1091,7 @@ function drawingFailed(thing: object, error: unknown): Drawing | null {
   // a read given up on as its drawing went away (scrolled off):  nothing failed, and nothing to show;
   // a drawing still waiting for it never sees this, as `follow()` asks again for whoever holds it
   if ((error as Error | undefined)?.name === "AbortError") return null
-  const type = (thing as { type?: string }).type ?? thing.constructor?.name ?? "thing"
+  const type = (thing as { spellType?: string }).spellType ?? thing.constructor?.name ?? "thing"
   core.console.error(`${type}:  draw() failed`, error)
   // the page a site shows:  its error page instead, in its place (epic `mockup` P2)
   const site = core.RUNTIME?.site as { pageFailed?(thing: object, error: unknown): boolean } | undefined

@@ -48,7 +48,7 @@ const LINES = [
   `\t- types live at "/type"`,
   `a "pokemon" is a thing:`,
   `\t- it lives in poke api`,
-  `\t- its "number" is a number, stored as "id"`,
+  `\t- its "id" is a number`,
   `\t- its "name" is text`,
   `\t- its "height" is a number`,
   `\t- its "weight" is a number`,
@@ -61,7 +61,7 @@ const LINES = [
   `\t- its "name" is text`,
   `a "pokemon type" is a thing:`,
   `\t- its "slot" is a number`,
-  `\t- its "kind" is a type, stored as "type"`,
+  `\t- its "type" is a type`,
   `a "stat" is a thing:`,
   `\t- its "base stat" is a number`,
   `\t- its "effort" is a number`,
@@ -91,10 +91,10 @@ function serve(): string[] {
 
 type Pokemon = {
   name: string
-  number: number | undefined
+  idField: number | undefined
   height: number | undefined
   weight: number | undefined
-  types: { items: Array<{ slot: number; kind: { name: string } | undefined }> }
+  types: { items: Array<{ slot: number; type: { name: string } | undefined }> }
   stats: { items: Array<{ baseStat: number }> }
   abilities: { items: Array<{ hidden: boolean }> }
   sprites: { frontDefault: string; other: { officialArtwork: { frontDefault: string } } } | undefined
@@ -150,7 +150,7 @@ describe("a web server whose lists give only names", () => {
     expect(asked.filter((url) => url === PIKACHU_AT)).toHaveLength(1)
     // nobody read raichu's:  never asked for
     expect(asked).not.toContain(RAICHU_AT)
-    expect(pikachu.number).toBe(25)
+    expect(pikachu.idField).toBe(25)
   })
 
   test("what's inside it reads in words:  its types, stats, abilities and sprites", async () => {

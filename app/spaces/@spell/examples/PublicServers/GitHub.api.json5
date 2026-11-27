@@ -98,7 +98,7 @@
               "example": "lxsmnsyc"
             },
             "id": {
-              "words": "number",
+              "words": "id",
               "type": "number",
               "example": 4783372
             },
@@ -172,7 +172,7 @@
               "example": "https://api.github.com/users/lxsmnsyc/received_events"
             },
             "type": {
-              "words": "kind",
+              "words": "type",
               "type": "text",
               "example": "User"
             },
@@ -206,7 +206,7 @@
           ],
           "inside": {
             "id": {
-              "words": "number",
+              "words": "id",
               "type": "number",
               "example": 12692211041
             },
@@ -295,7 +295,7 @@
             },
 
             "id": {
-              "words": "number",
+              "words": "id",
               "type": "number",
               "example": 2768267
             },
@@ -384,7 +384,7 @@
             },
 
             "type": {
-              "words": "kind",
+              "words": "type",
               "type": "text",
               "example": "User"
             },
@@ -440,7 +440,7 @@
             },
 
             "id": {
-              "words": "number",
+              "words": "id",
               "type": "number",
               "example": 2768267
             },
@@ -529,7 +529,7 @@
             },
 
             "type": {
-              "words": "kind",
+              "words": "type",
               "type": "text",
               "example": "User"
             },
@@ -557,7 +557,7 @@
           "type": "list of text"
         },
         "type": {
-          "words": "kind",
+          "words": "type",
           "type": "nothing"
         },
         "active_lock_reason": {
@@ -679,7 +679,7 @@
           "example": "{\"id\":1236702,\"client_id\":\"Iv23liqTIFEtdIu6Vn1r\",\"slug\":\"claude\",\"node_id\":\"A_kw",
           "inside": {
             "id": {
-              "words": "number",
+              "words": "id",
               "type": "number",
               "example": 1236702
             },
@@ -709,7 +709,7 @@
                   "example": "anthropics"
                 },
                 "id": {
-                  "words": "number",
+                  "words": "id",
                   "type": "number",
                   "example": 76263028
                 },
@@ -783,7 +783,7 @@
                   "example": "https://api.github.com/users/anthropics/received_events"
                 },
                 "type": {
-                  "words": "kind",
+                  "words": "type",
                   "type": "text",
                   "example": "Organization"
                 },
@@ -1082,7 +1082,7 @@
           "example": "https://api.github.com/users/ryansolid/received_events"
         },
         "type": {
-          "words": "kind",
+          "words": "type",
           "type": "text",
           "example": "User"
         },
@@ -1127,7 +1127,7 @@
           "example": "ryansolid"
         },
         "id": {
-          "words": "number",
+          "words": "id",
           "type": "number",
           "example": 2768267
         },
@@ -1201,7 +1201,7 @@
           "example": "https://api.github.com/users/ryansolid/received_events"
         },
         "type": {
-          "words": "kind",
+          "words": "type",
           "type": "text",
           "example": "User"
         },
@@ -1361,7 +1361,7 @@
             },
 
             "id": {
-              "words": "number",
+              "words": "id",
               "type": "number",
               "example": 79226042
             },
@@ -1450,7 +1450,7 @@
             },
 
             "type": {
-              "words": "kind",
+              "words": "type",
               "type": "text",
               "example": "Organization"
             },

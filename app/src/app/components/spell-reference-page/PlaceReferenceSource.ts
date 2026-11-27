@@ -1,5 +1,6 @@
 import JSON5 from "json5"
 
+import { upperFirst } from "spell/util"
 import type {
   CollectionDescription,
   Deployment,
@@ -9,6 +10,7 @@ import type {
   PlaceDescriptionOnDisk,
   PlaceState
 } from "spell/parser/spell/ingest/ingest.types"
+import { PlaceNerd, type ErdField } from "spell/parser/spell/ingest/PlaceNerd"
 import { descriptionFromDisk } from "spell/parser/spell/ingest/PlaceOnDisk"
 import { PlaceWords, type ThingWords, type WordsTarget } from "spell/parser/spell/ingest/PlaceWords"
 import { PROJECT_FILE } from "spell/parser/spell/spell.types"
@@ -154,9 +156,10 @@ export class PlaceReferenceSource implements ReferenceSource {
     for (const tag of tagsOf(description, say("lists"))) {
       sections.push({
         id: `tag:${tag.name}`,
-        label: tag.name,
+        // a source's own tag, `dcim`, begins as the page's own sections do (epic `data` I128)
+        label: upperFirst(tag.name),
         badge: String(tag.collections.length),
-        sections: tag.collections.map(([key, collection]) => this.listSection(key, collection))
+        sections: tag.collections.map(([key, collection]) => this.listSection(description, key, collection))
       })
     }
     if (description.agentNotes?.length) {
@@ -218,14 +221,23 @@ export class PlaceReferenceSource implements ReferenceSource {
     }
   }
 
-  /** One list:  its address, how trying it went, its words, what it can change and its fields. */
-  private listSection(key: string, collection: CollectionDescription): ReferenceSection {
+  /**
+   * One list:  its address, how trying it went, its words, what it can change and its fields.
+   * - Its fields are its ERD's (`PlaceNerd.erdOf()`, epic `data` I124):  the Data tab and the NERD's back draw the same
+   *   ones, the id and links read once;  what more its description says of each comes from there.
+   * - Then the fields the Spell leaves out, which no ERD shows.
+   */
+  private listSection(description: PlaceDescription, key: string, collection: CollectionDescription): ReferenceSection {
     const { say } = this
     const operations = Object.entries(collection.operations ?? {}).map(([name, operation]) =>
       this.operationItem(key, name, operation, collection.state)
     )
-    const fields = Object.entries(collection.fields).map(([field, about]) =>
-      this.fieldItem(key, field, about, field === collection.idField)
+    // the fields the Spell leaves out, which no ERD shows, after the rest:  said so
+    const leftOut = Object.entries(collection.fields)
+      .filter(([, about]) => about.leftOut)
+      .map(([field, about]): ErdField => ({ key: field, words: about.words, kind: about.type }))
+    const fields = [...PlaceNerd.erdOf(description, key), ...leftOut].map((erd) =>
+      this.fieldItem(key, erd, collection.fields[erd.key]!)
     )
     const sections: ReferenceSection[] = []
     if (operations.length) {
@@ -280,13 +292,17 @@ export class PlaceReferenceSource implements ReferenceSource {
     }
   }
 
-  /** A list's field:  the source's name, Spell's when it differs, its kind, what else its description says. */
-  private fieldItem(list: string, field: string, about: FieldDescription, isId: boolean): ReferenceItem {
+  /**
+   * A list's field, as its ERD has it (`erd`):  the source's name, Spell's when it differs, its kind, what it links to,
+   * then what else its description says of it (`about`).
+   */
+  private fieldItem(list: string, erd: ErdField, about: FieldDescription): ReferenceItem {
     const { say } = this
-    const says = [about.format ? `${about.type} (${about.format})` : about.type]
-    if (about.words !== field) says.unshift(say("calledInSpell", { words: about.words }))
-    if (isId) says.push(say("isId"))
-    if (about.linksTo) says.push(say("linksTo", { target: about.linksTo }))
+    const field = erd.key
+    const says = [about.format ? `${erd.kind} (${about.format})` : erd.kind]
+    if (erd.words !== field) says.unshift(say("calledInSpell", { words: erd.words }))
+    if (erd.isId) says.push(say("isId"))
+    if (erd.linksTo) says.push(say("linksTo", { target: erd.linksTo }))
     if (about.isRequired) says.push(say("required"))
     if (about.isReadOnly) says.push(say("setByServer"))
     if (about.choices?.length) says.push(say("oneOf", { choices: about.choices.join(", ") }))

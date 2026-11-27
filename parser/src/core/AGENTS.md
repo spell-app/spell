@@ -402,7 +402,7 @@ Only what's local is below;  a section named like a WWOD rule extends it.
         a space's own folder its members, a program's own data each row's owner.
       - A space's own folder is read direct (P5):  the place gets its read address, `spaceReadAddressFor()`'s.
         Its lists come straight from the files, with a credential for the whole space;  only its writes go through Spell.
-      - `- keep a copy on this device` keeps each list it read whole on this device, each person's apart, and reads
+      - `- keep a copy on each device` keeps each list it read whole on this device, each person's apart, and reads
         only what changed after (`RemotePlace`'s `deviceCopy`, epic `atmosphere` T51):  the built-in Feed's.
       - Its sign-in is a Spell account's, by email (`SpellSignIn`, epic `atmosphere` P3),
         its bar drawn by [signInBar.ts](signInBar.ts):
@@ -445,6 +445,19 @@ Only what's local is below;  a section named like a WWOD rule extends it.
       (the same page drawn again a moment later):  `follow()` asks again for whoever holds it now.
       Only with nobody holding it does the wait end in an `AbortError`.
       [links.test.ts](../../tests/core/links.test.ts) pins it.
+  - Its rows are their IDS, a Solid store of plain strings, each row's thing looked up by id as it's drawn
+    (`SavedRead.drawRow()`, epic `data` P59, J314):  so a row keeps its element, focus and typed text, and no thing is
+    ever wrapped in a store's proxy.  A read that only draws (`"as drawn"`) fills its list only when something reads its items.
+  - HOW LONG IT'S HELD (epic `data` P59):
+    - Nothing holding it, it's let go after its place's hold (5 minutes, `deviceLimits()`;  its line's
+      `hold what it read for ... after nothing uses it`), and each thing only it held with it (`PlaceThings.letGo()`, held
+      weakly:  a thing something still holds stays the one).  Never what's read on startup, a thing with a change waiting
+      to go out, or one with a draft open.
+    - Back before then:  the same list, what it had showing, its place asked again;  within `it is fresh for ...`, not asked.
+    - A long list that only draws keeps this device's `mostRowsKept` rows' things, as pages:  a page nothing draws, farthest
+      from what is, is let go, its ids kept, and read again as a row of it is drawn (`keepWithinLimit()`, `readAgain()`).
+    - Told changes are taken once a frame, merged (`ProgramPlaces.applyChanges()`):  past `MOST_CHANGES_WAITING` different
+      things, they're dropped, and each read of those types asks again.
   - Its later pages come from ONE `pagesOf()` (`spell/places`, epic `data` P57):  each asked only once the one before has
     come, every page counted against the place's ceiling, and the walk stopped (the page in flight aborted) when it
     leaves.
