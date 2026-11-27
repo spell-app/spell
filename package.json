@@ -1546,6 +1546,10 @@
       "wrap-ansi",
       "xlsx"
     ],
+    "peerRanges": {
+      "solid-js": "^2.0.4",
+      "@solidjs/web": "^2.0.4"
+    },
     "pinnedBy": {
       "oxfmt": "vite-plus"
     },

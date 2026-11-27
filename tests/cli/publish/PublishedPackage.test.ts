@@ -187,7 +187,15 @@ describe("what npm doesn't install (epic-engine P66)", () => {
     expect((lean().manifest().dependencies as Record<string, string>).formatter).toBe("0.70.0")
   })
 
+  // epic `solid-2-final` P24:  any Solid 2 from the kit's on, while the kit itself stays on its one
+  test("peerRanges:  a peer at its range, not the kit's exact pin;  an optional peer too", () => {
+    const published = lean({ ...leanManifest.spellPublish, peerRanges: { "solid-js": "^2.0.0", heavy: "^1.2" } })
+    expect(published.manifest().peerDependencies).toEqual({ "solid-js": "^2.0.0", heavy: "^1.2", tool: "1.2.3" })
+    expect(leanManifest.peerDependencies["solid-js"]).toBe("2.0.0")
+  })
+
   test("a stale list throws, naming what to fix", () => {
+    expect(() => lean({ peerRanges: { gone: "^1" } }).manifest()).toThrow(/"peerRanges" names gone, not a peer/)
     expect(() => lean({ optionalPeers: ["gone"] }).manifest()).toThrow(/"optionalPeers" names gone/)
     expect(() => lean({ pinnedBy: { other: "pinner" } }).manifest()).toThrow(/pinner doesn't depend on other/)
   })
