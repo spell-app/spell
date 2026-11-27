@@ -161,7 +161,8 @@ async function main(args: string[]): Promise<void> {
       if (server.web.secureUrl) server.log.info(`${server.web.secureUrl}/  (HTTPS and HTTP/2, for browsers)`)
       else if (https.why) server.log.info(https.why)
       server.log.gap()
-      await SRV.untilInterrupted(server.web.server, () => server.stop())
+      // once stopped, the process ENDS, whatever a route module left open (epic `epic-engine` I503)
+      await SRV.untilInterrupted(server.web.server, () => server.stop(), { exit: true })
       return
     }
     case "start":

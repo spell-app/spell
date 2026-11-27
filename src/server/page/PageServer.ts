@@ -18,6 +18,8 @@ import {
   isBeside,
   kitRootOf,
   pageServerSettings,
+  serverProcesses,
+  strayPageServers,
   type ComponentSet,
   type EngineRoute,
   type PageConfig,
@@ -25,6 +27,7 @@ import {
   type PageServerSettings,
   type RouteContext,
   type RouteModule,
+  type ServerProcess,
   type ServerReport
 } from "spell/server/page"
 
@@ -665,6 +668,33 @@ export class PageServer {
   }
 
   /**
+   * End the STRAY page servers of the kit at `root`, beside `running`, the one that serves it now:  its own page
+   * servers of no use to anyone, which nothing else finds once they stop answering (`strayPageServers()`, epic
+   * `epic-engine` I503);  returns them.
+   * - none while a start holds the pid file's start lock:  the server it's bringing up isn't on its port yet
+   * - `SIGTERM`, then `SIGKILL` after 10s (`SRV.endProcess()`), all at once
+   * - what the server keeper runs, after each look keeps main's page server up
+   * - `processes`:  a test's;  else this machine's (`serverProcesses()`)
+   * - NEVER throws
+   */
+  static async endStrays(
+    root: string,
+    running: { pid: number; port: number },
+    { processes = serverProcesses }: { processes?: () => ServerProcess[] } = {}
+  ): Promise<ServerProcess[]> {
+    try {
+      const lock = new SRV.FileLock(SRV.PidFile.forPageServer(root).startLock).holder()
+      const starting = lock !== undefined && (lock.pid === 0 || SRV.isProcessAlive(lock.pid))
+      const strays = strayPageServers(processes(), { root, running: running.pid, port: running.port, starting })
+      await Promise.all(strays.map((stray) => SRV.endProcess(stray.pid, STRAY_STOP_MS)))
+      return strays
+    } catch (error) {
+      console.error("page server:  couldn't look for stray page servers", error)
+      return []
+    }
+  }
+
+  /**
    * The page server code the kit at `root` runs:  its OWN `src/server/page/cli.ts`, once it's installed
    * (`node_modules/tsx`), else this code's (epic `epic-engine` I287).
    * - so a worktree's tools starting or restarting main's server run main's code, and main's a worktree's
@@ -1028,7 +1058,6 @@ export function urlPathOf(root: string, dir: string): string {
   return `/${inside}${inside ? "/" : ""}`
 }
 
-/** `page/cli.ts`:  `spell server`. */
 /**
  * The code folder holding route module `file`:  the nearest `src/` above it (`<kit>/epic/src`), else its own folder.
  */
@@ -1038,6 +1067,10 @@ function codeFolderOf(file: string): string {
   return src > 0 ? parts.slice(0, src + 1).join(sep) : dirname(file)
 }
 
+/** How long a stray page server has to end by itself before `SIGKILL`, ms (`PageServer.endStrays()`). */
+const STRAY_STOP_MS = 10_000
+
+/** `page/cli.ts`:  `spell server`. */
 const CLI = fileURLToPath(new URL("./cli.ts", import.meta.url))
 
 /** The kit this code is in:  its root, above `src/server/page/` (`refuseMixedCode()`). */

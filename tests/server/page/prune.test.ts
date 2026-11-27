@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vite-plus/test"
 
-import { orphanServers, pruneReport, type ServerProcess } from "spell/server/page"
+import { orphanServers, pruneReport, strayPageServers, type ServerProcess } from "spell/server/page"
 
 const NODE = "/usr/local/bin/node"
 const TREES = "/repo/.claude/worktrees"
@@ -72,5 +72,41 @@ describe("pruneReport()", () => {
       "    vite  pid 1"
     ])
     expect(pruneReport([])).toBe("no servers left by removed checkouts")
+  })
+})
+
+describe("strayPageServers() (epic `epic-engine` I503)", () => {
+  const main = "/repo"
+  /** a page server of `main` that answers nobody:  stopped, and never ended */
+  const stray = (pid: number): ServerProcess => ({ ...pageServer(pid, main), port: undefined })
+  const live = { ...pageServer(40479, main), port: 4747 }
+
+  test("every page server of the kit but the running one and the one on its port;  never another checkout's", () => {
+    const processes = [
+      live,
+      stray(4991),
+      stray(11173),
+      pageServer(3, `${TREES}/live`),
+      vite(5, main),
+      // a project's spaces, served by the kit:  a pid file and port of its own
+      { pid: 6, command: `${live.command} --spaces /work/app/spaces`, cwd: main }
+    ]
+    const strays = strayPageServers(processes, { root: main, running: 40479, port: 4747, starting: false })
+    expect(strays.map(({ pid }) => pid)).toEqual([4991, 11173])
+  })
+
+  test("the server on the port is kept though the pid file names another, and the pid file's though it's elsewhere", () => {
+    const named = { ...pageServer(7, main), port: 52841 }
+    const strays = strayPageServers([live, named, stray(8)], { root: main, running: 7, port: 4747, starting: false })
+    expect(strays.map(({ pid }) => pid)).toEqual([8])
+  })
+
+  test("none while a start is under way:  the server it brings up isn't on the port yet", () => {
+    expect(strayPageServers([live, stray(9)], { root: main, running: 40479, port: 4747, starting: true })).toEqual([])
+  })
+
+  test("the kit's root as given or with a trailing slash:  the same kit", () => {
+    const strays = strayPageServers([live, stray(10)], { root: "/repo/", running: 40479, port: 4747, starting: false })
+    expect(strays.map(({ pid }) => pid)).toEqual([10])
   })
 })
