@@ -153,7 +153,7 @@ export class EditorServer {
     const log = this.logFile
     const taken: number[] = []
     for (let tries = 0; tries < PORT_TRIES && !this.isStopped; tries++) {
-      const port = await editorPort({ root: this.root, thisMachineOnly, taken })
+      const port = await editorPort({ root: this.root, spaces: this.pageServerFile.spaces, thisMachineOnly, taken })
       if (this.isStopped) break
       this.port = port
       guard.allowOriginPort(port)
@@ -393,7 +393,11 @@ export class EditorServer {
    */
   private async isOnWantedPort(url: string | undefined): Promise<boolean> {
     if (!url) return false
-    const wanted = await worktreeEditorPort(this.root, Number(process.env.SPELL_EDITOR_PORT) || environment.vitePort)
+    const wanted = await worktreeEditorPort(
+      this.root,
+      Number(process.env.SPELL_EDITOR_PORT) || environment.vitePort,
+      this.pageServerFile.spaces
+    )
     if (Number(new URL(url).port) === wanted) return true
     return !((await SRV.isFree(wanted, "0.0.0.0")) && (await SRV.isFree(wanted, "::")))
   }
@@ -411,7 +415,7 @@ export class EditorServer {
     { thisMachineOnly }: { thisMachineOnly: boolean }
   ): Promise<number> {
     const web = EditorServer.builtServer({ dir: BUILT_EDITOR, pagePort, token: () => guard.token })
-    const wanted = await editorPort({ root: this.root, thisMachineOnly })
+    const wanted = await editorPort({ root: this.root, spaces: this.pageServerFile.spaces, thisMachineOnly })
     const { port } = await web.listen({ port: wanted, host: thisMachineOnly ? "127.0.0.1" : "0.0.0.0" })
     this.port = port
     guard.allowOriginPort(port)
@@ -723,17 +727,20 @@ const STOP_LOOK_MS = 100
  * - NOTE: both:  on macOS `::` binds even while another process holds `0.0.0.0:<port>` -- another checkout's editor.
  * - `thisMachineOnly`:  the house site's editor, whose port is in Caddy's file:  `steadyPort()`.
  * - `root`:  the page server's;  a WORKTREE's never wants the main checkout's port (`worktreeEditorPort()`)
+ * - `spaces`:  the project's spaces it serves, when they aren't the kit's own;  a project worktree's never wants it either
  */
 async function editorPort({
   root,
+  spaces,
   thisMachineOnly,
   taken = []
 }: {
   root: string
+  spaces?: string
   thisMachineOnly: boolean
   taken?: number[]
 }): Promise<number> {
-  const wanted = await worktreeEditorPort(root, Number(process.env.SPELL_EDITOR_PORT) || environment.vitePort)
+  const wanted = await worktreeEditorPort(root, Number(process.env.SPELL_EDITOR_PORT) || environment.vitePort, spaces)
   const isFreeEverywhere = async (port: number) =>
     !taken.includes(port) && (await SRV.isFree(port, "0.0.0.0")) && (await SRV.isFree(port, "::"))
   if (thisMachineOnly) return (await steadyPort(wanted, isFreeEverywhere)) ?? SRV.freePort()
@@ -745,11 +752,15 @@ async function editorPort({
  * - a WORKTREE asking for the main checkout's port (3000, `environment.vitePort`):  the port written down for its
  *   editor instead (`SRV.PortBook`, the same one `PageServer` hands it), so main's editor keeps 3000
  *   (epic `epic-engine` I449:  a worktree's editor, started before the port book, took 3000 and main's landed on 3001)
- * - anything else, the main checkout, a port given by hand:  `wanted`
+ * - a page server serving a project WORKTREE's spaces on the kit (`spaces`, when they aren't the kit's own:
+ *   `SRV.PidFile.forPageServer().spaces`):  the same, by that worktree, the port `PageServer.bookedPorts()` hands it
+ *   (epic `data-explorer` I2:  an agent's page server for a worktree's `spaces/` runs on main's kit, and wanted 3000)
+ * - anything else, the main checkout, a project main checkout's spaces, a port given by hand:  `wanted`
  */
-export async function worktreeEditorPort(root: string, wanted: number): Promise<number> {
-  if (wanted !== environment.vitePort || !SRV.checkoutOf(root)?.worktree) return wanted
-  return new SRV.PortBook().portFor(root, "editor")
+export async function worktreeEditorPort(root: string, wanted: number, spaces?: string): Promise<number> {
+  const checkout = SRV.checkoutOf(spaces ?? root)
+  if (wanted !== environment.vitePort || !checkout?.worktree) return wanted
+  return new SRV.PortBook().portFor(spaces === undefined ? root : checkout.root, "editor")
 }
 
 /**
