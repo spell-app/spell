@@ -23,6 +23,7 @@
           The overview of the whole of Spell (epic `docs` P2).
           - One section per group, each a TLDR, then a card per entry:  its tag (works, partly, planned, missing) and
             a link to the guide or README that owns it.  Planned and missing entries go last, with 🌱.
+          - "What's missing", the big holes in one list, comes after the twelve groups, not before them (Owen, 2026-11-27).
           - A picture still to be drawn is a dashed card (the guide template's "A picture to come").
           - Facts live in the pages each card links:  change a fact there, and only the TLDR here.
         -->
@@ -72,52 +73,6 @@ play fizzbuzz</code></pre>
           heading="🌱 Picture to come:  The whole of Spell on one page"
           description="The twelve groups below as boxes, with arrows for how they connect."
         ></ui-card>
-
-        <ui-section id="missing" label="What's missing" sticky collapsible dividing open="false">
-          <ui-icon slot="icon" name="triangle exclamation"></ui-icon>
-          <p>
-            <b>TLDR:</b> The six things a developer reaches for first and won't find. Each also has a card in its own
-            section below, tagged 🌱.
-          </p>
-          <ul>
-            <li>
-              <a href="#public-sign-in"><b>No public log-in.</b></a> Sign-in is real, but the mail only reaches a
-              catcher on your machine: no Google, GitHub or single sign-on, and nobody can sign themselves up.
-            </li>
-            <li>
-              <a href="#deploy"><b>Nowhere to deploy.</b></a> Everything runs on your own machine; the static builds
-              have never been hosted.
-            </li>
-            <li>
-              <a href="#mail"><b>No real mail service.</b></a> Sign-in, invites and digests all need one.
-            </li>
-            <li>
-              <a href="#js-server"><b>No server-side code for JavaScript programs.</b></a> Only Python programs run on a
-              server.
-            </li>
-            <li>
-              <a href="#server-cache"><b>No server caching.</b></a> A hundred people watching one list means a hundred
-              requests to the outside service.
-            </li>
-            <li>
-              <a href="#database"><b>No database.</b></a> Data is readable files in folders. This may be fine; it's what
-              developers ask about first.
-            </li>
-          </ul>
-          <p>Smaller, but people notice:</p>
-          <ul>
-            <li>no chart component</li>
-            <li>type mistakes show up only when the program runs</li>
-            <li>a type can extend only one other type: no mixins yet</li>
-            <li>everyone in a live room can change anything</li>
-            <li>Google Sheets, Airtable and GraphQL have never met real data</li>
-            <li>two people can't edit one project at the same time</li>
-            <li>the VS Code extension isn't on the Marketplace, and the compiler needs the whole repo</li>
-            <li>setup assumes a Mac, and only Chromium is tested</li>
-            <li>the components' docs site is only on your own machine</li>
-            <li>the guides teach English Spell only</li>
-          </ul>
-        </ui-section>
 
         <ui-section id="english" label="1. Write it in English" sticky collapsible dividing open="false">
           <ui-icon slot="icon" name="language"></ui-icon>
@@ -1242,6 +1197,52 @@ spell app serve @spell/examples/Solitaire
             Each step, and what it prints when it works: <a href="/README.md#setup-from-zero">Setup from zero</a>, in
             Spell's front page.
           </p>
+        </ui-section>
+
+        <ui-section id="missing" label="What's missing" sticky collapsible dividing open="false">
+          <ui-icon slot="icon" name="triangle exclamation"></ui-icon>
+          <p>
+            <b>TLDR:</b> The six things a developer reaches for first and won't find. Each also has a card in its own
+            section below, tagged 🌱.
+          </p>
+          <ul>
+            <li>
+              <a href="#public-sign-in"><b>No public log-in.</b></a> Sign-in is real, but the mail only reaches a
+              catcher on your machine: no Google, GitHub or single sign-on, and nobody can sign themselves up.
+            </li>
+            <li>
+              <a href="#deploy"><b>Nowhere to deploy.</b></a> Everything runs on your own machine; the static builds
+              have never been hosted.
+            </li>
+            <li>
+              <a href="#mail"><b>No real mail service.</b></a> Sign-in, invites and digests all need one.
+            </li>
+            <li>
+              <a href="#js-server"><b>No server-side code for JavaScript programs.</b></a> Only Python programs run on a
+              server.
+            </li>
+            <li>
+              <a href="#server-cache"><b>No server caching.</b></a> A hundred people watching one list means a hundred
+              requests to the outside service.
+            </li>
+            <li>
+              <a href="#database"><b>No database.</b></a> Data is readable files in folders. This may be fine; it's what
+              developers ask about first.
+            </li>
+          </ul>
+          <p>Smaller, but people notice:</p>
+          <ul>
+            <li>no chart component</li>
+            <li>type mistakes show up only when the program runs</li>
+            <li>a type can extend only one other type: no mixins yet</li>
+            <li>everyone in a live room can change anything</li>
+            <li>Google Sheets, Airtable and GraphQL have never met real data</li>
+            <li>two people can't edit one project at the same time</li>
+            <li>the VS Code extension isn't on the Marketplace, and the compiler needs the whole repo</li>
+            <li>setup assumes a Mac, and only Chromium is tested</li>
+            <li>the components' docs site is only on your own machine</li>
+            <li>the guides teach English Spell only</li>
+          </ul>
         </ui-section>
 
         <footer class="spell-doc-footer">
