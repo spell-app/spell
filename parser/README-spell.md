@@ -1597,8 +1597,9 @@ recipe box is an app
       a place:  Spell says so if not.
     - In a table of things the two are one column, of kind `link`:  its cells show the id, as a link, reading nothing.
     - `spell place ingest` writes one beside each id property it can match to a list:  a read found the id, a list's
-      id has its name (the closest name wins when two do), or its description says a filter's values come from that
-      list.
+      id has its name (the closest name wins when two do;  a list whose type is the field's words wins over one whose
+      id ends its name, `order_item_id` an order item's, and none at all when that list's id is named otherwise), or
+      its description says a filter's values come from that list.
 - What a real server is like, a line each under it, which the ingest writes when it finds it:
   - a secret it can't go without:  `it is authenticated with the secret "JOBS_TOKEN"`;
     a page reads it through Spell's page server, which adds the secret from its environment and never sends it back

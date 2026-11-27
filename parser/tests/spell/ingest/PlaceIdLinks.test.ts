@@ -94,6 +94,22 @@ describe("idLinksOf()", () => {
     expect(linksOf("jobs").parent_job_id).toBe("parent job => jobs")
   })
 
+  test("the link's words a collection's own type:  that one wins over the end of the name, or there's no link", () => {
+    const collections = {
+      ...COLLECTIONS,
+      items: collection("item", "/api/items", "item_id"),
+      order_items: collection("order item", "/api/order-items", "line_id"),
+      parcels: collection("parcel", "/api/parcels", "parcel_id"),
+      shipments: collection("shipment", "/api/shipments", "shipment_id", { order_item_id: {}, parcel_item_id: {} })
+    }
+    // an order item's id is `line_id`:  `order_item_id` ends in an item's id, but isn't one;  no link, not the item
+    // `parcel_item_id` names no type:  the end of its name still says it's an item's
+    expect(linksOf("shipments", collections)).toEqual({ parcel_item_id: "parcel item => items" })
+    // its id named as the words say:  linked there, though another collection's id ends the name too
+    const named = { ...collections, order_items: collection("order item", "/api/order-items", "order_item_id") }
+    expect(linksOf("shipments", named).order_item_id).toBe("order item => order_items")
+  })
+
   test("a reference whose kind changes row by row gets no link:  `entity_kind` beside `entity_id`", () => {
     expect(linksOf("measurements").entity_id).toBeUndefined()
   })

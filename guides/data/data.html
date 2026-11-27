@@ -345,7 +345,10 @@ a "recipe" is a thing
                       its name: a list's id is a field of that name (<code>film_id</code>), or the end of it
                       (<code>first_film_id</code>). When two lists' ids have that name, the closest name wins: a
                       character's <code>species_id</code> links to <code>species</code> rather than to
-                      <code>species summaries</code>, and two just as close get no link;
+                      <code>species summaries</code>, and two just as close get no link. A field whose words name a
+                      list's own type goes to that list rather than to the one its name ends in: an
+                      <code>order_item_id</code> is an order item's, not an item's, and when an order item's id is
+                      named otherwise (<code>line_id</code>) it gets no link at all;
                     </li>
                     <li>its description: the list a filter of that name takes its values from.</li>
                   </ul>
