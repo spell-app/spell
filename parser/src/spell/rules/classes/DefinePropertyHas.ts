@@ -70,10 +70,13 @@ const WEB_SERVER = "web server"
  *   - Both say a `must_rule`;  and `as a url` / `as an email` brings one.
  *   - They go in its declaration, `{ type: "text", rules: [{ type: "empty" }] }`,
  *     and on its record, for its declarations (`P.TypeScope.addPropertyRules()`).
+ * - A PREFERENCE, kept for the person from one visit to the next (epic `data-explorer` P4):
+ *   `- its "theme" is a preference:  one of light or dark, with default light` =>
+ *   `{ oneOf: ..., remembered: true }`;  `, for each tab` => `remembered: "tab"` (`spell/parser/core/remembered`).
  *   - A rule on a line of its own, `- its title must ...`, is `property_must`'s.
  */
 export class DefinePropertyHas extends SpellStatement<
-  "type|property|specifier?|nothing?|storedAs?|minimum?|maximum?|lengthCount?|rule?|body?",
+  "type|property|specifier?|nothing?|storedAs?|minimum?|maximum?|lengthCount?|rule?|body?|preference?|each_tab?",
   { valueType?: P.TypeScope; builtInName?: string }
 > {
   @proto static priority = Priority.declaration
@@ -477,6 +480,17 @@ export class DefinePropertyHas extends SpellStatement<
     if (rules.length) {
       const items = rules.map((rule) => MustRule.astOf(match, rule))
       check.addProp("rules", new P.ASTArrayLiteral(match, { items }))
+    }
+
+    // a preference, kept for the person (epic `data-explorer` P4):  `its "theme" is a preference:  one of light or dark`
+    // => `remembered: true`;  `, for each tab` => `remembered: "tab"`, this browser tab's only (`core/remembered.ts`)
+    if (match.groups.preference) {
+      check.addProp(
+        "remembered",
+        match.groups.each_tab
+          ? new P.ASTStringLiteral(match, { value: JSON.stringify("tab") })
+          : new P.ASTBooleanLiteral(match, { value: true })
+      )
     }
 
     // what its place calls it, and its words for no value:  `stored as "avg_ht"`, `or "unknown"` (epic `data` P23)

@@ -511,13 +511,19 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     so one that must be waited on (the page server's) answers every read at once after that.
 - The keys:
   - an app's prop, by its name:  `@owen/solitaire:theme`
+  - a page's, under its class's name:  `@owen/solitaire:RulesPage.theme`
   - any other thing's, under the id the program chose:  `@owen/solitaire:main.theme`
   - Worked out by `Thing.rememberedKeyFor()`, with `hasChosenId()`.
   - A made-up id is new each run:  such a thing's remembered prop isn't kept, and the console says so once.
 - Only text, numbers and choices are kept.
   - A kept value its prop no longer allows starts afresh, said once on the console.
 - Nothing called `core.remember()` (tests, `spell run`):  a remembered prop is a plain one.
-- The compiler writes no `remembered` yet:  its spell waits for epic `elemental-spell`.
+- A PREFERENCE compiles to it (epic `data-explorer` P4):  `its "theme" is a preference:  one of light or dark` =>
+  `remembered: true`.
+  - `, for each tab` => `remembered: "tab"`:  kept in a second store of the same name in the tab's storage
+    (`session`;  `core.remember()`'s `tabPlace`), kept across a reload, gone when the tab closes.
+  - A page's are kept under its class's name, `@owen/cookbook:CookbookPage.theme` (`Page.rememberedKeyFor()`):
+    a program has one of each page, with no id of its own.
 
 ## Undo and redo
 

@@ -1928,6 +1928,16 @@ classesEs.addRule(DefinePropertyHas, {
   syntax: `{type:subject_it} tiene (un|una|unos|unas|una propiedad)? {property:member_words} {specifier:type_specifier}? ${RULES}`
 })
 
+// una preferencia:  un valor que se guarda para la persona, de una visita a la siguiente (epic `data-explorer` P4) --
+// `- su "tema" es una preferencia:  uno de claro u oscuro`;  `, para cada pestaña`, solo esta pestaña
+classesEs.addRule(DefinePropertyHas, {
+  syntax: `{type:subject_its} {property:quoted_member} es una (preference:preferencia) (, se guarda en este dispositivo)? (each_tab:, para cada pestaña)? :? {specifier:outline_specifier} ${RULES}`
+})
+
+classesEs.addRule(DefinePropertyHas, {
+  syntax: `{type:subject_implied} {property:quoted_member} es una (preference:preferencia) (, se guarda en este dispositivo)? (each_tab:, para cada pestaña)? :? {specifier:outline_specifier} ${RULES}`
+})
+
 classesEs.addRule(DefinePropertyHas, {
   syntax: `{type:subject_its} {property:quoted_member} ${IS_OR_ARE} {specifier:outline_specifier} ${RULES}`
 })
