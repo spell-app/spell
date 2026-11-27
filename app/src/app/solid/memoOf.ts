@@ -10,7 +10,7 @@ import "./cellsBridge"
  * - Spell state is spell cells (`spell/util`'s `cells.ts`):  spell Things, `SP.*`, the editor.
  *   - The bridge (`./cellsBridge`) makes EVERY Solid computation follow the cells it reads,
  *     so a plain read in JSX (`{editor.notice}`) is reactive too.
- *   - `tracked()` adds a memo:  `read()` runs once per change, however many places read the accessor,
+ *   - `memoOf()` adds a memo:  `read()` runs once per change, however many places read the accessor,
  *     and Solid code can hold the accessor.
  * - Re-reads on Solid's schedule (a microtask, or `flush()`):
  *   NEVER in the middle of a program's own writes, and ten writes cost one read.
@@ -29,19 +29,19 @@ import "./cellsBridge"
  *   - With no owner, it gets a Solid root of its own (`E.Reactive.ownRoot()`), which lives until `dispose()`:
  *     call it.
  */
-export function tracked<T>(read: () => T): TrackedAccessor<T> {
-  if (getOwner()) return Object.assign(memoOf(read), { dispose: () => {} })
-  return E.Reactive.ownRoot((dispose) => Object.assign(memoOf(read), { dispose }))
+export function memoOf<T>(read: () => T): MemoAccessor<T> {
+  if (getOwner()) return Object.assign(boxedMemo(read), { dispose: () => {} })
+  return E.Reactive.ownRoot((dispose) => Object.assign(boxedMemo(read), { dispose }))
 }
 
-/** What `tracked()` returns:  the accessor, plus `dispose()` to stop tracking early (or with no owner). */
-export type TrackedAccessor<T> = Accessor<T> & {
+/** What `memoOf()` returns:  the accessor, plus `dispose()` to stop tracking early (or with no owner). */
+export type MemoAccessor<T> = Accessor<T> & {
   /** Stop re-reading;  the accessor keeps its last value.  A no-op for one an owner disposes. */
   dispose(): void
 }
 
-/** A memo of `read()`, boxed -- see `tracked()`. */
-function memoOf<T>(read: () => T): Accessor<T> {
+/** A memo of `read()`, boxed -- see `memoOf()`. */
+function boxedMemo<T>(read: () => T): Accessor<T> {
   const box = createMemo(() => ({ value: read() }), { equals: false })
   return () => box().value
 }

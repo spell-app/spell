@@ -39,7 +39,7 @@ import {
   ThemeMenu,
   TreeRoot,
   on,
-  tracked,
+  memoOf,
   trackProjectRoot,
   rememberedSizes,
   type Mode
@@ -332,14 +332,14 @@ function drawnView(
  ****************/
 export function AppPane() {
   const root = trackProjectRoot(() => undefined)
-  const title = tracked(() => (editor.project ? new SP.SpellProject(editor.project.path).title : ""))
-  const isRun = tracked(() => editor.projectPage === "runner")
-  const notebook = tracked(() => notebookOf(editor.project, editor.file, isRun()))
+  const title = memoOf(() => (editor.project ? new SP.SpellProject(editor.project.path).title : ""))
+  const isRun = memoOf(() => editor.projectPage === "runner")
+  const notebook = memoOf(() => notebookOf(editor.project, editor.file, isRun()))
   // a site of notebook pages wears the docs site's look in Run (epic `notebook` P10)
-  const isNotebookSite = tracked(() => !!editor.project && editor.isNotebookSite(editor.project))
+  const isNotebookSite = memoOf(() => !!editor.project && editor.isNotebookSite(editor.project))
   const [notebookPage, setNotebookPage] = createSignal<NotebookController>()
   // the editor's own project:  a zone per view of its Spell, not its app (T63)
-  const isEditorPiece = tracked(() => editor.isEditorPiece(editor.project))
+  const isEditorPiece = memoOf(() => editor.isEditorPiece(editor.project))
   // the app area, once drawn:  the notebook's frame watches the program's drawing in it
   let program: HTMLDivElement | undefined
   // the body, watched while it's drawn:  `onSettled()`, as a ref callback has no owner to clean up with
@@ -406,7 +406,7 @@ const APP_SCROLLER = "spell-app-scroller"
  * - No row of its own while every place is the real one.
  ****************/
 function SampleBar(): JSX.Element {
-  const samples = tracked(() => InspectorData.samplesInUse)
+  const samples = memoOf(() => InspectorData.samplesInUse)
   return (
     <Show when={samples().length}>
       <div class="SampleBar" role="status">

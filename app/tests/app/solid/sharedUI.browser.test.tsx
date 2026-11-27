@@ -112,7 +112,7 @@ describe("chrome + Actions", () => {
     expect(onClick).toHaveBeenCalledTimes(1)
   })
 
-  test("entries follow `editor` through `tracked()`", async () => {
+  test("entries follow `editor` through `memoOf()`", async () => {
     setEditor("projectRoot", undefined)
     setEditor("file", undefined)
     const host = await mount(() => (

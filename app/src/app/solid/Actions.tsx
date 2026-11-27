@@ -6,7 +6,7 @@ import { SPACES } from "spell/app/spaces"
 import { editor, runtimeConsole } from "spell/app/app/editor"
 import { appTexts } from "spell/app/app/ui/AppTexts"
 import type * as Modals from "spell/app/app/solid/modals"
-import { barTooltip, tracked } from "spell/app/app/solid"
+import { barTooltip, memoOf } from "spell/app/app/solid"
 import { isStaticBuild } from "spell/app/app/static/staticBuild"
 import { PageViews } from "spell/app/app/pages/pageViews"
 import { ServersGlance } from "spell/app/app/solid/ServersGlance"
@@ -35,7 +35,7 @@ import {
  * - Inside a `<MoreMenu>` (a `<ui-dropdown>`) the item is DATA:
  *   the dropdown draws it from its attributes and text (`icon` included).
  *   Keep `title` TEXT:  an item with element children is a "rich" option.
- * - Reactivity is the caller's:  pass values read from `tracked()` accessors (see `Actions`).
+ * - Reactivity is the caller's:  pass values read from `memoOf()` accessors (see `Actions`).
  * - SEE:  its page in App UI's guide, `/components/app/actions`.
  ****************/
 export function Action(props: ActionProps) {
@@ -132,9 +132,9 @@ export type ActionProps = {
  * The app's public actions, each a Solid component around `<Action>`:
  * `<Actions.saveAll />`, or `<Actions.saveAll button />`.
  * - Props given at the call site win over the entry's own (`title`, `icon`, `onClick` ...).
- * - An entry whose look depends on `editor` reads it through `tracked()`, in its own body,
+ * - An entry whose look depends on `editor` reads it through `memoOf()`, in its own body,
  *   and reads the accessor in JSX.
- *   (A plain `editor.x` read in JSX is reactive too, through the cells bridge:  `tracked()` names it.)
+ *   (A plain `editor.x` read in JSX is reactive too, through the cells bridge:  `memoOf()` names it.)
  * - Entries that only touch `editor` in `onClick` read nothing:  that runs after render.
  * - Same names and behaviour as the React app's `UI.Actions` had (its groups were element arrays).
  */
@@ -398,7 +398,7 @@ export const Actions = {
   ),
   /** "Save":  every file of the project with edits not saved (⌘S);  lit while there are any.  In an example, then what to keep (`editor.saveDraft()`). */
   saveAll: (props: ActionProps) => {
-    const hasUnsavedEdits = tracked(() => editor.hasUnsavedEdits)
+    const hasUnsavedEdits = memoOf(() => editor.hasUnsavedEdits)
     return (
       <Action
         title={appTexts.text("save")}
@@ -416,7 +416,7 @@ export const Actions = {
    * ⌘Z brings it back (⇧⌘R).  Greyed with nothing to revert (`editor.revertChanges()`).
    */
   revertChanges: (props: ActionProps) => {
-    const canRevert = tracked(() => editor.canRevertChanges)
+    const canRevert = memoOf(() => editor.canRevertChanges)
     return (
       <Action
         title={appTexts.text("revertChanges")}
@@ -442,7 +442,7 @@ export const Actions = {
   ////////////////
 
   clearConsole: (props: ActionProps) => {
-    const consoleIsEmpty = tracked(() => !runtimeConsole()?.lines.length)
+    const consoleIsEmpty = memoOf(() => !runtimeConsole()?.lines.length)
     return (
       <Action
         title={appTexts.text("clearConsole")}
@@ -536,7 +536,7 @@ function drawnWhen(name: keyof typeof Actions, condition: () => boolean): void {
   const Drawn = Actions[name] as (props: ActionProps) => JSX.Element
   Object.assign(Actions, {
     [name]: (props: ActionProps) => {
-      const shows = tracked(condition)
+      const shows = memoOf(condition)
       return <Show when={shows()}>{Drawn(props)}</Show>
     }
   })
@@ -567,10 +567,10 @@ export type DialogActionProps<P> = P & {
 
 /**
  * The words of `editor.projectRoot`'s group (`Example`, `ejemplo` ...) as an accessor, for the app actions' titles.
- * - Call in a component body:  `tracked()` disposes with the component.
+ * - Call in a component body:  `memoOf()` disposes with the component.
  */
 function trackGroupWords() {
-  return tracked(() => appTexts.groupWords(editor.projectRoot))
+  return memoOf(() => appTexts.groupWords(editor.projectRoot))
 }
 
 /****************
@@ -613,7 +613,7 @@ const DIALOG_ACTION_KEYS = ["callback", "title", "icon", "itemProps"] as const
  * Undo or Redo, going by focus (`undoWay()`), titled by what it'll do:  `Undo Change Suit`.
  ****************/
 function UndoAction(props: ActionProps & { action: "undo" | "redo" }) {
-  const title = tracked(() =>
+  const title = memoOf(() =>
     undoWay() === "history"
       ? props.action === "undo"
         ? editor.history.undoTitle

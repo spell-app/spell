@@ -11,7 +11,7 @@ import { appTexts, type AppTextKey } from "spell/app/app/ui/AppTexts"
 import { barTooltip } from "./chrome"
 import { Design } from "./Design"
 import { on } from "./on"
-import { tracked } from "./tracked"
+import { memoOf } from "./memoOf"
 
 /****************
  * ### `EditorMode`
@@ -393,8 +393,8 @@ function translateOf(box: HTMLElement): number {
  * - Gone once you have no drafts (after Publish, Delete Draft), and never in the public preview (`editor.canPublish`).
  ****************/
 export function PublishDraft(): JSX.Element {
-  const hasDrafts = tracked(() => editor.canPublish || !!editor.publishing)
-  const publishing = tracked(() => editor.publishing)
+  const hasDrafts = memoOf(() => editor.canPublish || !!editor.publishing)
+  const publishing = memoOf(() => editor.publishing)
   return (
     <Show when={hasDrafts()}>
       <span class="PublishDraft">

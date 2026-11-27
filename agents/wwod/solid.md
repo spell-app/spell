@@ -27,7 +27,7 @@ From:  original WWOD §18 ("Svelte / UI"), rewritten for Solid 2 (D9).
 
 - **Singletons by import, per-subtree values by context:**
   - app-wide services are module imports, read where used:  `import { editor } from "spell/app/app/editor"`, then
-    `editor.file` in JSX or a `tracked()`.  ONE copy of each per page bundle, never handed down through context
+    `editor.file` in JSX or a `memoOf()`.  ONE copy of each per page bundle, never handed down through context
   - context only for a value that differs per subtree:  `ConsoleInspectorContext` (`ConsoleLines.tsx`), read with
     `useContext()` in the component body:  it needs an OWNER -- at module scope it throws `NoOwnerError`, default
     or not
@@ -91,9 +91,9 @@ export type InputRootProps = {
 - **Spell app state is trackers, not signals:**
   - a separate pattern from a component's own signals:  the editor's state (`editor`) and a spell program's Things
     are `Observable`s, their props trackers (WWOD §13)
-  - read them plainly in JSX (`editor.file`):  the bridge makes the read reactive;  `tracked()` shares ONE read
+  - read them plainly in JSX (`editor.file`):  the bridge makes the read reactive;  `memoOf()` shares ONE read
     among several readers (`solid-2.md` "Spell's decisions")
-  - read NARROW:  one `tracked()` returning just what the component shows (`trackProjectFiles()` in `FileTabs.tsx`), never
+  - read NARROW:  one `memoOf()` returning just what the component shows (`trackProjectFiles()` in `FileTabs.tsx`), never
     `tracked(() => editor)`
   - write by plain assignment (`editor.file = file`) or the object's own methods;  NEVER copy spell state into a
     `createSignal` or a store to "make it reactive" -- it already is, and the copy goes stale

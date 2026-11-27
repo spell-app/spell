@@ -5,7 +5,7 @@ import { SP } from "spell/parser/spell"
 import { SPACES } from "spell/app/spaces"
 import { editor } from "spell/app/app/editor"
 import { appTexts, type GroupWords } from "spell/app/app/ui/AppTexts"
-import { tracked } from "./tracked"
+import { memoOf } from "./memoOf"
 
 /**
  * A group of projects (a project root:  the Examples, the Guides ...) as Solid reads it, and opening one of them.
@@ -41,16 +41,16 @@ export type ProjectRootState = {
 }
 
 /**
- * `root()` (default:  `editor.projectRoot`), read through `tracked()`:  Solid sees it load and change.
+ * `root()` (default:  `editor.projectRoot`), read through `memoOf()`:  Solid sees it load and change.
  * - SIDE EFFECT:  loads the root once it's known, if it isn't yet.
  *   A failure is a console warning and `failed`, e.g. a root whose folder doesn't exist (the server answers 500).
- * - A memo makes a new `tracked()` per root (disposing the last):  `tracked()`'s read can't follow Solid props.
+ * - A memo makes a new `memoOf()` per root (disposing the last):  `memoOf()`'s read can't follow Solid props.
  * - Each project keeps its object while nothing about it changes, so a `<For>` over `projects` keeps its rows
  *   when the root is read again (Solid's `UNSTABLE_LIST_IDENTITY`:  21 of 21 rows redrawn, epic `editor` I178).
  * - Call in a component body:  it's owned by the component.
  */
 export function trackProjectRoot(root: () => SPACES.SpellProjectRoot | undefined): () => ProjectRootState {
-  const editorRoot = tracked(() => editor.projectRoot)
+  const editorRoot = memoOf(() => editor.projectRoot)
   const current = createMemo(() => root() ?? editorRoot())
   const [failed, setFailed] = createSignal<SPACES.SpellProjectRoot>()
   createEffect(current, (projectRoot) => {
@@ -64,7 +64,7 @@ export function trackProjectRoot(root: () => SPACES.SpellProjectRoot | undefined
   const kept = new Map<string, ProjectRootState["projects"][number]>()
   const state = createMemo(() => {
     const projectRoot = current()
-    return tracked(() => {
+    return memoOf(() => {
       const read = readProjectRoot(projectRoot)
       read.projects = read.projects.map((project) => {
         const last = kept.get(project.path)

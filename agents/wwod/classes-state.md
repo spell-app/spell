@@ -5,7 +5,7 @@ Classes, decorators, tracker state, `Loadable`, value objects and records.
 - From:  original WWOD §12-16, root `AGENTS.md` "Decorators",
   [Spell UI's AGENTS.md](../../ui/AGENTS.md) "UI rules" (its classes rule, widened).
 
-Solid mechanics of trackers (bridge, flush, `tracked()`):
+Solid mechanics of trackers (bridge, flush, `memoOf()`):
 [the Solid 2 rules](../solid/solid-2.md), "Spell's decisions".
 This spoke is house style on top.
 

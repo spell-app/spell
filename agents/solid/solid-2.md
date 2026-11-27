@@ -96,7 +96,7 @@ count() // 1
   - a small synchronous core tracks deps and memoizes derived values
   - one `enableExternalSource` bridge makes Solid computations re-run when trackers change:  `bridgeSolid()` in
     `spell/util`, INSTALLED BY THE HOST (`app`'s `src/solid/cellsBridge.ts`, imported by the editor, the runner,
-    `<spell-viewer>`, `<spell-editor>` and `tracked()`) -- `util` / `core` never import Solid, so `spell-runtime.js` holds
+    `<spell-viewer>`, `<spell-editor>` and `memoOf()`) -- `util` / `core` never import Solid, so `spell-runtime.js` holds
     none
   - ONE trackers context per page, on `globalThis` (`Symbol.for("spell:trackers")`):  `spell/util` (the kit's) and every
     `spell-runtime.js` copy share the "who's reading" slot, the pending checks and the host's flush, so the one
@@ -166,8 +166,8 @@ count() // 1
   - spell state:  tests and imperative code call `core.flush()`, NEVER Solid's bare `flush()`, which skips the
     derived checks
   - plain Solid signals and stores:  Solid's `flush()`
-- `tracked(read)` (`app`'s `spell-app/app/solid`) = a Solid memo over a read of spell state (boxed, `equals: false`).  A plain
-  read in JSX is reactive too (the bridge);  `tracked()` shares one read among readers.  Re-reads on Solid's schedule:
+- `memoOf(read)` (`app`'s `spell-app/app/solid`) = a Solid memo over a read of spell state (boxed, `equals: false`).  A plain
+  read in JSX is reactive too (the bridge);  `memoOf()` shares one read among readers.  Re-reads on Solid's schedule:
   never mid-write, so program code is safe to run in it (`deferred` is gone).
 - Compiled JAVASCRIPT imports ONLY `@spell/core`, never Solid:  `h` included, which core exports (the page's one
   `@solidjs/h`).  It draws with `h()` directly (BUILT, `output-targets` P20, `core`'s `drawing.ts`;  before it,

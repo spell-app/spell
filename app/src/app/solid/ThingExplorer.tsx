@@ -5,7 +5,7 @@ import type { ThingAction, ThingLike, ThingRegistry } from "spell/parser/core/th
 import type { SP } from "spell/parser/spell"
 import type { ThingExplorerState, ThingOrder } from "spell/app/app/ui/ui.types"
 import { appTexts, type AppTextKey } from "spell/app/app/ui/AppTexts"
-import { tracked } from "./tracked"
+import { memoOf } from "./memoOf"
 import { SCOPE_ICONS, SectionMarker, sectionStartsAt } from "./ScopeDetailsPane"
 import { ThingMembers } from "./ThingMembers"
 import { chooseRow, treeChoosesRows, whenRowToggled } from "./treeRows"
@@ -30,8 +30,8 @@ import "./ThingExplorer.css"
  *   `state` is read ONCE, as it mounts:  echoing `onStateChange` back into it is fine.
  * - LIVE, and narrowly:  each piece reads the program's things (trackers) through its OWN accessor, so a
  *   change redraws just what read it:
- *   - the tree's lists:  the registry's `version` (things made and dropped), through `tracked()`
- *   - each row's label;  each property's value;  a list's items:  through `tracked()` too
+ *   - the tree's lists:  the registry's `version` (things made and dropped), through `memoOf()`
+ *   - each row's label;  each property's value;  a list's items:  through `memoOf()` too
  *     - Reading them runs the PROGRAM's code, e.g. a card's computed `name`.
  *     - Solid re-reads on its own schedule, never mid-write:  a microtask after the change, or `core.flush()`.
  *   - NEVER a Solid store:  a store would wrap the things in proxies, and `===` breaks.
@@ -93,12 +93,12 @@ export type ThingExplorerProps = {
 function ThingExplorerView(props: ThingExplorerViewProps) {
   const order = (): ThingOrder => props.state.order ?? "document"
   const open = createMemo(() => new Set(props.state.open ?? [TOP_LEVEL, ALL]))
-  const topLevel = tracked(() => props.things.topLevel().map(({ thing }) => thing))
-  const all = tracked(() => props.things.all())
-  /** By type, sub-types included -- only while that's the order:  its own `tracked()`, made and dropped with it. */
-  const byType = createMemo(() => (order() === "type" ? tracked(() => props.things.bySuperType()) : undefined))
+  const topLevel = memoOf(() => props.things.topLevel().map(({ thing }) => thing))
+  const all = memoOf(() => props.things.all())
+  /** By type, sub-types included -- only while that's the order:  its own `memoOf()`, made and dropped with it. */
+  const byType = createMemo(() => (order() === "type" ? memoOf(() => props.things.bySuperType()) : undefined))
   const typeGroups = () => byType()?.() ?? []
-  /** Heading each of `all()` was made under -- fixed once it's made, so no `tracked()`. */
+  /** Heading each of `all()` was made under -- fixed once it's made, so no `memoOf()`. */
   const sections = createMemo(() => all().map((thing) => ({ section: props.things.headingOf(thing) })))
   const isEmpty = () => !topLevel().length && !(byType() ? typeGroups().length : all().length)
   /** The selected thing, if it's still there -- the same thing keeps its details mounted. */
@@ -284,11 +284,11 @@ type GroupRowProps = {
 /****************
  * ### `<ThingRow>`
  * One thing in the tree, e.g. `Foundation clubs`, with an icon saying whether it's a list -- click to select it.
- * - Its label is its own `tracked()`:  it follows the thing's `name`, even a computed one.
+ * - Its label is its own `memoOf()`:  it follows the thing's `name`, even a computed one.
  * - Scrolls itself into view when selected, e.g. from a link in `<ThingDetails>`.
  ****************/
 function ThingRow(props: ThingRowProps) {
-  const label = tracked(() => props.things.labelOf(props.thing))
+  const label = memoOf(() => props.things.labelOf(props.thing))
   const isList = createMemo(() => untrack(() => isListThing(props.things, props.thing)))
   const key = createMemo(() => thingKey(props.things, props.thing))
   return (
@@ -323,7 +323,7 @@ function ThingIcon(props: { isList: boolean }) {
  * ### `<ThingDetails>`
  * Selected thing:  what it's called, its types, its properties (computed ones too), its actions,
  * and its items, if it's a list.
- * - Each property's value is its own `tracked()`, so a changed one redraws just its cell.
+ * - Each property's value is its own `memoOf()`, so a changed one redraws just its cell.
  * - The property LIST re-reads as the registry changes, or a prop is first set:
  *   an undeclared property is a plain field, NOT observable.
  * - An action which takes no arguments, e.g. `turn over`, has a ▶ to do it -- see `ThingRegistry.perform()`.
@@ -331,10 +331,10 @@ function ThingIcon(props: { isList: boolean }) {
  * - Its properties in the file's order, group by group, as the Inspector lists them (`ThingMembers.bandsOf()`).
  ****************/
 function ThingDetails(props: ThingDetailsProps) {
-  const label = tracked(() => props.things.labelOf(props.thing))
-  const types = tracked(() => props.things.typeChainOf(props.thing))
+  const label = memoOf(() => props.things.labelOf(props.thing))
+  const types = memoOf(() => props.things.typeChainOf(props.thing))
   const typeChain = () => types().join(" → ")
-  const properties = tracked(() => {
+  const properties = memoOf(() => {
     void props.things.version
     return props.things.propertiesOf(props.thing)
   })
@@ -347,7 +347,7 @@ function ThingDetails(props: ThingDetailsProps) {
   const computed = createMemo(() => new Set(properties().flatMap(({ name, computed }) => (computed ? [name] : []))))
   const actions = createMemo(() => props.things.actionsOf(props.thing))
   const isList = createMemo(() => untrack(() => isListThing(props.things, props.thing)))
-  const items = tracked(() => props.things.itemsOf(props.thing)?.map((item) => shownValue(props.things, item)))
+  const items = memoOf(() => props.things.itemsOf(props.thing)?.map((item) => shownValue(props.things, item)))
 
   return (
     <div class="ScopeDetails ThingDetails">
@@ -387,7 +387,7 @@ function ThingDetails(props: ThingDetailsProps) {
 
   /** Row of property `name`:  its value, live. */
   function propertyRow(name: string) {
-    const value = tracked(() => propertyValue(props.things, props.thing, name))
+    const value = memoOf(() => propertyValue(props.things, props.thing, name))
     return (
       <tr>
         <th title={computed().has(name) ? appTexts.text("computed") : undefined}>
@@ -535,7 +535,7 @@ function propertyValue(things: ThingRegistry, thing: ThingLike, name: string): S
 /**
  * `value` as `<ThingValue>` shows it:  plain values as spell writes them, a thing we can select as a link,
  * a list with its items -- `depth` lists deep, down to `MAX_DEPTH`.
- * - Reads what it shows, e.g. a linked thing's label, a list's items:  inside a `tracked()`, those redraw it.
+ * - Reads what it shows, e.g. a linked thing's label, a list's items:  inside a `memoOf()`, those redraw it.
  */
 export function shownValue(things: ThingRegistry, value: unknown, depth = 0): ShownValue {
   if (value === undefined || value === null) return { kind: "empty" }

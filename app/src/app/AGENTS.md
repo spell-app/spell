@@ -34,7 +34,7 @@ and in the app's build folder, `app/` at the app folder's root.
     - `cellsBridge.ts` makes every Solid computation follow trackers:
       spell Things, `SP.*`, the editor (P11).
       - Each entry imports it before rendering.
-      - `tracked()` is a memo over such a read.
+      - `memoOf()` is a memo over such a read.
 - `src/` is the app:
   - `solid/`:  the UI
   - `pages/`:  the pages and the router;  among them a site's editor, `/site/<project>` (`SiteEditorPage`, epic

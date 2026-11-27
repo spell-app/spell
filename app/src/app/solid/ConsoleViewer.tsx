@@ -4,7 +4,7 @@ import { P } from "spell/parser/parser"
 import { SP } from "spell/parser/spell"
 import { editor, runtimeConsole } from "spell/app/app/editor"
 import { appTexts } from "spell/app/app/ui/AppTexts"
-import { Actions, ErrorBoundary, MenuHeader, PanelMenu, Submenu, tracked } from "spell/app/app/solid"
+import { Actions, ErrorBoundary, MenuHeader, PanelMenu, Submenu, memoOf } from "spell/app/app/solid"
 import { ConsoleInspectorContext, ConsoleLines, type ConsoleInspector } from "./ConsoleLines"
 import { SpellConsoleInput } from "./SpellConsoleInput"
 
@@ -60,14 +60,14 @@ export function ConsoleToolbar() {
  * ### `<ConsoleViewer>`
  * `runtimeConsole()`'s lines, in a scrolling box:
  * the console of the runtime programs run on, which shows once it's loaded.
- * - Lines are trackers:  read through `tracked()`.
+ * - Lines are trackers:  read through `memoOf()`.
  * - Logging REPLACES the console's `lines` array with one more line,
  *   and `<ConsoleLines>` keys rows by line, so only the new line's row is drawn.
  * - An error drawing the lines shows in place of them (`<ErrorBoundary>`), and goes to `showError`.
  * - SEE:  its page in App UI's guide, `/components/app/console-viewer`.
  ****************/
 export function ConsoleViewer(props: ConsoleViewerProps) {
-  const lines = tracked(() => runtimeConsole()?.lines ?? [])
+  const lines = memoOf(() => runtimeConsole()?.lines ?? [])
   return (
     <div class={["ConsoleViewer", { scrolling: !!props.scrolling }]}>
       <div class="stretcher">

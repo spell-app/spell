@@ -5,7 +5,7 @@ import { Observable } from "spell/util"
 import type { ConsoleLine as ConsoleLineData, SpellConsoleGroup } from "spell/parser/core/console"
 
 // Import directly, NOT through the `spell/app/app/solid` barrel, which pulls in the editor
-import { tracked } from "./tracked"
+import { memoOf } from "./memoOf"
 
 import "./spell.css"
 import "./ConsoleLines.css"
@@ -44,7 +44,7 @@ export type ConsoleInspector = {
  * ### `<ConsoleLines>`
  * Renders a list of console `lines` -- `group` lines recurse via `<ConsoleGroup>`, others via `<ConsoleLine>`.
  * Also draws the `.ConsoleGroupSpan` vertical guide line for this indent level.
- * - `lines` is a VALUE:  the caller makes it reactive, e.g. `lines={lines()}` over `tracked(() => console.lines)`.
+ * - `lines` is a VALUE:  the caller makes it reactive, e.g. `lines={lines()}` over `memoOf(() => console.lines)`.
  *   A group's own `lines` are tracked here, by `<ConsoleGroup>`.
  * - Rows are keyed by line identity:  a line logged adds ONE row, the existing ones stay as they are.
  * - NOTE: styles assume it's inside a `.ConsoleViewer`, e.g. `<div class="ConsoleViewer scrolling">`.
@@ -113,12 +113,12 @@ export type ConsoleLineProps = {
 /****************
  * ### `<ConsoleGroup>`
  * Console `group` line:  a toggleable disclosure triangle plus its (possibly collapsed) child `lines`.
- * - Its `lines` and `collapsed` are trackers (`SpellConsoleGroup` is an `Observable`):  read through `tracked()`.
+ * - Its `lines` and `collapsed` are trackers (`SpellConsoleGroup` is an `Observable`):  read through `memoOf()`.
  * - SIDE EFFECT: `toggle` mutates `line.collapsed` directly, from the click handler.
  ****************/
 export function ConsoleGroup(props: ConsoleGroupProps) {
-  const lines = tracked(() => props.line.lines)
-  const collapsed = tracked(() => props.line.collapsed)
+  const lines = memoOf(() => props.line.lines)
+  const collapsed = memoOf(() => props.line.collapsed)
   const icon = (
     <span class="ConsoleGroupIcon" style={{ width: `${NORMAL_LINE_SPACE}px` }}>
       <span class="ConsoleGroupToggle" onClick={toggle}>
