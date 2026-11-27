@@ -105,6 +105,7 @@ describe("priority and precedence", () => {
         "ends_with:  Precedence.comparison",
         "error_is:  Priority.specific",
         "every_collection_in:  Priority.mostSpecific",
+        "every_thing_in:  Priority.mostSpecific",
         "every_timer:  Priority.specific",
         "example_block:  Priority.preferred",
         "exists:  Precedence.comparison",

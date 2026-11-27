@@ -30,7 +30,7 @@ export class FirstFewThingsIn extends SpellExpression<"number|collection"> {
    * Does `value` hold a place's collection:  its datatype, else, for a property declared further down (a stub as it
    * was read), what its owner's type says of it by now.
    */
-  private static holdsACollection(value: P.Match): boolean {
+  static holdsACollection(value: P.Match): boolean {
     if (value.datatype !== undefined) return value.datatype === COLLECTION
     const { ownerType } = value.data as { ownerType?: P.TypeScope }
     const words = (value.groups as { property?: P.Match }).property?.raw

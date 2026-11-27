@@ -89,6 +89,7 @@ import { ThingWithId } from "./ThingWithId"
 import { TotalOf } from "./TotalOf"
 import { EveryCollectionIn } from "./EveryCollectionIn"
 import { FirstFewThingsIn } from "./FirstFewThingsIn"
+import { EveryThingIn } from "./EveryThingIn"
 import { TryAgain } from "./TryAgain"
 import { VersionsIn } from "./VersionsIn"
 import { NextPageIn } from "./NextPageIn"
@@ -1938,6 +1939,19 @@ placesEs.addRule(EveryCollectionIn, {
         scope.compile('recetario familiar es un servidor web en "https://api.example.com/v1"', "block")
       },
       tests: [["cada colección en recetario familiar", 'await core.collectionsIn("recetario_familiar")']]
+    }
+  ]
+})
+
+placesEs.addRule(EveryThingIn, {
+  syntax: "cada cosa en {collection:operand}",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add({ name: "colección", datatype: "collection" })
+      },
+      tests: [["cada cosa en la colección", "await core.savedThings(core.collectionType(colección))"]]
     }
   ]
 })
