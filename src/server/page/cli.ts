@@ -33,6 +33,8 @@
  * - `--spaces <dir>`:  where people's and orgs' spaces are kept (default:  spell.spaces, in the kit):
  *   it sets `SPELL_SPACES_DIR`, which spaces' route modules read, and a background server inherits
  *   (epic `people-and-orgs` P8)
+ *   - a project WORKTREE's spaces:  an agent's to serve, on a port of its own, though the kit is main's (epic
+ *     `data-explorer` I2):  their checkout decides the keeper's refusal (`SRV.KeeperLink.refusedStart()`), not the kit's
  * - Its log (`SRV.ServerLog`):  where it listens, builds and failures;  `SPELL_DEBUG=server` shows the rest
  * - Runs under `tsx` with the kit's node settings (`tsconfig.node.json`).
  *   A background server is started the same way (`TSX_TSCONFIG_PATH`), whatever folder it's started from.
@@ -142,9 +144,10 @@ async function main(args: string[]): Promise<void> {
         process.exitCode = 2
         return
       }
-      // main's:  the server keeper's to start, never an agent's command (epic `epic-engine` P84)
+      // main's:  the server keeper's to start, never an agent's command (epic `epic-engine` P84);  a project's spaces:
+      // their checkout decides, so a project worktree's is the agent's own (epic `data-explorer` I2)
       const keeper = new SRV.KeeperLink()
-      const refused = keeper.refusedStart("page server", root)
+      const refused = keeper.refusedStart("page server", root, { spaces: pidFile.spaces })
       if (refused) {
         console.error(refused)
         process.exitCode = 2

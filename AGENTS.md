@@ -374,7 +374,9 @@ Lowest first, each using only the ones above it in this table (the lint's `spell
       mark), which catches a script or a command built in pieces;  the person's own terminal still starts them, and
       `spell server local|start --force` sets the keeper's mark for a person by hand;  main's editor stays on 3000
       (`--strictPort`, `yarn start:dev` too)
-    - a worktree's own servers are its session's, as before
+    - a worktree's own servers are its session's, as before;  so is a page server on the kit serving a project
+      WORKTREE's `spaces/` (`spell server local --spaces <worktree>/spaces --port <free port>`, or `start --spaces`
+      on the port written down for that worktree;  epic `data-explorer` I2):  its checkout is the spaces', not the kit's
   - A worktree's page server and editor keep ONE port each, written down (`SRV.PortBook`), and stop after 30 minutes
     unused.
   - Reached BY NAME through main's port (epic `editor` P49, `SRV.HostRoutes`):  `<worktree>.localhost:4747` its page
