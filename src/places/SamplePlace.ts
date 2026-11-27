@@ -6,6 +6,7 @@ import { BrowserCopy } from "./SaveQueue"
 import {
   SAMPLE_STORE,
   idOfRow,
+  placeNameOf,
   type ApplyAnswer,
   type ChangesAnswer,
   type ListAnswer,
@@ -288,6 +289,7 @@ export async function useSample(
   if (!sample) {
     const keepAs = places.keyOnDevice(SAMPLE_STORE, placeName)
     const { storage } = places
+    movedFromName(places, placeName, keepAs)
     sample = new SamplePlace({
       real: behind,
       rowsFromType: (collection) => {
@@ -328,4 +330,21 @@ export async function startSampleOver(
  */
 export function useRealPlace(places: Places, placeName: string): Promise<void> {
   return places.backToDeclared(placeName)
+}
+
+/**
+ * SIDE EFFECT:  the sample kept under place `placeId`'s name alone (`store`), from before its name carried its project
+ * (`@test/store-b#store`;  epic `language` J310), moved to `keepAs`, once.
+ * - Something kept under `keepAs` already stays.  NEVER throws:  `BrowserCopy` keeps in memory what it can't keep.
+ */
+function movedFromName(places: Places, placeId: string, keepAs: string | undefined): void {
+  const old = places.keyOnDevice(SAMPLE_STORE, placeNameOf(placeId))
+  if (keepAs === undefined || old === undefined || old === keepAs) return
+  const { storage } = places
+  const from = new BrowserCopy({ key: old, ...(storage && { storage }) })
+  const kept = from.kept()
+  if (kept === undefined) return
+  const to = new BrowserCopy({ key: keepAs, ...(storage && { storage }) })
+  if (to.kept() === undefined) to.keep(kept)
+  from.drop()
 }

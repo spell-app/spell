@@ -96,7 +96,7 @@ import type { PlaceCache } from "spell/places/PlaceCache"
 import type { PlaceResult } from "spell/places/PlaceResult"
 import type { PlaceThingMaker, Places, SavedValue, WorkedOutValue } from "spell/places/Places"
 import { ourNameFor } from "spell/places/FieldNames"
-import { idOfRow, type PlaceRow } from "spell/places/places.types"
+import { DRAFT_STORE, idOfRow, type PlaceRow } from "spell/places/places.types"
 import { POSITIONS_KEY } from "spell/places/positions"
 import { parseRef } from "spell/places/refs"
 import { BrowserCopy } from "spell/places/SaveQueue"
@@ -162,9 +162,6 @@ export type SavedChangeKind = "changed" | "added" | "removed"
 
 /** Each draft's copy, and its draft. */
 const DRAFT_COPIES = new WeakMap<object, PlaceDraft>()
-
-/** The store a draft is kept in on this device. */
-const DRAFT_STORE = "spell-place-drafts"
 
 /** The event Show me sends, unless `PlaceThingsOptions.showMe` says otherwise. */
 const SHOW_ME_EVENT = "show-me"

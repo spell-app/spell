@@ -354,6 +354,26 @@ describe("useSample(), on this device", () => {
     expect(sample.sourceOf("recipes")).toBe("kept")
   })
 
+  test("a sample kept under its place's name alone moves to the place's id (epic `language` J310)", async () => {
+    const storage = new MemoryStorage()
+    const props = { keepPendingAs: "project", storage: () => storage }
+    const first = await cookbook(realPlace().place, props)
+    await useSample(first.places, "cookbook")
+    rename(first.places, "Kept")
+    await vi.waitFor(() => expect(first.places.pendingFor("cookbook").hasPending).toBe(false))
+
+    // the next visit knows the place by its project too
+    const id = "@owen/cookbook#cookbook"
+    const places = new Places({ wait: 0, ...props }).add(id, realPlace().place)
+    const result = places.read({ placeName: id, collection: "recipes", type: "Recipe" })
+    await result.load().catch(() => undefined)
+    const sample = await useSample(places, id)
+    expect(titles(result.contents)).toEqual(["Kept", "Stew"])
+    expect(sample.sourceOf("recipes")).toBe("kept")
+    const keys = [...Array(storage.length).keys()].map((index) => storage.key(index))
+    expect(keys).not.toContain("spell-samples:project/cookbook")
+  })
+
   test("a sample's unsent change isn't kept as a real one:  it can't be sent to the real place next visit", async () => {
     const storage = new MemoryStorage()
     const props = { keepPendingAs: "project", storage: () => storage, wait: 10_000 }

@@ -316,6 +316,8 @@ class ProgramPlaces {
       console.warn(message)
     }
     this.declared.set(details.name, { thing, details })
+    // a place declared after the folder loaded (a page's chunk):  what it kept under its old name moves now
+    if (this.places) this.places.moveKept(placeNameOf(details.name), details.name)
     this.load().catch((ignored) => console.error("core.place():  couldn't load the places folder", ignored))
   }
 
@@ -331,6 +333,9 @@ class ProgramPlaces {
     const keepPendingAs = (core.RUNTIME as { remembered?: { store: { name: string } } }).remembered?.store.name
     this.programName = keepPendingAs ?? globalThis.location?.pathname ?? ""
     this.places = new folder.Places({ ...(keepPendingAs !== undefined && { keepPendingAs }) })
+    // what this device kept under each place's name alone, before its name carried its project (epic `language` J310):
+    // moved once, before anything reads it, so changes left unsent still go
+    for (const name of this.declared.keys()) this.places.moveKept(placeNameOf(name), name)
     this.things = new PlaceThings({ places: this.places, classNamed: (name) => this.classNamed(name) })
     this.places.onRows((change) => this.rowsChanged(change))
     this.places.onSaved((saved) => this.savedHere(saved))
@@ -586,6 +591,8 @@ class ProgramPlaces {
     if (copy) return copy
     copy = new this.folder!.DeviceCopy({
       scope: `${this.programName}:${name}`,
+      // kept under its name alone before its name carried its project (epic `language` J310)
+      movedFrom: `${this.programName}:${placeNameOf(name)}`,
       ...(typeof keptOnDevice === "number" && { maxSize: keptOnDevice }),
       freshFor: () => (checkedAt ? msUntil(checkedAt) : (checkedEvery ?? 0) * 1000),
       // a key's, or a data folder's (whose lists are whoever's signed in's):  each person's apart
