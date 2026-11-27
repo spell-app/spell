@@ -917,7 +917,7 @@
         }
       ],
       "section": "iteration",
-      "description": "Execute `method` for each item of map, `await`ing method's completion."
+      "description": "Execute `method` for each item of map, waiting for each to end before the next."
     },
     {
       "kind": "method",
@@ -3941,6 +3941,33 @@
         }
       ],
       "description": "`handler`, a click's in a drawing, as compiled spell writes it:  `onClick: core.pressed(this, () => this.deal())`."
+    },
+    {
+      "kind": "method",
+      "name": "steps",
+      "of": "core",
+      "module": "acting",
+      "params": [
+        {
+          "name": "self"
+        },
+        {
+          "name": "run"
+        }
+      ],
+      "description": "Steps running `run`, a generator function, on `self`:  what compiled spell's actions that wait are (epic `solid-2-final` P27)."
+    },
+    {
+      "kind": "method",
+      "name": "waitFor",
+      "of": "core",
+      "module": "acting",
+      "params": [
+        {
+          "name": "value"
+        }
+      ],
+      "description": "Wait for `value` in steps, its answer typed:  what compiled TypeScript writes for each wait, `const card = yield* core.waitFor(core.choose(cards))` (epic `solid-2-final` P27)."
     },
     {
       "kind": "method",

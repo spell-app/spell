@@ -9,17 +9,23 @@ import type { DebugOptions } from "./writers.types"
  * that waits, so the editor around it stays live while it's held.
  *
  * ```js
- * async moveToPile(pile) {
- *   const frame$ = core._stepper.frame("/@spell/examples/Solitaire/Pile.spell", 21, this, () => ({ "pile": pile }))
- *   try {
- *     if (frame$.at(25)) await frame$.held()
- *     if (!core.canGiveUp(this.pile, this) || !core.canTake(pile, this)) core.cancel()
- *     if (frame$.at(27)) await frame$.held()
- *     ...
- *   } finally {
- *     frame$.done()
- *   }
+ * moveToPile(pile) {
+ *   return core.steps(this, function* moveToPile() {
+ *     const frame$ = core._stepper.frame("/@spell/examples/Solitaire/Pile.spell", 21, this, () => ({ "pile": pile }))
+ *     try {
+ *       if (frame$.at(25)) yield frame$.held()
+ *       if (!core.canGiveUp(this.pile, this) || !core.canTake(pile, this)) core.cancel()
+ *       if (frame$.at(27)) yield frame$.held()
+ *       ...
+ *     } finally {
+ *       frame$.done()
+ *     }
+ *   })
+ * }
  * ```
+ *
+ * - The same shape as the running build's (epic `solid-2-final` P27):  steps (`core.steps()`), each wait a `yield`.
+ *   It differs only by its step lines.
  *
  * - A debugging build is `P.WriterOptions.debugging`:  every action and handler waits there
  *   (`P.WriterProject.findWaiting()`'s `actionsWait`), so a step can hold it.

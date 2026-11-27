@@ -1038,7 +1038,20 @@ methodsEs.addRule(CreateAnimation, {
         },
         {
           input: ["animación repartir las cartas", "\tpausar 10 segundos"],
-          js: ["export async function repartirLasCartas() {", '  await core.pauseFor(10, "seconds")', "}"]
+          js: [
+            "export function repartirLasCartas() {",
+            "  return core.steps(this, function* repartirLasCartas() {",
+            '    yield core.pauseFor(10, "seconds")',
+            "  })",
+            "}"
+          ],
+          ts: [
+            "export function repartirLasCartas() {",
+            "  return core.steps(this, function* repartirLasCartas() {",
+            '    yield* core.waitFor(core.pauseFor(10, "seconds"))',
+            "  })",
+            "}"
+          ]
         }
       ]
     }

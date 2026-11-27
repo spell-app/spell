@@ -170,6 +170,11 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - the guard:  `guardedDrawing()` (a drawing never wakes itself) and `refusesWrite()` (a computation's second write
       to one tracker before things settle is skipped)
   - `observe()`, in `Reaction.ts`:  a plain function re-run as what it read changes
+  - `Steps`, in `Steps.ts` (epic `solid-2-final` P27):  a function that waits, as a generator, each wait a `yield`;
+    a promise to everyone else.  `Steps.held()` runs steps inside the page's Solid `action()` (handed in by
+    `useSolid()`), so their writes reach the screen together when they end;  core's actions are steps
+    - while a held run runs, a Solid reader running for another reason reads what it changed as it was
+      (`heldBefore()`, `trackers.ts`):  one check of `null` in `getProp()` / `getState()` otherwise
 - GENERIC, like the files beside `index.ts`:  no lodash, no Solid, nothing spell-specific.
   - So `spell/element` imports it file by file (`trackers`, `Tracker`, `Derived`):  Spell UI's reactive members are
     trackers since epic `solid-2-final` P26, one engine with spell's.

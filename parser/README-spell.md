@@ -330,9 +330,15 @@ Its first line is how you call it, with each blank's type in brackets:
 | Spell | JavaScript |
 | --- | --- |
 | `to start the game` | `export function startTheGame() {}` |
-| `to move (a card) to (a pile)` | `async moveToPile(pile) { ... }`, a method of the card |
-| `for card in the deck`, then `move it to the stock` | `for (const card of deck) { await card.moveToPile(stock) }`, when moving waits |
-| `move the card to the stock` | `await card.moveToPile(stock)`, inside an action, when moving waits |
+| `to move (a card) to (a pile)` | `moveToPile(pile) { ... }`, a method of the card |
+| `for card in the deck`, then `move it to the stock` | `for (const card of deck) { yield card.moveToPile(stock) }`, when moving waits |
+| `move the card to the stock` | `yield card.moveToPile(stock)`, inside an action, when moving waits |
+
+- An action that waits runs as steps, a generator, each wait a `yield`:
+  `moveToPile(pile) { return core.steps(this, function* moveToPile() { ... }) }`.
+  - What it changes before its first wait shows at once;
+    the rest reaches the screen together when it ends, so a deal never shows half dealt.
+  - Outside an action (the program's top level, a waiting value, a test) a wait is `await`.
 
 - An action's last line is its value, when that line is a value, as in Ruby and Rust:
   it gives it back with no `return`, in JavaScript, TypeScript and Python alike.

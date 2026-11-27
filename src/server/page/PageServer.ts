@@ -542,6 +542,8 @@ export class PageServer {
     spaces: string | undefined = process.env.SPELL_SPACES_DIR
   ): Promise<SRV.RunningServer & { launched: boolean }> {
     const root = kitRootOf(_root)
+    // never with another checkout's packages (epic `epic-engine` I502):  said here, not only in the server's own log
+    PageServer.refuseMixedCode(root)
     // its code:  the server's folder, and the whole `src/` each route module is in;  a server older than them restarts
     // (I5 of `skillz`).  The whole `src/`, not the route's folder (epic `epic-engine` I219):  a route imports far
     // beyond its own folder, and a merge that changed only `epic/src/tool/ReviewInbox.ts` left the server refusing
@@ -693,6 +695,36 @@ export class PageServer {
     const { cli } = PageServer.codeFor(root)
     const real = (path: string) => (existsSync(path) ? realpathSync(path) : path)
     return real(cli) === real(CLI) ? undefined : cli
+  }
+
+  /**
+   * Refuse to serve the kit at `root` with another checkout's code (epic `epic-engine` I502):  throws `SRV.HttpError`
+   * saying to run `yarn install` there.
+   * - another checkout's code:  `root`'s installed packages are another checkout's (`node_modules/spell` leads
+   *   elsewhere, as when its `node_modules` is a link to them), or `code`, the kit this program's code is in, isn't
+   *   `root` while `root` has packages of its own
+   *   - node follows the links, so the page server, the editor and every route module would run that checkout's
+   *     files:  the editor's stray check then stopped THAT checkout's live editor
+   * - `code`:  default none, only the packages are looked at:  `ensureHere()`, run by a caller of any checkout;
+   *   `page/cli.ts serve` passes its own kit (`CODE_KIT`)
+   * - not a kit's source checkout (an npm install's project), or one not installed yet (served by the caller's code on
+   *   purpose, `codeFor()`):  fine
+   */
+  static refuseMixedCode(root: string, code?: string): void {
+    if (!existsSync(join(root, "src/server/page/cli.ts"))) return
+    const installed = join(root, "node_modules/spell")
+    if (!existsSync(installed)) return
+    const real = (path: string) => (existsSync(path) ? realpathSync(path) : resolve(path))
+    const other = [installed, code].find((kit) => kit !== undefined && real(kit) !== real(root))
+    if (other === undefined) return
+    throw new SRV.HttpError(
+      409,
+      `Spell can't show pages from this copy of Spell, ${root}.\n` +
+        `This copy has no packages of its own:  its node_modules folder points to another copy, ${real(other)}.\n` +
+        `If it started now, it would use the other copy's code, and could close the editor you have open in that copy.\n` +
+        `To fix it, type  yarn install  in a terminal in ${root}.  That gives this copy its own packages.\n` +
+        `When it finishes, type  spell server start  again.`
+    )
   }
 
   /**
@@ -1007,6 +1039,9 @@ function codeFolderOf(file: string): string {
 }
 
 const CLI = fileURLToPath(new URL("./cli.ts", import.meta.url))
+
+/** The kit this code is in:  its root, above `src/server/page/` (`refuseMixedCode()`). */
+export const CODE_KIT = fileURLToPath(new URL("../../..", import.meta.url))
 
 /** The server's folder, `src/server/`:  the code a page server runs. */
 const SOURCE = fileURLToPath(new URL("..", import.meta.url))

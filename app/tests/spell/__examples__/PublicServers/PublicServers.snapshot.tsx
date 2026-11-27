@@ -449,18 +449,22 @@ export class User extends Thing {
   accessor bio!: string
 
   /** Their own page, in the GitHub tab */
-  async lookAtUser() {
-    publicServers.github.showing = this
+  lookAtUser(): PromiseLike<void> {
+    return core.steps(this, function* lookAtUser() {
+      publicServers.github.showing = this
+    })
   }
 
   /** Put their page away again, with its Back button */
-  async lookAwayFromUser() {
-    publicServers.github.showing = undefined
+  lookAwayFromUser(): PromiseLike<void> {
+    return core.steps(this, function* lookAwayFromUser() {
+      publicServers.github.showing = undefined
+    })
   }
 
   @drawn draw() {
     return (
-      <ui-card onClick={core.pressed(this, async () => await this.lookAtUser())} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+      <ui-card onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.lookAtUser()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
         <ui-content>
           <ui-stack direction="horizontal" align="center" spacing="sm">
             <ui-image src={this.avatarUrl} alt="" size="mini" appearance="circular" />
@@ -484,7 +488,7 @@ export class User extends Thing {
     return (
       <ui-stack spacing="xl" part="page">
         <ui-stack direction="horizontal" align="center" spacing="sm">
-          <ui-button icon="arrow left" appearance="basic" aria-label="Back" title="Back" onClick={core.pressed(this, async () => await this.lookAwayFromUser())} style="cursor:var(--ui-control-cursor,pointer);user-select:none" />
+          <ui-button icon="arrow left" appearance="basic" aria-label="Back" title="Back" onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.lookAwayFromUser()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none" />
           <ui-header size="large">
             {this.name ? this.name : this.login}
             {" "}
@@ -1610,9 +1614,11 @@ export class GithubPage extends Thing {
     this.search = "solid"
   }
 
-  async tryWords(words: string) {
-    this.showing = undefined
-    this.search = words
+  tryWords(words: string): PromiseLike<void> {
+    return core.steps(this, function* tryWords() {
+      this.showing = undefined
+      this.search = words
+    })
   }
 
   @drawn draw() {
@@ -1626,19 +1632,19 @@ export class GithubPage extends Thing {
             </ui-stack>
             <ui-toolbar appearance="secondary" size="small" aria-label="Try a search">
               <ui-text slot="title" size="small" color="grey">Try</ui-text>
-              <ui-item onClick={core.pressed(this, async () => await this.tryWords("ryansolid"))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+              <ui-item onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.tryWords("ryansolid")) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
                 ryansolid
               </ui-item>
-              <ui-item onClick={core.pressed(this, async () => await this.tryWords("solidjs"))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+              <ui-item onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.tryWords("solidjs")) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
                 solidjs
               </ui-item>
-              <ui-item onClick={core.pressed(this, async () => await this.tryWords("vite"))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+              <ui-item onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.tryWords("vite")) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
                 vite
               </ui-item>
-              <ui-item onClick={core.pressed(this, async () => await this.tryWords("torvalds"))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+              <ui-item onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.tryWords("torvalds")) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
                 torvalds
               </ui-item>
-              <ui-item onClick={core.pressed(this, async () => await this.tryWords("spreadsheet"))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+              <ui-item onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.tryWords("spreadsheet")) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
                 spreadsheet
               </ui-item>
             </ui-toolbar>
@@ -1842,18 +1848,22 @@ export class Book extends Thing {
   }
 
   /** Its own page, on the library's tab */
-  async open() {
-    publicServers.library.showing = this
+  open(): PromiseLike<void> {
+    return core.steps(this, function* open() {
+      publicServers.library.showing = this
+    })
   }
 
   /** Back to what the search found */
-  async close() {
-    publicServers.library.showing = undefined
+  close(): PromiseLike<void> {
+    return core.steps(this, function* close() {
+      publicServers.library.showing = undefined
+    })
   }
 
   @drawn draw() {
     return (
-      <ui-card class="book" onClick={core.pressed(this, async () => await this.open())} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+      <ui-card class="book" onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.open()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
         <ui-image src={this.coverI} alt="" aspect-ratio="2:3" crop={true} />
         <ui-content>
           <ui-header>{this.title}</ui-header>
@@ -1867,7 +1877,7 @@ export class Book extends Thing {
     return (
       <ui-stack spacing="xl" part="page">
         <ui-stack direction="horizontal" align="center" spacing="sm">
-          <ui-button icon="arrow left" appearance="basic" aria-label="Back" title="Back" onClick={core.pressed(this, async () => await this.close())} style="cursor:var(--ui-control-cursor,pointer);user-select:none" />
+          <ui-button icon="arrow left" appearance="basic" aria-label="Back" title="Back" onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.close()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none" />
           <ui-header size="large">{this.title}</ui-header>
         </ui-stack>
         <ui-stack direction="horizontal" wrap={true} align="start" spacing="md">
@@ -2608,9 +2618,11 @@ export class JsonplaceholderPage extends Thing {
     return await core.savedThings(Todo, { filter: { userId: 1 } })
   }) }
 
-  async addTheNewTodo() {
-    core.saveThing(await core.answerOf(this, "newTodo"))
-    this.newTodo = new Todo({ userId: 1 })
+  addTheNewTodo(): PromiseLike<void> {
+    return core.steps(this, function* addTheNewTodo() {
+      core.saveThing((yield* core.waitFor(core.answerOf(this, "newTodo"))))
+      this.newTodo = new Todo({ userId: 1 })
+    })
   }
 
   @drawn draw() {
@@ -2644,7 +2656,7 @@ export class JsonplaceholderPage extends Thing {
       <ui-stack spacing="sm" part="checklist">
         {core.drawWaiting(() => <ui-form prop:value={this.newTodo}>
           <ui-input name="title" placeholder="Water the plants" aria-label="Something to do" fluid={true} action={true}>
-            {core.drawWaiting(() => <ui-button slot="action" color="primary" disabled={this.newTodo.title === ""} onClick={core.pressed(this, async () => await this.addTheNewTodo())} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+            {core.drawWaiting(() => <ui-button slot="action" color="primary" disabled={this.newTodo.title === ""} onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.addTheNewTodo()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
               Add
             </ui-button>, "ui-button")}
           </ui-input>
@@ -3349,8 +3361,10 @@ export class MetMuseumPage extends Thing {
     return await core.savedThings(Artwork, { search: { "*": this.search } })
   }, () => [this.search]) }
 
-  async tryWords(words: string) {
-    this.search = words
+  tryWords(words: string): PromiseLike<void> {
+    return core.steps(this, function* tryWords() {
+      this.search = words
+    })
   }
 
   @drawn draw() {
@@ -3364,22 +3378,22 @@ export class MetMuseumPage extends Thing {
             </ui-stack>
             <ui-toolbar appearance="secondary" size="small" aria-label="Try a search">
               <ui-text slot="title" size="small" color="grey">Try</ui-text>
-              <ui-item onClick={core.pressed(this, async () => await this.tryWords("sunflowers"))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+              <ui-item onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.tryWords("sunflowers")) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
                 Sunflowers
               </ui-item>
-              <ui-item onClick={core.pressed(this, async () => await this.tryWords("van gogh"))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+              <ui-item onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.tryWords("van gogh")) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
                 Van Gogh
               </ui-item>
-              <ui-item onClick={core.pressed(this, async () => await this.tryWords("armor"))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+              <ui-item onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.tryWords("armor")) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
                 Armor
               </ui-item>
-              <ui-item onClick={core.pressed(this, async () => await this.tryWords("egypt"))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+              <ui-item onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.tryWords("egypt")) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
                 Egypt
               </ui-item>
-              <ui-item onClick={core.pressed(this, async () => await this.tryWords("cats"))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+              <ui-item onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.tryWords("cats")) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
                 Cats
               </ui-item>
-              <ui-item onClick={core.pressed(this, async () => await this.tryWords("hokusai"))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+              <ui-item onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.tryWords("hokusai")) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
                 Hokusai
               </ui-item>
             </ui-toolbar>

@@ -2812,6 +2812,11 @@ sidebars any of them opens.
   - After parsing, a type the project declares AND imports is a `parseError` (`checkImportClashes()`).
     - `create_type` declares an imported type again, just so it's seen.
     - Rule names may repeat:  they merge.
+  - Two places of one name are a `parseError` too (epic `language` P69):  importing a project runs its whole
+    module, so each of its places is declared, picked or not (`ImportScope.places`).
+    - Two imports' places:  as the import layer is made (`importScope()`), naming both projects.
+    - The project's own and an import's:  after parsing (`checkImportClashes()`).
+    - The core's `ProgramPlaces.declare()` warns too, as a safety net:  under a test it throws.
 - Compiled spell uses NO globals:  it `import`s what it didn't declare (`SpellProject.importHeader()`).
   - `import { core, Thing, List, App } from "@spell/core"` (`SC.SPELL_CORE_MODULE`)
   - `import { Card, Deck } from "@spell/project/<projectId>"`, for each compiled import (`ImportScope.modules`)

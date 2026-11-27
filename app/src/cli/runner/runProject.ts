@@ -195,9 +195,9 @@ async function fakeDom() {
   RichAttributes.installPatch()
   core.installStyles = () => {}
   // Solid follows spell's values, as a runner's page does (`trackersOnSolid.ts`):  the hooks give us its browser build
-  const { createSignal, getObserver, flush } = await import("solid-js")
+  const { createSignal, getObserver, flush, action, createOptimistic } = await import("solid-js")
   // oxlint-disable-next-line react-hooks/rules-of-hooks -- the trackers' `useSolid()` is no React hook
-  useSolid({ createSignal, getObserver, flush })
+  useSolid({ createSignal, getObserver, flush, action, createOptimistic })
   await fakeElements()
   process.once("beforeExit", () => {
     core.flush()

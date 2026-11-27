@@ -25,9 +25,9 @@ describe("a step said of each item, when it waits", () => {
   test("javascript plays every card in turn", () => {
     expect(file!.errors).toEqual([])
     expect(file!.compiled).toMatch(
-      /async playAll\(\) \{\s+for \(const card of this\.pile\) \{\s+await card\.play\(\)\s+\}/
+      /function\* playAll\(\) \{\s+for \(const card of this\.pile\) \{\s+yield card\.play\(\)\s+\}/
     )
-    expect(file!.compiled).not.toContain("return await card.play()")
+    expect(file!.compiled).not.toContain("return yield card.play()")
   })
 
   test("python too", () => {

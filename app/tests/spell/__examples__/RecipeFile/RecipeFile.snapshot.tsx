@@ -93,12 +93,16 @@ export class Cookbook extends App {
   @prop({ init: () => new Recipe({ servings: 4 }), early: true })
   accessor newRecipe!: Recipe
 
-  async openAFile() {
-    await core.pickFileFor("cookbook_file")
+  openAFile(): PromiseLike<void> {
+    return core.steps(this, function* openAFile() {
+      yield* core.waitFor(core.pickFileFor("cookbook_file"))
+    })
   }
 
-  async saveTheFile() {
-    await core.savePickedFile("cookbook_file")
+  saveTheFile(): PromiseLike<void> {
+    return core.steps(this, function* saveTheFile() {
+      yield* core.waitFor(core.savePickedFile("cookbook_file"))
+    })
   }
 
   addTheNewRecipe() {

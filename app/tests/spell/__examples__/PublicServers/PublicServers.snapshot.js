@@ -529,18 +529,22 @@ export class User extends Thing {
   set bio(value) { this.setProp("bio", value) }
 
   /** Their own page, in the GitHub tab */
-  async lookAtUser() {
-    publicServers.github.showing = this
+  lookAtUser() {
+    return core.steps(this, function* lookAtUser() {
+      publicServers.github.showing = this
+    })
   }
 
   /** Put their page away again, with its Back button */
-  async lookAwayFromUser() {
-    publicServers.github.showing = undefined
+  lookAwayFromUser() {
+    return core.steps(this, function* lookAwayFromUser() {
+      publicServers.github.showing = undefined
+    })
   }
 
   draw() {
     return h("ui-card", {
-      onClick: core.pressed(this, async () => await this.lookAtUser()),
+      onClick: core.pressed(this, () => core.steps(this, function* () { yield this.lookAtUser() })),
       style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
     },
       h("ui-content",
@@ -569,7 +573,7 @@ export class User extends Thing {
           appearance: "basic",
           "aria-label": "Back",
           title: "Back",
-          onClick: core.pressed(this, async () => await this.lookAwayFromUser()),
+          onClick: core.pressed(this, () => core.steps(this, function* () { yield this.lookAwayFromUser() })),
           style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
         }),
         h("ui-header", { size: "large" },
@@ -1895,9 +1899,11 @@ export class GithubPage extends Thing {
     this.search = "solid"
   }
 
-  async tryWords(words) {
-    this.showing = undefined
-    this.search = words
+  tryWords(words) {
+    return core.steps(this, function* tryWords() {
+      this.showing = undefined
+      this.search = words
+    })
   }
 
   draw() {
@@ -1917,23 +1923,23 @@ export class GithubPage extends Thing {
           h("ui-toolbar", { appearance: "secondary", size: "small", "aria-label": "Try a search" },
             h("ui-text", { slot: "title", size: "small", color: "grey" }, "Try"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("ryansolid")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("ryansolid") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "ryansolid"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("solidjs")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("solidjs") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "solidjs"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("vite")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("vite") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "vite"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("torvalds")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("torvalds") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "torvalds"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("spreadsheet")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("spreadsheet") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "spreadsheet")
           )
@@ -2161,19 +2167,23 @@ export class Book extends Thing {
   }
 
   /** Its own page, on the library's tab */
-  async open() {
-    publicServers.library.showing = this
+  open() {
+    return core.steps(this, function* open() {
+      publicServers.library.showing = this
+    })
   }
 
   /** Back to what the search found */
-  async close() {
-    publicServers.library.showing = undefined
+  close() {
+    return core.steps(this, function* close() {
+      publicServers.library.showing = undefined
+    })
   }
 
   draw() {
     return h("ui-card", {
       class: "book",
-      onClick: core.pressed(this, async () => await this.open()),
+      onClick: core.pressed(this, () => core.steps(this, function* () { yield this.open() })),
       style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
     },
       h("ui-image", { src: () => this.coverI, alt: "", "aspect-ratio": "2:3", crop: true }),
@@ -2192,7 +2202,7 @@ export class Book extends Thing {
           appearance: "basic",
           "aria-label": "Back",
           title: "Back",
-          onClick: core.pressed(this, async () => await this.close()),
+          onClick: core.pressed(this, () => core.steps(this, function* () { yield this.close() })),
           style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
         }),
         h("ui-header", { size: "large" }, () => this.title)
@@ -3048,9 +3058,11 @@ export class JsonplaceholderPage extends Thing {
     return await core.savedThings(Todo, { filter: { userId: 1 } })
   }) }
 
-  async addTheNewTodo() {
-    core.saveThing(await core.answerOf(this, "newTodo"))
-    this.newTodo = new Todo({ userId: 1 })
+  addTheNewTodo() {
+    return core.steps(this, function* addTheNewTodo() {
+      core.saveThing(yield core.answerOf(this, "newTodo"))
+      this.newTodo = new Todo({ userId: 1 })
+    })
   }
 
   draw() {
@@ -3091,7 +3103,7 @@ export class JsonplaceholderPage extends Thing {
             slot: "action",
             color: "primary",
             disabled: () => this.newTodo.title === "",
-            onClick: core.pressed(this, async () => await this.addTheNewTodo()),
+            onClick: core.pressed(this, () => core.steps(this, function* () { yield this.addTheNewTodo() })),
             style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
           }, "Add"), "ui-button")
         )
@@ -3891,8 +3903,10 @@ export class MetMuseumPage extends Thing {
     return await core.savedThings(Artwork, { search: { "*": this.search } })
   }, () => [this.search]) }
 
-  async tryWords(words) {
-    this.search = words
+  tryWords(words) {
+    return core.steps(this, function* tryWords() {
+      this.search = words
+    })
   }
 
   draw() {
@@ -3912,27 +3926,27 @@ export class MetMuseumPage extends Thing {
           h("ui-toolbar", { appearance: "secondary", size: "small", "aria-label": "Try a search" },
             h("ui-text", { slot: "title", size: "small", color: "grey" }, "Try"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("sunflowers")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("sunflowers") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "Sunflowers"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("van gogh")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("van gogh") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "Van Gogh"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("armor")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("armor") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "Armor"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("egypt")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("egypt") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "Egypt"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("cats")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("cats") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "Cats"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("hokusai")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("hokusai") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "Hokusai")
           )
