@@ -12858,7 +12858,7 @@
           "ruleNames": ["method_signature"],
           "internal": false,
           "file": "src/spell/rules/methods/MethodSignature.ts",
-          "line": 20,
+          "line": 21,
           "purpose": "A full method signature, alternating keywords and args.",
           "syntaxes": [
             {

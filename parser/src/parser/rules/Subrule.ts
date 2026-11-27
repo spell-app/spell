@@ -50,6 +50,8 @@ export class Subrule<
    * - In expecting mode (see `P.Expectations`):
    *   - out of tokens, we're what comes next
    *   - each rule parses once per place -- see `P.Expectations.memoized()`
+   * - Else, while a statement parses:  each rule parses once per place too, handing back a copy -- see `P.ParseMemo`;
+   *   except a rule that says not to (`Rule.memoized`).
    */
   parse(scope: P.Scope, tokens: P.Token[]) {
     if (!tokens.length) {
@@ -59,9 +61,12 @@ export class Subrule<
     const rule = scope.getRuleOrDie(this.rule)
 
     const expecting = P.Expectations.current
+    const memo = expecting ? undefined : P.ParseMemo.current
     const match = expecting
       ? expecting.memoized(this.rule, scope, tokens, () => rule.parse(scope, tokens))
-      : rule.parse(scope, tokens)
+      : memo && rule.memoized
+        ? memo.parse(this.rule, scope, tokens, () => rule.parse(scope, tokens))
+        : rule.parse(scope, tokens)
     if (!match) return undefined
     if (this.matchGroup) match.matchGroup = this.matchGroup
     return match
