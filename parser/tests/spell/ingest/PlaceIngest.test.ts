@@ -398,7 +398,9 @@ describe("adding a source", () => {
     // what's said of lists is said of those that list:  authors are read one at a time
     expect(spell).toContain(`its rows are its "docs"`)
     expect(spell).toContain(`authors are found at "/authors/{name}.json"`)
-    expect(spell).toContain(`its "authors" is a list of authors, stored as "author_key"`)
+    // its keys as the source wrote them, and the authors they load, all asked at once (epic `data` P54)
+    expect(spell).toContain(`its "author keys" is a list of text, stored as "author_key"`)
+    expect(spell).toContain(`its "authors" are the authors whose ids are its author keys`)
     expect(spell).toContain(`a book's "cover i" is a picture at "${COVERS}"`)
     expect(spell).toContain(`its "cover i" is text\n\t\t-- a picture's address`)
     const { collections, about } = descriptions.get("/L.json5")!

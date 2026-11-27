@@ -89,6 +89,7 @@ exports[`testing spell module places, in Spanish > rule group specs > match snap
   "they_are": "operator|expression",
   "thing_by_id": "type|id",
   "thing_with_id": "type|id",
+  "things_with_ids": "type|ids",
   "token_from": "type|address|name",
   "token_renewed_at": "type|address",
   "total_of": "list",

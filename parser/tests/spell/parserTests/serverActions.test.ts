@@ -80,7 +80,7 @@ describe("the place's action line above its type (epic `data` I103)", () => {
     const job = ["a job is a thing", "\t- it lives in work", "to finish a job", "\tcomplete the job"]
     const one = parseSpellProject([{ path: "/Jobs.spell", contents: [...place, ...job].join("\n") }]).files[0]!
     expect(one.errors).toEqual([])
-    expect(one.compiled).toContain("return core.steps(this, function* complete() {")
+    expect(one.compiled).toContain("complete(props = {}) {\n    return core.steps(this, function* complete() {")
     expect(one.compiled).not.toContain("completeAJob")
     const run = runSpellFiles([
       { path: "/Work.api.spell", contents: place.join("\n") },
@@ -272,7 +272,7 @@ describe("an action's inputs, on lines under it (epic `data` I113, I114)", () =>
       .files[0]!
     expect(errors).toEqual([])
     expect(compiled).not.toContain('declareProp("queue"')
-    expect(compiled).toContain('await this.move({ queue: "night", reason: "late" })')
+    expect(compiled).toContain('yield this.move({ queue: "night", reason: "late" })')
   })
 
   test("each fills its brace, or goes beside the row;  an action given none sends nothing more", async () => {

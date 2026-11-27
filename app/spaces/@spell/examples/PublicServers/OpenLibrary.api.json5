@@ -52,12 +52,15 @@
       "searchedFor": "dune",
       "fields": {
         "author_key": {
-          "words": "authors",
+          "words": "author keys",
           "type": "list of text",
           "example": [
             "OL79034A"
           ],
-          "linksTo": "authors"
+          "loads": {
+            "words": "authors",
+            "collection": "authors"
+          }
         },
         "author_name": {
           "words": "author name",

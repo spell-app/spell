@@ -24,7 +24,8 @@ open library is a web server at "https://openlibrary.org"
 
 a "book" is a thing
 	it lives in open library
-	its "authors" is a list of authors, stored as "author_key"
+	its "author keys" is a list of text, stored as "author_key"
+	its "authors" are the authors whose ids are its author keys
 	its "author name" is a list of text
 	its "cover edition key" is text
 	its "cover edition" is the edition whose id is its cover edition key

@@ -20,7 +20,7 @@ import type { PropCheck } from "spell/parser/core/core.types"
 import { rememberedStartFor, rememberSetting } from "spell/parser/core/remembered"
 import { declareAction, runCreate, type ActionInfo } from "spell/parser/core/undoing"
 
-import { hasChosenId, ID_PROP } from "./ids"
+import { defineDefaultType, hasChosenId, ID_PROP } from "./ids"
 
 /**
  * `Thing`: base for all object-like things in spell -- what `a task is a thing` extends.
@@ -83,6 +83,8 @@ export class Thing extends Eventful(Observable) {
   }
 
   static {
+    // `type`'s getter / setter, on the prototype, not in the class body:  see `Thing.type`, below the class
+    defineDefaultType(this.prototype)
     this.declareProp("id", ID_PROP)
   }
 
@@ -202,17 +204,6 @@ export class Thing extends Eventful(Observable) {
   }
 
   /**
-   * Our type's name, as `spellType` -- unless our type declares a field `type` of its own, whose getter then wins.
-   * - Instances can override via the setter.
-   */
-  get type(): string {
-    return this.constructor.name
-  }
-  set type(type: string) {
-    this.override("type", type)
-  }
-
-  /**
    * Are we of type `typeName`, or a sub-type of it?  e.g. `"card"` for a joker, if `a joker is a card`.
    * - What `core.isOfType(thing, typeName)` does.
    * - Hand-written TypeScript says `card instanceof Joker` for a class it can name (Q37).
@@ -243,3 +234,15 @@ export class Thing extends Eventful(Observable) {
 
 // a program's JSON is reactive:  `the task's tags` changed in place tells what drew them (epic `solid-2-final` P28)
 nestedIsReactiveIn(Thing)
+
+/** `Thing`'s members declared beside it, for TypeScript:  see each one. */
+export interface Thing {
+  /**
+   * The name of our type, `"Card"`, unless our type declares a `type` of its own (epic `data` P54):
+   * see `spellType`, Spell's own, which the core reads.
+   * - Declared HERE, not in the class body:  so a type whose data has a `type` declares it again, any kind,
+   *   `@prop(...) accessor type!: CableType`;  a getter in the class body would make that a TypeScript error (TS2612).
+   * - Its getter / setter go on the prototype as the class is made (`defineDefaultType()`).
+   */
+  type: unknown
+}

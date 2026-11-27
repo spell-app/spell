@@ -616,12 +616,6 @@ function linkBySchema(
   }
 }
 
-/**
- * Does the read-in write a list of ids as the things they load, `its "authors" are the authors whose ids are its
- * author keys` (epic `data` P54)?  Not yet:  that line's read waits for good in a test, so it still links them.
- */
-const LIST_IDS_LOAD = false
-
 /** A field's name that says it holds another's id:  `author_key`, `cover_edition_key`, `owner_id`. */
 const ID_WORDS = / (?:keys?|ids?)$/
 
@@ -653,16 +647,13 @@ function findIdLinks(
     const isTaken = (words: string) => Object.values(collection.fields).some((each) => each.words === words)
     const isList = field.type === "list of text"
     const loads = isList ? P.pluralize(base) : base
-    // NOTE:  a list of ids keeps linking, until `things_with_ids` loads in a drawing (`LIST_IDS_LOAD`)
-    if (base !== field.words && !isTaken(loads) && (!isList || LIST_IDS_LOAD)) {
+    if (base !== field.words && !isTaken(loads)) {
       // a list of ids is said in the plural:  `author key` holds `author keys`
       if (isList) field.words = P.pluralize(field.words)
       field.loads = { words: loads, collection: target[0] }
       continue
     }
     field.linksTo = target[0]
-    if (base === field.words) continue
-    if (!isTaken(loads)) field.words = loads
   }
 }
 

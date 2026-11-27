@@ -182,7 +182,7 @@ a type
 a pokemon type
 	// One of a Pokémon's kinds:  a label of its colour
 	to draw it
-		<label class="kind" color={its kind's colour} size="huge" font="title-caps">{its kind's name}</label>
+		<label class="kind" color={its type's colour} size="huge" font="title-caps">{its type's name}</label>
 
 a type pokemon
 	// One Pokémon of a kind

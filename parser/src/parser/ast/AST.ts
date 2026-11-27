@@ -2429,6 +2429,7 @@ export const CORE_CALLS_THAT_WAIT = new Set([
   "savedCount",
   "savedThingAt",
   "savedThingWithId",
+  "savedThingsWithIds",
   "savedThingOrMissing",
   "inOneGo",
   "callPlace"
