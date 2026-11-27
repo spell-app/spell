@@ -2261,7 +2261,7 @@ describe("PlanDoc review inbox", () => {
       expect(plan.finishWork("i2").closed).toBe(true)
     })
 
-    test("a closed one reopens;  Approve before it's built:  no longer wanted;  fixed refuses a todo", () => {
+    test("a closed one reopens;  Approve before it's built:  no longer wanted;  fixed refuses a question", () => {
       const plan = freshPlan(NOW, PERSON)
       plan.addItem("judgement", "a call")
       plan.addItem("issue", "second")
@@ -2274,7 +2274,27 @@ describe("PlanDoc review inbox", () => {
       plan.applyMark({ id: "i1", action: "approve" })
       expect(el(plan, "i1").hasAttribute("urgent")).toBe(false)
       expect(stateOf(plan, "i1")).not.toBe("attention")
-      expect(() => plan.fixedForReview("t1")).toThrow(PlanDocError)
+      plan.addItem("question", "which way?")
+      expect(() => plan.fixedForReview("q1")).toThrow(PlanDocError)
+    })
+
+    // epic `epic-engine` I446:  an agent that built requested T158 said `fixed`, was refused, and it stayed Underway
+    test("fixed on a requested todo closes it, light orange, its Underway cards finished;  a plain todo's turns green", () => {
+      const plan = freshPlan(NOW, PERSON)
+      plan.addItem("todo", "asked for", { requested: true })
+      plan.addItem("todo", "Claude's own")
+      plan.addStatus("t1", "Taken up at once")
+      plan.addStatus("t1", "Building it")
+      expect(plan.fixedForReview("t1", "Built and merged")).toBe("asked for")
+      expect(el(plan, "t1").getAttribute("status")).toBe("done")
+      expect(el(plan, "t1").querySelector('epic-status[state="underway"]')).toBeNull()
+      expect(el(plan, "t1").textContent).toContain("Built and merged")
+      expect(el(plan, "t1").hasAttribute("fixed")).toBe(false)
+      expect(stateOf(plan, "t1")).toBe("requested")
+      expect(plan.fixedForReview("t2")).toBe("Claude's own")
+      expect(el(plan, "t2").getAttribute("status")).toBe("done")
+      expect(stateOf(plan, "t2")).toBe("recent")
+      expect(() => plan.fixedForReview("t2")).toThrow(PlanDocError)
     })
   })
 
