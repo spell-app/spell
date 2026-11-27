@@ -1573,13 +1573,11 @@ function heldInAddressOf(value: unknown): { type: string; id: string | number } 
  *   type of the program's, or nothing has that id.
  */
 async function heldFromAddress(view: object, property: string, parts: readonly string[]): Promise<object | undefined> {
-  const Holder = core.things.classNamed(schemaOf(view.constructor).typeOf(property)) as
-    | (new () => object)
-    | undefined
-  if (!Holder || (Holder as { savedIn?: unknown }).savedIn || parts.length < 2) return undefined
-  const typeName = classInAddress(safelyDecoded(parts[0]!))
-  const Held = (core.things.classNamed(typeName) ??
-    (await waitUntil(() => core.things.classNamed(typeName), { timeout: CLASS_WAIT }))) as
+  if (parts.length < 2) return undefined
+  // its class, and the record's, are known once the program has run:  an address opened fresh asks before then (I22)
+  const Holder = (await classKnownAs(schemaOf(view.constructor).typeOf(property))) as (new () => object) | undefined
+  if (!Holder || (Holder as { savedIn?: unknown }).savedIn) return undefined
+  const Held = (await classKnownAs(classInAddress(safelyDecoded(parts[0]!)))) as
     | (Function & { savedIn?: { place?: string } })
     | undefined
   if (!Held?.savedIn) return undefined
@@ -1657,16 +1655,22 @@ function isNamedBy(id: unknown, part: string): boolean {
 async function valueFor(page: object, property: string, id: string): Promise<unknown> {
   const type = schemaOf(page.constructor).typeOf(property)
   if (type === "number") return Number(id)
-  // a class's name is capitalised (`Film`), a built-in type's isn't (`text`):  only a class is waited for
-  // a type another project declares is known once the runner hands over that project's classes, which it does just
-  // after the program first runs:  a site opened at a film's address asks for the film before then (epic `mockup` P8)
-  const isAClass = /^[A-Z]/.test(type)
-  const Class = (core.things.classNamed(type) ??
-    (isAClass ? await waitUntil(() => core.things.classNamed(type), { timeout: CLASS_WAIT }) : undefined)) as
-    | (Function & { savedIn?: unknown })
-    | undefined
+  const Class = (await classKnownAs(type)) as (Function & { savedIn?: unknown }) | undefined
   if (!Class) return id
   return thingWithId(Class, id)
+}
+
+/**
+ * The program's class named `type`, waited for (`CLASS_WAIT`) when it isn't known yet:  `undefined` for none.
+ * - A class's name is capitalised (`Film`), a built-in type's isn't (`text`):  only a class is waited for.
+ * - A type another project declares is known once the runner hands over that project's classes, which it does just
+ *   after the program first runs:  a site opened at a film's address asks for the film before then (epic `mockup` P8),
+ *   and one opened with a side bar's hash for its thing (epic `data-explorer` I22).
+ */
+async function classKnownAs(type: string): Promise<Function | undefined> {
+  const known = core.things.classNamed(type)
+  if (known || !/^[A-Z]/.test(type)) return known
+  return waitUntil(() => core.things.classNamed(type), { timeout: CLASS_WAIT })
 }
 
 /**

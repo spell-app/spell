@@ -1199,6 +1199,27 @@ describe("a running site", () => {
       expect(element.querySelector("ui-flyout")?.textContent).toBe("Two thumbs up in reviews")
       expect(core.collectionsIn).toHaveBeenCalledWith("reviews_place")
     })
+
+    test("a side bar's address opened before the program's classes are known:  waits for them, then opens the record (data-explorer I22)", async () => {
+      const reviews = { name: "reviews", place: "reviews place", type: "review", properties: [], namedSorts: [] }
+      vi.spyOn(core, "collectionsIn").mockResolvedValue([reviews] as never)
+      vi.spyOn(core, "collectionType").mockImplementation(((collection: unknown) =>
+        collection === reviews ? Review : Film) as never)
+      new Review({ id: "r8", verdict: "Worth the wait" })
+      await library.showAddress("/shelf")
+      // a fresh page:  the runner hands over the side bar's thing's class a moment after the hash is asked for
+      const classNamed = core.things.classNamed.bind(core.things)
+      let handedOver = false
+      vi.spyOn(core.things, "classNamed").mockImplementation((name: string) =>
+        name === "OpenReview" && !handedOver ? undefined : classNamed(name)
+      )
+      const opening = library.showPart("review/review/r8")
+      await new Promise((resolve) => setTimeout(resolve, 150))
+      handedOver = true
+      expect(await opening).toBe(true)
+      await shown()
+      expect(element.querySelector("ui-flyout")?.textContent).toBe("Worth the wait in reviews")
+    })
   })
 
   describe("a page's sort and searches in its address's `?...` part (epic `data-explorer` P4)", () => {
