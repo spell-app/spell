@@ -187,6 +187,35 @@ describe("<for>", () => {
     )
   })
 
+  test("a <row> around cells an inner <for> makes:  the head's loop made all the same, the row each item's", () => {
+    const contents = [
+      'a "film" is a thing:',
+      '\tits "title" is text',
+      'a "shelf" is a view:',
+      '\tits "films" is a list of films',
+      '\tits "fields" is a list of text',
+      "\tto draw it:",
+      "\t\t<segment>",
+      '\t\t\t<for film in its films as="table" sortable>',
+      '\t\t\t\t<row color="red">',
+      "\t\t\t\t\t<for field in the shelf's fields>",
+      '\t\t\t\t\t\t<cell "" sort={field}>{field}</cell>',
+      "\t\t\t\t\t</for>",
+      "\t\t\t\t</row>",
+      "\t\t\t</for>",
+      "\t\t</segment>"
+    ].join("\n")
+    const [file] = parseSpellProject([{ path: "/Shelf.spell", contents }]).files
+    expect(file!.errors).toEqual([])
+    const [each, items] = file!.compiled!.split("items:")
+    expect(each).toContain('h("ui-row", { color: "red" }')
+    expect(each).toContain("core.drawEach(this.fields, (field) =>")
+    expect(items).toContain('h("ui-row", { "data-header-row": true }')
+    expect(items).toContain(
+      'core.drawEach(this.fields, (field) => h("ui-cell", { sort: () => field, "data-key": "" }, () => field))'
+    )
+  })
+
   test("a head reading a page's value that waits draws it as a drawing does:  never `await` in its rider", () => {
     const contents = [
       'a "film" is a thing:',
