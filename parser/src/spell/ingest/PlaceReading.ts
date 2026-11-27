@@ -180,8 +180,9 @@ function applyReading(
     about.version = { says: reading.version, where: reading.versionWhere || "its docs" } satisfies PlaceVersion
   if (reading.limits && /named none/.test(canDo.limits)) canDo.limits = reading.limits
   if (reading.write && /Nothing says/.test(canDo.write)) canDo.write = `${reading.write}  Never tried.`
+  // never more often than its answers allow:  their rate limit and `max-age` (`checkSecondsWithin()`, epic `data` I79)
   if (reading.checkEverySeconds >= 1 && description.checkEverySeconds !== undefined) {
-    description.checkEverySeconds = Math.round(reading.checkEverySeconds)
+    description.checkEverySeconds = Math.max(Math.round(reading.checkEverySeconds), description.checkEverySeconds)
   }
   // the agent's own, kept from look to look:  what it said before stays, said once
   description.agentNotes = [...new Set([...(description.agentNotes ?? []), ...reading.notes.filter(Boolean)])]

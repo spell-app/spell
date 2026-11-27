@@ -333,8 +333,8 @@ describe("adding a source", () => {
     expect(spell).toContain(`wiki pages are found at "/page/summary/{name}"`)
     expect(spell).toContain(`its id is its "title"`)
     expect(spell).toContain(`its "title" is text`)
-    expect(spell).toContain(`its "kind" is text, stored as "type"`)
-    expect(spell).toContain(`its "number" is a number, stored as "id"`)
+    expect(spell).toContain(`its "type" is text`)
+    expect(spell).toContain(`its "id" is a number`)
     const pages = descriptions.get("/W.json5")!.collections.wiki_pages!
     expect(pages).toMatchObject({ samples: ["Tatooine", "Hoth"], state: { is: "verified", rows: 1 } })
   })
@@ -540,11 +540,40 @@ describe("adding a source", () => {
     expect(collections.countries!.fields.currencies).toMatchObject({ isListInside: true, isByCode: true })
   })
 
+  test("a file its answers say stays the same a week is checked once a day;  an hour, every hour (epic `data` I79)", async () => {
+    const checkFor = async (cacheControl: string) => {
+      const fetch = (async (input: RequestInfo | URL) => {
+        const url = new URL(`${input instanceof Request ? input.url : input instanceof URL ? input.href : input}`)
+        return url.pathname === "/countries.json"
+          ? Response.json([{ code: "fr", name: "France" }], { headers: { "cache-control": cacheControl } })
+          : new Response("nope", { status: 404 })
+      }) as typeof globalThis.fetch
+      const { ingest } = ingestOf({}, { fetch })
+      const { spell } = await ingest.add({
+        address: "https://countries.test",
+        kind: "web server",
+        into: "/C.spell",
+        name: "world",
+        collections: ["countries=/countries.json"]
+      })
+      return spell
+        .split("\n")
+        .find((line) => line.includes("check it"))
+        ?.trim()
+    }
+    expect(await checkFor("public, max-age=604800")).toBe("check it once a day")
+    expect(await checkFor("max-age=3600")).toBe("check it every hour")
+    expect(await checkFor("no-cache")).toBe("check it every 30 seconds")
+  })
+
   test("a place named as its list is refused, saying the names meet, before anything is written (epic `data` I77)", async () => {
     const fetch = (async (input: RequestInfo | URL) => {
       const url = new URL(`${input instanceof Request ? input.url : input instanceof URL ? input.href : input}`)
       return url.pathname === "/countries.json"
-        ? Response.json([{ name: "France", cca2: "FR" }, { name: "Aruba", cca2: "AW" }])
+        ? Response.json([
+            { name: "France", cca2: "FR" },
+            { name: "Aruba", cca2: "AW" }
+          ])
         : new Response("nope", { status: 404 })
     }) as typeof globalThis.fetch
     const { ingest, texts } = ingestOf({}, { fetch })
@@ -594,10 +623,10 @@ describe("adding a source", () => {
     expect(spell).toContain(`its lists give only each one's "name"`)
     expect(spell).toContain(`it gives up to 2000 at a time`)
     expect(spell).toContain(`its id is its "url"`)
-    expect(spell).toContain(`its "number" is a number, stored as "id"`)
+    expect(spell).toContain(`its "id" is a number`)
     expect(spell).toContain(`its "weight" is a number`)
     expect(spell).toContain(`its "types" is a list of pokemon types`)
-    expect(spell).toContain(`its "kind" is a type, stored as "type"`)
+    expect(spell).toContain(`its "type" is a type`)
     expect(spell).toContain(`its "hidden" is yes or no, stored as "is_hidden"`)
     expect(spell).toContain(`its "location area encounters" is text\n\t\t-- an address`)
     expect(spell).not.toMatch(/generation i/)
@@ -623,7 +652,7 @@ describe("adding a source", () => {
     const { ingest } = ingestOf(routes)
     const { spell } = await ingest.add({ address: API, into: "/P.spell", name: "poke api" })
     // one of its own collections stays a link;  the rest are each a poke api name, with no comment
-    expect(spell).toContain(`its "kind" is a type, stored as "type"`)
+    expect(spell).toContain(`its "type" is a type`)
     expect(spell).toContain(`its "stat" is a poke api name\n`)
     expect(spell).toContain(`its "color" is a poke api name\n`)
     expect(spell).toContain(`its "forms" is a list of poke api names\n`)
