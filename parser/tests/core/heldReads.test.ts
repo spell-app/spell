@@ -258,3 +258,48 @@ describe("how long a place holds what it read (epic `data` P59)", () => {
     expect(placesOfProgram()!.cache.heldCount("Recipe")).toBe(1)
   })
 })
+
+describe("told changes, once a frame (epic `data` P59)", () => {
+  /** Tell the program `rows` changed and `removed` went, as a place that announces does. */
+  function tell(rows: { id: string; title: string }[], removed: string[] = []) {
+    placesOfProgram()!.tellRows({
+      placeName: "cookbook",
+      collection: "recipes",
+      type: "Recipe",
+      idField: "id",
+      rows,
+      removed,
+      isElsewhere: true
+    })
+  }
+
+  test("500 changes in a moment are one change to the list:  a new row joins, a removed one goes", async () => {
+    const place = await recipesPlace(3)
+    const { Recipe } = program(place)
+    const { reading, stop } = readInDrawing(Recipe)
+    const list = await reading
+    const ids = () => (list.items as unknown as { id: string }[]).map((recipe) => recipe.id)
+    const before = list.items
+    for (let at = 0; at < 500; at++) tell([{ id: `n${at % 5}`, title: `New ${at}` }])
+    tell([], ["r1"])
+    // nothing yet:  they wait for the frame, merged
+    expect(list.items).toBe(before)
+    await settled()
+    expect(ids()).toEqual(["r0", "r2", "n0", "n1", "n2", "n3", "n4"])
+    expect((list.items as unknown as { title: string }[]).at(-1)!.title).toBe("New 499")
+    stop()
+  })
+
+  test("past `MOST_CHANGES_WAITING` different things:  they're dropped, and the list is read again", async () => {
+    const place = await recipesPlace(3)
+    const { Recipe } = program(place)
+    const { reading, stop } = readInDrawing(Recipe)
+    await reading
+    const asked = place.asked.length
+    tell(Array.from({ length: 1001 }, (_, at) => ({ id: `n${at}`, title: `New ${at}` })))
+    await settled()
+    expect(place.asked.length).toBe(asked + 1)
+    expect((await reading).items).toHaveLength(3)
+    stop()
+  })
+})
