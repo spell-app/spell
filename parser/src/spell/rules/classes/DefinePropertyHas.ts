@@ -25,6 +25,7 @@ import { QuotedMember } from "spell/parser/spell/rules/properties"
 import { noteMediaName } from "spell/parser/spell/rules/UI"
 // Import directly to avoid circular import
 import { SpellStatement } from "spell/parser/spell/rules/Statement"
+import { PreferencePerCollection } from "./PreferencePerCollection"
 
 /**
  * What may follow a property's declaration:  its RULES -- see `DefinePropertyHas.rulesOf()` (epic `property-editor` P9).
@@ -525,10 +526,17 @@ export class DefinePropertyHas extends SpellStatement<
 
     // a preference, kept for the person (epic `data-explorer` P4):  `its "theme" is a preference:  one of light or dark`
     // => `remembered: true`;  `, for each tab` => `remembered: "tab"`, this browser tab's only (`core/remembered.ts`)
-    if (match.groups.preference) {
+    // ... and every value a preference per collection keeps, `its "visible" is yes or no` under its
+    // `for each property in the collection`, kept as its line says (epic `data-explorer` I5)
+    const remembered = match.groups.preference
+      ? match.groups.each_tab
+        ? "tab"
+        : true
+      : PreferencePerCollection.rememberedOf(match.scope.getType(`${match.groups.type.value}`))
+    if (remembered) {
       check.addProp(
         "remembered",
-        match.groups.each_tab
+        remembered === "tab"
           ? new P.ASTStringLiteral(match, { value: JSON.stringify("tab") })
           : new P.ASTBooleanLiteral(match, { value: true })
       )

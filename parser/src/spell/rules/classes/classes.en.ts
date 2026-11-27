@@ -23,6 +23,7 @@ import { OutlineSpecifierMeasure } from "./OutlineSpecifierMeasure"
 import { OutlineSpecifierPercent } from "./OutlineSpecifierPercent"
 import { OutlineSpecifierMedia } from "./OutlineSpecifierMedia"
 import { OutlineSpecifierSort, PageSortBy } from "./OutlineSpecifierSort"
+import { PreferenceForEachProperty, PreferencePerCollection } from "./PreferencePerCollection"
 import { OutlineSpecifierSearch } from "./OutlineSpecifierSearch"
 import { SORT_ORDER_WORDS } from "spell/parser/spell/rules/lists/sortOrderWords"
 import { CreateThing } from "./CreateThing"
@@ -1974,6 +1975,17 @@ classes.addRule(DefinePropertyHas, {
 // - `- its "suit" is one of clubs, diamonds, hearts or spades`, `- its "rank" is a number`
 classes.addRule(DefinePropertyHas, {
   syntax: `{type:subject_it} has (a|an|a property)? {property:member_words} {specifier:type_specifier}? ${RULES}`
+})
+
+// a preference per collection:  values kept for each property of each collection (epic `data-explorer` I5) --
+// `"visible properties" is a preference per collection, stored on this device`, then under it
+// `for each property in the collection`, and under that the values, `its "visible" is yes or no, with default yes`
+classes.addRule(PreferencePerCollection, {
+  syntax: `its? {type:quoted_type} is a preference per collection (, stored on this device)? (each_tab:, for each tab)? {with_nested_statements}?`
+})
+
+classes.addRule(PreferenceForEachProperty, {
+  syntax: `for each property in the collection {with_nested_statements}?`
 })
 
 // a preference:  a value kept for the person, from one visit to the next (epic `data-explorer` P4) --

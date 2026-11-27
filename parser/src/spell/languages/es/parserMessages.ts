@@ -269,6 +269,10 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
     'El sort="{words}" de una tabla nombra el orden que muestra y cambia, una propiedad de la página:  decláralo con su "orden" es un orden:  ..., y di sort="el orden"',
   "collections-of-no-place":
     '"{words}" no es un lugar:  "cada colección en ..." nombra uno que el programa declara, p. ej. cada colección en recetario familiar',
+  "for-each-property-outside-preference":
+    '"para cada propiedad de la colección" va bajo una preferencia por colección, p. ej. "propiedades visibles" es una preferencia por colección, y para cada propiedad de la colección sangrado debajo',
+  "property-describing-word-unknown":
+    '"{word}" no es un sí o no que tenga una propiedad:  declaralo bajo una preferencia por colección, p. ej. su "{word}" es sí o no, por defecto sí',
   "not-an-element": "<{tag}> no es un elemento:  escribe la etiqueta propia de Spell UI, p. ej. <ui-form>",
   /** A bare tag in a page's drawing that no pack has (epic `elemental-spell` P7). */
   "page-unknown-component":

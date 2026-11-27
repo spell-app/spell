@@ -105,6 +105,7 @@ import { CallTheServer, WrapperAction } from "./WrapperAction"
 import { ThingWithId } from "./ThingWithId"
 import { TotalOf } from "./TotalOf"
 import { EveryCollectionIn } from "./EveryCollectionIn"
+import { EveryPropertyWhere } from "./EveryPropertyWhere"
 import { FirstFewThingsIn } from "./FirstFewThingsIn"
 import { TryAgain } from "./TryAgain"
 import { VersionsIn } from "./VersionsIn"
@@ -2136,6 +2137,20 @@ places.addRule(EveryCollectionIn, {
         scope.compile('family cookbook is a web server at "https://api.example.com/v1"', "block")
       },
       tests: [["every collection in family cookbook", 'await core.collectionsIn("family_cookbook")']]
+    }
+  ]
+})
+
+places.addRule(EveryPropertyWhere, {
+  syntax: "every {word:identifier} property in {collection:operand}",
+  tests: [
+    {
+      title: "a yes or no every property has, as a describing word",
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add({ name: "collection", datatype: "collection" })
+      },
+      tests: [["every sortable property in the collection", 'core.propertiesWhere(collection, "sortable")']]
     }
   ]
 })
