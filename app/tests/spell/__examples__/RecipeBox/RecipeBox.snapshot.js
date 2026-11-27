@@ -65,7 +65,7 @@ export class Recipe extends Thing {
   }
 
   static savedIn = {
-    place: "family_cookbook",
+    place: "@spell/examples/RecipeBox#family_cookbook",
     collection: "recipes",
     times: ["created", "modified"]
   }
@@ -97,7 +97,7 @@ core.describeAction(Recipe, "edit", { title: "Edit It", cantBeUndone: "keeps his
  * What's drawn and done with them is in RecipeBox.spell.
  */
 export class FamilyCookbook extends Place {}
-export const familyCookbook = core.place(new FamilyCookbook(), { name: "family_cookbook", kind: "database on this device" })
+export const familyCookbook = core.place(new FamilyCookbook(), { name: "@spell/examples/RecipeBox#family_cookbook", kind: "database on this device" })
 
 // -----------
 core.heading("Recipe Box")
@@ -205,28 +205,30 @@ export class RecipeBox extends App {
   set editing(value) { this.setProp("editing", value) }
 
   /** With nothing kept yet, a few to start from */
-  async create() {
-    if (core.itemCountOf(await core.savedThings(Recipe)) === 0) {
-      core.saveThing(new Recipe({
-        title: "Tomato soup",
-        servings: 4,
-        notes: "Roast the tomatoes first."
-      }))
-      core.saveThing(new Recipe({
-        title: "Dal",
-        servings: 6,
-        notes: "Add the spices last."
-      }))
-      core.saveThing(new Recipe({
-        title: "Pizza Margherita",
-        servings: 2,
-        notes: "A very hot oven."
-      }))
-    }
+  create() {
+    return core.steps(this, function* create() {
+      if (core.itemCountOf(yield core.savedThings(Recipe)) === 0) {
+        core.saveThing(new Recipe({
+          title: "Tomato soup",
+          servings: 4,
+          notes: "Roast the tomatoes first."
+        }))
+        core.saveThing(new Recipe({
+          title: "Dal",
+          servings: 6,
+          notes: "Add the spices last."
+        }))
+        core.saveThing(new Recipe({
+          title: "Pizza Margherita",
+          servings: 2,
+          notes: "A very hot oven."
+        }))
+      }
+    })
   }
 
   /** Newest first, by when each was saved */
-  static { this.declareProp("matches", { declaredAt: { path: "/RecipeBox.spell", start: 3300, end: 3468 }, readsFrom: ["family_cookbook"] }) }
+  static { this.declareProp("matches", { declaredAt: { path: "/RecipeBox.spell", start: 3300, end: 3468 }, readsFrom: ["@spell/examples/RecipeBox#family_cookbook"] }) }
   get matches() { return core.waitedValue(this, "matches", async () => {
     return core.sortedBy(core.filter(await core.savedThings(Recipe, {}, "looks through"), (recipe) => core.includes(recipe.title, this.search)), (item) => core.descending(item.created))
   }, () => [this.search]) }

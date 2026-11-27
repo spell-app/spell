@@ -628,7 +628,7 @@ spell app changes done c3 "the button says Pressed now"
 
 ### Themes, and their code colours
 
-The palette button at the top bar's right picks light, dark or auto, and one of Spell's four themes:
+The palette button at the top bar's right picks light, dark or auto, and one of Spell's ten themes:
 the same menu, and the same themes, as on Spell's docs pages.
 Each one dresses the whole editor:
 
@@ -679,6 +679,30 @@ Click a line of the code, a line of compiled code, a row of the Views tree or a 
   - Under 440px, the code keeps the column.
 
 `P.SourceMapLines` reads the one map back, and `editor.followed` holds the place in focus.
+
+### Stepping through a program
+
+Click in the code's left margin to set a breakpoint on a line, as in VS Code.
+The editor runs your program again, in a version that can pause on any line, and keeps the game you're playing.
+It pauses when it reaches that line.
+
+- While it's paused, a bar above the code has Continue (F5), Step Over (F10), Step Into (F11), Step Out (⇧F11)
+  and Stop Debugging.
+  These keys are the debugger's only while your program is paused;  at other times they keep their usual meaning.
+- Beside the code, a panel shows what the paused action is working with.
+  In Solitaire, moving a card onto a pile:
+  - the thing it acts on, and its properties:  the pile, and its cards
+  - what it was handed:  the card being moved
+  - the values its lines have set so far
+  - the actions that called it, this one first;  click one to see its line and values
+- The paused line is highlighted, in whichever file it's in, and scrolled into view.
+- Only the paused action stops.
+  The editor stays usable, and a click in your program is handled once you go on.
+- Stop Debugging runs the normal version again, the game still where it was, the breakpoints kept for next time.
+- **Its edge:**  only the editor runs the pausing version.
+  The program you save and the project's tests never pause.
+- The code:  [Debugging.ts](src/app/Debugging.ts) runs a debugging session, [Debugger.tsx](src/app/solid/Debugger.tsx)
+  draws the bar and the panel, and Spell's runtime pauses at each line.
 
 ### Run, Edit and Design:  the app, and the Program panel
 

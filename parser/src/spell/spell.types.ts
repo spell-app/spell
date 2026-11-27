@@ -806,8 +806,13 @@ export type SpellDeclarationsData = {
 
 /** A place, as a project's declarations say it -- see `SpellDeclaration.place`. */
 export type DeclaredPlace = {
-  /** Its name, as `core.place()` knows it:  `family_cookbook`. */
+  /** Its name, as its line says it:  `family_cookbook`. */
   name: string
+  /**
+   * The project it's declared in, when that has an address:  `@acme/cookbook` (epic `language` J310).
+   * - With `name`, its id as the running program knows it:  `@acme/cookbook#family_cookbook`.
+   */
+  project?: string
   /** Its kind, in `core.place()`'s words:  `web server`.  None for a kind a library added. */
   kind?: string
   /** Where a project data folder's things are:  see `P.TypeScope.placeAt`. */

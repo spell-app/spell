@@ -240,6 +240,7 @@
       "superType": "Place",
       "place": {
         "name": "sign_up_sheet",
+        "project": "@spell/examples/SignUpSheet",
         "kind": "data folder",
         "at": "/api/places/spaces/picnic@rs/__private/signups",
         "details": {
@@ -253,6 +254,7 @@
       "superType": "Place",
       "place": {
         "name": "published_sheet",
+        "project": "@spell/examples/SignUpSheet",
         "kind": "data folder",
         "details": {
           "checkedEvery": 30,
@@ -270,6 +272,7 @@
       "superType": "Place",
       "place": {
         "name": "my_inbox",
+        "project": "@spell/examples/SignUpSheet",
         "kind": "data folder",
         "at": "/api/places/spaces/@rs/__inbox",
         "details": {
@@ -489,8 +492,8 @@
     359,
     364,
     372,
-    381,
-    393,
-    398
+    383,
+    397,
+    402
   ]
 }

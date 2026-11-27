@@ -1,3 +1,4 @@
+// PARSE ERROR /PokeSpell.spell:72:5 "its showing" is a question and "its search is """ isn't, so "and" can't join them:  join two questions, or two values of one kind
 import { core, Thing, List, App, Place, h } from "@spell/core"
 
 core.heading("PokéAPI:  every pokemon, and all about it")
@@ -122,19 +123,19 @@ export class Pokemon extends Thing {
   set pastTypes(value) { this.setProp("pastTypes", value) }
 
   /** Its big picture, the official artwork */
-  static { this.declareProp("picture", { declaredAt: { path: "/Pokemon.spell", start: 190, end: 328 }, readsFrom: ["poke_api"] }) }
+  static { this.declareProp("picture", { declaredAt: { path: "/Pokemon.spell", start: 190, end: 328 }, readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
   get picture() {
     return this.sprites?.other?.officialArtwork?.frontDefault
   }
 
   /** What it says:  its cry, a sound file */
-  static { this.declareProp("sound", { declaredAt: { path: "/Pokemon.spell", start: 330, end: 419 }, readsFrom: ["poke_api"] }) }
+  static { this.declareProp("sound", { declaredAt: { path: "/Pokemon.spell", start: 330, end: 419 }, readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
   get sound() {
     return this.cries?.latest
   }
 
   /** Its number as the games write it, four figures:  #0001 */
-  static { this.declareProp("numberTag", { declaredAt: { path: "/Pokemon.spell", start: 421, end: 675 }, readsFrom: ["poke_api"] }) }
+  static { this.declareProp("numberTag", { declaredAt: { path: "/Pokemon.spell", start: 421, end: 675 }, readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
   get numberTag() {
     if (this.number < 10) return `#000${this.number}`
     if (this.number < 100) return `#00${this.number}`
@@ -143,31 +144,33 @@ export class Pokemon extends Thing {
   }
 
   /** Its family, from the first:  its species' evolution chain */
-  static { this.declareProp("evolutions", { declaredAt: { path: "/Pokemon.spell", start: 677, end: 816 }, readsFrom: ["poke_api"] }) }
+  static { this.declareProp("evolutions", { declaredAt: { path: "/Pokemon.spell", start: 677, end: 816 }, readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
   get evolutions() {
     return this.species?.evolutionChain?.chain
   }
 
   /** Is it one of your favourites? */
-  static { this.declareProp("loved", { declaredAt: { path: "/Pokemon.spell", start: 818, end: 950 }, readsFrom: ["my_favourites"] }) }
+  static { this.declareProp("loved", { declaredAt: { path: "/Pokemon.spell", start: 818, end: 950 }, readsFrom: ["@spell/examples/PokeSpell#my_favourites"] }) }
   get loved() { return core.waitedValue(this, "loved", async () => {
     const address = this.id
     return core.itemCountOf(await core.savedThings(Favourite, { filter: { address: address } })) > 0
   }, () => [this.id]) }
 
   /** Its own page:  the page before it is kept, for Back */
-  async open() {
-    if ((await core.answerOf(pokedex, "showing")) === this) return
-    if (await core.answerOf(pokedex, "showing")) {
-      core.stop((await core.answerOf(pokedex, "showing"))?.sound)
-      // the last one's cry ends with its page
-      core.append(await core.answerOf(pokedex, "trail"), await core.answerOf(pokedex, "showing"))
-    }
-    pokedex.search = ""
-    pokedex.showing = this
-    core.loadSound(this.sound)
-    // so Hear it plays it at once
-    core.scrollToTop()
+  open() {
+    return core.steps(this, function* open() {
+      if ((yield core.answerOf(pokedex, "showing")) === this) return
+      if ((yield core.answerOf(pokedex, "showing"))) {
+        core.stop((yield core.answerOf(pokedex, "showing"))?.sound)
+        // the last one's cry ends with its page
+        core.append(yield core.answerOf(pokedex, "trail"), yield core.answerOf(pokedex, "showing"))
+      }
+      pokedex.search = ""
+      pokedex.showing = this
+      core.loadSound(this.sound)
+      // so Hear it plays it at once
+      core.scrollToTop()
+    })
   }
 
   /** Its cry, from the start:  played by the click itself, so every browser lets it */
@@ -176,17 +179,19 @@ export class Pokemon extends Thing {
   }
 
   /** Its heart:  keep it as a favourite, or let it go */
-  async love() {
-    const address = this.id
-    if (core.itemCountOf(await core.savedThings(Favourite, { filter: { address: address } })) > 0) await core.inOneGo(async () => core.map(core.filter(await core.savedThings(Favourite, { filter: { address: address } }), (favourite) => favourite.address === address), (favourite) => core.removeSaved(favourite)))
-    else core.saveThing(new Favourite({ name: this.name, address: address }))
+  love() {
+    return core.steps(this, function* love() {
+      const address = this.id
+      if (core.itemCountOf(yield core.savedThings(Favourite, { filter: { address: address } })) > 0) yield core.inOneGo(() => core.steps(this, function* () { return core.map(core.filter(yield core.savedThings(Favourite, { filter: { address: address } }), (favourite) => favourite.address === address), (favourite) => core.removeSaved(favourite)) }))
+      else core.saveThing(new Favourite({ name: this.name, address: address }))
+    })
   }
 
   /** Its card:  a click anywhere on it opens its page */
   draw() {
     return h("ui-card", {
       appearance: "link raised",
-      onClick: core.pressed(this, async () => await this.open()),
+      onClick: core.pressed(this, () => core.steps(this, function* () { yield this.open() })),
       style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
     },
       h("ui-image", { appearance: "circular", background: "yellow", src: () => this.picture, alt: "", "aspect-ratio": "1" }),
@@ -252,7 +257,7 @@ export class Pokemon extends Thing {
     return h("ui-card", {
       appearance: "link",
       width: "10em",
-      onClick: core.pressed(this, async () => await this.open()),
+      onClick: core.pressed(this, () => core.steps(this, function* () { yield this.open() })),
       style: "cursor:var(--ui-control-cursor,pointer);user-select:none",
       part: "evolution"
     },
@@ -286,7 +291,7 @@ export class Pokemon extends Thing {
         appearance: "circular",
         size: "massive",
         icon: "heart",
-        onClick: core.pressed(this, async () => await this.love()),
+        onClick: core.pressed(this, () => core.steps(this, function* () { yield this.love() })),
         title: "One of my favourites",
         "aria-label": "One of my favourites",
         style: "cursor:var(--ui-control-cursor,pointer);user-select:none",
@@ -297,7 +302,7 @@ export class Pokemon extends Thing {
         appearance: "circular",
         size: "massive",
         icon: "heart outline",
-        onClick: core.pressed(this, async () => await this.love()),
+        onClick: core.pressed(this, () => core.steps(this, function* () { yield this.love() })),
         title: "Keep it as a favourite",
         "aria-label": "Keep it as a favourite",
         style: "cursor:var(--ui-control-cursor,pointer);user-select:none",
@@ -325,7 +330,7 @@ export class Pokemon extends Thing {
   }
 
   static savedIn = {
-    place: "poke_api",
+    place: "@spell/examples/PokeSpell#poke_api",
     collection: "pokemon",
     times: ["created", "modified"], select: ["number", "name", "height", "weight", "species", "sprites", "cries", "stats", "types"] }
 
@@ -480,7 +485,7 @@ export class PokemonSpecies extends Thing {
   set varieties(value) { this.setProp("varieties", value) }
 
   /** The Pokémon it is, as the games show it first */
-  static { this.declareProp("pokemon", { declaredAt: { path: "/Pokemon.spell", start: 7422, end: 7545 }, readsFrom: ["poke_api", "my_favourites"] }) }
+  static { this.declareProp("pokemon", { declaredAt: { path: "/Pokemon.spell", start: 7422, end: 7545 }, readsFrom: ["@spell/examples/PokeSpell#poke_api", "@spell/examples/PokeSpell#my_favourites"] }) }
   get pokemon() { return core.waitedValue(this, "pokemon", async () => {
     return await core.answerOf(core.getItemAt(this.varieties, 0), "pokemon")
   }, () => [this.varieties]) }
@@ -491,7 +496,7 @@ export class PokemonSpecies extends Thing {
   }
 
   static savedIn = {
-    place: "poke_api",
+    place: "@spell/examples/PokeSpell#poke_api",
     collection: "pokemon_species",
     times: ["created", "modified"], select: ["number", "name", "evolutionChain", "varieties"] }
 
@@ -558,13 +563,13 @@ export class Type extends Thing {
   set moves(value) { this.setProp("moves", value) }
 
   /** Two kinds no Pokémon is:  only in the games' code */
-  static { this.declareProp("isReal", { declaredAt: { path: "/Pokemon.spell", start: 5124, end: 5285 }, readsFrom: ["poke_api"] }) }
+  static { this.declareProp("isReal", { declaredAt: { path: "/Pokemon.spell", start: 5124, end: 5285 }, readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
   get isReal() {
     return this.name !== "unknown" && this.name !== "shadow" && this.name !== "stellar"
   }
 
   /** Each kind's colour, as the games paint it */
-  static { this.declareProp("colour", { declaredAt: { path: "/Pokemon.spell", start: 5288, end: 5981 }, readsFrom: ["poke_api"] }) }
+  static { this.declareProp("colour", { declaredAt: { path: "/Pokemon.spell", start: 5288, end: 5981 }, readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
   get colour() {
     if (this.name === "fire") return "red"
     if (this.name === "water" || this.name === "ice") return "blue"
@@ -581,9 +586,11 @@ export class Type extends Thing {
   }
 
   /** See every Pokémon of this kind */
-  async pick() {
-    pokedex.pickedKind = this
-    pokedex.showing = undefined
+  pick() {
+    return core.steps(this, function* pick() {
+      pokedex.pickedKind = this
+      pokedex.showing = undefined
+    })
   }
 
   /** A big button:  press it to see every Pokémon of this kind */
@@ -593,13 +600,13 @@ export class Type extends Thing {
       color: () => this.colour,
       size: "large",
       font: "title-caps",
-      onClick: core.pressed(this, async () => await this.pick()),
+      onClick: core.pressed(this, () => core.steps(this, function* () { yield this.pick() })),
       style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
     }, () => this.name)
   }
 
   static savedIn = {
-    place: "poke_api",
+    place: "@spell/examples/PokeSpell#poke_api",
     collection: "types",
     times: ["created", "modified"], select: ["number", "name", "pokemon"] }
 
@@ -662,7 +669,7 @@ export class Ability extends Thing {
   set pokemon(value) { this.setProp("pokemon", value) }
 
   static savedIn = {
-    place: "poke_api",
+    place: "@spell/examples/PokeSpell#poke_api",
     collection: "abilities",
     times: ["created", "modified"], select: ["number", "name", "pokemon"] }
 
@@ -794,7 +801,7 @@ export class Move extends Thing {
   set learnedByPokemon(value) { this.setProp("learnedByPokemon", value) }
 
   static savedIn = {
-    place: "poke_api",
+    place: "@spell/examples/PokeSpell#poke_api",
     collection: "moves",
     times: ["created", "modified"], select: ["number", "name", "kind"] }
 
@@ -821,7 +828,7 @@ export class EvolutionChain extends Thing {
   set chain(value) { this.setProp("chain", value) }
 
   static savedIn = {
-    place: "poke_api",
+    place: "@spell/examples/PokeSpell#poke_api",
     collection: "evolution_chains",
     times: ["created", "modified"], select: ["number", "chain"] }
 
@@ -883,7 +890,7 @@ export class Generation extends Thing {
   set versionGroups(value) { this.setProp("versionGroups", value) }
 
   static savedIn = {
-    place: "poke_api",
+    place: "@spell/examples/PokeSpell#poke_api",
     collection: "generations",
     times: ["created", "modified"], select: ["number", "name", "types"] }
 
@@ -1507,7 +1514,7 @@ export class PokeApiName extends Thing {
 
 export class PokeApi extends Place {}
 export const pokeApi = core.place(new PokeApi(), {
-  name: "poke_api",
+  name: "@spell/examples/PokeSpell#poke_api",
   kind: "web server",
   at: "https://pokeapi.co/api/v2",
   idColumn: "url",
@@ -1548,7 +1555,7 @@ export class Favourite extends Thing {
   get address() { return this.getProp("address") }
   set address(value) { this.setProp("address", value) }
 
-  static { this.declareProp("pokemon", { declaredAt: { path: "/Pokemon.spell", start: 7675, end: 7727 }, readsFrom: ["poke_api", "my_favourites"] }) }
+  static { this.declareProp("pokemon", { declaredAt: { path: "/Pokemon.spell", start: 7675, end: 7727 }, readsFrom: ["@spell/examples/PokeSpell#poke_api", "@spell/examples/PokeSpell#my_favourites"] }) }
   get pokemon() { return core.waitedValue(this, "pokemon", async () => {
     return await core.savedThingWithId(Pokemon, this.address)
   }, () => [this.address]) }
@@ -1559,7 +1566,7 @@ export class Favourite extends Thing {
   }
 
   static savedIn = {
-    place: "my_favourites",
+    place: "@spell/examples/PokeSpell#my_favourites",
     collection: "favourites",
     times: ["created", "modified"]
   }
@@ -1580,7 +1587,7 @@ export class Favourite extends Thing {
  * Change the next line to keep them somewhere else, and nothing else changes.
  */
 export class MyFavourite extends Place {}
-export const myFavourites = core.place(new MyFavourite(), { name: "my_favourites", kind: "database on this device" })
+export const myFavourites = core.place(new MyFavourite(), { name: "@spell/examples/PokeSpell#my_favourites", kind: "database on this device" })
 
 // -----------
 core.heading("A Pokémon:  its card, its own page, and its family")
@@ -1645,11 +1652,13 @@ export class Guess extends Thing {
   }
 
   /** Four from the first 151, and one of them hides */
-  async playAgain() {
-    const firstOnes = core.rangeStartingAt(await core.savedThings(Pokemon), 0, 151)
-    this.choices = core.randomItemsOf(firstOnes, 4)
-    this.hiding = core.randomItemOf(await core.answerOf(this, "choices"))
-    this.guessed = undefined
+  playAgain() {
+    return core.steps(this, function* playAgain() {
+      const firstOnes = core.rangeStartingAt((yield core.savedThings(Pokemon)), 0, 151)
+      this.choices = core.randomItemsOf(firstOnes, 4)
+      this.hiding = core.randomItemOf(yield core.answerOf(this, "choices"))
+      this.guessed = undefined
+    })
   }
 
   static drawsWaiting = true
@@ -1668,7 +1677,7 @@ export class Guess extends Thing {
           color: "yellow",
           size: "massive",
           appearance: "pill raised",
-          onClick: core.pressed(this, async () => await this.playAgain()),
+          onClick: core.pressed(this, () => core.steps(this, function* () { yield this.playAgain() })),
           style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
         }, "Let's play!")
       )
@@ -1692,7 +1701,7 @@ export class Guess extends Thing {
             color: "yellow",
             size: "massive",
             appearance: "pill raised",
-            onClick: core.pressed(this, async () => await this.playAgain()),
+            onClick: core.pressed(this, () => core.steps(this, function* () { yield this.playAgain() })),
             style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
           }, "Play again")
         )
@@ -1710,7 +1719,7 @@ export class Guess extends Thing {
       size: "huge",
       appearance: "pill raised",
       font: "title-caps",
-      onClick: core.pressed(this, async () => (this.guessed = choice)),
+      onClick: core.pressed(this, () => core.steps(this, function* () { this.guessed = choice })),
       style: "cursor:var(--ui-control-cursor,pointer);user-select:none",
       part: "choice_buttons"
     }, () => choice.name))
@@ -1769,36 +1778,42 @@ export class Pokedex extends App {
     this.search = ""
   }
 
-  async goToWhere(where) {
-    this.tab = where
-    this.search = ""
-    this.showing = undefined
-    core.clear(await core.answerOf(this, "trail"))
-    core.scrollToTop()
+  goToWhere(where) {
+    return core.steps(this, function* goToWhere() {
+      this.tab = where
+      this.search = ""
+      this.showing = undefined
+      core.clear(yield core.answerOf(this, "trail"))
+      core.scrollToTop()
+    })
   }
 
-  async goBack() {
-    if (core.isEmpty(await core.answerOf(this, "trail"))) {
-      this.showing = undefined
-      return
-    }
-    this.showing = core.getItemAt(await core.answerOf(this, "trail"), -1)
-    core.removeItemAt(await core.answerOf(this, "trail"), -1)
-    core.scrollToTop()
+  goBack() {
+    return core.steps(this, function* goBack() {
+      if (core.isEmpty(yield core.answerOf(this, "trail"))) {
+        this.showing = undefined
+        return
+      }
+      this.showing = core.getItemAt((yield core.answerOf(this, "trail")), -1)
+      core.removeItemAt((yield core.answerOf(this, "trail")), -1)
+      core.scrollToTop()
+    })
   }
 
   /** Any Pokémon at all */
-  async surpriseMe() {
-    await core.randomItemOf(await core.savedThings(Pokemon))?.open()
+  surpriseMe() {
+    return core.steps(this, function* surpriseMe() {
+      yield core.randomItemOf(yield core.savedThings(Pokemon))?.open()
+    })
   }
 
-  static { this.declareProp("kindsToPick", { declaredAt: { path: "/PokeSpell.spell", start: 1115, end: 1180 }, readsFrom: ["poke_api"] }) }
+  static { this.declareProp("kindsToPick", { declaredAt: { path: "/PokeSpell.spell", start: 1115, end: 1180 }, readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
   get kindsToPick() { return core.waitedValue(this, "kindsToPick", async () => {
     return core.filter(await core.savedThings(Type, {}, "looks through"), (type) => type.isReal)
   }) }
 
   /** Pokémon names are all small letters:  so the search is too */
-  static { this.declareProp("found", { declaredAt: { path: "/PokeSpell.spell", start: 1183, end: 1381 }, readsFrom: ["poke_api"] }) }
+  static { this.declareProp("found", { declaredAt: { path: "/PokeSpell.spell", start: 1183, end: 1381 }, readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
   get found() { return core.waitedValue(this, "found", async () => {
     const lookingFor = this.search.toLocaleLowerCase()
     return core.filter(await core.savedThings(Pokemon, {}, "looks through"), (pokemon) => core.includes(pokemon.name, lookingFor))
@@ -1814,7 +1829,7 @@ export class Pokedex extends App {
           size: "poster",
           font: "heavy",
           shadow: "yellow",
-          onClick: core.pressed(this, async () => await this.goToWhere("everyone")),
+          onClick: core.pressed(this, () => core.steps(this, function* () { yield this.goToWhere("everyone") })),
           style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
         }, "PokéSpell"),
         h("ui-form", { "prop:value": this, fluid: true, "min-width": "16em", "max-width": "26em" },
@@ -1827,29 +1842,29 @@ export class Pokedex extends App {
           size: "huge",
           appearance: "pill raised",
           icon: "wand magic sparkles",
-          onClick: core.pressed(this, async () => await this.surpriseMe()),
+          onClick: core.pressed(this, () => core.steps(this, function* () { yield this.surpriseMe() })),
           style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
         }, "Surprise me!")
       ),
       h("ui-toolbar", { appearance: "secondary pointing", size: "huge", "aria-label": "Look through" },
         h("ui-item", {
           selected: () => this.tab === "everyone",
-          onClick: core.pressed(this, async () => await this.goToWhere("everyone")),
+          onClick: core.pressed(this, () => core.steps(this, function* () { yield this.goToWhere("everyone") })),
           style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
         }, "Everyone"),
         h("ui-item", {
           selected: () => this.tab === "kinds",
-          onClick: core.pressed(this, async () => await this.goToWhere("kinds")),
+          onClick: core.pressed(this, () => core.steps(this, function* () { yield this.goToWhere("kinds") })),
           style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
         }, "Kinds"),
         h("ui-item", {
           selected: () => this.tab === "favourites",
-          onClick: core.pressed(this, async () => await this.goToWhere("favourites")),
+          onClick: core.pressed(this, () => core.steps(this, function* () { yield this.goToWhere("favourites") })),
           style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
         }, "Favourites"),
         h("ui-item", {
           selected: () => this.tab === "guess",
-          onClick: core.pressed(this, async () => await this.goToWhere("guess")),
+          onClick: core.pressed(this, () => core.steps(this, function* () { yield this.goToWhere("guess") })),
           style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
         }, "Who's that Pokémon?")
       ),
@@ -1870,7 +1885,7 @@ export class Pokedex extends App {
           appearance: "basic",
           icon: "arrow left",
           size: "large",
-          onClick: core.pressed(this, async () => await this.goBack()),
+          onClick: core.pressed(this, () => core.steps(this, function* () { yield this.goBack() })),
           style: "cursor:var(--ui-control-cursor,pointer);user-select:none",
           part: "shelf"
         }, "Back"),

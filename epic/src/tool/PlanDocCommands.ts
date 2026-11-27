@@ -1045,6 +1045,7 @@ export class PlanDocCommands {
    *   - an issue Claude found that he hadn't got to:  closed, grey, `FIXED - `, nothing for him (T143;  `SelfFix`)
    *   - its latest underway card turns green, the summary under it;  with no underway card, a Done card of the summary
    *   - his Accept the fix closes it;  his Revisit with a note sends it back, red (`PlanDoc.fixedForReview()`)
+   *   - a TODO built:  closed, as `done` closes it, light orange from his own words until he's seen it (I446)
    *   - the spinner off
    * - `noted`:  a STEP done that doesn't finish the item:  Claude RECORDED what Owen chose (Owen, 2026-10-10), or
    *   answered, added details, condensed it, called a request off
@@ -1092,12 +1093,16 @@ export class PlanDocCommands {
       if (done.fixed) said = FIXED_WORDS
     } else if (state === "fixed") {
       let selfFixed = false
+      let closedTodo = false
       title = await this.edit(file, (plan) => {
         const fixedTitle = plan.fixedForReview(id, text)
-        selfFixed = plan.item(id).hasAttribute("self-fixed")
+        const item = plan.item(id)
+        selfFixed = item.hasAttribute("self-fixed")
+        // a todo is built, not fixed:  closed, as `done` closes it (I446)
+        closedTodo = TODO_ID.test(item.id) && item.getAttribute("status") === "done"
         return fixedTitle
       })
-      said = selfFixed ? SELF_FIXED_WORDS : FIXED_WORDS
+      said = closedTodo ? "done, closed" : selfFixed ? SELF_FIXED_WORDS : FIXED_WORDS
     } else if (state === "promised") {
       title = await this.edit(file, (plan) =>
         plan.promiseUnkept(id, need(text, "what was promised and never came (html)"))
@@ -2092,7 +2097,8 @@ export const USAGE = `usage:  yarn plan-doc <command> <name> ...    (doc:  epics
   status <name> <id> fixed ["html"]                an issue or judgement call fixed, for your review:  orange (light
                                                    orange from your words), still open;  Approve closes it.  An issue
                                                    Claude found that you hadn't got to:  closed, grey, "FIXED - ...".
-                                                   A Do this's done means this too, and done on an issue Claude found
+                                                   A Do this's done means this too, and done on an issue Claude found.
+                                                   On a todo it means done:  closed, light orange from your words
   status <name> <id> promised "html"               /epic tidy:  it waits on finished work and what it promised never
                                                    came:  a "Promised, not delivered:" card, back on your list
   status <name> <id> noted "html"                  a STEP done, the item not finished:  your choice recorded,

@@ -7,6 +7,7 @@ import { SaveQueue } from "./SaveQueue"
 import { TabCopies, type TabLocks } from "./TabCopies"
 import type { Places } from "./Places"
 import {
+  PENDING_STORE,
   PlaceError,
   idOfRow,
   type ApplyAnswer,
@@ -33,9 +34,6 @@ const EDITING_MS = 30_000
 
 /** How many things it remembers changing. */
 const TOUCHED_MOST = 200
-
-/** The store the browser's copy of pending changes is kept in. */
-const PENDING_STORE = "spell-pending-changes"
 
 /** How long a save outranks a read asked before it:  `PendingChanges.noteSaved()`. */
 const SAVES_KEPT_MS = 120_000

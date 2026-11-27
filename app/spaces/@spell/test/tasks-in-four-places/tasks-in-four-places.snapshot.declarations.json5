@@ -219,6 +219,7 @@
       "superType": "Place",
       "place": {
         "name": "browser_storage",
+        "project": "@spell/test/tasks-in-four-places",
         "kind": "database on this device"
       },
       "defined": "/TaskList.browser.api.spell:203-243"
@@ -284,6 +285,7 @@
       "superType": "Place",
       "place": {
         "name": "task_files",
+        "project": "@spell/test/tasks-in-four-places",
         "kind": "data folder",
         "at": "/api/places/spaces/@spell/test/tasks-in-four-places/__data/tasks",
         "details": {
@@ -353,6 +355,7 @@
       "superType": "Place",
       "place": {
         "name": "task_sheet",
+        "project": "@spell/test/tasks-in-four-places",
         "kind": "sheet",
         "at": "/api/places/spaces/@spell/test/tasks-in-four-places/__data/tasks.csv",
         "details": {
@@ -429,6 +432,7 @@
       "superType": "Place",
       "place": {
         "name": "task_sky",
+        "project": "@spell/test/tasks-in-four-places",
         "kind": "personal atmosphere account",
         "details": {
           "collections": {
@@ -759,14 +763,14 @@
     484,
     489,
     496,
-    510,
-    522,
-    529,
-    537,
-    547,
-    554,
-    561,
-    568,
-    576
+    512,
+    526,
+    533,
+    541,
+    551,
+    558,
+    565,
+    572,
+    580
   ]
 }

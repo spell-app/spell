@@ -79,16 +79,59 @@ describe("ShippedGuides", () => {
     expect(shipped.write()).toBe(false)
   })
 
+  test("the topics:  the topics file's order in the list;  the check fails a guide's topic not in it, or a section that doesn't name its topic (epic docs P4)", () => {
+    const overview = page(
+      "Overview",
+      "",
+      '<ui-section id="writing" label="1. Writing Spell"></ui-section><ui-section id="tools" label="2. Other things"></ui-section>'
+    )
+    const topics = JSON.stringify({
+      topics: [
+        { name: "Writing Spell", section: "guides/overview.html#writing" },
+        { name: "Tools", section: "guides/overview.html#tools" },
+        { name: "Data", section: "guides/overview.html#data" }
+      ]
+    })
+    const root = repo("topics", {
+      "guides/topics.json5": topics,
+      "guides/overview.html": overview,
+      "guides/language/language.html": LANGUAGE,
+      "guides/server.html": SERVER,
+      "guides/stray.html": page(
+        "Stray",
+        '    <meta name="spell-audience" content="makers" />\n    <meta name="spell-topic" content="Other" />\n'
+      )
+    })
+    const shipped = new ShippedGuides(root)
+    expect(shipped.build().topics.map((topic) => topic.name)).toEqual(["Writing Spell", "Tools", "Data"])
+    shipped.write()
+    expect(shipped.check({ commandExists: () => true, fileExists: () => true })).toEqual([
+      'guides/stray.html:  topic "Other" isn\'t in guides/topics.json5',
+      "guides/topics.json5:  \"Tools\"'s section, guides/overview.html#tools, doesn't name it",
+      "guides/topics.json5:  \"Data\"'s section, guides/overview.html#data, isn't there"
+    ])
+  })
+
+  test("no topics file:  the list's topics are empty, and no guide's topic is checked", () => {
+    const root = repo("no-topics", { "guides/server.html": SERVER })
+    const shipped = new ShippedGuides(root)
+    expect(shipped.build().topics).toEqual([])
+    shipped.write()
+    expect(shipped.check({ commandExists: () => true, fileExists: () => true })).toEqual([])
+  })
+
   test("the check:  links into the epic repo, a guide that doesn't ship, a command or a file that isn't there", () => {
     const root = repo("check", {
       "src/server/PageServer.ts": "export {}\n",
       "guides/server.html": SERVER,
+      "guides/pictures/flow.html": "<p>an interactive picture</p>\n",
       "guides/bad.html": page(
         "Bad",
         '    <meta name="spell-audience" content="programmers" />\n',
         '<a href="/epics/seo/seo.plan.html">plan</a> <a href="SAGA:/spell">saga</a> <a href="private.html">x</a>' +
           '<epic-link epic="seo"></epic-link> <code>spell parser check</code> <code>src/server/Gone.ts</code>' +
-          ' <a href="https://example.com/">fine</a> <a href="#here">fine</a> <a href="server.html">fine</a>'
+          ' <a href="https://example.com/">fine</a> <a href="#here">fine</a> <a href="server.html">fine</a>' +
+          ' <a href="pictures/flow.html">fine</a> <a href="pictures/gone.html">x</a>'
       )
     })
     const shipped = new ShippedGuides(root)
@@ -98,6 +141,7 @@ describe("ShippedGuides", () => {
       "guides/bad.html:  links /epics/seo/seo.plan.html, in the epic repo",
       "guides/bad.html:  links SAGA:/spell, in the epic repo",
       "guides/bad.html:  links private.html, a guide that doesn't ship",
+      "guides/bad.html:  links pictures/gone.html, a guide that doesn't ship",
       "guides/bad.html:  names `spell parser check`, which isn't a command",
       "guides/bad.html:  names src/server/Gone.ts, which isn't there",
       "guides/guides.json5:  stale:  epic guides index"

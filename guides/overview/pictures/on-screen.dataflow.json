@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "What's on screen",
+    "output": "guides/overview/pictures/on-screen.html",
+    "quality_profile": "showcase",
+    "locale": "en"
+  },
+  "stages": [
+    {
+      "label": "Where it lives"
+    },
+    {
+      "label": "On this device"
+    },
+    {
+      "label": "On screen"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "place",
+      "type": "cloud",
+      "label": "The place",
+      "sublabel": "a server, a sheet, the cloud",
+      "stage": 0,
+      "row": 1
+    },
+    {
+      "id": "copy",
+      "type": "database",
+      "label": "Device copy",
+      "sublabel": "only when asked",
+      "stage": 1,
+      "row": 0,
+      "tag": "up to 50 MB"
+    },
+    {
+      "id": "cache",
+      "type": "backend",
+      "label": "The cache",
+      "sublabel": "one row per id",
+      "stage": 1,
+      "row": 1
+    },
+    {
+      "id": "pending",
+      "type": "database",
+      "label": "Unsent changes",
+      "sublabel": "kept on the device",
+      "stage": 1,
+      "row": 2
+    },
+    {
+      "id": "page",
+      "type": "frontend",
+      "label": "The page",
+      "sublabel": "what you see",
+      "stage": 2,
+      "row": 1
+    }
+  ],
+  "flows": [
+    {
+      "id": "rows",
+      "from": "place",
+      "to": "cache",
+      "label": "rows",
+      "variant": "emphasis"
+    },
+    {
+      "id": "keep",
+      "from": "cache",
+      "to": "copy",
+      "label": "what was read",
+      "variant": "dashed"
+    },
+    {
+      "id": "reload",
+      "from": "copy",
+      "to": "cache",
+      "label": "on reload",
+      "variant": "dashed"
+    },
+    {
+      "id": "show",
+      "from": "cache",
+      "to": "page",
+      "label": "shown",
+      "variant": "emphasis"
+    },
+    {
+      "id": "mine",
+      "from": "pending",
+      "to": "page",
+      "label": "shown at once",
+      "variant": "emphasis"
+    },
+    {
+      "id": "send",
+      "from": "pending",
+      "to": "place",
+      "label": "sent",
+      "variant": "default"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "What you see",
+      "items": [
+        "The place's rows, plus the device's copy, plus your changes not sent yet",
+        "Two parts showing one recipe show one row, so a change appears in both"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Changing is saving",
+      "items": [
+        "A change is kept on the device and sent when the action that made it ends",
+        "A refused save merges field by field, yours winning, with a notice and Use theirs"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "A copy on this device",
+      "items": [
+        "Only when the program says keep a copy on this device",
+        "Then a reload before the next check sends no request at all"
+      ]
+    }
+  ]
+}

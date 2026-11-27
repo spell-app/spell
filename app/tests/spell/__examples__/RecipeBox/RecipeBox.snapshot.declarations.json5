@@ -67,6 +67,7 @@
       "superType": "Place",
       "place": {
         "name": "family_cookbook",
+        "project": "@spell/examples/RecipeBox",
         "kind": "database on this device"
       },
       "defined": "/RecipeBox.api.spell:1057-1097"
@@ -222,8 +223,8 @@
     195,
     201,
     207,
-    228,
-    233,
-    238
+    230,
+    235,
+    240
   ]
 }

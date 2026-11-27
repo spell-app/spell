@@ -93,15 +93,17 @@ export class Card extends TwoSidedView {
     return this === this.pile.firstItem
   }
 
-  async play() {
-    if (this.pile === solitaire.stock) {
-      core.play("card slide")
-      await solitaire.turnOverTheNextCard()
-    } else {
-      const endPile = core.filter(core.everyThing(Pile), (pile: Pile) => core.canTake(pile, this)).firstItem
-      if (endPile === undefined) return false
-      return this.moveToPile(endPile)
-    }
+  play() {
+    return core.steps(this, function* play() {
+      if (this.pile === solitaire.stock) {
+        core.play("card slide")
+        yield* core.waitFor(solitaire.turnOverTheNextCard())
+      } else {
+        const endPile = core.filter(core.everyThing(Pile), (pile: Pile) => core.canTake(pile, this)).firstItem
+        if (endPile === undefined) return false
+        return this.moveToPile(endPile)
+      }
+    })
   }
 
   /** The move scores;  the column it left turns its new last card face up */
@@ -119,8 +121,10 @@ export class Card extends TwoSidedView {
   }
 
   /** play the card when clicked if it is a legal move */
-  async onClick(event: ClickEvent) {
-    if (this.isFaceDirection("up") || this.pile === solitaire.stock) core.answered(await this.play())
+  onClick(event: ClickEvent): PromiseLike<void> {
+    return core.steps(this, function* onClick() {
+      if (this.isFaceDirection("up") || this.pile === solitaire.stock) core.answered((yield* core.waitFor(this.play())))
+    })
   }
 
   static draggable = true
@@ -504,8 +508,10 @@ export class StockPile extends Pile {
     return <test-project-card-image direction={"down"} part="placeholder" />
   }
 
-  async onClick(event: ClickEvent) {
-    await solitaire.turnOverTheNextCard()
+  onClick(event: ClickEvent): PromiseLike<void> {
+    return core.steps(this, function* onClick() {
+      yield* core.waitFor(solitaire.turnOverTheNextCard())
+    })
   }
 }
 
@@ -771,32 +777,36 @@ export class Solitaire extends App {
   @prop({ init: () => new Column({ id: "C7" }), early: true })
   accessor C7!: Column
 
-  async dealTheCards() {
-    this.score = 0
-    this.deck.forEach((card) => core.meanwhile(() => card.turnFaceDown()))
-    await core.forEachSequential(core.filter(core.everyThing(Card), (card: Card) => card.pile !== this.stock), async (card: Card) => {
-      core.meanwhile(() => this.stock.append(card))
-      await core.pauseFor(10, "msec")
-    })
-    this.stock.randomize()
-    // each row's first card lands face down, then turns up where it lies
-    for (const row of core.getRange(1, 7)) {
-      for (const column of core.getRange(row, 7)) {
-        core.getItemAt(core.everyThing(Column), position(column))?.append(this.stock.lastItem!)
-        await core.pauseFor(20, "msec")
-        if (column === row) core.getItemAt(core.everyThing(Column), position(column))?.lastItem?.turnFaceUp()
+  dealTheCards(): PromiseLike<void> {
+    return core.steps(this, function* dealTheCards() {
+      this.score = 0
+      this.deck.forEach((card) => core.meanwhile(() => card.turnFaceDown()))
+      yield* core.waitFor(core.forEachSequential(core.filter(core.everyThing(Card), (card: Card) => card.pile !== this.stock), (card: Card) => core.steps(this, function* () {
+        core.meanwhile(() => this.stock.append(card))
+        yield* core.waitFor(core.pauseFor(10, "msec"))
+      })))
+      this.stock.randomize()
+      // each row's first card lands face down, then turns up where it lies
+      for (const row of core.getRange(1, 7)) {
+        for (const column of core.getRange(row, 7)) {
+          core.getItemAt(core.everyThing(Column), position(column))?.append(this.stock.lastItem!)
+          yield* core.waitFor(core.pauseFor(20, "msec"))
+          if (column === row) core.getItemAt(core.everyThing(Column), position(column))?.lastItem?.turnFaceUp()
+        }
       }
-    }
-    await this.turnOverTheNextCard()
+      yield* core.waitFor(this.turnOverTheNextCard())
+    })
   }
 
-  async turnOverTheNextCard() {
-    if (this.stock.isEmpty) this.resetTheStockPile()
-    const nextCard = this.stock.lastItem
-    nextCard?.turnFaceUp()
-    // as long as its flip takes (styles.css), so it turns over before it moves
-    await core.pauseFor(300, "msec")
-    this.discardPile.append(nextCard!)
+  turnOverTheNextCard(): PromiseLike<void> {
+    return core.steps(this, function* turnOverTheNextCard() {
+      if (this.stock.isEmpty) this.resetTheStockPile()
+      const nextCard = this.stock.lastItem
+      nextCard?.turnFaceUp()
+      // as long as its flip takes (styles.css), so it turns over before it moves
+      yield* core.waitFor(core.pauseFor(300, "msec"))
+      this.discardPile.append(nextCard!)
+    })
   }
 
   resetTheStockPile() {
@@ -807,27 +817,29 @@ export class Solitaire extends App {
   }
 
   /** Play one card that can go somewhere, then the next, until none can. */
-  async autoPlay() {
-    const candidates = core.mergeLists([
-      this.discardPile.filter((card) => card.isOnTop),
-      core.pickFromEach(core.everyThing(Column), (column: Column) => column.lastItem),
-      core.pickFromEach(core.everyThing(Column), (column: Column) => column.filter((card) => card.isFaceDirection("up")).firstItem)
-    ], List) as List<Card>
-
-    //  Remove kings directly on the board so they don't switch back and forth
-    candidates.removeWhere((card) => card.rank === "king" && card.isOnBottom)
-
-    for (const card of candidates) {
-      const pile = core.filter(core.everyThing(Pile), (pile: Pile) => core.canTake(pile, card) && pile !== card.lastPile).firstItem
-
-      if (pile !== undefined) {
-        core.answered(await card.play())
-        // wait a bit so it doesn't play too fast
-        await core.pauseFor(500, "msec")
-        await this.autoPlay()
-        return
+  autoPlay(): PromiseLike<void> {
+    return core.steps(this, function* autoPlay() {
+      const candidates = core.mergeLists([
+        this.discardPile.filter((card) => card.isOnTop),
+        core.pickFromEach(core.everyThing(Column), (column: Column) => column.lastItem),
+        core.pickFromEach(core.everyThing(Column), (column: Column) => column.filter((card) => card.isFaceDirection("up")).firstItem)
+      ], List) as List<Card>
+    
+      //  Remove kings directly on the board so they don't switch back and forth
+      candidates.removeWhere((card) => card.rank === "king" && card.isOnBottom)
+    
+      for (const card of candidates) {
+        const pile = core.filter(core.everyThing(Pile), (pile: Pile) => core.canTake(pile, card) && pile !== card.lastPile).firstItem
+    
+        if (pile !== undefined) {
+          core.answered((yield* core.waitFor(card.play())))
+          // wait a bit so it doesn't play too fast
+          yield* core.waitFor(core.pauseFor(500, "msec"))
+          yield* core.waitFor(this.autoPlay())
+          return
+        }
       }
-    }
+    })
   }
 
   /** Turn up a face-down card from a column, at random and play on the discard pile. */
@@ -839,11 +851,13 @@ export class Solitaire extends App {
     }
   }
 
-  async onScoreChange(event: ScoreChangeEvent) {
-    if (core.itemCountOf(core.mergeLists(core.everyThing(Foundation))) === 52) {
-      core.play("win")
-      await core.showDrawn("you won")
-    }
+  onScoreChange(event: ScoreChangeEvent): PromiseLike<void> {
+    return core.steps(this, function* onScoreChange() {
+      if (core.itemCountOf(core.mergeLists(core.everyThing(Foundation))) === 52) {
+        core.play("win")
+        yield* core.waitFor(core.showDrawn("you won"))
+      }
+    })
   }
 }
 

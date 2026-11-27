@@ -8,6 +8,7 @@
  * - `Schema`:  each class's declared prop types.
  * - `PropRules`:  their rules, what a value must be beyond its type.
  * - The decorators (`decorators.ts`):  `@prop`, `@state`, `@derived`.
+ * - `Nested`:  nested JSON a program's thing holds, read through a proxy on trackers;  `markRaw()` keeps a value plain.
  * - GENERIC:  no lodash, no Solid, nothing spell-specific.
  *   - So any package may import it, Spell UI included:
  *     file by file, as `ui`'s `src/util/index.ts` imports util's other generic files.
@@ -23,3 +24,5 @@ export * from "./Schema"
 export * from "./PropRules"
 export * from "./extend"
 export * from "./decorators"
+export * from "./Steps"
+export * from "./Nested"

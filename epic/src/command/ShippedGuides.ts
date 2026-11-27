@@ -12,9 +12,11 @@ import { EpicConfig } from "spell/epic/config/EpicConfig.ts"
  *   (the Spell app's Guides page) reads one small file, never every page
  * - its CHECK (`check()`, `epic guides check`):  a shipped guide stands on its own, outside the epic pages' site
  *   - no link into the epic repo:  an epic page, a saga page, a short address (`SAGA:/...`), an `<epic-link>`, the
- *     docs' home, or a guide that doesn't ship
+ *     docs' home, or a guide that doesn't ship (a page in a guide's own `pictures/` folder ships beside it:  an
+ *     interactive picture, epic `docs` P3)
  *   - no command it names that doesn't exist (`spell parser check`), no file path it names that isn't there
  *   - the list up to date
+ *   - every guide's topic one of the topics file's, and each topic's section on its page, naming it
  *   - and the same, but the list, for the epic plugin's guides, in the checkout that holds them (epic `epic-engine`
  *     I402):  they ship with the plugin, so link only each other
  * - The metas, beside `spell-saga`, after the description:
@@ -26,6 +28,9 @@ import { EpicConfig } from "spell/epic/config/EpicConfig.ts"
  *   <meta name="spell-start-here" content="5" data-anchor="views" data-title="Views" />
  *   ```
  *
+ * - Its TOPICS, the Guides page's order (epic `docs` P4):  `<guidesFolder>/topics.json5`, kept by hand, copied into
+ *   the list;  each topic names the section of a page that says what it holds (`guides/overview/overview.html#data`)
+ *   - none there:  the list has no topics, and the page sorts them by name
  * - Its position:  node only;  pure but for reading the guides folder and writing the list.
  ****************/
 export class ShippedGuides {
@@ -72,7 +77,13 @@ export class ShippedGuides {
       }
     }
     startHere.sort((a, b) => a.order - b.order || a.path.localeCompare(b.path))
-    return { "//": NOTE, guides, startHere }
+    return { "//": NOTE, topics: this.topics(), guides, startHere }
+  }
+
+  /** The topics, in the Guides page's order, from `topics.json5`;  `[]` with none. */
+  topics(): GuideTopic[] {
+    if (!this.folder) return []
+    return DataFile.read<{ topics: GuideTopic[] }>(join(this.folder, TOPICS_FILE))?.topics ?? []
   }
 
   /** Write the list into `guides.json5`;  returns whether it changed.  None (`false`) with no guides folder. */
@@ -98,8 +109,33 @@ export class ShippedGuides {
     if (!this.folder) return problems
     problems.push(...this.problemsIn(this.folder, this.checkout, props))
     const listed = DataFile.read<GuideList>(this.file!)
-    if (!sameList(listed, this.build()))
-      problems.push(`${relative(this.checkout, this.file!)}:  stale:  epic guides index`)
+    const list = this.build()
+    if (!sameList(listed, list)) problems.push(`${relative(this.checkout, this.file!)}:  stale:  epic guides index`)
+    problems.push(...this.topicProblems(list))
+    return problems
+  }
+
+  /**
+   * What's wrong with the topics, a line each:  a guide whose topic isn't one, a topic whose section isn't on its page
+   * or doesn't name it.  None with no topics file.
+   */
+  private topicProblems({ topics, guides }: GuideList): string[] {
+    if (!topics.length) return []
+    const problems: string[] = []
+    const file = relative(this.checkout, join(this.folder!, TOPICS_FILE))
+    const names = new Set(topics.map((topic) => topic.name))
+    for (const guide of guides)
+      if (!names.has(guide.topic)) problems.push(`${guide.path}:  topic "${guide.topic}" isn't in ${file}`)
+    for (const { name, section } of topics) {
+      if (!section) continue
+      const [page, id] = section.split("#")
+      const pageFile = join(this.checkout, page!)
+      const html = existsSync(pageFile) ? readFileSync(pageFile, "utf8") : ""
+      const tag = id ? new RegExp(`<[\\w-]+\\s[^>]*\\bid="${id}"[^>]*>`).exec(html)?.[0] : undefined
+      if (!tag) problems.push(`${file}:  "${name}"'s section, ${section}, isn't there`)
+      else if (!decode(attributeOf(tag, "label") ?? tag).includes(name))
+        problems.push(`${file}:  "${name}"'s section, ${section}, doesn't name it`)
+    }
     return problems
   }
 
@@ -121,13 +157,16 @@ export class ShippedGuides {
       const path = relative(base, file).split(sep).join("/")
       const name = relative(this.checkout, file).split(sep).join("/")
       const say = (problem: string) => problems.push(`${name}:  ${problem}`)
+      // a page in a guide's own folder that's no guide (an interactive picture in `pictures/`) ships beside it
+      const isBeside = (target: string) =>
+        target.split("/").some((part) => NO_PAGES.has(part)) && fileExists(join(relative(this.checkout, base), target))
       if (/<epic-link\b/.test(html)) say("an <epic-link>:  a link into the epic repo")
       // a code sample's own markup (`&lt;a href="..."&gt;` in a <pre>) is text, not a link
       for (const [, href] of html.replace(CODE_BLOCK, "").matchAll(LINK)) {
         const target = linkTarget(href!, dirname(path))
         if (target === undefined) continue
         if (EPIC_REPO.test(target)) say(`links ${href}, in the epic repo`)
-        else if (target.startsWith("guides/") && target.endsWith(".html") && !shipped.has(target))
+        else if (target.startsWith("guides/") && target.endsWith(".html") && !shipped.has(target) && !isBeside(target))
           say(`links ${href}, a guide that doesn't ship`)
       }
       for (const [, code] of html.matchAll(CODE)) {
@@ -162,6 +201,8 @@ export class ShippedGuides {
 /** `guides.json5`:  the shipped guides, and the Start here entries in order. */
 export type GuideList = {
   "//"?: string
+  /** the topics, in the Guides page's order;  `[]` when the guides folder has no topics file */
+  topics: GuideTopic[]
   /** every shipped guide, by path */
   guides: ShippedGuide[]
   /** the Start here entries, in their order */
@@ -182,6 +223,14 @@ export type ShippedGuide = {
   topic: string
 }
 
+/** One topic of the Guides page, as `topics.json5` holds it. */
+export type GuideTopic = {
+  /** as each guide's `spell-topic` meta says it:  `Data` */
+  name: string
+  /** where a page says what it holds, from the checkout's root:  `guides/overview/overview.html#data` */
+  section?: string
+}
+
 /** One Start here entry:  a guide, or a chapter of one (`anchor`). */
 export type StartHere = { order: number; path: string; title: string; anchor?: string }
 
@@ -198,8 +247,12 @@ export type CheckProps = {
 /** The list's file name, in the guides folder. */
 export const LIST_FILE = "guides.json5"
 
+/** The topics' file, in the guides folder, kept by hand. */
+const TOPICS_FILE = "topics.json5"
+
 /** The list's note, for whoever opens it. */
-const NOTE = "GENERATED by `epic guides index` from each guide's metas (spell-audience, spell-topic, spell-start-here)"
+const NOTE =
+  "GENERATED by `epic guides index` from each guide's metas (spell-audience, spell-topic, spell-start-here) and topics.json5"
 
 /**
  * Folders that hold no guides.

@@ -65,15 +65,17 @@ export class Carta extends TwoSidedView {
     this.pila.startingWith(this).forEach((carta) => pila.append(carta))
   }
 
-  async jugar() {
-    if (this.pila === solitario.reserva) {
-      core.play("deslizar carta")
-      await solitario.robarDeLaReserva()
-    } else {
-      const pilaFinal = core.filter(core.everyThing(Pila), (pila) => core.canTake(pila, this)).firstItem
-      if (pilaFinal === undefined) return false
-      return this.moverAPila(pilaFinal)
-    }
+  jugar() {
+    return core.steps(this, function* jugar() {
+      if (this.pila === solitario.reserva) {
+        core.play("deslizar carta")
+        yield solitario.robarDeLaReserva()
+      } else {
+        const pilaFinal = core.filter(core.everyThing(Pila), (pila) => core.canTake(pila, this)).firstItem
+        if (pilaFinal === undefined) return false
+        return this.moverAPila(pilaFinal)
+      }
+    })
   }
 
   afterMoverAPila(pila) {
@@ -89,8 +91,10 @@ export class Carta extends TwoSidedView {
     return 0
   }
 
-  async onClick(event) {
-    if (this.isFaceDirection("up") || this.pila === solitario.reserva) core.answered(await this.jugar())
+  onClick(event) {
+    return core.steps(this, function* onClick() {
+      if (this.isFaceDirection("up") || this.pila === solitario.reserva) core.answered(yield this.jugar())
+    })
   }
 
   static draggable = true
@@ -334,8 +338,10 @@ export class PilaDeReserva extends Pila {
     return h("test-project-imagen-de-carta", { dirección: () => "abajo", part: "placeholder" })
   }
 
-  async onClick(event) {
-    await solitario.robarDeLaReserva()
+  onClick(event) {
+    return core.steps(this, function* onClick() {
+      yield solitario.robarDeLaReserva()
+    })
   }
 }
 
@@ -505,37 +511,43 @@ export class Solitario extends App {
   get C7() { return this.getProp("C7") }
   set C7(value) { this.setProp("C7", value) }
 
-  async reiniciarElJuego() {
-    this.puntuación = 0
-    await this.repartirLasCartas()
+  reiniciarElJuego() {
+    return core.steps(this, function* reiniciarElJuego() {
+      this.puntuación = 0
+      yield this.repartirLasCartas()
+    })
   }
 
-  async repartirLasCartas() {
-    for (const carta of this.mazo) {
-      const pilaInicial = carta.pila
-      carta.turnFaceDown()
-      if (pilaInicial !== this.reserva) {
-        this.reserva.append(carta)
-        await core.pauseFor(50, "msec")
+  repartirLasCartas() {
+    return core.steps(this, function* repartirLasCartas() {
+      for (const carta of this.mazo) {
+        const pilaInicial = carta.pila
+        carta.turnFaceDown()
+        if (pilaInicial !== this.reserva) {
+          this.reserva.append(carta)
+          yield core.pauseFor(50, "msec")
+        }
       }
-    }
-    this.reserva.randomize()
-    for (const fila of core.getRange(1, 7)) {
-      for (const lugar of core.getRange(fila, 7)) {
-        core.getItemAt(core.everyThing(Columna), position(lugar))?.append(this.reserva.lastItem)
-        if (lugar === fila) core.getItemAt(core.everyThing(Columna), position(lugar))?.lastItem?.turnFaceUp()
-        await core.pauseFor(50, "msec")
+      this.reserva.randomize()
+      for (const fila of core.getRange(1, 7)) {
+        for (const lugar of core.getRange(fila, 7)) {
+          core.getItemAt(core.everyThing(Columna), position(lugar))?.append(this.reserva.lastItem)
+          if (lugar === fila) core.getItemAt(core.everyThing(Columna), position(lugar))?.lastItem?.turnFaceUp()
+          yield core.pauseFor(50, "msec")
+        }
       }
-    }
-    await this.robarDeLaReserva()
+      yield this.robarDeLaReserva()
+    })
   }
 
-  async robarDeLaReserva() {
-    if (this.reserva.isEmpty) this.rehacerLaReserva()
-    const it = this.reserva.lastItem
-    it?.turnFaceUp()
-    await core.pauseFor(300, "msec")
-    this.descartes.append(it)
+  robarDeLaReserva() {
+    return core.steps(this, function* robarDeLaReserva() {
+      if (this.reserva.isEmpty) this.rehacerLaReserva()
+      const it = this.reserva.lastItem
+      it?.turnFaceUp()
+      yield core.pauseFor(300, "msec")
+      this.descartes.append(it)
+    })
   }
 
   rehacerLaReserva() {
@@ -545,36 +557,38 @@ export class Solitario extends App {
     this.reserva.forEach((carta) => carta.turnFaceDown())
   }
 
-  async jugarSolo() {
-    let huboCambios = false
-    if (!this.descartes.isEmpty) {
-      const candidata = this.descartes.lastItem
-      if (await candidata?.jugar()) {
-        huboCambios = true
-        await core.pauseFor(500, "msec")
+  jugarSolo() {
+    return core.steps(this, function* jugarSolo() {
+      let huboCambios = false
+      if (!this.descartes.isEmpty) {
+        const candidata = this.descartes.lastItem
+        if ((yield candidata?.jugar())) {
+          huboCambios = true
+          yield core.pauseFor(500, "msec")
+        }
       }
-    }
-    await core.forEachSequential(core.everyThing(Columna), async (pila) => {
-      if (pila.isEmpty) return
-      const candidata = pila.lastItem
-      const fundación = core.filter(core.everyThing(Fundación), (pila) => pila.palo === candidata.palo).firstItem
-      if (core.canTake(fundación, candidata)) {
-        huboCambios = true
-        core.answered(await candidata.jugar())
-        await core.pauseFor(100, "msec")
-      }
+      yield core.forEachSequential(core.everyThing(Columna), (pila) => core.steps(this, function* () {
+        if (pila.isEmpty) return
+        const candidata = pila.lastItem
+        const fundación = core.filter(core.everyThing(Fundación), (pila) => pila.palo === candidata.palo).firstItem
+        if (core.canTake(fundación, candidata)) {
+          huboCambios = true
+          core.answered(yield candidata.jugar())
+          yield core.pauseFor(100, "msec")
+        }
+      }))
+      yield core.forEachSequential(core.everyThing(Columna), (pila) => core.steps(this, function* () {
+        const cartasVisibles = pila.filter((carta) => carta.isFaceDirection("up"))
+        if (cartasVisibles.isEmpty) return
+        const candidata = cartasVisibles.firstItem
+        if (candidata.rango === "rey" && candidata === pila.firstItem) return
+        if ((yield candidata.jugar())) {
+          huboCambios = true
+          yield core.pauseFor(500, "msec")
+        }
+      }))
+      if (huboCambios) yield this.jugarSolo()
     })
-    await core.forEachSequential(core.everyThing(Columna), async (pila) => {
-      const cartasVisibles = pila.filter((carta) => carta.isFaceDirection("up"))
-      if (cartasVisibles.isEmpty) return
-      const candidata = cartasVisibles.firstItem
-      if (candidata.rango === "rey" && candidata === pila.firstItem) return
-      if (await candidata.jugar()) {
-        huboCambios = true
-        await core.pauseFor(500, "msec")
-      }
-    })
-    if (huboCambios) await this.jugarSolo()
   }
 
   hacerTrampa() {
@@ -586,11 +600,13 @@ export class Solitario extends App {
     carta?.turnFaceUp()
   }
 
-  async onPuntuaciónChange(event) {
-    if (core.itemCountOf(core.mergeLists(core.everyThing(Fundación))) === 52) {
-      core.play("ganar")
-      await core.showDrawn("ganaste")
-    }
+  onPuntuaciónChange(event) {
+    return core.steps(this, function* () {
+      if (core.itemCountOf(core.mergeLists(core.everyThing(Fundación))) === 52) {
+        core.play("ganar")
+        yield core.showDrawn("ganaste")
+      }
+    })
   }
 }
 export const solitario = new Solitario()

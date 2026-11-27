@@ -135,6 +135,8 @@ A fresh start asked for while the epic's agents run (`/epic fresh`):
      on one already there;  `--calm` takes it back (epic `epic-engine` T94)
    - something only the person can check:  `epic add <epic>#M "title" --step "..." --should "..."`
    - an item you're working on:  `epic inbox working <epic>#I3 on`, `off` when done
+   - an item finished, once merged:  an issue or call `epic update <epic>#I3 fixed "..."`, a todo
+     `epic update <epic>#T3 done "..."` (`fixed` means the same on a todo);  either ends its spinner
    - every item's details:  a new `<p>` wherever the context changes
      (`epic pages template epics/plan-doc.md`, "Rules")
 4. Commit the code by path, the message starting `<epic> P3:  ...`, and list it:
@@ -178,7 +180,9 @@ Then, for what it printed:
    Work in the item:  no proposed fix yet?  write one first, in its "Proposed fix" field;  then build it, commits named
    `<epic> I3:  ...`.  Done:  `epic update <epic>#I3 fixed "<what changed>"` turns it orange (light orange, from their words), for the person to review;
    their Approve closes it.  Never `epic close` it yourself.
-   Committed but not merged yet:  keep it `underway` ("merging next");  commit, merge, THEN `fixed`.
+   A todo built:  `epic update <epic>#T3 done "<what was built>"` closes it, light orange from their words until they've
+   seen it (`fixed` on a todo means the same).
+   Committed but not merged yet:  keep it `underway` ("merging next");  commit, merge, THEN `fixed` (`done`).
    Never a Noted "Fixed in <sha>":  it turns the item red, and the tool refuses it (I452).
    Every card (underway, done, fixed, noted):  a short lead sentence saying what happened, then short paragraphs or
    `- ` bullets, one idea each (`\n\n` between);  code names and numbers only where the reader needs them;

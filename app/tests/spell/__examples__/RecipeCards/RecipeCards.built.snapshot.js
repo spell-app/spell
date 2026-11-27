@@ -24,7 +24,7 @@ export class Recipe extends View {
   get steps() { return this.getProp("steps") }
   set steps(value) { this.setProp("steps", value) }
 
-  static { this.declareProp("pickedCount", { readsFrom: ["recipe_file"] }) }
+  static { this.declareProp("pickedCount", { readsFrom: ["@spell/examples/RecipeCards#recipe_file"] }) }
   get pickedCount() {
     return core.itemCountOf(core.filter(this.ingredients, (ingredient) => ingredient.picked))
   }
@@ -38,24 +38,26 @@ export class Recipe extends View {
     recipeCards.editing = this
   }
 
-  async addThePickedToTheShoppingList() {
-    const dish = this.title
-    await core.forEachSequential(this.ingredients, async (ingredient) => {
-      if (ingredient.picked) {
-        const measure = ingredient.shown
-        const same = core.getItemAt(core.filter(await core.savedThings(Item, { filter: { got: false } }), (item) => item.name === ingredient.name && item.unit === measure.unit), 0)
-        if (same !== undefined) same.amount = same.amount + measure.number
-        else {
-          core.saveThing(new Item({
-            name: ingredient.name,
-            amount: measure.number,
-            unit: measure.unit,
-            aisle: ingredient.aisle,
-            recipe: dish
-          }))
+  addThePickedToTheShoppingList() {
+    return core.steps(this, function* addThePickedToTheShoppingList() {
+      const dish = this.title
+      yield core.forEachSequential(this.ingredients, (ingredient) => core.steps(this, function* () {
+        if (ingredient.picked) {
+          const measure = ingredient.shown
+          const same = core.getItemAt(core.filter(yield core.savedThings(Item, { filter: { got: false } }), (item) => item.name === ingredient.name && item.unit === measure.unit), 0)
+          if (same !== undefined) same.amount = same.amount + measure.number
+          else {
+            core.saveThing(new Item({
+              name: ingredient.name,
+              amount: measure.number,
+              unit: measure.unit,
+              aisle: ingredient.aisle,
+              recipe: dish
+            }))
+          }
+          ingredient.picked = false
         }
-        ingredient.picked = false
-      }
+      }))
     })
   }
 
@@ -86,7 +88,7 @@ export class Recipe extends View {
               color: "primary",
               icon: "cart plus",
               disabled: () => this.pickedCount === 0,
-              onClick: core.pressed(this, async () => await this.addThePickedToTheShoppingList()),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.addThePickedToTheShoppingList() })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "Add ", () => this.pickedCount, " ticked items to the shopping list")
           ),
@@ -109,7 +111,7 @@ export class Recipe extends View {
   }
 
   static savedIn = {
-    place: "recipe_file",
+    place: "@spell/examples/RecipeCards#recipe_file",
     collection: "recipes",
     times: ["created", "modified"]
   }
@@ -153,12 +155,12 @@ export class Ingredient extends View {
   get picked() { return this.getProp("picked") }
   set picked(value) { this.setProp("picked", value) }
 
-  static { this.declareProp("scaledAmount", { readsFrom: ["recipe_file"] }) }
+  static { this.declareProp("scaledAmount", { readsFrom: ["@spell/examples/RecipeCards#recipe_file"] }) }
   get scaledAmount() {
     return this.amount * recipeCards.scale
   }
 
-  static { this.declareProp("shown", { readsFrom: ["recipe_file"] }) }
+  static { this.declareProp("shown", { readsFrom: ["@spell/examples/RecipeCards#recipe_file"] }) }
   get shown() {
     const scaled = this.scaledAmount
     if (recipeCards.units === "cups") {
@@ -233,7 +235,7 @@ export class Step extends View {
 
 export class RecipeFile extends Place {}
 export const recipeFile = core.place(new RecipeFile(), {
-  name: "recipe_file",
+  name: "@spell/examples/RecipeCards#recipe_file",
   kind: "file",
   at: "/api/places/spaces/@spell/examples/RecipeCards/__data/recipes.json",
   checkedEvery: 30
@@ -543,7 +545,7 @@ export class RecipeCard extends App {
   get units() { return this.getProp("units") }
   set units(value) { this.setProp("units", value) }
 
-  static { this.declareProp("scale", { readsFrom: ["recipe_file"] }) }
+  static { this.declareProp("scale", { readsFrom: ["@spell/examples/RecipeCards#recipe_file"] }) }
   get scale() {
     if (this.chosen === undefined || this.chosen?.serves === 0) return 1
     return this.diners / this.chosen?.serves
@@ -553,18 +555,20 @@ export class RecipeCard extends App {
   get aisleList() { return this.getProp("aisleList") }
   set aisleList(value) { this.setProp("aisleList", value) }
 
-  async create() {
-    try {
-      if (core.itemCountOf(await core.savedThings(Recipe)) === 0) {
-        addTheTomatoSoup()
-        addTheRedLentilDal()
-        addThePancakes()
+  create() {
+    return core.steps(this, function* create() {
+      try {
+        if (core.itemCountOf(yield core.savedThings(Recipe)) === 0) {
+          addTheTomatoSoup()
+          addTheRedLentilDal()
+          addThePancakes()
+        }
       }
-    }
-    catch (error) {
-      return
-    }
-    this.chosen = core.getItemAt(await core.savedThings(Recipe), 0)
+      catch (error) {
+        return
+      }
+      this.chosen = core.getItemAt((yield core.savedThings(Recipe)), 0)
+    })
   }
 
   showMetric() {

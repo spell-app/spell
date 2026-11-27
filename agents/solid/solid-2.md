@@ -106,7 +106,7 @@ count() // 1
   - plain readers (`observe()`, a derived value, `sourcesReadBy()`) keep the trackers' own list of readers
   - a derived value keeps the push-pull cutoff, and tells its Solid readers through a signal of its own after its
     microtask check, only if its value moved (`Derived.tell()`)
-  - the HOST hands its Solid in, once:  `useSolid({ createSignal, getObserver, flush })` in `spell/util`
+  - the HOST hands its Solid in, once:  `useSolid({ createSignal, getObserver, flush, action })` in `spell/util`
     (`app`'s `src/app/solid/trackersOnSolid.ts`, imported by the editor, the runner, `<spell-viewer>`, `<spell-editor>`
     and `memoOf()`;  the CLI runner's `runProject.ts`) -- `util` / `core` never import Solid, so `spell-runtime.js`
     holds none
@@ -130,9 +130,47 @@ count() // 1
     - the compiler warns as a drawing changes a property:  "A drawing shows things, it doesn't change them" (the
       `drawing-writes` warning;  0 of the 157 example, guide and test files say one)
   - compiled output keeps its `getProp` / `setProp` accessor pairs;  derived getters may call `derive()`
-  - values are NOT made reactive themselves:  no proxies, `===` holds everywhere.  A list or plain object a prop holds
-    changed IN PLACE notifies nobody -- set the prop to a new one (spell's `List` copies on write)
+  - NESTED JSON a program's thing holds is reactive (epic `solid-2-final` P28, TLDR 6):  a plain object or array a
+    prop holds reads through a proxy on trackers (`Nested.ts`, `spell/util/reactive`), so `rows[3].done = true` tells
+    only what read row 3's `done`
+    - one proxy per raw object, made on the prop's first read (`getProp()`):  `===` holds, the same proxy every read;
+      a nested object gets its own as it's read
+    - the record keeps the RAW JSON:  a write unwraps a proxy (`rawOf()`), so `structuredClone()`, places and JSON
+      see plain data
+    - a write in place tells its owner, the thing and prop holding it (core's `noteNestedSetting()`):  undo keeps
+      each key's value before, a place writes the field whole, `when it changes` hears the prop
+    - only for a class that says so (`nestedIsReactiveIn()`):  core's `Thing` and `List`.  Any other reactive class
+      (the editor's store, Spell UI's members) keeps its values as they are:  changed in place, they tell nobody
+    - never wrapped:  a frozen object, a class instance (a Thing, a `List`, a `Date`, a `Map`), what Spell's own
+      code marks raw (`markRaw()`:  a place's rows, reactive field by field already)
+    - spell's `List`s are Things, never proxied:  they copy on write, as before
+    - its cost, measured (the epic's `research/nested-scripts/`):  a loop over 10,000 rows' fields takes about 1 ms
+      through proxies, against under 0.1 ms plain;  changing one row tells one reader, not 10,000
   - plain code follows trackers with `observe(fn)`.  (`view()`, the React bridge, is gone with React.)
+- **Spell's actions run inside Solid's** (epic `solid-2-final` P27, TLDR 4 and 5):  an action that waits compiles to
+  STEPS, a generator with a `yield` for each wait (`core.steps()`;  `Steps`, in `spell/util/reactive`).
+  - Where a person's action enters the program (core's `ActionQueue`), its steps run inside Solid's `action()` from
+    their first wait on (`Steps.held()`):  the screen shows what it changes together, when it ends.
+    Measured on 2.0.4, with the trackers:  the program read 1, 1, 1;  the screen went `000` straight to `111`.
+  - What it changes before its first wait shows at once:  the Solid action starts when that wait answers,
+    because a Solid action takes in every write of the moment it starts in.
+  - Asking the person something (a dialog, `show "you won"`) ends the Solid action first (`showNow()`), and the next
+    starts when the answer comes:  a dialog is never held behind the action that waits for it, and an action
+    waiting for good holds nothing open.  A program started afresh lets every held action go (`Steps.releaseAll()`).
+  - A `pause` does the same (`core.pauseFor()`, epic `solid-2-final` J100):  the screen shows what the action
+    changed before it, so Solitaire's deal shows card by card.  Only a wait for data (a place, a fetch) stays held.
+  - Solid's dev build warns `SILENT_HOLD` of an action that held the screen 200 ms with nothing showing it:  each held
+    action sets a guess, `actionRunning()` (`createOptimistic`), true until it ends, which a page can show as busy.
+  - The program reads its own writes at once all the way:  each value's record, not Solid, is the truth.
+  - A Solid reader re-run mid-action for another reason (a theme change) reads what the action changed as it was
+    (`heldBefore()`):  `dark 100`, never a half-dealt `dark 110`.
+  - `yield`, never `await`, inside an action's steps:  code after an `await` runs outside Solid's transaction
+    (Solid's own docs), so its writes would show at once.
+  - `flush()` inside an action throws `FLUSH_IN_ACTION`:  `core.flush()` / `flushTrackers()` leave Solid alone during a
+    held run's turn.
+  - Calling an action inside an owned scope throws `ACTION_CALLED_IN_OWNED_SCOPE`:  the held run starts a microtask
+    later, outside any.
+  - Not while a debugging build steps through an action (`core._stepper.isStepping`):  each line's change shows.
 - **Updates only on differences**, at three levels:
   - `setProp` ignores `===` writes:  nobody is notified
   - a memoized derived value bumps its version only when its value really changes (clean / check / dirty push-pull),
@@ -155,8 +193,7 @@ count() // 1
   - undeclared props:  observed per class, WIDENED on mismatch (`number | text`) with a dev warning, never thrown
   - `nothing` never counts;  Thing-typed props compare with `instanceof`, not by class name
 - **Accessors for Things, a `Proxy` only for class-less data** (nested plain objects, JSON a program holds).
-  Accessors BUILT;  the Proxy (planned, never started):  today nothing is proxied (see "values are NOT made
-  reactive" above):
+  Both BUILT:  the Proxy since epic `solid-2-final` P28 ("NESTED JSON" above).  Why not a Proxy for Things too:
   - a Proxy that takes EVERY prop and wraps FIRST (P2) fixes the hazards:  `create()` and registration see the proxy,
     field initializers become defaults, `#private` is simply banned in Thing subclasses
   - what's left is cost, on every access:  ~2.5x reads and method calls, ~3.5x derived reads, ~6x construction
@@ -367,7 +404,8 @@ draw() {
 - Optimistic values (`createOptimistic`, `createOptimisticStore`), since 2.0.4:  a guess NEVER becomes the real value.
   - it always goes back when its action settles;  the real value comes from the source the action refreshes
   - an optimistic write outside an action does nothing
-  - Spell writes none today (grepped, 2026-11-26)
+  - Spell writes none today (grepped, 2026-11-26):  its held actions write plain trackers, which stay what the action
+    wrote when it ends, worked, failed or canceled
 - New since rc.13, for when you need them:
   - `createDeferred(fn)` (rc.16):  an async memo that may lag, never lead;
     after its first answer, readers keep the old one until the new one lands, and `isPending` reports it

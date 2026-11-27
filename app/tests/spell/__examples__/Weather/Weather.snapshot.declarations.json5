@@ -175,6 +175,7 @@
       "superType": "Place",
       "place": {
         "name": "open_meteo",
+        "project": "@spell/examples/Weather",
         "kind": "web server",
         "details": {
           "checkedEvery": 30,

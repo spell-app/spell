@@ -12,6 +12,8 @@
  *   the server's `spell/compiledImport`.
  * - Sends the javascript of each code file it calls (`call native`), when the runner asks (`loadNative`):
  *   the server's `spell/codeFile`, which takes its types out.
+ * - Sends a site's own theme file, `shop.theme.json5` beside its Spell, when the runner asks (`loadThemeFile`):
+ *   the webview has no page server to fetch it from.
  */
 import { existsSync, mkdirSync } from "fs"
 import JSON5 from "json5"
@@ -108,6 +110,7 @@ export class RunnerPanel {
       else if (message.type === "setDescription") void this.setDescription(message)
       else if (message.type === "loadImport") void this.sendImport(message.projectId)
       else if (message.type === "loadNative") void this.sendNative(message.module)
+      else if (message.type === "loadThemeFile") void this.sendThemeFile(message.fileName)
       else if (message.type === "testResults") void this.showTestResults(message.tests)
     })
     const watcher = RunnerPanel.watch(vscode.Uri.parse(info.compiledUri))
@@ -333,6 +336,29 @@ export class RunnerPanel {
     }
   }
 
+  /**
+   * Send the webview the text of the project's theme file `fileName` (`shop.theme.json5`), beside its Spell:
+   * a site wearing `with theme "shop"`.
+   * - None there:  neither text nor error, so the runner looks among Spell UI's own themes.
+   * - Only a theme file's name, in the project's own folder:  anything else is refused, as the program asks.
+   * - Read afresh each time, so an edit to it shows on the next run.
+   */
+  async sendThemeFile(fileName: string): Promise<void> {
+    if (!THEME_FILE.test(fileName)) {
+      this.post({ type: "themeFile", fileName, error: `'${fileName}' isn't a theme file's name` })
+      return
+    }
+    const uri = vscode.Uri.joinPath(vscode.Uri.parse(this.folderUri), fileName)
+    try {
+      const text = new TextDecoder().decode(await vscode.workspace.fs.readFile(uri))
+      this.post({ type: "themeFile", fileName, text })
+    } catch (error) {
+      if (error instanceof vscode.FileSystemError && error.code === "FileNotFound") {
+        this.post({ type: "themeFile", fileName })
+      } else this.post({ type: "themeFile", fileName, error: `Couldn't read ${fileName}:  ${error}` })
+    }
+  }
+
   /** Send the webview the project's live scope tree, from the server's `spell/scopes`, for its Type Explorer. */
   async sendScopes(): Promise<void> {
     const tree = await this.client.sendRequest<unknown>("spell/scopes", { uri: this.uri })
@@ -480,6 +506,9 @@ export class RunnerPanel {
   }
 }
 
+/** A theme file's name, alone, as a site names its theme:  `shop.theme.json5`, never a path. */
+const THEME_FILE = /^[^/\\]+\.theme\.json5$/
+
 /**
  * A code file a spell project can call (`call native`), by its ending.
  * - SEE:  spell's `NativeCode.languageOf()`, which the extension doesn't bundle:  keep the two the same.
@@ -526,6 +555,7 @@ type ToRunnerMessage =
   | { type: "runTests" }
   | { type: "imported"; projectId: string; compiled?: string; error?: string }
   | { type: "native"; module: string; javascript?: string; error?: string }
+  | { type: "themeFile"; fileName: string; text?: string; error?: string }
   | { type: "scopes"; tree: unknown }
   | { type: "settings"; settings: ProjectSettings }
   | { type: "details"; path: string; details: unknown }
@@ -541,6 +571,7 @@ type FromRunnerMessage =
   | { type: "refreshScopes" }
   | { type: "loadImport"; projectId: string }
   | { type: "loadNative"; module: string }
+  | { type: "loadThemeFile"; fileName: string }
   | { type: "testResults"; tests: TestReport[] }
 
 /**

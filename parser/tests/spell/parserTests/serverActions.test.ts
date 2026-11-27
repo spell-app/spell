@@ -70,7 +70,7 @@ describe("`if that fails:` under a line that's the last of its action (epic `dat
     const lines = [...PLACE, "to finish a job:", "\tcomplete the job", "\tif that fails:", '\t\tprint "no"']
     const { compiled, errors } = parseSpellProject([{ path: "/Jobs.spell", contents: lines.join("\n") }]).files[0]!
     expect(errors).toEqual([])
-    expect(compiled).toMatch(/try \{\s+await this\.complete\(\)\s+\}\s+catch \(error\) \{\s+core\.console\.log\("no"\)/)
+    expect(compiled).toMatch(/try \{\s+yield this\.complete\(\)\s+\}\s+catch \(error\) \{\s+core\.console\.log\("no"\)/)
   })
 })
 
@@ -80,7 +80,7 @@ describe("the place's action line above its type (epic `data` I103)", () => {
     const job = ["a job is a thing", "\t- it lives in work", "to finish a job", "\tcomplete the job"]
     const one = parseSpellProject([{ path: "/Jobs.spell", contents: [...place, ...job].join("\n") }]).files[0]!
     expect(one.errors).toEqual([])
-    expect(one.compiled).toContain("async complete(props = {}) {")
+    expect(one.compiled).toContain("return core.steps(this, function* complete() {")
     expect(one.compiled).not.toContain("completeAJob")
     const run = runSpellFiles([
       { path: "/Work.api.spell", contents: place.join("\n") },

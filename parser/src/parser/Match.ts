@@ -221,6 +221,19 @@ export class Match<
   }
 
   /**
+   * A copy for the parse memo to hand out (`P.ParseMemo.parse()`):  our own `matchGroup`, `choiceRule` and `priority`,
+   * as a `clone()` has, but the SAME `data` as us.
+   * - So what's noted on either is on both:  a rule's warnings read its match's `data` when they're gathered, e.g.
+   *   `every job where ...` asks whether a `, filtered here` after it marked it.
+   * - And what's worked out once stays worked out:  a method's signature, which its definition splices as it reads it.
+   */
+  copy(): Match<Groups, MatchData> {
+    const copy = this.clone()
+    copy._data = this.data
+    return copy
+  }
+
+  /**
    * Was this match produced by (a subclass of) `ruleConstructor`?
    * - Type guard:  narrows `groups` and `data` to the shapes declared by that rule, and `rule` to that class,
    *   so you can call its methods:  `if (match.is(some_rule)) match.rule.someMethod(match)`.

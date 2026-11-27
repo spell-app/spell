@@ -487,7 +487,10 @@ export class ThingRegistry {
     const report = (error: unknown) => core.console.error(`${this.labelOf(thing)}:  ${name}() failed`, error)
     try {
       const result: unknown = (thing as unknown as Record<string, () => unknown>)[name]!()
-      if (result instanceof Promise) result.catch(report)
+      // a promise, or an action's steps (`core.steps()`)
+      if (typeof (result as PromiseLike<unknown> | undefined)?.then === "function") {
+        ;(result as PromiseLike<unknown>).then(undefined, report)
+      }
     } catch (error) {
       report(error)
     }

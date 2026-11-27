@@ -1,5 +1,5 @@
 import { HeldMap } from "spell/util/HeldMap"
-import { Tracker, isTracking } from "spell/util/reactive"
+import { Tracker, isTracking, markRaw } from "spell/util/reactive"
 
 import type { PlaceRow } from "./places.types"
 
@@ -8,6 +8,7 @@ import type { PlaceRow } from "./places.types"
  * Every row we hold, by its type and its id:  ONE row per id, handed to everyone who asks.
  * - So two parts showing one recipe show one thing, and a change appears in both.
  * - A row's fields are reactive (trackers):  what read one re-runs when it really changes, a field it didn't have yet too.
+ *   - So a row is marked raw (`markRaw()`):  a thing holding it never reads it through a nested proxy too.
  * - A row is the plain data the place sent, until something reads it while it's followed (epic `data` P59, I155):
  *   - each row is a `Proxy` over that data, class-less as the Solid rules allow, so `===`, spreading and JSON are the data's
  *   - a field gets its tracker only when a computation first reads it:  a row nobody draws costs about its data
@@ -101,7 +102,9 @@ const ROW_HANDLER: ProxyHandler<PlaceRow> = {
 
 /** A row over `data`:  see the class. */
 function reactiveRow(data: PlaceRow): PlaceRow {
-  const row = new Proxy(data, ROW_HANDLER)
+  // reactive field by field already:  never a nested proxy over it too, held in a thing's prop
+  const row = markRaw(new Proxy(data, ROW_HANDLER))
+  markRaw(data)
   DATA_OF.set(row, data)
   return row
 }

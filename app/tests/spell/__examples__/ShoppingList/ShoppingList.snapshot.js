@@ -43,13 +43,13 @@ export class Item extends View {
   get recipe() { return this.getProp("recipe") }
   set recipe(value) { this.setProp("recipe", value) }
 
-  static { this.declareProp("isNeeded", { declaredAt: { path: "/ShoppingList.api.spell", start: 914, end: 945 }, readsFrom: ["shopping_sheet"] }) }
+  static { this.declareProp("isNeeded", { declaredAt: { path: "/ShoppingList.api.spell", start: 914, end: 945 }, readsFrom: ["@spell/examples/ShoppingList#shopping_sheet"] }) }
   get isNeeded() {
     return !this.got
   }
 
   /** Its amount and unit as people write them:  "2", "200 g", "1 1/2 cups";  nothing with no amount */
-  static { this.declareProp("howMuch", { declaredAt: { path: "/Item.spell", start: 234, end: 439 }, readsFrom: ["shopping_sheet"] }) }
+  static { this.declareProp("howMuch", { declaredAt: { path: "/Item.spell", start: 234, end: 439 }, readsFrom: ["@spell/examples/ShoppingList#shopping_sheet"] }) }
   get howMuch() {
     if (this.amount === undefined || this.amount === 0) return ""
     return core.joined(this.amount, this.unit, " ")
@@ -73,7 +73,7 @@ export class Item extends View {
   }
 
   static savedIn = {
-    place: "shopping_sheet",
+    place: "@spell/examples/ShoppingList#shopping_sheet",
     collection: "items",
     times: ["created", "modified"]
   }
@@ -98,7 +98,7 @@ core.describeAction(Item, "remove", { title: "Remove", icon: "close", undoneAs: 
  */
 export class ShoppingSheet extends Place {}
 export const shoppingSheet = core.place(new ShoppingSheet(), {
-  name: "shopping_sheet",
+  name: "@spell/examples/ShoppingList#shopping_sheet",
   kind: "sheet",
   at: "/api/places/spaces/@spell/examples/ShoppingList/__data/shopping.csv"
 })
@@ -160,7 +160,7 @@ export class AisleList extends View {
   static elementTag = core.defineElement(this, "test-project")
 
   /** Each aisle with something still to get in it, once, in the order of their names */
-  static { this.declareProp("aisles", { declaredAt: { path: "/AisleList.spell", start: 507, end: 942 }, readsFrom: ["shopping_sheet"] }) }
+  static { this.declareProp("aisles", { declaredAt: { path: "/AisleList.spell", start: 507, end: 942 }, readsFrom: ["@spell/examples/ShoppingList#shopping_sheet"] }) }
   get aisles() { return core.waitedValue(this, "aisles", async () => {
     const found = new List({ instanceType: "Aisle" })
     core.map(core.sortedBy(await core.savedThings(Item, { filter: { got: false } }), (item) => item.aisle), (item) => {
@@ -175,7 +175,7 @@ export class AisleList extends View {
   }) }
 
   /** In the trolley already */
-  static { this.declareProp("got", { declaredAt: { path: "/AisleList.spell", start: 944, end: 988 }, readsFrom: ["shopping_sheet"] }) }
+  static { this.declareProp("got", { declaredAt: { path: "/AisleList.spell", start: 944, end: 988 }, readsFrom: ["@spell/examples/ShoppingList#shopping_sheet"] }) }
   get got() { return core.waitedValue(this, "got", async () => {
     return await core.savedThings(Item, { filter: { got: true } })
   }) }
@@ -213,52 +213,54 @@ export class ShoppingList extends App {
   set newItem(value) { this.setProp("newItem", value) }
 
   /** The first time, with an empty file, a few to start with */
-  async create() {
-    let kept = undefined
-    try {
-      kept = await core.savedThings(Item)
-    }
-    catch (error) {
-      // The file can't be read just now:  the list says so, and tries again
-      return
-    }
-    if (core.isEmpty(kept)) {
-      core.saveThing(new Item({
-        name: "milk",
-        aisle: "Dairy",
-        amount: 2,
-        unit: "litres"
-      }))
-      core.saveThing(new Item({
-        name: "eggs",
-        aisle: "Dairy",
-        amount: 12
-      }))
-      core.saveThing(new Item({
-        name: "bananas",
-        aisle: "Fruit and veg",
-        amount: 6
-      }))
-      core.saveThing(new Item({
-        name: "spinach",
-        aisle: "Fruit and veg",
-        amount: 200,
-        unit: "g"
-      }))
-      core.saveThing(new Item({
-        name: "bread",
-        aisle: "Bakery",
-        amount: 1,
-        unit: "loaf"
-      }))
-      core.saveThing(new Item({
-        name: "coffee",
-        aisle: "Drinks",
-        amount: 250,
-        unit: "g",
-        got: true
-      }))
-    }
+  create() {
+    return core.steps(this, function* create() {
+      let kept = undefined
+      try {
+        kept = yield core.savedThings(Item)
+      }
+      catch (error) {
+        // The file can't be read just now:  the list says so, and tries again
+        return
+      }
+      if (core.isEmpty(kept)) {
+        core.saveThing(new Item({
+          name: "milk",
+          aisle: "Dairy",
+          amount: 2,
+          unit: "litres"
+        }))
+        core.saveThing(new Item({
+          name: "eggs",
+          aisle: "Dairy",
+          amount: 12
+        }))
+        core.saveThing(new Item({
+          name: "bananas",
+          aisle: "Fruit and veg",
+          amount: 6
+        }))
+        core.saveThing(new Item({
+          name: "spinach",
+          aisle: "Fruit and veg",
+          amount: 200,
+          unit: "g"
+        }))
+        core.saveThing(new Item({
+          name: "bread",
+          aisle: "Bakery",
+          amount: 1,
+          unit: "loaf"
+        }))
+        core.saveThing(new Item({
+          name: "coffee",
+          aisle: "Drinks",
+          amount: 250,
+          unit: "g",
+          got: true
+        }))
+      }
+    })
   }
 
   /** The form's item, onto the list and into the file;  the form empties, keeping its aisle */
@@ -269,8 +271,10 @@ export class ShoppingList extends App {
   }
 
   /** Every ticked item off the list, in one step to undo */
-  async clearWhatIGot() {
-    await core.inOneGo(async () => core.map(await core.filterInTurn(await core.savedThings(Item, { filter: { got: true } }), async (item) => await core.answerOf(item, "got")), (item) => core.removeSaved(item)))
+  clearWhatIGot() {
+    return core.steps(this, function* clearWhatIGot() {
+      yield core.inOneGo(() => core.steps(this, function* () { return core.map((yield core.filterInTurn(yield core.savedThings(Item, { filter: { got: true } }), (item) => core.steps(this, function* () { return yield core.answerOf(item, "got") }))), (item) => core.removeSaved(item)) }))
+    })
   }
 
   /** Only what's still to get, by aisle:  styles.css says what's on paper */

@@ -4,6 +4,7 @@ import major from "semver/functions/major"
 import satisfies from "semver/functions/satisfies"
 import valid from "semver/functions/valid"
 
+import { placeIdFor } from "spell/places/places.types"
 import { P } from "spell/parser/parser"
 import { SP } from "spell/parser/spell"
 
@@ -327,8 +328,54 @@ export class SpellDeclarations {
       parser: parentScope.parser!.clone({ module: "imports" }),
       parentScope
     })
-    for (const it of imports) SpellDeclarations.load(scope, it)
+    const apart = SpellDeclarations.placesKeptApart(imports)
+    imports.forEach((it, index) => {
+      SpellDeclarations.notePlaces(scope, it)
+      SpellDeclarations.load(scope, it, apart[index])
+    })
     return scope
+  }
+
+  /**
+   * For each of `imports`, the place types it brings only because a type it picked is saved there, which another
+   * import also has a type by the name of (epic `language` P69, J310):  kept apart.
+   * - e.g. `@test/store-a` whole, and `@test/store-b` for `Film`, saved in ITS `store`:  B's `Store` isn't one of the
+   *   importer's names, nor on its JavaScript import line.  `Film` alone knows it, as the place it's saved in.
+   * - The two places are told apart as the program runs, by their projects (`SP.placeIdFor()`).
+   * - Picked by name, or by `*`, a place type is the importer's:  two of one name are still an error.
+   */
+  private static placesKeptApart(imports: SP.DeclarationsImport[]): Array<Set<string>> {
+    const loads = imports.map(({ from, declarations, import: picks = ["*"] }) => {
+      const { names, renames } = SpellDeclarations.picked(from, declarations, picks)
+      const asked = new Set(picks.map((pick) => pick.split(":")[0]!.trim()))
+      const places = declarations.statements.filter(({ type, place }) => type && place).map(({ type }) => type!)
+      // a place type it brings along, not asked for
+      const along = asked.has("*") ? [] : places.filter((type) => names.has(type) && !asked.has(type))
+      return { along, known: new Set([...names].map((name) => renames.get(name) ?? name)) }
+    })
+    return loads.map(({ along }, index) => {
+      const elsewhere = (type: string) => loads.some(({ known }, other) => other !== index && known.has(type))
+      return new Set(along.filter(elsewhere))
+    })
+  }
+
+  /**
+   * SIDE EFFECT:  every place `declarations` has goes in `scope.places`, by its id, picked or not
+   * (epic `language` P69, bug 3).
+   * - Importing a project runs its whole module, so each of its places is declared as the program runs.
+   * - Each is known by its project and its name (`@test/store-a#store`, J310), so two projects' places of one name
+   *   both work.  Only places of projects with no address can still have one id:  they'd mix up silently, the last
+   *   one declared winning.
+   * - Throws `P.ParserError` if another import already has a place of that id.
+   */
+  private static notePlaces(scope: P.ImportScope, { from, declarations }: SP.DeclarationsImport) {
+    for (const { place } of declarations.statements) {
+      if (!place) continue
+      const id = placeIdFor(place.project, place.name)
+      const other = scope.places.get(id)
+      if (other !== undefined && other !== from) throw samePlaceError(place.name, [other, from])
+      scope.places.set(id, from)
+    }
   }
 
   /**
@@ -357,10 +404,17 @@ export class SpellDeclarations {
    */
   static load(
     scope: P.RootScope,
-    { from, projectId = from, declarations, import: picks = ["*"], version, module }: SP.DeclarationsImport
+    { from, projectId = from, declarations, import: picks = ["*"], version, module }: SP.DeclarationsImport,
+    placesApart = new Set<string>()
   ) {
     SpellDeclarations.checkVersions(from, declarations, version)
     const { names: originals, renames } = SpellDeclarations.picked(from, declarations, picks)
+    for (const type of placesApart) originals.delete(type)
+    // each place type kept apart, known only to the types saved in it
+    const apart = new Map<string, P.TypeScope>()
+    for (const { type, place } of declarations.statements) {
+      if (type && place && placesApart.has(type)) apart.set(type, SpellDeclarations.placeTypeApart(type, place))
+    }
     // what the importer's compiled JS imports:  names its JS exports, which we loaded -- aliased if renamed
     const provided = declarations.provides
       .filter((name) => originals.has(name))
@@ -405,7 +459,7 @@ export class SpellDeclarations {
       if (declaration.exclusive) owners.push({ declaration, declaredAt })
     }
     // after every statement:  a type's line may come before the line declaring its place
-    for (const declaration of saved) SpellDeclarations.loadSaved(scope, names, declaration)
+    for (const declaration of saved) SpellDeclarations.loadSaved(scope, names, declaration, apart)
     // and before its list's:  `a card belongs to one pile` in the card's own outline
     for (const { declaration, declaredAt } of owners)
       SpellDeclarations.loadLastOwner(scope, names, declaration, declaredAt)
@@ -437,9 +491,31 @@ export class SpellDeclarations {
    * - And its one instance, `family_cookbook`, as the words `the family cookbook` mean:
    *   so a project can name it on its own type's line, `a note is saved in the family cookbook` (T161).
    */
-  private static loadPlace(scope: P.RootScope, type: P.TypeScope, { name, kind, at, details }: SP.DeclaredPlace) {
-    Object.assign(type, definedOnly({ placeName: name, placeKind: kind, placeAt: at, importedPlaceDetails: details }))
-    scope.variables.add({ name, datatype: type.name, kind: "only" })
+  private static loadPlace(scope: P.RootScope, type: P.TypeScope, place: SP.DeclaredPlace) {
+    SpellDeclarations.assignPlace(type, place)
+    scope.variables.add({ name: place.name, datatype: type.name, kind: "only" })
+  }
+
+  /** SIDE EFFECT:  `type` is the place `place` says:  its name, project, kind, address and what its lines say. */
+  private static assignPlace(type: P.TypeScope, { name, project, kind, at, details }: SP.DeclaredPlace) {
+    const props = {
+      placeName: name,
+      placeProject: project,
+      placeKind: kind,
+      placeAt: at,
+      importedPlaceDetails: details
+    }
+    Object.assign(type, definedOnly(props))
+  }
+
+  /**
+   * Place type `name`, kept apart (`placesKeptApart()`):  known only to the types saved in it, never one of the
+   * importer's names.
+   */
+  private static placeTypeApart(name: string, place: SP.DeclaredPlace): P.TypeScope {
+    const type = new P.TypeScope(name)
+    SpellDeclarations.assignPlace(type, place)
+    return type
   }
 
   /**
@@ -448,11 +524,17 @@ export class SpellDeclarations {
    * - A place the project itself imported from a third one isn't in its declarations:
    *   the type still counts as saved, with nothing known of the place, as with a library's kind.
    */
-  private static loadSaved(scope: P.RootScope, names: Set<string>, { type: name, savedIn }: SP.SpellDeclaration) {
+  private static loadSaved(
+    scope: P.RootScope,
+    names: Set<string>,
+    { type: name, savedIn }: SP.SpellDeclaration,
+    apart: Map<string, P.TypeScope>
+  ) {
     const type = name && names.has(name) ? scope.types.get(name, "LOCAL_ONLY") : undefined
     if (!type || !savedIn) return
     const { place, placeType: placeTypeName, collection, keepsNoTimes, enabledOperations } = savedIn
-    const placeType = scope.types.get(placeTypeName, "LOCAL_ONLY") ?? new P.TypeScope(placeTypeName)
+    const placeType =
+      apart.get(placeTypeName) ?? scope.types.get(placeTypeName, "LOCAL_ONLY") ?? new P.TypeScope(placeTypeName)
     placeType.placeName ??= place
     type.saved = { place, placeType, collection }
     if (enabledOperations) type.enabledOperations = enabledOperations
@@ -546,6 +628,17 @@ export class SpellDeclarations {
         params: { name: clash }
       })
     }
+    // a place of its own with the id of one an import has, which it didn't pick:  both run, and would mix up
+    const place = scope.types
+      .get()
+      .find(
+        (type) =>
+          !type.stub &&
+          type.placeName !== undefined &&
+          imports.places.has(placeIdFor(type.placeProject, type.placeName))
+      )
+    if (place)
+      throw samePlaceError(place.placeName!, [imports.places.get(placeIdFor(place.placeProject, place.placeName!))!])
   }
 
   /**
@@ -938,7 +1031,7 @@ export class SpellDeclarations {
    * - What its lines say comes from its rule:  see `CreatePlace.importedDetailsOf()`.
    */
   private static placeDeclaration(type: P.TypeScope): SP.DeclaredPlace | undefined {
-    const { placeName, placeKind, placeAt, declaredBy } = type
+    const { placeName, placeKind, placeAt, placeProject, declaredBy } = type
     if (!placeName) return undefined
     const rule = declaredBy?.rule.constructor as
       | {
@@ -948,6 +1041,7 @@ export class SpellDeclarations {
       | undefined
     return definedOnly({
       name: placeName,
+      project: placeProject,
       kind: placeKind,
       at: placeAt,
       details: rule?.importedDetailsOf?.(type),
@@ -1237,6 +1331,27 @@ function enumerationInitializer(enumeration: Array<string | number> | undefined)
  */
 function spellValues(enumeration: Array<string | number> | undefined): Array<string | number> | undefined {
   return enumeration?.map(P.spellValueOf)
+}
+
+/**
+ * Two places named `place` in one program (epic `language` P69, bug 3):  two imports' (`projects`, both),
+ * or the project's own and an import's (`projects`, the import alone).
+ * - Words checked with `epic voice check`:  the novice voice.
+ */
+function samePlaceError(place: string, projects: string[]): P.ParserError {
+  const name = place.replace(/_/g, " ")
+  const [first, second] = projects
+  const message =
+    second === undefined
+      ? `Your project and ${first}, a project it uses, both keep their data in a place named "${name}".  ` +
+        `Spell doesn't know which "${name}" you mean, so it can't run your project yet.  ` +
+        `You can fix this in two ways.  Rename your own "${name}" to something unique.  ` +
+        `Or remove ${first} from the list of projects yours uses.`
+      : `Your project uses two other projects, ${first} and ${second}, and both keep their data in a place named ` +
+        `"${name}".  Spell doesn't know which "${name}" you mean, so it can't run your project yet.  ` +
+        `You can fix this in two ways.  Remove one of the two from the list of projects yours uses.  ` +
+        `Or, if you wrote one of them, rename its "${name}" to something unique.`
+  return new P.ParserError({ message, activity: "SpellDeclarations.importScope", params: { place, projects } })
 }
 
 /** Where import layer `scope` got `name` from -- a root has no record of it. */

@@ -7,7 +7,8 @@ import {
   SPACE_ROOMS_PREFIX,
   airtableBaseIn,
   authenticatedPlaceAddress,
-  isPlaceServerAddress
+  isPlaceServerAddress,
+  placeIdFor
 } from "spell/places/places.types"
 import { P } from "spell/parser/parser"
 import { SP } from "spell/parser/spell"
@@ -385,7 +386,15 @@ export class CreatePlace extends TypeDeclaration<
     const type = match.scope.getType(words)
     const { placeKind, folderAt } = match.data
     const placeName = CreatePlace.placeNameOf(match)
-    type?.declarePlace({ placeName, ...(placeKind && { placeKind }), ...(folderAt && { placeAt: folderAt }) }, match)
+    // the project it's in:  with its name, the place's id as the program runs (epic `language` J310)
+    const placeProject = (match.data.projectAt ??= projectAddressOf(match.scope))
+    const place = {
+      placeName,
+      ...(placeKind && { placeKind }),
+      ...(folderAt && { placeAt: folderAt }),
+      ...(placeProject && { placeProject })
+    }
+    type?.declarePlace(place, match)
     match.scope.variables?.add({
       name: placeName,
       datatype: type?.name ?? words,
@@ -394,9 +403,18 @@ export class CreatePlace extends TypeDeclaration<
     })
   }
 
-  /** The place's name, as `core.place()` knows it, and its variable's:  `family_cookbook`. */
+  /** The place's name, as its line says it, and its variable's:  `family_cookbook`. */
   static placeNameOf(match: P.Match): string {
     return snakeCase(`${(match.groups.type as P.Match).raw}`.trim())
+  }
+
+  /**
+   * The place's id, as `core.place()` knows it:  its project and its name, `@acme/cookbook#family_cookbook`
+   * (epic `language` J310);  its name alone in a project with no address.
+   * - So two projects' places of one name both work in one program.
+   */
+  static placeIdOf(match: P.MatchFor<CreatePlace>): string {
+    return placeIdFor(match.data.projectAt, CreatePlace.placeNameOf(match))
   }
 
   /**
@@ -508,7 +526,7 @@ export class CreatePlace extends TypeDeclaration<
     const details = CreatePlace.detailsOf(match)
     const servedAt = CreatePlace.servedAtFor(match, details)
     return {
-      name: CreatePlace.placeNameOf(match),
+      name: CreatePlace.placeIdOf(match),
       ...(placeKind && { kind: placeKind }),
       ...(picked && { picked }),
       ...((address || folderAt) && { at: folderAt ?? textIn(address) }),

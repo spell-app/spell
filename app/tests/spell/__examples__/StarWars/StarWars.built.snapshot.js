@@ -1,3 +1,7 @@
+// PARSE ERROR /StarWars.spell:91:5 "its showing" is a question and "its search is """ isn't, so "and" can't join them:  join two questions, or two values of one kind
+// PARSE ERROR /StarWars.spell:213:5 "its page" is a question and "its page's fits" isn't, so "and" can't join them:  join two questions, or two values of one kind
+// PARSE ERROR /StarWars.spell:297:5 "its page" is a question and "its page's fits" isn't, so "and" can't join them:  join two questions, or two values of one kind
+// PARSE ERROR /StarWarsPortrait.spell:13:5 "its page" is a question and "its page's fits" isn't, so "and" can't join them:  join two questions, or two values of one kind
 import { core, Thing, List, App, Place, h } from "@spell/core"
 
 export class Character extends Thing {
@@ -61,7 +65,7 @@ export class Character extends Thing {
   get edited() { return this.getProp("edited") }
   set edited(value) { this.setProp("edited", value) }
 
-  static { this.declareProp("card", { readsFrom: ["star_wars"] }) }
+  static { this.declareProp("card", { readsFrom: ["@spell/examples/StarWars#star_wars"] }) }
   get card() {
     return new Card({
       label: this.name,
@@ -70,12 +74,12 @@ export class Character extends Thing {
     })
   }
 
-  static { this.declareProp("page", { readsFrom: ["wikipedia", "star_wars"] }) }
+  static { this.declareProp("page", { readsFrom: ["@spell/examples/StarWars#wikipedia", "@spell/examples/StarWars#star_wars"] }) }
   get page() { return core.waitedValue(this, "page", async () => {
     return await core.savedThingWithId(WikiPage, this.name)
   }, () => [this.name]) }
 
-  static { this.declareProp("picture", { readsFrom: ["wikipedia", "star_wars"] }) }
+  static { this.declareProp("picture", { readsFrom: ["@spell/examples/StarWars#wikipedia", "@spell/examples/StarWars#star_wars"] }) }
   get picture() { return core.waitedValue(this, "picture", async () => {
     if ((await core.answerOf(this, "page")) && (await core.answerOf(this, "page"))?.fits && (await core.answerOf(this, "page"))?.thumbnail) return (await core.answerOf(this, "page"))?.thumbnail?.source
     return ""
@@ -85,7 +89,7 @@ export class Character extends Thing {
     return core.drawThing(this.card)
   }
 
-  static { this.declareProp("facts", { readsFrom: ["star_wars"] }) }
+  static { this.declareProp("facts", { readsFrom: ["@spell/examples/StarWars#star_wars"] }) }
   get facts() {
     const known = new List({ instanceType: "Fact" })
     known.append(new Fact({ label: "Height", value: `${core.measureShown(this.height, "Length", "centimeter")}` }))
@@ -115,7 +119,7 @@ export class Character extends Thing {
   }) }
 
   static savedIn = {
-    place: "star_wars",
+    place: "@spell/examples/StarWars#star_wars",
     collection: "characters",
     times: ["modified"], select: ["name", "height", "mass", "hairColor", "eyeColor", "birthYear", "homeworld", "films", "species", "vehicles", "starships"] }
 
@@ -177,7 +181,7 @@ export class Planet extends Thing {
   get edited() { return this.getProp("edited") }
   set edited(value) { this.setProp("edited", value) }
 
-  static { this.declareProp("card", { readsFrom: ["star_wars"] }) }
+  static { this.declareProp("card", { readsFrom: ["@spell/examples/StarWars#star_wars"] }) }
   get card() {
     return new Card({
       label: this.name,
@@ -188,7 +192,7 @@ export class Planet extends Thing {
     })
   }
 
-  static { this.declareProp("hue", { readsFrom: ["star_wars"] }) }
+  static { this.declareProp("hue", { readsFrom: ["@spell/examples/StarWars#star_wars"] }) }
   get hue() {
     if (core.includes(this.climate, "frozen")) return 200
     if (core.includes(this.climate, "arid")) return 38
@@ -201,7 +205,7 @@ export class Planet extends Thing {
     return core.drawThing(this.card)
   }
 
-  static { this.declareProp("facts", { readsFrom: ["star_wars"] }) }
+  static { this.declareProp("facts", { readsFrom: ["@spell/examples/StarWars#star_wars"] }) }
   get facts() {
     const known = new List({ instanceType: "Fact" })
     known.append(new Fact({ label: "Climate", value: this.climate }))
@@ -229,7 +233,7 @@ export class Planet extends Thing {
   }) }
 
   static savedIn = {
-    place: "star_wars",
+    place: "@spell/examples/StarWars#star_wars",
     collection: "planets",
     times: ["modified"], select: ["name", "rotationPeriod", "orbitalPeriod", "diameter", "climate", "terrain", "population", "residents", "films"] }
 
@@ -291,7 +295,7 @@ export class Film extends Thing {
   get edited() { return this.getProp("edited") }
   set edited(value) { this.setProp("edited", value) }
 
-  static { this.declareProp("card", { readsFrom: ["star_wars"] }) }
+  static { this.declareProp("card", { readsFrom: ["@spell/examples/StarWars#star_wars"] }) }
   get card() {
     return new Card({
       label: this.title,
@@ -300,19 +304,23 @@ export class Film extends Thing {
     })
   }
 
-  async play() {
-    guide.playing = this
+  play() {
+    return core.steps(this, function* play() {
+      guide.playing = this
+    })
   }
 
-  async end() {
-    guide.playing = undefined
+  end() {
+    return core.steps(this, function* end() {
+      guide.playing = undefined
+    })
   }
 
   draw() {
     return core.drawThing(this.card)
   }
 
-  static { this.declareProp("facts", { readsFrom: ["star_wars"] }) }
+  static { this.declareProp("facts", { readsFrom: ["@spell/examples/StarWars#star_wars"] }) }
   get facts() {
     const known = new List({ instanceType: "Fact" })
     known.append(new Fact({ label: "Directed by", value: this.director }))
@@ -327,7 +335,7 @@ export class Film extends Thing {
       h("ui-button", {
         class: "play-opening",
         font: "all-caps",
-        onClick: core.pressed(this, async () => await this.play()),
+        onClick: core.pressed(this, () => core.steps(this, function* () { yield this.play() })),
         style: "cursor:var(--ui-control-cursor,pointer);user-select:none",
         part: "page"
       }, "Play the opening"),
@@ -365,14 +373,14 @@ export class Film extends Thing {
       ),
       h("ui-button", {
         class: "stop",
-        onClick: core.pressed(this, async () => await this.end()),
+        onClick: core.pressed(this, () => core.steps(this, function* () { yield this.end() })),
         style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
       }, "Stop")
     )
   }
 
   static savedIn = {
-    place: "star_wars",
+    place: "@spell/examples/StarWars#star_wars",
     collection: "films",
     times: ["modified"], select: ["title", "episodeId", "openingCrawl", "director", "producer", "releaseDate", "characters", "planets", "starships", "vehicles", "species"] }
 
@@ -440,7 +448,7 @@ export class Species extends Thing {
   get edited() { return this.getProp("edited") }
   set edited(value) { this.setProp("edited", value) }
 
-  static { this.declareProp("card", { readsFrom: ["star_wars"] }) }
+  static { this.declareProp("card", { readsFrom: ["@spell/examples/StarWars#star_wars"] }) }
   get card() {
     return new Card({
       label: this.name,
@@ -450,7 +458,7 @@ export class Species extends Thing {
     })
   }
 
-  static { this.declareProp("picture", { readsFrom: ["star_wars", "wikipedia"] }) }
+  static { this.declareProp("picture", { readsFrom: ["@spell/examples/StarWars#star_wars", "@spell/examples/StarWars#wikipedia"] }) }
   get picture() { return core.waitedValue(this, "picture", async () => {
     const everyone = await core.savedThings(Character)
     let found = ""
@@ -464,7 +472,7 @@ export class Species extends Thing {
     return core.drawThing(this.card)
   }
 
-  static { this.declareProp("facts", { readsFrom: ["star_wars"] }) }
+  static { this.declareProp("facts", { readsFrom: ["@spell/examples/StarWars#star_wars"] }) }
   get facts() {
     const known = new List({ instanceType: "Fact" })
     known.append(new Fact({ label: "Language", value: this.language }))
@@ -488,7 +496,7 @@ export class Species extends Thing {
   }) }
 
   static savedIn = {
-    place: "star_wars",
+    place: "@spell/examples/StarWars#star_wars",
     collection: "species",
     times: ["modified"], select: ["name", "classification", "averageLifespan", "homeworld", "language", "people", "films"] }
 
@@ -558,7 +566,7 @@ export class Vehicle extends Thing {
   get edited() { return this.getProp("edited") }
   set edited(value) { this.setProp("edited", value) }
 
-  static { this.declareProp("card", { readsFrom: ["star_wars"] }) }
+  static { this.declareProp("card", { readsFrom: ["@spell/examples/StarWars#star_wars"] }) }
   get card() {
     return new Card({
       label: this.name,
@@ -594,7 +602,7 @@ export class Vehicle extends Thing {
   }) }
 
   static savedIn = {
-    place: "star_wars",
+    place: "@spell/examples/StarWars#star_wars",
     collection: "vehicles",
     times: ["modified"], select: ["name", "model", "manufacturer", "costInCredits", "length", "crew", "passengers", "vehicleClass", "pilots", "films"] }
 
@@ -672,7 +680,7 @@ export class Starship extends Thing {
   get edited() { return this.getProp("edited") }
   set edited(value) { this.setProp("edited", value) }
 
-  static { this.declareProp("card", { readsFrom: ["star_wars"] }) }
+  static { this.declareProp("card", { readsFrom: ["@spell/examples/StarWars#star_wars"] }) }
   get card() {
     return new Card({
       label: this.name,
@@ -708,7 +716,7 @@ export class Starship extends Thing {
   }) }
 
   static savedIn = {
-    place: "star_wars",
+    place: "@spell/examples/StarWars#star_wars",
     collection: "starships",
     times: ["modified"], select: ["name", "model", "manufacturer", "costInCredits", "length", "crew", "passengers", "starshipClass", "pilots", "films"] }
 
@@ -719,7 +727,7 @@ export class Starship extends Thing {
 
 export class StarWar extends Place {}
 export const starWars = core.place(new StarWar(), {
-  name: "star_wars",
+  name: "@spell/examples/StarWars#star_wars",
   kind: "web server",
   at: "https://swapi.py4e.com/api",
   idColumn: "url",
@@ -818,14 +826,14 @@ export class WikiPage extends Thing {
   get title() { return this.getProp("title") }
   set title(value) { this.setProp("title", value) }
 
-  static { this.declareProp("fits", { readsFrom: ["wikipedia"] }) }
+  static { this.declareProp("fits", { readsFrom: ["@spell/examples/StarWars#wikipedia"] }) }
   get fits() {
     if (core.includes(this.title, "List of")) return false
     return core.includes(this.about, "star wars") || core.includes(this.about, "fictional") || core.includes(this.about, " film ")
   }
 
   static savedIn = {
-    place: "wikipedia",
+    place: "@spell/examples/StarWars#wikipedia",
     collection: "wiki_pages",
     times: ["created", "modified"], select: ["kind", "thumbnail", "about", "contentUrls", "summary", "title"] }
 
@@ -938,7 +946,7 @@ export class Mobile extends Thing {
 
 export class Wikipedia extends Place {}
 export const wikipedia = core.place(new Wikipedia(), {
-  name: "wikipedia",
+  name: "@spell/examples/StarWars#wikipedia",
   kind: "web server",
   at: "https://en.wikipedia.org/api/rest_v1",
   idColumn: "title",
@@ -1020,7 +1028,7 @@ export class WikiNote extends Thing {
   get name() { return this.getProp("name") }
   set name(value) { this.setProp("name", value) }
 
-  static { this.declareProp("page", { readsFrom: ["wikipedia"] }) }
+  static { this.declareProp("page", { readsFrom: ["@spell/examples/StarWars#wikipedia"] }) }
   get page() { return core.waitedValue(this, "page", async () => {
     return await core.savedThingWithId(WikiPage, this.name)
   }, () => [this.name]) }
@@ -1072,7 +1080,7 @@ export class FactTable extends Thing {
   get facts() { return this.getProp("facts") }
   set facts(value) { this.setProp("facts", value) }
 
-  static { this.declareProp("shown", { readsFrom: ["star_wars"] }) }
+  static { this.declareProp("shown", { readsFrom: ["@spell/examples/StarWars#star_wars"] }) }
   get shown() {
     return core.filter(this.facts, (fact) => fact.isKnown)
   }
@@ -1182,7 +1190,7 @@ export class Guide extends App {
   get jumping() { return this.getProp("jumping") }
   set jumping(value) { this.setProp("jumping", value) }
 
-  static { this.declareProp("found", { readsFrom: ["star_wars"] }) }
+  static { this.declareProp("found", { readsFrom: ["@spell/examples/StarWars#star_wars"] }) }
   get found() { return core.waitedValue(this, "found", async () => {
     const matches = new List({ instanceType: "Thing" })
     core.map(core.filter(await core.savedThings(Film, { search: { title: this.search } }, "looks through"), (film) => core.includes(film.title, this.search)), (film) => matches.append(film))
@@ -1212,16 +1220,20 @@ export class Guide extends App {
     core.scrollToTop()
   }
 
-  async playTheOpening() {
-    this.playing = await core.savedThingAt(Film, 1)
+  playTheOpening() {
+    return core.steps(this, function* playTheOpening() {
+      this.playing = yield core.savedThingAt(Film, 1)
+    })
   }
 
-  async punch() {
-    this.jumping = true
-    const landing = core.randomItemOf(await core.savedThings(Character))
-    await core.pauseFor(2600, "msec")
-    landing?.open()
-    this.jumping = false
+  punch() {
+    return core.steps(this, function* punch() {
+      this.jumping = true
+      const landing = core.randomItemOf(yield core.savedThings(Character))
+      yield core.pauseFor(2600, "msec")
+      landing?.open()
+      this.jumping = false
+    })
   }
 
   static drawsWaiting = true
@@ -1245,7 +1257,7 @@ export class Guide extends App {
           class: "punch",
           color: "primary",
           font: "all-caps",
-          onClick: core.pressed(this, async () => await this.punch()),
+          onClick: core.pressed(this, () => core.steps(this, function* () { yield this.punch() })),
           title: "Jump to light speed, and land on someone",
           style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
         }, "Punch it")
@@ -1314,7 +1326,7 @@ export class Guide extends App {
             class: "play-opening",
             size: "massive",
             font: "all-caps",
-            onClick: core.pressed(this, async () => await this.playTheOpening()),
+            onClick: core.pressed(this, () => core.steps(this, function* () { yield this.playTheOpening() })),
             style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
           }, "Play the opening")
         ),
@@ -1419,7 +1431,7 @@ export class Portrait extends Thing {
   get species() { return core.linked(this, "species", Species) }
   set species(value) { this.setProp("species", value) }
 
-  static { this.declareProp("page", { readsFrom: ["wikipedia"] }) }
+  static { this.declareProp("page", { readsFrom: ["@spell/examples/StarWars#wikipedia"] }) }
   get page() { return core.waitedValue(this, "page", async () => {
     return await core.savedThingWithId(WikiPage, this.name)
   }, () => [this.name]) }
@@ -1428,7 +1440,7 @@ export class Portrait extends Thing {
     return core.getItemAt(this.name, 0)
   }
 
-  static { this.declareProp("picture", { readsFrom: ["wikipedia", "star_wars"] }) }
+  static { this.declareProp("picture", { readsFrom: ["@spell/examples/StarWars#wikipedia", "@spell/examples/StarWars#star_wars"] }) }
   get picture() { return core.waitedValue(this, "picture", async () => {
     if ((await core.answerOf(this, "page")) && (await core.answerOf(this, "page"))?.fits && (await core.answerOf(this, "page"))?.thumbnail) return (await core.answerOf(this, "page"))?.thumbnail?.source
     if (await core.answerOf(this, "species")) return await core.answerOf((await core.answerOf(this, "species")), "picture")

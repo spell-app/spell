@@ -14,8 +14,11 @@ import { PlaceCache } from "./PlaceCache"
 import { PlaceHeal } from "./PlaceHeal"
 import { PlaceReads } from "./PlaceReads"
 import { PlaceResult, type PlaceResultProps } from "./PlaceResult"
+import { BrowserCopy } from "./SaveQueue"
 import {
+  PLACE_ID_MARK,
   PlaceError,
+  STORES_BY_PLACE,
   writeAnswerFor,
   type ListHandled,
   type Place,
@@ -263,6 +266,38 @@ export class Places {
   keyOnDevice(store: string, what: string): string | undefined {
     const { keepPendingAs } = this.props
     return keepPendingAs === undefined ? undefined : `${store}:${keepPendingAs}/${what}`
+  }
+
+  /**
+   * SIDE EFFECT:  what this device keeps for the place once named `from`, moved to its new name `to`:  its changes not
+   * sent yet and its drafts (`STORES_BY_PLACE`;  epic `language` J310);  its samples move as they're first used
+   * (`useSample()`).
+   * - A place's name came to carry its project (`store` => `@test/store-b#store`):  without this, what a person left
+   *   unsent would wait under the old name, and never go.
+   * - Once:  what's moved is gone from the old name.  Something already under the new one stays, the old dropped.
+   * - Call before anything reads them:  before `add(to)`.
+   * - Nothing kept on this device (`keepPendingAs`):  nothing to do.  NEVER throws:  a failure is logged.
+   */
+  moveKept(from: string, to: string): void {
+    const { keepPendingAs, storage } = this.props
+    if (keepPendingAs === undefined || from === to) return
+    const copy = (key: string) => new BrowserCopy({ key, ...(storage && { storage }) })
+    try {
+      for (const store of STORES_BY_PLACE) {
+        const start = `${store}:${keepPendingAs}/`
+        for (const key of copy(`${start}${from}`).keysStartingHere()) {
+          const rest = key.slice(start.length + from.length)
+          // another place whose name starts the same, `store_two`
+          if (rest && rest[0] !== "/" && rest[0] !== PLACE_ID_MARK) continue
+          const old = copy(key)
+          const moved = copy(`${start}${to}${rest}`)
+          if (moved.kept() === undefined) moved.keep(old.kept())
+          old.drop()
+        }
+      }
+    } catch (ignored) {
+      console.error(`Places.moveKept():  couldn't move what this device keeps for "${from}" to "${to}"`, ignored)
+    }
   }
 
   /** Where it keeps things on this device:  `PlacesProps.storage`. */

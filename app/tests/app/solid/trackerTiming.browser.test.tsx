@@ -183,3 +183,46 @@ describe("clicks and answers in a set order", () => {
     ])
   })
 })
+
+/** A board a three-step deal fills, from a button, a pause between each step (epic `solid-2-final` P27). */
+const BOARD = `a "board" is a view
+	its "first" is a number
+	its "second" is a number
+	its "third" is a number
+	to deal
+		set its first to 1
+		pause for 200 msec
+		set its second to 1
+		pause for 200 msec
+		set its third to 1
+	to draw it
+		<button onClick={deal}>Deal</button>
+		<text>{its first}{its second}{its third}</text>
+
+set board to a new board
+`
+
+describe("a person's action that waits:  held, but each pause shows what it changed so far", () => {
+  test("a click's three-step deal:  the change before its first wait, then each pause's, card by card (J100)", async () => {
+    await uiReady
+    registerTestComponentPack()
+    core.resetRuntime()
+    const { board } = runSpellFiles([{ path: "/B.spell", contents: BOARD }], { registered: true })("board") as {
+      board: Thing & Record<string, number>
+    }
+    const element = drawn(() => core.drawThing(board))
+    const shown = () => element.textContent?.replace(/\s+/g, " ").replace("Deal", "").trim()
+    const seen = new Set<string>()
+    const watching = new MutationObserver(() => seen.add(shown()!))
+    watching.observe(element, { subtree: true, characterData: true, childList: true })
+    cleanups.push(() => watching.disconnect())
+    ;(element.querySelector("ui-button") as HTMLElement).click()
+    // in its second pause, if the machine keeps up
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    // its second step is written, and its pause let the screen catch up
+    expect(board.second).toBe(1)
+    expect(shown()).toBe("110")
+    await vi.waitFor(() => expect(shown()).toBe("111"))
+    expect([...seen].filter((text) => /^\d{3}$/.test(text))).toEqual(["100", "110", "111"])
+  })
+})

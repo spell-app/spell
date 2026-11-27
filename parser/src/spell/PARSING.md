@@ -161,6 +161,18 @@ The overview, for people:  [README-parser](../../README-parser.md) and [README-s
     - That's `allowRunOut`, a module flag:  the test walk is too hot for an argument.
   - `Subrule` parses are memoized for the one call (`Expectations.memoized()`), or it's ~40x slower.
   - Normal parsing pays ~1%:  one static read per hook.
+- Normal parsing remembers each `{subrule}`'s match by place too, for one statement (`P.ParseMemo`, epic `language` P69).
+  - Each `Parser.parse()` has a memo of its own:  a line's statement, a text's fill-in ... each let go when it's parsed.
+  - Keyed as the expecting-mode memo is:  scope, first token, token count, rule name;  the last token is checked too.
+  - Each caller gets a COPY (`P.Match.copy()`):  its own `matchGroup`, `choiceRule` and `priority`, the SAME `data`,
+    so what a rule notes on its match (warnings, `, filtered here`) is on every copy.
+  - A suffix's parse is remembered per left side (`P.ParseMemo.within()`, from `SuffixLeft.while()`):
+    it reads it, and may mark it.
+  - A rule whose caller changes its match's lists says `@proto static memoized = false`:  `method_signature`.
+  - Why:  a long line's alternatives read the same words over and over, each possessive's owner cut short at every
+    `'s` on the rest of the line.
+    A `a new run with ...` line of eight fields, each `a or b or c`, took minutes, each field multiplying the work
+    by 2 to 10;  now under a second.
 
 ## Rule modules and rule names
 
@@ -2437,6 +2449,13 @@ What a program's lines about where data lives compile to, and what reads the res
   - Its kind is a word (`place_kind`), or a type made from `place`, which is how a library adds one.
   - Compiled:  its class, then `core.place(new FamilyCookbook(), { name, kind, at, ...what the lines under it say })`.
   - The lines under it compile to nothing by themselves (`PlaceDetail`):  `create_place` gathers them, walking its body.
+  - Its `name` there is its ID:  its project and its name, `@acme/cookbook#family_cookbook` (epic `language` J310,
+    `placeIdFor()` in `spell/places`), so two projects' places of one name both work in one program.
+    - A project with no address (a test's):  its name alone.
+    - The project is `P.TypeScope.placeProject`, and `project` on the declarations' `place`;  the name stays as written.
+    - Every line naming the place at run time writes the id (`SP placeIdOf()`):  `savedIn.place`, `core.callPlace()`,
+      a picked file.  What people see says the name alone (`placeNameOf()`):  the sign-in bar, an uploader's `for`.
+    - What this device kept under the name alone moves to the id once (`Places.moveKept()`, `DeviceCopy`'s `movedFrom`).
 - `- it is saved in the family cookbook` (`saved_in_place`) marks the type's RECORD (`P.TypeScope.declareSaved()`, journaled).
   - Compiled:  `static savedIn = { place, collection }`.
   - The project's declarations say it too (epic `data` I19):  `savedIn` on the type, `place` on the place's type,
@@ -2552,6 +2571,10 @@ sidebars any of them opens.
 - Its theme (epic `mockup` P8, I30):  the template's `theme` property, on its line, `galaxy guide is a site with theme "mockup"`,
   or in its body, `its "theme" is "mockup"`;  no words of its own;  the running site asks its host for that theme's tokens and wears them on its frame
   alone (`SiteHost.themeTokens()`, the editor's `RunSite`).
+- Its tab's icon (epic `editor` P50):  two properties every app has, `icon` and `icon color`, in the built-in types table.
+  - Said on a site's line, `with icon "rocket"`, or in its body, `its icon is "static/icon.png"`.
+  - Spanish words:  `icono`, `color del icono`.
+  - The running app asks its host to show it (`SiteHost.showIcon()`);  the run page and the editor's Run draw it (`TabIcons`).
 - Its look while its pages wait:  the template's `loading` property, `galaxy guide is a site with loading "skeleton"`
   (Spanish `con carga "esqueleto"`), the same words as `<for loading>`;  every loader on its pages, dialogs and
   sidebars reads it unless an element's `loading` nearer says otherwise (`drawnWithLook()`);  unset, a spinner.
@@ -2820,6 +2843,15 @@ sidebars any of them opens.
   - After parsing, a type the project declares AND imports is a `parseError` (`checkImportClashes()`).
     - `create_type` declares an imported type again, just so it's seen.
     - Rule names may repeat:  they merge.
+  - A place type an import brings only for a type it picked, which another import also has, is kept apart
+    (`placesKeptApart()`, epic `language` J310):  known only to the types saved in it, never one of the importer's
+    names, nor on its import line.  So `@test/store-a` whole beside `@test/store-b` for `Film` compiles.
+  - Two places of one ID are a `parseError` (epic `language` P69):  importing a project runs its whole
+    module, so each of its places is declared, picked or not (`ImportScope.places`).
+    - Only places of projects with no address can share one:  an id carries its project.
+    - Two imports' places:  as the import layer is made (`importScope()`), naming both projects.
+    - The project's own and an import's:  after parsing (`checkImportClashes()`).
+    - The core's `ProgramPlaces.declare()` warns too, as a safety net:  under a test it throws.
 - Compiled spell uses NO globals:  it `import`s what it didn't declare (`SpellProject.importHeader()`).
   - `import { core, Thing, List, App } from "@spell/core"` (`SC.SPELL_CORE_MODULE`)
   - `import { Card, Deck } from "@spell/project/<projectId>"`, for each compiled import (`ImportScope.modules`)

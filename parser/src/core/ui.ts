@@ -1,6 +1,6 @@
 import { SPELL_COLORS } from "spell/util/spell/constants"
 import { after, soon } from "spell/util/timing"
-import { Tracker, schemaOf, type Schema } from "spell/util/reactive"
+import { Tracker, schemaOf, showNow, type Schema } from "spell/util/reactive"
 import type { DrawnWindow } from "spell/element/drawnWindow"
 
 import { core, whileReading } from "./core"
@@ -98,8 +98,13 @@ export const uiMethods = defineCoreModule({
    *   - what its top level sets going stops at its first pause, e.g. `reset the game`'s new deal
    *   - and the game in progress carries on instead
    * - An action canceled while it waits here stops at once (`CanceledError`, `ActionQueue`).
+   * - Inside a held action (`Steps.held()`):  the screen shows what the action changed so far first (`showNow()`),
+   *   so a deal that pauses between cards shows each card as it's dealt (epic `solid-2-final` J100).
+   *   - A wait for data (a place, a fetch, a promise) stays held:  only a pause lets the screen catch up.
    */
   pauseFor(number: number, units = "seconds"): Promise<void> {
+    // inside a held action:  a pause is a moment the person should see, so the screen catches up first
+    showNow()
     if (core.isCarryingOver) return new Promise(() => {})
     const multiplier = core.TIME_UNITS_MAP[units] || 1000
     // default to 0 if `isNaN`
@@ -128,6 +133,8 @@ export const uiMethods = defineCoreModule({
    * - NEVER throws:  a toast that can't show says so on the console.
    */
   async notify(message: unknown, options: NotifyOptions = {}): Promise<void> {
+    // inside a held action:  the toast shows now, with what the action changed so far
+    showNow()
     const ui = pageUI()
     if (!ui) return core.console.info(String(message))
     try {
@@ -149,6 +156,7 @@ export const uiMethods = defineCoreModule({
    */
   async alert(message: unknown, options?: string | DialogOptions): Promise<void> {
     core.RUNTIME?.actions.throwIfCanceled()
+    showNow()
     const ui = pageUI()
     if (!ui) return (core.console.info(String(message)), keepResult(OK))
     await (await ui.load()).modals.alert(dialogFor(message, options))
@@ -161,6 +169,7 @@ export const uiMethods = defineCoreModule({
    */
   async warn(message: unknown, options?: string | DialogOptions): Promise<void> {
     core.RUNTIME?.actions.throwIfCanceled()
+    showNow()
     const ui = pageUI()
     if (!ui) return (core.console.warn(String(message)), keepResult(OK))
     await (await ui.load()).modals.alert(dialogFor(message, options))
@@ -174,6 +183,7 @@ export const uiMethods = defineCoreModule({
    */
   async confirm(message: unknown, options?: string | DialogOptions, cancelText?: string): Promise<boolean> {
     core.RUNTIME?.actions.throwIfCanceled()
+    showNow()
     const ui = pageUI()
     if (!ui) {
       core.console.info(core.message("confirm-default", { question: String(message) }))
@@ -194,6 +204,7 @@ export const uiMethods = defineCoreModule({
    */
   async prompt(message: unknown, value?: string): Promise<string> {
     core.RUNTIME?.actions.throwIfCanceled()
+    showNow()
     const ui = pageUI()
     if (!ui) return (core.console.info(`${String(message)} (${value ?? ""})`), keepResult(OK), value ?? "")
     const typed = await (await ui.load()).modals.prompt({ ...dialogFor(message), value })
@@ -250,6 +261,7 @@ export const uiMethods = defineCoreModule({
     options: ChoosePositionsOptions = {}
   ): Promise<number[] | undefined> {
     core.RUNTIME?.actions.throwIfCanceled()
+    showNow()
     const ui = pageUI()
     if (!ui) {
       core.console.info(`${String(message)} (${rows[0]?.title ?? ""})`)
@@ -273,11 +285,14 @@ export const uiMethods = defineCoreModule({
    *   - nothing for `hide "you won"`, which leaves `the result` as it was
    *   - `show "you won"` awaits it:  the lines after it run once it closes;  `... without waiting` doesn't.
    * - Anything else, or under node with no page:  ends at once, with nothing.
+   * - Inside a held action (`Steps.held()`):  the screen shows what the action changed so far, then this (`showNow()`).
    * - `thing`:  what it's shown with, `show "edit card" with the card` (epic `language` P64), which the modal draws
    *   and edits ITSELF, not a copy (`core.drawShown()`):  so its Cancel doesn't undo what was changed in it.
    * - throws `TypeError` when nothing drawn has that name
    */
   showDrawn(name: string, thing?: unknown): Promise<unknown> {
+    // inside a held action:  the screen shows what it changed so far, and what this shows
+    showNow()
     if (thing !== undefined) showIn(name, thing)
     const element = setDrawnVisible("showDrawn", name, true)
     if (!element || !isDialog(element)) return Promise.resolve(undefined)

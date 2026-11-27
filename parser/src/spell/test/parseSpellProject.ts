@@ -109,11 +109,14 @@ export function compiledSpellProject(
     natives?: SP.NativeSource[]
     /** Its writer:  javascript's by default;  `PY.PyWriter.instance` for Python. */
     writer?: P.ProgramWriter
+    /** Its address, `@test/store-a`:  see `parseSpellProject()`.  Default:  none. */
+    projectPath?: string
   } = {}
 ) {
   const { scope, files: parsed } = parseSpellProject(files, {
     parentScope: options.parentScope,
-    natives: options.natives
+    natives: options.natives,
+    ...(options.projectPath !== undefined && { projectPath: options.projectPath })
   })
   const parts = parsed.map(({ match, compiled }) => (match?.AST instanceof P.ASTStatementGroup ? match.AST : compiled))
   const sourceMarks = options.sourceMap

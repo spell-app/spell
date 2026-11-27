@@ -148,6 +148,25 @@ describe("editorsInTheWay():  one editor per checkout, main's alone on 3000 (epi
     expect(editorsInTheWay({ editors, appDir: app, keep: new Set() })).toEqual([])
   })
 
+  test("never one whose page server is alive, though no record here names it (epic-engine I502)", () => {
+    // another checkout's page server, 70, runs this app folder's editor:  a worktree whose node_modules link here
+    const editors = [
+      { pid: 71, parent: 70, folder: app, port: 3000 },
+      { pid: 72, parent: 71, folder: app, port: 3000 },
+      { pid: 81, parent: 1, folder: app, port: 3001 },
+      { pid: 82, parent: 81, folder: app, port: 3001 }
+    ]
+    expect(editorsInTheWay({ editors, appDir: app, keep: new Set(), pageServers: new Set([70]) })).toEqual([81, 82])
+    expect(editorsInTheWay({ editors, appDir: app, keep: new Set() })).toEqual([71, 72, 81, 82])
+  })
+
+  test("main's port is still main's:  a worktree's vite there goes, its page server alive or not", () => {
+    const editors = [{ pid: 40, parent: 39, folder: worktreeApp, port: 3000 }]
+    expect(
+      editorsInTheWay({ editors, appDir: app, keep: new Set(), pageServers: new Set([39]), mainPort: 3000 })
+    ).toEqual([40])
+  })
+
   test("one whose folder can't be told is left alone", () => {
     expect(
       editorsInTheWay({ editors: [{ pid: 60, port: 3000 }], appDir: app, keep: new Set(), mainPort: 3000 })

@@ -338,6 +338,42 @@ describe("PendingChanges, closing the tab", () => {
     expect(places.waitingPlaceNames()).toEqual([])
   })
 
+  test("what was left under a place's name alone moves to its id once, and is still sent (epic `language` J310)", async () => {
+    const storage = new MemoryStorage()
+    const props = { keepPendingAs: "@owen/cookbook", storage: () => storage }
+    // the last visit:  the place was `cookbook`, and a change didn't go
+    const first = cookbook({}, { ...props, retry: 10_000 })
+    first.place.nextWrites = ["fails"]
+    first.pending.setField(titleWrite("Broth", "Soup"))
+    await vi.waitFor(() => expect(first.pending.queue.state.kind).toBe("failed"))
+    const { changeId } = first.pending.changes[0]!
+    first.pending.queue.stop()
+    // a draft kept under its name;  and another place's, whose name starts the same, left alone
+    storage.setItem("spell-place-drafts:@owen/cookbook/cookbook/Recipe#r-1", JSON.stringify({ title: "Stew" }))
+    storage.setItem("spell-place-drafts:@owen/cookbook/cookbook_two/Recipe#r-1", JSON.stringify({ title: "Pie" }))
+
+    // this visit:  the place is `@owen/cookbook#cookbook`
+    const id = "@owen/cookbook#cookbook"
+    const place = new TroubledPlace({ collections: { recipes: [{ id: "r-1", title: "Soup" }] } })
+    const places = new Places({ wait: 0, retry: 1, ...props })
+    places.moveKept("cookbook", id)
+    expect(places.waitingPlaceNames()).toEqual([id])
+    places.add(id, place)
+    const pending = places.pendingFor(id)
+    expect(pending.changes[0]!.changeId).toBe(changeId)
+    await allSent(pending)
+    expect((await kept(place))!.title).toBe("Broth")
+    const keys = Array.from({ length: storage.length }, (_, at) => storage.key(at)!)
+    expect(keys).toContain(`spell-place-drafts:@owen/cookbook/${id}/Recipe#r-1`)
+    expect(keys).toContain("spell-place-drafts:@owen/cookbook/cookbook_two/Recipe#r-1")
+    expect(keys.some((key) => /@owen\/cookbook\/cookbook(?:$|\/|#)/.test(key))).toBe(false)
+    // once:  nothing's left to move
+    places.moveKept("cookbook", id)
+    expect(storage.getItem(`spell-place-drafts:@owen/cookbook/${id}/Recipe#r-1`)).toBe(
+      JSON.stringify({ title: "Stew" })
+    )
+  })
+
   test("an unfinished action is never kept:  closing the tab really drops it", () => {
     const storage = new MemoryStorage()
     const props = { keepPendingAs: "@owen/cookbook", storage: () => storage }

@@ -63,10 +63,33 @@ Only what's local is below;  a section named like a WWOD rule extends it.
   - Negative positions count from the end either way:  `-1` is the last item.
 - The console sends a DUMP (a thing, a spell list ...) through `core.console.printDump()`:
   the page's console by default, stderr under `spell run`.
+- An action that waits runs as STEPS (epic `solid-2-final` P27):  compiled spell writes it as a generator, each wait a
+  `yield`, `dealTheCards() { return core.steps(this, function* dealTheCards() { ... yield core.pauseFor(20, "msec") ... }) }`.
+  - `Steps` is the kit's (`spell/util/reactive/Steps`):  it starts at once, as `async` would, and is a promise to
+    whatever waits for it;  `yield` of other steps runs them as part of these.
+  - A person's action is HELD where the queue runs it (`ActionQueue`), and the opening's steps where `core.holdWhile()`
+    runs them:  from its first wait on it runs inside the page's Solid `action()`, so what it changes reaches the
+    screen together when it ends, never a half-loaded board.
+    - What it changes before its first wait shows at once:  clear the box, close the menu (TLDR 5).
+    - A `pause` lets the screen catch up (`core.pauseFor()` calls `showNow()`, epic `solid-2-final` J100):
+      Solitaire's deal shows card by card.  A wait for data (a place, a fetch, a promise) stays held.
+    - The program reads its own changes at once all the way:  the record is the truth (epic `solid-2-final` P25).
+    - A Solid reader that runs again mid-action for another reason (a theme change) reads what the action changed as
+      it was (`heldBefore()`, in the trackers), so it shows no half-dealt board either.
+    - Undo, places and `when it changes` hear every write as it happens, as before (`noteSetting()`).
+  - Canceling is exact:  `core.cancelActions()` ends its steps at the wait they're in, their `finally` blocks running,
+    and throws nothing into them later.
+  - What isn't an action keeps `async`:  a waiting getter's value (`core.waitedValue()`), a drawing's read, a test;
+    a library's code (`ts/lib`) too.  Python's actions stay `async` (`steps` and `waitFor` aren't ported).
+  - Compiled TypeScript waits with `yield* core.waitFor(x)`, its answer typed.
+  - A program compiled before P27 still runs:  its actions hand back promises, which run as before, only not held.
 - The step debugger's runtime half is [stepping.ts](stepping.ts) (epic `editor` P33):  `core._stepper`, ONE `Stepper`
   per runtime copy, what a debugging build's lines ask (`P.DebugSteps`) and the editor drives.
   - It holds a line by making its action wait:  breakpoints by file and line, Continue, Step Over / Into / Out,
     and each frame's thing, inputs, values so far and callers.
+  - A debugging build's actions are steps too, its lines' holds `yield frame$.held()`:  the same shape as the running
+    build, but for its step lines.  While a frame is open (`isStepping`) a person's action isn't held, so each line's
+    change shows as it's stepped;  Stop is the queue's exact cancel.
   - The `_` keeps it out of the core contract:  only the editor's runtime steps, so Python's core has none.
   - `resetRuntime()` forgets what it held of the last run.
 - Depends only on `spell/util`.
@@ -554,6 +577,8 @@ Only what's local is below;  a section named like a WWOD rule extends it.
 
   - It's ONE step, however long it waits:
     what it calls, and work begun while it waits, join it.
+  - An action that waits is steps (above):  the history's `transaction()`, its hooks and its failure steps run as part of
+    it (`Steps.then()` gives back steps), so they're held with it too.
   - `{ cantBeUndone: "keeps history" | "clears history" }`:  left out of the history.
     - A saved thing it adds or removes too;  but a step of its own inside it is still one (`separateStep()`):
       a draft's save, `Edit` (epic `language` I88).
@@ -568,6 +593,10 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - for the history, a `while` handler's put-back, a program running elsewhere (`core.remote`), and a place
   - every list change:  `noteItems()`, from `List.writeItems()`
     - for the history, and a place
+  - every change IN PLACE to nested JSON a thing holds (`rows[3].done = true`):  `noteNestedSetting()`, which
+    `spell/util`'s proxies call (`onNestedWrite()`, epic `solid-2-final` P28)
+    - for the history (each key's value before, put back through the proxy), a canceling action, a program running
+      elsewhere and a place (the prop, whole), and `when it changes`
 - `App` shows the history to people:
   - `undo()`, `redo()`
   - `canUndo`, `canRedo`:  live

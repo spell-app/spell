@@ -8,13 +8,13 @@
  * - TODO: collections for `words`, `lines`, etc?
  */
 import { textOrder } from "spell/util/string"
-import { schemaOf } from "spell/util/reactive"
+import { Steps, schemaOf } from "spell/util/reactive"
 import { core } from "./core"
 // Import directly, never through the barrel:
 // `spell/parser/core/model` loads this file, and must not load drawing (Solid)
 import { assert } from "./assert"
 import { List } from "./classes/List"
-import { defineCoreModule } from "./core.types"
+import { defineCoreModule, waitsAsSteps } from "./core.types"
 import { isSomething, type CollectionOf } from "./collection-core"
 
 /** A valid `{ start, end }` range of indexes, as `Array.slice()` takes them:  from `start` up to, not including, `end`. */
@@ -445,25 +445,29 @@ export const collectionOtherMethods = defineCoreModule({
   },
 
   /**
-   * Execute `method` for each item of map, `await`ing method's completion.
+   * Execute `method` for each item of map, waiting for each to end before the next.
    * - The entire thing will finish when all waiting is done.
    * - Results are ignored.
    * - `method` gets `(value, position, collection)`, as `forEach()`.
+   * - Steps (`core.steps()`), so an action's loop that waits runs as part of the action,
+   *   its changes held with the action's (epic `solid-2-final` P27).
    */
-  async forEachSequential<T = unknown>(
+  forEachSequential<T = unknown>(
     collection?: CollectionOf<T>,
     method?: CollectionIterationCallback<NoInfer<T>>
-  ): Promise<void> {
-    if (!assert.isDefined(collection, "core.forEachSequential(collection)")) return
-    if (!method) return
-    const iterator = core.getIteratorFor(collection)
-    let result = iterator.next()
-    while (!result.done) {
-      const [value, position, coll] = result.value
-      core.RUNTIME?.actions.throwIfCanceled()
-      await method(value, position, coll)
-      result = iterator.next()
-    }
+  ): Steps<void> {
+    return Steps.of(undefined, function* inTurn() {
+      if (!assert.isDefined(collection, "core.forEachSequential(collection)")) return
+      if (!method) return
+      const iterator = core.getIteratorFor(collection)
+      let result = iterator.next()
+      while (!result.done) {
+        const [value, position, coll] = result.value
+        core.RUNTIME?.actions.throwIfCanceled()
+        yield method(value, position, coll)
+        result = iterator.next()
+      }
+    })
   },
 
   /**
@@ -942,6 +946,7 @@ export const collectionOtherMethods = defineCoreModule({
     return values.reduce((largest, next) => (next > largest ? next : largest), values[0])
   }
 })
+waitsAsSteps(collectionOtherMethods.forEachSequential)
 Object.assign(core, collectionOtherMethods)
 
 /**

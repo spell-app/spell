@@ -330,9 +330,17 @@ Its first line is how you call it, with each blank's type in brackets:
 | Spell | JavaScript |
 | --- | --- |
 | `to start the game` | `export function startTheGame() {}` |
-| `to move (a card) to (a pile)` | `async moveToPile(pile) { ... }`, a method of the card |
-| `for card in the deck`, then `move it to the stock` | `for (const card of deck) { await card.moveToPile(stock) }`, when moving waits |
-| `move the card to the stock` | `await card.moveToPile(stock)`, inside an action, when moving waits |
+| `to move (a card) to (a pile)` | `moveToPile(pile) { ... }`, a method of the card |
+| `for card in the deck`, then `move it to the stock` | `for (const card of deck) { yield card.moveToPile(stock) }`, when moving waits |
+| `move the card to the stock` | `yield card.moveToPile(stock)`, inside an action, when moving waits |
+
+- An action that waits runs as steps, a generator, each wait a `yield`:
+  `moveToPile(pile) { return core.steps(this, function* moveToPile() { ... }) }`.
+  - What it changes before its first wait shows at once;
+    the rest reaches the screen together when it ends, so a board never shows half loaded.
+  - Except at a `pause`:  the screen catches up there, so a deal that pauses between cards shows each card as it's
+    dealt.
+  - Outside an action (the program's top level, a waiting value, a test) a wait is `await`.
 
 - An action's last line is its value, when that line is a value, as in Ruby and Rust:
   it gives it back with no `return`, in JavaScript, TypeScript and Python alike.
@@ -508,6 +516,47 @@ Its first line is how you call it, with each blank's type in brackets:
     - A menu filled from a list, `each running`, has an item per thing in it, titled with its title (else its name),
       which runs the action with that thing.
 
+### Calling your own TypeScript or Python:  `call native`
+
+When Spell has no words for something, write it as a plain function in a code file beside your Spell,
+and call it from an action with `call native`:
+
+```spell
+use copyText, shout from clipboard.ts
+
+to copy (text as text) to the clipboard
+	call native copyText with text
+
+to shout (text as text)
+	call native shout with text
+```
+
+```ts
+// clipboard.ts, beside it
+export async function copyText(text: string): Promise<void> { ... }
+export function shout(text: string): string { return text.toUpperCase() }
+```
+
+- Add the code file to the `imports` list in `__project.json5`, the project's file, beside its Spell files:
+  `{ path: "/clipboard.ts", active: true }`.
+- Write one code file per language, the same name before the dot:
+  `clipboard.ts` or `clipboard.js` for JavaScript and TypeScript, `clipboard.py` for Python.
+  In the Python file, write the names in Python's style:  `copy_text`.
+- A `use` line at the top of the Spell file names the file each function comes from.
+  `use all from clipboard.ts` takes every function in it.
+- With no `use` line, Spell searches the listed code files from first to last, and takes the first match.
+- A function that gives back a promise, or a Python `async def`, is waited for.
+- Spell stops before running, with an error that says how to fix it, when it finds:
+  - a name no listed code file exports
+  - a target with no file for it (a Python build with no `clipboard.py`)
+  - `call native` outside an action's steps
+  - a code file marked `only: "browser"` (one only a browser can run), when the program is built for Python
+- **Its edge:**  the function is yours, so Spell can't check what it does;  it's checked only for its name.
+- The working example:  the Clipboard test project,
+  [Clipboard.spell](tests/spell/natives/clipboard/Clipboard.spell) and its [clipboard.ts](tests/spell/natives/clipboard/clipboard.ts)
+  and [clipboard.py](tests/spell/natives/clipboard/clipboard.py), run in both by [its tests](tests/spell/natives/NativeCode.test.ts).
+- How it's read:  [`NativeCode`](src/spell/NativeCode.ts).
+
 ### Lists count from 1, and `where`
 
 | Spell | JavaScript |
@@ -629,6 +678,7 @@ export class Tableau extends Pile {
 - `draw each card in the deck` draws each in turn:  `core.drawItems(deck)`.
 - A view drawing one element sits in the layout around it as if that element were written there:
   `<space width="50%" />` in a view, in a row, is half the row.
+  - An `<if>` / `<otherwise>` adds no box of its own, so the same holds through one.
   - A view that keeps a box of its own (it draws several elements, or can be dragged or selected) shares a row it's in:
     it grows to the room the rest of the row leaves, so `width="50%"` inside it is half of that room.
 - A thing has ONE drawing, its `to draw it`:  a card face down checks its own direction there,
@@ -987,6 +1037,7 @@ galaxy guide is a site at "owen@spell/galaxy"
     one of Spell UI's colours, or any CSS colour.
   - Or a picture, a file of the project:  `its icon is "static/icon.png"`.
   - On a site's line too:  `galaxy guide is a site with icon "rocket"`.
+  - Spanish:  `su icono es "rocket"`, `su color del icono es "green"`.
   - The run page and the editor's Run show it, and their own icon again when it stops;
     `<spell-viewer>` and VS Code leave their tab alone.
 - A site can be its titles and addresses alone, `Galaxy.site.spell`, each page a file of its own:

@@ -73,6 +73,7 @@
       "superType": "Place",
       "place": {
         "name": "status_board",
+        "project": "@spell/examples/Statusphere",
         "kind": "personal atmosphere account",
         "details": {
           "collections": {

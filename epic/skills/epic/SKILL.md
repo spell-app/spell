@@ -570,6 +570,8 @@ Owen, 2026-11-15:  "the main session should just respond to me rather than doing
       - the agent's `epic update <epic>#I<n> fixed "..."` turns it light orange, for their review
         (`--requested`:  never leave it off their words, or the fix goes grey with nothing for them to press,
         epic `epic-engine` T143)
+      - a todo:  `epic update <epic>#T<n> done "..."` (`fixed` means the same on a todo):  it closes, light orange
+        until they've seen it, its Underway cards and spinner ended (epic `epic-engine` I446)
   - passes their redirects on to the agent doing that work (`SendMessage`)
   - relays what an agent found, its first line bold, by itself:  `**Agent <full name> came back with:**`
   - hears every Send at once, idle or at work:  the epic hub listens for it, with nothing to arm (7, "This session
@@ -650,7 +652,8 @@ Owen, 2026-11-15:  "the main session should just respond to me rather than doing
     3. its folders' unit tests, tier 2 above (`cd <folder> && epic turns run test -- yarn test:unit`), once, on the
        merged branch:  not before `merge-main` as well
     4. `epic merge <epic>`
-    5. mark its item fixed or done (`epic update <epic>#<id> fixed "..."`)
+    5. mark its item:  an issue or call `epic update <epic>#I<n> fixed "..."`, a todo `epic update <epic>#T<n> done "..."`
+       (`fixed` on a todo means done:  closed, light orange from their words;  epic `epic-engine` I446)
     6. `epic agents last <name>`:  the last agent standing runs the full suite, tier 3 above
     - NOT held for its phase's end, and NOT batched with other agents' work
     - "cleanly":  `merge-main` with no conflict, its checks passing (a test that has failed in full runs before called
@@ -1341,9 +1344,11 @@ Every card you finish says what REALLY happened, one of three
   - got to:  their Do this, Revisit or other mark, a comment or note, its id chip clicked.  Then orange, still open;
     they close it, as with a judgement call
   - an issue from their words (`--requested`):  light orange, still open;  they close it
+  - a TODO isn't fixed, it's built:  `fixed` on one means `done`, below (epic `epic-engine` I446)
   - `epic guide review`, "Do this".
 - `status ... done ["<summary>"]` ONLY when the item's work is FINISHED:  an issue fixed, a todo built.
-  - An open issue or todo CLOSES with it (status done, green, its phase stamped, logged), as `epic close` does.
+  - An open issue or todo CLOSES with it (status done, green, its phase stamped, logged), as `epic close` does;
+    one from their words (`--requested`) light orange until they've seen it.
     - Except an issue you found:  it's `fixed`, below (grey, or orange if they got to it first;  epic `epic-engine` T143).
   - A question, judgement call or manual test keeps its status:  a question is decided (`decide`, `choose`), the
     other two are the person's to close (except a test you checked yourself, Q58:  "Start testing" below).
