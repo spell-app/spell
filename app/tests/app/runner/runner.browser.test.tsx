@@ -1301,6 +1301,61 @@ describe("<VSCodeRunner>", () => {
   })
 })
 
+describe("<VSCodeRunner>, a site's theme (editor I378)", () => {
+  /** A site of one page wearing theme `name`, as spell compiles `shop is a site with theme "<name>"`. */
+  const themedSite = (name: string) => `
+import { core, Page, Site, h } from "@spell/core"
+export class HomePage extends Page {
+  draw() { return h("p", { class: "welcome" }, "Welcome") }
+}
+export class Shop extends Site {
+  get theme() { return "${name}" }
+  static pages = [{ name: "home page", page: "HomePage", address: "/", title: "Home" }]
+}
+export const shop = new Shop()
+if (!core.isCarryingOver) shop.start()
+`
+
+  /** The project's own theme file, `shop.theme.json5`:  Matrix, with a token of its own. */
+  const SHOP_THEME = `{ "extends": "matrix", "own": { "shop-rail": "#0a6f8f" } }`
+
+  /** The inline style of the site's frame in `host`, once it wears a theme. */
+  const frameStyle = (host: HTMLElement) =>
+    waitFor(() => host.querySelector<HTMLElement>(".spell-site-frame")?.getAttribute("style"), 10_000)
+
+  test("one of Spell UI's, `with theme \"mockup\"`:  the site's frame wears Mockup's tokens", async () => {
+    const { host, posted } = await mountVSCode()
+    await waitFor(() => posted.some(({ type }) => type === "ready"))
+    tellRunner({ type: "run", compiled: themedSite("mockup") })
+    // the project has no `mockup.theme.json5`:  Spell UI's Mockup
+    const asked = await waitFor(() => posted.find((message) => message.type === "loadThemeFile"))
+    expect(asked).toEqual({ type: "loadThemeFile", fileName: "mockup.theme.json5" })
+    tellRunner({ type: "themeFile", fileName: "mockup.theme.json5" })
+    const style = await frameStyle(host)
+    expect(style).toContain("--ui-")
+    expect(host.querySelector(".spell-site-frame")!.getAttribute("data-theme")).toBe("mockup")
+    expect(host.querySelector(".VSCodeRunnerToolbar .error")).toBeNull()
+  })
+
+  test("the project's own, `shop.theme.json5` beside its Spell:  read through the extension", async () => {
+    const { host, posted } = await mountVSCode()
+    await waitFor(() => posted.some(({ type }) => type === "ready"))
+    tellRunner({ type: "run", compiled: themedSite("shop") })
+    await waitFor(() => posted.some((message) => message.type === "loadThemeFile"))
+    tellRunner({ type: "themeFile", fileName: "shop.theme.json5", text: SHOP_THEME })
+    // what it extends, Matrix, is looked for in the project first:  it has none, so Spell UI's
+    const extended = await waitFor(() =>
+      posted.find((message) => message.type === "loadThemeFile" && message.fileName !== "shop.theme.json5")
+    )
+    expect(extended).toEqual({ type: "loadThemeFile", fileName: "matrix.theme.json5" })
+    tellRunner({ type: "themeFile", fileName: "matrix.theme.json5" })
+    const style = await frameStyle(host)
+    // its own token, and Matrix's, which it extends
+    expect(style).toContain("--shop-rail: #0a6f8f")
+    expect(style).toContain("--matrix-page")
+  })
+})
+
 describe("<VSCodeRunner>'s Run Tests", () => {
   /** A project with no app:  two tests, the first run by the program itself as it loads, as spell compiles it. */
   const TESTS_ONLY = `
