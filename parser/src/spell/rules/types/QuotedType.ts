@@ -27,7 +27,8 @@ export class QuotedType extends SpellType {
       rule: this,
       matched: [token],
       raw,
-      value: this.mapValue(raw.replace(/\s+/g, "-")),
+      // a built-in a project may name its own type after, `"property"`:  the project's own, `Property` (I19)
+      value: P.ownTypeName(raw.replace(/\s+/g, "-"), this.mapValue(raw.replace(/\s+/g, "-"))),
       tokens: [token],
       scope
     })

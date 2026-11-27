@@ -622,6 +622,9 @@ The overview, for people:  [README-parser](../../README-parser.md) and [README-s
   - [builtinTypes.test.ts](../../tests/spell/builtinTypes.test.ts) reads each one off a sample value, so it must be real.
   - Then `yarn lsp:scopes --builtins`, in spell-app.
 - Adding a TYPE:  its name in `P.BUILT_IN_TYPES` first, then its entry.
+  - And in `P.PROJECT_NAMEABLE_TYPES`, so a project's own type of that name stays its own (epic `data-explorer` I19):
+    `a "property" is a thing` declares `Property`, and the project's `property` names it (`SpellType.ownTypeIn()`),
+    while the built-in, keyed by its lowercase name (`P.classCase()`), is what spell's own words reach.
 
 ## Dimensions:  `its "height" is a length in cm`
 
