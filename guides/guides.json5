@@ -51,6 +51,13 @@
       "topic": "Data and Sites"
     },
     {
+      "path": "guides/overview/overview.html",
+      "title": "What Spell Can Do",
+      "description": "Everything Spell can do today, in twelve groups: a one-line TLDR for each group and each entry, a tag saying how far along it is, a link to the page that goes deeper, and the holes, named plainly.",
+      "audience": "programmers",
+      "topic": "Getting started"
+    },
+    {
       "path": "guides/people-and-orgs.html",
       "title": "Spaces and the Cloud",
       "description": "Where Spell's projects, people and data live: one address for everything, things saved by id, the people library written in Spell, spaces on disk, and the server half of the cloud -- members and roles, projections, takedowns, backups and Lexicons.",
@@ -81,7 +88,7 @@
     {
       "path": "guides/solid/solid-2.html",
       "title": "Solid 2 in Spell",
-      "description": "What Spell needs to know about Solid 2 that the Solid docs don't say: the rendering model, Spell cells (a write read back on the next line) and the one bridge into Solid, the gotchas, ideas for Spell UI, and a quick reference to Solid 2's API.",
+      "description": "What Spell needs to know about Solid 2 that the Solid docs don't say: the rendering model, trackers (a write read back on the next line) and how Solid follows them, the gotchas, ideas for Spell UI, and a quick reference to Solid 2's API.",
       "audience": "programmers",
       "topic": "Elements and UI"
     },
@@ -150,6 +157,11 @@
     }
   ],
   "startHere": [
+    {
+      "order": 0,
+      "path": "guides/overview/overview.html",
+      "title": "What Spell Can Do"
+    },
     {
       "order": 1,
       "path": "guides/spell-language/spell-language.html",

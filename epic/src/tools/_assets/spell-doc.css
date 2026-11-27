@@ -1137,6 +1137,23 @@ pre > .spell-code-copy {
   --ui-card-description-color: var(--spell-ink);
 }
 
+/* A drawn picture:  as wide as the column at most, its caption under it (what a picture to come becomes) */
+.spell-doc-main figure.spell-picture {
+  margin-block: 16px;
+}
+.spell-doc-main figure.spell-picture img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+.spell-doc-main figure.spell-picture figcaption {
+  margin-top: 8px;
+  color: var(--spell-muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
 /* ## Messages, tables, cards:  page spacing;  tables scroll inside their box at phone width */
 .spell-doc-main :is(ui-message, ui-cards, ui-accordion, ui-statistics, ui-steps, ui-tabs, ui-grid, ui-feed, ui-items) {
   margin: 16px 0;
