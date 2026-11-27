@@ -907,7 +907,7 @@ class PageComments {
         ? el(
             "span",
             { class: "spell-toolbar-waiting", hidden: true },
-            el("ui-button", { appearance: "circular basic", size: "mini", icon: "bullhorn" }),
+            el("ui-button", { appearance: "basic", size: "mini", icon: "bullhorn" }),
             count
           )
         : el(
@@ -2185,12 +2185,12 @@ const UNDO_MS = 6000
 
 /**
  * A control the comments draw (epic `epic-engine` I26;  Owen, 2026-10-19:  "Why are we not using <ui-xxxx> ...
- * components for these pages?"):  a `<ui-button appearance="circular basic" size="mini">` with `icon`, never a raw `<button>`, so
- * the component centres its icon;  `tip` its tooltip (Spell UI's) and name.
+ * components for these pages?"):  a bare `<ui-button appearance="basic" size="mini">` with `icon`, never a raw
+ * `<button>`, so the component centres its icon;  no ring or fill round it (epic `editor` J372);  `tip` its tooltip (Spell UI's) and name.
  * - `size`:  another size (Send's pill:  `tiny`, as the New epic pill)
  */
 export function iconButton(icon, tip, { size = "mini" } = {}) {
-  const button = el("ui-button", { appearance: "circular basic", size, icon, "data-tooltip": tip, "aria-label": tip })
+  const button = el("ui-button", { appearance: "basic", size, icon, "data-tooltip": tip, "aria-label": tip })
   return button
 }
 

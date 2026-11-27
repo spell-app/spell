@@ -24,10 +24,6 @@
     --_epic-thread-ivory: var(--spell-rail-bg, var(--ui-brown-background, light-dark(#f7efe2, #2c2152)));
     --_epic-thread-ivory-ink: var(--spell-rail-ink, var(--ui-brown-text, light-dark(#534323, #eaddc4)));
     --_epic-thread-rule: var(--spell-rail-rule, color-mix(in srgb, var(--_epic-thread-ivory-ink) 22%, transparent));
-    --_epic-thread-hover: var(
-      --spell-rail-hover,
-      color-mix(in srgb, var(--_epic-thread-ivory-ink) 9%, var(--_epic-thread-ivory))
-    );
     --_epic-thread-ink: var(--spell-ink, var(--ui-text-color, CanvasText));
     --_epic-thread-muted: var(--spell-muted, var(--ui-text-muted, GrayText));
     --_epic-thread-mono: var(--spell-mono, var(--ui-font-family-mono, ui-monospace, monospace));
@@ -130,12 +126,10 @@
     white-space: nowrap;
   }
   /*
-   * the pen and the trash:  `<ui-button appearance="circular basic" size="mini">`s with no ring, a tint under the pointer (Owen,
-   * 2026-10-10:  "no round border like everything else"), through the component's own tokens
+   * the pen and the trash:  `<ui-button appearance="basic" size="mini">`s, bare icons, Spell UI's own look:  no ring or
+   * fill (Owen, 2026-10-10:  "no round border like everything else";  epic `editor` J372)
    */
   .tool {
-    --ui-button-basic-border-width: 0px;
-    --ui-button-basic-background-hover: var(--_epic-thread-hover);
     flex: none;
   }
   .tool.edit {
