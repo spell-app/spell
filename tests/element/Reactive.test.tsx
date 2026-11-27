@@ -2,6 +2,7 @@ import { createEffect, createRoot, flush } from "solid-js"
 import { render, type JSX } from "@solidjs/web"
 import { describe, expect, it } from "vite-plus/test"
 
+import { derived, observe, state } from "spell/util/reactive"
 import { E, type ComponentVocabulary, type Dictionary, type DOMElement, type UIComponentClass } from "spell/element"
 import { ElementFixture } from "spell/test-helpers/ElementFixture"
 import { SolidDiagnostics } from "spell/test-helpers/SolidDiagnostics"
@@ -208,11 +209,72 @@ describe("Reactive:  @derived", () => {
     const unmount = render(() => <p>{basket.shout}</p>, host)
     expect(host.textContent).toBe("0 ITEMS, 0% OFF")
     basket.items = ["fig"]
-    flush()
+    E.flushTrackers()
     expect(host.textContent).toBe("1 ITEMS, 0% OFF")
     basket.discount = 50
-    flush()
+    E.flushTrackers()
     expect(host.textContent).toBe("1 ITEMS, 50% OFF")
+    unmount()
+  })
+})
+
+describe("Reactive:  one engine with a program's values (spell/util/reactive)", () => {
+  /** A program's thing:  its state and a derived value, on the trackers Spell's programs run on. */
+  class Order {
+    @state accessor quantity = 1
+
+    /** The basket it's for:  a Spell UI-side class. */
+    constructor(readonly basket: Basket) {}
+
+    /** A program's `@derived` reading a Spell UI `@state`. */
+    @derived
+    get lineCount(): number {
+      return this.basket.items.length * this.quantity
+    }
+  }
+
+  /** A Spell UI-side class whose `@derived` reads a program's prop. */
+  class Till {
+    @E.state accessor taxRate = 10
+
+    constructor(readonly order: Order) {}
+
+    @E.derived
+    get label(): string {
+      return `${this.order.quantity} at ${this.taxRate}%`
+    }
+  }
+
+  it("a Spell UI @derived recomputes on a program's write, and a program's @derived on a Spell UI write", () => {
+    const basket = new Basket()
+    const order = new Order(basket)
+    const till = new Till(order)
+    expect(till.label).toBe("1 at 10%")
+    expect(order.lineCount).toBe(0)
+    order.quantity = 3
+    expect(till.label).toBe("3 at 10%")
+    basket.items = ["fig", "pear"]
+    expect(order.lineCount).toBe(6)
+  })
+
+  it("Solid and plain readers follow both sides:  JSX, and observe()", () => {
+    const basket = new Basket()
+    const order = new Order(basket)
+    const till = new Till(order)
+    const host = document.createElement("div")
+    const unmount = render(() => <p>{`${till.label} / ${order.lineCount}`}</p>, host)
+    const seen: number[] = []
+    const stop = observe(() => void seen.push(order.lineCount))
+    expect(host.textContent).toBe("1 at 10% / 0")
+    order.quantity = 2
+    E.flushTrackers()
+    expect(host.textContent).toBe("2 at 10% / 0")
+    basket.items = ["fig"]
+    E.flushTrackers()
+    expect(host.textContent).toBe("2 at 10% / 2")
+    // quantity 2 left the line count at 0:  the equality cutoff kept observe() from running again
+    expect(seen).toEqual([0, 2])
+    stop()
     unmount()
   })
 })

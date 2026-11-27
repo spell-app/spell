@@ -86,16 +86,17 @@ count() // 1
 - Spell's VALUES are NOT in Solid signals:  spell needs read-after-write, Solid 2 can't give it (measured,
   `solid-2.html` §2).  Each value has a TRACKER, and each tracker holds a Solid signal with no value in it
   (epic `solid-2-final` P25, option B).
-- **Trackers** -- BUILT (P11;  on Solid signals since `solid-2-final` P25), ONE reactive engine for spell and (later)
-  Spell UI:  `spell/util/reactive` (`src/util/reactive/`:  `trackers.ts`, `Tracker`, `Derived`, `Reaction`, `Schema`,
+- **Trackers** -- BUILT (P11;  on Solid signals since `solid-2-final` P25), ONE reactive engine for spell and
+  Spell UI (since `solid-2-final` P26):  `spell/util/reactive` (`src/util/reactive/`:  `trackers.ts`, `Tracker`, `Derived`, `Reaction`, `Schema`,
   `extend.ts`, `decorators.ts`;  moved from `src/util/spell/` by `output-targets` P10, Q20;  "spell cells" until P25).
   `Observable` and `@thing` stay in `spell/util/spell`.  Prototypes kept in `solid/experiments/`
   (`spell-cells.core.ts`, `spell-cells.ts`, `decorators.ts`), pinned by `util`'s `reactive/trackers.test.ts`, `app`'s
   `trackersOnSolid.browser.test.tsx`, and the timing tests (core's `trackerTiming.test.ts`, the app's
   `trackerTiming.browser.test.tsx`):
   - no lodash and no Solid in it (a test pins it), so any package can import it, file by file
-  - Spell UI still keeps its own reactive members (`Reactive.ts`):  moving them onto trackers has four costs to
-    check first (`output-targets` C12).  Until then a derived value sees only its own side's members (C11)
+  - Spell UI's reactive members (`Reactive.ts`) are trackers too (epic `solid-2-final` P26):  a component's
+    `@derived` sees a program's Thing change, and a program's `@derived` a component's member.  `spell/element` hands
+    the trackers its Solid as it loads (`useSolid()`), so a page with only Spell UI on it has them
   - each instance keeps its values in a `Map` record, the ONLY truth (the one copy of each value), read and written
     synchronously:  a read right after a write sees it, in a drawing too
   - each tracker holds a value-less Solid signal, made on its first read inside a Solid computation
@@ -457,10 +458,14 @@ const Active = dynamic(() => (editing() ? Editor : Viewer))
   `import type {} from "spell/ui/jsx"` once in the program.
   - A tag of your own:  augment `"@solidjs/web/types/jsx.js"`, NOT `"@solidjs/web"` (which only re-exports `JSX`).
 - Spell UI controllers keep their state in REACTIVE MEMBERS, not bare signals
-  (the element framework's `Reactive.ts`, `spell/element`;  P14):  a record per instance plus a notifier signal per
-  member ("N" in `solid-2.html` §2), and `@derived` as a self-tracking cache over the record
-  (trackers' idea, "X";  trackers themselves are on value-less signals too since `solid-2-final` P25:  P26 makes them one engine).  So `this.x = v;  this.x` is fresh with no `flush()`;
-  Solid listeners re-run on the notifier, staged as usual.
+  (the element framework's `Reactive.ts`, `spell/element`;  P14):  a record per instance, a TRACKER per member, and
+  `@derived` as the trackers' `Derived` (one engine with spell's since epic `solid-2-final` P26).
+  So `this.x = v;  this.x` is fresh with no `flush()`;  Solid listeners re-run on each tracker's signal, staged as usual.
+  - a member's write tells Solid at once, inside a render too;  the trackers' guard skips a computation's second
+    write to one member before things settle
+  - a Solid listener of a `@derived` hears of a change a microtask later (its check):  tests and imperative code
+    flush with `flushTrackers()` (`E.flushTrackers()`), never Solid's bare `flush()`
+  - `E.Cell`, a Solid signal in a box, is gone (P26):  an `@E.state` member instead
   Rules:  `ui/AGENTS.md` "Solid authoring".
 - Spell UI specifics (its events:  SEE `ui/AGENTS.md` "UI rules"):
   - never write a bare string attribute in JSX (`<ui-toast icon>` requests `true.js`):  write `icon=""`

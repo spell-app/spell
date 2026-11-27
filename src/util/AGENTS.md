@@ -171,8 +171,8 @@ Only what's local is below;  a section named like a WWOD rule extends it.
       to one tracker before things settle is skipped)
   - `observe()`, in `Reaction.ts`:  a plain function re-run as what it read changes
 - GENERIC, like the files beside `index.ts`:  no lodash, no Solid, nothing spell-specific.
-  - So Spell UI may import it file by file, once it moves onto trackers
-    (caveat C12 of `output-targets`;  epic `spell-element`, which that waited on, is in `main`).
+  - So `spell/element` imports it file by file (`trackers`, `Tracker`, `Derived`):  Spell UI's reactive members are
+    trackers since epic `solid-2-final` P26, one engine with spell's.
 - Its files import each other as peers.
   - Spell's utilities (`spell/`) import it as `spell/util/reactive`, never through the barrel.
 - It's Solid work:  READ [the Solid 2 rules](../../agents/solid/solid-2.md) IN FULL first.

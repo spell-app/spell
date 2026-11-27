@@ -7,6 +7,7 @@ import { PageStages, PhaseIds, type PlanningStage } from "spell/epic/phases"
 
 // Import directly:  the page's signals, not its family's barrel (which would define `<epic-page>` here)
 import { EpicPage } from "spell/epic/components/epic-page/EpicPage"
+import type { PageSignals } from "spell/epic/components/epic-page/PageSignals"
 import { SHOW_NOTE, stopIfOwn } from "spell/epic/components/epic-review/EpicReview.types"
 // the fold pieces every `<epic-*>` fold shares:  their files, not `epic-item`'s barrel
 import { CONTROLS, Fold, expandAllUnder, foldAllUnder } from "spell/epic/components/epic-item/Fold"
@@ -322,7 +323,7 @@ export abstract class EpicFold<V extends E.ComponentVocabulary> extends E.UIComp
   /** Where a top-level title sticks:  below the site header and the page header, px from the viewport top. */
   get offset(): number {
     const page = this.page
-    return page ? EpicPage.signalsOf(page).top.get() : 0
+    return page ? EpicPage.signalsOf(page).top : 0
   }
 
   /** The bottom of the stuck titles over its children, px from the viewport top. */
@@ -333,13 +334,13 @@ export abstract class EpicFold<V extends E.ComponentVocabulary> extends E.UIComp
   /** The page's layout counter:  bumped when sections come or go, or a phase changes (`EpicPage`). */
   get layout(): number {
     const page = this.page
-    return page ? EpicPage.signalsOf(page).layout.get() : 0
+    return page ? EpicPage.signalsOf(page).layout : 0
   }
 
-  /** What a link last landed on, on its page (`EpicPage`'s `linked`);  `undefined` outside one. */
-  get pageLinked(): E.Cell<Element | null> | undefined {
+  /** Its page's page-wide values (`EpicPage`'s), where a link last landed among them;  `undefined` outside one. */
+  get pageSignals(): PageSignals | undefined {
     const page = this.page
-    return page ? EpicPage.signalsOf(page).linked : undefined
+    return page ? EpicPage.signalsOf(page) : undefined
   }
 
   ////////////////
