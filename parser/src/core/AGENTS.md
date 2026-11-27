@@ -99,6 +99,8 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     so a list of the Met's artworks, read one by one, isn't read all at once (epic `mockup` T42).
   - Find and printing draw the rest first, up to 5,000.  Going back to the same list draws as many, and scrolls where it was.
   - A read of a place that only draws:  `core.savedThings(Recipe, {}, "as drawn")`, its later pages read as they're needed.
+    - A property holding one, drawn:  `core.drawnValue(this, "rows", () => this.rows)`, its getter told how
+      (`core.waitedValue(this, "rows", async (how) => ...)`);  read anywhere else, whole.
 - A view's own element, e.g. `<solitaire-card>`:
   - [elements.ts](elements.ts) names its tag.
   - The page makes the element, through `core.elementDefiner`:

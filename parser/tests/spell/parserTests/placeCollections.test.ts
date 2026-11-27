@@ -41,6 +41,14 @@ const PAGE = (...lines: string[]) => [
   ...lines
 ]
 
+/** `code` with each call's arguments on one line, however long:  `f(\n  a,\n  b\n)` => `f(a, b)`. */
+function oneLine(code: string): string {
+  return code
+    .replace(/\(\s*\n\s*/g, "(")
+    .replace(/,\s*\n\s*/g, ", ")
+    .replace(/\s*\n\s*\)/g, ")")
+}
+
 describe("every collection in a place", () => {
   test("named in another file:  read at run time, each one's words resolved through `collection`", () => {
     const files = compiled({
@@ -72,7 +80,7 @@ describe("every collection in a place", () => {
     })
     expect(page!.errors).toEqual([])
     for (const read of ["name", "kind", "link", "filterable", "searchable", "sortable"]) {
-      expect(page!.compiled).toContain(`prop.${read}`)
+      expect(oneLine(page!.compiled)).toContain(`prop.${read}`)
     }
   })
 
@@ -88,8 +96,12 @@ describe("every collection in a place", () => {
       )
     })
     expect(page!.errors).toEqual([])
-    expect(page!.compiled).toContain(`core.filter(this.collection.properties, (property) => property.searchable`)
-    expect(page!.compiled).toContain(`core.filter(this.collection.properties, (property) => property.kind === "date")`)
+    expect(oneLine(page!.compiled)).toContain(
+      `core.filter(this.collection.properties, (property) => property.searchable`
+    )
+    expect(oneLine(page!.compiled)).toContain(
+      `core.filter(this.collection.properties, (property) => property.kind === "date")`
+    )
   })
 
   test("a loop over a loop's collection's properties, its item called `property`", () => {
@@ -105,8 +117,8 @@ describe("every collection in a place", () => {
       )
     })
     expect(page!.errors).toEqual([])
-    expect(page!.compiled).toContain(`collection.properties`)
-    expect(page!.compiled).toContain(`property.name`)
+    expect(oneLine(page!.compiled)).toContain(`collection.properties`)
+    expect(oneLine(page!.compiled)).toContain(`property.name`)
   })
 
   test("in Spanish:  `cada colección en`, `su nombre`, `sus propiedades`", () => {
@@ -165,8 +177,8 @@ describe("the first few things in a collection picked at run time", () => {
       "/Page.spell": PAGE(`\tits "rows" is the first 50 things in its collection`)
     })
     expect(page!.errors).toEqual([])
-    expect(page!.compiled).toContain(
-      `await core.savedThings(core.collectionType(this.collection), { page: { size: 50 } })`
+    expect(oneLine(page!.compiled)).toContain(
+      `await core.savedThings(core.collectionType(this.collection), { page: { size: 50 } }, how)`
     )
   })
 
@@ -176,8 +188,8 @@ describe("the first few things in a collection picked at run time", () => {
       "/Page.spell": PAGE(`\tits "rows" is the first 50 things in its collection, sorted by the order`)
     })
     expect(page!.errors).toEqual([])
-    expect(page!.compiled).toContain(
-      `await core.savedThingsSortedBy(this.order, core.collectionType(this.collection), { page: { size: 50 } })`
+    expect(oneLine(page!.compiled)).toContain(
+      `await core.savedThingsSortedBy(this.order, core.collectionType(this.collection), { page: { size: 50 } }, how)`
     )
   })
 
@@ -187,7 +199,7 @@ describe("the first few things in a collection picked at run time", () => {
       "/Page.spell": PAGE(`\tits "rows" is the first 50 things in its collection, sorted by its order`)
     })
     expect(page!.errors).toEqual([])
-    expect(page!.compiled).toContain(`sort: [{ field: "order" }]`)
+    expect(oneLine(page!.compiled)).toContain(`sort: [{ field: "order" }]`)
   })
 })
 
@@ -204,8 +216,8 @@ describe("every thing in a collection picked at run time (epic `data-explorer` I
       )
     })
     expect(page!.errors).toEqual([])
-    expect(page!.compiled).toContain(`await core.savedThings(core.collectionType(this.collection))`)
-    expect(page!.compiled).toContain(`core.savedThings(core.collectionType(this.collection), {}, "as drawn")`)
+    expect(oneLine(page!.compiled)).toContain(`await core.savedThings(core.collectionType(this.collection), {}, how)`)
+    expect(oneLine(page!.compiled)).toContain(`core.savedThings(core.collectionType(this.collection), {}, "as drawn")`)
   })
 
   test("sorted by a sort the page holds, matching its searches:  handed to its place as a read of a type is", () => {
@@ -218,7 +230,7 @@ describe("every thing in a collection picked at run time (epic `data-explorer` I
     })
     expect(page!.errors).toEqual([])
     expect(page!.compiled).toMatch(
-      /core\.savedThingsMatching\(\s*this\.searches,\s*this\.order,\s*core\.collectionType\(this\.collection\),\s*\{\}\s*\)/
+      /core\.savedThingsMatching\(\s*this\.searches,\s*this\.order,\s*core\.collectionType\(this\.collection\),\s*\{\},\s*how\s*\)/
     )
   })
 
@@ -231,6 +243,6 @@ describe("every thing in a collection picked at run time (epic `data-explorer` I
       ]
     })
     expect(page!.errors).toEqual([])
-    expect(page!.compiled).toContain(`await core.savedThings(core.collectionType(this.colección))`)
+    expect(oneLine(page!.compiled)).toContain(`await core.savedThings(core.collectionType(this.colección), {}, how)`)
   })
 })

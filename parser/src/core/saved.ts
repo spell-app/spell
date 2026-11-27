@@ -1289,6 +1289,14 @@ function savedInOf(Class: SavedClass): SavedIn {
   return savedIn
 }
 
+/**
+ * `how`, for a read whose list is sorted or matched here, after it's read:  never `"as drawn"`, which reads only its
+ * first page until it's near the view -- what's done here would be done to that page alone (epic `data-explorer` I18).
+ */
+function wholeUnless(how: "looks through" | "as drawn" | undefined): "looks through" | undefined {
+  return how === "as drawn" ? undefined : how
+}
+
 /** What `core.savedThings()` reads until:  the first `first` things that pass `where`. */
 export type ReadUntil<T> = {
   /** How many it wants. */
@@ -1999,7 +2007,8 @@ export const savedMethods = defineCoreModule({
     if (!SORT_WAYS.has(sort)) SORT_WAYS.set(sort, (by) => program.firstWayOf(saved, by))
     const { asked, field, takes } = program.sortOf(saved, sort)
     if (asked && takes) return savedMethods.savedThings(Class, { ...query, sort: [asked] }, how, until)
-    const list = await savedMethods.savedThings(Class, query, how, until)
+    // sorted here:  every page of it, never only the first one drawn
+    const list = await savedMethods.savedThings(Class, query, wholeUnless(how), until)
     return core.sortedByValue(list, sort, field)
   },
 
@@ -2037,7 +2046,15 @@ export const savedMethods = defineCoreModule({
       ...(asked.filter && { filter: { ...query.filter, ...asked.filter } }),
       ...(asked.search && { search: { ...query.search, ...asked.search } })
     }
-    const list = await savedMethods.savedThingsSortedBy(sort, Class, handed, how, until)
+    // matched here:  every page of it, never only the first one drawn
+    const matchedHere = Object.keys(rest.texts).length > 0
+    const list = await savedMethods.savedThingsSortedBy(
+      sort,
+      Class,
+      handed,
+      matchedHere ? wholeUnless(how) : how,
+      until
+    )
     return core.matchingValue(list, rest)
   },
 

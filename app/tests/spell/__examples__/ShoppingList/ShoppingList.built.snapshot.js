@@ -131,15 +131,15 @@ export class AisleList extends View {
   }) }
 
   static { this.declareProp("got", { readsFrom: ["shopping_sheet"] }) }
-  get got() { return core.waitedValue(this, "got", async () => {
-    return await core.savedThings(Item, { filter: { got: true } })
+  get got() { return core.waitedValue(this, "got", async (how) => {
+    return await core.savedThings(Item, { filter: { got: true } }, how)
   }) }
 
   draw() {
     return h("ui-stack", { class: "aisle-list" },
       () => core.drawRead(() => this.aisles, (aisle) => core.drawThing(aisle), { none: () => h("ui-text", { color: "grey" }, "Nothing left to get"), failed: () => h("ui-text", { color: "grey" }, "Can't reach the list just now:  it tries again soon") }),
       h("ui-stack", { class: "got", spacing: "xs" },
-        () => core.drawRead(() => this.got, (item) => core.drawThing(item), { failed: () => {} })
+        () => core.drawRead(() => core.drawnValue(this, "got", () => this.got), (item) => core.drawThing(item), { failed: () => {} })
       )
     )
   }

@@ -61,8 +61,8 @@ export class Statusphere extends App {
   static elementTag = core.defineElement(this, "test-project", "App")
 
   static { this.declareProp("recent", { readsFrom: ["status_board"] }) }
-  get recent() { return core.waitedValue(this, "recent", async () => {
-    return await core.savedThings(Status, { sort: [{ field: "created", descending: true }] })
+  get recent() { return core.waitedValue(this, "recent", async (how) => {
+    return await core.savedThings(Status, { sort: [{ field: "created", descending: true }] }, how)
   }) }
 
   postEmoji(emoji) {
@@ -107,7 +107,7 @@ export class Statusphere extends App {
         )
       ),
       h("ui-header", { size: "small" }, "Recent"),
-      () => core.drawRead(() => this.recent, (status) => core.drawThing(status), { waitingSay: () => "Finding statuses", none: () => h("ui-text", { color: "grey" }, "No statuses yet. Be the first!") })
+      () => core.drawRead(() => core.drawnValue(this, "recent", () => this.recent), (status) => core.drawThing(status), { waitingSay: () => "Finding statuses", none: () => h("ui-text", { color: "grey" }, "No statuses yet. Be the first!") })
     )
   }
 }

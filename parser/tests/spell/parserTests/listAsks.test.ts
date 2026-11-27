@@ -86,7 +86,7 @@ describe("a `where`, sent in parts", () => {
 
   test("`its id is not nothing` is dropped:  every row a place holds has its id", () => {
     const { compiled: code, warnings } = compiled(PLACE(`every job where its id is not nothing`))
-    expect(code).toContain("return await core.savedThings(Job)")
+    expect(code).toContain("return await core.savedThings(Job, {}, how)")
     expect(warnings.join("\n")).not.toContain("doesn't support")
   })
 
@@ -135,7 +135,9 @@ describe("a `where`, sent in parts", () => {
   })
 
   test("`the first X where`:  its `where` knows the thing's fields, a name of several words too", () => {
-    const { errors, compiled: code } = compiled(PLACE(`the first job where its session id is "s1" and its kind is "big"`))
+    const { errors, compiled: code } = compiled(
+      PLACE(`the first job where its session id is "s1" and its kind is "big"`)
+    )
     expect(errors).toEqual([])
     expect(code).toContain(`(job) => job.sessionId === "s1" && job.kind === "big"`)
   })
@@ -187,7 +189,9 @@ describe("`, filtered here` beside a sort, after `there are`, and `the first X w
   })
 
   test("`the first X where`:  its `where` knows the thing's fields, a name of several words too", () => {
-    const { errors, compiled: code } = compiled(PLACE(`the first job where its session id is "s1" and its kind is "big"`))
+    const { errors, compiled: code } = compiled(
+      PLACE(`the first job where its session id is "s1" and its kind is "big"`)
+    )
     expect(errors).toEqual([])
     expect(code).toContain(`(job) => job.sessionId === "s1" && job.kind === "big"`)
   })
@@ -196,7 +200,11 @@ describe("`, filtered here` beside a sort, after `there are`, and `the first X w
 describe("a field of two words its list filters by (epic `data` I65)", () => {
   // `it filters by session-id` names the field `sessionId`;  `its session id is ...` says `session_id`:  the same field
   test("sent, and no warning:  a value, a local, a page's property inside an `and`", () => {
-    const { errors, warnings, compiled: code } = compiled([
+    const {
+      errors,
+      warnings,
+      compiled: code
+    } = compiled([
       ...PLACE(
         `every job where its session id is "s1"`,
         `every job where its status is "open" and its session id is the picked's id`,
@@ -210,11 +218,11 @@ describe("a field of two words its list filters by (epic `data` I65)", () => {
     ])
     expect(errors).toEqual([])
     expect(warnings.join("\n")).not.toContain("doesn't support")
-    expect(code).toContain(`core.savedThings(Job, { filter: { sessionId: "s1" } })`)
+    expect(code).toContain(`core.savedThings(Job, { filter: { sessionId: "s1" } }, how)`)
     expect(code).toContain(
-      `core.savedThings(Job, { filter: { status: "open", sessionId: (await core.answerOf(this, "picked"))?.id } })`
+      `core.savedThings(Job, { filter: { status: "open", sessionId: (await core.answerOf(this, "picked"))?.id } }, how)`
     )
-    expect(code).toContain(`core.savedThings(Job, { filter: { status: "open", sessionId: this.wantedSession } })`)
+    expect(code).toContain(`core.savedThings(Job, { filter: { status: "open", sessionId: this.wantedSession } }, how)`)
     expect(code).toContain(`core.savedThings(Job, { filter: { sessionId: wanted } })`)
   })
 
@@ -223,7 +231,7 @@ describe("a field of two words its list filters by (epic `data` I65)", () => {
       PLACE(`the number of jobs where its session id is "s1"`, `the first 8 jobs where its session id is "s1"`)
     )
     expect(code).toContain(`core.savedCount(Job, { filter: { sessionId: "s1" } })`)
-    expect(code).toContain(`core.savedThings(Job, { filter: { sessionId: "s1" }, page: { size: 8 } })`)
+    expect(code).toContain(`core.savedThings(Job, { filter: { sessionId: "s1" }, page: { size: 8 } }, how)`)
   })
 })
 
@@ -289,7 +297,7 @@ describe("the number of, waited for (epic `data` I64)", () => {
     expect(errors).toEqual([])
     expect(code).toContain(`get sessions() { return core.waitedValue(this, "sessions", async () => {`)
     expect(code.match(/return await core\.savedCount\(JobSession\)/g)).toHaveLength(2)
-    expect(code).toContain("return await core.savedThings(JobSession)")
+    expect(code).toContain("return await core.savedThings(JobSession, {}, how)")
   })
 })
 
@@ -297,12 +305,12 @@ describe("the first few", () => {
   test("`the first 8 jobs` parses, and asks for one page of 8", () => {
     const { errors, compiled: code } = compiled(PLACE(`the first 8 jobs`))
     expect(errors).toEqual([])
-    expect(code).toContain("return await core.savedThings(Job, { page: { size: 8 } })")
+    expect(code).toContain("return await core.savedThings(Job, { page: { size: 8 } }, how)")
   })
 
   test("all of the `where` handed over:  one page of 8, with it", () => {
     const { compiled: code } = compiled(PLACE(`the first 8 jobs where its status is "open" and its id is not nothing`))
-    expect(code).toContain(`core.savedThings(Job, { filter: { status: "open" }, page: { size: 8 } })`)
+    expect(code).toContain(`core.savedThings(Job, { filter: { status: "open" }, page: { size: 8 } }, how)`)
   })
 
   test("some of it here:  read page by page until 8 pass, and no warning", () => {
@@ -418,7 +426,7 @@ describe("a list filtered by any field, with a field and a value", () => {
     expect(code).toContain(`core.savedThings(Job, { filter: { status: "open" } }`)
   })
 
-  test("Spanish:  `los trabajos se pueden filtrar por cualquier campo, con \"field\" y \"value\"`", () => {
+  test('Spanish:  `los trabajos se pueden filtrar por cualquier campo, con "field" y "value"`', () => {
     const { errors, compiled: code } = compiled(
       [
         `acme es un servidor web en "https://acme.test"`,

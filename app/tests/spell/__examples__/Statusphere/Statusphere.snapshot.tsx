@@ -94,8 +94,8 @@ export class Statusphere extends App {
 
   /** Newest first:  by when each was set */
   static { this.declareProp("recent", { declaredAt: { path: "/Statusphere.spell", start: 965, end: 1079 }, readsFrom: ["status_board"] }) }
-  get recent() { return core.waitedValue(this, "recent", async () => {
-    return await core.savedThings(Status, { sort: [{ field: "created", descending: true }] })
+  get recent() { return core.waitedValue(this, "recent", async (how) => {
+    return await core.savedThings(Status, { sort: [{ field: "created", descending: true }] }, how)
   }) }
 
   /** Your status:  a new record in your own account, as Statusphere writes one */
@@ -137,7 +137,7 @@ export class Statusphere extends App {
           </ui-content>
         </ui-card>
         <ui-header size="small">Recent</ui-header>
-        {core.drawRead(() => this.recent, (status: Status) => core.drawThing(status), { waitingSay: () => "Finding statuses", none: () => <ui-text color="grey">No statuses yet. Be the first!</ui-text> })}
+        {core.drawRead(() => core.drawnValue(this, "recent", () => this.recent), (status: Status) => core.drawThing(status), { waitingSay: () => "Finding statuses", none: () => <ui-text color="grey">No statuses yet. Be the first!</ui-text> })}
       </ui-container>
     )
   }

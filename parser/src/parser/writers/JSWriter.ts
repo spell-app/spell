@@ -13,6 +13,7 @@ import {
   isCoreCall,
   isTight,
   loopBody,
+  placeReadOf,
   PRESS_ATTRIBUTES,
   topLevelOf,
   unwrapped,
@@ -20,6 +21,9 @@ import {
   withUsedCoreClasses
 } from "./jsShapes"
 import { Naming } from "./Naming"
+
+/** The parameter a getter that's a read of a place takes, how it's read:  see `JSWriter.waitedGetter()`. */
+const HOW = "how"
 
 /** In a class whose drawing reads what waits with no spot for a "…":  see `core`'s `drawInBoundary()`. */
 export const DRAWS_WAITING = "static drawsWaiting = true"
@@ -593,6 +597,8 @@ export class JSWriter extends ProgramWriter {
     }
     const waits = this.writesAwait(node)
     if (waits && this.project.waitsInTurn(node)) return this.inTurn(node)
+    const drawn = this.drawnRead(node)
+    if (drawn) return this.write(drawn)
     const written = this.call(node)
     return waits ? `await ${written}` : written
   }
@@ -1093,14 +1099,64 @@ export class JSWriter extends ProgramWriter {
   /**
    * `method`, a getter that waits, as `name`:
    * `get total() { return core.waitedValue(this, "total", async () => {...}, () => [this.score]) }`
+   * - One that's a read of a place, alone, `its "rows" is every recipe`, is told how it's read (epic `data-explorer`
+   *   I18):  `async (how) => { return await core.savedThings(Recipe, {}, how) }`.  Read whole, as ever;  a drawing
+   *   reads it a page at a time (`drawnRead()`, `core.drawnValue()`).
    */
   waitedGetter(method: P.ASTMethodDefinition, name: string, thisType?: string): string {
     const key = this.nameOf(this.project.waitedGetters.get(method)!)
     const reads = this.project.ownReadsOf(method).map((read) => this.write(read))
     const follows = reads.length ? `, () => [${reads.join(", ")}]` : ""
-    const compute = `async () => ${this.write(method.body)}`
+    const compute = `async (${this.toldHow(method) ? HOW : ""}) => ${this.write(this.toldHow(method) ?? method.body)}`
     const value = `core.waitedValue(this, ${this.quoted(key)}, ${compute}${follows})`
     return `${name}${this.params(method, thisType)} ${jsText.Block({ children: `return ${value}` })}`
+  }
+
+  /**
+   * The body of `method`, a getter that waits, told how it's read, if it's a read of a place alone
+   * (`P.jsShapes.placeReadOf()`):  `{ return await core.savedThings(Recipe, {}, how) }` -- see `waitedGetter()`.
+   */
+  private toldHow(method: P.ASTMethodDefinition): P.ASTStatementBlock | undefined {
+    const read = placeReadOf(method)
+    if (!read || !method.body) return undefined
+    const { match } = read
+    const told = P.jsShapes.readSaying(read, new P.ASTVariableExpression(match, { name: HOW }))
+    const value = new P.ASTAwaitExpression(match, { expression: told })
+    return new P.ASTStatementBlock(method.body.match, {
+      statements: [new P.ASTReturnStatement(match, { value })],
+      wrap: method.body.wrap
+    })
+  }
+
+  /**
+   * `node`, a drawing's read of a list, `core.drawRead(() => this.rows, ...)`, reading a property that holds a read
+   * of a place (`WriterProject.placeReadGetters`) as drawn:  `core.drawRead(() => core.drawnValue(this, "rows",
+   * () => this.rows), ...)`, so its later pages wait until they're near the view (epic `data-explorer` I18).
+   * - `undefined` for any other call:  written as it is.
+   */
+  protected drawnRead(node: P.ASTScopedMethodInvocation): P.ASTScopedMethodInvocation | undefined {
+    if (!isCoreCall(node) || node.methodName !== "drawRead") return undefined
+    const [read, ...rest] = (node.args?.args ?? []) as P.ASTExpression[]
+    if (!(read instanceof P.ASTMethodDefinition)) return undefined
+    const [line] = read.body?.statements ?? []
+    const value = line instanceof P.ASTReturnStatement && line.value ? unwrapped(line.value) : undefined
+    if (!(value instanceof P.ASTPropertyExpression) || !this.project.placeReadGetters.has(value.property.value))
+      return undefined
+    const { match } = node
+    const drawn = new P.ASTCoreMethodInvocation(match, {
+      methodName: "drawnValue",
+      args: [
+        value.object,
+        new P.ASTMemberNameLiteral(match, { name: value.property.value }),
+        new P.ASTMethodDefinition(match, { inline: true, body: new P.ASTReturnStatement(match, { value }) })
+      ]
+    })
+    const asDrawn = new P.ASTMethodDefinition(read.match, {
+      inline: true,
+      methodName: read.methodName,
+      body: new P.ASTReturnStatement(match, { value: drawn })
+    })
+    return new P.ASTCoreMethodInvocation(match, { methodName: "drawRead", args: [asDrawn, ...rest] })
   }
 
   /** `method` as an anonymous `function (args) {...}` -- NOT an arrow, so `this` is whatever it's called on. */

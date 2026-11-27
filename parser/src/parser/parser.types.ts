@@ -50,6 +50,7 @@ export type Datatype = string
  *   - Its type comes into the root scope from its compiled declarations, with its members
  *     (spell's `loadBuiltInTemplates()`;  epic `elemental-spell` Q71).
  *   - Its class name is still `BUILT_IN_CLASS_NAMES`', so compiled code imports it from the core.
+ * - A NEW one goes in `PROJECT_NAMEABLE_TYPES` too:  a project's own type of its name must keep working.
  */
 export const BUILT_IN_TYPES: Record<Datatype, Datatype | undefined> = {
   text: undefined,
@@ -100,6 +101,27 @@ export const BUILT_IN_CLASS_NAMES: Record<Datatype, string> = {
   "page layout": "PageLayout"
 }
 
+/**
+ * Built-in types a project may name a type of its own after, as it could before spell built them in
+ * (epic `data-explorer` I19):  `a "property" is a thing` is the project's own `Property`, in that project.
+ * - Every built-in type added from now on goes here too:  a new built-in word must never break a project.
+ * - The built-in keeps its own lowercase name as its key in `scope.types` (`classCase()`), which no project's
+ *   type has (those are PascalCase):  spell's words for it (`every collection in`, `its properties`) still
+ *   reach it, while the project's words reach its own -- see `SpellType.ownTypeIn()`.
+ */
+export const PROJECT_NAMEABLE_TYPES: ReadonlySet<Datatype> = new Set(["collection", "property"])
+
+/**
+ * The name a project's own type gets, declared as `written`, e.g. `Card` for `card`:  as `typeName()` gives it,
+ * but a built-in a project may name its own type after (`PROJECT_NAMEABLE_TYPES`) is the project's, in PascalCase:
+ * `property` => `Property`.
+ * - `datatype`:  what `written` names as a type word, when the caller has it in its own language's words,
+ *   e.g. `property` for Spanish's `propiedad`.
+ */
+export function ownTypeName(written: string, datatype: Datatype = typeName(written)): Datatype {
+  return PROJECT_NAMEABLE_TYPES.has(datatype) ? typeCase(written) : datatype
+}
+
 /** Built-in types which are classes at runtime -- see `BUILT_IN_CLASS_NAMES`. */
 export const BUILT_IN_CLASSES: Datatype[] = Object.keys(BUILT_IN_CLASS_NAMES)
 
@@ -109,9 +131,12 @@ const BUILT_IN_CLASS_NAME_SET = new Set(Object.values(BUILT_IN_CLASS_NAMES))
 /**
  * Name of the class for type `name`, as compiled code and `scope.types` name it.
  * - a built-in class by its datatype, e.g. `viewable list` => `ViewableList`;  its class name stays as it is
+ * - a built-in a project may name its own type after, as its datatype, lowercase, e.g. `property`:
+ *   so a project's own `Property` is another key -- see `PROJECT_NAMEABLE_TYPES`
  * - anything else in PascalCase (`typeCase()`), e.g. `bank-accounts` => `BankAccount`
  */
 export function classCase(name: string): string {
+  if (PROJECT_NAMEABLE_TYPES.has(name)) return name
   return BUILT_IN_CLASS_NAMES[`${name}`.toLowerCase()] ?? (BUILT_IN_CLASS_NAME_SET.has(name) ? name : typeCase(name))
 }
 
@@ -147,7 +172,10 @@ function builtInTypeWritten(written: string, typeWords: TypeWords): Datatype | u
   const lower = written.toLowerCase()
   const singular = singularize(lower)
   const ownName = isBuiltInType(lower) ? lower : isBuiltInType(singular) ? singular : builtInTypeOfPlural(lower)
-  return typeWords[lower] ?? typeWords[singular] ?? ownName
+  const datatype = typeWords[lower] ?? typeWords[singular] ?? ownName
+  // a project's own type named after one, as its class names it, `Property`:  the project's (`PROJECT_NAMEABLE_TYPES`)
+  if (datatype && PROJECT_NAMEABLE_TYPES.has(datatype) && written !== lower) return undefined
+  return datatype
 }
 
 /**
@@ -179,6 +207,9 @@ export function isValueType(datatype: Datatype | undefined): boolean {
  *   - Run together, `list of cardsuits` gives back `Cardsuit`, a type nobody declared.
  */
 export function listOf(itemType: Datatype): Datatype {
+  // a project's own type named after a built-in, `Property`:  its capital kept, so the list holds the project's
+  if (PROJECT_NAMEABLE_TYPES.has(itemType.toLowerCase()) && itemType !== itemType.toLowerCase())
+    return `list of ${pluralize(itemType)}`
   return `list of ${pluralize(
     itemType
       .split(/(?<=\p{Ll})(?=\p{Lu})/u)

@@ -291,8 +291,8 @@ export class SignUpPage extends App {
   accessor newTicket!: Ticket
 
   static { this.declareProp("counts", { declaredAt: { path: "/SignUpSheet.spell", start: 2087, end: 2150 }, readsFrom: ["my_inbox"] }) }
-  get counts() { return core.waitedValue(this, "counts", async () => {
-    return await core.savedThings(Message, { filter: { thread: "invitations" } })
+  get counts() { return core.waitedValue(this, "counts", async (how) => {
+    return await core.savedThings(Message, { filter: { thread: "invitations" } }, how)
   }) }
 
   // "new letter" is a new message
@@ -387,7 +387,7 @@ export class SignUpPage extends App {
           <ui-segment class="invitations">
             <ui-header size="medium">Your invitations</ui-header>
             <ui-stack class="counts" spacing="sm">
-              {core.drawRead(() => this.counts, (message: Message) => core.drawThing(message), { none: () => <ui-text color="grey">You haven't asked for any yet.</ui-text>, failed: () => <ui-text color="grey">Sign in to see your invitations.</ui-text> })}
+              {core.drawRead(() => core.drawnValue(this, "counts", () => this.counts), (message: Message) => core.drawThing(message), { none: () => <ui-text color="grey">You haven't asked for any yet.</ui-text>, failed: () => <ui-text color="grey">Sign in to see your invitations.</ui-text> })}
             </ui-stack>
             <ui-form prop:value={this.newTicket}>
               <ui-input name="guest" placeholder="Who it's for:  their name, or address" aria-label="Who the ticket is for" fluid={true} action={true}>

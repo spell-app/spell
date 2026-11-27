@@ -2306,7 +2306,7 @@ export class OpenLibraryPage extends Thing {
   }) }
 
   drawBookList() {
-    return core.drawRead(() => this.found, (book: Book) => core.drawThing(book), {
+    return core.drawRead(() => core.drawnValue(this, "found", () => this.found), (book: Book) => core.drawThing(book), {
       waiting: () => <ui-loader visible={true} inline={true} text={true} part="book_list">{"Asking Open Library"}</ui-loader>,
       none: () => <ui-text part="book_list">{"No book is called that."}</ui-text>,
       failedSay: () => "Open Library can't be reached just now.",
@@ -2604,8 +2604,8 @@ export class JsonplaceholderPage extends Thing {
 
   /** Theirs, from every todo */
   static { this.declareProp("todos", { declaredAt: { path: "/JSONPlaceholder.spell", start: 644, end: 692 }, readsFrom: ["jsonplaceholder"] }) }
-  get todos() { return core.waitedValue(this, "todos", async () => {
-    return await core.savedThings(Todo, { filter: { userId: 1 } })
+  get todos() { return core.waitedValue(this, "todos", async (how) => {
+    return await core.savedThings(Todo, { filter: { userId: 1 } }, how)
   }) }
 
   async addTheNewTodo() {
@@ -2655,7 +2655,7 @@ export class JsonplaceholderPage extends Thing {
   }
 
   drawTodoList() {
-    return core.drawRead(() => this.todos, (todo) => core.drawThing(todo), { waiting: () => <ui-loader visible={true} inline={true} text={true} part="todo_list">{"Asking JSONPlaceholder"}</ui-loader>, failedSay: () => "JSONPlaceholder can't be reached just now." })
+    return core.drawRead(() => core.drawnValue(this, "todos", () => this.todos), (todo) => core.drawThing(todo), { waiting: () => <ui-loader visible={true} inline={true} text={true} part="todo_list">{"Asking JSONPlaceholder"}</ui-loader>, failedSay: () => "JSONPlaceholder can't be reached just now." })
   }
 
   drawPostList() {
@@ -2833,8 +2833,8 @@ export class OpenMeteoPage extends Thing {
 
   /** The city's, from Open-Meteo:  asked for by where it is, with no list of them all */
   static { this.declareProp("forecasts", { declaredAt: { path: "/OpenMeteo.spell", start: 945, end: 1072 }, readsFrom: ["open_meteo"] }) }
-  get forecasts() { return core.waitedValue(this, "forecasts", async () => {
-    return await core.savedThings(Forecast, { filter: { latitude: this.city?.latitude, longitude: this.city?.longitude } })
+  get forecasts() { return core.waitedValue(this, "forecasts", async (how) => {
+    return await core.savedThings(Forecast, { filter: { latitude: this.city?.latitude, longitude: this.city?.longitude } }, how)
   }, () => [this.city]) }
 
   /** Its one forecast:  Open-Meteo answers with one, for the nearest place it has */
@@ -3345,8 +3345,8 @@ export class MetMuseumPage extends Thing {
 
   /** What the Met finds for the search, looking at all of each artwork:  ids only, each read as it's drawn */
   static { this.declareProp("found", { declaredAt: { path: "/MetMuseum.spell", start: 538, end: 586 }, readsFrom: ["met_museum"] }) }
-  get found() { return core.waitedValue(this, "found", async () => {
-    return await core.savedThings(Artwork, { search: { "*": this.search } })
+  get found() { return core.waitedValue(this, "found", async (how) => {
+    return await core.savedThings(Artwork, { search: { "*": this.search } }, how)
   }, () => [this.search]) }
 
   async tryWords(words: string) {
@@ -3385,7 +3385,7 @@ export class MetMuseumPage extends Thing {
             </ui-toolbar>
           </ui-stack>
         </ui-form>
-        {core.drawRead(() => this.found, (artwork: Artwork) => core.drawThing(artwork), {
+        {core.drawRead(() => core.drawnValue(this, "found", () => this.found), (artwork: Artwork) => core.drawThing(artwork), {
           waitingSay: () => "Asking the Met",
           none: () => <ui-text>{"The Met has nothing for that."}</ui-text>,
           failedSay: () => "The Met can't be reached just now.",

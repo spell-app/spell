@@ -75,6 +75,15 @@ const NOT_ANSWERED = Symbol("not answered")
 /** The `answerOf()` reading right now. */
 let answering: Answering | undefined
 
+/** The getter `drawnValue()` is reading for a drawing right now:  its thing and name. */
+let drawing: { thing: object; name: string } | undefined
+
+/** How a getter that reads a place is read for a drawing:  `core.savedThings()`'s `how`. */
+const AS_DRAWN = "as drawn"
+
+/** The key of a getter's value read for a drawing, beside its own (`drawnValue()`). */
+const DRAWN_KEY = " (as drawn)"
+
 /** `core`'s methods for a value that takes a while. */
 export const waitingMethods = defineCoreModule({
   /**
@@ -83,14 +92,26 @@ export const waitingMethods = defineCoreModule({
    * - After that, its old answer until a new one lands:  the rest of the page moves on meanwhile.
    * - `follows`:  reads what `compute` reads after its first wait, which Solid wouldn't see, so they're followed too.
    * - ONE value per thing and name, made on first read.
+   * - A getter that's a read of a place, alone, `its "rows" is every recipe`, is told how it's read (`compute(how)`):
+   *   read for a drawing (`drawnValue()`), a value of its own, `"as drawn"`, its later pages read as they come near
+   *   the view;  read anywhere else, whole.  Both are the one read of the place, so they're the one list
+   *   (epic `data-explorer` I18).
    */
-  waitedValue<Value>(thing: object, name: string, compute: () => Promise<Value>, follows?: () => unknown): Value {
+  waitedValue<Value>(
+    thing: object,
+    name: string,
+    compute: (how?: typeof AS_DRAWN) => Promise<Value>,
+    follows?: () => unknown
+  ): Value {
+    const forDrawing = drawing?.thing === thing && drawing.name === name && compute.length > 0
+    drawing = undefined
+    const key = forDrawing ? `${name}${DRAWN_KEY}` : name
     let values = WAITED_VALUES.get(thing)
     if (!values) WAITED_VALUES.set(thing, (values = new Map()))
-    let value = values.get(name)
+    let value = values.get(key)
     if (!value) {
-      value = newWaitedValue(compute, follows)
-      values.set(name, value)
+      value = newWaitedValue(forDrawing ? () => compute(AS_DRAWN) : () => compute(), follows)
+      values.set(key, value)
     }
     if (!answering) {
       if (getObserver()) value.isFollowed = true
@@ -99,6 +120,21 @@ export const waitingMethods = defineCoreModule({
     if (answering.answers.has(value)) return answering.answers.get(value) as Value
     answering.needed.push(value)
     throw NOT_ANSWERED
+  },
+
+  /**
+   * `thing`'s getter `name`, read by `read`, for a drawing that draws it a page at a time:
+   * `core.drawRead(() => core.drawnValue(this, "rows", () => this.rows), ...)`.
+   * - A getter that's a read of a place is read `"as drawn"` (`waitedValue()`):  its first page, then the rest as it
+   *   comes near the view.  Any other getter reads as it always does.
+   */
+  drawnValue<Value>(thing: object, name: string, read: () => Value): Value {
+    drawing = { thing, name }
+    try {
+      return read()
+    } finally {
+      drawing = undefined
+    }
   },
 
   /**
@@ -193,6 +229,7 @@ Object.assign(core, waitingMethods)
 /** Forget `thing`'s value `name`:  the next read works it out afresh, as a value nobody's waiting for any more. */
 export function forgetWaitedValue(thing: object, name: string): void {
   WAITED_VALUES.get(thing)?.delete(name)
+  WAITED_VALUES.get(thing)?.delete(`${name}${DRAWN_KEY}`)
 }
 
 /**

@@ -432,8 +432,8 @@ export class MetArtwork extends App {
 
   /** What the Met finds for the search, looking at all of each artwork:  ids only, each read as it's drawn */
   static { this.declareProp("found", { declaredAt: { path: "/MetArtworks.spell", start: 661, end: 709 }, readsFrom: ["met_museum"] }) }
-  get found() { return core.waitedValue(this, "found", async () => {
-    return await core.savedThings(Artwork, { search: { "*": this.search } })
+  get found() { return core.waitedValue(this, "found", async (how) => {
+    return await core.savedThings(Artwork, { search: { "*": this.search } }, how)
   }, () => [this.search]) }
 
   tryWords(words: string) {
@@ -473,7 +473,7 @@ export class MetArtwork extends App {
               </ui-toolbar>
             </ui-stack>
           </ui-form>
-          {core.drawRead(() => this.found, (artwork: Artwork) => core.drawThing(artwork), {
+          {core.drawRead(() => core.drawnValue(this, "found", () => this.found), (artwork: Artwork) => core.drawThing(artwork), {
             waitingSay: () => "Asking the Met",
             none: () => <ui-text>{"The Met has nothing for that."}</ui-text>,
             failedSay: () => "The Met can't be reached just now.",

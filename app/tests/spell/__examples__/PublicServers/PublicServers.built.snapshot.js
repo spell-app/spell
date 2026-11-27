@@ -2017,7 +2017,7 @@ export class OpenLibraryPage extends Thing {
   }) }
 
   drawBookList() {
-    return core.drawRead(() => this.found, (book) => core.drawThing(book), {
+    return core.drawRead(() => core.drawnValue(this, "found", () => this.found), (book) => core.drawThing(book), {
       waiting: () => h("ui-loader", { visible: true, inline: true, text: true, part: "book_list" }, "Asking Open Library"),
       none: () => h("ui-text", { part: "book_list" }, "No book is called that."),
       failedSay: () => "Open Library can't be reached just now.",
@@ -2277,8 +2277,8 @@ export class JsonplaceholderPage extends Thing {
   }) }
 
   static { this.declareProp("todos", { readsFrom: ["jsonplaceholder"] }) }
-  get todos() { return core.waitedValue(this, "todos", async () => {
-    return await core.savedThings(Todo, { filter: { userId: 1 } })
+  get todos() { return core.waitedValue(this, "todos", async (how) => {
+    return await core.savedThings(Todo, { filter: { userId: 1 } }, how)
   }) }
 
   async addTheNewTodo() {
@@ -2334,7 +2334,7 @@ export class JsonplaceholderPage extends Thing {
   }
 
   drawTodoList() {
-    return core.drawRead(() => this.todos, (todo) => core.drawThing(todo), { waiting: () => h("ui-loader", { visible: true, inline: true, text: true, part: "todo_list" },
+    return core.drawRead(() => core.drawnValue(this, "todos", () => this.todos), (todo) => core.drawThing(todo), { waiting: () => h("ui-loader", { visible: true, inline: true, text: true, part: "todo_list" },
       "Asking JSONPlaceholder"
     ), failedSay: () => "JSONPlaceholder can't be reached just now." })
   }
@@ -2482,8 +2482,8 @@ export class OpenMeteoPage extends Thing {
   }
 
   static { this.declareProp("forecasts", { readsFrom: ["open_meteo"] }) }
-  get forecasts() { return core.waitedValue(this, "forecasts", async () => {
-    return await core.savedThings(Forecast, { filter: { latitude: this.city?.latitude, longitude: this.city?.longitude } })
+  get forecasts() { return core.waitedValue(this, "forecasts", async (how) => {
+    return await core.savedThings(Forecast, { filter: { latitude: this.city?.latitude, longitude: this.city?.longitude } }, how)
   }, () => [this.city]) }
 
   static { this.declareProp("forecast", { readsFrom: ["open_meteo"] }) }
@@ -2930,8 +2930,8 @@ export class MetMuseumPage extends Thing {
   }
 
   static { this.declareProp("found", { readsFrom: ["met_museum"] }) }
-  get found() { return core.waitedValue(this, "found", async () => {
-    return await core.savedThings(Artwork, { search: { "*": this.search } })
+  get found() { return core.waitedValue(this, "found", async (how) => {
+    return await core.savedThings(Artwork, { search: { "*": this.search } }, how)
   }, () => [this.search]) }
 
   async tryWords(words) {
@@ -2981,7 +2981,7 @@ export class MetMuseumPage extends Thing {
           )
         )
       ),
-      () => core.drawRead(() => this.found, (artwork) => core.drawThing(artwork), {
+      () => core.drawRead(() => core.drawnValue(this, "found", () => this.found), (artwork) => core.drawThing(artwork), {
         waitingSay: () => "Asking the Met",
         none: () => h("ui-text", "The Met has nothing for that."),
         failedSay: () => "The Met can't be reached just now.",
