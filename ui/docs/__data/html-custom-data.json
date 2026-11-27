@@ -7522,7 +7522,7 @@
       "name": "ui-cell",
       "description": {
         "kind": "markdown",
-        "value": "A cell holds one value of a table row;  a header cell names its column or row.\n\nAlso known as:  table cell, td, th, header cell.\n\n**Slots:**  default"
+        "value": "A cell holds one value of a table row;  a header cell names its column or row.\n\nAlso known as:  table cell, td, th, header cell.\n\n**Slots:**  default, `head`"
       },
       "attributes": [
         {

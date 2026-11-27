@@ -310,6 +310,7 @@ export const spanishWords: SP.LanguageWords = {
         table: "tabla",
         row: "fila",
         cell: "celda",
+        headSlot: "cabeza",
         nothingFound: "No se encontró nada"
       }
     }

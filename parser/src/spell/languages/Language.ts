@@ -844,6 +844,8 @@ export type PageForWords = {
   row: string
   /** A cell's tag, in that table:  `<cell "Name">`. */
   cell: string
+  /** The slot of a cell that's drawn once, in its column's head:  `slot="head"` (Spell UI's `<ui-cell>`'s `head`). */
+  headSlot: string
   /** What a bare `empty` says. */
   nothingFound: string
 }

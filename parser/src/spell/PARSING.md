@@ -1690,6 +1690,9 @@ would.
     - Its head, made from the body's `<cell>`s as written:  a heading cell each, its name, every attribute of the
       cell written as plain words but its name and `id`, and `data-key` its name.
       So it's drawn with the table, at once, while the list waits (`core.drawRead()`'s `waitingTable()`).
+    - What a cell puts `slot="head"` (the language's word for Spell UI's `<ui-cell>` slot `head`, `PageForWords.headSlot`)
+      is its heading's content instead, without its `slot`, and left out of the cell each row draws.
+      Such a heading never sorts:  `data-sortable="false"`, and no `sort`.
     - Then the row each item's cells go in, a copy each.
 - An `<html>` block (epic `elemental-spell` P16):  markup as written, the drawing's own lines.
   - `breakIntoIndentedBlocks()` takes its tag line out and puts its body's lines in its place (`unwrapCode()`).

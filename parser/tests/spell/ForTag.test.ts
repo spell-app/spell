@@ -89,6 +89,37 @@ describe("<for>", () => {
     expect(items).toContain('h("ui-cell", { "data-key": "Year" }, "Year")')
   })
 
+  test('what a cell puts slot="head" is drawn once, in its column\'s head;  the rest in each row', () => {
+    const body = [
+      '\t\t<for film in its films as="table" sortable>',
+      '\t\t\t<cell "" sort="title">',
+      '\t\t\t\t<checkbox slot="head" aria-label="Select all" />',
+      '\t\t\t\t<checkbox aria-label={"Select " + its title} />',
+      "\t\t\t</cell>",
+      '\t\t\t<cell "Title">{its title}</cell>',
+      "\t\t</for>"
+    ].join("\n")
+    const { code, errors } = compiled(body)
+    expect(errors).toEqual([])
+    const [each, items] = code!.split("items:")
+    // in the head:  the tick box, no longer slotted;  a head holding a control doesn't sort
+    expect(items).toContain('"data-sortable": "false"')
+    expect(items).toMatch(/"aria-label": "Select all"/)
+    expect(items).not.toContain("slot")
+    expect(items).not.toContain('sort: "title"')
+    expect(items).toContain('h("ui-cell", { "data-key": "Title" }, "Title")')
+    // in each row:  the other tick box alone
+    expect(each).not.toContain("Select all")
+    expect(each).toContain("Select ${film.title}")
+  })
+
+  test('nothing slot="head":  the head is the cell\'s name', () => {
+    const { code } = compiled(
+      `\t\t<for its films as="table">\n\t\t\t<cell "Title"><text slot="side">{its title}</text></cell>\n\t\t</for>`
+    )
+    expect(code!.split("items:")[1]).toContain('h("ui-cell", { "data-key": "Title" }, "Title")')
+  })
+
   test("for stars from 1 to 240", () => {
     const { code, errors } = compiled(`\t\t<for stars from 1 to 240>\n\t\t\t<text>{star}</text>\n\t\t</for>`)
     expect(errors).toEqual([])
@@ -157,6 +188,26 @@ describe("<for>", () => {
     expect(file!.compiled).toContain("core.drawRead")
     expect(file!.compiled).toContain("es-tarjetas")
     expect(file!.compiled).toContain("(estrella)")
+  })
+
+  test("Spanish:  a table's cell puts slot=\"cabeza\" in its column's head", () => {
+    const contents = [
+      'una "película" es una cosa:',
+      '\tsu "título" es texto',
+      'un "estante" es una vista:',
+      '\tsus "películas" es una lista de películas',
+      "\tpara dibujarlo:",
+      "\t\t<segmento>",
+      '\t\t\t<para película en sus películas como="tabla">',
+      '\t\t\t\t<celda "Título"><texto slot="cabeza">Todas</texto>{su título}</celda>',
+      "\t\t\t</para>",
+      "\t\t</segmento>"
+    ].join("\n")
+    const [file] = parseSpellProject([{ path: "/Estante.es.spell", contents }]).files
+    expect(file!.errors).toEqual([])
+    const [each, items] = file!.compiled!.split("items:")
+    expect(items).toContain("Todas")
+    expect(each).not.toContain("Todas")
   })
 
   test("<film/> in a loop of films is this film", () => {

@@ -777,6 +777,20 @@ a "recipe" is a thing
                       most 10, or 5 for a list drawn whole; with the spinner, one row across the table saying the
                       <code>loading</code> words. <code>loading={no}</code>: the head, nothing under it.
                     </li>
+                    <li>
+                      What a cell puts <code>slot="head"</code> (Spanish <code>slot="cabeza"</code>) is drawn once, in
+                      its column's head, in place of its name; the rest of the cell draws in each row. It belongs to
+                      the list, not a row: <code>it</code> and the row's item mean nothing in it, the page's and the
+                      list's things do. A head holding a control doesn't sort: a click on it is the control's.
+                      <!-- prettier-ignore -->
+                      <ui-code language="spellml" collapsed>&lt;for device in its devices as="table"&gt;
+	&lt;cell ""&gt;
+		&lt;checkbox slot="head" aria-label="Select all" checked={all ticked} onChange={tick them all} /&gt;
+		&lt;checkbox aria-label={"Select " + its name} /&gt;
+	&lt;/cell&gt;
+	&lt;cell "Device"&gt;{its name}&lt;/cell&gt;
+&lt;/for&gt;</ui-code>
+                    </li>
                   </ul>
                   <!-- prettier-ignore -->
                   <ui-code language="spellml" collapsed>&lt;for film in its films as="table" paging="pages" page-size="10" loading="Loading films..."&gt;

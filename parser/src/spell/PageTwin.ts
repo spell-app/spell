@@ -543,7 +543,8 @@ export class PageTwin {
    * A list's table's head, as its body's `<cell>`s are written:  drawn with the table, so it
    * shows at once, before any row has come.
    * - `head`:  `<row data-header-row>`, a heading cell for each cell, in order (`headingOf()`).
-   * - `body`:  the `<for>`'s body, as each item's row draws it.
+   * - `body`:  the `<for>`'s body, as each item's row draws it:  each cell without what it puts in its column's head
+   *   (`slot="head"`).
    * - `undefined`:  not a `<for ... as="table">`, or a body with no cells.
    */
   private tableHead(): { head: P.JSXElementToken; body: P.BlockToken | undefined } | undefined {
@@ -577,11 +578,22 @@ export class PageTwin {
 
   /**
    * `cell`'s heading in its table's head, and the cell as each row draws it.
-   * - The heading:  its name;  with every attribute of the cell written as plain words but its name and `id`, so it's
-   *   aligned and sorts as its column does;  `data-key`, its column's name, what a header click sorts by.
+   * - The heading:  what the cell puts in its column's head (`slot="head"`, the language's word for Spell UI's
+   *   `<ui-cell>`'s `head` slot), else its name;  with every attribute of the cell written as plain words but its
+   *   name, `id` and a `slot`, so it's aligned and sorts as its column does;  `data-key`, its column's name, what a
+   *   header click sorts by.
+   * - What it puts in the head belongs to the list, not a row:  drawn once, in the head, never in a row;  the
+   *   attribute that put it there is left out, so it's the heading cell's own content.
+   * - A head holding a control never sorts:  a click on it is the control's (`data-sortable="false"`, no `sort`).
    * - An attribute worked out for each item (`align={...}`) stays the cell's:  no item to work it out for in the head.
    */
   private headingOf(cell: P.JSXElementToken): { heading: P.JSXElementToken; cell: P.JSXElementToken } {
+    const slot = this.words.forTag.headSlot
+    const inHead = (child: P.Token) =>
+      child instanceof P.JSXElementToken &&
+      !!child.attributes?.some((attribute) => attribute.name === SLOT && attributeText(attribute) === slot)
+    const children = (cell.children ?? []) as P.Token[]
+    const heads = children.filter(inHead) as P.JSXElementToken[]
     const named = cell.attributes?.find((attribute) => attribute.name === COLUMN_NAME)
     const name = named ? attributeText(named) : ""
     const at = cell.start
@@ -589,12 +601,23 @@ export class PageTwin {
       (attribute) =>
         !HEADING_LEAVES_OUT.has(attribute.name) &&
         !/^on[A-Z-]/.test(attribute.name) &&
+        !(heads.length && attribute.name === SORT) &&
         !(attribute.value instanceof P.JSXExpressionToken)
     )
     const key = `"${name.replace(/[[\]]/g, "$&$&").replace(/"/g, "”")}"`
     const attributes = [...said, PageTwin.attributeAt(at, COLUMN_KEY, key)]
-    const contents = name ? [new P.JSXTextToken({ value: name, raw: name, start: named!.start })] : []
-    return { heading: this.elementAt(at, cell.tagName, attributes, contents), cell }
+    if (heads.length) attributes.push(PageTwin.attributeAt(at, SORTABLE, '"false"'))
+    const unslotted = (head: P.JSXElementToken) =>
+      new P.JSXElementToken({ ...head.record, attributes: head.attributes?.filter((each) => each.name !== SLOT) })
+    const contents = heads.length
+      ? heads.map(unslotted)
+      : name
+        ? [new P.JSXTextToken({ value: name, raw: name, start: named!.start })]
+        : []
+    const heading = this.elementAt(at, cell.tagName, attributes, contents)
+    if (!heads.length) return { heading, cell }
+    const rest = children.filter((child) => !inHead(child)) as P.JSXElementToken[]
+    return { heading, cell: new P.JSXElementToken({ ...cell.record, children: rest }) }
   }
 
   /** An element the twin makes, `<tag ...attributes>...children</tag>`, standing at `start` (`isSynthetic()`). */
@@ -744,8 +767,17 @@ const COLUMN_KEY = "data-key"
 /** The mark on a list table's head, its header row:  the core finds it by this. */
 const HEADER_ROW = "data-header-row"
 
-/** What a cell's heading never takes from it:  its name (said in `data-key`), its `id`. */
-const HEADING_LEAVES_OUT = new Set([COLUMN_NAME, "id"])
+/** Spell UI's opt-out of a sortable table's header sorting. */
+const SORTABLE = "data-sortable"
+
+/** A cell's sort. */
+const SORT = "sort"
+
+/** The web's word for where an element goes in what holds it:  `slot="head"`. */
+const SLOT = "slot"
+
+/** What a cell's heading never takes from it:  its name (said in `data-key`), its `id`, a slot. */
+const HEADING_LEAVES_OUT = new Set([COLUMN_NAME, "id", SLOT])
 
 /** `<for>`'s own attributes, by their English names:  any other goes on what's around its items. */
 const FOR_OWN_ATTRIBUTES = new Set(["title", "loading", "empty", "hide-empty", "failed", "paging", "page-size", "as"])

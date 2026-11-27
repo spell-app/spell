@@ -63102,6 +63102,7 @@ declare module "@solidjs/web/types/jsx.js" {
        * - also known as:  table cell, td, th, header cell
        * - slots:
        *   - default:  The cell's content:  text, or any element.
+       *   - `head`:  In a list's table (a Spell `<for ... as="table">`):  drawn once, in its column's head, in place of the cell's name;  a select-all tick box.  A head holding a control doesn't sort.
        */
       "ui-cell": UICellJSXAttributes
       /**
