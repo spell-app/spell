@@ -275,6 +275,12 @@ export type PropInfo = {
   /** It may hold the address of a thing of its `type` until something follows it:  `spell/parser/core`'s `core.linked()`. */
   link?: boolean
   /**
+   * A link that holds nothing itself:  the property holding the id it's loaded by, `"jobId"` for
+   * `its "job" is a job, loaded by job id` (epic `data-explorer` P7).  `core.linked()` follows that id;
+   * a table's column of it shows the id (`nameTableColumns()`), so drawing one asks for nothing.
+   */
+  loadedBy?: string
+  /**
    * Called when it's read and unset, with what it's read from:  a place's read may have left it out (`spell/parser/core/saved`).
    * - Only on that path:  a set value's read costs nothing.
    */

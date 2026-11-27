@@ -32,13 +32,23 @@ export class TableEditing {
   }
 
   /**
+   * What `row` shows in `column`:  its `key`'s value, or a link's id, its `idKey`'s, which reads no link.
+   * - `undefined` for no row:  the new row, empty.
+   */
+  static valueIn(row: UIT.TableRow | undefined, column: UIT.TableColumn): unknown {
+    return row?.[column.idKey ?? column.key]
+  }
+
+  /**
    * The kind of value `column` holds:  its `type`, else what its rows' first value is.
    * - a number `number`, `true` / `false` `yes-no`, a `Date` `date`;  `choices` make it a `choice`;  else `text`
    */
   static typeOf(column: UIT.TableColumn, rows: readonly UIT.TableRow[]): UIT.TableCellType {
     if (column.type) return column.type
     if (column.choices?.length) return "choice"
-    const value = rows.map((row) => row[column.key]).find((one) => one !== undefined && one !== null && one !== "")
+    const value = rows
+      .map((row) => TableEditing.valueIn(row, column))
+      .find((one) => one !== undefined && one !== null && one !== "")
     if (typeof value === "number") return "number"
     if (typeof value === "boolean") return "yes-no"
     if (value instanceof Date) return "date"

@@ -608,6 +608,35 @@ describe("<ui-table> data mode", () => {
     expect(element.tBodies[0]!.rows[0]!.cells).toHaveLength(2)
   })
 
+  // epic `data-explorer` P7:  a Spell link loaded by an id, fetched only when read
+  it("a link column with an idKey shows each row's id as a link, sorts by it, and never reads the link", async () => {
+    const host = await ElementFixture.render<TableDOMElement>(`<ui-table sortable></ui-table>`)
+    let reads = 0
+    const row = (film: string, directorId: string) =>
+      Object.defineProperty({ film, directorId }, "director", {
+        get: () => {
+          reads++
+          return { name: "fetched" }
+        },
+        enumerable: false
+      }) as TableRow
+    host.columnDefs = [
+      { key: "film", header: "Film" },
+      { key: "director", header: "Director", type: "link", idKey: "directorId", readOnly: true }
+    ]
+    host.rows = [row("Solaris", "d2"), row("Stalker", "d1")]
+    await settle()
+    const element = host.querySelector("table")!
+    const seen = sorts(host)
+    const links = element.tBodies[0]!.querySelectorAll("ui-link")
+    expect([...links].map((link) => link.textContent)).toEqual(["d2", "d1"])
+    element.tHead!.rows[0]!.cells[1]!.querySelector("button")!.click()
+    await settle()
+    expect(seen[0]).toMatchObject({ column: 1, key: "directorId" })
+    expect(column(element, 1)).toEqual(["d1", "d2"])
+    expect(reads).toBe(0)
+  })
+
   it("shows its rows sorted, by header clicks", async () => {
     const host = await ElementFixture.render<TableDOMElement>(`<ui-table sortable></ui-table>`)
     host.rows = ROWS
