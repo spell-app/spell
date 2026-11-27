@@ -104,6 +104,8 @@ import { ThingById } from "./ThingById"
 import { CallTheServer, WrapperAction } from "./WrapperAction"
 import { ThingWithId } from "./ThingWithId"
 import { TotalOf } from "./TotalOf"
+import { EveryCollectionIn } from "./EveryCollectionIn"
+import { FirstFewThingsIn } from "./FirstFewThingsIn"
 import { TryAgain } from "./TryAgain"
 import { VersionsIn } from "./VersionsIn"
 
@@ -2124,6 +2126,38 @@ places.addRule(
 )
 places.addRule(ThereAreThings, { syntax: `${THERE_ARE} (where:where|which|that|who) {inline_expression}?` })
 places.addRule(ThereAreThings, { syntax: THERE_ARE })
+places.addRule(EveryCollectionIn, {
+  syntax: "every collection in {place:member_words}",
+  tests: [
+    {
+      title: "a place's collections, from any file:  read at run time",
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.compile('family cookbook is a web server at "https://api.example.com/v1"', "block")
+      },
+      tests: [["every collection in family cookbook", 'await core.collectionsIn("family_cookbook")']]
+    }
+  ]
+})
+
+places.addRule(FirstFewThingsIn, {
+  syntax: "the first {number} things in {collection:operand}",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add({ name: "collection", datatype: "collection" })
+      },
+      tests: [
+        [
+          "the first 50 things in the collection",
+          "await core.savedThings(core.collectionType(collection), { page: { size: 50 } })"
+        ]
+      ]
+    }
+  ]
+})
+
 places.addRule(TotalOf, {
   syntax: "the (total|sum) of {list:operand}",
   tests: [

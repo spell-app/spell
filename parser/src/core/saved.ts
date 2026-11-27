@@ -84,6 +84,7 @@ import type { Drawing } from "./drawing"
 import type { SkeletonSpec } from "spell/element/vocabulary.types"
 import { listenForDroppedFiles } from "./pickedFiles"
 import { knowCollection, limitOperations, placeBehind, type PlaceDetails } from "./placeKinds"
+import { COLLECTION_CLASSES, collectionsOfPlace, type PlaceCollection } from "./placeCollections"
 import { PlaceThings, addressOfLinked, heldBy, rememberLinkedList } from "./places"
 import type { PlaceDeployment } from "./runtime"
 import { readNumbersAs } from "./saving"
@@ -889,6 +890,23 @@ class ProgramPlaces {
       behind.describe().sort,
       sort.map(({ field }) => field)
     )
+  }
+
+  /**
+   * Every collection of the place called `name`, as a page lists them:  `every collection in family cookbook`
+   * (`core.collectionsIn()`, `collectionsOfPlace()`).
+   * - Each one's place is made, as a first read makes it, with no sign-in bar and nothing asked of it.
+   * - throws `TypeError` if the program declares no such place
+   */
+  async collectionsOf(name: string): Promise<readonly PlaceCollection[]> {
+    await this.load()
+    const declared = this.declared.get(name)
+    if (!declared) throw new TypeError(`core.collectionsIn():  nothing goes by the name "${name}"`)
+    const classes = [...this.classes.values(), ...(declaredClasses() as SavedClass[])]
+    return collectionsOfPlace(name, declared.details, classes, (Class) => {
+      const { collection, behind } = this.makePlace(Class as SavedClass)
+      return { collection, behind, canDoAll: this.folder!.canDoAll }
+    })
   }
 
   /** Does `behind` sort `collection` by `asked` itself:  its list's own say (`Place.takes()`), else what it describes. */
@@ -1801,6 +1819,30 @@ export const savedMethods = defineCoreModule({
   place<T extends Place>(thing: T, details: PlaceDetails): T {
     programPlaces().declare(thing, withCollectionNames(details))
     return thing
+  },
+
+  /**
+   * Every collection the place called `place` offers:  what `every collection in family cookbook` compiles to
+   * (`core.collectionsIn("family_cookbook")`), in any file of the program.
+   * - Each says its name, its type, its properties and its named sorts;  each property its kind, its link, and what the
+   *   place does with it itself:  `PlaceCollection`, `PlaceProperty`.
+   * - Waits, as a read does, though nothing is asked of the place:  its lines, and what it says it does, are enough.
+   * - The same list each time.
+   * - throws `TypeError` if the program declares no such place
+   */
+  async collectionsIn(place: string): Promise<readonly PlaceCollection[]> {
+    return programPlaces().collectionsOf(place)
+  },
+
+  /**
+   * The type of `collection`'s things, one of `core.collectionsIn()`'s:  what a read of a collection picked at run time
+   * reads, `the first 50 things in its collection` (`core.savedThings(core.collectionType(this.collection), ...)`).
+   * - throws `TypeError` for anything else, nothing included:  a read of no collection has nothing to read
+   */
+  collectionType(collection: PlaceCollection | undefined): new () => Thing {
+    const Class = collection && COLLECTION_CLASSES.get(collection)
+    if (!Class) throw new TypeError("core.collectionType():  that's no collection of a place's")
+    return Class as new () => Thing
   },
 
   /**

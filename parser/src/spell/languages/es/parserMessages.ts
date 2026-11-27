@@ -255,6 +255,8 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
     '"{words}" no es un orden que guarde la página:  "según" va con uno, "ordenadas según el orden";  para un campo, di "ordenadas por su ..."',
   "table-sort-not-a-sort":
     'El sort="{words}" de una tabla nombra el orden que muestra y cambia, una propiedad de la página:  decláralo con su "orden" es un orden:  ..., y di sort="el orden"',
+  "collections-of-no-place":
+    '"{words}" no es un lugar:  "cada colección en ..." nombra uno que el programa declara, p. ej. cada colección en recetario familiar',
   "not-an-element": "<{tag}> no es un elemento:  escribe la etiqueta propia de Spell UI, p. ej. <ui-form>",
   /** A bare tag in a page's drawing that no pack has (epic `elemental-spell` P7). */
   "page-unknown-component":

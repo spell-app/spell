@@ -9288,6 +9288,58 @@
           "aliases": ["expression"]
         },
         {
+          "className": "EveryCollectionIn",
+          "ruleNames": ["every_collection_in"],
+          "internal": false,
+          "file": "src/spell/rules/places/EveryCollectionIn.ts",
+          "line": 18,
+          "purpose": "Every collection a place offers, read at run time (epic `data-explorer` P2).",
+          "syntaxes": [
+            {
+              "syntax": "every collection in {place:member_words}",
+              "example": "every collection in family cookbook",
+              "outputs": {
+                "js": {
+                  "code": "await core.collectionsIn(\"family_cookbook\")"
+                },
+                "ts": {
+                  "code": "await core.collectionsIn(\"family_cookbook\")"
+                },
+                "py": {
+                  "code": "await core.collections_in(\"family_cookbook\")"
+                }
+              }
+            }
+          ],
+          "aliases": ["expression"]
+        },
+        {
+          "className": "FirstFewThingsIn",
+          "ruleNames": ["first_few_things_in"],
+          "internal": false,
+          "file": "src/spell/rules/places/FirstFewThingsIn.ts",
+          "line": 19,
+          "purpose": "The first few things of a collection picked at run time (epic `data-explorer` P2).",
+          "syntaxes": [
+            {
+              "syntax": "the first {number} things in {collection:operand}",
+              "example": "the first 50 things in the collection",
+              "outputs": {
+                "js": {
+                  "code": "await core.savedThings(core.collectionType(collection), { page: { size: 50 } })"
+                },
+                "ts": {
+                  "code": "await core.savedThings(core.collectionType(collection), { page: { size: 50 } })"
+                },
+                "py": {
+                  "code": "await core.saved_things(core.collection_type(collection), {\"page\": {\"size\": 50}})"
+                }
+              }
+            }
+          ],
+          "aliases": ["expression"]
+        },
+        {
           "className": "TotalOf",
           "ruleNames": ["total_of"],
           "internal": false,

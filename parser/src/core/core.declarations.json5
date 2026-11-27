@@ -133,7 +133,7 @@
       "of": "core",
       "module": "core",
       "section": "types",
-      "description": "Special methods for `isOfType()`, for type names `typeOf()` never actually returns (`integer`, `letter`, `char`) -- checked instead of a plain `=== typeOf(thing)` comparison."
+      "description": "Special methods for `isOfType()`, for type names `typeOf()` never actually returns (`integer`, `letter`, `char`, a place's `collection` and `property`) -- checked instead of a plain `=== typeOf(thing)` comparison."
     },
     {
       "kind": "method",
@@ -4373,6 +4373,31 @@
         }
       ],
       "description": "The place's name, as its line writes it."
+    },
+    {
+      "kind": "method",
+      "name": "collectionsIn",
+      "of": "core",
+      "module": "saved",
+      "waits": true,
+      "params": [
+        {
+          "name": "place"
+        }
+      ],
+      "description": "Every collection the place called `place` offers:  what `every collection in family cookbook` compiles to (`core.collectionsIn(\"family_cookbook\")`), in any file of the program."
+    },
+    {
+      "kind": "method",
+      "name": "collectionType",
+      "of": "core",
+      "module": "saved",
+      "params": [
+        {
+          "name": "collection"
+        }
+      ],
+      "description": "The type of `collection`'s things, one of `core.collectionsIn()`'s:  what a read of a collection picked at run time reads, `the first 50 things in its collection` (`core.savedThings(core.collectionType(this.collection), ...)`)."
     },
     {
       "kind": "method",

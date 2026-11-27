@@ -733,6 +733,60 @@ a "recipe" is a thing
               </ul>
             </li>
             <li>
+              A place's collections, listed and read as the page runs, with none typed by hand:
+              <ul>
+                <li>
+                  <code>every collection in family cookbook</code> (Spanish
+                  <code>cada colección en recetario familiar</code>): each collection the place offers, a
+                  <code>recipes live at "/dishes"</code> line, in the order its lines name them. Any file of the
+                  program may name the place, before or after its own. Nothing is asked of the server.
+                </li>
+                <li>
+                  A collection says <code>its name</code> (<code>recipes</code>), <code>its type</code>
+                  (<code>recipe</code>), <code>its properties</code> (its type's declared properties, in order) and
+                  <code>its named sorts</code> (from <code>recipes can be sorted by:</code>). Spanish:
+                  <code>su nombre</code>, <code>su tipo</code>, <code>sus propiedades</code>,
+                  <code>sus órdenes con nombre</code>.
+                </li>
+                <li>
+                  A property says <code>its name</code> (<code>created at</code>), <code>its kind</code>
+                  (<code>text</code>, <code>number</code>, <code>date</code>, <code>yes or no</code>,
+                  <code>choice</code> or <code>link</code>), <code>its choices</code> (a choice's values),
+                  <code>its link</code> (the collection a link's type is saved in), and what the place does with it
+                  itself: <code>its filterable</code>, <code>its searchable</code>, <code>its sortable</code> (yes or
+                  no, as a read would ask the place: <code>it filters by cuisine</code>,
+                  <code>it searches titles with "q"</code>, <code>it sorts by title</code>, or a named sort in its
+                  order). Spanish: <code>su clase</code>, <code>sus opciones</code>, <code>su enlace</code>,
+                  <code>su filtrable</code>, <code>su buscable</code>, <code>su ordenable</code>.
+                </li>
+                <li>
+                  A page holds the one it shows, <code>its "collection" is a collection</code>, and reads it with
+                  <code>its "rows" is the first 50 things in its collection, sorted by the order</code> (Spanish
+                  <code>las primeras 50 cosas de su colección</code>): a read of that collection's type, as
+                  <code>the first 50 recipes</code> is, so the sort goes to the server when it can.
+                  <code>sorted by its order</code> there is each thing's own <code>order</code>, as in any sort's key.
+                </li>
+              </ul>
+              <ui-code language="spell" collapsed>family cookbook is a web server at "https://api.example.com/v1"
+	recipes live at "/dishes"
+		it filters by cuisine
+		it searches titles with "q"
+
+a "recipe" is a thing
+	it lives in family cookbook
+	its "title" is text
+	its "cuisine" is one of italian, thai or mexican
+	its "serves" is a number
+	its "created at" is a date
+
+a "cookbook page" is a view
+	to draw it
+		&lt;for collection in every collection in family cookbook&gt;
+			&lt;text&gt;{its name}:  {the number of items in its properties} properties&lt;/text&gt;
+		&lt;/for&gt;
+-- recipes:  4 properties</ui-code>
+            </li>
+            <li>
               Every saved type has <code>its created</code> and <code>its modified</code> by itself: two dates Spell
               stamps as things are saved.
               <ul>

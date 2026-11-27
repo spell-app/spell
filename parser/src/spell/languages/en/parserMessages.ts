@@ -390,6 +390,9 @@ export const PARSER_MESSAGES = {
   /** A table's `sort="..."` that names no sort a page holds (`its "order" is a sort:  ...`). */
   "table-sort-not-a-sort":
     'A table\'s sort="{words}" names the sort it shows and sets, a property of the page:  declare it with its "order" is a sort:  ..., then say sort="the order"',
+  /** `every collection in x` where `x` is no place the program declares (epic `data-explorer` P2). */
+  "collections-of-no-place":
+    '"{words}" isn\'t a place:  "every collection in ..." names one the program declares, e.g. every collection in family cookbook',
   /** A dotted tag, `<UI.Form>`. */
   "not-an-element": "<{tag}> isn't an element:  write Spell UI's own tag, e.g. <ui-form>",
   /** A bare tag in a page's drawing that no pack has (epic `elemental-spell` P7). */

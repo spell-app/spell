@@ -824,27 +824,54 @@ function tableColumnsOf(Class: Function): TableColumn[] {
 /** Each class's columns, as `tableColumnsOf()` made them. */
 const CLASS_COLUMNS = new WeakMap<Function, TableColumn[]>()
 
-/** `Class`'s columns, worked out. */
+/** `Class`'s columns, worked out:  each declared property a table can show, as `declaredPropertiesOf()` walks them. */
 function columnsFor(Class: Function): TableColumn[] {
+  const columns: TableColumn[] = []
+  for (const { key, words: header, type, values } of declaredPropertiesOf(Class)) {
+    if (values?.length) columns.push({ key, header, type: "choice", choices: values.map((value) => ({ value })) })
+    else if (type === "number" || type === "date") columns.push({ key, header, type })
+    else if (type === "choice") columns.push({ key, header, type: "yes-no" })
+    else if (!type || type === "text") columns.push({ key, header, type: "text" })
+  }
+  return columns
+}
+
+/**
+ * `Class`'s declared properties, in the order declared (a parent class's first):  the ONE walk a table's columns
+ * (`nameTableColumns()`) and a place's collections (`core.collectionsIn()`) are made from.
+ * - Each by its key (`filmTitle`) and its words (`film title`), its declared type (`text`, `Card`), and its values
+ *   (`its "size" is small or large`).
+ * - NOT a list, nor `id`, nor Spell's own `created` and `modified` (`savedIn.times`, epic `data` T57):  it stamps them,
+ *   nobody types them.  A type that declares its own `created` has it, like any property.
+ */
+export function declaredPropertiesOf(Class: Function): DeclaredProperty[] {
   const schemas: Schema[] = []
   for (let schema = schemaOf(Class as never) as Schema | undefined; schema; schema = schema.parent)
     schemas.unshift(schema)
   const times = (Class as { savedIn?: { times?: readonly string[] } }).savedIn?.times ?? []
-  const columns: TableColumn[] = []
+  const properties: DeclaredProperty[] = []
   for (const schema of schemas) {
     for (const [key, info] of schema.declared) {
-      if (info.itemType || columns.some((column) => column.key === key)) continue
-      const type = info.type
-      const values = typeof info.oneOf === "function" ? info.oneOf() : info.oneOf
-      const header = key.replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase()
+      if (info.itemType || properties.some((property) => property.key === key)) continue
       if (key === "id" || times.includes(key)) continue
-      if (values?.length) columns.push({ key, header, type: "choice", choices: values.map((value) => ({ value })) })
-      else if (type === "number" || type === "date") columns.push({ key, header, type })
-      else if (type === "choice") columns.push({ key, header, type: "yes-no" })
-      else if (!type || type === "text") columns.push({ key, header, type: "text" })
+      const values = typeof info.oneOf === "function" ? info.oneOf() : info.oneOf
+      const words = key.replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase()
+      properties.push({ key, words, ...(info.type !== undefined && { type: info.type }), ...(values && { values }) })
     }
   }
-  return columns
+  return properties
+}
+
+/** One of a type's declared properties:  see `declaredPropertiesOf()`. */
+export type DeclaredProperty = {
+  /** Its key, as compiled code names it:  `filmTitle`. */
+  key: string
+  /** Its words:  `film title`. */
+  words: string
+  /** Its declared type, as the runtime names it:  `text`, `number`, `Card`. */
+  type?: string
+  /** The values it may hold:  `its "size" is small or large`. */
+  values?: readonly unknown[]
 }
 
 /** One column of Spell UI's `<ui-table>`, as far as the core names it:  Spell UI's `TableColumn`. */
