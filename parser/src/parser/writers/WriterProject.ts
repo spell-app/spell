@@ -1,5 +1,5 @@
 import { P } from "spell/parser/parser"
-import { eventKey, isCoreCall, textValue, unwrapped } from "./jsShapes"
+import { eventKey, isCoreCall, placeReadOf, textValue, unwrapped } from "./jsShapes"
 
 /****************
  * ### `WriterProject`
@@ -153,6 +153,11 @@ export class WriterProject {
   readonly waitingValues = new Set<string>()
   /** The getters that wait, and their names by spell's name. */
   readonly waitedGetters = new Map<P.ASTMethodDefinition, string>()
+  /**
+   * Names of the getters that wait whose value is a read of a place, alone (`P.jsShapes.placeReadOf()`), by spell's
+   * name:  `rows`, for `its "rows" is every recipe`.  A drawing reads one a page at a time (`JSWriter.drawnRead()`).
+   */
+  readonly placeReadGetters = new Set<string>()
   /** A drawing's values that read what waits, with a spot of their own for a "…":  `Total: {the total}`. */
   readonly spotsThatWait = new WeakSet<P.ASTNode>()
   /**
@@ -252,6 +257,7 @@ export class WriterProject {
       if (name && getters.has(method)) {
         this.waitedGetters.set(method, name)
         this.waitingValues.add(name)
+        if (placeReadOf(method)) this.placeReadGetters.add(name)
       }
     }
     const readWaits = (node: P.ASTNode) => this.readsWaitingValue(node)

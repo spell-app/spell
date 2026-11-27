@@ -4344,6 +4344,24 @@
     },
     {
       "kind": "method",
+      "name": "drawnValue",
+      "of": "core",
+      "module": "waiting",
+      "params": [
+        {
+          "name": "thing"
+        },
+        {
+          "name": "name"
+        },
+        {
+          "name": "read"
+        }
+      ],
+      "description": "`thing`'s getter `name`, read by `read`, for a drawing that draws it a page at a time: `core.drawRead(() => core.drawnValue(this, \"rows\", () => this.rows), ...)`."
+    },
+    {
+      "kind": "method",
       "name": "waitedValueKeyFor",
       "of": "core",
       "module": "waiting",

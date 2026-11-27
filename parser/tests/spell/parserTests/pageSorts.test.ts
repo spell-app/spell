@@ -45,6 +45,14 @@ const LUGAR = (...lines: string[]) => [
   ...lines
 ]
 
+/** `code` with each call's arguments on one line, however long:  `f(\n  a,\n  b\n)` => `f(a, b)`. */
+function oneLine(code: string): string {
+  return code
+    .replace(/\(\s*\n\s*/g, "(")
+    .replace(/,\s*\n\s*/g, ", ")
+    .replace(/\s*\n\s*\)/g, ")")
+}
+
 describe("a sort a page holds", () => {
   test("`is a sort:` starts it as its name or field and its direction", () => {
     const { errors, compiled: code } = compiled(PLACE())
@@ -74,7 +82,9 @@ describe("a read sorted by it", () => {
       PLACE(`\t- its "rows" is the first 50 measurements sorted by the order`)
     )
     expect(errors).toEqual([])
-    expect(code).toContain(`return await core.savedThingsSortedBy(this.order, Measurement, { page: { size: 50 } })`)
+    expect(oneLine(code)).toContain(
+      `return await core.savedThingsSortedBy(this.order, Measurement, { page: { size: 50 } }, how)`
+    )
     // asked again whenever the sort changes
     expect(code).toContain(`}, () => [this.order]) }`)
   })
@@ -83,7 +93,7 @@ describe("a read sorted by it", () => {
     const lines = PLACE(`\t- its "rows" is every measurement sorted by the later`, `\t- its "later" is a sort:  name`)
     const { errors, compiled: code } = compiled(lines)
     expect(errors).toEqual([])
-    expect(code).toContain(`core.savedThingsSortedBy(this.later, Measurement, {})`)
+    expect(oneLine(code)).toContain(`core.savedThingsSortedBy(this.later, Measurement, {}, how)`)
   })
 
   test("a list kept here:  sorted here, by its field", () => {
@@ -100,7 +110,7 @@ describe("a read sorted by it", () => {
       "/A.es.spell"
     )
     expect(errors).toEqual([])
-    expect(code).toContain(`core.savedThingsSortedBy(this.orden, Medición, { page: { size: 50 } })`)
+    expect(oneLine(code)).toContain(`core.savedThingsSortedBy(this.orden, Medición, { page: { size: 50 } }, how)`)
   })
 
   test("in Spanish, `según` goes only with a sort a page holds", () => {
