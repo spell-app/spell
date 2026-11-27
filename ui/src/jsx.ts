@@ -52408,7 +52408,7 @@ export interface UITableAttributes {
    */
   "prop:definition"?: boolean | ""
   /**
-   * `table-layout: fixed`;  overflowing cell text is cut with `…`.
+   * `table-layout: fixed`;  overflowing cell text is cut with `…`.  Rows and cells too:  never wider than its box, each column its cell's `width`, or an equal share of what's left, never narrower than its `min-width` (read from the header row);  text inside an element in a cell is cut too, and a stack's buttons, icons and tick boxes keep their size.  With `single-line`, each cell's text on one line.
    * - takes:  flag (present / absent)
    */
   fixed?: boolean | ""
@@ -52428,7 +52428,7 @@ export interface UITableAttributes {
    */
   "prop:inverted"?: boolean | ""
   /**
-   * Body rows highlight on hover.
+   * Body rows highlight on hover, and show the pointer.
    * - takes:  flag (present / absent)
    */
   selectable?: boolean | ""
@@ -52457,6 +52457,16 @@ export interface UITableAttributes {
    * @deprecated write `single-line` -- `prop:` stays only for compiled spell
    */
   "prop:singleLine"?: boolean | ""
+  /**
+   * How its header cells' letters look, the shared `font`'s words, several at once:  `header-font="typewriter all-caps 11"`.  Every header cell:  a native table's `th`s in its `thead`, a header row's `<ui-cell>`s.  The body keeps its own letters.  `highlight`, `subscript` and `superscript` draw nothing here.
+   * - takes:  text
+   */
+  "header-font"?: string
+  /**
+   * `header-font`, as the DOM element's property.
+   * @deprecated write `header-font` -- `prop:` stays only for compiled spell
+   */
+  "prop:headerFont"?: string
   /**
    * Header cells sort the table:  click / Enter / Space dispatches `ui-sorting`;  the sorted one gets `aria-sort`.  Opt a header out with `data-sortable="false"` (or Fomantic's `class="disabled"`).
    * - takes:  flag (present / absent)
@@ -63102,6 +63112,7 @@ declare module "@solidjs/web/types/jsx.js" {
        * - also known as:  table cell, td, th, header cell
        * - slots:
        *   - default:  The cell's content:  text, or any element.
+       *   - `head`:  In a list's table (a Spell `<for ... as="table">`):  drawn once, in its column's head, in place of the cell's name;  a select-all tick box.  A head holding a control doesn't sort.
        */
       "ui-cell": UICellJSXAttributes
       /**

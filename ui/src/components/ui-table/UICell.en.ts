@@ -59,7 +59,15 @@ export const cellVocabulary = {
     }
   ],
   events: [],
-  slots: [{ name: "", description: "The cell's content:  text, or any element." }],
+  slots: [
+    { name: "", description: "The cell's content:  text, or any element." },
+    {
+      name: "head",
+      description:
+        "In a list's table (a Spell `<for ... as=\"table\">`):  drawn once, in its column's head, in place of the " +
+        "cell's name;  a select-all tick box.  A head holding a control doesn't sort."
+    }
+  ],
   parts: [],
   states: [
     { name: "header", description: "Set while it's a header cell (`header`)." },

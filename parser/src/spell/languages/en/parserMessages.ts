@@ -661,6 +661,7 @@ export const PARSER_MESSAGES = {
   "page-for-flag-first": 'Move "{flag}" after the attributes of {tag}:  written first, it reads as part of the list',
   "page-for-needs-as": '"{attribute}" on {tag} goes on what\'s around its items:  say which, with {as}="cards"',
   "page-for-table-needs-cells": '{tag} draws a row for each item:  name its columns, <cell "Name">{its name}</cell>',
+  "page-for-table-row-alone": "{row} is each item's row:  put every {cell} inside it, with nothing beside it",
   "page-missing-phrase": '{tag} needs words after its "{word}"',
   /** A line of a body indented less than the body's first line (Q7). */
   "page-indented-less": "This line is indented less than the rest of {tag}:  indent it one step more than {tag}",

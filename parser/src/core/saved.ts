@@ -105,6 +105,7 @@ import {
   forgetWaitedValue,
   standInFor,
   waitingLoader,
+  waitingTableRows,
   waitingMethods
 } from "./waiting"
 // Import directly to avoid circular import
@@ -2441,7 +2442,7 @@ export const savedMethods = defineCoreModule({
       const paging = riders.paging?.()
       const atOnce = riders.pageSize?.() ?? MOST_AT_ONCE
       const around = elementOf(riders.items?.())
-      const row = around?.firstElementChild ?? undefined
+      const row = around ? tablePartsOf(around).row : undefined
       // its position read only when `drawEach` takes one (`rowAt()`)
       const drawItem = (item: Item, position: () => number) =>
         rowAt(position, drawEach.length > 1, (at) => {
@@ -2497,10 +2498,12 @@ export const savedMethods = defineCoreModule({
       const isEmpty = createMemo(() => !items().length)
       return (() => (isEmpty() ? (riders.none?.() ?? null) : shown)) as unknown as Drawing
     }
-    const whileLoading =
+    const loader =
       riders.waiting ??
       (riders.waitingSay ? () => saidLoader(riders.waitingSay!()) : undefined) ??
       (drawEach ? () => waitingLoader() : undefined)
+    // a list's table:  its head at once, waiting rows under it
+    const whileLoading = loader && drawEach && riders.items ? () => waitingTable(riders) ?? loader() : loader
     const body = () =>
       whileLoading
         ? createComponent(Loading, {
@@ -2587,11 +2590,75 @@ function drawnIn(element: Element, drawing: JSX.Element): JSX.Element {
   return element as unknown as JSX.Element
 }
 
-/** One item of a table:  its cells, in a copy of the row in `table`. */
+/**
+ * The head and item row of `table`, a list's table as its rider draws it (`<for ... as="table">`):
+ * - `head`:  its header row, drawn from its cells as they're written (`PageTwin`), marked `data-header-row`;
+ *   `header` set on it, so it's the table's header row
+ * - `row`:  the row each item's cells are drawn in, a copy each (`rowOf()`)
+ */
+function tablePartsOf(table: Element): { head?: Element; row?: Element } {
+  const children = [...table.children]
+  const head = children.find((child) => child.hasAttribute(HEADER_ROW))
+  head?.setAttribute("header", "")
+  return { head, row: children.find((child) => child !== head) }
+}
+
+/**
+ * What a list's table shows while it waits:  the table, its head, and waiting rows under it (`waitingTableRows()`).
+ * - As many as a page holds (`page-size`), at most `MOST_WAITING_ROWS`;  `WHOLE_WAITING_ROWS` for a list drawn whole.
+ * - `loading={no}`:  the head, nothing under it.  Its own `<loading>`:  in one row across the table.
+ * - `undefined`:  the items go in no table with a head of its own;  the loader shows as for any list.
+ */
+function waitingTable(riders: ReadRiders): Drawing | undefined {
+  const table = elementOf(riders.items?.())
+  if (!table) return undefined
+  const { head, row } = tablePartsOf(table)
+  if (!head || !row) return undefined
+  row.remove()
+  // its heads as drawn:  an inner loop's are made as the page runs, and may not be there yet (one column, then)
+  const heads = [...head.children].map((cell) => Math.max(1, Math.floor(Number(cell.getAttribute("span"))) || 1))
+  const spans = heads.length ? heads : [1]
+  if (riders.waiting) {
+    const own = riders.waiting()
+    if (own === null || own === undefined || (Array.isArray(own) && !own.length)) return table as unknown as Drawing
+    const cell = elementOf(h("ui-cell", { span: `${spans.reduce((sum, span) => sum + span, 0)}` }))!
+    const across = row.cloneNode(false) as Element
+    across.append(drawnIn(cell, own as JSX.Element) as unknown as Element)
+    table.append(across)
+    return table as unknown as Drawing
+  }
+  const count =
+    riders.paging?.() === "all" ? WHOLE_WAITING_ROWS : Math.min(riders.pageSize?.() ?? MOST_AT_ONCE, MOST_WAITING_ROWS)
+  table.append(...waitingTableRows(row, spans, count, riders.waitingSay?.()))
+  return table as unknown as Drawing
+}
+
+/** The most skeleton rows a list's table shows while it waits. */
+const MOST_WAITING_ROWS = 10
+
+/** The skeleton rows a list's table drawn whole shows while it waits. */
+const WHOLE_WAITING_ROWS = 5
+
+/**
+ * One item of a table:  its cells, in a copy of the row in `table`;  or the row it draws itself, `<row link={...}>`
+ * around its cells (`ownRowsOf()`), its attributes worked out for that item.
+ */
 function rowOf(row: Element, cells: Drawing): JSX.Element {
+  const drawing = made(cells)
+  const own = ownRowsOf(row, drawing)
+  if (own) return (own.length === 1 ? own[0] : own) as unknown as JSX.Element
   const drawn = row.cloneNode(false) as Element
-  insert(drawn, made(cells) as JSX.Element)
+  insert(drawn, drawing as JSX.Element)
   return drawn as unknown as JSX.Element
+}
+
+/**
+ * The rows an item of a table draws itself, if it does:  `drawing`, made, is a row like `row` (the same tag), its
+ * cells inside it.  `undefined`:  it's the cells alone.
+ * - One row an item, for now;  an item's several rows, sharing the columns, would be a list of them here.
+ */
+function ownRowsOf(row: Element, drawing: unknown): Element[] | undefined {
+  return drawing instanceof Element && drawing.localName === row.localName ? [drawing] : undefined
 }
 
 /**

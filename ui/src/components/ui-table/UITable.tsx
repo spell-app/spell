@@ -8,6 +8,7 @@ import { tableVocabulary } from "./UITable.en"
 import { TableClassMirror } from "./TableClassMirror"
 import { TableEditing } from "./TableEditing"
 import { ATTACH, TableGrammar } from "./TableGrammar"
+import { TableHeaderFont } from "./TableHeaderFont"
 import { TableRows } from "./TableRows"
 import { TableSort } from "./TableSort"
 
@@ -150,7 +151,7 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
         <div
           ref={(box: HTMLDivElement) => (this.scroller = box)}
           class={[this.scrollerClasses, { [SIDEWAYS]: this.isTooWide }]}
-          style={this.isInRowsMode ? { [COLUMNS_TOKEN]: String(this.columnCount) } : undefined}
+          style={this.isInRowsMode ? this.gridColumns : undefined}
           part={this.partForName("scroller")}
           tabindex={this.isScrollRegion ? 0 : undefined}
           role={this.isScrollRegion ? "region" : undefined}
@@ -294,6 +295,17 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
     return TableRows.columnCount(this.domElement)
   }
 
+  /**
+   * The rows-mode grid's columns, on the scroller:  how many (`--_table-columns`);  and in a `fixed` table, each one's
+   * width (`--_table-tracks`, `TableRows.fixedColumns()`), so it's never wider than its box.
+   */
+  get gridColumns(): Record<string, string> {
+    void this.tableRevision
+    const columns = { [COLUMNS_TOKEN]: String(this.columnCount) }
+    const tracks = this.fixed ? TableRows.fixedColumns(this.domElement) : undefined
+    return tracks ? { ...columns, [TRACKS_TOKEN]: tracks } : columns
+  }
+
   /** ARIA:  `table` in rows mode (a native table is its own). */
   @E.aria("role")
   get ariaRole(): string | undefined {
@@ -304,6 +316,37 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
   @E.aria("label")
   get ariaName(): string | undefined {
     return this.isInRowsMode ? this.caption || undefined : undefined
+  }
+
+  ////////////////
+  // ## Header cells' letters
+  ////////////////
+
+  /**
+   * `header-font`'s words, canonical:  a translated tag's words as its shared `font` reads them
+   * (`<es-tabla letra-encabezado="negrita máquina">` => `bold typewriter`).
+   */
+  get headerFontWords(): string | undefined {
+    const words = this.headerFont
+    if (!words) return undefined
+    const tag = this.domElement.localName
+    const font = tag === this.vocabulary.tag ? undefined : UI.vocabulary.localize(tag, FONT)?.attribute
+    return (font && UI.vocabulary.canonicalize(tag, font, words)?.value) || words
+  }
+
+  /**
+   * `header-font` changed:  its header cells' custom properties on the DOM element (`TableHeaderFont`), which they
+   * inherit;  taken off again first.
+   * - SIDE EFFECT:  writes them in the element's `style`.
+   */
+  @E.onChange("headerFontWords", { writesDOMElement: true })
+  protected onHeaderFontChanged(words: string | undefined) {
+    const { style } = this.domElement
+    const tokens = TableHeaderFont.tokensOf(words)
+    for (const [name, value] of Object.entries(tokens)) style.setProperty(name, value)
+    return () => {
+      for (const name of Object.keys(tokens)) style.removeProperty(name)
+    }
   }
 
   ////////////////
@@ -1182,11 +1225,17 @@ const SIDEWAYS = "sideways"
 /** The caption box's class. */
 const CAPTION = "caption"
 
+/** The shared `font`, whose words `header-font` takes, translated as it is. */
+const FONT = "font"
+
 /** The rows-mode grid's column count, on the scroller. */
 const COLUMNS_TOKEN = "--_table-columns"
 
-/** Rows-mode attributes that move columns or headers:  a row's `header` / `footer`, a cell's `span`. */
-const ROW_ATTRIBUTES = ["header", "footer", "span", "sort"]
+/** A `fixed` rows-mode grid's columns, each one's width, on the scroller. */
+const TRACKS_TOKEN = "--_table-tracks"
+
+/** Rows-mode attributes that move columns or headers:  a row's `header` / `footer`, a cell's `span` and widths. */
+const ROW_ATTRIBUTES = ["header", "footer", "span", "sort", "width", "min-width"]
 
 /** A cell of an editable table, by its row (as shown;  `sortedRows.length` is the empty last row) and column. */
 type CellAt = {

@@ -857,6 +857,76 @@ a "cookbook page" is a view
                 </li>
                 <li>Its attributes read from the drawing around the loop; only its body reads the item.</li>
                 <li>
+                  As a table, <code>as="table"</code>, its body is its cells, a column each:
+                  <code>&lt;cell "Title"&gt;{its title}&lt;/cell&gt;</code>.
+                  <ul class="list-table">
+                    <li>
+                      Its head is drawn from the cells as they're written, with the table: each heading its cell's
+                      name, aligned and sorted as its cell says. So it shows at once, before any row has come. Cells an
+                      inner <code>&lt;for&gt;</code> makes, over a list the page holds, get a head each the same way.
+                    </li>
+                    <li>
+                      While the list waits, waiting rows under the head, in the look around it: with the skeleton
+                      look, a skeleton line in each cell, as many rows as a page holds (<code>page-size</code>), at
+                      most 10, or 5 for a list drawn whole; with the spinner, one row across the table saying the
+                      <code>loading</code> words. <code>loading={no}</code>: the head, nothing under it.
+                    </li>
+                    <li>
+                      What a cell puts <code>slot="head"</code> (Spanish <code>slot="cabeza"</code>) is drawn once, in
+                      its column's head, in place of its name; the rest of the cell draws in each row. It belongs to
+                      the list, not a row: <code>it</code> and the row's item mean nothing in it, the page's and the
+                      list's things do. A head holding a control doesn't sort: a click on it is the control's.
+                      <!-- prettier-ignore -->
+                      <ui-code language="spellml" collapsed>&lt;for device in its devices as="table"&gt;
+	&lt;cell ""&gt;
+		&lt;checkbox slot="head" aria-label="Select all" checked={all ticked} onChange={tick them all} /&gt;
+		&lt;checkbox aria-label={"Select " + its name} /&gt;
+	&lt;/cell&gt;
+	&lt;cell "Device"&gt;{its name}&lt;/cell&gt;
+&lt;/for&gt;</ui-code>
+                    </li>
+                    <li>
+                      A <code>&lt;row&gt;</code> (Spanish <code>&lt;fila&gt;</code>) around the cells, the body's only
+                      tag: its attributes, worked out for each item, are that item's row's. A <code>link</code> on it
+                      makes a click anywhere on the row go there, except on a control of its own (a button, a link, a
+                      tick box); <code>onClick</code>, <code>color</code>, <code>disabled</code> and a
+                      <code>class</code> too. With <code>selectable</code> on the <code>&lt;for&gt;</code>, rows light
+                      up on hover and show the pointer. A <code>&lt;row&gt;</code> beside other tags is an error.
+                      <!-- prettier-ignore -->
+                      <ui-code language="spellml" collapsed>&lt;for film in its films as="table" selectable&gt;
+	&lt;row link={the address of the film page for film}&gt;
+		&lt;cell "Title"&gt;{its title}&lt;/cell&gt;
+		&lt;cell "Year"&gt;{its year}&lt;/cell&gt;
+	&lt;/row&gt;
+&lt;/for&gt;</ui-code>
+                    </li>
+                    <li>
+                      The head's letters: <code>header-font</code> on the <code>&lt;for&gt;</code>, handed to its
+                      table, the shared <code>font</code>'s words (<code>header-font="typewriter all-caps 11"</code>;
+                      Spanish <code>letra-encabezado</code>). The body keeps its own.
+                    </li>
+                    <li>
+                      <code>fixed</code> on the <code>&lt;for&gt;</code>: the table is never wider than its box; a
+                      column is its cell's <code>width</code>, or an equal share of what's left, never narrower than
+                      its <code>min-width</code>; a cell's <code>span</code> covers columns. What overflows a cell is
+                      cut, its text ending in …, text inside a link or a stack too; buttons, icons and tick boxes keep
+                      their size. With <code>single-line</code> as well, each cell's text stays on one line.
+                      <!-- prettier-ignore -->
+                      <ui-code language="spellml" collapsed>&lt;for part in its parts as="table" fixed single-line&gt;
+	&lt;cell "Name"&gt;
+		&lt;stack direction="horizontal" spacing="xs"&gt;&lt;link link={...}&gt;{its name}&lt;/link&gt;&lt;row-actions part={part} /&gt;&lt;/stack&gt;
+	&lt;/cell&gt;
+	&lt;cell "Revision" width="14em"&gt;{its revision}&lt;/cell&gt;
+&lt;/for&gt;</ui-code>
+                    </li>
+                  </ul>
+                  <!-- prettier-ignore -->
+                  <ui-code language="spellml" collapsed>&lt;for film in its films as="table" paging="pages" page-size="10" loading="Loading films..."&gt;
+	&lt;cell "Title"&gt;{its title}&lt;/cell&gt;
+	&lt;cell "Year" align="right"&gt;{its year}&lt;/cell&gt;
+&lt;/for&gt;</ui-code>
+                </li>
+                <li>
                   An attribute is for a line of text. For more than that, the same three are slots in the loop's body:
                   <code>&lt;loading&gt;</code>, <code>&lt;empty&gt;</code>, <code>&lt;failed&gt;</code> (Spanish
                   <code>&lt;cargando&gt;</code>, <code>&lt;vacío&gt;</code>, <code>&lt;fallo&gt;</code>), as Recipe

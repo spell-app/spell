@@ -15,6 +15,7 @@ export const tableEs = {
     definition: "definicion",
     selectable: "seleccionable",
     "single-line": "una-linea",
+    "header-font": "letra-encabezado",
     sortable: "ordenable",
     "stack-by": "apilar-por",
     overflowing: "desbordante",

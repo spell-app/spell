@@ -423,7 +423,12 @@ export class WriterProject {
   protected drawnFunctionsOf(node: P.ASTNode): P.ASTMethodDefinition[] {
     if (!isCoreCall(node)) return []
     const { methodName, args } = node as P.ASTScopedMethodInvocation
-    const given = methodName === DRAW_IF ? (args.args ?? []) : DRAWN_LOOPS.has(methodName) ? [args.args?.[1]] : []
+    const given =
+      methodName === DRAW_IF
+        ? (args.args ?? [])
+        : DRAWN_LOOPS.has(methodName)
+          ? [args.args?.[1], ...drawnRidersOf(args.args?.[2])]
+          : []
     const functions = given
       .map((arg) => arg && unwrapped(arg))
       .filter((arg): arg is P.ASTMethodDefinition => arg instanceof P.ASTMethodDefinition)
@@ -1119,6 +1124,22 @@ export type ProgramPlace = {
  */
 /** `core`'s calls that draw a list, handed the function that draws each item. */
 const DRAWN_LOOPS = new Set(["drawEach", "drawRead"])
+
+/**
+ * A read's riders that draw (`core.drawRead()`'s `ReadRiders`):  what goes around its items (a table, its head
+ * reading the page's things), around it all, and what shows while it waits, when there are none, when it fails.
+ */
+const DRAWN_RIDERS = new Set(["items", "whole", "waiting", "none", "failed"])
+
+/** The functions of `riders`, a read's riders (an object literal), that draw:  `DRAWN_RIDERS`'. */
+function drawnRidersOf(riders: P.ASTNode | undefined): P.ASTNode[] {
+  if (!(riders instanceof P.ASTObjectLiteral)) return []
+  return riders.properties.flatMap((property) =>
+    property instanceof P.ASTObjectLiteralProperty && DRAWN_RIDERS.has(property.property.value) && property.value
+      ? [property.value]
+      : []
+  )
+}
 
 /** `core`'s call that draws an if-chain inside markup, handed each condition and branch as a function. */
 const DRAW_IF = "drawIf"

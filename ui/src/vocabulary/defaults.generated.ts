@@ -1764,6 +1764,7 @@ export const DEFAULTS_TABLE: Readonly<
     { name: "selectable", kind: "keyOnly", group: "behaviour" },
     { name: "editable", kind: "keyOnly", group: "behaviour" },
     { name: "single-line", kind: "keyOnly", group: "appearance" },
+    { name: "header-font", kind: "string", group: "appearance" },
     { name: "sortable", kind: "keyOnly", group: "behaviour" },
     {
       name: "appearance",

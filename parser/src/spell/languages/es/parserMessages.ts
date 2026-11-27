@@ -432,6 +432,7 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
   "page-for-needs-as": '"{attribute}" en {tag} va en lo que rodea a sus elementos:  di cuál, con {as}="tarjetas"',
   "page-for-table-needs-cells":
     '{tag} dibuja una fila por elemento:  nombra sus columnas, <celda "Nombre">{su nombre}</celda>',
+  "page-for-table-row-alone": "{row} es la fila de cada elemento:  pon cada {cell} dentro, sin nada a su lado",
   "page-missing-phrase": '{tag} necesita palabras después de su "{word}"',
   "page-indented-less": "Esta línea tiene menos sangría que el resto de {tag}:  dale un paso más que {tag}",
   "say-json-file":
