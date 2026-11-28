@@ -8,8 +8,6 @@ import { barTooltip } from "./chrome"
 import { Inspector } from "./Inspector"
 import { LazyPiece } from "./LazyPiece"
 
-import "./AppAnatomy.css"
-
 /****************
  * ### `AppAnatomy`
  * The running app pulled apart into floors, in 3D (epic `editor` P34, after React Anatomy):

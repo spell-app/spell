@@ -24,6 +24,9 @@ import {
   EDITOR_BIT
 } from "./Design"
 
+// the look is here, with what it draws:  loaded with it, never in the editor's first load (epic `solid-2-final` J20)
+import "./Design.css"
+
 /****************
  * ### `<DesignStage>`
  * Design, in the app pane:  its picker down the left, the bit picked drawn large beside it.
