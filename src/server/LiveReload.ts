@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto"
 import { readFileSync, statSync } from "node:fs"
+import type { IncomingMessage } from "node:http"
 import { join, relative, resolve, sep } from "node:path"
 import type { Duplex } from "node:stream"
 
@@ -30,6 +31,9 @@ import { acceptWebSocket, pingFrame, textFrame } from "./webSocket"
  *   once it's been seen:  every report is a page's reason to reload (epic `epic-engine` I116)
  * - a ping every `heartbeat` ms (30s) keeps proxies and sleeping laptops from dropping the socket
  * - never reports dot files, `node_modules`, lock files or editor temp files:  its watching is `FolderWatch`'s
+ * - what a PAGE sends on its socket, `{ event, data }` too, goes to whoever `hear()`s that event (epic `data` P60):
+ *   the places' watches (`PlaceWatches`, `place-watch` / `place-stop`), each answered on that page's socket alone
+ *   (`LiveSocket.send()`);  an event nobody hears is dropped, as everything a page sent was before
  * - From the goals server's `/api/events`.
  */
 export class LiveReload {
@@ -85,11 +89,53 @@ export class LiveReload {
    * and adds it to the clients until it closes
    */
   events: UpgradeHandler = (raw, socket) => {
-    if (!acceptWebSocket(raw, socket)) return
+    const page: LiveSocket = {
+      request: raw,
+      send: (event, data) => {
+        if (!socket.destroyed) socket.write(textFrame(JSON.stringify({ event, data })))
+      },
+      onClose: (listener) => void socket.once("close", listener)
+    }
+    if (!acceptWebSocket(raw, socket, { onText: (text) => this.heard(text, page) })) return
     socket.write(textFrame(JSON.stringify({ event: "hello", data: { run: this.run } })))
     for (const { event, data } of this.standing.values()) socket.write(textFrame(JSON.stringify({ event, data })))
     this.clients.add(socket)
     socket.on("close", () => this.clients.delete(socket))
+  }
+
+  /**
+   * Hear each `event` a page sends on its socket:  `listener` gets its `data`, and the page's socket, to answer it alone.
+   * - One listener per event:  a second replaces the first.
+   * - Returns what stops it.
+   */
+  hear(event: string, listener: LiveListener): () => void {
+    this.listeners.set(event, listener)
+    return () => {
+      if (this.listeners.get(event) === listener) this.listeners.delete(event)
+    }
+  }
+
+  /** Who hears each event pages send (`hear()`), by its name. */
+  private readonly listeners = new Map<string, LiveListener>()
+
+  /**
+   * A page sent `text`:  handed to whoever hears its event.
+   * - NEVER throws:  text that isn't `{ event, data }` JSON, or an event nobody hears, is dropped;  a listener that throws
+   *   is logged, and the socket stays.
+   */
+  private heard(text: string, page: LiveSocket): void {
+    let message: { event?: unknown; data?: unknown }
+    try {
+      message = JSON.parse(text) as typeof message
+    } catch {
+      return
+    }
+    const listener = typeof message?.event === "string" ? this.listeners.get(message.event) : undefined
+    try {
+      listener?.(message.data, page)
+    } catch (error) {
+      console.error(`LiveReload:  whoever hears "${String(message.event)}" threw;  the socket stays`, error)
+    }
   }
 
   /**
@@ -211,6 +257,19 @@ export class LiveReload {
     for (const client of this.clients) client.write(frame)
   }
 }
+
+/** One page's live socket, as whoever hears what pages send (`LiveReload.hear()`) sees it. */
+export type LiveSocket = {
+  /** The upgrade request it came on:  its cookies say who's signed in there. */
+  request: IncomingMessage
+  /** Send this page alone event `event`, with JSON `data`:  it hears it as `spell-server:<event>`.  NEVER throws. */
+  send: (event: string, data: unknown) => void
+  /** Run `listener` once, as the socket closes. */
+  onClose: (listener: () => void) => void
+}
+
+/** Hears one event a page sends (`LiveReload.hear()`):  its `data`, as sent, and the page's socket. */
+export type LiveListener = (data: unknown, page: LiveSocket) => void
 
 /**
  * `new LiveReload()` props.

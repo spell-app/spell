@@ -853,12 +853,25 @@ A press held still, about half a second:  `ui-long-press` on what was pressed, t
 
 - **It is:**  `ReconnectingSocket` (`spell/util/ReconnectingSocket`, epic `data` P8):  opens, and tries again as it closes, 1s then
   doubling to 10s;  `send()` says whether it went
+  - on `Reconnecting` beside it (epic `data` P63):  ANY connection that comes back, from an opener it's handed,
+    waiting by `backoffFor()`
 - **Use it when:**  a page keeps a socket open to anything.
 - **Flag:**  `new WebSocket\(`
 - **Score:**  `new WebSocket\(` · in `src/`, `ui/src/`, `epic/src/`, `app/src/` · home `src/util/ReconnectingSocket.ts` · not `src/server/liveClient.ts`
-- **Copies:**  `--`:  `ThemePreference` on it since P8
+- **Copies:**  `--`:  `ThemePreference` on it since P8;  a Python program's page (`connectPage()`) since P63
 - **Fine:**  `src/server/liveClient.ts`, served to pages as one function's text:  it imports nothing.
-  `parser/src/core/page.ts` (`connectPage()`) opens once:  a program's page has no reconnect yet.
+
+### A list that keeps coming
+
+- **It is:**  `ChangeStream` (`spell/places/streamReaders`, epic `data` P63):  a service that tells of its changes,
+  heard live, on `Reconnecting`:  Server-Sent Events read with `fetch`, lines that keep coming (NDJSON), a websocket,
+  a long poll, which one its answer's own;  carrying on from where it stood after a break;  ONE stream to an address
+  (`ChangeStream.listen()`);  a `ChangeMapping` turns its messages into a place's changes
+- **Use it when:**  a place hears a service's changes as they happen:  a web server's (`RestPlace`'s `announces`).
+- **Flag:**  `new EventSource\(`, `text/event-stream` read by hand, a `getReader\(` loop splitting lines outside it
+- **Copies:**  `--`
+- **Fine:**  `GraphPlace`'s subscriptions:  `graphql-transport-ws`, its own protocol, straight on `ReconnectingSocket`;
+  `AtProtoPlace`'s Jetstream, the same;  the page server's live reload, which never holds a request open
 
 ### Everyone's changes, in one order
 
@@ -901,12 +914,12 @@ A press held still, about half a second:  `ui-long-press` on what was pressed, t
 
 ### How long to wait before asking again
 
-- **It is:**  `retryAfter(response, mostMs)` and `backoffFor(attempt, { jitterMs, mostMs })` (`spell/util/retrying`,
-  `src/util/retrying.ts`;  lifted from `claudeRunners` by epic `data` P7)
+- **It is:**  `retryAfter(response, mostMs)` and `backoffFor(attempt, { firstMs, jitterMs, mostMs })` (`spell/util/retrying`,
+  `src/util/retrying.ts`;  lifted from `claudeRunners` by epic `data` P7);  `Reconnecting` waits by it too (P63)
 - **Use it when:**  a server said "not now":  they only work out the wait, and waiting is the caller's.
 - **Flag:**  `retry-after`, `2 \*\* \(?attempt`
 - **Score:**  `get\("retry-after"\)` · home `src/util/retrying.ts`
-- **Copies:**  `--`
+- **Copies:**  `--`:  `ReconnectingSocket`'s own doubling wait moved onto it in epic `data` P63
 
 ### Keeping to a service's request limit
 

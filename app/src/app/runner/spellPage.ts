@@ -61,7 +61,9 @@ installSpellElements(core)
  * As the core's `connectPage()`, once Spell UI speaks the program's language:
  * the last module's `lang`, the program's drawing half, e.g. `"es"`;  English when it says none.
  */
-async function connectPage(options: Parameters<typeof connectCorePage>[0]): Promise<WebSocket> {
+async function connectPage(
+  options: Parameters<typeof connectCorePage>[0]
+): Promise<ReturnType<typeof connectCorePage>> {
   const lang = options.modules.at(-1)?.lang
   if (typeof lang === "string" && lang !== "en") {
     const { RootLoader } = await import("spell/ui/components/ui-root")

@@ -87,7 +87,12 @@ Only what's local is below;  a section named like a WWOD rule extends it.
       - `isLiveChannelOpen()` says whether its socket is open:
         for a page that polls slowly only while it isn't.
     - [webSocket.ts](webSocket.ts) -- the server's half of one (node built-ins):  accept, send, ping;  and read what a page sends
-      (`onText`, for a `Referee`), which live reload doesn't ask for, so its pages stay as they were.
+      (`onText`, for a `Referee` and for live reload)
+    - WHAT A PAGE SENDS on its live socket (epic `data` P60):  `{ event, data }`, handed to whoever `hear()`s that event,
+      with the page's socket (`LiveSocket`) to answer it alone;  an event nobody hears is dropped
+      - the page's side:  `SPELL_SERVER.sendLive(event, data)`, `false` while the socket's closed;  each opening fires
+        `spell-server:live-open`, so a page asks again for what it asked of the last socket
+      - who hears:  the places' watches (`PlaceWatches`, below), `place-watch` and `place-stop`
     - NEVER an `EventSource`, or any other request held open:
       each takes one of Chrome's 6 connections per host, and every VS Code window shares them.
     - A PAGE's change comes WITH the page, as a navigation gets it (`StaticHandler.render()`), and its `ETag`
@@ -790,6 +795,9 @@ Only what's local is below;  a section named like a WWOD rule extends it.
         one kept, the one that lasts longer is sent
       - each place's token's state at `/api/places/tokens` (`TOKENS_ROUTE`, `tokens()`), host-checked only, never a
         token:  `ok`, `expiring`, `expired`, `renew-failed`, `missing`, its minutes left and a `fix` line
+      - SHARED READS (epic `data` P60, Q2 A):  a `GET`'s 200 is shared for 30 seconds (`SHARED_ANSWER_SECONDS`) by
+        everyone asking the same of the same place with the same secret, so 100 pages checking one list are one request
+        to its server each time;  a write through it forgets that place's
       - SAVED ANSWERS (a deployment's `fixtures`, `spell/places/SavedAnswers`):  a `GET` its server won't answer (none,
         a 5xx, a 401 or 403, a secret not set or run out) answered from its saved file, marked `SAVED_ANSWER_HEADER`;
         an `offline` deployment (or path) reads them alone, and refuses a write
@@ -811,6 +819,17 @@ Only what's local is below;  a section named like a WWOD rule extends it.
       - THROWAWAY:  kept in memory;  `spell space org host start` runs one on this machine with two accounts
       - an app password's session is a random token, good while it runs
       - it shares `SpaceCredential`'s byte helpers, so only the trial on Bluesky's alpha proves those
+    - `PlaceWatches`:  pages watching lists of a place that tells by itself (a folder, a file), on each page's ONE live
+      socket, live reload's (epic `data` P60, Q1 A, Q18 A);  `placeRoutes.ts` makes it (`PlaceWatches.for()`)
+      - the server only ANNOUNCES (`place-changed`, the watch's id):  each page then asks what changed, as itself, so
+        nobody hears of rows they can't read
+      - a watch is the place's own `watch()`, opened as whoever's signed in on that socket (`PlaceServer`'s `signIn`), for
+        as long as a page watches;  every `PlaceServer` routed behind the same guard is reached (`PlaceWatches.served()`)
+      - a place that only polls (a sheet, Airtable) isn't watched:  its lists don't say `tells`, and the page asks again on
+        its timer;  no server timer (epic `data` J108)
+      - behind this run's token in the message, or a device signed in;  a socket closing ends its watches
+    - `SharedAnswers`:  one answer shared by everyone asking the same within a window (epic `data` P60, Q2 A):
+      `AirtablePlace`'s reads, `AuthenticatedPlaces`' `GET`s;  a failure isn't shared, and `forget()` follows a write
     - `RateQueue`:  requests under a service's named limit, in order, waiting as a 429 says, or as `RateLimit.waitAfterHitSeconds` says
     - It imports the kit's places by file (`spell/places/places.types` ...), and nothing in `spell/server` imports it.
   - `spell/server/signIn` -- signing in to a Spell account by email, a link and a code (epic `atmosphere` P3)

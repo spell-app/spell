@@ -618,6 +618,15 @@ describe("the number of, counted by the place (`core.savedCount()`)", () => {
     expect(await core.savedCount(Recipe, { filter: { title: "Soup" } })).toBe(1)
   })
 
+  test("pages that are one request, a CSV file read as it arrives:  every page read, and counted here", async () => {
+    const place = filled(new PagesByTwo({ capabilities: { ...WITH_IDS, pagesInOneRequest: true } }))
+    for (const id of ["r2", "r3", "r4", "r5"]) {
+      await place.apply([{ kind: "insert", collection: "recipes", id, fields: { id, title: "Stew" } }])
+    }
+    const { Recipe } = program(place)
+    expect(await core.savedCount(Recipe)).toBe(5)
+  })
+
   test("a list that doesn't page:  every one read, and counted here, as before", async () => {
     const place = filled(new CountingPlace({ capabilities: { ...WITH_IDS, page: "none" } }))
     for (const id of ["r2", "r3", "r4"]) {

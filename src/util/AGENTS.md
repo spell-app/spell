@@ -68,6 +68,9 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     Taken by file, in no barrel
   - `ReconnectingSocket.ts` -- a websocket that comes back (epic `data` P8):  Spell UI's `ThemePreference`, `LiveRoomPlace` and `AtProtoPlace` are on it.
     Taken by file, in no barrel.  NOT `spell/server`'s `liveClient`, sent to pages as one function's text, which can import nothing
+    - Its base, `Reconnecting`, is ANY connection that comes back, from an opener it's handed (epic `data` P63):
+      the places' change streams (`spell/places/streamReaders`) and the Python page's socket are on it, waiting by
+      `backoffFor()`:  ONE backoff, no other copy
   - `retrying.ts` -- `retryAfter()`, `backoffFor()`:  how long to wait before asking a server again.
     Taken by file, in no barrel
   - `Api.ts` -- requests with URL templates, combined abort signals, a newer one replacing an older (`UI.api`, and the

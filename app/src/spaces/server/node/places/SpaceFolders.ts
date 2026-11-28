@@ -355,7 +355,9 @@ export class SpaceFolders {
       prefix: SPACE_FOLDERS_PREFIX,
       open: (name, identity) => this.placeFor(name, identity),
       identityOf: this.personFor,
-      credentialFor: ({ placeName, identity }) => this.credentialFor(placeName, identity)
+      credentialFor: ({ placeName, identity }) => this.credentialFor(placeName, identity),
+      // a page's live socket's watches open each folder as whoever's signed in there (epic `data` P60)
+      ...(signIn && { signIn })
     }).route(router, guard)
     this.reads.route(router, guard)
     upgrade?.(SPACE_ROOMS_PREFIX, (raw, socket, head) => this.joinRoom({ raw, socket, head, guard, signIn }))

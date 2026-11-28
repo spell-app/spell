@@ -291,6 +291,12 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - What a place wants known about an answer is `ListAnswer.notes`, shown by `PlaceResult.notes`;
       `PlaceQuery` adds the one for rows with no id, for every place.
     - Its ceiling holds while it reads:  the engine only counts rows it's handed.
+    - A CSV file's rows come a page at a time AS THE FILE ARRIVES (epic `data` P61):  a huge file's first 500 rows show
+      long before its last are read (`csvRowsAsTheyArrive()`, in [csv.ts](csv.ts);  `SheetTable.moreRows()`).
+      - Its pages are one download, each next page carrying on where the last stopped:  `pagesInOneRequest`, so a count
+        reads them all.  A page asked for out of turn reads the file again from the top, and skips to it;  a download
+        nobody carries on with closes after 30 seconds.
+      - A workbook is still read whole.
     - Or an Excel workbook (epic `data` P38):  an address ending `.xlsx`, or `format: "excel"`
       (a program's `an excel file at`).  Each sheet a collection, by its tab;  one tab alone answers any name.
   - [Workbook](Workbook.ts):  an Excel workbook's bytes as rows, each sheet one collection (epic `data` P38).

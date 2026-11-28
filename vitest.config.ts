@@ -61,7 +61,8 @@ const PLACES_NODE = [
   "AtProtoSpace.test.ts",
   "StandardSite.test.ts",
   "LexiconSchemas.test.ts",
-  "PlaceCopy.test.ts"
+  "PlaceCopy.test.ts",
+  "streamReaders.test.ts"
 ]
 
 /**
