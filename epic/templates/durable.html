@@ -100,9 +100,9 @@
               - `heading`:  🌱 and the picture's title;  `description`:  one line saying what it will show.
               - Drawn later, the picture takes the card's place, in a `<figure class="spell-picture">` whose
                 `<figcaption>` keeps the title.
-              - A guide's picture is Mermaid, styled like the READMEs' (`yarn mermaid:pretty`;  epic `docs` Q8):
-                its SVG in an `<img>` that links nothing;  its Mermaid source (`<name>.mmd`) beside the SVG, in the
-                guide's `pictures/` folder.
+              - A guide's picture is Mermaid (epic `docs` Q8), drawn on the page (epic `docs` T4):
+                `<ui-mermaid-diagram source="pictures/<name>.mmd" label="...">`, its source in the guide's
+                `pictures/` folder, in Spell UI's colours, so it follows light and dark.
               - Not `<ui-placeholder>`:  that's the grey shimmer of content still loading.
             -->
             <ui-card
