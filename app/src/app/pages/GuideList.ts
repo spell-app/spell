@@ -60,8 +60,8 @@ export type GuideBody = {
 /**
  * Guide `path`'s body (`guides/data/data.html`):  its `<main>`, less what only the epic pages' site draws
  * (the breadcrumb, the page head's sticky wrapper, scripts);  throws `$fetch()`'s error when it isn't there.
- * - Every RELATIVE address in it (`pictures/address.light.svg`, `things.html`) is made its file's,
- *   under the app server's guides (`/api/guides/overview/pictures/address.light.svg`):
+ * - Every RELATIVE address in it (`pictures/address.svg`, `things.html`) is made its file's,
+ *   under the app server's guides (`/api/guides/overview/pictures/address.svg`):
  *   read against the app's own address, `/guides/overview/`, it would reach the app's pages instead
  * - Root addresses (`/guides/data/data.html`, `/README.md`) stay as written:  a link to a guide opens here
  */
