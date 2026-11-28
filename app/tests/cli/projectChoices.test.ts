@@ -30,6 +30,7 @@ describe("projectChoices()", () => {
       "@spell/test/counter-app/",
       "@spell/test/fizzbuzz/",
       "@spell/test/kept-in-places/",
+      "@spell/test/list-bench/",
       "@spell/test/lists-from-zero/",
       "@spell/test/live-room/",
       "@spell/test/people/",
@@ -41,7 +42,11 @@ describe("projectChoices()", () => {
       "@spell/test/thing-references/",
       "@spell/test/todos-form-based/"
     ])
-    expect(await values("@spell/test/li")).toEqual(["@spell/test/lists-from-zero/", "@spell/test/live-room/"])
+    expect(await values("@spell/test/li")).toEqual([
+      "@spell/test/list-bench/",
+      "@spell/test/lists-from-zero/",
+      "@spell/test/live-room/"
+    ])
   })
 
   test("a project:  the entire project first, then its spell files", async () => {
