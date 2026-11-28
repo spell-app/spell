@@ -1085,7 +1085,7 @@ describe("spell projects", () => {
   test("lists the groups, each by its address", () => {
     const { status, stdout } = spell(["projects"])
     expect(status).toBe(0)
-    expect(stdout).toMatch(/^@spell\/test +Test fixtures +15 projects$/m)
+    expect(stdout).toMatch(/^@spell\/test +Test fixtures +16 projects$/m)
     expect(stdout).toMatch(/^owen@spell +Projects /m)
   })
 
