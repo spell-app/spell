@@ -62,7 +62,9 @@ const PLACES_NODE = [
   "StandardSite.test.ts",
   "LexiconSchemas.test.ts",
   "PlaceCopy.test.ts",
-  "streamReaders.test.ts"
+  "streamReaders.test.ts",
+  // two tabs in headless Chromium, on a server of its own (epic `solid-2-final` P37)
+  "localFirst.browser.test.ts"
 ]
 
 /**
@@ -95,7 +97,7 @@ export default defineConfig({
       },
       {
         plugins: [standardDecorators()],
-        // `createPlace()`'s test draws with Solid's `h()`, watching its warnings:  one Solid, pre-bundled up front, as the
+        // `spell/places/solid`'s test draws with Solid's `h()`, watching its warnings:  one Solid, pre-bundled up front, as the
         // element project's, so nothing found mid-run reloads the page
         resolve: { dedupe: SOLID_DEDUPE },
         optimizeDeps: { include: [...SOLID_DEDUPE, "@solidjs/h", "@solidjs/diagnostics"] },
