@@ -236,6 +236,8 @@ export type DeclaredAt = {
  * - `severity`:  `"warning"` for a warning;  none for an error
  * - `rule`:  the name of the lint rule that found it, e.g. `description-before-example`, printed after its message;
  *   none for spell's own errors and warnings
+ * - `code`:  a parser warning's (or refusal's) code, e.g. `S014`, and `href` the page that says how to fix it
+ *   (`SP.WarningCodes`), printed after its message;  none for a message with no code
  */
 export type Problem = {
   project: string
@@ -245,6 +247,8 @@ export type Problem = {
   message: string
   severity?: "warning"
   rule?: string
+  code?: string
+  href?: string
 }
 
 ////////////////

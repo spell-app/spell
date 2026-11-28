@@ -4,6 +4,7 @@
  *   "Say what "input" is, e.g. "a calculator has an input as text"".
  * - Worded in the program's language, by its pack's messages (epic `spanish` P17):
  *   `SP.Language.of(scope).parserMessage(key, params)`, e.g. Spanish's `Di qué es "entrada" ...`.
+ * - Each has a code, `S006`, and a page with its fix:  `SP.WarningCodes`, read off its words by `in()`.
  * - Parse errors are the other kind of problem:  a line spell can't read (`SP.Block.getParseErrors()`).
  *   A line with a warning compiles as it is.
  * - Plain matches and their `data`, no scope of its own:
@@ -255,6 +256,7 @@ export class SpellWarnings {
    *   or at one parsed from a string, e.g. the signature in `a card "is the (color) joker" if ...`,
    *   whose positions are in that string.  Such a rule notes its warnings again, about its own text.
    * - Only those which still hold, for one noted with `noteIf()`.
+   * - Each with its code, when its message has one (`SP.WarningCodes.codeOf()`).
    */
   static in(match: P.Match): SP.SpellWarning[] {
     const tokens = new Set<P.Token>()
@@ -266,7 +268,13 @@ export class SpellWarnings {
       )
       .map(([warning]) => warning)
       .sort((one, other) => (one.at.start ?? 0) - (other.at.start ?? 0))
-      .map(({ message, wording, at }) => ({ message: wording?.() ?? message, at }))
+      .map(({ message, wording, at }) => SpellWarnings.coded(wording?.() ?? message, at))
+  }
+
+  /** The warning `message` about `at`, with its code, if it has one (`SP.WarningCodes`). */
+  private static coded(message: string, at: P.Match): SP.SpellWarning {
+    const code = SP.WarningCodes.codeOf(message, SP.Language.of(at.scope))
+    return code ? { message, at, code } : { message, at }
   }
 
   /**
@@ -349,11 +357,15 @@ export class SpellWarnings {
   }
 }
 
-/** What to say of a type read whole, by why:  a reason left out isn't worth saying. */
+/**
+ * What to say of a type read whole, by why:  a reason left out isn't worth saying.
+ * - And of a drawing's read with nothing for when it fails (`P.WriterProject.notes`):  `failure-not-handled`.
+ */
 const READ_WHOLE_MESSAGES: Partial<Record<P.ReadNote["kind"], SP.ParserMessageKey>> = {
   "field named by a value": "read-whole-field-named-by-a-value",
   "element reads it": "read-whole-element-reads-it",
-  "library reads it": "read-whole-library-reads-it"
+  "library reads it": "read-whole-library-reads-it",
+  "failure not handled": "failure-not-handled"
 }
 
 /** The word rules whose forms are articles, which must agree with their noun -- see `SpellWarnings.noteArticles()`. */

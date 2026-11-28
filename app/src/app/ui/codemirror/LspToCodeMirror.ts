@@ -73,14 +73,18 @@ export class LspToCodeMirror {
   // ## Answers
   ////////////////
 
-  /** CodeMirror's lint diagnostic for LSP `diagnostic`:  a squiggle and its message. */
-  static diagnostic(doc: Text, diagnostic: Diagnostic): LintDiagnostic {
-    const { range, message, source, severity = DiagnosticSeverity.Error } = diagnostic
+  /**
+   * CodeMirror's lint diagnostic for LSP `diagnostic`:  a squiggle and its message.
+   * - Its code and the page that says how to fix it, when it has one (`CodedDiagnostic`):  its hover's row links it.
+   */
+  static diagnostic(doc: Text, diagnostic: Diagnostic): LintDiagnostic & CodedDiagnostic {
+    const { range, message, source, severity = DiagnosticSeverity.Error, code, codeDescription } = diagnostic
     return {
       ...LspToCodeMirror.range(doc, range),
       severity: LspToCodeMirror.SEVERITIES[severity] ?? "error",
       message: typeof message === "string" ? message : message.value,
-      ...(source ? { source } : {})
+      ...(source ? { source } : {}),
+      ...(code !== undefined && codeDescription ? { code: String(code), codeHref: codeDescription.href } : {})
     }
   }
 
@@ -181,3 +185,14 @@ export type CodeMirrorRange = { from: number; to: number }
 
 /** A place in a project file:  its path, and the service's range there. */
 export type CodeMirrorLocation = { path: string; range: Range }
+
+/**
+ * A problem's code, and the page that says how to fix it (`SP.WarningCodes`), carried on CodeMirror's diagnostic:
+ * `S014`, `http://localhost:4747/guides/warnings/warnings.html#s014`.
+ */
+export type CodedDiagnostic = {
+  /** Its code, e.g. `S014`. */
+  code?: string
+  /** The page with its fix. */
+  codeHref?: string
+}

@@ -206,6 +206,20 @@
       "topic": "VS Code and the command line"
     },
     {
+      "path": "guides/warnings/warnings.es.html",
+      "title": "Avisos de Encanto",
+      "description": "Cada aviso de Encanto tiene un código, como S014, y aquí una sección con su arreglo: por qué aparece, y qué escribir en su lugar. El editor, VS Code y spell lint muestran el código y enlazan su sección.",
+      "audience": "makers",
+      "topic": "Write it in English"
+    },
+    {
+      "path": "guides/warnings/warnings.html",
+      "title": "Spell's Warnings",
+      "description": "Every warning Spell gives has a code, such as S014, and a section here with its fix: why it appears, and what to write instead. The editor, VS Code and spell lint show the code and link its section.",
+      "audience": "makers",
+      "topic": "Write it in English"
+    },
+    {
       "path": "guides/wwod.html",
       "title": "Working with Agents",
       "description": "How Spell's coding agents are told what to do: WWOD, the house style in the kit's agents/wwod/ (a hub, its spokes, and §21, the opt-in rule that the code is the spec), the AGENTS.md files and the order they're read in, citing and changing a rule, and the three logs.",

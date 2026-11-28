@@ -1006,9 +1006,26 @@ A kind that says so is saved in a file of its own.
     - It's asked then, with what the whole project declares by then.
   - What only a whole-project pass can say, while compiling (epic `data` P12):  `P.WriterOptions.noteForAuthor`, which
     `SP.SpellProject.combineCompiled()` hands every writer.
-    - A writer words nothing:  it knows no language.  `SP.SpellWarnings.noteRead()` words it, and notes it on the line it's about,
+    - A writer words nothing:  it knows no language.  `SP.SpellWarnings.readNoterFor()` words it, and notes it on the line it's about,
       so it joins the same list.
     - It's there once a compile has run, not after a parse alone.
+    - e.g. a drawing that shows a read of a place with nothing for when it fails (epic `solid-2-final` P34):
+      `P.WriterProject.noteUnhandledFailure()`, `failure-not-handled`.
+      - Only a value with a spot of its own inside an element (`{the forecast}`, an element whose attribute waits),
+        once a drawing:  if its read fails, a "⚠" is all that shows.
+      - Not a value the whole drawing already waits for (an `if` at its top), nor one that only pauses or asks
+        the person something:  it never fails (`WriterProject.noteFailing()`).
+      - Not a list:  with nothing said, it shows Spell's message and Try again.
+      - A `<failed>` in an element round it, or a list's `if that fails:`, settles it;  at run time that `<failed>`
+        shows in the value's place (`failedHere()`).
+  - Each has a CODE, `S014`, and a page with its fix, in English and Spanish (`SP.WarningCodes`, epic `solid-2-final`
+    P34):  each warning's message key in `parserMessages` has one, a line refused (`refuseIf()`) too.
+    - `SP.SpellWarnings.in()` gives it (`SP.SpellWarning.code`), found from the message's words.
+    - The language server puts it on the diagnostic (`code`, `codeDescription` its page), `spell lint` after the
+      message:  `(S014:  http://localhost:4747/guides/warnings/warnings.html#s014)`.
+    - The pages:  the kit's guides, `guides/warnings/warnings.html` and `warnings.es.html`, a section per code.
+    - A NEW warning:  its key, its code at the end of `WARNING_CODES`, and a section in both pages;
+      `WarningCodes.test.ts` fails one missing.
   - So far:
     - a property with no type, or a list of nothing said (`define_property_has`)
     - a parameter with no type (`var_method_arg`)

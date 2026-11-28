@@ -207,7 +207,12 @@ export class DrawIt extends SpellStatement<"alias?|body?|phrase?|slot?", DrawItM
     const attr = new P.ASTJSXAttribute(element.match, { name: "part", value })
     if (index < 0) attrs.push(attr)
     else attrs[index] = attr
-    return new P.ASTJSXElement(element.match, { tagName: element.tagName, attrs, children: element.children })
+    // the rest as it was:  its `<loading>` and `<failed>` (`looking`), its action, its menu ...
+    const { drawnApart, action, contextMenu, looking, rider } = element
+    const rest = Object.fromEntries(
+      Object.entries({ drawnApart, action, contextMenu, looking, rider }).filter(([, value]) => value !== undefined)
+    )
+    return new P.ASTJSXElement(element.match, { tagName: element.tagName, attrs, children: element.children, ...rest })
   }
 
   /** Do `words` end with the language's word for the subject, `it`, which `to_do_something` reads? */

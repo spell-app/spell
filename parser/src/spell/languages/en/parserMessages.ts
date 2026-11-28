@@ -375,6 +375,12 @@ export const PARSER_MESSAGES = {
   "named-twice": 'More than one {type} is named "{name}":  this finds the first one made',
   /** `the position of x`, with no list, where `x` isn't one of a value kind's values. */
   "position-not-a-kind": '"{text}":  a {kind} isn\'t a kind\'s value;  say which list, "... in ..."',
+  /**
+   * A drawing's value read from a place, `{the forecast}`, with no `<failed>` round it (epic `solid-2-final` P34):
+   * if the read fails, a "⚠" is all that shows.
+   */
+  "failure-not-handled":
+    'This shows something read from a place.\nIf that read fails, only a small "⚠" shows here.\nTo say what to show instead, put a <failed> in the element around it, e.g. <failed>Couldn\'t load this.</failed>',
   /** A built-in type, as a warning's example writes it after `as`. */
   "example-text": "text",
   "example-number": "a number",
