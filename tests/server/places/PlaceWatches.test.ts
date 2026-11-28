@@ -140,4 +140,32 @@ describe("PlaceWatches", () => {
       expect(page.heard.find(({ event }) => event === "place-watching")?.data).toMatchObject({ id: "w2", tells: false })
     )
   })
+
+  test("its socket opening again asks for every watch again, and what changed meanwhile;  the last one leaving stops it", async () => {
+    const { box } = recipeBox()
+    const { port, token } = await pageServer({ box })
+    const sent: { event: string; data: unknown }[] = []
+    const listeners = new Map<string, (data: unknown) => void>()
+    const channel: LiveChannel = {
+      send: (event, data) => sent.push({ event, data }) > 0,
+      on: (event, listener) => {
+        listeners.set(event, listener)
+        return () => listeners.delete(event)
+      }
+    }
+    const remote = new RemotePlace({ url: `http://127.0.0.1:${port}/api/places/box`, token, live: channel })
+    await remote.list("recipes", {}, {})
+    const heard: PlaceEvent[] = []
+    const stop = remote.watch({ collection: "recipes" }, (event) => heard.push(event))
+    remote.watch({ collection: "recipes" }, () => {})
+    expect(sent.map(({ event }) => event)).toEqual(["place-watch"])
+    await box.apply([{ kind: "update", collection: "recipes", id: "r1", fields: { title: "Stew" } }], {})
+    listeners.get("live-open")!(undefined)
+    expect(sent.map(({ event }) => event)).toEqual(["place-watch", "place-watch"])
+    await vi.waitFor(() =>
+      expect(heard).toEqual([{ collection: "recipes", id: "r1", row: { id: "r1", title: "Stew" } }])
+    )
+    stop()
+    expect(sent).toHaveLength(2)
+  })
 })
