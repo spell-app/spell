@@ -387,8 +387,12 @@ The names, and the groups they sort into, are Semantic UI's and Fomantic UI's:
 - Views, ways to present a kind of content:  `<ui-card>`, `<ui-feed>`, `<ui-statistic>` ...
 - Modules, elements with behaviour, that open, pick or move:  `<ui-dropdown>`, `<ui-modal>`, `<ui-calendar>` ...
 - then one set of content parts every family shares, each styled by what it's in:  `<ui-header>`, `<ui-meta>` ...
-- and 31 of Spell UI's own, with no Fomantic counterpart:
-  `<ui-root>`, `<ui-page>`, `<ui-stack>`, `<ui-section>`, `<ui-code>`, `<ui-markdown>`, `<ui-keys>`, `<ui-zoom>`, `<ui-toc>` ...
+- and 31 of Spell UI's own, with no Fomantic counterpart, among them:
+  - the page and its root:  `<ui-root>`, `<ui-page>`
+  - layout:  `<ui-stack>`, `<ui-section>`
+  - code and text:  `<ui-code>`, `<ui-markdown>`
+  - keys and navigation:  `<ui-keys>`, `<ui-toc>`
+  - pictures:  `<ui-zoom>` ...
 
 The class grammar is theirs too:  `ui small primary basic button`, written for you from the attributes,
 over each family's CSS, ported from Fomantic UI 2.9.4 into its shadow root.
@@ -608,7 +612,7 @@ The rest is on the page that owns each one:
 | [README-themes.md](README-themes.md) | <ul><li>two things that move from MUI or Tailwind:  custom properties, one colour value</li><li>what ships:  about 400 tokens, dark mode, and Spell's ten themes</li><li>five recipes, from tokens on `:root` to the app stylesheet and the theme editor</li><li>the theme menu, `<ui-theme-menu>`</li><li>🌱 themes per component</li></ul> |
 | [README-frameworks.md](README-frameworks.md) | <ul><li>the contract:  four rules every element keeps, and who decides the value</li><li>plain JavaScript, React 19, Vue 3 and Solid 2, each checked by a page that runs;  Svelte, Angular, Preact</li><li>types:  your editor knows every tag, and Solid's JSX does too</li><li>using it today with an import map;  what the smoke pages prove, and what they don't</li></ul> |
 | [README-migrating.md](README-migrating.md) | <ul><li>from Semantic UI, Fomantic UI or Semantic UI React:  your classes moved inside</li><li>a whole card, three ways;  every class word becomes an attribute</li><li>what changes under the words:  your CSS, jQuery calls, a few words</li><li>from Semantic UI React, no wrappers;  moving a page by hand;  🌱 the migration tool</li></ul> |
-| [README-site.md](README-site.md) | <ul><li>the docs site, 121 pages and 2,159 live examples, viewed with one command</li><li>a page is its head and one `main`;  writing one, flat</li><li>the scripts, and checking in a real browser;  🌱 deploying</li><li>the tools, the visual tests and their environment variables;  Spell UI's `spell` commands</li></ul> |
+| [README-site.md](README-site.md) | <ul><li>the docs site, 435 pages and 2,074 live examples, viewed with one command</li><li>a page is its head and one `main`;  writing one, flat</li><li>the scripts, and checking in a real browser;  🌱 deploying</li><li>the tools, the visual tests and their environment variables;  Spell UI's `spell` commands</li></ul> |
 
 Every other repo's pages:  [the kit's index](https://github.com/spell-app/spell/blob/main/README.md#every-readme).
 

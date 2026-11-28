@@ -537,11 +537,11 @@ export async function copyText(text: string): Promise<void> { ... }
 export function shout(text: string): string { return text.toUpperCase() }
 ```
 
-- Add the code file to the `imports` list in `__project.json5`, the project's file, beside its Spell files:
+- Add the code file to the project file's `imports` list, beside its Spell files:
   `{ path: "/clipboard.ts", active: true }`.
 - Write one code file per language, the same name before the dot:
-  `clipboard.ts` or `clipboard.js` for JavaScript and TypeScript, `clipboard.py` for Python.
-  In the Python file, write the names in Python's style:  `copy_text`.
+  - JavaScript and TypeScript:  `clipboard.ts` or `clipboard.js`
+  - Python:  `clipboard.py`, its names in Python's style (`copy_text`)
 - A `use` line at the top of the Spell file names the file each function comes from.
   `use all from clipboard.ts` takes every function in it.
 - With no `use` line, Spell searches the listed code files from first to last, and takes the first match.
@@ -552,9 +552,9 @@ export function shout(text: string): string { return text.toUpperCase() }
   - `call native` outside an action's steps
   - a code file marked `only: "browser"` (one only a browser can run), when the program is built for Python
 - **Its edge:**  the function is yours, so Spell can't check what it does;  it's checked only for its name.
-- The working example:  the Clipboard test project,
-  [Clipboard.spell](tests/spell/natives/clipboard/Clipboard.spell) and its [clipboard.ts](tests/spell/natives/clipboard/clipboard.ts)
-  and [clipboard.py](tests/spell/natives/clipboard/clipboard.py), run in both by [its tests](tests/spell/natives/NativeCode.test.ts).
+- The working example is the Clipboard test project, run in both languages by [its tests](tests/spell/natives/NativeCode.test.ts):
+  - its Spell file, [Clipboard.spell](tests/spell/natives/clipboard/Clipboard.spell)
+  - its code files, [clipboard.ts](tests/spell/natives/clipboard/clipboard.ts) and [clipboard.py](tests/spell/natives/clipboard/clipboard.py)
 - How it's read:  [`NativeCode`](src/spell/NativeCode.ts).
 
 ### Lists count from 1, and `where`
