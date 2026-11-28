@@ -33,7 +33,7 @@ import { stepsOnLoadingScreen } from "spell/app/app/solid/loadingSteps"
 
 // Solid follows trackers:  BEFORE anything renders
 import "spell/app/app/solid/trackersOnSolid"
-// Solid's Performance panel tracks beside Spell's own, in a dev build (epic `solid-2-final` P39)
+// Solid's Performance panel tracks beside Spell's own, in a dev build (epic `solid-2-final` P41)
 import "spell/app/app/solid/solidTracks"
 // the page's own copy of spell's grammar loads on first use (a Spell Console line ...):  the worker holds the
 // editor's (epic `solid-2-final` P20)
