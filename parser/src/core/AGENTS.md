@@ -497,6 +497,7 @@ Only what's local is below;  a section named like a WWOD rule extends it.
       nor is what a read asking for what it first left out brings.
     - Nobody takes `someone-else-change`, and a draft of that thing is open:  a plain notice.  A form on the thing itself shows the change by itself.
     - A place with no announcements is asked again as often as its line says:  `pollWhileVisible()`.
+      One that pushes (a room, a folder our server watches for the page) is followed, never asked again (epic `data` I149, P60).
   - Who's here (epic `data` P13):  `core.currentPerson()`, `core.peopleHere()`, from the first place that has people.
     - Plain data, one object per page:  so `everyone here` is one list for the program's life, and two windows of one person are two.
     - With no sign-in, who someone says they are:  `personOnThisPage()`.

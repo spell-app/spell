@@ -346,6 +346,32 @@ describe("a place checked every so often:  `check it every 1 second`", () => {
     expect(place.tries).toBe(2)
     leave()
   })
+
+  // epic `data` I149, P60:  a place that pushes says what changed itself
+  test("a place that pushes, once it's answered, isn't asked again on the timer", async () => {
+    const { document, window } = parseHTML("<!doctype html><html><body></body></html>")
+    Object.assign(globalThis, { document, window, Node: window.Node, Element: window.Element })
+    const place = filled(new FlakyPlace({ capabilities: { ...WITH_IDS, live: "push" } }))
+    const { Recipe } = program(place, { checkedEvery: 1 })
+    const container = document.createElement("div")
+    document.body.append(container)
+    const leave = render(
+      () =>
+        core.drawRead(
+          async () => await core.savedThings(Recipe),
+          (item) => (item as InstanceType<typeof Recipe>).title as never,
+          { failed: () => "Failed", paging: () => "all" } as never
+        ) as never,
+      container
+    )
+    await vi.waitFor(() => {
+      flush()
+      expect(container.textContent).toBe("Soup")
+    })
+    await new Promise((done) => setTimeout(done, 1500))
+    expect(place.tries).toBe(1)
+    leave()
+  })
 })
 
 describe("waitAfter():  a read that was only too soon (epic `data` I92)", () => {

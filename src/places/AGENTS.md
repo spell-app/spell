@@ -267,6 +267,11 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - A field the place says takes no write (`ListAnswer.readOnlyFields`) reads as read only here (`canWrite()`).
     - Its lists come a page at a time (epic `data` P57):  Spell's server pages what its place can't (`ServerPages`, in
       `spell/server/places`), and each page is an ordinary request.  A list kept on this device is read every page first.
+    - WATCHED, not asked again (epic `data` P60):  a place that tells by itself (a folder, a file) says so in its lists
+      (`tells`), and then it pushes (`live: "push"`), on the page's ONE live socket (live reload's;  `LiveChannel`,
+      `pageLiveChannel()`):  `watch()` sends `place-watch` once a list, the server says only that it changed
+      (`place-changed`), and it asks what changed since its last version (`changesSince()`), as itself;  the socket
+      opening again asks for every watch again.  The server's half is `PlaceWatches`, in `spell/server/places`.
     - `readsAt` (epic `atmosphere` P5):  its lists are read straight from the files, and written through the server side.
       - The reading is a `ChunkedPlace` on `WebChunks`.
       - Refused, it asks for a credential (`PLACE_CREDENTIAL`), a cookie, and reads again once.
