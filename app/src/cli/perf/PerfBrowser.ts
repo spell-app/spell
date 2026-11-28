@@ -71,16 +71,16 @@ export class PerfBrowser {
   }
 
   /**
-   * A cold page of `pageName` under `profileName`, not loaded yet.
+   * A cold page of `pageName` (or a page of its own, the benchmark's) under `profileName`, not loaded yet.
    * - `context`:  more of the context's settings (`reducedMotion` ...)
    */
   static async open(
-    pageName: PerfPageName,
+    pageName: PerfPageName | PerfPage,
     profileName: PerfProfileName,
     servers: PerfServers,
     { context = {} }: { context?: BrowserContextOptions } = {}
   ): Promise<PerfBrowser> {
-    const spec = PERF_PAGES[pageName]
+    const spec = typeof pageName === "string" ? PERF_PAGES[pageName] : pageName
     const profile = PERF_PROFILES[profileName]
     // `--https`:  the editor build's throwaway certificate trusted by its key alone, as a trusted one would be
     const trust = servers.trustedKey ? [`--ignore-certificate-errors-spki-list=${servers.trustedKey}`] : []
@@ -239,6 +239,24 @@ export class PerfBrowser {
       )
       this.reading.add(read)
       void read.finally(() => this.reading.delete(read))
+      // a worker's request (the language worker, its CSS service):  Chrome's events above are the page's alone,
+      // so what crossed the network is Playwright's word, 0 from the cache (epic `solid-2-final` P39, I69:  the
+      // editor's warm visit counted the cached language worker, 484 KB, as fetched)
+      const sizes = response
+        .request()
+        .sizes()
+        .then(
+          ({ responseBodySize, responseHeadersSize }) => {
+            if (entry.fromCache !== undefined) return
+            const wire = Math.max(0, responseBodySize) + Math.max(0, responseHeadersSize)
+            const crossed = responseBodySize > 0 || response.status() === 304
+            entry.fromCache = !crossed
+            if (crossed) entry.wire = wire
+          },
+          () => {}
+        )
+      this.reading.add(sizes)
+      void sizes.finally(() => this.reading.delete(sizes))
     })
     // what really crossed the network (epic `solid-2-final` P2):  a compressed body, a "not modified" answer's headers;
     // kept by URL, and laid onto `responses` once they're sized (`sized()`), as Playwright's answer may come later

@@ -6,6 +6,7 @@ import type { PerfBaselineNumbers, PerfRecord } from "./perf.types"
 import type { LoadResult } from "./LoadMeasure"
 import type { LeaksResult } from "./LeaksMeasure"
 import type { HugeListsResult } from "./HugeListsMeasure"
+import type { BenchResult } from "./BenchMeasure"
 import type { TypingResult } from "./TypingMeasure"
 import type { A11yResult } from "./A11yMeasure"
 import type { ListenersResult } from "./ListenersMeasure"
@@ -124,6 +125,12 @@ export class PerfResults {
         keep(`leaks ${target} ${loop.name} heapPerCycle`, loop.heapPerCycle)
         keep(`leaks ${target} ${loop.name} nodesPerCycle`, loop.nodesPerCycle)
         keep(`leaks ${target} ${loop.name} listenersPerCycle`, loop.listenersPerCycle)
+      }
+    }
+    for (const [target, bench] of Object.entries(data.bench ?? {}) as Array<[string, BenchResult]>) {
+      for (const [half, result] of Object.entries(bench.halves)) {
+        for (const [step, ms] of Object.entries(result.medians ?? {})) keep(`bench ${target} ${half} ${step}Ms`, ms)
+        keep(`bench ${target} ${half} drawnRows`, result.drawnRows)
       }
     }
     for (const [target, huge] of Object.entries(data.lists ?? {}) as Array<[string, HugeListsResult]>) {

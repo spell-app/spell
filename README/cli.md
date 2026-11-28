@@ -318,6 +318,7 @@ If a pony in a wizard hat tells you "Neigh-tive custom elements, at your service
 | `spell coherence score` | how coherent the code is:  each mechanism's copies left and its users, scored 0-100, and saved so it trends ([below](#scoring-coherence)) |
 | `spell runbook <verb>` | a file of steps it walks you through in the terminal, running the commands itself and remembering where you got to ([below](#walking-a-runbook)) |
 | `spell epic <args...>` | the epic tool, `epic`, with its own verbs:  `npx spell@next epic init` sets a repo up for epics, from nothing installed;  it runs the checkout's `epic/bin/epic`, which the published `spell` ships too, else the installed `spell-epic`'s, else `spell-epic` fetched at `spell`'s own version |
+| `spell cli build \| status` | the prebuilt `spell`:  `build` builds it now, as `yarn install` does;  `status` says whether the next `spell` runs it or its source, and why.  `spell` starts from it while every file it was built from is unchanged (about 0.13 s, against 0.22 s from the source), else runs the source and builds it again in the background;  `SPELL_SOURCE=1` always runs the source |
 | `spell pony [words...]` | a pony in Spell's wizard hat says your words, or one of its own |
 | `spell help [command...]` | every command, grouped by repo;  or one command's help:  `spell help compile` is `spell compile --help`, and `spell help server stop` a sub-command's |
 
@@ -933,6 +934,7 @@ Two more in action, a whole match tree from `spell parse` and FizzBuzz under `sp
 | `spell perf run --page editor,docs` | which pages:  `editor`, `docs`, `epic`, `run` (the default);  also `site` (a built site on the run page), `cloud` (one program on a plain page) and `programs` (several on one page) |
 | `spell perf run --profile phone` | which profiles:  `desktop`, `phone`, `phonewide` (default `desktop` and `phone`) |
 | `spell perf run --steps load,typing` | which measurements (default `load`) |
+| `spell perf run --steps bench` | the list benchmark:  the same 1,000 rows as Spell views (`@spell/test/list-bench`, on the run page) and as plain Solid components, each press (make, change every 10th, clear) timed to the frame that shows it;  a Spell list draws only the rows on screen, so each half says how many it drew |
 | `spell perf run --steps warnings --page editor` | Solid's dev warnings while it walks this checkout's RUNNING editor (dev mode, `spell server start`) through three projects:  the code, the Inspector, the palette, every menu, the compiled code, typing, Run mode;  writes refused, a step it can't run a failure |
 | `spell perf run --runs <count>` | cold loads per page and profile, medians reported (default 1, 5 with `--full`) |
 | `spell perf run --wait <minutes>` / `--force` | how long to wait for a quiet machine (default 10) / don't wait |
@@ -1747,6 +1749,8 @@ If you find yourself writing a second copy of any of these, stop and reuse.
 | [commands/runbookCommand.ts](../src/cli/commands/runbookCommand.ts) | `spell runbook`:  its five verbs |
 | [runbook/](../src/cli/runbook/index.ts) | `Runbook` (a runbook read), `RunbookWalk` (the walk), `RunbookProgress` (how far it got), `Runbooks` (finding one) |
 | [commandBlocks.ts](../src/cli/commandBlocks.ts) | a page's fenced blocks, an `sh` block's Output fold, and matching what was printed:  the README tester's and the runbooks' |
+| [CliBuild.ts](../src/cli/CliBuild.ts) | the prebuilt `spell`:  every file the command line reaches, compiled on its own into `node_modules/.cache/spell-cli/`, and whether it's current |
+| [commands/cliCommand.ts](../src/cli/commands/cliCommand.ts) | `spell cli build \| status` |
 | [commands/ponyCommand.ts](../src/cli/commands/ponyCommand.ts) | `spell pony` |
 | [tsconfig.node.json](../tsconfig.node.json) | the kit's node settings, and its node type check |
 | [tsconfig.tsx.json](../tsconfig.tsx.json) | the settings `tsx` runs every folder's commands under:  `tsconfig.node.json`'s, over every folder's files |
