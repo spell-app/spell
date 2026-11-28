@@ -65,13 +65,15 @@ play fizzbuzz</code></pre>
           </ui-content>
         </ui-accordion>
 
-        <ui-card
-          class="spell-picture-to-come"
-          appearance="dashed"
-          fluid
-          heading="🌱 Picture to come:  The whole of Spell on one page"
-          description="The twelve groups below as boxes, with arrows for how they connect."
-        ></ui-card>
+        <figure class="spell-picture">
+          <a href="pictures/whole-spell.html" data-tooltip="Open the interactive picture">
+            <img
+              src="pictures/whole-spell.light.svg"
+              alt="The twelve groups below as boxes, with arrows for how they connect."
+            />
+          </a>
+          <figcaption>The whole of Spell on one page · <a href="pictures/whole-spell.html">interactive</a></figcaption>
+        </figure>
 
         <ui-section id="english" label="1. Write it in English" sticky collapsible dividing open="false">
           <ui-icon slot="icon" name="language"></ui-icon>
@@ -185,41 +187,60 @@ play fizzbuzz</code></pre>
               </ui-content>
             </ui-card>
           </ui-cards>
-          <ui-card
-            class="spell-picture-to-come"
-            appearance="dashed"
-            fluid
-            heading="🌱 Picture to come:  FizzBuzz three ways"
-            description="The Spell, the JavaScript and the Python it compiles to, side by side."
-          ></ui-card>
-          <ui-card
-            class="spell-picture-to-come"
-            appearance="dashed"
-            fluid
-            heading="🌱 Picture to come:  How a sentence groups"
-            description='"the first card of the deck is face up", bracketed into its parts.'
-          ></ui-card>
-          <ui-card
-            class="spell-picture-to-come"
-            appearance="dashed"
-            fluid
-            heading="🌱 Picture to come:  Outline or sentences"
-            description="One card written both ways, arrows to the one class it makes."
-          ></ui-card>
-          <ui-card
-            class="spell-picture-to-come"
-            appearance="dashed"
-            fluid
-            heading="🌱 Picture to come:  One action, four uses"
-            description="A to ... feeding a menu item, a shortcut, a button and an undo step."
-          ></ui-card>
-          <ui-card
-            class="spell-picture-to-come"
-            appearance="dashed"
-            fluid
-            heading="🌱 Picture to come:  An event climbing"
-            description="From the card to its pile to the app."
-          ></ui-card>
+          <figure class="spell-picture">
+            <a href="pictures/fizzbuzz-three-ways.html" data-tooltip="Open the interactive picture">
+              <img
+                src="pictures/fizzbuzz-three-ways.light.svg"
+                alt="The Spell, the JavaScript and the Python it compiles to, side by side."
+              />
+            </a>
+            <figcaption>
+              FizzBuzz three ways: one line of Spell, its JavaScript and its Python ·
+              <a href="pictures/fizzbuzz-three-ways.html">interactive</a>
+            </figcaption>
+          </figure>
+          <figure class="spell-picture">
+            <a href="pictures/sentence-groups.html" data-tooltip="Open the interactive picture">
+              <img
+                src="pictures/sentence-groups.light.svg"
+                alt='"the first card of the deck is face up", bracketed into its parts.'
+              />
+            </a>
+            <figcaption>
+              How a sentence groups: print the first card of the deck is face up ·
+              <a href="pictures/sentence-groups.html">interactive</a>
+            </figcaption>
+          </figure>
+          <figure class="spell-picture">
+            <a href="pictures/outline-or-sentences.html" data-tooltip="Open the interactive picture">
+              <img
+                src="pictures/outline-or-sentences.light.svg"
+                alt="One card written both ways, arrows to the one class it makes."
+              />
+            </a>
+            <figcaption>
+              Outline or sentences: both make the same class ·
+              <a href="pictures/outline-or-sentences.html">interactive</a>
+            </figcaption>
+          </figure>
+          <figure class="spell-picture">
+            <a href="pictures/one-action.html" data-tooltip="Open the interactive picture">
+              <img
+                src="pictures/one-action.light.svg"
+                alt="A to ... feeding a menu item, a shortcut, a button and an undo step."
+              />
+            </a>
+            <figcaption>One action, four uses · <a href="pictures/one-action.html">interactive</a></figcaption>
+          </figure>
+          <figure class="spell-picture">
+            <a href="pictures/event-climbing.html" data-tooltip="Open the interactive picture">
+              <img src="pictures/event-climbing.light.svg" alt="From the card to its pile to the app." />
+            </a>
+            <figcaption>
+              An event climbing: from the card to its pile to the app ·
+              <a href="pictures/event-climbing.html">interactive</a>
+            </figcaption>
+          </figure>
         </ui-section>
 
         <ui-section id="outputs" label="2. One program, many outputs" sticky collapsible dividing open="false">
@@ -364,13 +385,15 @@ play fizzbuzz</code></pre>
               </ui-content>
             </ui-card>
           </ui-cards>
-          <ui-card
-            class="spell-picture-to-come"
-            appearance="dashed"
-            fluid
-            heading="🌱 Picture to come:  A view becomes a tag"
-            description="a card is a view, then &lt;solitaire-card&gt; on a page."
-          ></ui-card>
+          <figure class="spell-picture">
+            <a href="pictures/view-tag.html" data-tooltip="Open the interactive picture">
+              <img
+                src="pictures/view-tag.light.svg"
+                alt="a card is a view, then &amp;lt;solitaire-card&amp;gt; on a page."
+              />
+            </a>
+            <figcaption>A view becomes a tag · <a href="pictures/view-tag.html">interactive</a></figcaption>
+          </figure>
         </ui-section>
 
         <ui-section id="spell-ui" label="4. Spell UI:  ready-made components" sticky collapsible dividing open="false">
@@ -451,20 +474,26 @@ play fizzbuzz</code></pre>
               </ui-content>
             </ui-card>
           </ui-cards>
-          <ui-card
-            class="spell-picture-to-come"
-            appearance="dashed"
-            fluid
-            heading="🌱 Picture to come:  The components, by group"
-            description="A grid of thumbnails, one per component."
-          ></ui-card>
-          <ui-card
-            class="spell-picture-to-come"
-            appearance="dashed"
-            fluid
-            heading="🌱 Picture to come:  A page loading its components"
-            description="A timeline of the page&#x27;s requests, with their sizes."
-          ></ui-card>
+          <figure class="spell-picture">
+            <a href="pictures/components-groups.html" data-tooltip="Open the interactive picture">
+              <img src="pictures/components-groups.light.svg" alt="A grid of thumbnails, one per component." />
+            </a>
+            <figcaption>
+              The components, by group · <a href="pictures/components-groups.html">interactive</a>
+            </figcaption>
+          </figure>
+          <figure class="spell-picture">
+            <a href="pictures/page-loading.html" data-tooltip="Open the interactive picture">
+              <img
+                src="pictures/page-loading.light.svg"
+                alt="A timeline of the page&#x27;s requests, with their sizes."
+              />
+            </a>
+            <figcaption>
+              A page loading its components: this overview, measured ·
+              <a href="pictures/page-loading.html">interactive</a>
+            </figcaption>
+          </figure>
           <ui-card
             class="spell-picture-to-come"
             appearance="dashed"
@@ -472,13 +501,12 @@ play fizzbuzz</code></pre>
             heading="🌱 Picture to come:  One card in four themes"
             description="The same card in four themes, light and dark."
           ></ui-card>
-          <ui-card
-            class="spell-picture-to-come"
-            appearance="dashed"
-            fluid
-            heading="🌱 Picture to come:  One component, four frameworks"
-            description="The same tag in plain HTML, React, Vue and Solid."
-          ></ui-card>
+          <figure class="spell-picture">
+            <a href="pictures/frameworks.html" data-tooltip="Open the interactive picture">
+              <img src="pictures/frameworks.light.svg" alt="The same tag in plain HTML, React, Vue and Solid." />
+            </a>
+            <figcaption>One component, four frameworks · <a href="pictures/frameworks.html">interactive</a></figcaption>
+          </figure>
         </ui-section>
 
         <ui-section id="data" label="5. Data:  where it lives" sticky collapsible dividing open="false">
@@ -606,34 +634,39 @@ play fizzbuzz</code></pre>
             </a>
             <figcaption>One line moves the data · <a href="pictures/data-where.html">interactive</a></figcaption>
           </figure>
-          <ui-card
-            class="spell-picture-to-come"
-            appearance="dashed"
-            fluid
-            heading="🌱 Picture to come:  Which back ends work"
-            description="A grid of the back ends, coloured works, partly and not yet."
-          ></ui-card>
-          <ui-card
-            class="spell-picture-to-come"
-            appearance="dashed"
-            fluid
-            heading="🌱 Picture to come:  Bringing in an API"
-            description="The live API, then ingest, the lines it writes, the check, the ticks."
-          ></ui-card>
-          <ui-card
-            class="spell-picture-to-come"
-            appearance="dashed"
-            fluid
-            heading="🌱 Picture to come:  Where the key lives"
-            description="The page, the server adding the key, the outside API."
-          ></ui-card>
-          <ui-card
-            class="spell-picture-to-come"
-            appearance="dashed"
-            fluid
-            heading="🌱 Picture to come:  An offline edit&#x27;s life"
-            description="Shown, kept on the device, sent, refused, merged, healed."
-          ></ui-card>
+          <figure class="spell-picture">
+            <a href="pictures/back-ends.html" data-tooltip="Open the interactive picture">
+              <img
+                src="pictures/back-ends.light.svg"
+                alt="A grid of the back ends, coloured works, partly and not yet."
+              />
+            </a>
+            <figcaption>Which back ends work · <a href="pictures/back-ends.html">interactive</a></figcaption>
+          </figure>
+          <figure class="spell-picture">
+            <a href="pictures/api-ingest.html" data-tooltip="Open the interactive picture">
+              <img
+                src="pictures/api-ingest.light.svg"
+                alt="The live API, then ingest, the lines it writes, the check, the ticks."
+              />
+            </a>
+            <figcaption>Bringing in an API · <a href="pictures/api-ingest.html">interactive</a></figcaption>
+          </figure>
+          <figure class="spell-picture">
+            <a href="pictures/key-lives.html" data-tooltip="Open the interactive picture">
+              <img src="pictures/key-lives.light.svg" alt="The page, the server adding the key, the outside API." />
+            </a>
+            <figcaption>Where the key lives · <a href="pictures/key-lives.html">interactive</a></figcaption>
+          </figure>
+          <figure class="spell-picture">
+            <a href="pictures/offline-edit.html" data-tooltip="Open the interactive picture">
+              <img
+                src="pictures/offline-edit.light.svg"
+                alt="Shown, kept on the device, sent, refused, merged, healed."
+              />
+            </a>
+            <figcaption>An edit&#x27;s life · <a href="pictures/offline-edit.html">interactive</a></figcaption>
+          </figure>
           <figure class="spell-picture">
             <a href="pictures/on-screen.html" data-tooltip="Open the interactive picture">
               <img
@@ -643,20 +676,23 @@ play fizzbuzz</code></pre>
             </a>
             <figcaption>What&#x27;s on screen · <a href="pictures/on-screen.html">interactive</a></figcaption>
           </figure>
-          <ui-card
-            class="spell-picture-to-come"
-            appearance="dashed"
-            fluid
-            heading="🌱 Picture to come:  Server caching, today and planned"
-            description="Many pages making many requests, against many pages sharing one."
-          ></ui-card>
-          <ui-card
-            class="spell-picture-to-come"
-            appearance="dashed"
-            fluid
-            heading="🌱 Picture to come:  Two people in one room"
-            description="Two browsers, the room in between, one field both changed."
-          ></ui-card>
+          <figure class="spell-picture">
+            <a href="pictures/server-caching.html" data-tooltip="Open the interactive picture">
+              <img
+                src="pictures/server-caching.light.svg"
+                alt="Many pages making many requests, against many pages sharing one."
+              />
+            </a>
+            <figcaption>
+              Server caching, today and planned · <a href="pictures/server-caching.html">interactive</a>
+            </figcaption>
+          </figure>
+          <figure class="spell-picture">
+            <a href="pictures/one-room.html" data-tooltip="Open the interactive picture">
+              <img src="pictures/one-room.light.svg" alt="Two browsers, the room in between, one field both changed." />
+            </a>
+            <figcaption>Two people in one room · <a href="pictures/one-room.html">interactive</a></figcaption>
+          </figure>
         </ui-section>
 
         <ui-section id="accounts" label="6. Accounts and people" sticky collapsible dividing open="false">
@@ -724,20 +760,24 @@ play fizzbuzz</code></pre>
               </ui-content>
             </ui-card>
           </ui-cards>
-          <ui-card
-            class="spell-picture-to-come"
-            appearance="dashed"
-            fluid
-            heading="🌱 Picture to come:  Signing in"
-            description="Ask, then a mail with a link and a code, confirmed on a phone, and the laptop signed in too."
-          ></ui-card>
-          <ui-card
-            class="spell-picture-to-come"
-            appearance="dashed"
-            fluid
-            heading="🌱 Picture to come:  An organization"
-            description="Board, admins and teams, each team with a shared and a private space."
-          ></ui-card>
+          <figure class="spell-picture">
+            <a href="pictures/signing-in.html" data-tooltip="Open the interactive picture">
+              <img
+                src="pictures/signing-in.light.svg"
+                alt="Ask, then a mail with a link and a code, confirmed on a phone, and the laptop signed in too."
+              />
+            </a>
+            <figcaption>Signing in · <a href="pictures/signing-in.html">interactive</a></figcaption>
+          </figure>
+          <figure class="spell-picture">
+            <a href="pictures/organization.html" data-tooltip="Open the interactive picture">
+              <img
+                src="pictures/organization.light.svg"
+                alt="Board, admins and teams, each team with a shared and a private space."
+              />
+            </a>
+            <figcaption>An organization · <a href="pictures/organization.html">interactive</a></figcaption>
+          </figure>
         </ui-section>
 
         <ui-section id="spaces" label="7. Spaces:  where projects live" sticky collapsible dividing open="false">
@@ -788,20 +828,23 @@ play fizzbuzz</code></pre>
               </ui-content>
             </ui-card>
           </ui-cards>
-          <ui-card
-            class="spell-picture-to-come"
-            appearance="dashed"
-            fluid
-            heading="🌱 Picture to come:  An address taken apart"
-            description="Group, project and file, with where each part is used."
-          ></ui-card>
-          <ui-card
-            class="spell-picture-to-come"
-            appearance="dashed"
-            fluid
-            heading="🌱 Picture to come:  Where data goes when saved in the cloud"
-            description="A record&#x27;s path from the program to its person&#x27;s space."
-          ></ui-card>
+          <figure class="spell-picture">
+            <a href="pictures/address.html" data-tooltip="Open the interactive picture">
+              <img src="pictures/address.light.svg" alt="Group, project and file, with where each part is used." />
+            </a>
+            <figcaption>An address taken apart · <a href="pictures/address.html">interactive</a></figcaption>
+          </figure>
+          <figure class="spell-picture">
+            <a href="pictures/cloud-save.html" data-tooltip="Open the interactive picture">
+              <img
+                src="pictures/cloud-save.light.svg"
+                alt="A record&#x27;s path from the program to its person&#x27;s space."
+              />
+            </a>
+            <figcaption>
+              Where data goes when saved in the cloud · <a href="pictures/cloud-save.html">interactive</a>
+            </figcaption>
+          </figure>
         </ui-section>
 
         <ui-section id="hosting" label="8. Servers and hosting" sticky collapsible dividing open="false">
@@ -852,13 +895,17 @@ play fizzbuzz</code></pre>
               </ui-content>
             </ui-card>
           </ui-cards>
-          <ui-card
-            class="spell-picture-to-come"
-            appearance="dashed"
-            fluid
-            heading="🌱 Picture to come:  Your machine today, a public host later"
-            description="The laptop and its servers, against a rented host with a domain and mail."
-          ></ui-card>
+          <figure class="spell-picture">
+            <a href="pictures/hosting.html" data-tooltip="Open the interactive picture">
+              <img
+                src="pictures/hosting.light.svg"
+                alt="The laptop and its servers, against a rented host with a domain and mail."
+              />
+            </a>
+            <figcaption>
+              Your machine today, a public host later · <a href="pictures/hosting.html">interactive</a>
+            </figcaption>
+          </figure>
         </ui-section>
 
         <ui-section id="editor" label="9. The editor" sticky collapsible dividing open="false">
@@ -958,20 +1005,21 @@ play fizzbuzz</code></pre>
             />
             <figcaption>The editor's live loop</figcaption>
           </figure>
-          <ui-card
-            class="spell-picture-to-come"
-            appearance="dashed"
-            fluid
-            heading="🌱 Picture to come:  The editor&#x27;s four modes"
-            description="Run, Edit, Design and Site, one thumbnail each."
-          ></ui-card>
-          <ui-card
-            class="spell-picture-to-come"
-            appearance="dashed"
-            fluid
-            heading="🌱 Picture to come:  The Inspector at work"
-            description="A card outlined, its properties, and the line of code that changed."
-          ></ui-card>
+          <figure class="spell-picture">
+            <a href="pictures/four-modes.html" data-tooltip="Open the interactive picture">
+              <img src="pictures/four-modes.light.svg" alt="Run, Edit, Design and Site, one thumbnail each." />
+            </a>
+            <figcaption>The editor&#x27;s four modes · <a href="pictures/four-modes.html">interactive</a></figcaption>
+          </figure>
+          <figure class="spell-picture">
+            <a href="pictures/inspector.html" data-tooltip="Open the interactive picture">
+              <img
+                src="pictures/inspector.light.svg"
+                alt="A card outlined, its properties, and the line of code that changed."
+              />
+            </a>
+            <figcaption>The Inspector at work · <a href="pictures/inspector.html">interactive</a></figcaption>
+          </figure>
         </ui-section>
 
         <ui-section id="tools" label="10. VS Code and the command line" sticky collapsible dividing open="false">
@@ -1039,13 +1087,15 @@ play fizzbuzz</code></pre>
               </ui-content>
             </ui-card>
           </ui-cards>
-          <ui-card
-            class="spell-picture-to-come"
-            appearance="dashed"
-            fluid
-            heading="🌱 Picture to come:  One checker, three places"
-            description="The same checks in the editor, in VS Code and on the command line."
-          ></ui-card>
+          <figure class="spell-picture">
+            <a href="pictures/one-checker.html" data-tooltip="Open the interactive picture">
+              <img
+                src="pictures/one-checker.light.svg"
+                alt="The same checks in the editor, in VS Code and on the command line."
+              />
+            </a>
+            <figcaption>One checker, three places · <a href="pictures/one-checker.html">interactive</a></figcaption>
+          </figure>
         </ui-section>
 
         <ui-section id="epics" label="11. Epics:  working with Claude" sticky collapsible dividing open="false">
@@ -1133,13 +1183,15 @@ play fizzbuzz</code></pre>
             />
             <figcaption>The life of an epic</figcaption>
           </figure>
-          <ui-card
-            class="spell-picture-to-come"
-            appearance="dashed"
-            fluid
-            heading="🌱 Picture to come:  Many worktrees, one epic repo"
-            description="Tinted windows, each its own branch, all sharing one set of epic pages."
-          ></ui-card>
+          <figure class="spell-picture">
+            <a href="pictures/worktrees.html" data-tooltip="Open the interactive picture">
+              <img
+                src="pictures/worktrees.light.svg"
+                alt="Tinted windows, each its own branch, all sharing one set of epic pages."
+              />
+            </a>
+            <figcaption>Many worktrees, one epic repo · <a href="pictures/worktrees.html">interactive</a></figcaption>
+          </figure>
         </ui-section>
 
         <ui-section id="start" label="12. Getting started" sticky collapsible dividing open="false">
