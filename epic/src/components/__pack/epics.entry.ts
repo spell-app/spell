@@ -31,7 +31,7 @@ const FAMILIES: Record<string, string> = {
   "epic-choices-bar": "1fecd6941db7408c",
   "epic-clarify": "06a2cf49b91f36c9",
   "epic-code": "3d4f39db99d9f266",
-  "epic-comment-pane": "78c3fd455df5e9a3",
+  "epic-comment-pane": "e8f11f56b9292e1c",
   "epic-commit": "fcee2d241b15b19d",
   "epic-event": "e0bb7430c319bc07",
   "epic-feature-set": "ac823482a65c4973",
