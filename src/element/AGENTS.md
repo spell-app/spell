@@ -42,6 +42,16 @@ then [ui's AGENTS.md](../../ui/AGENTS.md), "Solid authoring":  how an element is
 - What's in it, imported as `spell/element`, namespace `E`:
   - [UIComponent](UIComponent.tsx), the COMPONENT base:  one instance per element, its `render()` returns JSX
   - [DOMElement](DOMElement.ts), the DOM element base:  attributes, properties, the upgrade, shown or hidden
+    - `referTo(target)`:  a page's `<label for>` and ARIA references reach an element inside its shadow root (a form
+      control's `<input>`), through the platform's Reference Target where the browser has it (`hasReferenceTarget`:
+      Chromium 153;  not Firefox 155 or Safari 26.6);  elsewhere nothing (epic `solid-2-final` P40)
+  - [ElementRegistry](ElementRegistry.ts):  the custom element registry this copy defines its tags in, the page's own
+    unless a host hands it another (`use()`, `scoped()`), so two programs or two Spell versions can share a page
+    (scoped registries:  Chromium 153 and Safari 26.6;  not Firefox 155;  epic `solid-2-final` P40)
+    - our elements' shadow roots take their element's registry (`shadowInitFor()`)
+    - NOTE: what Solid's JSX draws inside them is cloned through the page's registry (`document.importNode()`):
+      only markup parsed in a scoped shadow root (`innerHTML`, a slot's light DOM) upgrades from the scoped one
+      (pinned in its test)
   - [AppContext](AppContext.ts):  the value an app hands the elements inside a root (`<ui-root appContext>`), followed:
     a component reading `appContext` runs again when the app hands another, and an app's store follows its own keys
     (epic `solid-2-final` P30)

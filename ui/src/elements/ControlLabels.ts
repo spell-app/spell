@@ -13,10 +13,13 @@ import { LabelWatch } from "./LabelWatch"
  * - Why:  `<label for="email">` + `<ui-input id="email">` labels the DOM element (`ElementInternals.labels`), but the
  *   focusable element inside has no name of its own, and `aria-labelledby` can't point across the shadow boundary.
  *   The element hands `accessibleName` to its inner control as `aria-label`.
+ * - Where the browser has Reference Target, the text controls and checkboxes also point the page's labels at their
+ *   inner control itself (`E.DOMElement.referTo()`):  the same name, and a click on the label reaches it natively.
+ *   This name stays, for every other control and every other browser.
  * - Sources, first wins:
  *   - DOM element `aria-label`
  *   - DOM element `aria-labelledby`:  ids resolved in the DOM element's tree, their text joined
- *   - the DOM element's `<label>`s (`internals.labels`), their text joined --
+ *   - the DOM element's `<label>`s (its `labels`), their text joined --
  *     text inside the DOM element itself is skipped,
  *     so a wrapping `<label>Name <ui-input></ui-input></label>` names it "Name"
  * - Watched (`MutationObserver`s), re-read on connect and on focus too:
@@ -103,20 +106,11 @@ export class ControlLabels {
   ////////////////
 
   /**
-   * The `<label>`s naming the DOM element, in document order.
-   * - `internals.labels`, checked against `label.control`, plus the root's `<label for>` this DOM element's `id`:
-   *   Firefox leaves `internals.labels` stale when a label's `for` changes (a retargeted label stays in it,
-   *   and one retargeted to the DOM element never joins it).
+   * The `<label>`s naming the DOM element, in document order:  its `labels` (`DOMFormControl`), which adds those
+   * the platform's `internals.labels` leaves out (Firefox's stale ones, Chromium's under Reference Target).
    */
   private labels(): HTMLLabelElement[] {
-    const { domElement } = this
-    const found = new Set(domElement.labels as NodeListOf<HTMLLabelElement>)
-    if (domElement.id && domElement.isConnected) {
-      const root = domElement.getRootNode() as Document | ShadowRoot
-      const selector = `label[for="${CSS.escape(domElement.id)}"]`
-      for (const label of root.querySelectorAll<HTMLLabelElement>(selector)) found.add(label)
-    }
-    return [...found].filter((label) => label.control === domElement).sort(E.byDocumentOrder)
+    return this.domElement.labels
   }
 
   /**
