@@ -21,7 +21,8 @@ import "./CodeSettings.css"
  * pinned lines and the compiler's words in the hover;  and its look, bubbly or not (epic `language` P50),
  * and whether long lines wrap (epic `editor` I110:  the code pane and the Inspector's code alike);
  * and how long every popup on the page waits before it shows by itself (epic `codemirror` T19);
- * and whether a project written for an older Spell is upgraded as it opens (epic `language` P68).
+ * and whether a project written for an older Spell is upgraded as it opens (epic `language` P68);
+ * and where the add bar goes, under the top bar or down the side (epic `editor` T190).
  * - Changed in the code pane's "..." menu, "Settings…", which shows `<CodeSettingsPanel>` over the code.
  * - Each change applies at once to every code editor on the page, and the browser remembers it
  *   (`spellEditor:codeHover` ...):  the editors follow `codeChoices`, which it sets (`showCodeChoices()`),
@@ -58,6 +59,22 @@ export class CodeSettings {
   static chooseUpgradeOnOpen(on: boolean): void {
     editorPrefs.set(UPGRADE_ON_OPEN_PREF, on)
     setUpgradesOnOpen(on)
+  }
+
+  /**
+   * Where the add bar goes in Edit (reactive, epic `editor` T190, Owen:  "Default to underneath"):
+   * - `top`:  under the top bar, centred, only as wide as what it holds, as it was before T151
+   * - `side`:  down the app's left edge
+   * - Not one of the editors' choices (`CodePopupChoices`):  the editor page reads it (`<SpellEditor>`).
+   */
+  static get addBarPlace(): AddBarPlace {
+    return addBarPlace()
+  }
+
+  /** Put the add bar under the top bar, or down the side:  remembered (`ADD_BAR_PREF`). */
+  static chooseAddBarPlace(place: AddBarPlace): void {
+    editorPrefs.set(ADD_BAR_PREF, place)
+    setAddBarPlace(place)
   }
 
   /** Choose `value` for `key`:  remember it, and apply it to every editor now. */
@@ -114,6 +131,16 @@ const [choices, setChoices] = createSignal(chosen)
 const [isShowing, setShowing] = createSignal(false)
 const [upgradesOnOpen, setUpgradesOnOpen] = createSignal(editorPrefs.get(UPGRADE_ON_OPEN_PREF) === true)
 
+/** Where the add bar can go, in the settings' order:  `CodeSettings.addBarPlace`. */
+const ADD_BAR_PLACES = ["top", "side"] as const
+/** Where the add bar goes:  under the top bar, or down the side. */
+export type AddBarPlace = (typeof ADD_BAR_PLACES)[number]
+
+/** The preference that remembers where the add bar goes. */
+const ADD_BAR_PREF = "addBarPlace"
+editorPrefs.declare(ADD_BAR_PREF, { oneOf: [...ADD_BAR_PLACES], default: "top" })
+const [addBarPlace, setAddBarPlace] = createSignal(editorPrefs.get(ADD_BAR_PREF) as AddBarPlace)
+
 // the page's code editors start on what's chosen
 showCodeChoices(chosen)
 
@@ -121,7 +148,7 @@ showCodeChoices(chosen)
  * ### `<CodeSettingsPanel>`
  * The code pane's settings, a small card over the code's top right corner:  `CodeSettings`' choices.
  * - Hover info, suggestions and the popup delay:  a select each;  the rest (`TOGGLES`):  a toggle each;
- *   then Upgrade old Spell when a project opens, a toggle too.
+ *   then Upgrade old Spell when a project opens, a toggle too;  then where the add bar goes, a select (T190).
  * - Each change applies as it's made:  no Save.
  * - Its close button, or Escape, hides it.
  ****************/
@@ -221,6 +248,22 @@ export function CodeSettingsPanel() {
             {appTexts.text("codeUpgradeOnOpen")}
           </ui-checkbox>
         </ui-field>
+        <ui-field>
+          <label for="CodeSettings-addBar">{appTexts.text("codeAddBar")}</label>
+          <ui-select
+            id="CodeSettings-addBar"
+            name="addBarPlace"
+            fluid=""
+            value={CodeSettings.addBarPlace}
+            ref={on<{ value: string }>("ui-changed", (event) =>
+              CodeSettings.chooseAddBarPlace(event.detail.value as AddBarPlace)
+            )}
+          >
+            <For each={ADD_BAR_PLACES}>
+              {(place) => <ui-item value={place}>{appTexts.text(ADD_BAR_TEXTS[place])}</ui-item>}
+            </For>
+          </ui-select>
+        </ui-field>
       </ui-form>
     </div>
   )
@@ -256,3 +299,9 @@ const POPUP_DELAY_TEXTS = {
   standard: "codePopupDelayStandard",
   long: "codePopupDelayLong"
 } as const satisfies Record<CodePopupChoices["popupDelay"], AppTextKey>
+
+/** Each add bar place's label. */
+const ADD_BAR_TEXTS = {
+  top: "codeAddBarTop",
+  side: "codeAddBarSide"
+} as const satisfies Record<AddBarPlace, AppTextKey>

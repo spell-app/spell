@@ -12,39 +12,38 @@
 
 	<section label="1. What it looks like">
 		<icon slot="icon" name="image"/>
-		<text paragraph>The editor page's AppMenu, in three sections: the project's menu (Spell's hat, its name) and File · Edit · View · Run · Help on the left; Run | Edit in the middle; on the right, one group of icons, their glyphs 12px apart: the code's icon, the compiled code's, Inspect App and Add to the app; then, at the far right, Restart, the theme menu and your avatar.</>
-		<image src="/components/app/_images/chrome.png" alt="The editor's top bar: Spell's hat and the Solitaire menu, then File, Edit, View, Run and Help on the left; Run and Edit in the middle, then the code, compiled code, Inspect App and Add icons; Restart, the theme menu and an avatar on the right" appearance="bordered rounded"/>
+		<text paragraph>The editor page's AppMenu, in three sections: Spell's menu (its hat and name), the project's menu and File · Edit · View · Run · Help on the left; Run | Edit | Design in the middle, then the editor's tools in two groups 20px apart: the Inspector's button, the code's icon, the compiled code's and Anatomy, then Inspect App and the add bar's +; on the right, one group of icons, their glyphs 12px apart: Restart, the theme menu and your avatar.</>
+		<image src="/components/app/_images/chrome.png" alt="The editor's top bar: Spell's hat and the Solitaire menu, then File, Edit, View, Run and Help on the left; Run, Edit and Design in the middle, then the Inspector, code, compiled code and Anatomy icons, then Inspect App and the add bar's plus; Restart, the theme menu and an avatar on the right" appearance="bordered rounded"/>
 		<text class="meta" paragraph>A picture, taken by <text code>yarn site:pictures</> in <link target="src-spell-app" link="/"><text code>spell-app</></>.</>
 		<text paragraph>The menus themselves are <text title="app/src/app/solid/MenuBar.tsx" code>MenuBar.tsx</>'s: each a <text code>&lt;BarMenu&gt;</>, its items <link target="src-packages-app-docs-actions-html" link="/actions">Actions</> drawn as <text code>&lt;ui-action&gt;</>s with their keys. A pane's own toolbar is a PanelMenu, the pane's header.</>
 	</>
 
 	<section label="2. Using it">
 		<icon slot="icon" name="code"/>
-		<text paragraph>The editor page's top bar, above: an AppMenu of three Submenus:</>
+		<text paragraph>The editor page's top bar, above: an AppMenu of three sections, laid out by the editor's own Spell, its <text code>editor bar</>; this is what it draws when that Spell won't load:</>
 		<text paragraph>SpellEditor.tsx · the editor page's top bar:</>
 		<markdown>
 			```typescript
 			<AppMenu class="EditorBar">
-			  <Submenu slot="start" left spring>
-			    <ProjectBarMenu useRunner={props.mode === "run"} />
+			  <ui-menu slot="start">
+			    <SpellBarMenu useRunner={props.mode === "run"} />
+			    <ProjectBarMenu />
 			    <AppBarMenus mode={props.mode} />
-			  </Submenu>
-			  <Submenu center spring>
-			    <ModeButtons current={props.mode} />
-			  </Submenu>
-			  <Submenu slot="end" right spring class="BarTools">
-			    <Submenu appearance="capsule">
-			      <Show when={props.mode === "edit"}>
-			        <InspectAppButton id={INSPECT_APP_ID} />
-			        <InspectHelp for={INSPECT_APP_ID} />
-			        <InspectorToggle />
-			        <span class="BarToolsLine" role="separator" />
-			      </Show>
-			      <Actions.restartApp iconOnly />
-			      <ThemeMenu />
-			    </Submenu>
+			    <PublishDraft />
+			  </ui-menu>
+			  <ModeButtons
+			    current={props.mode}
+			    inspector={<InspectorButton />}
+			    compiled={<CompiledCodeButton />}
+			    anatomy={<AnatomyButton />}
+			    inspect={<InspectAppButton id={INSPECT_APP_ID} />}
+			    addBar={<AddBarButton />}
+			  />
+			  <ui-menu slot="end">
+			    <Actions.restartApp iconOnly inBar />
+			    <ThemeMenu />
 			    <Actions.you />
-			  </Submenu>
+			  </ui-menu>
 			</AppMenu>
 			```
 		</>
@@ -89,6 +88,6 @@
 	<html>
 		<footer class="site-page-footer">
 			<ui-divider></>
-			<ui-text class="meta" paragraph>Last checked 2026-10-12 against branch <ui-text code>epic-workflow</>.</>
+			<ui-text class="meta" paragraph>Last checked 2026-11-28 against branch <ui-text code>editor</>.</>
 		</>
 	</>

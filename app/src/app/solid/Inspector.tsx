@@ -2843,9 +2843,37 @@ export const InspectorPane = Inspector.views.view("InspectorPane")
 export const OwnEditorPage = Inspector.views.view("OwnEditorPage")
 
 /****************
+ * ### `<InspectorButton>`
+ * The top bar's Inspector button, the first of its icons, where Inspect app was (epic `editor` T188, Owen:  "We need a
+ * button to show/hide the inspector sidebar"):  shows the Inspector's column, or hides it, as View › Inspector does
+ * (`Inspector.showOrHide()`).
+ * - Pressed while it shows;  its tooltip says what a click does.
+ * - Opening doesn't start inspecting:  that's Inspect app's, after Anatomy (T189).
+ * - Its icon a side bar's, Font Awesome's table columns, as View › Inspector's (`SpellEditor.spell`).
+ * - Loads the Inspector ahead while the pointer rests on it (`Inspector.views.ahead`).
+ ****************/
+export function InspectorButton(): JSX.Element {
+  return (
+    <ui-item
+      icon={INSPECTOR_ICON}
+      appearance="circular"
+      class="InspectorToggle"
+      label={appTexts.text("inspector")}
+      pressed={Inspector.isOpen ? "true" : "false"}
+      {...barTooltip(appTexts.text(Inspector.isOpen ? "hideInspectorTip" : "showInspectorTip"))}
+      onClick={() => Inspector.showOrHide()}
+      ref={(button: Element) => Inspector.views.ahead(button)}
+    />
+  )
+}
+
+/** The Inspector's icon:  a side bar's, Font Awesome's table columns (epic `editor` T188). */
+const INSPECTOR_ICON = "fa7-free:table-columns"
+
+/****************
  * ### `<InspectAppButton>`
- * Inspect app, in the top bar's Run | Edit group, the first of its icons (epic `editor` T168;  and in the Inspector
- * card's header, `<InspectAppMenu>`):  select a part of the app.
+ * Inspect app, in the top bar's Run | Edit group, after Anatomy, 20px on (epic `editor` T189;  the first of its icons
+ * from T168 until then;  and in the Inspector card's header, `<InspectAppMenu>`):  select a part of the app.
  * - A click starts inspecting, or stops it;  pressed while inspecting.  Esc stops too.
  * - With the Inspector closed, it opens it, which starts inspecting.
  * - A menu item of its icon alone, in a circle (Spell UI's `appearance="circular"`), pressed while inspecting:

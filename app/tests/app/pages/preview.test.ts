@@ -9,7 +9,7 @@ import { EDITOR, SERVING } from "./runningEditor"
  * - The same key comes back out:  Edit again, the Inspector, the Program panel, the code and the add bar as before.
  * - The app keeps running throughout:  the same card elements, in the same order, never dealt again.
  * - The browser leaving full screen (Escape) leaves Preview too.
- * - View › Preview goes in as the key does.
+ * - Run › Preview goes in as the key does (epic `editor` T191;  View › Preview until then).
  * - Needs this checkout's editor running:  `spell server start all`.
  *   Skips itself when it isn't, as in CI, where nothing serves the editor.
  * - Headless Playwright, never a real browser window.
@@ -51,11 +51,13 @@ describe.skipIf(!SERVING)("Preview, over Solitaire", { timeout: 240_000 }, () =>
   beforeAll(async () => {
     browser = await chromium.launch()
     page = await browser.newPage({ viewport: { width: 1400, height: 860 } })
-    // the panes Preview hides, then shows again:  the Inspector and the Program panel open
-    await page.addInitScript(() => {
+    // the panes Preview hides, then shows again:  the Inspector, the code and the Program panel under it open
+    // (a project opens with its code closed, epic `editor` I387)
+    await page.addInitScript((project) => {
       localStorage.setItem("spellEditor:programPanel", "true")
       localStorage.setItem("spellEditor:inspector", "true")
-    })
+      localStorage.setItem("spellEditor:codeOpen", JSON.stringify([project]))
+    }, SOLITAIRE)
     await page.goto(`${EDITOR}edit/${SOLITAIRE}`, { timeout: 60_000 })
     await page.waitForSelector("solitaire-card", { timeout: 60_000 })
     await page.waitForSelector(".cm-editor", { timeout: 60_000 })
@@ -148,11 +150,11 @@ describe.skipIf(!SERVING)("Preview, over Solitaire", { timeout: 240_000 }, () =>
     expect(after.panes).toEqual(before.panes)
   })
 
-  test("View › Preview goes in;  from Run, the key comes back to Run", async () => {
+  test("Run › Preview goes in;  from Run, the key comes back to Run", async () => {
     await page.locator(".ModeTabs ui-item[data-tour=run]").click()
     await page.waitForURL(/\/run\//, { timeout: 30_000 })
     await page.waitForTimeout(1000)
-    await page.locator("#ViewBarMenu [part~=item]").first().click()
+    await page.locator("#RunBarMenu [part~=item]").first().click()
     await page.getByText("Preview", { exact: true }).first().click()
     await page.waitForTimeout(1500)
     expect(await shown()).toMatchObject({ isPreviewing: true, hasBar: false })

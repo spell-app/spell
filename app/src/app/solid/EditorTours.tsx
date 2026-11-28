@@ -8,7 +8,7 @@ import { appTexts, type AppTextKey } from "spell/app/app/ui/AppTexts"
 
 import { Action } from "./Actions"
 import { Design } from "./Design"
-import { EditorMode } from "./EditorMode"
+import { CodeShown, EditorMode } from "./EditorMode"
 import { LazyPiece } from "./LazyPiece"
 
 /****************
@@ -236,7 +236,11 @@ export const EDITOR_TOURS: readonly EditorTour[] = [
     name: "tourInspect",
     menu: "tourInspectMenu",
     summary: "tourInspectSummary",
-    prepare: intoEdit,
+    // into Edit, its code open:  a step points at it, and a project opens with it closed (epic `editor` I387)
+    prepare: () => {
+      intoEdit()
+      CodeShown.set(editor.project?.path, true)
+    },
     steps: [
       { target: "inspect app", text: "tourInspect1", waitFor: "click" },
       { target: "app", text: "tourInspect2", placement: "left" },

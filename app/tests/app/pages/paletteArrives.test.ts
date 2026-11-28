@@ -4,10 +4,11 @@ import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test"
 import { EDITOR, SERVING } from "./runningEditor"
 
 /**
- * The add bar down the editor's left edge (epic `editor` T151), on a cold start (I255), in the running editor:
+ * The add bar under the top bar, as it starts (epic `editor` T190;  down the editor's left edge from T151 until then),
+ * on a cold start (I255), in the running editor:
  * - it never shows before the top bar's menus:  the editor's own Spell, which draws the bar, is held back here
  *   past the page's loading hero, so the race shows every time
- * - once the bar is drawn, it shows, fading and sliding in
+ * - once the bar is drawn, it shows under it, fading and sliding down
  * - it doesn't animate again:  Run and back to Edit draw it again, still
  * - Needs this checkout's editor running:  `spell server start all`.  Skips itself when it isn't, as in CI.
  * - Headless Playwright, never a real browser window.
@@ -75,7 +76,7 @@ describe.skipIf(!SERVING)("the add bar, on a cold start", { timeout: 180_000 }, 
         isUnderTheBar: element.getBoundingClientRect().top >= bar.top
       }
     })) as { isArriving: boolean; animation: string; isUnderTheBar: boolean }
-    expect(strip).toEqual({ isArriving: true, animation: "palette-rail-arrives", isUnderTheBar: true })
+    expect(strip).toEqual({ isArriving: true, animation: "palette-strip-arrives", isUnderTheBar: true })
   })
 
   test("Run and back to Edit draw it again without its animation", async () => {

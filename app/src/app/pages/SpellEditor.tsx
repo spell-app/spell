@@ -15,9 +15,11 @@ import {
   EditorZones,
   InputRoot,
   Inspector,
+  InspectorButton,
   InspectorData,
   InspectorPane,
   InspectHelp,
+  AddBarButton,
   AnatomyButton,
   AppAnatomy,
   AppAnatomyView,
@@ -27,6 +29,8 @@ import {
   Preview,
   CodeShown,
   ChangeThisBox,
+  CodeSettings,
+  Palette,
   PartMenu,
   ModeButtons,
   PublishDraft,
@@ -42,6 +46,7 @@ import {
   memoOf,
   trackProjectRoot,
   rememberedSizes,
+  type AddBarPlace,
   type Mode
 } from "spell/app/app/solid"
 import { editor } from "spell/app/app/editor"
@@ -75,10 +80,11 @@ const OUTPUT_ROOM = 440
 /****************
  * ### `<SpellEditor>`
  * A project's page, in each of the editor's modes (`mode`, `EditorMode`):
- * - Edit:  the running program (`<AppPane>`), then the code (`<InputRoot>`) at the far right (epic `editor` T151;
- *   the code on the left from Owen's 2026-11-06 until then).
+ * - Edit:  the code (`<InputRoot>`) on the left, the running program (`<AppPane>`) to its right
+ *   (Owen, 2026-11-28, epic `editor` I387;  at the far right from T151 until then).
  *   - The app takes every change of size:  dragging the code's bar gives the room to the app, or takes it,
- *     and the window growing or shrinking is the app's too (`APP_GROWS`).
+ *     and the window growing or shrinking is the app's too (`appGrows()`).
+ *   - A project opens with its code closed, until it's opened for that project (`CodeShown`, I387).
  * - Run:  the program alone, the code column gone.
  *   - ONE page for both (Owen:  "a discontinuity in the page when I switch between run / edit"):
  *     switching keeps the page, its bar and the running program where they are;  only the code column comes and goes.
@@ -91,9 +97,11 @@ const OUTPUT_ROOM = 440
  * - The panes are `<ui-split-panel>`s, their sizes remembered as dragged (`rememberedSizes()`).
  *   - How they're arranged is Spell, the `editor layout` of `SpellEditor.spell`;  what's in each is still the editor's, handed over here,
  *     each a thing that draws itself.
- * - Across, in Edit (epic `editor` T151, Owen's B):  the add bar (`<PaletteRail>`), a thin column down the left edge,
- *   then the app, the Inspector while it's open, and the code at the far right.
+ * - Across, in Edit:  the code's column, the Program panel under the code, then the app, and the Inspector while it's
+ *   open (I387).
  *   - Run shows the app alone:  the add bar, the Inspector and the code go, and come back as they were in Edit.
+ * - The add bar (`<PaletteRail>`), while its `+` shows it (`Palette.isBarShown`), where Code Editor Settings… says
+ *   (`CodeSettings.addBarPlace`, epic `editor` T190):  a row under the top bar, or down the app's left edge.
  * - The Inspector, while it's open, is a pane after the app (`<InspectorPane>`, epic `debut` P13).
  *   It's a pane of the same panel, so the same room round it as the app, and a bar to drag it wider or narrower.
  *   - Its own remembered sizes (`spellEditor-columns-inspector`):  three panes, not two.
@@ -119,6 +127,10 @@ export function SpellEditor(props: { mode: Mode }) {
   // the Inspector's pane:  never in Run, which is the app alone (Owen, 2026-11-07);  still open for Edit, and a phone's sheet
   const showsInspector = () => Inspector.isOpen && props.mode !== "run"
   // ... and nothing stays selected in Run:  `<ProjectPageRoute>` lets go as the address leaves for it (`letGoForRun()`)
+  // the add bar:  in Edit, never before the top bar is drawn (I255), nor while Anatomy shows (I263);  hidden by its `+`
+  const addBarFits = () => isBarDrawn() && !isRunning() && !AppAnatomy.isShowing
+  onCleanup(Palette.offerBar(addBarFits))
+  const showsAddBar = (place: AddBarPlace) => addBarFits() && Palette.isBarShown && CodeSettings.addBarPlace === place
   const columns = rememberedSizes(() =>
     columnsFor(hidesColumn(), showsInspector(), !hidesCode() && !!CodeOutputShown.target)
   )
@@ -166,9 +178,15 @@ export function SpellEditor(props: { mode: Mode }) {
       )
     },
     app: {
+      // the add bar down the side, at the app's left edge, whether the code shows or not (T190)
       draw: () => (
-        <div class="SplitPane">
-          <AppPane />
+        <div class="EditorAppColumn">
+          <Show when={showsAddBar("side")}>
+            <PaletteRail place="side" />
+          </Show>
+          <div class="SplitPane">
+            <AppPane />
+          </div>
         </div>
       )
     },
@@ -183,7 +201,7 @@ export function SpellEditor(props: { mode: Mode }) {
   const settings = (): Partial<Record<EditorMemberName<"EditorLayout", "value">, unknown>> => ({
     columns: columns.sizes(),
     codeRows: codeRows.sizes(),
-    grows: APP_GROWS,
+    grows: appGrows(hidesColumn()),
     mode: hidesColumn() ? "run" : "edit"
   })
   const layout = drawnView((app) => app.editorLayout, parts, settings)
@@ -203,25 +221,25 @@ export function SpellEditor(props: { mode: Mode }) {
   return (
     <SpellPage id="SpellEditor" fillWindow dark rows>
       <EditorToolbar mode={mode()} />
-      {/* never before the top bar:  on a cold start it waits for the bar's menus to be drawn (I255);  hidden while Anatomy shows (I263) */}
+      {/* the add bar under the top bar, as Code Editor Settings… says (T190):  never before the bar (I255) */}
+      <Show when={showsAddBar("top")}>
+        <PaletteRail place="top" />
+      </Show>
       <PartMenu />
       <ChangeThisBox />
       <FollowAlong />
       {/* the page's main landmark:  every pane, the app, the code (epic `solid-2-final` P29) */}
       <main class="EditorLayoutPlace" ref={on("ui-changed", keepSizes)}>
-        <Show when={isBarDrawn() && !isRunning() && !AppAnatomy.isShowing}>
-          <PaletteRail />
-        </Show>
         {layout.drawing()}
         {/* no Spell:  every pane still, arranged the same, so a person can go on */}
         <Show when={layout.isBroken()}>
-          <ui-split-panel class="EditorColumns" columns={columns.sizes()} grows={APP_GROWS} resizable>
-            {parts.app.draw()}
-            {parts.inspector.draw()}
+          <ui-split-panel class="EditorColumns" columns={columns.sizes()} grows={appGrows(hidesColumn())} resizable>
             <ui-split-panel class="EditorCode" rows={codeRows.sizes()} resizable hidden={hidesColumn()}>
               {parts.code.draw()}
               {parts.programPanel.draw()}
             </ui-split-panel>
+            {parts.app.draw()}
+            {parts.inspector.draw()}
           </ui-split-panel>
         </Show>
       </main>
@@ -534,6 +552,7 @@ function notebookOf(
 /**
  * The page's columns and the preference that remembers their sizes, for each set of panes:
  * code or not (Run), the Inspector or not.
+ * - The code first, then the app, then the Inspector (epic `editor` I387).
  * - The Inspector starts 380px wide, as the Theme Creator's;  never narrower than 300px (`SpellEditor.css`).
  */
 function columnsFor(isRunning: boolean, isInspecting: boolean, hasOutput: boolean): { id: string; sizes: string } {
@@ -542,26 +561,30 @@ function columnsFor(isRunning: boolean, isInspecting: boolean, hasOutput: boolea
   if (!isInspecting && !isWide) return { id, sizes: "" }
   // with compiled code beside it, the code's column takes room from the app's, so both can be read
   const code = isWide ? "65%" : "*"
-  const panes = ["*", ...(isInspecting ? ["380px"] : []), ...(isRunning ? [] : [code])]
+  const panes = [...(isRunning ? [] : [code]), "*", ...(isInspecting ? ["380px"] : [])]
   return { id, sizes: panes.join(",") }
 }
 
-/** The start of the columns' remembered sizes' names:  the app first, the code last (epic `editor` T151). */
-const COLUMNS_ID = "spellEditor-panes"
+/** The start of the columns' remembered sizes' names:  the code first again (epic `editor` I387). */
+const COLUMNS_ID = "spellEditor-across"
+
+/** The columns' sizes' names while the code was at the far right, the app first (epic `editor` T151 to I387). */
+const CODE_LAST_ID = "spellEditor-panes"
 
 /**
- * The sizes dragged before the code moved to the far right (`spellEditor-columns...`, code first), moved over once:
- * the code's size, first, goes last;  in Run, with no code, they stay as they were (epic `editor` T151).
+ * The sizes dragged while the code was at the far right (`spellEditor-panes...`, code last), moved over once:
+ * the code's size, last, goes first again;  in Run, with no code, they stay as they were (epic `editor` I387).
+ * - The names from before that (`spellEditor-columns...`, code first) were moved to those by T151, and stay.
  */
 function moveOldColumnSizes(): void {
   for (const run of ["", "-run"]) {
     for (const output of ["", "-output"]) {
       for (const inspector of ["", "-inspector"]) {
         const ending = `${run}${output}${inspector}`
-        const old = editorPrefs.get<string>(`spellEditor-columns${ending}`)
+        const old = editorPrefs.get<string>(`${CODE_LAST_ID}${ending}`)
         if (!old || editorPrefs.get<string>(`${COLUMNS_ID}${ending}`)) continue
         const sizes = old.split(",")
-        const moved = run ? sizes : [...sizes.slice(1), sizes[0]!]
+        const moved = run ? sizes : [sizes.at(-1)!, ...sizes.slice(0, -1)]
         editorPrefs.set(`${COLUMNS_ID}${ending}`, moved.join(","))
       }
     }
@@ -570,10 +593,12 @@ function moveOldColumnSizes(): void {
 moveOldColumnSizes()
 
 /**
- * Which of the columns takes every change of size (`<ui-split-panel grows>`):  the app's, first across since the
- * code moved to the far right (epic `editor` T151).
+ * Which of the columns takes every change of size (`<ui-split-panel grows>`):  the app's, by its place across.
+ * - A hidden pane isn't counted:  with the code's column showing the app is 2nd, without it (Run, code closed) first.
  */
-const APP_GROWS = "first"
+function appGrows(hidesColumn: boolean): string {
+  return hidesColumn ? "first" : "2"
+}
 
 /** Tabs of `<ProgramPanel>`, in order. */
 const PROGRAM_TABS = ["output", "tree", "reference"] as const
@@ -600,16 +625,16 @@ function tabFor(id: ProgramTabId): RunnerTab<ProgramTabId> {
  * The editor's top bar (epic `debut` P32, as Owen drew it):
  * - left:  Spell's menu (its hat and name:  the group's projects, Home), the project's menu (its name),
  *   then File · Edit · View · Run · Help (`MenuBar.tsx`), then the draft's pill while you have drafts (T107)
- * - middle:  Run | Edit | Design | Site, then in Edit and Design, Inspect app, the code's icon,
- *   the compiled code's (its language's icon) and Anatomy, in the same group (epic `editor` T83, T168);
- *   no Add a View since T167:  ⌥⌘V or View › Add a View… opens the add panel, beside the add bar (T175)
+ * - middle:  Run | Edit | Design | Site, then in Edit and Design, the Inspector's button, the code's icon,
+ *   the compiled code's (its language's icon) and Anatomy;  then 20px on, Inspect app and the add bar's `+`
+ *   (epic `editor` P51:  T188, T189, T190);  ⌥⌘V or View › Add a View… opens the add panel, out of the add bar's `+` (T175)
  * - right, ONE group of icons:  Restart, the theme, you
- *   - no Inspector button (T83):  View › Inspector shows or hides it, and the Inspector card's ✕ hides it
  * - `mode`:  the page's, pressed in `<ModeButtons>`.
  * - How they're arranged is Spell, the `editor bar` of `SpellEditor.spell`.
  * - What's in each is still the editor's, handed over here, each a thing that draws itself.
  * - A phone runs only:  no app menus, no Run | Edit (`chrome.css`).
- * - Its spacing is the top bar's one rule (`chrome.css`):  60px between groups, 12px between icons.
+ * - Its spacing is the top bar's one rule (`chrome.css`):  60px between groups, 12px between icons,
+ *   20px between the middle's two groups of tools.
  ****************/
 export function EditorToolbar(props: { mode: Mode }) {
   const parts = {
@@ -621,9 +646,11 @@ export function EditorToolbar(props: { mode: Mode }) {
       draw: () => (
         <ModeButtons
           current={props.mode}
+          inspector={<InspectorButton />}
           compiled={<CompiledCodeButton />}
-          inspect={<InspectAppButton id={INSPECT_APP_ID} />}
           anatomy={<AnatomyButton />}
+          inspect={<InspectAppButton id={INSPECT_APP_ID} />}
+          addBar={<AddBarButton />}
         />
       )
     },
@@ -675,7 +702,7 @@ export function EditorToolbar(props: { mode: Mode }) {
 
 /**
  * Has the top bar been drawn, its menus ready, since the page loaded?
- * - What waits for the bar to show itself reads it:  the palette kept open (`<PaletteStrip>`), which drew before the
+ * - What waits for the bar to show itself reads it:  the add bar (`<PaletteRail>`), which drew before the
  *   bar on a cold start, the bar still waiting for the editor's Spell (epic `editor` I255).
  * - For the page's life:  a later visit to the editor draws the bar from the Spell already loaded, in the same paint,
  *   so nothing waits again.

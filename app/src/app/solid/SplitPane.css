@@ -24,16 +24,29 @@
   padding: var(--spell-tight-padding);
 }
 
-/* where the panes draw:  the room under the top bar;  the thing that draws them adds no box of its own
-   - in Edit, the add bar first, down its left edge (`.PaletteRailPlace`, epic `editor` T151):  a box of its own */
+/* where the panes draw:  the room under the top bar;  the thing that draws them adds no box of its own */
 .EditorLayoutPlace {
   flex: 1 1 0;
   display: flex;
   min-width: 0;
   min-height: 0;
 
-  & > :not(ui-split-panel, .PaletteRailPlace) {
+  & > :not(ui-split-panel) {
     display: contents;
+  }
+}
+
+/* the app's column:  the add bar down its left edge while it's there (`.PaletteRailPlace.side`, epic `editor` T190),
+   the pane gap after it, then the app's pane, taking the rest */
+.EditorAppColumn {
+  display: flex;
+  gap: var(--spell-tight-padding);
+  min-width: 0;
+  min-height: 0;
+
+  & > .SplitPane {
+    flex: 1 1 0;
+    min-width: 0;
   }
 }
 

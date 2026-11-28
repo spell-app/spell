@@ -50,6 +50,8 @@ export const APP_TEXTS = {
   emptyAppPrompt: "Drag something here from the + menu, or click one there to add it.",
   modes: "Run, edit or debug",
   modeTools: "Editing tools",
+  // the top bar's second group of tools:  Inspect app and the add bar's `+` (epic `editor` T189, T190)
+  addTools: "Inspect and add",
   runMode: "Run",
   editMode: "Edit",
   // Design mode, the top bar's fourth tab, and its picker (epic `editor` P37)
@@ -97,6 +99,13 @@ export const APP_TEXTS = {
   siteShownTip: "You're looking at the site's pages",
   showCodeTip: "Show Spell Code",
   hideCodeTip: "Hide Spell Code",
+  // the top bar's Inspector button (epic `editor` T188)
+  showInspectorTip: "Show the Inspector, to see and change what you pick",
+  hideInspectorTip: "Hide the Inspector",
+  // the top bar's `+`, and View › Add Bar (epic `editor` T190)
+  addBar: "Add Bar",
+  showAddBarTip: "Show the add bar, of parts to add to your app",
+  hideAddBarTip: "Hide the add bar",
   showCompiledTip: "Show Compiled {language}",
   hideCompiledTip: "Hide Compiled {language}",
   inspectTip: "Inspect the App:  click a part to select it",
@@ -214,6 +223,10 @@ export const APP_TEXTS = {
   codeWrapLines: "Wrap long lines",
   // upgrade a project written for an older Spell as it opens, with no notice first (epic `language` P68)
   codeUpgradeOnOpen: "Upgrade old Spell when a project opens",
+  // where the add bar goes in Edit (epic `editor` T190)
+  codeAddBar: "Where the add bar goes",
+  codeAddBarTop: "Under the top bar",
+  codeAddBarSide: "Down the side",
   codePopupDelay: "Delay before showing help",
   codePopupDelayShort: "Short:  0.4 seconds",
   codePopupDelayStandard: "Standard:  0.8 seconds",

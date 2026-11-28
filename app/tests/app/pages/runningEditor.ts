@@ -101,8 +101,12 @@ export class CodeEditor {
 
   constructor(readonly page: Page) {}
 
-  /** Wait for the code pane to show a line. */
+  /**
+   * Wait for the code pane to show a line:  its code opened first, as a person would, by the top bar's code icon
+   * (`openCode()`):  a project opens without it (epic `editor` I387).
+   */
   async shown(timeout = 60_000): Promise<void> {
+    await openCode(this.page, timeout)
     await this.page.waitForSelector(CodeEditor.LINE, { timeout })
   }
 
@@ -419,6 +423,21 @@ function watchEveryBrowser(): void {
     return browser
   }
 }
+
+/**
+ * Open the project's code in Edit, as a person would, with the top bar's code icon:  a project opens without it
+ * (epic `editor` I387).
+ * - Already open:  nothing.
+ * - Waits for the icon, as the top bar draws:  only Edit and Design have it.
+ */
+export async function openCode(page: Page, timeout = 60_000): Promise<void> {
+  const toggle = page.locator(CODE_TOGGLE)
+  await toggle.waitFor({ state: "attached", timeout })
+  if ((await toggle.getAttribute("pressed")) !== "true") await toggle.locator("[part~=item]").click()
+}
+
+/** The top bar's code icon, which shows the code or closes it. */
+const CODE_TOGGLE = "ui-item.CodeToggle"
 
 /** The add panel:  beside the add bar in Edit, out of its `+` (epic `editor` T175), else its dialog (T167). */
 export const ADD_PANEL = ":is(ui-popup.PalettePlus, ui-modal.PalettePanel)"

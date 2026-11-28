@@ -1347,14 +1347,14 @@ export class EditorStore extends Observable {
   /**
    * Make a project of the person's own from starter program `starter`, with no question asked, and show it.
    * - Not one of their apps until they change it, and gone if they leave it untouched (`leaveProject()`).
-   * - Its code shown, Blank's closed (`codeClosed`):  never what a thrown-away project at the same address had
-   *   (epic `mockup` T50, J217)
+   * - Its code closed, as every project opens (epic `editor` I387;  the cards but Blank opened theirs, epic `mockup`
+   *   T50, until then):  never what a thrown-away project at the same address had (J217)
    */
-  async startFrom(starter: SPACES.StarterProgram, { codeClosed = false } = {}): Promise<void> {
+  async startFrom(starter: SPACES.StarterProgram): Promise<void> {
     try {
       const project = await SPACES.SpellProjectRoot.projects.createFrom(starter, { untouched: !isStaticBuild })
-      // a fresh start's own choice, never what a thrown-away project at the same address had (J217)
-      await editor.showCodeOf(project.path, !codeClosed)
+      // a fresh start's own, never what a thrown-away project at the same address had (J217)
+      await editor.showCodeOf(project.path, false)
       editor.showEditor(project.path)
       editor.showKept()
     } catch (error) {
