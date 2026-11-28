@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Signing in",
+    "output": "guides/overview/pictures/signing-in.html",
+    "quality_profile": "showcase",
+    "locale": "en"
+  },
+  "participants": [
+    {
+      "id": "laptop",
+      "type": "frontend",
+      "label": "The laptop",
+      "sublabel": "where Ana asked"
+    },
+    {
+      "id": "server",
+      "type": "security",
+      "label": "Spell's server",
+      "sublabel": "invited people only"
+    },
+    {
+      "id": "mail",
+      "type": "messagebus",
+      "label": "The mail",
+      "sublabel": "a catcher on this machine, for now"
+    },
+    {
+      "id": "phone",
+      "type": "frontend",
+      "label": "Her phone",
+      "sublabel": "any device"
+    }
+  ],
+  "messages": [
+    {
+      "id": "ask",
+      "from": "laptop",
+      "to": "server",
+      "y": 160,
+      "label": "sign me in",
+      "variant": "emphasis"
+    },
+    {
+      "id": "send",
+      "from": "server",
+      "to": "mail",
+      "y": 195,
+      "label": "a link and a 6-digit code"
+    },
+    {
+      "id": "read",
+      "from": "mail",
+      "to": "phone",
+      "y": 230,
+      "label": "Ana reads it here"
+    },
+    {
+      "id": "open",
+      "from": "phone",
+      "to": "server",
+      "y": 265,
+      "label": "opens and confirms the link",
+      "variant": "security"
+    },
+    {
+      "id": "phone-in",
+      "from": "server",
+      "to": "phone",
+      "y": 300,
+      "label": "signed in",
+      "variant": "return"
+    },
+    {
+      "id": "laptop-in",
+      "from": "server",
+      "to": "laptop",
+      "y": 335,
+      "label": "signed in too",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "violet",
+      "title": "Invite only",
+      "items": [
+        "An invite makes the account first",
+        "The link works on any device, and the device that asked signs in too",
+        "Or type the 6-digit code on the device that asked",
+        "Either works once, within 20 minutes"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Not public yet",
+      "items": [
+        "No real mail service: the mail lands in a catcher on this machine",
+        "Sign-ins still waiting are lost on a restart"
+      ]
+    }
+  ]
+}

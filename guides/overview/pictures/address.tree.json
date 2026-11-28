@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "An address taken apart",
+    "output": "guides/overview/pictures/address.html",
+    "quality_profile": "showcase",
+    "locale": "en"
+  },
+  "layout": { "direction": "right" },
+  "nodes": [
+    { "id": "space", "label": "@spell", "sublabel": "a space: an org's" },
+    { "id": "group", "label": "@spell/examples", "parent": "space", "sublabel": "a group: the only part looked up" },
+    { "id": "mine", "label": "owen@spell", "parent": "space", "sublabel": "a group: a person's own" },
+    { "id": "project", "label": "…/Solitaire", "parent": "group", "sublabel": "a project: one part, no dot" },
+    { "id": "file", "label": "…/Solitaire.spell", "parent": "project", "sublabel": "a file: it has a dot" },
+    { "id": "folder", "label": "…/assets/", "parent": "project", "sublabel": "a folder: it ends in a slash" },
+    { "id": "hello", "label": "…/hello", "parent": "mine", "sublabel": "a project of your own" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "The same everywhere",
+      "items": [
+        "@spell/examples/Solitaire/Solitaire.spell names one file in the editor, VS Code and the spell command",
+        "Everything after the group is a folder or a file inside the group's folder"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Where the parts are used",
+      "items": [
+        "A group is a list in the editor: Examples, Projects",
+        "A group or a space stands for all its projects on the command line"
+      ]
+    }
+  ]
+}

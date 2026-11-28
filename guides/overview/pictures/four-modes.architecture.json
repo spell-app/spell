@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "The editor's four modes",
+    "output": "guides/overview/pictures/four-modes.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "legend": { "mode": "hidden" }
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    { "id": "project", "type": "external", "label": "One project", "sublabel": "the top bar picks a mode" },
+    { "id": "run", "type": "frontend", "label": "Run", "sublabel": "the app alone, the whole window", "tag": "/run/…" },
+    { "id": "edit", "type": "backend", "label": "Edit", "sublabel": "code on the left, the app on the right" },
+    { "id": "design", "type": "database", "label": "Design", "sublabel": "one bit of a view, drawn large", "tag": "/design/…" },
+    { "id": "site", "type": "cloud", "label": "Site", "sublabel": "a site's pages as a board of cards", "tag": "/site/…" }
+  ],
+  "connections": [
+    { "id": "p-run", "from": "project", "to": "run", "label": "Run" },
+    { "id": "p-edit", "from": "project", "to": "edit", "label": "Edit", "variant": "emphasis" },
+    { "id": "p-design", "from": "project", "to": "design", "label": "Design" },
+    { "id": "p-site", "from": "project", "to": "site", "label": "Site" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Same project, more or less editor",
+      "items": [
+        "Run hides the code; Edit shows code and app side by side",
+        "Design shows for a project with a view or a site; Site only for a site"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Design",
+      "items": [
+        "Draws one drawing, property editor or site page on its own",
+        "Drops, moves, cut and paste are written into the view's file"
+      ]
+    }
+  ]
+}

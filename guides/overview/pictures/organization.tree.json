@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "An organization",
+    "output": "guides/overview/pictures/organization.html",
+    "quality_profile": "showcase",
+    "locale": "en"
+  },
+  "nodes": [
+    { "id": "org", "label": "An org, @rs", "sublabel": "one command sets it up" },
+    { "id": "board", "label": "The Board", "parent": "org", "sublabel": "the org's Org Managers" },
+    { "id": "admins", "label": "The Admins", "parent": "org", "sublabel": "keep every role, once" },
+    { "id": "team", "label": "Events Team", "parent": "org", "sublabel": "a team, with its Managers" },
+    { "id": "member", "label": "Ana, a member", "parent": "org", "sublabel": "a space of her own, ana@rs" },
+    { "id": "admin-space", "label": "@rs/__admin", "parent": "admins", "sublabel": "the roles, kept here" },
+    { "id": "shared", "label": "events_team@rs", "parent": "team", "sublabel": "shared: the whole org reads" },
+    { "id": "private", "label": "events_team@rs/__private", "parent": "team", "sublabel": "private: its Managers only" }
+  ],
+  "cards": [
+    {
+      "dot": "violet",
+      "title": "Two spaces each",
+      "items": [
+        "The org, the Admins, every team and every project has a shared space and a private one",
+        "Every space's member list is worked out from the roles the Admins keep"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "When people change",
+      "items": [
+        "A role that ends takes the person off every list at once",
+        "If the Admins are gone, the Board names new ones"
+      ]
+    }
+  ]
+}

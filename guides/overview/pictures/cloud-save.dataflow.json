@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Where data goes when saved in the cloud",
+    "output": "guides/overview/pictures/cloud-save.html",
+    "quality_profile": "showcase",
+    "locale": "en"
+  },
+  "stages": [
+    {
+      "label": "In the browser"
+    },
+    {
+      "label": "Spell's cloud server"
+    },
+    {
+      "label": "The person's space"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "program",
+      "type": "frontend",
+      "label": "The program",
+      "sublabel": "saved in the cloud",
+      "stage": 0,
+      "row": 0
+    },
+    {
+      "id": "device",
+      "type": "database",
+      "label": "Kept in the browser",
+      "sublabel": "all that happens signed out",
+      "stage": 0,
+      "row": 1
+    },
+    {
+      "id": "cloud",
+      "type": "cloud",
+      "label": "The cloud server",
+      "sublabel": "signed-in people only",
+      "stage": 1,
+      "row": 1
+    },
+    {
+      "id": "folder",
+      "type": "database",
+      "label": "Its data folder",
+      "sublabel": "one readable file per thing",
+      "stage": 2,
+      "row": 1
+    }
+  ],
+  "flows": [
+    {
+      "id": "change",
+      "from": "program",
+      "to": "device",
+      "label": "a change",
+      "variant": "emphasis"
+    },
+    {
+      "id": "up",
+      "from": "device",
+      "to": "cloud",
+      "label": "signed in: within seconds",
+      "variant": "emphasis"
+    },
+    {
+      "id": "write",
+      "from": "cloud",
+      "to": "folder",
+      "label": "written for its owner"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "One line in the program",
+      "items": [
+        "family cookbook is saved in the cloud",
+        "Each person gets their own data folder in their own space: __data/family-cookbook"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Signed out",
+      "items": [
+        "Changes stay in the browser, and the sign-in bar says so",
+        "The cloud server runs on your machine for now: there's no public address yet"
+      ]
+    }
+  ]
+}

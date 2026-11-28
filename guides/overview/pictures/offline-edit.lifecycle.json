@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "An edit's life",
+    "output": "guides/overview/pictures/offline-edit.html",
+    "quality_profile": "showcase",
+    "locale": "en"
+  },
+  "mainPath": ["shown", "kept", "sent", "saved"],
+  "states": [
+    { "id": "shown", "type": "start", "label": "Shown at once", "sublabel": "on the page, no save step", "step": "01" },
+    { "id": "kept", "type": "waiting", "label": "Kept on the device", "sublabel": "until its action ends", "step": "02" },
+    { "id": "sent", "type": "active", "label": "Sent", "sublabel": "one field of one thing", "step": "03" },
+    { "id": "saved", "type": "success", "label": "Saved", "sublabel": "the server agrees", "step": "04" },
+    { "id": "refused", "type": "decision", "label": "Refused", "sublabel": "the server says no" },
+    { "id": "healed", "type": "success", "label": "Healed", "sublabel": "merged per field, yours wins" },
+    { "id": "theirs", "type": "neutral", "label": "Theirs kept", "sublabel": "you chose Use theirs" },
+    { "id": "failed", "type": "failure", "label": "Not sent", "sublabel": "offline, or an error" },
+    { "id": "dropped", "type": "neutral", "label": "Dropped", "sublabel": "undone before it was sent" }
+  ],
+  "transitions": [
+    { "id": "shown-kept", "from": "shown", "to": "kept", "label": "kept" },
+    { "id": "kept-sent", "from": "kept", "to": "sent", "label": "action ends" },
+    { "id": "sent-saved", "from": "sent", "to": "saved", "label": "accepted", "variant": "emphasis" },
+    { "id": "sent-refused", "from": "sent", "to": "refused", "label": "refused", "variant": "security" },
+    { "id": "refused-healed", "from": "refused", "to": "healed", "label": "merge, with a notice" },
+    { "id": "healed-theirs", "from": "healed", "to": "theirs", "label": "Use theirs", "variant": "dashed" },
+    { "id": "sent-failed", "from": "sent", "to": "failed", "label": "fails", "variant": "security" },
+    { "id": "failed-sent", "from": "failed", "to": "sent", "label": "Retry" },
+    { "id": "kept-dropped", "from": "kept", "to": "dropped", "label": "Undo", "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "No save step",
+      "items": [
+        "Each change shows at once and is kept on the device",
+        "It's sent when the action that made it ends"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "When the server disagrees",
+      "items": [
+        "A refused save merges per field, your change winning",
+        "A notice says so, with Use theirs",
+        "A failed save shows a notice with Retry"
+      ]
+    }
+  ]
+}

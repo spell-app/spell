@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Your machine today, a public host later",
+    "output": "guides/overview/pictures/hosting.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "you",
+      "type": "external",
+      "label": "You",
+      "sublabel": "a browser on this Mac"
+    },
+    {
+      "id": "pages",
+      "type": "backend",
+      "label": "The page server",
+      "sublabel": "docs, epic pages, the editor's data",
+      "tag": ":4747"
+    },
+    {
+      "id": "editor",
+      "type": "frontend",
+      "label": "The editor",
+      "sublabel": "type Spell, watch it run",
+      "tag": ":3000"
+    },
+    {
+      "id": "cloud",
+      "type": "cloud",
+      "label": "The cloud server",
+      "sublabel": "sign-in and data folders",
+      "tag": ":4646"
+    },
+    {
+      "id": "keeper",
+      "type": "messagebus",
+      "label": "The server keeper",
+      "sublabel": "keeps them all up",
+      "tag": ":4949"
+    },
+    {
+      "id": "host",
+      "type": "cloud",
+      "label": "A public host",
+      "sublabel": "spell.app, real mail",
+      "tag": "planned"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Your Mac, today",
+      "wraps": [
+        "you",
+        "pages",
+        "editor",
+        "cloud",
+        "keeper"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "you-pages",
+      "from": "you",
+      "to": "pages",
+      "label": "localhost",
+      "variant": "emphasis"
+    },
+    {
+      "id": "you-editor",
+      "from": "you",
+      "to": "editor",
+      "label": "localhost",
+      "variant": "emphasis"
+    },
+    {
+      "id": "editor-pages",
+      "from": "editor",
+      "to": "pages",
+      "label": "your projects"
+    },
+    {
+      "id": "editor-cloud",
+      "from": "editor",
+      "to": "cloud",
+      "label": "a program's data"
+    },
+    {
+      "id": "keeper-pages",
+      "from": "keeper",
+      "to": "pages",
+      "label": "restarts",
+      "variant": "dashed"
+    },
+    {
+      "id": "keeper-editor",
+      "from": "keeper",
+      "to": "editor",
+      "label": "restarts",
+      "variant": "dashed"
+    },
+    {
+      "id": "cloud-host",
+      "from": "cloud",
+      "to": "host",
+      "label": "later",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Today",
+      "items": [
+        "Every server runs on your own Mac, and a page shows how each is doing",
+        "Static builds of the editor or one app exist, but have never been deployed"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Later",
+      "items": [
+        "A public spell.app, on a public address, with real email",
+        "Nothing is hosted publicly yet"
+      ]
+    }
+  ]
+}
