@@ -145,8 +145,8 @@ export class SiteOnServer implements SRV.Drawer {
       context: { ignoreHTTPSErrors: true }
     })
     page.on("request", (request) => this.asking.add(request))
-    for (const done of ["requestfinished", "requestfailed"] as const)
-      page.on(done, (request) => this.asking.delete(request))
+    page.on("requestfinished", (request) => this.asking.delete(request))
+    page.on("requestfailed", (request) => this.asking.delete(request))
     const reopen = () => void this.stop()
     page.on("crash", reopen)
     page.on("close", reopen)
