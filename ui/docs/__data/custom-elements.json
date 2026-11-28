@@ -44349,8 +44349,16 @@
               "fieldName": "collapsed"
             },
             {
+              "name": "view",
+              "description": "How the pages that carry `tags` are listed:  `name`, as the site lists them, or `group`, under a band per tag (a page with two tags is under both).  The switch at its top sets it (`ui-changed`), shown only while two or more of its top pages carry tags;  set in markup, it wins.  None:  the person's last pick (with `remember`), else `group`.",
+              "type": {
+                "text": "\"name\" | \"group\""
+              },
+              "fieldName": "view"
+            },
+            {
               "name": "remember",
-              "description": "Keep which pages are open for each person, under this name, across reloads and visits.  None:  only for as long as the page is open.",
+              "description": "Keep which pages are open, and the view picked, for each person, under this name, across reloads and visits.  None:  only for as long as the page is open.",
               "type": {
                 "text": "string"
               },
@@ -44518,6 +44526,13 @@
               }
             },
             {
+              "name": "ui-changed",
+              "description": "The person switched between listing the pages by name and by group.",
+              "type": {
+                "text": "CustomEvent<{ view: 'name' | 'group', originalEvent?: Event }>"
+              }
+            },
+            {
               "name": "ui-starred",
               "description": "A page's star was clicked:  `starred` is what the person asked for.  The page decides, and hands the nav its pages again with the new `starred`.",
               "type": {
@@ -44559,6 +44574,10 @@
             {
               "name": "end",
               "description": "The box around the `end` slot, at its foot."
+            },
+            {
+              "name": "views",
+              "description": "The box at its top around the switch between by name and by group."
             }
           ],
           "cssStates": [
@@ -44569,6 +44588,10 @@
             {
               "name": "headings",
               "description": "`groups=\"headings\"`:  its groups are headings."
+            },
+            {
+              "name": "sortable",
+              "description": "Two or more of its top pages carry tags:  the switch between its views shows."
             },
             {
               "name": "disabled",

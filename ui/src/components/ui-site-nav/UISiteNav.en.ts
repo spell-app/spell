@@ -75,16 +75,27 @@ export const siteNavVocabulary = {
       kind: "keyOnly",
       description:
         "Only the icons, in one column:  each row's title its tooltip, a page with no icon its title's first letter, " +
-        "a group with no icon a thin line, and a heading (`groups=\"headings\"`) a gap.  The `collapsed-start` and " +
+        'a group with no icon a thin line, and a heading (`groups="headings"`) a gap.  The `collapsed-start` and ' +
         "`collapsed-end` slots show in place of `start` and `end`, when they have content.  " +
         "None:  the titles beside the icons."
+    },
+    {
+      name: "view",
+      group: "content",
+      kind: "enum",
+      values: ["name", "group"],
+      description:
+        "How the pages that carry `tags` are listed:  `name`, as the site lists them, or `group`, under a band per " +
+        "tag (a page with two tags is under both).  The switch at its top sets it (`ui-changed`), shown only while two " +
+        "or more of its top pages carry tags;  set in markup, it wins.  None:  the person's last pick (with " +
+        "`remember`), else `group`."
     },
     {
       name: "remember",
       group: "behaviour",
       kind: "string",
       description:
-        "Keep which pages are open for each person, under this name, across reloads and visits.  " +
+        "Keep which pages are open, and the view picked, for each person, under this name, across reloads and visits.  " +
         "None:  only for as long as the page is open."
     }
   ],
@@ -110,6 +121,11 @@ export const siteNavVocabulary = {
       description: "A page's row is about to close:  cancel it to keep it open."
     },
     {
+      name: "ui-changed",
+      detail: "{ view: 'name' | 'group', originalEvent?: Event }",
+      description: "The person switched between listing the pages by name and by group."
+    },
+    {
       name: "ui-starred",
       detail: "{ page: { title: string, href?: string, id?: string }, starred: boolean, originalEvent?: Event }",
       description:
@@ -119,10 +135,14 @@ export const siteNavVocabulary = {
   ],
   slots: [
     { name: "start", description: "Above its pages:  a logo, a picker." },
-    { name: "end", description: "At its foot, below its pages, pushed to the bottom of the box it fills:  a row of buttons." },
+    {
+      name: "end",
+      description: "At its foot, below its pages, pushed to the bottom of the box it fills:  a row of buttons."
+    },
     {
       name: "collapsed-start",
-      description: "Shown in place of `start` while `collapsed`, when it has content:  the icon rail's head, a logo alone."
+      description:
+        "Shown in place of `start` while `collapsed`, when it has content:  the icon rail's head, a logo alone."
     },
     {
       name: "collapsed-end",
@@ -134,15 +154,20 @@ export const siteNavVocabulary = {
     { name: "nav", description: "The navigation landmark around the tree." },
     { name: "tree", description: "The `<ui-tree>` of pages." },
     { name: "start", description: "The box around the `start` slot." },
-    { name: "end", description: "The box around the `end` slot, at its foot." }
+    { name: "end", description: "The box around the `end` slot, at its foot." },
+    { name: "views", description: "The box at its top around the switch between by name and by group." }
   ],
   states: [
     { name: "collapsed", description: "`collapsed`:  only the icons." },
-    { name: "headings", description: '`groups="headings"`:  its groups are headings.' }
+    { name: "headings", description: '`groups="headings"`:  its groups are headings.' },
+    { name: "sortable", description: "Two or more of its top pages carry tags:  the switch between its views shows." }
   ],
   texts: [
     { key: "label", text: "Site", description: "What a screen reader calls the navigation, without `label`." },
     { key: "star", text: "Add {title} to favourites", description: "A page's star, not starred." },
-    { key: "unstar", text: "Remove {title} from favourites", description: "A page's star, starred." }
+    { key: "unstar", text: "Remove {title} from favourites", description: "A page's star, starred." },
+    { key: "views", text: "List pages", description: "What a screen reader calls the switch between the views." },
+    { key: "byName", text: "By name", description: "The button listing the pages as the site lists them." },
+    { key: "byGroup", text: "By group", description: "The button listing the pages under a band per tag." }
   ]
 } as const satisfies E.ComponentVocabulary
