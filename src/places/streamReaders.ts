@@ -20,6 +20,9 @@
  * - Which one is the answer's own:  its content type says (`howOf()`).  An address alone is enough.
  * - Coming back carries on from where it stood:  `Last-Event-ID` for events, `?since=` for the others,
  *   on THE backoff (`backoffFor()`:  1 s, doubling to 10 s).
+ *   - Events from another site, in a page:  `?since=` and the time it last heard one, in ms, instead.
+ *     A browser asks that site first whether it takes a `Last-Event-ID` header, and Wikimedia's says no:
+ *     sent, the stream would never come back.
  *   - A service that forgot that far back (`410 Gone`) starts over:  `onStartOver()`, so a place reads again whole.
  * - A page opens at most ONE to each address:  `ChangeStream.listen()` shares it among everyone listening.
  * - A `ChangeMapping` turns a service's messages into a place's changes (`PlaceEvent`s):
@@ -75,6 +78,8 @@ export class ChangeStream {
   how: StreamHow | undefined
   /** It isn't open now:  not yet, or a break.  What it's heard may be out of date. */
   isAway = true
+  /** When it last heard a message, ms:  where events from another site carry on from (`addressFrom()`). */
+  private heardAt: number | undefined
   /** Its connection, coming back. */
   private readonly connection: Reconnecting
 
@@ -167,7 +172,7 @@ export class ChangeStream {
         headers: {
           accept: ACCEPTS,
           ...headers,
-          ...(this.at !== undefined && this.how !== "long poll" && { "last-event-id": this.at })
+          ...(this.at !== undefined && this.how !== "long poll" && !this.isElsewhere && { "last-event-id": this.at })
         },
         signal
       })
@@ -208,13 +213,24 @@ export class ChangeStream {
     told.closed()
   }
 
-  /** The address, saying where to carry on from:  a stream of events says it in a header instead. */
+  /**
+   * The address, saying where to carry on from:  a stream of events says it in a header instead, unless it's from
+   * another site (`isElsewhere`), which is asked for what came since it last heard one.
+   */
   private addressFrom(): string {
     const { address, carryOnWith = CARRY_ON_QUESTION } = this.props
-    if (this.at === undefined || this.how === undefined || this.how === "server-sent events") return address
+    if (this.at === undefined || this.how === undefined) return address
+    const isEvents = this.how === "server-sent events"
+    if (isEvents && (!this.isElsewhere || this.heardAt === undefined)) return address
     const url = new URL(address, typeof location === "undefined" ? undefined : location.href)
-    url.searchParams.set(carryOnWith, this.at)
+    url.searchParams.set(carryOnWith, isEvents ? `${this.heardAt}` : this.at)
     return url.href
+  }
+
+  /** Is it another site's, in a page:  one a browser won't send a `Last-Event-ID` header to unasked? */
+  private get isElsewhere(): boolean {
+    if (typeof location === "undefined") return false
+    return new URL(this.props.address, location.href).origin !== location.origin
   }
 
   ////////////////
@@ -238,6 +254,7 @@ export class ChangeStream {
   private heard(message: StreamMessage): void {
     const at = message.at ?? this.props.atOf?.(message.data)
     if (at !== undefined) this.at = at
+    this.heardAt = Date.now()
     try {
       this.props.onMessage({ ...message, ...(at !== undefined && { at }) })
     } catch (error) {

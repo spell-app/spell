@@ -9046,7 +9046,7 @@
           "ruleNames": [],
           "internal": true,
           "file": "src/spell/rules/places/PlaceDetail.ts",
-          "line": 162,
+          "line": 166,
           "purpose": "A line under a place, saying something about it: the base of each one (epic `data` P11).",
           "syntaxes": [],
           "aliases": ["statement"]
@@ -9830,6 +9830,32 @@
                 },
                 "py": {
                   "code": "class GuerraDeLasGalaxias(Place):\n    pass\n\nguerra_de_las_galaxias = core.place(\n    GuerraDeLasGalaxias(),\n    {\n        \"name\": \"guerra_de_las_galaxias\",\n        \"kind\": \"web server\",\n        \"at\": \"https://swapi.py4e.com/api\",\n        \"fresh_for\": 30,\n        \"unclear_numbers\": \",\",\n    },\n)"
+                }
+              }
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "AnnouncesChanges",
+          "ruleNames": ["announces_changes"],
+          "internal": false,
+          "file": "src/spell/rules/places/AnnouncesChanges.ts",
+          "line": 15,
+          "purpose": "Where a web server tells of its changes as they happen, so it's heard live, not asked again (epic `data` P63, Q129, Q131).",
+          "syntaxes": [
+            {
+              "syntax": "{type:subject_implied} avisa de los cambios en {path:text}",
+              "example": "caja de recetas es un servidor web en \"/api/recetas\"\n\t- avisa de los cambios en \"/api/recetas/cambios\"",
+              "outputs": {
+                "js": {
+                  "code": "export class CajaDeRecetas extends Place {}\nexport const cajaDeRecetas = core.place(new CajaDeRecetas(), {\n  name: \"caja_de_recetas\",\n  kind: \"web server\",\n  at: \"/api/recetas\",\n  announces: { at: \"/api/recetas/cambios\" },\n  unclearNumbers: \",\"\n})"
+                },
+                "ts": {
+                  "code": "export class CajaDeRecetas extends Place {}\nexport const cajaDeRecetas = core.place(new CajaDeRecetas(), {\n  name: \"caja_de_recetas\",\n  kind: \"web server\",\n  at: \"/api/recetas\",\n  announces: { at: \"/api/recetas/cambios\" },\n  unclearNumbers: \",\"\n})"
+                },
+                "py": {
+                  "code": "class CajaDeRecetas(Place):\n    pass\n\ncaja_de_recetas = core.place(\n    CajaDeRecetas(),\n    {\n        \"name\": \"caja_de_recetas\",\n        \"kind\": \"web server\",\n        \"at\": \"/api/recetas\",\n        \"announces\": {\"at\": \"/api/recetas/cambios\"},\n        \"unclear_numbers\": \",\",\n    },\n)"
                 }
               }
             }
@@ -10717,7 +10743,7 @@
           "ruleNames": ["collection_at"],
           "internal": false,
           "file": "src/spell/rules/places/CollectionAt.ts",
-          "line": 44,
+          "line": 49,
           "purpose": "Where a place keeps a type's things, when it's not where anyone would look.",
           "syntaxes": [
             {

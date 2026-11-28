@@ -1,4 +1,4 @@
-import { core, Thing, List, App, Place, h } from "@spell/core"
+import { core, Thing, List, App, Page, Place, h } from "@spell/core"
 
 core.heading("GitHub:  a repository's issues, the people who wrote it, anyone by their login, and a search of people and repositories")
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -192,7 +192,7 @@ export class Issue extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#github",
     collection: "issues",
-    times: ["created", "modified"], select: ["htmlUrl", "number", "title", "state", "comments", "createdAt", "body", "pullRequest"] }
+    times: ["created", "modified"], select: ["htmlUrl", "number", "title", "user", "state", "comments", "createdAt", "body", "pullRequest"] }
 
   // - it lives in github
   static { this.declareProp("created", { type: "date", declaredAt: { path: "/GitHub.api.spell", start: 1717, end: 1735 } }) }
@@ -1675,7 +1675,7 @@ export class Repository extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#github",
     collection: "repositories",
-    times: ["created", "modified"], select: ["name", "fullName", "htmlUrl", "description", "createdAt", "stargazersCount", "language"] }
+    times: ["created", "modified"], select: ["name", "fullName", "htmlUrl", "description", "createdAt", "stargazersCount", "language", "wiki"] }
 
   // - it lives in github
   static { this.declareProp("created", { type: "date", declaredAt: { path: "/GitHub.api.spell", start: 7804, end: 7822 } }) }
@@ -4428,13 +4428,122 @@ core.heading("A language")
 // Its name in English, keyed by its code:  `French`, `fra`.
 
 // -----------
+core.heading("Wikipedia:  the edits people make to it, as they happen")
+/////////////////////////////////////////////////////////////
+// ## Wikipedia:  the edits people make to it, as they happen
+/////////////////////////////////////////////////////////////
+// A server other people run, and what it holds.  What's drawn from it is in Wikipedia.spell.
+// Written by hand, not by `spell place ingest`:  its list of recent changes is read once, then Wikimedia's stream
+// tells of each new one as it's made, one message an edit, from every Wikimedia wiki at once.
+// It takes no key, and no writes.
+
+export class RecentChange extends Thing {
+  // - its "title" is text
+  static { this.declareProp("title", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 819, end: 838 } }) }
+  get title() { return this.getProp("title") }
+  set title(value) { this.setProp("title", value) }
+
+  // - its "user" is text
+  static { this.declareProp("user", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 840, end: 858 } }) }
+  get user() { return this.getProp("user") }
+  set user(value) { this.setProp("user", value) }
+
+  // - its "comment" is text
+  static { this.declareProp("comment", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 860, end: 881 } }) }
+  get comment() { return this.getProp("comment") }
+  set comment(value) { this.setProp("comment", value) }
+
+  /** which wiki it was made on:  `enwiki` is English Wikipedia */
+  // - its "wiki" is text
+  //   -- which wiki it was made on: `enwiki` is English Wikipedia
+  static { this.declareProp("wiki", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 883, end: 964 } }) }
+  get wiki() { return this.getProp("wiki") }
+  set wiki(value) { this.setProp("wiki", value) }
+
+  static savedIn = {
+    place: "@spell/examples/PublicServers#wikipedia",
+    collection: "recent_changes",
+    times: ["created", "modified"], select: ["title", "user", "comment", "wiki"] }
+
+  // - it lives in wikipedia
+  static { this.declareProp("created", { type: "date", declaredAt: { path: "/Wikipedia.api.spell", start: 796, end: 817 } }) }
+  get created() { return this.getProp("created") }
+  set created(value) { this.setProp("created", value) }
+
+  // - it lives in wikipedia
+  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/Wikipedia.api.spell", start: 796, end: 817 } }) }
+  get modified() { return this.getProp("modified") }
+  set modified(value) { this.setProp("modified", value) }
+}
+
+export class Wikipedia extends Place {}
+export const wikipedia = core.place(new Wikipedia(), {
+  name: "@spell/examples/PublicServers#wikipedia",
+  kind: "web server",
+  at: "https://en.wikipedia.org/w/api.php",
+  readOnly: true,
+  idColumn: "rcid",
+  rowsIn: "query.recentchanges",
+  collections: { recentChanges: { at: "?action=query&list=recentchanges&rcprop=ids|title|user|timestamp|comment&format=json&formatversion=2&origin=*", announces: "https://stream.wikimedia.org/v2/stream/recentchange" } }
+})
+
+// -----------
+core.heading("Wikipedia")
+///////////////
+// ## Wikipedia
+///////////////
+// English Wikipedia as it's edited:  each edit shows the moment someone makes it, newest first.
+// Every thing it shows is in Wikipedia.api.spell.  Nothing here asks again:  Wikimedia's stream tells of each edit,
+// and carries on where it left off after the wifi drops.
+
+export class WikipediaPage extends Thing {
+  /** English Wikipedia's own:  the stream tells of every wiki's */
+  static { this.declareProp("edits", { declaredAt: { path: "/Wikipedia.spell", start: 316, end: 424 }, readsFrom: ["@spell/examples/PublicServers#wikipedia"] }) }
+  get edits() { return core.waitedValue(this, "edits", async () => {
+    return core.sortedBy(core.filter(await core.savedThings(RecentChange, {}, "looks through"), (recentchange) => recentchange.wiki === "enwiki"), (item) => core.descending(item.id))
+  }) }
+
+  draw() {
+    return h("ui-stack", { spacing: "xl" },
+      h("ui-stack", { spacing: "sm" },
+        h("ui-header", { size: "large" }, "Wikipedia, as it's edited"),
+        h("ui-text", { color: "grey" }, "Each edit shows here the moment someone makes it.")
+      ),
+      () => this.drawEditsTable(),
+      h("ui-text", { size: "small", paragraph: true },
+        "From ",
+        h("ui-link", { link: "https://wikitech.wikimedia.org/wiki/Event_Platform/EventStreams_HTTP_Service" },
+          "Wikimedia's stream of recent changes"
+        ),
+        ", heard live."
+      )
+    )
+  }
+
+  drawEditsTable() {
+    return core.drawRead(() => this.edits, (edit) => [
+      h("ui-cell", { "data-column": "Page", header: true }, () => edit.title),
+      h("ui-cell", { "data-column": "By" }, () => edit.user),
+      h("ui-cell", { "data-column": "What they said" }, () => edit.comment)
+    ], {
+      waiting: () => h("ui-loader", { visible: true, inline: true, text: true, part: "edits_table" },
+        "Listening to Wikipedia"
+      ),
+      failedSay: () => "Wikipedia can't be reached just now.",
+      items: () => h("ui-table", { appearance: "very-basic", padding: "compact", "vertical-align": "top", part: "edits_table" },
+        h("ui-row")
+      )
+    })
+  }
+}
+// -----------
 core.heading("Public Servers")
 ////////////////////
 // ## Public Servers
 ////////////////////
 // Servers other people run, each read through the Spell `spell place ingest` wrote for it, untouched:  each a page of its own, on a tab, in one centred column.
 // The tab chosen, and each page's search, are kept in the page's address (`?server=met&art=van+gogh`), so Back steps through them.
-// GitHub's is first, then Open Library's, then JSONPlaceholder's, which takes writes, then Open-Meteo's, the weather, then the Met Museum's artworks, then REST Countries', every country.
+// GitHub's is first, then Open Library's, then JSONPlaceholder's, which takes writes, then Open-Meteo's, the weather, then the Met Museum's artworks, then REST Countries', every country, then Wikipedia's edits, live.
 
 export class PublicServer extends App {
   static elementTag = core.defineElement(this, "test-project", "App")
@@ -4469,6 +4578,11 @@ export class PublicServer extends App {
   get atlas() { return this.getProp("atlas") }
   set atlas(value) { this.setProp("atlas", value) }
 
+  // "wiki" is a new wikipedia page
+  static { this.declareProp("wiki", { init: () => new WikipediaPage({ id: "wiki" }), early: true }) }
+  get wiki() { return this.getProp("wiki") }
+  set wiki(value) { this.setProp("wiki", value) }
+
   create() {
     this.tab = "github"
   }
@@ -4483,7 +4597,8 @@ export class PublicServer extends App {
             h("ui-tab", { label: "JSONPlaceholder", value: "jsonplaceholder" }),
             h("ui-tab", { label: "Open-Meteo", value: "weather" }),
             h("ui-tab", { label: "The Met", value: "met" }),
-            h("ui-tab", { label: "REST Countries", value: "countries" })
+            h("ui-tab", { label: "REST Countries", value: "countries" }),
+            h("ui-tab", { label: "Wikipedia", value: "wikipedia" })
           )
         ),
         () => this.drawServer()
@@ -4499,6 +4614,7 @@ export class PublicServer extends App {
     else if (this.tab === "weather") return core.drawThing(this.weather)
     else if (this.tab === "met") return core.drawThing(this.museum)
     else if (this.tab === "countries") return core.drawThing(this.atlas)
+    else if (this.tab === "wikipedia") return core.drawThing(this.wiki)
   }
 }
 export const publicServers = new PublicServer()

@@ -58,13 +58,16 @@
     "Eng",
     "Fra",
     "RestCountriesPage",
+    "RecentChange",
+    "WikipediaPage",
     "PublicServer",
     "Github",
     "OpenLibrary",
     "Jsonplaceholder",
     "OpenMeteo",
     "MetMuseum",
-    "RestCountry"
+    "RestCountry",
+    "Wikipedia"
   ],
   "statements": [
     {
@@ -4537,51 +4540,132 @@
       "defined": "/RestCountries.spell:970-2319"
     },
     {
+      "type": "RecentChange",
+      "superType": "Thing",
+      "savedIn": {
+        "place": "wikipedia",
+        "placeType": "Wikipedia",
+        "collection": "recent_changes"
+      },
+      "defined": "/Wikipedia.api.spell:766-964"
+    },
+    {
+      "property": "title",
+      "of": "RecentChange",
+      "datatype": "text",
+      "defined": "/Wikipedia.api.spell:819-838"
+    },
+    {
+      "property": "user",
+      "of": "RecentChange",
+      "datatype": "text",
+      "defined": "/Wikipedia.api.spell:840-858"
+    },
+    {
+      "property": "comment",
+      "of": "RecentChange",
+      "datatype": "text",
+      "defined": "/Wikipedia.api.spell:860-881"
+    },
+    {
+      "property": "wiki",
+      "of": "RecentChange",
+      "datatype": "text",
+      "defined": "/Wikipedia.api.spell:883-964"
+    },
+    {
+      "type": "Wikipedia",
+      "superType": "Place",
+      "place": {
+        "name": "wikipedia",
+        "project": "@spell/examples/PublicServers",
+        "kind": "web server",
+        "details": {
+          "collections": {
+            "recent_changes": {
+              "at": "?action=query&list=recentchanges&rcprop=ids|title|user|timestamp|comment&format=json&formatversion=2&origin=*"
+            }
+          }
+        }
+      },
+      "defined": "/Wikipedia.api.spell:399-764"
+    },
+    {
+      "type": "WikipediaPage",
+      "superType": "Thing",
+      "defined": "/Wikipedia.spell:285-1360"
+    },
+    {
+      "property": "edits",
+      "of": "WikipediaPage",
+      "datatype": "list of recent-changes",
+      "defined": "/Wikipedia.spell:316-424"
+    },
+    {
+      "syntax": "draw {thisArg:expression}",
+      "output": "draw",
+      "rule": "method_call",
+      "of": "WikipediaPage",
+      "alias": [
+        "statement",
+        "expression"
+      ],
+      "kind": "method",
+      "name": "draw it",
+      "defined": "/Wikipedia.spell:491-943"
+    },
+    {
       "type": "PublicServer",
       "superType": "App",
-      "defined": "/PublicServers.spell:499-1787"
+      "defined": "/PublicServers.spell:529-1954"
     },
     {
       "property": "tab",
       "of": "PublicServer",
       "datatype": "text",
-      "defined": "/PublicServers.spell:525-542"
+      "defined": "/PublicServers.spell:555-572"
     },
     {
       "property": "github",
       "of": "PublicServer",
       "datatype": "GithubPage",
-      "defined": "/PublicServers.spell:544-573"
+      "defined": "/PublicServers.spell:574-603"
     },
     {
       "property": "library",
       "of": "PublicServer",
       "datatype": "OpenLibraryPage",
-      "defined": "/PublicServers.spell:575-611"
+      "defined": "/PublicServers.spell:605-641"
     },
     {
       "property": "weather",
       "of": "PublicServer",
       "datatype": "OpenMeteoPage",
-      "defined": "/PublicServers.spell:613-647"
+      "defined": "/PublicServers.spell:643-677"
     },
     {
       "property": "museum",
       "of": "PublicServer",
       "datatype": "MetMuseumPage",
-      "defined": "/PublicServers.spell:649-682"
+      "defined": "/PublicServers.spell:679-712"
     },
     {
       "property": "atlas",
       "of": "PublicServer",
       "datatype": "RestCountriesPage",
-      "defined": "/PublicServers.spell:684-720"
+      "defined": "/PublicServers.spell:714-750"
+    },
+    {
+      "property": "wiki",
+      "of": "PublicServer",
+      "datatype": "WikipediaPage",
+      "defined": "/PublicServers.spell:752-782"
     },
     {
       "kind": "method",
       "name": "creating it",
       "returns": "nothing",
-      "defined": "/PublicServers.spell:722-764"
+      "defined": "/PublicServers.spell:784-826"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -4594,7 +4678,7 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/PublicServers.spell:767-1321"
+      "defined": "/PublicServers.spell:829-1433"
     }
   ],
   "codeLines": [
@@ -5235,14 +5319,24 @@
     4320,
     4325,
     4329,
-    4438,
-    4441,
-    4446,
-    4451,
+    4439,
+    4440,
+    4445,
+    4450,
     4456,
-    4461,
-    4466,
-    4471,
-    4475
+    4478,
+    4498,
+    4500,
+    4505,
+    4547,
+    4550,
+    4555,
+    4560,
+    4565,
+    4570,
+    4575,
+    4580,
+    4585,
+    4589
   ]
 }

@@ -15,6 +15,7 @@ import { KeptOnDevice } from "./KeptOnDevice"
 import { CheckedEvery } from "./CheckedEvery"
 import { HeldFor } from "./HeldFor"
 import { FreshFor } from "./FreshFor"
+import { AnnouncesChanges } from "./AnnouncesChanges"
 import { CollectionAt } from "./CollectionAt"
 import { OneThingAt } from "./OneThingAt"
 import { CreatePlace } from "./CreatePlace"
@@ -133,6 +134,11 @@ const THERE_ARE =
  */
 function addPublicacion(scope: P.Scope) {
   ;(scope as P.RootScope).types.add({ name: "Publicación" })
+}
+
+/** A rule test's known type, for a list that tells of its changes (`AnnouncesChanges`, epic `data` P63). */
+function addEdicion(scope: P.Scope) {
+  ;(scope as P.RootScope).types.add({ name: "Edición" })
 }
 
 /** A rule test's private sign-up sheet, in a space, for a projection of it (`ProjectionOf`). */
@@ -656,6 +662,48 @@ placesEs.addRule(FreshFor, {
             '  kind: "web server",',
             '  at: "https://swapi.py4e.com/api",',
             "  freshFor: 30,",
+            '  unclearNumbers: ","',
+            "})"
+          ]
+        ]
+      ]
+    }
+  ]
+})
+placesEs.addRule(AnnouncesChanges, {
+  syntax: "{type:subject_implied} avisa de los cambios en {path:text}",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        [
+          'caja de recetas es un servidor web en "/api/recetas"\n\t- avisa de los cambios en "/api/recetas/cambios"',
+          [
+            "export class CajaDeRecetas extends Place {}",
+            "export const cajaDeRecetas = core.place(new CajaDeRecetas(), {",
+            '  name: "caja_de_recetas",',
+            '  kind: "web server",',
+            '  at: "/api/recetas",',
+            '  announces: { at: "/api/recetas/cambios" },',
+            '  unclearNumbers: ","',
+            "})"
+          ]
+        ]
+      ]
+    },
+    {
+      compileAs: "block",
+      beforeEach: addEdicion,
+      tests: [
+        [
+          'wiki es un servidor web en "https://es.wikipedia.org/w/api.php"\n\t- las ediciones están en "?action=query&list=recentchanges"\n\t\t- avisa de los cambios en "https://stream.wikimedia.org/v2/stream/recentchange"',
+          [
+            "export class Wiki extends Place {}",
+            "export const wiki = core.place(new Wiki(), {",
+            '  name: "wiki",',
+            '  kind: "web server",',
+            '  at: "https://es.wikipedia.org/w/api.php",',
+            '  collections: { ediciones: { at: "?action=query&list=recentchanges", announces: "https://stream.wikimedia.org/v2/stream/recentchange" } },',
             '  unclearNumbers: ","',
             "})"
           ]

@@ -113,6 +113,24 @@ describe("ChangeStream", () => {
     await waitUntil(() => names().length === 6)
   })
 
+  test("events from another site, in a page, carry on by when it last heard one:  no header a browser would refuse", async () => {
+    globalThis.location = { href: "http://elsewhere.test/", origin: "http://elsewhere.test" } as Location
+    try {
+      const { heard } = streamOf("/events")
+      await waitUntil(() => service.asks.length === 1)
+      service.tell(recipe("r-1", "Dal"))
+      await waitUntil(() => heard.length === 1)
+      const before = Date.now()
+      service.dropConnections()
+      await waitUntil(() => service.asks.length === 2)
+      const [, again] = service.asks
+      expect(Number(again!.query.since)).toBeLessThanOrEqual(before)
+      expect(Number(again!.query.since)).toBeGreaterThan(before - 3000)
+    } finally {
+      delete (globalThis as { location?: Location }).location
+    }
+  })
+
   test("a message in pieces is put back together", async () => {
     service.slowBody = true
     for (const path of ["/events", "/lines"]) {
@@ -186,6 +204,24 @@ describe("RestPlace's announcements", () => {
     stopOther()
   })
 
+  test("one list's stream, each message a new thing of it, its id where the list keeps it (epic `data` Q132)", async () => {
+    const place = new RestPlace({
+      url: service.url,
+      can: { idOf: "rcid" },
+      collections: { recentChanges: {} },
+      announces: { at: "/events", list: "recentChanges" }
+    })
+    const heard: PlaceEvent[] = []
+    const stop = place.watch({ collection: "recentChanges" }, (event) => heard.push(event))
+    await waitUntil(() => service.asks.length === 1)
+    service.tell({ id: 7, title: "Dune", wiki: "enwiki" })
+    await waitUntil(() => heard.length === 1)
+    expect(heard).toEqual([
+      { collection: "recentChanges", id: "7", row: { id: 7, rcid: "7", title: "Dune", wiki: "enwiki" } }
+    ])
+    stop()
+  })
+
   test("its stream back after a break:  what's waiting can go", async () => {
     const place = new RestPlace({ url: service.url, announces: { at: "/lines" } })
     let back = 0
@@ -196,6 +232,21 @@ describe("RestPlace's announcements", () => {
     service.dropConnections()
     await waitUntil(() => back === 1)
     stop()
+  })
+
+  test("its stream breaking says so;  its closing doesn't (epic `data` Q130)", async () => {
+    const place = new RestPlace({ url: service.url, announces: { at: "/lines" } })
+    let away = 0
+    place.onAway(() => away++)
+    const stop = place.watch({ collection: "recipes" }, () => {})
+    await waitUntil(() => service.asks.length === 1)
+    await new Promise((done) => setTimeout(done, 20))
+    service.dropConnections()
+    await waitUntil(() => away === 1)
+    await waitUntil(() => service.asks.length === 2)
+    stop()
+    await new Promise((done) => setTimeout(done, 20))
+    expect(away).toBe(1)
   })
 })
 

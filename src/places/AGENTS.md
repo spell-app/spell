@@ -133,8 +133,17 @@ Only what's local is below;  a section named like a WWOD rule extends it.
       `canWrite()` per collection;  versions, if the server has them (`If-Match`);  without, the last save wins the whole record.
       Reading many things:  one `GET` each, at its own address;  with `manyAtOnceBy` (`it gives many at once by "ids"`,
       epic `data` P57), one `GET` of the list for a page of them, `?ids=a,b,c`.
+    - `RestPlace`'s `announces` (epic `data` P63):  a web server that tells of its changes is heard live while
+      watched, not asked again (`live: "push"`), on ONE stream however many watch.
+      - A program's line:  `it announces changes at "..."`, under the server (each message a change naming its list,
+        `CHANGES_AS_THEY_ARE`), or one step in under one list's (`list`:  each message one new thing of it,
+        `eachMessageARow()`, Wikimedia's recent changes).
+      - A told row carries the thing's id in the place's id field, whatever the stream calls it.
+      - `onBack()` and `onAway()`:  its stream back, or broken;  the parser's core shows one notice while it's away.
     - `GraphPlace`:  a plain `POST`, selecting only what's asked;  mutations named in its mapping;
       versions, if a line names their field (`versions: { field }`, sent back in an update's `input`;  epic `data` T19).
+      - Its subscriptions (epic `data` P63):  a collection's `changes: { subscription }` is heard over
+        `graphql-transport-ws`, with no library, subscribed again after a break;  `onBack()`, `onAway()` as above.
     - Their tests run in node, against [the recipe servers](../server/test/recipeServers.ts).
     - `keyFrom` can wait, for a key that's a token made from another:  [PlaceToken](PlaceToken.ts), the ONE token
       keeper (epic `data` P49), made again a minute before it runs out;  how a token is made is handed in, a token
@@ -351,6 +360,17 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     `PendingChanges` and spell-epic's `DraftSaver` are both on it.
     - Taken by file, `spell/places/SaveQueue`:  a page that only types pays for no place.
     - `BrowserCopy` beside it:  one value kept in the browser, under one key.
+  - [streamReaders.ts](streamReaders.ts) (epic `data` P63):  reading a service that TELLS of its changes, as they
+    happen:  `ChangeStream`.
+    - The four ways one tells, which one its answer's own:  Server-Sent Events (read with `fetch`, so headers, a `POST`
+      and aborting work), lines that keep coming (NDJSON), a websocket, a long poll.
+    - Each comes back after a break on THE backoff (`Reconnecting`, `spell/util/ReconnectingSocket`), from where it
+      stood:  `Last-Event-ID` for events, `?since=` for the rest;  a `410` starts over (`onStartOver()`).
+      - Events from another site, in a page, carry on by `?since=` and when it last heard one:
+        a browser won't send that site a `Last-Event-ID` it doesn't take, and Wikimedia's doesn't.
+    - ONE stream to an address on a page, shared:  `ChangeStream.listen()`.
+    - `ChangeMapping`s turn its messages into a place's changes:  `CHANGES_AS_THEY_ARE`, `eachMessageARow()`.
+    - Taken by file, in no barrel;  its tests run against `StreamingServer` (`spell/server/test/streamingServers`).
   - `PlaceHeal` (`Places.heal`):  fetch the latest, replay what's pending;  on opening, on a refusal and on demand.
     What changed is told through `Places.onRows()`.
   - `LiveRoomPlace`:  a shared space, its referee (`Referee`, in `spell/server/places`) putting everyone's changes in one order (epic `data` P8).

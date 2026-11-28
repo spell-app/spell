@@ -12,6 +12,7 @@ import { AccountIncluded } from "./AccountIncluded"
 import { CheckedAt } from "./CheckedAt"
 import { KeptOnDevice } from "./KeptOnDevice"
 import { CheckedEvery } from "./CheckedEvery"
+import { AnnouncesChanges } from "./AnnouncesChanges"
 import { HeldFor } from "./HeldFor"
 import { FreshFor } from "./FreshFor"
 import { CollectionAt } from "./CollectionAt"
@@ -137,6 +138,11 @@ const KINDS_AT = [
  */
 function addPost(scope: P.Scope) {
   ;(scope as P.RootScope).types.add({ name: "Post" })
+}
+
+/** A rule test's known type, for a list that tells of its changes (`AnnouncesChanges`, epic `data` P63). */
+function addRecentChange(scope: P.Scope) {
+  ;(scope as P.RootScope).types.add({ name: "RecentChange" })
 }
 
 /** A rule test's known type, for one thing at a place's own address (`OneThingAt`). */
@@ -718,6 +724,46 @@ places.addRule(FreshFor, {
             '  kind: "web server",',
             '  at: "https://swapi.py4e.com/api",',
             "  freshFor: 30",
+            "})"
+          ]
+        ]
+      ]
+    }
+  ]
+})
+places.addRule(AnnouncesChanges, {
+  syntax: "{type:subject_it} announces changes at {path:text}",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        [
+          'recipe box is a web server at "/api/recipes"\n\t- it announces changes at "/api/recipes/changes"',
+          [
+            "export class RecipeBox extends Place {}",
+            "export const recipeBox = core.place(new RecipeBox(), {",
+            '  name: "recipe_box",',
+            '  kind: "web server",',
+            '  at: "/api/recipes",',
+            '  announces: { at: "/api/recipes/changes" }',
+            "})"
+          ]
+        ]
+      ]
+    },
+    {
+      compileAs: "block",
+      beforeEach: addRecentChange,
+      tests: [
+        [
+          'wiki is a web server at "https://en.wikipedia.org/w/api.php"\n\t- recent changes live at "?action=query&list=recentchanges"\n\t\t- it announces changes at "https://stream.wikimedia.org/v2/stream/recentchange"',
+          [
+            "export class Wiki extends Place {}",
+            "export const wiki = core.place(new Wiki(), {",
+            '  name: "wiki",',
+            '  kind: "web server",',
+            '  at: "https://en.wikipedia.org/w/api.php",',
+            '  collections: { recentChanges: { at: "?action=query&list=recentchanges", announces: "https://stream.wikimedia.org/v2/stream/recentchange" } }',
             "})"
           ]
         ]

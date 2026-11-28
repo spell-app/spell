@@ -70,6 +70,7 @@ Names people choose keep their accents.
 | keep a copy on each device(, up to 20 MB) | `guarda una copia en cada dispositivo(, hasta 20 MB)` (the old `este dispositivo` still reads, with a warning) |
 | hold what it read for 5 minutes after nothing uses it | `conserva lo que leyó durante 5 minutos después de que nada lo use` |
 | it is fresh for 30 seconds | `está al día durante 30 segundos` |
+| it announces changes at "..." | `avisa de los cambios en "..."` (the word of the warning `no puede avisar de lo que cambió`) |
 | it is optionally authenticated with the secret "..." | `se autentica opcionalmente con el secreto "..."` |
 | show them 12 at a time, page-size="12" | `mostrarlos de 12 en 12`, `tamaño-de-página="12"` |
 | as a date and time, dates and times | `como fecha y hora`, `fechas y horas` |
