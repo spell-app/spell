@@ -1,6 +1,6 @@
 ---
 name: archify
-description: Draw a picture for a Spell guide with Archify, in its own look -- an architecture, workflow, sequence, data-flow, lifecycle, ERD, class, tree, timeline or waterfall diagram, saved beside the guide as its source, light and dark SVGs and an interactive page.  Use ONLY when the person asks for a guide's picture to be drawn ("draw the nine steps picture", "fill that picture to come"), or names `/archify`.  Never for an answer, a comparison or a report:  no explainer pages.
+description: Draw a picture for a Spell guide with Archify, in its own look -- an architecture, workflow, sequence, data-flow, lifecycle, ERD, class, tree, timeline or waterfall diagram, saved beside the guide as its source and light and dark SVGs (no interactive page).  Use ONLY when the person asks for a guide's picture to be drawn ("draw the nine steps picture", "fill that picture to come"), or names `/archify`.  Never for an answer, a comparison or a report:  no explainer pages.
 ---
 
 # /archify
@@ -30,7 +30,11 @@ for now").
 4. Write the source beside the guide, in its `pictures/` folder:  `<name>.<kind>.json`.
 5. `node ~/.spell/tools/archify/bin/archify.mjs finalize <kind> <name>.<kind>.json <name>.html --browser-check`,
    then `bin/export-svg.mjs <name>.html <name>.light.svg light` and the same for `dark`.
+   - Then DELETE `<name>.html`:  a guide keeps no interactive page (epic `docs` Q7, Owen, 2026-11-27:
+     "the interactive versions are crap, don't need to keep them").
+   - Archify draws the SVGs from that page, so finalize still writes it;  the source draws it again.
 6. Put it in the guide in place of its dashed "picture to come" card, as the overview guide does:
-   `<figure class="spell-picture">`, its light SVG in an `<img>` linked to `<name>.html`, the card's title as its
+   `<figure class="spell-picture">`, its light SVG in an `<img>` that links nothing, the card's title as its
    `<figcaption>` (the guide template's "A picture to come").
-7. Delete the receipts Archify leaves beside the files.
+7. Delete the receipts Archify leaves beside the files:
+   only `<name>.<kind>.json`, `<name>.light.svg` and `<name>.dark.svg` stay.
