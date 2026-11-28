@@ -11,7 +11,7 @@ import {
 } from "node:fs"
 import { dirname, join, relative } from "node:path"
 import { pathToFileURL } from "node:url"
-import type { Plugin } from "esbuild"
+import type { BuildOptions, Plugin } from "esbuild"
 
 import { sourceFileFor, sourceNames } from "spell/toolchain/sourceNames"
 
@@ -87,7 +87,7 @@ export class CliBuild {
     const { build } = await import("esbuild")
     // first:  which of our files the command line reaches, as a bundler would follow its imports
     const reach = await build({ ...this.options(this.baseEntries()), outdir: this.folder, write: false, bundle: true })
-    const code = Object.keys(reach.metafile.inputs)
+    const code = Object.keys(reach.metafile!.inputs)
       .map((input) => join(this.kitRoot, input))
       .filter((file) => CODE_FILE.test(file) && !file.includes("/node_modules/") && existsSync(file))
     const name = `b-${started}`
@@ -151,7 +151,7 @@ export class CliBuild {
   }
 
   /** esbuild's settings for `entries` (see the class's docstring):  following our imports, leaving packages out. */
-  private options(entries: string[]) {
+  private options(entries: string[]): BuildOptions {
     return {
       entryPoints: entries,
       outbase: this.kitRoot,
@@ -169,7 +169,7 @@ export class CliBuild {
       jsxImportSource: "react",
       tsconfigRaw: { compilerOptions: { useDefineForClassFields: true, experimentalDecorators: false } },
       plugins: [sourceNames(), queriesOutside(), ownMeta(this.kitRoot)]
-    } as const
+    }
   }
 
   /** Remove builds but `keep`, once 10 minutes old:  a `spell` still running may load a piece of one. */
@@ -307,6 +307,9 @@ function queriesOutside(): Plugin {
 /**
  * Each of the kit's source files keeps its own `import.meta.url`, `.filename` and `.dirname`:  code finds files
  * beside itself with them, and the built pieces are elsewhere.
+ * - And its `import.meta.resolve()` finds what the SOURCE would:  `spell/parser/core` is the core's `src/core/index.ts`,
+ *   never its built copy, so a child process run on the source (`spell run`'s runner, through `tsx`) gets source
+ *   paths (epic `solid-2-final` P39, data I164)
  */
 function ownMeta(kitRoot: string): Plugin {
   return {
@@ -324,9 +327,13 @@ function ownMeta(kitRoot: string): Plugin {
               : "js"
         if (!code.includes("import.meta.")) return { contents: code, loader }
         const meta: Record<string, string> = { url: pathToFileURL(path).href, filename: path, dirname: dirname(path) }
-        const contents = code.replace(/\bimport\.meta\.(url|filename|dirname)\b/g, (_, key: string) =>
-          JSON.stringify(meta[key])
-        )
+        const contents = code
+          .replace(/\bimport\.meta\.(url|filename|dirname)\b/g, (_, key: string) => JSON.stringify(meta[key]))
+          // what a name resolves to, as the source would find it:  never a built copy (`bin/spell.mjs`'s `SOURCE_RESOLVE`)
+          .replace(
+            /\bimport\.meta\.resolve\(/g,
+            `globalThis[Symbol.for("spell.cli.resolve")](${JSON.stringify(meta.url)}, `
+          )
         return { contents, loader }
       })
     }
