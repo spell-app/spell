@@ -1261,6 +1261,7 @@ spell site write @spell/examples/StarWarsSite --out dist-sites/galaxy --origin h
 - Each page's head says its title and, for a shared link, its words and a picture of the page (`--no-pictures`
   leaves them out);  `sitemap.xml` lists every page, whole when `--origin` says where the site will be.
 - `--serve` shows it after, as a host would.  Putting it on a host is up to you.
+- `--no-build` takes `<spell-viewer>`'s last build as it is, rather than building it first.
 
 The page server streams a site too:  `/sites/<project>/<address>` (`/sites/@spell/examples/StarWarsSite/films`)
 sends the page as soon as its program has drawn, then what its places answered, then the script that runs it.
