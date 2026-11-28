@@ -1944,7 +1944,9 @@ export const HELP_TABLE: Readonly<
       groups: "How a group (`band` `group`) looks.",
       collapsed:
         "Only the icons, in one column: each row's title its tooltip, a page with no icon its title's first letter, a group with no icon a thin line, and a heading (`groups=\"headings\"`) a gap.",
-      remember: "Keep which pages are open for each person, under this name, across reloads and visits."
+      view: "How the pages that carry `tags` are listed: `name`, as the site lists them, or `group`, under a band per tag (a page with two tags is under both).",
+      remember:
+        "Keep which pages are open, and the view picked, for each person, under this name, across reloads and visits."
     }
   },
   "ui-site-nav-button": {

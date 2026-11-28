@@ -137,6 +137,13 @@ const EXCEPTIONS: Record<string, Record<string, string>> = {
     "--ui-icon-distance": "the same",
     "--ui-icon-link-opacity": "the same"
   },
+  "ui-site-nav/UISiteNav.css": {
+    "--ui-button-toggle-background":
+      "its by name / by group switch's pressed button wears the page shown's colours, as the old docs nav's did:  " +
+      "a choice, not an on / off",
+    "--ui-button-toggle-background-hover": "the same",
+    "--ui-button-toggle-color": "the same"
+  },
   "ui-theme-menu/UIThemeMenu.css": {
     "--ui-button-background":
       "its `compact` theme dropdown is a quiet round icon button:  it themes the dropdown's button box",

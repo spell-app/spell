@@ -55,6 +55,48 @@ export class SitePages {
     return loose.length ? [...filed, { tag: untagged, pages: loose }] : filed
   }
 
+  /**
+   * Every tag `pages` carry, in the order their pages name them:  each page lists its tags in the site's order
+   *   (`"Basic, Layout, Forms"`), so the tags are put in an order every page agrees with.
+   * - Where the pages say nothing between two tags, the one named first comes first.
+   * - Pages that disagree (`"A, B"` and `"B, A"`):  the rest in the order they were first named.
+   * - `known`:  tags whose order is known already (Spell UI's topics), first, in its order, blind to case;
+   *   the pages alone can't settle it where they say nothing (`Data display` before `Controls`?)
+   * - Only the pages given, not the pages under them.
+   */
+  static tagOrder(pages: readonly SitePage[], { known = [] }: { known?: readonly string[] } = {}): string[] {
+    const firstNamed: string[] = []
+    const after = new Map<string, Set<string>>()
+    const before = new Map<string, number>()
+    for (const page of pages) {
+      const tags = page.tags ?? []
+      tags.forEach((tag, at) => {
+        if (!after.has(tag)) {
+          firstNamed.push(tag)
+          after.set(tag, new Set())
+        }
+        const next = tags[at + 1]
+        if (next === undefined || next === tag || after.get(tag)!.has(next)) return
+        after.get(tag)!.add(next)
+        before.set(next, (before.get(next) ?? 0) + 1)
+      })
+    }
+    const order: string[] = []
+    const left = new Set(firstNamed)
+    while (left.size) {
+      // the first-named tag nothing left must come before;  none (they disagree):  the first named
+      const tag =
+        firstNamed.find((each) => left.has(each) && !before.get(each)) ?? firstNamed.find((each) => left.has(each))!
+      left.delete(tag)
+      order.push(tag)
+      for (const next of after.get(tag)!) if (left.has(next)) before.set(next, before.get(next)! - 1)
+    }
+    const rank = new Map(known.map((tag, at) => [tag.toLocaleLowerCase(), at]))
+    const rankOf = (tag: string) => rank.get(tag.toLocaleLowerCase())
+    const ranked = order.filter((tag) => rankOf(tag) !== undefined).sort((a, b) => rankOf(a)! - rankOf(b)!)
+    return [...ranked, ...order.filter((tag) => rankOf(tag) === undefined)]
+  }
+
   /** `page`'s address has a parameter in it (`/films/:film`), so a link can't go there. */
   static hasParameter(page: SitePage): boolean {
     return !!page.href && PARAMETER.test(page.href)
