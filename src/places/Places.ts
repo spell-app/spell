@@ -9,6 +9,7 @@ import {
   type PlaceThingDeleted,
   type PlaceWriteFailure
 } from "./PendingChanges"
+import { AnswerAsItComes, type AnswerAsItComesProps } from "./AnswerAsItComes"
 import { deviceLimits } from "./holding"
 import { PlaceCache } from "./PlaceCache"
 import { PlaceHeal } from "./PlaceHeal"
@@ -468,6 +469,15 @@ export class Places {
       if (earlier) result.showFromEarlierVisit(earlier.rows, earlier.answer, earlier.askedAt)
       return result
     })
+  }
+  /**
+   * A question asked of a place, its answer heard as it comes (epic `data` P66):  not yet asked, so `load()` it, and
+   * `leave()` it when nothing shows it any more.
+   * - Each is its own request:  two readers asking the same question ask twice, as a model answers each afresh.
+   * - Follows nothing, so it's safe inside a memo.
+   */
+  askAsItComes(props: AnswerAsItComesProps): AnswerAsItComes {
+    return untrackReads(() => new AnswerAsItComes(props, { places: this }))
   }
 
   ////////////////

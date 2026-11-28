@@ -27,6 +27,20 @@ describe("SaveQueue", () => {
     await vi.waitFor(() => expect(landed).toEqual([1, 2]))
   })
 
+  test("what its user holds back leaves it unsaved, though the save went through", async () => {
+    let isHolding = true
+    let saves = 0
+    const queue = new SaveQueue({ wait: 0, save: async () => void saves++, isHolding: () => isHolding })
+    queue.changed({ now: true })
+    expect(await queue.settled).toBe(false)
+    expect(queue.state.kind).toBe("unsaved")
+    expect(queue.text).toBe("not saved yet")
+    isHolding = false
+    expect(await queue.save()).toBe(true)
+    expect(queue.state.kind).toBe("saved")
+    expect(saves).toBe(2)
+  })
+
   test("a failure says so, tries again by itself, and then says saved", async () => {
     let isDown = true
     const queue = new SaveQueue({

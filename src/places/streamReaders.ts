@@ -27,12 +27,16 @@
  * - A page opens at most ONE to each address:  `ChangeStream.listen()` shares it among everyone listening.
  * - A `ChangeMapping` turns a service's messages into a place's changes (`PlaceEvent`s):
  *   `CHANGES_AS_THEY_ARE` (our server, a Quart app), `eachMessageARow()` (Wikimedia's, each one a new row).
+ * - ANSWERS AS THEY COME (epic `data` P66):  one answer read once, with no coming back, each piece of its text as it
+ *   arrives (`piecesOf()`):  a model's, word by word.
+ *   - Its messages are read the same way (`messagesIn()`), and an `AnswerMapping` picks the text out of them:
+ *     Anthropic's, OpenAI's, or bare text lines (`ANSWER_MAPPINGS`).
  * - Generic:  no place, no Spell;  imports `spell/util`'s `Reconnecting` and the places' types.
  *   Taken by file (`spell/places/streamReaders`), in no barrel:  a page that never hears a stream pays nothing.
  */
 import { Reconnecting, socketOpener, type ConnectionEvents, type Opener } from "spell/util/ReconnectingSocket"
 
-import type { PlaceEvent, PlaceRow } from "./places.types"
+import { BrokenAnswerError, type AnswerShape, type PlaceEvent, type PlaceRow } from "./places.types"
 
 /** Every way a service tells of its changes:  see the file's docs. */
 export const StreamHows = ["server-sent events", "lines", "socket", "long poll"] as const
@@ -182,27 +186,13 @@ export class ChangeStream {
       this.how ??= howOf(response)
       told.opened()
       if (this.how !== "long poll") {
-        await this.readAll(response.body, this.how === "server-sent events" ? eventsIn(told) : linesIn(told))
+        for await (const message of messagesIn(response, { how: this.how })) heardMessage(told, message)
         return told.closed()
       }
       const { messages, at } = pollAnswerOf(await response.text())
       for (const item of messages) told.heard(item)
       if (at !== undefined) this.at = at
       if (signal.aborted) return
-    }
-  }
-
-  /** Read `body` to its end, each piece of text to `take`, then its end (`take(undefined)`). */
-  private async readAll(body: ReadableStream<Uint8Array>, take: (text: string | undefined) => void): Promise<void> {
-    const reader = body.getReader()
-    const decoder = new TextDecoder()
-    for (;;) {
-      const { value, done } = await reader.read()
-      // a character split between two pieces waits for the second
-      if (value) take(decoder.decode(value, { stream: true }))
-      if (!done) continue
-      take(decoder.decode())
-      return take(undefined)
     }
   }
 
@@ -319,14 +309,14 @@ export function howOf(response: Response): StreamHow {
  * A reader of Server-Sent Events, piece by piece, as the spec reads them:  each event's `data:` lines joined, its `id:`
  * and `event:`, heard at its blank line.  `undefined`:  the end, where an event left unfinished is dropped.
  */
-function eventsIn(told: ConnectionEvents): (text: string | undefined) => void {
+function eventsIn(hear: (message: StreamMessage) => void): (text: string | undefined) => void {
   let rest = ""
   let data: string[] = []
   let id: string | undefined
   let event: string | undefined
   const line = (text: string) => {
     if (!text) {
-      if (data.length) heardMessage(told, { data: data.join("\n"), ...(id && { at: id }), ...(event && { event }) })
+      if (data.length) hear({ data: data.join("\n"), ...(id && { at: id }), ...(event && { event }) })
       data = []
       event = undefined
       return
@@ -351,12 +341,53 @@ function eventsIn(told: ConnectionEvents): (text: string | undefined) => void {
 }
 
 /** A reader of lines that keep coming:  each line not blank is one message.  `undefined`:  the end. */
-function linesIn(told: ConnectionEvents): (text: string | undefined) => void {
+function linesIn(hear: (line: string) => void): (text: string | undefined) => void {
   let rest = ""
   return (text) => {
     const lines = (rest + (text ?? "")).split(/\r?\n/)
     rest = text === undefined ? "" : lines.pop()!
-    for (const each of lines) if (each.trim()) told.heard(each)
+    for (const each of lines) if (each.trim()) hear(each)
+  }
+}
+
+/**
+ * The messages of ONE answer, read to its end as they come:  its events, or its lines, as its content type says
+ * (`howOf()`;  JSON whole is read as lines).
+ * - No coming back after a break:  `ChangeStream` does that, around it.
+ * - Leaving a `for await` over it early cancels the rest of the body.
+ * - `how`:  what the caller already knows it is.
+ * - `asText`:  the body is plain text, each piece of it one message as it arrives, line ends and all.
+ * - throws what reading the body throws:  an abort, a connection dropped
+ */
+export async function* messagesIn(
+  response: Response,
+  { how = howOf(response), asText = false }: { how?: StreamHow; asText?: boolean } = {}
+): AsyncGenerator<StreamMessage> {
+  if (!response.body) return
+  const heard: StreamMessage[] = []
+  const take = asText
+    ? (text: string | undefined) => void (text && heard.push({ data: text }))
+    : how === "server-sent events"
+      ? eventsIn((message) => heard.push(message))
+      : linesIn((data) => heard.push({ data }))
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder()
+  let isDone = false
+  try {
+    while (!isDone) {
+      const { value, done } = await reader.read()
+      // a character split between two pieces waits for the second
+      if (value) take(decoder.decode(value, { stream: true }))
+      if (done) {
+        take(decoder.decode())
+        take(undefined)
+        isDone = true
+      }
+      yield* heard.splice(0)
+    }
+  } finally {
+    // left before its end:  the rest isn't wanted
+    if (!isDone) await reader.cancel().catch(() => undefined)
   }
 }
 
@@ -476,4 +507,130 @@ function isPlaceEvent(value: unknown): value is PlaceEvent & { at?: unknown } {
   if (!value || typeof value !== "object") return false
   const { collection, id } = value as Record<string, unknown>
   return typeof collection === "string" && (typeof id === "string" || typeof id === "number")
+}
+
+////////////////
+// ## Answers as they come
+////////////////
+
+/**
+ * How one kind of service's answer, sent as it's made, holds its text (epic `data` P66):  a model's, word by word.
+ * - `pieceOf()`, `isLast()` and `failureOf()`:  NEVER throw for a message they can't read.
+ */
+export type AnswerMapping = {
+  /** The text a message adds:  `undefined` for one that adds none (a ping, the answer's start). */
+  pieceOf(message: StreamMessage): string | undefined
+  /**
+   * Is this the answer's last message?
+   * - Left out:  the answer ends where its body does.
+   * - Given:  a body that ends before it broke off (`BrokenAnswerError`).
+   */
+  isLast?(message: StreamMessage): boolean
+  /** What went wrong, for a message saying the answer failed part way:  `undefined` for any other. */
+  failureOf?(message: StreamMessage): string | undefined
+  /** Its body is the text itself, plain, each piece as it arrives:  no messages to pick it out of. */
+  isPlainText?: boolean
+}
+
+/**
+ * Anthropic's Messages API, streamed:  each `content_block_delta`'s `text_delta`, to `message_stop`;
+ * an `error` event fails it.
+ */
+const ANTHROPIC_ANSWER: AnswerMapping = {
+  pieceOf: ({ data }) => {
+    const told = quietJsonOf(data) as { type?: string; delta?: { type?: string; text?: unknown } } | undefined
+    if (told?.type !== "content_block_delta" || told.delta?.type !== "text_delta") return undefined
+    return typeof told.delta.text === "string" ? told.delta.text : undefined
+  },
+  isLast: ({ data }) => (quietJsonOf(data) as { type?: string } | undefined)?.type === "message_stop",
+  failureOf: ({ data }) => {
+    const told = quietJsonOf(data) as { type?: string; error?: { message?: string } } | undefined
+    return told?.type === "error" ? (told.error?.message ?? "the model's service said it failed") : undefined
+  }
+}
+
+/** The answer's end, in OpenAI's Chat Completions. */
+const OPENAI_DONE = "[DONE]"
+
+/**
+ * OpenAI's two streamed answers:
+ * - Chat Completions:  each `choices[0].delta.content`, to `data: [DONE]`
+ * - Responses:  each `response.output_text.delta`, to `response.completed`
+ * - either's `error`, or the Responses' `response.failed`, fails it
+ */
+const OPENAI_ANSWER: AnswerMapping = {
+  pieceOf: ({ data }) => {
+    if (data === OPENAI_DONE) return undefined
+    const told = quietJsonOf(data) as
+      | { type?: string; delta?: unknown; choices?: { delta?: { content?: unknown } }[] }
+      | undefined
+    const piece = told?.type === "response.output_text.delta" ? told.delta : told?.choices?.[0]?.delta?.content
+    return typeof piece === "string" ? piece : undefined
+  },
+  isLast: ({ data }) =>
+    data === OPENAI_DONE || (quietJsonOf(data) as { type?: string } | undefined)?.type === "response.completed",
+  failureOf: ({ data }) => {
+    if (data === OPENAI_DONE) return undefined
+    const told = quietJsonOf(data) as
+      | { type?: string; error?: { message?: string }; response?: { error?: { message?: string } } }
+      | undefined
+    if (told?.type === "response.failed") return told.response?.error?.message ?? "the model's service said it failed"
+    return told?.error ? (told.error.message ?? "the model's service said it failed") : undefined
+  }
+}
+
+/**
+ * A plain server's answer:  bare text lines, as they were sent, blank ones too, ending where its body does.
+ * - Read as it arrives, not line by line:  a line grows word by word, as a model's does.
+ */
+const TEXT_LINES_ANSWER: AnswerMapping = { isPlainText: true, pieceOf: ({ data }) => data }
+
+/** Each kind of answer a place can hear as it comes, by its shape's name. */
+export const ANSWER_MAPPINGS: Readonly<Record<AnswerShape, AnswerMapping>> = {
+  anthropic: ANTHROPIC_ANSWER,
+  openai: OPENAI_ANSWER,
+  "text lines": TEXT_LINES_ANSWER
+}
+
+/**
+ * ONE answer's text, each piece as it arrives:  read once, with no coming back, as a model can't carry on from where
+ * it stood (epic `data` P66).
+ * - `mapping`:  how its messages hold the text;  a shape's name, or one of a caller's own.
+ * - Leaving a `for await` over it early cancels the rest.
+ * - throws `BrokenAnswerError` when the answer says it failed, breaks off (a connection dropped), or stops before its
+ *   last message;  an abort as it is
+ */
+export async function* piecesOf(response: Response, mapping: AnswerShape | AnswerMapping): AsyncGenerator<string> {
+  const reads = typeof mapping === "string" ? ANSWER_MAPPINGS[mapping] : mapping
+  const messages = messagesIn(response, { asText: !!reads.isPlainText })
+  try {
+    for (;;) {
+      let next: IteratorResult<StreamMessage>
+      try {
+        next = await messages.next()
+      } catch (error) {
+        if ((error as Error).name === "AbortError") throw error
+        throw new BrokenAnswerError(`the answer broke off:  ${(error as Error).message}`, { cause: error })
+      }
+      if (next.done) break
+      const failure = reads.failureOf?.(next.value)
+      if (failure !== undefined) throw new BrokenAnswerError(failure)
+      const piece = reads.pieceOf(next.value)
+      if (piece) yield piece
+      if (reads.isLast?.(next.value)) return
+    }
+  } finally {
+    // its end, a failure, or its reader leaving:  the rest of the body isn't wanted
+    await messages.return(undefined)
+  }
+  if (reads.isLast) throw new BrokenAnswerError("the answer stopped before its end")
+}
+
+/** `data` read as JSON, or `undefined`:  a model's answer holds pings and words that aren't, said nowhere. */
+function quietJsonOf(data: string): unknown {
+  try {
+    return JSON.parse(data)
+  } catch {
+    return undefined
+  }
 }
