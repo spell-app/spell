@@ -115,6 +115,8 @@ export class GraphPlace extends WebPlace implements Place {
   private readonly watchers = new Set<{ target: WatchTarget; onEvent: (event: PlaceEvent) => void }>()
   /** Everyone told when its socket comes back. */
   private readonly backListeners = new Set<() => void>()
+  /** Everyone told when its socket breaks. */
+  private readonly awayListeners = new Set<() => void>()
   /** Its subscriptions' socket, while anyone watches. */
   private socket: ReconnectingSocket | undefined
   /** The collections subscribed to on the socket now:  each one's subscription's id is its name. */
@@ -184,6 +186,12 @@ export class GraphPlace extends WebPlace implements Place {
     return () => this.backListeners.delete(listener)
   }
 
+  /** Hear each time its socket breaks, while anyone watches.  Returns what stops it. */
+  onAway(listener: () => void): () => void {
+    this.awayListeners.add(listener)
+    return () => this.awayListeners.delete(listener)
+  }
+
   /** The socket follows what's watched:  open while anything is, each collection watched subscribed to. */
   private followSubscriptions(): void {
     const wanted = new Set([...this.watchers].map(({ target }) => target.collection))
@@ -200,6 +208,8 @@ export class GraphPlace extends WebPlace implements Place {
       onClose: () => {
         this.subscribed.clear()
         this.isAcknowledged = false
+        // a break while it's still wanted, not its closing
+        if (this.socket) this.awayListeners.forEach((listener) => listener())
       },
       onMessage: (text) => this.heard(text)
     })

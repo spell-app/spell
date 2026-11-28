@@ -243,6 +243,7 @@ export type TestCheck = {
  * | `write-merged` | the notice when a merge kept your value over someone else's | `thing`, `field`, `theirs` |
  * | `write-lost` | the notice when someone else's change replaced your long text | `thing`, `field`, `mine` |
  * | `write-deleted` | the notice when someone else deleted what you were editing | `thing` |
+ * | `stream-away` | the notice when a place that tells of its changes is away, once a break (epic `data` Q130) | `place` |
  * | `write-use-theirs` | that notice's button | |
  * | `write-use-mine` | `write-lost`'s button | |
  * | `write-restore` | `write-deleted`'s button | |
@@ -339,6 +340,8 @@ export const CORE_MESSAGES = {
   "write-merged": "{thing}'s {field} also changed elsewhere.  Yours was kept;  theirs was:  {theirs}",
   "write-lost": "Someone else changed {thing}'s {field} at the same time, and theirs stands.  Yours was:  {mine}",
   "write-deleted": "Someone else deleted {thing} while you were changing it.",
+  "stream-away":
+    "Lost touch with {place} for now.\nWhat you see may be out of date.\nIt catches up by itself once it's back.",
   "write-use-theirs": "Use theirs",
   "write-use-mine": "Use mine",
   "write-restore": "Restore",

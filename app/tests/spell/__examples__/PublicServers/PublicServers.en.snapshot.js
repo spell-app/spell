@@ -685,6 +685,16 @@ export const words = {
       pickRegionRegion: "pick region (region as text)",
       draw: "draw it"
     },
+    RecentChange: {
+      title: "title",
+      user: "user",
+      comment: "comment",
+      wiki: "wiki"
+    },
+    WikipediaPage: {
+      edits: "edits",
+      draw: "draw it"
+    },
     PublicServer: {
       tab: "tab",
       github: "github",
@@ -692,6 +702,7 @@ export const words = {
       weather: "weather",
       museum: "museum",
       atlas: "atlas",
+      wiki: "wiki",
       draw: "draw it"
     }
   }

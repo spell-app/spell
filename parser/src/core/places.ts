@@ -98,7 +98,7 @@ import type { PlaceCache } from "spell/places/PlaceCache"
 import type { PlaceResult } from "spell/places/PlaceResult"
 import type { PlaceThingMaker, Places, SavedValue, WorkedOutValue } from "spell/places/Places"
 import { ourNameFor } from "spell/places/FieldNames"
-import { DRAFT_STORE, idOfRow, type PlaceRow } from "spell/places/places.types"
+import { DRAFT_STORE, idOfRow, placeNameOf, type PlaceRow } from "spell/places/places.types"
 import { POSITIONS_KEY } from "spell/places/positions"
 import { parseRef } from "spell/places/refs"
 import { BrowserCopy } from "spell/places/SaveQueue"
@@ -552,13 +552,48 @@ export class PlaceThings extends Loader implements PlaceThingMaker {
     const key = `${placeName}\n${collection}\n${type}`
     let followed = this.following.get(key)
     if (!followed) {
-      const stop = this.places!.heal.follow({ placeName, collection, type })
+      const stops = [this.places!.heal.follow({ placeName, collection, type }), this.noticeWhileAway(placeName)]
+      const stop = () => safelyCallAll(stops)
       followed = { stop, readers: new Set(), isForGood: false }
       this.following.set(key, followed)
     }
     if (reader) followed.readers.add(reader)
     else followed.isForGood = true
   }
+
+  /**
+   * While its place's stream is away, one notice says so, once a break (epic `data` Q130, T178):  what's shown may be
+   * out of date, and catches up by itself.  Nothing is said when it's back.
+   * - One per place, however many of its lists are followed.
+   * - Returns what stops it.
+   */
+  private noticeWhileAway(placeName: string): () => void {
+    const place = this.places!.placeFor(placeName)
+    if (!place?.onAway) return () => {}
+    let away = this.awayNotices.get(placeName)
+    if (!away) {
+      const state = { isAway: false, followers: 0, stops: [] as (() => void)[] }
+      state.stops.push(
+        place.onAway(() => {
+          if (state.isAway) return
+          state.isAway = true
+          void core.notify(core.message("stream-away", { place: placeNameOf(placeName).replaceAll("_", " ") }), {
+            class: "warning"
+          })
+        }),
+        place.onBack?.(() => void (state.isAway = false)) ?? (() => {})
+      )
+      this.awayNotices.set(placeName, (away = state))
+    }
+    away.followers++
+    return () => {
+      if (--away.followers) return
+      this.awayNotices.delete(placeName)
+      safelyCallAll(away.stops)
+    }
+  }
+  /** Each place's notice while away:  whether it's said, how many follow it, and what stops hearing it. */
+  private readonly awayNotices = new Map<string, { isAway: boolean; followers: number; stops: (() => void)[] }>()
 
   /** `reader` reads none of what it read any more:  what nothing else reads stops being followed.  NEVER throws. */
   letGoOf(reader: object): void {

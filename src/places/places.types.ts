@@ -974,6 +974,11 @@ export type Place = {
   rowKnown?(collection: string, id: string): PlaceRow | undefined
   /** Hear each time the connection comes back:  what's waiting can go now.  Returns what stops it. */
   onBack?(listener: () => void): () => void
+  /**
+   * Hear each time the connection it tells its changes on breaks (epic `data` P63):  what's shown may be out of date
+   * until it's back (`onBack()`).  Returns what stops it.
+   */
+  onAway?(listener: () => void): () => void
   /** Who this place knows the person at this page as:  a place that has people says (epic `data` P13). */
   currentPerson?(): PersonHere
   /** Everyone here now, this page included, in the order they came:  one for each page. */

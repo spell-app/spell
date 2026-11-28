@@ -1,0 +1,29 @@
+# Wikipedia
+// English Wikipedia as it's edited:  each edit shows the moment someone makes it, newest first.
+// Every thing it shows is in Wikipedia.api.spell.  Nothing here asks again:  Wikimedia's stream tells of each edit,
+// and carries on where it left off after the wifi drops.
+
+a "wikipedia page" is a thing
+	its "edits" is every recent change where its wiki is "enwiki", filtered here, sorted by its id, newest first
+		// English Wikipedia's own:  the stream tells of every wiki's
+
+	to draw it
+		<stack spacing="xl">
+			<stack spacing="sm">
+				<header size="large">Wikipedia, as it's edited</header>
+				<text color="grey">Each edit shows here the moment someone makes it.</text>
+			</stack>
+			{draw the edits table of it}
+			<text size="small" paragraph>
+				From <link link="https://wikitech.wikimedia.org/wiki/Event_Platform/EventStreams_HTTP_Service">Wikimedia's stream of recent changes</link>, heard live.
+			</text>
+		</stack>
+
+	to draw its edits table
+		for edit in its edits
+			<cell "Page" header>{its title}</cell>
+			<cell "By">{its user}</cell>
+			<cell "What they said">{its comment}</cell>
+		while waiting: <loader visible inline text>{"Listening to Wikipedia"}</loader>
+		if that fails say "Wikipedia can't be reached just now."
+		show them in: <table appearance="very-basic" padding="compact" vertical-align="top"><row></row></table>
