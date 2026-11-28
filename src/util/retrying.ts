@@ -1,6 +1,6 @@
 /**
  * How long to wait before asking a server again (epic `data` P7, P28):
- * `claudeRunners`, `RateQueue` and the ingest's `PoliteReader` ask here.
+ * `claudeRunners`, `RateQueue`, the ingest's `PoliteReader`, `ReconnectingSocket` and the change streams ask here.
  * - A server says how long in `retry-after`, or how many requests are left of its rate limit, and when it resets:
  *   GitHub's `x-ratelimit-remaining` and `x-ratelimit-reset`.
  * - GENERIC, imports nothing, and taken by file (`spell/util/retrying`), in no barrel:  no page pays for it.
@@ -47,18 +47,23 @@ export function rateLimitResetAt(headers: Headers, now = Date.now()): number | u
 
 /**
  * How long to wait before asking again, after `attempt` tries:  1, 2, then 4 s, and on.
+ * - THE backoff:  every reader that asks again waits by it, `ReconnectingSocket` and the change streams too
+ *   (epic `data` P63).
+ * - `firstMs`:  the first wait, doubled each try after it;  default 1 s.
  * - `jitterMs`:  up to this much more, at random, so many askers don't all come back at once.
  * - `mostMs`:  never longer than this.
  */
 export function backoffFor(
   attempt: number,
-  { jitterMs = 0, mostMs = Number.POSITIVE_INFINITY }: BackoffProps = {}
+  { firstMs = 1000, jitterMs = 0, mostMs = Number.POSITIVE_INFINITY }: BackoffProps = {}
 ): number {
-  return Math.min(1000 * 2 ** (attempt - 1) + Math.random() * jitterMs, mostMs)
+  return Math.min(firstMs * 2 ** (attempt - 1) + Math.random() * jitterMs, mostMs)
 }
 
 /** How `backoffFor()` shapes its wait. */
 export type BackoffProps = {
+  /** The first wait, ms;  default 1 s. */
+  firstMs?: number
   /** Up to this much more, at random. */
   jitterMs?: number
   /** Never longer than this. */

@@ -52,7 +52,8 @@ const PLACES_NODE = [
   "AtProtoSpace.test.ts",
   "StandardSite.test.ts",
   "LexiconSchemas.test.ts",
-  "PlaceCopy.test.ts"
+  "PlaceCopy.test.ts",
+  "streamReaders.test.ts"
 ]
 
 /**
@@ -111,7 +112,10 @@ export default defineConfig({
           dir: testsOf("element"),
           include: ["**/*.test.{ts,tsx}"],
           // the stand-in settings, installed before every test file;  then every test fails if Solid warns in it
-          setupFiles: [resolve(KIT, "src/test-helpers/TestSettings.ts"), resolve(KIT, "src/test-helpers/watchSolid.ts")],
+          setupFiles: [
+            resolve(KIT, "src/test-helpers/TestSettings.ts"),
+            resolve(KIT, "src/test-helpers/watchSolid.ts")
+          ],
           // a guard:  an element bug that halts rendering must fail its test, not hang the run
           testTimeout: 10_000,
           browser: browserMode(playwright)

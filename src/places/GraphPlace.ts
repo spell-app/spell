@@ -1,3 +1,5 @@
+import { ReconnectingSocket } from "spell/util/ReconnectingSocket"
+
 import { jsonIn, valueAt, WebPlace, type WebPlaceProps } from "./WebPlace"
 import {
   canDoAll,
@@ -14,8 +16,10 @@ import {
   type PlaceChange,
   type PlaceContext,
   type PlaceErrorKind,
+  type PlaceEvent,
   type PlaceRow,
-  type SelectingContext
+  type SelectingContext,
+  type WatchTarget
 } from "./places.types"
 
 /** How many rows it asks for at a time on a place that pages, when nobody says. */
@@ -47,6 +51,9 @@ const FIRST_NAME = /^\s*(\w+)/
 
 /** `title: name`:  we call it `title`, the server `name`. */
 const ALIAS = /^\s*(\w+)\s*:\s*(\w+)/
+
+/** The sub-protocol a GraphQL server's subscriptions speak over a websocket. */
+const SUBSCRIPTIONS_PROTOCOL = "graphql-transport-ws"
 
 /****************
  * ### `GraphPlace`
@@ -81,7 +88,13 @@ const ALIAS = /^\s*(\w+)\s*:\s*(\w+)/
  *   - an update sends it back in its `input`:  a server says `CONFLICT` if it's moved on, and it merges, per field
  *   - no version known yet:  `"out of date"` without asking, so the engine reads the thing and merges
  * - With none, the last save wins that field:  no two services say versions the same way.
- * - No subscriptions.
+ * - SUBSCRIPTIONS (epic `data` P63):  a collection whose mapping names one (`changes: { subscription }`) is heard live
+ *   while it's watched, over ONE websocket speaking `graphql-transport-ws` (no library), at `subscriptionsAt`
+ *   (left out, its own address as a socket's).
+ *   - The subscription gives each changed row, selecting every field of the mapping, so it comes in our names.
+ *   - Its socket comes back after a break, on `ReconnectingSocket`, and subscribes again;  a row changed meanwhile
+ *     comes with the place's next read.
+ *   - It can't tell a removal:  only rows.
  ****************/
 export class GraphPlace extends WebPlace implements Place {
   /** What it says it can do. */
@@ -96,9 +109,32 @@ export class GraphPlace extends WebPlace implements Place {
   private readonly versions: { field: string } | undefined
   /** Each thing's version, as last read or written, by collection and id:  as the server wrote it, a number if it was one. */
   private readonly seenVersions = new Map<string, string | number>()
+  /** Where its subscriptions are heard:  a socket's address. */
+  private readonly subscriptionsAt: string
+  /** Everyone watching what its subscriptions tell. */
+  private readonly watchers = new Set<{ target: WatchTarget; onEvent: (event: PlaceEvent) => void }>()
+  /** Everyone told when its socket comes back. */
+  private readonly backListeners = new Set<() => void>()
+  /** Its subscriptions' socket, while anyone watches. */
+  private socket: ReconnectingSocket | undefined
+  /** The collections subscribed to on the socket now:  each one's subscription's id is its name. */
+  private readonly subscribed = new Set<string>()
+  /** The socket's opened before:  the next opening is coming back. */
+  private hasOpened = false
+  /** The server took the socket's `connection_init`:  subscriptions can go. */
+  private isAcknowledged = false
 
-  constructor({ collections, can, operations = {}, pageSize = GRAPH_PAGE_SIZE, versions, ...rest }: GraphPlaceProps) {
+  constructor({
+    collections,
+    can,
+    operations = {},
+    pageSize = GRAPH_PAGE_SIZE,
+    versions,
+    subscriptionsAt,
+    ...rest
+  }: GraphPlaceProps) {
     super(rest)
+    this.subscriptionsAt = subscriptionsAt ?? this.url
     this.collections = collections
     this.operations = operations
     this.pageSize = pageSize
@@ -112,6 +148,7 @@ export class GraphPlace extends WebPlace implements Place {
       write: write.length ? write : "none",
       page,
       ...(versions && { versionCheck: true }),
+      ...(all.some(({ changes }) => changes) && { live: "push" as const }),
       ...can
     }
   }
@@ -119,6 +156,103 @@ export class GraphPlace extends WebPlace implements Place {
   /** What it can do. */
   describe(): PlaceCapabilities {
     return this.capabilities
+  }
+
+  ////////////////
+  // ## Subscriptions
+  ////////////////
+
+  /**
+   * Tell `onEvent` of each change to `target` its subscription tells:  SEE the class.
+   * - A collection whose mapping names no subscription:  nothing.
+   * - Returns what stops it.
+   */
+  watch(target: WatchTarget, onEvent: (event: PlaceEvent) => void): () => void {
+    if (!this.collections[target.collection]?.changes) return () => {}
+    const watcher = { target, onEvent }
+    this.watchers.add(watcher)
+    this.followSubscriptions()
+    return () => {
+      this.watchers.delete(watcher)
+      this.followSubscriptions()
+    }
+  }
+
+  /** Hear each time its socket comes back after a break.  Returns what stops it. */
+  onBack(listener: () => void): () => void {
+    this.backListeners.add(listener)
+    return () => this.backListeners.delete(listener)
+  }
+
+  /** The socket follows what's watched:  open while anything is, each collection watched subscribed to. */
+  private followSubscriptions(): void {
+    const wanted = new Set([...this.watchers].map(({ target }) => target.collection))
+    if (!wanted.size) {
+      this.socket?.close()
+      this.socket = undefined
+      this.subscribed.clear()
+      this.hasOpened = this.isAcknowledged = false
+      return
+    }
+    this.socket ??= new ReconnectingSocket(this.subscriptionsAt, {
+      protocols: [SUBSCRIPTIONS_PROTOCOL],
+      onOpen: () => this.socket?.send(JSON.stringify({ type: "connection_init" })),
+      onClose: () => {
+        this.subscribed.clear()
+        this.isAcknowledged = false
+      },
+      onMessage: (text) => this.heard(text)
+    })
+    for (const collection of this.subscribed) {
+      if (wanted.has(collection)) continue
+      this.socket.send(JSON.stringify({ id: collection, type: "complete" }))
+      this.subscribed.delete(collection)
+    }
+    if (this.isAcknowledged) for (const collection of wanted) this.subscribe(collection)
+  }
+
+  /** Subscribe to `collection`'s changes, once a socket. */
+  private subscribe(collection: string): void {
+    if (this.subscribed.has(collection)) return
+    const mapping = this.mappingOf(collection)
+    const query = `subscription Changes { ${mapping.changes!.subscription} { ${this.selectionFor(collection, mapping)} } }`
+    if (this.socket?.send(JSON.stringify({ id: collection, type: "subscribe", payload: { query } }))) {
+      this.subscribed.add(collection)
+    }
+  }
+
+  /** The socket said something:  its acknowledgement, a ping, a change, an error.  NEVER throws. */
+  private heard(text: string): void {
+    let message: { type?: string; id?: string; payload?: unknown }
+    try {
+      message = JSON.parse(text) as typeof message
+    } catch (error) {
+      return console.error("GraphPlace:  a message from its subscriptions that isn't JSON", error)
+    }
+    if (message.type === "ping") return void this.socket?.send(JSON.stringify({ type: "pong" }))
+    if (message.type === "connection_ack") return this.acknowledged()
+    if (message.type === "error") return console.error(`GraphPlace:  subscription ${message.id} refused`, message)
+    if (message.type !== "next" || message.id === undefined) return
+    const collection = message.id
+    const mapping = this.collections[collection]
+    const row = valueAt(message.payload, `data.${mapping?.changes?.subscription}`) as PlaceRow | undefined
+    if (!mapping || !row || typeof row !== "object") return
+    this.noteVersion(collection, row)
+    const id = idOfRow(row, this.capabilities.idOf)
+    if (id === undefined) return
+    for (const { target, onEvent } of [...this.watchers]) {
+      if (target.collection === collection && (target.id === undefined || target.id === id)) {
+        onEvent({ collection, id, row })
+      }
+    }
+  }
+
+  /** Acknowledged:  subscribe to everything watched;  coming back, say so. */
+  private acknowledged(): void {
+    this.isAcknowledged = true
+    for (const { target } of this.watchers) this.subscribe(target.collection)
+    if (this.hasOpened) this.backListeners.forEach((listener) => listener())
+    this.hasOpened = true
   }
 
   ////////////////
@@ -453,6 +587,8 @@ export type GraphPlaceProps = WebPlaceProps & {
   pageSize?: number
   /** The field a row's version is in, by our name:  SEE `GraphPlace`.  Left out:  the last save wins that field. */
   versions?: { field: string }
+  /** Where its subscriptions are heard, a websocket's address (epic `data` P63).  Left out:  its own `url`, as a socket's. */
+  subscriptionsAt?: string
 }
 
 /** How one collection maps onto the schema. */
@@ -485,6 +621,11 @@ export type GraphCollection = {
   update?: GraphMutation
   /** The mutation that deletes. */
   delete?: GraphMutation
+  /**
+   * Its changes, heard live (epic `data` P63):  the subscription's root field, which gives each changed row,
+   * `{ subscription: "recipeChanged" }`.  Left out:  it's asked again.
+   */
+  changes?: { subscription: string }
 }
 
 /** One mutation, as a place calls it:  `mutation(id: $id, input: $input) { ... }`. */

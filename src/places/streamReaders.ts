@@ -1,0 +1,462 @@
+/**
+ * Reading a service that TELLS of its changes, as they happen, instead of being asked again (epic `data` P63):
+ * Wikimedia's recent changes, Mastodon's, a GraphQL server's subscriptions, our own server.
+ *
+ * ```ts
+ * const stream = new ChangeStream({
+ *   address: "https://stream.wikimedia.org/v2/stream/recentchange",
+ *   onMessage: ({ data }) => heard(JSON.parse(data))
+ * })
+ * ```
+ *
+ * - The four ways a service tells, each a connection `Reconnecting` opens again after a break:
+ *   - Server-Sent Events (`text/event-stream`):  read with `fetch` and its body, not `EventSource`,
+ *     so headers, a `POST` and aborting work;  each event's `id:` is where it stands
+ *   - lines that keep coming, one message a line (NDJSON, `application/x-ndjson`)
+ *   - a websocket (a `ws:` or `wss:` address)
+ *   - a long poll:  each answer a JSON list of messages, asked again at once;  or a list under `results`, `messages`,
+ *     `changes` or `events`, beside where it stands now (`at`, `last_seq`, `cursor`), as CouchDB's `_changes` says,
+ *     so an answer with nothing new still says where to carry on from
+ * - Which one is the answer's own:  its content type says (`howOf()`).  An address alone is enough.
+ * - Coming back carries on from where it stood:  `Last-Event-ID` for events, `?since=` for the others,
+ *   on THE backoff (`backoffFor()`:  1 s, doubling to 10 s).
+ *   - A service that forgot that far back (`410 Gone`) starts over:  `onStartOver()`, so a place reads again whole.
+ * - A page opens at most ONE to each address:  `ChangeStream.listen()` shares it among everyone listening.
+ * - A `ChangeMapping` turns a service's messages into a place's changes (`PlaceEvent`s):
+ *   `CHANGES_AS_THEY_ARE` (our server, a Quart app), `eachMessageARow()` (Wikimedia's, each one a new row).
+ * - Generic:  no place, no Spell;  imports `spell/util`'s `Reconnecting` and the places' types.
+ *   Taken by file (`spell/places/streamReaders`), in no barrel:  a page that never hears a stream pays nothing.
+ */
+import { Reconnecting, socketOpener, type ConnectionEvents, type Opener } from "spell/util/ReconnectingSocket"
+
+import type { PlaceEvent, PlaceRow } from "./places.types"
+
+/** Every way a service tells of its changes:  see the file's docs. */
+export const StreamHows = ["server-sent events", "lines", "socket", "long poll"] as const
+/** How a service tells of its changes:  see `StreamHows`. */
+export type StreamHow = (typeof StreamHows)[number]
+
+/** What a fetched stream says it takes, best first. */
+const ACCEPTS = "text/event-stream, application/x-ndjson, application/json;q=0.9"
+
+/** The question a stream that isn't events is asked where to carry on from, unless it says another. */
+const CARRY_ON_QUESTION = "since"
+
+/** Content types of lines that keep coming, one message a line. */
+const LINES_TYPES = /ndjson|jsonl|json-seq|ldjson|x-json-stream/i
+
+/** The answer a service gives when it forgot what came before where we stood. */
+const GONE = 410
+
+/** The answer that says stop asking:  Server-Sent Events' "no content". */
+const NO_CONTENT = 204
+
+/** A line end, as Server-Sent Events have them. */
+const LINE_END = /\r\n|\r|\n/
+
+/** One message a service told. */
+export type StreamMessage = {
+  /** What it said:  an event's data, a line, a socket's message, one of a long poll's. */
+  data: string
+  /** Where it stands after this message, if it said:  its `id:`, or its mapping's `atOf()`. */
+  at?: string
+  /** An event's type, as Server-Sent Events name them (`event:`).  Left out:  a plain message. */
+  event?: string
+}
+
+/****************
+ * ### `ChangeStream`
+ * One service's stream of changes, heard for as long as it's open, coming back after every break -- see the file's docs.
+ ****************/
+export class ChangeStream {
+  /** Where it stands:  what the last message said, sent again on coming back. */
+  at: string | undefined
+  /** How the service tells, once known:  its props', else its first answer's. */
+  how: StreamHow | undefined
+  /** It isn't open now:  not yet, or a break.  What it's heard may be out of date. */
+  isAway = true
+  /** Its connection, coming back. */
+  private readonly connection: Reconnecting
+
+  constructor(private readonly props: ChangeStreamProps) {
+    this.at = props.startAt
+    this.how = props.how ?? (/^wss?:/i.test(props.address) ? "socket" : undefined)
+    this.connection = new Reconnecting(this.how === "socket" ? this.socketOpener() : this.fetchedOpener(), {
+      ...(props.firstWait !== undefined && { firstWait: props.firstWait }),
+      onOpen: () => this.opened(),
+      onClose: () => this.closed(),
+      onMessage: (data) => this.heard(messageOf(data))
+    })
+  }
+
+  /** Is it open now? */
+  get isOpen(): boolean {
+    return this.connection.isOpen
+  }
+
+  /** Send `text` up a socket, if one's open.  Answers whether it went:  never throws. */
+  send(text: string): boolean {
+    return this.connection.send(text)
+  }
+
+  /** Stop hearing it:  no more tries. */
+  close(): void {
+    this.connection.close()
+  }
+
+  /**
+   * Hear `address` through the ONE stream this page keeps to it:  made for the first listener, closed after the last.
+   * - The first listener's props make it:  a second's `onMessage` and listeners are its own.
+   * - Returns what stops this listener.
+   */
+  static listen(props: ChangeStreamProps): () => void {
+    const key = `${props.how ?? ""}\n${props.address}`
+    let shared = SHARED.get(key)
+    if (!shared) {
+      const listeners = new Set<ChangeListener>()
+      const each = (call: (listener: ChangeListener) => void) => [...listeners].forEach(call)
+      const stream = new ChangeStream({
+        ...props,
+        onMessage: (message) => each((listener) => listener.onMessage(message)),
+        onAway: () => each((listener) => listener.onAway?.()),
+        onBack: () => each((listener) => listener.onBack?.()),
+        onStartOver: () => each((listener) => listener.onStartOver?.())
+      })
+      shared = { stream, listeners }
+      SHARED.set(key, shared)
+    }
+    const listener: ChangeListener = props
+    shared.listeners.add(listener)
+    const { stream, listeners } = shared
+    return () => {
+      listeners.delete(listener)
+      if (listeners.size || SHARED.get(key)?.stream !== stream) return
+      SHARED.delete(key)
+      stream.close()
+    }
+  }
+
+  ////////////////
+  // ## Opening
+  ////////////////
+
+  /** A socket's opener:  its address says where to carry on from. */
+  private socketOpener(): Opener {
+    return socketOpener(() => this.addressFrom(), this.props.protocols)
+  }
+
+  /** Each try, one fetch:  events, lines or a long poll, as its answer says. */
+  private fetchedOpener(): Opener {
+    return (told) => {
+      const aborting = new AbortController()
+      void this.read(told, aborting.signal).catch((error: unknown) => {
+        if (!aborting.signal.aborted) console.error(`ChangeStream:  couldn't read ${this.props.address}`, error)
+        told.closed()
+      })
+      return { close: () => aborting.abort() }
+    }
+  }
+
+  /** Read one answer, and on for a long poll, until it ends:  then `closed()`.  - throws for no answer */
+  private async read(told: ConnectionEvents, signal: AbortSignal): Promise<void> {
+    const { fetch: fetchIt = fetch, method = "GET", body, headers = {} } = this.props
+    for (;;) {
+      const response = await fetchIt(this.addressFrom(), {
+        method,
+        ...(body !== undefined && { body }),
+        headers: {
+          accept: ACCEPTS,
+          ...headers,
+          ...(this.at !== undefined && this.how !== "long poll" && { "last-event-id": this.at })
+        },
+        signal
+      })
+      if (response.status === NO_CONTENT) return this.close()
+      if (response.status === GONE) return this.startOver(told)
+      if (!response.ok || !response.body) return told.closed()
+      this.how ??= howOf(response)
+      told.opened()
+      if (this.how !== "long poll") {
+        await this.readAll(response.body, this.how === "server-sent events" ? eventsIn(told) : linesIn(told))
+        return told.closed()
+      }
+      const { messages, at } = pollAnswerOf(await response.text())
+      for (const item of messages) told.heard(item)
+      if (at !== undefined) this.at = at
+      if (signal.aborted) return
+    }
+  }
+
+  /** Read `body` to its end, each piece of text to `take`, then its end (`take(undefined)`). */
+  private async readAll(body: ReadableStream<Uint8Array>, take: (text: string | undefined) => void): Promise<void> {
+    const reader = body.getReader()
+    const decoder = new TextDecoder()
+    for (;;) {
+      const { value, done } = await reader.read()
+      // a character split between two pieces waits for the second
+      if (value) take(decoder.decode(value, { stream: true }))
+      if (!done) continue
+      take(decoder.decode())
+      return take(undefined)
+    }
+  }
+
+  /** The service forgot where we stood:  start from now, and say so, so whoever hears reads again whole. */
+  private startOver(told: ConnectionEvents): void {
+    this.at = undefined
+    this.props.onStartOver?.()
+    told.closed()
+  }
+
+  /** The address, saying where to carry on from:  a stream of events says it in a header instead. */
+  private addressFrom(): string {
+    const { address, carryOnWith = CARRY_ON_QUESTION } = this.props
+    if (this.at === undefined || this.how === undefined || this.how === "server-sent events") return address
+    const url = new URL(address, typeof location === "undefined" ? undefined : location.href)
+    url.searchParams.set(carryOnWith, this.at)
+    return url.href
+  }
+
+  ////////////////
+  // ## Hearing
+  ////////////////
+
+  /** Open:  a socket says hello;  coming back, it says it's back. */
+  private opened(): void {
+    for (const hello of this.props.hello ?? []) this.connection.send(hello)
+    this.isAway = false
+    this.props.onBack?.()
+  }
+
+  /** A break. */
+  private closed(): void {
+    this.isAway = true
+    this.props.onAway?.()
+  }
+
+  /** A message:  it says where it stands now, then it's heard.  NEVER throws:  a listener's throw is logged. */
+  private heard(message: StreamMessage): void {
+    const at = message.at ?? this.props.atOf?.(message.data)
+    if (at !== undefined) this.at = at
+    try {
+      this.props.onMessage({ ...message, ...(at !== undefined && { at }) })
+    } catch (error) {
+      console.error(`ChangeStream:  a message from ${this.props.address} couldn't be heard`, error)
+    }
+  }
+}
+
+/** Constructor props of a `ChangeStream`. */
+export type ChangeStreamProps = ChangeListener & {
+  /** Where it's heard:  a web address, or a socket's (`ws:`, `wss:`). */
+  address: string
+  /** How it tells.  Left out:  `socket` for a socket's address, else its first answer says (`howOf()`). */
+  how?: StreamHow
+  /** What a socket is sent each time it opens:  a subscription, say. */
+  hello?: readonly string[]
+  /** The sub-protocols a socket offers. */
+  protocols?: readonly string[]
+  /** Where a message says it stands, when it isn't an event's `id:`. */
+  atOf?: (data: string) => string | undefined
+  /** Where to start from:  left out, from now. */
+  startAt?: string
+  /** The question a stream that isn't events is asked where to carry on from:  default `since`. */
+  carryOnWith?: string
+  /** How a fetched one is asked:  default `GET`. */
+  method?: string
+  /** What a fetched one is sent. */
+  body?: string
+  /** A fetched one's headers:  NEVER a key written in a program (`WebPlace`). */
+  headers?: Readonly<Record<string, string>>
+  /** How long the first try after a break waits, ms;  default 1 s. */
+  firstWait?: number
+  /** Fetches:  a test's, or a place's own.  Default the page's. */
+  fetch?: typeof fetch
+}
+
+/** What hears a stream. */
+export type ChangeListener = {
+  /** Hear each message. */
+  onMessage: (message: StreamMessage) => void
+  /** A break:  what's heard may be out of date until it's back. */
+  onAway?: () => void
+  /** Open again:  the first time, and after each break. */
+  onBack?: () => void
+  /** The service forgot where it stood:  read again whole. */
+  onStartOver?: () => void
+}
+
+/** Each address's one stream on this page, and who listens:  `ChangeStream.listen()`. */
+const SHARED = new Map<string, { stream: ChangeStream; listeners: Set<ChangeListener> }>()
+
+/** How a fetched answer tells, by its content type:  lines, unless it says events or JSON. */
+export function howOf(response: Response): StreamHow {
+  const type = response.headers.get("content-type") ?? ""
+  if (/text\/event-stream/i.test(type)) return "server-sent events"
+  if (LINES_TYPES.test(type)) return "lines"
+  if (/json/i.test(type)) return "long poll"
+  return "lines"
+}
+
+/**
+ * A reader of Server-Sent Events, piece by piece, as the spec reads them:  each event's `data:` lines joined, its `id:`
+ * and `event:`, heard at its blank line.  `undefined`:  the end, where an event left unfinished is dropped.
+ */
+function eventsIn(told: ConnectionEvents): (text: string | undefined) => void {
+  let rest = ""
+  let data: string[] = []
+  let id: string | undefined
+  let event: string | undefined
+  const line = (text: string) => {
+    if (!text) {
+      if (data.length) heardMessage(told, { data: data.join("\n"), ...(id && { at: id }), ...(event && { event }) })
+      data = []
+      event = undefined
+      return
+    }
+    if (text.startsWith(":")) return
+    const colon = text.indexOf(":")
+    const field = colon < 0 ? text : text.slice(0, colon)
+    const value = colon < 0 ? "" : text.slice(colon + 1).replace(/^ /, "")
+    if (field === "data") data.push(value)
+    else if (field === "id" && !value.includes("\0")) id = value
+    else if (field === "event") event = value
+  }
+  return (text) => {
+    if (text === undefined) return
+    rest += text
+    // a piece can end inside a line, or between \r and \n:  what's after the last whole line waits for the next piece
+    const end = rest.endsWith("\r") ? rest.length - 1 : rest.length
+    const lines = rest.slice(0, end).split(LINE_END)
+    rest = lines.pop()! + rest.slice(end)
+    lines.forEach(line)
+  }
+}
+
+/** A reader of lines that keep coming:  each line not blank is one message.  `undefined`:  the end. */
+function linesIn(told: ConnectionEvents): (text: string | undefined) => void {
+  let rest = ""
+  return (text) => {
+    const lines = (rest + (text ?? "")).split(/\r?\n/)
+    rest = text === undefined ? "" : lines.pop()!
+    for (const each of lines) if (each.trim()) told.heard(each)
+  }
+}
+
+/** Where a long poll's answer may hold its list:  SEE the file's docs. */
+const POLL_LISTS = ["results", "messages", "changes", "events"] as const
+
+/** Where a long poll's answer may say where it stands. */
+const POLL_STANDS = ["at", "last_seq", "cursor"] as const
+
+/**
+ * The messages of one long poll's answer, each as its own text, and where it stands if it says -- see the file's docs.
+ * - Anything else:  one message.
+ * - throws `SyntaxError` for an answer that isn't JSON
+ */
+function pollAnswerOf(text: string): { messages: string[]; at?: string } {
+  if (!text.trim()) return { messages: [] }
+  const answer = JSON.parse(text) as unknown
+  const texts = (list: unknown[]) => list.map((each) => JSON.stringify(each))
+  if (Array.isArray(answer)) return { messages: texts(answer) }
+  const record = (answer ?? {}) as Record<string, unknown>
+  const list = POLL_LISTS.map((name) => record[name]).find(Array.isArray)
+  if (!list) return { messages: [JSON.stringify(answer)] }
+  const stands = POLL_STANDS.map((name) => record[name]).find((value) => value !== undefined && value !== null)
+  return { messages: texts(list), ...(stands !== undefined && { at: `${stands as string | number}` }) }
+}
+
+/** Tell `told` of an event with its `id:` or type:  `Reconnecting` hears only text, so it's carried as JSON. */
+function heardMessage(told: ConnectionEvents, message: StreamMessage): void {
+  told.heard(message.at === undefined && message.event === undefined ? message.data : wrapped(message))
+}
+
+/** An event with an `id:` or a type, as one text:  `ChangeStream.heard()` unwraps it. */
+function wrapped(message: StreamMessage): string {
+  return `${WRAPPED}${JSON.stringify(message)}`
+}
+
+/** What starts a wrapped event's text:  no line of a stream can hold it (a NUL). */
+const WRAPPED = "\0event\0"
+
+/** `data` as a message:  a wrapped event unwrapped. */
+function messageOf(data: string): StreamMessage {
+  return data.startsWith(WRAPPED) ? (JSON.parse(data.slice(WRAPPED.length)) as StreamMessage) : { data }
+}
+
+////////////////
+// ## Mappings
+////////////////
+
+/**
+ * How a service's messages become a place's changes.
+ * - `eventsOf()`:  NEVER throws for a message it can't read:  it gives none, and says so on the console.
+ */
+export type ChangeMapping = {
+  /** What a socket is sent each time it opens:  a subscription, say. */
+  hello?: readonly string[]
+  /** The changes one message tells. */
+  eventsOf(message: StreamMessage): PlaceEvent[]
+  /** Where a message says it stands, when it isn't an event's `id:`. */
+  atOf?(data: string): string | undefined
+}
+
+/**
+ * Each message is a place's change already, or a list of them, as our server and a Quart app send them:
+ * `{ "collection": "recipes", "id": "r-1", "row": {...}, "at": "17" }`;  `at` is where it stands.
+ */
+export const CHANGES_AS_THEY_ARE: ChangeMapping = {
+  eventsOf: ({ data }) => {
+    const told = jsonOf(data)
+    const events = (Array.isArray(told) ? told : [told]) as unknown[]
+    return events.filter(isPlaceEvent).map(({ at: _at, ...event }) => ({ ...event, id: `${event.id}` }))
+  },
+  atOf: (data) => {
+    const told = jsonOf(data)
+    const last = Array.isArray(told) ? told.at(-1) : told
+    const at = (last as { at?: unknown } | undefined)?.at
+    return at === undefined || at === null ? undefined : `${at as string | number}`
+  }
+}
+
+/**
+ * Each message is one row of `collection`, by its `idOf` field:  Wikimedia's recent changes, each a new one.
+ * - `keep`:  only the rows it says yes to, e.g. not Wikimedia's canary events (`meta.domain` `"canary"`).
+ * - `removed`:  a row that says the thing's gone.
+ */
+export function eachMessageARow(
+  collection: string,
+  {
+    idOf = "id",
+    keep,
+    removed
+  }: { idOf?: string; keep?: (row: PlaceRow) => boolean; removed?: (row: PlaceRow) => boolean } = {}
+): ChangeMapping {
+  return {
+    eventsOf: ({ data }) => {
+      const row = jsonOf(data) as PlaceRow | undefined
+      if (!row || typeof row !== "object" || (keep && !keep(row))) return []
+      const id = row[idOf]
+      if (id === undefined || id === null) return []
+      const known = `${id as string | number}`
+      return [removed?.(row) ? { collection, id: known, was: row } : { collection, id: known, row }]
+    }
+  }
+}
+
+/** `data` read as JSON:  `undefined`, said on the console, for what isn't. */
+function jsonOf(data: string): unknown {
+  try {
+    return JSON.parse(data)
+  } catch (error) {
+    console.error("ChangeStream:  a message that isn't JSON", error)
+    return undefined
+  }
+}
+
+/** Is `value` a place's change, as `CHANGES_AS_THEY_ARE` reads one? */
+function isPlaceEvent(value: unknown): value is PlaceEvent & { at?: unknown } {
+  if (!value || typeof value !== "object") return false
+  const { collection, id } = value as Record<string, unknown>
+  return typeof collection === "string" && (typeof id === "string" || typeof id === "number")
+}
