@@ -58,6 +58,19 @@ export class ClassSchemas {
     return words
   }
 
+  /**
+   * `value`, taken back from a form's choices for `Class`'s property `name`, as the property's list holds it.
+   * - A form's choices are text (`fromClass()`'s `values`), so a card's rank menu hands back `"7"`;
+   *   its list holds the number `7`, and the card can't be drawn as a `"7"` (epic `editor` I392).
+   * - A value its list doesn't hold, a property with no list, or a value that isn't text:  as it is.
+   */
+  static choiceFor(Class: Function, name: string, value: unknown): unknown {
+    if (typeof value !== "string") return value
+    const info = ClassSchemas.declaredProps(Class).get(name)
+    const values = info && ClassSchemas.legalValues(info)
+    return values?.find((each) => String(each) === value) ?? value
+  }
+
   /** One attribute per property `Class` declares, inherited ones first. */
   private static attributesOf(Class: Function, words: Map<string, TemplateWords>): V.AttributeSpec[] {
     const attributes: V.AttributeSpec[] = []

@@ -547,8 +547,9 @@ function PropertiesCard(): JSX.Element {
               value={part.together?.map((each) => each.value) ?? part.value}
               origins={Inspector.originsOf(part)}
               unsaved={Inspector.unsavedTipOf(part)}
-              // a value kept in a data place is held as it's typed, and sent on Enter or leaving the field
-              writer={InspectorData.write}
+              // a value kept in a data place is held as it's typed, and sent on Enter or leaving the field;
+              // a choice is set as its list holds it (`writeField()`)
+              writer={writeField}
               ref={[
                 (form: HTMLElement) => {
                   form.addEventListener("focusout", () => InspectorData.commitEdits())
@@ -559,7 +560,8 @@ function PropertiesCard(): JSX.Element {
                 },
                 on<{ name?: string; value: unknown }>("ui-changed", (event) => {
                   // a field's own input says it changed too, with no name:  the field's own event follows
-                  if (event.detail.name) Inspector.fieldWritten(part, event.detail.name, event.detail.value)
+                  const name = event.detail.name
+                  if (name) Inspector.fieldWritten(part, name, choiceOf(part.value, name, event.detail.value))
                 }),
                 on<{ name: string }>("ui-reset", (event) => Inspector.fieldReset(part, event.detail.name)),
                 on<{ name: string }>("ui-show-code", (event) => Inspector.fieldCode(part, event.detail.name))
@@ -858,9 +860,11 @@ export function OwnEditorPage(props: { element: Element; thing: object }): JSX.E
           class="OwnEditorPage"
           schema={shown.schema}
           value={shown.value}
+          writer={writeField}
           ref={on<{ name?: string; value: unknown }>("ui-changed", (event) => {
-            if (event.detail.name)
-              Inspector.fieldWritten({ ...shown, crumbs: [] }, event.detail.name, event.detail.value)
+            const name = event.detail.name
+            if (name)
+              Inspector.fieldWritten({ ...shown, crumbs: [] }, name, choiceOf(shown.value, name, event.detail.value))
           })}
         >
           <OwnEditor markup={written()!.markup} places={written()!.places} />
@@ -868,6 +872,30 @@ export function OwnEditorPage(props: { element: Element; thing: object }): JSX.E
       )}
     </Show>
   )
+}
+
+/**
+ * The Inspector's `<ui-property-editor writer>`, the card's and `<OwnEditorPage>`'s:  how a field's new value
+ * reaches its thing.
+ * - A value kept in a data place:  held in its place's edit (`InspectorData.write`).
+ * - A choice:  set as the property's list holds it (`choiceOf()`).
+ * - Anything else:  `false`, so the editor sets it as it is.
+ */
+function writeField(change: { thing: object; name: string; value: unknown }): boolean {
+  const value = choiceOf(change.thing, change.name, change.value)
+  if (InspectorData.write({ ...change, value })) return true
+  if (value === change.value) return false
+  ;(change.thing as Record<string, unknown>)[change.name] = value
+  return true
+}
+
+/**
+ * `value`, a field's new value for `thing`'s property `name`, as the property's list of choices holds it:
+ * a card's rank menu hands back the text `"7"`, the card takes the number `7` (epic `editor` I392).
+ * - A drawn element's field (no thing of a program):  as it is.
+ */
+function choiceOf(thing: object, name: string, value: unknown): unknown {
+  return isThing(thing) ? ClassSchemas.choiceFor(thing.constructor, name, value) : value
 }
 
 /**
