@@ -67,6 +67,13 @@ From:  original WWOD §19 ("CSS"), rewritten for plain `.css` and `spell-ui`'s t
     stylesheet")
   - NEVER `:host-context`;  NEVER `!important` without a comment saying why
 
+- **An icon-only button is bare:**
+  - never draw a ring, pill or fill round a lone icon;  make it `circular` only when a round button is the point
+  - Spell UI draws a lone icon-only `<ui-button>` bare by itself (`UIButton.isBare`):  drop the `circular`, never
+    style a ring away by hand
+  - on a busy ground (a picture), a shadow behind the glyph keeps it readable, never a ring
+  - Owen's standing rule (2026-11-26, epic `editor` I370, J372):  "icon-only buttons show just a bigger icon"
+
 - **Utilities before one-off rules:**
   - `ui`'s `ui-*` utilities (`ui-stack`, `ui-cluster`, `ui-muted`, `ui-hidden` ...) before a rule of your own:
     `packages/ui/notes/theming.md` "Utilities"

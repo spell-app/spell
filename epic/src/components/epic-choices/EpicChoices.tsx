@@ -497,14 +497,14 @@ export class EpicChoices extends E.UIComponent<typeof epicChoicesVocabulary> {
   /**
    * A card's pencil and ✕, before its Choose pill:  shown on hover and focus (the sheet), while reviewed.
    * - `edit`, `remove`:  what each does
-   * - `<ui-button>`s, round and quiet:  their icons centred by the component
+   * - `<ui-button appearance="basic">`s, bare icons (epic `editor` J372):  their icons centred by the component
    */
   toolButtons(edit: () => void, remove: () => void, letter?: string): JSX.Element {
     const name = letter ?? this.translationForKey("newLetter")
     return (
       <span class={TOOLS}>
         <ui-button
-          appearance="circular basic"
+          appearance="basic"
           size="mini"
           icon="pen"
           aria-label={this.translationForKey("editTip", { letter: name })}
@@ -515,7 +515,7 @@ export class EpicChoices extends E.UIComponent<typeof epicChoicesVocabulary> {
           }}
         />
         <ui-button
-          appearance="circular basic"
+          appearance="basic"
           size="mini"
           icon="xmark"
           aria-label={this.translationForKey("removeTip", { letter: name })}

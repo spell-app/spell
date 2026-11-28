@@ -24,13 +24,30 @@
 
 	<section label="A row of segments">
 		<markdown>
-			`<ui-segments direction="horizontal">` lays its segments out in one row. Two words change what happens when
-			the row runs out of room:
+			A row of segments puts your segments side by side, left to right.
+			You make one with `<ui-segments direction="horizontal">`.
+		</>
+		<markdown>
+			```html
+			<ui-segments direction="horizontal" stackable>
+			  <ui-segment>One</ui-segment>
+			  <ui-segment>Two</ui-segment>
+			</ui-segments>
+			```
 
-			- `wrapping` wraps the segments onto more rows when they don't fit, at any width.
-			- `stackable` stacks them, one segment a row, but only below 768px of the VIEWPORT (a phone);
-			  `stackable="tablet"` stacks below 992px too. Wider than that, a stackable row stays one row: it never wraps.
-			- The same words and widths as a stackable table.
+			You see One and Two side by side.
+			On a phone, Two drops below One.
+		</>
+		<markdown>
+			You can add a setting to the `<ui-segments>` tag, like `stackable` in the example above.
+			It decides what happens when the row is too wide for the screen.
+
+			- Add `wrapping` and the segments that don't fit move to a new row, on every screen size.
+			- Add `stackable` and, on a phone (a screen narrower than 768 pixels), each segment sits above the next.
+			  - Add `stackable="tablet"` and tablets (narrower than 992 pixels) stack too.
+			  - On wider screens, a stackable row stays in one line.
+
+			A table you make stackable stacks the same way, at the same widths.
 		</>
 	</>
 

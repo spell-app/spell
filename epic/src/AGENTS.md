@@ -1201,12 +1201,12 @@ In `tools/`:
     - EVERY control it or the comments draw is a Spell UI component, never a raw `<button>` (epic `epic-engine` I26):
       - 2026-10-19:  "Why are we not using <ui-xxxx> or <epic-xxx> components for these pages?"
       - an icon button (the comments' `iconButton()`), its tooltip Spell UI's:
-        `<ui-button appearance="circular basic" size="mini" icon="..." data-tooltip aria-label>`
+        `<ui-button appearance="basic" size="mini" icon="..." data-tooltip aria-label>`, a bare icon:  no ring or fill
+        (epic `editor` J372)
       - its icon centred BY THE COMPONENT:  no hand-set icon size, offset or `place-items` on it
         - measured:  within 0.4px of the button's centre, at 1200 and 390px, light and dark
         - the raw `<button>`s it replaced sat 1.3-1.7px off
       - a look of its own through the component's tokens, never by rebuilding the button:
-        `--ui-button-basic-border-width: 0px` for the plain pen, trash and ×;
         `::part(button)` for Send's dashed ring
       - on an epic page, the `<epic-*>` element's own controls
       - the page's chrome too (epic `epic-engine` P3), never an HTML string or a `createElement("div")` tree

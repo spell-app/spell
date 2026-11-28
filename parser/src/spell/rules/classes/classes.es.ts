@@ -460,7 +460,7 @@ classesEs.addRule(DimensionUnit, {
 const PAGE_LAYOUT = "(, en el {layout:type_words}|, (no_layout:sin diseño))? (, (fills_window:llenando la ventana))?"
 
 classesEs.addRule(CreateOneOfAKind, {
-  syntax: `{type:type_words} es ${A} {superType:type} ${ABILITIES} (, alias {aka:quoted_type})? ${PAGE_LAYOUT} {with_nested_statements}?`,
+  syntax: `{type:type_words} es ${A} {superType:type} ${ABILITIES} (con {defaults:object_literal_properties})? (, alias {aka:quoted_type})? ${PAGE_LAYOUT} {with_nested_statements}?`,
   tests: [
     {
       compileAs: "statement",

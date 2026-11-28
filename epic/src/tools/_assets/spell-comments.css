@@ -91,7 +91,7 @@
  * - until its family loads it's a line of no height here too, so nothing in the page moves as it upgrades (the page's
  *   cloak hides its buttons meanwhile, `spell-doc.css`)
  * - the buttons are `<ui-button appearance="basic" size="mini">`s, as drawn:  the component centres their icons;  the
- *   bullhorn circular, the table's expand button a bare icon (`spell-doc.css`, "TABLES")
+ *   bullhorn and the table's expand button are bare icons (epic `editor` J372;  `spell-doc.css`, "TABLES")
  */
 :is(.spell-doc-main, .site-main) epic-actions:not([hidden]) {
   display: block;
@@ -113,13 +113,12 @@
   position: relative;
 }
 /*
- * the bullhorns, in a block's title or actions row and floating by selected text:  a bare icon, no circle round it,
- * a tint under the pointer (designer rule T22;  Owen, 2026-10-26, epic `epic-engine` I138).  Send keeps its ring
- * while plans wait for his Accept (`EpicSendButtons.css`).
+ * the bullhorns, in a block's title or actions row and floating by selected text:  a bare icon, no ring round it
+ * (`<ui-button appearance="basic">`;  designer rule T22;  Owen, 2026-10-26, epic `epic-engine` I138;  epic `editor` J372).
+ * - Send keeps its ring while plans wait for his Accept (`EpicSendButtons.css`).
  */
 .spell-comment-mark ui-button,
 ui-button.spell-comment-float {
-  --ui-button-basic-border-width: 0px;
   /* a disc of the page's paper behind it, no ring, so it reads over the text it sits on (Owen, 2026-10-26, r41:  "bullhorn icon
      should be in white circle so it's visible above text") */
   --ui-button-basic-background: var(--epic-card, var(--ui-surface, Canvas));
@@ -212,7 +211,7 @@ ui-markdown {
   );
 }
 /*
- * the bullhorn floating beside selected text (in `body`, outside `main`):  a `<ui-button appearance="circular basic" size="mini">`
+ * the bullhorn floating beside selected text (in `body`, outside `main`):  a bare `<ui-button appearance="basic" size="mini">`
  * (`iconButton()`), lifted off the page by a shadow
  */
 /* its ground and shadow on the round button itself (`::part(button)`):  on the element around it they drew a second

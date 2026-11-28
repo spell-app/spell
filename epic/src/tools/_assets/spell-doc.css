@@ -275,11 +275,10 @@ body.spell-doc-page
  * its icon says which way it goes (`arrows left right`, `... to line` while the table runs wide)
  * - a BARE icon (Owen, 2026-10-19:  "Should be bare icon without the circle border"):  no edge, no fill, hovered or
  *   pressed;  hovered, the icon darkens
+ * - Spell UI draws a lone icon bare by itself (epic `editor` I370);  this keeps it bare while pressed on (`selected`, the
+ *   table wide) and off the actions row's paper disc
  */
 :is(.spell-doc-main, .site-main) epic-actions ui-button.spell-table-toggle {
-  --ui-button-basic-border-width: 0px;
-  --ui-button-basic-background-hover: transparent;
-  --ui-button-basic-background-down: transparent;
   --ui-button-basic-background-active: transparent;
   background: transparent;
 }
