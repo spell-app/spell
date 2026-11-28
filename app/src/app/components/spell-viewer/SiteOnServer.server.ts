@@ -1,3 +1,4 @@
+import { setTimeout as pause } from "node:timers/promises"
 import { fileURLToPath } from "node:url"
 
 import type { Browser, Page } from "playwright"
@@ -83,13 +84,14 @@ export class SiteOnServer implements SRV.Drawer {
   /** `drawInStages()`'s work, its turn come. */
   private async drawNow(item: SRV.DrawingItem, onFirst?: (first: SRV.Drawing) => void): Promise<SRV.Drawing> {
     const { page } = await this.page()
+    this.asking.clear()
     await page.goto(this.pageUrl(item), { waitUntil: "domcontentloaded" })
     const sheetsHref = SiteOnServer.sheetsHref(item)
     if (onFirst) {
       await page.evaluate(whenSiteSettles, FIRST)
       onFirst(SiteOnServer.drawingOf(await page.evaluate(captureSite, { sheetsHref })))
     }
-    await page.evaluate(whenSiteSettles, SETTLED)
+    await this.settled(page)
     const drawing = SiteOnServer.drawingOf(await page.evaluate(captureSite, { sheetsHref }))
     if (item.settings.picture === true) {
       const picture = await page.screenshot({ type: "png", clip: { x: 0, y: 0, ...PICTURE } })
@@ -97,6 +99,22 @@ export class SiteOnServer implements SRV.Drawer {
     }
     return drawing
   }
+
+  /**
+   * Wait until `page`'s site has SETTLED:  nothing in it changed for a while, and nothing it asked for still on the
+   * way (a place still reading shows a spinner, which changes nothing);  `SETTLED.maxMs` at most.
+   */
+  private async settled(page: Page): Promise<void> {
+    const start = Date.now()
+    while (Date.now() - start < SETTLED.maxMs) {
+      await page.evaluate(whenSiteSettles, SETTLED)
+      if (!this.asking.size) return
+      await pause(SETTLED.quietMs)
+    }
+  }
+
+  /** The requests its page has asked, not answered yet. */
+  private readonly asking = new Set<unknown>()
 
   /** Where a drawing of `item` links its sheets:  `settings.sheets`, else the site's `__sheets/` under its base. */
   static sheetsHref(item: SRV.DrawingItem): string {
@@ -126,6 +144,9 @@ export class SiteOnServer implements SRV.Drawer {
       viewport: this.viewport,
       context: { ignoreHTTPSErrors: true }
     })
+    page.on("request", (request) => this.asking.add(request))
+    for (const done of ["requestfinished", "requestfailed"] as const)
+      page.on(done, (request) => this.asking.delete(request))
     const reopen = () => void this.stop()
     page.on("crash", reopen)
     page.on("close", reopen)
@@ -157,5 +178,5 @@ const PICTURE = { width: 1200, height: 630 }
 /** The FIRST moment:  drawn, and still for a moment. */
 const FIRST = { quietMs: 150, maxMs: 15_000 }
 
-/** The SETTLED moment:  nothing changed for most of a second. */
+/** The SETTLED moment:  nothing changed for most of a second, nothing asked for still on the way. */
 const SETTLED = { quietMs: 800, maxMs: 20_000 }

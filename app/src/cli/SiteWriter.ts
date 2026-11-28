@@ -63,12 +63,18 @@ export class SiteWriter {
    */
   async write(
     session: CLI.CliSession,
-    { origin = "", limit = PAGE_LIMIT, pictures = true, onPage }: SiteWriteOptions = {}
+    { origin = "", limit = PAGE_LIMIT, pictures = true, build = true, onPage }: SiteWriteOptions = {}
   ): Promise<WrittenSite> {
-    await new CLI.PreviewSite(this.folder).buildViewer(session, [this.projectId])
+    await new CLI.PreviewSite(this.folder).buildViewer(session, [this.projectId], { build })
     for (const folder of [SHEETS_FOLDER, PICTURES_FOLDER])
       rmSync(join(this.folder, folder), { recursive: true, force: true })
-    const shell = { project: this.projectId, base: "", elementUrl: ELEMENT_URL, title: this.projectId.split("/").pop() }
+    // `/`, not `""`:  a viewer with no `base` keeps its site's address to itself
+    const shell = {
+      project: this.projectId,
+      base: "/",
+      elementUrl: ELEMENT_URL,
+      title: this.projectId.split("/").pop()
+    }
     writeFileSync(join(this.folder, SHELL_FILE), SitePageShell.html(shell))
 
     const { url, server } = await this.serve({ port: 0 })
@@ -142,7 +148,7 @@ export class SiteWriter {
   private draw(drawings: SRV.Drawings, address: string, picture: boolean): Promise<SRV.Drawing | undefined> {
     return drawings.draw({
       kind: SITE_PAGE_KIND,
-      settings: { project: this.projectId, base: "", picture },
+      settings: { project: this.projectId, base: "/", picture },
       text: address
     })
   }
@@ -189,6 +195,8 @@ export type SiteWriteOptions = {
   limit?: number
   /** a picture of each page for a shared link:  default `true` */
   pictures?: boolean
+  /** build `<spell-viewer>` first:  default `true`;  `false` takes its last build, when there is one */
+  build?: boolean
   onPage?: (address: string) => void
 }
 
@@ -201,7 +209,7 @@ export type WrittenSite = {
 }
 
 /**
- * `spell site write <site> [--out <folder>] [--origin <url>] [--limit <n>] [--no-pictures] [--serve]`:
+ * `spell site write <site> [--out <folder>] [--origin <url>] [--limit <n>] [--no-pictures] [--no-build] [--serve]`:
  * the site written out (`SiteWriter`), each page listed as it's written;  `--serve` shows it after, until `Ctrl-C`.
  * - Returns the exit code.
  */
@@ -220,6 +228,7 @@ export async function siteWriteCommand(arg: string, options: SiteWriteCommandOpt
     origin,
     ...(options.limit !== undefined && { limit: options.limit }),
     pictures: options.pictures !== false,
+    build: options.build !== false,
     onPage: (address) => session.out(address)
   })
   session.err(
@@ -239,6 +248,7 @@ export type SiteWriteCommandOptions = CLI.GlobalOptions & {
   origin?: string
   limit?: number
   pictures?: boolean
+  build?: boolean
   serve?: boolean
 }
 

@@ -9,6 +9,8 @@ import type { SiteHead, SitePageEntry } from "spell/parser/core/core.types"
  * - A shadow root's ADOPTED sheets, which markup can't hold, become `<link>`s first in it, to files of their text
  *   (`sheets`), one per sheet, the same address wherever it's adopted;  the document's own adopted sheets too, for its
  *   head (`pageSheets`).
+ * - Each sheet's text as it was made (`SheetTexts`:  Spell UI's, the runner's), else read back from its rules, which lose a
+ *   shorthand of `var()`s (`border: var(--x)` reads as empty longhands).
  * - An element's custom states, which a page can't set before a script runs, go in the attribute its linked sheets
  *   select beside `:state()` (`data-ui-states`, Spell UI's `UIComponent.SERVER_STATES`):  each sheet says so.
  * - The program's own elements (a view's) are drawn as stand-ins, `<spell-drawn-view data-spell-tag="...">`, their
@@ -55,6 +57,10 @@ export function captureSite({ sheetsHref }: { sheetsHref: string }): CapturedSit
     | null
   if (!viewer) throw new TypeError("captureSite():  the page has no <spell-viewer>")
 
+  // what each sheet was made from (`SheetTexts`, its key written out:  nothing is imported here)
+  const sheetTexts = (globalThis as { [key: symbol]: WeakMap<CSSStyleSheet, string> | undefined })[
+    Symbol.for("spell:sheet-texts")
+  ]
   const sheets: Record<string, string> = {}
   const fileOf = new Map<CSSStyleSheet, string>()
   const stateNames = new Set<string>()
@@ -62,12 +68,14 @@ export function captureSite({ sheetsHref }: { sheetsHref: string }): CapturedSit
   const fileFor = (sheet: CSSStyleSheet): string => {
     let file = fileOf.get(sheet)
     if (file) return file
-    let css = ""
-    try {
-      css = [...sheet.cssRules].map((rule) => rule.cssText).join("\n")
-    } catch {
-      // a sheet from elsewhere we may not read:  left out
-    }
+    // as it was made, when we know:  its rules read back lose a shorthand of `var()`s
+    let css = sheetTexts?.get(sheet) ?? ""
+    if (!css)
+      try {
+        css = [...sheet.cssRules].map((rule) => rule.cssText).join("\n")
+      } catch {
+        // a sheet from elsewhere we may not read:  left out
+      }
     // its addresses from this page's own origin, so the sheet works wherever the drawing is served
     css = css.split(location.origin + "/").join("/")
     css = css.replace(STATE, (state, name: string) => {

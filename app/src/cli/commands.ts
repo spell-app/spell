@@ -93,6 +93,7 @@ export default function appCommands(spell: Command): void {
     .option("--origin <url>", "where it will be, e.g. https://galaxy.example.com:  its sitemap's addresses whole")
     .option("--limit <pages>", "the most pages written -- default 500", (value) => Number(value))
     .option("--no-pictures", "no picture of each page for shared links")
+    .option("--no-build", "take <spell-viewer>'s last build as it is, not built again")
     .option("--serve", "then show it as a host would, until Ctrl-C")
     .action((name: string, _options, command: Command) =>
       CLI.runCommand(async () => {

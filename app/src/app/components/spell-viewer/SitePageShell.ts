@@ -100,7 +100,7 @@ ${sheets}
 export type ShellPage = {
   /** the site's project:  `@spell/examples/StarWarsSite` */
   project: string
-  /** the address the site is under, no `/` at its end (`""` for a domain's own):  `/sites/@spell/examples/StarWarsSite` */
+  /** the address the site is under:  `/sites/@spell/examples/StarWarsSite`, `/` for a domain's own */
   base: string
   /** where `<spell-viewer>`'s script is:  `/element/spell-viewer.js` */
   elementUrl: string
