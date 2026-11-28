@@ -825,6 +825,15 @@ A press held still, about half a second:  `ui-long-press` on what was pressed, t
   - Beside it:  `LoadOnce.abortable()`, one caller's wait ending early while the shared load runs on
     (`Sources`, `PlaceReads`)
 
+### One answer for everyone asking within a window
+
+- **It is:**  `SharedAnswers` (`spell/server/places`, `src/server/places/SharedAnswers.ts`;  epic `data` P60):
+  `answer(question, group, ask)`, the same answer to everyone asking the same within `seconds`;  a failure isn't
+  shared;  `forget(group)` after a write
+- **Use it when:**  a server asks a service the same thing for many pages:  a list checked every so often.
+- **Copies:**  `--`:  `AirtablePlace`'s reads (lifted out of it), `AuthenticatedPlaces`' `GET`s
+  - Beside it:  `LoadOnce` (above), once for good;  `PlaceReads` in a page, readers of one list sharing one request
+
 ### A page's address, its links, what loads ahead of them
 
 - **It is:**  `AddressRoutes` (`spell/util/AddressRoutes`, `src/util/AddressRoutes.ts`;  epic `solid-2-final` P32):
@@ -848,6 +857,8 @@ A press held still, about half a second:  `ui-long-press` on what was pressed, t
 - **Flag:**  `visibilityState` inside an `every(` or a `setInterval(`
 - **Copies:**  `--` since epic `data` P4;  the editor's watch of the open file uses it (`editor.watchOpenFile()`, once the
   notebook page's own, epic `notebook` P3);  the epic pages' use `ServerLink.watch()` (above)
+  - Not asked again at all:  a place that pushes, once it's answered (a room;  a folder our server watches for the page on
+    its live socket, `PlaceWatches` and `RemotePlace.watch()`, epic `data` P60, I149)
 
 ### A websocket that comes back
 
@@ -860,6 +871,8 @@ A press held still, about half a second:  `ui-long-press` on what was pressed, t
 - **Score:**  `new WebSocket\(` · in `src/`, `ui/src/`, `epic/src/`, `app/src/` · home `src/util/ReconnectingSocket.ts` · not `src/server/liveClient.ts`
 - **Copies:**  `--`:  `ThemePreference` on it since P8;  a Python program's page (`connectPage()`) since P63
 - **Fine:**  `src/server/liveClient.ts`, served to pages as one function's text:  it imports nothing.
+  A page's places watch lists on that same socket, live reload's (`SPELL_SERVER.sendLive()`, `RemotePlace`'s
+  `pageLiveChannel()`;  epic `data` P60, Q18 A):  no second socket.
 
 ### A list that keeps coming
 
