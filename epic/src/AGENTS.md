@@ -2622,6 +2622,12 @@ the epic page shown in both tabs).
     - Once saved and closed, the comment is a THREAD (below).
     - just under the selection (or the bullhorn clicked);  above it when there's no room below
     - the page never scrolls for it;  the person drags it by its header
+    - on a block inside an open MODAL dialog (a "Show me" example's `<ui-modal>`;  epic `epic-engine` I508):
+      in that dialog, as a popover over it in the top layer (`modalHomeOf()`, `showOverModal()`), and so is the
+      selection's floating bullhorn
+      - outside it, it sat under the dialog, which makes the rest of the page inert:  it took no typing
+      - a dialog's content is swapped for each thing it shows, so a comment there shows only while its own block
+        does (`findBlock()` never falls back to another block in a dialog);  else under the page header
     - ivory, 8px inside on every side, with no buttons below the text
     - Its header:  the first words of the selected text (else of the block;  no tooltip, epic `epic-engine` I370:
       Owen reads the page and types beside it;  it still drags the pane),

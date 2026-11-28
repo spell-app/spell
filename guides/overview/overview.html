@@ -27,6 +27,8 @@
             (`<ui-card link>`).  Planned and missing entries go last, with 🌱.
           - Its look beyond every guide's:  `overview.css`, beside it (epic `docs` P6).
           - "What's missing", the big holes in one list, comes after the twelve groups, not before them (Owen, 2026-11-27).
+          - Its pictures are Mermaid (epic `docs` Q8):  each one's source, `<name>.mmd`, beside the SVG drawn from it,
+            in `pictures/`.
           - A picture still to be drawn is a dashed card (the guide template's "A picture to come").
           - Facts live in the pages each card links:  change a fact there, and only the TLDR here.
         -->
@@ -52,7 +54,7 @@
         </p>
 
         <ui-accordion class="spell-code" appearance="styled">
-          <ui-title>A whole Spell program: FizzBuzz, from the example apps · 9 lines</ui-title>
+          <ui-title>A whole Spell program: FizzBuzz, from the example apps · 8 lines</ui-title>
           <ui-content>
             <pre><code class="language-spell">to play fizzbuzz
 	for number from 1 to 100
@@ -360,10 +362,7 @@ play fizzbuzz</code></pre>
             </ui-card>
           </ui-cards>
           <figure class="spell-picture">
-            <img
-              src="pictures/view-tag.svg"
-              alt="a card is a view, then &amp;lt;solitaire-card&amp;gt; on a page."
-            />
+            <img src="pictures/view-tag.svg" alt="a card is a view, then &lt;solitaire-card&gt; on a page." />
             <figcaption>A view becomes a tag</figcaption>
           </figure>
         </ui-section>
@@ -454,10 +453,7 @@ play fizzbuzz</code></pre>
             <figcaption>The components, by group</figcaption>
           </figure>
           <figure class="spell-picture">
-            <img
-              src="pictures/page-loading.svg"
-              alt="A timeline of the page&#x27;s requests, with their sizes."
-            />
+            <img src="pictures/page-loading.svg" alt="A timeline of the page&#x27;s requests, with their sizes." />
             <figcaption>A page loading its components: this overview, measured</figcaption>
           </figure>
           <ui-card
@@ -597,10 +593,7 @@ play fizzbuzz</code></pre>
             <figcaption>One line moves the data</figcaption>
           </figure>
           <figure class="spell-picture">
-            <img
-              src="pictures/back-ends.svg"
-              alt="A grid of the back ends, coloured works, partly and not yet."
-            />
+            <img src="pictures/back-ends.svg" alt="A grid of the back ends, coloured works, partly and not yet." />
             <figcaption>Which back ends work</figcaption>
           </figure>
           <figure class="spell-picture">
@@ -615,10 +608,7 @@ play fizzbuzz</code></pre>
             <figcaption>Where the key lives</figcaption>
           </figure>
           <figure class="spell-picture">
-            <img
-              src="pictures/offline-edit.svg"
-              alt="Shown, kept on the device, sent, refused, merged, healed."
-            />
+            <img src="pictures/offline-edit.svg" alt="Shown, kept on the device, sent, refused, merged, healed." />
             <figcaption>An edit&#x27;s life</figcaption>
           </figure>
           <figure class="spell-picture">
@@ -1132,7 +1122,10 @@ play fizzbuzz</code></pre>
               <ui-content>
                 <ui-header>Setup from zero</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label> on a Mac</ui-meta>
-                <ui-description>Six steps, from Node to the editor's home page.</ui-description>
+                <ui-description
+                  >Six steps, from Node to the <code>spell</code> command and Python; one more starts the
+                  editor.</ui-description
+                >
               </ui-content>
             </ui-card>
             <ui-card id="change" link="/README/development.md">
@@ -1170,8 +1163,8 @@ spell app serve @spell/examples/Solitaire
             </ui-content>
           </ui-accordion>
           <p>
-            Each step, and what it prints when it works: <a href="/README.md#setup-from-zero">Setup from zero</a>, in
-            Spell's front page.
+            Each step, and what it prints when it works:
+            <a href="/README.md#setup-from-zero" target="src-readme-md">Setup from zero</a>, in Spell's front page.
           </p>
         </ui-section>
 
