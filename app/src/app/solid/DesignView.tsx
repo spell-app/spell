@@ -1,14 +1,16 @@
 import { For, Show, createEffect, createMemo, createSignal, onSettled, untrack } from "solid-js"
 import type { JSX } from "@solidjs/web"
 
+import type { E } from "spell/element"
+import type { UIItem } from "spell/ui/components/ui-item"
+
 import { editor, runtimeCore } from "spell/app/app/editor"
 import { runSite } from "spell/app/app/pages/RunSite"
 import { appTexts } from "spell/app/app/ui/AppTexts"
 import { EDITOR_FRAME, EDITOR_OWN } from "spell/app/app/ui/ui.types"
 import { SpellElement } from "spell/app/app/runner/SpellElement"
-import { MenuHeader } from "./chrome"
 import { DesignSamples, type Sample } from "./DesignSamples"
-import { DESIGNED, Inspector, OwnEditorPage, SCALED_UP } from "./Inspector"
+import { DESIGNED, Inspector, OwnEditorPage, SCALED_UP, THING_ICON } from "./Inspector"
 import { EditorTours } from "./EditorTours"
 import { on } from "./on"
 import { MenuPopup } from "./Palette"
@@ -18,6 +20,7 @@ import {
   Design,
   TWO_SIDED,
   chosenSample,
+  type DesignShowing,
   type DesignSize,
   FIT,
   type DesignBit,
@@ -29,7 +32,7 @@ import "./Design.css"
 
 /****************
  * ### `<DesignStage>`
- * Design, in the app pane:  its picker down the left, the bit picked drawn large beside it.
+ * Design, in the app pane:  its toolbar across the top (`<DesignToolbar>`), the bit picked drawn large under it.
  * - A drawing:  one thing of the view, drawn on its own, large, scaled to fit (`<FitInside>`), face up for its
  *   front and down for its back (Q59 A).
  * - The property editor:  drawn large, as the Inspector draws it (`<OwnEditorPage>`), the thing drawn small beside it,
@@ -66,11 +69,14 @@ export function DesignStage(props: { program: () => HTMLElement | undefined }): 
       program.style.marginInline = ""
     }
   })
-  // the code's cursor moving into a drawing picks it (Q63 B)
-  const atCursor = createMemo(() => (Design.isShowing ? Design.atCursor?.key : undefined))
-  createEffect(atCursor, (key) => {
-    const bit = key && untrack(() => Design.drawings.find((each) => each.key === key))
-    if (bit) Design.pick(bit)
+  // the code's cursor moving into a drawing picks it (Q63 B), and its view, one of the file's (T132)
+  const atCursor = createMemo(() => {
+    const at = Design.isShowing ? Design.atCursor : undefined
+    return at && `${at.bit.name}|${at.bit.key}`
+  })
+  createEffect(atCursor, (place) => {
+    const at = place && untrack(() => Design.atCursor)
+    if (at) Design.pick(at.bit)
   })
   // a page picked:  the running site shows it, as its own links would (Q64 A)
   const pageAddress = createMemo(() => {
@@ -95,9 +101,11 @@ export function DesignStage(props: { program: () => HTMLElement | undefined }): 
     const saved = DesignSamples.saved(view, path, Class)
     // a two sided view's made ones start face up:  each suit shows
     const start = view.classNames.includes(TWO_SIDED) ? { direction: "up" } : {}
-    return saved.length
-      ? saved
-      : DesignSamples.made(Class, start, appTexts.text("designSampleStart", { view: view.name.toLowerCase() }))
+    if (saved.length) return saved
+    const startName = appTexts.text("designSampleStart", { view: view.name.toLowerCase() })
+    // made untracked, as `thing()` is:  a new one's `when creating` reads and writes its own fields, which ran this
+    // again, a new one each time, forever (a card image's, epic `editor` T132)
+    return untrack(() => DesignSamples.made(Class, start, startName))
   })
   const chosen = createMemo(() => {
     const sample = chosenSample()
@@ -142,51 +150,47 @@ export function DesignStage(props: { program: () => HTMLElement | undefined }): 
   return (
     <Show when={Design.isShowing}>
       <div class={["DesignStage", { page: !showsView() }]}>
-        <div class="DesignSide" {...{ [EDITOR_OWN]: "" }}>
-          <DesignPicker picked={picked()} hasEditor={hasEditor()} />
-          <DesignSizes />
-        </div>
+        <DesignToolbar
+          picked={picked()}
+          hasEditor={hasEditor()}
+          showsView={showsView() && !!Design.view && !!viewClass()}
+          isGallery={isGallery()}
+          addable={() => selectedOf(viewClass()) ?? thing()}
+          onAdded={(name) => setChosenSample({ path: editor.file!.path, name })}
+        />
         <Show when={showsView()}>
-          <div class="DesignMain">
-            <Show when={Design.view && viewClass() && !isEditorPicked()}>
-              <DesignBar
-                saveable={() => selectedOf(viewClass()) ?? thing()}
-                onSaved={(name) => setChosenSample({ path: editor.file!.path, name })}
-              />
-            </Show>
-            <div class={["DesignCanvas", { editing: isEditorPicked(), gallery: isGallery() }]}>
+          <div class={["DesignCanvas", { editing: isEditorPicked(), gallery: isGallery() }]}>
+            <Show
+              when={Design.view && (isGallery() ? viewClass() : drawn())}
+              fallback={<p class="DesignWaiting">{appTexts.text(Design.view ? "designWaiting" : "designNothing")}</p>}
+            >
               <Show
-                when={Design.view && (isGallery() ? viewClass() : drawn())}
-                fallback={<p class="DesignWaiting">{appTexts.text(Design.view ? "designWaiting" : "designNothing")}</p>}
-              >
-                <Show
-                  when={isGallery()}
-                  fallback={
-                    <>
-                      <Show when={isEditorPicked()}>
-                        <div class="DesignEditor">
-                          <OwnEditorPage element={drawn()!} thing={thing()!} />
-                        </div>
-                      </Show>
-                      <div class="DesignDrawing">
-                        <SizedFrame scalesUp>
-                          <div class="DesignView">{drawn()}</div>
-                        </SizedFrame>
+                when={isGallery()}
+                fallback={
+                  <>
+                    <Show when={isEditorPicked()}>
+                      <div class="DesignEditor">
+                        <OwnEditorPage element={drawn()!} thing={thing()!} />
                       </div>
-                    </>
-                  }
-                >
-                  <SizedFrame scalesUp={false}>
-                    <DesignGallery
-                      samples={samples()}
-                      Class={viewClass()!}
-                      chosen={chosen()?.name}
-                      onChosen={(name) => setChosenSample({ path: editor.file!.path, name })}
-                    />
-                  </SizedFrame>
-                </Show>
+                    </Show>
+                    <div class="DesignDrawing">
+                      <SizedFrame scalesUp>
+                        <div class="DesignView">{drawn()}</div>
+                      </SizedFrame>
+                    </div>
+                  </>
+                }
+              >
+                <SizedFrame scalesUp={false}>
+                  <DesignGallery
+                    samples={samples()}
+                    Class={viewClass()!}
+                    chosen={chosen()?.name}
+                    onChosen={(name) => setChosenSample({ path: editor.file!.path, name })}
+                  />
+                </SizedFrame>
               </Show>
-            </div>
+            </Show>
           </div>
         </Show>
       </div>
@@ -197,7 +201,7 @@ export function DesignStage(props: { program: () => HTMLElement | undefined }): 
 /** A view's class in the running program:  made new with its settings. */
 type ViewClass = new (settings?: Record<string, unknown>) => object
 
-/** The thing of `Class` selected in the app, the gallery or Design's canvas, if one is:  what Save Sample saves. */
+/** The thing of `Class` selected in the app, the gallery or Design's canvas, if one is:  what Add Sample adds. */
 function selectedOf(Class: ViewClass | undefined): object | undefined {
   if (!Class) return undefined
   return Inspector.allSelected
@@ -246,118 +250,303 @@ function SizedFrame(props: { scalesUp: boolean; children: JSX.Element }): JSX.El
 }
 
 /****************
- * ### `<DesignBar>`
- * Over a view's drawing:  One | Gallery, how it shows (Q62), then Save Sample.
- * - Save Sample asks for a name, then saves the selected one's settings as a sample (`DesignSamples.save()`):
- *   one step of the editor's history, so Undo takes it back.
- * - `saveable()`:  what Save Sample saves;  `onSaved`:  told the new sample's name, once written.
+ * ### `<DesignToolbar>`
+ * Design's one toolbar, across the top of the app pane (epic `editor` P52;  I390, T194):
+ * what's the open view's own and what's another view are in different places, so you can tell them apart.
+ * - Left to right:
+ *   - the project's views as tabs, as the code's file tabs are, the open one chosen (`Design.projectViews`):
+ *     a click shows that view, opening its file;  every view of a file its own tab, `Card.spell`'s card and card
+ *     image (T132);  then a site's pages, a line between
+ *   - the open view's bits as pills:  its drawings, Front and Back, then its property editor while it has one
+ *   - One | Gallery, pills of their own (Q62);  then Add Sample, only while the gallery shows (T192)
+ *   - at the right, the size Design draws at, in a menu (`<DesignSizeMenu>`)
+ * - Too many tabs for the row:  they scroll, as the file tabs do (its `<ui-toolbar>`'s `scroll-only`).
+ * - A bit picked while the gallery shows shows One;  the gallery picked while the property editor shows,
+ *   the view's first drawing:  the gallery draws each sample whole.
+ * - Add Sample asks for a name, then adds a sample of what `addable()` is (`DesignSamples.save()`):
+ *   the selected one's settings, else a new one's;  one step of the editor's history, so Undo takes it back.
+ *   `onAdded` is told its name, once written, so the gallery chooses it.
+ * - A pane's one bar, the file tabs' own look (`FileTabs.css`).
+ * - Drawn here, in Solid, beside the stage:  not in the editor's own Spell as the file tabs are, as nothing else
+ *   draws it.
+ * - The editor's own (`EDITOR_OWN`):  none of the Inspector's parts, so a click picks, inspecting or not.
  ****************/
-function DesignBar(props: { saveable: () => object | undefined; onSaved: (name: string) => void }): JSX.Element {
-  const save = async () => {
+function DesignToolbar(props: {
+  picked: DesignBit | undefined
+  hasEditor: boolean
+  showsView: boolean
+  isGallery: boolean
+  addable: () => object | undefined
+  onAdded: (name: string) => void
+}): JSX.Element {
+  // the open view's bits:  its drawings, then its property editor
+  const bits = createMemo((): DesignBit[] => {
+    const view = Design.view
+    const drawings = Design.drawings
+    if (!view || !drawings.length || !props.hasEditor) return drawings
+    const label = appTexts.text("designPropertyEditor")
+    return [...drawings, { ...EDITOR_BIT, label, name: view.classNames[0] }]
+  })
+  const pickBit = (bit: DesignBit) => {
+    if (Design.showing === "gallery") Design.setShowing("one")
+    Design.pick(bit)
+  }
+  const showAs = (showing: DesignShowing) => {
+    const first = Design.drawings[0]
+    if (showing === "gallery" && props.picked?.kind === "editor" && first) Design.pick(first)
+    Design.setShowing(showing)
+  }
+  // narrow, beside the code and the Inspector:  Add Sample its icon alone, the size its icon (`Design.css`)
+  let bar: HTMLDivElement | undefined
+  const [isNarrow, setNarrow] = createSignal(false)
+  onSettled(() => {
+    const watcher = new ResizeObserver(([entry]) => setNarrow(!!entry && entry.contentRect.width < NARROW_BAR))
+    watcher.observe(bar!)
+    return () => watcher.disconnect()
+  })
+  // the chosen tab in view, as a file's tab is:  a toolbar follows its chosen item only while it puts some away
+  let tabRow: HTMLElement | undefined
+  createEffect(
+    () => Design.chosenTab,
+    (key) => {
+      if (!key) return
+      requestAnimationFrame(() => {
+        const tab = tabRow?.querySelector(`.DesignTab[data-bit="${CSS.escape(key)}"]`) as E.DOMElement | null
+        const box = (tab?.component as UIItem | undefined)?.focusTarget
+        box?.scrollIntoView({ block: "nearest", inline: "nearest" })
+      })
+    }
+  )
+  const add = async () => {
     const view = Design.view
     const path = editor.file?.path
-    const thing = props.saveable()
+    const thing = props.addable()
     if (!view || !path || !thing) return
     const name = await editor.prompt({
-      header: appTexts.text("designSaveSample"),
+      header: appTexts.text("designAddSample"),
       message: appTexts.text("designSampleNameAsk"),
       defaultValue: (thing as { name?: unknown }).name?.toString() ?? ""
     })
     if (!name?.trim()) return
     await DesignSamples.save(view, path, thing, name.trim())
-    props.onSaved(name.trim())
+    props.onAdded(name.trim())
   }
   return (
-    <div class="DesignBar" {...{ [EDITOR_OWN]: "" }}>
-      <ui-menu
-        appearance="segmented"
-        size="small"
-        class="DesignShowing"
-        data-tour="one or gallery"
-        aria-label={appTexts.text("designShowingLabel")}
-      >
-        <ui-item selected={Design.showing === "one"} onClick={() => Design.setShowing("one")}>
-          {appTexts.text("designOne")}
-        </ui-item>
-        <ui-item selected={Design.showing === "gallery"} onClick={() => Design.setShowing("gallery")}>
-          {appTexts.text("designGallery")}
-        </ui-item>
-      </ui-menu>
-      <ui-button
-        size="small"
-        appearance="basic"
-        icon="save outline"
-        class="DesignSaveSample"
-        data-tour="save sample"
-        title={appTexts.text("designSaveSampleTip")}
-        onClick={() => void save().catch(editor.showError)}
-      >
-        {appTexts.text("designSaveSample")}
-      </ui-button>
+    <div
+      class={["DesignBar", { narrow: isNarrow() }]}
+      ref={(element: HTMLDivElement) => (bar = element)}
+      {...{ [EDITOR_OWN]: "" }}
+    >
+      <ui-panel appearance="pane" label={appTexts.text("designBarLabel")}>
+        <div slot="actions" class="DesignBarRow">
+          <ui-toolbar
+            class="DesignTabs"
+            appearance="segmented link header"
+            tabs=""
+            shrinkable=""
+            scroll-only=""
+            label={appTexts.text("designViews")}
+            data-tour="design views"
+            ref={(row: HTMLElement) => (tabRow = row)}
+          >
+            <For each={Design.projectViews} keyed={(bit) => bit.key}>
+              {(bit) => <DesignTab bit={bit()} icon={THING_ICON} />}
+            </For>
+            <Show when={Design.pages.length}>
+              <ui-item kind="divider" />
+              <For each={Design.pages} keyed={(bit) => bit.key}>
+                {(bit) => <DesignTab bit={bit()} icon={PAGE_ICON} />}
+              </For>
+            </Show>
+          </ui-toolbar>
+          <Show when={props.showsView && bits().length}>
+            <ui-menu
+              appearance="segmented"
+              size="small"
+              shrinkable=""
+              class="DesignBits"
+              data-tour="design drawings"
+              aria-label={appTexts.text("designDrawingsLabel")}
+            >
+              <For each={bits()} keyed={(bit) => bit.key}>
+                {(bit) => (
+                  <ui-item
+                    class="DesignBit"
+                    data-bit={bit().key}
+                    selected={props.picked?.key === bit().key}
+                    title={bit().written}
+                    onClick={() => pickBit(bit())}
+                  >
+                    {bit().label}
+                  </ui-item>
+                )}
+              </For>
+            </ui-menu>
+          </Show>
+          <Show when={props.showsView}>
+            <ui-menu
+              appearance="segmented"
+              size="small"
+              class="DesignShowing"
+              data-tour="one or gallery"
+              aria-label={appTexts.text("designShowingLabel")}
+            >
+              <ui-item selected={!props.isGallery} onClick={() => showAs("one")}>
+                {appTexts.text("designOne")}
+              </ui-item>
+              <ui-item selected={props.isGallery} onClick={() => showAs("gallery")}>
+                {appTexts.text("designGallery")}
+              </ui-item>
+            </ui-menu>
+            <Show when={props.isGallery}>
+              <ui-button
+                size="small"
+                padding="compact"
+                appearance="basic"
+                icon={ADD_SAMPLE_ICON}
+                class="DesignAddSample"
+                data-tour="add sample"
+                aria-label={appTexts.text("designAddSample")}
+                title={appTexts.text("designAddSampleTip")}
+                onClick={() => void add().catch(editor.showError)}
+              >
+                {isNarrow() ? undefined : appTexts.text("designAddSample")}
+              </ui-button>
+            </Show>
+          </Show>
+          <DesignSizeMenu />
+        </div>
+      </ui-panel>
     </div>
   )
 }
+
+/** One tab of Design's toolbar:  a view, or a site's page;  a click shows it (`Design.pick()`). */
+function DesignTab(props: { bit: DesignBit; icon: string }): JSX.Element {
+  return (
+    <ui-item
+      class="DesignTab"
+      data-bit={props.bit.key}
+      icon={props.icon}
+      selected={Design.chosenTab === props.bit.key}
+      onClick={() => Design.pick(props.bit)}
+    >
+      {props.bit.label}
+    </ui-item>
+  )
+}
+
+/** Narrower than this, px, Design's toolbar shows Add Sample's icon alone, and the size's (`.narrow`). */
+const NARROW_BAR = 640
+
+/** A site's page's icon, as its tab shows it. */
+const PAGE_ICON = "file alternate outline"
+
+/** Add Sample's icon. */
+const ADD_SAMPLE_ICON = "plus"
 
 /****************
- * ### `<DesignSizes>`
- * Under the picker:  the size Design draws at (Q65 C), remembered for the file.
- * - Fit, Phone, Tablet, Desktop;  a device's Rotate is its own, in its bottom edge.
- * - Then a width of your own, px, to see where a layout changes:  drawn to fit, at that width.
+ * ### `<DesignSizeMenu>`
+ * At the right of Design's toolbar:  the size Design draws at (Q65 C), remembered for the file, in a menu.
+ * - Its button says the size picked, with its icon:  Fit, Phone, Tablet, Desktop, or the width typed.
+ * - Its menu:  Fit, Phone, Tablet, Desktop;  a device's Rotate is its own, in its bottom edge.
+ * - Then, at its foot, a width of your own, px, to see where a layout changes:  drawn to fit, at that width.
  * - A site's page:  the app itself, at that width.
+ * - A `<ui-popup>` the button opens (`open-on="click"`):  Escape or a click outside closes it, as a pick does.
  ****************/
-function DesignSizes(): JSX.Element {
-  const pick = (device: DesignSize["device"]) => Design.setSize(device === "fit" ? FIT : { device })
+function DesignSizeMenu(): JSX.Element {
+  let popup: HTMLElement | undefined
+  const picked = () => SIZE_ROWS.find((row) => row.device === Design.size.device) ?? SIZE_ROWS[0]
+  const typed = () => (Design.size.device === "fit" ? Design.size.width : undefined)
+  const pick = (device: DesignSize["device"]) => {
+    Design.setSize(device === "fit" ? FIT : { device })
+    // shown or hidden is one fact (`hidden` is `visible` turned round):  the menu closes
+    if (popup) popup.hidden = true
+  }
   return (
-    <div class="DesignSizes" data-tour="design sizes">
-      <div class="DesignSizesHeading">{appTexts.text("designSizeLabel")}</div>
-      <ui-menu
-        direction="vertical"
-        appearance="secondary pointing"
+    <>
+      <ui-button
+        id={SIZE_BUTTON_ID}
         size="small"
-        class="DesignSizeMenu"
-        aria-label={appTexts.text("designSizeLabel")}
+        padding="compact"
+        appearance="basic"
+        icon={picked().icon}
+        class="DesignSizeButton"
+        data-tour="design size"
+        title={appTexts.text("designSizeTip")}
       >
-        <For each={SIZE_ROWS}>
-          {(row) => (
-            <ui-item
-              icon={row.icon}
-              data-size={row.device}
-              selected={Design.size.device === row.device && !(row.device === "fit" && Design.size.width)}
-              onClick={() => pick(row.device)}
-            >
-              {appTexts.text(row.text)}
-            </ui-item>
-          )}
-        </For>
-      </ui-menu>
-      <ui-input
-        type="number"
-        size="small"
-        labeled="right"
-        label="px"
-        min="120"
-        max="4000"
-        class="DesignWidthField"
-        placeholder={appTexts.text("designWidth")}
-        aria-label={appTexts.text("designWidth")}
-        title={appTexts.text("designWidthTip")}
-        value={Design.size.device === "fit" && Design.size.width ? String(Design.size.width) : ""}
-        ref={on<{ value: string }>("ui-changed", (event) => {
-          const width = Math.round(Number(event.detail.value))
-          Design.setSize(width >= MIN_WIDTH ? { device: "fit", width } : FIT)
-        })}
-      />
-    </div>
+        <span class="DesignSizeWords">
+          {typed() ? appTexts.text("designWidthPx", { width: typed()! }) : appTexts.text(picked().text)}
+        </span>
+        <ui-icon name={CARET_ICON} class="DesignSizeCaret" />
+      </ui-button>
+      <ui-popup
+        for={SIZE_BUTTON_ID}
+        open-on="click"
+        position="bottom right"
+        class="BarMenuPopup DesignSizePopup"
+        aria-label={appTexts.text("designSizeLabel")}
+        ref={(element: HTMLElement) => (popup = element)}
+        {...{ [EDITOR_OWN]: "" }}
+      >
+        <ui-menu
+          direction="vertical"
+          size="small"
+          interactive=""
+          ticks=""
+          icon-column=""
+          class="DesignSizeMenu BarMenuItems"
+          aria-label={appTexts.text("designSizeLabel")}
+        >
+          <For each={SIZE_ROWS}>
+            {(row) => (
+              <ui-item
+                icon={row.icon}
+                data-size={row.device}
+                selected={Design.size.device === row.device && !typed()}
+                onClick={() => pick(row.device)}
+              >
+                {appTexts.text(row.text)}
+              </ui-item>
+            )}
+          </For>
+        </ui-menu>
+        <ui-input
+          type="number"
+          size="small"
+          fluid=""
+          labeled="right"
+          label="px"
+          min="120"
+          max="4000"
+          class="DesignWidthField"
+          placeholder={appTexts.text("designWidth")}
+          aria-label={appTexts.text("designWidth")}
+          title={appTexts.text("designWidthTip")}
+          value={typed() ? String(typed()) : ""}
+          ref={on<{ value: string }>("ui-changed", (event) => {
+            const width = Math.round(Number(event.detail.value))
+            Design.setSize(width >= MIN_WIDTH ? { device: "fit", width } : FIT)
+          })}
+        />
+      </ui-popup>
+    </>
   )
 }
 
-/** The size picker's rows:  each device, its icon (Fomantic's) and its name's text key. */
+/** The size menu's rows:  each device, its icon (Fomantic's) and its name's text key. */
 const SIZE_ROWS = [
   { device: "fit", icon: "expand", text: "designSizeFit" },
   { device: "phone", icon: "mobile alternate", text: "designSizePhone" },
   { device: "tablet", icon: "tablet alternate", text: "designSizeTablet" },
   { device: "desktop", icon: "desktop", text: "designSizeDesktop" }
 ] as const
+
+/** The size menu's button's `id`, which its popup opens from. */
+const SIZE_BUTTON_ID = "DesignSizeButton"
+
+/** The size button's caret, after its words. */
+const CARET_ICON = "dropdown"
 
 /** The narrowest width typed that's taken, px:  less goes back to fitting the pane. */
 const MIN_WIDTH = 120
@@ -480,76 +669,6 @@ function thingFor(Class: ViewClass, side: string | undefined, settings?: Record<
 function settingsOf(thing: object): Record<string, unknown> {
   const keys = (thing as { keys?: () => string[] }).keys?.() ?? []
   return Object.fromEntries(keys.map((key) => [key, (thing as Record<string, unknown>)[key]]))
-}
-
-/****************
- * ### `<DesignPicker>`
- * Design's list of what can be designed, down the left of the app pane:  the bit showing is chosen.
- * - The open view's:  its drawings, then its property editor, when it has one (`hasEditor`).
- * - A site's pages;  the project's other views.
- * - In the editor's own column (`EDITOR_OWN`):  none of the Inspector's parts, so a click on a row picks it,
- *   inspecting or not.
- ****************/
-function DesignPicker(props: { picked: DesignBit | undefined; hasEditor: boolean }): JSX.Element {
-  const viewBits = createMemo((): DesignBit[] => {
-    const drawings = Design.drawings
-    if (!drawings.length || !props.hasEditor) return drawings
-    return [...drawings, { ...EDITOR_BIT, label: appTexts.text("designPropertyEditor") }]
-  })
-  const others = createMemo((): DesignBit[] =>
-    Design.otherViews.map((view) => ({
-      kind: "view",
-      key: `view:${view.classNames[0]}`,
-      label: view.name,
-      name: view.classNames[0]
-    }))
-  )
-  return (
-    <ui-menu
-      direction="vertical"
-      appearance="secondary pointing"
-      size="small"
-      class="DesignPicker"
-      data-tour="design picker"
-      aria-label={appTexts.text("designPickerLabel")}
-    >
-      <Show when={Design.view}>
-        {(view) => (
-          <>
-            <MenuHeader>{view().name}</MenuHeader>
-            <PickerRows bits={viewBits()} picked={props.picked} />
-          </>
-        )}
-      </Show>
-      <Show when={Design.pages.length}>
-        <MenuHeader>{appTexts.text("designPages")}</MenuHeader>
-        <PickerRows bits={Design.pages} picked={props.picked} />
-      </Show>
-      <Show when={others().length}>
-        <MenuHeader>{appTexts.text(Design.view ? "designOtherViews" : "designViews")}</MenuHeader>
-        <PickerRows bits={others()} picked={props.picked} />
-      </Show>
-    </ui-menu>
-  )
-}
-
-/** A group of the picker's rows:  a click shows its bit. */
-function PickerRows(props: { bits: readonly DesignBit[]; picked: DesignBit | undefined }): JSX.Element {
-  return (
-    <For each={props.bits} keyed={(bit) => bit.key}>
-      {(bit) => (
-        <ui-item
-          class="DesignBitRow"
-          data-bit={bit().key}
-          selected={props.picked?.key === bit().key}
-          title={bit().written}
-          onClick={() => Design.pick(bit())}
-        >
-          {bit().label}
-        </ui-item>
-      )}
-    </For>
-  )
 }
 
 /****************

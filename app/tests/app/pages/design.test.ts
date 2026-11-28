@@ -5,12 +5,15 @@ import { CodeEditor, EDITOR, SERVING, openAddPanel, ADD_PANEL } from "./runningE
 
 /**
  * Design mode (epic `editor` P37;  Q58, Q59, Q60, Q63):  Solitaire's `Card.spell` open in Design,
- * its picker listing the card's drawings and its property editor, the bit picked drawn large on its own.
+ * its toolbar across the top (P52):  the project's views as tabs, the card's drawings and its property editor as pills,
+ * the bit picked drawn large on its own under it.
  * - It opens on the drawing the code's cursor is in (Q63 B).
  * - Picking the property editor shows the form, the card small beside it, not the card alone (T116).
  * - A drop on what it draws writes into the right file:  the card's drawing, or its property editor.
- * - Its gallery (P38):  the card's samples side by side, made from its choices;  Save Sample writes one, Undo takes it
- *   back;  and the sizes:  a phone, rotated, a width typed.
+ * - Every view of a file is a tab of its own, the one picked remembered for the file (T132).
+ * - Its gallery (P38):  the card's samples side by side, made from its choices;  Add Sample, there alone, writes one,
+ *   Undo takes it back (T192);  and the sizes, in a menu:  a phone, rotated, a width typed.
+ * - A single card's rank takes a number, as it takes a word (I392).
  * - NOTHING reaches the disk:  every save is answered here, and what it sent is what the next load reads,
  *   so the example can't change.
  * - Needs this checkout's editor running:  `spell server start all`.  Skips itself when it isn't, as in CI.
@@ -20,7 +23,7 @@ import { CodeEditor, EDITOR, SERVING, openAddPanel, ADD_PANEL } from "./runningE
 /** Solitaire's files a test may write:  the card's, its property editor's and its samples'. */
 const WRITTEN = /\/Solitaire\/(Card\.spell|Card\.editor\.spell|Card\.samples\.spell)(\?.*)?$/
 
-/** The samples file Save Sample makes, by its path in the project. */
+/** The samples file Add Sample makes, by its path in the project. */
 const SAMPLES = "@spell/examples/Solitaire/Card.samples.spell"
 
 /** What a compile and redraw takes, at most. */
@@ -55,14 +58,15 @@ describe.skipIf(!SERVING)("Design mode", { timeout: 180_000 }, () => {
       .filter(Boolean)
   }
 
-  /** What Design shows:  its picker's rows (the chosen one starred), and what its canvas draws. */
+  /** What Design shows:  its toolbar's chosen tab, its pills (the chosen one starred), and what its canvas draws. */
   const shown = () =>
     page.evaluate(() => {
       const card = document.querySelector(".DesignView solitaire-card")
       const { Inspector } = window as unknown as { Inspector: { allSelected: { element?: Element }[] } }
       return {
         address: location.pathname,
-        rows: [...document.querySelectorAll(".DesignBitRow")].map(
+        tab: document.querySelector(".DesignTab[selected]")?.getAttribute("data-bit"),
+        rows: [...document.querySelectorAll(".DesignBit")].map(
           (row) => `${row.textContent}${row.hasAttribute("selected") ? "*" : ""}`
         ),
         direction: card?.getAttribute("direction"),
@@ -76,10 +80,14 @@ describe.skipIf(!SERVING)("Design mode", { timeout: 180_000 }, () => {
   async function undo(): Promise<void> {
     // off the code, which takes ⌘Z for its own typing:  a closed menu hands the focus back to it
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
-    // a menu left open keeps the keys:  a click on Design's own heading closes it, and leaves the mouse there,
-    // off the menus (never on the add bar down the left edge, whose groups open as the mouse rests:  T162)
-    const heading = page.locator(".DesignSizesHeading")
-    if (await heading.count()) await heading.click()
+    // a menu left open keeps the keys:  a click on Design's own toolbar, between its pills and its size, closes it,
+    // and leaves the mouse there, off the menus (never on the add bar, whose groups open as the mouse rests:  T162)
+    const gap = await page.evaluate(() => {
+      const size = document.querySelector(".DesignSizeButton")?.getBoundingClientRect()
+      const row = document.querySelector(".DesignBarRow")?.getBoundingClientRect()
+      return size && row && { x: size.left - 8, y: row.top + row.height / 2 }
+    })
+    if (gap) await page.mouse.click(gap.x, gap.y)
     await page.keyboard.press("ControlOrMeta+z")
     await page.waitForTimeout(SETTLE_MS)
   }
@@ -119,10 +127,34 @@ describe.skipIf(!SERVING)("Design mode", { timeout: 180_000 }, () => {
       return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
     }, selector)
 
-  /** Pick the picker's row for `bit`. */
+  /**
+   * Pick the toolbar's pill for `bit`.
+   * - Its own click, the person's whether it shows as a pill or in its set's dropdown:  beside the code and the
+   *   Inspector the app's pane is narrow, and the pills give way to a dropdown.
+   */
   async function pick(bit: string): Promise<void> {
-    await page.locator(`.DesignBitRow[data-bit="${bit}"]`).click()
+    await page.locator(`.DesignBit[data-bit="${bit}"]`).dispatchEvent("click")
     await page.waitForTimeout(SETTLE_MS)
+  }
+
+  /** Pick the toolbar's tab for `bit`, a view's (`view:CardImage`) or a page's. */
+  async function pickTab(bit: string): Promise<void> {
+    await page.locator(`.DesignTab[data-bit="${bit}"]`).dispatchEvent("click")
+    await page.waitForTimeout(SETTLE_MS)
+  }
+
+  /** Pick `device` from the toolbar's size menu, or type `width` at its foot. */
+  async function size(pick: { device: string } | { width: string }): Promise<void> {
+    await page.locator(".DesignSizeButton").click()
+    await page.waitForTimeout(500)
+    if ("device" in pick) await page.locator(`.DesignSizeMenu ui-item[data-size="${pick.device}"]`).click()
+    else {
+      const field = page.locator(".DesignWidthField input").first()
+      await field.fill(pick.width)
+      await field.press("Enter")
+      await page.keyboard.press("Escape")
+    }
+    await page.waitForTimeout(1000)
   }
 
   beforeAll(async () => {
@@ -154,6 +186,10 @@ describe.skipIf(!SERVING)("Design mode", { timeout: 180_000 }, () => {
       const kept = name && saved.get(name)
       return kept ? route.fulfill({ contentType: "text/plain", body: kept }) : route.continue()
     })
+    // Solitaire's code open, whose cursor Design follows:  a project opens without it (epic `editor` I387)
+    await context.addInitScript(() =>
+      localStorage.setItem("spellEditor:codeOpen", JSON.stringify(["@spell/examples/Solitaire"]))
+    )
     page = await context.newPage()
     await page.goto(`${EDITOR}edit/@spell/examples/Solitaire/Card.spell`, { timeout: 60_000 })
     await page.waitForSelector(".InspectAppButton", { state: "attached", timeout: 60_000 })
@@ -172,13 +208,19 @@ describe.skipIf(!SERVING)("Design mode", { timeout: 180_000 }, () => {
 
   test("Design opens on the drawing the code's cursor is in, face down for its back", async () => {
     const code = new CodeEditor(page)
+    await code.shown()
     await code.clickLine(await code.lineOf("to draw its back"))
     await page.waitForTimeout(500)
     await page.locator(".ModeTabs ui-item", { hasText: "Design" }).click()
     await page.waitForTimeout(SETTLE_MS)
+    // the property editor's pill once its file is read
+    await page.waitForFunction(() => document.querySelectorAll(".DesignBit").length === 3, undefined, {
+      timeout: 30_000
+    })
     const now = await shown()
     expect(now.address).toBe("/design/@spell/examples/Solitaire/Card.spell")
-    expect(now.rows.slice(0, 3)).toEqual(["Front", "Back*", "Property editor"])
+    expect(now.tab).toBe("view:Card")
+    expect(now.rows).toEqual(["Front", "Back*", "Property editor"])
     expect(now).toMatchObject({ direction: "down", fields: 0, selected: "solitaire-card", isAppHidden: true })
   })
 
@@ -214,6 +256,34 @@ describe.skipIf(!SERVING)("Design mode", { timeout: 180_000 }, () => {
     expect(await text("Card.editor.spell")).not.toContain(BUTTON)
   })
 
+  test("every view of a file is a tab of its own:  card image, then the card's Back again (T132)", async () => {
+    const tabs = await page.evaluate(() =>
+      [...document.querySelectorAll(".DesignTab")].map((tab) => tab.getAttribute("data-bit"))
+    )
+    expect(tabs.slice(0, 2)).toEqual(["view:Card", "view:CardImage"])
+    await pick("drawing:to draw its back")
+    await pickTab("view:CardImage")
+    expect(await shown()).toMatchObject({ tab: "view:CardImage", rows: ["Its drawing*"], isAppHidden: true })
+    expect(await page.locator(".DesignView solitaire-card-image").count()).toBe(1)
+    await pickTab("view:Card")
+    expect(await shown()).toMatchObject({ tab: "view:Card", rows: ["Front", "Back*", "Property editor"] })
+  })
+
+  test("a single card's rank takes a number, as it takes a word:  7, drawn as a 7 (I392)", async () => {
+    await pick("drawing:to draw its front")
+    await page.locator('ui-property[name="rank"] select').first().selectOption("7")
+    await page.waitForTimeout(SETTLE_MS)
+    const card = await page.evaluate(() => {
+      type Drawn = Element & { thing?: object; component?: { thing?: object } }
+      const element = document.querySelector(".DesignView solitaire-card") as Drawn | null
+      const thing = (element?.thing ?? element?.component?.thing) as { rank?: unknown; name?: string } | undefined
+      return { rank: thing?.rank, name: thing?.name }
+    })
+    expect(card).toEqual({ rank: 7, name: "7 of clubs" })
+    await page.locator('ui-property[name="rank"] select').first().selectOption("ace")
+    await page.waitForTimeout(SETTLE_MS)
+  })
+
   test("Edit shows the whole app again", async () => {
     await page.locator(".ModeTabs ui-item", { hasText: "Edit" }).first().click()
     await page.waitForTimeout(SETTLE_MS)
@@ -235,20 +305,22 @@ describe.skipIf(!SERVING)("Design mode", { timeout: 180_000 }, () => {
       )
     )
 
-  test("the gallery shows the card's samples, made from its choices, each drawn", async () => {
+  test("the gallery shows the card's samples, made from its choices, each drawn;  Add Sample there alone", async () => {
     await page.locator(".ModeTabs ui-item", { hasText: "Design" }).click()
     await page.waitForTimeout(SETTLE_MS)
     await pick("drawing:to draw its front")
+    expect(await page.locator(".DesignAddSample").count()).toBe(0)
     await page.locator(".DesignShowing ui-item", { hasText: "Gallery" }).dispatchEvent("click")
     await page.waitForTimeout(SETTLE_MS)
     expect(await samples()).toEqual(["A new card", "direction down", "suit diamonds", "suit hearts", "suit spades"])
     expect(await page.locator(".DesignSample solitaire-card").count()).toBe(5)
+    expect(await page.locator(".DesignAddSample").count()).toBe(1)
   })
 
-  test("Save Sample writes the chosen one into Card.samples.spell;  Undo takes it back", async () => {
+  test("Add Sample writes the chosen one into Card.samples.spell;  Undo takes it back", async () => {
     await page.locator('.DesignSample[data-sample="suit hearts"] figcaption').dispatchEvent("click")
     await page.waitForTimeout(500)
-    await page.locator(".DesignSaveSample").dispatchEvent("click")
+    await page.locator(".DesignAddSample").dispatchEvent("click")
     await page.waitForTimeout(800)
     const field = page.locator("ui-modal input").first()
     await field.fill("hearts up")
@@ -272,9 +344,8 @@ describe.skipIf(!SERVING)("Design mode", { timeout: 180_000 }, () => {
     expect(await text("Card.samples.spell")).not.toContain("hearts up")
   })
 
-  test("a phone, turned on its side, then a width typed, then Fit again", async () => {
-    await page.locator('.DesignSizeMenu ui-item[data-size="phone"]').dispatchEvent("click")
-    await page.waitForTimeout(1000)
+  test("the size menu:  a phone, turned on its side, then a width typed, then Fit again", async () => {
+    await size({ device: "phone" })
     const device = () =>
       page.evaluate(() => {
         const element = document.querySelector(".DesignDevice")
@@ -292,14 +363,11 @@ describe.skipIf(!SERVING)("Design mode", { timeout: 180_000 }, () => {
       })
     await page.waitForTimeout(1000)
     expect(await device()).toEqual({ device: "phone", orientation: "landscape" })
-    const width = page.locator(".DesignWidthField input").first()
-    await width.fill("500")
-    await width.press("Enter")
-    await page.waitForTimeout(1000)
+    await size({ width: "500" })
     expect(await device()).toBeNull()
     expect(await page.evaluate(() => document.querySelector(".DesignWidth")?.getBoundingClientRect().width)).toBe(500)
-    await page.locator('.DesignSizeMenu ui-item[data-size="fit"]').dispatchEvent("click")
-    await page.waitForTimeout(1000)
+    expect(await page.locator(".DesignSizeButton").textContent()).toContain("500 px")
+    await size({ device: "fit" })
     expect(await page.evaluate(() => !!document.querySelector(".DesignWidth, .DesignDevice"))).toBe(false)
     await page.locator(".DesignShowing ui-item", { hasText: "One" }).dispatchEvent("click")
   })

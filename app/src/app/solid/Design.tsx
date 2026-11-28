@@ -17,12 +17,14 @@ import { LazyPiece } from "./LazyPiece"
  * The editor's Design mode (epic `editor` P37;  Q58, Q59, Q60, Q63, Q64):  pick a bit of a view, or a site's page,
  * and see it large on its own, to drag parts into it.
  * - Its tab is in the top bar, Run | Edit | Design | Site;  its address `/design/<file>` (`editor.isDesigning`).
- * - The bits, down the left of the app pane (`<DesignStage>`):
- *   - each `to draw ...` of the open file's view:  `to draw its front`, `to draw its back`
- *   - the view's property editor, when it has one (`Card.editor.spell`)
- *   - a site's pages, and the project's other views, which open their own files here
- * - What it shows first (Q63):  the bit the code's cursor is in;  else the one last picked for the file;
+ * - What can be designed is in one toolbar across the top of the app pane (`<DesignStage>`;  epic `editor` P52):
+ *   - the project's views as tabs (`projectViews`), the open one chosen;  every view of a file its own tab,
+ *     `Card.spell`'s card and card image (T132);  then a site's pages, each opening its own file here
+ *   - the open view's bits as pills:  each `to draw ...` of it (`to draw its front`, `to draw its back`),
+ *     then its property editor, when it has one (`Card.editor.spell`)
+ * - What it shows first (Q63):  the bit the code's cursor is in;  else the one last picked for the view;
  *   else the view's first drawing.
+ * - The view and the bit picked are remembered for each file, so a file of two views opens on the one picked last.
  * - Plain state here;  `<DesignStage>` draws it in the app pane.
  *   - It's in `DesignView.tsx`, loaded the first time Design shows (`Design.views`, a `LazyPiece`):
  *     `Design.canShow`, which the top bar reads, stays here, in the editor's first load.
@@ -56,28 +58,64 @@ export class Design {
   static showPage(name: string): void {
     const file = SiteWrites.declaringFile(name)
     if (!file) return void SiteWrites.openPart(name).catch(editor.showError)
-    remember(file.path, `page:${name}`)
+    rememberTab(file.path, `${PAGE_PREFIX}${name}`)
     Design.show(file.path)
   }
 
   /**
-   * The view the open file writes (reactive):  the one named like the file (`Card.spell`'s card), else its first;
-   * `undefined` for a file that writes none, or off the editor page.
+   * The view of the open file Design shows (reactive):  the one picked for the file (T132);
+   * else the one named like the file (`Card.spell`'s card), else its first.
+   * - `undefined` for a file that writes none, or off the editor page.
    */
   static get view(): OwnView | undefined {
     const file = editor.file
     if (!file || editor.projectPage !== "editor") return undefined
-    const name = file.path.split("/").at(-1) ?? ""
-    const own = Palette.ownViews.filter((view) => view.file === name)
-    const named = name.split(".")[0]!.toLowerCase()
-    return own.find((view) => view.classNames[0]!.toLowerCase() === named) ?? own[0]
+    const own = Design.viewsIn(file.path)
+    const picked = tabs()[file.path]
+    const named = (file.path.split("/").at(-1) ?? "").split(".")[0]!.toLowerCase()
+    return (
+      own.find((view) => `${VIEW_PREFIX}${view.classNames[0]}` === picked) ??
+      own.find((view) => view.classNames[0]!.toLowerCase() === named) ??
+      own[0]
+    )
+  }
+
+  /** The views written in the file at `path`, in the order the project lists them (reactive). */
+  static viewsIn(path: string): OwnView[] {
+    const name = path.split("/").at(-1) ?? ""
+    return Palette.ownViews.filter((view) => view.file === name)
+  }
+
+  /**
+   * The project's views, each a tab of Design's toolbar (reactive):  every view of a file its own,
+   * `Card.spell`'s card and card image (T132).
+   */
+  static get projectViews(): DesignBit[] {
+    return Palette.ownViews.map((view) => ({
+      kind: "view",
+      key: `${VIEW_PREFIX}${view.classNames[0]}`,
+      label: view.name,
+      name: view.classNames[0]
+    }))
+  }
+
+  /** The tab chosen in Design's toolbar (reactive):  the page picked, else the open view's;  none for neither. */
+  static get chosenTab(): string | undefined {
+    const picked = Design.picked
+    if (picked?.kind === "page") return picked.key
+    const view = Design.view
+    return view && `${VIEW_PREFIX}${view.classNames[0]}`
   }
 
   /** The open view's drawings, each `to draw ...` of its type in its file, in order (reactive). */
   static get drawings(): DesignBit[] {
     const view = Design.view
     const file = editor.file
-    if (!view || !file) return []
+    return view && file ? Design.drawingsOf(file, view) : []
+  }
+
+  /** `view`'s drawings in `file`, each `to draw ...` of its type, in order (reactive). */
+  static drawingsOf(file: SP.AnySpellFile, view: OwnView): DesignBit[] {
     const language = file instanceof SP.SpellFile ? file.language : SP.Language.default
     return DesignDrawings.in(file.contents ?? "", view, language, appTexts.text("designDrawing"))
   }
@@ -89,56 +127,76 @@ export class Design {
       .filter((part) => part.kind === "page")
       .map((part) => ({
         kind: "page",
-        key: `page:${part.name}`,
+        key: `${PAGE_PREFIX}${part.name}`,
         label: pageTitleOf(part),
         name: part.name,
         address: part.address
       }))
   }
 
-  /** The project's views but the open file's, each opening its own file here (reactive). */
-  static get otherViews(): OwnView[] {
-    const view = Design.view
-    return Palette.ownViews.filter((each) => each.file !== view?.file)
-  }
-
   /**
-   * The bit showing (reactive), as Q63 says:  the one picked for the open file, which the code's cursor picks as it
+   * The bit showing (reactive), as Q63 says:  the one picked for the open view, which the code's cursor picks as it
    * moves into a drawing;  else the view's first drawing.
    * - A page picked for the file (`showPage()`);  a site's page file:  its page.
    * - `editor` (its property editor) is picked only while the view has one (`<DesignStage>` knows).
    */
   static get picked(): DesignBit | undefined {
     const path = editor.file?.path
-    const drawings = Design.drawings
-    const key = path ? pickedKeys()[path] : undefined
-    if (key === EDITOR_KEY && drawings.length) return EDITOR_BIT
+    if (!path) return undefined
     // a page picked, in a file that writes a view too:  the site's file, say
-    const page = key?.startsWith("page:") ? Design.pages.find((each) => each.key === key) : undefined
+    const tab = tabs()[path]
+    const page = tab?.startsWith(PAGE_PREFIX) ? Design.pages.find((each) => each.key === tab) : undefined
     if (page) return page
-    const found = drawings.find((bit) => bit.key === key)
-    if (found ?? drawings[0]) return found ?? drawings[0]
-    return Design.pages.find((page) => path && SiteWrites.declaringFile(page.name!)?.path === path)
+    const drawings = Design.drawings
+    const view = Design.view
+    const key = view && drawingKeys()[drawingPlace(path, view.classNames[0]!)]
+    if (key === EDITOR_KEY && drawings.length) return EDITOR_BIT
+    const found = drawings.find((bit) => bit.key === key) ?? drawings[0]
+    if (found) return found
+    return Design.pages.find((each) => SiteWrites.declaringFile(each.name!)?.path === path)
   }
 
   /**
-   * The drawing the code's cursor is in, in the open file (reactive):  `undefined` while it's in none.
+   * The drawing the code's cursor is in, in the open file, and its view (reactive):  `undefined` while it's in none.
+   * - Any view of the file's:  the cursor in card image's `to draw it` picks card image (T132).
    * - Lines from 0, as `editor.followed` has them.
    */
-  static get atCursor(): DesignBit | undefined {
+  static get atCursor(): { view: OwnView; bit: DesignBit } | undefined {
     const followed = editor.followed
     const file = editor.file
     if (!followed || !(file instanceof SP.SpellFile)) return undefined
     if (followed.path !== SP.SpellProject.sourceNameOf(file.path)) return undefined
-    return Design.drawings.find(({ lines }) => lines && followed.line >= lines.start && followed.line <= lines.end)
+    for (const view of Design.viewsIn(file.path)) {
+      const bit = Design.drawingsOf(file, view).find(
+        ({ lines }) => lines && followed.line >= lines.start && followed.line <= lines.end
+      )
+      if (bit) return { view, bit }
+    }
+    return undefined
   }
 
-  /** Show `bit`:  one of the open view's, remembered for its file;  a page or another view opens its file. */
+  /**
+   * Show `bit`:
+   * - a drawing of a view of the open file, or its property editor:  remembered for that view, which shows
+   *   (the view by the bit's `name`, else the open one)
+   * - a view:  `pickView()`;  a page:  `showPage()`
+   */
   static pick(bit: DesignBit): void {
     if (bit.kind === "page") return Design.showPage(bit.name!)
-    if (bit.kind === "view") return Design.show(fileOfView(bit.name!))
+    if (bit.kind === "view") return Design.pickView(bit.name!)
     const path = editor.file?.path
-    if (path) remember(path, bit.key)
+    const typeName = bit.name ?? Design.view?.classNames[0]
+    if (!path || !typeName) return
+    rememberTab(path, `${VIEW_PREFIX}${typeName}`)
+    rememberDrawing(drawingPlace(path, typeName), bit.key)
+  }
+
+  /** Show view `typeName` (`CardImage`), remembered for its file:  its file opens here when it isn't the open one. */
+  static pickView(typeName: string): void {
+    const path = fileOfView(typeName)
+    if (!path) return
+    rememberTab(path, `${VIEW_PREFIX}${typeName}`)
+    if (path !== editor.file?.path || !Design.isShowing) Design.show(path)
   }
 
   /** How the open file's view shows (reactive):  one drawing, or its gallery of samples (P38);  remembered for the file. */
@@ -181,27 +239,27 @@ export class Design {
 
 setDebugGlobal({ Design })
 
-/** One bit Design can show, a row of its picker. */
+/** One bit Design can show:  a tab or a pill of its toolbar. */
 export type DesignBit = {
   /**
    * What it is:
    * - `drawing`:  one `to draw ...` of the open view
    * - `editor`:  the view's property editor
    * - `page`:  a site's page, drawn by the app
-   * - `view`:  another of the project's views:  picking it opens its file
+   * - `view`:  one of the project's views, a tab:  picking it shows it, opening its file
    */
   kind: "drawing" | "editor" | "page" | "view"
   /** Who it is, the same each time, remembered for its file:  `drawing:to draw its front`, `editor`, `page:films page`. */
   key: string
-  /** What its row says:  `Front`, `Property editor`, `Films`. */
+  /** What its tab or pill says:  `Front`, `Property editor`, `Films`. */
   label: string
-  /** A drawing:  its line as written, `to draw its front`, its row's tooltip. */
+  /** A drawing:  its line as written, `to draw its front`, its pill's tooltip. */
   written?: string
   /** A drawing:  its lines in its file, from 0, its first line and its last. */
   lines?: { start: number; end: number }
   /** A drawing of a two sided view's side:  `front` turns it face up, `back` face down. */
   side?: string
-  /** A page's name (`films page`);  a view's type (`Card`). */
+  /** A page's name (`films page`);  a view's type (`Card`), and a drawing's or a property editor's, its view's. */
   name?: string
   /** A page's address in its site:  `/films/:film`. */
   address?: string
@@ -251,22 +309,51 @@ export const [chosenSample, setChosenSample] = createSignal<{ path: string; name
 const EDITOR_KEY = "editor"
 export const EDITOR_BIT: DesignBit = { kind: "editor", key: EDITOR_KEY, label: "" }
 
-/** The pref remembering the bit picked for each file, by its path:  `{ "@spell/.../Card.spell": "editor" }`. */
-const PICKED_PREF = "designPicked"
-editorPrefs.declare(PICKED_PREF, { type: "object", default: {} })
-// Card alone's, from epic `editor` P35:  gone with it
+/** What a view's tab key starts with, before its type's name:  `view:CardImage`. */
+const VIEW_PREFIX = "view:"
+
+/** What a page's tab key starts with, before its name:  `page:films page`. */
+const PAGE_PREFIX = "page:"
+
+/**
+ * The prefs remembering what's picked:
+ * - `designTab`:  each file's tab, by its path, a view's or a page's key:  `{ ".../Card.spell": "view:CardImage" }`
+ * - `designDrawing`:  each view's bit, by its file's path and its type:  `{ ".../Card.spell#Card": "editor" }`
+ */
+const TAB_PREF = "designTab"
+const DRAWING_PREF = "designDrawing"
+editorPrefs.declare(TAB_PREF, { type: "object", default: {} })
+editorPrefs.declare(DRAWING_PREF, { type: "object", default: {} })
+// the bit picked for each file, before a file's views were each their own (epic `editor` P52, T132);
+// Card alone's, from epic `editor` P35:  both gone
+editorPrefs.forget("designPicked")
 editorPrefs.forget("viewAlone")
 
-/** The bit picked for each file, by its path (`PICKED_PREF`). */
-const [pickedKeys, setPickedKeys] = createSignal<Readonly<Record<string, string>>>(
-  (editorPrefs.get(PICKED_PREF) as Record<string, string> | undefined) ?? {}
+/** Each file's tab (`TAB_PREF`), and each view's bit (`DRAWING_PREF`). */
+const [tabs, setTabs] = createSignal<Readonly<Record<string, string>>>(
+  (editorPrefs.get(TAB_PREF) as Record<string, string> | undefined) ?? {}
+)
+const [drawingKeys, setDrawingKeys] = createSignal<Readonly<Record<string, string>>>(
+  (editorPrefs.get(DRAWING_PREF) as Record<string, string> | undefined) ?? {}
 )
 
-/** Remember `key` as the bit picked for the file at `path`. */
-function remember(path: string, key: string): void {
-  const keys = { ...pickedKeys(), [path]: key }
-  setPickedKeys(keys)
-  editorPrefs.set(PICKED_PREF, keys)
+/** Remember `key`, a view's or a page's, as the tab of the file at `path`. */
+function rememberTab(path: string, key: string): void {
+  const next = { ...tabs(), [path]: key }
+  setTabs(next)
+  editorPrefs.set(TAB_PREF, next)
+}
+
+/** Remember `key` as the bit picked at `place` (`drawingPlace()`). */
+function rememberDrawing(place: string, key: string): void {
+  const next = { ...drawingKeys(), [place]: key }
+  setDrawingKeys(next)
+  editorPrefs.set(DRAWING_PREF, next)
+}
+
+/** Where a view's bit is remembered:  its file's path and its type's name, `.../Card.spell#Card`. */
+function drawingPlace(path: string, typeName: string): string {
+  return `${path}#${typeName}`
 }
 
 /** The file `view` (a type's name) is written in, by its path in the project. */

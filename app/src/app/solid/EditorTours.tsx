@@ -17,7 +17,7 @@ import { LazyPiece } from "./LazyPiece"
  * - Listed in the Help menu, each a row that starts it, then Tours…, a popup of a card each, a tick on those taken
  *   (`openTours()`).
  * - Their steps point at the editor's parts by their `data-tour` names (`<ui-tour-step target="design">`):
- *   the Design tab, Design's picker, Anatomy's and Inspect app's switches, the app, the Inspector, the code.
+ *   the Design tab, Design's toolbar, Anatomy's and Inspect app's switches, the app, the Inspector, the code.
  * - Each tour remembers it was taken with the person's account (`remember="on server"`), so a tour offered by itself
  *   (Design's, the first time the Gallery opens:  `<DesignStage>`) isn't offered again on another machine;
  *   the static build, which has no server, keeps it in the browser.
@@ -206,16 +206,20 @@ export const EDITOR_TOURS: readonly EditorTour[] = [
     name: "tourDesign",
     menu: "tourDesignMenu",
     summary: "tourDesignSummary",
+    // into Design, its gallery showing:  Add Sample, which a step points at, shows only there (epic `editor` T192)
     prepare: () => {
       if (!Design.isShowing && Design.canShow) Design.show()
+      Design.setShowing("gallery")
     },
+    // its toolbar's pieces, left to right (epic `editor` P52)
     steps: [
       { target: "design", text: "tourDesign1" },
-      { target: "design picker", text: "tourDesign2", placement: "right" },
-      { target: "one or gallery", text: "tourDesign3" },
-      { target: "save sample", text: "tourDesign4" },
-      { target: "design sizes", text: "tourDesign5", placement: "right" },
-      { text: "tourDesign6" }
+      { target: "design views", text: "tourDesign2" },
+      { target: "design drawings", text: "tourDesign3" },
+      { target: "one or gallery", text: "tourDesign4" },
+      { target: "add sample", text: "tourDesign5" },
+      { target: "design size", text: "tourDesign6" },
+      { text: "tourDesign7" }
     ]
   },
   {
