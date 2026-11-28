@@ -61,6 +61,8 @@ film page is a page
 	</stories>
 	its "film" is a film
 		// The film the address names:  /films/:film
+	its page title is its film's title
+	its page summary is its film's opening crawl
 	its "reviews" is
 		// What's been said of it, on this device
 		set title to its film's title
@@ -385,6 +387,9 @@ a "review dialog" is a view
 
 galaxy guide is a site with theme "mockup"
 	// The Star Wars guide:  its pages, dialogs and sidebars, hand-drawn in the Mockup theme while it's a mockup
+	its page title is "Galaxy Guide"
+	its page summary is "Every Star Wars film, person, planet and ship, a page each"
+	its page picture is "__thumbnail.png"
 	it has a films page at "/films", named "Films", icon "film"
 		it has a film page at "/films/:film", named "Film"
 	it has a people page at "/people", named "People", icon "users"

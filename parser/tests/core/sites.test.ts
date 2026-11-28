@@ -547,6 +547,45 @@ describe("a running site", () => {
     }
   })
 
+  test("its head in Spell's words (Q37):  `its page title is ...`, the page's over the site's, followed as they change", async () => {
+    const heads: SiteHead[] = []
+    core.siteHost = { address: () => "/films", go: () => {}, listen: () => {}, showHead: (head) => heads.push(head) }
+    const said = (Type: object, words: Record<string, (this: FilmPage) => unknown>) => {
+      for (const [name, get] of Object.entries(words))
+        Object.defineProperty((Type as { prototype: object }).prototype, name, { configurable: true, get })
+    }
+    // what `its page title is "Galaxy Guide"`, `its page summary is ...` and `its page picture is ...` compile to
+    said(GalaxyGuide, {
+      pageTitle: () => "Galaxy Guide",
+      pageSummary: () => "Every film",
+      pagePicture: () => "galaxy.png"
+    })
+    // `its page title is its film's title`, on the film page
+    said(FilmPage, {
+      pageTitle(this: FilmPage) {
+        return this.film?.title
+      }
+    })
+    try {
+      drawSite()
+      await site.showAddress("/films")
+      expect(heads.at(-1)).toMatchObject({ title: "Films · Galaxy Guide", description: "Every film" })
+      await site.showAddress("/films/a-new-hope")
+      expect(heads.at(-1)).toMatchObject({ title: "A New Hope", description: "Every film" })
+      // its film's title changes:  so does its head
+      hope.title = "Star Wars"
+      core.flush()
+      await Promise.resolve()
+      expect(heads.at(-1)?.title).toBe("Star Wars")
+    } finally {
+      hope.title = "A New Hope"
+      for (const name of ["pageTitle", "pageSummary", "pagePicture"]) {
+        delete (GalaxyGuide.prototype as unknown as Record<string, unknown>)[name]
+        delete (FilmPage.prototype as unknown as Record<string, unknown>)[name]
+      }
+    }
+  })
+
   test("starts at its host's address, and follows it back and forward", async () => {
     let follow: ((address: string) => void) | undefined
     core.siteHost = { address: () => "/films", go: () => {}, listen: (showAddress) => (follow = showAddress) }

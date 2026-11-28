@@ -1261,7 +1261,9 @@ spell site write @spell/examples/StarWarsSite --out dist-sites/galaxy --origin h
 - An address it didn't write (`/films/99`) gets the site's `404.html`, its not found page, whose viewer then shows
   the page the address names.
 - Each page's head says its title and, for a shared link, its words and a picture of the page (`--no-pictures`
-  leaves them out);  `sitemap.xml` lists every page, whole when `--origin` says where the site will be.
+  leaves the picture out);  `sitemap.xml` lists every page, whole when `--origin` says where the site will be.
+  - The site or the page says them in Spell:  `its page title is "Galaxy Guide"`, `its page summary is ...`,
+    `its page picture is ...`;  with no picture of its own, the page's is taken.
 - `--serve` shows it after, as a host would.  Putting it on a host is up to you.
 - `--no-build` takes `<spell-viewer>`'s last build as it is, rather than building it first.
 

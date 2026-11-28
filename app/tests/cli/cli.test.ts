@@ -1099,6 +1099,7 @@ describe("spell projects", () => {
       { name: "list-bench", id: "@spell/test/list-bench" },
       { name: "lists-from-zero", id: "@spell/test/lists-from-zero" },
       { name: "live-room", id: "@spell/test/live-room" },
+      { name: "page-heads", id: "@spell/test/page-heads" },
       { name: "people", id: "@spell/test/people" },
       { name: "recetario", id: "@spell/test/recetario" },
       { name: "recipe-box", id: "@spell/test/recipe-box" },

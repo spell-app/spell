@@ -220,6 +220,14 @@ export class FilmPage extends Page {
   get film() { return core.linked(this, "film", Film) }
   set film(value) { this.setProp("film", value) }
 
+  get pageTitle() {
+    return this.film?.title
+  }
+
+  get pageSummary() {
+    return this.film?.openingCrawl
+  }
+
   static { this.declareProp("reviews", { readsFrom: ["@spell/examples/StarWarsSite#galaxy_reviews"] }) }
   get reviews() { return core.waitedValue(this, "reviews", async () => {
     const title = (await core.answerOf(this, "film"))?.title
@@ -656,6 +664,18 @@ export class GalaxyGuide extends Site {
   static notFoundPage = { name: "not found page" }
   static errorPage = { name: "error page" }
   static mainLayout = "MainLayout"
+
+  get pageTitle() {
+    return "Galaxy Guide"
+  }
+
+  get pageSummary() {
+    return "Every Star Wars film, person, planet and ship, a page each"
+  }
+
+  get pagePicture() {
+    return "__thumbnail.png"
+  }
 }
 export const galaxyGuide = new GalaxyGuide()
 // -----------

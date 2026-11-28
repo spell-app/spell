@@ -123,8 +123,14 @@ describe("built-in type table", () => {
       "list's name",
       "app's icon",
       "app's icon color",
+      "app's page title",
+      "app's page summary",
+      "app's page picture",
       "view's thumbnail",
-      "page's lock"
+      "page's lock",
+      "page's page title",
+      "page's page summary",
+      "page's page picture"
     ])
     const runtime: Record<string, () => Record<string, unknown>> = {
       thing: () => new Thing() as unknown as Record<string, unknown>,

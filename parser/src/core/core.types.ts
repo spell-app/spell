@@ -518,9 +518,10 @@ export type SitePageEntry = {
 /**
  * What a site's page tells the world in its head (epic `solid-2-final` P36):  its tab's title, the words a search or
  * a shared link shows, the picture a shared link shows.
- * - The CODE-LEVEL half:  no Spell says it yet.  The phrases that will (`its title is ...`, `its picture is ...`) wait
- *   on Owen's OK (epic `solid-2-final` Q37);  until then a site's class sets `static head`, a
- *   page's entry its `head`, a page its `head` getter.
+ * - Spell says it on a site or a page (epic `solid-2-final` Q37):  `its page title is "Galaxy Guide"`,
+ *   `its page summary is ...`, `its page picture is ...`, compiled to its `pageTitle`, `pageSummary` and
+ *   `pagePicture`.
+ * - In code too:  a site's class sets `static head`, a page's entry its `head`, a page its `head` getter.
  * - Each part optional:  a page's own wins over its line's, its line's over the site's (`SiteBase.headOf()`).
  */
 export type SiteHead = {

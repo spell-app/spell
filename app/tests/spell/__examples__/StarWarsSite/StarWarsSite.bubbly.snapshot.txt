@@ -88,6 +88,10 @@
 |   | its «"film"» is a **film**
 |   |   ⟦// The film the address names:  /films/:film⟧
 |   [property property_value_getter L1]
+|   | its **page title** is its **film's title**
+|   [property property_value_getter L1]
+|   | its **page summary** is its **film's opening crawl**
+|   [property property_value_getter L1]
 |   | its «"reviews"» is
 |   |   ⟦// What's been said of it, on this device⟧
 |   |   set **title** to its **film's title**    ‾value(title) ‾value(its film's title)
@@ -473,6 +477,12 @@
 [thing create_site L0]
 | «galaxy guide» is a **site** with **theme** «"mockup"»
 |   ⟦// The Star Wars guide:  its pages, dialogs and sidebars, hand-drawn in the Mockup theme while it's a mockup⟧
+|   [property property_value_getter L1]
+|   | its **page title** is «"Galaxy Guide"»
+|   [property property_value_getter L1]
+|   | its **page summary** is «"Every Star Wars film, person, planet and ship, a page each"»
+|   [property property_value_getter L1]
+|   | its **page picture** is «"__thumbnail.png"»
 |   [property site_page L1]
 |   | it has a **films page** at «"/films"», named «"Films"», icon «"film"»
 |   |   [property site_page L2]
