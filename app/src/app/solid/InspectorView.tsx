@@ -11,6 +11,7 @@ import type { PropertyOrigin } from "spell/ui/components/ui-property-editor/UIPr
 import { appTexts, type AppTextKey } from "spell/app/app/ui/AppTexts"
 import { ClassSchemas } from "spell/app/app/ui/ClassSchemas"
 import { isEditable } from "spell/app/app/pages/editorHotkeys"
+import { Design } from "./Design"
 import { CodeCard, InspectorCard, WrittenCode, InspectorViews, NoCodeCard, appParts } from "./InspectorParts"
 import { InspectorData } from "./InspectorData"
 import { InspectorWrites, type NotWritten } from "./InspectorWrites"
@@ -655,6 +656,7 @@ import.meta.hot?.accept(() => location.reload())
  * - Never for a one of a kind, the app among them (`InspectorWrites.isOneOfAKind()`):  its changes go to its type.
  * - Several things:  one switch for them all, the choice remembered for their type;  of several types, none.
  * - A plain pair of the row's own items, so it collapses with the row when the card is narrow.
+ * - All Cards on a view, in Edit, opens Design on that view (`designAll()`, epic `editor` T193).
  ****************/
 function ScopeSwitch(props: { part: Inspected }): JSX.Element {
   const typeWords = () => wordsOfType(props.part.value)
@@ -679,12 +681,28 @@ function ScopeSwitch(props: { part: Inspected }): JSX.Element {
       <ui-item
         selected={scope() === "all"}
         class="InspectorScope"
-        onClick={() => Inspector.setScope(props.part, "all")}
+        onClick={() => {
+          Inspector.setScope(props.part, "all")
+          designAll(props.part)
+        }}
       >
         {appTexts.text("inspectorScopeAll", { Types: titleCase(P.pluralize(typeWords())) })}
       </ui-item>
     </Show>
   )
+}
+
+/**
+ * All Cards picked for `part`, a thing of one of the app's views, in Edit:  Design opens on that view (epic `editor`
+ * T193, Owen:  "the 'All Cards' button should take you into design mode for the card").
+ * - The card you'd selected is the one drawn large:  Design draws a new one with its settings (`<DesignStage>`).
+ * - All Cards is remembered for its type, so the Inspector changes every card there too.
+ * - Already in Design, or a thing with no drawing of its own (not one of the app's views):  nothing more.
+ */
+function designAll(part: Inspected): void {
+  const typeName = part.value.constructor.name
+  if (Design.isShowing || !Design.projectViews.some((view) => view.name === typeName)) return
+  Design.pickView(typeName)
 }
 
 /**

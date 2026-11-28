@@ -734,6 +734,8 @@ export class Inspector {
    * - Not inspecting, a click anywhere in the app lets go of what's selected
    *   (Owen, 2026-11-07:  "clicking on the blue in the pokemon page" should deselect everything).
    *   - A click inspecting takes is never the app's, so what's selected stays.
+   *   - Nor is a click on the editor's own round it (`EDITOR_OWN`), so what's selected stays:
+   *     opening Design's size menu keeps Design's card in the Inspector (epic `editor` P52).
    *   - On a page that draws its body, a notebook among them, a click picks the cell it's on instead (`pagePartAt`):
    *     its controls still work as ever, as the click goes on to them (epic `notebook` P5).
    * - Returns the cleanup:  forget it, if it's still the one watched.
@@ -756,7 +758,7 @@ export class Inspector {
       if (cell) {
         if (!Inspector.isSelected(cell) || event.shiftKey || event.metaKey || event.ctrlKey)
           Inspector.clicked(cell, undefined, event)
-      } else if (Inspector.allSelected.length) Inspector.letGo()
+      } else if (Inspector.allSelected.length && !isEditorOwn(event)) Inspector.letGo()
     }
     area.addEventListener("click", clicked)
     return () => {
@@ -2002,6 +2004,11 @@ function trailTo(from: object, to: object): string[] | undefined {
 /** The most steps `trailTo()` looks along. */
 const TRAIL_DEPTH = 3
 
+/** Did `event` happen on the editor's own, round the program (`EDITOR_OWN`):  Design's toolbar, a notebook's frame? */
+function isEditorOwn(event: Event): boolean {
+  return event.composedPath().some((target) => target instanceof Element && target.hasAttribute(EDITOR_OWN))
+}
+
 /**
  * Is `value` one of the program's things:  an instance of a spell class (lists too)?
  * - By what its class carries, its `schema` symbol:  the runtime has its own copy of `spell/util`, so no symbol
@@ -2722,15 +2729,15 @@ class PartSelector {
    * - with Alt held, any Spell UI element:  the text or label inside a card too
    * - Not a drawn thing that is part of the one it's drawn in (`isPartOfItsThing()`):  a card's image is the card's, but with Alt
    * - Not one inside a Spell UI element's own shadow root:  a button's icon is the button's.
-   * - Nothing inside the editor's own (`EDITOR_OWN`):  Design's picker, a notebook's frame.
+   * - Nothing inside the editor's own (`EDITOR_OWN`):  Design's toolbar, a notebook's frame.
    * - A box-less tag the drawing writes, in the room it takes:  a toolbar's `<spacer />`, 0px wide,
    *   in the gap between the buttons on each side of it (`spacerAt()`;  epic `editor` I169).
    */
   static partAt(event: Event, area: HTMLElement): Element | undefined {
     const anyElement = (event as MouseEvent).altKey
     const path = event.composedPath()
-    // inside the editor's own, anywhere on the way up:  a row of Design's picker is no part, though it's a menu item
-    if (path.some((target) => target instanceof Element && target.hasAttribute(EDITOR_OWN))) return undefined
+    // inside the editor's own, anywhere on the way up:  a pill of Design's toolbar is no part, though it's a menu item
+    if (isEditorOwn(event)) return undefined
     for (const target of path) {
       if (target === area) return undefined
       if (!(target instanceof Element)) continue

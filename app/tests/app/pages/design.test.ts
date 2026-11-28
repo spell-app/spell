@@ -14,6 +14,7 @@ import { CodeEditor, EDITOR, SERVING, openAddPanel, ADD_PANEL } from "./runningE
  * - Its gallery (P38):  the card's samples side by side, made from its choices;  Add Sample, there alone, writes one,
  *   Undo takes it back (T192);  and the sizes, in a menu:  a phone, rotated, a width typed.
  * - A single card's rank takes a number, as it takes a word (I392).
+ * - All Cards on a card in Edit opens Design on it (T193).
  * - NOTHING reaches the disk:  every save is answered here, and what it sent is what the next load reads,
  *   so the example can't change.
  * - Needs this checkout's editor running:  `spell server start all`.  Skips itself when it isn't, as in CI.
@@ -175,6 +176,10 @@ describe.skipIf(!SERVING)("Design mode", { timeout: 180_000 }, () => {
       }, SAMPLES)
       return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(index) })
     })
+    // the Inspector's All Cards, remembered:  answered here, so the person's own choice stays as it was
+    await context.route(/\/api\/prefs\/save/, (route) =>
+      route.fulfill({ status: 200, contentType: "application/json", body: "{}" })
+    )
     await context.route(/\/api\/projects\/file\/|\.(spell)(\?.*)?$/, (route) => {
       const request = route.request()
       if (request.isNavigationRequest()) return route.continue()
@@ -293,6 +298,34 @@ describe.skipIf(!SERVING)("Design mode", { timeout: 180_000 }, () => {
     expect(now.isAppHidden).toBe(false)
   })
 
+  test("All Cards on a card in Edit opens Design on it, the Inspector changing every card there (T193)", async () => {
+    const selected = await page.evaluate(() => {
+      const cards = [...document.querySelectorAll(".AppPaneProgram solitaire-card")]
+      const card = cards.filter((each) => each.getAttribute("direction") === "up").at(-1)!
+      ;(window as unknown as { Inspector: { select(element: Element): void } }).Inspector.select(card)
+      return { rank: card.getAttribute("rank"), suit: card.getAttribute("suit") }
+    })
+    await page.waitForTimeout(1000)
+    await page.locator(".InspectorScope").nth(1).click()
+    await page.waitForTimeout(SETTLE_MS)
+    const now = await page.evaluate(() => {
+      const card = document.querySelector(".DesignView solitaire-card")
+      return {
+        address: location.pathname,
+        drawn: { rank: card?.getAttribute("rank"), suit: card?.getAttribute("suit") },
+        scope: document.querySelector(".InspectorScope[selected]")?.textContent?.trim()
+      }
+    })
+    expect(now).toEqual({
+      address: "/design/@spell/examples/Solitaire/Card.spell",
+      drawn: selected,
+      scope: "All Cards"
+    })
+    // This card again, as it was
+    await page.locator(".InspectorScope").first().click()
+    await page.waitForTimeout(500)
+  })
+
   ////////////////
   // ## P38:  the gallery, and sizes
   ////////////////
@@ -306,8 +339,6 @@ describe.skipIf(!SERVING)("Design mode", { timeout: 180_000 }, () => {
     )
 
   test("the gallery shows the card's samples, made from its choices, each drawn;  Add Sample there alone", async () => {
-    await page.locator(".ModeTabs ui-item", { hasText: "Design" }).click()
-    await page.waitForTimeout(SETTLE_MS)
     await pick("drawing:to draw its front")
     expect(await page.locator(".DesignAddSample").count()).toBe(0)
     await page.locator(".DesignShowing ui-item", { hasText: "Gallery" }).dispatchEvent("click")
