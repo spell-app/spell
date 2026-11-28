@@ -1246,6 +1246,25 @@ spell site screenshots owen@spell/my-site --size 1440x900 --signed-in work
   and records the address it was taken at as its `live` link, what its card's new-tab icon opens.
 - A new page is added at the address the browser is on.
 
+`spell site write <site>` writes a site out as plain files any web host serves, each page drawn already:
+
+```sh
+spell site write @spell/examples/StarWarsSite --out dist-sites/galaxy --origin https://galaxy.example.com --serve
+```
+
+- Each page paints before any script:  the site is run in a headless page, address by address, and each page written
+  down as it showed, its shadow roots and all.  Then `<spell-viewer>` starts over it, and the site runs as usual.
+- Which pages:  each one with no address part it can't do without (`/settings` for `/settings/:tab?`),
+  and every address those pages link to (`/films/1`, linked from `/films`);  up to `--limit`, 500 by default.
+- An address it didn't write (`/films/99`) gets the site's `404.html`, its not found page, whose viewer then shows
+  the page the address names.
+- Each page's head says its title and, for a shared link, its words and a picture of the page (`--no-pictures`
+  leaves them out);  `sitemap.xml` lists every page, whole when `--origin` says where the site will be.
+- `--serve` shows it after, as a host would.  Putting it on a host is up to you.
+
+The page server streams a site too:  `/sites/<project>/<address>` (`/sites/@spell/examples/StarWarsSite/films`)
+sends the page as soon as its program has drawn, then what its places answered, then the script that runs it.
+
 ## spell-ui
 
 Spell UI's four:  find an icon, render pages as plain HTML, build component packs and the design system.

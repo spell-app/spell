@@ -1,7 +1,8 @@
-import type { SiteHost, SiteParts, TabIcon } from "spell/parser/core/core.types"
+import type { SiteHead, SiteHost, SiteParts, TabIcon } from "spell/parser/core/core.types"
 import { requiredParamsOf, filledPattern } from "spell/util/addressPattern"
 import { SiteThemes } from "spell/app/app/runner/SiteThemes"
 import { fetchJSON } from "spell/app/app/runner/fetchFresh"
+import { SiteHeadTags } from "./SiteHeadTags"
 import type { TabIcons } from "./TabIcons"
 
 /****************
@@ -45,11 +46,41 @@ export class RunSiteHost implements SiteHost {
   /** What shows the app's icon on the browser tab:  the run page's;  none, the tab is left alone. */
   private readonly tabIcons?: TabIcons
 
-  constructor(base: string, root: ParentNode = document, opened?: OpenedFile, { tabIcons }: RunSiteHostOptions = {}) {
+  /** Does the site's page own the page's head (`showHead()`)?  A `<spell-viewer>` given a `base`. */
+  private readonly ownsHead: boolean
+
+  constructor(
+    base: string,
+    root: ParentNode = document,
+    opened?: OpenedFile,
+    { tabIcons, ownsHead = false }: RunSiteHostOptions = {}
+  ) {
     this.base = base.replace(/\/+$/, "")
     this.root = root
     this.opened = opened
     this.tabIcons = tabIcons
+    this.ownsHead = ownsHead
+  }
+
+  /**
+   * Every page of the running site, nested ones too, once it's asked for its address (`SiteParts.allPages()`):
+   * what a site written out page by page (`SiteWriter`) reads to know its addresses.  `[]` before it starts.
+   */
+  get pages(): ReturnType<SiteParts["allPages"]> {
+    return this.site?.allPages() ?? []
+  }
+
+  /** What the page shown says of itself last (`showHead()`):  `undefined` before a page showed. */
+  head?: SiteHead
+
+  /**
+   * Show what the page now shown says of itself in the page's head (`SiteHeadTags.showIn()`):
+   * only when the site owns the page (`ownsHead`);  the run page keeps its own tab title.
+   * - Remembered either way (`head`).  NEVER throws.
+   */
+  showHead(head: SiteHead): void {
+    this.head = head
+    if (this.ownsHead) SiteHeadTags.showIn(document, head, { url: location.href })
   }
 
   /** The running app's icon on the browser tab;  `undefined`, the page's own (`TabIcons`). */
@@ -236,6 +267,11 @@ export const OpenedFile = {
 export type RunSiteHostOptions = {
   /** What shows the running app's icon on the browser tab:  the run page's;  none, the tab is left alone. */
   tabIcons?: TabIcons
+  /**
+   * The site's pages own the page's head:  each one's title and words go there as it shows (`showHead()`);
+   * a `<spell-viewer>` given a `base`.  Default `false`:  the run page keeps the editor's.
+   */
+  ownsHead?: boolean
 }
 
 /** What `OpenedFile` reads of a project's declarations:  each statement's type, its super type and where it is. */

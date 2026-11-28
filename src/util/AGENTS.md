@@ -58,6 +58,10 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     (`match()`, on `addressPattern`), the clicks on a link a router takes over (`linkClicked()`), and a link's load ahead
     on hover (`aheadOfLinks()`, on `LoadOnce.ahead()`);  a running site's pages, the Spell UI site's router and the
     editor's link handlers use it.  Taken by file, in no barrel
+  - `SiteNavigation.ts` -- the ONE way a client router owns the browser's history (epic `solid-2-final` P40):  the
+    Navigation API's `navigate` taken over (`intercept()`) where the browser has it, the History API elsewhere;
+    `go()`, Back and Forward, each step's scroll kept, `loadInFull()`.  The Spell UI site's router is on it.
+    Taken by file, in no barrel
   - `ReconnectingSocket.ts` -- a websocket that comes back (epic `data` P8):  Spell UI's `ThemePreference`, `LiveRoomPlace` and `AtProtoPlace` are on it.
     Taken by file, in no barrel.  NOT `spell/server`'s `liveClient`, sent to pages as one function's text, which can import nothing
     - Its base, `Reconnecting`, is ANY connection that comes back, from an opener it's handed (epic `data` P63):

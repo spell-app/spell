@@ -198,6 +198,54 @@ describe("UndoStack, live", () => {
 })
 
 ////////////////
+// ## Time travel
+////////////////
+
+describe("UndoStack, time travel", () => {
+  test("the timeline is every step, the undone ones after;  goTo() scrubs back and forth along it", () => {
+    const box = { margin: 0 }
+    const history = new UndoStack()
+    for (const margin of [1, 2, 3, 4]) change(history, box, margin, `Margin ${margin}`)
+    expect(history.position).toBe(4)
+    expect(history.goTo(1)).toBe(true)
+    expect(box.margin).toBe(1)
+    expect(history.position).toBe(1)
+    // the steps undone stay on the line, the next to redo first
+    expect(history.timeline.map((step) => step.title)).toEqual(["Margin 1", "Margin 2", "Margin 3", "Margin 4"])
+    expect(history.goTo(3)).toBe(true)
+    expect(box.margin).toBe(3)
+    expect(history.goTo(0)).toBe(true)
+    expect(box.margin).toBe(0)
+    expect(history.goTo(4)).toBe(true)
+    expect(box.margin).toBe(4)
+  })
+
+  test("a step made partway along drops the steps after it, as a new step after Undo does", () => {
+    const box = { margin: 0 }
+    const history = new UndoStack()
+    for (const margin of [1, 2, 3]) change(history, box, margin, `Margin ${margin}`)
+    history.goTo(1)
+    change(history, box, 9, "Margin 9")
+    expect(history.timeline.map((step) => step.title)).toEqual(["Margin 1", "Margin 9"])
+  })
+
+  test("a step that won't go stops it there;  a place off the line throws", () => {
+    class Refusing extends UndoStack {
+      override undo(): boolean {
+        return this.position > 2 && super.undo()
+      }
+    }
+    const box = { margin: 0 }
+    const history = new Refusing()
+    for (const margin of [1, 2, 3, 4]) change(history, box, margin, `Margin ${margin}`)
+    expect(history.goTo(0)).toBe(false)
+    expect(history.position).toBe(2)
+    expect(() => history.goTo(5)).toThrow(TypeError)
+    expect(() => history.goTo(1.5)).toThrow(TypeError)
+  })
+})
+
+////////////////
 // ## Helpers
 ////////////////
 

@@ -31,6 +31,15 @@ import { packageVersion } from "spell/toolchain/packageVersion"
 /** The kit's root. */
 const KIT = import.meta.dirname
 
+/**
+ * Browsers the `util` and `element` projects run in:  chromium only by default, so `yarn kit:test` stays quick.
+ * - `SPELL_KIT_TEST_ALL=1` adds firefox and webkit (epic `solid-2-final` P40):  the new browser features' tests check
+ *   the feature where a browser has it, and the fallback where it doesn't (`DOMElement.referTo()`, `ElementRegistry`,
+ *   `SiteNavigation`).
+ */
+const BROWSERS =
+  process.env.SPELL_KIT_TEST_ALL === "1" ? (["chromium", "firefox", "webkit"] as const) : (["chromium"] as const)
+
 /** Packages that MUST resolve to one copy:  two Solids can't share owners. */
 const SOLID_DEDUPE = ["solid-js", "@solidjs/web"]
 
@@ -77,7 +86,7 @@ export default defineConfig({
           dir: testsOf("util"),
           include: ["**/*.test.ts"],
           exclude: ["**/node_modules/**", ...UTIL_NODE],
-          browser: browserMode(playwright)
+          browser: browserMode(playwright, { browsers: BROWSERS })
         }
       },
       {
@@ -118,7 +127,7 @@ export default defineConfig({
           ],
           // a guard:  an element bug that halts rendering must fail its test, not hang the run
           testTimeout: 10_000,
-          browser: browserMode(playwright)
+          browser: browserMode(playwright, { browsers: BROWSERS })
         }
       },
       nodeProject("server"),

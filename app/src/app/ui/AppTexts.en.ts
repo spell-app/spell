@@ -1206,6 +1206,15 @@ export const APP_TEXTS = {
   debugNothing: "Nothing yet",
   // a value it can't show as text:  `{type}`, its kind
   debugValueOf: "a {type}",
+  // time travel (epic `solid-2-final` P37):  the app scrubbed back and forth along what it did, since debugging began;
+  // `{step}`, a step's number;  `{steps}`, how many;  `{title}`, what it did, as Undo names it
+  debugTimeTravel: "Go back and forth through what the app did",
+  debugStepBack: "Back:  undo what the app did last",
+  debugStepForward: "Forward:  do it again",
+  debugAtStart: "Start:  how the app looked before you began debugging",
+  debugAtStep: "Step {step} of {steps}:  {title}",
+  debugTimeTravelPaused:
+    "To go back, first press Continue.\nYou can't go back while the app is stopped at a line of code.",
   // the guides that ship with Spell (`<GuidesPage>`, epic `epic-engine` P79)
   guidesTitle: "Guides",
   guidesLede:

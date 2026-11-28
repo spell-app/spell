@@ -5,7 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vi
 
 import { useSolid, PrefStore } from "spell/util"
 import { core, Page, PageLayout, Site, Thing, View, h } from "spell/parser/core"
-import type { SiteHost } from "spell/parser/core/core.types"
+import type { SiteHead, SiteHost } from "spell/parser/core/core.types"
 import type { Drawing } from "spell/parser/core/drawing"
 
 /**
@@ -510,6 +510,41 @@ describe("a running site", () => {
     core.showSitePart("film page", hope)
     expect(went).toEqual(["/films/a-new-hope"])
     expect(await shown()).toBe("A New Hope")
+  })
+
+  test("tells its host what each page shown says of itself (`SiteHead`):  its own, its line's, the site's", async () => {
+    const heads: SiteHead[] = []
+    core.siteHost = { address: () => "/films", go: () => {}, listen: () => {}, showHead: (head) => heads.push(head) }
+    drawSite()
+    await site.showAddress("/films")
+    // no head said:  the page's name in the navigation
+    expect(heads.at(-1)).toEqual({ title: "Films" })
+    GalaxyGuide.head = { title: "Galaxy Guide", description: "Every film", picture: "galaxy.png" }
+    try {
+      core.projectFolder = "/spaces/@spell/examples/Galaxy"
+      await site.showAddress("/broken")
+      // the site's head, its picture a file of the project
+      expect(heads.at(-1)).toEqual({
+        title: "Galaxy Guide",
+        description: "Every film",
+        picture: "/spaces/@spell/examples/Galaxy/galaxy.png"
+      })
+      // a page's own, from its thing:  its title wins, the site's words stay
+      Object.defineProperty(FilmPage.prototype, "head", {
+        configurable: true,
+        get(this: FilmPage) {
+          return { title: this.film?.title }
+        }
+      })
+      await site.showAddress("/films/a-new-hope")
+      expect(heads.at(-1)).toMatchObject({ title: "A New Hope", description: "Every film" })
+      await site.showAddress("/films")
+      expect(heads.at(-1)?.title).toBe("Films · Galaxy Guide")
+    } finally {
+      GalaxyGuide.head = undefined
+      core.projectFolder = undefined
+      delete (FilmPage.prototype as { head?: unknown }).head
+    }
   })
 
   test("starts at its host's address, and follows it back and forward", async () => {

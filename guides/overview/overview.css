@@ -4,22 +4,24 @@
  * - each group's title plain on the page (no white bar), filled only once it sticks;  its TLDR under it, read folded
  * - the key to the tags one quiet line under the lede
  * - whole cards are links (`<ui-card link>`):  their titles carry no underline
+ * - every rule starts `.spell-overview`, never `body.`:  the editor shows a guide inside its own page, in a box
+ *   with the classes of the guide's `<body>` (`<GuideBody>`, the app's Guides page)
  */
 
 /* the column:  up to 1280px wide, so a wide monitor isn't mostly empty */
-body.spell-overview .spell-doc {
+.spell-overview .spell-doc {
   --spell-measure: 1280px;
 }
 
 /* the tag key:  small and muted, one line under the lede */
-body.spell-overview .spell-doc-main > .spell-overview-key {
+.spell-overview .spell-doc-main > .spell-overview-key {
   max-width: none;
   margin-top: -4px;
   color: var(--spell-muted);
   font-size: 0.85rem;
   line-height: 1.8;
 }
-body.spell-overview .spell-overview-key ui-label {
+.spell-overview .spell-overview-key ui-label {
   margin-inline-end: 2px;
 }
 
@@ -27,18 +29,18 @@ body.spell-overview .spell-overview-key ui-label {
  * the groups:  a quiet title on the page's own ground, the fill fading in only as it sticks;  no rule;  the
  * icon in the accent, the TLDR (`slot="hint"`) under the title, readable while folded
  */
-body.spell-overview .spell-doc-main ui-section:not(:state(nested)) {
+.spell-overview .spell-doc-main ui-section:not(:state(nested)) {
   --ui-section-sticky-fill: fade;
   --ui-section-h2: 1.3;
   --ui-section-title-gap: 0.55em;
   --ui-section-dividing-border: none;
   --ui-section-margin: 28px;
 }
-body.spell-overview .spell-doc-main ui-section:not(:state(nested))::part(icon) {
+.spell-overview .spell-doc-main ui-section:not(:state(nested))::part(icon) {
   color: var(--spell-doc-accent);
   opacity: 0.8;
 }
-body.spell-overview .spell-doc-main ui-section:not(:state(nested))::part(subhead) {
+.spell-overview .spell-doc-main ui-section:not(:state(nested))::part(subhead) {
   max-width: 72ch;
   margin-inline: var(--spell-column-inset);
   /* lined up under the title's words, past its chevron and icon (measured:  60px at every width) */
@@ -48,17 +50,17 @@ body.spell-overview .spell-doc-main ui-section:not(:state(nested))::part(subhead
   line-height: 1.5;
 }
 /* folded groups follow each other closely:  the TLDR is their gap */
-body.spell-overview .spell-doc-main ui-section:not(:state(nested)):state(collapsed) + ui-section {
+.spell-overview .spell-doc-main ui-section:not(:state(nested)):state(collapsed) + ui-section {
   --ui-section-margin: 4px;
 }
 
 /* the cards:  three or four to a row on a wide window;  a whole card is the link, so no underline on its title */
-body.spell-overview .spell-doc-main ui-cards {
+.spell-overview .spell-doc-main ui-cards {
   --spell-card-min: 270px;
   --ui-card-header-font-size: 1.08em;
   --ui-card-content-padding: 14px 16px;
 }
-body.spell-overview .spell-doc-main ui-card ui-header {
+.spell-overview .spell-doc-main ui-card ui-header {
   color: var(--spell-heading-ink);
 }
 
@@ -69,10 +71,10 @@ body.spell-overview .spell-doc-main ui-card ui-header {
  * - the flip:  the card's picture turns away as the dialog's turns in, both on the browser's view transition, the
  *   box moving from one's place and size to the other's;  faces seen from behind are hidden
  */
-body.spell-overview ui-modal.spell-card-dialog {
+.spell-overview ui-modal.spell-card-dialog {
   --ui-modal-duration: 0s;
 }
-body.spell-overview ui-modal.spell-card-dialog.spell-flipping::part(modal) {
+.spell-overview ui-modal.spell-card-dialog.spell-flipping::part(modal) {
   view-transition-name: spell-card-flip;
 }
 ::view-transition-group(spell-card-flip) {
@@ -117,15 +119,15 @@ body.spell-overview ui-modal.spell-card-dialog.spell-flipping::part(modal) {
 }
 
 /* the page in the dialog:  its cards two or three to a row, its code small */
-body.spell-overview ui-modal.spell-card-dialog .spell-things ui-cards {
+.spell-overview ui-modal.spell-card-dialog .spell-things ui-cards {
   --spell-card-min: 250px;
 }
 /* a kind's sample lines wrap inside its card, indented two spaces a tab, rather than running out of it */
-body.spell-overview .spell-things ui-card pre {
+.spell-overview .spell-things ui-card pre {
   white-space: pre-wrap;
   tab-size: 2;
 }
 /* the dialog puts the focus on the page it shows (`card-dialogs.js`):  no ring round all of it */
-body.spell-overview .spell-things:focus {
+.spell-overview .spell-things:focus {
   outline: none;
 }

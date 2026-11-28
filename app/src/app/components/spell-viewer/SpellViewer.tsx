@@ -1,6 +1,8 @@
 import { Show } from "solid-js"
 import type { JSX } from "@solidjs/web"
 
+import type { SiteHead, SitePageEntry } from "spell/parser/core/core.types"
+
 import { E } from "spell/element"
 import { UI } from "spell/ui/core"
 import { UIRoot, type RootVocabulary } from "spell/ui/components/ui-root"
@@ -62,7 +64,99 @@ export class DOMSpellViewerElement extends E.DOMElement {
   restart() {
     ;(this.component as SpellViewer | undefined)?.restart()
   }
+
+  ////////////////
+  // ## Drawn on the server
+  //
+  // A site written out, or streamed by the page server, comes with the viewer drawn already (`SiteOnServer`):
+  // a declarative shadow root, painted before any script (epic `solid-2-final` P36, on P16's server-drawn roots).
+  // - The viewer is the one element there that starts over it:  the program inside draws later than the viewer does
+  //   (its code fetched, its places read), so the server's drawing stays showing until the program has drawn,
+  //   and the viewer's own drawing waits under it, unseen (`takeServerDrawing()`).
+  // - Then the server's drawing goes, in one step:  nothing flashes, nothing moves.
+  ////////////////
+
+  /**
+   * Leave the server's drawing showing while ours draws, unseen, under it;  take it away once the program has drawn
+   * (`whenProgramDrawn()`), or after `DRAWN_OVER_MS` whatever happens.
+   * - Returns it, as `DOMElement.takeServerDrawing()` does:  its sheets go when ours are in, as for any element.
+   */
+  takeServerDrawing(): ReturnType<E.DOMElement["takeServerDrawing"]> {
+    const drawing = this.serverDrawing
+    if (!drawing || drawing.isTaken) return undefined
+    drawing.isTaken = true
+    const root = this.renderRoot
+    for (const node of drawing.nodes) if (node instanceof Element) node.setAttribute(SERVER_DRAWN, "")
+    const cover = document.createElement("style")
+    cover.textContent = DRAWN_OVER_CSS
+    root.append(cover)
+    this.setAttribute(DRAWING_OVER, "")
+    const done = () => {
+      for (const node of drawing.nodes) node.remove()
+      cover.remove()
+      this.removeAttribute(DRAWING_OVER)
+    }
+    void whenProgramDrawn(root)
+      .catch((error: unknown) => console.error("<spell-viewer>:  the program didn't draw over the server's", error))
+      .finally(done)
+    return drawing
+  }
+
+  /**
+   * The site we run, when we're given a `base`:  its pages, and what the page shown says of itself (`SiteHead`);
+   * `undefined` with no `base`.
+   * - What a site written out page by page reads in its headless page (`SiteOnServer`, epic `solid-2-final` P36).
+   */
+  get site(): { pages: SitePageEntry[]; head?: SiteHead } | undefined {
+    const host = (this.component as SpellViewer | undefined)?.siteHostShown
+    return host && { pages: host.pages, head: host.head }
+  }
 }
+
+/** The mark on the nodes the server drew, while ours draws under them. */
+const SERVER_DRAWN = "data-spell-server-drawn"
+
+/** The mark on the viewer while its own drawing waits under the server's. */
+const DRAWING_OVER = "data-spell-drawing-over"
+
+/** Our own drawing, unseen and out of the way, while the server's shows (`takeServerDrawing()`). */
+const DRAWN_OVER_CSS = `:host([${DRAWING_OVER}]) > :not([${SERVER_DRAWN}], link, style) {
+  position: absolute !important; inset: 0 auto auto 0; width: 100%; visibility: hidden; pointer-events: none;
+}`
+
+/** The most the server's drawing shows while ours draws:  then ours, however far it got. */
+const DRAWN_OVER_MS = 10_000
+
+/**
+ * Resolves once the program has drawn in `root`, in OUR drawing, not the server's:  its app's box holds an element,
+ * and nothing in it has changed for a moment;  after `DRAWN_OVER_MS` at most.
+ */
+function whenProgramDrawn(root: ShadowRoot): Promise<void> {
+  return new Promise((resolve) => {
+    const start = performance.now()
+    let last = start
+    // oxlint-disable-next-line spell-ui/no-mutation-observer -- only while the server's drawing shows, a few seconds
+    const observer = new MutationObserver(() => (last = performance.now()))
+    observer.observe(root, { childList: true, subtree: true, attributes: true })
+    const ours = () =>
+      [...root.children].some((child) => !child.hasAttribute(SERVER_DRAWN) && child.querySelector(".SpellAppApp *"))
+    const look = () => {
+      const now = performance.now()
+      if (now - start > DRAWN_OVER_MS || (ours() && now - last > QUIET_MS)) {
+        observer.disconnect()
+        return resolve()
+      }
+      void E.after(LOOK_EVERY, look)
+    }
+    look()
+  })
+}
+
+/** How long our drawing is still before it takes over from the server's. */
+const QUIET_MS = 150
+
+/** How often it looks whether our drawing has, in seconds. */
+const LOOK_EVERY = 0.05
 
 /** The vocabulary's properties, typed:  `pushed` as what it holds. */
 export interface DOMSpellViewerElement extends Omit<E.AttributeValues<typeof spellViewerVocabulary>, "pushed"> {
@@ -291,13 +385,18 @@ export class SpellViewer extends UIRoot<typeof vocabulary> {
     const { base } = this
     if (!base) return undefined
     if (this.urlSiteHost?.base !== base.replace(/\/+$/, ""))
-      this.urlSiteHost = new RunSiteHost(base, this.domElement.renderRoot)
+      this.urlSiteHost = new RunSiteHost(base, this.domElement.renderRoot, undefined, { ownsHead: true })
     const host = this.urlSiteHost
     return () => host
   }
 
   /** The site host `siteHost` hands out, for `base` as it was. */
   private urlSiteHost?: RunSiteHost
+
+  /** The site host handed out last, for our DOM element's `site`:  `undefined` with no `base`. */
+  get siteHostShown(): RunSiteHost | undefined {
+    return this.base ? this.urlSiteHost : undefined
+  }
 
   /** Our size, as our inline style. */
   @E.onChange("width", "height")

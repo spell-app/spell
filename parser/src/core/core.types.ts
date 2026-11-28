@@ -505,6 +505,28 @@ export type SitePageEntry = {
   pages?: SitePageEntry[]
   /** the links out of the site under it, among those pages (`SiteLinkEntry`) */
   links?: SiteLinkEntry[]
+  /**
+   * what the page's head says, when its line says (`SiteHead`):  its title, words and picture for a link shared
+   * elsewhere
+   */
+  head?: SiteHead
+}
+
+/**
+ * What a site's page tells the world in its head (epic `solid-2-final` P36):  its tab's title, the words a search or
+ * a shared link shows, the picture a shared link shows.
+ * - The CODE-LEVEL half:  no Spell says it yet.  The phrases that will (`its title is ...`, `its picture is ...`) wait
+ *   on Owen's OK (epic `solid-2-final` Q37);  until then a site's class sets `static head`, a
+ *   page's entry its `head`, a page its `head` getter.
+ * - Each part optional:  a page's own wins over its line's, its line's over the site's (`SiteBase.headOf()`).
+ */
+export type SiteHead = {
+  /** the tab's title, and a shared link's:  `A New Hope` */
+  title?: string
+  /** a line or two for a search or a shared link:  `The fourth film, from 1977` */
+  description?: string
+  /** a picture for a shared link:  a file of the project (`snapshots/a-new-hope.jpg`) or an address of its own */
+  picture?: string
 }
 
 /**
@@ -616,6 +638,14 @@ export type SiteHost = {
    * - NEVER throws:  an icon it can't show leaves the tab as it was.
    */
   showIcon?(icon: TabIcon | undefined): void
+  /**
+   * Show `head`, what the page now shown says of itself (`SiteHead`), in the page's head:  its title, its words and
+   * picture for a shared link (epic `solid-2-final` P36).
+   * - Asked as each page shows, with the site's, its line's and its own put together (`SiteBase.headOf()`).
+   * - None:  the page's head is left alone (the editor's Run, VS Code).
+   * - NEVER throws.
+   */
+  showHead?(head: SiteHead): void
 }
 
 /**

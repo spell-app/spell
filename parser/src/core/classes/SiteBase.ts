@@ -26,7 +26,7 @@ import {
 // its live values guarded:  a write one makes to what it read never runs it again
 import { h } from "spell/parser/core/liveValues"
 import { core } from "spell/parser/core/core"
-import type { SiteHost, SiteLinkEntry, SiteOverlayEntry, SitePageEntry } from "spell/parser/core/core.types"
+import type { SiteHead, SiteHost, SiteLinkEntry, SiteOverlayEntry, SitePageEntry } from "spell/parser/core/core.types"
 import { followsEditsOf, isElementThunk, type Drawing } from "spell/parser/core/drawing"
 import { drawnWithLook, pageWaitingLoader } from "spell/parser/core/waiting"
 // Import directly to avoid circular import
@@ -85,6 +85,13 @@ export class SiteBase extends App {
 
   /** Where it lives, when its line says:  `"owen@spell/galaxy"`, `"cloud"`. */
   static livesAt?: string
+
+  /**
+   * What every page's head says, unless the page says otherwise (`SiteHead`):  its title, words and picture.
+   * - The code-level half of head tags (epic `solid-2-final` P36):  no Spell compiles to it until its phrases are
+   *   agreed (Q37);  a page's own is its entry's `head`, or its `head` getter (`headOf()`).
+   */
+  static head?: SiteHead
 
   /**
    * The class of its MAIN layout, every page's unless its own line picks another, when the program has one:
@@ -163,6 +170,30 @@ export class SiteBase extends App {
     if (dialog) return { kind: "dialog", entry: dialog }
     const sidebar = this.siteClass.sidebars?.find((entry) => entry.name === name)
     return sidebar && { kind: "sidebar", entry: sidebar }
+  }
+
+  /**
+   * What page `entry`'s head says (`SiteHead`), its own over its line's over the site's (epic `solid-2-final` P36):
+   * - the site's `static head`, then its entry's `head`, then the page's own `head` getter, when it has one
+   *   (a page whose title is its film's), each part it gives winning
+   * - none says a title:  the page's name in the navigation, then the site's title, `Film · Galaxy Guide`
+   * - its picture's address, a file of the project's (`core.addressOfFile()`)
+   * - Read once, as the page shows (`showNow()`):  a head that changes as the page's things do waits for its phrases.
+   */
+  headOf(entry: SitePageEntry, page?: Page): SiteHead {
+    const own = page && (page as unknown as { head?: unknown }).head
+    const parts = [this.siteClass.head, entry.head, isRecord(own) ? (own as SiteHead) : undefined]
+    const head: SiteHead = {}
+    for (const part of parts) {
+      for (const key of HEAD_KEYS) {
+        const value = part?.[key]
+        if (typeof value === "string" && value) head[key] = value
+      }
+    }
+    if (!entry.head?.title && !(isRecord(own) && own.title) && entry.title)
+      head.title = this.siteClass.head?.title ? `${entry.title} · ${this.siteClass.head.title}` : entry.title
+    if (head.picture) head.picture = core.addressOfFile(head.picture)
+    return head
   }
 
   ////////////////
@@ -704,8 +735,12 @@ export class SiteBase extends App {
     if (showing.kind !== "page") {
       this.stopFollowing?.()
       this.stopFollowing = undefined
-    } else if (was?.kind !== "page" || was.page !== showing.page || was.entry !== showing.entry)
+    } else if (was?.kind !== "page" || was.page !== showing.page || was.entry !== showing.entry) {
       this.followParams(showing)
+      // what its head says, for a host that shows it (`SiteHost.showHead()`):  a snapshot, as it shows
+      const head = untrack(() => this.headOf(showing.entry, showing.page))
+      core.siteHost?.showHead?.(head)
+    }
   }
 
   /**
@@ -1411,6 +1446,14 @@ class KeptPages {
 
 /** How many of the last pages a layout keeps drawn:  Back to any of them is instant. */
 const KEPT_PAGES = 3
+
+/** What a head says (`SiteHead`), each a text. */
+const HEAD_KEYS = ["title", "description", "picture"] as const
+
+/** Is `value` a plain object, as a page's `head` is? */
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === "object" && !Array.isArray(value)
+}
 
 /** What a site shows:  a page, the not found page for an address, or the error page for a page that failed. */
 type Showing =

@@ -1,0 +1,28 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif","fontSize":"15px","primaryColor":"#EFECFB","primaryBorderColor":"#6550CA","primaryTextColor":"#1A1C27","secondaryColor":"#F4F1E9","tertiaryColor":"#F7F6FC","lineColor":"#7F6FD6","textColor":"#7F6FD6","clusterBkg":"#F7F6FC","clusterBorder":"#B9B0E8","titleColor":"#1A1C27","edgeLabelBackground":"#F7F6FC","actorBkg":"#EFECFB","actorBorder":"#6550CA","actorTextColor":"#1A1C27","actorLineColor":"#9C90DE","signalColor":"#7F6FD6","signalTextColor":"#7F6FD6","labelBoxBkgColor":"#EFECFB","labelBoxBorderColor":"#6550CA","labelTextColor":"#1A1C27","loopTextColor":"#7F6FD6","noteBkgColor":"#F1E7D4","noteBorderColor":"#C9B48A","noteTextColor":"#1A1C27","activationBkgColor":"#DCD6F7","activationBorderColor":"#6550CA","sequenceNumberColor":"#FFFFFF"},"flowchart":{"curve":"basis","padding":12,"nodeSpacing":40,"rankSpacing":44}}}%%
+flowchart TB
+  english["1 · Write it in English<br/>sentences or an outline"]
+  outputs["2 · Many outputs<br/>JavaScript,<br/>TypeScript, Python"]
+  draw["3 · Things that draw<br/>views, pages, sites"]
+  ui["4 · Spell UI<br/>about a hundred tags"]
+  data["5 · Data<br/>one line says where"]
+  accounts["6 · Accounts<br/>sign in by mail,<br/>on this machine"]
+  spaces["7 · Spaces<br/>folders of projects,<br/>one address"]
+  hosting["8 · Servers<br/>one page server,<br/>not public yet"]
+  editor["9 · The editor<br/>type left, it runs right"]
+  tools["10 · VS Code and spell<br/>the same checks,<br/>one command"]
+  epics["11 · Epics<br/>Claude plans<br/>and builds"]
+  start["12 · Getting started<br/>install Node, clone one repo,<br/>install once, start the editor"]
+  epics -. "works in" .-> tools
+  editor -- "edits and runs" --> english
+  tools -- "checks" --> english
+  english -- "compiles to" --> outputs
+  english -- "a view draws" --> draw
+  english -- "reads and saves" --> data
+  draw -- "built from" --> ui
+  data -- "behind" --> hosting
+  accounts -- "owns" --> spaces
+  spaces -- "served by" --> hosting
+  %% the Spell look:  yarn mermaid:pretty
+  classDef default fill:#EFECFB,stroke:#6550CA,stroke-width:1.5px,color:#1A1C27,rx:8px,ry:8px
+  classDef step fill:#EFECFB,stroke:#6550CA,stroke-width:1.5px,color:#1A1C27,rx:16px,ry:16px
+  class english,outputs,draw,ui,data,accounts,spaces,hosting,editor,tools,epics,start step

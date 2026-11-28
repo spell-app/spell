@@ -8,6 +8,7 @@ import { Actions, on, SpellPage } from "spell/app/app/solid"
 import { LazyPiece } from "spell/app/app/solid/LazyPiece"
 import { GUIDES_PAGE, guideUrlFor } from "./pages.types"
 import {
+  guideLinkFor,
   readGuideBody,
   readGuideList,
   startHereLine,
@@ -208,17 +209,28 @@ function GuideCard(props: { title: string; description: string; onOpen: () => vo
 
 /****************
  * ### `<GuideBody>`
- * One guide, its page's body in the app's page:  its title and sections, links between guides opening here, every
- * other link in a new tab;  `hash` (`#views`) scrolled to once it's drawn.
+ * One guide, its page's body in the app's page, working as it does on the docs site:
+ * - its title and sections, its pictures and the pages it opens read from its files (`readGuideBody()`)
+ * - its own look:  the stylesheets beside it, on a box for its page, its column and its `<main>`, with their classes
+ * - its own behaviour:  the module scripts beside it, each imported once, its `attach(root)` called with this guide's
+ *   box each time it's drawn (the overview's `card-dialogs.js`:  a card that flips into a dialog)
+ * - links between guides opening here, every other link in a new tab;  `hash` (`#views`) scrolled to once it's drawn
  ****************/
 function GuideBody(props: { path: string; hash: string }) {
   const navigate = useNavigate()
   const body = createMemo(async () => {
-    const read = await readGuideBody(props.path)
+    const [read, guides] = await Promise.all([readGuideBody(props.path), shippedGuidePaths()])
     document.title = `${read.title} • ${appTexts.text("appName")}`
-    return read
+    return { ...read, guides }
   })
   let article: HTMLElement | undefined
+  // once the body is in:  its own scripts attached to it
+  createEffect(
+    () => body().scripts,
+    (scripts) => {
+      if (article) attachGuideScripts(article, scripts)
+    }
+  )
   // once the body is in:  its chapter (`#views`) opened and scrolled to;  the hash read here, so a new one scrolls too
   createEffect(
     () => {
@@ -231,23 +243,55 @@ function GuideBody(props: { path: string; hash: string }) {
   )
   return (
     <Loading fallback={<LazyPiece.Loading words="waitGuide" />}>
-      <ui-button
-        class="GuidesBack"
-        appearance="basic"
-        size="small"
-        icon="arrow left"
-        onClick={() => navigate(GUIDES_PAGE)}
-      >
-        {appTexts.text("guidesAll")}
-      </ui-button>
-      <article
-        class="GuideBody"
-        innerHTML={body().html}
-        ref={(element: HTMLElement) => (article = element)}
-        onClick={(event) => followLink(event, navigate)}
-      />
+      <div class={`GuidePage ${body().classes.page}`}>
+        <For each={body().styles}>{(href) => <link rel="stylesheet" href={href} />}</For>
+        <div class={`GuideColumn ${body().classes.column}`}>
+          <ui-button
+            class="GuidesBack"
+            appearance="basic"
+            size="small"
+            icon="arrow left"
+            onClick={() => navigate(GUIDES_PAGE)}
+          >
+            {appTexts.text("guidesAll")}
+          </ui-button>
+          <article
+            class={`GuideBody ${body().classes.main}`}
+            innerHTML={body().html}
+            ref={(element: HTMLElement) => (article = element)}
+            onClick={(event) => followLink(event, navigate, body().guides)}
+          />
+        </div>
+      </div>
     </Loading>
   )
+}
+
+/**
+ * The shipped guides' paths (`guides/data/data.html`):  the pages a link opens here, not in a new tab;
+ * `undefined` when the list won't load, and then every page under the guides opens here, as before.
+ * - NEVER throws
+ */
+async function shippedGuidePaths(): Promise<Set<string> | undefined> {
+  try {
+    return new Set((await readGuideList()).guides.map((guide) => guide.path))
+  } catch (error) {
+    console.error("GuidesPage:  couldn't read the guides' list;  every guide link opens here", error)
+    return undefined
+  }
+}
+
+/**
+ * Run a guide's own module scripts on `root`, its box in the app:  each imported once (the browser keeps a module),
+ * then its `attach(root)` export called, every time the guide is drawn.
+ * - A script without `attach()` runs only on its import, against the whole page.
+ * - NEVER throws:  a script that fails is logged, the guide still reads.
+ */
+function attachGuideScripts(root: HTMLElement, scripts: string[]): void {
+  for (const script of scripts)
+    void (import(/* @vite-ignore */ script) as Promise<{ attach?: (root: ParentNode) => void }>)
+      .then((module) => module.attach?.(root))
+      .catch((error) => console.error(`GuidesPage:  the guide's script ${script} didn't run`, error))
 }
 
 /**
@@ -307,22 +351,28 @@ function onTitle(title: string): void {
 }
 
 /**
- * A click in a guide:  a link to another shipped guide (`/guides/...`) opens it here;  a link within the page scrolls;
+ * A click in a guide:  a link to another shipped guide opens it here;  a link within the page scrolls;
  * any other opens in a new tab.
+ * - A shipped guide:  one of `guides` (`undefined`:  any page under the guides), by its docs-site address
+ *   (`/guides/data/data.html`) or its file's (`/api/guides/data/data.html`, `readGuideBody()`'s);
+ *   another page under the guides (a picture's interactive page) opens its file in a new tab
  * - Only a plain click (`AddressRoutes.linkClicked()`, the client routers' one test):  with a modifier key, the
  *   browser's own.
  */
-function followLink(event: MouseEvent, navigate: (url: string) => void): void {
+function followLink(event: MouseEvent, navigate: (url: string) => void, guides: Set<string> | undefined): void {
   const clicked = AddressRoutes.linkClicked(event)
   if (!clicked) return
   const { link, href } = clicked
+  const guide = guideLinkFor(href)
   if (href.startsWith("#")) {
     event.preventDefault()
     scrollToHash(link.closest("article") as HTMLElement, href)
-  } else if (/^\/guides\/.+\.html(#.*)?$/.test(href)) {
+  } else if (guide && (!guides || guides.has(guide.path))) {
     event.preventDefault()
-    const [path, anchor] = href.slice(1).split("#")
-    navigate(guideUrlFor(path!, anchor))
+    navigate(guideUrlFor(guide.path, guide.anchor))
+  } else if (guide) {
+    event.preventDefault()
+    window.open(href.startsWith("/api/") ? href : `/api${href}`, "_blank")
   } else link.setAttribute("target", "_blank")
 }
 

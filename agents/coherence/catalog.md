@@ -829,7 +829,9 @@ A press held still, about half a second:  `ui-long-press` on what was pressed, t
 
 - **It is:**  `AddressRoutes` (`spell/util/AddressRoutes`, `src/util/AddressRoutes.ts`;  epic `solid-2-final` P32):
   `match(address)` (the first route whose pattern, `spell/util/addressPattern`'s, matches);  `linkClicked(event)`, the
-  ONE test of a click a client router may take over;  `aheadOfLinks(start)`, a link's load ahead on `LoadOnce.ahead()`
+  ONE test of a click a client router may take over;  `aheadOfLinks(start)`, a link's load ahead on `LoadOnce.ahead()`;
+  and beside it `SiteNavigation` (`spell/util/SiteNavigation`, epic `solid-2-final` P40), the ONE way a router owns
+  the browser's history:  the Navigation API where the browser has it, the History API elsewhere
 - **Use it when:**  anything on a page follows its own links, matches an address to a page, or loads a page's code or
   data as the pointer rests on a link.
 - **Flag:**  `event\.metaKey \|\| event\.ctrlKey|composedPath\(\)\.find\(.*HTMLAnchorElement`

@@ -127,6 +127,9 @@ const STEPS_KEPT = 100
  * - An `UndoStack` that records what the program's things and lists change, while an undoable action runs.
  * - `run()` runs an action as `declareAction()` declared it.
  * - `App` shows it to people:  `undo()`, `redo()`, `undoTitle` ...;  ⌘Z and ⇧⌘Z call it (`listenForUndoKeys()`).
+ * - TIME TRAVEL (epic `solid-2-final` P37):  the editor's debugger scrubs a running program back and forth along it,
+ *   `timeline` and `goTo()` (`UndoStack`'s), through this class's `undo()` and `redo()`:
+ *   so it won't move while an undoable action still runs, a step stopped in the debugger too.
  ****************/
 export class UndoHistory extends UndoStack {
   constructor() {
