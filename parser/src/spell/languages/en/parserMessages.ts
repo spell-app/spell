@@ -381,6 +381,12 @@ export const PARSER_MESSAGES = {
    */
   "failure-not-handled":
     'This shows something read from a place.\nIf that read fails, only a small "⚠" shows here.\nTo say what to show instead, put a <failed> in the element around it, e.g. <failed>Couldn\'t load this.</failed>',
+  /**
+   * `if the card is still arriving`, where a card has its own field `still arriving` (epic `solid-2-final` P35, Q40):
+   * that field is read, not whether the value is being fetched again.
+   */
+  "field-hides-still-arriving":
+    '{AType} has its own "{word}" property, so this line checks that property.\nIt doesn\'t check whether new information is still being loaded.\nTo check that, give the property another name, like "being moved".',
   /** A built-in type, as a warning's example writes it after `as`. */
   "example-text": "text",
   "example-number": "a number",

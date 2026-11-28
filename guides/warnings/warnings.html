@@ -2390,9 +2390,37 @@
           </p>
         </ui-section>
 
+        <ui-section
+          id="s130"
+          label="S130 · A property named still arriving hides the words"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >A card has its own "still arriving" property, so this line checks that property.<br />It doesn't check
+              whether new information is still being loaded.<br />To check that, give the property another name, like
+              "being moved".</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> <code>if the matches are still arriving</code> asks whether a value that has already shown is
+            being read again from its place. When a type has its own property called <code>still arriving</code>, that
+            property wins: <code>if the card is still arriving</code> reads the card's property instead.
+          </p>
+          <p>
+            <b>Write instead:</b> Give the property another name, like <code>its "being moved" is yes or no</code>. Then
+            <code>if the card is still arriving</code> means Spell's words again. If you meant the property, write
+            <code>if its still arriving</code> to say so.
+          </p>
+        </ui-section>
+
         <footer class="spell-doc-footer">
           <ui-divider></ui-divider>
-          <p class="meta">Updated 2026-11-27.</p>
+          <p class="meta">Updated 2026-11-28.</p>
         </footer>
       </main>
     </div>

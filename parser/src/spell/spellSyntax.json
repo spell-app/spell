@@ -1490,6 +1490,47 @@
           "aliases": ["expression_suffix"]
         },
         {
+          "className": "IsStillArriving",
+          "ruleNames": ["is_still_arriving"],
+          "internal": false,
+          "file": "src/spell/rules/expressions/IsStillArriving.ts",
+          "line": 21,
+          "purpose": "`{lhs} is [not] still arriving`, e.g. `if the matches are still arriving` (epic `solid-2-final` P35, Q40; Owen's words, to match a read's status `still waiting`).",
+          "syntaxes": [
+            {
+              "syntax": "{operator:is_or_is_not} still arriving",
+              "example": "thing is still arriving",
+              "outputs": {
+                "js": {
+                  "code": "core.isStillArriving(() => thing)"
+                },
+                "ts": {
+                  "code": "core.isStillArriving(() => thing)"
+                },
+                "py": {
+                  "code": "core.is_still_arriving(lambda: thing)"
+                }
+              }
+            },
+            {
+              "syntax": "{operator:are_or_are_not} still arriving",
+              "example": "matches are still arriving",
+              "outputs": {
+                "js": {
+                  "code": "core.isStillArriving(() => matches)"
+                },
+                "ts": {
+                  "code": "core.isStillArriving(() => matches)"
+                },
+                "py": {
+                  "code": "core.is_still_arriving(lambda: matches)"
+                }
+              }
+            }
+          ],
+          "aliases": ["expression_suffix"]
+        },
+        {
           "className": "AsUppercase",
           "ruleNames": ["as_uppercase"],
           "internal": false,

@@ -1299,23 +1299,26 @@ class ProgramPlaces {
 
   /**
    * Ask again:  every read, or every read of `Class`, or of the place `placeName`.
+   * - `isStillArriving`:  what shows them says so while they're asked (`core.isStillArriving()`):  a person asked,
+   *   never a background check.
    * - Resolves when they've answered;  NEVER throws.
    */
-  async refresh(Class?: SavedClass, placeName?: string): Promise<void> {
+  async refresh(Class?: SavedClass, placeName?: string, { isStillArriving = false } = {}): Promise<void> {
     const reads = [...this.reads.values()].filter(
       (read) => (!Class || read.Class === Class) && (!placeName || read.Class.savedIn?.place === placeName)
     )
-    await Promise.all(reads.map((read) => read.refresh()))
+    await Promise.all(reads.map((read) => read.refresh({ isStillArriving })))
   }
 
   /**
    * Ask the server again, whatever was kept on this device:  `reload the films`, `try again`.
    * - Every read, or every read of `Class`.  Resolves when they've answered;  NEVER throws.
+   * - What shows them is still arriving meanwhile (`core.isStillArriving()`):  a person asked for it.
    */
   async reload(Class?: SavedClass): Promise<void> {
     const placeName = Class?.savedIn?.place
     for (const [name, copy] of this.copies) if (!placeName || name === placeName) copy.readFromServerNext()
-    await this.refresh(Class)
+    await this.refresh(Class, undefined, { isStillArriving: true })
   }
 }
 
@@ -2218,9 +2221,15 @@ class SavedRead {
    * Ask again.
    * - What failed tries again;  what's showing stays until the answer.
    * - `isOwnSave`:  asked because of this page's own save, so what came or went is nobody else's doing.
+   * - `isStillArriving`:  a person asked (`reload the books`), so what shows it is still arriving until the answer
+   *   (`core.isStillArriving()`):  it tells its readers at once, and each one's next read waits for this answer, its old
+   *   one showing meanwhile.  A background check (a poll, a save's) is quiet.
    * - NEVER throws.
    */
-  async refresh({ isOwnSave = false }: { isOwnSave?: boolean } = {}): Promise<void> {
+  async refresh({
+    isOwnSave = false,
+    isStillArriving = false
+  }: { isOwnSave?: boolean; isStillArriving?: boolean } = {}): Promise<void> {
     const { result } = this
     if (!result) {
       // the first read failed:  a new one
@@ -2230,7 +2239,9 @@ class SavedRead {
     }
     if (isOwnSave) this.isQuiet = true
     try {
-      await (this.answered = result.reload().then(() => undefined))
+      const answered = (this.answered = result.reload().then(() => undefined))
+      if (isStillArriving) this.changes.changed()
+      await answered
       const before = new Set(this.keptThingsInOrder())
       const pages = this.readsPagesWhenDrawn ? this.pagesRead : Infinity
       const things = this.inOrder(await this.withOtherPages(result, pages))

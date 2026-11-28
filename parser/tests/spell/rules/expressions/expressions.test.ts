@@ -142,6 +142,7 @@ describe("priority and precedence", () => {
         "is_read_only:  Priority.declaration",
         "is_same_day_as:  Precedence.comparison",
         "is_same_type_as:  Precedence.comparison",
+        "is_still_arriving:  Priority.preferred, Precedence.comparison",
         "is_weekend_day:  Precedence.comparison",
         "it_is_value:  Priority.aboveDeclaration",
         "item_of_each:  Priority.mostSpecific",

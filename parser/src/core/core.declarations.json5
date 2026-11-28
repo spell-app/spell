@@ -4336,6 +4336,18 @@
     },
     {
       "kind": "method",
+      "name": "isStillArriving",
+      "of": "core",
+      "module": "waiting",
+      "params": [
+        {
+          "name": "read"
+        }
+      ],
+      "description": "Is what `read` reads being fetched again, after it has already shown?  What `if the matches are still arriving` compiles to (epic `solid-2-final` P35, Q40)."
+    },
+    {
+      "kind": "method",
       "name": "answerOf",
       "of": "core",
       "module": "waiting",

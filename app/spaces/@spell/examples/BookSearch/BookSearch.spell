@@ -1,0 +1,44 @@
+# Book Search
+// Books by their titles, from Open Library, found as you type.
+// A new search keeps the books it found last on screen, with a small mark saying it's asking again, until the new ones come:
+// `if the matches are still arriving`.  A first search shows its loader instead.
+// Where the books come from is in BookSearch.api.spell.
+
+book search is an app
+	its "search" is text
+	when creating it
+		set its search to "dune"
+	its "matches" is every book where its title includes the search
+		// What Open Library finds for the search
+
+	to draw it
+		<container>
+			<stack spacing="lg">
+				<form value={it}>
+					<stack direction="horizontal" wrap align="center" justify="between" spacing="sm">
+						<header size="large">Book Search</header>
+						<input name="search" icon="search" placeholder="A book, by its title" aria-label="Search Open Library" />
+					</stack>
+				</form>
+				<if the matches are still arriving>
+					<text class="arriving" size="small" color="grey">Asking Open Library again…</text>
+				</if>
+				<for the matches as="cards" columns="5" doubling loading="Asking Open Library" failed="Open Library can't be reached just now." empty="No book is called that." />
+				<text size="small" color="grey" paragraph>
+					From <link link="https://openlibrary.org/developers/api">Open Library's API</link>, asked again for every search.
+				</text>
+			</stack>
+		</container>
+
+# A book
+// Its cover, its title, who wrote it and when.
+
+a book
+	to draw it
+		<card class="book">
+			<image src={its cover i} alt="" aspect-ratio="2:3" crop />
+			<content>
+				<header>{its title}</header>
+				<meta>{the first item of its author name} · {its first publish year}</meta>
+			</content>
+		</card>

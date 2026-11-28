@@ -26,6 +26,7 @@ import {
   createRoot,
   getObserver,
   getOwner,
+  isPending,
   onCleanup,
   runWithOwner,
   useContext
@@ -175,6 +176,28 @@ export const waitingMethods = defineCoreModule({
         }
       } as never
     ) as unknown as Drawing
+  },
+
+  /**
+   * Is what `read` reads being fetched again, after it has already shown?  What `if the matches are still arriving`
+   * compiles to (epic `solid-2-final` P35, Q40).
+   * - The same words a read's status uses for a first load, `still waiting`;  a growing AI answer is to say them too.
+   * - It's Solid's `isPending()`:  true while a waited value that has an answer works out a new one, its old answer
+   *   showing meanwhile.  A new search, or `reload the books`, does that (`SavedRead.refresh()`).
+   * - A first load is never still arriving:  that's the `<loading>` slot, so it's `false` until the first answer.
+   * - Only values read from a place, and values worked out from them, can be:  anything else is `false`
+   *   (a card being dragged, an action that's running).
+   * - A place's own background checks (`check it every ...`, after a save of this page's) are quiet:  not still arriving.
+   * - Read in a drawing, it follows:  the mark goes as the answer lands.
+   * - NEVER throws:  a read that failed isn't still arriving.
+   */
+  isStillArriving(read: () => unknown): boolean {
+    try {
+      return isPending(read)
+    } catch (ignored) {
+      // a failed read, or one Solid can't follow here:  nothing on its way
+      return false
+    }
   },
 
   /**

@@ -42,6 +42,7 @@ import { Includes } from "./Includes"
 import { IsA } from "./IsA"
 import { IsDefined } from "./IsDefined"
 import { IsEmpty } from "./IsEmpty"
+import { IsStillArriving } from "./IsStillArriving"
 import { IsEqual } from "./IsEqual"
 import { IsListedValue } from "./IsListedValue"
 import { IsExactly } from "./IsExactly"
@@ -635,6 +636,40 @@ expressions.addRule(IsEmpty, {
       tests: [
         ["thing is empty", "core.isEmpty(thing)"],
         ["thing is not empty", "!core.isEmpty(thing)"]
+      ]
+    }
+  ]
+})
+
+// A value that has shown, fetched again (epic `solid-2-final` P35, Q40):  `if the matches are still arriving`
+expressions.addRule(IsStillArriving, {
+  roles: { match: "question" },
+  syntax: "{operator:is_or_is_not} still arriving",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add("thing")
+      },
+      tests: [
+        ["thing is still arriving", "core.isStillArriving(() => thing)"],
+        ["thing is not still arriving", "!core.isStillArriving(() => thing)"]
+      ]
+    }
+  ]
+})
+// ... and the plural's `are`:  `the matches are still arriving`, `the matches aren't still arriving`
+expressions.addRule(IsStillArriving, {
+  syntax: "{operator:are_or_are_not} still arriving",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add("matches")
+      },
+      tests: [
+        ["matches are still arriving", "core.isStillArriving(() => matches)"],
+        ["matches aren't still arriving", "!core.isStillArriving(() => matches)"]
       ]
     }
   ]
