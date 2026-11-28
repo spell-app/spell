@@ -1917,12 +1917,16 @@ class SavedRead {
   /**
    * Ask the place what changed, as often as its line says:  every so many seconds, or once a day at a time.
    * - Never more often than the place takes (`checkedAtMostEvery`, epic `atmosphere` P1):  its line says so too.
+   * - Never for a place that pushes (a room, a folder watched on the page's live socket), once it's answered:  it's
+   *   followed instead (I149).  A first read that failed is still asked again, as nothing tells of it coming back.
    */
   private startPolling(): void {
     const { checkedEvery, checkedAt } = this.program.detailsOf(this.Class)
     // under node, asking again would keep the program running;  what's followed by a link shows what its list says
     if (!checkedEvery || typeof document === "undefined" || this.query.ids) return
-    const { checkedAtMostEvery = 0 } = this.program.placeFor(this.Class).behind.describe()
+    const { checkedAtMostEvery = 0, live } = this.program.placeFor(this.Class).behind.describe()
+    // a place that pushes says what changed itself, once it's answered:  asking again buys nothing (epic `data` I149, P60)
+    if (live === "push" && this.answeredAt !== undefined) return
     this.stopPolling?.()
     this.stopPolling = pollWhileVisible(Math.max(checkedEvery, checkedAtMostEvery), () => this.refresh(), {
       ...(checkedAt && { at: checkedAt })
