@@ -55,6 +55,16 @@ Only what's local is below;  a section named like a WWOD rule extends it.
       `parser/tests/core/places.build.test.ts` builds one, and looks.
   - `PlaceResult`:  one reader's read of one place, on `Loadable`;  its `status` and `leave()` are new.
     - A failed refresh leaves its rows there, `"couldn't update"`.
+  - [createPlace.ts](createPlace.ts) (epic `solid-2-final` P31):  `createPlace(places, ask)`, a place's list as a Solid
+    async value, for any Solid app:  `<Loading>` until the place answers, `<Errored>` if it can't, `refresh()` asks again
+    (`affects()` first, for `isPending()` to say so).
+    - The ONE file here that imports Solid:  taken by file, `spell/places/createPlace`, in NO barrel, so a page reading a
+      place without Solid never loads it.  It hands the trackers its Solid (`useSolid()`).
+    - Reads through `Places.read()`, so the cache, `PlaceReads`' shared requests, the pager, what's pending, healing and
+      sign-in work as in Spell;  its owner disposed, it leaves the read.
+    - Its value is the cache's own rows, in a memo, never in a Solid store (epic `data` J314:  never proxied);
+      `.result()` is the read behind them, for its `status`, `loadError`, `total`.
+    - A failed refresh keeps the rows, as in Spell;  a failed first read throws to `<Errored>`.
   - `PlaceReads`:  readers of one collection and query share one request.
     - On `LoadOnce`.  The last reader leaving aborts the read, and released ones are kept for a quick return:
       until their place's hold passes (`Places.holdFor()`), ten at most.

@@ -85,6 +85,10 @@ export default defineConfig({
       },
       {
         plugins: [standardDecorators()],
+        // `createPlace()`'s test draws with Solid's `h()`, watching its warnings:  one Solid, pre-bundled up front, as the
+        // element project's, so nothing found mid-run reloads the page
+        resolve: { dedupe: SOLID_DEDUPE },
+        optimizeDeps: { include: [...SOLID_DEDUPE, "@solidjs/h", "@solidjs/diagnostics"] },
         test: {
           name: "places",
           dir: testsOf("places"),
