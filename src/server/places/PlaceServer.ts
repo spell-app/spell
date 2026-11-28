@@ -17,6 +17,7 @@ import { SRV } from "spell/server"
 import { pagesOfList } from "spell/places/pagesOf"
 
 import { PlaceKeys } from "./PlaceKeys"
+import { PlaceWatches } from "./PlaceWatches"
 import { ServerPages } from "./ServerPages"
 import { TAKEN_DOWN_STATUS } from "./takenDown"
 
@@ -67,6 +68,9 @@ const STATUS_OF_KIND: Record<PlaceErrorKind, number> = {
  *   `POST /api/places/<name>/credential` hands who's asking a credential to read it (`credentialFor`), as a cookie,
  *   and answers where it's read, `{ readsAt }`.
  * - Who's asking, left out:  nobody in particular, and a place that cares refuses or trusts as it says.
+ * - WATCHED from a page's live socket (`PlaceWatches`, epic `data` P60):  a place that tells by itself (a folder,
+ *   a file) says so in its lists (`tells`), and a page then watches it rather than asking again on its timer;  each
+ *   change is announced to the page (`watch()`), which asks what changed, as itself (`changes`).
  * - Node only.  Knows nothing of what a place is.
  ****************/
 export class PlaceServer {
@@ -88,6 +92,10 @@ export class PlaceServer {
   private readonly credentialFor: PlaceServerProps["credentialFor"]
   /** Lists of a place that can't page, answered a page at a time. */
   private readonly pages = new ServerPages()
+  /** Who's signed in on a request the router never saw:  a page's live socket's (`watch()`). */
+  private readonly signIn: PlaceServerProps["signIn"]
+  /** The guard it's routed behind:  whether pages watch here (`PlaceWatches.isListening()`). */
+  private guard: SRV.Guard | undefined
 
   constructor({
     places = {},
@@ -95,8 +103,10 @@ export class PlaceServer {
     prefix = PLACES_PREFIX,
     open,
     identityOf = (request) => request.person,
-    credentialFor
+    credentialFor,
+    signIn
   }: PlaceServerProps) {
+    this.signIn = signIn
     this.places = places
     this.keys = keys
     this.prefix = prefix
@@ -107,6 +117,8 @@ export class PlaceServer {
 
   /** Add its routes to `router`, each behind `guard`:  this run's token, the server's own host and origin. */
   route(router: SRV.Router, guard: SRV.Guard): this {
+    this.guard = guard
+    PlaceWatches.served(guard, this)
     const body = SRV.parseBodies({ limit: BODY_LIMIT })
     const checks = [guard.hostCheck, guard.writeCheck, body]
     const answering =
@@ -171,7 +183,13 @@ export class PlaceServer {
       (await place.list(named, query, context))
     // after the list:  a sheet says what it holds once its columns are read
     const { timesHeld } = place.describe()
-    return { ...answer, ...(timesHeld && { timesHeld }), versions: this.versionsOf(place, collection!, answer.rows) }
+    const tells = this.guard !== undefined && PlaceWatches.isListening(this.guard) && tellsByItself(place)
+    return {
+      ...answer,
+      ...(timesHeld && { timesHeld }),
+      ...(tells && { tells }),
+      versions: this.versionsOf(place, collection!, answer.rows)
+    }
   }
 
   /** `POST getMany`:  `{ collection, ids, select? }` => `{ rows, versions }`. */
@@ -281,6 +299,36 @@ export class PlaceServer {
     }
     reply.set("Set-Cookie", made.cookie)
     return { readsAt: made.readsAt }
+  }
+
+  ////////////////
+  // ## Watching, for a page's live socket
+  ////////////////
+
+  /** Is `path` one of its places' addresses:  its prefix, then a name? */
+  serves(path: string): boolean {
+    return path.startsWith(`${this.prefix}/`) && path.length > this.prefix.length + 1
+  }
+
+  /** SIDE EFFECT:  who's signed in on `request`, a page's live socket's, is on it (`request.person`).  NEVER throws. */
+  putPersonOn(request: SRV.Request): void {
+    this.signIn?.putPersonOn(request)
+  }
+
+  /**
+   * Watch `collection` of the place at `path` for a page (`PlaceWatches`):  `onChanged` each time it changes.
+   * - Opened as whoever `request` is, a page's live socket's, and as its program's `lines` say, as its reads are.
+   * - Returns what stops it;  `undefined` for a place that doesn't tell by itself (`tellsByItself()`).
+   * - throws what opening the place throws:  `HttpError(404)` for no such place
+   */
+  async watch(
+    { path, collection, request, lines }: { path: string; collection: string; request: SRV.Request; lines?: PlaceLines },
+    onChanged: () => void
+  ): Promise<(() => void) | undefined> {
+    const placeName = decodeURIComponent(path.slice(this.prefix.length + 1))
+    const place = this.placeForLines(await this.placeOrDie(placeName, this.identityOf?.(request)), { lines })
+    if (!tellsByItself(place)) return undefined
+    return place.watch!({ collection: this.collectionOrDie(collection) }, onChanged)
   }
 
   ////////////////
@@ -404,6 +452,12 @@ export class PlaceServer {
   }
 }
 
+/** Does `place` tell of its changes by itself, so a page can watch it rather than ask again:  a folder, a file. */
+function tellsByItself(place: Place): boolean {
+  const { live } = place.describe()
+  return !!place.watch && (live === "push" || live === "notify")
+}
+
 /** What `PlaceServer.eachAlone()` makes:  a request's changes, those not made before, and what each id made. */
 type EachAlone = {
   /** every change asked, in order */
@@ -416,6 +470,11 @@ type EachAlone = {
 
 /** Constructor props of a `PlaceServer`. */
 export type PlaceServerProps = {
+  /**
+   * Who's signed in on a request the router never saw:  a page's live socket's, for its watches (`watch()`,
+   * `PlaceWatches`).  The server's `SignInCheck`.  Left out:  a watch's place is opened as nobody signed in.
+   */
+  signIn?: { putPersonOn(request: SRV.Request): void }
   /** Each place, by the name it's served under.  Left out:  none, but what `open` opens. */
   places?: Readonly<Record<string, Place>>
   /**

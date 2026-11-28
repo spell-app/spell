@@ -226,6 +226,12 @@ export type PlaceCapabilities = {
   select: FieldAbility
   /** How it pages through a list. */
   page: PageKind
+  /**
+   * Are its pages one request, read as it arrives:  a CSV file's (`SheetPlace`, epic `data` P61)?
+   * - So reading every page costs no more requests than one:  counting them (`core.savedCount()`) reads them all.
+   * - Left out:  each page is a request of its own.
+   */
+  pagesInOneRequest?: boolean
   /** The kinds of write it ever takes.  Per thing and per field:  `Place.canWrite()`. */
   write: "none" | readonly WriteKind[]
   /**

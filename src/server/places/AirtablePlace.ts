@@ -30,6 +30,7 @@ import { every } from "spell/util/timing"
 import { PlaceEvents } from "./PlaceEvents"
 import type { PlaceKeys } from "./PlaceKeys"
 import { RateQueue } from "./RateQueue"
+import { SharedAnswers } from "./SharedAnswers"
 
 /** Airtable's address. */
 const AIRTABLE_URL = "https://api.airtable.com/v0"
@@ -160,8 +161,8 @@ export class AirtablePlace extends WebPlace implements Place {
   private readonly keyQueue: RateQueue
   /** This place as each program's lines say. */
   private readonly withThoseLines = new Map<string, AirtablePlace>()
-  /** What's been asked lately, by collection and query. */
-  private readonly reads = new Map<string, SharedRead>()
+  /** What's been asked lately, by collection and query:  shared for `sharedSeconds`. */
+  private readonly reads: SharedAnswers<ListAnswer>
   /** Goes up with each write to a collection:  a read begun before it can't be trusted to hold it. */
   private readonly writesTo = new Map<string, number>()
   /** Each table's records, by id and by `rec...`, as last seen. */
@@ -193,6 +194,7 @@ export class AirtablePlace extends WebPlace implements Place {
     this.collections = collections
     this.idColumn = idColumn
     this.sharedSeconds = checkedEvery ?? SHARED_SECONDS
+    this.reads = new SharedAnswers({ seconds: this.sharedSeconds })
     this.baseQueue = queue ?? RateQueue.named(`Airtable base ${base}`, BASE_LIMIT_KEPT)
     this.keyQueue = RateQueue.named(`Airtable key ${keyNamed}`, KEY_LIMIT)
   }
@@ -277,24 +279,9 @@ export class AirtablePlace extends WebPlace implements Place {
     return every(this.sharedSeconds, poll)
   }
 
-  /** The answer to `ask`:  one under way, or one new enough;  else a new one. */
+  /** The answer to `ask`:  one under way, or one new enough;  else a new one (`SharedAnswers`). */
   private sharedRead(collection: string, ask: ListQuery): Promise<ListAnswer> {
-    const name = `${collection}\n${JSON.stringify(ask)}`
-    const held = this.reads.get(name)
-    const now = Date.now()
-    if (held && (held.finishedAt === undefined || now - held.finishedAt < this.sharedSeconds * 1000)) return held.answer
-    for (const [other, { finishedAt }] of this.reads) {
-      if (finishedAt !== undefined && now - finishedAt >= this.sharedSeconds * 1000) this.reads.delete(other)
-    }
-    const read: SharedRead = { collection, answer: this.readNow(collection, ask) }
-    this.reads.set(name, read)
-    read.answer
-      .then(() => (read.finishedAt = Date.now()))
-      .catch(() => {
-        // a failure is nobody's answer but its own askers'
-        if (this.reads.get(name) === read) this.reads.delete(name)
-      })
-    return read.answer
+    return this.reads.answer(`${collection}\n${JSON.stringify(ask)}`, collection, () => this.readNow(collection, ask))
   }
 
   /** Ask Airtable.  What a column it hasn't got stops being its to do, and is left to the engine. */
@@ -521,7 +508,7 @@ export class AirtablePlace extends WebPlace implements Place {
   /** The next read of `collection` asks Airtable:  it holds what was just written. */
   private forgetReads(collection: string): void {
     this.writesTo.set(collection, (this.writesTo.get(collection) ?? 0) + 1)
-    for (const [name, read] of this.reads) if (read.collection === collection) this.reads.delete(name)
+    this.reads.forget(collection)
   }
 
   /** One collection's changes, in order. */
@@ -859,16 +846,6 @@ export type AirtablePlaceProps = {
   checkedEvery?: number
   /** The queue under the base's limit:  left out, the ONE by the base's name.  A test's, in a test. */
   queue?: RateQueue
-}
-
-/** One read that's been asked for. */
-type SharedRead = {
-  /** The collection it's of. */
-  collection: string
-  /** Its answer. */
-  answer: Promise<ListAnswer>
-  /** When it finished:  left out, it's under way. */
-  finishedAt?: number
 }
 
 /** A record, as Airtable holds it. */
