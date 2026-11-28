@@ -3214,10 +3214,6 @@
           "file": "src/app/solid/ConsoleViewer.tsx"
         },
         {
-          "name": "DesignPicker",
-          "file": "src/app/solid/DesignView.tsx"
-        },
-        {
           "name": "TreeToolbar",
           "file": "src/app/solid/TreeViewer.tsx"
         }
