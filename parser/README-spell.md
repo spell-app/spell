@@ -1663,6 +1663,15 @@ recipe box is an app
   `if that fails:` with lines under it draws them instead, `the error` there the failure's words:
   `<failed><text>{the error}</text></failed>`.
   - In an action, `if that fails:` runs under the line above it:  `set found to every recipe`, then `if that fails:`.
+- A new answer on its way, the old one still showing:  `if the matches are still arriving`
+  (Spanish's `si las coincidencias todavía están llegando`, or `... están llegando todavía`).
+  - The same words as a read's first load, `still waiting`.
+  - True only while a value that has already shown is read again:  a new search, `reload the recipes`.
+  - A first load is never still arriving:  that's the `<loading>`, or `while waiting`.
+  - Only what's read from a place, and what's worked out from it, can be;  a place's own check every 30 seconds doesn't count.
+  - So a small mark beside the old matches says a new answer is coming:
+    `<if the matches are still arriving><text size="small" color="grey">Asking again…</text></if>`.
+  - A type with its own property `still arriving` reads that instead, with a warning (S130).
 - When a place is read:  a page reads only what it draws, as it draws it.  Spell never reads ahead.
   - Lists one drawing asks for at once go in one request, where the place can take several.
   - A collection every page needs at once can say so, a line under its place:  `tags are read on startup`

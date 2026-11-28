@@ -2643,9 +2643,38 @@
           </p>
         </ui-section>
 
+        <ui-section
+          id="s130"
+          label="S130 · Una propiedad llamada llegando tapa las palabras"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Una carta tiene su propia propiedad "llegando", así que esta línea mira esa propiedad.<br />No mira si
+              todavía se está cargando información nueva.<br />Para mirar eso, ponle otro nombre a la propiedad, como
+              "moviéndose".</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> <code>si las coincidencias todavía están llegando</code> pregunta si un valor que ya se
+            mostró se está leyendo otra vez de su lugar. Cuando un tipo tiene su propia propiedad llamada
+            <code>llegando</code>, gana la propiedad: <code>si la carta todavía está llegando</code> lee la propiedad de
+            la carta.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> Ponle otro nombre a la propiedad, como <code>su "moviéndose" es sí o no</code>.
+            Así <code>si la carta todavía está llegando</code> vuelve a ser las palabras de Spell. Si querías la
+            propiedad, escribe <code>si su llegando</code>.
+          </p>
+        </ui-section>
+
         <footer class="spell-doc-footer">
           <ui-divider></ui-divider>
-          <p class="meta">Actualizado 2026-11-27.</p>
+          <p class="meta">Actualizado 2026-11-28.</p>
         </footer>
       </main>
     </div>

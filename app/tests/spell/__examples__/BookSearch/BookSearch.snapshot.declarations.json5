@@ -1,0 +1,135 @@
+{
+  "spellVersion": "0.9.0",
+  "provides": [
+    "Book",
+    "BookSearch",
+    "OpenLibrary"
+  ],
+  "statements": [
+    {
+      "type": "Book",
+      "superType": "Thing",
+      "savedIn": {
+        "place": "open_library",
+        "placeType": "OpenLibrary",
+        "collection": "books"
+      },
+      "defined": "/BookSearch.api.spell:692-881"
+    },
+    {
+      "property": "title",
+      "of": "Book",
+      "datatype": "text",
+      "defined": "/BookSearch.api.spell:739-758"
+    },
+    {
+      "property": "author_name",
+      "asWritten": "author name",
+      "of": "Book",
+      "datatype": "list of texts",
+      "defined": "/BookSearch.api.spell:760-795"
+    },
+    {
+      "property": "first_publish_year",
+      "asWritten": "first publish year",
+      "of": "Book",
+      "datatype": "number",
+      "defined": "/BookSearch.api.spell:797-833"
+    },
+    {
+      "property": "cover_i",
+      "asWritten": "cover i",
+      "of": "Book",
+      "datatype": "text",
+      "defined": "/BookSearch.api.spell:835-881"
+    },
+    {
+      "syntax": "draw {thisArg:expression}",
+      "output": "draw",
+      "rule": "method_call",
+      "of": "Book",
+      "alias": [
+        "statement",
+        "expression"
+      ],
+      "kind": "method",
+      "name": "draw it",
+      "defined": "/BookSearch.spell:1465-1709"
+    },
+    {
+      "type": "OpenLibrary",
+      "superType": "Place",
+      "place": {
+        "name": "open_library",
+        "project": "@spell/examples/BookSearch",
+        "kind": "web server",
+        "details": {
+          "checkedEvery": 30,
+          "searches": {
+            "param": "q",
+            "fields": [
+              "titles"
+            ]
+          },
+          "collections": {
+            "books": {
+              "at": "/search.json",
+              "searchedOnly": true
+            }
+          }
+        }
+      },
+      "defined": "/BookSearch.api.spell:373-690"
+    },
+    {
+      "type": "BookSearch",
+      "superType": "App",
+      "defined": "/BookSearch.spell:344-1397"
+    },
+    {
+      "property": "search",
+      "of": "BookSearch",
+      "datatype": "text",
+      "defined": "/BookSearch.spell:367-387"
+    },
+    {
+      "kind": "method",
+      "name": "creating it",
+      "returns": "nothing",
+      "defined": "/BookSearch.spell:389-432"
+    },
+    {
+      "property": "matches",
+      "of": "BookSearch",
+      "datatype": "list of books",
+      "defined": "/BookSearch.spell:434-497"
+    },
+    {
+      "syntax": "draw {thisArg:expression}",
+      "output": "draw",
+      "rule": "method_call",
+      "of": "BookSearch",
+      "alias": [
+        "statement",
+        "expression"
+      ],
+      "kind": "method",
+      "name": "draw it",
+      "defined": "/BookSearch.spell:544-1397"
+    }
+  ],
+  "codeLines": [
+    10,
+    11,
+    16,
+    21,
+    27,
+    33,
+    59,
+    86,
+    89,
+    94,
+    99,
+    104
+  ]
+}

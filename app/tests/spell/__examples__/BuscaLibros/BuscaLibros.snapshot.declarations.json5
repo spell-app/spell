@@ -1,0 +1,108 @@
+{
+  "spellVersion": "0.9.0",
+  "languages": [
+    "es"
+  ],
+  "provides": [
+    "Libro",
+    "BuscaLibros",
+    "BibliotecaAbierta"
+  ],
+  "statements": [
+    {
+      "type": "Libro",
+      "superType": "Thing",
+      "gender": "masculine",
+      "savedIn": {
+        "place": "biblioteca_abierta",
+        "placeType": "BibliotecaAbierta",
+        "collection": "libros"
+      },
+      "defined": "/BuscaLibros.api.es.spell:766-1066"
+    },
+    {
+      "property": "título",
+      "of": "Libro",
+      "datatype": "text",
+      "defined": "/BuscaLibros.api.es.spell:818-861"
+    },
+    {
+      "property": "autores",
+      "of": "Libro",
+      "datatype": "list of textes",
+      "defined": "/BuscaLibros.api.es.spell:863-927"
+    },
+    {
+      "property": "año",
+      "of": "Libro",
+      "datatype": "number",
+      "defined": "/BuscaLibros.api.es.spell:929-986"
+    },
+    {
+      "property": "portada",
+      "of": "Libro",
+      "datatype": "text",
+      "defined": "/BuscaLibros.api.es.spell:988-1066"
+    },
+    {
+      "type": "BibliotecaAbierta",
+      "superType": "Place",
+      "place": {
+        "name": "biblioteca_abierta",
+        "project": "@spell/examples/BuscaLibros",
+        "kind": "web server",
+        "details": {
+          "checkedEvery": 30,
+          "searches": {
+            "param": "q",
+            "fields": [
+              "títulos"
+            ]
+          },
+          "collections": {
+            "libros": {
+              "at": "/search.json",
+              "searchedOnly": true
+            }
+          }
+        }
+      },
+      "defined": "/BuscaLibros.api.es.spell:417-764"
+    },
+    {
+      "type": "BuscaLibros",
+      "superType": "App",
+      "defined": "/BuscaLibros.es.spell:400-1610"
+    },
+    {
+      "property": "búsqueda",
+      "of": "BuscaLibros",
+      "datatype": "text",
+      "defined": "/BuscaLibros.es.spell:432-454"
+    },
+    {
+      "kind": "method",
+      "name": "crearla",
+      "returns": "nothing",
+      "defined": "/BuscaLibros.es.spell:456-495"
+    },
+    {
+      "property": "coincidencias",
+      "of": "BuscaLibros",
+      "datatype": "list of libros",
+      "defined": "/BuscaLibros.es.spell:497-566"
+    }
+  ],
+  "codeLines": [
+    10,
+    11,
+    16,
+    21,
+    27,
+    59,
+    87,
+    90,
+    95,
+    100
+  ]
+}
