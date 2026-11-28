@@ -471,8 +471,8 @@ a "recipe" is a thing
                 </td>
                 <td>
                   one step in under its list's line: the field and the value go as two questions,
-                  <code>every job where its status is "open"</code> sends <code>?field=status&amp;value=open</code>.
-                  One field at a time; the rest of a <code>where</code> is checked on the Spell server
+                  <code>every job where its status is "open"</code> sends <code>?field=status&amp;value=open</code>. One
+                  field at a time; the rest of a <code>where</code> is checked on the Spell server
                 </td>
               </tr>
               <tr>
@@ -498,8 +498,8 @@ a "recipe" is a thing
                   <code>- oldest first with "order" as "asc"</code>
                 </td>
                 <td>
-                  says which way round in a question of its own: <code>?sort=created_at&amp;order=desc</code>. A way round
-                  no line names is sorted by Spell, over what it read
+                  says which way round in a question of its own: <code>?sort=created_at&amp;order=desc</code>. A way
+                  round no line names is sorted by Spell, over what it read
                 </td>
               </tr>
               <tr>
@@ -509,11 +509,12 @@ a "recipe" is a thing
                   <code>- "completion" as "recency", by end time</code>
                 </td>
                 <td>
-                  names the sorts a list's server has values of its own for: <code>sorted by completion, newest first</code>
-                  sends <code>?order_by=recency</code>. Each runs newest first only; the other way round, Spell sorts what it
-                  read by its field. A sort's field is its value's (<code>"created_at"</code> is <code>created at</code>)
-                  unless <code>, by</code> says another; a name wins over a field of the same name. Beside
-                  <code>jobs can be sorted by any field, with "sort"</code>, the names go in its question
+                  names the sorts a list's server has values of its own for:
+                  <code>sorted by completion, newest first</code> sends <code>?order_by=recency</code>. Each runs newest
+                  first only; the other way round, Spell sorts what it read by its field. A sort's field is its value's
+                  (<code>"created_at"</code> is <code>created at</code>) unless <code>, by</code> says another; a name
+                  wins over a field of the same name. Beside <code>jobs can be sorted by any field, with "sort"</code>,
+                  the names go in its question
                 </td>
               </tr>
               <tr>
@@ -713,22 +714,22 @@ a "recipe" is a thing
               A sort a page holds, and a table that sets it:
               <ul>
                 <li>
-                  <code>its "order" is a sort:  completion, newest first</code> (Spanish
-                  <code>su "orden" es un orden:  finalización, de más reciente a más antiguo</code>): a sort name or a
+                  <code>its "order" is a sort: completion, newest first</code> (Spanish
+                  <code>su "orden" es un orden: finalización, de más reciente a más antiguo</code>): a sort name or a
                   field, and a direction, which leaves out to oldest first.
                 </li>
                 <li>
                   <code>its "rows" is the first 50 measurements sorted by the order</code> (Spanish
-                  <code>... ordenadas según el orden</code>) follows it: a new sort reads again. A sort the server can do
-                  that way round goes to it, <code>?order_by=recency&amp;limit=50</code>; one it can't is done in the
+                  <code>... ordenadas según el orden</code>) follows it: a new sort reads again. A sort the server can
+                  do that way round goes to it, <code>?order_by=recency&amp;limit=50</code>; one it can't is done in the
                   page, over the 50 it read, with no more read.
                 </li>
                 <li>
                   <code>&lt;table sortable sort="the order"&gt;</code> shows it, and each header
                   <code>&lt;cell sort="completion"&gt;</code> names the sort its column asks for; a header with no
                   <code>sort</code> doesn't sort. Its first click starts the way round the server can do, if it can only
-                  one way (a named sort runs newest first); the next flips it.
-                  <code>sort</code> is the same word in every language, <code>&lt;celda sort="finalización"&gt;</code>.
+                  one way (a named sort runs newest first); the next flips it. <code>sort</code> is the same word in
+                  every language, <code>&lt;celda sort="finalización"&gt;</code>.
                 </li>
               </ul>
             </li>
@@ -836,7 +837,8 @@ a "recipe" is a thing
                 <li>
                   <code>every job where ...</code> with a part the server can't take is an error (in the editor and
                   <code>spell lint</code>), naming that part, <code>The server doesn't support this filter: ...</code>,
-                  and the ways out: another filter, <code>, filtered here</code>, or <code>the first 20 jobs where ...</code>.
+                  and the ways out: another filter, <code>, filtered here</code>, or
+                  <code>the first 20 jobs where ...</code>.
                 </li>
                 <li>
                   To filter on the Spell server on purpose (the server matches ids exactly, or the list is small), end
@@ -844,10 +846,11 @@ a "recipe" is a thing
                   <code>where</code> goes to the server, every row is fetched, and it's no error.
                 </li>
                 <li>
-                  A sort goes to a list that sorts by that field, or has a name for that order. A sort it can't do is
-                  an error, <code>The server doesn't support this sort: ...</code>, unless the read ends
-                  <code>, sorted here</code> (Spanish <code>, ordenado aquí</code>): then every row is fetched and sorted
-                  on the Spell server. A sort a page holds (<code>sorted by the order</code>) isn't checked: one the server can't do is done over what was read, <code>the first 50</code> sorting those 50.
+                  A sort goes to a list that sorts by that field, or has a name for that order. A sort it can't do is an
+                  error, <code>The server doesn't support this sort: ...</code>, unless the read ends
+                  <code>, sorted here</code> (Spanish <code>, ordenado aquí</code>): then every row is fetched and
+                  sorted on the Spell server. A sort a page holds (<code>sorted by the order</code>) isn't checked: one
+                  the server can't do is done over what was read, <code>the first 50</code> sorting those 50.
                 </li>
                 <li>
                   Text sorts one way everywhere: the page, a place that can't sort, saved answers and the ingest,
@@ -856,10 +859,10 @@ a "recipe" is a thing
                 <li>
                   <code>the number of jobs where its status is "open"</code>, when the list filters by all of it, asks
                   for one row and reads the server's own count (a <code>total</code> beside its rows, or a count
-                  header). A server that counts only its pages: its last page is read, for an exact count. A paged
-                  list that doesn't count at all isn't read page after page: one page is, and counted when it's the
-                  whole list; else there's no value (a tile shows its "—"). A list that doesn't page (a file, a list
-                  kept whole) is read and counted, as is a <code>where</code> left to the Spell server.
+                  header). A server that counts only its pages: its last page is read, for an exact count. A paged list
+                  that doesn't count at all isn't read page after page: one page is, and counted when it's the whole
+                  list; else there's no value (a tile shows its "—"). A list that doesn't page (a file, a list kept
+                  whole) is read and counted, as is a <code>where</code> left to the Spell server.
                   <code>the number of jobs, roughly</code> (Spanish <code>el número de trabajos, más o menos</code>)
                   takes a server's estimate, pages × page size, rather than reading its last page for an exact count.
                 </li>
@@ -1067,11 +1070,11 @@ a "recipe" is a thing
             </li>
             <li>A number or date the server didn't send is nothing, not 0.</li>
             <li>
-              A yes or no the server sent as <code>null</code>, or didn't send, is no. When <code>null</code> means
-              "not decided yet", say <code>its "passed" is yes, no or nothing</code> (Spanish
-              <code>sí, no o nada</code>): then it's nothing, <code>its passed is no</code> is only a real no, and
-              <code>its passed is nothing</code> is the rest. The ingest writes it for a yes or no its description
-              says can be null.
+              A yes or no the server sent as <code>null</code>, or didn't send, is no. When <code>null</code> means "not
+              decided yet", say <code>its "passed" is yes, no or nothing</code> (Spanish <code>sí, no o nada</code>):
+              then it's nothing, <code>its passed is no</code> is only a real no, and
+              <code>its passed is nothing</code> is the rest. The ingest writes it for a yes or no its description says
+              can be null.
             </li>
             <li>
               A date shows the way its text says: <code>{its created as a date and time}</code> is
@@ -1109,7 +1112,8 @@ a "recipe" is a thing
             </li>
             <li>
               Each browser that runs the program keeps its own copy: nothing is sent between your devices. The old
-              words, <code>keep a copy on this device</code>, still work, with a warning, and <code>spell lint --fix</code>
+              words, <code>keep a copy on this device</code>, still work, with a warning, and
+              <code>spell lint --fix</code>
               writes the new ones.
             </li>
           </ul>
@@ -1226,6 +1230,12 @@ a "recipe" is a thing
                 <li>What works now, kind by kind: the table in <a href="#2-where">Saying where</a>.</li>
               </ul>
             </li>
+            <li>
+              A place is known by its project as well as its name, so two libraries that each have a
+              <code>store</code> both work in one program; people still see the name alone. Places of projects with no
+              address (a test's) go by the name alone, so two of one name there are a compile error, naming both
+              projects.
+            </li>
             <li>A Google Sheet's own locale.</li>
             <li>
               Spell UI's Spanish attribute names are ASCII: <code>tamano</code>, not <code>tamaño</code>, though a tag
@@ -1302,7 +1312,7 @@ a "recipe" is a thing
 
         <footer class="spell-doc-footer">
           <ui-divider></ui-divider>
-          <p class="meta">Updated 2026-11-21.</p>
+          <p class="meta">Updated 2026-11-27.</p>
         </footer>
       </main>
     </div>

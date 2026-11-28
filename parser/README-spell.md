@@ -1676,6 +1676,11 @@ recipe box is an app
   - A loop over a read goes round a copy, so removing each one as it goes reaches every match.
 - A new thing with its fields:  `a new card with suit hearts, rank queen`;  `with the suit` takes the suit in reach.
 - A type with no place stays in memory.
+- A place is known by its project as well as its name:  `@spell/examples/StarWars#star_wars`.
+  - So two libraries that each have a `store` both work in one program, whichever is imported first.
+  - People still see the name alone:  the sign-in bar, the editor's Inspector.
+  - The catch:  places of projects with no address (a test's) go by the name alone, so two of one name there
+    are a compile error, naming both projects.
 - Python saves to five kinds of place:  a database on this device, a data folder, a sheet, an Excel file
   and an atmosphere account.  A Python project with any other kind of place doesn't compile, and says why.
 

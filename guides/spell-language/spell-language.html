@@ -112,6 +112,11 @@ core.console.log(card.isAFaceCard, !card.isARank(7), card.color)</code></pre>
               edit to a grammar file and a rebuild. Here, a program adds rules of its own as it's read.
             </li>
             <li>
+              A long line costs little more than a short one. While a line is read, each rule's match at each word is
+              remembered, the trick a packrat parser uses, so an <code>a new run with ...</code> line of eight fields,
+              each <code>a or b or c</code>, compiles in about a second, where it once took minutes.
+            </li>
+            <li>
               The commands you'll use most:
               <ul>
                 <li><code>spell lint ./game</code>: every error, one a line, as file, line and column</li>
@@ -360,10 +365,10 @@ a "column" is a pile
             <li>
               <b><code>where</code></b> filters, and <code>sorted by</code> orders:
               <code>cards in the pile where it is face up</code>,
-              <code>every message, sorted by its sent, newest first</code>.
-              A page can hold a sort, <code>its "order" is a sort:  completion, newest first</code>, and a list sorted
-              by it, <code>sorted by the order</code>, follows it; <code>&lt;table sortable sort="the order"&gt;</code>
-              sets it from its headers' <code>sort</code>s (the data guide's "Reading").
+              <code>every message, sorted by its sent, newest first</code>. A page can hold a sort,
+              <code>its "order" is a sort: completion, newest first</code>, and a list sorted by it,
+              <code>sorted by the order</code>, follows it; <code>&lt;table sortable sort="the order"&gt;</code> sets it
+              from its headers' <code>sort</code>s (the data guide's "Reading").
             </li>
             <li>
               <b><code>a card belongs to one pile</code></b
@@ -916,7 +921,7 @@ todo is an app
         </ui-section>
         <footer class="spell-doc-footer">
           <ui-divider></ui-divider>
-          <p class="meta">Last checked 2026-11-21, against the kit's code that day.</p>
+          <p class="meta">Last checked 2026-11-27, against the kit's code that day.</p>
         </footer>
       </main>
     </div>
