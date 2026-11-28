@@ -14,15 +14,18 @@
     <meta name="spell-voice" content="readme 2026-11-27" />
     <meta name="spell-saga" content="docs-site" />
     <link rel="stylesheet" href="/_epic/assets/spell-doc.css" />
+    <link rel="stylesheet" href="overview.css" />
   </head>
-  <body class="spell-doc-page">
+  <body class="spell-doc-page spell-overview">
     <spell-site-header></spell-site-header>
     <div class="spell-doc">
       <main class="spell-doc-main">
         <!--
           The overview of the whole of Spell (epic `docs` P2).
-          - One section per group, each a TLDR, then a card per entry:  its tag (works, partly, planned, missing) and
-            a link to the guide or README that owns it.  Planned and missing entries go last, with 🌱.
+          - One section per group, its TLDR under its title (`slot="hint"`, read while folded), then a card per entry:
+            its tag (works, partly, planned, missing), and the whole card a link to the guide or README that owns it
+            (`<ui-card link>`).  Planned and missing entries go last, with 🌱.
+          - Its look beyond every guide's:  `overview.css`, beside it (epic `docs` P6).
           - "What's missing", the big holes in one list, comes after the twelve groups, not before them (Owen, 2026-11-27).
           - A picture still to be drawn is a dashed card (the guide template's "A picture to come").
           - Facts live in the pages each card links:  change a fact there, and only the TLDR here.
@@ -38,19 +41,15 @@
           Spell is a programming language you write in plain English, and an editor that runs your app as you type.
           Below: what works today, what only partly works, and what's missing.
         </p>
-        <ui-list class="spell-meta">
-          <ui-item icon="user">Written for: a developer starting on Spell, who knows the web and none of Spell</ui-item>
-          <ui-item icon="calendar">Checked against the code on 2026-11-27</ui-item>
-        </ui-list>
-        <ui-list class="spell-meta">
-          <ui-item icon="flag">Each card carries a tag:</ui-item>
-          <ui-item><ui-label size="mini" color="green">works</ui-label> you can use it today</ui-item>
-          <ui-item><ui-label size="mini" color="yellow">partly</ui-label> it's there, with a gap worth knowing</ui-item>
-          <ui-item
-            ><ui-label size="mini" color="blue">planned</ui-label> an epic is planned for it, nothing built yet</ui-item
+        <p class="spell-overview-key">
+          For a developer new to Spell · checked against the code 2026-11-27 ·
+          <ui-label size="mini" color="green" data-tooltip="You can use it today">works</ui-label>
+          <ui-label size="mini" color="yellow" data-tooltip="It's there, with a gap worth knowing">partly</ui-label>
+          <ui-label size="mini" color="blue" data-tooltip="An epic is planned for it;  nothing built yet"
+            >planned</ui-label
           >
-          <ui-item><ui-label size="mini" color="orange">missing</ui-label> not planned or built</ui-item>
-        </ui-list>
+          <ui-label size="mini" color="orange" data-tooltip="Not planned or built">missing</ui-label>
+        </p>
 
         <ui-accordion class="spell-code" appearance="styled">
           <ui-title>A whole Spell program: FizzBuzz, from the example apps · 9 lines</ui-title>
@@ -76,14 +75,14 @@ play fizzbuzz</code></pre>
 
         <ui-section id="english" label="1. Write it in English" sticky collapsible dividing open="false">
           <ui-icon slot="icon" name="language"></ui-icon>
-          <p>
-            <b>TLDR:</b> A Spell program is plain English sentences, or an indented outline, and it compiles to the same
-            code every time. A line Spell can't read is an error, never a guess.
-          </p>
+          <span slot="hint"
+            >A Spell program is plain English sentences, or an indented outline, and it compiles to the same code every
+            time. A line Spell can't read is an error, never a guess.</span
+          >
           <ui-cards class="spell-overview-cards" stackable>
-            <ui-card id="sentences">
+            <ui-card id="sentences" link="/guides/spell-language/spell-language.html">
               <ui-content>
-                <ui-header><a href="/guides/spell-language/spell-language.html">Sentences that run</a></ui-header>
+                <ui-header>Sentences that run</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   >Each line is a sentence Spell knows:
@@ -91,18 +90,18 @@ play fizzbuzz</code></pre>
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="outline">
+            <ui-card id="outline" link="/guides/spell-language/spell-language.html">
               <ui-content>
-                <ui-header><a href="/guides/spell-language/spell-language.html">Sentences or an outline</a></ui-header>
+                <ui-header>Sentences or an outline</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   >The same program written as prose or as bullets compiles to identical code.</ui-description
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="types">
+            <ui-card id="types" link="/guides/spell-language/spell-language.html">
               <ui-content>
-                <ui-header><a href="/guides/spell-language/spell-language.html">Kinds of things</a></ui-header>
+                <ui-header>Kinds of things</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   ><code>a card is a thing</code> makes a type, with properties, choices, defaults, worked-out values
@@ -110,9 +109,9 @@ play fizzbuzz</code></pre>
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="aliases">
+            <ui-card id="aliases" link="/parser/README-spell.md">
               <ui-content>
-                <ui-header><a href="/parser/README-spell.md">Teach it new words</a></ui-header>
+                <ui-header>Teach it new words</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   >A phrase in quotes becomes an <dfn class="spell-term" tabindex="0">alias</dfn
@@ -124,11 +123,9 @@ play fizzbuzz</code></pre>
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="actions">
+            <ui-card id="actions" link="/guides/spell-language/spell-language.html">
               <ui-content>
-                <ui-header
-                  ><a href="/guides/spell-language/spell-language.html">Actions, menus, keys, undo</a></ui-header
-                >
+                <ui-header>Actions, menus, keys, undo</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   >One definition, <code>to flip a card</code>, gives you a method, a menu item, a keyboard shortcut and
@@ -136,18 +133,18 @@ play fizzbuzz</code></pre>
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="events">
+            <ui-card id="events" link="/guides/spell-language/spell-language.html">
               <ui-content>
-                <ui-header><a href="/guides/spell-language/spell-language.html">Events</a></ui-header>
+                <ui-header>Events</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   >Things react to clicks and drags, and send each other events, in plain words.</ui-description
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="tests">
+            <ui-card id="tests" link="/README/cli.md">
               <ui-content>
-                <ui-header><a href="/README/cli.md">Tests in English</a></ui-header>
+                <ui-header>Tests in English</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   ><code>its rank should be queen</code> is a test, and <code>spell test</code> runs every
@@ -155,18 +152,18 @@ play fizzbuzz</code></pre>
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="ids">
+            <ui-card id="ids" link="/parser/README-spell.md">
               <ui-content>
-                <ui-header><a href="/parser/README-spell.md">Ids, saving, addresses</a></ui-header>
+                <ui-header>Ids, saving, addresses</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   >Every thing has an id and saves as readable JSON; every file has one address.</ui-description
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="spanish">
+            <ui-card id="spanish" link="/guides/spanish.html">
               <ui-content>
-                <ui-header><a href="/guides/spanish.html">Spell in Spanish</a></ui-header>
+                <ui-header>Spell in Spanish</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label> Spanish only</ui-meta>
                 <ui-description
                   >A program can be written in Spanish and compiles to the same code;
@@ -174,9 +171,9 @@ play fizzbuzz</code></pre>
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="native">
+            <ui-card id="native" link="/parser/README-spell.md">
               <ui-content>
-                <ui-header><a href="/parser/README-spell.md">Your own TypeScript or Python</a></ui-header>
+                <ui-header>Your own TypeScript or Python</ui-header>
                 <ui-meta
                   ><ui-label size="mini" color="yellow">partly</ui-label> it works, but no guide explains it
                   yet</ui-meta
@@ -227,19 +224,19 @@ play fizzbuzz</code></pre>
 
         <ui-section id="outputs" label="2. One program, many outputs" sticky collapsible dividing open="false">
           <ui-icon slot="icon" name="code"></ui-icon>
-          <p>
-            <b>TLDR:</b> Spell reads your program once into a tree of what it means, then writes ordinary code for each
-            output language. The compiled code runs on <dfn class="spell-term" tabindex="0">core</dfn
+          <span slot="hint"
+            >Spell reads your program once into a tree of what it means, then writes ordinary code for each output
+            language. The compiled code runs on <dfn class="spell-term" tabindex="0">core</dfn
             ><ui-popup
               heading="core"
               label="The small library Spell&#x27;s compiled code runs on:  counting from 1, ranges, reactivity, undo."
             ></ui-popup
-            >, a small library Spell ships.
-          </p>
+            >, a small library Spell ships.</span
+          >
           <ui-cards class="spell-overview-cards" stackable>
-            <ui-card id="compile">
+            <ui-card id="compile" link="/parser/README-targets.md">
               <ui-content>
-                <ui-header><a href="/parser/README-targets.md">How a compile works</a></ui-header>
+                <ui-header>How a compile works</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   >Nine steps for every program: five read it, one builds a tree of what it means, three write the
@@ -247,9 +244,9 @@ play fizzbuzz</code></pre>
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="core">
+            <ui-card id="core" link="/parser/README-core.md">
               <ui-content>
-                <ui-header><a href="/parser/README-core.md">The runtime underneath</a></ui-header>
+                <ui-header>The runtime underneath</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   >Core adds what JavaScript and Python lack: counting from 1, ranges of numbers, pages that update by
@@ -257,9 +254,9 @@ play fizzbuzz</code></pre>
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="parser">
+            <ui-card id="parser" link="/parser/README-parser.md">
               <ui-content>
-                <ui-header><a href="/parser/README-parser.md">Spell's parser reads other languages too</a></ui-header>
+                <ui-header>Spell's parser reads other languages too</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   >Spell is built on a general parser: its own Markdown parser runs on it, and so can a small language
@@ -267,9 +264,9 @@ play fizzbuzz</code></pre>
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="targets">
+            <ui-card id="targets" link="/guides/targets/targets.html">
               <ui-content>
-                <ui-header><a href="/guides/targets/targets.html">JavaScript, TypeScript, Python</a></ui-header>
+                <ui-header>JavaScript, TypeScript, Python</ui-header>
                 <ui-meta
                   ><ui-label size="mini" color="yellow">partly</ui-label> Python runs 7 of the 9 test programs</ui-meta
                 >
@@ -279,9 +276,9 @@ play fizzbuzz</code></pre>
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="server-side">
+            <ui-card id="server-side" link="/guides/targets/targets.html">
               <ui-content>
-                <ui-header><a href="/guides/targets/targets.html">Running on a server</a></ui-header>
+                <ui-header>Running on a server</ui-header>
                 <ui-meta
                   ><ui-label size="mini" color="yellow">partly</ui-label> Python only; JavaScript is planned</ui-meta
                 >
@@ -290,9 +287,9 @@ play fizzbuzz</code></pre>
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="wasm">
+            <ui-card id="wasm" link="/guides/targets/targets.html">
               <ui-content>
-                <ui-header><a href="/guides/targets/targets.html">🌱 WebAssembly and Rust</a></ui-header>
+                <ui-header>🌱 WebAssembly and Rust</ui-header>
                 <ui-meta><ui-label size="mini" color="blue">planned</ui-label></ui-meta>
                 <ui-description>More output languages, starting with programs that draw nothing.</ui-description>
               </ui-content>
@@ -318,16 +315,14 @@ play fizzbuzz</code></pre>
 
         <ui-section id="drawing" label="3. Things that draw" sticky collapsible dividing open="false">
           <ui-icon slot="icon" name="palette"></ui-icon>
-          <p>
-            <b>TLDR:</b> One line, <code>a card is a view</code>, makes a type draw itself as a real web component.
-            Pages and whole sites are written the same way.
-          </p>
+          <span slot="hint"
+            >One line, <code>a card is a view</code>, makes a type draw itself as a real web component. Pages and whole
+            sites are written the same way.</span
+          >
           <ui-cards class="spell-overview-cards" stackable>
-            <ui-card id="views">
+            <ui-card id="views" link="/guides/spell-language/spell-language.html#views">
               <ui-content>
-                <ui-header
-                  ><a href="/guides/spell-language/spell-language.html#views">A type that draws itself</a></ui-header
-                >
+                <ui-header>A type that draws itself</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   >A <dfn class="spell-term" tabindex="0">view</dfn
@@ -340,9 +335,9 @@ play fizzbuzz</code></pre>
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="notebooks">
+            <ui-card id="notebooks" link="/app/README-app.md">
               <ui-content>
-                <ui-header><a href="/app/README-app.md">Pages that read like documents</a></ui-header>
+                <ui-header>Pages that read like documents</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   >A <dfn class="spell-term" tabindex="0">notebook page</dfn
@@ -354,16 +349,16 @@ play fizzbuzz</code></pre>
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="sites">
+            <ui-card id="sites" link="/guides/mockup/mockup.html">
               <ui-content>
-                <ui-header><a href="/guides/mockup/mockup.html">Sites</a></ui-header>
+                <ui-header>Sites</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description>A project can be many pages at addresses, with dialogs and side bars.</ui-description>
               </ui-content>
             </ui-card>
-            <ui-card id="embed">
+            <ui-card id="embed" link="/app/README-app.md">
               <ui-content>
-                <ui-header><a href="/app/README-app.md">A program on any web page</a></ui-header>
+                <ui-header>A program on any web page</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description>Two lines of HTML show a running Spell program on your own site.</ui-description>
               </ui-content>
@@ -380,24 +375,24 @@ play fizzbuzz</code></pre>
 
         <ui-section id="spell-ui" label="4. Spell UI:  ready-made components" sticky collapsible dividing open="false">
           <ui-icon slot="icon" name="puzzle piece"></ui-icon>
-          <p>
-            <b>TLDR:</b> About a hundred ready-made page pieces, from buttons to calendars, each an HTML tag like
+          <span slot="hint"
+            >About a hundred ready-made page pieces, from buttons to calendars, each an HTML tag like
             <code>&lt;ui-button&gt;</code>. Each loads the first time a page uses it, in plain HTML, React, Vue or
-            Solid.
-          </p>
+            Solid.</span
+          >
           <ui-cards class="spell-overview-cards" stackable>
-            <ui-card id="components">
+            <ui-card id="components" link="/ui/README-components.md">
               <ui-content>
-                <ui-header><a href="/ui/README-components.md">96 components, one tag each</a></ui-header>
+                <ui-header>96 components, one tag each</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label> 3 are unfinished</ui-meta>
                 <ui-description
                   >Buttons, forms, menus, dialogs, tables, calendars and more, all accessible.</ui-description
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="loading">
+            <ui-card id="loading" link="/ui/README-runtime.md">
               <ui-content>
-                <ui-header><a href="/ui/README-runtime.md">Write the tag, it loads itself</a></ui-header>
+                <ui-header>Write the tag, it loads itself</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   >One small script, then each component's code downloads only when a page first uses
@@ -405,16 +400,16 @@ play fizzbuzz</code></pre>
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="themes">
+            <ui-card id="themes" link="/ui/README-themes.md">
               <ui-content>
-                <ui-header><a href="/ui/README-themes.md">Themes and dark mode</a></ui-header>
+                <ui-header>Themes and dark mode</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description>Ten themes, switched with one call, and dark mode follows the computer.</ui-description>
               </ui-content>
             </ui-card>
-            <ui-card id="no-js">
+            <ui-card id="no-js" link="/ui/README.md">
               <ui-content>
-                <ui-header><a href="/ui/README.md">Pages that work without JavaScript</a></ui-header>
+                <ui-header>Pages that work without JavaScript</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   ><code>spell ssr</code> draws a page on the server as finished HTML, so search engines read it without
@@ -422,18 +417,18 @@ play fizzbuzz</code></pre>
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="own-tags">
+            <ui-card id="own-tags" link="/guides/custom-elements/custom-elements.html">
               <ui-content>
-                <ui-header><a href="/guides/custom-elements/custom-elements.html">Your own tags</a></ui-header>
+                <ui-header>Your own tags</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   >Your own custom elements on the same base, bundled under your own prefix.</ui-description
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="frameworks">
+            <ui-card id="frameworks" link="/ui/README-frameworks.md">
               <ui-content>
-                <ui-header><a href="/ui/README-frameworks.md">Any framework</a></ui-header>
+                <ui-header>Any framework</ui-header>
                 <ui-meta
                   ><ui-label size="mini" color="yellow">partly</ui-label> only Chromium is tested; only Solid's JSX
                   knows the tags' types</ui-meta
@@ -441,16 +436,16 @@ play fizzbuzz</code></pre>
                 <ui-description>Plain HTML, React, Vue and Solid use them the same way.</ui-description>
               </ui-content>
             </ui-card>
-            <ui-card id="diagrams">
+            <ui-card id="diagrams" link="/ui/README-components.md">
               <ui-content>
-                <ui-header><a href="/ui/README-components.md">Code, diagrams and charts</a></ui-header>
+                <ui-header>Code, diagrams and charts</ui-header>
                 <ui-meta><ui-label size="mini" color="yellow">partly</ui-label> no charts yet</ui-meta>
                 <ui-description>Coloured code, Mermaid diagrams, graphs and trees.</ui-description>
               </ui-content>
             </ui-card>
-            <ui-card id="ui-docs">
+            <ui-card id="ui-docs" link="/ui/README.md">
               <ui-content>
-                <ui-header><a href="/ui/README.md">The components' docs</a></ui-header>
+                <ui-header>The components' docs</ui-header>
                 <ui-meta><ui-label size="mini" color="yellow">partly</ui-label> only on your own machine</ui-meta>
                 <ui-description>A page for every component, with 2,074 live examples.</ui-description>
               </ui-content>
@@ -488,29 +483,28 @@ play fizzbuzz</code></pre>
 
         <ui-section id="data" label="5. Data:  where it lives" sticky collapsible dividing open="false">
           <ui-icon slot="icon" name="layer group"></ui-icon>
-          <p>
-            <b>TLDR:</b> One sentence says where a kind of record is stored, and the rest of the program reads and
-            changes it as if it were in memory. Spell calls each back end a
-            <dfn class="spell-term" tabindex="0">place</dfn
+          <span slot="hint"
+            >One sentence says where a kind of record is stored, and the rest of the program reads and changes it as if
+            it were in memory. Spell calls each back end a <dfn class="spell-term" tabindex="0">place</dfn
             ><ui-popup
               heading="place"
               label="Spell&#x27;s word for a back end, where a kind of record is kept:  a REST server, a sheet, a folder, the device."
             ></ui-popup
-            >.
-          </p>
+            >.</span
+          >
           <ui-cards class="spell-overview-cards" stackable>
-            <ui-card id="where">
+            <ui-card id="where" link="/guides/data/data.html">
               <ui-content>
-                <ui-header><a href="/guides/data/data.html">One line says where</a></ui-header>
+                <ui-header>One line says where</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   ><code>it lives in family cookbook</code>: change that one line, and the data moves.</ui-description
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="back-ends">
+            <ui-card id="back-ends" link="/guides/data/data.html">
               <ui-content>
-                <ui-header><a href="/guides/data/data.html">Many kinds of back end</a></ui-header>
+                <ui-header>Many kinds of back end</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   >REST, CSV, Excel and JSON files, folders, live rooms, the device, and Spell's own
@@ -518,9 +512,9 @@ play fizzbuzz</code></pre>
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="ingest">
+            <ui-card id="ingest" link="/guides/data/data.html">
               <ui-content>
-                <ui-header><a href="/guides/data/data.html">Bring in a real API</a></ui-header>
+                <ui-header>Bring in a real API</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   >Point <code>spell place ingest</code> at a web API: it writes the Spell lines that describe it, and
@@ -528,18 +522,16 @@ play fizzbuzz</code></pre>
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="secrets">
+            <ui-card id="secrets" link="/guides/data/data.html">
               <ui-content>
-                <ui-header><a href="/guides/data/data.html">Secrets stay on the server</a></ui-header>
+                <ui-header>Secrets stay on the server</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description>A program names its API key, and only the server ever holds it.</ui-description>
               </ui-content>
             </ui-card>
-            <ui-card id="client-cache">
+            <ui-card id="client-cache" link="/guides/data/data.html">
               <ui-content>
-                <ui-header
-                  ><a href="/guides/data/data.html">Client caching: instant, offline, self-healing</a></ui-header
-                >
+                <ui-header>Client caching: instant, offline, self-healing</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   >Your changes show at once and are kept on the device until they're sent. If the server disagrees,
@@ -547,18 +539,18 @@ play fizzbuzz</code></pre>
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="sample-data">
+            <ui-card id="sample-data" link="/guides/mockup/mockup.html">
               <ui-content>
-                <ui-header><a href="/guides/mockup/mockup.html">Sample data</a></ui-header>
+                <ui-header>Sample data</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   >While designing, swap real data for sample records that never leave your browser.</ui-description
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="more-back-ends">
+            <ui-card id="more-back-ends" link="/guides/data/data.html">
               <ui-content>
-                <ui-header><a href="/guides/data/data.html">More back ends</a></ui-header>
+                <ui-header>More back ends</ui-header>
                 <ui-meta
                   ><ui-label size="mini" color="yellow">partly</ui-label> tried only against stand-ins, never real
                   data</ui-meta
@@ -566,9 +558,9 @@ play fizzbuzz</code></pre>
                 <ui-description>GraphQL, Airtable, Google Sheets, Bluesky accounts.</ui-description>
               </ui-content>
             </ui-card>
-            <ui-card id="rooms">
+            <ui-card id="rooms" link="/guides/data/data.html">
               <ui-content>
-                <ui-header><a href="/guides/data/data.html">Several people at once</a></ui-header>
+                <ui-header>Several people at once</ui-header>
                 <ui-meta
                   ><ui-label size="mini" color="yellow">partly</ui-label> everyone in a room can change
                   anything</ui-meta
@@ -583,9 +575,9 @@ play fizzbuzz</code></pre>
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="server-cache">
+            <ui-card id="server-cache" link="/guides/data/data.html">
               <ui-content>
-                <ui-header><a href="/guides/data/data.html">🌱 Server caching</a></ui-header>
+                <ui-header>🌱 Server caching</ui-header>
                 <ui-meta
                   ><ui-label size="mini" color="blue">planned</ui-label> today the server passes each request straight
                   through</ui-meta
@@ -593,9 +585,9 @@ play fizzbuzz</code></pre>
                 <ui-description>One request to an outside service, serving everyone who's watching.</ui-description>
               </ui-content>
             </ui-card>
-            <ui-card id="database">
+            <ui-card id="database" link="/app/README-spaces.md">
               <ui-content>
-                <ui-header><a href="/app/README-spaces.md">🌱 A database</a></ui-header>
+                <ui-header>🌱 A database</ui-header>
                 <ui-meta
                   ><ui-label size="mini" color="orange">missing</ui-label> may be fine; developers ask first</ui-meta
                 >
@@ -669,28 +661,28 @@ play fizzbuzz</code></pre>
 
         <ui-section id="accounts" label="6. Accounts and people" sticky collapsible dividing open="false">
           <ui-icon slot="icon" name="users"></ui-icon>
-          <p>
-            <b>TLDR:</b> People sign in with an emailed link or code, and people and organizations are ordinary Spell
-            types with roles. All of it runs only on your own machine for now.
-          </p>
+          <span slot="hint"
+            >People sign in with an emailed link or code, and people and organizations are ordinary Spell types with
+            roles. All of it runs only on your own machine for now.</span
+          >
           <ui-cards class="spell-overview-cards" stackable>
-            <ui-card id="you">
+            <ui-card id="you" link="/app/README-spaces.md">
               <ui-content>
-                <ui-header><a href="/app/README-spaces.md">You, without signing in</a></ui-header>
+                <ui-header>You, without signing in</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description>The editor knows you as this machine's person, from a small file.</ui-description>
               </ui-content>
             </ui-card>
-            <ui-card id="people">
+            <ui-card id="people" link="/guides/people-and-orgs.html">
               <ui-content>
-                <ui-header><a href="/guides/people-and-orgs.html">People and orgs, written in Spell</a></ui-header>
+                <ui-header>People and orgs, written in Spell</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description>A person and an organization are Spell types, saved as readable files.</ui-description>
               </ui-content>
             </ui-card>
-            <ui-card id="orgs">
+            <ui-card id="orgs" link="/guides/people-and-orgs.html">
               <ui-content>
-                <ui-header><a href="/guides/people-and-orgs.html">Orgs, teams, roles</a></ui-header>
+                <ui-header>Orgs, teams, roles</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label> on your own machine</ui-meta>
                 <ui-description
                   >One command sets up an organization whose roles decide who reaches each team's
@@ -698,9 +690,9 @@ play fizzbuzz</code></pre>
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="sign-in">
+            <ui-card id="sign-in" link="/guides/people-and-orgs.html">
               <ui-content>
-                <ui-header><a href="/guides/people-and-orgs.html">Sign in by email</a></ui-header>
+                <ui-header>Sign in by email</ui-header>
                 <ui-meta
                   ><ui-label size="mini" color="yellow">partly</ui-label> the mail only reaches a catcher on your
                   machine</ui-meta
@@ -708,23 +700,23 @@ play fizzbuzz</code></pre>
                 <ui-description>A link or a 6-digit code, or a password, for invited people only.</ui-description>
               </ui-content>
             </ui-card>
-            <ui-card id="bluesky">
+            <ui-card id="bluesky" link="/guides/data/data.html">
               <ui-content>
-                <ui-header><a href="/guides/data/data.html">Bluesky accounts</a></ui-header>
+                <ui-header>Bluesky accounts</ui-header>
                 <ui-meta><ui-label size="mini" color="yellow">partly</ui-label> no real account tried</ui-meta>
                 <ui-description>Read and write people's records on Bluesky's network.</ui-description>
               </ui-content>
             </ui-card>
-            <ui-card id="public-sign-in">
+            <ui-card id="public-sign-in" link="/guides/people-and-orgs.html">
               <ui-content>
-                <ui-header><a href="/guides/people-and-orgs.html">🌱 A public log-in</a></ui-header>
+                <ui-header>🌱 A public log-in</ui-header>
                 <ui-meta><ui-label size="mini" color="orange">missing</ui-label></ui-meta>
                 <ui-description>Google, GitHub or single sign-on, and people signing themselves up.</ui-description>
               </ui-content>
             </ui-card>
-            <ui-card id="mail">
+            <ui-card id="mail" link="/guides/people-and-orgs.html">
               <ui-content>
-                <ui-header><a href="/guides/people-and-orgs.html">🌱 A real mail service</a></ui-header>
+                <ui-header>🌱 A real mail service</ui-header>
                 <ui-meta><ui-label size="mini" color="orange">missing</ui-label></ui-meta>
                 <ui-description
                   >Sign-in, invites and digests all need one; a service is picked, not wired in.</ui-description
@@ -750,37 +742,37 @@ play fizzbuzz</code></pre>
 
         <ui-section id="spaces" label="7. Spaces:  where projects live" sticky collapsible dividing open="false">
           <ui-icon slot="icon" name="folder"></ui-icon>
-          <p>
-            <b>TLDR:</b> A <dfn class="spell-term" tabindex="0">space</dfn
+          <span slot="hint"
+            >A <dfn class="spell-term" tabindex="0">space</dfn
             ><ui-popup
               heading="space"
               label="A person&#x27;s or an organization&#x27;s folder of projects, with one address for everything in it."
             ></ui-popup>
             is a person's or an organization's folder of projects. Everything in it has one address, like
-            <code>@spell/examples/Solitaire</code>, the same everywhere.
-          </p>
+            <code>@spell/examples/Solitaire</code>, the same everywhere.</span
+          >
           <ui-cards class="spell-overview-cards" stackable>
-            <ui-card id="addresses">
+            <ui-card id="addresses" link="/app/README-spaces.md">
               <ui-content>
-                <ui-header><a href="/app/README-spaces.md">One address for everything</a></ui-header>
+                <ui-header>One address for everything</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   >The same address in the editor, the command line, imports and the server.</ui-description
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="on-disk">
+            <ui-card id="on-disk" link="/app/README-spaces.md">
               <ui-content>
-                <ui-header><a href="/app/README-spaces.md">Spaces on disk</a></ui-header>
+                <ui-header>Spaces on disk</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   >Yours is a folder beside the code, outside git; the examples ship with Spell.</ui-description
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="cloud">
+            <ui-card id="cloud" link="/guides/people-and-orgs.html">
               <ui-content>
-                <ui-header><a href="/guides/people-and-orgs.html">A program's data in a space</a></ui-header>
+                <ui-header>A program's data in a space</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label> on your own machine</ui-meta>
                 <ui-description
                   ><code>saved in the cloud</code> keeps each person's records in their space, synced once they sign
@@ -788,9 +780,9 @@ play fizzbuzz</code></pre>
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="co-editing">
+            <ui-card id="co-editing" link="/app/README-spaces.md">
               <ui-content>
-                <ui-header><a href="/app/README-spaces.md">🌱 Two people, one project</a></ui-header>
+                <ui-header>🌱 Two people, one project</ui-header>
                 <ui-meta><ui-label size="mini" color="orange">missing</ui-label></ui-meta>
                 <ui-description>Two people editing one project at the same time.</ui-description>
               </ui-content>
@@ -814,14 +806,14 @@ play fizzbuzz</code></pre>
 
         <ui-section id="hosting" label="8. Servers and hosting" sticky collapsible dividing open="false">
           <ui-icon slot="icon" name="globe"></ui-icon>
-          <p>
-            <b>TLDR:</b> On your machine, one page server shows the editor, the docs and every branch's pages. Nothing
-            is hosted publicly yet.
-          </p>
+          <span slot="hint"
+            >On your machine, one page server shows the editor, the docs and every branch's pages. Nothing is hosted
+            publicly yet.</span
+          >
           <ui-cards class="spell-overview-cards" stackable>
-            <ui-card id="page-server">
+            <ui-card id="page-server" link="/guides/server.html">
               <ui-content>
-                <ui-header><a href="/guides/server.html">The page server</a></ui-header>
+                <ui-header>The page server</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   >One local server for the docs, the epic pages and the editor's data, with live
@@ -829,34 +821,32 @@ play fizzbuzz</code></pre>
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="keeper">
+            <ui-card id="keeper" link="/README/server.md">
               <ui-content>
-                <ui-header><a href="/README/server.md">Servers that stay up</a></ui-header>
+                <ui-header>Servers that stay up</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label> on a Mac</ui-meta>
                 <ui-description
                   >A background program keeps every server running, and a page shows how each is doing.</ui-description
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="static">
+            <ui-card id="static" link="/app/README-app.md">
               <ui-content>
-                <ui-header><a href="/app/README-app.md">Static builds</a></ui-header>
+                <ui-header>Static builds</ui-header>
                 <ui-meta><ui-label size="mini" color="yellow">partly</ui-label> built, never deployed</ui-meta>
                 <ui-description>The editor, or one running app, as plain files any web host can serve.</ui-description>
               </ui-content>
             </ui-card>
-            <ui-card id="deploy">
+            <ui-card id="deploy" link="/README.md">
               <ui-content>
-                <ui-header><a href="/README.md">🌱 Somewhere to deploy</a></ui-header>
+                <ui-header>🌱 Somewhere to deploy</ui-header>
                 <ui-meta><ui-label size="mini" color="blue">planned</ui-label></ui-meta>
                 <ui-description>A public spell.app, on a public address, with real email.</ui-description>
               </ui-content>
             </ui-card>
-            <ui-card id="js-server">
+            <ui-card id="js-server" link="/guides/targets/targets.html">
               <ui-content>
-                <ui-header
-                  ><a href="/guides/targets/targets.html">🌱 Server-side code for JavaScript programs</a></ui-header
-                >
+                <ui-header>🌱 Server-side code for JavaScript programs</ui-header>
                 <ui-meta><ui-label size="mini" color="blue">planned</ui-label></ui-meta>
                 <ui-description>A JavaScript program running on the server, as Python ones can.</ui-description>
               </ui-content>
@@ -873,23 +863,23 @@ play fizzbuzz</code></pre>
 
         <ui-section id="editor" label="9. The editor" sticky collapsible dividing open="false">
           <ui-icon slot="icon" name="edit"></ui-icon>
-          <p>
-            <b>TLDR:</b> A browser app where you type Spell on the left and the app runs on the right, keeping its state
-            as you edit. Point at anything in the running app to see and change it, and the change goes into your code.
-          </p>
+          <span slot="hint"
+            >A browser app where you type Spell on the left and the app runs on the right, keeping its state as you
+            edit. Point at anything in the running app to see and change it, and the change goes into your code.</span
+          >
           <ui-cards class="spell-overview-cards" stackable>
-            <ui-card id="live">
+            <ui-card id="live" link="/app/README-app.md">
               <ui-content>
-                <ui-header><a href="/app/README-app.md">Type and watch it run</a></ui-header>
+                <ui-header>Type and watch it run</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   >It recompiles two seconds after you stop typing, and the game in progress carries on.</ui-description
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="modes">
+            <ui-card id="modes" link="/app/README-app.md">
               <ui-content>
-                <ui-header><a href="/app/README-app.md">Four modes</a></ui-header>
+                <ui-header>Four modes</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   >Run (the app alone), Edit, Design (one view, drawn large) and Site (a board of
@@ -897,39 +887,39 @@ play fizzbuzz</code></pre>
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="code-pane">
+            <ui-card id="code-pane" link="/guides/codemirror.html">
               <ui-content>
-                <ui-header><a href="/guides/codemirror.html">The code pane</a></ui-header>
+                <ui-header>The code pane</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description>Colours, squiggles, suggestions, go to definition, rename.</ui-description>
               </ui-content>
             </ui-card>
-            <ui-card id="debugger">
+            <ui-card id="debugger" link="/app/README-app.md">
               <ui-content>
-                <ui-header><a href="/app/README-app.md">Step through a program</a></ui-header>
+                <ui-header>Step through a program</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label> no guide explains it yet</ui-meta>
                 <ui-description>Breakpoints, stepping, and the values so far.</ui-description>
               </ui-content>
             </ui-card>
-            <ui-card id="drafts">
+            <ui-card id="drafts" link="/app/README-app.md">
               <ui-content>
-                <ui-header><a href="/app/README-app.md">Drafts, versions, undo</a></ui-header>
+                <ui-header>Drafts, versions, undo</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   >Saving keeps a private copy only you see. Publish keeps a version you can go back to.</ui-description
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="guides">
+            <ui-card id="guides" link="/app/README-app.md">
               <ui-content>
-                <ui-header><a href="/app/README-app.md">Guides, notebooks, tours</a></ui-header>
+                <ui-header>Guides, notebooks, tours</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description>Guides you read and edit in place, and tours round the editor.</ui-description>
               </ui-content>
             </ui-card>
-            <ui-card id="inspector">
+            <ui-card id="inspector" link="/app/README-app.md">
               <ui-content>
-                <ui-header><a href="/app/README-app.md">The Inspector</a></ui-header>
+                <ui-header>The Inspector</ui-header>
                 <ui-meta
                   ><ui-label size="mini" color="yellow">partly</ui-label> code typed into an event isn't saved</ui-meta
                 >
@@ -939,18 +929,18 @@ play fizzbuzz</code></pre>
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="palette">
+            <ui-card id="palette" link="/app/README-app.md">
               <ui-content>
-                <ui-header><a href="/app/README-app.md">Place things by dragging</a></ui-header>
+                <ui-header>Place things by dragging</ui-header>
                 <ui-meta><ui-label size="mini" color="yellow">partly</ui-label></ui-meta>
                 <ui-description
                   >A palette adds buttons and lists by click or drag, written back as Spell.</ui-description
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="ask-claude">
+            <ui-card id="ask-claude" link="/app/README-app.md">
               <ui-content>
-                <ui-header><a href="/app/README-app.md">Ask Claude for a change</a></ui-header>
+                <ui-header>Ask Claude for a change</ui-header>
                 <ui-meta
                   ><ui-label size="mini" color="yellow">partly</ui-label> needs Claude Code on your machine</ui-meta
                 >
@@ -986,21 +976,21 @@ play fizzbuzz</code></pre>
 
         <ui-section id="tools" label="10. VS Code and the command line" sticky collapsible dividing open="false">
           <ui-icon slot="icon" name="terminal"></ui-icon>
-          <p>
-            <b>TLDR:</b> A VS Code extension gives Spell files the same checks the editor has, and one
-            <code>spell</code> command runs every tool straight from your copy of the code.
-          </p>
+          <span slot="hint"
+            >A VS Code extension gives Spell files the same checks the editor has, and one <code>spell</code> command
+            runs every tool straight from your copy of the code.</span
+          >
           <ui-cards class="spell-overview-cards" stackable>
-            <ui-card id="vscode">
+            <ui-card id="vscode" link="/guides/intellisense.html">
               <ui-content>
-                <ui-header><a href="/guides/intellisense.html">Spell in VS Code</a></ui-header>
+                <ui-header>Spell in VS Code</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label> not on the Marketplace yet</ui-meta>
                 <ui-description>Errors as you type, hover, suggestions, rename, Spell's colour themes.</ui-description>
               </ui-content>
             </ui-card>
-            <ui-card id="compiled">
+            <ui-card id="compiled" link="/guides/intellisense.html">
               <ui-content>
-                <ui-header><a href="/guides/intellisense.html">See it compiled, run it, test it</a></ui-header>
+                <ui-header>See it compiled, run it, test it</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   >Buttons show the TypeScript, JavaScript or Python a file becomes, and ▶ runs it beside the
@@ -1008,27 +998,27 @@ play fizzbuzz</code></pre>
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="tag-help">
+            <ui-card id="tag-help" link="/guides/intellisense.html">
               <ui-content>
-                <ui-header><a href="/guides/intellisense.html">Help with Spell UI tags</a></ui-header>
+                <ui-header>Help with Spell UI tags</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   >Completion and checks for <code>&lt;ui-*&gt;</code> tags in JSX, HTML and CSS.</ui-description
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="cli">
+            <ui-card id="cli" link="/guides/cli.html">
               <ui-content>
-                <ui-header><a href="/guides/cli.html">One spell command</a></ui-header>
+                <ui-header>One spell command</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   >Compile, lint, run, test, format, translate, serve the editor, and more.</ui-description
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="runbooks">
+            <ui-card id="runbooks" link="/README/cli.md">
               <ui-content>
-                <ui-header><a href="/README/cli.md">Runbooks</a></ui-header>
+                <ui-header>Runbooks</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   >A checklist the terminal walks you through, running its commands:
@@ -1036,9 +1026,9 @@ play fizzbuzz</code></pre>
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="npm">
+            <ui-card id="npm" link="/README/npm.md">
               <ui-content>
-                <ui-header><a href="/README/npm.md">Spell from npm</a></ui-header>
+                <ui-header>Spell from npm</ui-header>
                 <ui-meta
                   ><ui-label size="mini" color="yellow">partly</ui-label> a preview release until December 1</ui-meta
                 >
@@ -1060,14 +1050,14 @@ play fizzbuzz</code></pre>
 
         <ui-section id="epics" label="11. Epics:  working with Claude" sticky collapsible dividing open="false">
           <ui-icon slot="icon" name="robot"></ui-icon>
-          <p>
-            <b>TLDR:</b> You ask Claude for a piece of work by name, and it plans and builds it on a live page you
-            review by clicking, each piece on its own branch and in its own window.
-          </p>
+          <span slot="hint"
+            >You ask Claude for a piece of work by name, and it plans and builds it on a live page you review by
+            clicking, each piece on its own branch and in its own window.</span
+          >
           <ui-cards class="spell-overview-cards" stackable>
-            <ui-card id="epic">
+            <ui-card id="epic" link="/README-epics.md">
               <ui-content>
-                <ui-header><a href="/README-epics.md">One piece of work, one page</a></ui-header>
+                <ui-header>One piece of work, one page</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   ><code>/epic name</code> plans it on an <dfn class="spell-term" tabindex="0">epic page</dfn
@@ -1079,16 +1069,16 @@ play fizzbuzz</code></pre>
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="review">
+            <ui-card id="review" link="/epic/README-pages.md">
               <ui-content>
-                <ui-header><a href="/epic/README-pages.md">Review by clicking</a></ui-header>
+                <ui-header>Review by clicking</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description>Approve, Revisit or comment on any item, then press Send.</ui-description>
               </ui-content>
             </ui-card>
-            <ui-card id="worktrees">
+            <ui-card id="worktrees" link="/epic/README-how-it-works.md">
               <ui-content>
-                <ui-header><a href="/epic/README-how-it-works.md">A branch and window per piece</a></ui-header>
+                <ui-header>A branch and window per piece</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   >Each epic gets its own <dfn class="spell-term" tabindex="0">worktree</dfn
@@ -1100,9 +1090,9 @@ play fizzbuzz</code></pre>
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="skills">
+            <ui-card id="skills" link="/epic/README-skills.md">
               <ui-content>
-                <ui-header><a href="/epic/README-skills.md">Commands you type</a></ui-header>
+                <ui-header>Commands you type</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   >About twenty commands you type to Claude, called <dfn class="spell-term" tabindex="0">skills</dfn
@@ -1115,9 +1105,9 @@ play fizzbuzz</code></pre>
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="wwod">
+            <ui-card id="wwod" link="/guides/wwod.html">
               <ui-content>
-                <ui-header><a href="/guides/wwod.html">House rules for agents</a></ui-header>
+                <ui-header>House rules for agents</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   >The house rules, numbered, that Claude reads at the start of every session: "What Would Owen Do?",
@@ -1125,9 +1115,9 @@ play fizzbuzz</code></pre>
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="teams">
+            <ui-card id="teams" link="/epic/README-teams.md">
               <ui-content>
-                <ui-header><a href="/epic/README-teams.md">Working as a team</a></ui-header>
+                <ui-header>Working as a team</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   >Everyone shares the epic pages through one git repository of their own, updated each time Claude
@@ -1154,37 +1144,35 @@ play fizzbuzz</code></pre>
 
         <ui-section id="start" label="12. Getting started" sticky collapsible dividing open="false">
           <ui-icon slot="icon" name="flag checkered"></ui-icon>
-          <p>
-            <b>TLDR:</b> Install Node, clone one repo, install once, and start the editor. The example apps show the
-            language at work.
-          </p>
+          <span slot="hint"
+            >Install Node, clone one repo, install once, and start the editor. The example apps show the language at
+            work.</span
+          >
           <ui-cards class="spell-overview-cards" stackable>
-            <ui-card id="setup">
+            <ui-card id="setup" link="/README.md#setup-from-zero">
               <ui-content>
-                <ui-header><a href="/README.md#setup-from-zero">Setup from zero</a></ui-header>
+                <ui-header>Setup from zero</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label> on a Mac</ui-meta>
                 <ui-description>Six steps, from Node to the editor's home page.</ui-description>
               </ui-content>
             </ui-card>
-            <ui-card id="change">
+            <ui-card id="change" link="/README/development.md">
               <ui-content>
-                <ui-header><a href="/README/development.md">How a change gets in</a></ui-header>
+                <ui-header>How a change gets in</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description>A branch, one check command, one merge command.</ui-description>
               </ui-content>
             </ui-card>
-            <ui-card id="examples">
+            <ui-card id="examples" link="/guides/example-apps/example-apps.html">
               <ui-content>
-                <ui-header><a href="/guides/example-apps/example-apps.html">Example apps</a></ui-header>
+                <ui-header>Example apps</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description>From FizzBuzz to Solitaire, each taken apart line by line.</ui-description>
               </ui-content>
             </ui-card>
-            <ui-card id="first-app">
+            <ui-card id="first-app" link="/guides/example-apps/example-apps.html">
               <ui-content>
-                <ui-header
-                  ><a href="/guides/example-apps/example-apps.html">🌱 Your first app, start to finish</a></ui-header
-                >
+                <ui-header>🌱 Your first app, start to finish</ui-header>
                 <ui-meta><ui-label size="mini" color="orange">missing</ui-label></ui-meta>
                 <ui-description>One walkthrough from a new project to a shipped one.</ui-description>
               </ui-content>
@@ -1210,10 +1198,10 @@ spell app serve @spell/examples/Solitaire
 
         <ui-section id="missing" label="What's missing" sticky collapsible dividing open="false">
           <ui-icon slot="icon" name="triangle exclamation"></ui-icon>
-          <p>
-            <b>TLDR:</b> The six things a developer reaches for first and won't find. Each also has a card in its own
-            section below, tagged 🌱.
-          </p>
+          <span slot="hint"
+            >The six things a developer reaches for first and won't find. Each also has a card in its own section below,
+            tagged 🌱.</span
+          >
           <ul>
             <li>
               <a href="#public-sign-in"><b>No public log-in.</b></a> Sign-in is real, but the mail only reaches a

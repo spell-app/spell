@@ -1,0 +1,63 @@
+/*
+ * The overview's own look (epic `docs` P6), on top of every guide's `spell-doc.css`:  this page only.
+ * - a wider column on a wide window, so the cards sit three or four to a row;  prose keeps its 72ch
+ * - each group's title plain on the page (no white bar), filled only once it sticks;  its TLDR under it, read folded
+ * - the key to the tags one quiet line under the lede
+ * - whole cards are links (`<ui-card link>`):  their titles carry no underline
+ */
+
+/* the column:  up to 1280px wide, so a wide monitor isn't mostly empty */
+body.spell-overview .spell-doc {
+  --spell-measure: 1280px;
+}
+
+/* the tag key:  small and muted, one line under the lede */
+body.spell-overview .spell-doc-main > .spell-overview-key {
+  max-width: none;
+  margin-top: -4px;
+  color: var(--spell-muted);
+  font-size: 0.85rem;
+  line-height: 1.8;
+}
+body.spell-overview .spell-overview-key ui-label {
+  margin-inline-end: 2px;
+}
+
+/*
+ * the groups:  a quiet title on the page's own ground, the fill fading in only as it sticks;  no rule;  the
+ * icon in the accent, the TLDR (`slot="hint"`) under the title, readable while folded
+ */
+body.spell-overview .spell-doc-main ui-section:not(:state(nested)) {
+  --ui-section-sticky-fill: fade;
+  --ui-section-h2: 1.3;
+  --ui-section-title-gap: 0.55em;
+  --ui-section-dividing-border: none;
+  --ui-section-margin: 28px;
+}
+body.spell-overview .spell-doc-main ui-section:not(:state(nested))::part(icon) {
+  color: var(--spell-doc-accent);
+  opacity: 0.8;
+}
+body.spell-overview .spell-doc-main ui-section:not(:state(nested))::part(subhead) {
+  max-width: 72ch;
+  margin-inline: var(--spell-column-inset);
+  /* lined up under the title's words, past its chevron and icon (measured:  60px at every width) */
+  padding: 0 0 12px 60px;
+  color: var(--spell-muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+/* folded groups follow each other closely:  the TLDR is their gap */
+body.spell-overview .spell-doc-main ui-section:not(:state(nested)):state(collapsed) + ui-section {
+  --ui-section-margin: 4px;
+}
+
+/* the cards:  three or four to a row on a wide window;  a whole card is the link, so no underline on its title */
+body.spell-overview .spell-doc-main ui-cards {
+  --spell-card-min: 270px;
+  --ui-card-header-font-size: 1.08em;
+  --ui-card-content-padding: 14px 16px;
+}
+body.spell-overview .spell-doc-main ui-card ui-header {
+  color: var(--spell-heading-ink);
+}
