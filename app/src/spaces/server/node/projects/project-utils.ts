@@ -555,6 +555,9 @@ export type GetIndexOptions = {
  *   - Every file of the project, sub-folders too, e.g. `Button/Usage.spell`:  see `isFolderOutsideProject()`.
  * - `imports` portion is synced with `manifest`:  missing files left out, new files appended as `active`.
  *   - SIDE EFFECT:  a new file's import is saved to disk, in the project's file (`saveProjectFile()`).
+ *   - Except a file only your draft has (a new document before its first Publish, Q23):  in your index alone, at the
+ *     end, never written into the project file, which is everyone's;  the next index after its Publish writes it there
+ *     (epic `editor` I391:  Design's first sample made Solitaire's committed project file name its samples file).
  *   - A missing file's import is left out of the index, but NEVER out of the project file:
  *     a file gone for a moment (written again as a new copy, a git checkout) comes back in its place,
  *     not appended at the end -- the order of its imports is the order the program runs them (epic `language` T75).
@@ -581,9 +584,13 @@ export const getIndex = async (
   let fileNames = listed.filter((_name, index) => !isWords[index])
   // a file only drafted so far, e.g. a new document before its first Publish (Q23), is the project's too
   const drafts = reading === "your drafts" ? await draftsOf(projectId, person) : undefined
+  // ... but in your index alone:  never written into the project file, which is everyone's (epic `editor` I391)
+  const onlyDrafted = new Set<string>()
   for (const filePath of (await drafts?.draftedFiles()) ?? []) {
     const name = filePath.replace(/^\/+/, "")
-    if (!fileNames.includes(name) && isManifestFile(basename(name), location.projectName)) fileNames.push(name)
+    if (fileNames.includes(name) || !isManifestFile(basename(name), location.projectName)) continue
+    fileNames.push(name)
+    onlyDrafted.add(SP.SpellLocation.getFileLocation(projectId, name).path)
   }
 
   // a code file the project file names, `clipboard.ts`, which its Spell calls (`call native`):
@@ -637,19 +644,23 @@ export const getIndex = async (
   // Anything left in `existingPaths` is MISSING from the imports,
   // add at the end of the imports as `active`.
   const added: ProjectFileJSON["imports"] = []
+  // ... and those to write into the project file:  not a file only your draft has, which it names once it's published
+  const addedOnDisk: ProjectFileJSON["imports"] = []
   Object.keys(existingPaths).forEach((path) => {
     const location = new SP.SpellLocation(path)
     if (!location.filePath) return
     // Record as a local `filePath` string, which includes the folder / leading slash
-    added.push({ path: location.filePath, active: true })
+    const entry = { path: location.filePath, active: true }
+    added.push(entry)
+    if (!onlyDrafted.has(path)) addedOnDisk.push(entry)
   })
   importsFile.imports.push(...added)
 
   // Save the new imports, if there are any
   // NOTE: we explicitly do not save the `manifest`
   const mayWrite = saving === "always" || hasProjectFile(location.serverPath)
-  if (added.length && mayWrite)
-    await saveProjectFile(projectId, { ...importsFile, imports: [...saidImports, ...added] })
+  if (addedOnDisk.length && mayWrite)
+    await saveProjectFile(projectId, { ...importsFile, imports: [...saidImports, ...addedOnDisk] })
 
   // Set `contents` for the active imports
   await Promise.all(
