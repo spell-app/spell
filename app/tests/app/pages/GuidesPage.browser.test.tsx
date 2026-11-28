@@ -53,7 +53,15 @@ const FILES: Record<string, string> = {
     "The Spell Language",
     '<p>See <a href="/guides/data/data.html">Data</a>.</p><ui-section id="views" label="Views" open="false"><p>Views draw.</p></ui-section>'
   ),
-  "/api/guides/data/data.html": guidePage("Data", "<p>Things live somewhere.</p>")
+  // as a guide is laid out on the docs site:  its own sheet, its page's class, a column round its <main>;
+  // relative addresses to its pictures, a page beside it and a guide in another folder
+  "/api/guides/data/data.html":
+    `<!doctype html><html><head><title>Data</title><link rel="stylesheet" href="/_epic/assets/spell-doc.css" />` +
+    `<link rel="stylesheet" href="data.css" /></head><body class="spell-doc-page spell-data">` +
+    `<spell-site-header></spell-site-header><div class="spell-doc"><main class="spell-doc-main"><h1>Data</h1>` +
+    `<p>Things live somewhere.</p><img src="pictures/where.svg" alt="" /><ui-card link="more.html"></ui-card>` +
+    `<a href="../spell-language/spell-language.html#views">Views</a> <a href="/README.md">README</a></main></div>` +
+    `<script type="module" src="data.js"></script></body></html>`
 }
 
 /** Undo for each test. */
@@ -129,6 +137,21 @@ describe("the Guides page", () => {
     ;(body.querySelector('a[href="/guides/data/data.html"]') as HTMLElement).click()
     await vi.waitFor(() => expect(host.querySelector(".GuideBody h1")?.textContent).toBe("Data"))
     expect(history.get()).toBe("/guides/data/data.html")
+  })
+
+  test("a guide's relative addresses reach its files;  its own sheet is loaded on a box with its page's classes;  a link to a guide beside it opens here", async () => {
+    const { host, history } = await mountAt("/guides/data/data.html")
+    await vi.waitFor(() => expect(host.querySelector(".GuideBody h1")?.textContent).toBe("Data"))
+    const body = host.querySelector(".GuideBody")!
+    expect(body.querySelector("img")?.getAttribute("src")).toBe("/api/guides/data/pictures/where.svg")
+    expect(body.querySelector("ui-card")?.getAttribute("link")).toBe("/api/guides/data/more.html")
+    expect(body.querySelector('a[href^="/README"]')?.getAttribute("href")).toBe("/README.md")
+    expect(body.classList.contains("spell-doc-main")).toBe(true)
+    expect(host.querySelector(".GuidePage")?.classList.contains("spell-data")).toBe(true)
+    expect(host.querySelector(".GuidePage link")?.getAttribute("href")).toBe("/api/guides/data/data.css")
+    ;(body.querySelector('a[href="/api/guides/spell-language/spell-language.html#views"]') as HTMLElement).click()
+    await vi.waitFor(() => expect(host.querySelector(".GuideBody h1")?.textContent).toBe("The Spell Language"))
+    expect(history.get()).toBe("/guides/spell-language/spell-language.html#views")
   })
 
   test("Views, from Start here, lands on the language page's chapter, opened", async () => {

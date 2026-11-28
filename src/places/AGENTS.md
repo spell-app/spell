@@ -25,6 +25,11 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - `PlaceError`:  a place THROWS when it fails, unlike preferences' `PrefPlace`
     - `SAVED_TIME_FIELDS`, `timesHeld` (epic `data` T57):  what a place can hold of the `created` and `modified` Spell stamps:
       every field, only the columns a sheet has, or (a web server) neither.  `Places.timesStampedOn()` says which go.
+    - A place's ID (epic `language` J310):  a running program knows a place by its project and its name.
+      - `placeIdFor()` makes it:  `@test/store-b#store`.
+      - So two projects' places of one name both work in one program.
+      - A project with no address (a test's):  its name alone, `store`.
+      - What people see is the name alone (`placeNameOf()`).
   - `PlaceCache`:  ONE row per type and id, its fields reactive.
     - A row is the data the place sent, behind a `Proxy`:  a field gets its tracker only when a computation reads it
       (epic `data` P59, I155:  6.8 KB a row before, 0.2 KB now).
@@ -37,7 +42,9 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - `HoldTimers`:  what nothing has used for that long goes, on ONE timer per place.
     - A place's line says its own:  `hold what it read for 10 minutes after nothing uses it` (`holdFor`), and
       `it is fresh for 30 seconds` (`freshFor`), read by the parser's core;  `Places.holdReadsFor()` hands the first in.
-  - `Places`:  places by name, swapping the one behind a name, and the one cache.
+  - `Places`:  places by id (`placeIdFor()`), swapping the one behind an id, and the one cache.
+    - `moveKept(from, to)`:  what this device kept under a place's name alone (changes not sent yet, drafts), moved
+      to its id once, before the place is added, so it still goes;  something already under the id stays.
     - `originOf(thing, property)`:  where a value came from, for the editor's side bar (epic `data` P9):
       its place, its kind, its collection and id, whether it can be written and why not, whether it's a sample;
       a worked-out value says it's read only, and the places it read (`sourcesReadBy()`, the cells).
@@ -48,7 +55,9 @@ Only what's local is below;  a section named like a WWOD rule extends it.
       with what's pending for the real one set aside (`PendingChanges.setAside()`), and every reader reading again.
       `swap()` only changes where the next read goes.
   - [SamplePlace](SamplePlace.ts):  editable records in place of a real place, while designing (epic `data` P9).
-    - `useSample(places, name)`, `useRealPlace(places, name)`.
+    - `useSample()` and `useRealPlace()` take the place's id.
+    - A sample kept under the place's name alone moves to its id once, as `useSample()` starts.
+      A device copy's moves by its `movedFrom`.
     - Copied from the real place when it answers in time, else made from the type (`rowsMadeFrom()`, in
       `spell/parser/core/placeSamples`), and kept in this browser only:  nothing writes a file, so nothing reaches git (J2).
     - Taken by file, in NO barrel, and nothing a program loads imports it, so a built app leaves it out:
