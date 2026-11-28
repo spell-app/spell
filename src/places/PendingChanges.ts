@@ -1,4 +1,5 @@
 import type { StorageLike } from "spell/util/persist/persist.types"
+import { PerfTracks } from "spell/util/PerfTracks"
 
 import { listEditsTo, POSITIONS_KEY, withListEdits } from "./positions"
 import { rowsInOrder, rowsMatching } from "./PlaceQuery"
@@ -690,12 +691,16 @@ export class PendingChanges {
       this.onTheirWay.add(change.changeId)
     }
     this.keepCopy()
+    // a span on the Performance panel's `Places` track, in a dev build (`PerfTracks`)
+    const span = PerfTracks.start("Places", `write ${this.placeName}`)
     try {
       if (!place.apply) throw refusal(`Places:  "${this.placeName}" takes no changes`)
       const toSend = batch.map((change) => this.placeChangeFor(change, place))
       this.confirmed(batch, await place.apply(toSend, keepalive ? { keepalive } : {}))
+      span({ changes: batch.length })
       return true
     } catch (error) {
+      span({ changes: batch.length, failed: String(error) })
       if (!isKnownOutcome(error)) throw error
       return await this.answeredNo(batch, error, place, keepalive, merges)
     } finally {

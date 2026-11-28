@@ -18,15 +18,18 @@ import {
   type PlaceChange,
   type PlaceContext,
   type PlaceErrorKind,
+  type PlaceEvent,
   type PlaceRow,
   type SelectingContext,
   type SortField,
+  type WatchTarget,
   type WriteAnswer,
   type WriteKind,
   type WriteQuestion
 } from "./places.types"
 import { FieldNames, type NameStyle } from "./FieldNames"
 import { DEFAULT_CEILING } from "./PlaceQuery"
+import { CHANGES_AS_THEY_ARE, ChangeStream, eachMessageARow, type ChangeMapping, type StreamHow } from "./streamReaders"
 import { jsonIn, valueAt, WebPlace, type WebPlaceProps } from "./WebPlace"
 import { rowsIn } from "./wrappedRows"
 
@@ -169,6 +172,16 @@ export class RestPlace extends WebPlace implements Place {
   private readonly addedFields = new Map<string, Record<string, string>>()
   /** The question its list is asked many ids with:  `RestPlaceProps.manyAtOnceBy`. */
   private readonly manyAtOnceBy: string | undefined
+  /** Where it tells of its changes as they happen:  `RestPlaceProps.announces`. */
+  private readonly announces: RestAnnouncements | undefined
+  /** Everyone watching what it tells. */
+  private readonly watchers = new Set<{ target: WatchTarget; onEvent: (event: PlaceEvent) => void }>()
+  /** Everyone told when its stream comes back. */
+  private readonly backListeners = new Set<() => void>()
+  /** Everyone told when its stream breaks. */
+  private readonly awayListeners = new Set<() => void>()
+  /** Stops hearing its stream, while anyone watches. */
+  private stopHearing: (() => void) | undefined
 
   constructor({
     collections = {},
@@ -188,10 +201,12 @@ export class RestPlace extends WebPlace implements Place {
     sortDirections,
     filteredWith,
     manyAtOnceBy,
+    announces,
     ...rest
   }: RestPlaceProps) {
     super(rest)
     this.manyAtOnceBy = manyAtOnceBy
+    this.announces = announces
     this.namesLike = namesLike
     this.searches = searches
     this.sortOrders = sortOrders
@@ -219,13 +234,97 @@ export class RestPlace extends WebPlace implements Place {
       ...can,
       ...(versions && { versionCheck: true }),
       // which fields it decides as it's asked:  a field it doesn't search it leaves the engine, which reads again
-      ...((searches || Object.values(collections).some((each) => each.searches)) && { search: "every field" as const })
+      ...((searches || Object.values(collections).some((each) => each.searches)) && { search: "every field" as const }),
+      ...(announces && { live: "push" as const })
     }
   }
 
   /** What it can do. */
   describe(): PlaceCapabilities {
     return this.capabilities
+  }
+
+  ////////////////
+  // ## What it tells
+  ////////////////
+
+  /**
+   * Tell `onEvent` of each change to `target` its stream tells (`RestPlaceProps.announces`), in our field names.
+   * - With no stream:  nothing.
+   * - One stream however many watch, closed once none does.
+   * - Returns what stops it.
+   */
+  watch(target: WatchTarget, onEvent: (event: PlaceEvent) => void): () => void {
+    const watcher = { target, onEvent }
+    this.watchers.add(watcher)
+    this.hearIfWatched()
+    return () => {
+      this.watchers.delete(watcher)
+      this.hearIfWatched()
+    }
+  }
+
+  /** Hear each time its stream comes back after a break.  Returns what stops it. */
+  onBack(listener: () => void): () => void {
+    this.backListeners.add(listener)
+    return () => this.backListeners.delete(listener)
+  }
+
+  /** Hear each time its stream breaks, while anyone watches.  Returns what stops it. */
+  onAway(listener: () => void): () => void {
+    this.awayListeners.add(listener)
+    return () => this.awayListeners.delete(listener)
+  }
+
+  /** Its stream is heard while anyone watches, and only then. */
+  private hearIfWatched(): void {
+    const { announces } = this
+    if (!announces) return
+    if (!this.watchers.size) {
+      // forgotten first, so its closing isn't told as a break
+      const stop = this.stopHearing
+      this.stopHearing = undefined
+      stop?.()
+      return
+    }
+    if (this.stopHearing) return
+    const mapping = announces.mapping ?? (announces.list ? eachMessageARow(announces.list) : CHANGES_AS_THEY_ARE)
+    let hasOpened = false
+    this.stopHearing = ChangeStream.listen({
+      address: /^\w+:/.test(announces.at) ? announces.at : `${this.url}/${announces.at.replace(/^\//, "")}`,
+      ...(announces.how && { how: announces.how }),
+      ...(mapping.hello && { hello: mapping.hello }),
+      ...(mapping.atOf && { atOf: mapping.atOf }),
+      onMessage: (message) => mapping.eventsOf(message).forEach((event) => this.told(event)),
+      onBack: () => {
+        if (hasOpened) this.backListeners.forEach((listener) => listener())
+        hasOpened = true
+      },
+      // a break while it's still heard, not its closing
+      onAway: () => {
+        if (this.stopHearing) this.awayListeners.forEach((listener) => listener())
+      }
+    })
+  }
+
+  /**
+   * Its stream told `event`, in the server's names:  everyone watching that hears it, in ours.
+   * - Its row carries the thing's id in the place's id field, whatever the stream calls it:
+   *   Wikimedia's stream says `id` where its list says `rcid`.
+   */
+  private told({ collection, row, was, ...event }: PlaceEvent): void {
+    const { idOf } = this.capabilities
+    const ours = row && this.noted(collection, row)
+    const told: PlaceEvent = {
+      ...event,
+      collection,
+      ...(ours && { row: idOf === undefined || ours[idOf] !== undefined ? ours : { ...ours, [idOf]: event.id } }),
+      ...(was && { was: this.namesOf(collection).fromServer(was) })
+    }
+    for (const { target, onEvent } of [...this.watchers]) {
+      if (target.collection !== collection || (target.id !== undefined && target.id !== told.id)) continue
+      onEvent(told)
+    }
   }
 
   /** Which parts of `query` it would do itself, for `collection`:  what `list()` would say it `handled`. */
@@ -1010,6 +1109,34 @@ export type RestPlaceProps = WebPlaceProps & {
    * - Left out:  one request per thing, at its own address.
    */
   manyAtOnceBy?: string
+  /**
+   * Where it tells of its changes as they happen (epic `data` P63):  it's then heard live, not asked again.
+   * - In a program:  `it announces changes at "..."`, under the server, or one step in under one list's line
+   *   (`list`;  epic `data` Q131, Q132).
+   */
+  announces?: RestAnnouncements
+}
+
+/**
+ * Where a web server tells of its changes, and how to read them (epic `data` P63).
+ * - `{ at: "/recipes/changes" }`:  our server's way, each message a change as it is (`CHANGES_AS_THEY_ARE`).
+ * - `{ at: "https://stream.wikimedia.org/v2/stream/recentchange", mapping: eachMessageARow("recentChanges") }`.
+ */
+export type RestAnnouncements = {
+  /** Its address:  under the place's, or a whole one (`https:`, `wss:`). */
+  at: string
+  /** How it tells.  Left out:  its answer says (`ChangeStream`). */
+  how?: StreamHow
+  /**
+   * How its messages are changes, in the server's field names.
+   * - Left out:  each one a change as it is (`CHANGES_AS_THEY_ARE`), unless it names its `list`.
+   */
+  mapping?: ChangeMapping
+  /**
+   * Its messages are each one new thing of this list (`eachMessageARow()`):  a program's line one step in under the
+   * list's, `it announces changes at "..."`.
+   */
+  list?: string
 }
 
 /**

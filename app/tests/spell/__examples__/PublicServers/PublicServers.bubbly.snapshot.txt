@@ -1457,6 +1457,7 @@
 |   |       </⟨input⟩>
 |   |     </⟨form⟩>
 |   |     {draw the **todo list** of it}
+|   |     <⟨failed⟩>JSONPlaceholder can't be reached just now.</⟨failed⟩>
 |   |   </⟨stack⟩>
 
 |   [action draw_it L1]
@@ -2168,11 +2169,75 @@
 |   | to **draw** it
 |   |   <⟨text⟩>{its **name**}</⟨text⟩>    code({its name})
 
+==== /Wikipedia.api.spell
+⟪## Wikipedia:  the edits people make to it, as they happen⟫
+⟦// A server other people run, and what it holds.  What's drawn from it is in Wikipedia.spell.⟧
+⟦// Written by hand, not by `spell place ingest`:  its list of recent changes is read once, then Wikimedia's stream⟧
+⟦// tells of each new one as it's made, one message an edit, from every Wikimedia wiki at once.⟧
+⟦// It takes no key, and no writes.⟧
+
+[thing create_place L0]
+| «wikipedia» is a web server at «"https://en.wikipedia.org/w/api.php"»
+|   it is read only
+|   its id is _"rcid"_
+|   its rows are the _"recentchanges"_ of its _"query"_
+|   **recent changes** live at _"?action=query&list=recentchanges&rcprop=ids|title|user|timestamp|comment&format=json&formatversion=2&origin=*"_
+|     it announces changes at _"https://stream.wikimedia.org/v2/stream/recentchange"_
+
+[thing create_type L0]
+| a «"recent change"» is a **thing**
+|   it lives in **wikipedia**    ‾value(wikipedia)
+|   [property define_property_has L1]
+|   | its «"title"» is **text**
+|   [property define_property_has L1]
+|   | its «"user"» is **text**
+|   [property define_property_has L1]
+|   | its «"comment"» is **text**
+|   [property define_property_has L1]
+|   | its «"wiki"» is **text**
+|   |   ⟦-- which wiki it was made on:  `enwiki` is English Wikipedia⟧
+
+==== /Wikipedia.spell
+⟪# Wikipedia⟫
+⟦// English Wikipedia as it's edited:  each edit shows the moment someone makes it, newest first.⟧
+⟦// Every thing it shows is in Wikipedia.api.spell.  Nothing here asks again:  Wikimedia's stream tells of each edit,⟧
+⟦// and carries on where it left off after the wifi drops.⟧
+
+[thing create_type L0]
+| a «"wikipedia page"» is a **thing**
+|   [property property_value_getter L1]
+|   | its «"edits"» is every **recent change** where its **wiki** is «"enwiki"», filtered here, sorted by its **id**, newest first
+|   |   ⟦// English Wikipedia's own:  the stream tells of every wiki's⟧
+
+|   [action to_do_something L1]
+|   | to **draw** it
+|   |   <⟨stack⟩ spacing=«"xl"»>
+|   |     <⟨stack⟩ spacing=«"sm"»>
+|   |       <⟨header⟩ size=«"large"»>Wikipedia, as it's edited</⟨header⟩>
+|   |       <⟨text⟩ color=«"grey"»>Each edit shows here the moment someone makes it.</⟨text⟩>
+|   |     </⟨stack⟩>
+|   |     {draw the **edits table** of it}
+|   |     <⟨text⟩ size=«"small"» paragraph>
+|   |       From <link link=_"https://wikitech.wikimedia.org/wiki/Event_Platform/EventStreams_HTTP_Service"_>Wikimedia's stream of recent changes</link>, heard live.
+|   |     </⟨text⟩>
+|   |   </⟨stack⟩>
+
+|   [action draw_it L1]
+|   | to **draw** its **edits table**
+|   |   [control list_iteration L2]
+|   |   | for **edit** in its **edits**    ‾value(its edits)
+|   |   |   <⟨cell⟩ «"Page"» header>{its **title**}</⟨cell⟩>    code({its title})
+|   |   |   <⟨cell⟩ «"By"»>{its **user**}</⟨cell⟩>    code({its user})
+|   |   |   <⟨cell⟩ «"What they said"»>{its **comment**}</⟨cell⟩>    code({its comment})
+|   |   while waiting: <loader visible inline text>{_"Listening to Wikipedia"_}</loader>    ‾value(<loader visible inline text>{"Listening to Wikipedia"}</loader>)
+|   |   if that fails say _"Wikipedia can't be reached just now."_
+|   |   show them in: <table appearance=_"very-basic"_ padding=_"compact"_ vertical-align=_"top"_><row></row></table>    ‾value(<table appearance="very-basic" padding="compact" vertical-align="top"><row></row></table>)
+
 ==== /PublicServers.spell
 ⟪# Public Servers⟫
 ⟦// Servers other people run, each read through the Spell `spell place ingest` wrote for it, untouched:  each a page of its own, on a tab, in one centred column.⟧
 ⟦// The tab chosen, and each page's search, are kept in the page's address (`?server=met&art=van+gogh`), so Back steps through them.⟧
-⟦// GitHub's is first, then Open Library's, then JSONPlaceholder's, which takes writes, then Open-Meteo's, the weather, then the Met Museum's artworks, then REST Countries', every country.⟧
+⟦// GitHub's is first, then Open Library's, then JSONPlaceholder's, which takes writes, then Open-Meteo's, the weather, then the Met Museum's artworks, then REST Countries', every country, then Wikipedia's edits, live.⟧
 
 [thing create_one_of_a_kind L0]
 | «public servers» is an **app**
@@ -2188,6 +2253,8 @@
 |   | «"museum"» is **a new met museum page**
 |   [property define_property_has L1]
 |   | «"atlas"» is **a new rest countries page**
+|   [property define_property_has L1]
+|   | «"wiki"» is **a new wikipedia page**
 |   [action create_hook L1]
 |   | when «creating it»    ‾value(it)
 |   |   set its **tab** to _"github"_    ‾value(its tab)
@@ -2204,6 +2271,7 @@
 |   |           <⟨tab⟩ label=«"Open-Meteo"» value=«"weather"» />
 |   |           <⟨tab⟩ label=«"The Met"» value=«"met"» />
 |   |           <⟨tab⟩ label=«"REST Countries"» value=«"countries"» />
+|   |           <⟨tab⟩ label=«"Wikipedia"» value=«"wikipedia"» />
 |   |         </⟨tabs⟩>
 |   |       </⟨form⟩>
 |   |       {draw the **server** of it}
@@ -2231,3 +2299,6 @@
 |   |   [control else_if L2]
 |   |   | otherwise if its **tab** is _"countries"_    ‾value(its tab)
 |   |   |   draw its **atlas**    ‾value(its atlas)
+|   |   [control else_if L2]
+|   |   | otherwise if its **tab** is _"wikipedia"_    ‾value(its tab)
+|   |   |   draw its **wiki**    ‾value(its wiki)

@@ -1206,7 +1206,7 @@ export class Chain extends Thing {
   set evolvesTo(value) { this.setProp("evolvesTo", value) }
 
   draw() {
-    return h("ui-stack", { direction: "horizontal", align: "center", spacing: "sm", stackable: "34em" },
+    return () => core.drawLooking("", () => h("ui-stack", { direction: "horizontal", align: "center", spacing: "sm", stackable: "34em" },
       () => core.whileWaiting(() => core.drawThing(this.species)),
       () => core.drawIf(() => !core.isEmpty(this.evolvesTo), () => [
         h("ui-icon", { name: "chevron right", size: "large", rotated: "when stacked" }),
@@ -1214,7 +1214,7 @@ export class Chain extends Thing {
           h("slot", { name: "branches" }, () => this.drawBranches())
         )
       ])
-    )
+    ), true, { failed: (error) => ["Couldn't reach PokéAPI."] })
   }
 
   drawBranches() {
@@ -1358,15 +1358,15 @@ export class Guess extends Thing {
   drawAnswer() { return core.drawWaiting(() => {
     if (this.foundOut) {
       return [
-        this.right ? h("ui-header", { class: "said", size: "huge", align: "center", font: "title-caps", part: "answer" },
+        this.right ? () => core.drawLooking("", () => h("ui-header", { class: "said", size: "huge", align: "center", font: "title-caps", part: "answer" },
           "Yes!  It's ",
           () => core.whileWaiting(() => this.hiding?.name),
           "!"
-        ) : h("ui-header", { class: "said", size: "huge", align: "center", font: "title-caps", part: "answer" },
+        ), true, { failed: (error) => ["them"] }) : () => core.drawLooking("", () => h("ui-header", { class: "said", size: "huge", align: "center", font: "title-caps", part: "answer" },
           "It's ",
           () => core.whileWaiting(() => this.hiding?.name),
           "!"
-        ),
+        ), true, { failed: (error) => ["them"] }),
         h("ui-stack", { direction: "horizontal", justify: "center", part: "answer" },
           h("ui-button", {
             color: "yellow",

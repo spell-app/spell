@@ -484,7 +484,7 @@ export class PokemonSpecies extends Thing {
   set varieties(value) { this.setProp("varieties", value) }
 
   /** The Pokémon it is, as the games show it first */
-  static { this.declareProp("pokemon", { declaredAt: { path: "/Pokemon.spell", start: 7398, end: 7521 }, readsFrom: ["@spell/examples/PokeSpell#poke_api", "@spell/examples/PokeSpell#my_favourites"] }) }
+  static { this.declareProp("pokemon", { declaredAt: { path: "/Pokemon.spell", start: 7442, end: 7565 }, readsFrom: ["@spell/examples/PokeSpell#poke_api", "@spell/examples/PokeSpell#my_favourites"] }) }
   get pokemon() { return core.waitedValue(this, "pokemon", async () => {
     return await core.answerOf(core.getItemAt(this.varieties, 0), "pokemon")
   }, () => [this.varieties]) }
@@ -1480,7 +1480,7 @@ export class Chain extends Thing {
   set evolvesTo(value) { this.setProp("evolvesTo", value) }
 
   draw() {
-    return h("ui-stack", { direction: "horizontal", align: "center", spacing: "sm", stackable: "34em" },
+    return () => core.drawLooking("", () => h("ui-stack", { direction: "horizontal", align: "center", spacing: "sm", stackable: "34em" },
       () => core.whileWaiting(() => core.drawThing(this.species)),
       () => core.drawIf(() => !core.isEmpty(this.evolvesTo), () => [
         h("ui-icon", { name: "chevron right", size: "large", rotated: "when stacked" }),
@@ -1488,7 +1488,7 @@ export class Chain extends Thing {
           h("slot", { name: "branches" }, () => this.drawBranches())
         )
       ])
-    )
+    ), true, { failed: (error) => ["Couldn't reach PokéAPI."] })
   }
 
   drawBranches() {
@@ -1554,7 +1554,7 @@ export class Favourite extends Thing {
   get address() { return this.getProp("address") }
   set address(value) { this.setProp("address", value) }
 
-  static { this.declareProp("pokemon", { declaredAt: { path: "/Pokemon.spell", start: 7651, end: 7703 }, readsFrom: ["@spell/examples/PokeSpell#poke_api", "@spell/examples/PokeSpell#my_favourites"] }) }
+  static { this.declareProp("pokemon", { declaredAt: { path: "/Pokemon.spell", start: 7695, end: 7747 }, readsFrom: ["@spell/examples/PokeSpell#poke_api", "@spell/examples/PokeSpell#my_favourites"] }) }
   get pokemon() { return core.waitedValue(this, "pokemon", async () => {
     return await core.savedThingWithId(Pokemon, this.address)
   }, () => [this.address]) }
@@ -1686,15 +1686,15 @@ export class Guess extends Thing {
   drawAnswer() { return core.drawWaiting(() => {
     if (this.foundOut) {
       return [
-        this.right ? h("ui-header", { class: "said", size: "huge", align: "center", font: "title-caps", part: "answer" },
+        this.right ? () => core.drawLooking("", () => h("ui-header", { class: "said", size: "huge", align: "center", font: "title-caps", part: "answer" },
           "Yes!  It's ",
           () => core.whileWaiting(() => this.hiding?.name),
           "!"
-        ) : h("ui-header", { class: "said", size: "huge", align: "center", font: "title-caps", part: "answer" },
+        ), true, { failed: (error) => ["them"] }) : () => core.drawLooking("", () => h("ui-header", { class: "said", size: "huge", align: "center", font: "title-caps", part: "answer" },
           "It's ",
           () => core.whileWaiting(() => this.hiding?.name),
           "!"
-        ),
+        ), true, { failed: (error) => ["them"] }),
         h("ui-stack", { direction: "horizontal", justify: "center", part: "answer" },
           h("ui-button", {
             color: "yellow",

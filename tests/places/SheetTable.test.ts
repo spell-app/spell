@@ -136,4 +136,30 @@ describe("SheetTable", () => {
     expect(sheet.columnIndexOf("")).toBe(-1)
     expect(sheet.columnIndexOf("nope")).toBe(-1)
   })
+
+  test("moreRows():  the next rows of cells, their ids checked against every row before, their notes their own", () => {
+    const sheet = table(
+      [
+        ["id", "title"],
+        ["r-1", "a"]
+      ],
+      "id"
+    )
+    expect(
+      sheet.moreRows([
+        ["r-2", "b"],
+        ["r-1", "c"],
+        ["", "d"]
+      ])
+    ).toEqual({
+      rows: [{ id: "r-2", title: "b" }],
+      notes: [
+        `"t":  row 5 has no id in "id", so left out`,
+        `"t":  row 4 has an id a row above already has, so left out`
+      ]
+    })
+    expect(sheet.rows).toEqual([{ id: "r-1", title: "a" }])
+    expect(sheet.notes).toEqual([])
+    expect(sheet.rowIndexOf("r-2")).toBe(2)
+  })
 })

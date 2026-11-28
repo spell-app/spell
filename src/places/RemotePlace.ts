@@ -13,6 +13,7 @@ import {
   type PlaceCapabilities,
   type PlaceChange,
   type PlaceContext,
+  type PlaceEvent,
   PLACE_CREDENTIAL,
   PlaceError,
   idOfRow,
@@ -21,6 +22,7 @@ import {
   type PlaceRow,
   type PlaceSignIn,
   type SelectingContext,
+  type WatchTarget,
   type WhyNotWritable,
   type WriteAnswer,
   type WriteQuestion
@@ -48,7 +50,21 @@ const REMOTE_CAPABILITIES: PlaceCapabilities = {
 type WithVersions = {
   /** Each thing's version, by id. */
   versions?: Record<string, string>
+  /** The place tells of its changes by itself, so a page can watch it on its live socket (`PlaceWatches`). */
+  tells?: true
 }
+
+/** What a page sends, and hears, on its live socket to watch a list:  `PlaceWatches`' events, in `spell/server/places`. */
+const LIVE_EVENTS = {
+  watch: "place-watch",
+  stop: "place-stop",
+  changed: "place-changed",
+  watching: "place-watching",
+  open: "live-open"
+} as const
+
+/** How many times a watch refused for a stale token is asked again, a second apart:  the page takes the new run's token. */
+const STALE_TOKEN_RETRIES = 5
 
 /** What a server side's guard answers with a stale token:  the server restarted, so it's no answer about the change. */
 const GUARD_STATUS = 403
@@ -105,6 +121,14 @@ const OUT_OF_DATE_STATUS = 409
  *     every page of it read before it's kept.
  *   - A place that can't say what changed, or a version it no longer knows, is read whole again.
  *   - Its reads are POSTs, which `WebPlace`'s own copy of GET answers never keeps:  so it's kept here, by list.
+ * - WATCHED, NOT ASKED AGAIN (epic `data` P60;  J85's polling retired for such a place):  a place that tells by itself
+ *   (a folder, a file) says so in its lists (`tells`), and then this is a place that PUSHES (`live: "push"`), on the
+ *   page's ONE live socket (live reload's, `SPELL_SERVER.sendLive()`;  `LiveChannel`).
+ *   - `watch()` sends `place-watch` for the list, once however many watch it, and `place-stop` as the last one leaves.
+ *   - The server only says the list changed (`place-changed`);  this then asks what changed since the version it last
+ *     read (`changesSince()`), as itself, and tells each watcher of each row.
+ *   - The socket opening again (the server restarted) asks again for every watch, and what changed meanwhile.
+ *   - A place that doesn't tell (a sheet, Airtable), or a page with no live socket:  it's asked again on its timer, as before.
  ****************/
 export class RemotePlace extends WebPlace implements Place {
   /** What it says it can do. */
@@ -125,9 +149,20 @@ export class RemotePlace extends WebPlace implements Place {
   readonly signIn?: PlaceSignIn
   /** Each whole list read, kept on this device with its version:  only when its line says so. */
   private readonly keptLists: DeviceCopy | undefined
+  /** The page's live socket, once looked for:  `null` for none. */
+  private channel: LiveChannel | null | undefined
+  /** The server side said its place tells by itself (`tells`):  so it's watched, not asked again. */
+  private tells = false
+  /** Each collection's version, as its last list said:  what a watch asks what changed since. */
+  private readonly listVersions = new Map<string, string>()
+  /** Each list watched, by collection. */
+  private readonly watched = new Map<string, WatchedList>()
+  /** Stops hearing the live socket:  while anything's watched. */
+  private stopHearing: (() => void) | undefined
 
-  constructor({ url, can, token, lines, signIn, readsAt, deviceCopy }: RemotePlaceProps) {
+  constructor({ url, can, token, lines, signIn, readsAt, deviceCopy, live }: RemotePlaceProps) {
     super({ url, changeIdHeader: false })
+    if (live !== undefined) this.channel = live || null
     this.keptLists = deviceCopy
     this.capabilities = { ...REMOTE_CAPABILITIES, ...can }
     this.token = token
@@ -144,7 +179,8 @@ export class RemotePlace extends WebPlace implements Place {
 
   /** What it can do:  `can`, since a server's answer can't be waited for here. */
   describe(): PlaceCapabilities {
-    return this.timesHeld === undefined ? this.capabilities : { ...this.capabilities, timesHeld: this.timesHeld }
+    const told = this.tells && this.liveChannel() ? { live: "push" as const } : {}
+    return { ...this.capabilities, ...told, ...(this.timesHeld !== undefined && { timesHeld: this.timesHeld }) }
   }
 
   /** The rows of `collection` that `query` asks for:  the place behind it does what it can, and says. */
@@ -162,8 +198,14 @@ export class RemotePlace extends WebPlace implements Place {
     query: ListQuery,
     context: PlaceContext
   ): Promise<ListAnswer & WithVersions> {
-    const { versions, ...answer } = await this.ask<ListAnswer & WithVersions>("list", { collection, query }, context)
+    const { versions, tells, ...answer } = await this.ask<ListAnswer & WithVersions>(
+      "list",
+      { collection, query },
+      context
+    )
     this.note(collection, versions)
+    if (tells) this.tells = true
+    if (answer.version !== undefined) this.listVersions.set(collection, answer.version)
     if (answer.readOnlyFields) this.readOnlyFields.set(collection, new Set(answer.readOnlyFields))
     if (answer.timesHeld !== undefined) this.timesHeld = answer.timesHeld
     return { ...answer, ...(versions && { versions }) }
@@ -252,6 +294,127 @@ export class RemotePlace extends WebPlace implements Place {
   async changesSince(collection: string, token: string, context: PlaceContext): Promise<ChangesAnswer> {
     if (await this.waitsForSignIn()) return { rows: [], removed: [], token }
     return this.ask<ChangesAnswer>("changes", { collection, token }, context)
+  }
+
+  ////////////////
+  // ## Watching, on the page's live socket
+  ////////////////
+
+  /**
+   * Tell `onEvent` of each change to `target`, as the server side announces them (see the class).  Returns what stops it.
+   * - Nothing's heard with no live socket on the page:  then `describe()` never says it pushes, so nothing watches.
+   */
+  watch(target: WatchTarget, onEvent: (event: PlaceEvent) => void): () => void {
+    const channel = this.liveChannel()
+    if (!channel) return () => {}
+    const { collection } = target
+    let list = this.watched.get(collection)
+    if (!list) {
+      list = { id: `${collection}:${crypto.randomUUID()}`, collection, watchers: new Set(), retries: 0 }
+      this.watched.set(collection, list)
+      this.stopHearing ??= this.hear(channel)
+      this.askToWatch(channel, list)
+    }
+    const watcher = { target, onEvent }
+    list.watchers.add(watcher)
+    const watched = list
+    return () => {
+      watched.watchers.delete(watcher)
+      if (watched.watchers.size || this.watched.get(collection) !== watched) return
+      this.watched.delete(collection)
+      channel.send(LIVE_EVENTS.stop, { id: watched.id })
+      if (this.watched.size) return
+      this.stopHearing?.()
+      this.stopHearing = undefined
+    }
+  }
+
+  /** The page's live socket:  the one handed in, else the page's own (`pageLiveChannel()`), looked for once. */
+  private liveChannel(): LiveChannel | undefined {
+    if (this.channel === undefined) this.channel = pageLiveChannel() ?? null
+    return this.channel ?? undefined
+  }
+
+  /** Ask the server side to watch `list`:  sent again as the socket opens, if it isn't open now. */
+  private askToWatch(channel: LiveChannel, list: WatchedList): void {
+    const token = this.token ?? pageToken()
+    channel.send(LIVE_EVENTS.watch, {
+      id: list.id,
+      url: this.url,
+      collection: list.collection,
+      ...(token !== undefined && { token }),
+      ...(this.lines && { lines: this.lines })
+    })
+  }
+
+  /** Hear what the live socket says of the lists watched.  Returns what stops it. */
+  private hear(channel: LiveChannel): () => void {
+    const byId = (data: unknown) => {
+      const id = (data as { id?: unknown } | undefined)?.id
+      return [...this.watched.values()].find((list) => list.id === id)
+    }
+    const stops = [
+      channel.on(LIVE_EVENTS.changed, (data) => {
+        const list = byId(data)
+        if (list) this.catchUp(list)
+      }),
+      channel.on(LIVE_EVENTS.watching, (data) => {
+        const list = byId(data)
+        const { tells, why } = (data ?? {}) as { tells?: boolean; why?: string }
+        if (!list || tells) return
+        // the server restarted:  this page takes its new token in a moment
+        if (why === "stale token" && list.retries++ < STALE_TOKEN_RETRIES)
+          setTimeout(() => this.watched.get(list.collection) === list && this.askToWatch(channel, list), 1000)
+        else console.warn(`RemotePlace:  ${this.url} can't be watched (${why ?? "no reason given"})`)
+      }),
+      // a new socket (the server restarted, or the network came back):  every watch again, and what changed meanwhile
+      channel.on(LIVE_EVENTS.open, () => {
+        for (const list of this.watched.values()) {
+          list.retries = 0
+          this.askToWatch(channel, list)
+          this.catchUp(list)
+        }
+      })
+    ]
+    return () => stops.forEach((stop) => stop())
+  }
+
+  /**
+   * `list` changed:  ask what changed since it was last read, as this page, and tell each watcher of each row.
+   * - One at a time:  an announcement while it asks asks once more after.
+   * - NEVER throws:  a failure is logged, and the next announcement asks again from the same version.
+   */
+  private catchUp(list: WatchedList): void {
+    if (list.asking) {
+      list.again = true
+      return
+    }
+    const { collection } = list
+    const since = list.version ?? this.listVersions.get(collection) ?? ""
+    list.asking = this.changesSince(collection, since, {})
+      .then(({ rows, removed, token }) => {
+        list.version = token
+        const { idOf } = this.capabilities
+        const events: PlaceEvent[] = [
+          ...rows.flatMap((row) => {
+            const id = idOfRow(row, idOf)
+            return id === undefined ? [] : [{ collection, id, row }]
+          }),
+          ...removed.map((id) => ({ collection, id }))
+        ]
+        for (const event of events) {
+          for (const { target, onEvent } of list.watchers) {
+            if (target.id === undefined || target.id === event.id) onEvent(event)
+          }
+        }
+      })
+      .catch((error: unknown) => console.error(`RemotePlace:  couldn't ask ${this.url} what changed`, error))
+      .finally(() => {
+        list.asking = undefined
+        if (!list.again) return
+        list.again = false
+        if (this.watched.get(collection) === list) this.catchUp(list)
+      })
   }
 
   /** The version of this thing as it was last shown. */
@@ -382,10 +545,63 @@ export type RemotePlaceProps = {
    */
   deviceCopy?: DeviceCopy
   /**
+   * The page's live socket, to watch lists on (epic `data` P60):  a test's.
+   * - `false`:  none, so it's asked again on its timer.  Left out:  the page's own (`pageLiveChannel()`).
+   */
+  live?: LiveChannel | false
+  /**
    * Where its files are read direct, apart from the server side, which only writes then (epic `atmosphere` P5):
    * a space's own folder, `spaceReadAddressFor()`.  Left out:  read through the server side too.
    */
   readsAt?: string
+}
+
+/**
+ * A page's live socket to its server, as a place watching lists on it needs it:  the page's own is live reload's
+ * (`pageLiveChannel()`).
+ */
+export type LiveChannel = {
+  /** Send event `event` with JSON `data`:  `false` when the socket isn't open, and nothing went. */
+  send(event: string, data: unknown): boolean
+  /** Hear each `event` the server sends this page, with its data;  `"live-open"` as the socket opens.  Returns what stops it. */
+  on(event: string, listener: (data: unknown) => void): () => void
+}
+
+/**
+ * The page's own live socket:  live reload's, which every page the page server serves holds (`SPELL_SERVER.sendLive`,
+ * the kit's `liveClient()`).  `undefined` off such a page, or in node.
+ * - What the server sends comes as `spell-server:<event>` on `window`, its data the event's `detail`.
+ */
+export function pageLiveChannel(): LiveChannel | undefined {
+  if (typeof window === "undefined") return undefined
+  const server = (window as { SPELL_SERVER?: { events?: string; sendLive?: LiveChannel["send"] } }).SPELL_SERVER
+  if (!server?.events) return undefined
+  return {
+    send: (event, data) => server.sendLive?.(event, data) ?? false,
+    on: (event, listener) => {
+      const heard = (heardEvent: Event) => listener((heardEvent as CustomEvent).detail)
+      window.addEventListener(`spell-server:${event}`, heard)
+      return () => window.removeEventListener(`spell-server:${event}`, heard)
+    }
+  }
+}
+
+/** One list watched on the live socket. */
+type WatchedList = {
+  /** Its watch's id, the server side's name for it. */
+  id: string
+  /** The collection. */
+  collection: string
+  /** Who's watching it here. */
+  watchers: Set<{ target: WatchTarget; onEvent: (event: PlaceEvent) => void }>
+  /** The version it's caught up to:  left out, its last list's. */
+  version?: string
+  /** What's being asked now. */
+  asking?: Promise<void>
+  /** It changed again while that was asked. */
+  again?: boolean
+  /** How many times it's been asked again, refused for a stale token. */
+  retries: number
 }
 
 /** A list kept on this device:  its answer, the version it was read at, and each thing's version. */

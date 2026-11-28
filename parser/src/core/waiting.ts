@@ -489,11 +489,15 @@ function madeElement(drawing: unknown): Element | undefined {
 /**
  * What a value that failed shows, `whileWaiting()`'s:  "⚠", why in its tooltip, and on the program's console.
  * - Nothing for an `AbortError`:  a read given up on as its drawing went away, as `drawingFailed()` says.
+ * - Inside an element with a `<failed>`, or a loading state of its own:  what that says instead (`failedHere()`),
+ *   as a list's read shows (epic `solid-2-final` P34).
  */
 function valueFailed(error: unknown): Drawing {
   if ((error as Error | undefined)?.name === "AbortError") return null as unknown as Drawing
   const why = error instanceof Error ? error.message : String(error)
   core.console.error("A value couldn't be read:", error)
+  const here = failedHere(error, why)
+  if (here !== undefined) return here
   return h(
     "span",
     { class: "spell-draw-error", title: why, role: "alert" },

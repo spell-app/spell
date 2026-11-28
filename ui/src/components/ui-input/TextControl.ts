@@ -41,6 +41,17 @@ export abstract class TextControl<V extends E.ComponentVocabulary = E.ComponentV
     this.control?.focus(options)
   }
 
+  /**
+   * The native control was drawn:  its `ref`.
+   * - Kept as `control`.
+   * - A page's `<label for>` this element names the native control itself, where the browser has Reference Target
+   *   (`E.DOMElement.referTo()`):  a click on the label focuses it with no help from here.
+   */
+  protected drawnControl(element: HTMLInputElement | HTMLTextAreaElement) {
+    this.control = element
+    this.domElement.referTo(element)
+  }
+
   /** A click aimed at the DOM element itself (its `<label for>`, its `click()`) focuses the control. */
   protected activateControl() {
     this.control?.focus()

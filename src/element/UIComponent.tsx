@@ -1572,6 +1572,7 @@ export abstract class UIComponent<V extends E.ComponentVocabulary = E.ComponentV
    * Make this component a custom element, under its vocabulary's tag or a translated one.
    * - `UIButton.define("es-boton", es)` registers `<es-boton primario color="rojo">`:
    *   its translated attribute, property and event names all reach the same component.
+   * - Defines it in this copy's registry, the page's own unless a host hands another (`ElementRegistry`).
    * - Does nothing for a tag already defined;  a tag a root defined EARLY is attached instead (`DOMElement.attach()`).
    * - Returns the element class.
    * - Returns `undefined` while the page's runtime hasn't installed its settings yet (`SpellSolid`):
@@ -1584,13 +1585,17 @@ export abstract class UIComponent<V extends E.ComponentVocabulary = E.ComponentV
     tag?: string,
     dictionary?: E.Dictionary
   ): CustomElementConstructor | undefined {
+    // in the registry current NOW (`ElementRegistry.use()`), though it may be defined later
+    const registry = E.ElementRegistry.current!
     if (!E.SpellSolid.isInstalled) {
-      E.SpellSolid.whenInstalled(() => void UIComponent.define.call(this, tag, dictionary))
+      E.SpellSolid.whenInstalled(
+        () => void E.ElementRegistry.use(registry, () => UIComponent.define.call(this, tag, dictionary))
+      )
       return undefined
     }
     UIComponent.completeVocabulary(this)
     const definition = new E.ElementDefinition(this.prototype.vocabulary, { tag, dictionary })
-    const existing = customElements.get(definition.tag)
+    const existing = registry.get(definition.tag)
     // defined early by a root, its family loading now:  attach it ("Defined early", `DOMElement`)
     const isEarly = DOMElement.isEarly(existing)
     if (existing && !isEarly) return existing
@@ -1610,7 +1615,7 @@ export abstract class UIComponent<V extends E.ComponentVocabulary = E.ComponentV
       return existing
     }
     const Class = DOMElement.subclassForTag(this.prototype.elementSetup.DOMElement, tagSetup)
-    customElements.define(definition.tag, Class)
+    registry.define(definition.tag, Class)
     return Class
   }
 

@@ -1917,12 +1917,16 @@ class SavedRead {
   /**
    * Ask the place what changed, as often as its line says:  every so many seconds, or once a day at a time.
    * - Never more often than the place takes (`checkedAtMostEvery`, epic `atmosphere` P1):  its line says so too.
+   * - Never for a place that pushes (a room, a folder watched on the page's live socket), once it's answered:  it's
+   *   followed instead (I149).  A first read that failed is still asked again, as nothing tells of it coming back.
    */
   private startPolling(): void {
     const { checkedEvery, checkedAt } = this.program.detailsOf(this.Class)
     // under node, asking again would keep the program running;  what's followed by a link shows what its list says
     if (!checkedEvery || typeof document === "undefined" || this.query.ids) return
-    const { checkedAtMostEvery = 0 } = this.program.placeFor(this.Class).behind.describe()
+    const { checkedAtMostEvery = 0, live } = this.program.placeFor(this.Class).behind.describe()
+    // a place that pushes says what changed itself, once it's answered:  asking again buys nothing (epic `data` I149, P60)
+    if (live === "push" && this.answeredAt !== undefined) return
     this.stopPolling?.()
     this.stopPolling = pollWhileVisible(Math.max(checkedEvery, checkedAtMostEvery), () => this.refresh(), {
       ...(checkedAt && { at: checkedAt })
@@ -2459,7 +2463,8 @@ export const savedMethods = defineCoreModule({
    * - A paged list that doesn't count them, or whose last page can't be asked for straight, or comes back empty:  NOT
    *   every page read.  One page at its own size is, and counted when it's the whole list;  else `undefined`, no
    *   value, so a tile shows its "—".  Say `, roughly` for its estimate, where it has one.
-   * - A list that doesn't page (a file, a list kept whole):  every one read, and counted here, as before.
+   * - A list that doesn't page (a list kept whole), or whose pages are one request (a CSV file read as it arrives):
+   *   every one read, and counted here, as before.
    * - Followed as any read is:  it's asked again as often as the place's line says.
    * - throws what the read threw
    */
@@ -2485,8 +2490,9 @@ export const savedMethods = defineCoreModule({
       const rows = core.itemCountOf(await reading)
       if (rows > 0) return rowsBefore + rows
     }
-    // a list that doesn't page is one read whole anyway
-    if ((program.placeFor(Class as unknown as SavedClass).behind.describe().page ?? "none") === "none") {
+    // a list that doesn't page is one read whole anyway, as is a file read a page at a time as it arrives
+    const { page: pageKind, pagesInOneRequest } = program.placeFor(Class as unknown as SavedClass).behind.describe()
+    if (pageKind === "none" || pagesInOneRequest) {
       return core.itemCountOf(await savedMethods.savedThings(Class, query))
     }
     // paged, and not counted:  one page at its own size, counted only if it's all of them

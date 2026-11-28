@@ -1,0 +1,132 @@
+{
+  "spellVersion": "0.9.0",
+  "provides": [
+    "Row",
+    "Table",
+    "ListBench"
+  ],
+  "statements": [
+    {
+      "type": "Row",
+      "superType": "View",
+      "defined": "/ListBench.spell:223-300"
+    },
+    {
+      "property": "label",
+      "of": "Row",
+      "datatype": "text",
+      "defined": "/ListBench.spell:242-261"
+    },
+    {
+      "syntax": "draw {thisArg:expression}",
+      "output": "draw",
+      "rule": "method_call",
+      "of": "Row",
+      "alias": [
+        "statement",
+        "expression"
+      ],
+      "kind": "method",
+      "name": "draw it",
+      "defined": "/ListBench.spell:263-300"
+    },
+    {
+      "type": "Table",
+      "superType": "ViewableList",
+      "itemType": "Row",
+      "defined": "/ListBench.spell:302-402"
+    },
+    {
+      "syntax": "draw {thisArg:expression}",
+      "output": "draw",
+      "rule": "method_call",
+      "of": "Table",
+      "alias": [
+        "statement",
+        "expression"
+      ],
+      "kind": "method",
+      "name": "draw it",
+      "defined": "/ListBench.spell:340-402"
+    },
+    {
+      "type": "ListBench",
+      "superType": "App",
+      "defined": "/ListBench.spell:404-1037"
+    },
+    {
+      "property": "rows",
+      "of": "ListBench",
+      "datatype": "Table",
+      "defined": "/ListBench.spell:426-447"
+    },
+    {
+      "syntax": "make rows (of {thisArg:expression})?",
+      "output": "make_rows",
+      "rule": "method_call",
+      "of": "ListBench",
+      "alias": [
+        "statement",
+        "expression"
+      ],
+      "kind": "method",
+      "name": "make rows",
+      "returns": "nothing",
+      "defined": "/ListBench.spell:449-558"
+    },
+    {
+      "syntax": "change every tenth row (of {thisArg:expression})?",
+      "output": "change_every_tenth_row",
+      "rule": "method_call",
+      "of": "ListBench",
+      "alias": [
+        "statement",
+        "expression"
+      ],
+      "kind": "method",
+      "name": "change every tenth row",
+      "returns": "nothing",
+      "defined": "/ListBench.spell:560-707"
+    },
+    {
+      "syntax": "clear the list (of {thisArg:expression})?",
+      "output": "clear_the_list",
+      "rule": "method_call",
+      "of": "ListBench",
+      "alias": [
+        "statement",
+        "expression"
+      ],
+      "kind": "method",
+      "name": "clear the list",
+      "returns": "nothing",
+      "defined": "/ListBench.spell:709-743"
+    },
+    {
+      "syntax": "draw {thisArg:expression}",
+      "output": "draw",
+      "rule": "method_call",
+      "of": "ListBench",
+      "alias": [
+        "statement",
+        "expression"
+      ],
+      "kind": "method",
+      "name": "draw it",
+      "defined": "/ListBench.spell:745-1037"
+    }
+  ],
+  "codeLines": [
+    9,
+    12,
+    17,
+    22,
+    26,
+    31,
+    34,
+    39,
+    43,
+    49,
+    53
+  ]
+}

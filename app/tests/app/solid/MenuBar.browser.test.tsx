@@ -5,7 +5,16 @@ import { render } from "@solidjs/web"
 import { ElementFixture } from "spell/test-helpers/ElementFixture"
 import { editor, type EditorStore } from "spell/app/app/editor"
 import { editorPrefs } from "spell/app/app/editorPrefs"
-import { AppBarMenus, BarMenu, CodeSettings, ProjectBarMenu, SpellBarMenu, uiReady } from "spell/app/app/solid"
+import {
+  AppAnatomy,
+  AppBarMenus,
+  BarMenu,
+  CodeSettings,
+  Inspector,
+  ProjectBarMenu,
+  SpellBarMenu,
+  uiReady
+} from "spell/app/app/solid"
 import { EDITOR_HOTKEYS } from "spell/app/app/pages/editorHotkeys"
 
 /**
@@ -189,6 +198,35 @@ describe("<AppBarMenus>", () => {
     await waitForCondition(() => !CodeSettings.choices.wrapLines)
     expect(editorPrefs.get("codeWrapLines")).toBe(false)
     await waitForCondition(() => !ticked())
+  })
+
+  test("the rows that open a piece of the editor load it ahead as the pointer comes over them;  the others load nothing (epic `solid-2-final` I18)", async () => {
+    const inspector = vi.spyOn(Inspector.views, "ahead").mockImplementation(() => undefined)
+    const anatomy = vi.spyOn(AppAnatomy.views, "ahead").mockImplementation(() => undefined)
+    cleanups.push(() => {
+      inspector.mockRestore()
+      anatomy.mockRestore()
+    })
+    const host = await mount(() => <AppBarMenus mode="edit" />)
+    const popup = host.querySelector<HTMLElement & { visible: boolean }>("ui-popup[for=ViewBarMenu]")!
+    popup.visible = true
+    flush()
+    const menu = () => popup.querySelector("ui-menu.BarMenuItems")
+    await waitForCondition(() => !!menu()?.children.length)
+    await rowsReady(menu()!)
+    const row = (text: string) => [...menu()!.children].find((each) => rowText(each) === text)!
+    const pointOver = (element: Element) =>
+      element.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, composed: true, pointerType: "mouse" }))
+
+    pointOver(row("Inspector"))
+    pointOver(row("Inspector"))
+    expect(inspector.mock.calls).toEqual([[row("Inspector")]])
+    pointOver(row("Anatomy"))
+    expect(anatomy.mock.calls).toEqual([[row("Anatomy")]])
+    // a row that opens no piece:  nothing
+    pointOver(row("Line Numbers"))
+    expect(inspector).toHaveBeenCalledTimes(1)
+    expect(anatomy).toHaveBeenCalledTimes(1)
   })
 })
 

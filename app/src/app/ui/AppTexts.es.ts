@@ -1150,6 +1150,13 @@ const APP_TEXTS_ES: AppTextPack = {
   debugCalledFrom: "Cómo llegó aquí",
   debugNothing: "Nada todavía",
   debugValueOf: "un {type}",
+  debugTimeTravel: "Ir adelante y atrás por lo que hizo la aplicación",
+  debugStepBack: "Atrás:  deshacer lo último que hizo la aplicación",
+  debugStepForward: "Adelante:  volver a hacerlo",
+  debugAtStart: "Inicio:  cómo estaba la aplicación antes de empezar a depurar",
+  debugAtStep: "Paso {step} de {steps}:  {title}",
+  debugTimeTravelPaused:
+    "Para volver atrás, pulsa antes Continuar.\nNo puedes volver atrás mientras la aplicación está detenida en una línea de código.",
   // las guías que vienen con Encanto (`<GuidesPage>`, epic `epic-engine` P79)
   guidesTitle: "Guías",
   guidesLede:

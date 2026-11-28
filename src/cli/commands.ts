@@ -29,6 +29,8 @@
  *   its values asked for, where you got to remembered (epic `epic-engine` P78)
  * - `spell epic <args>`:  the epic tool (`epic`), wherever it is:  `npx spell@next epic init` sets a repo up for epics
  *   (epic `epic-friend` P13;  `runSpellEpic()`)
+ * - `spell cli build | status`:  the prebuilt `spell`, which starts without compiling its TypeScript (epic
+ *   `solid-2-final` P39;  `CliBuild`)
  * - `spell pony`:  a pony, which proves `spell` runs with nothing else installed
  * - `spell help`:  the program's own (`addHelp()`), not this list's
  * - Loads fast:  each action imports its command's file when it runs.
@@ -505,6 +507,25 @@ export default function kitCommands(spell: Command): void {
     .action(() => CLI.runCommand(() => CLI.runSpellEpic(CLI.rawArgsAfter("epic"))))
 
   ////////////////
+  // ## The prebuilt spell
+  ////////////////
+
+  const cli = spell
+    .command("cli")
+    .description("the prebuilt spell, which starts without compiling its TypeScript:  build it, or say if it runs")
+  cli
+    .command("build")
+    .description("build it now, as yarn install does:  every spell after runs it, until its code changes")
+    .option("--quiet", "say nothing unless it fails")
+    .option("--json", "how long it took, and from how many files, as JSON")
+    .action((options: { quiet?: boolean; json?: boolean }) => cliCommand("build", options))
+  cli
+    .command("status")
+    .description("whether the next spell runs prebuilt, or its source, and why")
+    .option("--json", "as JSON")
+    .action((options: { json?: boolean }) => cliCommand("status", options))
+
+  ////////////////
   // ## And a pony
   ////////////////
 
@@ -535,6 +556,11 @@ const README_TEST: CLI.ToolSpec = { tool: "tools/readme-test.ts", cwd: "." }
 
 /** The README examples' pictures (`spell readme pictures`;  epic `ui-gaps` P14). */
 const README_PICTURES: CLI.ToolSpec = { tool: "tools/readme-pictures.ts", cwd: "." }
+
+/** `spell cli`'s verbs, its work loaded when one runs. */
+function cliCommand(verb: string, options: { quiet?: boolean; json?: boolean }): Promise<never> {
+  return CLI.runCommand(async () => (await import("spell/cli/commands/cliCommand")).cliCommand(verb, options))
+}
 
 /** `spell runbook`'s verbs, its work loaded when one runs. */
 function runbookCommand(verb: string, names: string[]): Promise<never> {

@@ -36,4 +36,8 @@ describe("backoffFor()", () => {
     expect(backoffFor(10, { jitterMs: 500, mostMs: 64_000 })).toBe(64_000)
     expect(backoffFor(20, { mostMs: 64_000 })).toBe(64_000)
   })
+
+  test("`firstMs` is the first wait, doubled from there", () => {
+    expect([1, 2, 3].map((attempt) => backoffFor(attempt, { firstMs: 50 }))).toEqual([50, 100, 200])
+  })
 })

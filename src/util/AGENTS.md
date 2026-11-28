@@ -58,8 +58,19 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     (`match()`, on `addressPattern`), the clicks on a link a router takes over (`linkClicked()`), and a link's load ahead
     on hover (`aheadOfLinks()`, on `LoadOnce.ahead()`);  a running site's pages, the Spell UI site's router and the
     editor's link handlers use it.  Taken by file, in no barrel
+  - `SiteNavigation.ts` -- the ONE way a client router owns the browser's history (epic `solid-2-final` P40):  the
+    Navigation API's `navigate` taken over (`intercept()`) where the browser has it, the History API elsewhere;
+    `go()`, Back and Forward, each step's scroll kept, `loadInFull()`.  The Spell UI site's router is on it.
+    Taken by file, in no barrel
+  - `PerfTracks.ts` -- Spell's tracks in Chrome's Performance panel (epic `solid-2-final` P39):  each place read and
+    write sent (`Places`), each person's action (`Actions`), a span of its own in a "Spell" group, in a dev build;
+    the host hands in Solid's `enablePerformanceTracks()` (`takeSolidTracks()`), so Solid's tracks sit beside them.
+    Taken by file, in no barrel
   - `ReconnectingSocket.ts` -- a websocket that comes back (epic `data` P8):  Spell UI's `ThemePreference`, `LiveRoomPlace` and `AtProtoPlace` are on it.
     Taken by file, in no barrel.  NOT `spell/server`'s `liveClient`, sent to pages as one function's text, which can import nothing
+    - Its base, `Reconnecting`, is ANY connection that comes back, from an opener it's handed (epic `data` P63):
+      the places' change streams (`spell/places/streamReaders`) and the Python page's socket are on it, waiting by
+      `backoffFor()`:  ONE backoff, no other copy
   - `retrying.ts` -- `retryAfter()`, `backoffFor()`:  how long to wait before asking a server again.
     Taken by file, in no barrel
   - `Api.ts` -- requests with URL templates, combined abort signals, a newer one replacing an older (`UI.api`, and the

@@ -1596,6 +1596,13 @@ recipe box is an app
   - `every hour` works too.
   - Or `check it once a day at 5am`, which reads again when 5am comes round on the person's clock;
     `at 5am UTC` goes by the server's.
+- Hearing a server that tells of its changes as they happen, instead of asking again:
+  `it announces changes at "/api/recipes/changes"`.
+  - Under the server, each message is a change that names its list and its thing.
+  - One step in, under one list's `live at` line, each message is one new thing of that list:
+    Wikipedia's edits, `it announces changes at "https://stream.wikimedia.org/v2/stream/recentchange"`.
+  - How it tells (events, lines, a socket, a long poll) is its answer's own.
+    After the wifi drops it comes back by itself, from where it stood, and says once that it's away.
 - Keeping what it reads, so a visit before then asks the server nothing:  `keep a copy on each device`, or `..., up to 20 MB`.
   - Only a place that says so:  what's kept is fresh until its next check, then shown at once while it's read again.
   - Past its limit (50 MB unless it says), what was read least recently goes;  `reload the films` asks the server whatever's kept.
@@ -1676,6 +1683,11 @@ recipe box is an app
   - A loop over a read goes round a copy, so removing each one as it goes reaches every match.
 - A new thing with its fields:  `a new card with suit hearts, rank queen`;  `with the suit` takes the suit in reach.
 - A type with no place stays in memory.
+- A place is known by its project as well as its name:  `@spell/examples/StarWars#star_wars`.
+  - So two libraries that each have a `store` both work in one program, whichever is imported first.
+  - People still see the name alone:  the sign-in bar, the editor's Inspector.
+  - The catch:  places of projects with no address (a test's) go by the name alone, so two of one name there
+    are a compile error, naming both projects.
 - Python saves to five kinds of place:  a database on this device, a data folder, a sheet, an Excel file
   and an atmosphere account.  A Python project with any other kind of place doesn't compile, and says why.
 

@@ -31,6 +31,15 @@ import { packageVersion } from "spell/toolchain/packageVersion"
 /** The kit's root. */
 const KIT = import.meta.dirname
 
+/**
+ * Browsers the `util` and `element` projects run in:  chromium only by default, so `yarn kit:test` stays quick.
+ * - `SPELL_KIT_TEST_ALL=1` adds firefox and webkit (epic `solid-2-final` P40):  the new browser features' tests check
+ *   the feature where a browser has it, and the fallback where it doesn't (`DOMElement.referTo()`, `ElementRegistry`,
+ *   `SiteNavigation`).
+ */
+const BROWSERS =
+  process.env.SPELL_KIT_TEST_ALL === "1" ? (["chromium", "firefox", "webkit"] as const) : (["chromium"] as const)
+
 /** Packages that MUST resolve to one copy:  two Solids can't share owners. */
 const SOLID_DEDUPE = ["solid-js", "@solidjs/web"]
 
@@ -52,7 +61,10 @@ const PLACES_NODE = [
   "AtProtoSpace.test.ts",
   "StandardSite.test.ts",
   "LexiconSchemas.test.ts",
-  "PlaceCopy.test.ts"
+  "PlaceCopy.test.ts",
+  "streamReaders.test.ts",
+  // two tabs in headless Chromium, on a server of its own (epic `solid-2-final` P37)
+  "localFirst.browser.test.ts"
 ]
 
 /**
@@ -76,7 +88,7 @@ export default defineConfig({
           dir: testsOf("util"),
           include: ["**/*.test.ts"],
           exclude: ["**/node_modules/**", ...UTIL_NODE],
-          browser: browserMode(playwright)
+          browser: browserMode(playwright, { browsers: BROWSERS })
         }
       },
       {
@@ -85,6 +97,10 @@ export default defineConfig({
       },
       {
         plugins: [standardDecorators()],
+        // `spell/places/solid`'s test draws with Solid's `h()`, watching its warnings:  one Solid, pre-bundled up front, as the
+        // element project's, so nothing found mid-run reloads the page
+        resolve: { dedupe: SOLID_DEDUPE },
+        optimizeDeps: { include: [...SOLID_DEDUPE, "@solidjs/h", "@solidjs/diagnostics"] },
         test: {
           name: "places",
           dir: testsOf("places"),
@@ -107,10 +123,13 @@ export default defineConfig({
           dir: testsOf("element"),
           include: ["**/*.test.{ts,tsx}"],
           // the stand-in settings, installed before every test file;  then every test fails if Solid warns in it
-          setupFiles: [resolve(KIT, "src/test-helpers/TestSettings.ts"), resolve(KIT, "src/test-helpers/watchSolid.ts")],
+          setupFiles: [
+            resolve(KIT, "src/test-helpers/TestSettings.ts"),
+            resolve(KIT, "src/test-helpers/watchSolid.ts")
+          ],
           // a guard:  an element bug that halts rendering must fail its test, not hang the run
           testTimeout: 10_000,
-          browser: browserMode(playwright)
+          browser: browserMode(playwright, { browsers: BROWSERS })
         }
       },
       nodeProject("server"),

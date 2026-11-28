@@ -50,6 +50,9 @@ import {
   InspectAppButton
 } from "./Inspector"
 
+// the cards' look, loaded with them (epic `solid-2-final` J20):  `Inspector.css` keeps what the first load draws
+import "./InspectorView.css"
+
 /****************
  * ### `<InspectorColumn>`
  * The Inspector, a tall column at the page's far right, while it's open (`Inspector.isOpen`):

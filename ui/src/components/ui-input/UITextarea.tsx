@@ -90,7 +90,7 @@ export class UITextarea extends TextControl<typeof textareaVocabulary> {
     return (
       <div class={this.rootClass} part={this.partForName("input")}>
         <textarea
-          ref={(element) => (this.control = element)}
+          ref={(element) => this.drawnControl(element)}
           class={this.grow ? GROW : undefined}
           style={this.growStyle}
           part={this.partForName("control")}

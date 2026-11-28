@@ -6,6 +6,8 @@
  * - `spell app preview build | serve`:  the editor's static build, the public preview -- written, then shown as a host would
  * - `spell app preview viewer <folder> <project...> [--editor]`:  `<spell-viewer>` (and `<spell-editor>`) and those
  *   projects, into a site's folder
+ * - `spell site write <site> [--out] [--origin] [--serve]`:  a site written out as plain files, each page drawn already,
+ *   with its head tags, pictures, a sitemap and a not found page (`SiteWriter`, epic `solid-2-final` P36)
  * - `spell app changes wait | take | done | list`:  the changes people ask for in the editor, for a Claude session (epic `editor` P18)
  * - `spell space takedown hide | delete | restore | list <target>`:
  *   Spell taking down a record, a space or an account, for Spell's admins,
@@ -59,7 +61,9 @@ import { checkProjectName } from "spell/app/cli/cli.types"
 import { loadApp } from "./hooks"
 
 export default function appCommands(spell: Command): void {
-  const site = spell.command("site").description("a site's pages:  the pictures of them on its sitemap")
+  const site = spell
+    .command("site")
+    .description("a site's pages:  written out as plain files, and the pictures of them on its sitemap")
 
   site
     .command("screenshots")
@@ -76,6 +80,26 @@ export default function appCommands(spell: Command): void {
       CLI.runCommand(async () =>
         (await import("./commands/siteScreenshots")).siteScreenshots(name, command.optsWithGlobals())
       )
+    )
+
+  site
+    .command("write")
+    .description(
+      "write a site out as plain files any web host serves:  each of its pages drawn already, so it shows before any " +
+        "script, with its head tags, a picture of it for a shared link, a sitemap and a not found page"
+    )
+    .argument("<site>", "the site's project folder, or its address, e.g. @spell/examples/StarWarsSite")
+    .option("--out <folder>", "where to write it -- default dist-sites/<project> here")
+    .option("--origin <url>", "where it will be, e.g. https://galaxy.example.com:  its sitemap's addresses whole")
+    .option("--limit <pages>", "the most pages written -- default 500", (value) => Number(value))
+    .option("--no-pictures", "no picture of each page for shared links")
+    .option("--no-build", "take <spell-viewer>'s last build as it is, not built again")
+    .option("--serve", "then show it as a host would, until Ctrl-C")
+    .action((name: string, _options, command: Command) =>
+      CLI.runCommand(async () => {
+        await loadApp()
+        return (await import("./SiteWriter")).siteWriteCommand(name, command.optsWithGlobals())
+      })
     )
 
   const app = spell

@@ -1,0 +1,26 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif","fontSize":"15px","primaryColor":"#EFECFB","primaryBorderColor":"#6550CA","primaryTextColor":"#1A1C27","secondaryColor":"#F4F1E9","tertiaryColor":"#F7F6FC","lineColor":"#7F6FD6","textColor":"#7F6FD6","clusterBkg":"#F7F6FC","clusterBorder":"#B9B0E8","titleColor":"#1A1C27","edgeLabelBackground":"#F7F6FC","actorBkg":"#EFECFB","actorBorder":"#6550CA","actorTextColor":"#1A1C27","actorLineColor":"#9C90DE","signalColor":"#7F6FD6","signalTextColor":"#7F6FD6","labelBoxBkgColor":"#EFECFB","labelBoxBorderColor":"#6550CA","labelTextColor":"#1A1C27","loopTextColor":"#7F6FD6","noteBkgColor":"#F1E7D4","noteBorderColor":"#C9B48A","noteTextColor":"#1A1C27","activationBkgColor":"#DCD6F7","activationBorderColor":"#6550CA","sequenceNumberColor":"#FFFFFF"},"flowchart":{"curve":"basis","padding":12,"nodeSpacing":40,"rankSpacing":44}}}%%
+flowchart TB
+  subgraph reading ["Reading, once"]
+    source["1 · Source text<br/>the .spell files a project lists"]
+    tokens["2 · Tokens<br/>words, numbers, quotes, indents"]
+    rules["3 · Rules<br/>each a class, its syntax in Rulex"]
+    matching["4 · Matching<br/>every reading tried, one wins"]
+    matches["5 · Matches and scope<br/>what each line declares"]
+  end
+  subgraph meaning ["What it means"]
+    tree["6 · The Spell tree<br/>84 kinds of node, no target's words"]
+  end
+  subgraph writing ["Writing, once per target"]
+    writer["7 · A writer per target<br/>a method per kind of node"]
+    files["8 · Output files<br/>.spell.js, .spell.tsx, .spell.py"]
+    runtime["9 · The runtime<br/>@spell/core or spell_core"]
+  end
+  source --> tokens --> rules --> matching --> matches
+  matches == "builds" ==> tree
+  tree == "per target" ==> writer
+  writer --> files
+  files -- "imports" --> runtime
+  %% the Spell look:  yarn mermaid:pretty
+  classDef default fill:#EFECFB,stroke:#6550CA,stroke-width:1.5px,color:#1A1C27,rx:8px,ry:8px
+  classDef step fill:#EFECFB,stroke:#6550CA,stroke-width:1.5px,color:#1A1C27,rx:16px,ry:16px
+  class source,tokens,rules,matching,matches,tree,writer,files,runtime step

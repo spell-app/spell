@@ -137,6 +137,31 @@ describe("a page's read, passed on", () => {
     expect(answer.headers["cache-control"]).toBe("no-store")
   })
 
+  // epic `data` P60, Q2 A:  100 pages checking one list are one request to its server each time
+  test("the same read, asked by 5 pages at once and again just after, goes on once;  a write forgets it", async () => {
+    const { url, asked } = await standIn()
+    const { read } = await pageServer([jobs(url)], { JOBS_TOKEN: SECRET })
+    const answers = await Promise.all([1, 2, 3, 4, 5].map(() => read("@acme/jobs/jobs/jobs?page=1")))
+    expect(answers.map(({ status }) => status)).toEqual([200, 200, 200, 200, 200])
+    expect(answers[4]!.text).not.toContain(SECRET)
+    expect((await read("@acme/jobs/jobs/jobs?page=1")).status).toBe(200)
+    expect(asked).toHaveLength(1)
+    // another question is its own
+    await read("@acme/jobs/jobs/jobs?page=2")
+    expect(asked).toHaveLength(2)
+    await read("@acme/jobs/jobs/jobs", { method: "POST", body: "{}" })
+    await read("@acme/jobs/jobs/jobs?page=1")
+    expect(asked.map(({ method, url }) => `${method} ${url}`).slice(2)).toEqual(["POST /jobs", "GET /jobs?page=1"])
+  })
+
+  test("a refusal isn't shared:  the next read asks again", async () => {
+    const { url, asked } = await standIn()
+    const { read } = await pageServer([jobs(url)], { JOBS_TOKEN: "wrong" })
+    expect((await read("@acme/jobs/jobs/jobs")).status).toBe(401)
+    expect((await read("@acme/jobs/jobs/jobs")).status).toBe(401)
+    expect(asked).toHaveLength(2)
+  })
+
   test("in the header or the address its line says", async () => {
     const { url, asked } = await standIn()
     const header = await pageServer([jobs(url, { keyGoes: { header: "X-Api-Key" } })], { JOBS_TOKEN: SECRET })

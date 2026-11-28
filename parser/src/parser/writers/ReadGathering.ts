@@ -18,7 +18,15 @@ const SAVED_READS = new Set(["savedThings", "savedThingAt", "savedThingWithId", 
 const SORTED_READ = "savedThingsSortedBy"
 
 /** `core`'s calls whose first value is a list, and whose answer is a list of the same things. */
-const SAME_ITEMS = new Set(["filter", "sortedBy", "sortedByValue", "firstFew", "reversed", "filterInTurn", "sortedByInTurn"])
+const SAME_ITEMS = new Set([
+  "filter",
+  "sortedBy",
+  "sortedByValue",
+  "firstFew",
+  "reversed",
+  "filterInTurn",
+  "sortedByInTurn"
+])
 
 /** `core`'s calls after which a thing's whole row must be here:  undo puts it back, or it's written again. */
 const NEEDS_WHOLE_ROW = new Set(["removeSaved", "saveThing", "draftOf"])
@@ -617,12 +625,16 @@ export type WholeReason = {
   match: P.AnyMatch
 }
 
-/** What to tell the author:  `P.WriterOptions.noteReadWidened`. */
+/**
+ * What to tell the author:  `P.WriterOptions.noteForAuthor`.
+ * - Why a type is read whole (`ReadGathering.notes`), or a drawing's read with nothing for when it fails
+ *   (`P.WriterProject.notes`).
+ */
 export type ReadNote = {
   /** The line. */
   match: P.AnyMatch
   /** Why. */
-  kind: WholeReason["kind"]
+  kind: WholeReason["kind"] | "failure not handled"
   /** The type read whole.  Left out:  every saved type. */
   typeName?: string
 }

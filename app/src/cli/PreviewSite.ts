@@ -75,15 +75,16 @@ export class PreviewSite {
    *    - `withEditor`:  its index too, `api/projects/index/<project>.json`, which the editor opens it from
    * - The page server's paths, from the site's root:  so the site is a domain's own (`https://spell.app`).
    * - SIDE EFFECT:  replaces `element/` and each project's folder;  the rest of `folder` is the site's own, untouched.
+   * - `build: false`:  the element's last build as it is, not built again (`spell site write --no-build`)
    * - Returns the projects written, imported ones too.
    * - throws `CLI.CliError` if the element's build fails, with what it said
    */
   async buildViewer(
     session: CLI.CliSession,
     projectIds: string[],
-    { withEditor = false }: { withEditor?: boolean } = {}
+    { withEditor = false, build = true }: { withEditor?: boolean; build?: boolean } = {}
   ): Promise<string[]> {
-    await this.runYarn(["build:element"])
+    if (build || !existsSync(join(ELEMENT_FOLDER, "spell-viewer.js"))) await this.runYarn(["build:element"])
     const element = join(this.folder, VIEWER_FOLDER)
     rmSync(element, { recursive: true, force: true })
     const leavesOut = withEditor ? EDITOR_LEAVES_OUT : VIEWER_LEAVES_OUT

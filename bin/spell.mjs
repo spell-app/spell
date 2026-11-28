@@ -1,6 +1,12 @@
 #!/usr/bin/env node
 /**
- * The `spell` command:  runs the kit's `src/cli/main.ts` from THIS checkout, through `tsx` -- no build step.
+ * The `spell` command:  runs the kit's `src/cli/main.ts` from THIS checkout, PREBUILT when it can (epic
+ * `solid-2-final` P39), else through `tsx`.
+ * - Prebuilt:  `node_modules/.cache/spell-cli/`, built by `CliBuild` (`src/cli/CliBuild.ts`) on `yarn install` and
+ *   whenever the command line's code changed:  no TypeScript compiled as it starts (`prebuiltMain()`, below).
+ *   - Stale or missing:  this start runs the source through `tsx`, as before, and the build runs in the background,
+ *     so a start is never slower than the source's.
+ *   - `SPELL_SOURCE=1`:  always the source.  `spell cli status` says which runs, `spell cli build` builds it now.
  * - Run from inside ANOTHER checkout of the kit (a worktree), it hands off to that checkout's own `bin/spell.mjs`
  *   (`checkoutBin()`, below), so one checkout's code runs, whichever `spell` is on the `PATH` (epic `epic-engine` I282).
  * - `tsx` gets the kit's node settings explicitly, so they hold from ANY current folder,
@@ -18,7 +24,9 @@
  * - Install on your `PATH` with `yarn cli:install`, at the kit's root -- see `scripts/install-cli.mjs`.
  * - NOTE: a symlink to this file works:  node runs the real path, so `import.meta.url` is in the kit.
  */
-import { existsSync, readFileSync, realpathSync } from "node:fs"
+import { spawn } from "node:child_process"
+import { existsSync, readFileSync, realpathSync, statSync } from "node:fs"
+import { createRequire, registerHooks } from "node:module"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 
@@ -33,9 +41,13 @@ if (handoff) {
   globalThis[HANDED_OFF] = true
   await import(pathToFileURL(handoff).href)
 } else {
-  const { register } = await import("tsx/esm/api")
-  register({ tsconfig: resolve(kitRoot, "tsconfig.tsx.json") })
-  await import(pathToFileURL(resolve(kitRoot, "src/cli/main.ts")).href)
+  const prebuilt = prebuiltMain()
+  if (prebuilt) await import(prebuilt)
+  else {
+    const { register } = await import("tsx/esm/api")
+    register({ tsconfig: resolve(kitRoot, "tsconfig.tsx.json") })
+    await import(pathToFileURL(resolve(kitRoot, "src/cli/main.ts")).href)
+  }
 }
 
 /**
@@ -76,5 +88,161 @@ async function installedBin(folder) {
     return projectBin(folder, ["node_modules/spell/bin/spell.mjs"])
   } catch {
     return undefined
+  }
+}
+
+/**
+ * The prebuilt `spell`'s entry, as a URL, when it's current;  else `undefined`, to run the source through `tsx`.
+ * - Reads `CliBuild`'s record by hand (`build.json`):  current while every file it was built from has the time it
+ *   had then.  Stale or missing:  the build starts in the background (`buildSoon()`).
+ * - Current:  it installs `prebuiltHooks()` first, so a module imported by its path (a folder's command list, a page
+ *   server route) runs its prebuilt copy.
+ * - Not under `SPELL_SOURCE`;  nor for `spell cli build`, which builds it itself.
+ * - NEVER throws.
+ */
+function prebuiltMain() {
+  try {
+    const args = process.argv.slice(2)
+    if (process.env.SPELL_SOURCE || (args[0] === "cli" && args[1] === "build")) return undefined
+    const folder = join(kitRoot, "node_modules", ".cache", "spell-cli")
+    const record = JSON.parse(readFileSync(join(folder, "build.json"), "utf8"))
+    const stale = record.inputs.some(
+      (file, index) => statSync(file, { throwIfNoEntry: false })?.mtimeMs !== record.times[index]
+    )
+    if (stale) return buildSoon(folder)
+    const build = join(folder, record.build)
+    const main = record.entries[join(realpathSync(kitRoot), "src", "cli", "main.ts")]
+    if (!main || !existsSync(join(build, main))) return buildSoon(folder)
+    prebuiltHooks(build, record.entries)
+    return pathToFileURL(join(build, main)).href
+  } catch {
+    return buildSoon(join(kitRoot, "node_modules", ".cache", "spell-cli"))
+  }
+}
+
+/**
+ * Start `CliBuild` in the background, unless one is building (its `build.lock`, a live process) or the last one
+ * failed in the last minute (`failed.json`);  returns `undefined`, so the source runs this time.
+ * - Not under Vitest or CI:  a test's `spell` runs the source, and builds nothing.
+ * - NEVER throws.
+ */
+function buildSoon(folder) {
+  try {
+    if (process.env.VITEST || process.env.CI) return undefined
+    if (isAlive(Number(readText(join(folder, "build.lock"))))) return undefined
+    const failed = readText(join(folder, "failed.json"))
+    if (failed && Date.now() - JSON.parse(failed).at < 60_000) return undefined
+    if (!existsSync(join(kitRoot, "node_modules", "esbuild"))) return undefined
+    const builder = join(kitRoot, "src", "cli", "CliBuild.ts")
+    spawn(process.execPath, [builder, kitRoot, "--quiet"], { detached: true, stdio: "ignore" }).unref()
+  } catch {
+    // the next start tries again
+  }
+  return undefined
+}
+
+/**
+ * Node's module hooks, while the prebuilt `spell` runs:  ONE copy of each module, however it's imported.
+ * - A source file the build has an entry for (`entries`, by real path) => its prebuilt copy:  `commandLists()`
+ *   imports each folder's command list by path, the page server its routes.
+ * - Any other TypeScript file (a module imported by a computed name, a project's library file) => compiled as it
+ *   loads, by esbuild, as `tsx` would;  an import of ours with no extension (`spell/x`, `./peer`) finds its file.
+ *   Its imports of a barrel still reach the prebuilt copy.
+ * - A URL with a query (`?at=<time>`, "load it afresh") is left alone.
+ * - A JSON file imported with no `with { type: "json" }` loads as JSON, as under `tsx`.
+ * - `import.meta.resolve()` in the build finds the SOURCE file, never its built copy (`spell.cli.resolve`, which
+ *   `CliBuild` writes in its place):  `spell run` hands the core's source to a child that runs it through `tsx`.
+ */
+function prebuiltHooks(build, entries) {
+  const kit = realpathSync(kitRoot)
+  // TypeScript source, by its URL (a local:  this runs before the module's own constants are set)
+  const isTypeScript = (url) =>
+    url.startsWith("file:") && /\.(m?ts|tsx)$/.test(url.split("?")[0]) && !url.includes("/node_modules/")
+  // one a build may have a copy of:  a URL with a query (`?at=<time>`, "load it afresh") never does
+  const isSource = (url) => isTypeScript(url) && !url.includes("?")
+  let transformSync
+  // while set, a resolve finds the source, never its built copy:  `import.meta.resolve()` in the build (`CliBuild`)
+  let isSourceResolve = false
+  globalThis[Symbol.for("spell.cli.resolve")] = (from, specifier) => {
+    if (specifier.startsWith(".")) return new URL(specifier, from).href
+    isSourceResolve = true
+    try {
+      return import.meta.resolve(specifier)
+    } finally {
+      isSourceResolve = false
+    }
+  }
+  registerHooks({
+    resolve(specifier, context, next) {
+      let resolved
+      try {
+        resolved = next(specifier, context)
+      } catch (error) {
+        resolved = withExtension(specifier, context, next)
+        if (!resolved) throw error
+      }
+      if (isSourceResolve || !isSource(resolved.url)) return resolved
+      const file = realpathSync(fileURLToPath(resolved.url))
+      const entry = entries[file]
+      if (entry) return { url: pathToFileURL(join(build, entry)).href, format: "module", shortCircuit: true }
+      return { ...resolved, url: pathToFileURL(file).href }
+    },
+    load(url, context, next) {
+      // a JSON file imported with no `with { type: "json" }`, as Vite and `tsx` allow
+      if (url.startsWith("file:") && /\.json$/.test(url)) {
+        return next(url, { ...context, importAttributes: { ...context.importAttributes, type: "json" } })
+      }
+      // TypeScript anywhere (a project's library file, `spell space lexicon`'s), as `tsx` compiles it
+      if (!isTypeScript(url)) return next(url, context)
+      transformSync ??= createRequire(join(kit, "package.json"))("esbuild").transformSync
+      const file = fileURLToPath(url)
+      const { code } = transformSync(readFileSync(file, "utf8"), {
+        loader: /x$/.test(file) ? "tsx" : "ts",
+        format: "esm",
+        target: "es2022",
+        keepNames: true,
+        jsx: "automatic",
+        jsxImportSource: "react",
+        sourcefile: file,
+        tsconfigRaw: { compilerOptions: { useDefineForClassFields: true, experimentalDecorators: false } }
+      })
+      return { format: "module", source: code, shortCircuit: true }
+    }
+  })
+}
+
+/**
+ * What an import with no extension finds, as `tsx` would:  ours (`spell/x`, `./peer`) as `.ts`, `.tsx` or a folder's
+ * `index`;  a package's file with no `exports` (`semver/functions/major`) as `.js`.
+ */
+function withExtension(specifier, context, next) {
+  if (/\.[cm]?[jt]sx?$/.test(specifier) || specifier.startsWith("node:")) return undefined
+  for (const ending of [".ts", ".tsx", ".js", "/index.ts", "/index.tsx", "/index.js"]) {
+    try {
+      return next(`${specifier}${ending}`, context)
+    } catch {
+      // the next ending
+    }
+  }
+  return undefined
+}
+
+/** `file`'s text;  `undefined`:  none. */
+function readText(file) {
+  try {
+    return readFileSync(file, "utf8")
+  } catch {
+    return undefined
+  }
+}
+
+/** whether process `pid` runs */
+function isAlive(pid) {
+  if (!pid) return false
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch (error) {
+    return error.code === "EPERM"
   }
 }

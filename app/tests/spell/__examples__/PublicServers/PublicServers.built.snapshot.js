@@ -1,4 +1,4 @@
-import { core, Thing, List, App, Place, h } from "@spell/core"
+import { core, Thing, List, App, Page, Place, h } from "@spell/core"
 
 export class Issue extends Thing {
   static { this.declareProp("url", { type: "Issue", link: true }) }
@@ -135,7 +135,7 @@ export class Issue extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#github",
     collection: "issues",
-    times: ["created", "modified"], select: ["htmlUrl", "number", "title", "state", "comments", "createdAt", "body", "pullRequest"] }
+    times: ["created", "modified"], select: ["htmlUrl", "number", "title", "user", "state", "comments", "createdAt", "body", "pullRequest"] }
 
   static { this.declareProp("created", { type: "date" }) }
   get created() { return this.getProp("created") }
@@ -1193,7 +1193,7 @@ export class Repository extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#github",
     collection: "repositories",
-    times: ["created", "modified"], select: ["name", "fullName", "htmlUrl", "description", "createdAt", "stargazersCount", "language"] }
+    times: ["created", "modified"], select: ["name", "fullName", "htmlUrl", "description", "createdAt", "stargazersCount", "language", "wiki"] }
 
   static { this.declareProp("created", { type: "date" }) }
   get created() { return this.getProp("created") }
@@ -2333,7 +2333,7 @@ export class JsonplaceholderPage extends Thing {
   }
 
   drawChecklist() {
-    return h("ui-stack", { spacing: "sm", part: "checklist" },
+    return () => core.drawLooking("", () => h("ui-stack", { spacing: "sm", part: "checklist" },
       () => core.drawWaiting(() => h("ui-form", { "prop:value": () => this.newTodo },
         h("ui-input", {
           name: "title",
@@ -2352,7 +2352,7 @@ export class JsonplaceholderPage extends Thing {
         )
       ), "ui-form"),
       () => this.drawTodoList()
-    )
+    ), true, { failed: (error) => ["JSONPlaceholder can't be reached just now."] })
   }
 
   drawTodoList() {
@@ -3375,6 +3375,89 @@ export class RestCountriesPage extends Thing {
 core.describeAction(RestCountriesPage, "pickRegionRegion", { title: "Pick Region Region", undoneAs: "Pick Region Region" })
 
 // -----------
+export class RecentChange extends Thing {
+  static { this.declareProp("title", { type: "text" }) }
+  get title() { return this.getProp("title") }
+  set title(value) { this.setProp("title", value) }
+
+  static { this.declareProp("user", { type: "text" }) }
+  get user() { return this.getProp("user") }
+  set user(value) { this.setProp("user", value) }
+
+  static { this.declareProp("comment", { type: "text" }) }
+  get comment() { return this.getProp("comment") }
+  set comment(value) { this.setProp("comment", value) }
+
+  static { this.declareProp("wiki", { type: "text" }) }
+  get wiki() { return this.getProp("wiki") }
+  set wiki(value) { this.setProp("wiki", value) }
+
+  static savedIn = {
+    place: "@spell/examples/PublicServers#wikipedia",
+    collection: "recent_changes",
+    times: ["created", "modified"], select: ["title", "user", "comment", "wiki"] }
+
+  static { this.declareProp("created", { type: "date" }) }
+  get created() { return this.getProp("created") }
+  set created(value) { this.setProp("created", value) }
+
+  static { this.declareProp("modified", { type: "date" }) }
+  get modified() { return this.getProp("modified") }
+  set modified(value) { this.setProp("modified", value) }
+}
+
+export class Wikipedia extends Place {}
+export const wikipedia = core.place(new Wikipedia(), {
+  name: "@spell/examples/PublicServers#wikipedia",
+  kind: "web server",
+  at: "https://en.wikipedia.org/w/api.php",
+  readOnly: true,
+  idColumn: "rcid",
+  rowsIn: "query.recentchanges",
+  collections: { recentChanges: { at: "?action=query&list=recentchanges&rcprop=ids|title|user|timestamp|comment&format=json&formatversion=2&origin=*", announces: "https://stream.wikimedia.org/v2/stream/recentchange" } }
+})
+
+// -----------
+export class WikipediaPage extends Thing {
+  static { this.declareProp("edits", { readsFrom: ["@spell/examples/PublicServers#wikipedia"] }) }
+  get edits() { return core.waitedValue(this, "edits", async () => {
+    return core.sortedBy(core.filter(await core.savedThings(RecentChange, {}, "looks through"), (recentchange) => recentchange.wiki === "enwiki"), (item) => core.descending(item.id))
+  }) }
+
+  draw() {
+    return h("ui-stack", { spacing: "xl" },
+      h("ui-stack", { spacing: "sm" },
+        h("ui-header", { size: "large" }, "Wikipedia, as it's edited"),
+        h("ui-text", { color: "grey" }, "Each edit shows here the moment someone makes it.")
+      ),
+      () => this.drawEditsTable(),
+      h("ui-text", { size: "small", paragraph: true },
+        "From ",
+        h("ui-link", { link: "https://wikitech.wikimedia.org/wiki/Event_Platform/EventStreams_HTTP_Service" },
+          "Wikimedia's stream of recent changes"
+        ),
+        ", heard live."
+      )
+    )
+  }
+
+  drawEditsTable() {
+    return core.drawRead(() => this.edits, (edit) => [
+      h("ui-cell", { "data-column": "Page", header: true }, () => edit.title),
+      h("ui-cell", { "data-column": "By" }, () => edit.user),
+      h("ui-cell", { "data-column": "What they said" }, () => edit.comment)
+    ], {
+      waiting: () => h("ui-loader", { visible: true, inline: true, text: true, part: "edits_table" },
+        "Listening to Wikipedia"
+      ),
+      failedSay: () => "Wikipedia can't be reached just now.",
+      items: () => h("ui-table", { appearance: "very-basic", padding: "compact", "vertical-align": "top", part: "edits_table" },
+        h("ui-row")
+      )
+    })
+  }
+}
+// -----------
 export class PublicServer extends App {
   static elementTag = core.defineElement(this, "test-project", "App")
 
@@ -3402,6 +3485,10 @@ export class PublicServer extends App {
   get atlas() { return this.getProp("atlas") }
   set atlas(value) { this.setProp("atlas", value) }
 
+  static { this.declareProp("wiki", { init: () => new WikipediaPage({ id: "wiki" }), early: true }) }
+  get wiki() { return this.getProp("wiki") }
+  set wiki(value) { this.setProp("wiki", value) }
+
   create() {
     this.tab = "github"
   }
@@ -3416,7 +3503,8 @@ export class PublicServer extends App {
             h("ui-tab", { label: "JSONPlaceholder", value: "jsonplaceholder" }),
             h("ui-tab", { label: "Open-Meteo", value: "weather" }),
             h("ui-tab", { label: "The Met", value: "met" }),
-            h("ui-tab", { label: "REST Countries", value: "countries" })
+            h("ui-tab", { label: "REST Countries", value: "countries" }),
+            h("ui-tab", { label: "Wikipedia", value: "wikipedia" })
           )
         ),
         () => this.drawServer()
@@ -3431,6 +3519,7 @@ export class PublicServer extends App {
     else if (this.tab === "weather") return core.drawThing(this.weather)
     else if (this.tab === "met") return core.drawThing(this.museum)
     else if (this.tab === "countries") return core.drawThing(this.atlas)
+    else if (this.tab === "wikipedia") return core.drawThing(this.wiki)
   }
 }
 export const publicServers = new PublicServer()

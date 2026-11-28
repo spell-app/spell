@@ -14,8 +14,6 @@ import { InspectorWrites } from "./InspectorWrites"
 import { LazyPiece } from "./LazyPiece"
 import { PartEdits } from "./PartEdits"
 
-import "./ChangeThis.css"
-
 /****************
  * ### `ChangeThis`
  * Select something in the app, say what should change, and a Claude session on this machine changes the code

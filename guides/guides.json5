@@ -108,6 +108,13 @@
       "topic": "Getting started"
     },
     {
+      "path": "guides/overview/things.html",
+      "title": "Kinds of Things",
+      "description": "Every kind of thing a Spell program can declare in one line -- thing, list, view, two sided view, viewable list, app, site, page, page layout and place -- what each is for, a short example, and how you work with it.",
+      "audience": "programmers",
+      "topic": "Write it in English"
+    },
+    {
       "path": "guides/people-and-orgs.html",
       "title": "Spaces and the Cloud",
       "description": "Where Spell's projects, people and data live: one address for everything, things saved by id, the people library written in Spell, spaces on disk, and the server half of the cloud -- members and roles, projections, takedowns, backups and Lexicons.",
@@ -197,6 +204,20 @@
       "description": "Changing Spell and checking the change: the loop from branch to merge, the four checks and review, the toolchain on one Vite+ 1.5.1 dependency, and how the READMEs are written and kept true.",
       "audience": "programmers",
       "topic": "VS Code and the command line"
+    },
+    {
+      "path": "guides/warnings/warnings.es.html",
+      "title": "Avisos de Encanto",
+      "description": "Cada aviso de Encanto tiene un código, como S014, y aquí una sección con su arreglo: por qué aparece, y qué escribir en su lugar. El editor, VS Code y spell lint muestran el código y enlazan su sección.",
+      "audience": "makers",
+      "topic": "Write it in English"
+    },
+    {
+      "path": "guides/warnings/warnings.html",
+      "title": "Spell's Warnings",
+      "description": "Every warning Spell gives has a code, such as S014, and a section here with its fix: why it appears, and what to write instead. The editor, VS Code and spell lint show the code and link its section.",
+      "audience": "makers",
+      "topic": "Write it in English"
     },
     {
       "path": "guides/wwod.html",

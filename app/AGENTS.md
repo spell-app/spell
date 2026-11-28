@@ -172,7 +172,10 @@ More on some of them:
   - The app declares ITS part of its settings in its own [package.json](package.json), `"pageServer"`, the way it
     declares its `"spell": { "commands" }`;  the kit merges every folder's part, paths from each one's folder:
     - `routes`:  the app's route module, [appRoutes.ts](src/spaces/server/node/routes/appRoutes.ts) (the app's
-      `/api`, `/element/`, the editor, the built-in projects' build)
+      `/api`, `/element/`, the editor, the built-in projects' build);  Spell's drawing ahead
+      ([spellDrawingRoutes.server.ts](src/app/components/spell-code/spellDrawingRoutes.server.ts));  and a site
+      streamed, `/sites/<project>/<address>`
+      ([siteRoutes.server.ts](src/app/components/spell-viewer/siteRoutes.server.ts), epic `solid-2-final` P36)
     - `pageScripts`:  `spell-language.js` (`app/dist-element/`), which colours spell on the docs pages
     - `componentSets`:  App UI, `app/docs`, its `sitePage` the viewer page of its guide (`@spell/guides/AppUI`)
   - Until P16 its `src/page-server/` added the bundles' build, the offline highlight.js swap and the `/ui/` bridge,

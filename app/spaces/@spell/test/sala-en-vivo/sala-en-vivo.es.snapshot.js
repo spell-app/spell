@@ -76,6 +76,7 @@ export const words = {
     "write-use-theirs": "Usar lo otro",
     "write-lost": "Otra persona cambió {field} de {thing} a la vez, y queda lo suyo.  Lo tuyo era:  {mine}",
     "write-deleted": "Otra persona borró {thing} mientras lo cambiabas.",
+    "stream-away": "Se perdió la conexión con {place} por ahora.\nLo que ves puede no estar al día.\nSe pone al día sola en cuanto vuelva.",
     "write-use-mine": "Usar lo mío",
     "write-restore": "Restaurar",
     "write-changed-under-draft": "Otra persona cambió {thing} mientras lo editabas.  Lo que estás editando aún no lo muestra.",

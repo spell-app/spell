@@ -5,6 +5,7 @@ import {
   STALE_TOKEN_ANSWER,
   type PlaceErrorCause
 } from "spell/places/places.types"
+import { createHash } from "node:crypto"
 import { readFile } from "node:fs/promises"
 import { join } from "node:path"
 
@@ -23,6 +24,7 @@ import { SRV } from "spell/server"
 
 import { PlaceKeys } from "./PlaceKeys"
 import { PlaceServer } from "./PlaceServer"
+import { SharedAnswers } from "./SharedAnswers"
 
 /** The biggest request it passes on:  a big batch of changes. */
 const BODY_LIMIT = 10 * 1024 * 1024
@@ -41,6 +43,12 @@ const GRAPHQL_MUTATION = /^\s*mutation\b/
 
 /** A live answer a read takes a saved answer over:  refused for its token, or the server's own trouble. */
 const SAVED_INSTEAD = /^(401|403|5\d\d)$/
+
+/**
+ * How long a read's answer is shared, in seconds:  100 pages checking one list every 30 seconds ask its server once
+ * every 30 seconds, and a change takes up to a minute to show (epic `data` P60, Q2 A).
+ */
+export const SHARED_ANSWER_SECONDS = 30
 
 /** How often the tokens that renew themselves are looked at, so one renews while nobody reads. */
 const RENEW_CHECK_MS = 5 * 60_000
@@ -70,6 +78,11 @@ const ONE_PER_ROUTER = new WeakMap<SRV.Router, AuthenticatedPlaces>()
  *     (`keepRenewing()`).  Of the environment's and the one kept, the one that lasts longer is sent.
  *   - How each place's token is:  `tokens()`, at `/api/places/tokens` (`TOKENS_ROUTE`), never a token:
  *     `ok`, `expiring`, `expired`, `renew-failed` or `missing`, its minutes left, and the line that fixes it.
+ * - SHARED READS (epic `data` P60, Q2 A):  a `GET`'s answer is shared for 30 seconds (`SHARED_ANSWER_SECONDS`) by
+ *   everyone asking the same thing of the same place with the same secret, so 100 pages watching one list are one
+ *   request to its server each time;  only a 200's, and a write through here forgets that place's.
+ *   - Kept by who's asking too:  each secret its own (by its hash), so an answer is shared only among requests that go
+ *     out with the same one.
  * - SAVED ANSWERS (its deployment's `fixtures`, `SavedAnswers`):  a read its server won't answer (no answer, a 5xx, a
  *   401 or 403, a secret not set or run out) is answered from the saved one, when there is one, marked
  *   `SAVED_ANSWER_HEADER`;  `offline`, read from them alone, and a write refused.
@@ -100,13 +113,17 @@ export class AuthenticatedPlaces {
   private readonly kept: Pick<SRV.Secrets, "kept" | "keep">
   /** Says a renewal, or a failed one. */
   private readonly say: (line: string) => void
+  /** Each read's answer, shared for a window by everyone asking it (`SharedAnswers`):  only a 200's. */
+  private readonly shared: SharedAnswers<PassedAnswer>
 
   constructor({
     from = new SRV.Secrets().withEnvironment(),
     fetch = globalThis.fetch,
     kept = new SRV.Secrets(),
-    say = (line) => console.log(`places:  ${line}`)
+    say = (line) => console.log(`places:  ${line}`),
+    sharedSeconds = SHARED_ANSWER_SECONDS
   }: AuthenticatedPlacesProps = {}) {
+    this.shared = new SharedAnswers({ seconds: sharedSeconds, isKept: ({ status }) => status === 200 })
     this.from = from
     this.fetch = fetch
     this.kept = kept
@@ -314,27 +331,35 @@ export class AuthenticatedPlaces {
         if (value) headers.set(name, value)
       }
       const url = putKeyOn(`${place.at.replace(/\/+$/, "")}${rest}${query}`, headers, secret, place.keyGoes)
-      const answer = await this.fetch(url, {
-        method: request.method,
-        headers,
-        ...(body && body.length && { body: new Uint8Array(body) })
-      }).catch(async (error: unknown) => {
-        const text = await saved()
-        if (text !== undefined) return text
-        throw new SRV.HttpError(502, keys.scrubbed(`${place.name} didn't answer:  ${(error as Error).message}`))
-      })
+      const send = () =>
+        this.fetch(url, {
+          method: request.method,
+          headers,
+          ...(body && body.length && { body: new Uint8Array(body) })
+        }).then(passedOf)
+      // a read is shared, for everyone asking the same of the same place with the same secret (epic `data` P60, Q2 A)
+      const question = [served, `${rest}${query}`, ...PASSED_ON.map((name) => headers.get(name) ?? ""), hashOf(secret)]
+      const answer = await (isGet ? this.shared.answer(question.join("\n"), served, send) : send()).catch(
+        async (error: unknown) => {
+          const text = await saved()
+          if (text !== undefined) return text
+          throw new SRV.HttpError(502, keys.scrubbed(`${place.name} didn't answer:  ${(error as Error).message}`))
+        }
+      )
+      // a write:  what's shared of this place may not hold it
+      if (!isGet) this.shared.forget(served)
       if (typeof answer === "string") return answerSaved(answer)
       if (SAVED_INSTEAD.test(`${answer.status}`)) {
         const text = await saved()
         if (text !== undefined) return answerSaved(text)
       }
       reply.status(answer.status).noStore()
-      answer.headers.forEach((value, name) => {
+      for (const [name, value] of answer.headers) {
         if (PASSED_BACK.test(name)) reply.set(name, keys.scrubbed(value.replaceAll(place.at, servedAddress(served))))
-      })
-      const isText = TEXT_TYPE.test(answer.headers.get("content-type") ?? "")
-      if (!isText) reply.send(Buffer.from(await answer.arrayBuffer()))
-      else reply.send(keys.scrubbed((await answer.text()).replaceAll(place.at, servedAddress(served))))
+      }
+      const isText = TEXT_TYPE.test(answer.headers.find(([name]) => name === "content-type")?.[1] ?? "")
+      if (!isText) reply.send(answer.body)
+      else reply.send(keys.scrubbed(answer.body.toString("utf8").replaceAll(place.at, servedAddress(served))))
     } catch (error) {
       if (!(error instanceof PlaceError)) throw error
       const { kind, whyNot } = error.cause ?? ({} as Partial<PlaceErrorCause>)
@@ -435,6 +460,30 @@ export type AuthenticatedPlacesProps = {
   kept?: Pick<SRV.Secrets, "kept" | "keep">
   /** Says a renewal, or a failed one;  default the console. */
   say?: (line: string) => void
+  /** How long a read's answer is shared, in seconds;  default `SHARED_ANSWER_SECONDS`. */
+  sharedSeconds?: number
+}
+
+/** A place's answer, read whole, as it's passed back:  so one can be shared. */
+type PassedAnswer = {
+  /** Its status. */
+  status: number
+  /** Its headers, each name in lower case. */
+  headers: [string, string][]
+  /** Its body. */
+  body: Buffer
+}
+
+/** `answer`, read whole. */
+async function passedOf(answer: Response): Promise<PassedAnswer> {
+  const headers: [string, string][] = []
+  answer.headers.forEach((value, name) => headers.push([name.toLowerCase(), value]))
+  return { status: answer.status, headers, body: Buffer.from(await answer.arrayBuffer()) }
+}
+
+/** A secret's hash:  what a shared answer's question names it by, so it's never kept in the clear twice. */
+function hashOf(secret: string): string {
+  return createHash("sha256").update(secret).digest("hex").slice(0, 16)
 }
 
 /** Where the page server says how each place's token is:  `tokens()`. */

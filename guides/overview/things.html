@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kinds of Things</title>
+    <meta
+      name="description"
+      content="Every kind of thing a Spell program can declare in one line -- thing, list, view, two sided view, viewable list, app, site, page, page layout and place -- what each is for, a short example, and how you work with it."
+    />
+    <meta name="spell-audience" content="programmers" />
+    <meta name="spell-topic" content="Write it in English" />
+    <meta name="spell-voice" content="readme 2026-11-27" />
+    <meta name="spell-saga" content="docs-site" />
+    <link rel="stylesheet" href="/_epic/assets/spell-doc.css" />
+    <link rel="stylesheet" href="overview.css" />
+  </head>
+  <body class="spell-doc-page spell-overview">
+    <spell-site-header></spell-site-header>
+    <div class="spell-doc">
+      <main class="spell-doc-main">
+        <!--
+          Kinds of Things:  every kind of thing a program can declare, for the overview's "Kinds of things" card
+          (epic `docs` P7).
+          - Read on its own as a guide, and shown in the overview's card dialog:  the dialog takes `.spell-things`,
+            so everything a reader needs at a glance is inside it;  the folded sections after it go deeper.
+          - Facts from the parser:  the core's classes (`parser/src/core/classes/`), the language's README
+            (`parser/README-spell.md`) and Solitaire, the example every line below comes from.
+        -->
+        <ui-breadcrumbs class="spell-crumbs" size="small" aria-label="Breadcrumb">
+          <ui-breadcrumb>Guides</ui-breadcrumb>
+          <ui-breadcrumb link="overview.html">What Spell Can Do</ui-breadcrumb>
+          <ui-breadcrumb selected>Kinds of Things</ui-breadcrumb>
+        </ui-breadcrumbs>
+        <ui-sticky class="spell-h1"
+          ><header class="spell-page-head"><h1>Kinds of Things</h1></header></ui-sticky
+        >
+
+        <section class="spell-things" tabindex="-1">
+          <p class="lede">
+            Everything in a Spell program is a kind of thing, declared in one line: <code>a card is a thing</code>.
+            Spell turns each kind into a JavaScript class, so that line becomes <code>class Card extends Thing</code>.
+            Spell gives you ten kinds to start from.
+          </p>
+
+          <ui-cards class="spell-things-kinds">
+            <ui-card id="thing">
+              <ui-content>
+                <ui-header>Thing</ui-header>
+                <ui-meta><code>a "card" is a thing</code></ui-meta>
+                <ui-description>
+                  Holds data. A property can be stored, limited to a list of choices, or worked out each time you read
+                  it.
+                  <pre><code class="language-spell">its "suit" is one of clubs, diamonds, hearts or spades
+its "color" is one of red, black
+	red if it is a diamond or it is a heart
+	black otherwise</code></pre>
+                </ui-description>
+              </ui-content>
+            </ui-card>
+            <ui-card id="list">
+              <ui-content>
+                <ui-header>List</ui-header>
+                <ui-meta><code>a deck is a list of cards</code></ui-meta>
+                <ui-description>
+                  Things in order. Lists count from 1, so <code>the first card of the deck</code> is item 1, and
+                  <code>where</code> picks the ones you want.
+                  <pre><code class="language-spell">for card in the deck
+	move it to the stock</code></pre>
+                </ui-description>
+              </ui-content>
+            </ui-card>
+            <ui-card id="view">
+              <ui-content>
+                <ui-header>View</ui-header>
+                <ui-meta><code>a "card" is a view</code></ui-meta>
+                <ui-description>
+                  A thing that draws itself. Spell turns it into an HTML tag of its own,
+                  <code>&lt;solitaire-card&gt;</code>, which you place on a page and style on its own.
+                  <pre><code class="language-spell">to draw it
+	&lt;text color={its color}&gt;{its picture}&lt;/text&gt;</code></pre>
+                </ui-description>
+              </ui-content>
+            </ui-card>
+            <ui-card id="two-sided-view">
+              <ui-content>
+                <ui-header>Two sided view</ui-header>
+                <ui-meta><code>a card is a two sided view</code></ui-meta>
+                <ui-description>
+                  A view with a front and a back. It starts face down, and turns over in 3D.
+                  <pre><code class="language-spell">to draw its front
+	...
+turn it over</code></pre>
+                </ui-description>
+              </ui-content>
+            </ui-card>
+            <ui-card id="viewable-list">
+              <ui-content>
+                <ui-header>Viewable list</ui-header>
+                <ui-meta><code>a "deck" is a viewable list of cards</code></ui-meta>
+                <ui-description>
+                  A list that draws its items. A thing moved from one to another glides there on the page.
+                  <pre><code class="language-spell">to draw each item
+to draw its placeholder</code></pre>
+                </ui-description>
+              </ui-content>
+            </ui-card>
+            <ui-card id="app">
+              <ui-content>
+                <ui-header>App</ui-header>
+                <ui-meta><code>solitaire is an app</code></ui-meta>
+                <ui-description>
+                  The program itself: there's exactly one, it runs, and it draws everything else. It has an element,
+                  <code>&lt;solitaire-app&gt;</code>, a browser tab icon, and default looks for every Spell UI widget.
+                  <pre><code class="language-spell">its icon is "rocket"</code></pre>
+                </ui-description>
+              </ui-content>
+            </ui-card>
+            <ui-card id="site">
+              <ui-content>
+                <ui-header>Site</ui-header>
+                <ui-meta><code>galaxy guide is a site</code></ui-meta>
+                <ui-description>
+                  A program's pages, each at an address, plus the dialogs and sidebars any page can open. Pages never
+                  name their own addresses: the site does.
+                  <pre><code class="language-spell">it has a films page at "/films", named "Films"
+	it has a film page at "/films/:film"
+it has a settings dialog</code></pre>
+                </ui-description>
+              </ui-content>
+            </ui-card>
+            <ui-card id="page">
+              <ui-content>
+                <ui-header>Page</ui-header>
+                <ui-meta><code>film page is a page</code></ui-meta>
+                <ui-description>
+                  One screen of a site. You move by naming the page, never its address, and its properties fill from the
+                  address.
+                  <pre><code class="language-spell">go to the film page for this film</code></pre>
+                </ui-description>
+              </ui-content>
+            </ui-card>
+            <ui-card id="page-layout">
+              <ui-content>
+                <ui-header>Page layout</ui-header>
+                <ui-meta><code>main layout is a page layout</code></ui-meta>
+                <ui-description>
+                  What stays on screen around the pages: the top bar, the drawer, side bars, a footer. Moving between
+                  pages redraws only the page.
+                  <pre><code class="language-spell">to draw its footer
+	&lt;text color="grey"&gt;Made with Spell&lt;/text&gt;</code></pre>
+                </ui-description>
+              </ui-content>
+            </ui-card>
+            <ui-card id="place">
+              <ui-content>
+                <ui-header>Place</ui-header>
+                <ui-meta><code>family cookbook is a web server at "..."</code></ui-meta>
+                <ui-description>
+                  Where data lives: a web server, a sheet, a data folder, this device. Say it once, and a type that
+                  <code>lives in</code> it reads and saves there.
+                  <pre><code class="language-spell">a "recipe" is a thing
+	it lives in family cookbook</code></pre>
+                </ui-description>
+              </ui-content>
+            </ui-card>
+          </ui-cards>
+
+          <p>
+            You build your own kinds on these, and on each other. A pile is
+            <code>a "pile" is a viewable list of cards</code>. A stock pile is a pile that stacks its cards,
+            <code>a "stock pile" is a pile with layout "stacked"</code>.
+          </p>
+          <p>
+            A word before the kind gives it an ability:
+            <code>a "card" is a draggable two sided view</code>. The four abilities are <code>draggable</code>,
+            <code>clickable</code>, <code>selectable</code> and <code>droppable</code>.
+          </p>
+          <p>🌱 Not yet: a kind builds on one other kind only, so there's no mixing two together.</p>
+
+          <ui-table celled padding="compact" appearance="striped">
+            <table>
+              <thead>
+                <tr>
+                  <th>To</th>
+                  <th>Write</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>make one</td>
+                  <td><code>the card is a new card whose rank is queen, suit is spades and direction is up</code></td>
+                </tr>
+                <tr>
+                  <td>make a named one</td>
+                  <td><code>bob is a new person whose name is "bob"</code></td>
+                </tr>
+                <tr>
+                  <td>change it</td>
+                  <td><code>set its direction to up</code></td>
+                </tr>
+                <tr>
+                  <td>ask about it</td>
+                  <td><code>if the card is a face card</code>, after <code>it "is a face card" if ...</code></td>
+                </tr>
+                <tr>
+                  <td>give it an action</td>
+                  <td><code>to "deal the cards" with title "Deal", icon "card", shortcut "meta+N"</code></td>
+                </tr>
+                <tr>
+                  <td>move it</td>
+                  <td><code>move the card to the stock</code></td>
+                </tr>
+                <tr>
+                  <td>go through a list</td>
+                  <td><code>for card in the deck</code></td>
+                </tr>
+                <tr>
+                  <td>draw them</td>
+                  <td><code>draw each card in the deck</code></td>
+                </tr>
+                <tr>
+                  <td>test it</td>
+                  <td><code>its rank should be queen</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </ui-table>
+        </section>
+
+        <ui-section
+          id="properties"
+          label="Properties, choices and worked-out values"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <ui-icon slot="icon" name="list"></ui-icon>
+          <ul>
+            <li>
+              A stored property is declared with its kind or its choices:
+              <code>its "rank" is one of ace, 2 ... 10, jack, queen, king</code>.
+            </li>
+            <li>
+              A worked-out property has no stored value: Spell runs the lines indented under it each time you read it,
+              as with the card's <code>color</code> above.
+            </li>
+            <li>
+              Spell turns a property's choices into a kind of their own. A card's suits give you three names:
+              <code>card suit</code>, <code>card suits</code> (the list of them) and
+              <code>a random card suit</code> (picks one).
+            </li>
+            <li>
+              Once you declare a kind, you can use its name anywhere in the project, even above the line that declares
+              it.
+            </li>
+          </ul>
+        </ui-section>
+
+        <ui-section id="drawing" label="How views draw" sticky collapsible dividing open="false">
+          <ui-icon slot="icon" name="palette"></ui-icon>
+          <ul>
+            <li>
+              A view's HTML tag is its app's name, a dash, then its kind's: in Solitaire, a tableau draws as
+              <code>&lt;solitaire-tableau&gt;</code>.
+            </li>
+            <li>
+              A view can have slots, named drawings it places: <code>it has slots "front" and "back"</code>, then
+              <code>to draw its front</code>. A page fills one from outside with <code>in="front"</code>.
+            </li>
+            <li>
+              A viewable list gives each item a CSS variable, <code>--index</code>, and itself <code>--count</code>.
+              Your styles use them to lay a pile of cards out with no code.
+            </li>
+            <li>
+              Each thing has one drawing, written as <code>to draw it</code>. A card checks there whether it's face up.
+            </li>
+          </ul>
+        </ui-section>
+
+        <ui-section id="go-deeper" label="Go deeper" sticky collapsible dividing open="false">
+          <ui-icon slot="icon" name="book"></ui-icon>
+          <ul>
+            <li>
+              <a href="/guides/spell-language/spell-language.html">The Spell language guide</a>: every line Spell
+              understands, with examples.
+            </li>
+            <li>
+              <a href="/parser/README-spell.md">What the language can say</a>: the same lines beside the JavaScript they
+              become.
+            </li>
+            <li><a href="/guides/data/data.html">Data</a>: places, caching, and saving.</li>
+            <li><a href="overview.html">What Spell Can Do</a>: the whole of Spell on one page.</li>
+          </ul>
+        </ui-section>
+
+        <footer class="spell-doc-footer">
+          <ui-divider></ui-divider>
+          <p class="meta">Last checked 2026-11-27 against branch <code>main</code>.</p>
+        </footer>
+      </main>
+    </div>
+    <script src="/_epic/assets/highlight.min.js"></script>
+    <script src="/_epic/assets/spell-ui.js"></script>
+  </body>
+</html>

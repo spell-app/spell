@@ -31,6 +31,7 @@
  * - ONE page at a time:  the messages go to the last one started.
  */
 import { Tracker } from "spell/util"
+import { ReconnectingSocket } from "spell/util/ReconnectingSocket"
 
 import { core, whileReading } from "./core"
 import type { RemoteProgram } from "./elements"
@@ -280,6 +281,11 @@ function byReference(value: unknown, mirror: StateMirror): unknown {
  * Connect a page to its program over a WebSocket at `url`, e.g. a Quart app's `/ws` (epic `python-target` P20):
  * the first message is the whole state, which starts the page (`startPage()`);  each after it, a patch.
  * - What the page sends goes up the same socket, as JSON.
+ * - The socket COMES BACK after a break, dropped wifi or a laptop asleep (epic `data` P63, the Solid TLDR's #54):
+ *   it's a `ReconnectingSocket`, waiting by the one backoff, 1 s doubling to 10 s.
+ *   - Each time it opens, the program sends its whole state again (a page of its own, its own ids):
+ *     the page starts again from it, so the visitor's game carries on where the program has it.
+ *   - What the page sends while it's away goes nowhere, and says so (`< ERROR  >`):  a click there does nothing.
  * - `modules`:  as `startPage()`'s.
  * - `log`:  write each frame to the browser's console, both ways (`logFrame()`):
  *   to watch the page and its program talk.
@@ -288,7 +294,7 @@ function byReference(value: unknown, mirror: StateMirror): unknown {
  *   - `RECEIVED <  patch:  Card #26, StockPile #3`, in green
  * - Errors show whether or not `log` is on, as `< ERROR  >`, in red (`logError()`):
  *   - a message the program failed to run, which it answers with `{ "error": "..." }` (`ERROR_KEY`)
- *   - a frame the page couldn't read, and the connection failing or closing
+ *   - a frame the page couldn't read, and the connection closing
  */
 export function connectPage({
   modules,
@@ -298,37 +304,42 @@ export function connectPage({
   modules: PageSpec["modules"]
   url: string
   log?: boolean
-}): WebSocket {
-  const socket = new WebSocket(url)
+}): ReconnectingSocket {
   let page: StartedPage | undefined
+  // the next state is the whole of it:  the page opening, or coming back
+  let isOpening = true
   const send = (message: PageMessage) => {
     const text = JSON.stringify(message)
     if (log) logFrame("sent", message, text.length)
-    socket.send(text)
+    if (!socket.send(text)) logError("the page isn't connected to the program now, so this went nowhere", message)
   }
-  socket.addEventListener("message", (event: MessageEvent<string>) => {
+  const receive = (text: string) => {
     let data: unknown
     try {
-      data = JSON.parse(event.data)
+      data = JSON.parse(text)
     } catch (error) {
-      logError(`a frame the page couldn't read:  ${String(error)}`, event.data)
+      logError(`a frame the page couldn't read:  ${String(error)}`, text)
       return
     }
     if (isErrorFrame(data)) {
       logError(`the program couldn't run a message:  ${data[ERROR_KEY]}`, data)
       return
     }
-    if (log) logFrame("received", data, event.data.length)
+    if (log) logFrame("received", data, text.length)
     try {
-      if (page) page.receive(data)
+      if (page && !isOpening) page.receive(data)
       else page = startPage({ modules, state: data, send })
+      isOpening = false
     } catch (error) {
       logError(`the page couldn't take a frame in:  ${String(error)}`, { frame: data, error })
     }
-  })
-  socket.addEventListener("error", () => logError(`the connection to the program failed:  ${url}`, socket))
-  socket.addEventListener("close", (event) => {
-    if (!event.wasClean) logError(`the connection to the program closed (${event.code})`, event)
+  }
+  const socket = new ReconnectingSocket(url, {
+    onOpen: () => {
+      isOpening = true
+    },
+    onClose: () => logError(`the connection to the program closed:  trying again (${url})`, url),
+    onMessage: receive
   })
   return socket
 }

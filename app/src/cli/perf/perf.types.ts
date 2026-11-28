@@ -21,8 +21,9 @@ export type PerfPageName = (typeof PERF_PAGE_NAMES)[number]
  * Where a page's addresses start:  the editor build being measured, and the page server.
  * - `trustedKey`:  with `--https`, the editor build's throwaway certificate's key (its SPKI hash), which Chromium
  *   is told to trust:  so it speaks HTTP/2 and caches as it would with a trusted certificate
+ * - `bench`:  the list benchmark's plain Solid build (`bench`), once `--steps bench` asked for it
  */
-export type PerfServers = { editor: string; pageServer: string; trustedKey?: string }
+export type PerfServers = { editor: string; pageServer: string; trustedKey?: string; bench?: string }
 
 /**
  * A page measured.
@@ -33,7 +34,7 @@ export type PerfServers = { editor: string; pageServer: string; trustedKey?: str
  * - `isEditorBuild`:  served by the editor build `spell perf run` makes, not by the page server
  */
 export type PerfPage = {
-  name: PerfPageName
+  name: PerfPageName | BenchHalf
   url: (servers: PerfServers) => string
   ready: string
   storage?: Record<string, string>
@@ -118,6 +119,39 @@ export const PERF_PAGES: Record<PerfPageName, PerfPage> = {
 }
 
 ////////////////
+// ## The list benchmark
+////////////////
+
+/**
+ * The list benchmark's halves (epic `solid-2-final` P39, TLDR 75):  the same list as Spell views and as plain Solid
+ * components.  Lit's half waits on Owen (a new dependency).
+ */
+export const BENCH_HALVES = ["spell", "solid"] as const
+
+/** One of `BENCH_HALVES`. */
+export type BenchHalf = (typeof BENCH_HALVES)[number]
+
+/**
+ * Each half's page:  ready once its "Make" button is on it.
+ * - `spell`:  the Spell program `@spell/test/list-bench` on the editor build's run page, as a project runs alone
+ * - `solid`:  `bench/list-bench-solid.html`, the plain Solid build (`PerfBuilds`, `bench`)
+ */
+export const BENCH_PAGES: Record<BenchHalf, PerfPage> = {
+  spell: {
+    name: "spell",
+    url: ({ editor }) => `${editor}run/@spell/test/list-bench`,
+    blockWrites: true,
+    isEditorBuild: true,
+    ready: `() => !!${DEEP_QUERY}(document, ".bench-make")`
+  },
+  solid: {
+    name: "solid",
+    url: ({ bench }) => `${bench}bench/list-bench-solid.html`,
+    ready: `() => !!document.querySelector(".bench-make")`
+  }
+}
+
+////////////////
 // ## Profiles
 ////////////////
 
@@ -186,7 +220,8 @@ export const PERF_STEPS = [
   "sheets",
   "cpu",
   "pipeline",
-  "warnings"
+  "warnings",
+  "bench"
 ] as const
 
 /** One of `PERF_STEPS`. */

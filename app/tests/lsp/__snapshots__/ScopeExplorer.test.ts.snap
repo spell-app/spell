@@ -53,6 +53,9 @@ exports[`ScopeExplorer > a type's members:  in document order, by file then line
   "enumeration Directions",
   "property thumbnail",
   "property id",
+  "property spell id",
+  "property type",
+  "property spell type",
   "method (a thing) belongs to one (list)",
   "method draw (a thing)",
 ]
@@ -62,10 +65,16 @@ exports[`ScopeExplorer > root holds the built-in types, then the project:  its f
 "root Spell (built in)
   type Thing (base type)
     property id (text)
+    property spell id (text)
+    property type (text)
+    property spell type (text)
     method (a thing) belongs to one (list)
     method draw (a thing)
   type List (counts from 1)
     property id (text)
+    property spell id (text)
+    property type (text)
+    property spell type (text)
     property name (text)
     property length (number)
     property size (number)
@@ -175,10 +184,16 @@ exports[`ScopeExplorer of a project importing another, compiled > the imported p
 "root Spell (built in)
   type Thing (base type)
     property id (text)
+    property spell id (text)
+    property type (text)
+    property spell type (text)
     method (a thing) belongs to one (list)
     method draw (a thing)
   type List (counts from 1)
     property id (text)
+    property spell id (text)
+    property type (text)
+    property spell type (text)
     property name (text)
     property length (number)
     property size (number)

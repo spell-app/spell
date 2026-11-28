@@ -5,6 +5,7 @@ import { join } from "node:path"
 import { CliError } from "spell/cli"
 import type { PerfPageName, PerfProfileName, PerfRecord, PerfRunOptions, PerfServers, PerfStep } from "./perf.types"
 import { PerfMachine } from "./PerfMachine"
+import { BenchMeasure } from "./BenchMeasure"
 import { PerfBuilds } from "./PerfBuilds"
 import { PerfResults } from "./PerfResults"
 import { LoadMeasure } from "./LoadMeasure"
@@ -176,6 +177,13 @@ export class PerfRun {
       })
     }
     if (steps.includes("pipeline")) await step("pipeline", "Solitaire", async () => this.pipeline())
+    // the list benchmark (epic `solid-2-final` P39):  Spell's half on the editor build's run page, Solid's on its own build
+    if (steps.includes("bench")) {
+      await step("bench", "desktop", async () => {
+        const bench = await builds.serve(builds.build("bench"), pagePort)
+        return BenchMeasure.measure("desktop", { ...on, bench })
+      })
+    }
     if (steps.includes("warnings") && pages.includes("editor")) {
       await step("warnings", "editor", async () => {
         const result = await SolidWarningsMeasure.measure(this.kitRoot, this.say)
@@ -192,8 +200,9 @@ export class PerfRun {
   private async servers(builds: PerfBuilds, pagePort: number): Promise<{ editor: PerfServers }> {
     const pageServer = `http://127.0.0.1:${pagePort}`
     const needsEditor =
-      this.options.pages.some((page) => page === "editor" || page === "run") &&
-      this.options.steps.some((step) => !BUILDLESS_STEPS.includes(step))
+      (this.options.pages.some((page) => page === "editor" || page === "run") &&
+        this.options.steps.some((step) => !BUILDLESS_STEPS.includes(step))) ||
+      this.options.steps.includes("bench")
     if (!needsEditor) return { editor: { editor: "", pageServer } }
     this.say("Building the editor into a temporary folder ...")
     const editor = await builds.serve(builds.build("editor"), pagePort)

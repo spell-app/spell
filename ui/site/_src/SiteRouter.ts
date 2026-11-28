@@ -1,4 +1,4 @@
-import { AddressRoutes } from "spell/util/AddressRoutes"
+import { SiteNavigation } from "spell/util/SiteNavigation"
 import { E, UI } from "spell/ui/core"
 // Leaves, not barrels:  a family's barrel defines its tags, which `<ui-root>` does on first use
 import { RootLoader } from "spell/ui/components/ui-root/RootLoader"
@@ -13,8 +13,10 @@ import { PAGE_MAIN } from "./site.types"
 /****************
  * ### `SiteRouter`
  * Moves between the site's pages WITHOUT leaving the layout:  a click on a link to another page of the site swaps
- * only the page's `main`, through a `<ui-include selector="main#main">` in the layout's content box, and
- * `history.pushState`s the page's real URL.  Back / forward swap it back.
+ * only the page's `main`, through a `<ui-include selector="main#main">` in the layout's content box, and the
+ * address bar shows the page's real URL.  Back / forward swap it back.
+ * - It moves through the client routers' ONE way to own the browser's history (`SiteNavigation`, epic `solid-2-final`
+ *   P40):  the Navigation API where the browser has it, the History API elsewhere;  each step keeps its scroll.
  * - Each swap:  the new page's text is fetched (`UI.sources`, cached), the families it uses loaded, THEN the include
  *   pointed at it, so it goes in already defined;  inside a View Transition where the browser has them.
  * - On `ui-drawing` (any include, the footer too, before its markup goes in):  examples keep their authored markup
@@ -24,7 +26,8 @@ import { PAGE_MAIN } from "./site.types"
  *   or the scroll kept for back / forward), and focus to `main`.
  * - The new page's source, as fetched, is the live patch's baseline (`SitePatch.shown()`):  an edit to its file then
  *   shows in place.
- * - Which clicks it takes is the client routers' ONE test (`AddressRoutes.linkClicked()`, epic `solid-2-final` P32).
+ * - Which clicks it takes is the client routers' ONE test (`AddressRoutes.linkClicked()`, epic `solid-2-final` P32),
+ *   where the browser has no Navigation API;  with one, every way of going to one of its pages comes as one event.
  * - Anything that fails falls back to a full load of the URL.
  * - Plain DOM, no Solid.
  ****************/
@@ -45,7 +48,13 @@ export class SiteRouter {
   private page = location.pathname
 
   /** Bumped by every navigation:  a slower, older one finds it moved on and stops. */
-  private navigation = 0
+  private navigationCount = 0
+
+  /** How it moves between its pages and owns the history. */
+  private readonly navigation = new SiteNavigation({
+    isOwn: (url) => this.isRoutable(url) && !this.isSamePage(url),
+    show: (url, { scrollY }) => this.load(url, scrollY)
+  })
 
   /** The first page's path:  `serverFile()`'s anchor, with `firstFile`. */
   private readonly firstPage = location.pathname
@@ -68,26 +77,16 @@ export class SiteRouter {
 
   /** Listen for links, the nav, includes and history.  SIDE EFFECT:  document and window listeners, for good. */
   start(): void {
-    history.scrollRestoration = "manual"
-    document.addEventListener("click", (event) => this.onClick(event))
+    this.navigation.start()
     document.addEventListener("ui-navigating", (event) => this.onNavigate(event as CustomEvent<{ href: string }>))
     document.addEventListener("ui-drawing", (event) =>
       this.onInsert(event as CustomEvent<{ fragment: DocumentFragment }>)
     )
-    window.addEventListener("popstate", () => this.onPopState())
-    window.addEventListener("pagehide", () => this.keepScroll())
   }
 
   /** Go to `href`, as a click on a link to it would. */
   go(href: string): Promise<void> {
-    const url = new URL(href, location.href)
-    if (!this.isRoutable(url)) {
-      location.assign(url.href)
-      return Promise.resolve()
-    }
-    this.keepScroll()
-    history.pushState({ scrollY: 0 }, "", url.href)
-    return this.load(url)
+    return this.navigation.go(href)
   }
 
   /**
@@ -140,16 +139,6 @@ export class SiteRouter {
   // ## Listeners
   ////////////////
 
-  /** A plain left click on a link to another page of the site. */
-  private onClick(event: MouseEvent): void {
-    const clicked = AddressRoutes.linkClicked(event)
-    if (!clicked) return
-    const url = new URL(clicked.href, location.href)
-    if (!this.isRoutable(url) || this.isSamePage(url)) return
-    event.preventDefault()
-    void this.go(url.href)
-  }
-
   /** `<ui-docs-nav>` followed a link:  take it over. */
   private onNavigate(event: CustomEvent<{ href: string }>): void {
     // a link in the nav flyout (narrow screens):  it slides shut at once, while the page loads
@@ -168,14 +157,6 @@ export class SiteRouter {
     SiteShell.absolutize(fragment, location.href)
   }
 
-  /** Back / forward:  another page swaps in;  the same page with another hash is the tabs' and the toc's. */
-  private onPopState(): void {
-    const url = new URL(location.href)
-    if (url.pathname === this.page) return
-    const state = history.state as { scrollY?: number } | null
-    void this.load(url, state?.scrollY)
-  }
-
   ////////////////
   // ## Swapping
   ////////////////
@@ -185,12 +166,12 @@ export class SiteRouter {
    * - NEVER throws:  a swap that fails is a warning (`E.Warnings`), then a full load of `url`.
    */
   private async load(url: URL, scrollY?: number): Promise<void> {
-    const navigation = ++this.navigation
+    const navigation = ++this.navigationCount
     const page = new URL(url.pathname + url.search, url)
     try {
       await UI.load()
       const { text } = await UI.sources.load(page.href)
-      if (navigation !== this.navigation) return
+      if (navigation !== this.navigationCount) return
       const parsed = new DOMParser().parseFromString(text, "text/html")
       const main = parsed.querySelector(PAGE_MAIN)
       if (!main) {
@@ -199,16 +180,16 @@ export class SiteRouter {
         })
       }
       await Promise.allSettled([...RootLoader.undefinedTags(main)].map((tag) => SiteRouter.loadFamily(tag)))
-      if (navigation !== this.navigation) return
+      if (navigation !== this.navigationCount) return
       await this.swap(page.href)
-      if (navigation !== this.navigation) return
+      if (navigation !== this.navigationCount) return
       this.page = url.pathname
       this.patch?.shown(text)
       this.shown(parsed.title, url)
       this.land(url, { scrollY })
     } catch (error) {
       E.Warnings.warn("Spell UI site", `couldn't swap in ${url.href};  loading it`, error)
-      location.assign(url.href)
+      this.navigation.loadInFull(url.href)
     }
   }
 
@@ -303,11 +284,6 @@ export class SiteRouter {
   /** `url` is the page shown (maybe another hash):  the browser, the tabs and the toc handle it. */
   private isSamePage(url: URL): boolean {
     return url.pathname === this.page && url.search === location.search
-  }
-
-  /** Keep the scroll position in the current history entry, for back / forward. */
-  private keepScroll(): void {
-    history.replaceState({ ...(history.state as object | null), scrollY }, "")
   }
 
   /**
