@@ -128,7 +128,7 @@ const RUNNING_TARGETS = Object.values(SP.TARGETS)
   .map((target) => target.name)
 
 // side by side (`describe.concurrent`, Vitest's 5 at once):  each waits on the child processes that run a fixture,
-// so the machine's cores run several (epic `solid-2-final` P41);  each takes its `expect` from its context,
+// so the machine's cores run several (epic `solid-2-final` P39);  each takes its `expect` from its context,
 // as a file snapshot needs side by side
 describe.concurrent("the core contract:  every target prints the same", () => {
   test("every target has a file extension to run from", ({ expect }) => {

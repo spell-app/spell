@@ -18,7 +18,7 @@ import { sourceFileFor, sourceNames } from "spell/toolchain/sourceNames"
 /****************
  * ### CliBuild
  * The PREBUILT `spell`:  the command line built ahead of time, so `spell` starts without compiling its TypeScript
- * (epic `solid-2-final` P41).
+ * (epic `solid-2-final` P39).
  * - `bin/spell.mjs` runs it when it's current, else the source through `tsx`, as before, and has this rebuild it in
  *   the background:  so a start is never slower than running the source.
  * - Where:  `node_modules/.cache/spell-cli/`, each checkout its own (a worktree builds its own).

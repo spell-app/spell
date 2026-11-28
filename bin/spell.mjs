@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * The `spell` command:  runs the kit's `src/cli/main.ts` from THIS checkout, PREBUILT when it can (epic
- * `solid-2-final` P41), else through `tsx`.
+ * `solid-2-final` P39), else through `tsx`.
  * - Prebuilt:  `node_modules/.cache/spell-cli/`, built by `CliBuild` (`src/cli/CliBuild.ts`) on `yarn install` and
  *   whenever the command line's code changed:  no TypeScript compiled as it starts (`prebuiltMain()`, below).
  *   - Stale or missing:  this start runs the source through `tsx`, as before, and the build runs in the background,
