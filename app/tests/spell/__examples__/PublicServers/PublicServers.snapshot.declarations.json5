@@ -2958,7 +2958,7 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/JSONPlaceholder.spell:2817-3009"
+      "defined": "/JSONPlaceholder.spell:2880-3072"
     },
     {
       "type": "Comment",
@@ -3006,7 +3006,7 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/JSONPlaceholder.spell:3095-3238"
+      "defined": "/JSONPlaceholder.spell:3158-3301"
     },
     {
       "type": "JsonplaceholderUser",
@@ -3112,7 +3112,7 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/JSONPlaceholder.spell:2362-2689"
+      "defined": "/JSONPlaceholder.spell:2425-2752"
     },
     {
       "type": "Address",
@@ -3230,7 +3230,7 @@
     {
       "type": "JsonplaceholderPage",
       "superType": "Thing",
-      "defined": "/JSONPlaceholder.spell:445-2260"
+      "defined": "/JSONPlaceholder.spell:445-2323"
     },
     {
       "property": "new_todo",

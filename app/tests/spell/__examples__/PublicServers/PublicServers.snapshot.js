@@ -3100,7 +3100,7 @@ export class JsonplaceholderPage extends Thing {
   }
 
   drawChecklist() {
-    return h("ui-stack", { spacing: "sm", part: "checklist" },
+    return () => core.drawLooking("", () => h("ui-stack", { spacing: "sm", part: "checklist" },
       () => core.drawWaiting(() => h("ui-form", { "prop:value": () => this.newTodo },
         h("ui-input", {
           name: "title",
@@ -3119,7 +3119,7 @@ export class JsonplaceholderPage extends Thing {
         )
       ), "ui-form"),
       () => this.drawTodoList()
-    )
+    ), true, { failed: (error) => ["JSONPlaceholder can't be reached just now."] })
   }
 
   drawTodoList() {

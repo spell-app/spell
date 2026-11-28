@@ -253,7 +253,7 @@ export class ReviewDialog extends View {
   @drawn draw() {
     return (
       <>
-        <ui-header size="medium">Review {core.whileWaiting(() => this.film?.title)}</ui-header>
+        {core.drawLooking("", () => <ui-header size="medium">Review {core.whileWaiting(() => this.film?.title)}</ui-header>, true, { failed: (error) => <>this film</> })}
         <ui-form prop:value={this.draft}>
           <ui-field label="Stars">
             <ui-input class="stars" name="stars" type="number" min="1" max="5" />

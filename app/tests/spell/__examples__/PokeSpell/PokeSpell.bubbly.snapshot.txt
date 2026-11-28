@@ -835,6 +835,7 @@
 |   | to **draw** it
 |   |   <⟨stack⟩ direction=«"horizontal"» align=«"center"» spacing=«"sm"» stackable=«"34em"»>
 |   |     {draw its **species**}
+|   |     <⟨failed⟩>Couldn't reach PokéAPI.</⟨failed⟩>
 |   |     <⟨if⟩ its evolves to is not empty>
 |   |       <⟨icon⟩ name=«"chevron right"» size=«"large"» rotated=«"when stacked"» />
 |   |       <⟨stack⟩ direction=«"horizontal"» wrap align=«"center"» justify=«"center"» spacing=«"sm"»>
@@ -923,10 +924,10 @@
 |   |   | if its **found out**    ‾value(its found out)
 |   |   |   [control if L3]
 |   |   |   | if its **right**    ‾value(its right)
-|   |   |   |   <⟨header⟩ class=«"said"» size=«"huge"» align=«"center"» font=«"title-caps"»>Yes!  It's {its **hiding's name**}!</⟨header⟩>    code({its hiding's name})
+|   |   |   |   <⟨header⟩ class=«"said"» size=«"huge"» align=«"center"» font=«"title-caps"»>Yes!  It's {its **hiding's name**}<⟨failed⟩>them</⟨failed⟩>!</⟨header⟩>    code({its hiding's name})
 |   |   |   [control else L3]
 |   |   |   | otherwise
-|   |   |   |   <⟨header⟩ class=«"said"» size=«"huge"» align=«"center"» font=«"title-caps"»>It's {its **hiding's name**}!</⟨header⟩>    code({its hiding's name})
+|   |   |   |   <⟨header⟩ class=«"said"» size=«"huge"» align=«"center"» font=«"title-caps"»>It's {its **hiding's name**}<⟨failed⟩>them</⟨failed⟩>!</⟨header⟩>    code({its hiding's name})
 |   |   |   <⟨stack⟩ direction=«"horizontal"» justify=«"center"»>
 |   |   |     <⟨button⟩ color=«"yellow"» size=«"massive"» appearance=«"pill raised"» onClick={play again}>Play again</⟨button⟩>    code({play again})
 |   |   |   </⟨stack⟩>
