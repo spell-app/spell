@@ -102,10 +102,16 @@ exports[`ScopeExplorer > root holds the built-in types, then the project:  its f
     method start (an app)
     property icon (text)
     property icon color (text)
+    property page title (text)
+    property page summary (text)
+    property page picture (text)
   type View (is a Thing)
     property thumbnail (text)
   type Page (is a View)
     property lock (text)
+    property page title (text)
+    property page summary (text)
+    property page picture (text)
   type TwoSidedView (is a View)
     property direction
     enumeration Directions
@@ -221,10 +227,16 @@ exports[`ScopeExplorer of a project importing another, compiled > the imported p
     method start (an app)
     property icon (text)
     property icon color (text)
+    property page title (text)
+    property page summary (text)
+    property page picture (text)
   type View (is a Thing)
     property thumbnail (text)
   type Page (is a View)
     property lock (text)
+    property page title (text)
+    property page summary (text)
+    property page picture (text)
   type TwoSidedView (is a View)
     property direction
     enumeration Directions

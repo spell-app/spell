@@ -14,6 +14,10 @@
       "names": ["addActionHook", "addServerFailureStep", "passTheError", "errorIs", "savedThingOrMissing"]
     },
     {
+      "why": "Many saved things by their ids, asked all at once (epic data P54):  a place that takes many ids is asked once;  Python's saved_thing_with_id() asks for one at a time",
+      "names": ["savedThingsWithIds"]
+    },
+    {
       "why": "A site's pages by address (epic mockup P2):  a site runs in the browser's Run first;  Python's pages come later",
       "names": ["siteHost", "showSitePart", "closeSitePart", "siteAddressOf", "SiteBase", "savedIdOf", "projectFolder", "addressOfFile"]
     },

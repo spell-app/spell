@@ -1040,6 +1040,16 @@ galaxy guide is a site at "owen@spell/galaxy"
   - Spanish:  `su icono es "rocket"`, `su color del icono es "green"`.
   - The run page and the editor's Run show it, and their own icon again when it stops;
     `<spell-viewer>` and VS Code leave their tab alone.
+- A site's page says what its browser tab, a search and a shared link show of it, in three words under it:
+  - `its page title is "Galaxy Guide"`:  the tab's title, and a search result's
+  - `its page summary is "Every film, every planet"`:  the line or two a search or a shared link shows under it
+  - `its page picture is "snapshots/galaxy.jpg"`:  the picture a shared link shows, a file of the project
+  - Under the site, they're every page's;  under a page, its own, which win, and may read its things:
+    `its page title is its film's title`.
+  - A page with no title of its own is called by its name in the navigation, then the site's, `Film · Galaxy Guide`.
+  - On a site's line too:  `galaxy guide is a site with page title "Galaxy Guide"`.
+  - Spanish:  `su título de página es`, `su resumen de página es`, `su imagen de página es`.
+  - A site written out (`spell site write`) and a page that's the site's own show them in its head.
 - A site can be its titles and addresses alone, `Galaxy.site.spell`, each page a file of its own:
 
 ```spell

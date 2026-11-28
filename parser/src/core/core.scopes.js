@@ -306,6 +306,24 @@
       description: "The colour its tab's icon is drawn in, when its `icon` is an icon's name:  `green`, `red` ...\n- Say it in its body:  `its icon color is \"green\"`."
     },
     {
+      path: "type:App/property:page_title",
+      name: "page title",
+      detail: "text",
+      description: "The title its browser tab shows, and a search result or a shared link:  `A New Hope`.\n- On a site it's every page's, unless the page says its own.\n- None:  the page's name in the navigation, then the site's, `Film · Galaxy Guide`.\n- Say it in its body:  `its page title is \"Galaxy Guide\"`."
+    },
+    {
+      path: "type:App/property:page_summary",
+      name: "page summary",
+      detail: "text",
+      description: "A line or two a search result or a shared link shows under its title:  `Every film, every planet`.\n- On a site it's every page's, unless the page says its own.\n- Say it in its body:  `its page summary is \"Every film, every planet\"`."
+    },
+    {
+      path: "type:App/property:page_picture",
+      name: "page picture",
+      detail: "text",
+      description: "The picture a shared link shows:  a file of its project, `snapshots/galaxy.jpg`, or an address of its own.\n- On a site it's every page's, unless the page says its own.\n- None:  a site written out (`spell site write`) takes a picture of the page itself.\n- Say it in its body:  `its page picture is \"snapshots/galaxy.jpg\"`."
+    },
+    {
       path: "type:View",
       super: "type:Thing",
       description: "A thing drawn as its own custom element -- `a card is a view` makes a card that is one.\n- Everything a thing has.\n- Its tag starts with the project's or library's name, made singular:  `<solitaire-card>` in a solitaire app.\n- ONE drawing, its `to draw it`:  a card face down checks its own direction there.\n\n```spell\na card is a view where:\n  - its rank is a number\n  - to \"draw it\": <div>{its rank}</div>\n```",
@@ -338,6 +356,24 @@
       path: "type:Page/property:lock",
       detail: "text",
       description: "Whether what's changed on the page is saved:  `unlocked` (the default) or `locked`.\n- On a locked page every edit is a try-out:  the editor saves it for nobody, its own author included.\n- Say it on its line, `\"guide\" is a locked page`, or in its body, `it is locked` or `its lock is locked`."
+    },
+    {
+      path: "type:Page/property:page_title",
+      name: "page title",
+      detail: "text",
+      description: "The title its browser tab shows, and a search result or a shared link:  `A New Hope`.\n- On a page it's its own, over its site's;  it may read the page's things, `its film's title`.\n- None:  the page's name in the navigation, then the site's, `Film · Galaxy Guide`.\n- Say it in its body:  `its page title is \"Galaxy Guide\"`."
+    },
+    {
+      path: "type:Page/property:page_summary",
+      name: "page summary",
+      detail: "text",
+      description: "A line or two a search result or a shared link shows under its title:  `Every film, every planet`.\n- On a page it's its own, over its site's;  it may read the page's things, `its film's title`.\n- Say it in its body:  `its page summary is \"Every film, every planet\"`."
+    },
+    {
+      path: "type:Page/property:page_picture",
+      name: "page picture",
+      detail: "text",
+      description: "The picture a shared link shows:  a file of its project, `snapshots/galaxy.jpg`, or an address of its own.\n- On a page it's its own, over its site's;  it may read the page's things, `its film's title`.\n- None:  a site written out (`spell site write`) takes a picture of the page itself.\n- Say it in its body:  `its page picture is \"snapshots/galaxy.jpg\"`."
     },
     {
       path: "type:TwoSidedView", line: [4, 53],
