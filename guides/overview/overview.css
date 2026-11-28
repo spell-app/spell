@@ -61,3 +61,71 @@ body.spell-overview .spell-doc-main ui-cards {
 body.spell-overview .spell-doc-main ui-card ui-header {
   color: var(--spell-heading-ink);
 }
+
+/*
+ * A CARD'S DIALOG (`card-dialogs.js`, epic `docs` P7):  a card with `data-opens="dialog"` flips over and grows into
+ * it, showing its page;  closing turns it back into the card.
+ * - the dialog shows at once while the flip draws it:  its own scale-in would show half-grown in the new picture
+ * - the flip:  the card's picture turns away as the dialog's turns in, both on the browser's view transition, the
+ *   box moving from one's place and size to the other's;  faces seen from behind are hidden
+ */
+body.spell-overview ui-modal.spell-card-dialog {
+  --ui-modal-duration: 0s;
+}
+body.spell-overview ui-modal.spell-card-dialog.spell-flipping::part(modal) {
+  view-transition-name: spell-card-flip;
+}
+::view-transition-group(spell-card-flip) {
+  animation-duration: 520ms;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+}
+::view-transition-image-pair(spell-card-flip) {
+  perspective: 1800px;
+}
+::view-transition-old(spell-card-flip),
+::view-transition-new(spell-card-flip) {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  backface-visibility: hidden;
+  mix-blend-mode: normal;
+  animation-duration: 520ms;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+  animation-fill-mode: both;
+}
+::view-transition-old(spell-card-flip) {
+  animation-name: spell-card-turn-away;
+}
+::view-transition-new(spell-card-flip) {
+  animation-name: spell-card-turn-in;
+}
+@keyframes spell-card-turn-away {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(180deg);
+  }
+}
+@keyframes spell-card-turn-in {
+  from {
+    transform: rotateY(-180deg);
+  }
+  to {
+    transform: rotateY(0deg);
+  }
+}
+
+/* the page in the dialog:  its cards two or three to a row, its code small */
+body.spell-overview ui-modal.spell-card-dialog .spell-things ui-cards {
+  --spell-card-min: 250px;
+}
+/* a kind's sample lines wrap inside its card, indented two spaces a tab, rather than running out of it */
+body.spell-overview .spell-things ui-card pre {
+  white-space: pre-wrap;
+  tab-size: 2;
+}
+/* the dialog puts the focus on the page it shows (`card-dialogs.js`):  no ring round all of it */
+body.spell-overview .spell-things:focus {
+  outline: none;
+}

@@ -48,7 +48,7 @@ Its blue is lighter, and the button's label turned from white to ink, Spell UI's
 white on that blue measures 2.43:1, under the 4.5:1 that WCAG AA asks of text, and the ink measures 8.10:1.
 Every colour carries the text colour that reads on it, in light and in dark, so your page never has to know.
 
-Spell UI is 96 families of these `<ui-*>` custom elements, 149 tags in all:
+Spell UI is 97 families of these `<ui-*>` custom elements, 150 tags in all:
 buttons, forms, dropdowns, cards, menus, modals, tables, a calendar, a tree diagram, a page frame, video ...
 It's Spell's component library ([the kit's front page](https://github.com/spell-app/spell/blob/main/README.md) says what Spell is),
 and a page needs nothing else of Spell's to use it.
@@ -396,8 +396,6 @@ Fomantic has, we think, the best vocabulary of any widget set, on LESS and jQuer
 from before cascade layers, anchor positioning, `<dialog>` and popover.
 Spell UI kept the words and replaced the rest ([README-migrating.md](README-migrating.md)).
 
-Three families aren't finished:  Property Editor, Section and Theme Editor, marked *(In progress)* in the catalogue.
-
 ## Other ways to load
 
 The root is one of five ways in.
@@ -604,7 +602,7 @@ The rest is on the page that owns each one:
 
 | Page | What's on it |
 | --- | --- |
-| [README.md](README.md) | <ul><li>this page:  a page in thirty seconds, every request it made, and two screenshots</li><li>three things that move, by contrast with a component library:  tags, the page holding the element, four doors for your CSS</li><li>`<ui-root>`, component packs, the 96 families, other ways to load</li><li>what a page costs and assumes;  working on it;  🌱 the first release</li></ul> |
+| [README.md](README.md) | <ul><li>this page:  a page in thirty seconds, every request it made, and two screenshots</li><li>three things that move, by contrast with a component library:  tags, the page holding the element, four doors for your CSS</li><li>`<ui-root>`, component packs, the 97 families, other ways to load</li><li>what a page costs and assumes;  working on it;  🌱 the first release</li></ul> |
 | [README-components.md](README-components.md) | <ul><li>a family is a folder, and a row</li><li>when two families look alike:  Select or Dropdown, Modal or Flyout, Toast or Nag ...</li><li>the catalogue:  every family by group, with a picture and what other libraries call it</li><li>how a family is laid out, and adding one step by step;  written from the data</li></ul> |
 | [README-runtime.md](README-runtime.md) | <ul><li>one runtime per page, not one per tree:  nineteen services, one field each</li><li>vocabularies and localization;  icons, and using another icon set;  the built-in sounds</li><li>styles;  the static render, served from Python too</li><li>Spell UI's half of the element core;  🌱 named icon sets, rendering from a Python app</li></ul> |
 | [README-themes.md](README-themes.md) | <ul><li>two things that move from MUI or Tailwind:  custom properties, one colour value</li><li>what ships:  about 400 tokens, dark mode, and Spell's four themes</li><li>five recipes, from tokens on `:root` to the app stylesheet and the theme editor</li><li>the theme menu, `<ui-theme-menu>`</li><li>🌱 themes per component</li></ul> |

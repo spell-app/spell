@@ -99,7 +99,7 @@ play fizzbuzz</code></pre>
                 >
               </ui-content>
             </ui-card>
-            <ui-card id="types" link="/guides/spell-language/spell-language.html">
+            <ui-card id="types" link="things.html" data-opens="dialog">
               <ui-content>
                 <ui-header>Kinds of things</ui-header>
                 <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
@@ -369,7 +369,7 @@ play fizzbuzz</code></pre>
             appearance="dashed"
             fluid
             heading="🌱 Picture to come:  A view becomes a tag"
-            description="a card is a view, then  on a page."
+            description="a card is a view, then &lt;solitaire-card&gt; on a page."
           ></ui-card>
         </ui-section>
 
@@ -383,8 +383,8 @@ play fizzbuzz</code></pre>
           <ui-cards class="spell-overview-cards" stackable>
             <ui-card id="components" link="/ui/README-components.md">
               <ui-content>
-                <ui-header>96 components, one tag each</ui-header>
-                <ui-meta><ui-label size="mini" color="green">works</ui-label> 3 are unfinished</ui-meta>
+                <ui-header>97 components, 150 tags</ui-header>
+                <ui-meta><ui-label size="mini" color="green">works</ui-label></ui-meta>
                 <ui-description
                   >Buttons, forms, menus, dialogs, tables, calendars and more, all accessible.</ui-description
                 >
@@ -1242,6 +1242,11 @@ spell app serve @spell/examples/Solitaire
           </ul>
         </ui-section>
 
+        <!-- The cards' dialog (`data-opens="dialog"`):  `card-dialogs.js` flips a card into it, showing its page -->
+        <ui-modal class="spell-card-dialog" size="large" scrolling closable>
+          <ui-content><ui-include selector=".spell-things" page-styles></ui-include></ui-content>
+        </ui-modal>
+
         <footer class="spell-doc-footer">
           <ui-divider></ui-divider>
           <p class="meta">Last checked 2026-11-27 against branch <code>main</code>.</p>
@@ -1250,5 +1255,6 @@ spell app serve @spell/examples/Solitaire
     </div>
     <script src="/_epic/assets/highlight.min.js"></script>
     <script src="/_epic/assets/spell-ui.js"></script>
+    <script type="module" src="card-dialogs.js"></script>
   </body>
 </html>

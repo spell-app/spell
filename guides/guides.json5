@@ -108,6 +108,13 @@
       "topic": "Getting started"
     },
     {
+      "path": "guides/overview/things.html",
+      "title": "Kinds of Things",
+      "description": "Every kind of thing a Spell program can declare in one line -- thing, list, view, two sided view, viewable list, app, site, page, page layout and place -- what each is for, a short example, and how you work with it.",
+      "audience": "programmers",
+      "topic": "Write it in English"
+    },
+    {
       "path": "guides/people-and-orgs.html",
       "title": "Spaces and the Cloud",
       "description": "Where Spell's projects, people and data live: one address for everything, things saved by id, the people library written in Spell, spaces on disk, and the server half of the cloud -- members and roles, projections, takedowns, backups and Lexicons.",
