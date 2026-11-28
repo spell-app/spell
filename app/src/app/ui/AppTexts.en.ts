@@ -874,19 +874,14 @@ export const APP_TEXTS = {
   "inspectorGroup.link": "Link",
   "inspectorGroup.behaviour": "Behaviour",
   "inspectorGroup.advanced": "Advanced",
-  inspectorNone: "none",
   // the Inspector's Code card:  a part's events, abilities and actions, each with its code (`<CodeCard>`)
   inspectorCode: "Code",
   inspectorCodeNone: "No code yet.\nAdd Event or Add Action to start.",
-  // a type's cards, while All Cards edits it (`TYPE_PANES`):  its events and abilities, its actions, its tests
-  inspectorEvents: "Events",
-  inspectorActions: "Actions",
+  // its Tests band, while All Cards edits a type or the app has tests (`<TestsBand>`):  run them, and how each went
   inspectorTests: "Tests",
-  // the Tests card:  run them, and how each went
   inspectorRunTests: "Run the tests",
   inspectorTestPassed: "Passed",
   inspectorTestFailed: "Failed",
-  inspectorTestsNone: "No tests yet.",
   // the theme editor's page (`<ThemeEditorPage>`), and the palette menu's way there
   editTheme: "Edit theme…",
   // the project menu's Theme ›, at its foot:  each opens in a new window

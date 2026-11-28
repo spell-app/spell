@@ -1035,7 +1035,8 @@ export class EditorStore extends Observable {
 
   /**
    * Run the program's tests, as `spell test` does (`testApp()`), on a copy of the runtime of their own:
-   * the program the editor ran last, afresh, so the running app keeps its game (epic `editor` P23, the Tests card).
+   * the program the editor ran last, afresh, so the running app keeps its game
+   * (epic `editor` P23;  the Code card's Tests band since I389).
    * - Answers how each went;  `undefined` when nothing has run yet.
    * - In dev, the copy is the runtime with a query of its own, so its modules are its own (`runtimeCopyInDev()`).
    * - NEVER throws:  a copy that won't load answers its error as the run's `problem`.

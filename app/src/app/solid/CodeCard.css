@@ -1,5 +1,6 @@
 /*
- * The Code card's rows (`<EventCode>`, `<ActionCode>`), drawn as the code pane draws the same block (epic `editor` T98):
+ * The Code card's rows (`<EventCode>`, `<ActionCode>`, `<TestCode>`), drawn as the code pane draws the same block
+ * (epic `editor` T98):
  * - the row is a `.bubbly` box, so the bubbly look's tokens reach it (`bubbly.css`, the look's ONE sheet):
  *   its head a band in its part of speech's colour (`--bubbly-pill`), what was typed a white pill on it (`.bubbly-input`),
  *   its body (`<CodeSlice>`) on the code's paper, a rail down its left from the band's corner, a foot under it
@@ -30,6 +31,10 @@ ui-section.InspectorEvent.bubbly {
   }
   &.ability {
     --bubbly-hue: var(--bubbly-thing);
+  }
+  /* a test, and the Tests band holding them (`<TestsBand>`, I389):  the code pane's plain grey, as it draws a test */
+  &.test {
+    --bubbly-hue: var(--bubbly-plain);
   }
 
   --ui-section-title-gap: 4px;
@@ -125,6 +130,16 @@ ui-section.InspectorEvent.bubbly > :is(.CodeSlice, pre.InspectorCode) {
 }
 ui-section.InspectorEvent.bubbly > pre.InspectorCode {
   padding: 4px 8px;
+}
+
+/* a test's icon, once the tests have run (`<TestCode>`):  green it passed, red it failed, over the band's grey */
+ui-section.InspectorEvent.bubbly > .InspectorEventWords > ui-icon.InspectorTestResult {
+  &.passed {
+    color: var(--ui-color-positive, #21ba45);
+  }
+  &.failed {
+    color: var(--ui-color-negative, #db2828);
+  }
 }
 
 /* `to` as far from its pill as `when` is from its own (`.InspectorEventWords`) */
