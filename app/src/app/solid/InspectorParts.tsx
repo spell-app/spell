@@ -1056,7 +1056,7 @@ type TypeTest = ReturnType<typeof Inspector.testsOf>[number]
  * - ▶ runs the program's tests, as `spell test` does, on a copy of the runtime of their own (`editor.runTests()`):
  *   the running app keeps its game.
  * - Each test then shows how it went.
- * - Shown only while the type has tests:  the card's other rows say there's nothing to add one with.
+ * - Shown only while the type has tests (J379):  there's no Add Test, so an empty band would only say there are none.
  ****************/
 function TestsBand(props: { tests: readonly TypeTest[] }): JSX.Element {
   const [results, setResults] = createSignal<TestResult[]>()
