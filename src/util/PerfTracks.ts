@@ -14,7 +14,7 @@
  * - Painted in a dev build in a browser (the editor, a docs page served by the page server), or once `enable()` is
  *   called (an observe build, a test);  anywhere else `start()` costs one check, and paints nothing.
  * - The first span turns Solid's own tracks on too, so its `Async` and `Effects` tracks sit beside them:
- *   the host hands in Solid's `enablePerformanceTracks()` (`takeSolidTracks()`, the editor's `trackersOnSolid.ts`),
+ *   the host hands in Solid's `enablePerformanceTracks()` (`takeSolidTracks()`, the app's `solidTracks.ts`, in the editor's and the run page's entries),
  *   as it hands the trackers its Solid:  util never imports Solid.  A no-op in a production build.
  * - Each span is a User Timing measure (Chrome's `detail.devtools`), cleared as soon as it's painted:
  *   other tools reading measures see them too, but nothing piles up.

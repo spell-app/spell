@@ -19,6 +19,8 @@ import { projectSource } from "spell/app/app/components/spell-viewer/projectSour
 
 // Solid follows trackers:  BEFORE anything renders
 import "spell/app/app/solid/trackersOnSolid"
+// Solid's Performance panel tracks beside Spell's own, in a dev build (epic `solid-2-final` P41)
+import "spell/app/app/solid/solidTracks"
 // `<ui-root>`, which loads each Spell UI family the page draws as it appears:  never all of Spell UI
 import "spell/ui/components/ui-root"
 // the built-in types' scope pack, for the Type Explorer:  beside the build's chunks
