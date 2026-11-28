@@ -19,6 +19,7 @@ import {
   Inspector,
   LineNumbers,
   PROJECT_ICON,
+  Palette,
   PartMenuItems,
   ProgramPanelShown,
   followTabTitle,
@@ -97,7 +98,7 @@ export function BarMenu(props: BarMenuProps): JSX.Element {
           TOP_BAR_PANELS.follow(element, () => button)
         }}
       >
-        <div class="BarMenuPanel" onClick={(event) => closeOnAction(event, close)}>
+        <div class="BarMenuPanel" onClick={(event) => closeOnAction(event, close)} onPointerOver={loadAheadFrom}>
           {props.panel ? (
             props.panel()
           ) : (
@@ -150,11 +151,53 @@ const TOP_BAR_PANELS = new BarPanels({ along: "x", glideToken: "--BarMenu-glide"
  * - A click on an action in a fly-out comes here too:  its items are written inside the sub-menu, in the panel.
  */
 function closeOnAction(event: MouseEvent, close: () => void) {
-  const action = event
-    .composedPath()
-    .find((target): target is Element => (target as Element).localName === ACTION_TAG) as Element | undefined
+  const action = actionRowOf(event)
   if (!action || action.getAttribute("kind") === "divider" || action.hasAttribute("disabled")) return
   close()
+}
+
+/** The menu row `event` happened in, a `<ui-action>`, if any. */
+function actionRowOf(event: Event): Element | undefined {
+  return event.composedPath().find((target): target is Element => (target as Element).localName === ACTION_TAG) as
+    | Element
+    | undefined
+}
+
+/**
+ * A row that opens a piece of the editor (View › Inspector, Run › Inspect App ...) loads it ahead,
+ * while the pointer rests on it, as the piece's own tab or button does (`LazyPiece.ahead`;  epic `solid-2-final` I18).
+ * - The rows are the Spell's, so they're found as the pointer comes over them:
+ *   `pointerover` comes before the row's own `pointerenter`, which `ahead` waits for.
+ * - Once per row:  `aheadRows`.
+ */
+function loadAheadFrom(event: PointerEvent) {
+  const row = actionRowOf(event)
+  if (!row || aheadRows.has(row)) return
+  const piece = pieceOpenedBy((row as Element & { action?: { name?: string } }).action?.name)
+  if (!piece) return
+  aheadRows.add(row)
+  piece.ahead(row)
+}
+
+/** The rows `loadAheadFrom()` has handed to their piece's `ahead`. */
+const aheadRows = new WeakSet<Element>()
+
+/**
+ * The piece of the editor the editor Spell's action `name` opens, loaded the first time it shows;  none:  `undefined`.
+ * - A function, not a table:  the pieces are read when a row is pointed at, never as this file loads.
+ */
+function pieceOpenedBy(name: string | undefined): { ahead: (element: Element) => void } | undefined {
+  switch (name as EditorMemberName<"SpellEditor", "action"> | undefined) {
+    case "showInspector":
+    case "inspectApp":
+      return Inspector.views
+    case "showAnatomy":
+      return AppAnatomy.views
+    case "showAddPanel":
+      return Palette.views
+    default:
+      return undefined
+  }
 }
 
 /** A line between groups of items. */
