@@ -8,6 +8,7 @@ import { KeeperLink } from "spell/server/KeeperLink"
 import environment from "spell/app/spaces/server/node/environment"
 import { editorPageFor } from "spell/app/spaces/server/node/routes/editorPaths"
 import { moreSpacesFrom, orgGroupFolders } from "spell/app/spaces/server/node/spellSpacesDir"
+import { AppIcons } from "spell/app/app/tools/AppIcons"
 import { appConfig, pageServerProxy } from "./vite.shared.ts"
 
 /** Name of the runtime's entry in a build:  `dist/spell-runtime.js` -- see `editor.loadRuntime()`. */
@@ -44,7 +45,8 @@ export default defineConfig({
     repoSourceInDev(),
     runPageInDev(),
     runtimeCopyInDev(),
-    runtimeOwnCoreInBuild()
+    runtimeOwnCoreInBuild(),
+    appIconsInBuild()
   ],
   server: {
     ...APP_CONFIG.server,
@@ -110,6 +112,33 @@ function keeperStartsMainsEditor(): Plugin {
     }
   }
 }
+
+/**
+ * The editor's own icons, built into its bundle (epic `solid-2-final` J48):  `appIcons.ts`'s `APP_ICONS`, filled in
+ * with every icon its code and Spell UI's components name (`AppIcons`), so they come as one file, not a request each.
+ * - In dev too, read once as the server starts:  an icon named since is fetched, as before, until it restarts.
+ * - Every other build leaves the list empty.
+ */
+function appIconsInBuild(): Plugin {
+  let icons: Promise<string> | undefined
+  return {
+    name: "spell-app:app-icons-in-build",
+    // before TypeScript's own transform, which drops the mark's comment
+    enforce: "pre",
+    async transform(code, id) {
+      if (!APP_ICONS_FILE.test(id.split("?")[0]!)) return null
+      icons ??= AppIcons.iconsIn(KIT_ROOT).then((found) => JSON.stringify(found.map(({ names, svg }) => [names, svg])))
+      if (!code.includes(APP_ICONS_MARK)) return this.error(`\`appIconsInBuild()\`:  no \`${APP_ICONS_MARK}\` in ${id}`)
+      return { code: code.replace(APP_ICONS_MARK, await icons), map: null }
+    }
+  }
+}
+
+/** The file whose `APP_ICONS` `appIconsInBuild()` fills in. */
+const APP_ICONS_FILE = /\/app\/src\/app\/solid\/appIcons\.ts$/
+
+/** What `appIconsInBuild()` replaces there:  the empty list's mark. */
+const APP_ICONS_MARK = "/* app icons */ []"
 
 /**
  * The dev server's `/src/...`:  the repo's `src/`, beside vite's root `app/` -- for `index.html`'s entry.
