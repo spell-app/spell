@@ -1053,6 +1053,10 @@ The steps between a page's content and its file on disk, for every tool that wri
   Never `fetch`, which resolves `..` before sending.
   - `spell/server/test/RecipeFile`:  that box as a CSV file, on `CsvPlace`;  `spell/server/test/recipeDemo`:  the demo's two sources, a CSV file
     and a folder, each with several ways in.
+- `spell/server/test/streamingServers`:  `StreamingServer`, a fake service that tells of its changes every way one
+  does (epic `data` P63), for the change streams' tests:
+  Server-Sent Events, lines that keep coming, a long poll, a socket, GraphQL subscriptions;
+  a test drives it with `tell()`, `dropConnections()`, `forgetBefore()` (a 410), `failNext()` and `slowBody`.
 
 ## Types / Exports
 
