@@ -971,7 +971,7 @@ export class EditorStore extends Observable {
       await RootLoader.useLanguage(lang)
     }
     // while debugging, its debugging build, where each line of an action may stop (epic `editor` P33)
-    const built = debugging.buildFor(project, compiled)
+    const built = await debugging.buildFor(project, compiled)
     const sourceMap = built?.map ?? project.sourceMapFileFor(SP.targetFor(SP.RUNNING_TARGET)).contents ?? undefined
     // the page may have gone while its language loaded:  it starts afresh when one shows it again
     if (!isShowingApp(project)) {
@@ -1119,6 +1119,7 @@ export class EditorStore extends Observable {
    * The open project parsed on the page, for a console line to read in its scope (`runInConsole()`):
    * where the language worker parses it, the page parses it only for that (epic `solid-2-final` T36), the first time
    * in full, after that only what was typed since.
+   * - The step debugger's build is written from it too (`debugging.buildFor()`, epic `solid-2-final` P37).
    * - NEVER throws:  a parse that fails leaves Spell's own rules, and says why in devtools.
    */
   async parsedForConsole(): Promise<void> {
