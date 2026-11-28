@@ -69,7 +69,7 @@ type Entry = QueuedAction & {
  * - NOTE:  javascript can't say whose wait is whose, so a `core` wait made while an action is being canceled counts
  *   as that action's, even from a `meanwhile`.
  * - Each action is a span on the Performance panel's `Actions` track, in a dev build (`PerfTracks`, epic
- *   `solid-2-final` P41):  from its start to its end, with how long it waited its turn.
+ *   `solid-2-final` P39):  from its start to its end, with how long it waited its turn.
  * - Imports only `spell/util` and the core's own `core.ts`:  `runtime.ts` makes one, under the model too.
  */
 export class ActionQueue {

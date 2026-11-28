@@ -1,7 +1,7 @@
 /****************
  * ### `PerfTracks`
  * Spell's tracks in Chrome's Performance panel:  each place read, each write sent, and each person's action, as a
- * span of its own, beside Solid's (epic `solid-2-final` P41, TLDR 85).
+ * span of its own, beside Solid's (epic `solid-2-final` P39, TLDR 85).
  *
  * ```ts
  * const done = PerfTracks.start("Places", `read ${placeName} ${collection}`)

@@ -30,7 +30,7 @@
  * - `spell epic <args>`:  the epic tool (`epic`), wherever it is:  `npx spell@next epic init` sets a repo up for epics
  *   (epic `epic-friend` P13;  `runSpellEpic()`)
  * - `spell cli build | status`:  the prebuilt `spell`, which starts without compiling its TypeScript (epic
- *   `solid-2-final` P41;  `CliBuild`)
+ *   `solid-2-final` P39;  `CliBuild`)
  * - `spell pony`:  a pony, which proves `spell` runs with nothing else installed
  * - `spell help`:  the program's own (`addHelp()`), not this list's
  * - Loads fast:  each action imports its command's file when it runs.

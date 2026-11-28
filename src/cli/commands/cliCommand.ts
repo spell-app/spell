@@ -2,7 +2,7 @@ import { CLI } from "spell/cli"
 import { CliBuild } from "spell/cli/CliBuild"
 
 /**
- * `spell cli build | status [--json]`:  the prebuilt `spell` (`CliBuild`, epic `solid-2-final` P41).
+ * `spell cli build | status [--json]`:  the prebuilt `spell` (`CliBuild`, epic `solid-2-final` P39).
  * - `build`:  build it now, as `yarn install` does;  exits 1 when a file won't compile, saying which
  *   - `--quiet` (the install's):  one line when it fails, and exits 0:  `spell` runs its source until it builds
  *   - The bin never runs the prebuilt copy for `spell cli build` itself:  it's the source that builds.

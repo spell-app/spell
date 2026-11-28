@@ -62,7 +62,7 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     Navigation API's `navigate` taken over (`intercept()`) where the browser has it, the History API elsewhere;
     `go()`, Back and Forward, each step's scroll kept, `loadInFull()`.  The Spell UI site's router is on it.
     Taken by file, in no barrel
-  - `PerfTracks.ts` -- Spell's tracks in Chrome's Performance panel (epic `solid-2-final` P41):  each place read and
+  - `PerfTracks.ts` -- Spell's tracks in Chrome's Performance panel (epic `solid-2-final` P39):  each place read and
     write sent (`Places`), each person's action (`Actions`), a span of its own in a "Spell" group, in a dev build;
     the host hands in Solid's `enablePerformanceTracks()` (`takeSolidTracks()`), so Solid's tracks sit beside them.
     Taken by file, in no barrel

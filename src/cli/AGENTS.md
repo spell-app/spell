@@ -18,7 +18,7 @@ Only what's local is below;  a section named like a WWOD rule extends it.
 - What's in it:
   - [the `spell` bin](../../bin/spell.mjs) -- starts it:  the PREBUILT command line when it's current, else `tsx` with
     the kit's node settings, then [main.ts](main.ts)
-  - [CliBuild.ts](CliBuild.ts) -- `CliBuild`, the prebuilt `spell` (epic `solid-2-final` P41):  every file the command
+  - [CliBuild.ts](CliBuild.ts) -- `CliBuild`, the prebuilt `spell` (epic `solid-2-final` P39):  every file the command
     line reaches, compiled on its own into `node_modules/.cache/spell-cli/`, its imports pointing at the others' built
     files;  built by `yarn install` (`spell cli build`) and in the background whenever one of them changed
     - stale or missing:  that start runs the source through `tsx`, as before;  `SPELL_SOURCE=1` always does

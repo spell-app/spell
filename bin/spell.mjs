@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * The `spell` command:  runs the kit's `src/cli/main.ts` from THIS checkout, PREBUILT when it can (epic
- * `solid-2-final` P41), else through `tsx`.
+ * `solid-2-final` P39), else through `tsx`.
  * - Prebuilt:  `node_modules/.cache/spell-cli/`, built by `CliBuild` (`src/cli/CliBuild.ts`) on `yarn install` and
  *   whenever the command line's code changed:  no TypeScript compiled as it starts (`prebuiltMain()`, below).
  *   - Stale or missing:  this start runs the source through `tsx`, as before, and the build runs in the background,
@@ -145,18 +145,33 @@ function buildSoon(folder) {
  * Node's module hooks, while the prebuilt `spell` runs:  ONE copy of each module, however it's imported.
  * - A source file the build has an entry for (`entries`, by real path) => its prebuilt copy:  `commandLists()`
  *   imports each folder's command list by path, the page server its routes.
- * - Any other source file of the kit (a module imported by a computed name) => compiled as it loads, by esbuild,
- *   as `tsx` would;  an import of ours with no extension (`spell/x`, `./peer`) finds its file.
+ * - Any other TypeScript file (a module imported by a computed name, a project's library file) => compiled as it
+ *   loads, by esbuild, as `tsx` would;  an import of ours with no extension (`spell/x`, `./peer`) finds its file.
  *   Its imports of a barrel still reach the prebuilt copy.
  * - A URL with a query (`?at=<time>`, "load it afresh") is left alone.
  * - A JSON file imported with no `with { type: "json" }` loads as JSON, as under `tsx`.
+ * - `import.meta.resolve()` in the build finds the SOURCE file, never its built copy (`spell.cli.resolve`, which
+ *   `CliBuild` writes in its place):  `spell run` hands the core's source to a child that runs it through `tsx`.
  */
 function prebuiltHooks(build, entries) {
   const kit = realpathSync(kitRoot)
   // TypeScript source, by its URL (a local:  this runs before the module's own constants are set)
-  const isSource = (url) =>
-    url.startsWith("file:") && !url.includes("?") && /\.(m?ts|tsx)$/.test(url) && !url.includes("/node_modules/")
+  const isTypeScript = (url) =>
+    url.startsWith("file:") && /\.(m?ts|tsx)$/.test(url.split("?")[0]) && !url.includes("/node_modules/")
+  // one a build may have a copy of:  a URL with a query (`?at=<time>`, "load it afresh") never does
+  const isSource = (url) => isTypeScript(url) && !url.includes("?")
   let transformSync
+  // while set, a resolve finds the source, never its built copy:  `import.meta.resolve()` in the build (`CliBuild`)
+  let isSourceResolve = false
+  globalThis[Symbol.for("spell.cli.resolve")] = (from, specifier) => {
+    if (specifier.startsWith(".")) return new URL(specifier, from).href
+    isSourceResolve = true
+    try {
+      return import.meta.resolve(specifier)
+    } finally {
+      isSourceResolve = false
+    }
+  }
   registerHooks({
     resolve(specifier, context, next) {
       let resolved
@@ -166,7 +181,7 @@ function prebuiltHooks(build, entries) {
         resolved = withExtension(specifier, context, next)
         if (!resolved) throw error
       }
-      if (!isSource(resolved.url)) return resolved
+      if (isSourceResolve || !isSource(resolved.url)) return resolved
       const file = realpathSync(fileURLToPath(resolved.url))
       const entry = entries[file]
       if (entry) return { url: pathToFileURL(join(build, entry)).href, format: "module", shortCircuit: true }
@@ -177,7 +192,8 @@ function prebuiltHooks(build, entries) {
       if (url.startsWith("file:") && /\.json$/.test(url)) {
         return next(url, { ...context, importAttributes: { ...context.importAttributes, type: "json" } })
       }
-      if (!isSource(url) || !fileURLToPath(url).startsWith(kit)) return next(url, context)
+      // TypeScript anywhere (a project's library file, `spell space lexicon`'s), as `tsx` compiles it
+      if (!isTypeScript(url)) return next(url, context)
       transformSync ??= createRequire(join(kit, "package.json"))("esbuild").transformSync
       const file = fileURLToPath(url)
       const { code } = transformSync(readFileSync(file, "utf8"), {
