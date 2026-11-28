@@ -200,12 +200,12 @@ export class Inspector {
   }
 
   /** Is card `panel` folded to its header (reactive)? */
-  static isFolded(panel: InspectorCardId): boolean {
+  static isFolded(panel: InspectorPanel): boolean {
     return foldedPanels().includes(panel)
   }
 
   /** Fold card `panel` to its header, or unfold it;  remember which. */
-  static toggleFolded(panel: InspectorCardId): void {
+  static toggleFolded(panel: InspectorPanel): void {
     const folded = foldedPanels()
     const next = folded.includes(panel) ? folded.filter((each) => each !== panel) : [...folded, panel]
     setFoldedPanels(next)
@@ -1007,8 +1007,10 @@ export class Inspector {
   /**
    * The thing whose TYPE the side bar is editing (epic `editor` P23, Q29):  what's inspected, a thing, while its
    * changes apply to all of its type (`scopeOf()`, All Cards);  `undefined` otherwise.
-   * - Then the properties card edits the type's fields, and its events, actions and tests are cards of their own
-   *   (`typeWithCards`);  a one of a kind's are its Code card (I186).
+   * - Then the properties card edits the type's fields,
+   *   and its tests join its events and actions in the Code card (`<CodeCard tests>`), as the app's do
+   *   (epic `editor` I389;  cards of their own from P23 until Owen, 2026-11-28:
+   *   "this makes the sidebar practically impossible to use. Merge them back").
    */
   static get typeEdited(): object | undefined {
     const part = Inspector.inspected
@@ -1017,38 +1019,7 @@ export class Inspector {
   }
 
   /**
-   * The type whose events, actions and tests show as cards of their own (`TYPE_PANES`):
-   * `typeEdited`, except a one of a kind's (the app),
-   * whose code is the one Code card a column's is (epic `editor` I186).
-   * - Owen:  "merge them back in like when a column is selected, with `add event` and `add action`".
-   */
-  static get typeWithCards(): object | undefined {
-    const thing = Inspector.typeEdited
-    return thing && !InspectorWrites.isOneOfAKind(thing) ? thing : undefined
-  }
-
-  /**
-   * The thing whose Tests card shows:  All Cards' type, always;
-   * a one of a kind's, under its Code card, only while it has tests (epic `editor` I186).
-   */
-  static get typeWithTests(): object | undefined {
-    const thing = Inspector.typeEdited
-    if (!thing) return undefined
-    return !InspectorWrites.isOneOfAKind(thing) || Inspector.testsOf(thing).length ? thing : undefined
-  }
-
-  /** `thing`'s type's abilities and events, as `writtenEventsOf()` says a drawn thing's:  for its type's Events card. */
-  static eventsOfType(thing: object): WrittenEvent[] {
-    return eventsDeclared(classNamesOf(thing), declarationPlaces(), sourceFiles())
-  }
-
-  /** Where `thing`'s type's event or ability `row` is written (`placeOfEvent()`, for a thing). */
-  static placeOfTypeEvent(thing: object, row: Pick<WrittenEvent, "words">): SlicePlace | undefined {
-    return sliceOf(placeOfDeclaredEvent(row, classNamesOf(thing), declarationPlaces(), sourceFiles()))
-  }
-
-  /**
-   * `thing`'s type's tests (`<test "card setup">`), each its words, compiled name and where its code is:
+   * `thing`'s type's tests (`to test card setup`), each its words, compiled name and where its code is:
    * those written in its type's own lines (`testsDeclared()`), its own type's and those it inherits.
    */
   static testsOf(thing: object): { words: string; output?: string; place?: SlicePlace }[] {
@@ -1910,35 +1881,32 @@ const [helpSeen, setHelpSeen] = createSignal(!!editorPrefs.get(HELP_SEEN_PREF))
  * - The Events card is gone (epic `debut` P28):  its events are the Code card's.
  * - Code is a card of its own again, under what's selected
  *   (Owen, 2026-11-14, I109;  a band of the properties card since P21).
+ * - A type's events, actions and tests are the Code card's too, while All Cards edits it (epic `editor` I389):
+ *   cards of their own from P23 till then.
  */
 export const INSPECTOR_PANELS = ["properties", "code", "views"] as const
 /** One of the Inspector's cards. */
 export type InspectorPanel = (typeof INSPECTOR_PANELS)[number]
 
-/**
- * The cards of a TYPE, under what's selected while a change applies to all of its type (All Cards;  epic `editor` P23):
- * its events, its actions and its tests, each a card of its own, resizable (Owen:  "make Events, Actions, Tests separate
- * panes so they can be resized").
- * - Not in the menu of cards:  they show and go with the switch (`Inspector.typeWithCards`, `typeWithTests`).
- */
-export const TYPE_PANES = ["events", "actions", "tests"] as const
-/** One of a type's cards. */
-export type TypePane = (typeof TYPE_PANES)[number]
-/** Any of the Inspector's cards. */
-export type InspectorCardId = InspectorPanel | TypePane
-
 /** The cards folded to their headers (remembered:  `FOLDED_PANELS_PREF`). */
-const [foldedPanels, setFoldedPanels] = createSignal<readonly InspectorCardId[]>(
-  knownPanels(editorPrefs.get(FOLDED_PANELS_PREF), [...INSPECTOR_PANELS, ...TYPE_PANES]) ?? []
-)
+const [foldedPanels, setFoldedPanels] = createSignal<readonly InspectorPanel[]>(foldedPanelsKept())
+
+/**
+ * The cards the pref says are folded, those that are still cards, as it's read:
+ * a card that's gone is dropped from the pref too, so it names none
+ * (a type's Events, Actions and Tests cards, the Code card's since epic `editor` I389).
+ */
+function foldedPanelsKept(): InspectorPanel[] {
+  const remembered = editorPrefs.get(FOLDED_PANELS_PREF)
+  const kept = knownPanels(remembered) ?? []
+  if (Array.isArray(remembered) && kept.length < remembered.length) editorPrefs.set(FOLDED_PANELS_PREF, kept)
+  return kept
+}
 
 /** The cards a pref names that are still cards:  `undefined` if it names none. */
-function knownPanels<Card extends InspectorCardId = InspectorPanel>(
-  remembered: unknown,
-  cards: readonly Card[] = INSPECTOR_PANELS as readonly InspectorCardId[] as readonly Card[]
-): Card[] | undefined {
+function knownPanels(remembered: unknown): InspectorPanel[] | undefined {
   if (!Array.isArray(remembered)) return undefined
-  return remembered.filter((panel): panel is Card => (cards as readonly string[]).includes(panel))
+  return remembered.filter((panel): panel is InspectorPanel => (INSPECTOR_PANELS as readonly string[]).includes(panel))
 }
 
 /**

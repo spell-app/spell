@@ -5,22 +5,13 @@ import { E } from "spell/element"
 import { P } from "spell/parser/parser"
 import { SourceMarks } from "spell/parser/parser/writers/SourceMarks"
 import { editor, runtimeCore } from "spell/app/app/editor"
+import { editorPrefs } from "spell/app/app/editorPrefs"
 import { GROUP_ORDER, PropertyLayouts, PropertySchemas, type PropertyLayout } from "spell/ui/property"
 import type { PropertyOrigin } from "spell/ui/components/ui-property-editor/UIPropertyEditor.types"
 import { appTexts, type AppTextKey } from "spell/app/app/ui/AppTexts"
 import { ClassSchemas } from "spell/app/app/ui/ClassSchemas"
 import { isEditable } from "spell/app/app/pages/editorHotkeys"
-import {
-  CodeCard,
-  InspectorCard,
-  WrittenCode,
-  InspectorViews,
-  NoCodeCard,
-  TypeActionsCard,
-  TypeEventsCard,
-  TypeTestsCard,
-  appParts
-} from "./InspectorParts"
+import { CodeCard, InspectorCard, WrittenCode, InspectorViews, NoCodeCard, appParts } from "./InspectorParts"
 import { InspectorData } from "./InspectorData"
 import { InspectorWrites, type NotWritten } from "./InspectorWrites"
 import { on } from "./on"
@@ -29,9 +20,8 @@ import { ThingMembers, type MemberBand, type ThingMember } from "./ThingMembers"
 
 import {
   sheetHeight,
-  type InspectorCardId,
+  type InspectorPanel,
   INSPECTOR_PANELS,
-  TYPE_PANES,
   Inspector,
   setSheetHeight,
   THING_ICON,
@@ -60,8 +50,8 @@ import "./InspectorView.css"
  *   - what's selected (`<PropertiesCard>`)
  *   - its code (`<CodeCard>`):  its events, then its actions, while one thing is selected;
  *     while nothing is, its bar alone, folded for good (`<NoCodeCard>`, T69)
- *   - All Cards' type's events, actions and tests, cards of their own (`TYPE_PANES`);
- *     a one of a kind's (the app) are its Code card, its Tests card only while it has tests (I186)
+ *     - while All Cards edits its type, or it's the app, its type's tests too, under its actions
+ *       (epic `editor` I186, I389:  "merge them back in like when a column is selected")
  *   - the app's views, things or templates (`<InspectorViews>`)
  * - Every card shows while the column does (epic `editor` T78:  no card hidden on its own);
  *   View › Inspector opens and closes the column, and the Inspector card's ✕ closes it (epic `editor` T83, I186).
@@ -84,14 +74,9 @@ import "./InspectorView.css"
 export function InspectorColumn(): JSX.Element {
   void loadBrandTokens()
   const rows = appParts()
-  const shown = createMemo((): InspectorCardId[] => {
-    const cards = INSPECTOR_PANELS.filter((panel) => panel !== "code" || hasCodeCard())
-    const typePanes = TYPE_PANES.filter((pane) =>
-      pane === "tests" ? Inspector.typeWithTests : Inspector.typeWithCards
-    )
-    // in the column's order:  what's selected, its Code card, its type's cards, then Views
-    return [...cards.slice(0, -1), ...typePanes, cards.at(-1)!]
-  })
+  const shown = createMemo((): InspectorPanel[] =>
+    INSPECTOR_PANELS.filter((panel) => panel !== "code" || hasCodeCard())
+  )
   const layout = createMemo(() => cardsLayout(shown(), !Inspector.inspected))
   const cardSizes = rememberedSizes(layout)
   const glide = new CardGlide()
@@ -154,28 +139,11 @@ export function InspectorColumn(): JSX.Element {
           <Show when={hasCodeCard()}>
             <div class="SplitPane">
               <Show when={codeCardPart()} fallback={<NoCodeCard />}>
-                {(part) => <CodeCard element={part().element} thing={part().thing} />}
+                {(part) => (
+                  <CodeCard element={part().element} thing={part().thing} withTests={!!Inspector.typeEdited} />
+                )}
               </Show>
             </div>
-          </Show>
-          <Show when={Inspector.typeWithCards} keyed>
-            {(thing) => (
-              <>
-                <div class="SplitPane">
-                  <TypeEventsCard thing={thing} />
-                </div>
-                <div class="SplitPane">
-                  <TypeActionsCard thing={thing} />
-                </div>
-              </>
-            )}
-          </Show>
-          <Show when={Inspector.typeWithTests} keyed>
-            {(thing) => (
-              <div class="SplitPane">
-                <TypeTestsCard thing={thing} />
-              </div>
-            )}
           </Show>
           <div class="SplitPane">
             <InspectorViews rows={rows()} />
@@ -269,14 +237,14 @@ const SMALLEST_SHEET = 160
 const TALLEST_SHEET = 0.9
 
 /**
- * What the Code card shows:  the part selected, alone -- not several together, nor All Cards' type,
- * whose own cards say its code (`TYPE_PANES`);  `undefined`:  no Code card.
- * - A one of a kind (the app) has it, as a column does:  its type IS it (`Inspector.typeWithCards`, I186).
+ * What the Code card shows:  the part selected, alone, not several together;  `undefined`:  no Code card.
+ * - All Cards' type has it too, as the app and a column do (epic `editor` I389):
+ *   a drawn thing's events and actions are its type's anyway, and its tests join them (`Inspector.typeEdited`).
  * - `element`:  its events;  `thing`:  its actions, for a drawn thing (not a Spell UI element's layout).
  */
 function codeCardPart(): { element: Element; thing?: object } | undefined {
   const part = Inspector.inspected
-  if (!part?.element || part.together || Inspector.typeWithCards) return undefined
+  if (!part?.element || part.together) return undefined
   return { element: part.element, thing: part.layout ? undefined : part.value }
 }
 
@@ -298,15 +266,15 @@ function hasCodeCard(): boolean {
  * - `lastOpen`:  the last open card's place among `shown`, `-1` when every card is folded (`lastOpenCardGrows()`).
  */
 function cardsLayout(
-  shown: readonly InspectorCardId[],
+  shown: readonly InspectorPanel[],
   isEmpty: boolean
 ): { id: string; sizes: string; lastOpen: number } {
-  const isFolded = (panel: InspectorCardId) => Inspector.isFolded(panel) || (isEmpty && panel === "code")
+  const isFolded = (panel: InspectorPanel) => Inspector.isFolded(panel) || (isEmpty && panel === "code")
   const open = shown.filter((panel) => !isFolded(panel))
   const total = open.reduce((sum, panel) => sum + CARD_SHARES[panel], 0)
   const cards = shown.map((panel) => (isFolded(panel) ? `${panel}-folded` : panel)).join(",")
   return {
-    id: `spellEditor-inspectorCards-${cards}${isEmpty ? "-nothingSelected" : ""}`,
+    id: `${CARD_SIZES_PREF}${cards}${isEmpty ? "-nothingSelected" : ""}`,
     sizes: shown
       .map((panel) =>
         isFolded(panel) ? `${FOLDED_CARD_HEIGHT}px` : `${Math.round((CARD_SHARES[panel] / total) * 100)}%`
@@ -343,7 +311,7 @@ const SHARE_OF_THE_REST = "*"
 function foldSmallCards(panes: HTMLElement[], forgetSizes: () => void): void {
   for (const pane of panes) {
     const card = pane.querySelector<HTMLElement>(".InspectorCard")
-    const panel = card?.dataset.panel as InspectorCardId | undefined
+    const panel = card?.dataset.panel as InspectorPanel | undefined
     if (!panel || Inspector.isFolded(panel) || card!.classList.contains("locked")) continue
     if (pane.getBoundingClientRect().height >= FOLDED_CARD_HEIGHT + SMALLEST_CARD_BODY) continue
     forgetSizes()
@@ -352,13 +320,36 @@ function foldSmallCards(panes: HTMLElement[], forgetSizes: () => void): void {
 }
 
 /** Each card's usual share of the column, among those open. */
-const CARD_SHARES: Record<InspectorCardId, number> = {
+const CARD_SHARES: Record<InspectorPanel, number> = {
   properties: 40,
   code: 25,
-  events: 15,
-  actions: 15,
-  tests: 10,
   views: 30
+}
+
+/** The start of the prefs remembering the cards' sizes, a set of cards each (`cardsLayout()`). */
+const CARD_SIZES_PREF = "spellEditor-inspectorCards-"
+
+/**
+ * The cards a type had of its own until epic `editor` I389, its Code card's now:
+ * sizes remembered for a set of cards naming one are forgotten as the view loads (`forgetGoneCardSizes()`).
+ */
+const GONE_CARDS = new Set(["events", "actions", "tests"])
+
+forgetGoneCardSizes()
+
+/** Forget every size remembered for a set of cards that names a card that's gone (`GONE_CARDS`).  NEVER throws. */
+function forgetGoneCardSizes(): void {
+  try {
+    for (const key of editorPrefs.keysUnder(CARD_SIZES_PREF)) {
+      const cards = key
+        .slice(CARD_SIZES_PREF.length)
+        .replace(/-nothingSelected$/, "")
+        .split(",")
+      if (cards.some((card) => GONE_CARDS.has(card.replace(/-folded$/, "")))) editorPrefs.forget(key)
+    }
+  } catch (error) {
+    console.error("InspectorView:  couldn't forget the gone cards' sizes", error)
+  }
 }
 /** A folded card's height:  its bar's (`<ui-panel appearance="pane">`). */
 const FOLDED_CARD_HEIGHT = 40
