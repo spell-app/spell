@@ -322,7 +322,12 @@ export class PlaceServer {
    * - throws what opening the place throws:  `HttpError(404)` for no such place
    */
   async watch(
-    { path, collection, request, lines }: { path: string; collection: string; request: SRV.Request; lines?: PlaceLines },
+    {
+      path,
+      collection,
+      request,
+      lines
+    }: { path: string; collection: string; request: SRV.Request; lines?: PlaceLines },
     onChanged: () => void
   ): Promise<(() => void) | undefined> {
     const placeName = decodeURIComponent(path.slice(this.prefix.length + 1))

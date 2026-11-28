@@ -198,7 +198,11 @@ export class RemotePlace extends WebPlace implements Place {
     query: ListQuery,
     context: PlaceContext
   ): Promise<ListAnswer & WithVersions> {
-    const { versions, tells, ...answer } = await this.ask<ListAnswer & WithVersions>("list", { collection, query }, context)
+    const { versions, tells, ...answer } = await this.ask<ListAnswer & WithVersions>(
+      "list",
+      { collection, query },
+      context
+    )
     this.note(collection, versions)
     if (tells) this.tells = true
     if (answer.version !== undefined) this.listVersions.set(collection, answer.version)
