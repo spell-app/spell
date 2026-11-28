@@ -11,11 +11,16 @@
  * - ONCE per page, however many hosts:  kept in the page's shared trackers context,
  *   which every `spell-runtime.js` copy shares too -- so their trackers use this one Solid.
  * - SIDE EFFECT:  `core.flush()` / `flushTrackers()` now also flush this Solid.
+ * - And its Performance panel tracks (`enablePerformanceTracks()`):  Spell's own, places and actions
+ *   (`PerfTracks`), turn them on with their first span, in a dev build (epic `solid-2-final` P41).
  */
 
 import { action, createOptimistic, createSignal, flush, getObserver } from "solid-js"
+import { enablePerformanceTracks } from "@solidjs/web/performance-tracks"
 
 import { useSolid } from "spell/util"
+import { PerfTracks } from "spell/util/PerfTracks"
 
 // oxlint-disable-next-line react-hooks/rules-of-hooks -- the trackers' `useSolid()` is no React hook
 useSolid({ createSignal, getObserver, flush, action, createOptimistic })
+PerfTracks.takeSolidTracks(enablePerformanceTracks)
