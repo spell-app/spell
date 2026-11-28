@@ -10,7 +10,9 @@
 //   - Each wash a `light-dark()` colour, so the gradient follows the scheme.
 //   - Drawn by Glass's page rule (`--glass-wallpaper`), over its solid page colour,
 //     and under the bars that stick at a page's top (`--ui-bar-wallpaper`).
-// - The default theme of the Spell editor and the epic pages.
+// - Not the default theme:  Glass is (`DEFAULT_THEME`).
+//   Fruity is what the theme editor wears around the pages it shows, and the theme it starts from
+//   (`CHROME_THEME`, `DEFAULT_BASE`).
 {
   "$schema": "./theme.schema.json",
   "extends": "glass",
