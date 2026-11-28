@@ -153,6 +153,7 @@ a "person facts" is a view
 			<row><cell>Born</cell><cell>{its person's birth year}</cell></row>
 			<row><cell>Height</cell><cell>{its person's height}</cell></row>
 			<row><cell>Gender</cell><cell>{its person's gender}</cell></row>
+			<failed>?</failed>
 			<row><cell>Home</cell><cell><link link={the address of the planet page for (its person's homeworld)}>{its person's homeworld's name}</link></cell></row>
 		</table>
 
@@ -160,7 +161,7 @@ a "person sidebar" is a view
 	its "person" is a character
 		// Whoever it's showing
 	to draw it
-		<header size="medium">{its person's name}</header>
+		<header size="medium">{its person's name}<failed>Someone</failed></header>
 		draw (a new person facts with person = its person)
 		<link class="whole-page" link={the address of the person page for its person}>Their whole page</link>
 
@@ -368,7 +369,7 @@ a "review dialog" is a view
 		set its draft to a new review with stars = 5
 		close the review dialog
 	to draw it
-		<header size="medium">Review {its film's title}</header>
+		<header size="medium">Review {its film's title}<failed>this film</failed></header>
 		<form value={its draft}>
 			<field label="Stars">
 				<input class="stars" name="stars" type="number" min="1" max="5"/>

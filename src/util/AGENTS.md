@@ -62,6 +62,10 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     Navigation API's `navigate` taken over (`intercept()`) where the browser has it, the History API elsewhere;
     `go()`, Back and Forward, each step's scroll kept, `loadInFull()`.  The Spell UI site's router is on it.
     Taken by file, in no barrel
+  - `PerfTracks.ts` -- Spell's tracks in Chrome's Performance panel (epic `solid-2-final` P41):  each place read and
+    write sent (`Places`), each person's action (`Actions`), a span of its own in a "Spell" group, in a dev build;
+    the host hands in Solid's `enablePerformanceTracks()` (`takeSolidTracks()`), so Solid's tracks sit beside them.
+    Taken by file, in no barrel
   - `ReconnectingSocket.ts` -- a websocket that comes back (epic `data` P8):  Spell UI's `ThemePreference`, `LiveRoomPlace` and `AtProtoPlace` are on it.
     Taken by file, in no barrel.  NOT `spell/server`'s `liveClient`, sent to pages as one function's text, which can import nothing
     - Its base, `Reconnecting`, is ANY connection that comes back, from an opener it's handed (epic `data` P63):

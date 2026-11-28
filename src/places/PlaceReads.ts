@@ -1,4 +1,5 @@
 import { LoadOnce } from "spell/util/LoadOnce"
+import { PerfTracks } from "spell/util/PerfTracks"
 
 import { HOLD_AFTER_UNUSED, HoldTimers } from "./holding"
 import { PlaceBatch } from "./PlaceBatch"
@@ -144,17 +145,21 @@ export class PlaceReads {
     const controller = new AbortController()
     read.controller = controller
     read.askedAt = this.saveMark()
+    // a span on the Performance panel's `Places` track, in a dev build (`PerfTracks`)
+    const span = PerfTracks.start("Places", `read ${query.placeName} ${query.collection}`)
     const answer = placeQuery.answer(controller.signal)
     const onSettled = () => {
       if (read.controller === controller) read.controller = undefined
     }
     answer.then(
-      ({ rows: _rows, ...rest }) => {
+      ({ rows, ...rest }) => {
         onSettled()
+        span({ rows: rows.length })
         read.answer = rest
       },
       // A failure isn't kept:  the next reader starts again, as `LoadOnce` has forgotten it too
-      () => {
+      (error: unknown) => {
+        span({ failed: controller.signal.aborted ? "left" : String(error) })
         onSettled()
         if (this.reads.get(read.asked) === read) this.reads.delete(read.asked)
       }

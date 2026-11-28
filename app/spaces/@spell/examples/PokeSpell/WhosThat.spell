@@ -37,9 +37,9 @@ a "guess" is a thing
 	to draw its answer
 		if its found out
 			if its right
-				<header class="said" size="huge" align="center" font="title-caps">Yes!  It's {its hiding's name}!</header>
+				<header class="said" size="huge" align="center" font="title-caps">Yes!  It's {its hiding's name}<failed>them</failed>!</header>
 			otherwise
-				<header class="said" size="huge" align="center" font="title-caps">It's {its hiding's name}!</header>
+				<header class="said" size="huge" align="center" font="title-caps">It's {its hiding's name}<failed>them</failed>!</header>
 			<stack direction="horizontal" justify="center">
 				<button color="yellow" size="massive" appearance="pill raised" onClick={play again}>Play again</button>
 			</stack>

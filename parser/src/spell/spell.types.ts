@@ -619,6 +619,8 @@ export type SpellWarning = {
   message: string
   /** What it's about:  editors show it under this match's text, e.g. `(digit)` in a method's signature. */
   at: P.Match
+  /** Its code, e.g. `S014`, whose page says how to fix it -- see `SP.WarningCodes`;  none for a message that has none. */
+  code?: string
 }
 
 // ## Built-in types

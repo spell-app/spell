@@ -196,6 +196,7 @@
 |   |     <⟨row⟩><⟨cell⟩>Born</⟨cell⟩><⟨cell⟩>{its **person's birth year**}</⟨cell⟩></⟨row⟩>    code({its person's birth year})
 |   |     <⟨row⟩><⟨cell⟩>Height</⟨cell⟩><⟨cell⟩>{its **person's height**}</⟨cell⟩></⟨row⟩>    code({its person's height})
 |   |     <⟨row⟩><⟨cell⟩>Gender</⟨cell⟩><⟨cell⟩>{its **person's gender**}</⟨cell⟩></⟨row⟩>    code({its person's gender})
+|   |     <⟨failed⟩>?</⟨failed⟩>
 |   |     <⟨row⟩><⟨cell⟩>Home</⟨cell⟩><⟨cell⟩><⟨link⟩ link={the address of the **planet page** for (its **person's homeworld**)}>{its **person's homeworld's name**}</⟨link⟩></⟨cell⟩></⟨row⟩>    code({the address of the planet page for (its person's homeworld)}) code({its person's homeworld's name})
 |   |   </⟨table⟩>
 
@@ -206,7 +207,7 @@
 |   |   ⟦// Whoever it's showing⟧
 |   [action to_do_something L1]
 |   | to **draw** it
-|   |   <⟨header⟩ size=«"medium"»>{its **person's name**}</⟨header⟩>    code({its person's name})
+|   |   <⟨header⟩ size=«"medium"»>{its **person's name**}<⟨failed⟩>Someone</⟨failed⟩></⟨header⟩>    code({its person's name})
 |   |   draw (**a new person facts** with **person** = its **person**)    ‾value(a new person facts with person = its person)
 |   |   <⟨link⟩ class=«"whole-page"» link={the address of the **person page** for its **person**}>Their whole page</⟨link⟩>    code({the address of the person page for its person})
 
@@ -455,7 +456,7 @@
 |   |   close the **review dialog**
 |   [action to_do_something L1]
 |   | to **draw** it
-|   |   <⟨header⟩ size=«"medium"»>Review {its **film's title**}</⟨header⟩>    code({its film's title})
+|   |   <⟨header⟩ size=«"medium"»>Review {its **film's title**}<⟨failed⟩>this film</⟨failed⟩></⟨header⟩>    code({its film's title})
 |   |   <⟨form⟩ value={its **draft**}>    code({its draft})
 |   |     <⟨field⟩ label=«"Stars"»>
 |   |       <⟨input⟩ class=«"stars"» name=«"stars"» type=«"number"» min=«"1"» max=«"5"»/>

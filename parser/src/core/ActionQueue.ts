@@ -1,4 +1,5 @@
 import { CanceledError, Steps } from "spell/util"
+import { PerfTracks } from "spell/util/PerfTracks"
 import { after } from "spell/util/timing"
 
 import { core } from "./core"
@@ -27,6 +28,8 @@ type Entry = QueuedAction & {
   controller: AbortController
   /** What it runs as, once it's started:  a program's action that waits is steps (`Steps`). */
   steps?: Steps
+  /** When it was entered (`performance.now()`):  how long it waited, on its span. */
+  enteredAt: number
   /** Ended, or dropped. */
   finished: Promise<void>
   finish: () => void
@@ -65,6 +68,8 @@ type Entry = QueuedAction & {
  *     a wait outside `core` (a fetch) should pass `core.runningAction()?.signal` along, to end sooner
  * - NOTE:  javascript can't say whose wait is whose, so a `core` wait made while an action is being canceled counts
  *   as that action's, even from a `meanwhile`.
+ * - Each action is a span on the Performance panel's `Actions` track, in a dev build (`PerfTracks`, epic
+ *   `solid-2-final` P41):  from its start to its end, with how long it waited its turn.
  * - Imports only `spell/util` and the core's own `core.ts`:  `runtime.ts` makes one, under the model too.
  */
 export class ActionQueue {
@@ -194,14 +199,20 @@ export class ActionQueue {
       return this.startNext()
     }
     this.running = entry
+    const waited = Math.round(performance.now() - entry.enteredAt)
+    const span = PerfTracks.start("Actions", entry.title)
     const end = () => {
       // one that went on beside the queue (`letNextRun()`) leaves what runs now alone
       if (this.running === entry) this.running = undefined
+      span({ waitedMs: waited, ...(entry.controller.signal.aborted && { canceled: true }) })
       entry.finish()
       if (!this.isBusy) this.startNext()
     }
     const fail = (error: unknown) => {
-      if (!(error instanceof CanceledError)) core.console.error(`${entry.title} failed`, error)
+      if (!(error instanceof CanceledError)) {
+        core.console.error(`${entry.title} failed`, error)
+        span({ waitedMs: waited, failed: String(error) })
+      }
       end()
     }
     let result: unknown
@@ -234,5 +245,5 @@ function isSame(entry: Entry, action: QueuedAction): boolean {
 function entryFor(action: QueuedAction): Entry {
   let finish = () => {}
   const finished = new Promise<void>((resolve) => (finish = resolve))
-  return { ...action, controller: new AbortController(), finished, finish }
+  return { ...action, controller: new AbortController(), enteredAt: performance.now(), finished, finish }
 }

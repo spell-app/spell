@@ -1457,6 +1457,7 @@
 |   |       </⟨input⟩>
 |   |     </⟨form⟩>
 |   |     {draw the **todo list** of it}
+|   |     <⟨failed⟩>JSONPlaceholder can't be reached just now.</⟨failed⟩>
 |   |   </⟨stack⟩>
 
 |   [action draw_it L1]

@@ -1353,7 +1353,7 @@
     "cli:install": "node scripts/install-cli.mjs",
     "server": "node bin/spell.mjs server",
     "favicon": "tsx --tsconfig tsconfig.node.json scripts/favicon.ts",
-    "postinstall": "node tools/repos.ts links",
+    "postinstall": "node tools/repos.ts links && node bin/spell.mjs cli build --quiet",
     "/////// THE CHILD REPOS (tools/repos.ts, repos.json5)": "",
     "clone": "node tools/repos.ts clone",
     "pull": "node tools/repos.ts pull",

@@ -1,0 +1,2664 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Avisos de Encanto</title>
+    <meta
+      name="description"
+      content="Cada aviso de Encanto tiene un código, como S014, y aquí una sección con su arreglo:  por qué aparece, y qué escribir en su lugar.  El editor, VS Code y spell lint muestran el código y enlazan su sección."
+    />
+    <meta name="spell-audience" content="makers" />
+    <meta name="spell-topic" content="Write it in English" />
+    <meta name="spell-saga" content="spell-language" />
+    <link rel="stylesheet" href="/_epic/assets/spell-doc.css" />
+  </head>
+  <!--
+    One section per warning code (SP.WarningCodes, parser/src/spell/WarningCodes.ts), its id the code in lowercase:
+    the language server links a warning to its section, warnings.html#s014.
+    - A new warning:  a section here AND in warnings.html, in the code's order;  their test,
+      parser/tests/spell/WarningCodes.test.ts, fails one missing.
+    - "Dice" is the message as the parser words it, each {name} it fills in italics.
+    - A link to a section unfolds it (the script at the end);  the rest start folded.
+  -->
+  <body class="spell-doc-page">
+    <spell-site-header></spell-site-header>
+    <div class="spell-doc">
+      <main class="spell-doc-main">
+        <ui-breadcrumbs class="spell-crumbs" size="small" aria-label="Breadcrumb">
+          <ui-breadcrumb>Guías</ui-breadcrumb>
+          <ui-breadcrumb selected>Avisos de Encanto</ui-breadcrumb>
+        </ui-breadcrumbs>
+        <ui-sticky class="spell-h1"
+          ><header class="spell-page-head"><h1>Avisos de Encanto</h1></header></ui-sticky
+        >
+        <p class="lede">
+          Cuando escribes <code>una calculadora tiene una entrada</code>, Encanto avisa:
+          <i>Di qué es "entrada", p. ej. "una calculadora tiene una entrada como texto"</i>. Al lado va su código,
+          <b>S006</b>, y su enlace trae aquí.
+        </p>
+        <p>
+          Un aviso no detiene el programa: la línea funciona como está. Cada uno tiene un código que no cambia, y una
+          sección aquí que dice por qué aparece y qué escribir en su lugar. Algunos son líneas que no compilan: van con
+          los errores, con su código igual.
+        </p>
+        <ui-list class="spell-meta">
+          <ui-item icon="user">Para quien: escribe Encanto y quiere saber qué quiere decir un aviso</ui-item>
+          <ui-item icon="search"
+            >Dónde se ve el código: al pasar el ratón sobre el aviso en el editor y en VS Code, y en cada línea de
+            <code>spell lint</code></ui-item
+          >
+          <ui-item icon="language">En inglés: <a href="warnings.html">Spell's Warnings</a></ui-item>
+        </ui-list>
+
+        <ui-section
+          id="s001"
+          label="S001 · Un artículo que no concuerda con su nombre"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p><b>Dice:</b> <ui-quote inline>¿Querías decir "<i>phrase</i>"?</ui-quote></p>
+          <p>
+            <b>Por qué:</b> Un artículo como <code>el</code> o <code>la</code> tiene que concordar con el nombre que lo
+            sigue, y este no concuerda.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> Escribe el artículo que sugiere el aviso: <code>la carta</code>, no
+            <code>el carta</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s002"
+          label="S002 · Un campo nombrado por un valor, así que se lee el registro entero"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Encanto no sabe qué campo nombra esto, así que <i>what</i> se lee entero: nombra el campo con palabras si
+              puedes</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> Encanto lee solo los campos que usa un programa, pero aquí el nombre del campo se calcula al
+            ejecutarse, así que no sabe cuál es.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> Nombra el campo con palabras si puedes, como en <code>su título</code>; si de
+            verdad tiene que salir de un valor, puedes dejarlo, y se lee el registro entero.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s003"
+          label="S003 · Un elemento lee un registro, así que se lee entero"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline>Encanto no ve qué lee de ello este elemento, así que <i>what</i> se lee entero</ui-quote>
+          </p>
+          <p><b>Por qué:</b> Al elemento se le pasa la cosa entera, y Encanto no ve qué campos usa.</p>
+          <p>
+            <b>Escribe en su lugar:</b> No hace falta cambiar nada. Para leer menos, pásale solo los campos que muestra,
+            como en <code>&lt;tarjeta titulo={su título}&gt;</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s004"
+          label="S004 · Una biblioteca lee un registro, así que se lee entero"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline>Encanto no ve qué lee esta biblioteca, así que <i>what</i> se lee entero</ui-quote>
+          </p>
+          <p><b>Por qué:</b> El registro va al código de una biblioteca, y Encanto no ve qué campos lee ese código.</p>
+          <p>
+            <b>Escribe en su lugar:</b> No hace falta cambiar nada. Para leer menos, pasa a la biblioteca solo los
+            campos que necesita.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s005"
+          label="S005 · Una entrada de una acción sin tipo"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b> <ui-quote inline>Di qué es "<i>name</i>", p. ej. "(<i>name</i> como <i>type</i>)"</ui-quote>
+          </p>
+          <p>
+            <b>Por qué:</b> La entrada entre paréntesis no dice qué es, así que Encanto no puede revisar lo que se le
+            pasa, ni ayudarte a escribirlo.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> Di qué es después de <code>como</code>:
+            <code>para añadir (dígito como texto) a (una calculadora)</code>.
+          </p>
+        </ui-section>
+
+        <ui-section id="s006" label="S006 · Una propiedad sin tipo" sticky collapsible dividing open="false">
+          <p>
+            <b>Dice:</b> <ui-quote inline>Di qué es "<i>name</i>", p. ej. "<i>line</i> como <i>type</i>"</ui-quote>
+          </p>
+          <p><b>Por qué:</b> La línea declara una propiedad pero no dice qué clase de valor guarda.</p>
+          <p>
+            <b>Escribe en su lugar:</b> Termina la línea con <code>como</code> y su tipo:
+            <code>una calculadora tiene una entrada como texto</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s007"
+          label="S007 · Una propiedad de lista que no dice qué contiene"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Di qué contiene "<i>name</i>", p. ej. "<i>line</i> como una nueva lista de <i>items</i>"</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> La propiedad es una lista, pero la línea no dice qué va en ella.</p>
+          <p>
+            <b>Escribe en su lugar:</b> Di qué contiene:
+            <code>un mazo tiene cartas como una nueva lista de cartas</code>.
+          </p>
+        </ui-section>
+
+        <ui-section id="s008" label="S008 · Una línea de acción sin nombre" sticky collapsible dividing open="false">
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline>"<i>text</i>" no nombra una acción: di qué hace, como en "para barajarlo"</ui-quote>
+          </p>
+          <p><b>Por qué:</b> <code>para eso:</code> nombra solo la cosa sobre la que trabaja, no lo que hace.</p>
+          <p><b>Escribe en su lugar:</b> Di qué hace: <code>para barajarlo:</code>.</p>
+        </ui-section>
+
+        <ui-section id="s009" label="S009 · Cancelar una acción fuera de una" sticky collapsible dividing open="false">
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >"<i>text</i>" cancela una acción: va en sus pasos, bajo "para ..." o "después de ..."</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> Cancelar una acción detiene la acción en la que está, y esta línea no está en ninguna.</p>
+          <p>
+            <b>Escribe en su lugar:</b> Pasa la línea a los pasos de una acción, debajo de <code>para ...</code> o
+            <code>después de ...</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s010"
+          label='S010 · Una línea "antes de" para una acción que no existe'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >"<i>text</i>" se ejecuta con una acción, pero ninguna acción antes se lee así: como en "antes de
+              completar un trabajo", para "para completar un trabajo"</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> Una línea <code>antes de ...</code> se ejecuta con una acción, y ninguna acción de arriba se
+            lee así.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> Escribe las palabras de la acción después de <code>antes de</code>:
+            <code>antes de completar un trabajo</code>, para <code>para completar un trabajo</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s011"
+          label="S011 · Un tipo de error que Encanto no conoce"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b> <ui-quote inline>"<i>name</i>" no es un tipo de error: di uno de <i>names</i></ui-quote>
+          </p>
+          <p><b>Por qué:</b> El nombre no es uno de los tipos de error que Encanto distingue.</p>
+          <p><b>Escribe en su lugar:</b> Usa uno de los tipos que lista el aviso.</p>
+        </ui-section>
+
+        <ui-section
+          id="s012"
+          label="S012 · Palabras de un fallo fuera de los pasos de un fallo"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >"<i>text</i>" va en los pasos para un fallo, bajo "si falla al completar un trabajo" o "cuando falla
+              cualquier llamada al servidor"</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> Las palabras sobre un fallo, como <code>el error</code>, solo tienen sentido en los pasos
+            que corren cuando algo falla.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> Pasa la línea debajo de <code>si falla al completar un trabajo:</code> o
+            <code>cuando falla cualquier llamada al servidor:</code>.
+          </p>
+        </ui-section>
+
+        <ui-section id="s013" label='S013 · Un lugar llamado "native"' sticky collapsible dividing open="false">
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >"native" no puede nombrar un lugar: "llamar al código nativo ..." llama al código del proyecto. Elige
+              otro nombre</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> <code>native</code> es la palabra para llamar al código del proyecto, así que un lugar no
+            puede llamarse así.
+          </p>
+          <p><b>Escribe en su lugar:</b> Elige otro nombre para el lugar.</p>
+        </ui-section>
+
+        <ui-section
+          id="s014"
+          label="S014 · Llamar al código del proyecto fuera de una acción"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >"<i>text</i>" llama a una función del código del proyecto: va en los pasos de una acción, bajo "para
+              ..."</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> Una llamada al código del proyecto corre como un paso, y esta línea no está en los pasos de
+            una acción.
+          </p>
+          <p><b>Escribe en su lugar:</b> Pásala debajo de <code>para ...</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s015"
+          label="S015 · Llamar a código sin archivos de código"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >"<i>name</i>" no está en ningún archivo de código: añade uno al archivo del proyecto, p. ej.
+              "/clipboard.ts"</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> El archivo del proyecto no lista archivos de código, así que no hay nada que llamar.</p>
+          <p>
+            <b>Escribe en su lugar:</b> Añade el archivo al archivo del proyecto, p. ej. <code>/clipboard.ts</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s016"
+          label="S016 · Una función que no está en los archivos de código"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >"<i>name</i>" no es una función de los archivos de código del proyecto (<i>files</i>): revisa el nombre,
+              o expórtala allí</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> Ningún archivo de código del proyecto exporta una función con ese nombre.</p>
+          <p><b>Escribe en su lugar:</b> Revisa el nombre, o exporta la función desde uno de los archivos.</p>
+        </ui-section>
+
+        <ui-section
+          id="s017"
+          label="S017 · Una función que no está en el archivo nombrado"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >"<i>file</i>" no tiene la función "<i>name</i>": revisa el nombre, o expórtala allí</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> El archivo existe, pero no tiene una función con ese nombre.</p>
+          <p><b>Escribe en su lugar:</b> Revisa el nombre, o exporta la función desde ese archivo.</p>
+        </ui-section>
+
+        <ui-section
+          id="s018"
+          label="S018 · Un archivo de código que el proyecto no lista"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >"<i>file</i>" no es uno de los archivos de código del proyecto: añádelo primero al archivo del
+              proyecto</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> La línea nombra un archivo que no es de los archivos de código del proyecto.</p>
+          <p><b>Escribe en su lugar:</b> Añádelo primero al archivo del proyecto.</p>
+        </ui-section>
+
+        <ui-section
+          id="s019"
+          label='S019 · "llamar al servidor" fuera de una acción que envuelve la del servidor'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >"<i>text</i>" va en una acción que envuelve la del servidor: "para completar un trabajo", sus pasos
+              alrededor de "llamar al servidor"</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> <code>llamar al servidor</code> ejecuta la acción del propio servidor, así que solo va
+            dentro de una acción del mismo nombre que la envuelve.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> Ponlo en los pasos de la acción que la envuelve:
+            <code>para completar un trabajo:</code>, y luego <code>llamar al servidor</code> donde va la llamada.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s020"
+          label='S020 · "el servidor" fuera de su archivo de API'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >"el servidor" es el lugar solo en su propio archivo de API: aquí, llámalo por su nombre, "llamar a
+              <i>place</i>"</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> <code>el servidor</code> quiere decir el lugar solo en su propio archivo de API.</p>
+          <p>
+            <b>Escribe en su lugar:</b> Llama al lugar por su nombre aquí: <code>llamar a recetario familiar</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s021"
+          label="S021 · Una acción que envuelve la del servidor, pero nunca la llama"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >"<i>text</i>" envuelve la acción del servidor, pero nunca llama al servidor: di "llamar al servidor"
+              donde va la llamada</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> La acción tiene el nombre de la del servidor, así que la envuelve, pero nunca la ejecuta: al
+            servidor nunca se le pregunta.
+          </p>
+          <p><b>Escribe en su lugar:</b> Di <code>llamar al servidor</code> donde va la llamada.</p>
+        </ui-section>
+
+        <ui-section
+          id="s022"
+          label='S022 · Una línea "después de" para una acción que no existe'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >"<i>text</i>" se ejecuta después de una acción, pero ninguna acción antes se lee así: como en "después de
+              poner una carta en una pila", para "para poner una carta en una pila"</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> Una línea <code>después de ...</code> corre tras una acción, y ninguna acción de arriba se
+            lee así.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> Escribe las palabras de la acción:
+            <code>después de poner una carta en una pila</code>, para <code>para poner una carta en una pila</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s023"
+          label="S023 · Cosas que se hacen unas a otras al hacerse"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              ><i>circle</i>: cada uno hace el siguiente al hacerse, así que ninguno puede hacerse nunca. Guarda uno sin
+              "nuevo", y hazlo en una acción</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> Cada tipo hace uno nuevo del siguiente al hacerse, en círculo, así que hacer cualquiera
+            nunca acabaría.
+          </p>
+          <p><b>Escribe en su lugar:</b> Guarda uno sin <code>nuevo</code>, y hazlo en una acción.</p>
+        </ui-section>
+
+        <ui-section id="s024" label="S024 · Algo único usado antes de crearse" sticky collapsible dividing open="false">
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              ><i>name</i> aún no existe cuando corre esta línea: se crea más adelante. Dilo dentro de una acción, como
+              en "para empezar:"</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> Esta línea corre al empezar el programa, y lo que usa se crea más abajo.</p>
+          <p><b>Escribe en su lugar:</b> Pasa la línea a una acción, como en <code>para empezar:</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s025"
+          label="S025 · Una línea de código dentro de un elemento, que se ve como texto"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >"<i>line</i>" se muestra como texto: no puede ir dentro de un elemento en una línea propia. Escríbelo
+              entre llaves, como en "{para libro en sus libros: dibujar libro}"</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> Un bucle o un dibujo en su propia línea dentro de un elemento se lee como texto del
+            elemento.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> Escríbelo entre llaves: <code>{para libro en sus libros: dibujar libro}</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s026"
+          label="S026 · Una unidad bajo un tipo que no es una dimensión"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              ><i>AType</i> no es una dimensión: una unidad va debajo de una línea como "la longitud es una
+              dimensión:"</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> Las unidades son de una dimensión, y la línea de arriba no lo es.</p>
+          <p>
+            <b>Escribe en su lugar:</b> Pon la unidad debajo de una línea como
+            <code>la longitud es una dimensión:</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s027"
+          label="S027 · Una unidad que la dimensión no tiene"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b> <ui-quote inline><i>Dimension</i> no tiene la unidad "<i>unit</i>"</ui-quote>
+          </p>
+          <p><b>Por qué:</b> La medida usa una unidad que su dimensión nunca declara.</p>
+          <p>
+            <b>Escribe en su lugar:</b> Usa una de las unidades de la dimensión, o añade esta debajo de la dimensión.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s028"
+          label="S028 · Una medida pasada a la unidad de otra dimensión"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline>No se puede dar <i>aDimension</i> en <i>unit</i>: <i>unit</i> es <i>aOther</i></ui-quote>
+          </p>
+          <p><b>Por qué:</b> Una longitud no se puede dar en kilos: las dos unidades miden cosas distintas.</p>
+          <p><b>Escribe en su lugar:</b> Usa una unidad de la misma dimensión que la medida.</p>
+        </ui-section>
+
+        <ui-section
+          id="s029"
+          label="S029 · Preguntar si está vacío algo que no es una lista"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              ><i>AType</i> no es una lista, así que no tiene nada que vaciar: di cuál, como en "si sus libros está
+              vacío"</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> Solo una lista puede estar vacía, y esto no lo es.</p>
+          <p><b>Escribe en su lugar:</b> Di a cuál de sus listas te refieres: <code>si sus libros está vacío</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s030"
+          label="S030 · Una propiedad de lista que no dice qué contiene"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline>Di qué contiene "<i>name</i>", p. ej. "<i>line</i> una lista de <i>items</i>"</ui-quote>
+          </p>
+          <p><b>Por qué:</b> <code>su "libros" es una nueva lista</code> dice que es una lista, pero no de qué.</p>
+          <p><b>Escribe en su lugar:</b> Di qué contiene: <code>su "libros" es una lista de libros</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s031"
+          label="S031 · Una lista nueva que no dice qué contiene"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Di qué contiene "<i>name</i>", p. ej. "poner <i>name</i> a una nueva lista de <i>items</i>"</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> La variable se pone a una lista vacía, que no dice qué irá en ella.</p>
+          <p><b>Escribe en su lugar:</b> Di qué contiene: <code>poner cartas a una nueva lista de cartas</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s032"
+          label="S032 · Una línea que pone un valor donde se quería preguntar"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Esto pone "<i>thing</i>", no pregunta: para preguntar, termina la línea con "y"; para ponerlo, escribe
+              "poner <i>thing</i> a <i>value</i>"</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> En las líneas que responden sí o no, <code>la carta es ...</code> antes de la última línea
+            pone la carta, no pregunta por ella.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> Para preguntar, termina la línea con <code>y</code>; para ponerla, escribe
+            <code>poner la carta a ...</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s033"
+          label='S033 · Una propiedad creada con "poner" sin tipo'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Di qué es "<i>name</i>": decláralo, p. ej. "<i>aType</i> tiene <i>aName</i> como <i>type</i>"</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> <code>poner</code> crea aquí una propiedad nueva, con un valor que no dice qué es.</p>
+          <p>
+            <b>Escribe en su lugar:</b> Decláralo con su tipo:
+            <code>un juego tiene una puntuación como un número</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s034"
+          label="S034 · Un dibujo que cambia una propiedad"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Un dibujo muestra cosas, no las cambia: pasa "poner <i>theProperty</i> ..." a una acción, o a "cuando
+              <i>property</i> cambia"</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> Un dibujo muestra cosas; cambiar una propiedad mientras dibuja lo hace dibujar otra vez, y
+            lo que muestra no se asienta.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> Pasa el <code>poner</code> a una acción, o a <code>cuando ... cambia:</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s035"
+          label="S035 · Leer algo que un tipo nunca declara"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              ><i>AType</i> nunca dice que tiene <i>aName</i>: decláralo, p. ej. "<i>aType</i> tiene <i>aName</i> como
+              <i>type</i>"</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> El tipo nunca dice que lo tiene, así que la lectura no encuentra nada, y Encanto no puede
+            revisar su tipo.
+          </p>
+          <p><b>Escribe en su lugar:</b> Decláralo en el tipo: <code>una pila tiene un nombre como texto</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s036"
+          label="S036 · Un valor que lee otras cosas después de esperar"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Tras su primera espera, este valor no puede seguir lo que lee de otras cosas: léelas antes de la
+              espera</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> Una vez que un valor ha esperado, deja de seguir los cambios de lo que lee de otras cosas.
+          </p>
+          <p><b>Escribe en su lugar:</b> Lee esas cosas antes de la espera.</p>
+        </ui-section>
+
+        <ui-section
+          id="s037"
+          label='S037 · "sin esperar" en algo que no es una llamada'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Solo una llamada puede ir sin esperar: esto tiene un valor o un cuerpo que esperar</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> Solo una llamada puede seguir sin esperar su respuesta; esto tiene un valor o pasos que
+            esperar.
+          </p>
+          <p><b>Escribe en su lugar:</b> Quita <code>sin esperar</code>, o úsalo en una llamada.</p>
+        </ui-section>
+
+        <ui-section id="s038" label="S038 · Esperar a un aviso que se queda" sticky collapsible dividing open="false">
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >No se puede esperar a un aviso que se queda: los clics esperarían hasta que se cierre</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> Un aviso que se queda abierto nunca termina solo, así que un clic que lo espere esperaría
+            hasta que se cierre.
+          </p>
+          <p><b>Escribe en su lugar:</b> No lo esperes, o deja que se cierre solo.</p>
+        </ui-section>
+
+        <ui-section id="s039" label="S039 · Un tiempo que no es una duración" sticky collapsible dividing open="false">
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >"<i>said</i>" no es una duración: di cuánto tiempo, como en "300 mseg" o "5 minutos"</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> Las palabras donde va una duración no dicen cuánto tiempo.</p>
+          <p><b>Escribe en su lugar:</b> Di cuánto tiempo, como en <code>300 mseg</code> o <code>5 minutos</code>.</p>
+        </ui-section>
+
+        <ui-section id="s040" label="S040 · Esperar dentro de un dibujo" sticky collapsible dividing open="false">
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline>Un dibujo no puede esperar: hazlo una propiedad que espere, y dibuja esa</ui-quote>
+          </p>
+          <p><b>Por qué:</b> Un dibujo muestra lo que tiene en seguida; no puede pararse a esperar.</p>
+          <p><b>Escribe en su lugar:</b> Haz de lo que espera una propiedad que espera, y dibuja esa propiedad.</p>
+        </ui-section>
+
+        <ui-section
+          id="s041"
+          label='S041 · Una acción que dice "activa cuando" e "inactiva cuando"'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline>Una acción dice "activa cuando" o "inactiva cuando", no las dos: deja una</ui-quote>
+          </p>
+          <p><b>Por qué:</b> Las dos líneas dicen lo mismo de dos formas, y podrían no coincidir.</p>
+          <p><b>Escribe en su lugar:</b> Deja una de las dos.</p>
+        </ui-section>
+
+        <ui-section
+          id="s042"
+          label="S042 · Cambiar algo guardado en un lugar de solo lectura"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >El <i>place</i> es un lugar de tipo <i>kind</i>, que aquí es de solo lectura: esto no puede cambiarlo.
+              Guarda lo que cambia en otro sitio, o léelo de un lugar que admita escritura</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> El lugar es de un tipo que Encanto aquí solo puede leer, así que un cambio a lo que guarda
+            no se puede guardar.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> Guarda lo que cambia en otro lugar, o léelo de un lugar que admita escritura,
+            como una base de datos en este dispositivo.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s043"
+          label="S043 · Añadir a una copia de lo que se leyó"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Esto añade solo a lo que se leyó, y no guarda nada: para guardarlo, añádelo a
+              <i>theSavedThings</i></ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> La lista sale de un lugar: añadir a ella cambia solo esta copia, y la siguiente lectura la
+            deja como estaba.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> Añádelo a la lista que guarda, la que nombra el aviso:
+            <code>añadirlo a las tareas guardadas</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s044"
+          label="S044 · Quitar de una copia de lo que se leyó"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Esto quita solo de lo que se leyó, y nada sale del lugar: para quitarlo de allí, quítalo de
+              <i>theSavedThings</i></ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> La lista sale de un lugar: quitar de ella cambia solo esta copia, y nada sale del lugar.
+          </p>
+          <p><b>Escribe en su lugar:</b> Quítalo de la lista que guarda, la que nombra el aviso.</p>
+        </ui-section>
+
+        <ui-section
+          id="s045"
+          label='S045 · "los ... guardados" de un tipo que ningún lugar guarda'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Ningún lugar guarda <i>things</i>: para leer lo que tiene el programa, escribe
+              "<i>theThings</i>"</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> Ningún lugar guarda cosas de este tipo, así que no hay una lista guardada de ellas.</p>
+          <p><b>Escribe en su lugar:</b> Para todas las que tiene el programa, escribe <code>las pilas</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s046"
+          label='S046 · "el mismo ..." sin nada con qué comparar'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Aquí nada se llama "<i>field</i>" para comparar con él: ponlo antes, p. ej. "poner <i>field</i> a ...", o
+              di el valor, p. ej. "cada <i>thing</i> con <i>field</i> "...""</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> <code>la misma dirección</code> compara con algo llamado <code>dirección</code> aquí, y no
+            hay nada con ese nombre.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> Ponlo antes, <code>poner dirección a ...</code>, o di el valor:
+            <code>cada favorito con dirección "..."</code>.
+          </p>
+        </ui-section>
+
+        <ui-section id="s047" label="S047 · Una clave escrita en el programa" sticky collapsible dividing open="false">
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Una clave escrita aquí la puede leer cualquiera con el programa: nómbrala, p. ej. "se autentica con el
+              secreto "CLAVE_RECETARIO"", y guárdala en un servidor</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> Cualquiera que tenga el programa puede leer una clave escrita en él.</p>
+          <p>
+            <b>Escribe en su lugar:</b> Nombra el secreto, <code>se autentica con el secreto "CLAVE_RECETARIO"</code>, y
+            guarda la clave en un servidor.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s048"
+          label="S048 · El nombre de un secreto que parece la clave misma"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >"<i>name</i>" parece una clave, no su nombre: una clave nunca se escribe aquí. Nómbrala en mayúsculas, p.
+              ej. "se autentica con el secreto "CLAVE_RECETARIO""</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> La línea debería nombrar el secreto, pero lo escrito parece la clave.</p>
+          <p>
+            <b>Escribe en su lugar:</b> Nómbralo en mayúsculas, <code>CLAVE_RECETARIO</code>, y deja la clave fuera del
+            programa.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s049"
+          label="S049 · Un secreto que el navegador no puede leer"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Un programa en el navegador no puede leer "<i>name</i>": este lugar necesita un pequeño servidor, que
+              guarde la clave y responda por ella</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> Un programa en el navegador no tiene forma segura de guardar una clave.</p>
+          <p><b>Escribe en su lugar:</b> Dale al lugar un pequeño servidor, que guarde la clave y responda por ella.</p>
+        </ui-section>
+
+        <ui-section
+          id="s050"
+          label="S050 · Un nombre que una cabecera no puede tener"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >"<i>name</i>" no puede ser el nombre de una cabecera: es una palabra de letras, dígitos y guiones, p. ej.
+              "X-Api-Key"</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> El nombre de una cabecera es una palabra de letras, dígitos y guiones.</p>
+          <p><b>Escribe en su lugar:</b> Usa un nombre como <code>X-Api-Key</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s051"
+          label="S051 · Un nombre que una dirección no puede pedir"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >"<i>name</i>" no puede ir en una dirección: es una palabra de letras, dígitos, guiones y guiones bajos,
+              p. ej. "api_key"</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> Un nombre en una dirección es una palabra de letras, dígitos, guiones y guiones bajos.</p>
+          <p><b>Escribe en su lugar:</b> Usa un nombre como <code>api_key</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s052"
+          label="S052 · Decir dónde va una clave, sin nombrar ninguna"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Esto dice dónde va su clave, y ninguna línea la nombra: agrega "se autentica con el secreto
+              "CLAVE_RECETARIO""</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> Una línea dice dónde va la clave del lugar, y ninguna línea nombra la clave.</p>
+          <p>
+            <b>Escribe en su lugar:</b> Añade <code>se autentica con el secreto "CLAVE_RECETARIO"</code> debajo del
+            lugar.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s053"
+          label="S053 · Leer un campo que el lugar ya no tiene"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Esto lee "<i>field</i>" de <i>aType</i> desde <i>place</i>, de donde tu programa saca sus datos.<br />Cuando
+              se revisó <i>place</i> el <i>date</i>, ya no tenía "<i>field</i>" para <i>aType</i>.<br />Esta línea puede
+              fallar al ejecutarla. Busca en <i>place</i> su nombre nuevo, y úsalo en lugar de "<i>field</i>".</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> La última vez que Encanto revisó el lugar, el campo ya no estaba, así que esta lectura puede
+            fallar.
+          </p>
+          <p><b>Escribe en su lugar:</b> Busca en el lugar el nombre nuevo del campo, y úsalo.</p>
+        </ui-section>
+
+        <ui-section
+          id="s054"
+          label="S054 · Leer un campo que el lugar parece haber renombrado"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Esto lee "<i>field</i>" de <i>aType</i> desde <i>place</i>, de donde tu programa saca sus datos.<br />Cuando
+              se revisó <i>place</i> el <i>date</i>, ya no tenía "<i>field</i>" para <i>aType</i>, pero tenía uno nuevo,
+              "<i>newField</i>".<br />Probablemente es lo mismo con otro nombre.<br />Esta línea puede fallar al
+              ejecutarla. Prueba a cambiar "<i>field</i>" por "<i>newField</i>".</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> El campo ya no está en el lugar, y apareció uno nuevo del mismo tipo: probablemente lo mismo
+            con otro nombre.
+          </p>
+          <p><b>Escribe en su lugar:</b> Cambia el nombre del campo por el nuevo que da el aviso.</p>
+        </ui-section>
+
+        <ui-section
+          id="s055"
+          label="S055 · Un lugar que no puede avisar de los cambios"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Un lugar de tipo "<i>kind</i>" no puede avisar de lo que cambió, así que los cambios de otras personas no
+              se ven hasta que esta página vuelva a leer: agrega "se revisa cada 30 segundos" debajo</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> Este tipo de lugar no avisa a la página cuando otra persona cambia algo, así que sus cambios
+            se ven solo cuando la página vuelve a leer.
+          </p>
+          <p><b>Escribe en su lugar:</b> Añade <code>se revisa cada 30 segundos</code> debajo del lugar.</p>
+        </ui-section>
+
+        <ui-section
+          id="s056"
+          label='S056 · "cuando ... cambia" en un tipo que ningún lugar guarda'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              ><i>what</i> no se guarda en un lugar, así que esto nunca se ejecutaría. Di dónde se guarda, p. ej. "se
+              guarda en el recetario familiar"; o "cuando su título cambia:", para una de sus propiedades</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> Nada guarda cosas de este tipo, así que nada avisaría nunca de que cambiaron.</p>
+          <p>
+            <b>Escribe en su lugar:</b> Di dónde se guarda, <code>se guarda en el recetario familiar</code>, o escucha
+            una de sus propiedades: <code>cuando su título cambia:</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s057"
+          label='S057 · "cuando otra persona lo cambia" fuera de un tipo'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Di qué cambia: esto va debajo de un tipo guardado, p. ej. "cuando otra persona la cambia:" debajo de una
+              receta</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> La línea no dice qué cambia.</p>
+          <p><b>Escribe en su lugar:</b> Ponla debajo de un tipo guardado, p. ej. debajo de una receta.</p>
+        </ui-section>
+
+        <ui-section
+          id="s058"
+          label='S058 · "otra persona" en un lugar que solo usas tú'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Nadie más puede cambiar lo que se guarda aquí: esto nunca se ejecutaría. Hace falta un lugar que otras
+              personas compartan</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> Nadie más puede cambiar lo que guarda este lugar, así que la línea nunca se ejecutaría.</p>
+          <p><b>Escribe en su lugar:</b> Guarda las cosas en un lugar que otras personas compartan, como una sala.</p>
+        </ui-section>
+
+        <ui-section
+          id="s059"
+          label='S059 · "otra persona" en un lugar que no avisa de los cambios'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Un lugar de tipo "<i>kind</i>" no puede avisar de lo que cambió, así que esto nunca se ejecutaría: agrega
+              "se revisa cada 30 segundos" debajo</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> Este tipo de lugar no avisa de los cambios, así que la línea nunca se ejecutaría.</p>
+          <p><b>Escribe en su lugar:</b> Añade <code>se revisa cada 30 segundos</code> debajo del lugar.</p>
+        </ui-section>
+
+        <ui-section
+          id="s060"
+          label='S060 · "todos los presentes" sin un lugar que sepa quién está'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Ningún lugar aquí sabe quién más está presente, así que esto siempre eres solo tú: hace falta una
+              sala</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> Ningún lugar del programa sabe quién más está mirando, así que
+            <code>todos los presentes</code> siempre eres solo tú.
+          </p>
+          <p><b>Escribe en su lugar:</b> Guarda las cosas en una sala.</p>
+        </ui-section>
+
+        <ui-section
+          id="s061"
+          label="S061 · Una acción en una dirección, fuera de su lugar"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Esta acción llega a un lugar solo en una línea debajo de ese lugar, así que aquí no hace nada: muévela
+              debajo del lugar</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> Una acción que llega a la dirección de un lugar solo funciona en una línea debajo de ese
+            lugar.
+          </p>
+          <p><b>Escribe en su lugar:</b> Mueve la línea debajo del lugar.</p>
+        </ui-section>
+
+        <ui-section
+          id="s062"
+          label="S062 · Una acción en una dirección, en un lugar que no tiene"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Un lugar de tipo "<i>kind</i>" no acepta una acción en una dirección propia, así que esto fallaría al
+              ejecutarse: hace falta un servidor web</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> Este tipo de lugar no tiene direcciones propias para acciones, así que la llamada fallaría.
+          </p>
+          <p><b>Escribe en su lugar:</b> Pon la acción en un servidor web.</p>
+        </ui-section>
+
+        <ui-section
+          id="s063"
+          label='S063 · Un "donde" que el lugar no puede hacer'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Esto no se puede enviar al lugar, que solo busca valores exactos: lee cada <i>type</i> y las revisa aquí,
+              hasta un límite</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> El lugar solo busca valores exactos, así que Encanto lee todos y los revisa aquí, hasta un
+            límite.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> No hace falta cambiar nada; para leer menos, compara con valores exactos,
+            <code>donde su cocinero es "Ana"</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s064"
+          label="S064 · Un filtro que el servidor no admite"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >El servidor no admite este filtro: <i>clauses</i>.<br />Se puede hacer que el servidor de Spell traiga
+              las filas antes y las filtre aquí, pero será lento.<br />Opciones:<br />- Cambia a otro filtro.<br />-
+              Termina la línea con ", filtrado aquí" para traer todas las filas y filtrarlas en el servidor de Spell.<br />-
+              Di "los primeros 20 <i>types</i> donde ..." para traer solo las 20 primeras filas que coincidan.</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> Al servidor no se le puede pedir este filtro, así que habría que traer las filas y
+            filtrarlas aquí, que es lento.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> Usa otro filtro, termina la línea con <code>, filtrado aquí</code>, o pide
+            <code>los primeros 20 ... donde ...</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s065"
+          label="S065 · Un orden que el servidor no admite"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >El servidor no admite este orden: <i>sort</i>.<br />Se puede hacer que el servidor de Spell traiga las
+              filas antes y las ordene aquí, pero será lento.<br />Opciones:<br />- Cambia a otro orden.<br />- Termina
+              la línea con ", ordenado aquí" para traer todas las filas y ordenarlas en el servidor de Spell.</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> El servidor no puede ordenar así, así que habría que traer las filas y ordenarlas aquí, que
+            es lento.
+          </p>
+          <p><b>Escribe en su lugar:</b> Usa otro orden, o termina la línea con <code>, ordenado aquí</code>.</p>
+        </ui-section>
+
+        <ui-section id="s066" label="S066 · Un orden por algo que espera" sticky collapsible dividing open="false">
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Un orden no puede esperar a su clave: ordenaría sin ningún orden. Ordena por un campo propio, o calcula
+              antes la clave</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> Un orden necesita todas las claves a la vez; una clave que espera ordenaría sin orden.</p>
+          <p><b>Escribe en su lugar:</b> Ordena por un campo propio, o calcula antes la clave.</p>
+        </ui-section>
+
+        <ui-section id="s067" label='S067 · "si falla" sin nada encima' sticky collapsible dividing open="false">
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline>Esto va debajo de la línea a la que se refiere, como una lectura de un lugar</ui-quote>
+          </p>
+          <p><b>Por qué:</b> <code>si falla:</code> trata de la línea de encima, y no hay ninguna.</p>
+          <p><b>Escribe en su lugar:</b> Ponlo justo debajo de la lectura de un lugar a la que se refiere.</p>
+        </ui-section>
+
+        <ui-section
+          id="s068"
+          label='S068 · "de lo contrario" sin "devolver ... si ..." encima'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Esto va debajo de una línea "devolver ... si ...", como la última: p. ej. "devolver 10 si es un rey", y
+              luego "devolver 0 de lo contrario"</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> <code>devolver 0 de lo contrario</code> es la última de unas líneas
+            <code>devolver ... si ...</code>, y no hay ninguna encima.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> Escribe antes las líneas <code>devolver ... si ...</code>:
+            <code>devolver 10 si es un rey</code>, y luego <code>devolver 0 de lo contrario</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s069"
+          label='S069 · "mientras espera" fuera de un dibujo'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Esto muestra algo mientras una lectura no tiene nada que mostrar, así que solo va en un dibujo, debajo de
+              la lectura: una acción simplemente espera</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> <code>mientras espera:</code> y las demás dicen qué mostrar mientras una lectura no tiene
+            nada aún; una acción simplemente espera.
+          </p>
+          <p><b>Escribe en su lugar:</b> Úsalo en un dibujo, debajo de la lectura.</p>
+        </ui-section>
+
+        <ui-section
+          id="s070"
+          label='S070 · "de una vez" en un lugar que no puede'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Un lugar aquí no puede aplicar los cambios todos juntos: van de uno en uno, así que otros pueden ver
+              algunos por un momento</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> El lugar aplica los cambios de uno en uno, así que otra persona puede ver algunos por un
+            momento.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> No hace falta cambiar nada; para cambios que lleguen juntos, guarda las cosas en
+            un lugar que pueda, como una sala.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s071"
+          label='S071 · "guardar" en algo que no es un borrador'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >"<i>text</i>" no es un borrador: un cambio se guarda al hacerlo, sin paso de guardar. Para una pantalla
+              con botón de cancelar: "un borrador de ..."</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> Un cambio se guarda al hacerlo: no hay paso de guardar.</p>
+          <p>
+            <b>Escribe en su lugar:</b> Para una pantalla de edición con botón de cancelar, haz un borrador:
+            <code>un borrador de la receta</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s072"
+          label="S072 · Elegir un archivo que no es un archivo que se elige"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >"<i>text</i>" no es un archivo que se elige: dilo donde se declara, "<i>text</i> es un archivo json que
+              eliges"</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> <code>elegir un archivo para</code> solo funciona con algo declarado como archivo que se
+            elige.
+          </p>
+          <p><b>Escribe en su lugar:</b> Dilo donde se declara: <code>ajustes es un archivo json que eliges</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s073"
+          label="S073 · Una palabra de datos de otro lenguaje"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Encanto no puede "<i>word</i>" eso: di una vez dónde viven los datos, "x es un servidor web en ...", y
+              "vive en x", y luego "cada receta donde ..." los lee</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> Palabras como <code>fetch</code> o <code>query</code> vienen de otros lenguajes; en Encanto,
+            una lectura son solo las palabras de lo que quieres.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> Di una vez dónde viven los datos, <code>x es un servidor web en ...</code> y
+            <code>vive en x</code>; luego <code>cada receta donde ...</code> los lee.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s074"
+          label='S074 · "pertenece a" un dueño guardado sin lista'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Un <i>owner</i> los guarda, así que necesita una lista donde guardarlos: agrega su "<i>items</i>" es una
+              lista de <i>items</i></ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> El dueño se guarda, así que necesita una lista propia donde guardar lo que le pertenece.
+          </p>
+          <p><b>Escribe en su lugar:</b> Añade la lista al dueño: <code>su "recetas" es una lista de recetas</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s075"
+          label='S075 · Qué quiere decir "se guarda en la nube"'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              ><i>place</i> se guarda en el espacio propio de cada persona en el servidor de Encanto, su carpeta
+              "<i>folder</i>": hasta que inicie sesión, en su navegador</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> Los datos de cada persona van a su propio espacio en el servidor de Encanto; hasta que
+            inicie sesión, se quedan en su navegador.
+          </p>
+          <p><b>Escribe en su lugar:</b> No hace falta cambiar nada: esto dice adónde van los datos.</p>
+        </ui-section>
+
+        <ui-section
+          id="s076"
+          label='S076 · "en la nube" en un tipo, sin nombrar un lugar'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Nombra el lugar primero, y luego di que se guarda ahí: "recetario familiar se guarda en la nube", y luego
+              "vive en recetario familiar"</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> La nube la guarda un lugar, y el programa no nombra ninguno.</p>
+          <p>
+            <b>Escribe en su lugar:</b> Nombra primero el lugar, <code>recetario familiar se guarda en la nube</code>, y
+            luego <code>vive en recetario familiar</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s077"
+          label="S077 · Todo lo guardado en una cuenta de atmosphere es público"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Todo lo que se guarda en esta <i>kind</i> es público: cualquiera puede leerlo, y queda ahí para siempre.
+              No guardes nada privado aquí</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> Cualquiera puede leer lo que guarda este tipo de lugar, y queda ahí para siempre.</p>
+          <p><b>Escribe en su lugar:</b> Guarda lo privado en otro sitio.</p>
+        </ui-section>
+
+        <ui-section
+          id="s078"
+          label="S078 · En una cuenta de atmosphere, cada uno cambia solo lo suyo"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >En esta <i>kind</i> cada persona cambia solo sus propios registros: cambiar los de otra se rechaza, y
+              "todos los presentes" son todos los que tienen registros aquí, no quienes miran ahora</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> No hay árbitro: un cambio al registro de otra persona se rechaza, y
+            <code>todos los presentes</code> son todos los que tienen registros aquí.
+          </p>
+          <p><b>Escribe en su lugar:</b> No hace falta cambiar nada: esto dice cómo se comporta el lugar.</p>
+        </ui-section>
+
+        <ui-section
+          id="s079"
+          label="S079 · Una cuenta de atmosphere entrega registros de página en página"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Esta <i>kind</i> solo entrega sus registros de página en página, así que "donde" y "ordenado por" los
+              cargan en el navegador, hasta 50.000; y guarda un número decimal como texto, "12.50", que otras
+              aplicaciones leen como texto</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> Así que <code>donde</code> y <code>ordenado por</code> cargan los registros en el navegador,
+            hasta 50.000, y un número decimal se guarda como texto.
+          </p>
+          <p><b>Escribe en su lugar:</b> No hace falta cambiar nada: esto dice cómo se comporta el lugar.</p>
+        </ui-section>
+
+        <ui-section
+          id="s080"
+          label="S080 · Una dirección que no es una cuenta de atmosphere"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline>"<i>address</i>" no es una cuenta: empieza por "did:plc:" o "did:web:"</ui-quote>
+          </p>
+          <p><b>Por qué:</b> La dirección de una cuenta empieza por <code>did:plc:</code> o <code>did:web:</code>.</p>
+          <p>
+            <b>Escribe en su lugar:</b> Copia la dirección de la cuenta tal como está, empezando por
+            <code>did:plc:</code>.
+          </p>
+        </ui-section>
+
+        <ui-section id="s081" label='S081 · Una acción llamada "create"' sticky collapsible dividing open="false">
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Una acción de <i>thing</i> no puede llamarse "create": es lo que se ejecuta al crear cada <i>thing</i>.
+              Llámala de otro modo, p. ej. "para añadir una <i>thing</i> está en ..."</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> <code>create</code> es lo que corre al crear cada cosa, así que una acción en una dirección
+            no puede llamarse así.
+          </p>
+          <p><b>Escribe en su lugar:</b> Llámala de otro modo: <code>para añadir una receta está en ...</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s082"
+          label="S082 · Un tamaño de página que no es un número entero"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p><b>Dice:</b> <ui-quote inline>Una página tiene un número entero de cosas, 1 o más</ui-quote></p>
+          <p><b>Por qué:</b> Una página de una lista tiene 1 cosa o más, en números enteros.</p>
+          <p><b>Escribe en su lugar:</b> Di un número entero: <code>mostrarlos de 20 en 20</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s083"
+          label="S083 · Una dirección que no es un espacio de atmosphere"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline>"<i>address</i>" no es un espacio: se escribe "at://did:plc:.../space/familia"</ui-quote>
+          </p>
+          <p><b>Por qué:</b> La dirección de un espacio se escribe como <code>at://did:plc:.../space/familia</code>.</p>
+          <p><b>Escribe en su lugar:</b> Copia la dirección del espacio tal como está.</p>
+        </ui-section>
+
+        <ui-section
+          id="s084"
+          label="S084 · Una dirección que no es un rincón de una cuenta"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >"<i>address</i>" no es un rincón de una cuenta: se lee como un dominio al revés, p. ej.
+              "com.example.cookbook"</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> El rincón de una cuenta personal se lee como un dominio al revés.</p>
+          <p><b>Escribe en su lugar:</b> Escríbelo como <code>com.example.cookbook</code>.</p>
+        </ui-section>
+
+        <ui-section id="s085" label="S085 · Un nombre que no es una colección" sticky collapsible dividing open="false">
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >"<i>address</i>" no es una colección allí: se lee como un dominio al revés, y luego un nombre de letras y
+              dígitos, p. ej. "com.example.recipe"</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> El nombre de una colección se lee como un dominio al revés, y luego un nombre de letras y
+            dígitos.
+          </p>
+          <p><b>Escribe en su lugar:</b> Escríbelo como <code>com.example.recipe</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s086"
+          label="S086 · Renombrar lo que guarda una cuenta de atmosphere"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Una cuenta de atmosphere no puede cambiar el nombre de lo guardado: los registros antiguos de cada
+              persona conservan sus nombres para siempre. Esta línea solo cambia cómo se leen aquí; otros programas
+              siguen viendo los nombres antiguos, y tus registros nuevos los nuevos. Para empezar de verdad de cero,
+              guárdalos bajo un nombre de colección nuevo</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> Los registros antiguos de cada persona conservan sus nombres para siempre; la línea solo
+            cambia cómo se leen aquí.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> Para empezar de verdad de cero, guarda los registros bajo un nombre de colección
+            nuevo.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s087"
+          label='S087 · "personal" antes de una dirección completa'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >"personal" hace una carpeta para cada persona, por un nombre: escribe solo un nombre, p. ej. carpeta de
+              datos personal en "recetas", no "<i>address</i>"</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> <code>personal</code> hace una carpeta para cada persona, por un nombre, así que lleva un
+            nombre, no una dirección completa.
+          </p>
+          <p><b>Escribe en su lugar:</b> Escribe solo un nombre: <code>personal "recetas"</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s088"
+          label="S088 · Las historias de una página escritas a la manera vieja"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Las historias de una página son etiquetas: &lt;historia "H1"&gt;palabras&lt;/historia&gt;, una por cada
+              una; esto no lo es: <i>text</i></ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> Las historias de una página son ahora etiquetas, una por cada una.</p>
+          <p>
+            <b>Escribe en su lugar:</b> Escribe cada una como
+            <code>&lt;historia "H1"&gt;palabras&lt;/historia&gt;</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s089"
+          label='S089 · Una dirección de página que no empieza con "/"'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >La dirección de una página empieza con "/", desde la raíz del sitio: "/<i>address</i>", no
+              "<i>address</i>"</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> La dirección de una página va desde la raíz del sitio, así que empieza con <code>/</code>.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> Añade la <code>/</code>: <code>"/peliculas"</code>, no <code>"peliculas"</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s090"
+          label="S090 · Un enlace de salida que es una dirección del propio sitio"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Un enlace va fuera del sitio, a una dirección completa como "https://example.com"; "<i>address</i>" es
+              del propio sitio: lista su página, - tiene una página de ayuda en "<i>address</i>"</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> Un enlace va fuera del sitio, a una dirección completa; esta dirección es del propio sitio.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> Lístala como una página del sitio:
+            <code>- tiene una página de ayuda en "/ayuda"</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s091"
+          label="S091 · Una parte de una dirección que la página no tiene"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >La <i>page</i> no tiene nada llamado <i>param</i> que ":<i>param</i>" pueda llenar: di qué es en la
+              página, p. ej. - tiene un <i>param</i></ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> <code>:pelicula</code> en la dirección llena la <code>pelicula</code> de la página, y la
+            página no tiene.
+          </p>
+          <p><b>Escribe en su lugar:</b> Di qué es en la página: <code>- tiene una pelicula</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s092"
+          label="S092 · Una parte de página con el nombre de otra página"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >"<i>name</i>" es el nombre de <i>page</i>, una página de este proyecto: ponle otro nombre</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> El nombre ya es de una página del proyecto, así que se confundirían.</p>
+          <p><b>Escribe en su lugar:</b> Ponle otro nombre a la parte.</p>
+        </ui-section>
+
+        <ui-section id="s093" label="S093 · Dos páginas en una dirección" sticky collapsible dividing open="false">
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >La <i>page</i> ya está en "<i>address</i>": cada página necesita su propia dirección</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> Cada página necesita su propia dirección, y otra página ya tiene esta.</p>
+          <p><b>Escribe en su lugar:</b> Dale a esta página otra dirección.</p>
+        </ui-section>
+
+        <ui-section
+          id="s094"
+          label="S094 · Una fila o columna de tarjeta que no es un entero desde 1"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >La fila y la columna de una tarjeta se cuentan desde 1, en números enteros: <i>row</i> y <i>column</i> no
+              lo son</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> La fila y la columna de una tarjeta se cuentan desde 1, en números enteros.</p>
+          <p><b>Escribe en su lugar:</b> Escribe <code>en la fila 1 columna 2</code>, no <code>fila 0</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s095"
+          label="S095 · Ir a una parte que el sitio no lista"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >El sitio no tiene "<i>part</i>": sus páginas, diálogos y paneles son <i>parts</i></ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> <code>ir a ...</code> nombra una página, diálogo o panel que ningún sitio del programa
+            lista.
+          </p>
+          <p><b>Escribe en su lugar:</b> Usa uno de los nombres que lista el aviso, o añade la parte al sitio.</p>
+        </ui-section>
+
+        <ui-section
+          id="s096"
+          label="S096 · Un diseño en una línea que no es de una página"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Solo una página tiene un diseño: dilo en la línea de una página, p. ej. sistemas es una página, en el
+              diseño sencillo</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> Solo una página tiene un diseño de página.</p>
+          <p>
+            <b>Escribe en su lugar:</b> Dilo en la línea de una página:
+            <code>sistemas es una página, en el diseño sencillo</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s097"
+          label='S097 · "llenando la ventana" en una línea que no es de una página'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Solo una página llena la ventana: dilo en la línea de una página, p. ej. inicio es una página, llenando
+              la ventana</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> Solo una página llena la ventana.</p>
+          <p>
+            <b>Escribe en su lugar:</b> Dilo en la línea de una página:
+            <code>inicio es una página, llenando la ventana</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s098"
+          label="S098 · Un diseño que el programa no declara"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >El programa no tiene "<i>layout</i>": declaralo, p. ej. <i>layout</i> es un diseño</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> La página elige un diseño que el programa nunca declara.</p>
+          <p><b>Escribe en su lugar:</b> Decláralo: <code>diseño sencillo es un diseño</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s099"
+          label="S099 · La barra superior de un sitio, a la manera vieja"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >La barra superior de un sitio es ahora el menú de la aplicación de su diseño principal: diseño principal
+              es un diseño, luego - para "dibujar su menú de la aplicación", con las líneas de la vista de la barra en
+              una &lt;barra-aplicacion&gt;; esta línea no hace nada</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> La barra superior de un sitio es ahora el menú de la aplicación de su diseño principal, así
+            que esta línea no hace nada.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> Declara <code>diseño principal es un diseño</code>, y pon las líneas de la barra
+            en el dibujo de su menú de la aplicación.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s100"
+          label='S100 · "sin barra superior" en una página, a la manera vieja'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Una página deja el diseño del sitio en su propia línea: entrar es una página, sin diseño; esto no hace
+              nada</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> Una página deja el diseño del sitio en su propia línea, así que esto no hace nada.</p>
+          <p>
+            <b>Escribe en su lugar:</b> Dilo en la línea de la página: <code>entrar es una página, sin diseño</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s101"
+          label="S101 · Una proyección de algo que no es una carpeta de datos"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Una proyección muestra parte de la carpeta de datos de un espacio: "<i>source</i>" no lo es. Nombra un
+              lugar escrito así: recetario familiar es una carpeta de datos en "@familia/recetas"</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> Una proyección muestra parte de la carpeta de datos de un espacio, y esto no lo es.</p>
+          <p>
+            <b>Escribe en su lugar:</b> Nombra una carpeta de datos:
+            <code>recetario familiar es una carpeta de datos en "@familia/recetas"</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s102"
+          label="S102 · Una proyección que no dice en qué espacio se escribe"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Di en qué espacio se escribe, por su dirección, en una línea debajo: - dentro de "@rs/picnic"</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> Una proyección se escribe en un espacio, y ninguna línea dice en cuál.</p>
+          <p><b>Escribe en su lugar:</b> Añade una línea debajo: <code>- dentro de "@rs/picnic"</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s103"
+          label="S103 · Una proyección que no muestra campos"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Di qué campos muestra, en una línea debajo: - mostrando de cada fila su persona y turno. Solo se muestran
+              los campos nombrados</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> Solo se muestran los campos nombrados, y no se nombra ninguno.</p>
+          <p>
+            <b>Escribe en su lugar:</b> Añade una línea debajo:
+            <code>- mostrando de cada fila su persona y turno</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s104"
+          label="S104 · Revisar una carpeta de datos más de lo que se puede"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >A una carpeta de datos de un proyecto se le pregunta como mucho cada <i>seconds</i> segundos, ya que cada
+              pregunta mira su carpeta: esto la revisa cada <i>seconds</i> segundos</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> Cada revisión mira la carpeta entera, así que a una carpeta de datos se le pregunta como
+            mucho cada tantos segundos.
+          </p>
+          <p><b>Escribe en su lugar:</b> No hace falta cambiar nada: se revisa tan a menudo como dice el aviso.</p>
+        </ui-section>
+
+        <ui-section
+          id="s105"
+          label="S105 · Una dirección que no es una base de Airtable"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >"<i>address</i>" no es una base de Airtable: su id empieza por "app", p. ej. "appXXXXXXXXXXXXXX", y está
+              en la dirección de la base en Airtable</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> El id de una base de Airtable empieza por <code>app</code>, y está en la dirección de la
+            base en Airtable.
+          </p>
+          <p><b>Escribe en su lugar:</b> Copia el id de la dirección de la base: <code>appXXXXXXXXXXXXXX</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s106"
+          label="S106 · Airtable: gana el último en guardar"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Airtable no puede saber que otra persona llegó antes: cuando dos personas cambian un campo, gana el
+              último en guardar, sin aviso, también con lo que se edita en el propio Airtable. Campos distintos se
+              conservan los dos. Para un árbitro que diga quién perdió, pon una sala delante</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> Airtable no sabe cuándo otra persona llegó antes, así que cuando dos cambian un campo, gana
+            el último en guardar, sin aviso.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> No hace falta cambiar nada; para un árbitro que diga quién perdió, pon una sala
+            delante.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s107"
+          label="S107 · Los campos calculados de Airtable solo se leen"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Airtable calcula por sí mismo sus fórmulas, búsquedas, resúmenes y recuentos, y solo se pueden leer: a un
+              programa que escribe uno se le deshace el cambio al ejecutarse, con un aviso que dice por qué</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> Las fórmulas, búsquedas, resúmenes y recuentos los calcula Airtable; un cambio a uno se
+            deshace al ejecutarse.
+          </p>
+          <p><b>Escribe en su lugar:</b> No escribas en esos campos.</p>
+        </ui-section>
+
+        <ui-section id="s108" label="S108 · Airtable cuenta cada petición" sticky collapsible dividing open="false">
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Cada página de 100 filas es una petición, y todos los que usan esta base comparten 5 por segundo. El plan
+              gratuito de Airtable además se detiene en 1.000 peticiones al mes, que revisar cada 30 segundos gasta en
+              unas 8 horas</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> Cada página de 100 filas es una petición; una base permite 5 por segundo, y el plan gratuito
+            1.000 al mes.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> No hace falta cambiar nada; revisa menos a menudo para gastar menos peticiones.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s109"
+          label="S109 · Un Airtable sin columna para los ids de Encanto"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Airtable crea sus propios ids, así que una fila nueva enviada otra vez tras perderse la respuesta sería
+              una segunda fila: agrega una columna de texto para los ids de Encanto, y "su id es su "id encanto""
+              debajo</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> Airtable crea sus propios ids, así que una fila nueva enviada otra vez tras perderse la
+            respuesta sería una segunda fila.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> Añade una columna de texto para los ids de Encanto, y
+            <code>su id es su "id encanto"</code> debajo del lugar.
+          </p>
+        </ui-section>
+
+        <ui-section id="s110" label="S110 · Un Airtable sin clave" sticky collapsible dividing open="false">
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Airtable no responde a nadie sin una clave: agrega "se autentica con el secreto "CLAVE_AIRTABLE"" debajo,
+              y guarda la clave en un servidor</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> Airtable no responde a nadie sin una clave.</p>
+          <p>
+            <b>Escribe en su lugar:</b> Añade <code>se autentica con el secreto "CLAVE_AIRTABLE"</code> debajo del
+            lugar, y guarda la clave en un servidor.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s111"
+          label="S111 · Dos cosas que nunca pueden ser ciertas a la vez"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Una cosa nunca puede ser las dos a la vez, así que esto no encuentra nada: ¿querías decir "o"?</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> Una cosa nunca puede ser las dos a la vez, así que la búsqueda no encuentra nada.</p>
+          <p><b>Escribe en su lugar:</b> ¿Querías decir <code>o</code>?</p>
+        </ui-section>
+
+        <ui-section
+          id="s112"
+          label='S112 · Un "donde" sobre un campo que el tipo no tiene'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              ><i>AType</i> no tiene "<i>field</i>": decláralo allí, o di "el <i>field</i> es esa persona" si es el del
+              programa</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> <code>donde son el cocinero</code> compara un campo que el tipo nunca declara.</p>
+          <p>
+            <b>Escribe en su lugar:</b> Declara el campo en el tipo, o di <code>el cocinero es esa persona</code> si es
+            el del programa.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s113"
+          label="S113 · Un nombre que oculta una propiedad"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Aquí "<i>name</i>" oculta la propiedad "<i>name</i>": usa otro nombre, o di "su <i>name</i>" para la
+              propiedad</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> Aquí el nombre se refiere al nuevo, así que la propiedad del mismo nombre ya no se alcanza
+            con él.
+          </p>
+          <p><b>Escribe en su lugar:</b> Usa otro nombre, o di <code>su nombre</code> para la propiedad.</p>
+        </ui-section>
+
+        <ui-section
+          id="s114"
+          label="S114 · Un posesivo que puede querer decir dos cosas"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Se lee como <i>property</i> de <i>owner</i>; <i>whole</i> también tiene <i>property</i>: para ese,
+              escribe "<i>property</i> de <i>whole</i>"</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> La frase se lee de una forma, y la otra lectura también existe.</p>
+          <p>
+            <b>Escribe en su lugar:</b> Para la otra, escríbela con <code>de</code>:
+            <code>el nombre del amigo del personaje</code>.
+          </p>
+        </ui-section>
+
+        <ui-section id="s115" label='S115 · "it&apos;s" donde se quería "its"' sticky collapsible dividing open="false">
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >"it's" quiere decir "it is": para su <i>property</i>, escribe "its <i>property</i>"</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> En inglés, <code>it's</code> quiere decir <code>it is</code>.</p>
+          <p>
+            <b>Escribe en su lugar:</b> Para su propiedad, escribe <code>its name</code>, o en Encanto
+            <code>su nombre</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s116"
+          label='S116 · Un apóstrofo solo tras una palabra que no acaba en "s"'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Un apóstrofo solo sigue a una palabra que acaba en "s", como en "the cards' names": escribe
+              "<i>owner</i>'s <i>property</i>"</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> En inglés, un apóstrofo solo sigue solo a una palabra que acaba en <code>s</code>, como en
+            <code>the cards' names</code>.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> Escribe <code>the card's name</code>, o en Encanto
+            <code>el nombre de la carta</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s117"
+          label="S117 · Una declaración sobre un dueño en plural"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Escribe "<i>aType</i>'s <i>property</i> is ...": una declaración habla de uno solo,
+              <i>aType</i></ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> En inglés, una declaración trata de una sola cosa de un tipo:
+            <code>cards' color is ...</code> nombra varias.
+          </p>
+          <p><b>Escribe en su lugar:</b> Escribe <code>a card's color is ...</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s118"
+          label="S118 · La regla de una propiedad antes de la propiedad"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline>Declara "<i>name</i>" antes de su regla, p. ej. "tiene <i>aName</i> como texto"</ui-quote>
+          </p>
+          <p><b>Por qué:</b> Una regla (<code>debe ...</code>) trata de una propiedad que hay que declarar antes.</p>
+          <p>
+            <b>Escribe en su lugar:</b> Declara la propiedad antes de su regla: <code>tiene un nombre como texto</code>.
+          </p>
+        </ui-section>
+
+        <ui-section id="s119" label="S119 · Un valor que siempre es el mismo" sticky collapsible dividing open="false">
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              ><i>name</i> siempre es <i>value</i>: para darle un tipo, escribe "<i>name</i> es <i>type</i>"</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> <code>- puntuación es 0</code> hace un valor que siempre es 0: nunca puede cambiar.</p>
+          <p><b>Escribe en su lugar:</b> Para darle un tipo, escribe <code>puntuación es un número</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s120"
+          label="S120 · Una línea bajo una propiedad que no es su regla ni su alias"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Bajo una propiedad van solo sus reglas y sus frases: esta línea funciona igual, pero escríbela después de
+              la propiedad, no debajo</ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> Bajo una propiedad van solo sus reglas y alias; la línea funciona igual.</p>
+          <p><b>Escribe en su lugar:</b> Mueve la línea después de la propiedad, no debajo.</p>
+        </ui-section>
+
+        <ui-section
+          id="s121"
+          label="S121 · Archivos de la computadora, en un proyecto que también pasa a Python"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Tu proyecto también está preparado para convertirse en un programa de Python, que funciona fuera de una
+              página web. Esa versión no puede recibir archivos de tu computadora, así que esta línea no hace nada allí.
+              No necesitas cambiar nada.</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> La versión de Python corre fuera de una página web, así que no puede recibir archivos de la
+            computadora: esta línea no hace nada allí.
+          </p>
+          <p><b>Escribe en su lugar:</b> No hace falta cambiar nada.</p>
+        </ui-section>
+
+        <ui-section
+          id="s122"
+          label='S122 · Una línea de arrastrar sobre el "archivo" propio del programa'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Tu programa ya usa el nombre "<i>word</i>" para algo que crea. Así que esta línea trata de esos,
+              arrastrados dentro de tu programa, no de archivos arrastrados desde tu computadora. Para recibir archivos
+              de tu computadora, dale otro nombre a lo que creaste, como "mi <i>word</i>".</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> El programa tiene su propio tipo con ese nombre, así que la línea trata de esos, arrastrados
+            dentro del programa, no de archivos de la computadora.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> Para recibir archivos de la computadora, dale otro nombre a tu tipo, como
+            <code>mi archivo</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s123"
+          label="S123 · Palabras viejas que dejarán de funcionar"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline>Di "<i>line</i>": "<i>old</i>" deja de funcionar en una versión próxima</ui-quote>
+          </p>
+          <p><b>Por qué:</b> Las palabras aún se leen, pero una versión próxima las quita.</p>
+          <p>
+            <b>Escribe en su lugar:</b> Escribe las palabras nuevas que da el aviso; <code>spell lint --fix</code> lo
+            hace por ti.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s124"
+          label='S124 · La regla de una lista con el viejo "si:"'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b> <ui-quote inline>Di "cuando:": aquí "si:" deja de funcionar en una versión próxima</ui-quote>
+          </p>
+          <p>
+            <b>Por qué:</b> <code>si:</code> en la regla de una lista aún se lee, pero una versión próxima lo quita.
+          </p>
+          <p><b>Escribe en su lugar:</b> Escribe <code>cuando:</code>; <code>spell lint --fix</code> lo hace por ti.</p>
+        </ui-section>
+
+        <ui-section
+          id="s125"
+          label="S125 · Una nota después del código, a la manera vieja"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Esta nota usa el estilo viejo: empieza con "//" y va después del código. Ahora las notas van en la línea
+              de abajo, y empiezan con "--".</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> Las notas antes empezaban con <code>//</code> después del código; ahora van en la línea de
+            abajo.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> Mueve la nota a la línea de abajo, empezando con <code>--</code>;
+            <code>spell lint --fix</code> lo hace por ti.
+          </p>
+        </ui-section>
+
+        <ui-section id="s126" label='S126 · "elegir" sin nada de dónde elegir' sticky collapsible dividing open="false">
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Esta línea no dice de qué <i>things</i> elegir. Escríbelo después de "de", así: elegir <i>thing</i> de
+              tus <i>things</i></ui-quote
+            >
+          </p>
+          <p><b>Por qué:</b> El tipo no tiene valores propios, así que la línea tiene que decir de qué cosas elegir.</p>
+          <p>
+            <b>Escribe en su lugar:</b> Nómbralas después de <code>de</code>:
+            <code>elegir una carta de tus cartas</code>.
+          </p>
+        </ui-section>
+
+        <ui-section id="s127" label="S127 · Dos cosas con el mismo nombre" sticky collapsible dividing open="false">
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Hay más de una cosa de tipo <i>type</i> llamada "<i>name</i>": esto encuentra la primera que se
+              creó</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> Más de una cosa del tipo tiene este nombre, así que la línea encuentra la primera que se
+            creó.
+          </p>
+          <p><b>Escribe en su lugar:</b> Dale a cada una un nombre propio.</p>
+        </ui-section>
+
+        <ui-section id="s128" label='S128 · "la posición de" algo sin lista' sticky collapsible dividing open="false">
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >"<i>text</i>": <i>aKind</i> no es uno de unos valores fijos; di en qué lista, "... en ..."</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> Sin una lista, <code>la posición de</code> solo funciona con uno de los valores fijos de un
+            tipo, y esto no lo es.
+          </p>
+          <p><b>Escribe en su lugar:</b> Di en qué lista: <code>la posición de la carta en el mazo</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s129"
+          label="S129 · Un dibujo muestra una lectura que puede fallar, sin nada para cuando falle"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Esto muestra algo leído de un lugar.<br />Si esa lectura falla, aquí solo se ve un pequeño "⚠".<br />Para
+              decir qué mostrar en su lugar, pon un &lt;fallo&gt; en el elemento que lo rodea, p. ej. &lt;fallo&gt;No se
+              pudo cargar.&lt;/fallo&gt;</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> Lo que se dibuja aquí se lee de un lugar, y una lectura puede fallar: el servidor no
+            responde, o se cae la red. Si falla, solo se ve un pequeño "⚠".
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> Pon un <code>&lt;fallo&gt;</code> en el elemento que lo rodea, diciendo qué
+            mostrar: <code>&lt;fallo&gt;No se pudo cargar el tiempo.&lt;/fallo&gt;</code>; dentro,
+            <code>el error</code> dice por qué.
+          </p>
+        </ui-section>
+
+        <footer class="spell-doc-footer">
+          <ui-divider></ui-divider>
+          <p class="meta">Actualizado 2026-11-27.</p>
+        </footer>
+      </main>
+    </div>
+    <script>
+      // a warning's link, #s014 from its hover, unfolds its section:  the rest stay folded
+      function openNamedSection() {
+        const section = document.getElementById(location.hash.slice(1).toLowerCase())
+        if (section?.localName === "ui-section") section.removeAttribute("open")
+      }
+      addEventListener("hashchange", openNamedSection)
+      openNamedSection()
+    </script>
+    <script src="/_epic/assets/highlight.min.js"></script>
+    <script src="/_epic/assets/spell-ui.js"></script>
+  </body>
+</html>

@@ -472,7 +472,7 @@
       "property": "pokemon",
       "of": "PokemonSpecies",
       "datatype": "Pokemon",
-      "defined": "/Pokemon.spell:7398-7521"
+      "defined": "/Pokemon.spell:7442-7565"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -485,7 +485,7 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/Pokemon.spell:7523-7569"
+      "defined": "/Pokemon.spell:7567-7613"
     },
     {
       "type": "Type",
@@ -1723,7 +1723,7 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/Pokemon.spell:6892-7251"
+      "defined": "/Pokemon.spell:6892-7295"
     },
     {
       "type": "PokeApiName",
@@ -1804,7 +1804,7 @@
       "property": "pokemon",
       "of": "Favourite",
       "datatype": "Pokemon",
-      "defined": "/Pokemon.spell:7651-7703"
+      "defined": "/Pokemon.spell:7695-7747"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -1817,7 +1817,7 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/Pokemon.spell:7705-7734"
+      "defined": "/Pokemon.spell:7749-7778"
     },
     {
       "type": "MyFavourite",
@@ -1832,7 +1832,7 @@
     {
       "type": "Guess",
       "superType": "Thing",
-      "defined": "/WhosThat.spell:204-1976"
+      "defined": "/WhosThat.spell:204-2018"
     },
     {
       "property": "hiding",

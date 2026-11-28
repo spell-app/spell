@@ -340,6 +340,30 @@ describe("an element's `<loading>` and `<failed>`", () => {
   })
 })
 
+/** A value that waits, `{the total}`, in a div with a `<failed>`, as compiled javascript writes it (epic `solid-2-final` P34). */
+class ValueInFailedGame extends Game {
+  override draw(): Drawing {
+    return h("div", () =>
+      core.drawLooking(
+        "",
+        () => h("p", () => core.whileWaiting(() => this.total as unknown as Drawing)) as unknown as Drawing,
+        false,
+        { failed: (error) => h("b", "No total:  ", error) as unknown as Drawing }
+      )
+    ) as unknown as Drawing
+  }
+}
+
+describe("a value that fails inside an element with a `<failed>`", () => {
+  test('its `<failed>` shows, not the "⚠"', async () => {
+    const game = new ValueInFailedGame()
+    draw(game)
+    await game.work.fail(new Error("gone"))
+    expect(container.querySelector("b")?.textContent).toBe("No total:  gone")
+    expect(container.querySelector(".spell-draw-error")).toBeNull()
+  })
+})
+
 describe("the look's words", () => {
   test("look words, in both languages;  anything else a spinner's words", () => {
     expect(lookSaid("skeleton")).toEqual({ look: "skeleton" })
