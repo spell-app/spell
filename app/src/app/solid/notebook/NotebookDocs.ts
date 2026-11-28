@@ -18,6 +18,9 @@ export class NotebookDocs {
   /** Where `<ui-docs-api>` reads its data:  Spell UI's docs site, on the page server. */
   static readonly dataUrl = "/components/ui/__data/components.json5"
 
+  /** Whether `onSight()` ran. */
+  private static isOnSight = false
+
   /** The load, once started. */
   private static loading: Promise<void> | undefined
 
@@ -26,7 +29,7 @@ export class NotebookDocs {
    * - NEVER throws:  a failed load is logged, and a notebook drawing one shows the bare tag.
    */
   static load(): Promise<void> {
-    if (!NotebookDocs.loading) DocsFamilies.add()
+    NotebookDocs.onSight()
     NotebookDocs.loading ??= (async () => {
       const [{ SiteData }] = await Promise.all([
         import("spell/ui/docs-components/SiteData"),
@@ -37,5 +40,20 @@ export class NotebookDocs {
       SiteData.url ??= NotebookDocs.dataUrl
     })().catch((error) => console.error("NotebookDocs.load():  couldn't load Spell UI's docs elements", error))
     return NotebookDocs.loading
+  }
+
+  /**
+   * Let the page load each docs element only once one is drawn, its data pointed at Spell UI's docs site:
+   * for a running program, which may draw them (the Spell UI site's API tables, its search;  epic `solid-2-final` I74).
+   * - Nothing loads until a `<ui-docs-*>` tag is on the page:  a program drawing none pays nothing.
+   * - NEVER throws.
+   */
+  static onSight(): void {
+    if (NotebookDocs.isOnSight) return
+    NotebookDocs.isOnSight = true
+    DocsFamilies.add()
+    import("spell/ui/docs-components/SiteData")
+      .then(({ SiteData }) => (SiteData.url ??= NotebookDocs.dataUrl))
+      .catch((error) => console.error("NotebookDocs.onSight():  couldn't point the docs elements at their data", error))
   }
 }
