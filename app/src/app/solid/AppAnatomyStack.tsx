@@ -31,6 +31,9 @@ import {
   isFullWindow
 } from "./AppAnatomy"
 
+// the look is here, with what it draws:  loaded with it, never in the editor's first load (epic `solid-2-final` J20)
+import "./AppAnatomy.css"
+
 /** Anatomy while it shows:  see `<AppAnatomyView>`. */
 export function AnatomyStack(props: { pane: HTMLElement; body: HTMLElement; program: HTMLElement }): JSX.Element {
   const { pane, body, program } = props

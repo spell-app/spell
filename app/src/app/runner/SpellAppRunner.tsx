@@ -9,7 +9,6 @@ import type { ThingExplorerState, TypeExplorerState } from "spell/app/app/ui/ui.
 import { BUILD_STEP_PAGE_EVENT, type BuildStep } from "spell/app/spaces/models/buildSteps"
 import { appTexts, type AppTextKey } from "spell/app/app/ui/AppTexts"
 // Import directly, NOT through the `spell/app/app/solid` barrel, which pulls in the editor
-import { NotebookDocs } from "spell/app/app/solid/notebook/NotebookDocs"
 import { TypeExplorer } from "spell/app/app/solid/TypeExplorer"
 import { ThingExplorer } from "spell/app/app/solid/ThingExplorer"
 import { LazyPages } from "./LazyPages"
@@ -64,14 +63,10 @@ import "./SpellAppRunner.css"
  *   - on the run page, whose app fills the page, it reads as a loading screen
  * - A site it runs keeps its own address, and wears its theme:  one of Spell UI's, or its project's own
  *   (`ViewerSiteHost`);  the run page's keeps it in the page's URL (`siteHost`).
- * - Its program may draw Spell UI's docs elements, `<ui-docs-api>` ...:  each loads the first time one is drawn
- *   (`NotebookDocs.onSight()`).
  * - NEVER imports `spell/parser/core`:  it'd land in the bundle's shared chunk, so every app would share it.
  *   Everything of spell's comes from this app's copy of the runtime.
  ****************/
 export function SpellAppRunner(props: SpellAppRunnerProps) {
-  // a program may draw Spell UI's docs elements (the Spell UI site's API tables, its search):  each loads on sight
-  NotebookDocs.onSight()
   // `run()` reads props from an effect's callback, and a conditional prop is a memo made on its first read:
   // in Solid 2 a memo made there needs an owner (`PRIMITIVE_IN_EFFECT_CALLBACK`, since rc.17)
   const owner = getOwner()

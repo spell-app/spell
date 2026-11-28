@@ -45,6 +45,7 @@ export class NotebookDocs {
   /**
    * Let the page load each docs element only once one is drawn, its data pointed at Spell UI's docs site:
    * for a running program, which may draw them (the Spell UI site's API tables, its search;  epic `solid-2-final` I74).
+   * - The editor's page and the run page call it as they load;  a built `<spell-viewer>` does it in its shared Solid file.
    * - Nothing loads until a `<ui-docs-*>` tag is on the page:  a program drawing none pays nothing.
    * - NEVER throws.
    */

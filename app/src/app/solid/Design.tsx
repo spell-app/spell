@@ -12,8 +12,6 @@ import { DesignDrawings } from "./DesignDrawings"
 import { Palette, type OwnView } from "./Palette"
 import { LazyPiece } from "./LazyPiece"
 
-import "./Design.css"
-
 /****************
  * ### `Design`
  * The editor's Design mode (epic `editor` P37;  Q58, Q59, Q60, Q63, Q64):  pick a bit of a view, or a site's page,
