@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "The whole of Spell on one page",
+    "output": "guides/overview/pictures/whole-spell.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "legend": { "mode": "hidden" }
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    { "id": "english", "type": "frontend", "label": "1 · Write it in English", "sublabel": "sentences or an outline" },
+    { "id": "outputs", "type": "backend", "label": "2 · Many outputs", "sublabel": "JavaScript, TypeScript, Python" },
+    { "id": "draw", "type": "frontend", "label": "3 · Things that draw", "sublabel": "views, pages, sites" },
+    { "id": "ui", "type": "frontend", "label": "4 · Spell UI", "sublabel": "about a hundred tags" },
+    { "id": "data", "type": "database", "label": "5 · Data", "sublabel": "one line says where" },
+    { "id": "accounts", "type": "security", "label": "6 · Accounts", "sublabel": "sign in by mail, on this machine" },
+    { "id": "spaces", "type": "database", "label": "7 · Spaces", "sublabel": "folders of projects, one address" },
+    { "id": "hosting", "type": "cloud", "label": "8 · Servers", "sublabel": "one page server, not public yet" },
+    { "id": "editor", "type": "external", "label": "9 · The editor", "sublabel": "type left, it runs right" },
+    { "id": "tools", "type": "external", "label": "10 · VS Code and spell", "sublabel": "the same checks, one command" },
+    { "id": "epics", "type": "messagebus", "label": "11 · Epics", "sublabel": "Claude plans and builds" }
+  ],
+  "connections": [
+    { "id": "compiles", "from": "english", "to": "outputs", "label": "compiles to", "variant": "emphasis" },
+    { "id": "views", "from": "english", "to": "draw", "label": "a view draws" },
+    { "id": "uses-ui", "from": "draw", "to": "ui", "label": "built from" },
+    { "id": "reads", "from": "english", "to": "data", "label": "reads and saves" },
+    { "id": "served", "from": "data", "to": "hosting", "label": "behind" },
+    { "id": "signs", "from": "accounts", "to": "spaces", "label": "owns" },
+    { "id": "kept", "from": "spaces", "to": "hosting", "label": "served by" },
+    { "id": "edits", "from": "editor", "to": "english", "label": "edits and runs" },
+    { "id": "checks", "from": "tools", "to": "english", "label": "checks" },
+    { "id": "builds", "from": "epics", "to": "tools", "label": "works in", "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "slate",
+      "title": "Group 12, Getting started",
+      "items": ["Install Node, clone one repo, install once, and start the editor"]
+    }
+  ]
+}

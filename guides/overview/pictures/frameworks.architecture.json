@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "One component, four frameworks",
+    "output": "guides/overview/pictures/frameworks.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "legend": { "mode": "hidden" }
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    { "id": "plain", "type": "external", "label": "Plain JavaScript", "sublabel": "dropdown.options = OPTIONS" },
+    { "id": "react", "type": "external", "label": "React 19", "sublabel": "options={OPTIONS}, onui-change" },
+    { "id": "vue", "type": "external", "label": "Vue 3", "sublabel": ":options, @ui-changed" },
+    { "id": "solid", "type": "external", "label": "Solid 2", "sublabel": "prop:options, a ref's listener" },
+    { "id": "tag", "type": "frontend", "label": "<ui-dropdown>", "sublabel": "an element the page holds, like <select>" }
+  ],
+  "connections": [
+    { "id": "p", "from": "plain", "to": "tag", "label": "nothing to set up" },
+    { "id": "r", "from": "react", "to": "tag", "label": "import the tags first" },
+    { "id": "v", "from": "vue", "to": "tag", "label": "isCustomElement" },
+    { "id": "s", "from": "solid", "to": "tag", "label": "one Solid on the page" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Checked by yarn smoke",
+      "items": [
+        "Four pages each hold one <ui-dropdown>; a script picks Apple on each, in headless Chromium",
+        "It checks the pick reached the app's state and came back",
+        "None of them has a wrapper component"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Partly",
+      "items": ["Only Chromium is tested", "Svelte, Angular and Preact should work, but no page checks them yet"]
+    }
+  ]
+}

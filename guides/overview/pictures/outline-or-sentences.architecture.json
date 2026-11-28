@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Outline or sentences",
+    "output": "guides/overview/pictures/outline-or-sentences.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "legend": { "mode": "hidden" }
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    { "id": "outline", "type": "frontend", "label": "As an outline", "sublabel": "a \"card\" is a view, then its lines indented" },
+    { "id": "sentences", "type": "frontend", "label": "As sentences", "sublabel": "a card is a thing, then one sentence a fact" },
+    { "id": "suit", "type": "backend", "label": "static Suits", "sublabel": "and a suit declared as one of them" },
+    { "id": "color", "type": "backend", "label": "get color()", "sublabel": "worked out each time it's read" },
+    { "id": "face", "type": "backend", "label": "get isAFaceCard()", "sublabel": "a yes-or-no question" },
+    { "id": "rank", "type": "backend", "label": "isARank(rank)", "sublabel": "a phrase with a blank to fill" }
+  ],
+  "connections": [
+    { "id": "o-suit", "from": "outline", "to": "suit", "label": "its \"suit\" is one of …" },
+    { "id": "s-suit", "from": "sentences", "to": "suit", "label": "cards have a suit as one of …" },
+    { "id": "o-color", "from": "outline", "to": "color", "label": "its \"color\" is" },
+    { "id": "s-color", "from": "sentences", "to": "color", "label": "the color of a card is …" },
+    { "id": "o-face", "from": "outline", "to": "face", "label": "it \"is a face card\" if …" },
+    { "id": "s-face", "from": "sentences", "to": "face", "label": "a card \"is a face card\" if …" },
+    { "id": "o-rank", "from": "outline", "to": "rank", "label": "it \"is a (rank)\"" },
+    { "id": "s-rank", "from": "sentences", "to": "rank", "label": "a card \"is a (rank)\" for its ranks" }
+  ],
+  "cards": [
+    {
+      "dot": "violet",
+      "title": "The same class, member for member",
+      "items": [
+        "Compile both and diff finds the same JavaScript, but for three things",
+        "The outline's card is a view, so it extends View; the sentences' card is a plain Thing",
+        "Each property's comment quotes the line that made it",
+        "A test checks the two compile the same:  outline.test.ts"
+      ]
+    }
+  ]
+}

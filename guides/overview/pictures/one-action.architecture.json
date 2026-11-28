@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "One action, four uses",
+    "output": "guides/overview/pictures/one-action.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "action",
+      "type": "messagebus",
+      "label": "to \"deal\" with title \"Deal\"",
+      "sublabel": "icon \"play\", shortcut \"meta+N\", undoable"
+    },
+    {
+      "id": "menu",
+      "type": "frontend",
+      "label": "A menu item",
+      "sublabel": "its \"game\" menu has actions \"deal\" …"
+    },
+    {
+      "id": "key",
+      "type": "frontend",
+      "label": "A shortcut",
+      "sublabel": "meta+N:  ⌘N on a Mac, Ctrl+N elsewhere"
+    },
+    {
+      "id": "button",
+      "type": "frontend",
+      "label": "A button",
+      "sublabel": "<action \"deal\" /> in to draw it"
+    },
+    {
+      "id": "undo",
+      "type": "backend",
+      "label": "An undo step",
+      "sublabel": "the app's undo reads Undo Deal"
+    }
+  ],
+  "connections": [
+    {
+      "id": "to-menu",
+      "from": "action",
+      "to": "menu",
+      "label": "title, icon, key"
+    },
+    {
+      "id": "to-key",
+      "from": "action",
+      "to": "key",
+      "label": "shortcut"
+    },
+    {
+      "id": "to-button",
+      "from": "action",
+      "to": "button",
+      "label": "title, icon, enabled"
+    },
+    {
+      "id": "to-undo",
+      "from": "action",
+      "to": "undo",
+      "label": "undoable as"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "violet",
+      "title": "Written once",
+      "items": [
+        "The action describes itself in its head line and the lines under it, before its steps",
+        "It compiles to one method, deal(), and one core.describeAction(...) call that menus, keys and buttons all read",
+        "A button's title, icon, key and enabled state follow the action, live"
+      ]
+    }
+  ]
+}

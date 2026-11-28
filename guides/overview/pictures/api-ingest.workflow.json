@@ -1,0 +1,116 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Bringing in an API",
+    "output": "guides/overview/pictures/api-ingest.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "lanes": [
+    {
+      "id": "service",
+      "label": "The live API"
+    },
+    {
+      "id": "spell",
+      "label": "spell place"
+    },
+    {
+      "id": "project",
+      "label": "Your project"
+    }
+  ],
+  "mainPath": [
+    "api",
+    "ingest",
+    "lines",
+    "verify",
+    "ticks"
+  ],
+  "nodes": [
+    {
+      "id": "api",
+      "lane": "service",
+      "col": 0,
+      "type": "external",
+      "label": "A web API",
+      "sublabel": "or its OpenAPI description"
+    },
+    {
+      "id": "ingest",
+      "lane": "spell",
+      "col": 1,
+      "type": "backend",
+      "label": "spell place ingest",
+      "sublabel": "<address> --into App.api.spell"
+    },
+    {
+      "id": "lines",
+      "lane": "project",
+      "col": 2,
+      "type": "frontend",
+      "label": "App.api.spell",
+      "sublabel": "each type marked unverified"
+    },
+    {
+      "id": "verify",
+      "lane": "spell",
+      "col": 3,
+      "type": "backend",
+      "label": "spell place verify",
+      "sublabel": "reads each list and one thing by id"
+    },
+    {
+      "id": "ticks",
+      "lane": "project",
+      "col": 4,
+      "type": "frontend",
+      "label": "verified or failed",
+      "sublabel": "each type says which"
+    }
+  ],
+  "edges": [
+    {
+      "from": "api",
+      "to": "ingest",
+      "label": "looks at"
+    },
+    {
+      "from": "ingest",
+      "to": "lines",
+      "label": "writes"
+    },
+    {
+      "from": "lines",
+      "to": "verify",
+      "label": "then"
+    },
+    {
+      "from": "verify",
+      "to": "api",
+      "label": "reads each list",
+      "variant": "dashed"
+    },
+    {
+      "from": "verify",
+      "to": "ticks",
+      "label": "marks"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "violet",
+      "title": "Again later",
+      "items": [
+        "Its description goes beside the lines, in App.api.json5, which the project file names",
+        "spell place update App.api.spell looks again",
+        "With an OpenAPI description, every list, field, write and action route comes from its schemas:  NetBox's demo gives 143 lists",
+        "When, where, its status and why stay in App.api.json5"
+      ]
+    }
+  ]
+}
