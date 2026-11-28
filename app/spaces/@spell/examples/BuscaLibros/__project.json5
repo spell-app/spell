@@ -1,6 +1,6 @@
 {
   "title": "Busca libros",
-  "description": "Libros por su título, de Open Library, encontrados mientras escribes:  una búsqueda nueva deja a la vista los libros de antes, con una marca pequeña que dice que vuelve a preguntar, hasta que llegan los nuevos (`si las coincidencias todavía están llegando`);  su API en un archivo propio",
+  "description": "Libros por su título, de Open Library, mientras escribes:  una búsqueda nueva deja a la vista los libros de antes, con una marca pequeña que dice que vuelve a preguntar, hasta que llegan los nuevos (`si las coincidencias todavía están llegando`);  su API en un archivo propio",
   "imports": [
     { "path": "/BuscaLibros.api.es.spell", "active": true },
     { "path": "/BuscaLibros.es.spell", "active": true }
