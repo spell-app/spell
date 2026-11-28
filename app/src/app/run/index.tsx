@@ -13,13 +13,14 @@ import {
 } from "spell/app/spaces/models/projectGroups"
 import { GROUP_PAGE_PROJECT } from "spell/app/spaces/models/spaceNames"
 import { AppTexts } from "spell/app/app/ui/AppTexts"
+import { NotebookDocs } from "spell/app/app/solid/notebook/NotebookDocs"
 import { RunPage } from "./RunPage"
 import { OpenedFile } from "./RunSiteHost"
 import { projectSource } from "spell/app/app/components/spell-viewer/projectSource"
 
 // Solid follows trackers:  BEFORE anything renders
 import "spell/app/app/solid/trackersOnSolid"
-// Solid's Performance panel tracks beside Spell's own, in a dev build (epic `solid-2-final` P41)
+// Solid's Performance panel tracks beside Spell's own, in a dev build (epic `solid-2-final` P39)
 import "spell/app/app/solid/solidTracks"
 // `<ui-root>`, which loads each Spell UI family the page draws as it appears:  never all of Spell UI
 import "spell/ui/components/ui-root"
@@ -41,6 +42,9 @@ import builtInsUrl from "spell/parser/core/core.scopes.js?url"
  *   - any other group, or an org (`/run/@acme`):  its page in the editor, `/@acme/org-spell`, never a file
  */
 AppTexts.namePageLanguage()
+
+// the project may draw Spell UI's docs elements (the Spell UI site's API tables, its search):  each loads on sight
+NotebookDocs.onSight()
 
 const root = document.getElementById("run-root")!
 const address = addressIn(location.pathname)
