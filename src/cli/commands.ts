@@ -31,7 +31,7 @@
  *   (epic `epic-friend` P13;  `runSpellEpic()`)
  * - `spell cli build | status`:  the prebuilt `spell`, which starts without compiling its TypeScript (epic
  *   `solid-2-final` P39;  `CliBuild`)
- * - `spell pony`:  a pony, which proves `spell` runs with nothing else installed
+ * - `spell pony`:  Sparkle, Spell's pony, who proves `spell` runs with nothing else installed
  * - `spell help`:  the program's own (`addHelp()`), not this list's
  * - Loads fast:  each action imports its command's file when it runs.
  * - NOTE: `spell commands` reads this file's TEXT, for each `spell.command(...)` and `<group>.command(...)` call:
@@ -531,8 +531,8 @@ export default function kitCommands(spell: Command): void {
 
   spell
     .command("pony")
-    .description("a pony in Spell's wizard hat, saying something -- yours, or one of its own")
-    .argument("[words...]", "what the pony says")
+    .description("Sparkle, Spell's pony, in her wizard hat, saying something -- yours, or one of her own")
+    .argument("[words...]", "what Sparkle says")
     .option("--gallop", "her legs gallop:  in place in a terminal, else one stride's frames")
     .action((words: string[], options: CLI.PonyOptions) =>
       CLI.runCommand(async () => (await import("spell/cli/commands/ponyCommand")).ponyCommand(words, options))
