@@ -300,7 +300,7 @@ Moving their work down into the parser is still to come ([below](#-coming)).
 The commands of the shared code under `src/`:  the page server, its bundles, the house checks.
 They load no Spell, so they answer in a fraction of a second.
 `spell pony` exists to prove exactly that.
-If a pony in a wizard hat tells you "Neigh-tive custom elements, at your service." 0.13 s later, `spell` works.
+If Sparkle, a pony in a wizard hat, tells you "Neigh-tive custom elements, at your service." 0.13 s later, `spell` works.
 
 | Command | What it does |
 | --- | --- |
@@ -319,7 +319,7 @@ If a pony in a wizard hat tells you "Neigh-tive custom elements, at your service
 | `spell runbook <verb>` | a file of steps it walks you through in the terminal, running the commands itself and remembering where you got to ([below](#walking-a-runbook)) |
 | `spell epic <args...>` | the epic tool, `epic`, with its own verbs:  `npx spell@next epic init` sets a repo up for epics, from nothing installed;  it runs the checkout's `epic/bin/epic`, which the published `spell` ships too, else the installed `spell-epic`'s, else `spell-epic` fetched at `spell`'s own version |
 | `spell cli build \| status` | the prebuilt `spell`:  `build` builds it now, as `yarn install` does;  `status` says whether the next `spell` runs it or its source, and why.  `spell` starts from it while every file it was built from is unchanged (about 0.13 s, against 0.22 s from the source), else runs the source and builds it again in the background;  `SPELL_SOURCE=1` always runs the source |
-| `spell pony [words...]` | a pony in Spell's wizard hat says your words, or one of its own |
+| `spell pony [words...]` | Sparkle, Spell's pony, in her wizard hat, says your words, or one of her own, and signs her name |
 | `spell help [command...]` | every command, grouped by repo;  or one command's help:  `spell help compile` is `spell compile --help`, and `spell help server stop` a sub-command's |
 
 `spell server` manages the page server;  `spell app serve` opens the editor on it.
