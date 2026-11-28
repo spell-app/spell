@@ -488,7 +488,7 @@ export class WriterProject {
     const failing = new Set<P.ASTMethodDefinition>()
     const fails = (node: P.ASTNode): boolean => {
       if (node instanceof P.ASTNativeCall) return callWaits(node)
-      if (isCoreCall(node)) return FAILING_CORE_CALLS.has((node as P.ASTMethodInvocation).methodName)
+      if (isCoreCall(node)) return failingCoreCallsSet().has((node as P.ASTMethodInvocation).methodName)
       if (node instanceof P.ASTMethodInvocation) {
         const { methodName } = node
         return this.failingNames.has(methodName) || (!this.ownNames.has(methodName) && callWaits(node))
@@ -1224,10 +1224,14 @@ const NEVER_FAILING_WAITS = new Set(["pauseFor", "alert", "warn", "confirm", "pr
  * questions to the person, `NEVER_FAILING_WAITS`), and a drawing's read of a place, `waitedValue` -- see
  * `WriterProject.noteFailing()`.
  */
-const FAILING_CORE_CALLS = new Set([
-  ...[...P.CORE_CALLS_THAT_WAIT].filter((name) => !NEVER_FAILING_WAITS.has(name)),
-  "waitedValue"
-])
+let failingCoreCalls: Set<string> | undefined
+/** Made on first use:  `P` isn't whole while this file loads (a circular import). */
+function failingCoreCallsSet(): Set<string> {
+  return (failingCoreCalls ??= new Set([
+    ...[...P.CORE_CALLS_THAT_WAIT].filter((name) => !NEVER_FAILING_WAITS.has(name)),
+    "waitedValue"
+  ]))
+}
 
 /** `core`'s call that draws an if-chain inside markup, handed each condition and branch as a function. */
 const DRAW_IF = "drawIf"
