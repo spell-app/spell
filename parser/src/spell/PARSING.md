@@ -2424,6 +2424,9 @@ one step.
   - A getter that waits is a value on Solid, `core.waitedValue()`, and each read of one, by name, follows it
     (`waitingValues`):
     - In a function that waits it's `await core.answerOf(thing, "total")`, the answer after any writes (`project.awaited`).
+    - A property read by a name held in a variable, `row's (prop) property`, may be one:  only running tells.  An action
+      (not a getter, a drawing or an inline function) waits for it, `await core.answerNamed(row, prop)`
+      (`readsNamedProperty()`;  epic `data-explorer` I24).
     - A plain getter over one stays plain on Solid, since "not yet" passes through it, and is never `@derived`, which
       would stay wrong for good.
       Python's and a library's wait too (`readsThroughSolid`).
