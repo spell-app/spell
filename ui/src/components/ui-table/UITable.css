@@ -1790,18 +1790,59 @@
   }
 
   /*
-   * The box under a heading (`<ui-cell search>`'s `search` part, epic `data-explorer` I10):  Spell UI's own field, as
-   * `<ui-input>` draws it, small, on a line of its own, filling its column however narrow (never cut by `fixed`).
-   * - Read through the field's tokens (`--ui-input-*`), so a theme that restyles fields restyles it too.
+   * The search row (`search`, epic `data-explorer` T7):  a row of the grid under the headings, in the shadow root, a
+   * cell per heading holding its column's box;  so every box lines up, whatever the headings' heights.
+   * - Part of the head:  its fill, and the head's line under it rather than under the headings, which keep a little
+   *   room above their boxes.
+   * - Each box Spell UI's own field, as `<ui-input>` draws it, small, filling its column however narrow (never cut by
+   *   `fixed`);  read through the field's tokens (`--ui-input-*`), so a theme that restyles fields restyles it too.
    * - Matched on this page, over what was read, not by the place (`TableSearchValue.onPage`):  a dashed frame, and
-   *   its title says so.
+   *   its title says so (epic `data-explorer` I10).
    */
-  .ui.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda)::part(search) {
+  :host(:state(rows)) > .scroller > .search-row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+  :host(:state(rows)) > .scroller > .search-row > .search-cell {
+    min-inline-size: 0;
+    padding: 0 var(--_table-search-padding-inline, var(--_ui-table-cell-padding-inline))
+      var(--_ui-table-header-padding-block);
+    border-block-end: var(--_ui-table-header-border);
+    background: var(--_ui-table-header-background);
+  }
+  :host(.ui.celled.table:state(rows)) > .scroller > .search-row > .search-cell + .search-cell {
+    border-inline-start: var(--_ui-table-cell-border);
+  }
+  :host(.ui.basic.table:state(rows)) > .scroller > .search-row > .search-cell {
+    background: transparent;
+  }
+  :host(.ui[class*="very basic"].table:not(.sortable, .striped):state(rows)) > .scroller > .search-row > .search-cell {
+    &:first-child {
+      padding-inline-start: 0;
+    }
+    &:last-child {
+      padding-inline-end: 0;
+    }
+  }
+  :host(.ui.padded.table:state(rows)) {
+    --_table-search-padding-inline: var(--_ui-table-padded);
+  }
+  :host(.ui[class*="very padded"].table:state(rows)) {
+    --_table-search-padding-inline: var(--_ui-table-very-padded);
+  }
+  :host(.ui.compact.table:state(rows)) {
+    --_table-search-padding-inline: var(--_ui-table-compact-padding-inline);
+  }
+  :host(.ui[class*="very compact"].table:state(rows)) {
+    --_table-search-padding-inline: var(--_ui-table-very-compact-padding-inline);
+  }
+  :host(:state(rows)) > .scroller > .search-row > .search-cell > .search {
     display: block;
     box-sizing: border-box;
     inline-size: 100%;
     min-inline-size: 0;
-    margin: var(--ui-space-xs) 0 0;
+    margin: 0;
     padding: 0.3em 0.6em;
     border: var(--ui-input-border-width, var(--ui-border-width)) solid
       var(--ui-input-border-color, var(--ui-border-color));
@@ -1815,24 +1856,31 @@
     font-weight: var(--ui-font-weight-normal);
     line-height: var(--ui-input-line-height, 1.21428em);
     text-align: start;
-    text-transform: none;
-    white-space: normal;
     appearance: none;
     transition: border-color var(--ui-input-duration, var(--ui-duration-fast)) var(--ui-ease);
+    &:hover {
+      border-color: var(--ui-input-border-color-hover, var(--ui-border-color-selected));
+    }
+    &:focus {
+      border-color: var(--ui-input-border-color-focus, var(--ui-focus-border));
+      color: var(--ui-input-color-focus, var(--ui-text-hovered));
+    }
+    &::placeholder {
+      color: var(--ui-input-placeholder-color, color-mix(in oklab, var(--ui-text-light) 55%, transparent));
+      opacity: 1;
+    }
+    &.on-page {
+      border-style: dashed;
+    }
   }
-  .ui.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda)::part(search):hover {
-    border-color: var(--ui-input-border-color-hover, var(--ui-border-color-selected));
-  }
-  .ui.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda)::part(search):focus {
-    border-color: var(--ui-input-border-color-focus, var(--ui-focus-border));
-    color: var(--ui-input-color-focus, var(--ui-text-hovered));
-  }
-  .ui.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda)::part(search)::placeholder {
-    color: var(--ui-input-placeholder-color, color-mix(in oklab, var(--ui-text-light) 55%, transparent));
-    opacity: 1;
-  }
-  .ui.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda)::part(search on-page) {
-    border-style: dashed;
+  /*
+   * The headings over a search row:  the head's line moves under it, and each heading sits close over its box, at the
+   * bottom of its cell, its sort arrow with it:  in a tall head (a wrapped name), every name stays right over its box.
+   */
+  .ui.table:state(rows):state(search-row) > :is(ui-row, es-fila):state(header) > :is(ui-cell, es-celda) {
+    align-content: end;
+    padding-block-end: var(--ui-space-xs);
+    border-block-end: none;
   }
 
   /* Single line */
@@ -1943,6 +1991,19 @@
     }
     .ui.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda):first-child {
       font-weight: var(--ui-font-weight-bold);
+    }
+    :host(:state(rows)) > .scroller > .search-row {
+      display: block;
+      padding-block: var(--_ui-table-responsive-row-padding);
+      box-shadow: var(--_ui-table-responsive-row-shadow);
+    }
+    :host(:state(rows)) > .scroller > .search-row > .search-cell {
+      padding: var(--_ui-table-responsive-cell-padding);
+      border: none;
+      background: none;
+    }
+    :host(:state(rows)) > .scroller > .search-row > .search-cell:not(:has(.search)) {
+      display: none;
     }
   }
 }

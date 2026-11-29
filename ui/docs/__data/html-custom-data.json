@@ -7543,7 +7543,7 @@
           "name": "search",
           "description": {
             "kind": "markdown",
-            "value": "A header cell of a table with a `search`:  the property the box under its heading looks in, `title`;  the box holds the table's text for it, and typing in it asks for the next search (`ui-searching`).\n\nTakes:  text"
+            "value": "A header cell of a table with a `search`:  the property its column's box looks in, `title`.  The box, in the table's search row under the headings, holds the table's text for it, and typing in it asks for the next search (`ui-searching`).\n\nTakes:  text"
           }
         },
         {

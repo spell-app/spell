@@ -12,6 +12,5 @@ export const cellEs = {
   name: "celda",
   aka: ["celda", "celda de tabla", "celda de encabezado"],
   attributes: { header: "encabezado", span: "abarca" },
-  slots: { head: "cabeza" },
-  texts: { search: "Buscar", searchOnPage: "Buscado en esta página, entre las filas leídas" }
+  slots: { head: "cabeza" }
 } as const satisfies E.TagDictionary
