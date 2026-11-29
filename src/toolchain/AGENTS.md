@@ -46,6 +46,8 @@ Only what's local is below;  a section named like a WWOD rule extends it.
   - `spell/toolchain/packageVersion` ([packageVersion.ts](packageVersion.ts)):  `__PACKAGE_VERSION__`
   - `spell/toolchain/browserMode` ([browserMode.ts](browserMode.ts)):  `browserMode()`, the `browser` block of every
     repo's browser test projects:  headless Playwright, animations off (reduced motion;  epic `debut` I77)
+    - its `parkPointer()` command moves the mouse off the page, so a pointer a test left resting hovers nothing
+      the next test draws:  `spell/test-helpers/parkPointer.ts` runs it after every test (epic `epic-engine` T181)
   - `spell/toolchain/unsignedGit` ([unsignedGit.ts](unsignedGit.ts)):  `UNSIGNED_GIT`, the `env` of every repo's node
     test projects, so no test's git commit is signed (a person's own signing settings, through a password manager,
     once failed 14 epic test files;  epic `epic-engine` T181)

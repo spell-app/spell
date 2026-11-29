@@ -174,6 +174,9 @@ then [ui's AGENTS.md](../../ui/AGENTS.md), "Solid authoring":  how an element is
     than its budget (Solid's `@solidjs/diagnostics`, a dev dependency;  epic `solid-2-final` P22)
     - [`watchSolid.ts`](../test-helpers/watchSolid.ts), in a project's `setupFiles`, watches every test:
       the element project's, Spell UI's, the app's browser tests
+  - [`parkPointer.ts`](../test-helpers/parkPointer.ts), a setup file:  the mouse moves off the page after every test
+    and every file, so where a test left the pointer never hovers what the next one draws;
+    Spell UI's setup loads it (so the epics' and the app's browser tests have it too), the element project lists it
   - [`A11y`](../test-helpers/A11y.ts):  axe on a live element (`expectAccessible()`), and WCAG contrast
   - [`Viewport`](../test-helpers/Viewport.ts):  resize the test iframe for one test
   - [`Alignment`](../test-helpers/Alignment.ts):  every row on a page with an item drawn more than half a pixel off
