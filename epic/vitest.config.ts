@@ -152,9 +152,13 @@ function browserProject({
   root: string | undefined
   animations: "off" | "on"
 }): TestProjectConfiguration {
+  const base = baseConfig()
   return {
-    ...baseConfig(),
+    ...base,
     ...(root && { root }),
+    // pre-bundled up front too:  a test helper's `vite-plus/test/browser`, found mid-run on a fresh cache, reloaded the
+    // page and failed `motion`'s two files with "Vitest failed to find the current suite" (epic `language` I199)
+    optimizeDeps: { ...base.optimizeDeps, include: [...(base.optimizeDeps?.include ?? []), "vite-plus/test/browser"] },
     test: {
       name,
       dir: TESTS,
