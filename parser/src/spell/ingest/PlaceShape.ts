@@ -749,8 +749,12 @@ export function typeWordsFor(name: string, placeName: string): string {
 /**
  * Is this one of the types Spell has by itself, which a program can't declare:  `letter`, `date`, `view`?
  * - Its measures too (epic `data` I106):  `speed`, `length`, as `a "speed" is a thing` would add to Spell's Speed.
+ * - And the built-ins a program may name its own type after, `property` and `collection` (`P.PROJECT_NAMEABLE_TYPES`):
+ *   a program may, but the importer never does, so a program reading the place keeps Spell's (epic `data-explorer`
+ *   P10, Q6;  I23:  a place's own `property` hid Spell's from the page reading it).
  */
 export function isSpellsOwnType(words: string): boolean {
+  if (P.PROJECT_NAMEABLE_TYPES.has(words.trim().toLowerCase())) return true
   const name = `${SP.typeName(words)}`
   return /^\p{Ll}/u.test(name) || !!SP.SpellParser.rootScope.getType(name)
 }

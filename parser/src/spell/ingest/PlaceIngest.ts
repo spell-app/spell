@@ -65,6 +65,7 @@ import {
   placeLineAt,
   placesIn,
   spellPartsFor,
+  spellsOwnNamesAvoided,
   spellLinesOf,
   spellTextOf,
   wordsSpellReads,
@@ -1351,6 +1352,8 @@ export class PlaceIngest {
 
   /** SIDE EFFECT:  `description` is finished:  when it was looked at, its fingerprint, what Spell can't say, its Spell. */
   private async finish(description: PlaceDescription): Promise<void> {
+    // a type named apart from Spell's own words, said (epic `data-explorer` P10, Q6):  each once
+    description.notes = [...new Set([...description.notes, ...spellsOwnNamesAvoided(description)])]
     description.about.lookedAt = this.nowISO()
     description.about.fingerprint = await fingerprintOf(description)
     description.spellCantSay = whatSpellCantSay(description)
