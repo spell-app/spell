@@ -8,6 +8,7 @@ core.heading("Live Values")
 // What the browser knows, kept up to date by itself:  no timer, no listener of the program's own.
 // Each line below redraws only when what it shows changes:  resize the window, move the mouse,
 // switch your computer to dark mode, or turn off its wifi.
+// The camera and the microphone wait for their buttons:  the browser asks you first.
 
 export class LiveValue extends App {
   static elementTag = core.defineElement(this, "test-project", "App")
@@ -30,10 +31,27 @@ export class LiveValue extends App {
             <ui-text class="online">
               {core.drawIf(() => core.device.offline, () => <>This device is offline.</>, () => <>This device is online.</>)}
             </ui-text>
+            <ui-text class="scroll">It's scrolled {core.screen.scrollY} pixels down.</ui-text>
+          </ui-stack>
+          <ui-stack direction="horizontal">
+            {core.drawAction(this, "lookThroughTheCamera")}
+            {core.drawAction(this, "recordAClip")}
           </ui-stack>
         </ui-segment>
       </ui-container>
     )
+  }
+
+  lookThroughTheCamera() {
+    core.camera.show()
+  }
+
+  /** 3 seconds from the microphone, then played back */
+  recordAClip(): PromiseLike<void> {
+    return core.steps(this, function* recordAClip() {
+      const it = (yield* core.waitFor(core.recordFromMicrophone(3)))
+      core.play(it)
+    })
   }
 }
 
@@ -45,9 +63,19 @@ export class LiveValue extends App {
  */
 export class LiveValueElement extends SpellElement<LiveValue> {
   @E.proto static vocabulary = SpellElement.vocabularyFor("test-project-app", "live value", [])
+
+  lookThroughTheCamera() {
+    return this.currentThing?.lookThroughTheCamera()
+  }
+
+  recordAClip() {
+    return this.currentThing?.recordAClip()
+  }
 }
 core.useElement(LiveValue, LiveValueElement)
 export const liveValues = new LiveValue()
+core.describeAction(LiveValue, "lookThroughTheCamera", { title: "Look Through the Camera", undoneAs: "Look Through the Camera" })
+core.describeAction(LiveValue, "recordAClip", { title: "Record a Clip", undoneAs: "Record a Clip" })
 // -----------
 if (!core.isCarryingOver) liveValues.start()
 

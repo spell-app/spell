@@ -14,6 +14,11 @@
  *   `core.addTimer(WeekendCountdown, "everySecond", { seconds: 1 })`.
  *   - `until`:  a getter giving the moment it stops, read again before each run (`every second until its end`)
  *   - `times`:  how many runs, then it stops (`every second 10 times`)
+ *   - `while`:  a getter giving whether it goes on, read before each run:  it stops for good the first time it's false
+ *     (`every 2 seconds while the game is running`;  epic `solid-2-final` P35, Q42)
+ *   - `name`:  what it's called, so `stop "polling"` stops it from anywhere (`every 2 seconds, called "polling"`)
+ * - A program's own repeat, at a file's top (Q42):  `core.every(2, () => ..., { name: "polling" })`, for the whole
+ *   program, from when it starts.
  * - Each thing of the class gets its own timers, started once it's made (`onMade()`), after the code making it:
  *   so the one of a kind made before its timers are described (`weekendCountdown = new WeekendCountdown()`) has them too.
  *   A copy (`withoutCreate()`) gets none.
@@ -40,17 +45,22 @@ import { defineCoreModule } from "./core.types"
  * - `until`:  the getter giving the moment it stops, if it says one
  * - `times`:  how many runs, if it says
  */
-export type TimerDescription = { seconds: number; until?: string; times?: number }
+export type TimerDescription = { seconds: number; until?: string; times?: number; while?: string; name?: string }
 
 /**
  * What `core.every()` takes after its steps.
  * - `until`:  the moment it stops, read again before each run:  a date, or a time in msec;  nothing yet goes on
  * - `times`:  how many runs, then it stops
+ * - `while`:  whether it goes on, read before each run:  the first time it's false, it stops for good
+ * - `name`:  what it's called, for `core.stopRepeating()`
  */
-export type TimerOptions = { until?: () => unknown; times?: number }
+export type TimerOptions = { until?: () => unknown; times?: number; while?: () => unknown; name?: string }
 
 /** Each class's timers, by the method each runs:  `addTimer()`'s. */
 const TIMERS = new Map<Function, Array<TimerDescription & { method: string }>>()
+
+/** Each named repeat running now, by its name's key (`keyOf()`):  what stops each. */
+const NAMED = new Map<string, Set<() => void>>()
 
 /** The things made since the last start:  `startTimersOfMade()` gives each its timers. */
 let madeSince: object[] = []
@@ -74,11 +84,13 @@ export const timerMethods = defineCoreModule({
    * - Stops:
    *   - once `until()` gives a moment that's come, read before each run
    *   - after `times` runs
+   *   - the first time `while()` is false, read before each run
+   *   - when `core.stopRepeating(name)` names it
    *   - when the program ends or starts again (`resetRuntime()`, `clearRuntime()`)
    * - Each run adds no undo step;  one still running when the next is due skips it.
    * - Returns what stops it.  No program running:  nothing starts.
    */
-  every(seconds: number, run: () => unknown, { until, times }: TimerOptions = {}): () => void {
+  every(seconds: number, run: () => unknown, { until, times, while: goesOn, name }: TimerOptions = {}): () => void {
     const runtime = core.RUNTIME
     if (!runtime) return () => {}
     let runs = 0
@@ -86,6 +98,7 @@ export const timerMethods = defineCoreModule({
     const tick = () => {
       if (isRunning) return
       if (core.RUNTIME !== runtime || hasCome(until?.()) || (times !== undefined && runs >= times)) return stop()
+      if (goesOn && !goesOn()) return stop()
       runs++
       isRunning = true
       const unrecorded = () => runtime.history.run({ cantBeUndone: "keeps history" }, run)
@@ -95,15 +108,39 @@ export const timerMethods = defineCoreModule({
       })
     }
     const stopTicking = everySeconds(seconds, tick, { inBackground: true })
+    const key = name ? keyOf(name) : undefined
     const stop = () => {
       stopTicking()
       runtime.timers.delete(stop)
+      if (key) NAMED.get(key)?.delete(stop)
     }
     runtime.timers.add(stop)
+    if (key) NAMED.set(key, (NAMED.get(key) ?? new Set()).add(stop))
     return stop
+  },
+
+  /**
+   * Stop every repeat called `name`, wherever it runs:  what `stop "polling"` reaches, through `core.stop()`
+   * (epic `solid-2-final` P35, Q42).
+   * - Any case and spacing, as a sound's name:  `Polling`.
+   * - Returns whether one was running.
+   */
+  stopRepeating(name: string): boolean {
+    const stops = NAMED.get(keyOf(name))
+    if (!stops?.size) return false
+    for (const stop of [...stops]) stop()
+    return true
   }
 })
 Object.assign(core, timerMethods)
+
+/** A repeat's name as it's looked up:  any case, spaces and dashes alike. */
+function keyOf(name: string): string {
+  return `${name}`
+    .trim()
+    .toLowerCase()
+    .replaceAll(/[\s-]+/g, " ")
+}
 
 /** Has `moment`, a date or a time in msec, come?  Nothing is never. */
 function hasCome(moment: unknown): boolean {
@@ -126,10 +163,11 @@ function startTimersOfMade(): void {
   madeSince = []
   if (!TIMERS.size) return
   for (const thing of made) {
-    for (const { method, seconds, until, times } of timersOf(thing)) {
+    for (const { method, seconds, until, times, while: goesOn, name } of timersOf(thing)) {
       const named = thing as Record<string, unknown>
       const run = () => (named[method] as () => unknown).call(thing)
-      core.every(seconds, run, { until: until ? () => named[until] : undefined, times })
+      const read = (getter: string | undefined) => (getter ? () => named[getter] : undefined)
+      core.every(seconds, run, { until: read(until), times, while: read(goesOn), name })
     }
   }
 }

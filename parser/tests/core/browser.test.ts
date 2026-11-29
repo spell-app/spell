@@ -80,9 +80,17 @@ describe("core.screen", () => {
       window.document.visibilityState = "visible"
       window.document.dispatchEvent(new Event("visibilitychange"))
       expect(heard).toEqual(["hidden", "shown"])
-      Object.assign(window, { scrollY: 40 })
+      const scroll = follow(() => screen.scrollY)
+      const down = follow(() => screen.scrolledDown)
+      Object.assign(window, { scrollY: 40, scrollX: 12.4 })
       window.dispatchEvent(new Event("scroll"))
       expect(screen.scrolledDown).toBe(true)
+      // `the window scroll`, `the window scroll x` (Q42):  each scroll, but `scrolled down` only as it changes
+      Object.assign(window, { scrollY: 90 })
+      window.dispatchEvent(new Event("scroll"))
+      expect(scroll.seen).toEqual([0, 40, 90])
+      expect(down.seen).toEqual([false, true])
+      expect(screen.scrollX).toBe(12)
     } finally {
       stop()
     }
@@ -197,10 +205,33 @@ describe("core.device", () => {
       expect(geolocation.watchPosition).toHaveBeenCalledOnce()
       report!({ coords: { latitude: 40.7128, longitude: -74.006, accuracy: 10 } as GeolocationCoordinates })
       expect(`${device.location}`).toBe("40.71, -74.01")
+      // its parts (Q42):  `the latitude of the current location`, and by Spanish's names
+      expect([device.latitude, device.longitude, device.accuracy]).toEqual([40.7128, -74.006, 10])
+      expect(device.location!.latitud).toBe(40.7128)
     } finally {
       stop()
     }
     expect(geolocation.clearWatch).toHaveBeenCalledWith(7)
+  })
+
+  test("the battery charging, asked with its level the first time either is read (Q42)", async () => {
+    const device = new DeviceState()
+    const battery = Object.assign(new EventTarget(), { level: 0.5, charging: true })
+    const getBattery = vi.fn(async () => battery)
+    const stop = device.listen(madeUpWindow({ navigator: { onLine: true, userAgent: "", getBattery } }))
+    try {
+      expect(device.batteryCharging).toBe(false)
+      await Promise.resolve()
+      await Promise.resolve()
+      expect(device.batteryCharging).toBe(true)
+      expect(device.batteryLevel).toBe(50)
+      battery.charging = false
+      battery.dispatchEvent(new Event("chargingchange"))
+      expect(device.batteryCharging).toBe(false)
+      expect(getBattery).toHaveBeenCalledOnce()
+    } finally {
+      stop()
+    }
   })
 
   test("`when the app is idle for 5 minutes`:  once each time the person is away", () => {

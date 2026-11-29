@@ -8,6 +8,7 @@ core.heading("Valores vivos")
 // Lo que sabe el navegador, al día por sí solo:  ni temporizador ni oyente del programa.
 // Cada línea de abajo se redibuja solo cuando cambia lo que muestra:  cambia el tamaño de la ventana, mueve el ratón,
 // pon tu ordenador en modo oscuro, o apaga su wifi.
+// La cámara y el micrófono esperan a sus botones:  el navegador te pregunta antes.
 
 export class ValorVivos extends App {
   static elementTag = core.defineElement(this, "test-project", "App")
@@ -30,10 +31,27 @@ export class ValorVivos extends App {
             <es-texto class="online">
               {core.drawIf(() => core.device.offline, () => <>Este dispositivo no tiene conexión.</>, () => <>Este dispositivo tiene conexión.</>)}
             </es-texto>
+            <es-texto class="scroll">Está desplazada {core.screen.scrollY} píxeles hacia abajo.</es-texto>
+          </es-pila>
+          <es-pila direccion="horizontal">
+            {core.drawAction(this, "mirarPorLaCámara")}
+            {core.drawAction(this, "grabarUnClip")}
           </es-pila>
         </es-segmento>
       </es-contenedor>
     )
+  }
+
+  mirarPorLaCámara() {
+    core.camera.show()
+  }
+
+  /** 3 segundos del micrófono, y luego se reproducen */
+  grabarUnClip(): PromiseLike<void> {
+    return core.steps(this, function* grabarUnClip() {
+      const it = (yield* core.waitFor(core.recordFromMicrophone(3)))
+      core.play(it)
+    })
   }
 }
 
@@ -45,9 +63,19 @@ export class ValorVivos extends App {
  */
 export class ValorVivosElement extends SpellElement<ValorVivos> {
   @E.proto static vocabulary = SpellElement.vocabularyFor("test-project-app", "valor vivos", [])
+
+  mirarPorLaCámara() {
+    return this.currentThing?.mirarPorLaCámara()
+  }
+
+  grabarUnClip() {
+    return this.currentThing?.grabarUnClip()
+  }
 }
 core.useElement(ValorVivos, ValorVivosElement)
 export const valoresVivos = new ValorVivos()
+core.describeAction(ValorVivos, "mirarPorLaCámara", { title: "Mirar por la Cámara", undoneAs: "Mirar por la Cámara" })
+core.describeAction(ValorVivos, "grabarUnClip", { title: "Grabar un Clip", undoneAs: "Grabar un Clip" })
 // -----------
 if (!core.isCarryingOver) valoresVivos.start()
 

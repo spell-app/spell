@@ -297,9 +297,18 @@ UIEs.addRule(PlaySound, {
   ]
 })
 
+// `detener "sondeo"`:  una repetición llamada así, también (épica `solid-2-final` P35, Q42)
 UIEs.addRule(StopSound, {
-  syntax: "parar {sound:expression}",
-  tests: [{ compileAs: "statement", tests: [[`parar "cry.ogg"`, `core.stop("cry.ogg")`]] }]
+  syntax: "(parar|detener) {sound:expression}",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [
+        [`parar "cry.ogg"`, `core.stop("cry.ogg")`],
+        [`detener "sondeo"`, `core.stop("sondeo")`]
+      ]
+    }
+  ]
 })
 
 UIEs.addRule(StopAllMedia, {

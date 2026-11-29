@@ -3,7 +3,9 @@ export const words = {
   lang: "en",
   types: {
     LiveValue: {
-      draw: "draw it"
+      draw: "draw it",
+      lookThroughTheCamera: "look through the camera",
+      recordAClip: "record a clip"
     }
   }
 }

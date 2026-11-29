@@ -6,7 +6,9 @@
  * core.device.online                // `the device is online`;  `the device is offline` is `!online`
  * core.device.isKind("phone")       // `the device is a phone`, `a tablet`, `a computer`
  * core.device.location              // `the current location`:  where it is, as it moves;  asks the person first
+ * core.device.latitude              // `the latitude of the current location`;  `longitude`, `accuracy` (meters)
  * core.device.batteryLevel          // `the battery level`, 0 to 100;  only Chrome and Edge say
+ * core.device.batteryCharging       // `the battery is charging`;  only Chrome and Edge say
  * core.device.networkSlow           // `the network is slow`;  only Chrome and Edge say
  * core.device.whenIdle(300, run)    // `when the app is idle for 5 minutes:`
  * ```
@@ -29,6 +31,8 @@ export type DeviceKind = (typeof DEVICE_KINDS)[number]
 /**
  * Where the device is:  `the current location`.
  * - Said as text, `40.71, -74.01`.
+ * - Its parts by both languages' names (Q42):  `latitude` is `latitud` too, `longitude` `longitud`,
+ *   `accuracy` `precision`.
  */
 export type DeviceLocation = {
   /** degrees north of the equator, south below 0 */
@@ -37,6 +41,12 @@ export type DeviceLocation = {
   longitude: number
   /** how far off it may be, in meters */
   accuracy: number
+  /** `latitude`, by Spanish's name */
+  latitud: number
+  /** `longitude`, by Spanish's name */
+  longitud: number
+  /** `accuracy`, by Spanish's name */
+  precision: number
   /** said as text:  `40.71, -74.01` */
   toString(): string
 }
@@ -52,6 +62,8 @@ export type DeviceFields = {
   location: DeviceLocation | undefined
   /** how full its battery is, 0 to 100;  `undefined` where the browser doesn't say */
   batteryLevel: number | undefined
+  /** its battery is charging;  `false` where the browser doesn't say */
+  batteryCharging: boolean
   /** its network is slow:  2G or 3G, or the person asked to save data */
   networkSlow: boolean
 }
@@ -60,7 +72,7 @@ export type DeviceFields = {
 type Navigator2 = Navigator & {
   userAgentData?: { mobile?: boolean }
   connection?: EventTarget & { effectiveType?: string; saveData?: boolean }
-  getBattery?: () => Promise<EventTarget & { level: number }>
+  getBattery?: () => Promise<EventTarget & { level: number; charging?: boolean }>
 }
 
 /** The person's touches that end their being idle. */
@@ -106,6 +118,30 @@ export class DeviceState {
   get location(): DeviceLocation | undefined {
     if (!this.stopWatchingLocation) this.watchLocation()
     return this.field("location")
+  }
+
+  /** How far north the device is, in degrees:  `the latitude of the current location`;  nothing until it's known. */
+  get latitude(): number | undefined {
+    return this.location?.latitude
+  }
+
+  /** How far east the device is, in degrees:  `the longitude of the current location` -- see `latitude`. */
+  get longitude(): number | undefined {
+    return this.location?.longitude
+  }
+
+  /** How far off its location may be, in meters:  `the accuracy of the current location` -- see `latitude`. */
+  get accuracy(): number | undefined {
+    return this.location?.accuracy
+  }
+
+  /**
+   * Is the battery charging:  `the battery is charging` (Q42).
+   * - Only Chrome and Edge say:  no elsewhere.  The first read asks the browser.
+   */
+  get batteryCharging(): boolean {
+    if (!this.askedBattery) this.askBattery()
+    return this.field("batteryCharging")
   }
 
   /**
@@ -200,9 +236,11 @@ export class DeviceState {
     getBattery
       .call(this.window!.navigator)
       .then((battery) => {
-        const read = () => this.set({ batteryLevel: Math.round(battery.level * 100) })
+        const read = () =>
+          this.set({ batteryLevel: Math.round(battery.level * 100), batteryCharging: !!battery.charging })
         read()
         battery.addEventListener("levelchange", read)
+        battery.addEventListener("chargingchange", read)
       })
       .catch((error: unknown) => console.warn("the battery level:", error))
   }
@@ -229,6 +267,10 @@ export function locationOf(latitude: number, longitude: number, accuracy = 0): D
     latitude,
     longitude,
     accuracy,
+    // Spanish's names, for `la latitud de ...`
+    latitud: latitude,
+    longitud: longitude,
+    precision: accuracy,
     toString: () => `${round(latitude)}, ${round(longitude)}`
   })
 }
@@ -239,6 +281,7 @@ const STARTING: DeviceFields = Object.freeze({
   kind: "computer",
   location: undefined,
   batteryLevel: undefined,
+  batteryCharging: false,
   networkSlow: false
 })
 

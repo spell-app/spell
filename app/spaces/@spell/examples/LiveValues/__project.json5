@@ -1,6 +1,6 @@
 {
   "title": "Live Values",
-  "description": "What the browser knows, as it changes:  kept up to date with no timer or listener of the program's own, the window's size, dark mode, the mouse, a clock that ticks and whether the device is online (`the window width`, `dark mode is on`, `the mouse x`, `{now as a long time}`, `the device is offline`)",
+  "description": "What the browser knows, as it changes:  kept up to date with no timer or listener of the program's own, the window's size, dark mode, the mouse, a clock that ticks, whether the device is online and how far the window is scrolled (`the window width`, `dark mode is on`, `the mouse x`, `{now as a long time}`, `the device is offline`, `the window scroll`);  and the camera and microphone, as their buttons ask (`show the camera`, `record from the microphone for 3 seconds`)",
   "imports": [{ "path": "/LiveValues.spell", "active": true }],
   "spellVersion": "0.9.0"
 }

@@ -20,6 +20,9 @@ import { Negatable } from "spell/parser/spell/rules/expressions"
  *   - `word`:  the name of the program's own variable or field that would hide it, `window width`
  * - A program's own of those words wins:  a variable `dark mode`, a card's field `visible width`.
  *   It warns there, `field-hides-live-word`, since it reads like the built-in words (as `still arriving` does).
+ * - Or, `yieldsTo`:  a line about the program's own variable of that name is its own, read as the program says,
+ *   with no warning:  `the latitude of the current location` beside its own `current location` reads that one's
+ *   latitude;  `the battery is charging` beside its own `battery` (Q42).
  */
 export class LiveValue extends SpellExpression<"operator?|thing?", LiveValueData> {
   /** What `specialize()` takes -- see the class. */
@@ -29,6 +32,7 @@ export class LiveValue extends SpellExpression<"operator?|thing?", LiveValueData
     arg?: string
     about?: "it" | "thing"
     word?: string
+    yieldsTo?: string
     datatype?: string
   }
   /** Beats a read of a property of the same words:  a program's own wins by `parse()`, with a warning. */
@@ -38,10 +42,12 @@ export class LiveValue extends SpellExpression<"operator?|thing?", LiveValueData
   @proto static arg = ""
   @proto static about = ""
   @proto static word = ""
+  @proto static yieldsTo = ""
   @proto static datatype = "choice"
 
   /** SIDE EFFECT:  notes the program's own variable or field of its words, for `getAST()`, and warns of it. */
   parse(scope: P.Scope, tokens: P.Token[]): P.Match | undefined {
+    if (this.yieldsTo && scope.variables?.get(this.yieldsTo)) return undefined
     const match = super.parse(scope, tokens) as P.MatchFor<this> | undefined
     if (!match || !this.word) return match
     const language = SP.Language.of(scope)
@@ -107,6 +113,7 @@ export interface LiveValue {
   arg: string
   about: "" | "it" | "thing"
   word: string
+  yieldsTo: string
 }
 
 /** What `LiveValue.parse()` notes on its match. */

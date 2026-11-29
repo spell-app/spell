@@ -11,6 +11,7 @@ exports[`testing spell module events > rule group specs > match snapshot -- if t
   "live_value": "operator?|thing?",
   "on": "eventName?|props?|body?|passive?|changed?",
   "pass_event": "eventName?",
+  "record_from_microphone": "interval",
   "send": "eventName|target?|props?",
   "trigger": "eventName|props?",
   "when_idle": "interval|body?",

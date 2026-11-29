@@ -27,6 +27,7 @@ import { LiveValue } from "./LiveValue"
 import { LiveEvent } from "./LiveEvent"
 import { WhenIdle } from "./WhenIdle"
 import { BrowserAction } from "./BrowserAction"
+import { RecordFromMicrophone } from "./RecordFromMicrophone"
 import { FileUploadHandler, UPLOAD_MOMENTS, WhenUploading } from "./Uploading"
 
 /** `on`, preferred for a property's change:  `on its score change` names the property, not event `its-score-change`. */
@@ -233,6 +234,19 @@ events.addRule(LiveValue.specialize({ of: "screen", reads: "scrolledDown" }), {
   syntax: "the window {operator:is_or_is_not} scrolled down",
   tests: [{ compileAs: "expression", tests: [["the window is scrolled down", "core.screen.scrolledDown"]] }]
 })
+// how far it's scrolled, in pixels (Q42):  `the window scroll`, 0 at the top;  `the scroll position` the same
+events.addRule(LiveValue.specialize({ of: "screen", reads: "scrollY", datatype: "number", word: "window scroll" }), {
+  syntax: "the window scroll",
+  tests: [{ compileAs: "expression", tests: [["the window scroll", "core.screen.scrollY"]] }]
+})
+events.addRule(LiveValue.specialize({ of: "screen", reads: "scrollX", datatype: "number", word: "window scroll x" }), {
+  syntax: "the window scroll x",
+  tests: [{ compileAs: "expression", tests: [["the window scroll x", "core.screen.scrollX"]] }]
+})
+events.addRule(LiveValue.specialize({ of: "screen", reads: "scrollY", datatype: "number", word: "scroll position" }), {
+  syntax: "the scroll position",
+  tests: [{ compileAs: "expression", tests: [["the scroll position > 100", "(core.screen.scrollY > 100)"]] }]
+})
 events.addRule(LiveValue.specialize({ of: "screen", reads: "fullScreen" }), {
   syntax: "the app {operator:is_or_is_not} (in)? full screen",
   tests: [{ compileAs: "expression", tests: [["the app is full screen", "core.screen.fullScreen"]] }]
@@ -301,6 +315,37 @@ events.addRule(LiveValue.specialize({ of: "device", reads: "networkSlow" }), {
   syntax: "the network {operator:is_or_is_not} slow",
   tests: [{ compileAs: "expression", tests: [["the network is slow", "core.device.networkSlow"]] }]
 })
+// the current location's parts (Q42):  the property form's words, the program's own `current location` winning
+for (const part of ["latitude", "longitude", "accuracy"]) {
+  events.addRule(
+    LiveValue.specialize({ of: "device", reads: part, datatype: "number", yieldsTo: "current location" }),
+    {
+      syntax: `the ${part} of the current location`,
+      tests: [{ compileAs: "expression", tests: [[`the ${part} of the current location`, `core.device.${part}`]] }]
+    }
+  )
+}
+events.addRule(LiveValue.specialize({ of: "device", reads: "batteryCharging", yieldsTo: "battery" }), {
+  syntax: "the battery {operator:is_or_is_not} charging",
+  tests: [
+    {
+      compileAs: "expression",
+      tests: [
+        ["the battery is charging", "core.device.batteryCharging"],
+        ["the battery isn't charging", "!core.device.batteryCharging"]
+      ]
+    }
+  ]
+})
+
+// the microphone (Q42):  how loud it is now, 0 to 100
+events.addRule(
+  LiveValue.specialize({ of: "microphone", reads: "level", datatype: "number", word: "microphone level" }),
+  {
+    syntax: "the microphone level",
+    tests: [{ compileAs: "expression", tests: [["the microphone level", "core.microphone.level"]] }]
+  }
+)
 
 // what happens:  the tab hidden, a thing's drawing coming on screen, the person away
 events.addRule(LiveEvent.specialize({ event: "browser-tab-hidden" }), {
@@ -312,6 +357,20 @@ events.addRule(LiveEvent.specialize({ event: "browser-tab-hidden" }), {
         {
           input: ["when the browser tab is hidden", "\tprint 1"],
           js: ['on("browser-tab-hidden", () => core.console.log(1))']
+        }
+      ]
+    }
+  ]
+})
+events.addRule(LiveEvent.specialize({ event: "browser-tab-shown" }), {
+  syntax: "when the browser tab is shown (:|,)? {statement_body}?",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: ["when the browser tab is shown", "\tprint 1"],
+          js: ['on("browser-tab-shown", () => core.console.log(1))']
         }
       ]
     }
@@ -372,6 +431,72 @@ events.addRule(BrowserAction.specialize({ method: "sendSystemNotification" }), {
       tests: [['send a system notification "Timer done"', 'core.sendSystemNotification("Timer done")']]
     }
   ]
+})
+
+// the camera and the microphone (Q42):  which to use, the camera's picture in a window, recording
+for (const facing of ["front", "back"]) {
+  events.addRule(
+    BrowserAction.specialize({ of: "camera", method: "use", arg: facing, priority: Priority.overridable }),
+    {
+      syntax: `use the ${facing} camera`,
+      tests: [{ compileAs: "statement", tests: [[`use the ${facing} camera`, `core.camera.use("${facing}")`]] }]
+    }
+  )
+}
+events.addRule(BrowserAction.specialize({ of: "camera", method: "useNamed", priority: Priority.overridable }), {
+  syntax: "use the camera {value:expression}",
+  tests: [{ compileAs: "statement", tests: [['use the camera "FaceTime HD"', 'core.camera.useNamed("FaceTime HD")']] }]
+})
+events.addRule(BrowserAction.specialize({ of: "camera", method: "show" }), {
+  syntax: "show the camera",
+  tests: [{ compileAs: "statement", tests: [["show the camera", "core.camera.show()"]] }]
+})
+events.addRule(
+  BrowserAction.specialize({
+    of: "microphone",
+    method: "useNamed",
+    priority: Priority.specific,
+    yieldsTo: "microphone"
+  }),
+  {
+    syntax: "set the microphone to {value:expression}",
+    tests: [
+      { compileAs: "statement", tests: [['set the microphone to "AirPods"', 'core.microphone.useNamed("AirPods")']] }
+    ]
+  }
+)
+events.addRule(RecordFromMicrophone, {
+  syntax: "record from the microphone for {interval:measure_literal}",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: ["to record a clip", "\trecord from the microphone for 5 seconds", "\tplay it"],
+          js: [
+            "export function recordAClip() {",
+            '  return core.asAction({ undoneAs: "Record a Clip" }, function* () {',
+            "    const it = yield core.recordFromMicrophone(5)",
+            "    core.play(it)",
+            "  })",
+            "}"
+          ],
+          ts: [
+            "export function recordAClip() {",
+            '  return core.asAction({ undoneAs: "Record a Clip" }, function* () {',
+            "    const it = (yield* core.waitFor(core.recordFromMicrophone(5)))",
+            "    core.play(it)",
+            "  })",
+            "}"
+          ]
+        }
+      ]
+    }
+  ]
+})
+events.addRule(BrowserAction.specialize({ of: "microphone", method: "stopRecording" }), {
+  syntax: "stop recording",
+  tests: [{ compileAs: "statement", tests: [["stop recording", "core.microphone.stopRecording()"]] }]
 })
 
 events.addRule(On, {

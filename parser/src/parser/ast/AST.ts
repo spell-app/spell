@@ -2424,6 +2424,7 @@ export const CORE_CALLS_THAT_WAIT = new Set([
   "prompt",
   "choose",
   "chooseColor",
+  "recordFromMicrophone",
   "savedThings",
   "savedThingsSortedBy",
   "savedCount",

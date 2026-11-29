@@ -4400,6 +4400,18 @@
     },
     {
       "kind": "method",
+      "name": "stopRepeating",
+      "of": "core",
+      "module": "timers",
+      "params": [
+        {
+          "name": "name"
+        }
+      ],
+      "description": "Stop every repeat called `name`, wherever it runs:  what `stop \"polling\"` reaches, through `core.stop()` (epic `solid-2-final` P35, Q42)."
+    },
+    {
+      "kind": "method",
       "name": "place",
       "of": "core",
       "module": "saved",
@@ -5086,6 +5098,31 @@
       "of": "core",
       "module": "browser",
       "description": "The device, readable anywhere:  `the device is offline` is `core.device.offline` -- see `device.ts`."
+    },
+    {
+      "property": "camera",
+      "of": "core",
+      "module": "browser",
+      "description": "The device's camera:  `use the front camera` is `core.camera.use(\"front\")` -- see `camera.ts`."
+    },
+    {
+      "property": "microphone",
+      "of": "core",
+      "module": "browser",
+      "description": "The device's microphone:  `the microphone level` is `core.microphone.level` -- see `microphone.ts`."
+    },
+    {
+      "kind": "method",
+      "name": "recordFromMicrophone",
+      "of": "core",
+      "module": "browser",
+      "waits": true,
+      "params": [
+        {
+          "name": "seconds"
+        }
+      ],
+      "description": "Record from the microphone for `seconds`, and give back the sound it heard: `record from the microphone for 5 seconds` (Q42)."
     },
     {
       "kind": "method",

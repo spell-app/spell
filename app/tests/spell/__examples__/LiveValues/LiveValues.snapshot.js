@@ -7,6 +7,7 @@ core.heading("Live Values")
 // What the browser knows, kept up to date by itself:  no timer, no listener of the program's own.
 // Each line below redraws only when what it shows changes:  resize the window, move the mouse,
 // switch your computer to dark mode, or turn off its wifi.
+// The camera and the microphone wait for their buttons:  the browser asks you first.
 
 export class LiveValue extends App {
   static elementTag = core.defineElement(this, "test-project", "App")
@@ -39,12 +40,31 @@ export class LiveValue extends App {
           h("ui-text", { class: "clock" }, "It is ", () => core.dateAs(core.now(), "long time"), "."),
           h("ui-text", { class: "online" },
             () => core.drawIf(() => core.device.offline, () => ["This device is offline."], () => ["This device is online."])
-          )
+          ),
+          h("ui-text", { class: "scroll" }, "It's scrolled ", () => core.screen.scrollY, " pixels down.")
+        ),
+        h("ui-stack", { direction: "horizontal" },
+          core.drawAction(this, "lookThroughTheCamera"),
+          core.drawAction(this, "recordAClip")
         )
       )
     )
   }
+
+  lookThroughTheCamera() {
+    core.camera.show()
+  }
+
+  /** 3 seconds from the microphone, then played back */
+  recordAClip() {
+    return core.steps(this, function* recordAClip() {
+      const it = yield core.recordFromMicrophone(3)
+      core.play(it)
+    })
+  }
 }
 export const liveValues = new LiveValue()
+core.describeAction(LiveValue, "lookThroughTheCamera", { title: "Look Through the Camera", undoneAs: "Look Through the Camera" })
+core.describeAction(LiveValue, "recordAClip", { title: "Record a Clip", undoneAs: "Record a Clip" })
 // -----------
 if (!core.isCarryingOver) liveValues.start()

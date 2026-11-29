@@ -305,9 +305,18 @@ UI.addRule(PlaySound, {
   ]
 })
 
+// `stop "polling"`:  a repeat called that, too (epic `solid-2-final` P35, Q42)
 UI.addRule(StopSound, {
   syntax: "stop {sound:expression}",
-  tests: [{ compileAs: "statement", tests: [[`stop "cry.ogg"`, `core.stop("cry.ogg")`]] }]
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [
+        [`stop "cry.ogg"`, `core.stop("cry.ogg")`],
+        [`stop "polling"`, `core.stop("polling")`]
+      ]
+    }
+  ]
 })
 
 UI.addRule(StopAllMedia, {

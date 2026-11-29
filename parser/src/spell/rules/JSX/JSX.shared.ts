@@ -165,8 +165,10 @@ export type JSXMatchData = {
   /**
    * (`jsxElement`) A sound or video's tag with a quoted word, `<video "intro" />` (epic `language` P65):
    * drawn where it is (`core.drawMedia()`), named by its word;  `source`, its file, when the tag says it.
+   * - `camera`:  `<video source="camera" />`, the device's camera live (`core.camera.draw()`;  epic `solid-2-final`
+   *   Q42), with no name
    */
-  media?: { kind: string; name: string; source?: P.Match }
+  media?: { kind: string; name: string; source?: P.Match; camera?: boolean }
   /** (`jsxAttribute`/`jsxExpression`) Sub-expression match parsed out of the attribute/expression value. */
   expression?: P.Match
   /** (`jsxAttribute`/`jsxExpression`) The items of the loops around it, in a drawing:  `readableInDrawing()`. */

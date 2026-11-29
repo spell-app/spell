@@ -31,12 +31,30 @@ export class LiveValue extends App {
           h("ui-text", { class: "clock" }, "It is ", () => core.dateAs(core.now(), "long time"), "."),
           h("ui-text", { class: "online" },
             () => core.drawIf(() => core.device.offline, () => ["This device is offline."], () => ["This device is online."])
-          )
+          ),
+          h("ui-text", { class: "scroll" }, "It's scrolled ", () => core.screen.scrollY, " pixels down.")
+        ),
+        h("ui-stack", { direction: "horizontal" },
+          core.drawAction(this, "lookThroughTheCamera"),
+          core.drawAction(this, "recordAClip")
         )
       )
     )
   }
+
+  lookThroughTheCamera() {
+    core.camera.show()
+  }
+
+  recordAClip() {
+    return core.steps(this, function* recordAClip() {
+      const it = yield core.recordFromMicrophone(3)
+      core.play(it)
+    })
+  }
 }
 export const liveValues = new LiveValue()
+core.describeAction(LiveValue, "lookThroughTheCamera", { title: "Look Through the Camera", undoneAs: "Look Through the Camera" })
+core.describeAction(LiveValue, "recordAClip", { title: "Record a Clip", undoneAs: "Record a Clip" })
 // -----------
 if (!core.isCarryingOver) liveValues.start()

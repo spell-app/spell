@@ -7,7 +7,7 @@
  */
 import { P } from "spell/parser/parser"
 import { SpellParser } from "spell/parser/spell/SpellParser"
-import { Synonyms, Wording } from "spell/parser/spell/rules/expressions"
+import { Negatable, Synonyms, Wording } from "spell/parser/spell/rules/expressions"
 import { Priority } from "spell/parser/spell/rules/rules.types"
 
 import { DeclareEvent } from "./DeclareEvent"
@@ -26,6 +26,7 @@ import { LiveValue } from "./LiveValue"
 import { LiveEvent } from "./LiveEvent"
 import { WhenIdle } from "./WhenIdle"
 import { BrowserAction } from "./BrowserAction"
+import { RecordFromMicrophone } from "./RecordFromMicrophone"
 import { WhileHandler } from "./WhileHandler"
 import { FileUploadHandler, UPLOAD_MOMENTS, WhenUploading } from "./Uploading"
 
@@ -233,6 +234,30 @@ eventsEs.addRule(LiveValue.specialize({ of: "screen", reads: "scrolledDown" }), 
   syntax: "la ventana {operator:is_or_is_not} desplazada hacia abajo",
   tests: [{ compileAs: "expression", tests: [["la ventana está desplazada hacia abajo", "core.screen.scrolledDown"]] }]
 })
+// cuánto está desplazada, en píxeles (Q42):  `el desplazamiento de la ventana`, 0 arriba;  la ventana del programa gana
+for (const [words, reads, sample] of [
+  ["", "scrollY", "el desplazamiento de la ventana"],
+  [" x", "scrollX", "el desplazamiento x de la ventana"]
+] as const) {
+  eventsEs.addRule(LiveValue.specialize({ of: "screen", reads, datatype: "number", yieldsTo: "ventana" }), {
+    syntax: `el desplazamiento${words} de la ventana`,
+    tests: [{ compileAs: "expression", tests: [[sample, `core.screen.${reads}`]] }]
+  })
+}
+// el programa con su propio `desplazamiento` lee su posición en su lista, como las listas dicen
+eventsEs.addRule(
+  LiveValue.specialize({
+    of: "screen",
+    reads: "scrollY",
+    datatype: "number",
+    word: "posición de desplazamiento",
+    yieldsTo: "desplazamiento"
+  }),
+  {
+    syntax: "la (posición|posicion) de desplazamiento",
+    tests: [{ compileAs: "expression", tests: [["la posición de desplazamiento", "core.screen.scrollY"]] }]
+  }
+)
 eventsEs.addRule(LiveValue.specialize({ of: "screen", reads: "fullScreen" }), {
   syntax: "la (aplicación|aplicacion) {operator:is_or_is_not} en pantalla completa",
   tests: [{ compileAs: "expression", tests: [["la aplicación está en pantalla completa", "core.screen.fullScreen"]] }]
@@ -294,6 +319,45 @@ eventsEs.addRule(LiveValue.specialize({ of: "device", reads: "networkSlow" }), {
   syntax: "la red {operator:is_or_is_not} lenta",
   tests: [{ compileAs: "expression", tests: [["la red es lenta", "core.device.networkSlow"]] }]
 })
+// las partes de la ubicación actual (Q42):  la `ubicación actual` del programa gana
+for (const [words, part, sample] of [
+  ["latitud", "latitude", "la latitud"],
+  ["longitud", "longitude", "la longitud"],
+  ["(precisión|precision)", "accuracy", "la precisión"]
+] as const) {
+  eventsEs.addRule(
+    LiveValue.specialize({ of: "device", reads: part, datatype: "number", yieldsTo: "ubicación actual" }),
+    {
+      syntax: `la ${words} de la (ubicación|ubicacion) actual`,
+      tests: [{ compileAs: "expression", tests: [[`${sample} de la ubicación actual`, `core.device.${part}`]] }]
+    }
+  )
+}
+// `se está`, `no se está`:  `la batería se está cargando`
+eventsEs.addRule(Negatable.specialize({ ruleName: "se_esta_o_no" }), {
+  syntax: "(se está|se esta|(negated:no se está|no se esta))"
+})
+eventsEs.addRule(LiveValue.specialize({ of: "device", reads: "batteryCharging", yieldsTo: "batería" }), {
+  syntax: "la (batería|bateria) {operator:se_esta_o_no} cargando",
+  tests: [
+    {
+      compileAs: "expression",
+      tests: [
+        ["la batería se está cargando", "core.device.batteryCharging"],
+        ["la batería no se está cargando", "!core.device.batteryCharging"]
+      ]
+    }
+  ]
+})
+
+// el micrófono (Q42):  lo fuerte que suena ahora, de 0 a 100
+eventsEs.addRule(
+  LiveValue.specialize({ of: "microphone", reads: "level", datatype: "number", word: "nivel del micrófono" }),
+  {
+    syntax: "el nivel del (micrófono|microfono)",
+    tests: [{ compileAs: "expression", tests: [["el nivel del micrófono", "core.microphone.level"]] }]
+  }
+)
 
 // lo que pasa:  la pestaña se oculta, el dibujo de una cosa aparece en pantalla, la persona se ausenta
 eventsEs.addRule(LiveEvent.specialize({ event: "browser-tab-hidden" }), {
@@ -305,6 +369,20 @@ eventsEs.addRule(LiveEvent.specialize({ event: "browser-tab-hidden" }), {
         {
           input: ["cuando la pestaña del navegador se oculta", "\timprimir 1"],
           js: ['on("browser-tab-hidden", () => core.console.log(1))']
+        }
+      ]
+    }
+  ]
+})
+eventsEs.addRule(LiveEvent.specialize({ event: "browser-tab-shown" }), {
+  syntax: "cuando la (pestaña|pestana) del navegador se muestra (:|,)? {statement_body}?",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: ["cuando la pestaña del navegador se muestra", "\timprimir 1"],
+          js: ['on("browser-tab-shown", () => core.console.log(1))']
         }
       ]
     }
@@ -366,6 +444,58 @@ eventsEs.addRule(BrowserAction.specialize({ method: "sendSystemNotification" }),
       tests: [['enviar una notificación del sistema "Listo"', 'core.sendSystemNotification("Listo")']]
     }
   ]
+})
+
+// la cámara y el micrófono (Q42):  cuál usar, la imagen de la cámara en una ventana, grabar
+for (const [words, facing] of [
+  ["frontal", "front"],
+  ["trasera", "back"]
+] as const) {
+  eventsEs.addRule(
+    BrowserAction.specialize({ of: "camera", method: "use", arg: facing, priority: Priority.overridable }),
+    {
+      syntax: `(usa|usar) la (cámara|camara) ${words}`,
+      tests: [{ compileAs: "statement", tests: [[`usar la cámara ${words}`, `core.camera.use("${facing}")`]] }]
+    }
+  )
+}
+eventsEs.addRule(BrowserAction.specialize({ of: "camera", method: "useNamed", priority: Priority.overridable }), {
+  syntax: "(usa|usar) la (cámara|camara) {value:expression}",
+  tests: [{ compileAs: "statement", tests: [['usar la cámara "FaceTime HD"', 'core.camera.useNamed("FaceTime HD")']] }]
+})
+eventsEs.addRule(BrowserAction.specialize({ of: "camera", method: "show" }), {
+  syntax: "(muestra|mostrar) la (cámara|camara)",
+  tests: [{ compileAs: "statement", tests: [["mostrar la cámara", "core.camera.show()"]] }]
+})
+eventsEs.addRule(
+  BrowserAction.specialize({
+    of: "microphone",
+    method: "useNamed",
+    priority: Priority.specific,
+    yieldsTo: "micrófono"
+  }),
+  {
+    syntax: "(fija|fijar) el (micrófono|microfono) a {value:expression}",
+    tests: [
+      {
+        compileAs: "statement",
+        tests: [['fijar el micrófono a "AirPods"', 'core.microphone.useNamed("AirPods")']]
+      }
+    ]
+  }
+)
+eventsEs.addRule(RecordFromMicrophone, {
+  syntax: "(graba|grabar) del (micrófono|microfono) durante {interval:measure_literal}",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [["grabar del micrófono durante 5 segundos", "const it = await core.recordFromMicrophone(5)"]]
+    }
+  ]
+})
+eventsEs.addRule(BrowserAction.specialize({ of: "microphone", method: "stopRecording" }), {
+  syntax: "(deja|dejar) de grabar",
+  tests: [{ compileAs: "statement", tests: [["dejar de grabar", "core.microphone.stopRecording()"]] }]
 })
 
 eventsEs.addRule(On, {
