@@ -70,6 +70,7 @@ import { ItemOfEach } from "./ItemOfEach"
 import { RandomItemsExpression } from "./RandomItemsExpression"
 import { RangeBetweenExpression } from "./RangeBetweenExpression"
 import { RangeCountExpression } from "./RangeCountExpression"
+import { RangeCountWhere } from "./RangeCountWhere"
 import { RangeStartingWithExpression } from "./RangeStartingWithExpression"
 import { RepeatNTimes } from "./RepeatNTimes"
 import { StartsWith } from "./StartsWith"
@@ -696,6 +697,26 @@ listsEs.addRule(RangeCountExpression, {
   ]
 })
 
+// los primeros elementos de una lista que pasan una prueba (épica `data-explorer` P10, Q4)
+listsEs.addRule(RangeCountWhere, {
+  syntax:
+    "(los|las)? {ordinal} {number} {arg:plural_identifier} (en|de|del) {list:expression} (where:donde|que) {inline_expression}?",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add("my-list")
+      },
+      tests: [
+        [
+          "los primeros 2 items en my-list donde su id > 1",
+          "core.rangeStartingAt(core.filter(myList, (item) => item.id > 1), 0, 2)"
+        ]
+      ]
+    }
+  ]
+})
+
 listsEs.addRule(ListFilter, {
   syntax: "(los|las)? {arg:plural_identifier} (en|de|del) {list:expression} (where:donde|que) {inline_expression}?",
   tests: [
@@ -731,6 +752,20 @@ listsEs.addRule(ListFilter, {
   ]
 })
 
+// cada elemento de una lista que pasa una prueba, como se leen los de un tipo (épica `data-explorer` P10, Q4)
+listsEs.addRule(ListFilter, {
+  syntax: "(cada|todo|toda) {arg:singular_identifier} en {list:expression} (where:donde|que) {inline_expression}?",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add("my-list")
+      },
+      tests: [["cada item en my-list donde su id > 1", "core.filter(myList, (item) => item.id > 1)"]]
+    }
+  ]
+})
+
 // los elementos de una lista por su palabra, los de sus listas juntos si guarda listas de ellos (épica `language` I152)
 listsEs.addRule(ListItemsIn, {
   syntax: "(los|las)? {arg:plural_identifier} en {list:operand}",
@@ -753,6 +788,20 @@ listsEs.addRule(ListItemsIn, {
         ["las cartas en las columnas", "core.mergeLists(core.everyThing(Columna))"],
         ["las pilas en las columnas", "core.everyThing(Columna)"]
       ]
+    }
+  ]
+})
+
+// cada elemento de una lista, como se leen los de un tipo (épica `data-explorer` P10, Q4)
+listsEs.addRule(ListItemsIn, {
+  syntax: "(cada|todo|toda) {arg:singular_identifier} en {list:operand}",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add("my-list")
+      },
+      tests: [["cada item en my-list", "myList"]]
     }
   ]
 })

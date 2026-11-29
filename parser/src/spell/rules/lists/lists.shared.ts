@@ -292,3 +292,16 @@ export function refuseIfNotAnItem(match: P.Match, thing: P.Match, list: P.Match)
   const message = language.parserMessage(readsIt ? "not-an-item-it" : "not-an-item", params)
   return SpellStatement.refuse(match, message)
 }
+
+/**
+ * Where a range of `count` items said with `ordinal` starts:
+ * - counting from the front (`first 2`, `bottom 2`):  the ordinal itself
+ * - counting from the end:  `count - 1` before it, so the range ends there (`last 2` => `-2`)
+ * - a count spell can't know while compiling:  the ordinal as is
+ */
+export function startOf(ordinal: P.ASTExpression, count: P.ASTExpression): P.ASTExpression {
+  if (!(ordinal instanceof P.ASTOrdinalLiteral) || ordinal.value >= 0) return ordinal
+  if (!(count instanceof P.ASTNumericLiteral)) return ordinal
+  const value = ordinal.value - (count.value - 1)
+  return new P.ASTOrdinalLiteral(ordinal.match, { value, raw: String(value) })
+}

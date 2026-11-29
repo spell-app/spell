@@ -18,7 +18,7 @@ exports[`testing spell module places > rule group specs > match snapshot -- if t
   "draft_of": "thing",
   "enabled_operations": "operations?",
   "error_is": "name",
-  "every_collection_in": "place",
+  "every_collection_in": "place|where?|body?",
   "every_property_where": "word|collection",
   "every_thing_in": "collection",
   "every_thing_matching": "type|words",

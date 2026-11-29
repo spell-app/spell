@@ -567,6 +567,8 @@ Its first line is how you call it, with each blank's type in brackets:
 | `the number of items in my-list where its id > 1` | `core.itemCountOf(core.filter(myList, (item) => item.id > 1))` |
 | `return tasks in its tasks where it is active` | `return core.filter(this.tasks, (task) => task.isActive)` |
 | `every task where it is active` | `core.filter(core.everyThing(Task), (task) => task.isActive)` |
+| `every task in its tasks where it is active` | `core.filter(this.tasks, (task) => task.isActive)` |
+| `the first 3 tasks in its tasks where it is active` | `core.rangeStartingAt(core.filter(this.tasks, (task) => task.isActive), 0, 3)` |
 | `every task, sorted by its title` | `core.sortedBy(core.everyThing(Task), (item) => item.title)` |
 | `every message, sorted by its sent, newest first` | `core.sortedBy(core.everyThing(Message), (item) => core.descending(item.sent))` |
 | `move card to tableau` | `core.move(card, tableau)` |
@@ -575,6 +577,9 @@ Its first line is how you call it, with each blank's type in brackets:
 - Positions count from 1, as people count:
   the compiler turns them into the target's own ([README-core](README-core.md#positions-count-from-1)).
 - A project whose project file says `"listsStartAt": 0` counts from 0 instead:  the frozen `lists-from-zero`.
+- `every` and `the first N` read a list's items as they read a type's, after `in`, with or without a `where`:
+  `every task in its tasks`, `the first 6 properties in mains`.  The word names what the list holds:
+  `every recipe in its tasks` is an error saying it holds tasks.  `every collection in family cookbook where ...` too.
 - `a card belongs to one pile` makes piles exclusive:  adding a card to one takes it out of the last.
 
 ### Numbers with units

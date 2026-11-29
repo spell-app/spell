@@ -2141,6 +2141,24 @@ places.addRule(EveryCollectionIn, {
     }
   ]
 })
+places.addRule(EveryCollectionIn, {
+  syntax: "every collection in {place:member_words} (where:where|which|that) {inline_expression}?",
+  tests: [
+    {
+      title: "the ones that pass a test (epic `data-explorer` P10, Q4)",
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.compile('family cookbook is a web server at "https://api.example.com/v1"', "block")
+      },
+      tests: [
+        [
+          'every collection in family cookbook where its name is "recipes"',
+          'core.filter(await core.collectionsIn("family_cookbook"), (collection) => collection.name === "recipes")'
+        ]
+      ]
+    }
+  ]
+})
 
 places.addRule(EveryThingIn, {
   syntax: "every thing in {collection:operand}",

@@ -52,6 +52,7 @@ exports[`testing spell module lists > rule group specs > match snapshot -- if th
   "random_items_expression": "number|arg|list",
   "range_between_expression": "arg|start|end|list",
   "range_count_expression": "ordinal|number|arg|list",
+  "range_count_where": "ordinal|number|arg|list|where|body?",
   "range_starting_with_expression": "arg|list|thing",
   "repeat_n_times": "number|body?",
   "sort_key_field": "property",
