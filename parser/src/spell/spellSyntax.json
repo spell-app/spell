@@ -2629,7 +2629,7 @@
           "ruleNames": [],
           "internal": true,
           "file": "src/spell/rules/properties/MemberReadExpression.ts",
-          "line": 11,
+          "line": 14,
           "purpose": "Base for rules which READ a member off an object or `it`, e.g. `the short rank of the card`, `its suit`.",
           "syntaxes": [],
           "aliases": ["expression"]
@@ -2821,7 +2821,7 @@
           "ruleNames": ["its_property"],
           "internal": false,
           "file": "src/spell/rules/properties/ItsProperty.ts",
-          "line": 13,
+          "line": 16,
           "purpose": "`its {property}` -- possessive shorthand.",
           "syntaxes": [
             {
@@ -8701,7 +8701,7 @@
           "ruleNames": ["preference_for_each_property"],
           "internal": false,
           "file": "src/spell/rules/classes/PreferencePerCollection.ts",
-          "line": 104,
+          "line": 116,
           "purpose": "A preference per collection's body, `for each property in the collection`, the values it keeps for each property indented under it -- see `PreferencePerCollection`.",
           "syntaxes": [
             {
@@ -9527,8 +9527,8 @@
           "ruleNames": ["every_property_where"],
           "internal": false,
           "file": "src/spell/rules/places/EveryPropertyWhere.ts",
-          "line": 30,
-          "purpose": "A collection's properties whose yes or no, said as a describing word, is yes (epic `data-explorer` P4, I5).",
+          "line": 35,
+          "purpose": "A collection's properties whose yes or no, said as a describing word, is yes (epic `data-explorer` P4, I5); with no word, every one of them.",
           "syntaxes": [
             {
               "syntax": "every {word:identifier} property in {collection:operand}",
@@ -9542,6 +9542,21 @@
                 },
                 "py": {
                   "code": "core.properties_where(collection, \"sortable\")"
+                }
+              }
+            },
+            {
+              "syntax": "every property in {collection:operand}",
+              "example": "every property in the collection",
+              "outputs": {
+                "js": {
+                  "code": "core.propertiesIn(collection)"
+                },
+                "ts": {
+                  "code": "core.propertiesIn(collection)"
+                },
+                "py": {
+                  "code": "core.properties_in(collection)"
                 }
               }
             }
@@ -11940,7 +11955,7 @@
           "ruleNames": ["jsxElement"],
           "internal": false,
           "file": "src/spell/rules/JSX/SpellJSX.ts",
-          "line": 145,
+          "line": 151,
           "purpose": "Match a JSX element (`<tag attr=.../>` or `<tag>...</tag>`) as an `expression`/`jsxChild`.",
           "syntaxes": [
             {

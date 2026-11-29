@@ -540,6 +540,8 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     kept as any thing's with a chosen id, `<id>.visible`.  Each reads as its property does (own getters).
   - `core.propertiesWhere(collection, "visible", Class)`:  those whose yes or no is yes, `every visible property in
     the collection`;  no class, the program's holding it, else the property's own (`sortable`).
+  - `core.propertiesIn(collection, Class)`:  every one, the hidden ones too, `every property in the collection`
+    (epic `data-explorer` P10, Q5);  no class, the program's one preference per collection, else its plain properties.
   - A collection says its place (`PlaceCollection.place`) for the key.
 
 ## Undo and redo

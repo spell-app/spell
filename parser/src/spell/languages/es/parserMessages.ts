@@ -273,6 +273,10 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
     '"para cada propiedad de la colección" va bajo una preferencia por colección, p. ej. "propiedades visibles" es una preferencia por colección, y para cada propiedad de la colección sangrado debajo',
   "property-describing-word-unknown":
     '"{word}" no es un sí o no que tenga una propiedad:  declaralo bajo una preferencia por colección, p. ej. su "{word}" es sí o no, por defecto sí',
+  "every-property-which-preference":
+    '"cada propiedad en la colección" no sabe los valores de qué preferencia por colección guardar:  {preferences};  nombra el sí o no de una, p. ej. cada propiedad visible en la colección',
+  "kept-per-collection-on-property":
+    'Las propiedades simples de una colección no guardan "{word}":  lo guarda la preferencia "{preference}", así que léelas de "cada propiedad en la colección", p. ej. <para prop en cada propiedad en la colección>',
   "its-in-loop-item-lacks":
     '"su" aquí se refiere a {item}, que no tiene "{name}":  {thing} sí lo tiene, léelo con "{theName}"',
   "view-title-declared-later":

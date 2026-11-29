@@ -16,7 +16,7 @@ const YES_OR_NO = "choice"
 
 /**
  * `every_property_where` rule:  a collection's properties whose yes or no, said as a describing word, is yes
- * (epic `data-explorer` P4, I5).
+ * (epic `data-explorer` P4, I5);  with no word, every one of them.
  * - e.g. `every visible property in the collection`;  Spanish `cada propiedad visible en la colección`
  * - The word is a yes or no a preference per collection keeps for each property:
  *   `"visible properties" is a preference per collection`, then `its "visible" is yes or no, with default yes` under its
@@ -26,34 +26,59 @@ const YES_OR_NO = "choice"
  * - Each item reads as a property does:  `its name`, `the row's (prop) property`.
  * - A word no property's yes or no goes by is an error, once every type the program declares is known.
  * - Compiles to `core.propertiesWhere(collection, "visible", VisibleProperty)`, read again as a kept value changes.
+ * - With no word, `every property in the collection`:  every one, the hidden ones too, each the preference's thing
+ *   holding its kept values (epic `data-explorer` P10, Q5) -- `core.propertiesIn(collection, VisibleProperty)`.
+ *   - The program's one preference per collection;  with none, its plain properties;  with more than one, an error
+ *     saying which words pick one.
  */
-export class EveryPropertyWhere extends SpellExpression<"word|collection"> {
+export class EveryPropertyWhere extends SpellExpression<"word?|collection"> {
   @proto static priority = Priority.mostSpecific
 
   parse(scope: P.Scope, tokens: P.Token[]): P.Match | undefined {
     const match = super.parse(scope, tokens) as P.MatchFor<this> | undefined
     if (!match) return undefined
     if (!EveryPropertyWhere.holdsACollection(match.groups.collection)) return undefined
+    const language = SP.Language.of(scope)
+    if (!match.groups.word) {
+      const preferences = () => EveryPropertyWhere.preferencesOf(match.scope)
+      SP.SpellWarnings.refuseIf(
+        match,
+        () =>
+          language.parserMessage("every-property-which-preference", {
+            preferences: EveryPropertyWhere.namesOf(preferences())
+          }),
+        () => preferences().length > 1
+      )
+      return match
+    }
     const word = `${match.groups.word.value}`
-    const message = SP.Language.of(scope).parserMessage("property-describing-word-unknown", { word })
+    const message = language.parserMessage("property-describing-word-unknown", { word })
     SP.SpellWarnings.refuseIf(match, message, () => EveryPropertyWhere.isUnknown(match))
     return match
   }
 
   /** A list of the preference's type, when a preference keeps the word;  else of the built-in `property`. */
   getDatatype(match: P.MatchFor<this>): P.Datatype | undefined {
-    const preference = EveryPropertyWhere.preferenceOf(match)
-    return P.listOf(preference ? preference.type.name : PROPERTY)
+    const preference = match.groups.word
+      ? EveryPropertyWhere.preferenceOf(match)?.type
+      : EveryPropertyWhere.onlyPreferenceOf(match.scope)
+    return P.listOf(preference ? preference.name : PROPERTY)
   }
 
   getAST(match: P.MatchFor<this>): P.ASTCoreMethodInvocation {
+    if (!match.groups.word) {
+      const preference = EveryPropertyWhere.onlyPreferenceOf(match.scope)
+      const args: P.ASTExpression[] = [P.asAST<P.ASTExpression>(match.groups.collection.AST)]
+      if (preference) args.push(new P.ASTTypeExpression(match, { name: preference.name }))
+      return new P.ASTCoreMethodInvocation(match, { methodName: "propertiesIn", args })
+    }
     const preference = EveryPropertyWhere.preferenceOf(match)
     // a property's own yes or no by the key its read names, in any language's words:  `ordenable` => `sortable`
     const builtIn = preference ? undefined : EveryPropertyWhere.builtInMember(match)
     const key =
       preference?.member.output ??
       /^\{it\}\.(\w+)$/.exec(builtIn?.readAs ?? "")?.[1] ??
-      camelCase(`${match.groups.word.value}`)
+      camelCase(`${match.groups.word?.value}`)
     const args: P.ASTExpression[] = [
       P.asAST<P.ASTExpression>(match.groups.collection.AST),
       new P.ASTStringLiteral(match, { value: JSON.stringify(key) })
@@ -74,11 +99,27 @@ export class EveryPropertyWhere extends SpellExpression<"word|collection"> {
     return member instanceof P.ScopeVariable && member.datatype === COLLECTION
   }
 
+  /** Every preference per collection's type `scope` sees. */
+  private static preferencesOf(scope: P.Scope): P.TypeScope[] {
+    return EveryPropertyWhere.typesOf(scope).filter((type) => PreferencePerCollection.isPreferenceType(type))
+  }
+
+  /** The program's one preference per collection's type:  `undefined` for none, or more than one. */
+  private static onlyPreferenceOf(scope: P.Scope): P.TypeScope | undefined {
+    const preferences = EveryPropertyWhere.preferencesOf(scope)
+    return preferences.length === 1 ? preferences[0] : undefined
+  }
+
+  /** The preferences, as their lines say them:  `"visible properties", "column widths"`. */
+  private static namesOf(types: readonly P.TypeScope[]): string {
+    return types.map((type) => `"${PreferencePerCollection.wordsOf(type) ?? type.name}"`).join(", ")
+  }
+
   /** The preference per collection whose things keep the word as a yes or no, and that member:  `undefined` if none. */
   private static preferenceOf(
     match: P.MatchFor<EveryPropertyWhere>
   ): { type: P.TypeScope; member: P.ScopeVariable } | undefined {
-    const word = `${match.groups.word.value}`
+    const word = `${match.groups.word?.value}`
     for (const type of EveryPropertyWhere.typesOf(match.scope)) {
       if (!PreferencePerCollection.isPreferenceType(type)) continue
       const member = type.variables.get(word, "LOCAL_ONLY")
@@ -89,7 +130,7 @@ export class EveryPropertyWhere extends SpellExpression<"word|collection"> {
 
   /** The built-in `property`'s yes or no the word names:  `sortable`. */
   private static builtInMember(match: P.MatchFor<EveryPropertyWhere>): P.ScopeVariable | undefined {
-    const member = match.scope.getType(PROPERTY)?.variables.get(`${match.groups.word.value}`, "LOCAL_ONLY")
+    const member = match.scope.getType(PROPERTY)?.variables.get(`${match.groups.word?.value}`, "LOCAL_ONLY")
     return member instanceof P.ScopeVariable && member.datatype === YES_OR_NO ? member : undefined
   }
 

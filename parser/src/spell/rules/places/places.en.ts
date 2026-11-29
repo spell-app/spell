@@ -2187,6 +2187,20 @@ places.addRule(EveryPropertyWhere, {
   ]
 })
 
+// every property, the hidden ones too, each with its kept values (epic `data-explorer` P10, Q5)
+places.addRule(EveryPropertyWhere, {
+  syntax: "every property in {collection:operand}",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add({ name: "collection", datatype: "collection" })
+      },
+      tests: [["every property in the collection", "core.propertiesIn(collection)"]]
+    }
+  ]
+})
+
 places.addRule(FirstFewThingsIn, {
   syntax: "the first {number} things in {collection:operand}",
   tests: [

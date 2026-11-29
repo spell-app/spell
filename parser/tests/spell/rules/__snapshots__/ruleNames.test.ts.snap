@@ -450,6 +450,7 @@ exports[`rule names > spell's rules keep their names, modules and order 1`] = `
       "every_collection_in",
       "every_thing_in",
       "every_property_where",
+      "every_property_where",
       "first_few_things_in",
       "total_of",
       "current_person",
@@ -651,6 +652,10 @@ exports[`rule names > spell's rules keep their names, modules and order 1`] = `
     "every_collection_in": [
       "every_collection_in",
       "every_collection_in",
+    ],
+    "every_property_where": [
+      "every_property_where",
+      "every_property_where",
     ],
     "every_thing_matching": [
       "every_thing_matching",
@@ -1094,6 +1099,7 @@ exports[`rule names > spell's rules keep their names, modules and order 1`] = `
       "every_collection_in",
       "every_collection_in",
       "every_thing_in",
+      "every_property_where",
       "every_property_where",
       "first_few_things_in",
       "total_of",
@@ -1899,7 +1905,7 @@ exports[`rule names > spell's rules keep their names, modules and order 1`] = `
     "event_part · events · 3",
     "event_words · events · 1",
     "every_collection_in · places · 2",
-    "every_property_where · places · 1",
+    "every_property_where · places · 2",
     "every_thing · classes · 1",
     "every_thing_in · places · 1",
     "every_thing_matching · places · 2",

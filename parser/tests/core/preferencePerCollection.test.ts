@@ -122,6 +122,17 @@ describe("a preference per collection", () => {
     expect(visibleOf(recipes).map((prop) => prop.name)).toEqual(["title", "cuisine"])
   })
 
+  test("`every property in the collection`:  every one, a hidden one too, holding its kept values (Q5)", async () => {
+    const { recipes } = await run()
+    visibleOf(recipes)[1]!.visible = false
+    const every = core.propertiesIn(recipes) as Array<Record<string, unknown>>
+    expect(every.map((prop) => prop.name)).toEqual(["title", "cuisine", "cook"])
+    expect(every.map((prop) => prop.visible)).toEqual([true, false, true])
+    // the same things `every visible property` answers
+    expect(every[0]).toBe(visibleOf(recipes)[0])
+    expect(core.propertiesIn(undefined)).toEqual([])
+  })
+
   test("a yes or no every property has:  `every sortable property`, nothing for no collection", async () => {
     const { recipes } = await run()
     expect(core.propertiesWhere(recipes, "sortable")).toEqual([])

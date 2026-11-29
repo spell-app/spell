@@ -1987,6 +1987,20 @@ placesEs.addRule(EveryPropertyWhere, {
   ]
 })
 
+// every property, the hidden ones too, each with its kept values (epic `data-explorer` P10, Q5)
+placesEs.addRule(EveryPropertyWhere, {
+  syntax: "cada propiedad en {collection:operand}",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add({ name: "colección", datatype: "collection" })
+      },
+      tests: [["cada propiedad en la colección", "core.propertiesIn(colección)"]]
+    }
+  ]
+})
+
 placesEs.addRule(FirstFewThingsIn, {
   syntax: "las primeras {number} cosas de {collection:operand}",
   tests: [

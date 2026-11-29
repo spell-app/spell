@@ -3,6 +3,9 @@ import { P } from "spell/parser/parser"
 import { SP } from "spell/parser/spell"
 import { SpellExpression } from "spell/parser/spell/rules/expressions"
 
+/** The built-in type of a collection's properties:  `the collection's properties`' items. */
+const BUILT_IN_PROPERTY = "property"
+
 /**
  * Base for rules which READ a member off an object or `it`, e.g. `the short rank of the card`, `its suit`.
  * - What they found, noted while parsing, is in `data` (`MemberData`):  `getDatatype()` and `getMemberAST()` read it.
@@ -90,6 +93,7 @@ export class MemberReadExpression<
    * - SIDE EFFECT:  notes it on `match`, under its `property`.  Call it WHILE PARSING, with the type it found.
    */
   static warnIfUndeclared(match: P.Match, ownerType: P.TypeScope | undefined, property: P.Match): void {
+    MemberReadExpression.refuseIfKeptPerCollection(match, ownerType, property)
     if (!ownerType || !(ownerType.stub || ownerType.declaredBy)) return
     // the kind of a property's values, `card rank`:  it has none, nor can it (epic `spanish` P22)
     const ofPropertyKind = SP.SpellWarnings.noMembersOnPropertyKind(match.scope, ownerType)
@@ -106,6 +110,27 @@ export class MemberReadExpression<
     const stillHolds = () =>
       MemberReadExpression.knowsAllMembersOf(ownerType) && !ownerType.getMember(`${property.value}`)
     SP.SpellWarnings.noteIf(match, message, stillHolds, property)
+  }
+
+  /**
+   * Refuse a read of a value a preference per collection keeps, `visible`, on a plain property, the built-in one
+   * `the collection's properties` holds:  it has none, so it would read nothing (epic `data-explorer` P10, Q5).
+   * - Its error says to read them from `every property in the collection`, whose items hold them.
+   * - Checked when the errors are gathered:  the preference may be declared further down.
+   * - SIDE EFFECT:  notes it on `match`.  Call it WHILE PARSING.
+   */
+  static refuseIfKeptPerCollection(match: P.Match, ownerType: P.TypeScope | undefined, property: P.Match): void {
+    if (!ownerType || ownerType.declaredBy || ownerType.name !== BUILT_IN_PROPERTY) return
+    const { scope } = match
+    const word = `${property.value}`
+    const keeps = () => MemberReadExpression.preferenceKeeping(scope, word) !== undefined
+    const message = () => {
+      const kept = MemberReadExpression.preferenceKeeping(scope, word)
+      const written = kept?.declaredBy?.groups.type as P.Match | undefined
+      const words = `${written?.raw ?? kept?.name ?? ""}`.replace(/^["']|["']$/g, "")
+      return SP.Language.of(scope).parserMessage("kept-per-collection-on-property", { word, preference: words })
+    }
+    SP.SpellWarnings.refuseIf(match, message, keeps, property)
   }
 
   /**
@@ -143,6 +168,19 @@ export class MemberReadExpression<
       })
     }
     SP.SpellWarnings.refuseIf(match, message, () => itemLacks() && !!thingType.getMember(words), property)
+  }
+
+  /** The preference per collection's type among those `scope` sees that keeps `word`:  `undefined` if none. */
+  private static preferenceKeeping(scope: P.Scope, word: string): P.TypeScope | undefined {
+    for (let list = scope.types; list; list = list.parent) {
+      const keeps = (type: P.TypeScope) => {
+        const data = type.declaredBy?.data as { preferencePerCollection?: unknown } | undefined
+        return !!data?.preferencePerCollection && !!type.variables.get(word, "LOCAL_ONLY")
+      }
+      const found = list.scan(keeps).find(keeps)
+      if (found) return found
+    }
+    return undefined
   }
 
   /**

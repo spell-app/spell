@@ -240,11 +240,16 @@ a "card" is a draggable two sided view, aka "playing card"
   - `every visible property in the collection` is the properties whose `visible` is yes, a yes or no as a describing
     word;  each reads as its property does (`its name`, `the row's (prop) property`), and `set prop's visible to no`
     keeps it.  A yes or no every property has reads the same way:  `every sortable property in the collection`.
+  - `every property in the collection` is every one, the hidden ones too, each holding its kept values:  a Columns
+    panel ticks `prop's visible` for each.  With no preference per collection, a collection's plain properties;  with
+    two, an error saying which describing word picks one.
+  - A kept value read on a plain property (`the collection's properties`' items) is an error saying to read them from
+    `every property in the collection`:  a plain property holds none.
   - `, for each tab` keeps them for this browser tab only;  `its` may come first, `its "visible properties" is ...`.
   - Its type is named for it, made singular (`visible property`), made from `property`:  `to hide (column as a
     visible property)`.
   - Spanish:  `"propiedades visibles" es una preferencia por colección`, `para cada propiedad de la colección`,
-    `cada propiedad visible en la colección`.
+    `cada propiedad visible en la colección`, `cada propiedad en la colección`.
 - Spanish, the same lines its own way:  `una "carta" es una vista reversible arrastrable`, `, alias "carta"`,
   `, empezando en -1`, `, por defecto abajo`, `para "repartir las cartas" con título "Repartir", icono "carta", atajo "meta+N"`.
 
