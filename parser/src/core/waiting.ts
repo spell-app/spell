@@ -10,7 +10,8 @@
  * - `core.whileWaiting()`:  the "…" around one read in a drawing.  A whole thing held has one too (`drawInBoundary()`).
  * - `core.drawLooking()`:  how what waits inside an element looks meanwhile, `<card loading="skeleton">`;
  *   a site's for every page, `galaxy guide is a site with loading "skeleton"` (`WaitingLook`).
- * - `core.answerOf()`:  what an action reads it with, waiting for the answer.
+ * - `core.answerOf()`:  what an action reads it with, waiting for the answer;  `core.answerNamed()`, a property read
+ *   by a name held in a variable, `row's (prop) property`.
  *   - Solid's own `resolve()` gives the OLD answer just after a write, so it's not used:
  *     it brings the writes in, reads, then waits for the latest promise (P8).
  * - Loads Solid:  NEVER imported by `core/model`.  A library's getter is a plain async getter (`LibraryWriter`).
@@ -214,14 +215,18 @@ export const waitingMethods = defineCoreModule({
    * - throws what the getter throws.
    */
   async answerOf(thing: unknown, name: string): Promise<any> {
-    // in another waited value's work Solid is following the reads:  a flush there would be refused
-    if (!getObserver()) core.flush()
-    const answers = new Map<WaitedValue, unknown>()
-    for (;;) {
-      const { value, needed } = readWith(answers, thing, name)
-      if (!needed.length) return value
-      for (const each of needed) answers.set(each, await latestAnswer(each))
-    }
+    return answerFor(() => (thing as Record<string, unknown> | undefined)?.[name])
+  },
+
+  /**
+   * The answer of `owner`'s property that `name` names, once it has one:  what `row's (prop) property` compiles to in a
+   * function that waits, an action (epic `data-explorer` I24).
+   * - Read as `core.propertyNamed()` reads it:  a link not read yet, or any value that waits, is waited for, as
+   *   `answerOf()` waits;  one already known answers at once.
+   * - throws what the read throws.
+   */
+  async answerNamed(owner: unknown, name: unknown): Promise<any> {
+    return answerFor(() => core.propertyNamed(owner, name))
   }
 })
 Object.assign(core, waitingMethods)
@@ -601,13 +606,28 @@ function newWaitedValue<Value>(compute: () => Promise<Value>, follows?: () => un
   return value
 }
 
-/** `thing`'s member `name`, read with `answers`:  its value, or the values it still needs to be read. */
-function readWith(answers: Map<WaitedValue, unknown>, thing: unknown, name: string) {
+/**
+ * What `read` reads, once every value that waits in it has its answer:  `answerOf()`'s and `answerNamed()`'s.
+ * - Read again with the answers it has, until it needs no more.
+ */
+async function answerFor(read: () => unknown): Promise<any> {
+  // in another waited value's work Solid is following the reads:  a flush there would be refused
+  if (!getObserver()) core.flush()
+  const answers = new Map<WaitedValue, unknown>()
+  for (;;) {
+    const { value, needed } = readWith(answers, read)
+    if (!needed.length) return value
+    for (const each of needed) answers.set(each, await latestAnswer(each))
+  }
+}
+
+/** What `read` reads with `answers`:  its value, or the values it still needs to be read. */
+function readWith(answers: Map<WaitedValue, unknown>, read: () => unknown) {
   const outer = answering
   const needed: WaitedValue[] = []
   answering = { answers, needed }
   try {
-    return { value: (thing as Record<string, unknown> | undefined)?.[name], needed }
+    return { value: read(), needed }
   } catch (error) {
     if (error !== NOT_ANSWERED) throw error
     return { value: undefined, needed }

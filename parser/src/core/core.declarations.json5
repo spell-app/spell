@@ -4455,6 +4455,22 @@
     },
     {
       "kind": "method",
+      "name": "answerNamed",
+      "of": "core",
+      "module": "waiting",
+      "waits": true,
+      "params": [
+        {
+          "name": "owner"
+        },
+        {
+          "name": "name"
+        }
+      ],
+      "description": "The answer of `owner`'s property that `name` names, once it has one:  what `row's (prop) property` compiles to in a function that waits, an action (epic `data-explorer` I24)."
+    },
+    {
+      "kind": "method",
       "name": "addTimer",
       "of": "core",
       "module": "timers",
