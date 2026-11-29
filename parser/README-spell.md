@@ -537,11 +537,11 @@ export async function copyText(text: string): Promise<void> { ... }
 export function shout(text: string): string { return text.toUpperCase() }
 ```
 
-- Add the code file to the `imports` list in `__project.json5`, the project's file, beside its Spell files:
+- Add the code file to the project file's `imports` list, beside its Spell files:
   `{ path: "/clipboard.ts", active: true }`.
 - Write one code file per language, the same name before the dot:
-  `clipboard.ts` or `clipboard.js` for JavaScript and TypeScript, `clipboard.py` for Python.
-  In the Python file, write the names in Python's style:  `copy_text`.
+  - JavaScript and TypeScript:  `clipboard.ts` or `clipboard.js`
+  - Python:  `clipboard.py`, its names in Python's style (`copy_text`)
 - A `use` line at the top of the Spell file names the file each function comes from.
   `use all from clipboard.ts` takes every function in it.
 - With no `use` line, Spell searches the listed code files from first to last, and takes the first match.
@@ -552,9 +552,9 @@ export function shout(text: string): string { return text.toUpperCase() }
   - `call native` outside an action's steps
   - a code file marked `only: "browser"` (one only a browser can run), when the program is built for Python
 - **Its edge:**  the function is yours, so Spell can't check what it does;  it's checked only for its name.
-- The working example:  the Clipboard test project,
-  [Clipboard.spell](tests/spell/natives/clipboard/Clipboard.spell) and its [clipboard.ts](tests/spell/natives/clipboard/clipboard.ts)
-  and [clipboard.py](tests/spell/natives/clipboard/clipboard.py), run in both by [its tests](tests/spell/natives/NativeCode.test.ts).
+- The working example is the Clipboard test project, run in both languages by [its tests](tests/spell/natives/NativeCode.test.ts):
+  - its Spell file, [Clipboard.spell](tests/spell/natives/clipboard/Clipboard.spell)
+  - its code files, [clipboard.ts](tests/spell/natives/clipboard/clipboard.ts) and [clipboard.py](tests/spell/natives/clipboard/clipboard.py)
 - How it's read:  [`NativeCode`](src/spell/NativeCode.ts).
 
 ### Lists count from 1, and `where`
@@ -1663,6 +1663,15 @@ recipe box is an app
   `if that fails:` with lines under it draws them instead, `the error` there the failure's words:
   `<failed><text>{the error}</text></failed>`.
   - In an action, `if that fails:` runs under the line above it:  `set found to every recipe`, then `if that fails:`.
+- A new answer on its way, the old one still showing:  `if the matches are still arriving`
+  (Spanish's `si las coincidencias todavía están llegando`, or `... están llegando todavía`).
+  - The same words as a read's first load, `still waiting`.
+  - True only while a value that has already shown is read again:  a new search, `reload the recipes`.
+  - A first load is never still arriving:  that's the `<loading>`, or `while waiting`.
+  - Only what's read from a place, and what's worked out from it, can be;  a place's own check every 30 seconds doesn't count.
+  - So a small mark beside the old matches says a new answer is coming:
+    `<if the matches are still arriving><text size="small" color="grey">Asking again…</text></if>`.
+  - A type with its own property `still arriving` reads that instead, with a warning (S130).
 - When a place is read:  a page reads only what it draws, as it draws it.  Spell never reads ahead.
   - Lists one drawing asks for at once go in one request, where the place can take several.
   - A collection every page needs at once can say so, a line under its place:  `tags are read on startup`

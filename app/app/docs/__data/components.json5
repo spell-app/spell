@@ -54,6 +54,14 @@
           "description": "Language to colour it as:  `spell` (~== `spell/en`, the default), `spell/<lang>` for a translation, or any language `<ui-code>` knows."
         },
         {
+          "name": "appearance",
+          "kind": "multiple",
+          "values": [
+            "plain"
+          ],
+          "description": "`plain`:  the bubbly drawing with no frame of its own (no hairline, rounded corners, paper or padding), for a box around it that has one already, a fold or a card."
+        },
+        {
           "name": "disabled",
           "kind": "boolean",
           "shared": true,

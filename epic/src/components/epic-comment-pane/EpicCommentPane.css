@@ -25,6 +25,17 @@
     width: min(380px, calc(100vw - 16px));
     outline: none;
   }
+  /* over a modal dialog, in the top layer (`showOverModal()`, epic `epic-engine` I508):  none of the browser's popover
+     look (centred, a border, Canvas), only the placing above */
+  :host([popover]) {
+    inset: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    overflow: visible;
+  }
   :host(:not(:state(placed))) {
     opacity: 0;
     pointer-events: none;

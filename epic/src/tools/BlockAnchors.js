@@ -172,6 +172,9 @@ export function sectionTitle(section) {
  * - a position:  the block there, when its excerpt still matches;  else the block of that kind with that excerpt,
  *   in its container first, then anywhere (it moved);  else the block there anyway (its text changed);
  *   else its container
+ *   - but never "anyway" for a block in a dialog (`<ui-modal>`'s too):  a dialog's content is swapped for each thing
+ *     it shows (a "Show me" example), so the block there is another one, not this one changed
+ *     (epic `epic-engine` I508);  the comment waits under the page header until its own comes back
  * - `exact`:  false when it fell back past the first choice:  the comment may be about something else now
  * - `block` `null`:  nowhere left to put it;  the runtime shows it under the page header
  */
@@ -190,9 +193,18 @@ export function findBlock(main, { anchor, excerpt = "" }, blocks = blocksIn(main
   const there = peers[Number(n) - 1]
   const same = (each) => Boolean(excerpt) && excerptOf(each) === excerpt
   if (there && (!excerpt || same(there))) return { block: there, exact: true }
-  const moved = peers.find(same) ?? ofKind.find(same) ?? there
+  const moved = peers.find(same) ?? ofKind.find(same) ?? (there && !inDialog(there) ? there : undefined)
   if (moved) return { block: moved, exact: false }
   return { block: section && main.contains(section) ? section : null, exact: false }
+}
+
+/** Whether `node` is inside a `<dialog>`, open or not:  through slots and shadow roots (`<ui-modal>`'s). */
+function inDialog(node) {
+  for (let at = node; at; ) {
+    if (at.localName === "dialog") return true
+    at = at.assignedSlot ?? at.parentElement ?? at.parentNode?.host
+  }
+  return false
 }
 
 /** The id a link to `anchor`'s block lands on:  the block's or its container's;  `""` for the page. */

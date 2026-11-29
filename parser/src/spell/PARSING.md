@@ -2094,6 +2094,9 @@ What a drawing's markup may say, a page's or a plain file's (epic `elemental-spe
 - A line in an element that reads whole as a loop or a draw warns, as it only shows as text:  [`SpellJSXText`](rules/JSX/SpellJSXText.ts).
   A sentence that starts the same way doesn't.
 - `it is empty`, where `it` is a type that holds no items, warns:  it can never be true ([`IsEmpty`](rules/expressions/IsEmpty.ts)).
+- `it is still arriving`, where `it` is a type with its own `still arriving` property, reads that property and warns
+  (S130):  the property hides the words ([`IsStillArriving`](rules/expressions/IsStillArriving.ts), epic `solid-2-final` P35).
+  Found while parsing (`TypeScope.hasProperty()`), so it compiles the property read, not `core.isStillArriving()`.
 - Types whose `a new ...` properties make each other are refused, naming the circle:
   `DefinePropertyHas.refuseCircle()`, asked when errors are gathered, as the other half may be in another file.
 - `- to it:` names no action, and is refused:  `MethodDefinition.getRule()`.

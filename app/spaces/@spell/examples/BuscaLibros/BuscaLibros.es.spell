@@ -1,0 +1,44 @@
+# Busca libros
+// Libros por su título, de Open Library, encontrados mientras escribes.
+// Una búsqueda nueva deja a la vista los libros de antes, con una marca pequeña que dice que vuelve a preguntar, hasta que llegan los nuevos:
+// `si las coincidencias todavía están llegando`.  La primera búsqueda muestra su cargador en su lugar.
+// De dónde vienen los libros está en BuscaLibros.api.es.spell.
+
+busca libros es una aplicación
+	su "búsqueda" es texto
+	al crearla
+		fijar su búsqueda a "dune"
+	sus "coincidencias" es cada libro donde su título incluye la búsqueda
+		// Lo que Open Library encuentra para la búsqueda
+
+	para dibujar eso
+		<contenedor>
+			<pila espaciado="lg">
+				<formulario value={eso}>
+					<pila direccion="horizontal" ajustar alinear="centro" repartir="entre" espaciado="sm">
+						<encabezado tamano="grande">Busca libros</encabezado>
+						<entrada name="búsqueda" icono="search" placeholder="Un libro, por su título" aria-label="Buscar en Open Library" />
+					</pila>
+				</formulario>
+				<si las coincidencias todavía están llegando>
+					<texto class="arriving" tamano="pequeño" color="gris">Preguntando otra vez a Open Library…</texto>
+				</si>
+				<para las coincidencias como="tarjetas" columnas="5" duplicable cargando="Preguntando a Open Library" fallo="No se puede llegar a Open Library ahora mismo." vacío="Ningún libro se llama así." />
+				<texto tamano="pequeño" color="gris" párrafo>
+					De <enlace enlace="https://openlibrary.org/developers/api">la API de Open Library</enlace>, a la que se pregunta otra vez en cada búsqueda.
+				</texto>
+			</pila>
+		</contenedor>
+
+# Un libro
+// Su portada, su título, quién lo escribió y cuándo.
+
+un libro
+	para dibujarlo
+		<tarjeta class="book">
+			<imagen src={su portada} alt="" aspect-ratio="2:3" crop />
+			<contenido>
+				<encabezado>{su título}</encabezado>
+				<meta>{el primer elemento de sus autores} · {su año}</meta>
+			</contenido>
+		</tarjeta>

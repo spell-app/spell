@@ -202,7 +202,8 @@ All of this runs now, on your own machine.
 - **Learn by changing a guide.**  Twelve guides are Spell programs that read as prose:
   a first walkthrough, A tour of Spell, and how each example works ([the guides](README-examples.md#guides--programs-that-read-as-prose)).
 - **Pick a theme.**  Glass, translucent panels that blur what's behind them, is the default;
-  Merlot, a code studio in wine reds, and Spell's own are two of the others, among Spell's ten themes, each light or dark, and the code is always Shades of Purple ([themes](README-app.md#themes-and-their-code-colours)).
+  Merlot, a code studio in wine reds, and Spell's own are two of the others, among Spell's ten themes.
+  Each comes light or dark, and the code takes the theme's own colours ([themes](README-app.md#themes-and-their-code-colours)).
 - **Turn it into other programming languages:**  JavaScript always, and TypeScript or Python when the project asks
   ([spell-parser's targets](https://github.com/spell-app/spell/blob/main/parser/README-targets.md)).
 - **Put a running program on any web page**, with two lines of HTML, the code web pages are written in:
@@ -223,10 +224,12 @@ All of this runs now, on your own machine.
 ## The ambition
 
 Spell lets you build a program by typing it, and now by placing things on the page too.
-The plan is to build it the way people already make slides and spreadsheets:
-by placing things, by working on one together, and by asking for help.
-Placing things is built, and asking for help partly:  Change This and Explain This;
-working on one together is planned, not started.  Each stands on something already built.
+The plan is to build it the way people already make slides and spreadsheets,
+in three ways, each standing on something already built:
+
+- **By placing things:**  built.
+- **By asking for help:**  partly built, Change This and Explain This.
+- **By working on one together:**  planned, not started.
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"fontFamily":"-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif","fontSize":"15px","primaryColor":"#EFECFB","primaryBorderColor":"#6550CA","primaryTextColor":"#1A1C27","secondaryColor":"#F4F1E9","tertiaryColor":"#F7F6FC","lineColor":"#7F6FD6","textColor":"#7F6FD6","clusterBkg":"#F7F6FC","clusterBorder":"#B9B0E8","titleColor":"#1A1C27","edgeLabelBackground":"#F7F6FC","actorBkg":"#EFECFB","actorBorder":"#6550CA","actorTextColor":"#1A1C27","actorLineColor":"#9C90DE","signalColor":"#7F6FD6","signalTextColor":"#7F6FD6","labelBoxBkgColor":"#EFECFB","labelBoxBorderColor":"#6550CA","labelTextColor":"#1A1C27","loopTextColor":"#7F6FD6","noteBkgColor":"#F1E7D4","noteBorderColor":"#C9B48A","noteTextColor":"#1A1C27","activationBkgColor":"#DCD6F7","activationBorderColor":"#6550CA","sequenceNumberColor":"#FFFFFF"},"flowchart":{"curve":"basis","padding":12,"nodeSpacing":40,"rankSpacing":44}}}%%
@@ -265,8 +268,8 @@ and they come back as the top bar's tabs:  Run (use it), Design (lay it out) and
 - **What it stands on**, all built:
   - Spell's templates are real page elements already:  a card that's a `view` is a `<solitaire-card>` on the page.
   - `<spell-viewer>` is laid out in plain HTML.
-  - Spell UI has a property editor, a form drawn from a kind of thing, one field for each fact about it,
-    still marked in progress ([its row in the components table](https://github.com/spell-app/spell/blob/main/ui/README-components.md)).
+  - Spell UI has a property editor, a form drawn from a kind of thing, one field for each fact about it
+    ([its row in the components table](https://github.com/spell-app/spell/blob/main/ui/README-components.md)).
     The editor already makes one for a template in your program, with "New Property Editor..." among its file actions:
     a page of plain markup, `Card.editor.html`, which `spell lint` checks still fits the template.
 

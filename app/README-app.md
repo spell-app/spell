@@ -65,7 +65,7 @@ Inside a framework's page is another matter:  Spell UI's `<ui-dropdown>` has bee
 | --- | --- | --- |
 | `<spell-viewer>` | runs a project, with an optional toolbar and a debug pane below it:  the Type Explorer, the Thing Explorer and the console;  a root of its own, so the page needs nothing around it | `project` or `src`:  what to run;  `editor`:  a `<spell-editor>` to take programs from;  `toolbar`;  `debug`:  the pane's first tab |
 | `<spell-editor>` | CodeMirror with tabs, editing a project on the page server;  it compiles as it opens, two seconds after typing stops and on Cmd+Enter, and hands what it compiled to its apps | `project`;  `file`:  the one to show first;  `app`:  a selector for the apps it feeds |
-| `<spell-code>` | Spell UI's `<ui-code>`, drawing Spell in the bubbly look from Spell's own parser:  each declaration on a band, what was typed in pills;  once it loads, every `<ui-code language="spell">` on the page is drawn so too | `language`:  `spell` unless it says otherwise;  `line-numbers` or `wrap`:  coloured lines instead |
+| `<spell-code>` | Spell UI's `<ui-code>`, drawing Spell in the bubbly look from Spell's own parser:  each declaration on a band, what was typed in pills;  once it loads, every `<ui-code language="spell">` on the page is drawn so too | `language`:  `spell` unless it says otherwise;  `line-numbers` or `wrap`:  coloured lines instead;  `appearance="plain"`:  no frame of its own, inside a box that has one |
 | `<spell-markdown>` | Spell UI's `<ui-markdown>`, drawn by spell-parser's own markdown engine, its Spell blocks coloured | `editable`:  Write and Preview tabs |
 
 Put them on a page either way:
@@ -659,14 +659,14 @@ spell app changes done c3 "the button says Pressed now"
 
 ### Themes, and their code colours
 
-The palette button at the top bar's right picks light, dark or auto, and one of Spell's ten themes:
-the same menu, and the same themes, as on Spell's docs pages.
-Each one dresses the whole editor:
+The palette button at the top bar's right picks light, dark or auto, and one of Spell's ten themes,
+the same menu and the same themes as on Spell's docs pages.
+Each dresses the whole editor;  four of them:
 
 | Theme | What it looks like |
 | --- | --- |
-| Fruity, the default | frosted panels over a soft pastel wallpaper, as macOS draws them |
-| Glass | the same frosted panels, on a plain page |
+| Glass, the default | frosted panels that blur what's behind them, as macOS draws them, on a plain page |
+| Fruity | the same frosted panels, over a soft pastel wallpaper |
 | Merlot | flat panels on hairlines, edge to edge, in wine reds;  a warm gold in dark |
 | Spell | white cards with soft shadows on Spell's pale page |
 
@@ -713,9 +713,10 @@ Click a line of the code, a line of compiled code, a row of the Views tree or a 
 
 ### Stepping through a program
 
-Click in the code's left margin to set a breakpoint on a line, as in VS Code.
-The editor runs your program again, in a version that can pause on any line, and keeps the game you're playing.
-It pauses when it reaches that line.
+Click in the code's left margin to set a breakpoint on a line, as in VS Code,
+and the program pauses when it reaches that line.
+To get there, the editor runs your program again in a version that can pause on any line,
+and keeps the game you're playing.
 
 - While it's paused, a bar above the code has Continue (F5), Step Over (F10), Step Into (F11), Step Out (⇧F11)
   and Stop Debugging.
