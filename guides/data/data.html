@@ -410,6 +410,11 @@ a "recipe" is a thing
               only one.
               <ul>
                 <li>
+                  <code>spell run</code> and the page server read the one <code>SPELL_DEPLOYMENT</code> names; with
+                  none, <code>prod</code> or <code>production</code> when the file lists it, saved answers and
+                  <code>offline</code> paths too; else each place as its line says.
+                </li>
+                <li>
                   A deployment's saved answers, for when its server can't be reached:
                   <code>{ at: "https://acme.test/api", fixtures: "saved/dev" }</code>, a folder under the project's.
                   <code>spell place verify --fixtures</code> writes them, one file an address, scrubbed of tokens, keys,

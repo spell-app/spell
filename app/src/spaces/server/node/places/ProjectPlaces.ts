@@ -23,7 +23,7 @@ const NOT_A_PROJECTS_BUILD = /(^|\/)__draft(\/|$)/
  * - Read from what each project compiled to, its declarations (`SP.DeclaredPlace.served`):  the place's address,
  *   kind, and the NAME of its secret.  The page server parses nothing, and a page can say none of it.
  * - Each place's deployment, picked as `spell run` picks it (`SP.SpellProject.deploymentsIn()`), by
- *   `SPELL_DEPLOYMENT`:  its address, its secret's name, read only or not;  its saved answers' folder (`fixtures`,
+ *   `SPELL_DEPLOYMENT`, else production's:  its address, its secret's name, read only or not;  its saved answers' folder (`fixtures`,
  *   under the project's folder unless it starts `/` or `~`) and whether it's `offline`.
  *   - A deployment its project file doesn't list:  every place of that project is REFUSED, in
  *     `SP.UnlistedDeploymentError`'s words, at startup and on every read (from-console J104).
@@ -128,15 +128,16 @@ export class ProjectPlaces implements AuthenticatedPlaceSource {
   }
 
   /**
-   * Each place's deployment `SPELL_DEPLOYMENT` names, from `projectId`'s project file:  none when it names none.
+   * Each place's deployment `SPELL_DEPLOYMENT` names, from `projectId`'s project file;  none named, production's when
+   * the file lists one (`SP.SpellProject.deploymentToRun()`);  else none, each place as its line says.
    * - `refusal`:  a deployment the file doesn't list, in `SP.UnlistedDeploymentError`'s words.
    * - NEVER throws:  a project file that can't be read reads as its lines say, logged once.
    */
   private async deploymentsOf(projectId: string): Promise<ProjectDeployments> {
-    const deployment = this.from[SP.DEPLOYMENT_VARIABLE]
-    if (!deployment) return { deployments: {} }
     try {
       const { places } = await this.projectFileOf(projectId)
+      const deployment = SP.SpellProject.deploymentToRun(places, this.from[SP.DEPLOYMENT_VARIABLE] || undefined)
+      if (!deployment) return { deployments: {} }
       return { deployments: SP.SpellProject.deploymentsIn(places, deployment, projectId) }
     } catch (error) {
       if (error instanceof SP.UnlistedDeploymentError) return { deployments: {}, refusal: error.message }

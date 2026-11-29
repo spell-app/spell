@@ -325,7 +325,8 @@ export type ProjectManifestJSON5 = {
    * Each place's deployments, from its project file, by the place's name as written, then the deployment's:
    * `{ "netbox": { dev: { at: "...", key: "NETBOX_DEV_TOKEN" }, prod: { at: "...", readOnly: true } } }`
    * (epic `data` P49).
-   * - Which one a run uses:  `SpellProject.deploymentsPicked()`, by `SPELL_DEPLOYMENT`.
+   * - Which one a run uses:  `SpellProject.deploymentsPicked()`, by `SPELL_DEPLOYMENT`, else production's
+   *   (`SpellProject.deploymentToRun()`).
    */
   places?: Record<string, Record<string, PlaceDeployment>>
 }
