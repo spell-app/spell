@@ -698,7 +698,12 @@ export class PlanDoc extends PlanReader {
       // a held phase's new plan stays held (epic `epic-engine` I221):  paused till Owen accepts it
       const held = values.plan && !docReview && !accepted && phase.getAttribute("plan") === "held"
       if (values.plan && (docReview || accepted)) this.acceptPlan(phase)
-      else if (!held) Markup.set<"epic-phase">(phase, { plan: values.plan ? "waiting" : undefined })
+      else if (!held) {
+        Markup.set<"epic-phase">(phase, { plan: values.plan ? "waiting" : undefined })
+        // a new plan waits:  the field's old Accept stamp goes with the plan it was for (epic `epic-engine` I509)
+        const field = phase.querySelector(':scope > epic-field[name="plan"]')
+        if (field) Markup.set<"epic-field">(field, { accepted: undefined })
+      }
       const said = docReview
         ? "accepted, the doc pass"
         : accepted
