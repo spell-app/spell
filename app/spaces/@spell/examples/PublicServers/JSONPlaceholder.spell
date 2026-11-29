@@ -42,6 +42,7 @@ a "jsonplaceholder page" is a thing
 				</input>
 			</form>
 			{draw the todo list of it}
+			<failed>JSONPlaceholder can't be reached just now.</failed>
 		</stack>
 
 	to draw its todo list

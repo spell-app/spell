@@ -37,11 +37,16 @@ class Clock extends Thing {
   get everySecondUntil(): Date | undefined {
     return this.end
   }
+
+  /** Goes on while it's ticked fewer than 3 times. */
+  get everySecondWhile(): boolean {
+    return this.ticks < 3
+  }
 }
 core.describeAction(Clock, "turn", { title: "Turn", undoneAs: "Turn" })
 
 /** A clock running `every second`, with `options`:  a new class each, so their timers don't mix. */
-function clockClass(description: { until?: string; times?: number } = {}): typeof Clock {
+function clockClass(description: { until?: string; times?: number; while?: string; name?: string } = {}): typeof Clock {
   const Timed = class extends Clock {}
   core.addTimer(Timed, "everySecond", { seconds: 1, ...description })
   return Timed
@@ -172,5 +177,41 @@ describe("timers", () => {
     await vi.advanceTimersByTimeAsync(1000)
     expect(runs).toBe(2)
     core.resetRuntime()
+  })
+
+  test("`while` is read before each run:  the first time it's false it stops for good (epic `solid-2-final` Q42)", async () => {
+    const clock = new (clockClass({ while: "everySecondWhile" }))()
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(clock.ticks).toBe(3)
+    expect(core.RUNTIME.timers.size).toBe(0)
+    // true again:  it stays stopped
+    clock.ticks = 0
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(clock.ticks).toBe(0)
+  })
+
+  test('a named repeat stops by its name from anywhere, any case:  `stop "polling"` (Q42)', async () => {
+    let runs = 0
+    core.every(1, () => runs++, { name: "polling" })
+    const clock = new (clockClass({ name: "polling" }))()
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(core.stopRepeating("Polling")).toBe(true)
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(runs).toBe(2)
+    expect(clock.ticks).toBe(2)
+    expect(core.stopRepeating("polling")).toBe(false)
+    expect(core.RUNTIME.timers.size).toBe(0)
+  })
+
+  test("`core.stop()` stops a repeat by its name, and says so when a sound has the same name", async () => {
+    let runs = 0
+    core.every(1, () => runs++, { name: "intro" })
+    core.media("sound", "intro.mp3", "intro")
+    const warn = vi.spyOn(core.console, "warn").mockImplementation(() => {})
+    core.stop("intro")
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(runs).toBe(0)
+    expect(warn).toHaveBeenCalledOnce()
+    expect(warn.mock.calls[0]![0]).toContain('a repeat and a sound are both called "intro"')
   })
 })

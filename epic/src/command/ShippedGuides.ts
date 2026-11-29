@@ -12,8 +12,7 @@ import { EpicConfig } from "spell/epic/config/EpicConfig.ts"
  *   (the Spell app's Guides page) reads one small file, never every page
  * - its CHECK (`check()`, `epic guides check`):  a shipped guide stands on its own, outside the epic pages' site
  *   - no link into the epic repo:  an epic page, a saga page, a short address (`SAGA:/...`), an `<epic-link>`, the
- *     docs' home, or a guide that doesn't ship (a page in a guide's own `pictures/` folder ships beside it:  an
- *     interactive picture, epic `docs` P3)
+ *     docs' home, or a guide that doesn't ship
  *   - no command it names that doesn't exist (`spell parser check`), no file path it names that isn't there
  *   - the list up to date
  *   - every guide's topic one of the topics file's, and each topic's section on its page, naming it
@@ -22,9 +21,9 @@ import { EpicConfig } from "spell/epic/config/EpicConfig.ts"
  * - The metas, beside `spell-saga`, after the description:
  *
  *   ```html
- *   <meta name="spell-audience" content="makers" />        makers, or programmers
- *   <meta name="spell-topic" content="Writing Spell" />    its section on the Guides page
- *   <meta name="spell-start-here" content="2" />           a Start here, 2nd;  more than one for a chapter:
+ *   <meta name="spell-audience" content="makers" />             makers, or programmers
+ *   <meta name="spell-topic" content="Write it in English" />   its section on the Guides page
+ *   <meta name="spell-start-here" content="2" />                a Start here, 2nd;  more than one for a chapter:
  *   <meta name="spell-start-here" content="5" data-anchor="views" data-title="Views" />
  *   ```
  *
@@ -157,16 +156,13 @@ export class ShippedGuides {
       const path = relative(base, file).split(sep).join("/")
       const name = relative(this.checkout, file).split(sep).join("/")
       const say = (problem: string) => problems.push(`${name}:  ${problem}`)
-      // a page in a guide's own folder that's no guide (an interactive picture in `pictures/`) ships beside it
-      const isBeside = (target: string) =>
-        target.split("/").some((part) => NO_PAGES.has(part)) && fileExists(join(relative(this.checkout, base), target))
       if (/<epic-link\b/.test(html)) say("an <epic-link>:  a link into the epic repo")
       // a code sample's own markup (`&lt;a href="..."&gt;` in a <pre>) is text, not a link
       for (const [, href] of html.replace(CODE_BLOCK, "").matchAll(LINK)) {
         const target = linkTarget(href!, dirname(path))
         if (target === undefined) continue
         if (EPIC_REPO.test(target)) say(`links ${href}, in the epic repo`)
-        else if (target.startsWith("guides/") && target.endsWith(".html") && !shipped.has(target) && !isBeside(target))
+        else if (target.startsWith("guides/") && target.endsWith(".html") && !shipped.has(target))
           say(`links ${href}, a guide that doesn't ship`)
       }
       for (const [, code] of html.matchAll(CODE)) {
@@ -219,7 +215,7 @@ export type ShippedGuide = {
   description: string
   /** who it's for */
   audience: "makers" | "programmers"
-  /** its section on the Guides page:  `Writing Spell` */
+  /** its section on the Guides page:  `Write it in English` */
   topic: string
 }
 

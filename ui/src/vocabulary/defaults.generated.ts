@@ -1607,6 +1607,7 @@ export const DEFAULTS_TABLE: Readonly<
     { name: "appearance", kind: "valueOnly", group: "appearance", values: ["nav"] },
     { name: "groups", kind: "enum", group: "appearance", values: ["wells", "headings"] },
     { name: "collapsed", kind: "keyOnly", group: "appearance" },
+    { name: "view", kind: "enum", group: "content", values: ["name", "group"] },
     { name: "remember", kind: "string", group: "behaviour" }
   ],
   "ui-site-nav-button": [

@@ -537,11 +537,11 @@ export async function copyText(text: string): Promise<void> { ... }
 export function shout(text: string): string { return text.toUpperCase() }
 ```
 
-- Add the code file to the `imports` list in `__project.json5`, the project's file, beside its Spell files:
+- Add the code file to the project file's `imports` list, beside its Spell files:
   `{ path: "/clipboard.ts", active: true }`.
 - Write one code file per language, the same name before the dot:
-  `clipboard.ts` or `clipboard.js` for JavaScript and TypeScript, `clipboard.py` for Python.
-  In the Python file, write the names in Python's style:  `copy_text`.
+  - JavaScript and TypeScript:  `clipboard.ts` or `clipboard.js`
+  - Python:  `clipboard.py`, its names in Python's style (`copy_text`)
 - A `use` line at the top of the Spell file names the file each function comes from.
   `use all from clipboard.ts` takes every function in it.
 - With no `use` line, Spell searches the listed code files from first to last, and takes the first match.
@@ -552,9 +552,9 @@ export function shout(text: string): string { return text.toUpperCase() }
   - `call native` outside an action's steps
   - a code file marked `only: "browser"` (one only a browser can run), when the program is built for Python
 - **Its edge:**  the function is yours, so Spell can't check what it does;  it's checked only for its name.
-- The working example:  the Clipboard test project,
-  [Clipboard.spell](tests/spell/natives/clipboard/Clipboard.spell) and its [clipboard.ts](tests/spell/natives/clipboard/clipboard.ts)
-  and [clipboard.py](tests/spell/natives/clipboard/clipboard.py), run in both by [its tests](tests/spell/natives/NativeCode.test.ts).
+- The working example is the Clipboard test project, run in both languages by [its tests](tests/spell/natives/NativeCode.test.ts):
+  - its Spell file, [Clipboard.spell](tests/spell/natives/clipboard/Clipboard.spell)
+  - its code files, [clipboard.ts](tests/spell/natives/clipboard/clipboard.ts) and [clipboard.py](tests/spell/natives/clipboard/clipboard.py)
 - How it's read:  [`NativeCode`](src/spell/NativeCode.ts).
 
 ### Lists count from 1, and `where`
@@ -783,7 +783,48 @@ A thing hears an event when its handler says so, and sends one with `send`:
   - `the mouse is down` (the left button), `the right button`, `the center button`, `the mouse is still down`
     (held a second, barely moving)
   - `space is down`, `the escape key is down`, `the up arrow is down` ...
-  - `the thing under the mouse`
+  - `the thing under the mouse`;  `the focused thing`, the one being typed in;  `the selected text`
+  - `the mouse x`, `the mouse y`, `the mouse location`:  in the program's own pixels, from its top left, whatever the
+    page's zoom
+- The browser's other live values read the same way, and a drawing that shows one keeps itself up to date
+  (epic `solid-2-final` P35;  the core's `screen`, `clock` and `device`):
+  - the window:  `the window width`, `the window height` (the page's own area, without the browser's bars),
+    `the screen is small` (or `medium`, `large`:  Spell UI's sizes), `the window is scrolled down`,
+    `the window scroll` (how far down, in pixels, 0 at the top;  `the scroll position` too), `the window scroll x`,
+    `the app is full screen`
+  - the person's settings:  `dark mode is on`, `light mode is on`, `reduce motion is on`
+  - `the browser tab is hidden`, and `when the browser tab is hidden:` as it happens;
+    `when the browser tab is shown:` as the person comes back to it
+  - a thing's drawing:  `its visible width`, `its visible height`;  in its outline, `- when it comes on screen:`,
+    `- when it goes off screen:`
+  - the device:  `the device is online` (or `offline`), `the device is a phone` (or `a tablet`, `a computer`),
+    `the current location` (the browser asks the person the first time) and its parts,
+    `the latitude of the current location`, `the longitude of ...`, `the accuracy of ...` (in meters),
+    `the battery level`, `the battery is charging`, `the network is slow` (the last three only in Chrome and Edge)
+  - the microphone:  `the microphone level`, how loud it is now, 0 to 100 (the browser asks the person the first time)
+  - the clock:  `now`, `the time`, `the date` and `as a duration` keep themselves right where they're drawn,
+    redrawing as often as what they show changes:  `{now as a short time}` each minute, `{now as a long time}` each
+    second, "5 minutes ago" as it becomes 6
+  - `when the app is idle for 5 minutes:`, any duration:  once each time the person touches nothing that long
+  - A program's own variable or property of the same words wins, with a warning (S131).
+- A program repeats steps with `every`, its steps under it:  in a type's outline, for each of its things;
+  at a file's top, for the whole program, from when it starts (epic `solid-2-final` P35, Q42).
+  - How often is any duration:  `every 2 seconds`, `every minute`, `every 1 minute 30 seconds`.
+  - It stops when the program ends, or as its line says:  `until its end` (a moment, read before each run),
+    `10 times`, or `while the game is running`, read before each run:  the first time it's false, it stops for good.
+  - Named, it stops from anywhere:  `every 2 seconds, called "polling"`, then `stop "polling"`.
+    A sound or video of the same name keeps playing then, and the console says which stopped.
+- The camera and the microphone, which the browser asks the person about the first time (Q42):
+  - `<video source="camera" />` draws the camera's live picture;  `show the camera` opens it in a window over the
+    program.  The camera is on only while one of them shows it.
+  - `use the front camera`, `use the back camera`, `use the camera "FaceTime HD"`:  which one, from then on.
+    None said, the device's first;  a name it doesn't have shows a notice, and the first.
+  - `record from the microphone for 5 seconds` gives the sound it heard as `it`, to play or keep;
+    `stop recording` ends it sooner.  `set the microphone to "AirPods"` picks which, as the camera's line does.
+- The browser does a few things for a program, as the person clicks or presses a key:
+  `go full screen`, `exit full screen`, `copy its link to the clipboard`, `share its link titled "Soup"` (the device's
+  own Share menu, or a copy where there's none), `send a system notification "Timer done"` (the system's own, seen
+  even when the tab is hidden;  `notify` shows one inside the program).
 - `trigger` and `fire` stay what they were:  to every listener, no chain, nothing to cancel.
   - The app and each page hear it too, by their own handler:  a page's `<on fizz>` hears `trigger fizz`,
     with no `on fizz:` at a file's top (FizzBuzz's explainer).
@@ -1040,6 +1081,16 @@ galaxy guide is a site at "owen@spell/galaxy"
   - Spanish:  `su icono es "rocket"`, `su color del icono es "green"`.
   - The run page and the editor's Run show it, and their own icon again when it stops;
     `<spell-viewer>` and VS Code leave their tab alone.
+- A site's page says what its browser tab, a search and a shared link show of it, in three words under it:
+  - `its page title is "Galaxy Guide"`:  the tab's title, and a search result's
+  - `its page summary is "Every film, every planet"`:  the line or two a search or a shared link shows under it
+  - `its page picture is "snapshots/galaxy.jpg"`:  the picture a shared link shows, a file of the project
+  - Under the site, they're every page's;  under a page, its own, which win, and may read its things:
+    `its page title is its film's title`.
+  - A page with no title of its own is called by its name in the navigation, then the site's, `Film · Galaxy Guide`.
+  - On a site's line too:  `galaxy guide is a site with page title "Galaxy Guide"`.
+  - Spanish:  `su título de página es`, `su resumen de página es`, `su imagen de página es`.
+  - A site written out (`spell site write`) and a page that's the site's own show them in its head.
 - A site can be its titles and addresses alone, `Galaxy.site.spell`, each page a file of its own:
 
 ```spell
@@ -1596,6 +1647,13 @@ recipe box is an app
   - `every hour` works too.
   - Or `check it once a day at 5am`, which reads again when 5am comes round on the person's clock;
     `at 5am UTC` goes by the server's.
+- Hearing a server that tells of its changes as they happen, instead of asking again:
+  `it announces changes at "/api/recipes/changes"`.
+  - Under the server, each message is a change that names its list and its thing.
+  - One step in, under one list's `live at` line, each message is one new thing of that list:
+    Wikipedia's edits, `it announces changes at "https://stream.wikimedia.org/v2/stream/recentchange"`.
+  - How it tells (events, lines, a socket, a long poll) is its answer's own.
+    After the wifi drops it comes back by itself, from where it stood, and says once that it's away.
 - Keeping what it reads, so a visit before then asks the server nothing:  `keep a copy on each device`, or `..., up to 20 MB`.
   - Only a place that says so:  what's kept is fresh until its next check, then shown at once while it's read again.
   - Past its limit (50 MB unless it says), what was read least recently goes;  `reload the films` asks the server whatever's kept.
@@ -1646,6 +1704,24 @@ recipe box is an app
   `if that fails:` with lines under it draws them instead, `the error` there the failure's words:
   `<failed><text>{the error}</text></failed>`.
   - In an action, `if that fails:` runs under the line above it:  `set found to every recipe`, then `if that fails:`.
+- A new answer on its way, the old one still showing:  `if the matches are still arriving`
+  (Spanish's `si las coincidencias todavía están llegando`, or `... están llegando todavía`).
+  - The same words as a read's first load, `still waiting`.
+  - True only while a value that has already shown is read again:  a new search, `reload the recipes`.
+  - A first load is never still arriving:  that's the `<loading>`, or `while waiting`.
+  - Only what's read from a place, and what's worked out from it, can be;  a place's own check every 30 seconds doesn't count.
+  - So a small mark beside the old matches says a new answer is coming:
+    `<if the matches are still arriving><text size="small" color="grey">Asking again…</text></if>`.
+  - A type with its own property `still arriving` reads that instead, with a warning (S130).
+- A model's answer, word by word:  `its "answer" is what the model says about the question, as it comes`
+  (Spanish's `su "respuesta" es lo que el modelo dice sobre la pregunta, a medida que llega`).
+  - Its value is the text that's come so far:  empty until the first words, longer with each piece.
+    A check on it sees what's come so far.
+  - `if the answer is still arriving` from the moment it's asked until its last word.
+  - Asked again as the question changes;  an empty question asks nothing.
+  - Set into something saved, it's saved once the whole answer is in, never a part.
+  - `the model` is a place, and its operation `say` is what's asked:  a place can't say yet in Spell that its answer
+    comes as it's made, nor in which shape:  not decided yet.
 - When a place is read:  a page reads only what it draws, as it draws it.  Spell never reads ahead.
   - Lists one drawing asks for at once go in one request, where the place can take several.
   - A collection every page needs at once can say so, a line under its place:  `tags are read on startup`

@@ -125,6 +125,8 @@ export class SpellLanguageService {
    * Problems to show in `file`:
    * - its parse errors, each under the text it couldn't make sense of
    * - then its warnings, each under what it's about, e.g. a property with no type -- see `SP.SpellWarnings`
+   *   - Each of the parser's, and each line it refuses, with its code and the page that says how to fix it
+   *     (`codeFields()`, `SP.WarningCodes`)
    * - then the CSS mistakes in its `<css>` blocks -- see `LSP.SpellCSS`
    * - then each name its host fills that the code no longer declares -- see `LSP.HostNameCheck`
    * - A file its project doesn't parse, or a project whose parse crashed, gets ONE diagnostic saying so, at the top.
@@ -149,13 +151,29 @@ export class SpellLanguageService {
       const message =
         error.message ||
         SP.Language.of(error.scope).parserMessage("dont-understand", { text: text.slice(error.start, error.end) })
-      return [{ range, severity: DiagnosticSeverity.Error, source: "spell", message }]
+      const language = SP.Language.of(error.scope)
+      const coded = SpellLanguageService.codeFields(SP.WarningCodes.codeOf(message, language), language)
+      return [{ range, severity: DiagnosticSeverity.Error, source: "spell", message, ...coded }]
     })
-    const warnings = SP.SpellWarnings.in(file.match).flatMap(({ at, message }): Diagnostic[] => {
+    const warnings = SP.SpellWarnings.in(file.match).flatMap(({ at, message, code }): Diagnostic[] => {
       const range = this.rangeOf(file, at)
-      return range ? [{ range, severity: DiagnosticSeverity.Warning, source: "spell", message }] : []
+      const coded = SpellLanguageService.codeFields(code, SP.Language.of(at.scope))
+      return range ? [{ range, severity: DiagnosticSeverity.Warning, source: "spell", message, ...coded }] : []
     })
     return [...errors, ...warnings, ...this.css.diagnostics(text), ...LSP.HostNameCheck.diagnostics(this, file)]
+  }
+
+  /**
+   * A diagnostic's `code` and the page that says how to fix it, its `codeDescription` (`SP.WarningCodes`):
+   * the editor shows both in its hover, the code a link to the page, in the file's language.
+   * - None for a message with no code.
+   */
+  static codeFields(
+    code: string | undefined,
+    language: SP.Language
+  ): Pick<Diagnostic, "code" | "codeDescription"> | undefined {
+    if (!code) return undefined
+    return { code, codeDescription: { href: SP.WarningCodes.pageFor(code, language.lang) } }
   }
 
   /**

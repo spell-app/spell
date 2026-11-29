@@ -1,4 +1,5 @@
 import type { StorageLike } from "spell/util/persist/persist.types"
+import { PerfTracks } from "spell/util/PerfTracks"
 
 import { listEditsTo, POSITIONS_KEY, withListEdits } from "./positions"
 import { rowsInOrder, rowsMatching } from "./PlaceQuery"
@@ -11,6 +12,7 @@ import {
   PlaceError,
   idOfRow,
   type ApplyAnswer,
+  type ArrivingValue,
   type ListEdit,
   type ListQuery,
   type Place,
@@ -58,6 +60,11 @@ export type PendingChange = Omit<PlaceChange, "changeId"> & {
   was?: unknown
   /** The group it's in:  an action's changes.  None:  a change on its own. */
   group?: number
+  /**
+   * It holds an answer that broke off as it came, or was still coming as the page went (epic `data` P66, Q135):
+   * kept as far as it got, and sent only once the person saves again (`saveNow()`, or their next change here).
+   */
+  waitsForSave?: boolean
 }
 
 /** A place's rows that changed under what's showing:  what `Places.onRows()` hears. */
@@ -192,6 +199,9 @@ export type PendingGroup = {
  *   (`changeList()`), so two at once both count.  On any other it's the whole value, and the last save wins.
  * - An unfinished group (an action) is NEVER sent or kept:  it's in this page's memory until `end()`,
  *   so closing the tab or `cancel()` really drops it.  Everything after it waits, to keep the order.
+ * - A change holding an answer still arriving (`setField()`'s `arriving`;  epic `data` P66) is held:  never sent, nor
+ *   anything after it to the same thing, until the answer is whole;  then it goes once, with the whole answer.
+ *   - One that broke off is kept as far as it got, and held until the person saves again (`waitsForSave`).
  * - Set aside (`setAside()`):  it holds on to the place it had, sends nothing, and shows nothing, until `comeBack()`.
  *   So a sample standing in never gets what was meant for the real place, or the other way round.
  * - One per place name, from `Places.pendingFor()`.  Knows nothing of Things or Spell's words.
@@ -224,6 +234,8 @@ export class PendingChanges {
   private readonly keptFromLastVisit: number
   /** Which key this tab keeps them under, and what closed tabs left.  Left out:  nothing's kept. */
   private readonly copies: TabCopies | undefined
+  /** The answers still arriving, by the `changeId` holding each, and the field it's in:  `setField()`'s `arriving`. */
+  private readonly arriving = new Map<string, { value: ArrivingValue; field: string }>()
 
   constructor({ placeName, places, keepAs, storage, locks, wait = PENDING_WAIT_MS, retry }: PendingChangesProps) {
     this.placeName = placeName
@@ -233,6 +245,7 @@ export class PendingChanges {
     }
     this.queue = new SaveQueue({
       save: (options) => this.send(options),
+      isHolding: () => this.pending.some((change) => this.isHeld(change)),
       onChange: () => this.stateListeners.forEach((listener) => listener()),
       wait,
       ...(retry !== undefined && { retry }),
@@ -341,10 +354,13 @@ export class PendingChanges {
   /**
    * `field` of the thing `id` is now `value`, and was `was`:  shown at once, sent soon.
    * - `group`:  the action it's part of (`startGroup()`), returned by `groupNumber()`.
+   * - `arriving`:  `value` is what's come so far of an answer still arriving;  the change waits for the rest
+   *   (see the class).
    * - See the class for what happens to a field already pending.
    */
   setField(change: FieldWrite): void {
-    const { collection, type, id, field, value, was, group } = change
+    const { collection, type, id, field, value, was, group, arriving } = change
+    if (arriving?.isStillArriving) this.waitFor(arriving, { collection, id, field })
     this.noteTouched(collection, id)
     this.showAtOnce({ collection, ...(type !== undefined && { type }) }, [{ [this.idField]: id, [field]: value }])
 
@@ -353,6 +369,7 @@ export class PendingChanges {
     )
     if (unsentInsert?.collection === collection) {
       unsentInsert.fields = { ...unsentInsert.fields, [field]: value }
+      if (arriving?.isStillArriving) this.arriving.set(unsentInsert.changeId, { value: arriving, field })
       return this.changedList(group)
     }
 
@@ -374,8 +391,10 @@ export class PendingChanges {
     if (replaces) this.remove([earlier])
     const first = replaces ? earlier.was : was
     const version = replaces ? earlier.version : this.versionOf(collection, id)
+    const changeId = newId("c")
+    if (arriving?.isStillArriving) this.arriving.set(changeId, { value: arriving, field })
     this.pending.push({
-      changeId: newId("c"),
+      changeId,
       kind: "update",
       collection,
       ...(type !== undefined && { type }),
@@ -387,6 +406,49 @@ export class PendingChanges {
       ...(group !== undefined && { group })
     })
     this.changedList(group)
+  }
+
+  /**
+   * SIDE EFFECT:  once `arriving` stops coming, the change holding it (`this.arriving`) takes what came:
+   * - whole:  it goes, once
+   * - broken off:  it's kept as far as it got, and waits for the person to save again (`waitsForSave`)
+   * - a change that's gone meanwhile (written over, dropped) is left gone
+   */
+  private waitFor(arriving: ArrivingValue, { collection, id, field }: Pick<FieldWrite, "collection" | "id" | "field">) {
+    void arriving.arrived.then((how) => {
+      const holding = this.pending.find((change) => this.arriving.get(change.changeId)?.value === arriving)
+      for (const [changeId, held] of this.arriving) if (held.value === arriving) this.arriving.delete(changeId)
+      if (!holding) return
+      const value = arriving.contents
+      holding.fields = { ...holding.fields, [field]: value }
+      if (how === "broke off") holding.waitsForSave = true
+      const { type } = holding
+      this.showAtOnce({ collection, ...(type !== undefined && { type }) }, [{ [this.idField]: id, [field]: value }])
+      this.keepCopy()
+      if (how === "complete" && !this.isOpen(holding)) this.queue.changed({ now: true })
+    })
+  }
+
+  /**
+   * The person saves:  what's waiting for them to (an answer that broke off as it came, `waitsForSave`) goes now,
+   * with everything else.
+   * - Resolves to whether nothing is left unsaved.  NEVER rejects.
+   */
+  saveNow(): Promise<boolean> {
+    this.letSavesGo()
+    if (!this.pending.length) return Promise.resolve(true)
+    this.queue.changed({ now: true })
+    return this.queue.settled
+  }
+
+  /** The person saved, or changed something here:  what waited for that goes with the rest. */
+  private letSavesGo(): void {
+    for (const change of this.pending) delete change.waitsForSave
+  }
+
+  /** Is `change` held back:  its answer still arriving, or waiting for the person to save again? */
+  private isHeld(change: PendingChange): boolean {
+    return !!change.waitsForSave || this.arriving.has(change.changeId)
   }
 
   /**
@@ -666,15 +728,32 @@ export class PendingChanges {
 
   /** The oldest changes that go together:  one group, or the changes in none, up to what one request holds. */
   private nextBatch(): PendingChange[] {
-    const [first] = this.pending
+    const sendable = this.sendable
+    const [first] = sendable
     if (!first || this.isOpen(first)) return []
     const size = this.placeNow?.describe().rateLimit?.changesPerRequest ?? Infinity
     const batch: PendingChange[] = []
-    for (const change of this.pending) {
+    for (const change of sendable) {
       if (change.group !== first.group || batch.length >= size) break
       batch.push(change)
     }
     return batch
+  }
+
+  /**
+   * What's pending that may go, in order:  not what's held (`isHeld()`), nor anything after it to the same thing,
+   * nor the rest of its group.
+   */
+  private get sendable(): PendingChange[] {
+    const held = this.pending.filter((change) => this.isHeld(change))
+    if (!held.length) return this.pending
+    const heldGroups = new Set(held.map(({ group }) => group).filter((group) => group !== undefined))
+    const heldThings = new Set<string>()
+    return this.pending.filter((change) => {
+      const thing = `${change.collection}\n${change.id}`
+      if (this.isHeld(change)) return !heldThings.add(thing)
+      return !heldThings.has(thing) && !(change.group !== undefined && heldGroups.has(change.group))
+    })
   }
 
   /**
@@ -690,12 +769,16 @@ export class PendingChanges {
       this.onTheirWay.add(change.changeId)
     }
     this.keepCopy()
+    // a span on the Performance panel's `Places` track, in a dev build (`PerfTracks`)
+    const span = PerfTracks.start("Places", `write ${this.placeName}`)
     try {
       if (!place.apply) throw refusal(`Places:  "${this.placeName}" takes no changes`)
       const toSend = batch.map((change) => this.placeChangeFor(change, place))
       this.confirmed(batch, await place.apply(toSend, keepalive ? { keepalive } : {}))
+      span({ changes: batch.length })
       return true
     } catch (error) {
+      span({ changes: batch.length, failed: String(error) })
       if (!isKnownOutcome(error)) throw error
       return await this.answeredNo(batch, error, place, keepalive, merges)
     } finally {
@@ -1004,8 +1087,12 @@ export class PendingChanges {
   // ## The list
   ////////////////
 
-  /** The list changed:  kept on the device, and, if nothing holds them back, sent soon. */
+  /**
+   * The list changed:  kept on the device, and, if nothing holds them back, sent soon.
+   * - A change of the person's:  what waited for them to save again goes too (`letSavesGo()`).
+   */
   private changedList(group: number | undefined): void {
+    this.letSavesGo()
     this.keepCopy()
     if (!this.pending.length) return this.settleList()
     if (group === undefined) this.queue.changed()
@@ -1056,9 +1143,20 @@ export class PendingChanges {
     this.pending = this.pending.filter((change) => !changes.includes(change))
   }
 
-  /** Keep what's closed on the device:  an open group's changes end with the page. */
+  /**
+   * Keep what's closed on the device:  an open group's changes end with the page.
+   * - An answer still arriving is kept as far as it's got, waiting for the person to save (`waitsForSave`):
+   *   the page may go before the rest comes.
+   */
   private keepCopy(): void {
-    const closed = this.pending.filter((change) => !this.isOpen(change))
+    const closed = this.pending
+      .filter((change) => !this.isOpen(change))
+      .map((change) => {
+        const held = this.arriving.get(change.changeId)
+        if (!held) return change
+        const fields = { ...change.fields, [held.field]: held.value.contents }
+        return { ...change, fields, waitsForSave: true }
+      })
     if (closed.length) this.queue.keep(closed)
     else this.queue.drop()
   }
@@ -1132,6 +1230,11 @@ export type FieldWrite = ThingWrite & {
   value: unknown
   /** What it held, as JSON. */
   was?: unknown
+  /**
+   * `value` is what's come so far of this answer, still arriving:  the change waits for the rest (epic `data` P66).
+   * - Left out, or arrived already:  `value` goes as it is.
+   */
+  arriving?: ArrivingValue
 }
 
 /** Did the place answer, so we know how it ended? */

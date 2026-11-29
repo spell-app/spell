@@ -95,7 +95,7 @@ export class PersonFact extends View {
   set person(value) { this.setProp("person", value) }
 
   draw() {
-    return h("ui-table", { appearance: "definition", celled: true, unstackable: true },
+    return () => core.drawLooking("", () => h("ui-table", { appearance: "definition", celled: true, unstackable: true },
       h("ui-row",
         h("ui-cell", "Born"),
         h("ui-cell", () => core.whileWaiting(() => this.person?.birthYear))
@@ -118,7 +118,7 @@ export class PersonFact extends View {
           ), "ui-link")
         )
       )
-    )
+    ), true, { failed: (error) => ["?"] })
   }
 }
 
@@ -134,7 +134,7 @@ export class PersonSidebar extends View {
   static drawsWaiting = true
   draw() {
     return [
-      h("ui-header", { size: "medium" }, () => core.whileWaiting(() => this.person?.name)),
+      () => core.drawLooking("", () => h("ui-header", { size: "medium" }, () => core.whileWaiting(() => this.person?.name)), true, { failed: (error) => ["Someone"] }),
       core.drawThing(new PersonFact({ person: this.person })),
       h("ui-link", { class: "whole-page", link: () => core.siteAddressOf("person page", this.person) },
         "Their whole page"
@@ -211,7 +211,7 @@ export class ReviewDialog extends View {
 
   draw() {
     return [
-      h("ui-header", { size: "medium" }, "Review ", () => core.whileWaiting(() => this.film?.title)),
+      () => core.drawLooking("", () => h("ui-header", { size: "medium" }, "Review ", () => core.whileWaiting(() => this.film?.title)), true, { failed: (error) => ["this film"] }),
       h("ui-form", { "prop:value": () => this.draft },
         h("ui-field", { label: "Stars" },
           h("ui-input", { class: "stars", name: "stars", type: "number", min: "1", max: "5" })
@@ -263,8 +263,16 @@ export class FilmPage extends Page {
   get film() { return core.linked(this, "film", Film) }
   set film(value) { this.setProp("film", value) }
 
+  get pageTitle() {
+    return this.film?.title
+  }
+
+  get pageSummary() {
+    return this.film?.openingCrawl
+  }
+
   /** What's been said of it, on this device */
-  static { this.declareProp("reviews", { declaredAt: { path: "/StarWarsSite.spell", start: 2622, end: 2803 }, readsFrom: ["@spell/examples/StarWarsSite#galaxy_reviews"] }) }
+  static { this.declareProp("reviews", { declaredAt: { path: "/StarWarsSite.spell", start: 2704, end: 2885 }, readsFrom: ["@spell/examples/StarWarsSite#galaxy_reviews"] }) }
   get reviews() { return core.waitedValue(this, "reviews", async () => {
     const title = (await core.answerOf(this, "film"))?.title
     return await core.savedThings(Review, { filter: { filmTitle: title }, sort: [{ field: "created", descending: true }] })
@@ -732,6 +740,18 @@ export class GalaxyGuide extends Site {
   static notFoundPage = { name: "not found page" }
   static errorPage = { name: "error page" }
   static mainLayout = "MainLayout"
+
+  get pageTitle() {
+    return "Galaxy Guide"
+  }
+
+  get pageSummary() {
+    return "Every Star Wars film, person, planet and ship, a page each"
+  }
+
+  get pagePicture() {
+    return "__thumbnail.png"
+  }
 }
 export const galaxyGuide = new GalaxyGuide()
 // -----------

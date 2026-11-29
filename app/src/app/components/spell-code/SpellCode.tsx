@@ -6,6 +6,7 @@ import { spellCodeVocabulary } from "./SpellCode.en"
  * ### `vocabulary`
  * `<spell-code>`'s whole vocabulary:  `<ui-code>`'s names, its own in place (`SpellCode.en.ts`).
  * - Where both name an attribute, its own wins:  `language`, which defaults to `spell`.
+ * - Its own that `<ui-code>` hasn't, after them:  `appearance` (`plain`, no frame).
  * - Above the component:  its `@E.proto static vocabulary` reads it while the class is built.
  ****************/
 const CODE_VOCABULARY = UICode.describe()
@@ -13,7 +14,12 @@ const OWN_ATTRIBUTES = new Map<string, E.AttributeSpec>(spellCodeVocabulary.attr
 const vocabulary = {
   ...CODE_VOCABULARY,
   ...spellCodeVocabulary,
-  attributes: CODE_VOCABULARY.attributes.map((spec) => OWN_ATTRIBUTES.get(spec.name) ?? spec),
+  attributes: [
+    ...CODE_VOCABULARY.attributes.map((spec) => OWN_ATTRIBUTES.get(spec.name) ?? spec),
+    ...spellCodeVocabulary.attributes.filter(
+      (spec) => !CODE_VOCABULARY.attributes.some(({ name }) => name === spec.name)
+    )
+  ],
   events: CODE_VOCABULARY.events,
   slots: CODE_VOCABULARY.slots,
   parts: CODE_VOCABULARY.parts,

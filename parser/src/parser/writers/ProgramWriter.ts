@@ -177,7 +177,7 @@ export abstract class ProgramWriter extends Writer {
     // a debugging build's:  where its lines stop, once what waits is known
     if (options?.debugging) writer.debugSteps = new DebugSteps(files, options.debugging)
     writer.reads = P.ReadGathering.of(files, writer.project, { scope })
-    for (const note of writer.reads?.notes ?? []) options?.noteForAuthor?.(note)
+    for (const note of [...(writer.reads?.notes ?? []), ...writer.project.notes]) options?.noteForAuthor?.(note)
     return writer
   }
 

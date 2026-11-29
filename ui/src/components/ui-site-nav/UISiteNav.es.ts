@@ -11,10 +11,17 @@ export const siteNavEs = {
   tag: "ui-site-nav",
   name: "navegacion-del-sitio",
   aka: ["navegacion lateral", "menu lateral", "mapa del sitio", "arbol de paginas"],
-  attributes: { pages: "paginas", current: "actual", remember: "recordar", groups: "grupos" },
-  values: { groups: { wells: "pozos", headings: "titulos" } },
+  attributes: { pages: "paginas", current: "actual", remember: "recordar", groups: "grupos", view: "vista" },
+  values: { groups: { wells: "pozos", headings: "titulos" }, view: { name: "nombre", group: "grupo" } },
   slots: { start: "inicio", end: "fin", "collapsed-start": "inicio-plegado", "collapsed-end": "fin-plegado" },
-  parts: { nav: "navegacion", tree: "arbol", start: "inicio", end: "fin" },
+  parts: { nav: "navegacion", tree: "arbol", start: "inicio", end: "fin", views: "vistas" },
   events: { "ui-starred": "ui-marcado" },
-  texts: { label: "Sitio", star: "Agregar {title} a favoritos", unstar: "Quitar {title} de favoritos" }
+  texts: {
+    label: "Sitio",
+    star: "Agregar {title} a favoritos",
+    unstar: "Quitar {title} de favoritos",
+    views: "Ordenar páginas",
+    byName: "Por nombre",
+    byGroup: "Por grupo"
+  }
 } as const satisfies E.TagDictionary

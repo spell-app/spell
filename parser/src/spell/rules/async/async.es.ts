@@ -96,11 +96,31 @@ asyncEs.addRule(Pause, {
 })
 
 // steps a thing runs every so often while the program runs, in its type's outline (epic `language` T159)
+// cada cuánto, luego (si quiere) cuándo para, luego un nombre:  `cada 2 segundos mientras ..., llamado "sondeo"`
 asyncEs.addRule(EveryTimer, {
-  syntax: "cada {interval:measure_literal} (hasta {until:expression}|{times:number} veces)? (:|,)? {statement_body}?"
+  syntax:
+    "cada {interval:measure_literal} (hasta {until:expression}|{times:number} veces)? (mientras {goesOn:expression})?" +
+    " (,? (llamado|llamada) {called:text})? (:|,)? {statement_body}?",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: ['cada 2 segundos, llamado "sondeo"', "\timprimir 1"],
+          js: ['core.every(2, () => core.console.log(1), { name: "sondeo" })']
+        },
+        {
+          input: ["cada 2 segundos mientras 1 < 2", "\timprimir 1"],
+          js: "core.every(2, () => core.console.log(1), { while: () => 1 < 2 })"
+        }
+      ]
+    }
+  ]
 })
 asyncEs.addRule(EveryTimer, {
-  syntax: "cada {unit:unit_words} (hasta {until:expression}|{times:number} veces)? (:|,)? {statement_body}?"
+  syntax:
+    "cada {unit:unit_words} (hasta {until:expression}|{times:number} veces)? (mientras {goesOn:expression})?" +
+    " (,? (llamado|llamada) {called:text})? (:|,)? {statement_body}?"
 })
 
 asyncEs.addRule(AtTheSameTime, {

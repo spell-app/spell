@@ -64,16 +64,36 @@ Only what's local is below;  a section named like a WWOD rule extends it.
       `parser/tests/core/places.build.test.ts` builds one, and looks.
   - `PlaceResult`:  one reader's read of one place, on `Loadable`;  its `status` and `leave()` are new.
     - A failed refresh leaves its rows there, `"couldn't update"`.
-  - [createPlace.ts](createPlace.ts) (epic `solid-2-final` P31):  `createPlace(places, ask)`, a place's list as a Solid
-    async value, for any Solid app:  `<Loading>` until the place answers, `<Errored>` if it can't, `refresh()` asks again
-    (`affects()` first, for `isPending()` to say so).
-    - The ONE file here that imports Solid:  taken by file, `spell/places/createPlace`, in NO barrel, so a page reading a
-      place without Solid never loads it.  It hands the trackers its Solid (`useSolid()`).
-    - Reads through `Places.read()`, so the cache, `PlaceReads`' shared requests, the pager, what's pending, healing and
-      sign-in work as in Spell;  its owner disposed, it leaves the read.
-    - Its value is the cache's own rows, in a memo, never in a Solid store (epic `data` J314:  never proxied);
-      `.result()` is the read behind them, for its `status`, `loadError`, `total`.
-    - A failed refresh keeps the rows, as in Spell;  a failed first read throws to `<Errored>`.
+  - [AnswerAsItComes](AnswerAsItComes.ts) (epic `data` P66):  a question asked of a place, its answer a text that grows
+    piece by piece as it comes, a model's word by word (`Places.askAsItComes()`).
+    - Asked once, through `Place.askAsItComes()`:  never again after a break, as a model can't carry on from where it stood.
+    - `status` in `PlaceResult`'s words:  `"still waiting"`, `"still arriving"` (Q134), `"complete"`, and
+      `"couldn't update"` with what came kept when it breaks off (`BrokenAnswerError`).
+    - Every reader sees each piece, so a check on it sees what's come so far;  `leave()` aborts the request.
+    - An `ArrivingValue`:  a change holding it waits for the whole answer (`PendingChanges`, below).
+    - The key is the place's own, through the page server, as any request's (Q136):  no kind of place just for models.
+  - [solid.ts](solid.ts) (epic `solid-2-final` P31, P37, Q36):  places for any Solid app, `spell/places/solid`:
+    offline edits, many tabs and three-way merges, with no Spell in the page.
+    - `createPlace(places, ask)`:  a place's list as a Solid async value:  `<Loading>` until the place answers,
+      `<Errored>` if it can't, `refresh()` asks again (`affects()` first, for `isPending()` to say so).
+      - Reads through `Places.read()`, so the cache, `PlaceReads`' shared requests, the pager, what's pending, healing and
+        sign-in work as in Spell;  its owner disposed, it leaves the read.
+      - Its value is the cache's own rows, in a memo, never in a Solid store (epic `data` J314:  never proxied);
+        `.result()` is the read behind them, for its `status`, `loadError`, `total`.
+      - A failed refresh keeps the rows, as in Spell;  a failed first read throws to `<Errored>`.
+      - It writes too:  `.set(id, field, value)`, `.add(fields)`, `.remove(id)`, shown at once and sent by the pending
+        changes, the read's collection, type and each field's value now going with each.
+    - `inOneGo(places, placeName, run)`:  every change `run` makes goes as one group, or, if it throws, none do and the
+      list goes back;  the same word and the same groups as Spell's `in one go:`.
+    - `createPending(places, placeName)`:  `count()`, `hasPending()`, and `saved()`, a promise for when it's all gone
+      through (`false` if some was refused).
+    - `createConflicts(places)`:  the four listeners (`onConflict()`, `onWriteFailed()`, `onLost()`, `onThingDeleted()`)
+      as ONE Solid list of what needs a person, each with its way out and `dismiss()`.
+      - One hub per `Places` hears them, from the first `createPending()` or `createConflicts()` on.
+    - The ONE file here that imports Solid:  taken by file, in NO barrel, so a page reading a place without Solid never
+      loads it.  It hands the trackers its Solid (`useSolid()`).
+    - Left to Spell's program:  rows as things, undo, drafts, its own notices and sign-in bars, samples.
+    - Checked in two tabs of headless Chromium, offline, merged (`localFirst.browser.test.ts`, on the `places:node` project).
   - `PlaceReads`:  readers of one collection and query share one request.
     - On `LoadOnce`.  The last reader leaving aborts the read, and released ones are kept for a quick return:
       until their place's hold passes (`Places.holdFor()`), ten at most.
@@ -121,8 +141,17 @@ Only what's local is below;  a section named like a WWOD rule extends it.
       `canWrite()` per collection;  versions, if the server has them (`If-Match`);  without, the last save wins the whole record.
       Reading many things:  one `GET` each, at its own address;  with `manyAtOnceBy` (`it gives many at once by "ids"`,
       epic `data` P57), one `GET` of the list for a page of them, `?ids=a,b,c`.
+    - `RestPlace`'s `announces` (epic `data` P63):  a web server that tells of its changes is heard live while
+      watched, not asked again (`live: "push"`), on ONE stream however many watch.
+      - A program's line:  `it announces changes at "..."`, under the server (each message a change naming its list,
+        `CHANGES_AS_THEY_ARE`), or one step in under one list's (`list`:  each message one new thing of it,
+        `eachMessageARow()`, Wikimedia's recent changes).
+      - A told row carries the thing's id in the place's id field, whatever the stream calls it.
+      - `onBack()` and `onAway()`:  its stream back, or broken;  the parser's core shows one notice while it's away.
     - `GraphPlace`:  a plain `POST`, selecting only what's asked;  mutations named in its mapping;
       versions, if a line names their field (`versions: { field }`, sent back in an update's `input`;  epic `data` T19).
+      - Its subscriptions (epic `data` P63):  a collection's `changes: { subscription }` is heard over
+        `graphql-transport-ws`, with no library, subscribed again after a break;  `onBack()`, `onAway()` as above.
     - Their tests run in node, against [the recipe servers](../server/test/recipeServers.ts).
     - `keyFrom` can wait, for a key that's a token made from another:  [PlaceToken](PlaceToken.ts), the ONE token
       keeper (epic `data` P49), made again a minute before it runs out;  how a token is made is handed in, a token
@@ -267,6 +296,11 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - A field the place says takes no write (`ListAnswer.readOnlyFields`) reads as read only here (`canWrite()`).
     - Its lists come a page at a time (epic `data` P57):  Spell's server pages what its place can't (`ServerPages`, in
       `spell/server/places`), and each page is an ordinary request.  A list kept on this device is read every page first.
+    - WATCHED, not asked again (epic `data` P60):  a place that tells by itself (a folder, a file) says so in its lists
+      (`tells`), and then it pushes (`live: "push"`), on the page's ONE live socket (live reload's;  `LiveChannel`,
+      `pageLiveChannel()`):  `watch()` sends `place-watch` once a list, the server says only that it changed
+      (`place-changed`), and it asks what changed since its last version (`changesSince()`), as itself;  the socket
+      opening again asks for every watch again.  The server's half is `PlaceWatches`, in `spell/server/places`.
     - `readsAt` (epic `atmosphere` P5):  its lists are read straight from the files, and written through the server side.
       - The reading is a `ChunkedPlace` on `WebChunks`.
       - Refused, it asks for a credential (`PLACE_CREDENTIAL`), a cookie, and reads again once.
@@ -291,6 +325,12 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - What a place wants known about an answer is `ListAnswer.notes`, shown by `PlaceResult.notes`;
       `PlaceQuery` adds the one for rows with no id, for every place.
     - Its ceiling holds while it reads:  the engine only counts rows it's handed.
+    - A CSV file's rows come a page at a time AS THE FILE ARRIVES (epic `data` P61):  a huge file's first 500 rows show
+      long before its last are read (`csvRowsAsTheyArrive()`, in [csv.ts](csv.ts);  `SheetTable.moreRows()`).
+      - Its pages are one download, each next page carrying on where the last stopped:  `pagesInOneRequest`, so a count
+        reads them all.  A page asked for out of turn reads the file again from the top, and skips to it;  a download
+        nobody carries on with closes after 30 seconds.
+      - A workbook is still read whole.
     - Or an Excel workbook (epic `data` P38):  an address ending `.xlsx`, or `format: "excel"`
       (a program's `an excel file at`).  Each sheet a collection, by its tab;  one tab alone answers any name.
   - [Workbook](Workbook.ts):  an Excel workbook's bytes as rows, each sheet one collection (epic `data` P38).
@@ -322,12 +362,33 @@ Only what's local is below;  a section named like a WWOD rule extends it.
       - `callShownAtOnce()` (epic `data` T29):  a named action a page has the code for, held as a group, never sent:
         the referee's answer settles it (`settled()`);  a refusal drops it, and the notice shows.
     - `modified` is stamped as a change goes out (`placeChangeFor()`), so it's never a change of its own (epic `data` T57).
+    - A change holding an answer still arriving (`setField()`'s `arriving`, epic `data` P66, Q135) is held:  never sent,
+      nor what comes after it to the same thing, until the answer is whole, then sent once.  One that broke off is kept
+      as far as it got (`waitsForSave`), and goes when the person saves again (`saveNow()`, or their next change here);
+      the page going mid-answer keeps it that way too.
     - A change says the version it was made from (`Place.versionOf()`).  Refused as out of date:  a three-way merge per
       field, against its `was`, then sent again;  mine wins, and `Places.onConflict()` hears what was lost.
   - [SaveQueue](SaveQueue.ts):  saving in the background, in order, until it goes through;
     `PendingChanges` and spell-epic's `DraftSaver` are both on it.
     - Taken by file, `spell/places/SaveQueue`:  a page that only types pays for no place.
+    - `isHolding`:  what its user holds back (an answer still arriving) leaves it `"unsaved"` after a save went through.
     - `BrowserCopy` beside it:  one value kept in the browser, under one key.
+  - [streamReaders.ts](streamReaders.ts) (epic `data` P63):  reading a service that TELLS of its changes, as they
+    happen:  `ChangeStream`.
+    - The four ways one tells, which one its answer's own:  Server-Sent Events (read with `fetch`, so headers, a `POST`
+      and aborting work), lines that keep coming (NDJSON), a websocket, a long poll.
+    - Each comes back after a break on THE backoff (`Reconnecting`, `spell/util/ReconnectingSocket`), from where it
+      stood:  `Last-Event-ID` for events, `?since=` for the rest;  a `410` starts over (`onStartOver()`).
+      - Events from another site, in a page, carry on by `?since=` and when it last heard one:
+        a browser won't send that site a `Last-Event-ID` it doesn't take, and Wikimedia's doesn't.
+    - ONE stream to an address on a page, shared:  `ChangeStream.listen()`.
+    - `ChangeMapping`s turn its messages into a place's changes:  `CHANGES_AS_THEY_ARE`, `eachMessageARow()`.
+    - ONE answer heard as it comes (epic `data` P66):  `messagesIn()`, the same readers with no coming back;
+      `piecesOf()` picks its text out with an `AnswerMapping`, one per `AnswerShape` (`ANSWER_MAPPINGS`, Q133):
+      Anthropic's streamed Messages, OpenAI's Chat Completions and Responses, and bare text lines, read as they arrive.
+      - `RestPlace`'s operations say which (`answersAsItComes`), asked by `askAsItComes()` (`WebPlace.piecesAnswering()`).
+      - Its tests run against `ModelServer` (`spell/server/test/modelServer`).
+    - Taken by file, in no barrel;  its tests run against `StreamingServer` (`spell/server/test/streamingServers`).
   - `PlaceHeal` (`Places.heal`):  fetch the latest, replay what's pending;  on opening, on a refusal and on demand.
     What changed is told through `Places.onRows()`.
   - `LiveRoomPlace`:  a shared space, its referee (`Referee`, in `spell/server/places`) putting everyone's changes in one order (epic `data` P8).

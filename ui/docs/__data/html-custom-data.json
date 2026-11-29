@@ -52150,7 +52150,7 @@
       "name": "ui-site-nav",
       "description": {
         "kind": "markdown",
-        "value": "A site nav lists a site's pages as a tree, the page shown marked;  a click goes to a page.\n\nAlso known as:  site navigation, side navigation, sidebar menu, nav menu, site map, page tree.\n\n**Slots:**  `start`, `end`, `collapsed-start`, `collapsed-end`\n\n**Events:**  `ui-navigating`, `ui-opening`, `ui-closing`, `ui-starred`"
+        "value": "A site nav lists a site's pages as a tree, the page shown marked;  a click goes to a page.\n\nAlso known as:  site navigation, side navigation, sidebar menu, nav menu, site map, page tree.\n\n**Slots:**  `start`, `end`, `collapsed-start`, `collapsed-end`\n\n**Events:**  `ui-navigating`, `ui-opening`, `ui-closing`, `ui-changed`, `ui-starred`"
       },
       "attributes": [
         {
@@ -52202,10 +52202,25 @@
           }
         },
         {
+          "name": "view",
+          "description": {
+            "kind": "markdown",
+            "value": "How the pages that carry `tags` are listed:  `name`, as the site lists them, or `group`, under a band per tag (a page with two tags is under both).  The switch at its top sets it (`ui-changed`), shown only while two or more of its top pages carry tags;  set in markup, it wins.  None:  the person's last pick (with `remember`), else `group`.\n\nTakes:  `name` · `group`"
+          },
+          "values": [
+            {
+              "name": "name"
+            },
+            {
+              "name": "group"
+            }
+          ]
+        },
+        {
           "name": "remember",
           "description": {
             "kind": "markdown",
-            "value": "Keep which pages are open for each person, under this name, across reloads and visits.  None:  only for as long as the page is open.\n\nTakes:  text"
+            "value": "Keep which pages are open, and the view picked, for each person, under this name, across reloads and visits.  None:  only for as long as the page is open.\n\nTakes:  text"
           }
         },
         {

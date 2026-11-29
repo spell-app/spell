@@ -1,0 +1,21 @@
+## Open Library:  books, found by their titles
+// A server other people run, and what it holds.  What's drawn from it is in BookSearch.spell.
+// It has no list of every book, only a search:  a program searches it, `every book where its title includes ...`.
+// Its covers are pictures on another server, covers.openlibrary.org, each address built from the book's cover id.
+
+open library is a web server at "https://openlibrary.org"
+	its id is its "key"
+	its rows are its "docs"
+	check it every 30 seconds
+	it writes names like "author_key"
+	it searches titles with "q"
+	books are searched at "/search.json"
+	a book's "cover i" is a picture at "https://covers.openlibrary.org/b/id/{id}-M.jpg"
+
+a "book" is a thing
+	it lives in open library
+	its "title" is text
+	its "author name" is a list of text
+	its "first publish year" is a number
+	its "cover i" is text
+		-- a picture's address

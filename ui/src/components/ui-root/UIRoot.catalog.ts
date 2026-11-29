@@ -1437,7 +1437,7 @@ export const ROOT_CATALOG: Readonly<Record<string, RootCatalogEntry>> = {
   "ui-site-nav": {
     folder: "ui-site-nav",
     skeleton: { parts: [{ shape: "paragraph", lines: 4 }] },
-    attributes: ["pages", "current", "label", "appearance", "groups", "collapsed", "remember"]
+    attributes: ["pages", "current", "label", "appearance", "groups", "collapsed", "view", "remember"]
   },
   "ui-site-nav-button": {
     folder: "ui-site-nav-button",

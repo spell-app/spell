@@ -2,14 +2,19 @@
 
 exports[`testing spell module events > rule group specs > match snapshot -- if this fails, update rule's \`Groups\` type argument, then the snapshot 1`] = `
 {
+  "browser_action": "value?|title?",
   "cancel_event": "eventName?",
   "declare_event": "type|event|props?",
   "file_upload_handler": "moment|body?",
   "input_state": "operator?",
+  "live_event": "body?",
+  "live_value": "operator?|thing?",
   "on": "eventName?|props?|body?|passive?|changed?",
   "pass_event": "eventName?",
+  "record_from_microphone": "interval",
   "send": "eventName|target?|props?",
   "trigger": "eventName|props?",
+  "when_idle": "interval|body?",
   "when_media": "media|happened|body?",
   "when_someone_else_changes": "body?",
   "when_thing_changes": "type|body?",

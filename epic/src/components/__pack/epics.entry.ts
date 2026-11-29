@@ -31,7 +31,7 @@ const FAMILIES: Record<string, string> = {
   "epic-choices-bar": "1fecd6941db7408c",
   "epic-clarify": "06a2cf49b91f36c9",
   "epic-code": "3d4f39db99d9f266",
-  "epic-comment-pane": "78c3fd455df5e9a3",
+  "epic-comment-pane": "e8f11f56b9292e1c",
   "epic-commit": "fcee2d241b15b19d",
   "epic-event": "e0bb7430c319bc07",
   "epic-feature-set": "ac823482a65c4973",
@@ -69,9 +69,25 @@ const FAMILIES: Record<string, string> = {
   "epic-update": "80664c69985fed3f"
 }
 
-/** Import family `folder`'s module, which defines its tags. */
+/**
+ * Each family's versions this page imported, in order, by `<pack>/<family>`:  page-wide, so a rebuilt copy of this
+ * script (a swap) sees what the last one imported.
+ */
+const IMPORTED = ((globalThis as unknown as { __spellPackFamilies?: Record<string, string[]> }).__spellPackFamilies ??=
+  {})
+
+/**
+ * Import family `folder`'s module, which defines its tags.
+ * - Its query is its sources' hash, so an unchanged family is the module the page has;  a version the page had
+ *   BEFORE the last (an edit undone) gets a query of its own, or the browser would hand back that module, whose
+ *   `define()` ran long ago, and the page keep the newer one.
+ */
 function loadFamily(folder: string): Promise<unknown> {
-  const url = new URL(`./epics/${folder}.js?v=${FAMILIES[folder] ?? ""}`, BASE)
+  const hash = FAMILIES[folder] ?? ""
+  const seen = (IMPORTED[`epics/${folder}`] ??= [])
+  if (seen[seen.length - 1] !== hash) seen.push(hash)
+  const again = seen.indexOf(hash) < seen.length - 1 ? `-${seen.length}` : ""
+  const url = new URL(`./epics/${folder}.js?v=${hash}${again}`, BASE)
   return import(/* @vite-ignore */ url.href)
 }
 

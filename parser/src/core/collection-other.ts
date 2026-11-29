@@ -15,7 +15,7 @@ import { core } from "./core"
 import { assert } from "./assert"
 import { List } from "./classes/List"
 import { defineCoreModule, waitsAsSteps } from "./core.types"
-import { isSomething, type CollectionOf } from "./collection-core"
+import { isSomething, placingChange, type CollectionOf } from "./collection-core"
 
 /** A valid `{ start, end }` range of indexes, as `Array.slice()` takes them:  from `start` up to, not including, `end`. */
 export type Range = {
@@ -286,9 +286,12 @@ export const collectionOtherMethods = defineCoreModule({
     core.addAtPosition(collection, 0, ...things)
   },
 
-  /** Add `things` to end of `collection`.  Array only. */
+  /**
+   * Add `things` to end of `collection`.  Array only.
+   * - Its length, read to find the end, isn't followed:  see `placingChange()`.
+   */
   append(collection?: unknown, ...things: unknown[]): void {
-    core.addAtPosition(collection, core.itemCountOf(collection), ...things)
+    placingChange(() => core.addAtPosition(collection, core.itemCountOf(collection), ...things))
   },
 
   /**
@@ -298,9 +301,11 @@ export const collectionOtherMethods = defineCoreModule({
    *   `List.addBefore()` calls it.
    */
   addBefore(collection?: unknown, item?: unknown, ...things: unknown[]): void {
-    if (!assert.isArrayLike(collection, "core.addBefore(collection)")) return
-    const position = core.positionOf(collection, item) as number | undefined
-    core.addAtPosition(collection, position ?? 0, ...things)
+    placingChange(() => {
+      if (!assert.isArrayLike(collection, "core.addBefore(collection)")) return
+      const position = core.positionOf(collection, item) as number | undefined
+      core.addAtPosition(collection, position ?? 0, ...things)
+    })
   },
 
   /**
@@ -310,10 +315,12 @@ export const collectionOtherMethods = defineCoreModule({
    *   `List.addAfter()` calls it.
    */
   addAfter(collection?: unknown, item?: unknown, ...things: unknown[]): void {
-    if (!assert.isArrayLike(collection, "core.addAfter(collection)")) return
-    const position = core.positionOf(collection, item) as number | undefined
-    if (position === undefined) core.append(collection, ...things)
-    else core.addAtPosition(collection, position + 1, ...things)
+    placingChange(() => {
+      if (!assert.isArrayLike(collection, "core.addAfter(collection)")) return
+      const position = core.positionOf(collection, item) as number | undefined
+      if (position === undefined) core.append(collection, ...things)
+      else core.addAtPosition(collection, position + 1, ...things)
+    })
   },
 
   /**
@@ -379,14 +386,16 @@ export const collectionOtherMethods = defineCoreModule({
    * - Compiles from `remove items 2 to 4 of my-list` -- see `rules/lists/ListRemoveRange.ts`.
    */
   removeRangeBetween(collection?: unknown, start?: number | null, end?: number | null): void {
-    if (!assert.isArrayLike(collection, "core.removeRangeBetween(collection)")) return
-    const range = core._validateRangeBetween(start, end, core.itemCountOf(collection))
-    if (!range) return
-    if (typeof (collection as { removeItem?: unknown }).removeItem === "function") {
-      for (let index = range.end - 1; index >= range.start; index--) core.removeItemAt(collection, index)
-      return
-    }
-    Array.prototype.splice.call(collection, range.start, range.end - range.start)
+    placingChange(() => {
+      if (!assert.isArrayLike(collection, "core.removeRangeBetween(collection)")) return
+      const range = core._validateRangeBetween(start, end, core.itemCountOf(collection))
+      if (!range) return
+      if (typeof (collection as { removeItem?: unknown }).removeItem === "function") {
+        for (let index = range.end - 1; index >= range.start; index--) core.removeItemAt(collection, index)
+        return
+      }
+      Array.prototype.splice.call(collection, range.start, range.end - range.start)
+    })
   },
 
   /**
@@ -795,11 +804,11 @@ export const collectionOtherMethods = defineCoreModule({
    */
   remove(collection?: unknown, ...things: unknown[]): void {
     if (!assert.isDefined(collection, "core.remove(collection)")) return
-    things.forEach((thing) => {
-      let position = core.positionOf(collection, thing)
-      while (position !== undefined) {
-        core.removeItemAt(collection, position)
-        position = core.positionOf(collection, thing)
+    placingChange(() => {
+      for (const thing of things) {
+        for (let at = core.positionOf(collection, thing); at !== undefined; at = core.positionOf(collection, thing)) {
+          core.removeItemAt(collection, at)
+        }
       }
     })
   },

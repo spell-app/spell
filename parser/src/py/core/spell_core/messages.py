@@ -49,6 +49,7 @@ core.message("cant-draw", type="Carta")  # "⚠ Carta no se puede dibujar"
 | `write-use-theirs` | that notice's button:  the JavaScript core's, so far | |
 | `write-lost`, `write-use-mine` | your long text replaced:  the JavaScript core's | `thing`, `field`, `mine` |
 | `write-deleted`, `write-restore` | what you were changing deleted:  the JavaScript core's | `thing` |
+| `stream-away` | a place that tells of its changes is away:  the JavaScript core's | `place` |
 | `write-changed-under-draft` | someone else changed what a draft is a copy of:  the JavaScript core's | `thing` |
 | `guest-person` | what someone with no name is called:  the JavaScript core's | `number` |
 | `sign-in-signed-out`, `sign-in-signing`, `sign-in-as` | signing in to a place:  the JavaScript core's | `place` |
@@ -69,6 +70,7 @@ core.message("cant-draw", type="Carta")  # "⚠ Carta no se puede dibujar"
 | `sign-in-not-linked`, `sign-in-taken-down`, `sign-in-linked-elsewhere` | why Bluesky didn't sign in:  JS core's | |
 | `site-no-such-page`, `site-create-page`, `site-create-it` | a site's not found page:  JS core's | |
 | `site-page-waiting` | a page a site lists that isn't made yet:  JS core's | |
+| `camera-missing`, `microphone-missing` | a camera or microphone named that the device lacks:  JS core's | `name` |
 | `site-page-failed`, `site-page-failed-why` | a site's error page:  JS core's | `page`, `why` |
 | `table-edit` | the undo step of an editable table's change:  JS core's | |
 | `file-*` | a file a person picks (epic `editor` P41):  the JavaScript core's | `file` |
@@ -140,6 +142,9 @@ MESSAGES: dict[str, str] = {
     "write-use-theirs": "Use theirs",
     "write-lost": "Someone else changed {thing}'s {field} at the same time, and theirs stands.  Yours was:  {mine}",
     "write-deleted": "Someone else deleted {thing} while you were changing it.",
+    "stream-away": (
+        "Lost touch with {place} for now.\nWhat you see may be out of date.\nIt catches up by itself once it's back."
+    ),
     "write-use-mine": "Use mine",
     "write-restore": "Restore",
     "write-changed-under-draft": (
@@ -232,6 +237,8 @@ MESSAGES: dict[str, str] = {
         "{file} is in your Downloads folder. "
         "This browser can't save back to the file you opened, so each save downloads a new copy."
     ),
+    "camera-missing": "There's no camera called \"{name}\" here.\nShowing the first camera instead.",
+    "microphone-missing": "There's no microphone called \"{name}\" here.\nUsing the first microphone instead.",
 }
 
 # A named placeholder in a message, `{type}`.

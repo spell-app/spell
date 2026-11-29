@@ -1,0 +1,12 @@
+sequenceDiagram
+  participant laptop as The laptop<br/>where Ana asked
+  participant server as Spell's server<br/>invited<br/>people only
+  participant mail as The mail<br/>a catcher<br/>on this machine
+  participant phone as Her phone<br/>any device
+  laptop->>server: sign me in
+  server->>mail: a link and a 6-digit code
+  mail->>phone: Ana reads it here
+  phone->>server: opens and confirms the link
+  server-->>phone: signed in
+  server-->>laptop: signed in too
+  Note over laptop,phone: or type the code on the laptop:<br/>either works once, within 20 minutes

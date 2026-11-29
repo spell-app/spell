@@ -62,6 +62,9 @@ const DIALOG_TAG = "ui-modal"
 /** Where a sound or video's tag says its file is:  `source`, and Spanish's `fuente`;  `src` as the web writes it. */
 const MEDIA_SOURCE_ATTRIBUTES = ["source", "fuente", "src"]
 
+/** A video's source that's the device's camera, in each language:  `<video source="camera" />` (Q42). */
+const CAMERA_SOURCES = ["camera", "cámara", "camara"]
+
 /** The scope a named modal's contents are drawn in, where `it` is what it's shown with (epic `language` P64). */
 const SHOWN_SCOPE = "shown"
 
@@ -210,6 +213,15 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
     if (takesShortcuts && !element.attributes?.length && !element.children?.length && !element.quotedWord) {
       match.data.loopItem = SpellJSX.loopItemNamed(scope, element.tagName)
       if (match.data.loopItem) return match
+    }
+    // the device's camera, live (epic `solid-2-final` P35, Q42):  `<video source="camera" />`
+    if (
+      takesShortcuts &&
+      !element.quotedWord &&
+      !element.children?.length &&
+      SpellJSX.cameraDrawnBy(scope, match, element)
+    ) {
+      return match
     }
     // a sound or video named where it's drawn (epic `language` P65):  `<video "intro" source="..." />`
     if (
@@ -463,11 +475,35 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
   }
 
   /**
+   * SIDE EFFECT:  reads a video's tag whose source is the device's camera into `match.data.media` -- `false` for any
+   * other tag (epic `solid-2-final` P35, Q42).
+   * - `<video source="camera" />`;  Spanish `<vídeo fuente="cámara" />`:  the language's `media_kind` words, and
+   *   `CAMERA_SOURCES`, as `MEDIA_SOURCE_ATTRIBUTES` are.
+   * - It draws the camera's live picture where it is, `core.camera.draw()`:  its other attributes are left out.
+   */
+  private static cameraDrawnBy(scope: P.Scope, match: P.MatchFor<SpellJSX>, element: P.JSXElementToken): boolean {
+    if (!Wording.reads(scope, "media_kind", element.tagName, "video")) return false
+    const attribute = element.attributes?.find((each) => MEDIA_SOURCE_ATTRIBUTES.includes(each.name))
+    if (!attribute?.value || !CAMERA_SOURCES.includes(textOf(attribute.value).trim().toLowerCase())) return false
+    match.data.media = { kind: "video", name: "", camera: true }
+    return true
+  }
+
+  /**
    * `core.drawMedia(...)`:  what a sound or video's tag draws, its player (a sound's, nothing).
    * - Named by its word, `core.mediaNamed("intro", "video")`:  declared here or anywhere else on the page or app.
    * - Outside a thing's own drawing, with a `source`:  `core.media("video", "...", "intro")`, which names it as it draws.
    */
   private static mediaAST(match: P.MatchFor<SpellJSX>, media: NonNullable<JSXMatchData["media"]>): P.ASTJSXElement {
+    // the camera's picture, `<video source="camera" />`:  `core.camera.draw()`
+    if (media.camera) {
+      const camera = new P.ASTPropertyExpression(match, { object: new P.ASTCoreExpression(match), property: "camera" })
+      return new P.ASTScopedMethodInvocation(match, {
+        thing: camera,
+        methodName: "draw",
+        args: []
+      }) as unknown as P.ASTJSXElement
+    }
     const text = (value: string) => new P.ASTStringLiteral(match, { value: JSON.stringify(value) })
     const source = (media.source?.AST as P.ASTJSXAttribute | undefined)?.value
     const target =

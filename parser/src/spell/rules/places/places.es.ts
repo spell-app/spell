@@ -15,6 +15,7 @@ import { KeptOnDevice } from "./KeptOnDevice"
 import { CheckedEvery } from "./CheckedEvery"
 import { HeldFor } from "./HeldFor"
 import { FreshFor } from "./FreshFor"
+import { AnnouncesChanges } from "./AnnouncesChanges"
 import { CollectionAt } from "./CollectionAt"
 import { OneThingAt } from "./OneThingAt"
 import { CreatePlace } from "./CreatePlace"
@@ -91,6 +92,7 @@ import { CallTheServer, WrapperAction } from "./WrapperAction"
 import { ThingWithId } from "./ThingWithId"
 import { ThingsWithIds } from "./ThingsWithIds"
 import { TotalOf } from "./TotalOf"
+import { AsItComes } from "./AsItComes"
 import { TryAgain } from "./TryAgain"
 import { VersionsIn } from "./VersionsIn"
 import { NextPageIn } from "./NextPageIn"
@@ -133,6 +135,11 @@ const THERE_ARE =
  */
 function addPublicacion(scope: P.Scope) {
   ;(scope as P.RootScope).types.add({ name: "Publicación" })
+}
+
+/** A rule test's known type, for a list that tells of its changes (`AnnouncesChanges`, epic `data` P63). */
+function addEdicion(scope: P.Scope) {
+  ;(scope as P.RootScope).types.add({ name: "Edición" })
 }
 
 /** A rule test's private sign-up sheet, in a space, for a projection of it (`ProjectionOf`). */
@@ -656,6 +663,48 @@ placesEs.addRule(FreshFor, {
             '  kind: "web server",',
             '  at: "https://swapi.py4e.com/api",',
             "  freshFor: 30,",
+            '  unclearNumbers: ","',
+            "})"
+          ]
+        ]
+      ]
+    }
+  ]
+})
+placesEs.addRule(AnnouncesChanges, {
+  syntax: "{type:subject_implied} avisa de los cambios en {path:text}",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        [
+          'caja de recetas es un servidor web en "/api/recetas"\n\t- avisa de los cambios en "/api/recetas/cambios"',
+          [
+            "export class CajaDeRecetas extends Place {}",
+            "export const cajaDeRecetas = core.place(new CajaDeRecetas(), {",
+            '  name: "caja_de_recetas",',
+            '  kind: "web server",',
+            '  at: "/api/recetas",',
+            '  announces: { at: "/api/recetas/cambios" },',
+            '  unclearNumbers: ","',
+            "})"
+          ]
+        ]
+      ]
+    },
+    {
+      compileAs: "block",
+      beforeEach: addEdicion,
+      tests: [
+        [
+          'wiki es un servidor web en "https://es.wikipedia.org/w/api.php"\n\t- las ediciones están en "?action=query&list=recentchanges"\n\t\t- avisa de los cambios en "https://stream.wikimedia.org/v2/stream/recentchange"',
+          [
+            "export class Wiki extends Place {}",
+            "export const wiki = core.place(new Wiki(), {",
+            '  name: "wiki",',
+            '  kind: "web server",',
+            '  at: "https://es.wikipedia.org/w/api.php",',
+            '  collections: { ediciones: { at: "?action=query&list=recentchanges", announces: "https://stream.wikimedia.org/v2/stream/recentchange" } },',
             '  unclearNumbers: ","',
             "})"
           ]
@@ -2042,6 +2091,68 @@ placesEs.addRule(
 )
 placesEs.addRule(ThereAreThings, { syntax: `${THERE_ARE} (where:donde|que) {inline_expression}?` })
 placesEs.addRule(ThereAreThings, { syntax: THERE_ARE })
+// La respuesta de un lugar, a medida que llega (epic `solid-2-final` P35, Q39)
+placesEs.addRule(AsItComes, {
+  syntax: "lo que {place:expression} dice sobre {question:expression} , a medida que llega",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: [
+            'modelo es un servidor web en "https://api.example.com"',
+            'una "charla" es una cosa',
+            '\tsu "pregunta" es texto',
+            '\tsu "respuesta" es lo que el modelo dice sobre la pregunta, a medida que llega'
+          ],
+          js: [
+            "export class Modelo extends Place {}",
+            "export const modelo = core.place(new Modelo(), {",
+            '  name: "modelo",',
+            '  kind: "web server",',
+            '  at: "https://api.example.com",',
+            '  unclearNumbers: ","',
+            "})",
+            "export class Charla extends Thing {",
+            '  // su "pregunta" es texto',
+            '  static { this.declareProp("pregunta", { type: "text" }) }',
+            '  get pregunta() { return this.getProp("pregunta") }',
+            '  set pregunta(value) { this.setProp("pregunta", value) }',
+            "",
+            "  get respuesta() {",
+            "    return core.answerAsItComes(",
+            "      this,",
+            '      "lo que el modelo dice sobre la pregunta, a medida que llega",',
+            '      "modelo",',
+            '      "say",',
+            "      () => this.pregunta",
+            "    )",
+            "  }",
+            "}"
+          ],
+          ts: [
+            "export class Modelo extends Place {}",
+            "export const modelo = core.place(new Modelo(), {",
+            '  name: "modelo",',
+            '  kind: "web server",',
+            '  at: "https://api.example.com",',
+            '  unclearNumbers: ","',
+            "})",
+            "export class Charla extends Thing {",
+            '  // su "pregunta" es texto',
+            '  @prop({ type: "text" })',
+            "  accessor pregunta!: string",
+            "",
+            "  @derived get respuesta() {",
+            '    return core.answerAsItComes(this, "lo que el modelo dice sobre la pregunta, a medida que llega", "modelo", "say", () => this.pregunta)',
+            "  }",
+            "}"
+          ]
+        }
+      ]
+    }
+  ]
+})
 placesEs.addRule(TotalOf, {
   syntax: "(el total|la suma) de {list:operand}",
   tests: [

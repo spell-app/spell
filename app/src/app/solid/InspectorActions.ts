@@ -122,7 +122,7 @@ export class InspectorActions {
   private static knownTypeWords(core: Core): [words: string, type: string][] {
     const classes = new Set<Function>()
     for (const known of core.things.knownClasses()) {
-      for (let Class: Function | null = known; Class && !BASE_TYPES.includes(Class.name); ) {
+      for (let Class: Function | null = known; Class && !BASE_TYPES.includes(Class.name);) {
         classes.add(Class)
         Class = Object.getPrototypeOf(Class) as Function | null
         if (Class === Function.prototype) break

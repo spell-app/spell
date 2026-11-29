@@ -198,6 +198,7 @@ a chain
 	to draw it
 		<stack direction="horizontal" align="center" spacing="sm" stackable="34em">
 			{draw its species}
+			<failed>Couldn't reach PokéAPI.</failed>
 			<if its evolves to is not empty>
 				<icon name="chevron right" size="large" rotated="when stacked" />
 				<stack direction="horizontal" wrap align="center" justify="center" spacing="sm">

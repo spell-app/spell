@@ -26,7 +26,7 @@ import {
 // its live values guarded:  a write one makes to what it read never runs it again
 import { h } from "spell/parser/core/liveValues"
 import { core } from "spell/parser/core/core"
-import type { SiteHost, SiteLinkEntry, SiteOverlayEntry, SitePageEntry } from "spell/parser/core/core.types"
+import type { SiteHead, SiteHost, SiteLinkEntry, SiteOverlayEntry, SitePageEntry } from "spell/parser/core/core.types"
 import { followsEditsOf, isElementThunk, type Drawing } from "spell/parser/core/drawing"
 import { drawnWithLook, pageWaitingLoader } from "spell/parser/core/waiting"
 // Import directly to avoid circular import
@@ -85,6 +85,14 @@ export class SiteBase extends App {
 
   /** Where it lives, when its line says:  `"owen@spell/galaxy"`, `"cloud"`. */
   static livesAt?: string
+
+  /**
+   * What every page's head says, unless the page says otherwise (`SiteHead`):  its title, words and picture,
+   * in code (epic `solid-2-final` P36).
+   * - Spell says them on the site itself, `its page title is "Galaxy Guide"` (`pageTitle`, Q37), which wins over
+   *   this;  a page's own are its entry's `head`, its `head` getter, or its own words (`headOf()`).
+   */
+  static head?: SiteHead
 
   /**
    * The class of its MAIN layout, every page's unless its own line picks another, when the program has one:
@@ -163,6 +171,32 @@ export class SiteBase extends App {
     if (dialog) return { kind: "dialog", entry: dialog }
     const sidebar = this.siteClass.sidebars?.find((entry) => entry.name === name)
     return sidebar && { kind: "sidebar", entry: sidebar }
+  }
+
+  /**
+   * What page `entry`'s head says (`SiteHead`), its own over its line's over the site's (epic `solid-2-final` P36):
+   * - the site's, then its entry's `head`, then the page's own, each part it gives winning
+   *   - the site's:  its `static head`, then its own words, `its page title is "Galaxy Guide"` (Q37)
+   *   - the page's:  its `head` getter, then its own words, which may read its things:
+   *     `its page title is its film's title`
+   * - none says a title:  the page's name in the navigation, then the site's title, `Film · Galaxy Guide`
+   * - its picture's address, a file of the project's (`core.addressOfFile()`)
+   * - Followed as the page's things change (`followHead()`):  a film read after the page shows gives it its title.
+   */
+  headOf(entry: SitePageEntry, page?: Page): SiteHead {
+    const siteHead = { ...this.siteClass.head, ...spokenHeadOf(this) }
+    const pageHead = page && { ...headGetterOf(page), ...spokenHeadOf(page) }
+    const head: SiteHead = {}
+    for (const part of [siteHead, entry.head, pageHead]) {
+      for (const key of HEAD_KEYS) {
+        const value = part?.[key]
+        if (typeof value === "string" && value) head[key] = value
+      }
+    }
+    if (!entry.head?.title && !pageHead?.title && entry.title)
+      head.title = siteHead.title ? `${entry.title} · ${siteHead.title}` : entry.title
+    if (head.picture) head.picture = core.addressOfFile(head.picture)
+    return head
   }
 
   ////////////////
@@ -418,6 +452,46 @@ export class SiteBase extends App {
 
   /** Lets go of what `followParams()` follows. */
   private stopFollowing?: () => void
+
+  /**
+   * Show what page `showing`'s head says (`headOf()`) through the host (`SiteHost.showHead()`), as it shows, and
+   * again each time it changes:  a title that's its film's shows once the film is read.
+   * - What it followed before is let go:  one page's head followed at a time.
+   * - A head that fails to read (a page's words that throw) shows nothing new, and says so on the console.
+   */
+  private followHead(showing: Extract<Showing, { kind: "page" }>): void {
+    this.stopFollowingHead?.()
+    this.stopFollowingHead = undefined
+    const host = core.siteHost
+    if (!host?.showHead) return
+    const { entry, page } = showing
+    const read = (): SiteHead | undefined => {
+      try {
+        return this.headOf(entry, page)
+      } catch (error) {
+        console.error(`${this.constructor.name}:  page "${entry.name}"'s head couldn't be read`, error)
+        return undefined
+      }
+    }
+    // shown at once, as the page shows:  a site written out or streamed reads it then
+    let shown = untrack(read)
+    if (shown) host.showHead(shown)
+    runWithOwner(HEAD_OWNER, () =>
+      createRoot((dispose) => {
+        this.stopFollowingHead = dispose
+        // the program's words:  a write they make to what they read never runs them again
+        createEffect(guardedDrawing(read), (head) => {
+          const now = this.getState<Showing>("showing")
+          if (!head || sameHead(head, shown) || now?.kind !== "page" || now.page !== page) return
+          shown = head
+          host.showHead?.(head)
+        })
+      })
+    )
+  }
+
+  /** Lets go of what `followHead()` follows. */
+  private stopFollowingHead?: () => void
 
   /**
    * Show the error page for page `name`, which failed with `error`:  what a page that throws as it draws comes to
@@ -704,8 +778,12 @@ export class SiteBase extends App {
     if (showing.kind !== "page") {
       this.stopFollowing?.()
       this.stopFollowing = undefined
-    } else if (was?.kind !== "page" || was.page !== showing.page || was.entry !== showing.entry)
+      this.stopFollowingHead?.()
+      this.stopFollowingHead = undefined
+    } else if (was?.kind !== "page" || was.page !== showing.page || was.entry !== showing.entry) {
       this.followParams(showing)
+      this.followHead(showing)
+    }
   }
 
   /**
@@ -1409,8 +1487,55 @@ class KeptPages {
   }
 }
 
+/**
+ * What owns the head a page's shown with (`followHead()`):  never disposed, as a page may be shown from anywhere,
+ * even an effect's apply, where a new root with no owner is refused.
+ */
+const HEAD_OWNER = createRoot(() => getOwner())
+
 /** How many of the last pages a layout keeps drawn:  Back to any of them is instant. */
 const KEPT_PAGES = 3
+
+/** What a head says (`SiteHead`), each a text. */
+const HEAD_KEYS = ["title", "description", "picture"] as const
+
+/**
+ * What `thing`, a site or a page, says of its head in Spell:  `its page title is ...` compiles to its `pageTitle`
+ * getter (epic `solid-2-final` Q37);  each it doesn't say, left out.
+ */
+function spokenHeadOf(thing: object): SiteHead {
+  const spoken = thing as { pageTitle?: unknown; pageSummary?: unknown; pagePicture?: unknown }
+  const head: SiteHead = {}
+  const title = textOf(spoken.pageTitle)
+  const description = textOf(spoken.pageSummary)
+  const picture = textOf(spoken.pagePicture)
+  if (title) head.title = title
+  if (description) head.description = description
+  if (picture) head.picture = picture
+  return head
+}
+
+/** A page's `head` getter, written in code (`SiteHead`):  `undefined` for none. */
+function headGetterOf(page: Page): SiteHead | undefined {
+  const own = (page as unknown as { head?: unknown }).head
+  return isRecord(own) ? (own as SiteHead) : undefined
+}
+
+/** `value` as a head's text:  a number's too;  `undefined` for nothing or an empty text. */
+function textOf(value: unknown): string | undefined {
+  if (typeof value === "number") return String(value)
+  return typeof value === "string" && value ? value : undefined
+}
+
+/** Do heads `a` and `b` say the same? */
+function sameHead(a: SiteHead, b: SiteHead | undefined): boolean {
+  return !!b && HEAD_KEYS.every((key) => a[key] === b[key])
+}
+
+/** Is `value` a plain object, as a page's `head` is? */
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === "object" && !Array.isArray(value)
+}
 
 /** What a site shows:  a page, the not found page for an address, or the error page for a page that failed. */
 type Showing =

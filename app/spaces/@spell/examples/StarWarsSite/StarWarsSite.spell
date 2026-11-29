@@ -61,6 +61,8 @@ film page is a page
 	</stories>
 	its "film" is a film
 		// The film the address names:  /films/:film
+	its page title is its film's title
+	its page summary is its film's opening crawl
 	its "reviews" is
 		// What's been said of it, on this device
 		set title to its film's title
@@ -153,6 +155,7 @@ a "person facts" is a view
 			<row><cell>Born</cell><cell>{its person's birth year}</cell></row>
 			<row><cell>Height</cell><cell>{its person's height}</cell></row>
 			<row><cell>Gender</cell><cell>{its person's gender}</cell></row>
+			<failed>?</failed>
 			<row><cell>Home</cell><cell><link link={the address of the planet page for (its person's homeworld)}>{its person's homeworld's name}</link></cell></row>
 		</table>
 
@@ -160,7 +163,7 @@ a "person sidebar" is a view
 	its "person" is a character
 		// Whoever it's showing
 	to draw it
-		<header size="medium">{its person's name}</header>
+		<header size="medium">{its person's name}<failed>Someone</failed></header>
 		draw (a new person facts with person = its person)
 		<link class="whole-page" link={the address of the person page for its person}>Their whole page</link>
 
@@ -368,7 +371,7 @@ a "review dialog" is a view
 		set its draft to a new review with stars = 5
 		close the review dialog
 	to draw it
-		<header size="medium">Review {its film's title}</header>
+		<header size="medium">Review {its film's title}<failed>this film</failed></header>
 		<form value={its draft}>
 			<field label="Stars">
 				<input class="stars" name="stars" type="number" min="1" max="5"/>
@@ -384,6 +387,9 @@ a "review dialog" is a view
 
 galaxy guide is a site with theme "mockup"
 	// The Star Wars guide:  its pages, dialogs and sidebars, hand-drawn in the Mockup theme while it's a mockup
+	its page title is "Galaxy Guide"
+	its page summary is "Every Star Wars film, person, planet and ship, a page each"
+	its page picture is "__thumbnail.png"
 	it has a films page at "/films", named "Films", icon "film"
 		it has a film page at "/films/:film", named "Film"
 	it has a people page at "/people", named "People", icon "users"

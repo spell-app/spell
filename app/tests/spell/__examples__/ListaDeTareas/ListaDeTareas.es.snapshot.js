@@ -96,6 +96,7 @@ export const words = {
     "write-use-theirs": "Usar lo otro",
     "write-lost": "Otra persona cambió {field} de {thing} a la vez, y queda lo suyo.  Lo tuyo era:  {mine}",
     "write-deleted": "Otra persona borró {thing} mientras lo cambiabas.",
+    "stream-away": "Se perdió la conexión con {place} por ahora.\nLo que ves puede no estar al día.\nSe pone al día sola en cuanto vuelva.",
     "write-use-mine": "Usar lo mío",
     "write-restore": "Restaurar",
     "write-changed-under-draft": "Otra persona cambió {thing} mientras lo editabas.  Lo que estás editando aún no lo muestra.",
@@ -152,7 +153,9 @@ export const words = {
     "file-keep-theirs": "Conservar la suya",
     "file-keep-yours": "Conservar la tuya",
     "file-keep-both": "Conservar ambas",
-    "file-downloaded": "{file} está en tu carpeta de Descargas. Este navegador no puede guardar en el archivo que abriste, así que cada vez que guardas se descarga una copia nueva."
+    "file-downloaded": "{file} está en tu carpeta de Descargas. Este navegador no puede guardar en el archivo que abriste, así que cada vez que guardas se descarga una copia nueva.",
+    "camera-missing": "No hay ninguna cámara llamada \"{name}\".\nSe muestra la primera cámara.",
+    "microphone-missing": "No hay ningún micrófono llamado \"{name}\".\nSe usa el primer micrófono."
   },
   groups: {
     Tarea: [

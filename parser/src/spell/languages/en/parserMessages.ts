@@ -375,6 +375,26 @@ export const PARSER_MESSAGES = {
   "named-twice": 'More than one {type} is named "{name}":  this finds the first one made',
   /** `the position of x`, with no list, where `x` isn't one of a value kind's values. */
   "position-not-a-kind": '"{text}":  a {kind} isn\'t a kind\'s value;  say which list, "... in ..."',
+  /**
+   * A drawing's value read from a place, `{the forecast}`, with no `<failed>` round it (epic `solid-2-final` P34):
+   * if the read fails, a "⚠" is all that shows.
+   */
+  "failure-not-handled":
+    'This shows something read from a place.\nIf that read fails, only a small "⚠" shows here.\nTo say what to show instead, put a <failed> in the element around it, e.g. <failed>Couldn\'t load this.</failed>',
+  /**
+   * `if the card is still arriving`, where a card has its own field `still arriving` (epic `solid-2-final` P35, Q40):
+   * that field is read, not whether the value is being fetched again.
+   */
+  "field-hides-still-arriving":
+    '{AType} has its own "{word}" property, so this line checks that property.\nIt doesn\'t check whether new information is still being loaded.\nTo check that, give the property another name, like "being moved".',
+  /**
+   * `if dark mode is on`, `its visible width`, where the program has its own variable or field of those words
+   * (epic `solid-2-final` P35, Q41):  that's read, not the browser's live value.
+   */
+  "field-hides-live-word":
+    '{AType} has its own "{word}", so this line reads that.\nIt doesn\'t read the browser\'s own "{word}".\nTo read the browser\'s, give yours another name, like "my {word}".',
+  /** Who has its own word, when it's the program's own variable:  `field-hides-live-word`'s `{AType}`. */
+  "live-word-own-program": "This program",
   /** A built-in type, as a warning's example writes it after `as`. */
   "example-text": "text",
   "example-number": "a number",

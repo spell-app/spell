@@ -26,6 +26,7 @@ import {
   createRoot,
   getObserver,
   getOwner,
+  isPending,
   onCleanup,
   runWithOwner,
   useContext
@@ -40,6 +41,7 @@ import type { Drawing } from "./drawing"
 import { SKELETON_TAGS, SkeletonShapes, type SkeletonShape } from "spell/element/SkeletonShapes"
 import type { SkeletonSpec } from "spell/element/vocabulary.types"
 import { lookSaid, type WaitingLook } from "./looks"
+import { stillArrivingWhile } from "./asItComes"
 
 /** One getter's value on one thing. */
 type WaitedValue = {
@@ -175,6 +177,31 @@ export const waitingMethods = defineCoreModule({
         }
       } as never
     ) as unknown as Drawing
+  },
+
+  /**
+   * Is what `read` reads being fetched again, after it has already shown?  What `if the matches are still arriving`
+   * compiles to (epic `solid-2-final` P35, Q40).
+   * - The same words a read's status uses for a first load, `still waiting`.
+   * - A place's answer drawn as it comes is still arriving from its ask to its last word (`core.answerAsItComes()`,
+   *   Q39):  `if the answer is still arriving`.
+   * - It's Solid's `isPending()`:  true while a waited value that has an answer works out a new one, its old answer
+   *   showing meanwhile.  A new search, or `reload the books`, does that (`SavedRead.refresh()`).
+   * - A first load is never still arriving:  that's the `<loading>` slot, so it's `false` until the first answer.
+   * - Only values read from a place, and values worked out from them, can be:  anything else is `false`
+   *   (a card being dragged, an action that's running).
+   * - A place's own background checks (`check it every ...`, after a save of this page's) are quiet:  not still arriving.
+   * - Read in a drawing, it follows:  the mark goes as the answer lands.
+   * - NEVER throws:  a read that failed isn't still arriving.
+   */
+  isStillArriving(read: () => unknown): boolean {
+    if (stillArrivingWhile(read)) return true
+    try {
+      return isPending(read)
+    } catch (ignored) {
+      // a failed read, or one Solid can't follow here:  nothing on its way
+      return false
+    }
   },
 
   /**
@@ -489,11 +516,15 @@ function madeElement(drawing: unknown): Element | undefined {
 /**
  * What a value that failed shows, `whileWaiting()`'s:  "⚠", why in its tooltip, and on the program's console.
  * - Nothing for an `AbortError`:  a read given up on as its drawing went away, as `drawingFailed()` says.
+ * - Inside an element with a `<failed>`, or a loading state of its own:  what that says instead (`failedHere()`),
+ *   as a list's read shows (epic `solid-2-final` P34).
  */
 function valueFailed(error: unknown): Drawing {
   if ((error as Error | undefined)?.name === "AbortError") return null as unknown as Drawing
   const why = error instanceof Error ? error.message : String(error)
   core.console.error("A value couldn't be read:", error)
+  const here = failedHere(error, why)
+  if (here !== undefined) return here
   return h(
     "span",
     { class: "spell-draw-error", title: why, role: "alert" },

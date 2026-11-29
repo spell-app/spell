@@ -65,6 +65,19 @@ export class UndoStack {
     return this.undoSteps
   }
 
+  /**
+   * Every step, oldest first:  the ones done (`steps`), then the ones undone, the next to redo first.
+   * - TIME TRAVEL's line:  `position` says how far along it the app is now, and `goTo()` moves along it.
+   */
+  get timeline(): readonly UndoStep[] {
+    return [...this.undoSteps, ...[...this.redoSteps].reverse()]
+  }
+
+  /** How many of `timeline`'s steps are done now:  0 at the start, `timeline.length` with nothing to redo. */
+  get position(): number {
+    return this.undoSteps.length
+  }
+
   /** Is it undoing or redoing now?  Then nothing records. */
   get isApplying(): boolean {
     return this.applying
@@ -164,6 +177,25 @@ export class UndoStack {
     } finally {
       this.applying = false
     }
+    return true
+  }
+
+  /**
+   * TIME TRAVEL:  undo or redo a step at a time, until `position` steps of `timeline` are done.
+   * - e.g. `goTo(0)` puts the app back as it started;  `goTo(timeline.length)` brings every step back.
+   * - Each step is put back as `undo()` and `redo()` do:  nothing runs again, nothing's waited on.
+   * - False when a step won't go (a subclass refuses, e.g. while an action still runs):  it stops there.
+   * - throws `TypeError` for a position that isn't a whole number from 0 to `timeline.length`
+   */
+  goTo(position: number): boolean {
+    const length = this.undoSteps.length + this.redoSteps.length
+    if (!Number.isInteger(position) || position < 0 || position > length) {
+      throw new TypeError(
+        `UndoStack.goTo():  \`${position}\` isn't on the timeline;  give a whole number from 0 to ${length}`
+      )
+    }
+    while (this.position > position) if (!this.undo()) return false
+    while (this.position < position) if (!this.redo()) return false
     return true
   }
 

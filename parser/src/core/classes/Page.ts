@@ -61,6 +61,22 @@ export class Page extends View {
   accessor lock!: Lock
 
   /**
+   * Its browser tab's title, over its site's (epic `solid-2-final` Q37):  `its page title is its film's title`.
+   * - Read as it shows on a site (`SiteBase.headOf()`), and again as it changes.
+   * - Said of the type, so it's no row's field:  a place is never asked for it.
+   */
+  @prop({ inPlaces: false })
+  accessor pageTitle: string | undefined
+
+  /** Its words for a search or a shared link, over its site's:  `its page summary is "One film"`. */
+  @prop({ inPlaces: false })
+  accessor pageSummary: string | undefined
+
+  /** Its picture for a shared link, over its site's, a file of its project:  `its page picture is "hope.jpg"`. */
+  @prop({ inPlaces: false })
+  accessor pagePicture: string | undefined
+
+  /**
    * Draw this page as the program's page, as an app starts:  `core.startDrawing()`.
    * - Compiles from `start the counter notebook`, which a `.spell` page that draws its body says by itself
    *   (epic `elemental-spell` P16).

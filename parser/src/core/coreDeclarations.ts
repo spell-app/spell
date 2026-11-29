@@ -73,6 +73,8 @@ import { abilityMethods } from "./abilities"
 import { dimensionMethods } from "./dimensions"
 import { siteMethods } from "./sites"
 import { tourMethods } from "./tours"
+import { browserMethods } from "./browser"
+import { asItComesMethods } from "./asItComes"
 import { deprecatedMethods } from "./deprecated"
 
 /**
@@ -109,7 +111,9 @@ const CORE_MODULES: Record<string, object> = {
   abilities: abilityMethods,
   dimensions: dimensionMethods,
   sites: siteMethods,
-  tours: tourMethods
+  tours: tourMethods,
+  browser: browserMethods,
+  asItComes: asItComesMethods
 }
 
 /**

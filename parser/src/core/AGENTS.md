@@ -113,6 +113,10 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - A drawing's SECOND write to one property before things settle is skipped, with a dev warning:  `Thing.setProp()`,
       `List.setProp()` and `List.writeItems()` ask (`refusesPropWrite()`, `refusesStateWrite()`) BEFORE `noteSetting()`
       / `noteItems()`, so undo, places and `when it changes` never hear it.
+    - A change to a list never follows what it reads to place itself:  `List`'s own changes (`List.writeItems()`), and
+      the collection helpers that add or remove (`placingChange()`, in [collection-core.ts](collection-core.ts)).
+      Else a computation filling a NEW list would wake itself with each item, a new list each time, forever
+      (epic `editor` I393).
 - A PAGE's sections appear top-down as their reads answer (epic `solid-2-final` P33, TLDR 68):
   its drawing is inside Solid's `<Reveal>` (`Page.revealsInOrder`, `drawInBoundary()`).
   - Each read written in the page's drawing is a slot:  `core.drawRead()` and `core.whileWaiting()` put their
@@ -497,6 +501,10 @@ Only what's local is below;  a section named like a WWOD rule extends it.
       nor is what a read asking for what it first left out brings.
     - Nobody takes `someone-else-change`, and a draft of that thing is open:  a plain notice.  A form on the thing itself shows the change by itself.
     - A place with no announcements is asked again as often as its line says:  `pollWhileVisible()`.
+      One that pushes (a room, a folder our server watches for the page) is followed, never asked again (epic `data` I149, P60).
+    - A web server that tells of its changes is followed too:  `it announces changes at "..."` (epic `data` P63).
+      While its stream is away, one notice says so, once a break (`stream-away`, `noticeWhileAway()`);
+      nothing is said when it's back.
   - Who's here (epic `data` P13):  `core.currentPerson()`, `core.peopleHere()`, from the first place that has people.
     - Plain data, one object per page:  so `everyone here` is one list for the program's life, and two windows of one person are two.
     - With no sign-in, who someone says they are:  `personOnThisPage()`.
@@ -551,6 +559,9 @@ Only what's local is below;  a section named like a WWOD rule extends it.
   - Its actions and menus are the program's, from its drawing half (`core.describeAction()`, `describeMenu()`):
     the page fills its toolbars and right-click menus, its keys run actions,
     and `core.runAction()` sends each to the program by its name (epic `language` T51).
+  - Its socket comes back after a break, dropped wifi say, on the kit's `ReconnectingSocket` (epic `data` P63):
+    the program sends the whole game again as it reopens, and the page starts again from that.
+    A program that restarted meanwhile has no game for that visitor:  the page shows the new one it sends (Q4).
   - Python's side is `spell_core.page`'s `PageSession`.
 
 ## Remembered props

@@ -1,5 +1,5 @@
 /**
- * Every name `<spell-code>` adds to `<ui-code>`'s:  its tag, and `language`'s default.
+ * Every name `<spell-code>` adds to `<ui-code>`'s:  its tag, `language`'s default, and `appearance`.
  * Schema:  `E.ComponentVocabulary` (`spell/ui/core`).
  * - `<spell-code>` is a `<ui-code>` (`SpellCode extends UICode`):
  *   its whole vocabulary is `<ui-code>`'s names, with these in place (`SpellCode.vocabulary`, `SpellCode.tsx`).
@@ -31,6 +31,17 @@ export const spellCodeVocabulary = {
       description:
         "Language to colour it as:  `spell` (~== `spell/en`, the default), `spell/<lang>` for a translation, or any " +
         "language `<ui-code>` knows."
+    },
+    {
+      name: "appearance",
+      group: "appearance",
+      kind: "multiple",
+      values: ["plain"],
+      // drawn by the bubbly sheet itself (`:host([appearance~="plain"])`):  no class
+      classes: {},
+      description:
+        "`plain`:  the bubbly drawing with no frame of its own (no hairline, rounded corners, paper or padding), " +
+        "for a box around it that has one already, a fold or a card."
     }
   ],
   events: [],

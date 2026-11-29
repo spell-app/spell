@@ -36,7 +36,9 @@ describe("spell spaces", () => {
     const file = join(temp, "b.json5")
     const lines = printed()
     expect(await useCommand(fix, { file, keeper: { ask: async () => undefined } })).toBe(0)
-    expect(await useCommand(fix, { file, restart: false, keeper: { ask: () => Promise.reject(new Error("asked")) } })).toBe(0)
+    expect(
+      await useCommand(fix, { file, restart: false, keeper: { ask: () => Promise.reject(new Error("asked")) } })
+    ).toBe(0)
     expect(lines.flat().join("\n")).toMatch(/No server keeper runs[\s\S]*epic servers restart page-server --repo spell/)
   })
 

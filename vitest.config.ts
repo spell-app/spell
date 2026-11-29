@@ -7,6 +7,7 @@ import { playwright } from "vite-plus/test/browser-playwright"
 import { browserMode } from "spell/toolchain/browserMode"
 import { standardDecorators } from "spell/toolchain/decorators"
 import { packageVersion } from "spell/toolchain/packageVersion"
+import { UNSIGNED_GIT } from "spell/toolchain/unsignedGit"
 
 /**
  * The kit's tests:  ONE Vitest config, a project per folder of `src/` (epic `repo-split` P14), its tests in
@@ -31,6 +32,15 @@ import { packageVersion } from "spell/toolchain/packageVersion"
 /** The kit's root. */
 const KIT = import.meta.dirname
 
+/**
+ * Browsers the `util` and `element` projects run in:  chromium only by default, so `yarn kit:test` stays quick.
+ * - `SPELL_KIT_TEST_ALL=1` adds firefox and webkit (epic `solid-2-final` P40):  the new browser features' tests check
+ *   the feature where a browser has it, and the fallback where it doesn't (`DOMElement.referTo()`, `ElementRegistry`,
+ *   `SiteNavigation`).
+ */
+const BROWSERS =
+  process.env.SPELL_KIT_TEST_ALL === "1" ? (["chromium", "firefox", "webkit"] as const) : (["chromium"] as const)
+
 /** Packages that MUST resolve to one copy:  two Solids can't share owners. */
 const SOLID_DEDUPE = ["solid-js", "@solidjs/web"]
 
@@ -43,6 +53,7 @@ const UTIL_NODE = ["spell/**/*.test.ts", "reactive/**/*.test.ts", "node/**/*.tes
 /** The web places' tests (`spell/places`), in node:  they run against a real local server. */
 const PLACES_NODE = [
   "RestPlace.test.ts",
+  "AnswerAsItComes.test.ts",
   "PlaceToken.test.ts",
   "SavedAnswers.test.ts",
   "GraphPlace.test.ts",
@@ -52,7 +63,10 @@ const PLACES_NODE = [
   "AtProtoSpace.test.ts",
   "StandardSite.test.ts",
   "LexiconSchemas.test.ts",
-  "PlaceCopy.test.ts"
+  "PlaceCopy.test.ts",
+  "streamReaders.test.ts",
+  // two tabs in headless Chromium, on a server of its own (epic `solid-2-final` P37)
+  "localFirst.browser.test.ts"
 ]
 
 /**
@@ -61,6 +75,8 @@ const PLACES_NODE = [
  * a test's page server never asks the machine's keeper, nor takes a port written down for a real worktree
  */
 const NO_KEEPER = {
+  // and no test's git commit is signed (`UNSIGNED_GIT`)
+  ...UNSIGNED_GIT,
   SPELL_KEEPER_FILE: join(tmpdir(), `spell-tests-${process.pid}`, "server-keeper.json"),
   SPELL_KEEPER_HOME: join(tmpdir(), `spell-tests-${process.pid}`, "keeper"),
   SPELL_PORTS_FILE: join(tmpdir(), `spell-tests-${process.pid}`, "server-ports.json")
@@ -76,16 +92,16 @@ export default defineConfig({
           dir: testsOf("util"),
           include: ["**/*.test.ts"],
           exclude: ["**/node_modules/**", ...UTIL_NODE],
-          browser: browserMode(playwright)
+          browser: browserMode(playwright, { browsers: BROWSERS })
         }
       },
       {
         plugins: [standardDecorators(), packageVersion(KIT)],
-        test: { name: "util:node", environment: "node", dir: testsOf("util"), include: UTIL_NODE }
+        test: { name: "util:node", environment: "node", dir: testsOf("util"), include: UTIL_NODE, env: NO_KEEPER }
       },
       {
         plugins: [standardDecorators()],
-        // `createPlace()`'s test draws with Solid's `h()`, watching its warnings:  one Solid, pre-bundled up front, as the
+        // `spell/places/solid`'s test draws with Solid's `h()`, watching its warnings:  one Solid, pre-bundled up front, as the
         // element project's, so nothing found mid-run reloads the page
         resolve: { dedupe: SOLID_DEDUPE },
         optimizeDeps: { include: [...SOLID_DEDUPE, "@solidjs/h", "@solidjs/diagnostics"] },
@@ -99,7 +115,7 @@ export default defineConfig({
       },
       {
         plugins: [standardDecorators(), packageVersion(KIT)],
-        test: { name: "places:node", environment: "node", dir: testsOf("places"), include: PLACES_NODE }
+        test: { name: "places:node", environment: "node", dir: testsOf("places"), include: PLACES_NODE, env: NO_KEEPER }
       },
       {
         plugins: [standardDecorators(), solid()],
@@ -111,10 +127,13 @@ export default defineConfig({
           dir: testsOf("element"),
           include: ["**/*.test.{ts,tsx}"],
           // the stand-in settings, installed before every test file;  then every test fails if Solid warns in it
-          setupFiles: [resolve(KIT, "src/test-helpers/TestSettings.ts"), resolve(KIT, "src/test-helpers/watchSolid.ts")],
+          setupFiles: [
+            resolve(KIT, "src/test-helpers/TestSettings.ts"),
+            resolve(KIT, "src/test-helpers/watchSolid.ts")
+          ],
           // a guard:  an element bug that halts rendering must fail its test, not hang the run
           testTimeout: 10_000,
-          browser: browserMode(playwright)
+          browser: browserMode(playwright, { browsers: BROWSERS })
         }
       },
       nodeProject("server"),

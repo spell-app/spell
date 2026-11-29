@@ -1,0 +1,50 @@
+{
+  "spellVersion": "0.9.0",
+  "languages": [
+    "es"
+  ],
+  "provides": [
+    "ValorVivos"
+  ],
+  "statements": [
+    {
+      "type": "ValorVivos",
+      "superType": "App",
+      "defined": "/ValoresVivos.es.spell:363-1858"
+    },
+    {
+      "syntax": "mirar por la cámara ((de|del) {thisArg:expression})?",
+      "output": "mirar_por_la_cámara",
+      "rule": "method_call",
+      "of": "ValorVivos",
+      "alias": [
+        "statement",
+        "expression"
+      ],
+      "kind": "method",
+      "name": "mirar por la cámara",
+      "returns": "nothing",
+      "defined": "/ValoresVivos.es.spell:1680-1724"
+    },
+    {
+      "syntax": "grabar un clip ((de|del) {thisArg:expression})?",
+      "output": "grabar_un_clip",
+      "rule": "method_call",
+      "of": "ValorVivos",
+      "alias": [
+        "statement",
+        "expression"
+      ],
+      "kind": "method",
+      "name": "grabar un clip",
+      "returns": "nothing",
+      "waits": true,
+      "defined": "/ValoresVivos.es.spell:1727-1858"
+    }
+  ],
+  "codeLines": [
+    11,
+    57,
+    62
+  ]
+}

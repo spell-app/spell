@@ -467,3 +467,66 @@ describe("<ui-site-nav> pages' extras", () => {
     expect(box.scrollTop).toBeGreaterThan(0)
   })
 })
+
+describe("<ui-site-nav> by name or by group", () => {
+  /** A site of tagged pages:  Home, then Button (Basic, Forms), Input (Forms), Label (Basic). */
+  const TAGGED: SiteNavPage[] = [
+    { title: "Home", href: "/" },
+    { title: "Button", href: "/button", tags: ["Basic", "Forms"], pages: [{ title: "API", href: "/button/api" }] },
+    { title: "Input", href: "/input", tags: ["Forms"] },
+    { title: "Label", href: "/label", tags: ["Basic"] }
+  ]
+
+  /** A nav of the tagged pages, showing `current`, with `attributes`. */
+  async function taggedNav({ current = "/button", attributes = "" } = {}) {
+    const host = (await ElementFixture.render(
+      `<ui-site-nav current="${current}" ${attributes} style="width: 300px"></ui-site-nav>`
+    )) as HTMLElement
+    host.setAttribute("pages", JSON.stringify(TAGGED))
+    await ShadowTree.settle(host)
+    return host
+  }
+
+  /** The view button for `view`. */
+  function viewButton(host: HTMLElement, view: string): HTMLElement {
+    return host.shadowRoot!.querySelector<HTMLElement>(`[data-site-nav-view="${view}"]`)!
+  }
+
+  it("by group:  a band per tag in the pages' order, a page under each of its tags, only the first holding the page shown open", async () => {
+    const host = await taggedNav()
+    expect(viewButton(host, "group").hasAttribute("selected")).toBe(true)
+    expect(onScreen(host)).toEqual(["Home", "Basic", "Button", "Label", "Forms"])
+    expect(row(host, "Basic").getAttribute("band")).toBe("subheading")
+    expect(row(host, "Forms").getAttribute("count")).toBe("2")
+    expect(row(host, "Button").closest('ui-tree-item[label="Basic"]')).not.toBeNull()
+    await expectAccessible(host)
+  })
+
+  it("by name:  the pages as the site lists them;  the pick sent and remembered", async () => {
+    const key = `test-${Math.random().toString(36).slice(2)}`
+    const host = await taggedNav({ attributes: `remember="${key}"` })
+    const changed = vi.fn()
+    host.addEventListener("ui-changed", (event) => changed((event as CustomEvent).detail.view))
+    await userEvent.click(viewButton(host, "name"))
+    await ShadowTree.settle(host)
+    expect(changed).toHaveBeenCalledWith("name")
+    expect(onScreen(host)).toEqual(["Home", "Button", "Input", "Label"])
+    expect(viewButton(host, "name").hasAttribute("selected")).toBe(true)
+    expect(viewButton(host, "group").hasAttribute("selected")).toBe(false)
+    // the pressed one stays pressed
+    await userEvent.click(viewButton(host, "name"))
+    await ShadowTree.settle(host)
+    expect(viewButton(host, "name").hasAttribute("selected")).toBe(true)
+    host.remove()
+    const again = await taggedNav({ attributes: `remember="${key}"` })
+    expect(onScreen(again)).toEqual(["Home", "Button", "Input", "Label"])
+    PrefStore.setAt(`ui-site-nav:${key}.view`, undefined)
+  })
+
+  it("`view` in markup wins;  with no tags, no switch", async () => {
+    const host = await taggedNav({ attributes: `view="name"` })
+    expect(onScreen(host)).toEqual(["Home", "Button", "Input", "Label"])
+    const plain = await siteNav()
+    expect(plain.shadowRoot!.querySelector(".views")).toBeNull()
+  })
+})

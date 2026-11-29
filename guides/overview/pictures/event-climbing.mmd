@@ -1,0 +1,12 @@
+sequenceDiagram
+  participant person as A person
+  participant card as The card<br/>on double click
+  participant pile as Its pile<br/>when flipped
+  participant app as The app
+  participant listeners as The program's<br/>listeners
+  person->>card: double click
+  Note over card: turns over, then sends flipped to itself:<br/>no handler for flipped, so it climbs
+  card->>pile: send flipped with side = up
+  Note over pile: prints a card turned over:<br/>the event stops here
+  pile-->>app: pass event, only if it's written
+  app-->>listeners: still not taken

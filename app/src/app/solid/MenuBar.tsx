@@ -19,6 +19,7 @@ import {
   Inspector,
   LineNumbers,
   PROJECT_ICON,
+  Palette,
   PartMenuItems,
   ProgramPanelShown,
   followTabTitle,
@@ -97,7 +98,7 @@ export function BarMenu(props: BarMenuProps): JSX.Element {
           TOP_BAR_PANELS.follow(element, () => button)
         }}
       >
-        <div class="BarMenuPanel" onClick={(event) => closeOnAction(event, close)}>
+        <div class="BarMenuPanel" onClick={(event) => closeOnAction(event, close)} onPointerOver={loadAheadFrom}>
           {props.panel ? (
             props.panel()
           ) : (
@@ -150,11 +151,54 @@ const TOP_BAR_PANELS = new BarPanels({ along: "x", glideToken: "--BarMenu-glide"
  * - A click on an action in a fly-out comes here too:  its items are written inside the sub-menu, in the panel.
  */
 function closeOnAction(event: MouseEvent, close: () => void) {
-  const action = event
-    .composedPath()
-    .find((target): target is Element => (target as Element).localName === ACTION_TAG) as Element | undefined
+  const action = actionRowOf(event)
   if (!action || action.getAttribute("kind") === "divider" || action.hasAttribute("disabled")) return
   close()
+}
+
+/** The menu row `event` happened in, a `<ui-action>`, if any. */
+function actionRowOf(event: Event): Element | undefined {
+  return event.composedPath().find((target): target is Element => (target as Element).localName === ACTION_TAG) as
+    | Element
+    | undefined
+}
+
+/**
+ * A row that opens a piece of the editor (View › Inspector, Run › Inspect App ...) loads it ahead,
+ * while the pointer rests on it, as the piece's own tab or button does (`LazyPiece.ahead`;  epic `solid-2-final` I18).
+ * - The rows are the Spell's, so they're found as the pointer comes over them:
+ *   `pointerover` comes before the row's own `pointerenter`, which `ahead` waits for.
+ * - Once per row:  `aheadRows`.
+ */
+function loadAheadFrom(event: PointerEvent) {
+  const row = actionRowOf(event)
+  if (!row || aheadRows.has(row)) return
+  const piece = pieceOpenedBy((row as Element & { action?: { name?: string } }).action?.name)
+  if (!piece) return
+  aheadRows.add(row)
+  piece.ahead(row)
+}
+
+/** The rows `loadAheadFrom()` has handed to their piece's `ahead`. */
+const aheadRows = new WeakSet<Element>()
+
+/**
+ * The piece of the editor the editor Spell's action `name` opens, loaded the first time it shows;  none:  `undefined`.
+ * - A function, not a table:  the pieces are read when a row is pointed at, never as this file loads.
+ */
+function pieceOpenedBy(name: string | undefined): { ahead: (element: Element) => void } | undefined {
+  switch (name as EditorMemberName<"SpellEditor", "action"> | undefined) {
+    case "showInspector":
+    case "inspectApp":
+      return Inspector.views
+    case "showAnatomy":
+      return AppAnatomy.views
+    case "showAddBar":
+    case "showAddPanel":
+      return Palette.views
+    default:
+      return undefined
+  }
 }
 
 /** A line between groups of items. */
@@ -365,10 +409,10 @@ function ThemeItems(): JSX.Element {
  *   Undo and Redo (their titles the step), the selection's part actions, View's Inspector cards.
  * - File:  New Spell File, New CSS File, ─, Save, Discard Changes, AutoSave, ─, Duplicate File.
  * - Edit:  the code editor's Undo, Redo, ─, the selection's part actions, ─, Find, ─, Code Editor Settings….
- * - View:  Run, Edit, Site (a site's editor, epic `mockup` P4), ─, Code, Compiled Code, Inspector, Anatomy (epic `editor`
- *   P34), Program Panel, ─,
- *   Line Numbers, Soft Wrap (Code Editor Settings…' Wrap long lines;  epic `editor` T100);  each ticked while on.
- * - Run:  Compile and Run, Restart, ─, Inspect App, Stop Inspecting, ─, Clear Console.
+ * - View:  Run, Edit, Site (a site's editor, epic `mockup` P4), ─, what the top bar shows, in its order, with its icons
+ *   (epic `editor` I388):  Inspector, Code, Compiled Code, Anatomy (P34), Add Bar (T190), ─, Add a View…, ─,
+ *   Program Panel, ─, Line Numbers, Soft Wrap (Code Editor Settings…' Wrap long lines;  T100);  each ticked while on.
+ * - Run:  Compile and Run, Restart, Preview (T191), ─, Inspect App, Stop Inspecting, ─, Clear Console.
  * - Help (Owen's order, epic `editor` I375):  the editor's tours and Tours… (`<TourMenuItems>`, epic `editor` P40), ─,
  *   Keyboard Shortcuts (P36), All Icons (T158), ─, Spell Servers… (T185:  a dot saying whether this machine's servers
  *   are all up, the server keeper's Servers page in a dialog;  only where a keeper runs);  the editor's own, not the
@@ -399,9 +443,12 @@ export function AppBarMenus(props: { mode: Mode }): JSX.Element {
     running: props.mode === "run",
     codeIsShowing: EditorMode.isEditing(props.mode) && !CodeShown.isClosed(editor.project?.path),
     compiledCodeIsShowing: EditorMode.isEditing(props.mode) && !!CodeOutputShown.target,
-    programPanelShowing: EditorMode.isEditing(props.mode) && ProgramPanelShown.isShowing,
+    // it shows under the code, so not while the code's closed (epic `editor` I387)
+    programPanelShowing:
+      EditorMode.isEditing(props.mode) && ProgramPanelShown.isShowing && !CodeShown.isClosed(editor.project?.path),
     inspectorOpen: Inspector.isOpen,
     anatomyShowing: AppAnatomy.isShowing,
+    addBarShowing: EditorMode.isEditing(props.mode) && Palette.isBarShown,
     lineNumbersShowing: LineNumbers.isShowing,
     softWrapping: CodeSettings.choices.wrapLines,
     inspecting: Inspector.isInspecting,
@@ -506,15 +553,32 @@ function barMenuId(name: string): string {
   return `${name[0]!.toUpperCase()}${name.slice(1).replace(/Menu$/, "")}BarMenu`
 }
 
-/** Show the code editor's settings, in Edit:  from Run, the editor page first. */
+/**
+ * Show the code editor's settings, in Edit:  from Run, the editor page first.
+ * - They show over the code:  its code closed, it opens (a project opens with it closed, epic `editor` I387).
+ */
 function showCodeSettings() {
   EditorMode.show("edit")
+  CodeShown.set(editor.project?.path, true)
   if (!CodeSettings.isShowing) CodeSettings.toggleShowing()
 }
 
-/** View › Program Panel:  shown under the code in Edit, or hidden;  from Run, Edit with it showing. */
-function toggleProgramPanel(mode: Mode) {
+/** View › Add Bar:  show the add bar or hide it;  from Run, Edit with it showing (epic `editor` T190). */
+function toggleAddBar(mode: Mode) {
   if (mode === "run") {
+    Palette.showBar(true)
+    EditorMode.show("edit")
+  } else Palette.toggleBar()
+}
+
+/**
+ * View › Program Panel:  shown under the code in Edit, or hidden;  from Run, Edit with it showing.
+ * - It shows under the code:  the code closed, it opens with it (a project opens with it closed, epic `editor` I387).
+ */
+function toggleProgramPanel(mode: Mode) {
+  const path = editor.project?.path
+  if (mode === "run" || CodeShown.isClosed(path)) {
+    CodeShown.set(path, true)
     ProgramPanelShown.set(true)
     EditorMode.show("edit")
   } else ProgramPanelShown.toggle()
@@ -630,6 +694,7 @@ function handOverActions(spell: EditorSpell) {
     showProgramPanel: () => toggleProgramPanel(app.running ? "run" : "edit"),
     showInspector: () => Inspector.showOrHide(),
     showAnatomy: () => AppAnatomy.toggle(),
+    showAddBar: () => toggleAddBar(app.running ? "run" : "edit"),
     showAddPanel: () => EDITOR_HOTKEYS.addView.run(),
     preview: () => EDITOR_HOTKEYS.preview.run(),
     showLineNumbers: () => LineNumbers.toggle(),

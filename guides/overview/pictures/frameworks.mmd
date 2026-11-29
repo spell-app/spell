@@ -1,0 +1,13 @@
+%%{init: {"flowchart": {"wrappingWidth": 420}}}%%
+flowchart LR
+  plain["Plain JavaScript<br/>dropdown.options<br/>= OPTIONS"]
+  react["React 19<br/>options={OPTIONS},<br/>onui-change"]
+  vue["Vue 3<br/>:options, @ui-changed"]
+  solid["Solid 2<br/>prop:options,<br/>a ref's listener"]
+  tag["#lt;ui-dropdown#gt;<br/>an element the page<br/>holds, like #lt;select#gt;"]
+  plain -- "nothing to set up" --> tag
+  react -- "import the tags first" --> tag
+  vue -- "isCustomElement" --> tag
+  solid -- "one Solid on the page" --> tag
+  %% shapes only:  the colours are the page's (<ui-mermaid-diagram>, its spell theme)
+  classDef default rx:8px,ry:8px

@@ -1,3 +1,5 @@
+import { SheetTexts } from "spell/util/SheetTexts"
+
 import { UTILITIES_SHEET, type StyleRegisterOptions, type StyleSource } from "./runtime.types"
 import { AppStylesheet } from "./AppStylesheet"
 
@@ -103,6 +105,8 @@ export class Styles {
         if (this.texts.has(name)) void sheet.cssRules[0]
         sheet.replaceSync(css)
         this.texts.set(name, css)
+        // for a page drawn on the server, which links its text:  its rules read back lose some
+        SheetTexts.remember(sheet, css)
       }
     } else if (css !== sheet) {
       isSwapped = !!sheet

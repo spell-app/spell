@@ -13115,6 +13115,13 @@
       }
     },
     {
+      "name": "::part(views)",
+      "description": {
+        "kind": "markdown",
+        "value": "Part of:\n\n- `<ui-site-nav>`:  The box at its top around the switch between by name and by group."
+      }
+    },
+    {
       "name": "::part(visibility)",
       "description": {
         "kind": "markdown",
@@ -14395,6 +14402,13 @@
       "description": {
         "kind": "markdown",
         "value": "Custom state of:\n\n- `<ui-audio>`:  No `controls`:  nothing shows."
+      }
+    },
+    {
+      "name": ":state(sortable)",
+      "description": {
+        "kind": "markdown",
+        "value": "Custom state of:\n\n- `<ui-site-nav>`:  Two or more of its top pages carry tags:  the switch between its views shows."
       }
     },
     {

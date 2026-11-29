@@ -19,6 +19,7 @@ import {
   type AuthenticatedPlace,
   type AuthenticatedPlacesProps
 } from "spell/server/places"
+import { ModelServer } from "spell/server/test/modelServer"
 import { ask, serveHandler } from "spell/server/test/serve"
 
 /** The secret the stand-in server wants. */
@@ -111,7 +112,7 @@ async function pageServer(
       ...(init.body !== undefined && { body: init.body })
     })
   const tokens = async () => ask(server.port, "GET", TOKENS_ROUTE, { headers: { host: `127.0.0.1:${server.port}` } })
-  return { served, read, tokens }
+  return { served, read, tokens, port: server.port }
 }
 
 /** A place in `@acme/jobs` at `at`. */
@@ -135,6 +136,60 @@ describe("a page's read, passed on", () => {
     })
     expect(answer.headers.link).toBe(`<${AUTHENTICATED_PLACES_PREFIX}/@acme/jobs/jobs/jobs?page=2>; rel="next"`)
     expect(answer.headers["cache-control"]).toBe("no-store")
+  })
+
+  // epic `data` P60, Q2 A:  100 pages checking one list are one request to its server each time
+  test("the same read, asked by 5 pages at once and again just after, goes on once;  a write forgets it", async () => {
+    const { url, asked } = await standIn()
+    const { read } = await pageServer([jobs(url)], { JOBS_TOKEN: SECRET })
+    const answers = await Promise.all([1, 2, 3, 4, 5].map(() => read("@acme/jobs/jobs/jobs?page=1")))
+    expect(answers.map(({ status }) => status)).toEqual([200, 200, 200, 200, 200])
+    expect(answers[4]!.text).not.toContain(SECRET)
+    expect((await read("@acme/jobs/jobs/jobs?page=1")).status).toBe(200)
+    expect(asked).toHaveLength(1)
+    // another question is its own
+    await read("@acme/jobs/jobs/jobs?page=2")
+    expect(asked).toHaveLength(2)
+    await read("@acme/jobs/jobs/jobs", { method: "POST", body: "{}" })
+    await read("@acme/jobs/jobs/jobs?page=1")
+    expect(asked.map(({ method, url }) => `${method} ${url}`).slice(2)).toEqual(["POST /jobs", "GET /jobs?page=1"])
+  })
+
+  // epic `data` P66:  a model's answer, word by word
+  test("a write's answer that comes as it's made goes back as it comes, its secret taken out line by line", async () => {
+    const model = await new ModelServer().start()
+    closing.push(() => model.close())
+    const { port } = await pageServer([jobs(model.url)], { JOBS_TOKEN: SECRET })
+    const answer = await fetch(`http://127.0.0.1:${port}${AUTHENTICATED_PLACES_PREFIX}/@acme/jobs/jobs/anthropic`, {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "text/event-stream", "x-server-token": TOKEN },
+      body: JSON.stringify({ messages: [] })
+    })
+    expect(answer.status).toBe(200)
+    expect(answer.headers.get("content-type")).toBe("text/event-stream")
+    expect(model.asks[0]!.headers.authorization).toBe(`Bearer ${SECRET}`)
+    const reader = answer.body!.getReader()
+    const decoder = new TextDecoder()
+    let heard = ""
+    const hear = async (text: string) => {
+      while (!heard.includes(text)) heard += decoder.decode((await reader.read()).value, { stream: true })
+    }
+    model.say("The capital")
+    // before the answer's end:  it came as it was made
+    await hear("The capital")
+    model.say(` and the key, ${SECRET}`)
+    model.finish()
+    await hear("message_stop")
+    expect(heard).not.toContain(SECRET)
+    expect(heard).toContain("[the key JOBS_TOKEN]")
+  })
+
+  test("a refusal isn't shared:  the next read asks again", async () => {
+    const { url, asked } = await standIn()
+    const { read } = await pageServer([jobs(url)], { JOBS_TOKEN: "wrong" })
+    expect((await read("@acme/jobs/jobs/jobs")).status).toBe(401)
+    expect((await read("@acme/jobs/jobs/jobs")).status).toBe(401)
+    expect(asked).toHaveLength(2)
   })
 
   test("in the header or the address its line says", async () => {

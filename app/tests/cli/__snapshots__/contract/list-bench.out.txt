@@ -1,0 +1,2 @@
+
+<div id="spell-app-root"><test-project-app><ui-stack><ui-button class="bench-make" style="cursor:var(--ui-control-cursor,pointer);user-select:none">Make 1,000 rows</ui-button><ui-button class="bench-change" style="cursor:var(--ui-control-cursor,pointer);user-select:none">Change every 10th row</ui-button><ui-button class="bench-clear" style="cursor:var(--ui-control-cursor,pointer);user-select:none">Clear</ui-button><test-project-table><ui-stack spacing="none"></ui-stack></test-project-table></ui-stack></test-project-app></div>

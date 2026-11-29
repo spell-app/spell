@@ -9,6 +9,7 @@ import "spell/parser/parser"
 import { editor } from "spell/app/app/editor"
 import { AppTexts } from "spell/app/app/ui/AppTexts"
 import { PageLoading } from "spell/app/app/solid/PageLoading"
+import { NotebookDocs } from "spell/app/app/solid/notebook/NotebookDocs"
 import {
   BackToSite,
   EditorTheme,
@@ -32,9 +33,13 @@ import { stepsOnLoadingScreen } from "spell/app/app/solid/loadingSteps"
 
 // Solid follows trackers:  BEFORE anything renders
 import "spell/app/app/solid/trackersOnSolid"
+// Solid's Performance panel tracks beside Spell's own, in a dev build (epic `solid-2-final` P41)
+import "spell/app/app/solid/solidTracks"
 // the page's own copy of spell's grammar loads on first use (a Spell Console line ...):  the worker holds the
 // editor's (epic `solid-2-final` P20)
 import "spell/parser/spell/grammarOnFirstUse"
+import { PagePacks } from "spell/app/app/components/PagePacks"
+import { PackHotSwap } from "spell/ui/hot"
 
 // The static build (the public preview) reads its files from the build and keeps edits in the browser;
 // every other build has debug globals for hacking in the browser's console (`debug.ts`).
@@ -62,6 +67,13 @@ AppTexts.namePageLanguage()
 
 // This tab loaded again in Run (`/run/...`) stays the editor, never the run page:  BEFORE the router reads the address.
 keepEditorOnReload()
+// A program's component packs (`<ui-components source>` in a page or its layout), in the editor's Run as on the run
+// page:  `SpellUI.registerPack()`, and the modules a pack shares with the page, all of Spell UI loaded only once a
+// pack registers
+PagePacks.share(() => import("spell/ui"))
+// a rebuilt pack swaps into the open page, only its changed families re-rendered, no reload (a project's own
+// elements saved:  the page server rebuilds its pack):  before any pack defines its tags
+PackHotSwap.install()
 
 // The dev server gone while the tab's out of sight:  reload once it's back, out of sight, not when the person returns.
 reloadOutOfSight(import.meta.hot)
@@ -73,6 +85,9 @@ void editor.loadRuntime()
 
 // The editor's icon names are Fomantic's, page-wide too:  its dialogs open on `<body>`, outside `index.html`'s `<ui-root>`.
 void addAppIconsPageWide()
+
+// A program run here may draw Spell UI's docs elements (the Spell UI site's API tables, its search):  each loads on sight.
+NotebookDocs.onSight()
 
 // The editor's look:  the theme and light / dark picked last, Fruity at first (`EditorTheme`).
 void EditorTheme.restore()

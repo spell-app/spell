@@ -101,6 +101,14 @@ export type ServerConfig = {
    * - a page that falls back on a slow poll polls only while it isn't (`isLiveChannelOpen()`)
    */
   connected?: boolean
+  /**
+   * send event `event`, with JSON `data`, to the server on the live channel:  set by `liveClient()` as its socket opens
+   * (epic `data` P60);  `false` when it isn't open, and nothing went
+   * - the server hands it to whoever hears that event (`LiveReload.hear()`):  the places' watches, `place-watch`
+   * - each opening, a reconnect too, fires `spell-server:live-open` on `window`:  what a page asked of the last socket is
+   *   gone with it, so it asks again
+   */
+  sendLive?: (event: string, data: unknown) => boolean
   editPage?: (edit: PageEdit) => Promise<PageEditResult>
   readElement?: (read: ElementRead) => Promise<ElementReadResult>
   saveFile?: (save: FileSave) => Promise<PageEditResult>
@@ -479,6 +487,13 @@ export function liveClient(scrollKey: string): void {
     socket.addEventListener("open", () => {
       opened = true
       config!.connected = true
+      // what the page sends on it (epic `data` P60):  only while it's open;  each opening said, so a page sends again
+      config!.sendLive = (event, data) => {
+        if (socket.readyState !== WebSocket.OPEN) return false
+        socket.send(JSON.stringify({ event, data }))
+        return true
+      }
+      dispatchEvent(new Event("spell-server:live-open"))
       // back after a restart:  the page's polls and requests may go on (`ServerLink.watch()`)
       if (serverDown) dispatchEvent(new Event("spell-server:up"))
       serverDown = false
@@ -507,6 +522,7 @@ export function liveClient(scrollKey: string): void {
     })
     socket.addEventListener("close", () => {
       config!.connected = false
+      config!.sendLive = () => false
       // the server went away (a restart:  every merge into main does it):  the page's polls wait for it, rather than
       // failing every few seconds on the console (`ServerLink.watch()`, epic `epic-engine` I294)
       if (opened && !serverDown) dispatchEvent(new Event("spell-server:down"))

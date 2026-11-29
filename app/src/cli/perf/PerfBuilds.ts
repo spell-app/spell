@@ -13,6 +13,7 @@ import { EditorServer } from "spell/app/spaces/server/node/routes/EditorServer"
  * - `editor`:  the editor, as `yarn build` builds it (`vp build` in the app's build folder)
  *   - `unminified`:  its functions keep their names, for the CPU profile
  * - `element`:  the element builds (`yarn build:element`):  `<spell-viewer>`, its runtime, `<spell-editor>` ...
+ * - `bench`:  the list benchmark's plain Solid half (`vite.bench.config.ts`, epic `solid-2-final` P39)
  * - `serve()`:  an editor build served as an npm install serves the built editor (`EditorServer.builtServer()`),
  *   the page server's paths passed on to it, on a free port
  * - `https`:  served over HTTPS and HTTP/2, with a throwaway certificate openssl makes in the folder (epic
@@ -70,7 +71,10 @@ export class PerfBuilds {
     return outDir
   }
 
-  /** Serve the editor build in `dir`, its page server paths passed on to `pagePort`;  resolves to its address. */
+  /**
+   * Serve the editor build (or the bench's) in `dir`, its page server paths passed on to `pagePort`;
+   * resolves to its address.
+   */
   async serve(dir: string, pagePort: number): Promise<string> {
     const certificate = this.https ? this.throwawayCertificate() : undefined
     const web = EditorServer.builtServer({ dir, pagePort, certificate })
@@ -112,7 +116,7 @@ export class PerfBuilds {
  * - `editor-mapped`:  the editor's, with its source maps beside its files, which name them nowhere:  the same files
  *   as `editor`'s, for saying what's in each (`spell perf budget --why`);  the element builds write their maps anyway
  */
-export type PerfBuild = "editor" | "editor-unminified" | "editor-mapped" | "element"
+export type PerfBuild = "editor" | "editor-unminified" | "editor-mapped" | "element" | "bench"
 
 /** The builds made with their source maps:  `editor-mapped`. */
 const MAPPED = new Set<PerfBuild>(["editor-mapped"])
@@ -122,7 +126,8 @@ export const BUILT_AT: Record<PerfBuild, string> = {
   editor: "dist",
   "editor-unminified": "dist",
   "editor-mapped": "dist",
-  element: "dist-element"
+  element: "dist-element",
+  bench: "dist-bench"
 }
 
 /**
@@ -133,7 +138,8 @@ const CONFIGS: Record<PerfBuild, string[]> = {
   editor: ["vite.config.ts"],
   "editor-unminified": ["vite.config.ts"],
   "editor-mapped": ["vite.config.ts"],
-  element: ["vite.solid.config.ts", "vite.element.config.ts", "vite.code.config.ts"]
+  element: ["vite.solid.config.ts", "vite.element.config.ts", "vite.code.config.ts"],
+  bench: ["vite.bench.config.ts"]
 }
 
 /**

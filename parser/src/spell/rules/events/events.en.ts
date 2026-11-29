@@ -23,6 +23,11 @@ import { PassEvent } from "./PassEvent"
 import { CancelEvent } from "./CancelEvent"
 import { InputState } from "./InputState"
 import { WhileHandler } from "./WhileHandler"
+import { LiveValue } from "./LiveValue"
+import { LiveEvent } from "./LiveEvent"
+import { WhenIdle } from "./WhenIdle"
+import { BrowserAction } from "./BrowserAction"
+import { RecordFromMicrophone } from "./RecordFromMicrophone"
 import { FileUploadHandler, UPLOAD_MOMENTS, WhenUploading } from "./Uploading"
 
 /** `on`, preferred for a property's change:  `on its score change` names the property, not event `its-score-change`. */
@@ -142,6 +147,356 @@ for (const [words, key] of [
 }
 events.addRule(InputState.specialize({ reads: "thingUnderMouse", datatype: "thing" }), {
   syntax: "the thing under the mouse"
+})
+events.addRule(InputState.specialize({ reads: "focusedThing", datatype: "thing" }), {
+  syntax: "the focused thing",
+  tests: [{ compileAs: "expression", tests: [["the focused thing", "core.input.focusedThing"]] }]
+})
+events.addRule(InputState.specialize({ reads: "selectedText", datatype: "text" }), {
+  syntax: "the selected text",
+  tests: [{ compileAs: "expression", tests: [["the selected text", "core.input.selectedText"]] }]
+})
+
+////////////////
+// ## The browser's live values (epic `solid-2-final` P35, Q41)
+////////////////
+
+// the mouse's place, in the program's own pixels:  `the mouse x`, `the mouse location`
+for (const [words, reads] of [
+  ["x", "mouseX"],
+  ["y", "mouseY"]
+] as const) {
+  events.addRule(LiveValue.specialize({ of: "input", reads, datatype: "number", word: `mouse ${words}` }), {
+    syntax: `the mouse ${words}`,
+    tests: [{ compileAs: "expression", tests: [[`the mouse ${words}`, `core.input.${reads}`]] }]
+  })
+}
+events.addRule(LiveValue.specialize({ of: "input", reads: "mouseLocation", datatype: "", word: "mouse location" }), {
+  syntax: "the mouse location",
+  tests: [{ compileAs: "expression", tests: [["the mouse location", "core.input.mouseLocation"]] }]
+})
+
+// the window:  its size, without the browser's own bars
+for (const [words, reads] of [
+  ["width", "width"],
+  ["height", "height"]
+] as const) {
+  events.addRule(LiveValue.specialize({ of: "screen", reads, datatype: "number", word: `window ${words}` }), {
+    syntax: `the window ${words}`,
+    tests: [
+      {
+        compileAs: "expression",
+        tests: [
+          [`the window ${words}`, `core.screen.${reads}`],
+          [`the window ${words} < 600`, `(core.screen.${reads} < 600)`]
+        ]
+      }
+    ]
+  })
+}
+for (const size of ["small", "medium", "large"]) {
+  events.addRule(LiveValue.specialize({ of: "screen", reads: "isSize", arg: size }), {
+    syntax: `the screen {operator:is_or_is_not} ${size}`,
+    tests: [
+      {
+        compileAs: "expression",
+        tests: [
+          [`the screen is ${size}`, `core.screen.isSize("${size}")`],
+          [`the screen isn't ${size}`, `!core.screen.isSize("${size}")`]
+        ]
+      }
+    ]
+  })
+}
+for (const [words, reads] of [
+  ["dark mode", "darkMode"],
+  ["light mode", "lightMode"],
+  ["reduce motion", "reduceMotion"]
+] as const) {
+  events.addRule(LiveValue.specialize({ of: "screen", reads, word: words }), {
+    syntax: `${words} {operator:is_or_is_not} on`,
+    tests: [
+      {
+        compileAs: "expression",
+        tests: [
+          [`${words} is on`, `core.screen.${reads}`],
+          [`${words} is not on`, `!core.screen.${reads}`]
+        ]
+      }
+    ]
+  })
+}
+events.addRule(LiveValue.specialize({ of: "screen", reads: "tabHidden" }), {
+  syntax: "the browser tab {operator:is_or_is_not} hidden",
+  tests: [{ compileAs: "expression", tests: [["the browser tab is hidden", "core.screen.tabHidden"]] }]
+})
+events.addRule(LiveValue.specialize({ of: "screen", reads: "scrolledDown" }), {
+  syntax: "the window {operator:is_or_is_not} scrolled down",
+  tests: [{ compileAs: "expression", tests: [["the window is scrolled down", "core.screen.scrolledDown"]] }]
+})
+// how far it's scrolled, in pixels (Q42):  `the window scroll`, 0 at the top;  `the scroll position` the same
+events.addRule(LiveValue.specialize({ of: "screen", reads: "scrollY", datatype: "number", word: "window scroll" }), {
+  syntax: "the window scroll",
+  tests: [{ compileAs: "expression", tests: [["the window scroll", "core.screen.scrollY"]] }]
+})
+events.addRule(LiveValue.specialize({ of: "screen", reads: "scrollX", datatype: "number", word: "window scroll x" }), {
+  syntax: "the window scroll x",
+  tests: [{ compileAs: "expression", tests: [["the window scroll x", "core.screen.scrollX"]] }]
+})
+events.addRule(LiveValue.specialize({ of: "screen", reads: "scrollY", datatype: "number", word: "scroll position" }), {
+  syntax: "the scroll position",
+  tests: [{ compileAs: "expression", tests: [["the scroll position > 100", "(core.screen.scrollY > 100)"]] }]
+})
+events.addRule(LiveValue.specialize({ of: "screen", reads: "fullScreen" }), {
+  syntax: "the app {operator:is_or_is_not} (in)? full screen",
+  tests: [{ compileAs: "expression", tests: [["the app is full screen", "core.screen.fullScreen"]] }]
+})
+// a thing's drawing, as big as it is on the page now
+for (const [words, reads] of [
+  ["width", "visibleWidthOf"],
+  ["height", "visibleHeightOf"]
+] as const) {
+  events.addRule(
+    LiveValue.specialize({ of: "screen", reads, about: "it", datatype: "number", word: `visible ${words}` }),
+    {
+      syntax: `its visible ${words}`,
+      tests: [{ compileAs: "expression", tests: [[`its visible ${words}`, `core.screen.${reads}(this)`]] }]
+    }
+  )
+  events.addRule(LiveValue.specialize({ of: "screen", reads, about: "thing", datatype: "number" }), {
+    syntax: `the visible ${words} of {thing:operand}`,
+    tests: [
+      {
+        compileAs: "expression",
+        beforeEach(scope: P.Scope) {
+          scope.variables?.add("card")
+        },
+        tests: [[`the visible ${words} of card`, `core.screen.${reads}(card)`]]
+      }
+    ]
+  })
+}
+
+// the device
+events.addRule(LiveValue.specialize({ of: "device", reads: "online" }), {
+  syntax: "the device {operator:is_or_is_not} online",
+  tests: [{ compileAs: "expression", tests: [["the device is online", "core.device.online"]] }]
+})
+events.addRule(LiveValue.specialize({ of: "device", reads: "offline" }), {
+  syntax: "the device {operator:is_or_is_not} offline",
+  tests: [
+    {
+      compileAs: "expression",
+      tests: [
+        ["the device is offline", "core.device.offline"],
+        ["the device isn't offline", "!core.device.offline"]
+      ]
+    }
+  ]
+})
+for (const kind of ["phone", "tablet", "computer"]) {
+  events.addRule(LiveValue.specialize({ of: "device", reads: "isKind", arg: kind }), {
+    syntax: `the device {operator:is_or_is_not_a} ${kind}`,
+    tests: [{ compileAs: "expression", tests: [[`the device is a ${kind}`, `core.device.isKind("${kind}")`]] }]
+  })
+}
+events.addRule(LiveValue.specialize({ of: "device", reads: "location", datatype: "", word: "current location" }), {
+  syntax: "the current location",
+  tests: [{ compileAs: "expression", tests: [["the current location", "core.device.location"]] }]
+})
+events.addRule(
+  LiveValue.specialize({ of: "device", reads: "batteryLevel", datatype: "number", word: "battery level" }),
+  {
+    syntax: "the battery level",
+    tests: [{ compileAs: "expression", tests: [["the battery level", "core.device.batteryLevel"]] }]
+  }
+)
+events.addRule(LiveValue.specialize({ of: "device", reads: "networkSlow" }), {
+  syntax: "the network {operator:is_or_is_not} slow",
+  tests: [{ compileAs: "expression", tests: [["the network is slow", "core.device.networkSlow"]] }]
+})
+// the current location's parts (Q42):  the property form's words, the program's own `current location` winning
+for (const part of ["latitude", "longitude", "accuracy"]) {
+  events.addRule(
+    LiveValue.specialize({ of: "device", reads: part, datatype: "number", yieldsTo: "current location" }),
+    {
+      syntax: `the ${part} of the current location`,
+      tests: [{ compileAs: "expression", tests: [[`the ${part} of the current location`, `core.device.${part}`]] }]
+    }
+  )
+}
+events.addRule(LiveValue.specialize({ of: "device", reads: "batteryCharging", yieldsTo: "battery" }), {
+  syntax: "the battery {operator:is_or_is_not} charging",
+  tests: [
+    {
+      compileAs: "expression",
+      tests: [
+        ["the battery is charging", "core.device.batteryCharging"],
+        ["the battery isn't charging", "!core.device.batteryCharging"]
+      ]
+    }
+  ]
+})
+
+// the microphone (Q42):  how loud it is now, 0 to 100
+events.addRule(
+  LiveValue.specialize({ of: "microphone", reads: "level", datatype: "number", word: "microphone level" }),
+  {
+    syntax: "the microphone level",
+    tests: [{ compileAs: "expression", tests: [["the microphone level", "core.microphone.level"]] }]
+  }
+)
+
+// what happens:  the tab hidden, a thing's drawing coming on screen, the person away
+events.addRule(LiveEvent.specialize({ event: "browser-tab-hidden" }), {
+  syntax: "when the browser tab is hidden (:|,)? {statement_body}?",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: ["when the browser tab is hidden", "\tprint 1"],
+          js: ['on("browser-tab-hidden", () => core.console.log(1))']
+        }
+      ]
+    }
+  ]
+})
+events.addRule(LiveEvent.specialize({ event: "browser-tab-shown" }), {
+  syntax: "when the browser tab is shown (:|,)? {statement_body}?",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: ["when the browser tab is shown", "\tprint 1"],
+          js: ['on("browser-tab-shown", () => core.console.log(1))']
+        }
+      ]
+    }
+  ]
+})
+events.addRule(LiveEvent.specialize({ event: "comes-on-screen" }), {
+  syntax: "when it comes on screen (:|,)? {statement_body}?"
+})
+events.addRule(LiveEvent.specialize({ event: "goes-off-screen" }), {
+  syntax: "when it goes off screen (:|,)? {statement_body}?"
+})
+events.addRule(WhenIdle, {
+  syntax: "when the app is idle for {interval:measure_literal} (:|,)? {statement_body}?",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: ["when the app is idle for 5 minutes", "\tprint 1"],
+          js: ["core.whenIdle(300, () => core.console.log(1))"]
+        }
+      ]
+    }
+  ]
+})
+
+// what the browser does for the program
+events.addRule(BrowserAction.specialize({ of: "screen", method: "goFullScreen" }), {
+  syntax: "go full screen",
+  tests: [{ compileAs: "statement", tests: [["go full screen", "core.screen.goFullScreen()"]] }]
+})
+events.addRule(BrowserAction.specialize({ of: "screen", method: "exitFullScreen" }), {
+  syntax: "exit full screen",
+  tests: [{ compileAs: "statement", tests: [["exit full screen", "core.screen.exitFullScreen()"]] }]
+})
+events.addRule(BrowserAction.specialize({ method: "copyToClipboard" }), {
+  syntax: "copy {value:expression} to the clipboard",
+  tests: [{ compileAs: "statement", tests: [['copy "hi" to the clipboard', 'core.copyToClipboard("hi")']] }]
+})
+events.addRule(BrowserAction.specialize({ method: "share" }), {
+  syntax: "share {value:expression} titled {title:expression}",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [['share "https://spell.app" titled "Spell"', 'core.share("https://spell.app", "Spell")']]
+    }
+  ]
+})
+events.addRule(BrowserAction.specialize({ method: "share" }), {
+  syntax: "share {value:expression}",
+  tests: [{ compileAs: "statement", tests: [['share "https://spell.app"', 'core.share("https://spell.app")']] }]
+})
+events.addRule(BrowserAction.specialize({ method: "sendSystemNotification" }), {
+  syntax: "send a system notification {value:expression}",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [['send a system notification "Timer done"', 'core.sendSystemNotification("Timer done")']]
+    }
+  ]
+})
+
+// the camera and the microphone (Q42):  which to use, the camera's picture in a window, recording
+for (const facing of ["front", "back"]) {
+  events.addRule(
+    BrowserAction.specialize({ of: "camera", method: "use", arg: facing, priority: Priority.overridable }),
+    {
+      syntax: `use the ${facing} camera`,
+      tests: [{ compileAs: "statement", tests: [[`use the ${facing} camera`, `core.camera.use("${facing}")`]] }]
+    }
+  )
+}
+events.addRule(BrowserAction.specialize({ of: "camera", method: "useNamed", priority: Priority.overridable }), {
+  syntax: "use the camera {value:expression}",
+  tests: [{ compileAs: "statement", tests: [['use the camera "FaceTime HD"', 'core.camera.useNamed("FaceTime HD")']] }]
+})
+events.addRule(BrowserAction.specialize({ of: "camera", method: "show" }), {
+  syntax: "show the camera",
+  tests: [{ compileAs: "statement", tests: [["show the camera", "core.camera.show()"]] }]
+})
+events.addRule(
+  BrowserAction.specialize({
+    of: "microphone",
+    method: "useNamed",
+    priority: Priority.specific,
+    yieldsTo: "microphone"
+  }),
+  {
+    syntax: "set the microphone to {value:expression}",
+    tests: [
+      { compileAs: "statement", tests: [['set the microphone to "AirPods"', 'core.microphone.useNamed("AirPods")']] }
+    ]
+  }
+)
+events.addRule(RecordFromMicrophone, {
+  syntax: "record from the microphone for {interval:measure_literal}",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: ["to record a clip", "\trecord from the microphone for 5 seconds", "\tplay it"],
+          js: [
+            "export function recordAClip() {",
+            '  return core.asAction({ undoneAs: "Record a Clip" }, function* () {',
+            "    const it = yield core.recordFromMicrophone(5)",
+            "    core.play(it)",
+            "  })",
+            "}"
+          ],
+          ts: [
+            "export function recordAClip() {",
+            '  return core.asAction({ undoneAs: "Record a Clip" }, function* () {',
+            "    const it = (yield* core.waitFor(core.recordFromMicrophone(5)))",
+            "    core.play(it)",
+            "  })",
+            "}"
+          ]
+        }
+      ]
+    }
+  ]
+})
+events.addRule(BrowserAction.specialize({ of: "microphone", method: "stopRecording" }), {
+  syntax: "stop recording",
+  tests: [{ compileAs: "statement", tests: [["stop recording", "core.microphone.stopRecording()"]] }]
 })
 
 events.addRule(On, {

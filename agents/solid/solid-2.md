@@ -125,6 +125,9 @@ count() // 1
       (which the bridge looped on)
     - a list's own changes never follow what they read to work out the next items (`List.writeItems()`):
       a computation filling a NEW list as it runs (`core.map()`) would wake itself, and make another list, forever
+      - nor do core's helpers that add to or remove from one, reading where the change goes (`placingChange()`:
+        `append()`, `addBefore()` ...):  the Deck's `the shorthand of each card`, read by a bare memo, froze the
+        editor's Inspector that way (epic `editor` I393)
     - an UNWRAPPED computation that writes what it read (the TypeScript target's JSX, plain Solid code reading
       program getters) runs twice, the backstop skipping the second write
     - the compiler warns as a drawing changes a property:  "A drawing shows things, it doesn't change them" (the

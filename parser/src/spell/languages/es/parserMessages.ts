@@ -241,6 +241,13 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
     "Bajo una propiedad van solo sus reglas y sus frases:  esta línea funciona igual, pero escríbela después de la propiedad, no debajo",
   "named-twice": 'Hay más de una cosa de tipo {type} llamada "{name}":  esto encuentra la primera que se creó',
   "position-not-a-kind": '"{text}":  {aKind} no es uno de unos valores fijos;  di en qué lista, "... en ..."',
+  "failure-not-handled":
+    'Esto muestra algo leído de un lugar.\nSi esa lectura falla, aquí solo se ve un pequeño "⚠".\nPara decir qué mostrar en su lugar, pon un <fallo> en el elemento que lo rodea, p. ej. <fallo>No se pudo cargar.</fallo>',
+  "field-hides-still-arriving":
+    '{AType} tiene su propia propiedad "{word}", así que esta línea mira esa propiedad.\nNo mira si todavía se está cargando información nueva.\nPara mirar eso, ponle otro nombre a la propiedad, como "moviéndose".',
+  "field-hides-live-word":
+    '{AType} tiene su propio "{word}", así que esta línea lee ese.\nNo lee el "{word}" del propio navegador.\nPara leer el del navegador, ponle otro nombre al tuyo, como "mi {word}".',
+  "live-word-own-program": "Este programa",
   "example-text": "texto",
   "example-number": "un número",
   "example-yes-or-no": "sí o no",

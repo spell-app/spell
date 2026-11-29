@@ -406,6 +406,45 @@ describe("the Code card (epic `debut` P28;  epic `editor`, Events In Code;  a ca
     expect(host.querySelectorAll("[data-panel=code] .InspectorEvent :is(.InspectorCode, .CodeSlice)")).toHaveLength(0)
   })
 
+  test("All Cards:  its type's events and actions are the one Code card, with Add Event and Add Action;  no cards of their own (I389)", async () => {
+    /** A stand-in for a drawn spell type, a thing as the runtime's are (a `schema` symbol on its class). */
+    class Card {
+      onClick() {}
+      whenCardDroppedOn() {}
+      toJSON() {
+        return { $type: "Card" }
+      }
+    }
+    Object.defineProperty(Card, Symbol("schema"), { value: {} })
+    const area = await inArea(`<test-card></test-card>`)
+    cleanups.push(Inspector.watch(area))
+    const element = area.querySelector("test-card")!
+    const card = new Card()
+    Object.assign(element, { component: { currentThing: card } })
+    const host = await mount(() => <InspectorColumn />)
+    Inspector.toggle()
+    Inspector.select(element)
+    Inspector.setScope({ value: card }, "all")
+    cleanups.push(() => Inspector.setScope({ value: card }, "this"))
+    flush()
+    await ElementFixture.settle(host)
+    expect(Inspector.typeEdited).toBe(card)
+    // what's selected, its Code card, then Views:  no Events, Actions or Tests card
+    expect([...host.querySelectorAll<HTMLElement>(".InspectorCard")].map((one) => one.dataset.panel)).toEqual([
+      "properties",
+      "code",
+      "views"
+    ])
+    const code = host.querySelector(".InspectorCard[data-panel=code]")!
+    expect([...code.querySelectorAll(".InspectorEventWords")].map((words) => words.textContent)).toEqual([
+      "on click",
+      "when card dropped on"
+    ])
+    expect(code.querySelectorAll(":is(.InspectorAddEvent, .InspectorAddAction)")).toHaveLength(2)
+    // no tests written for it (no program here):  no Tests band
+    expect(code.querySelector(".InspectorTests")).toBeNull()
+  })
+
   test("nothing selected:  the Code card's bar alone, folded for good (T69)", async () => {
     const host = await mount(() => <InspectorColumn />)
     Inspector.toggle()

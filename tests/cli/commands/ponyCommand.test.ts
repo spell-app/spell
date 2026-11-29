@@ -16,6 +16,11 @@ describe("ponyLines()", () => {
     expect(lines.at(-1)).toContain("''  ''")
   })
 
+  it("signs her name:  Sparkle", () => {
+    expect(PONY.PONY_NAME).toBe("Sparkle")
+    expect(PONY.PONY_SIGNATURE).toContain("Sparkle")
+  })
+
   it("has something to say when told nothing", () => {
     expect(PONY.PONY_SAYINGS.length).toBeGreaterThan(0)
   })

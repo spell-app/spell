@@ -1,0 +1,19 @@
+// A site whose pages say what their head shows (epic `solid-2-final` Q37):  its title, its summary and its picture,
+// on the site (every page's) and on a page (its own).  Frozen:  `spell site write`'s test writes it out.
+
+home page is a page
+	its page title is "Welcome"
+	to draw it
+		<header size="large">Welcome</header>
+
+about page is a page
+	its page summary is "Who made it, and why"
+	to draw it
+		<header size="large">About</header>
+
+head site is a site
+	its page title is "Head Site"
+	its page summary is "Two pages, each saying what its head shows"
+	its page picture is "pictures/site.png"
+	it has a home page at "/", named "Home"
+	it has an about page at "/about", named "About"

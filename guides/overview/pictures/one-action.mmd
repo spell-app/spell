@@ -1,0 +1,13 @@
+%%{init: {"flowchart": {"wrappingWidth": 420}}}%%
+flowchart LR
+  action["to #quot;deal#quot; with title #quot;Deal#quot;<br/>icon #quot;play#quot;, shortcut #quot;meta+N#quot;,<br/>undoable"]
+  menu["A menu item<br/>its #quot;game#quot; menu has<br/>actions #quot;deal#quot; …"]
+  key["A shortcut<br/>meta+N:  ⌘N on a Mac,<br/>Ctrl+N elsewhere"]
+  button["A button<br/>#lt;action #quot;deal#quot; /#gt; in to draw it"]
+  undo["An undo step<br/>the app's undo<br/>reads Undo Deal"]
+  action -- "title, icon, key" --> menu
+  action -- "shortcut" --> key
+  action -- "title, icon, enabled" --> button
+  action -- "undoable as" --> undo
+  %% shapes only:  the colours are the page's (<ui-mermaid-diagram>, its spell theme)
+  classDef default rx:8px,ry:8px

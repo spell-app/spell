@@ -271,6 +271,12 @@ export class SpellElement<Thing extends object = object> extends E.UIComponent<t
 
   /** The thing our `id` found last, and the id and tag's program it was found by -- see `boundThing`. */
   private foundById: { idName: string; entry: SpellElementEntry; thing: object } | undefined
+  /** The thing we draw, as `onThingDrawn()` heard it last:  read without tracking it (`watchOnScreen()`). */
+  private drawnThing: Thing | undefined
+  /** What forgets our element on the screen again (`watchOnScreen()`), while we're on the page. */
+  private stopWatchingScreen: (() => void) | undefined
+  /** The core we hold keeping up with the page, while we're on it (`noteInput()`). */
+  private inputCore: Core | undefined
 
   /**
    * Our thing's drawing -- nothing before our tag's runtime is known.
@@ -373,10 +379,16 @@ export class SpellElement<Thing extends object = object> extends E.UIComponent<t
     return mounted
   }
 
-  /** The thing we draw is drawn HERE now:  if it was moving, it glides here (`Glides`). */
+  /**
+   * The thing we draw is drawn HERE now:
+   * - if it was moving, it glides here (`Glides`)
+   * - the screen knows this element draws it, while we're on the page (`watchOnScreen()`)
+   */
   @E.onChange("currentThing")
   protected onThingDrawn(thing: Thing | undefined) {
+    this.drawnThing = thing
     if (thing) Glides.drawn(thing, this.domElement)
+    if (this.domElement.isConnected) this.watchOnScreen()
   }
 
   ////////////////
@@ -953,6 +965,41 @@ export class SpellElement<Thing extends object = object> extends E.UIComponent<t
   ////////////////
 
   /**
+   * While we're on the page:
+   * - the program's live values and its mouse and keys are kept up to date (`noteInput()`)
+   * - the screen knows this element draws our thing (`watchOnScreen()`)
+   * - our Spell UI elements' events are carried to the program (`carryElementEvents()`)
+   * - ONE `@E.whileConnected` for all three on purpose:  each is an effect, and runs again as a moved element comes
+   *   back on the page (a second one made a Solitaire move run 4 more;  epic `solid-2-final` I80).
+   */
+  @E.whileConnected
+  protected whileOnPage() {
+    this.noteInput()
+    this.watchOnScreen()
+    const stopCarrying = this.carryElementEvents()
+    return () => {
+      stopCarrying()
+      this.stopWatchingScreen?.()
+      this.stopWatchingScreen = undefined
+      this.releaseInput()
+    }
+  }
+
+  /**
+   * The screen knows this element draws our thing:  so `its visible width` measures it, and
+   * `- when it comes on screen:` reaches it (epic `solid-2-final` P35, the core's `screen.ts`).
+   * - Again as our thing changes (`onThingDrawn()`);  forgotten as we leave the page (`whileOnPage()`).
+   */
+  private watchOnScreen(): void {
+    this.stopWatchingScreen?.()
+    this.stopWatchingScreen = undefined
+    const core = this.entry?.core
+    const thing = this.drawnThing
+    if (!core?.screen || !thing || core.remote) return
+    this.stopWatchingScreen = core.screen.watch(thing, this.domElement)
+  }
+
+  /**
    * The events of the Spell UI elements in our drawing, carried into the program's event chain (core's `send()`):
    * our thing hears them first, then the lists holding it, then the app.
    * - `ui-uploading` goes as `uploading`:  `when uploading:` hears it, `onUploading()`.
@@ -963,9 +1010,9 @@ export class SpellElement<Thing extends object = object> extends E.UIComponent<t
    *   - By every name the page gives them:  a Spanish `<es-cargador-archivos>` sends `es-subiendo` for
    *     `ui-uploading`, heard as `uploading` all the same (`bridgedEventNames()`;  epic `language` I168).
    * - NOT for a program running elsewhere (Python's core has no `send()` yet):  its page hears them as before.
+   * - Returns what stops it:  `whileOnPage()` calls it as we come on the page.
    */
-  @E.whileConnected
-  protected carryElementEvents() {
+  private carryElementEvents(): () => void {
     const { domElement } = this
     const names = bridgedEventNames()
     const carry = (event: Event) => this.carryElementEvent(event, names.get(event.type) ?? event.type)
@@ -1326,8 +1373,13 @@ export class SpellElement<Thing extends object = object> extends E.UIComponent<t
   }
 
   /**
-   * The program's core keeps up with the page's mouse and keys (`core.input`), from the first event any of its
-   * elements hears:  once per core, listening on the window (`InputState.listen()`).
+   * The program's core keeps up with the page (`core.listenToBrowser()`):  its mouse and keys (`core.input`), and its
+   * live values (the window, the clock, the device;  epic `solid-2-final` P35).
+   * - From the moment one of its elements is on the page (`whileOnPage()`), or hears an event;
+   *   once per core, listening on the window, for as long as any of its elements is on the page.
+   *   - Each element holds it while it's on the page (`releaseInput()`):  as the last one goes, it stops listening,
+   *     so a page that's gone no longer hears keys (epic `solid-2-final` I80:  the editor's menu bar is a program,
+   *     its ⌘S an action, and it saved after the page had gone).
    * - The meta key is command on a Mac, control elsewhere:  this page's system says.
    * - As the mouse is still down on a thing, it's sent `mouse still down`.
    * - Keys go to the thing that has the focus, else the app (Q35 B:  the focus chain for keys):
@@ -1336,17 +1388,66 @@ export class SpellElement<Thing extends object = object> extends E.UIComponent<t
    */
   private noteInput(event?: Event) {
     const { core } = this.entry ?? {}
-    if (!core?.input || LISTENING_CORES.has(core)) return
-    LISTENING_CORES.add(core)
-    core.input.listen(window, { isMac: IS_MAC })
+    if (!core?.input || !this.domElement.isConnected) return
+    if (this.inputCore === core) return
+    this.releaseInput()
+    this.inputCore = core
+    let listening = LISTENING_CORES.get(core)
+    if (!listening) LISTENING_CORES.set(core, (listening = { elements: new Set(), stop: SpellElement.listenFor(core) }))
+    listening.elements.add(this)
     if (event instanceof KeyboardEvent || event instanceof MouseEvent) core.input.set({ shiftKey: event.shiftKey })
+  }
+
+  /**
+   * We're off the page:  our core no longer keeps up with it for us (`noteInput()`).
+   * - The last of its elements gone, it stops listening, after a moment:  an element moved comes straight back.
+   * - Until then, a key isn't the program's (`listenFor()`).
+   */
+  private releaseInput() {
+    const core = this.inputCore
+    this.inputCore = undefined
+    const listening = core && LISTENING_CORES.get(core)
+    if (!listening) return
+    listening.elements.delete(this)
+    if (listening.elements.size) return
+    setTimeout(() => {
+      if (listening.elements.size || LISTENING_CORES.get(core) !== listening) return
+      LISTENING_CORES.delete(core)
+      listening.stop()
+    })
+  }
+
+  /** Start `core` keeping up with the page -- see `noteInput()`;  returns what stops it all. */
+  private static listenFor(core: Core): () => void {
+    // the window, the clock and the device too (epic `solid-2-final` P35):  a runtime from before has only the input
+    const appRoot = () => (core as { appRoot?: Element }).appRoot
+    const stopListening = core.listenToBrowser
+      ? core.listenToBrowser(window, { isMac: IS_MAC, root: appRoot })
+      : core.input.listen(window, { isMac: IS_MAC })
     core.input.onStillDown = (thing) => void core.send?.(thing, "mouse-still-down")?.catch(() => {})
-    window.addEventListener("keydown", (key) => {
+    // `- when it comes on screen:`, sent as a thing's drawing scrolls into view, or out of it
+    if (core.screen) core.screen.onScreenChange = (thing, type) => void core.send?.(thing, type)?.catch(() => {})
+    // none of its elements on the page any more:  what the page hears isn't the program's
+    const isOnPage = () => !!LISTENING_CORES.get(core)?.elements.size
+    // `the focused thing`:  the thing whose element has the focus
+    const focusIn = () => core.input.focusOn?.(SpellElement.focusedThing())
+    const focusOut = () => queueMicrotask(() => core.input.focusOn?.(SpellElement.focusedThing()))
+    const keyDown = (key: KeyboardEvent) => {
+      if (!isOnPage()) return
       const focused = SpellElement.focusedThing()
       // an action's shortcut takes the key first (epic `elemental-spell` P10, Q35 B)
       if (ActionMenus.runShortcut(core, focused, key, IS_MAC)) return
       void core.send?.(focused, "key-down", { key: key.key.toLowerCase() })?.catch(() => {})
-    })
+    }
+    window.addEventListener("focusin", focusIn, { capture: true })
+    window.addEventListener("focusout", focusOut)
+    window.addEventListener("keydown", keyDown)
+    return () => {
+      stopListening()
+      window.removeEventListener("focusin", focusIn, { capture: true })
+      window.removeEventListener("focusout", focusOut)
+      window.removeEventListener("keydown", keyDown)
+    }
   }
 
   /** The thing whose element has the focus, through shadow roots:  where a key goes first (Q35 B). */
@@ -2408,8 +2509,11 @@ const CLICK_HANDLERS = ["onClick", "onDoubleClick"]
 /** The mouse's events that are a person's action, which waits its turn (`core.runPressed()`). */
 const PRESSES = new Set(["click", "double-click", "right-click", LONG_PRESS, "center-click"])
 
-/** The cores keeping up with the page's mouse and keys already:  see `SpellElement.noteInput()`. */
-const LISTENING_CORES = new WeakSet<object>()
+/**
+ * The cores keeping up with the page already, and their elements on the page that hold it:
+ * see `SpellElement.noteInput()`.
+ */
+const LISTENING_CORES = new WeakMap<object, { elements: Set<object>; stop: () => void }>()
 
 /** The browser's events a thing's handler has taken already:  a thing around it doesn't run its own too. */
 const HANDLED_EVENTS = new WeakSet<Event>()

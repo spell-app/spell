@@ -9,7 +9,7 @@ import carta from "../../../spaces/@spell/examples/Solitario/Carta.es.spell?raw"
 import tarjeta from "../../../spaces/@spell/examples/TarjetasDeEstudio/Tarjeta.es.spell?raw"
 
 /**
- * `DesignDrawings.in()`:  Design's picker's rows, each drawing of a view read from its file's text
+ * `DesignDrawings.in()`:  Design's toolbar's pills, each drawing of a view read from its file's text
  * (epic `editor` P37, J237), in English and in Spanish, by the language's own words.
  */
 describe("DesignDrawings.in()", () => {

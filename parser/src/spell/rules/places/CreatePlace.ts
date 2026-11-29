@@ -296,7 +296,10 @@ export class CreatePlace extends TypeDeclaration<
     SP.SpellWarnings.noteIf(match, message, () => details().keyGoes !== undefined && details().keyNamed === undefined)
   }
 
-  /** SIDE EFFECT:  a plain web server can't announce what changed:  say so, unless a line under it says how often to ask. */
+  /**
+   * SIDE EFFECT:  a plain web server can't announce what changed:  say so, unless a line under it says how often to ask,
+   * or where it tells of its changes (`AnnouncesChanges`).
+   */
   private warnIfItCantSay(match: P.MatchFor<this>): void {
     const { placeKind, picked } = match.data
     // a file a person picks says what changed:  it watches the file (epic `editor` P41)
@@ -306,7 +309,11 @@ export class CreatePlace extends TypeDeclaration<
     if (abilities?.checkedEveryByDefault !== undefined) return
     const language = SP.Language.of(match.scope)
     const message = language.parserMessage("place-cant-announce", { kind: language.placeKindWord(placeKind) })
-    SP.SpellWarnings.noteIf(match, message, () => CreatePlace.detailsOf(match).checkedEvery === undefined)
+    SP.SpellWarnings.noteIf(match, message, () => {
+      const { checkedEvery, announces, collections = {} } = CreatePlace.detailsOf(match)
+      const isAnnounced = announces !== undefined || Object.values(collections).some((each) => each.announces)
+      return checkedEvery === undefined && !isAnnounced
+    })
   }
 
   /**
@@ -648,6 +655,7 @@ function mergeDetail(
       operations,
       paging,
       isOne,
+      announces,
       filters,
       filteredWith,
       sorts,
@@ -672,6 +680,7 @@ function mergeDetail(
     if (operations) held.operations = operations
     if (paging) held.paging = { ...held.paging, ...paging }
     if (isOne) held.isOne = true
+    if (announces !== undefined) held.announces = announces
   }
 }
 

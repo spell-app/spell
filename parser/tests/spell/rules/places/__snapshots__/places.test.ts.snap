@@ -3,7 +3,9 @@
 exports[`testing spell module places > rule group specs > match snapshot -- if this fails, update rule's \`Groups\` type argument, then the snapshot 1`] = `
 {
   "account_included": "type|account",
+  "announces_changes": "type|path",
   "any_server_call_fails": "body?",
+  "as_it_comes": "place|question",
   "asked_by": "collection|fields",
   "call_the_server": "place?",
   "cancel_action": "action",

@@ -1,0 +1,11 @@
+sequenceDiagram
+  participant api as The live API<br/>a web API, or its<br/>OpenAPI description
+  participant place as spell place
+  participant project as Your project<br/>App.api.spell
+  Note over api,project: spell place ingest #lt;address#gt; --into App.api.spell
+  place->>api: looks at
+  place->>project: writes the lines, each type marked unverified
+  Note over api,project: then spell place verify
+  place-->>api: reads each list, and one thing by id
+  place->>project: marks each type verified or failed
+  Note over api,project: spell place update App.api.spell looks again later

@@ -12,6 +12,7 @@ import { AccountIncluded } from "./AccountIncluded"
 import { CheckedAt } from "./CheckedAt"
 import { KeptOnDevice } from "./KeptOnDevice"
 import { CheckedEvery } from "./CheckedEvery"
+import { AnnouncesChanges } from "./AnnouncesChanges"
 import { HeldFor } from "./HeldFor"
 import { FreshFor } from "./FreshFor"
 import { CollectionAt } from "./CollectionAt"
@@ -108,6 +109,7 @@ import { CallTheServer, WrapperAction } from "./WrapperAction"
 import { ThingWithId } from "./ThingWithId"
 import { ThingsWithIds } from "./ThingsWithIds"
 import { TotalOf } from "./TotalOf"
+import { AsItComes } from "./AsItComes"
 import { TryAgain } from "./TryAgain"
 import { VersionsIn } from "./VersionsIn"
 
@@ -137,6 +139,11 @@ const KINDS_AT = [
  */
 function addPost(scope: P.Scope) {
   ;(scope as P.RootScope).types.add({ name: "Post" })
+}
+
+/** A rule test's known type, for a list that tells of its changes (`AnnouncesChanges`, epic `data` P63). */
+function addRecentChange(scope: P.Scope) {
+  ;(scope as P.RootScope).types.add({ name: "RecentChange" })
 }
 
 /** A rule test's known type, for one thing at a place's own address (`OneThingAt`). */
@@ -718,6 +725,46 @@ places.addRule(FreshFor, {
             '  kind: "web server",',
             '  at: "https://swapi.py4e.com/api",',
             "  freshFor: 30",
+            "})"
+          ]
+        ]
+      ]
+    }
+  ]
+})
+places.addRule(AnnouncesChanges, {
+  syntax: "{type:subject_it} announces changes at {path:text}",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        [
+          'recipe box is a web server at "/api/recipes"\n\t- it announces changes at "/api/recipes/changes"',
+          [
+            "export class RecipeBox extends Place {}",
+            "export const recipeBox = core.place(new RecipeBox(), {",
+            '  name: "recipe_box",',
+            '  kind: "web server",',
+            '  at: "/api/recipes",',
+            '  announces: { at: "/api/recipes/changes" }',
+            "})"
+          ]
+        ]
+      ]
+    },
+    {
+      compileAs: "block",
+      beforeEach: addRecentChange,
+      tests: [
+        [
+          'wiki is a web server at "https://en.wikipedia.org/w/api.php"\n\t- recent changes live at "?action=query&list=recentchanges"\n\t\t- it announces changes at "https://stream.wikimedia.org/v2/stream/recentchange"',
+          [
+            "export class Wiki extends Place {}",
+            "export const wiki = core.place(new Wiki(), {",
+            '  name: "wiki",',
+            '  kind: "web server",',
+            '  at: "https://en.wikipedia.org/w/api.php",',
+            '  collections: { recentChanges: { at: "?action=query&list=recentchanges", announces: "https://stream.wikimedia.org/v2/stream/recentchange" } }',
             "})"
           ]
         ]
@@ -2242,6 +2289,67 @@ places.addRule(
 )
 places.addRule(ThereAreThings, { syntax: `${THERE_ARE} (where:where|which|that|who) {inline_expression}?` })
 places.addRule(ThereAreThings, { syntax: THERE_ARE })
+// A place's answer drawn as it comes, word by word (epic `solid-2-final` P35, Q39):  Owen's words
+places.addRule(AsItComes, {
+  roles: { match: "value" },
+  syntax: "what {place:expression} says about {question:expression} , as it comes",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: [
+            'model is a web server at "https://api.example.com"',
+            'a "chat" is a thing',
+            '\tits "question" is text',
+            '\tits "answer" is what the model says about the question, as it comes'
+          ],
+          js: [
+            "export class Model extends Place {}",
+            "export const model = core.place(new Model(), {",
+            '  name: "model",',
+            '  kind: "web server",',
+            '  at: "https://api.example.com"',
+            "})",
+            "export class Chat extends Thing {",
+            '  // - its "question" is text',
+            '  static { this.declareProp("question", { type: "text" }) }',
+            '  get question() { return this.getProp("question") }',
+            '  set question(value) { this.setProp("question", value) }',
+            "",
+            "  get answer() {",
+            "    return core.answerAsItComes(",
+            "      this,",
+            '      "what the model says about the question, as it comes",',
+            '      "model",',
+            '      "say",',
+            "      () => this.question",
+            "    )",
+            "  }",
+            "}"
+          ],
+          ts: [
+            "export class Model extends Place {}",
+            "export const model = core.place(new Model(), {",
+            '  name: "model",',
+            '  kind: "web server",',
+            '  at: "https://api.example.com"',
+            "})",
+            "export class Chat extends Thing {",
+            '  // - its "question" is text',
+            '  @prop({ type: "text" })',
+            "  accessor question!: string",
+            "",
+            "  @derived get answer() {",
+            '    return core.answerAsItComes(this, "what the model says about the question, as it comes", "model", "say", () => this.question)',
+            "  }",
+            "}"
+          ]
+        }
+      ]
+    }
+  ]
+})
 places.addRule(TotalOf, {
   syntax: "the (total|sum) of {list:operand}",
   tests: [

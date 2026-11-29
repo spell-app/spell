@@ -1,0 +1,13 @@
+%%{init: {"flowchart": {"wrappingWidth": 420}}}%%
+flowchart TB
+  spell["FizzBuzz.spell<br/>otherwise if the number divided by 3 is an integer:<br/>print the number, #quot;fizz#quot;"]
+  compiler["spell compile<br/>reads it once, writes each target"]
+  js["JavaScript, runs in the page<br/>else if (core.isOfType(number / 3, #quot;integer#quot;))<br/>core.console.log(number, #quot;fizz#quot;)"]
+  py["Python<br/>elif (number / 3).is_integer():<br/>print(number, #quot;fizz#quot;)"]
+  spell == "the program" ==> compiler
+  compiler -- "default" --> js
+  compiler -- "--target py" --> py
+  %% shapes only:  the colours are the page's (<ui-mermaid-diagram>, its spell theme)
+  classDef default rx:8px,ry:8px
+  classDef data rx:2px,ry:2px
+  class spell data

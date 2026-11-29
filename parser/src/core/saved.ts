@@ -449,6 +449,27 @@ class ProgramPlaces {
   }
 
   /**
+   * The place called `nameOrId`, made if this is its first use, and its id:  what a question is asked of
+   * (`core.answerAsItComes()`, epic `solid-2-final` P35, Q39).
+   * - Call after `load()`.
+   * - Its sign-in shows, as any first use's does.
+   * - `undefined` when the program declares no such place.
+   */
+  placeAsked(nameOrId: string): { name: string; behind: PlaceBehind } | undefined {
+    const name = this.idFor(nameOrId)
+    const declared = this.declared.get(name)
+    let behind = this.places!.placeFor(name)
+    if (!behind && declared) {
+      const { thing, details } = declared
+      behind = details.kind ? this.placeNeedingNoClass(details) : (thing.makePlace(details, this.folder) as PlaceBehind)
+      this.places!.add(name, behind)
+    }
+    if (!behind) return undefined
+    this.startSignIn(name, behind)
+    return { name, behind }
+  }
+
+  /**
    * The id of the place called `name` (epic `language` J310):  `@test/store-b#store` for `store`.
    * - A person's words name a place alone, `<uploader for="cookbook file">`:  the first one declared by that name.
    * - An id already, or no such place:  `name`, as it is.
@@ -1299,23 +1320,26 @@ class ProgramPlaces {
 
   /**
    * Ask again:  every read, or every read of `Class`, or of the place `placeName`.
+   * - `isStillArriving`:  what shows them says so while they're asked (`core.isStillArriving()`):  a person asked,
+   *   never a background check.
    * - Resolves when they've answered;  NEVER throws.
    */
-  async refresh(Class?: SavedClass, placeName?: string): Promise<void> {
+  async refresh(Class?: SavedClass, placeName?: string, { isStillArriving = false } = {}): Promise<void> {
     const reads = [...this.reads.values()].filter(
       (read) => (!Class || read.Class === Class) && (!placeName || read.Class.savedIn?.place === placeName)
     )
-    await Promise.all(reads.map((read) => read.refresh()))
+    await Promise.all(reads.map((read) => read.refresh({ isStillArriving })))
   }
 
   /**
    * Ask the server again, whatever was kept on this device:  `reload the films`, `try again`.
    * - Every read, or every read of `Class`.  Resolves when they've answered;  NEVER throws.
+   * - What shows them is still arriving meanwhile (`core.isStillArriving()`):  a person asked for it.
    */
   async reload(Class?: SavedClass): Promise<void> {
     const placeName = Class?.savedIn?.place
     for (const [name, copy] of this.copies) if (!placeName || name === placeName) copy.readFromServerNext()
-    await this.refresh(Class)
+    await this.refresh(Class, undefined, { isStillArriving: true })
   }
 }
 
@@ -1917,12 +1941,16 @@ class SavedRead {
   /**
    * Ask the place what changed, as often as its line says:  every so many seconds, or once a day at a time.
    * - Never more often than the place takes (`checkedAtMostEvery`, epic `atmosphere` P1):  its line says so too.
+   * - Never for a place that pushes (a room, a folder watched on the page's live socket), once it's answered:  it's
+   *   followed instead (I149).  A first read that failed is still asked again, as nothing tells of it coming back.
    */
   private startPolling(): void {
     const { checkedEvery, checkedAt } = this.program.detailsOf(this.Class)
     // under node, asking again would keep the program running;  what's followed by a link shows what its list says
     if (!checkedEvery || typeof document === "undefined" || this.query.ids) return
-    const { checkedAtMostEvery = 0 } = this.program.placeFor(this.Class).behind.describe()
+    const { checkedAtMostEvery = 0, live } = this.program.placeFor(this.Class).behind.describe()
+    // a place that pushes says what changed itself, once it's answered:  asking again buys nothing (epic `data` I149, P60)
+    if (live === "push" && this.answeredAt !== undefined) return
     this.stopPolling?.()
     this.stopPolling = pollWhileVisible(Math.max(checkedEvery, checkedAtMostEvery), () => this.refresh(), {
       ...(checkedAt && { at: checkedAt })
@@ -2214,9 +2242,15 @@ class SavedRead {
    * Ask again.
    * - What failed tries again;  what's showing stays until the answer.
    * - `isOwnSave`:  asked because of this page's own save, so what came or went is nobody else's doing.
+   * - `isStillArriving`:  a person asked (`reload the books`), so what shows it is still arriving until the answer
+   *   (`core.isStillArriving()`):  it tells its readers at once, and each one's next read waits for this answer, its old
+   *   one showing meanwhile.  A background check (a poll, a save's) is quiet.
    * - NEVER throws.
    */
-  async refresh({ isOwnSave = false }: { isOwnSave?: boolean } = {}): Promise<void> {
+  async refresh({
+    isOwnSave = false,
+    isStillArriving = false
+  }: { isOwnSave?: boolean; isStillArriving?: boolean } = {}): Promise<void> {
     const { result } = this
     if (!result) {
       // the first read failed:  a new one
@@ -2226,7 +2260,9 @@ class SavedRead {
     }
     if (isOwnSave) this.isQuiet = true
     try {
-      await (this.answered = result.reload().then(() => undefined))
+      const answered = (this.answered = result.reload().then(() => undefined))
+      if (isStillArriving) this.changes.changed()
+      await answered
       const before = new Set(this.keptThingsInOrder())
       const pages = this.readsPagesWhenDrawn ? this.pagesRead : Infinity
       const things = this.inOrder(await this.withOtherPages(result, pages))
@@ -2459,7 +2495,8 @@ export const savedMethods = defineCoreModule({
    * - A paged list that doesn't count them, or whose last page can't be asked for straight, or comes back empty:  NOT
    *   every page read.  One page at its own size is, and counted when it's the whole list;  else `undefined`, no
    *   value, so a tile shows its "—".  Say `, roughly` for its estimate, where it has one.
-   * - A list that doesn't page (a file, a list kept whole):  every one read, and counted here, as before.
+   * - A list that doesn't page (a list kept whole), or whose pages are one request (a CSV file read as it arrives):
+   *   every one read, and counted here, as before.
    * - Followed as any read is:  it's asked again as often as the place's line says.
    * - throws what the read threw
    */
@@ -2485,8 +2522,9 @@ export const savedMethods = defineCoreModule({
       const rows = core.itemCountOf(await reading)
       if (rows > 0) return rowsBefore + rows
     }
-    // a list that doesn't page is one read whole anyway
-    if ((program.placeFor(Class as unknown as SavedClass).behind.describe().page ?? "none") === "none") {
+    // a list that doesn't page is one read whole anyway, as is a file read a page at a time as it arrives
+    const { page: pageKind, pagesInOneRequest } = program.placeFor(Class as unknown as SavedClass).behind.describe()
+    if (pageKind === "none" || pagesInOneRequest) {
       return core.itemCountOf(await savedMethods.savedThings(Class, query))
     }
     // paged, and not counted:  one page at its own size, counted only if it's all of them
@@ -2789,6 +2827,20 @@ export const savedMethods = defineCoreModule({
    * - `undefined` until the program names a place and its folder has loaded, and while no program runs.
    * - The core's own helper (`_`):  compiled code never calls it.
    */
+  /**
+   * The program's places, and the id of the place called `placeName`, made if this is its first use:
+   * what a question asked of it waits for (`core.answerAsItComes()`, epic `solid-2-final` P35, Q39).
+   * - The core's own helper (`_`):  compiled code never calls it.
+   * - throws `TypeError` when the program declares no such place
+   */
+  async _placeToAsk(placeName: string): Promise<{ places: Places; placeName: string }> {
+    const program = programPlaces()
+    await program.load()
+    const asked = program.placeAsked(placeName)
+    if (!asked) throw new TypeError(`core.answerAsItComes():  the program declares no place called "${placeName}"`)
+    return { places: program.placesNow!, placeName: asked.name }
+  },
+
   _placesNow(): { places: Places; things: PlaceThings } | undefined {
     // nothing running:  no program, so no places
     if (!core.RUNTIME) return undefined

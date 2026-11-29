@@ -1,0 +1,81 @@
+==== /BookSearch.api.spell
+⟪## Open Library:  books, found by their titles⟫
+⟦// A server other people run, and what it holds.  What's drawn from it is in BookSearch.spell.⟧
+⟦// It has no list of every book, only a search:  a program searches it, `every book where its title includes ...`.⟧
+⟦// Its covers are pictures on another server, covers.openlibrary.org, each address built from the book's cover id.⟧
+
+[thing create_place L0]
+| «open library» is a web server at «"https://openlibrary.org"»
+|   its id is its _"key"_
+|   its rows are its _"docs"_
+|   check it every _30_ seconds    ‾quantity(30 seconds)
+|   it writes names like _"author_key"_
+|   it searches **titles** with _"q"_
+|   **books** are searched at _"/search.json"_
+|   a **book**'s _"cover i"_ is a picture at _"https://covers.openlibrary.org/b/id/{id}-M.jpg"_
+
+[thing create_type L0]
+| a «"book"» is a **thing**
+|   it lives in **open library**    ‾value(open library)
+|   [property define_property_has L1]
+|   | its «"title"» is **text**
+|   [property define_property_has L1]
+|   | its «"author name"» is a list of **text**
+|   [property define_property_has L1]
+|   | its «"first publish year"» is a **number**
+|   [property define_property_has L1]
+|   | its «"cover i"» is **text**
+|   |   ⟦-- a picture's address⟧
+
+==== /BookSearch.spell
+⟪# Book Search⟫
+⟦// Books by their titles, from Open Library, found as you type.⟧
+⟦// A new search keeps the books it found last on screen, with a small mark saying it's asking again, until the new ones come:⟧
+⟦// `if the matches are still arriving`.  A first search shows its loader instead.⟧
+⟦// Where the books come from is in BookSearch.api.spell.⟧
+
+[thing create_one_of_a_kind L0]
+| «book search» is an **app**
+|   [property define_property_has L1]
+|   | its «"search"» is **text**
+|   [action create_hook L1]
+|   | when «creating it»    ‾value(it)
+|   |   set its **search** to _"dune"_    ‾value(its search)
+|   [property property_value_getter L1]
+|   | its «"matches"» is every **book** where its **title** includes the **search**
+|   |   ⟦// What Open Library finds for the search⟧
+
+|   [action to_do_something L1]
+|   | to **draw** it
+|   |   <⟨container⟩>
+|   |     <⟨stack⟩ spacing=«"lg"»>
+|   |       <⟨form⟩ value={it}>    code({it})
+|   |         <⟨stack⟩ direction=«"horizontal"» wrap align=«"center"» justify=«"between"» spacing=«"sm"»>
+|   |           <⟨header⟩ size=«"large"»>Book Search</⟨header⟩>
+|   |           <⟨input⟩ name=«"search"» icon=«"search"» placeholder=«"A book, by its title"» aria-label=«"Search Open Library"» />
+|   |         </⟨stack⟩>
+|   |       </⟨form⟩>
+|   |       <⟨if⟩ the matches are still arriving>
+|   |         <⟨text⟩ class=«"arriving"» size=«"small"» color=«"grey"»>Asking Open Library again…</⟨text⟩>
+|   |       </⟨if⟩>
+|   |       <⟨for⟩ the matches as=«"cards"» columns=«"5"» doubling loading=«"Asking Open Library"» failed=«"Open Library can't be reached just now."» empty=«"No book is called that."» />
+|   |       <⟨text⟩ size=«"small"» color=«"grey"» paragraph>
+|   |         From <link link=_"https://openlibrary.org/developers/api"_>Open Library's API</link>, asked again for every search.
+|   |       </⟨text⟩>
+|   |     </⟨stack⟩>
+|   |   </⟨container⟩>
+
+⟪# A book⟫
+⟦// Its cover, its title, who wrote it and when.⟧
+
+[thing reopen_type L0]
+| a **book**
+|   [action to_do_something L1]
+|   | to **draw** it
+|   |   <⟨card⟩ class=«"book"»>
+|   |     <⟨image⟩ src={its **cover i**} alt=«""» aspect-ratio=«"2:3"» crop />    code({its cover i})
+|   |     <⟨content⟩>
+|   |       <⟨header⟩>{its **title**}</⟨header⟩>    code({its title})
+|   |       <⟨meta⟩>{the first **item** of its **author name**} · {its **first publish year**}</⟨meta⟩>    code({the first item of its author name}) code({its first publish year})
+|   |     </⟨content⟩>
+|   |   </⟨card⟩>

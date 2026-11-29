@@ -243,12 +243,14 @@ describe("<FileTabs>", () => {
     const panel = host.querySelector(".FileTabs > :not(ui-menu)")!.shadowRoot!.querySelector("ui-panel")!
     const hide = panel.shadowRoot!.querySelector<HTMLElement>("[part~=close]")!
     expect(hide.getAttribute("aria-label")).toBe("Hide the code")
+    // a project opens with its code closed (epic `editor` I387):  opened, as the top bar's code icon does
+    expect(CodeShown.isClosed(file.project.path)).toBe(true)
+    CodeShown.set(file.project.path, true)
+    flush()
     expect(CodeShown.isClosed(file.project.path)).toBe(false)
     hide.click()
     flush()
     expect(CodeShown.isClosed(file.project.path)).toBe(true)
-    CodeShown.set(file.project.path, true)
-    flush()
   })
 
   describe("more files than the bar's 8:  a tab's ✕ closes it, the file still in the list (T77)", () => {

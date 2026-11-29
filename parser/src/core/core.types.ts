@@ -21,10 +21,12 @@ import type { deprecatedMethods } from "./deprecated"
 import type { messageMethods } from "./messages"
 import type { describedMethods } from "./described"
 import type { sendingMethods } from "./sending"
+import type { browserMethods } from "./browser"
 import type { actingMethods } from "./acting"
 import type { waitingMethods } from "./waiting"
 import type { timerMethods } from "./timers"
 import type { savedMethods } from "./saved"
+import type { asItComesMethods } from "./asItComes"
 import type { abilityMethods } from "./abilities"
 import type { dimensionMethods } from "./dimensions"
 import type { siteMethods } from "./sites"
@@ -121,8 +123,10 @@ export type Core = typeof coreMethods &
   typeof classesMethods &
   typeof messageMethods &
   typeof savedMethods &
+  typeof asItComesMethods &
   typeof describedMethods &
   typeof sendingMethods &
+  typeof browserMethods &
   typeof actingMethods &
   typeof waitingMethods &
   typeof timerMethods &
@@ -243,6 +247,7 @@ export type TestCheck = {
  * | `write-merged` | the notice when a merge kept your value over someone else's | `thing`, `field`, `theirs` |
  * | `write-lost` | the notice when someone else's change replaced your long text | `thing`, `field`, `mine` |
  * | `write-deleted` | the notice when someone else deleted what you were editing | `thing` |
+ * | `stream-away` | the notice when a place that tells of its changes is away, once a break (epic `data` Q130) | `place` |
  * | `write-use-theirs` | that notice's button | |
  * | `write-use-mine` | `write-lost`'s button | |
  * | `write-restore` | `write-deleted`'s button | |
@@ -271,6 +276,8 @@ export type TestCheck = {
  * | `sign-in-bluesky`, `sign-in-link-bluesky` | a Spell account's buttons that sign in with, or link, a Bluesky account (epic `atmosphere` P19) | |
  * | `sign-in-linked` | what shows beside a Spell account linked to a Bluesky account | `handle` |
  * | `sign-in-not-linked`, `sign-in-taken-down`, `sign-in-linked-elsewhere` | why coming back from Bluesky didn't sign in | |
+ * | `camera-missing` | the notice when `use the camera "..."` names one the device doesn't have (epic `solid-2-final` P35, Q42) | `name` |
+ * | `microphone-missing` | the same, for `set the microphone to "..."` | `name` |
  *
  * - Python's `spell_core` has the same table (`messages.py`):  both read `messages.expected.json5` in their tests.
  */
@@ -339,6 +346,8 @@ export const CORE_MESSAGES = {
   "write-merged": "{thing}'s {field} also changed elsewhere.  Yours was kept;  theirs was:  {theirs}",
   "write-lost": "Someone else changed {thing}'s {field} at the same time, and theirs stands.  Yours was:  {mine}",
   "write-deleted": "Someone else deleted {thing} while you were changing it.",
+  "stream-away":
+    "Lost touch with {place} for now.\nWhat you see may be out of date.\nIt catches up by itself once it's back.",
   "write-use-theirs": "Use theirs",
   "write-use-mine": "Use mine",
   "write-restore": "Restore",
@@ -406,7 +415,9 @@ export const CORE_MESSAGES = {
   "file-keep-yours": "Keep yours",
   "file-keep-both": "Keep both",
   "file-downloaded":
-    "{file} is in your Downloads folder. This browser can't save back to the file you opened, so each save downloads a new copy."
+    "{file} is in your Downloads folder. This browser can't save back to the file you opened, so each save downloads a new copy.",
+  "camera-missing": "There's no camera called \"{name}\" here.\nShowing the first camera instead.",
+  "microphone-missing": "There's no microphone called \"{name}\" here.\nUsing the first microphone instead."
 }
 
 /** One of the core's messages, e.g. `expect-failed` -- see `CORE_MESSAGES`. */
@@ -505,6 +516,29 @@ export type SitePageEntry = {
   pages?: SitePageEntry[]
   /** the links out of the site under it, among those pages (`SiteLinkEntry`) */
   links?: SiteLinkEntry[]
+  /**
+   * what the page's head says, when its line says (`SiteHead`):  its title, words and picture for a link shared
+   * elsewhere
+   */
+  head?: SiteHead
+}
+
+/**
+ * What a site's page tells the world in its head (epic `solid-2-final` P36):  its tab's title, the words a search or
+ * a shared link shows, the picture a shared link shows.
+ * - Spell says it on a site or a page (epic `solid-2-final` Q37):  `its page title is "Galaxy Guide"`,
+ *   `its page summary is ...`, `its page picture is ...`, compiled to its `pageTitle`, `pageSummary` and
+ *   `pagePicture`.
+ * - In code too:  a site's class sets `static head`, a page's entry its `head`, a page its `head` getter.
+ * - Each part optional:  a page's own wins over its line's, its line's over the site's (`SiteBase.headOf()`).
+ */
+export type SiteHead = {
+  /** the tab's title, and a shared link's:  `A New Hope` */
+  title?: string
+  /** a line or two for a search or a shared link:  `The fourth film, from 1977` */
+  description?: string
+  /** a picture for a shared link:  a file of the project (`snapshots/a-new-hope.jpg`) or an address of its own */
+  picture?: string
 }
 
 /**
@@ -616,6 +650,14 @@ export type SiteHost = {
    * - NEVER throws:  an icon it can't show leaves the tab as it was.
    */
   showIcon?(icon: TabIcon | undefined): void
+  /**
+   * Show `head`, what the page now shown says of itself (`SiteHead`), in the page's head:  its title, its words and
+   * picture for a shared link (epic `solid-2-final` P36).
+   * - Asked as each page shows, with the site's, its line's and its own put together (`SiteBase.headOf()`).
+   * - None:  the page's head is left alone (the editor's Run, VS Code).
+   * - NEVER throws.
+   */
+  showHead?(head: SiteHead): void
 }
 
 /**

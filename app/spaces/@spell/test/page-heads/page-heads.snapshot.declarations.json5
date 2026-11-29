@@ -1,0 +1,98 @@
+{
+  "spellVersion": "0.9.0",
+  "provides": [
+    "HomePage",
+    "AboutPage",
+    "HeadSite"
+  ],
+  "statements": [
+    {
+      "type": "HomePage",
+      "superType": "Page",
+      "defined": "/PageHeads.spell:224-324"
+    },
+    {
+      "property": "page_title",
+      "asWritten": "page title",
+      "of": "HomePage",
+      "datatype": "text",
+      "defined": "/PageHeads.spell:245-272"
+    },
+    {
+      "syntax": "draw {thisArg:expression}",
+      "output": "draw",
+      "rule": "method_call",
+      "of": "HomePage",
+      "alias": [
+        "statement",
+        "expression"
+      ],
+      "kind": "method",
+      "name": "draw it",
+      "defined": "/PageHeads.spell:274-324"
+    },
+    {
+      "type": "AboutPage",
+      "superType": "Page",
+      "defined": "/PageHeads.spell:326-440"
+    },
+    {
+      "property": "page_summary",
+      "asWritten": "page summary",
+      "of": "AboutPage",
+      "datatype": "text",
+      "defined": "/PageHeads.spell:348-390"
+    },
+    {
+      "syntax": "draw {thisArg:expression}",
+      "output": "draw",
+      "rule": "method_call",
+      "of": "AboutPage",
+      "alias": [
+        "statement",
+        "expression"
+      ],
+      "kind": "method",
+      "name": "draw it",
+      "defined": "/PageHeads.spell:392-440"
+    },
+    {
+      "type": "HeadSite",
+      "superType": "Site",
+      "defined": "/PageHeads.spell:442-689"
+    },
+    {
+      "property": "page_title",
+      "asWritten": "page title",
+      "of": "HeadSite",
+      "datatype": "text",
+      "defined": "/PageHeads.spell:463-492"
+    },
+    {
+      "property": "page_summary",
+      "asWritten": "page summary",
+      "of": "HeadSite",
+      "datatype": "text",
+      "defined": "/PageHeads.spell:494-558"
+    },
+    {
+      "property": "page_picture",
+      "asWritten": "page picture",
+      "of": "HeadSite",
+      "datatype": "text",
+      "defined": "/PageHeads.spell:560-599"
+    }
+  ],
+  "codeLines": [
+    5,
+    8,
+    12,
+    18,
+    21,
+    25,
+    31,
+    45,
+    49,
+    53
+  ]
+}
