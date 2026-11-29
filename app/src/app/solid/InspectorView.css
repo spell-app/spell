@@ -199,31 +199,14 @@ ui-section.InspectorEvent {
     color: var(--ui-text-muted);
   }
 }
-.InspectorEvent {
-  & > h3 {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 0;
-    font-size: 13px;
-    font-weight: var(--ui-font-weight-semibold, 600);
-  }
-  /* the bolt or hand, muted, its glyph's own width */
-  & > h3 > ui-icon {
-    --ui-icon-width: 1.1em;
-    --ui-icon-distance: 0;
-    margin: 0;
-    color: var(--ui-text-muted);
-  }
-  /* code not found in the file, to read:  the Output tab's type (`ConsoleLines.css`) */
-  & > pre.InspectorCode {
-    margin: 0;
-    white-space: pre-wrap;
-    font:
-      13px / 1.4 monaco,
-      monospace;
-    color: var(--ui-text-muted);
-  }
+/* code not found in the file, to read:  the Output tab's type (`ConsoleLines.css`) */
+.InspectorEvent > pre.InspectorCode {
+  margin: 0;
+  white-space: pre-wrap;
+  font:
+    13px / 1.4 monaco,
+    monospace;
+  color: var(--ui-text-muted);
 }
 /* an action's header:  its signature, `to put (a card) on (a pile)`, each type a small badge, words in their place */
 .InspectorActionSignature {
@@ -540,14 +523,6 @@ ui-menu.InspectorTrail {
   grid-column: 1 / -1;
   max-width: none;
   width: auto;
-}
-
-/* A type's Tests card (`<TypeTestsCard>`):  each test's icon says how it went, once run */
-.InspectorTestResult.passed {
-  color: var(--ui-color-positive, #21ba45);
-}
-.InspectorTestResult.failed {
-  color: var(--ui-color-negative, #db2828);
 }
 
 /* where a thing kept in a data place is kept, above its fields (epic `editor` P26):  the real data in a warning colour */

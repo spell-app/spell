@@ -81,9 +81,13 @@ describe("spell compile --pages (editor P46)", () => {
     TIMEOUT_MS * 2
   )
 
-  test("takes no projects:  it reads which on standard input", () => {
-    const ran = spell(["compile", "--pages", SITE], "")
-    expect(ran.status).not.toBe(0)
-    expect(ran.stderr).toMatch(/--pages takes no projects/)
-  }, TIMEOUT_MS)
+  test(
+    "takes no projects:  it reads which on standard input",
+    () => {
+      const ran = spell(["compile", "--pages", SITE], "")
+      expect(ran.status).not.toBe(0)
+      expect(ran.stderr).toMatch(/--pages takes no projects/)
+    },
+    TIMEOUT_MS
+  )
 })

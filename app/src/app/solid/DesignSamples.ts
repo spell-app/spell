@@ -111,7 +111,7 @@ export class DesignSamples {
       const at = text.length
       editor.history.change(
         { file, at, before: "", after: text.endsWith("\n") || !text ? line : `\n${line}` },
-        { title: appTexts.text("designSaveSampleStep", { name }) }
+        { title: appTexts.text("designAddSampleStep", { name }) }
       )
     } catch (error) {
       editor.showError(error)

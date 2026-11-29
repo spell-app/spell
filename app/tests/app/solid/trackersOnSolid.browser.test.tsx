@@ -1,13 +1,5 @@
 import { describe, test, expect, afterEach } from "vite-plus/test"
-import {
-  createEffect,
-  createMemo,
-  createRenderEffect,
-  createRoot,
-  createSignal,
-  flush,
-  getObserver
-} from "solid-js"
+import { createEffect, createMemo, createRenderEffect, createRoot, createSignal, flush, getObserver } from "solid-js"
 import { render } from "@solidjs/web"
 
 import { Observable, trackersContext, derived, flushTrackers, prop, thing } from "spell/util"

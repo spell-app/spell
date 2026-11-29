@@ -200,12 +200,12 @@ export class Inspector {
   }
 
   /** Is card `panel` folded to its header (reactive)? */
-  static isFolded(panel: InspectorCardId): boolean {
+  static isFolded(panel: InspectorPanel): boolean {
     return foldedPanels().includes(panel)
   }
 
   /** Fold card `panel` to its header, or unfold it;  remember which. */
-  static toggleFolded(panel: InspectorCardId): void {
+  static toggleFolded(panel: InspectorPanel): void {
     const folded = foldedPanels()
     const next = folded.includes(panel) ? folded.filter((each) => each !== panel) : [...folded, panel]
     setFoldedPanels(next)
@@ -734,6 +734,8 @@ export class Inspector {
    * - Not inspecting, a click anywhere in the app lets go of what's selected
    *   (Owen, 2026-11-07:  "clicking on the blue in the pokemon page" should deselect everything).
    *   - A click inspecting takes is never the app's, so what's selected stays.
+   *   - Nor is a click on the editor's own round it (`EDITOR_OWN`), so what's selected stays:
+   *     opening Design's size menu keeps Design's card in the Inspector (epic `editor` P52).
    *   - On a page that draws its body, a notebook among them, a click picks the cell it's on instead (`pagePartAt`):
    *     its controls still work as ever, as the click goes on to them (epic `notebook` P5).
    * - Returns the cleanup:  forget it, if it's still the one watched.
@@ -756,7 +758,7 @@ export class Inspector {
       if (cell) {
         if (!Inspector.isSelected(cell) || event.shiftKey || event.metaKey || event.ctrlKey)
           Inspector.clicked(cell, undefined, event)
-      } else if (Inspector.allSelected.length) Inspector.letGo()
+      } else if (Inspector.allSelected.length && !isEditorOwn(event)) Inspector.letGo()
     }
     area.addEventListener("click", clicked)
     return () => {
@@ -1007,8 +1009,10 @@ export class Inspector {
   /**
    * The thing whose TYPE the side bar is editing (epic `editor` P23, Q29):  what's inspected, a thing, while its
    * changes apply to all of its type (`scopeOf()`, All Cards);  `undefined` otherwise.
-   * - Then the properties card edits the type's fields, and its events, actions and tests are cards of their own
-   *   (`typeWithCards`);  a one of a kind's are its Code card (I186).
+   * - Then the properties card edits the type's fields,
+   *   and its tests join its events and actions in the Code card (`<CodeCard tests>`), as the app's do
+   *   (epic `editor` I389;  cards of their own from P23 until Owen, 2026-11-28:
+   *   "this makes the sidebar practically impossible to use. Merge them back").
    */
   static get typeEdited(): object | undefined {
     const part = Inspector.inspected
@@ -1017,38 +1021,7 @@ export class Inspector {
   }
 
   /**
-   * The type whose events, actions and tests show as cards of their own (`TYPE_PANES`):
-   * `typeEdited`, except a one of a kind's (the app),
-   * whose code is the one Code card a column's is (epic `editor` I186).
-   * - Owen:  "merge them back in like when a column is selected, with `add event` and `add action`".
-   */
-  static get typeWithCards(): object | undefined {
-    const thing = Inspector.typeEdited
-    return thing && !InspectorWrites.isOneOfAKind(thing) ? thing : undefined
-  }
-
-  /**
-   * The thing whose Tests card shows:  All Cards' type, always;
-   * a one of a kind's, under its Code card, only while it has tests (epic `editor` I186).
-   */
-  static get typeWithTests(): object | undefined {
-    const thing = Inspector.typeEdited
-    if (!thing) return undefined
-    return !InspectorWrites.isOneOfAKind(thing) || Inspector.testsOf(thing).length ? thing : undefined
-  }
-
-  /** `thing`'s type's abilities and events, as `writtenEventsOf()` says a drawn thing's:  for its type's Events card. */
-  static eventsOfType(thing: object): WrittenEvent[] {
-    return eventsDeclared(classNamesOf(thing), declarationPlaces(), sourceFiles())
-  }
-
-  /** Where `thing`'s type's event or ability `row` is written (`placeOfEvent()`, for a thing). */
-  static placeOfTypeEvent(thing: object, row: Pick<WrittenEvent, "words">): SlicePlace | undefined {
-    return sliceOf(placeOfDeclaredEvent(row, classNamesOf(thing), declarationPlaces(), sourceFiles()))
-  }
-
-  /**
-   * `thing`'s type's tests (`<test "card setup">`), each its words, compiled name and where its code is:
+   * `thing`'s type's tests (`to test card setup`), each its words, compiled name and where its code is:
    * those written in its type's own lines (`testsDeclared()`), its own type's and those it inherits.
    */
   static testsOf(thing: object): { words: string; output?: string; place?: SlicePlace }[] {
@@ -1910,35 +1883,32 @@ const [helpSeen, setHelpSeen] = createSignal(!!editorPrefs.get(HELP_SEEN_PREF))
  * - The Events card is gone (epic `debut` P28):  its events are the Code card's.
  * - Code is a card of its own again, under what's selected
  *   (Owen, 2026-11-14, I109;  a band of the properties card since P21).
+ * - A type's events, actions and tests are the Code card's too, while All Cards edits it (epic `editor` I389):
+ *   cards of their own from P23 till then.
  */
 export const INSPECTOR_PANELS = ["properties", "code", "views"] as const
 /** One of the Inspector's cards. */
 export type InspectorPanel = (typeof INSPECTOR_PANELS)[number]
 
-/**
- * The cards of a TYPE, under what's selected while a change applies to all of its type (All Cards;  epic `editor` P23):
- * its events, its actions and its tests, each a card of its own, resizable (Owen:  "make Events, Actions, Tests separate
- * panes so they can be resized").
- * - Not in the menu of cards:  they show and go with the switch (`Inspector.typeWithCards`, `typeWithTests`).
- */
-export const TYPE_PANES = ["events", "actions", "tests"] as const
-/** One of a type's cards. */
-export type TypePane = (typeof TYPE_PANES)[number]
-/** Any of the Inspector's cards. */
-export type InspectorCardId = InspectorPanel | TypePane
-
 /** The cards folded to their headers (remembered:  `FOLDED_PANELS_PREF`). */
-const [foldedPanels, setFoldedPanels] = createSignal<readonly InspectorCardId[]>(
-  knownPanels(editorPrefs.get(FOLDED_PANELS_PREF), [...INSPECTOR_PANELS, ...TYPE_PANES]) ?? []
-)
+const [foldedPanels, setFoldedPanels] = createSignal<readonly InspectorPanel[]>(foldedPanelsKept())
+
+/**
+ * The cards the pref says are folded, those that are still cards, as it's read:
+ * a card that's gone is dropped from the pref too, so it names none
+ * (a type's Events, Actions and Tests cards, the Code card's since epic `editor` I389).
+ */
+function foldedPanelsKept(): InspectorPanel[] {
+  const remembered = editorPrefs.get(FOLDED_PANELS_PREF)
+  const kept = knownPanels(remembered) ?? []
+  if (Array.isArray(remembered) && kept.length < remembered.length) editorPrefs.set(FOLDED_PANELS_PREF, kept)
+  return kept
+}
 
 /** The cards a pref names that are still cards:  `undefined` if it names none. */
-function knownPanels<Card extends InspectorCardId = InspectorPanel>(
-  remembered: unknown,
-  cards: readonly Card[] = INSPECTOR_PANELS as readonly InspectorCardId[] as readonly Card[]
-): Card[] | undefined {
+function knownPanels(remembered: unknown): InspectorPanel[] | undefined {
   if (!Array.isArray(remembered)) return undefined
-  return remembered.filter((panel): panel is Card => (cards as readonly string[]).includes(panel))
+  return remembered.filter((panel): panel is InspectorPanel => (INSPECTOR_PANELS as readonly string[]).includes(panel))
 }
 
 /**
@@ -2033,6 +2003,11 @@ function trailTo(from: object, to: object): string[] | undefined {
 
 /** The most steps `trailTo()` looks along. */
 const TRAIL_DEPTH = 3
+
+/** Did `event` happen on the editor's own, round the program (`EDITOR_OWN`):  Design's toolbar, a notebook's frame? */
+function isEditorOwn(event: Event): boolean {
+  return event.composedPath().some((target) => target instanceof Element && target.hasAttribute(EDITOR_OWN))
+}
 
 /**
  * Is `value` one of the program's things:  an instance of a spell class (lists too)?
@@ -2754,15 +2729,15 @@ class PartSelector {
    * - with Alt held, any Spell UI element:  the text or label inside a card too
    * - Not a drawn thing that is part of the one it's drawn in (`isPartOfItsThing()`):  a card's image is the card's, but with Alt
    * - Not one inside a Spell UI element's own shadow root:  a button's icon is the button's.
-   * - Nothing inside the editor's own (`EDITOR_OWN`):  Design's picker, a notebook's frame.
+   * - Nothing inside the editor's own (`EDITOR_OWN`):  Design's toolbar, a notebook's frame.
    * - A box-less tag the drawing writes, in the room it takes:  a toolbar's `<spacer />`, 0px wide,
    *   in the gap between the buttons on each side of it (`spacerAt()`;  epic `editor` I169).
    */
   static partAt(event: Event, area: HTMLElement): Element | undefined {
     const anyElement = (event as MouseEvent).altKey
     const path = event.composedPath()
-    // inside the editor's own, anywhere on the way up:  a row of Design's picker is no part, though it's a menu item
-    if (path.some((target) => target instanceof Element && target.hasAttribute(EDITOR_OWN))) return undefined
+    // inside the editor's own, anywhere on the way up:  a pill of Design's toolbar is no part, though it's a menu item
+    if (isEditorOwn(event)) return undefined
     for (const target of path) {
       if (target === area) return undefined
       if (!(target instanceof Element)) continue
@@ -2875,9 +2850,37 @@ export const InspectorPane = Inspector.views.view("InspectorPane")
 export const OwnEditorPage = Inspector.views.view("OwnEditorPage")
 
 /****************
+ * ### `<InspectorButton>`
+ * The top bar's Inspector button, the first of its icons, where Inspect app was (epic `editor` T188, Owen:  "We need a
+ * button to show/hide the inspector sidebar"):  shows the Inspector's column, or hides it, as View › Inspector does
+ * (`Inspector.showOrHide()`).
+ * - Pressed while it shows;  its tooltip says what a click does.
+ * - Opening doesn't start inspecting:  that's Inspect app's, after Anatomy (T189).
+ * - Its icon a side bar's, Font Awesome's table columns, as View › Inspector's (`SpellEditor.spell`).
+ * - Loads the Inspector ahead while the pointer rests on it (`Inspector.views.ahead`).
+ ****************/
+export function InspectorButton(): JSX.Element {
+  return (
+    <ui-item
+      icon={INSPECTOR_ICON}
+      appearance="circular"
+      class="InspectorToggle"
+      label={appTexts.text("inspector")}
+      pressed={Inspector.isOpen ? "true" : "false"}
+      {...barTooltip(appTexts.text(Inspector.isOpen ? "hideInspectorTip" : "showInspectorTip"))}
+      onClick={() => Inspector.showOrHide()}
+      ref={(button: Element) => Inspector.views.ahead(button)}
+    />
+  )
+}
+
+/** The Inspector's icon:  a side bar's, Font Awesome's table columns (epic `editor` T188). */
+const INSPECTOR_ICON = "fa7-free:table-columns"
+
+/****************
  * ### `<InspectAppButton>`
- * Inspect app, in the top bar's Run | Edit group, the first of its icons (epic `editor` T168;  and in the Inspector
- * card's header, `<InspectAppMenu>`):  select a part of the app.
+ * Inspect app, in the top bar's Run | Edit group, after Anatomy, 20px on (epic `editor` T189;  the first of its icons
+ * from T168 until then;  and in the Inspector card's header, `<InspectAppMenu>`):  select a part of the app.
  * - A click starts inspecting, or stops it;  pressed while inspecting.  Esc stops too.
  * - With the Inspector closed, it opens it, which starts inspecting.
  * - A menu item of its icon alone, in a circle (Spell UI's `appearance="circular"`), pressed while inspecting:

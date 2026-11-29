@@ -222,7 +222,10 @@ function ThingExplorerView(props: ThingExplorerViewProps) {
 
   /** Show `thing`'s details, with its own type open in the tree. */
   function select(thing: ThingLike) {
-    props.onChange({ selected: thingKey(props.things, thing), open: [...new Set([...open(), typeKey(thing.spellType)])] })
+    props.onChange({
+      selected: thingKey(props.things, thing),
+      open: [...new Set([...open(), typeKey(thing.spellType)])]
+    })
     props.onSelect?.(thing)
   }
 }

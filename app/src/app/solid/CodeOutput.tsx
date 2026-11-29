@@ -56,8 +56,12 @@ editorPrefs.declare(OUTPUT_PREF, { oneOf: [NO_OUTPUT, ...(Object.keys(OUTPUT_TAR
 const OUTPUTS_PREF = "codeOutputs"
 editorPrefs.declare(OUTPUTS_PREF, { default: {} })
 
-/** What a project never shown or hidden here starts with:  what showed for every project before I366. */
-const startingTarget = editorPrefs.get<string>(OUTPUT_PREF) || NO_OUTPUT
+/**
+ * The language shown for every project before I366:  only which one the top bar's button names first now.
+ * - A project never shown or hidden here starts with none, whatever it says (epic `editor` I387):
+ *   it made every new project open with its JavaScript.
+ */
+const everyProjectsTarget = editorPrefs.get<string>(OUTPUT_PREF) || NO_OUTPUT
 
 const [projectTargets, setProjectTargets] = createSignal<Record<string, string>>(
   (editorPrefs.get(OUTPUTS_PREF) as Record<string, string> | undefined) ?? {}
@@ -74,7 +78,7 @@ export class CodeOutputShown {
   /** The target showing for the project open;  `undefined`:  none (reactive). */
   static get target(): OutputTarget | undefined {
     const path = editor.project?.path
-    const target = (path && projectTargets()[path]) || startingTarget
+    const target = (path && projectTargets()[path]) || NO_OUTPUT
     return target in OUTPUT_TARGETS ? (target as OutputTarget) : undefined
   }
 
@@ -100,7 +104,7 @@ export class CodeOutputShown {
 }
 
 /** The compiled code shown last, what View › Compiled Code shows again. */
-let lastShown: OutputTarget = startingTarget in OUTPUT_TARGETS ? (startingTarget as OutputTarget) : "js/solid"
+let lastShown: OutputTarget = everyProjectsTarget in OUTPUT_TARGETS ? (everyProjectsTarget as OutputTarget) : "js/solid"
 
 /****************
  * ### `<CompiledCodeButton>`

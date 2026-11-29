@@ -546,7 +546,7 @@ app/src/app/solid/FileTabs.tsx                              the tabs:  which fil
 
 ### The Inspector:  look inside the running app
 
-The sliders button in the app's header opens the Inspector, a column at the window's far right.
+The Inspector's button, first of the top bar's icons, opens the Inspector, a column at the window's far right.
 Point at the app and a part of it is outlined;  click, and its properties are there to change.
 - A drawn Spell thing, a card in Solitaire:  its type's properties, in bands named by its file's groups,
   in the file's order (rank, suit, names, drawing), then those it inherits (two sided view).
@@ -613,11 +613,16 @@ Point at the app and a part of it is outlined;  click, and its properties are th
 
 ### Adding and moving what's on the page
 
-The `+` in the top bar, right after the crosshairs, opens a palette of what can be added:
-click adds it beside what's selected, drag places it.
+The add bar, in Edit, offers what can be added:  a button per group of parts, each opening its parts beside it.
+Click one, then click in the app where it goes;  or drag it there.
+- It sits under the top bar, centred, a row as wide as what it holds;
+  Edit › Code Editor Settings…' "Where the add bar goes" puts it down the side instead, at the app's left edge.
+- The `+` at the right of the top bar shows it or hides it, wherever it is, and so does View › Add Bar:
+  remembered for every project, showing until you hide it.
+- Its own `+`, the first button, opens every part at once, in columns by topic, with a search;
+  ⌥⌘V and View › Add a View… open the same, showing the bar first if it's hidden.
 - What it offers is every component whose vocabulary has a `snippet`, the tag it writes, with its Spanish in its dictionary.
-- The pin in its header keeps it open, remembered:  a second row of the top bar, in the bar's own colour,
-  its topics' names centred, its search and ✕ at the right.
+  A star on a part puts it at the bar's start.
 
 Dragging a selected part, or a row of the Views tree, moves it.
 A line shows where it would land between its neighbours, or a ring round what it would go in:
@@ -743,20 +748,31 @@ The top bar's Run | Edit | Design | Site tabs pick how much of the editor shows:
 | Mode | What shows |
 | --- | --- |
 | Run | the app alone, the whole window:  the same page without its code column, `/run/<address>` |
-| Edit | the code on the left, the app to its right;  the Program panel under the code, while it shows |
-| Design | the code on the left, then one bit of a view drawn large on its own, picked from a list:  a drawing (`to draw its front`), its property editor, or a site's page;  `/design/<address>` |
+| Edit | the code on the left, once it's opened for the project, the app to its right, the Inspector at the far right;  the Program panel under the code, while it shows |
+| Design | the code on the left, once it's opened, then one bit of a view drawn large on its own, picked in a toolbar across the top:  a drawing (`to draw its front`), its property editor, or a site's page;  `/design/<address>` |
 | Site | a site's pages, as a board of cards, and the picked page's form;  only for a site, `/site/<project>` |
 
 - Design (epic `editor` P37, [Design.tsx](src/app/solid/Design.tsx)) shows for a project with a view or a site.
-  - It opens on the drawing the code's cursor is in, else the bit last picked for the file.
+  - One toolbar across the top of the app's pane, left to right (epic `editor` P52,
+    [DesignView.tsx](src/app/solid/DesignView.tsx)'s `<DesignToolbar>`), the code's file tabs' own look:
+    - the project's views as tabs, the open one chosen;  every view of a file a tab of its own (`Card.spell`'s card
+      and card image);  then a site's pages, a line between;  a click opens that one's file here
+    - the open view's drawings as pills (Front, Back), then its property editor
+    - One | Gallery, pills of their own;  then Add Sample, while the Gallery shows
+    - at the right, the size, in a menu
+    - Too many tabs for the row:  they scroll, as the file tabs do;  then the pills shorten, then become dropdowns.
+  - It opens on the drawing the code's cursor is in, else the view and the bit last picked for the file.
   - What it draws takes the palette's drops, moves, cut, copy and paste, written into the view's file or its
     property editor's (`Card.editor.spell`).
+    - Each is your draft, kept by AutoSave, as Edit's changes are;  a new samples file too, which the project file
+      names only once it's published.
   - A page picked shows in the app itself, the site going to it;  Site's page form has Design too.
   - Its Gallery (epic `editor` P38) draws a view's samples side by side:  the ones saved in `Card.samples.spell`,
     beside `Card.spell`, else ones made from its choices (each suit, face up and down).
-    Save Sample names the selected one and writes it there, one step Undo takes back.
-  - Its sizes, under the list:  Fit, Phone, Tablet, Desktop (Spell UI's `<ui-device>`, with its own Rotate), or a
-    width you type;  a site's page takes the size as the app's width.
+    Add Sample names a new one and writes it there:  the selected one's settings, else a new one's;
+    one step Undo takes back.
+  - Its sizes, in the size menu:  Fit, Phone, Tablet, Desktop (Spell UI's `<ui-device>`, with its own Rotate), or a
+    width you type at its foot;  a site's page takes the size as the app's width.
 
 - Run is a page of its own, with its own address.
 - A phone only runs:  no Edit, for now.
@@ -793,16 +809,20 @@ The top bar, left to right ([MenuBar.tsx](src/app/solid/MenuBar.tsx)):
 - File · Edit · View · Run · Help, each item showing its key
   - File:  New Spell File (⌥⌘N:  ⌘N is the browser's New Window), New CSS File, ─, Save, AutoSave, ─,
     Duplicate File, Revert Changes to the file
-- Run | Edit | Design | Site, in the middle, then in Edit and Design the code's `</>`, the compiled code's button (its language's icon),
-  Inspect app's crosshairs and the `+` that adds a part
+- Run | Edit | Design | Site, in the middle, then in Edit and Design two groups of icons, 20px apart:
+  - the Inspector's button (a side bar's columns), which shows or hides it, the code's `</>`, the compiled code's
+    button (its language's icon) and Anatomy's layers
+  - Inspect app's crosshairs, and the `+` that shows or hides the add bar
+  - each is pressed while what it shows is showing;  View lists the same, in the same order, with the same icons
 - at the right, one group of icons:  Restart, the theme menu, a palette, and you, as an avatar
-  - no Inspector button:  View › Inspector shows or hides it
 
 Every project group has ONE icon, the same in its menus and the landing page's cards:
 a folder for your projects, a lightbulb for examples, an open book for guides,
 a puzzle piece for libraries, a flask for tests ([projectGroups.ts](src/spaces/models/projectGroups.ts)).
 
 The code column:
+- on the left, but closed when a project opens:  the top bar's `</>`, View › Code or Show in Code opens it,
+  and the editor remembers it's open for that project;  every other project opens with it closed, a new one too
 - every file of the project as a tab, a dot on one not saved, on the top bar's colour;  the code under them on white
   (near-black in dark);  too many, ‹ › scroll them, however narrow
   - a file icon and ▾ at the bar's right list every file, while some aren't in view:  scrolled out of the row, or,
