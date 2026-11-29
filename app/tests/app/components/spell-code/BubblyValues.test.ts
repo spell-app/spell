@@ -20,6 +20,14 @@ describe("BubblyValues.of()", () => {
     expect(parts.action!["--bubbly-hue"]!.light).toBe("#2f9e5b")
   })
 
+  test("each part of speech's tag ink:  the sheet's `.bubbly-tag` colour, from its block's hue (T116)", () => {
+    const { tags } = BubblyValues.of(SHEET)
+    // 75% of the action hue over the ink in light, 60% over the dark ink in dark
+    expect(tags.action).toEqual({ light: "#328555", dark: "#75b793" })
+    expect(Object.keys(tags)).toEqual(["structure", "thing", "action", "property", "plain", "control"])
+    expect(() => BubblyValues.of(":root { --bubbly-hue: red; }")).toThrow(/bubbly-tag/)
+  })
+
   test("its table beside the sheet is up to date:  `yarn tsx scripts/bubbly-values.ts` writes it", () => {
     const table = JSON.parse(readFileSync(join(FOLDER, "bubbly.values.json"), "utf8"))
     expect(table).toEqual(BubblyValues.of(SHEET))

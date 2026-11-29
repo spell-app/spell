@@ -135,8 +135,15 @@
         "whenIdle",
         "copyToClipboard",
         "share",
-        "sendSystemNotification"
+        "sendSystemNotification",
+        "camera",
+        "microphone",
+        "recordFromMicrophone"
       ]
+    },
+    {
+      "why": "A repeat called by a name (epic solid-2-final P35, Q42):  `every 2 seconds, called \"polling\"` and `stop \"polling\"`;  Python's timers take no name yet",
+      "names": ["stopRepeating"]
     },
     {
       "why": "A page's drag handlers (epic outline-spell P28):  the page calls them;  a Python program's page sends them to its things, as `start_while()` and `end_while()`",

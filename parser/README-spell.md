@@ -790,19 +790,37 @@ A thing hears an event when its handler says so, and sends one with `send`:
   (epic `solid-2-final` P35;  the core's `screen`, `clock` and `device`):
   - the window:  `the window width`, `the window height` (the page's own area, without the browser's bars),
     `the screen is small` (or `medium`, `large`:  Spell UI's sizes), `the window is scrolled down`,
+    `the window scroll` (how far down, in pixels, 0 at the top;  `the scroll position` too), `the window scroll x`,
     `the app is full screen`
   - the person's settings:  `dark mode is on`, `light mode is on`, `reduce motion is on`
-  - `the browser tab is hidden`, and `when the browser tab is hidden:` as it happens
+  - `the browser tab is hidden`, and `when the browser tab is hidden:` as it happens;
+    `when the browser tab is shown:` as the person comes back to it
   - a thing's drawing:  `its visible width`, `its visible height`;  in its outline, `- when it comes on screen:`,
     `- when it goes off screen:`
   - the device:  `the device is online` (or `offline`), `the device is a phone` (or `a tablet`, `a computer`),
-    `the current location` (the browser asks the person the first time), `the battery level`, `the network is slow`
-    (the last two only in Chrome and Edge)
+    `the current location` (the browser asks the person the first time) and its parts,
+    `the latitude of the current location`, `the longitude of ...`, `the accuracy of ...` (in meters),
+    `the battery level`, `the battery is charging`, `the network is slow` (the last three only in Chrome and Edge)
+  - the microphone:  `the microphone level`, how loud it is now, 0 to 100 (the browser asks the person the first time)
   - the clock:  `now`, `the time`, `the date` and `as a duration` keep themselves right where they're drawn,
     redrawing as often as what they show changes:  `{now as a short time}` each minute, `{now as a long time}` each
     second, "5 minutes ago" as it becomes 6
   - `when the app is idle for 5 minutes:`, any duration:  once each time the person touches nothing that long
   - A program's own variable or property of the same words wins, with a warning (S131).
+- A program repeats steps with `every`, its steps under it:  in a type's outline, for each of its things;
+  at a file's top, for the whole program, from when it starts (epic `solid-2-final` P35, Q42).
+  - How often is any duration:  `every 2 seconds`, `every minute`, `every 1 minute 30 seconds`.
+  - It stops when the program ends, or as its line says:  `until its end` (a moment, read before each run),
+    `10 times`, or `while the game is running`, read before each run:  the first time it's false, it stops for good.
+  - Named, it stops from anywhere:  `every 2 seconds, called "polling"`, then `stop "polling"`.
+    A sound or video of the same name keeps playing then, and the console says which stopped.
+- The camera and the microphone, which the browser asks the person about the first time (Q42):
+  - `<video source="camera" />` draws the camera's live picture;  `show the camera` opens it in a window over the
+    program.  The camera is on only while one of them shows it.
+  - `use the front camera`, `use the back camera`, `use the camera "FaceTime HD"`:  which one, from then on.
+    None said, the device's first;  a name it doesn't have shows a notice, and the first.
+  - `record from the microphone for 5 seconds` gives the sound it heard as `it`, to play or keep;
+    `stop recording` ends it sooner.  `set the microphone to "AirPods"` picks which, as the camera's line does.
 - The browser does a few things for a program, as the person clicks or presses a key:
   `go full screen`, `exit full screen`, `copy its link to the clipboard`, `share its link titled "Soup"` (the device's
   own Share menu, or a copy where there's none), `send a system notification "Timer done"` (the system's own, seen
@@ -1703,7 +1721,7 @@ recipe box is an app
   - Asked again as the question changes;  an empty question asks nothing.
   - Set into something saved, it's saved once the whole answer is in, never a part.
   - `the model` is a place, and its operation `say` is what's asked:  a place can't say yet in Spell that its answer
-    comes as it's made, nor in which shape (a question waiting on Owen, epic `solid-2-final`).
+    comes as it's made, nor in which shape:  not decided yet.
 - When a place is read:  a page reads only what it draws, as it draws it.  Spell never reads ahead.
   - Lists one drawing asks for at once go in one request, where the place can take several.
   - A collection every page needs at once can say so, a line under its place:  `tags are read on startup`

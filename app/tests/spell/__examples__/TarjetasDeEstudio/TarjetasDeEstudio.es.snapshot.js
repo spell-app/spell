@@ -141,7 +141,9 @@ export const words = {
     "file-keep-theirs": "Conservar la suya",
     "file-keep-yours": "Conservar la tuya",
     "file-keep-both": "Conservar ambas",
-    "file-downloaded": "{file} está en tu carpeta de Descargas. Este navegador no puede guardar en el archivo que abriste, así que cada vez que guardas se descarga una copia nueva."
+    "file-downloaded": "{file} está en tu carpeta de Descargas. Este navegador no puede guardar en el archivo que abriste, así que cada vez que guardas se descarga una copia nueva.",
+    "camera-missing": "No hay ninguna cámara llamada \"{name}\".\nSe muestra la primera cámara.",
+    "microphone-missing": "No hay ningún micrófono llamado \"{name}\".\nSe usa el primer micrófono."
   },
   groups: {
     Juego: [

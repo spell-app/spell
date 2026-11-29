@@ -1986,6 +1986,47 @@
     }
 
     /*
+     * a head too long for its row, where the editor wraps its lines (a notebook's example code, `.cm-lineWrapping`):
+     * its band wraps with its words, a band on each row, the same height and place as one band (epic `language` T109)
+     * - the band is drawn round its words, not a box:  a box can't split across rows;  each row's piece of it has its
+     *   own round ends and room before its words (`box-decoration-break`)
+     * - its words a little up off its line, as a band's (`--cmb-words-lift`);  its band from the room round them,
+     *   their height the font's own (`1lh` at `line-height: normal`)
+     * - the line's baseline is on a whole pixel, half a pixel above the middle of its odd height (25px):
+     *   the band's room takes it back (`--cmb-band-snap`), so it stands where one band stands, its words where a
+     *   band's are;  none above them on a font this tall:  the band's top a tenth of a pixel high
+     * - its rail and inside corner hang off its last row (`.cmb-band-open::after`, `::before`)
+     * - one with a description stays one box, reaching the box's edge:  the description is cut short to fit
+     *   (`DescriptionRoom`);  a tag's band keeps its pointed ends
+     * - the code pane doesn't wrap:  its bands are boxes, as above
+     */
+    --cmb-band-snap: 0.5px;
+    .cm-lineWrapping .cmb-band:not(.cmb-band-described, .cmb-tag-band) {
+      display: inline;
+      height: auto;
+      line-height: normal;
+      vertical-align: var(--cmb-words-lift);
+      white-space: inherit;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+      padding-top: max(0px, var(--bubbly-pill-height) / 2 - var(--cmb-words-lift) - 0.5lh - var(--cmb-band-snap));
+      padding-bottom: calc(var(--bubbly-pill-height) / 2 + var(--cmb-words-lift) - 0.5lh + var(--cmb-band-snap));
+    }
+    /*
+     * ... each row after its first starting where its first starts, at the head's indent, not the line's start:
+     * a hanging indent as deep as the head's (`--cmb-line-indent`, `CodeMirrorBubbly`);  the first row's tabs still
+     * reach their stops, which are counted from the indent's end
+     */
+    .cm-lineWrapping .cm-line.cmb-head {
+      padding-left: calc(var(--cmb-line-pad) + var(--cmb-line-indent, 0px));
+      text-indent: calc(-1 * var(--cmb-line-indent, 0px));
+    }
+    /* ... which reaches only its own first row:  a pill on it is a box of its own, its words where they were */
+    .cm-lineWrapping .cm-line.cmb-head * {
+      text-indent: 0;
+    }
+
+    /*
      * a block's feet:  its rail turning round a corner into a short bar (I113), drawn over the lines, taking no room,
      * so every line is one line tall (`FeetWidget`;  Owen, 2026-11-19, epic `codemirror` P7:  "make line spacing
      * completely regular");  the page's sizes, at the editor's size

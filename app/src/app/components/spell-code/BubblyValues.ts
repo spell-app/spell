@@ -5,7 +5,9 @@
  * - Read from the look's one sheet, `bubbly.css`:  each `--bubbly-` setting it declares, worked out in each scheme.
  * - Its colours worked out as the browser would (`light-dark()`, `color-mix()` in sRGB, `var()`), to `#rrggbb`
  *   (`#rrggbbaa` when see-through);  a size or font as written.
- * - And each part of speech's band and pill colours (`parts`), as each block works out its own from its hue.
+ * - And each part of speech's band and pill colours (`parts`), as each block works out its own from its hue;
+ *   and its tag ink (`tags`):  a drawing's tag name, `<action>`, a shade of its block's hue, from the sheet's
+ *   `.bubbly-tag` rule (epic `language` T116).
  * - GENERATED into `bubbly.values.json`, beside the sheet:  `yarn tsx scripts/bubbly-values.ts [--check]`;
  *   its test fails while the file is stale.
  * - STATIC and instance-free:  a sheet's text in, its table out.
@@ -26,7 +28,29 @@ export class BubblyValues {
         [...PER_BLOCK].map((name) => [name, { light: worked(name, "light", own), dark: worked(name, "dark", own) }])
       )
     }
-    return { settings, parts }
+    const tagInk = BubblyValues.ruleColor(css, TAG_RULE)
+    const tags: BubblyValuesTable["tags"] = {}
+    for (const part of PARTS_OF_SPEECH) {
+      const own = new Map(declared).set(HUE, `var(--bubbly-${part})`).set(TAG_INK, tagInk)
+      tags[part] = { light: worked(TAG_INK, "light", own), dark: worked(TAG_INK, "dark", own) }
+    }
+    return { settings, parts, tags }
+  }
+
+  /**
+   * The `color` of `css`'s FIRST rule for `selector`, as written.
+   * - throws if there's none:  the sheet and this table have drifted apart
+   */
+  private static ruleColor(css: string, selector: string): string {
+    const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, "")
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    const rule = new RegExp(`(?:^|[\\s,}])${escaped}\\s*\\{([^}]*)\\}`).exec(withoutComments)
+    const color = rule && /(?:^|[;\s])color\s*:\s*([^;]+);/.exec(rule[1]!)
+    if (!color)
+      throw new TypeError(
+        `BubblyValues.of():  the sheet has no \`${selector} { color: ... }\` rule;  put it back, or change TAG_RULE`
+      )
+    return color[1]!.replace(/\s+/g, " ").trim()
   }
 
   /** Each `--bubbly-` setting `css` declares, its first value:  later ones are a nested block's own. */
@@ -45,6 +69,8 @@ export type BubblyValuesTable = {
   settings: Record<string, SchemeValues>
   /** each part of speech's band and pill colours, which each block works out from its hue */
   parts: Record<string, Record<string, SchemeValues>>
+  /** each part of speech's tag ink:  a drawing's tag name in a block of that part (`.bubbly-tag`) */
+  tags: Record<string, SchemeValues>
 }
 
 /** A value in each scheme. */
@@ -58,6 +84,12 @@ const HUE = "--bubbly-hue"
 
 /** The settings each block works out from its own hue. */
 const PER_BLOCK = new Set([HUE, "--bubbly-pill", "--bubbly-input"])
+
+/** The sheet's rule for a drawing's tag name, whose colour is worked out from its block's hue. */
+const TAG_RULE = ".bubbly-tag"
+
+/** The made-up setting a tag's ink is worked out as:  the sheet sets it on a rule, not as a setting. */
+const TAG_INK = "--bubbly-tag-ink"
 
 /** The parts of speech, each a hue of its own. */
 const PARTS_OF_SPEECH = ["structure", "thing", "action", "property", "plain", "control"]

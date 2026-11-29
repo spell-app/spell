@@ -415,11 +415,14 @@ class BubblyDecorations {
     // folded:  its head alone, a pill with the fold's `…` in its end;  nothing of its hidden body (I116)
     const isFolded = isShown && this.decorations.isFoldedAt(head.start)
     const hasBody = !isFolded && block.body.some((node) => node.kind !== "gap")
-    this.decorations.line(head.start, rails, [
-      ...(isShown ? [HEAD] : []),
-      ...(isShown && block.isGroup ? [GROUP_HEAD] : []),
-      ...(isInGroup ? [IN_GROUP] : [])
-    ])
+    // its indent, so a band wrapped onto more rows starts each where it starts the first (`.cm-lineWrapping`, T109)
+    const { tabs, spaces } = this.decorations.indentAt(head.start)
+    this.decorations.line(
+      head.start,
+      rails,
+      [...(isShown ? [HEAD] : []), ...(isShown && block.isGroup ? [GROUP_HEAD] : []), ...(isInGroup ? [IN_GROUP] : [])],
+      { "--cmb-line-indent": `calc(${tabs} * var(--cmb-indent) + ${spaces} * var(--cmb-space))` }
+    )
     // a group's band and rail hang a tab out, its rail on its parent's, so its members' bands sit clear of it (I113)
     const isHung = block.isGroup && this.decorations.indentAt(head.start).tabs > 0
     const indent = hung(this.decorations.indentAt(head.start), isHung)

@@ -11,6 +11,8 @@ import { RunnerPanel } from "./RunnerPanel"
  * its text still ordinary text to edit, find and select.
  * - Each stretch's weight, slant and ink:  a name bold, a value written in italic, marks and comments faint,
  *   a comment italic;  ONE dotted line under each value and each question (an `underline` stretch over the others).
+ * - A drawing's tag names (`<action>`, `<text>`) a shade of their block's hue, as the page draws them
+ *   (`tag` stretches, epic `language` T116).
  * - A pill round what a person typed:  a background in its band's colour, rounded corners, an edge in its hue;
  *   a little room beside it, a space of its own before and after it (a decoration's attachment), NEVER padding on
  *   the text, which would move the caret off its letters.
@@ -129,7 +131,10 @@ export type BubblyRange = {
   range: { start: { line: number; character: number }; end: { line: number; character: number } }
   /** what it is to a reader:  `SP.BubblyStretchKind` */
   kind: string
-  /** on a declaration's band of this part of speech:  `structure`, `thing`, `action`, `property` or `plain` */
+  /**
+   * on a declaration's band of this part of speech:  `structure`, `thing`, `action`, `property` or `plain`;
+   * a tag's name in a block's body:  that block's
+   */
   partOfSpeech?: string
   /** the name its head defines */
   isName?: boolean
@@ -169,6 +174,7 @@ export function pillPieces(stretch: BubblyRange): BubblyRange[] {
 
 /** Which decoration type `stretch` takes:  stretches with the same key look the same. */
 export function styleKey({ kind, partOfSpeech, isName, piece }: BubblyRange): string {
+  if (kind === "tag") return `tag:${partOfSpeech ?? "plain"}`
   if (!PILLS.has(kind)) return kind
   return `${kind}:${partOfSpeech ?? "plain"}${isName ? ":name" : ""}${piece ? `:${piece}` : ""}`
 }
@@ -188,6 +194,11 @@ export function optionsFor({ kind, partOfSpeech = "plain", isName, piece }: Bubb
       light: { textDecoration: `underline dotted ${setting("--bubbly-underline-ink", "light")}` },
       dark: { textDecoration: `underline dotted ${setting("--bubbly-underline-ink", "dark")}` }
     }
+  // a drawing's tag name:  a shade of its block's hue (T116)
+  if (kind === "tag") {
+    const ink = values.tags[partOfSpeech as keyof typeof values.tags] ?? values.tags.plain
+    return { light: { color: ink.light }, dark: { color: ink.dark } }
+  }
   if (!PILLS.has(kind)) return look
 
   // what a person typed:  a pill in its band's colour, an edge in its hue, room either side

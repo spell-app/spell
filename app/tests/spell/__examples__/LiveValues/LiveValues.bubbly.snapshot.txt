@@ -3,6 +3,7 @@
 ⟦// What the browser knows, kept up to date by itself:  no timer, no listener of the program's own.⟧
 ⟦// Each line below redraws only when what it shows changes:  resize the window, move the mouse,⟧
 ⟦// switch your computer to dark mode, or turn off its wifi.⟧
+⟦// The camera and the microphone wait for their buttons:  the browser asks you first.⟧
 
 [thing create_one_of_a_kind L0]
 | «live values» is an **app**
@@ -36,6 +37,21 @@
 |   |             This device is online.
 |   |           </⟨if⟩>
 |   |         </⟨text⟩>
+|   |         <⟨text⟩ class=«"scroll"»>It's scrolled {the window scroll} pixels down.</⟨text⟩>    code({the window scroll})
+|   |       </⟨stack⟩>
+|   |       <⟨stack⟩ direction=«"horizontal"»>
+|   |         <⟨action⟩ «"look through the camera"» />
+|   |         <⟨action⟩ «"record a clip"» />
 |   |       </⟨stack⟩>
 |   |     </⟨segment⟩>
 |   |   </⟨container⟩>
+
+|   [action to_do_something L1]
+|   | to «look through the camera»
+|   |   show the camera
+
+|   [action to_do_something L1]
+|   | to «record a clip»
+|   |   ⟦-- 3 seconds from the microphone, then played back⟧
+|   |   record from the microphone for _3_ seconds    ‾quantity(3 seconds)
+|   |   play it    ‾value(it)

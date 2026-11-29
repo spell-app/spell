@@ -276,6 +276,8 @@ export type TestCheck = {
  * | `sign-in-bluesky`, `sign-in-link-bluesky` | a Spell account's buttons that sign in with, or link, a Bluesky account (epic `atmosphere` P19) | |
  * | `sign-in-linked` | what shows beside a Spell account linked to a Bluesky account | `handle` |
  * | `sign-in-not-linked`, `sign-in-taken-down`, `sign-in-linked-elsewhere` | why coming back from Bluesky didn't sign in | |
+ * | `camera-missing` | the notice when `use the camera "..."` names one the device doesn't have (epic `solid-2-final` P35, Q42) | `name` |
+ * | `microphone-missing` | the same, for `set the microphone to "..."` | `name` |
  *
  * - Python's `spell_core` has the same table (`messages.py`):  both read `messages.expected.json5` in their tests.
  */
@@ -413,7 +415,9 @@ export const CORE_MESSAGES = {
   "file-keep-yours": "Keep yours",
   "file-keep-both": "Keep both",
   "file-downloaded":
-    "{file} is in your Downloads folder. This browser can't save back to the file you opened, so each save downloads a new copy."
+    "{file} is in your Downloads folder. This browser can't save back to the file you opened, so each save downloads a new copy.",
+  "camera-missing": "There's no camera called \"{name}\" here.\nShowing the first camera instead.",
+  "microphone-missing": "There's no microphone called \"{name}\" here.\nUsing the first microphone instead."
 }
 
 /** One of the core's messages, e.g. `expect-failed` -- see `CORE_MESSAGES`. */

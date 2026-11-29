@@ -7,7 +7,7 @@
     {
       "type": "LiveValue",
       "superType": "App",
-      "defined": "/LiveValues.spell:270-1191"
+      "defined": "/LiveValues.spell:356-1651"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -20,11 +20,42 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/LiveValues.spell:293-1191"
+      "defined": "/LiveValues.spell:379-1479"
+    },
+    {
+      "syntax": "look through the camera (of {thisArg:expression})?",
+      "output": "look_through_the_camera",
+      "rule": "method_call",
+      "of": "LiveValue",
+      "alias": [
+        "statement",
+        "expression"
+      ],
+      "kind": "method",
+      "name": "look through the camera",
+      "returns": "nothing",
+      "defined": "/LiveValues.spell:1482-1526"
+    },
+    {
+      "syntax": "record a clip (of {thisArg:expression})?",
+      "output": "record_a_clip",
+      "rule": "method_call",
+      "of": "LiveValue",
+      "alias": [
+        "statement",
+        "expression"
+      ],
+      "kind": "method",
+      "name": "record a clip",
+      "returns": "nothing",
+      "waits": true,
+      "defined": "/LiveValues.spell:1529-1651"
     }
   ],
   "codeLines": [
-    10,
-    13
+    11,
+    14,
+    53,
+    58
   ]
 }

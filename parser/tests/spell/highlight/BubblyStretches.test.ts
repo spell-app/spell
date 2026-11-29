@@ -36,6 +36,21 @@ describe("BubblyStretches.of()", () => {
     expect(stretches.slice(0, 2)).toEqual(["heading-mark:#", "heading: A card"])
   })
 
+  it("a drawing's tag names take the part of speech of the block they're in;  none outside a block (T116)", () => {
+    const text = `a "card" is a view\n\tto draw it\n\t\t<action label="Go">\n\t\t\t<text>hi</text>\n\t\t</action>\n<text>top</text>\n`
+    const tags = stretchesOf(text).filter((each) => each.startsWith("tag:"))
+    expect(tags).toEqual([
+      "tag:action action",
+      "tag:text action",
+      "tag:text action",
+      "tag:action action",
+      "tag:text",
+      "tag:text"
+    ])
+    // the block's other body stretches stay off its band
+    expect(stretchesOf(text)).toContain("words:hi")
+  })
+
   it("a step's stretches sit on no band", () => {
     const step = stretchesOf().filter((each) => !/ (thing|property|action|plain)( name)?$/.test(each))
     expect(step).toContain("reference:rank")

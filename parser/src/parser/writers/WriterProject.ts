@@ -1223,8 +1223,17 @@ export type ProgramPlace = {
 /** `core`'s calls that draw a list, handed the function that draws each item. */
 const DRAWN_LOOPS = new Set(["drawEach", "drawRead"])
 
-/** `core`'s calls that wait, but never fail:  its pause, and its questions to the person. */
-const NEVER_FAILING_WAITS = new Set(["pauseFor", "alert", "warn", "confirm", "prompt", "choose", "chooseColor"])
+/** `core`'s calls that wait, but never fail:  its pause, its questions to the person, and a recording. */
+const NEVER_FAILING_WAITS = new Set([
+  "pauseFor",
+  "alert",
+  "warn",
+  "confirm",
+  "prompt",
+  "choose",
+  "chooseColor",
+  "recordFromMicrophone"
+])
 
 /**
  * `core`'s calls that wait and can FAIL:  each reads or writes a place (`P.CORE_CALLS_THAT_WAIT`, but its pause and its

@@ -261,9 +261,18 @@ export const mediaMethods = defineCoreModule({
    * `stop its sound` compile to.
    * - Its window closes, and a `play ... and wait` for it goes on.
    * - Its player is made if it has none, so it loads now, as `loadSound()`.
+   * - A NAME may be a repeat's too, `every 2 seconds, called "polling"` (epic `solid-2-final` P35, Q42):
+   *   `stop "polling"` stops the repeats called that (`core.stopRepeating()`).
+   *   - A sound or video called the same is left playing, and the console says which stopped:
+   *     the name can't say which was meant.
    * - Nothing to stop:  nothing.
    */
   stop(target: MediaTarget): void {
+    if (typeof target === "string" && core.stopRepeating(target)) {
+      const media = core.mediaNamed(target)
+      if (media) core.console.warn(repeatAndMediaClash(target, media.kind))
+      return
+    }
     const media = mediaFor(target)
     if (media) stopMedia(media)
   },
@@ -452,6 +461,14 @@ function newVideoPlayer(): Player | undefined {
   return video as unknown as Player
 }
 
+/** What the console says when `stop "x"` finds a repeat and a sound (or video) both called `x`:  see `core.stop()`. */
+function repeatAndMediaClash(name: string, kind: MediaKind): string {
+  return (
+    `stop "${name}":  a repeat and a ${kind} are both called "${name}", so the repeat stopped and the ${kind} plays on.` +
+    `  To stop the ${kind}, give one of them another name.`
+  )
+}
+
 /** SIDE EFFECT:  `media` stops and goes back to its start;  its window closes, and what waits for it goes on. */
 function stopMedia(media: SpellMedia): void {
   const player = media.player
@@ -507,6 +524,25 @@ function openWindow(media: SpellMedia, player: Player): void {
   media.window?.close()
   const video = player as unknown as HTMLElement
   const home = video.parentNode ? { parent: video.parentNode, next: video.nextSibling } : undefined
+  media.window = showInWindow(video, () => {
+    media.window = undefined
+    player.pause()
+    if (home) home.parent.insertBefore(video, home.next)
+    else video.remove()
+    media.finished()
+  })
+}
+
+/**
+ * SIDE EFFECT:  shows `video` over the program, in a see-through modal, framed:  a video played in a new window, and
+ * `show the camera` (`camera.ts`, epic `solid-2-final` P35, Q42).
+ * - Closing it (its ✕, Escape, the dimmer) takes the modal away, puts `video`'s look back, and calls `closed()`:
+ *   which puts `video` where it belongs.
+ * - Returns what closes it from code;  closing twice does nothing.
+ * - No page:  nothing shows, and closing does nothing.
+ */
+export function showInWindow(video: HTMLElement, closed: () => void): { close(): void } {
+  if (typeof document === "undefined") return { close: () => {} }
   const modal = document.createElement(MODAL_TAG) as HTMLElement & { visible?: boolean }
   modal.setAttribute("transparent", "")
   const frame = document.createElement("div")
@@ -527,19 +563,15 @@ function openWindow(media: SpellMedia, player: Player): void {
   modal.append(frame)
   const root = (core as { appRoot?: Element }).appRoot ?? document.body
   root.append(modal)
-  let closed = false
+  let isClosed = false
   const close = () => {
-    if (closed) return
-    closed = true
-    media.window = undefined
-    player.pause()
+    if (isClosed) return
+    isClosed = true
     Object.assign(video.style, { maxWidth: "100%", maxHeight: "", borderRadius: "", boxShadow: "", background: "" })
-    if (home) home.parent.insertBefore(video, home.next)
-    else video.remove()
+    closed()
     modal.remove()
-    media.finished()
   }
   for (const name of MODAL_CLOSED) modal.addEventListener(name, close)
-  media.window = { close }
   modal.visible = true
+  return { close }
 }

@@ -10,6 +10,8 @@
  * core.screen.reduceMotion          // `reduce motion is on`:  the person asked their system for less animation
  * core.screen.tabHidden             // `the browser tab is hidden`;  `when the browser tab is hidden:` hears it change
  * core.screen.scrolledDown          // `the window is scrolled down`
+ * core.screen.scrollY               // `the window scroll`, `the scroll position`:  how far down, in pixels, 0 at the top
+ * core.screen.scrollX               // `the window scroll x`:  how far across
  * core.screen.fullScreen            // `the app is full screen`;  `go full screen`, `exit full screen`
  * core.screen.visibleWidthOf(card)  // `its visible width`:  how wide its drawing is on the page right now
  * ```
@@ -21,7 +23,8 @@
  *     a test may `set()` it.
  * - A thing's drawing:  the page tells it which element draws each thing (`watch()`), so `its visible width` can
  *   measure it, and `- when it comes on screen:` can be sent as it's scrolled into view (`onScreenChange`).
- * - Its events for the program, `browser-tab-hidden` and `browser-tab-shown`, go to everyone, as `trigger` sends.
+ * - Its events for the program, `browser-tab-hidden` and `browser-tab-shown`, go to everyone, as `trigger` sends:
+ *   `when the browser tab is hidden:`, `when the browser tab is shown:` (Q42).
  * - Imports `spell/util` and the core's `trigger()`:  no browser global but the window `listen()` is handed.
  */
 import { getState, setState, Tracker } from "spell/util"
@@ -52,6 +55,10 @@ export type ScreenFields = {
   tabHidden: boolean
   /** scrolled down from the top at all */
   scrolledDown: boolean
+  /** how far down it's scrolled, in pixels:  0 at the top */
+  scrollY: number
+  /** how far across it's scrolled, in pixels:  0 at the left */
+  scrollX: number
   fullScreen: boolean
 }
 
@@ -103,6 +110,14 @@ export class ScreenState {
   }
   get fullScreen(): boolean {
     return this.field("fullScreen")
+  }
+  /** How far down the window is scrolled, in pixels, 0 at the top:  `the window scroll`, `the scroll position`. */
+  get scrollY(): number {
+    return this.field("scrollY")
+  }
+  /** How far across the window is scrolled, in pixels, 0 at the left:  `the window scroll x`. */
+  get scrollX(): number {
+    return this.field("scrollX")
   }
 
   /** The window's size, as Spell UI names it:  `small`, `medium` or `large` -- see `SCREEN_SIZES`. */
@@ -199,13 +214,13 @@ export class ScreenState {
         darkMode: !!dark?.matches,
         reduceMotion: !!motion?.matches,
         tabHidden: document.visibilityState === "hidden",
-        scrolledDown: window.scrollY > 0,
-        fullScreen: !!document.fullscreenElement
+        fullScreen: !!document.fullscreenElement,
+        ...scrollOf(window)
       })
     read()
     const stops = [
       on(window, "resize", read),
-      on(window, "scroll", () => this.set({ scrolledDown: window.scrollY > 0 }), { passive: true }),
+      on(window, "scroll", () => this.set(scrollOf(window)), { passive: true }),
       on(document, "visibilitychange", read),
       on(document, "fullscreenchange", read),
       dark && on(dark, "change", read),
@@ -288,8 +303,16 @@ const STARTING: ScreenFields = Object.freeze({
   reduceMotion: false,
   tabHidden: false,
   scrolledDown: false,
+  scrollY: 0,
+  scrollX: 0,
   fullScreen: false
 })
+
+/** How far `window` is scrolled, in whole pixels:  its fields `scrolledDown`, `scrollY` and `scrollX`. */
+function scrollOf(window: Window): Pick<ScreenFields, "scrolledDown" | "scrollY" | "scrollX"> {
+  const scrollY = Math.max(0, Math.round(window.scrollY ?? 0))
+  return { scrolledDown: scrollY > 0, scrollY, scrollX: Math.max(0, Math.round(window.scrollX ?? 0)) }
+}
 
 /** Has `thing` a handler for its drawing coming on screen or going off it? */
 function hasOnScreenHandler(thing: object): boolean {

@@ -3,6 +3,8 @@
  * `core.screen`, `core.clock`, `core.device`, and copying, sharing and system notifications.
  * - Spell's own, beside `core.input` (Q2 A):  each value a few lines over one browser event, reactive, so a drawing
  *   that shows it redraws as it changes (`screen.ts`, `clock.ts`, `device.ts`).
+ * - The camera and the microphone (Q42):  `core.camera`, `core.microphone`, on only while the program uses them
+ *   (`camera.ts`, `microphone.ts`);  `record from the microphone for 5 seconds` is `core.recordFromMicrophone(5)`.
  * - The page that runs the program starts them all at once:  `core.listenToBrowser(window, { isMac, root })`
  *   (spell-app's runner), the input's too.
  * - What the browser asks the person first (a notification, where they are) is asked the first time it's needed
@@ -11,8 +13,11 @@
  */
 import { core } from "./core"
 import { defineCoreModule } from "./core.types"
+import { CameraState } from "./camera"
 import { Clock } from "./clock"
 import { DeviceState } from "./device"
+import { MicrophoneState } from "./microphone"
+import type { SpellMedia } from "./media"
 import { ScreenState } from "./screen"
 
 /** What the page tells `listenToBrowser()`. */
@@ -34,6 +39,21 @@ export const browserMethods = defineCoreModule({
   clock: new Clock(),
   /** The device, readable anywhere:  `the device is offline` is `core.device.offline` -- see `device.ts`. */
   device: new DeviceState(),
+  /** The device's camera:  `use the front camera` is `core.camera.use("front")` -- see `camera.ts`. */
+  camera: new CameraState(),
+  /** The device's microphone:  `the microphone level` is `core.microphone.level` -- see `microphone.ts`. */
+  microphone: new MicrophoneState(),
+
+  /**
+   * Record from the microphone for `seconds`, and give back the sound it heard:
+   * `record from the microphone for 5 seconds` (Q42).
+   * - `stop recording` ends it sooner, with what it has.
+   * - The first one asks the person;  if they say no, the sound is silent.
+   * - NEVER fails -- see `MicrophoneState.record()`.
+   */
+  recordFromMicrophone(seconds: number): Promise<SpellMedia> {
+    return browserMethods.microphone.record(seconds)
+  },
 
   /**
    * Keep the program's live values up to date from `window`:  the screen, the clock, the device, the mouse and keys.

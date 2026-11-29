@@ -92,11 +92,35 @@ _async.addRule(Pause, {
 })
 
 // steps a thing runs every so often while the program runs, in its type's outline (epic `language` T159)
+// how often, then (if it likes) when it stops, then a name:  `every 2 seconds while the game is running, called "polling"`
 _async.addRule(EveryTimer, {
-  syntax: "every {interval:measure_literal} (until {until:expression}|{times:number} times)? (:|,)? {statement_body}?"
+  syntax:
+    "every {interval:measure_literal} (until {until:expression}|{times:number} times)? (while {goesOn:expression})?" +
+    " (,? called {called:text})? (:|,)? {statement_body}?",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: ["every 2 seconds", "\tprint 1"],
+          js: ["core.every(2, () => core.console.log(1))"]
+        },
+        {
+          input: ['every 2 seconds, called "polling"', "\tprint 1"],
+          js: ['core.every(2, () => core.console.log(1), { name: "polling" })']
+        },
+        {
+          input: ["every 2 seconds while 1 < 2", "\tprint 1"],
+          js: "core.every(2, () => core.console.log(1), { while: () => 1 < 2 })"
+        }
+      ]
+    }
+  ]
 })
 _async.addRule(EveryTimer, {
-  syntax: "every {unit:unit_words} (until {until:expression}|{times:number} times)? (:|,)? {statement_body}?"
+  syntax:
+    "every {unit:unit_words} (until {until:expression}|{times:number} times)? (while {goesOn:expression})?" +
+    " (,? called {called:text})? (:|,)? {statement_body}?"
 })
 
 _async.addRule(AtTheSameTime, {

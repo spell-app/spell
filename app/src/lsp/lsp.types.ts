@@ -281,7 +281,10 @@ export type BubblyRange = {
   range: Range
   /** what it is to a reader */
   kind: SP.BubblyStretchKind
-  /** on a declaration's band of this part of speech:  every stretch of a head */
+  /**
+   * on a declaration's band of this part of speech:  every stretch of a head;
+   * a tag's name in a block's body:  that block's (epic `language` T116)
+   */
   partOfSpeech?: SP.BubblyPartOfSpeech
   /** a quoted input's words, its `"` marks apart */
   isQuoted?: boolean

@@ -1,6 +1,6 @@
 {
   "title": "Valores vivos",
-  "description": "Lo que sabe el navegador, mientras cambia:  al día sin temporizador ni oyente del programa, el tamaño de la ventana, el modo oscuro, el ratón, un reloj que avanza y si el dispositivo tiene conexión (`el ancho de la ventana`, `el modo oscuro está activado`, `la x del ratón`, `{ahora como una hora larga}`, `el dispositivo está sin conexión`)",
+  "description": "Lo que sabe el navegador, mientras cambia:  al día sin temporizador ni oyente del programa, el tamaño de la ventana, el modo oscuro, el ratón, un reloj que avanza, si el dispositivo tiene conexión y cuánto está desplazada la ventana (`el ancho de la ventana`, `el modo oscuro está activado`, `la x del ratón`, `{ahora como una hora larga}`, `el dispositivo está sin conexión`, `el desplazamiento de la ventana`);  y la cámara y el micrófono, cuando sus botones lo piden (`mostrar la cámara`, `grabar del micrófono durante 3 segundos`)",
   "imports": [{ "path": "/ValoresVivos.es.spell", "active": true }],
   "spellVersion": "0.9.0"
 }

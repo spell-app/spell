@@ -2,6 +2,7 @@
 // Lo que sabe el navegador, al día por sí solo:  ni temporizador ni oyente del programa.
 // Cada línea de abajo se redibuja solo cuando cambia lo que muestra:  cambia el tamaño de la ventana, mueve el ratón,
 // pon tu ordenador en modo oscuro, o apaga su wifi.
+// La cámara y el micrófono esperan a sus botones:  el navegador te pregunta antes.
 
 valores vivos es una aplicación
 	para dibujar eso
@@ -33,6 +34,19 @@ valores vivos es una aplicación
 							Este dispositivo tiene conexión.
 						</si>
 					</texto>
+					<texto class="scroll">Está desplazada {el desplazamiento de la ventana} píxeles hacia abajo.</texto>
+				</pila>
+				<pila direccion="horizontal">
+					<acción "mirar por la cámara" />
+					<acción "grabar un clip" />
 				</pila>
 			</segmento>
 		</contenedor>
+
+	para mirar por la cámara
+		mostrar la cámara
+
+	para grabar un clip
+		-- 3 segundos del micrófono, y luego se reproducen
+		grabar del micrófono durante 3 segundos
+		reproducir eso

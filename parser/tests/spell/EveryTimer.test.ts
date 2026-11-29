@@ -91,12 +91,18 @@ describe("every_timer:  compiled", () => {
     expect(file.compiled).toContain('core.addTimer(CuentaAtrás, "everySecond10Times", { seconds: 1, times: 10 })')
   })
 
-  test("refused:  what isn't a duration;  outside a type's outline it isn't this rule", () => {
-    const file = parsed(["a clock is a thing", "\tevery 2 cm", "\t\tprint 1", "every second", "\tprint 1"])
+  test("refused:  what isn't a duration;  inside an action it isn't this rule", () => {
+    const file = parsed(["a clock is a thing", "\tevery 2 cm", "\t\tprint 1", "to go", "\tevery second", "\t\tprint 1"])
     expect(file.errors).toEqual([
       `2:1 "2 cm" isn't a duration:  say how long, as in "300 msec" or "5 minutes"`,
-      `4:0 Don't understand "every second"`
+      `5:1 Don't understand "every second"`
     ])
+  })
+
+  test("at a file's top, it repeats for the whole program (epic `solid-2-final` Q42)", () => {
+    const file = parsed(["every second", "\tprint 1"])
+    expect(file.errors).toEqual([])
+    expect(file.compiled).toContain("core.every(1, () => core.console.log(1))")
   })
 })
 

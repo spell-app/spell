@@ -3334,7 +3334,7 @@
           "ruleNames": ["live_value"],
           "internal": false,
           "file": "src/spell/rules/events/LiveValue.ts",
-          "line": 24,
+          "line": 27,
           "purpose": "One of the browser's live values, readable anywhere (epic `solid-2-final` P35, Q41): the core's `screen`, `device` and `input` (`screen.ts`, `device.ts`, `input.ts`).",
           "syntaxes": [
             {
@@ -3533,6 +3533,51 @@
               }
             },
             {
+              "syntax": "the window scroll",
+              "example": "the window scroll",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.scrollY"
+                },
+                "ts": {
+                  "code": "core.screen.scrollY"
+                },
+                "py": {
+                  "code": "core.screen.scroll_y"
+                }
+              }
+            },
+            {
+              "syntax": "the window scroll x",
+              "example": "the window scroll x",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.scrollX"
+                },
+                "ts": {
+                  "code": "core.screen.scrollX"
+                },
+                "py": {
+                  "code": "core.screen.scroll_x"
+                }
+              }
+            },
+            {
+              "syntax": "the scroll position",
+              "example": "the scroll position > 100",
+              "outputs": {
+                "js": {
+                  "code": "(core.screen.scrollY > 100)"
+                },
+                "ts": {
+                  "code": "(core.screen.scrollY > 100)"
+                },
+                "py": {
+                  "code": "(core.screen.scroll_y > 100)"
+                }
+              }
+            },
+            {
               "syntax": "the app {operator:is_or_is_not} (in)? full screen",
               "example": "the app is full screen",
               "outputs": {
@@ -3726,6 +3771,81 @@
                   "code": "core.device.network_slow"
                 }
               }
+            },
+            {
+              "syntax": "the latitude of the current location",
+              "example": "the latitude of the current location",
+              "outputs": {
+                "js": {
+                  "code": "core.device.latitude"
+                },
+                "ts": {
+                  "code": "core.device.latitude"
+                },
+                "py": {
+                  "code": "core.device.latitude"
+                }
+              }
+            },
+            {
+              "syntax": "the longitude of the current location",
+              "example": "the longitude of the current location",
+              "outputs": {
+                "js": {
+                  "code": "core.device.longitude"
+                },
+                "ts": {
+                  "code": "core.device.longitude"
+                },
+                "py": {
+                  "code": "core.device.longitude"
+                }
+              }
+            },
+            {
+              "syntax": "the accuracy of the current location",
+              "example": "the accuracy of the current location",
+              "outputs": {
+                "js": {
+                  "code": "core.device.accuracy"
+                },
+                "ts": {
+                  "code": "core.device.accuracy"
+                },
+                "py": {
+                  "code": "core.device.accuracy"
+                }
+              }
+            },
+            {
+              "syntax": "the battery {operator:is_or_is_not} charging",
+              "example": "the battery is charging",
+              "outputs": {
+                "js": {
+                  "code": "core.device.batteryCharging"
+                },
+                "ts": {
+                  "code": "core.device.batteryCharging"
+                },
+                "py": {
+                  "code": "core.device.battery_charging"
+                }
+              }
+            },
+            {
+              "syntax": "the microphone level",
+              "example": "the microphone level",
+              "outputs": {
+                "js": {
+                  "code": "core.microphone.level"
+                },
+                "ts": {
+                  "code": "core.microphone.level"
+                },
+                "py": {
+                  "code": "core.microphone.level"
+                }
+              }
             }
           ],
           "aliases": ["expression"]
@@ -3836,6 +3956,21 @@
               }
             },
             {
+              "syntax": "when the browser tab is shown (:|,)? {statement_body}?",
+              "example": "when the browser tab is shown\n\tprint 1",
+              "outputs": {
+                "js": {
+                  "code": "on(\"browser-tab-shown\", () => core.console.log(1))"
+                },
+                "ts": {
+                  "code": "on(\"browser-tab-shown\", () => core.console.log(1))"
+                },
+                "py": {
+                  "code": "@core.on(\"browser-tab-shown\")\ndef on_browser_tab_shown(event: Any) -> None:\n    print(1)"
+                }
+              }
+            },
+            {
               "syntax": "when it comes on screen (:|,)? {statement_body}?"
             },
             {
@@ -3875,7 +4010,7 @@
           "ruleNames": ["browser_action"],
           "internal": false,
           "file": "src/spell/rules/events/BrowserAction.ts",
-          "line": 17,
+          "line": 30,
           "purpose": "Ask the browser to do something for the program (epic `solid-2-final` P35, Q41).",
           "syntaxes": [
             {
@@ -3965,6 +4100,122 @@
                 },
                 "py": {
                   "code": "core.send_system_notification(\"Timer done\")"
+                }
+              }
+            },
+            {
+              "syntax": "use the front camera",
+              "example": "use the front camera",
+              "outputs": {
+                "js": {
+                  "code": "core.camera.use(\"front\")"
+                },
+                "ts": {
+                  "code": "core.camera.use(\"front\")"
+                },
+                "py": {
+                  "code": "core.camera.use(\"front\")"
+                }
+              }
+            },
+            {
+              "syntax": "use the back camera",
+              "example": "use the back camera",
+              "outputs": {
+                "js": {
+                  "code": "core.camera.use(\"back\")"
+                },
+                "ts": {
+                  "code": "core.camera.use(\"back\")"
+                },
+                "py": {
+                  "code": "core.camera.use(\"back\")"
+                }
+              }
+            },
+            {
+              "syntax": "use the camera {value:expression}",
+              "example": "use the camera \"FaceTime HD\"",
+              "outputs": {
+                "js": {
+                  "code": "core.camera.useNamed(\"FaceTime HD\")"
+                },
+                "ts": {
+                  "code": "core.camera.useNamed(\"FaceTime HD\")"
+                },
+                "py": {
+                  "code": "core.camera.use_named(\"FaceTime HD\")"
+                }
+              }
+            },
+            {
+              "syntax": "show the camera",
+              "example": "show the camera",
+              "outputs": {
+                "js": {
+                  "code": "core.camera.show()"
+                },
+                "ts": {
+                  "code": "core.camera.show()"
+                },
+                "py": {
+                  "code": "core.camera.show()"
+                }
+              }
+            },
+            {
+              "syntax": "set the microphone to {value:expression}",
+              "example": "set the microphone to \"AirPods\"",
+              "outputs": {
+                "js": {
+                  "code": "core.microphone.useNamed(\"AirPods\")"
+                },
+                "ts": {
+                  "code": "core.microphone.useNamed(\"AirPods\")"
+                },
+                "py": {
+                  "code": "core.microphone.use_named(\"AirPods\")"
+                }
+              }
+            },
+            {
+              "syntax": "stop recording",
+              "example": "stop recording",
+              "outputs": {
+                "js": {
+                  "code": "core.microphone.stopRecording()"
+                },
+                "ts": {
+                  "code": "core.microphone.stopRecording()"
+                },
+                "py": {
+                  "code": "core.microphone.stop_recording()"
+                }
+              }
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "RecordFromMicrophone",
+          "ruleNames": ["record_from_microphone"],
+          "internal": false,
+          "file": "src/spell/rules/events/RecordFromMicrophone.ts",
+          "line": 18,
+          "purpose": "Record what the microphone hears for a while, a sound to play or keep (epic `solid-2-final` P35, Q42; Owen's words): `record from the microphone for 5 seconds`; Spanish `grabar del micrófono durante 5 segundos`.",
+          "syntaxes": [
+            {
+              "syntax": "record from the microphone for {interval:measure_literal}",
+              "example": "to record a clip\n\trecord from the microphone for 5 seconds\n\tplay it",
+              "outputs": {
+                "js": {
+                  "code": "export function recordAClip() {\n  return core.asAction({ undoneAs: \"Record a Clip\" }, function* () {\n    const it = yield core.recordFromMicrophone(5)\n    core.play(it)\n  })\n}"
+                },
+                "ts": {
+                  "code": "export function recordAClip() {\n  return core.asAction({ undoneAs: \"Record a Clip\" }, function* () {\n    const it = (yield* core.waitFor(core.recordFromMicrophone(5)))\n    core.play(it)\n  })\n}"
+                },
+                "py": {
+                  "code": "@core.as_action({\"undone_as\": \"Record a Clip\"})\nasync def record_a_clip() -> None:\n    it = await core.record_from_microphone(5)\n    core.play(it)"
                 }
               }
             }
@@ -6285,7 +6536,7 @@
           "internal": false,
           "file": "src/spell/rules/UI/StopSound.ts",
           "line": 13,
-          "purpose": "Stop a sound `play` started (epic `data` Q40, T145).",
+          "purpose": "Stop a sound `play` started, or a repeat by its name (epic `data` Q40, T145).",
           "syntaxes": [
             {
               "syntax": "stop {sound:expression}",
@@ -9521,6 +9772,35 @@
           "aliases": ["statement"]
         },
         {
+          "className": "EveryTimer",
+          "ruleNames": ["every_timer"],
+          "internal": false,
+          "file": "src/spell/rules/async/EveryTimer.ts",
+          "line": 37,
+          "purpose": "Steps a thing, an app or a whole program runs again and again while it runs, e.g. a clock's `every second`, then `set its time to now` under it (epic `language` T159; Owen, 2026-11-17).",
+          "syntaxes": [
+            {
+              "syntax": "every {interval:measure_literal} (until {until:expression}|{times:number} times)? (while {goesOn:expression})? (,? called {called:text})? (:|,)? {statement_body}?",
+              "example": "every 2 seconds\n\tprint 1",
+              "outputs": {
+                "js": {
+                  "code": "core.every(2, () => core.console.log(1))"
+                },
+                "ts": {
+                  "code": "core.every(2, () => core.console.log(1))"
+                },
+                "py": {
+                  "code": "core.every(2, lambda: print(1))"
+                }
+              }
+            },
+            {
+              "syntax": "every {unit:unit_words} (until {until:expression}|{times:number} times)? (while {goesOn:expression})? (,? called {called:text})? (:|,)? {statement_body}?"
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
           "className": "AtTheSameTime",
           "ruleNames": ["at_the_same_time"],
           "internal": false,
@@ -9620,23 +9900,6 @@
                   "code": "core.stop_process(\"dealing\")"
                 }
               }
-            }
-          ],
-          "aliases": ["statement"]
-        },
-        {
-          "className": "EveryTimer",
-          "ruleNames": ["every_timer"],
-          "internal": false,
-          "file": "src/spell/rules/async/EveryTimer.ts",
-          "line": 28,
-          "purpose": "Steps a thing or an app runs again and again while its program runs, e.g. a clock's `every second`, then `set its time to now` under it (epic `language` T159; Owen, 2026-11-17).",
-          "syntaxes": [
-            {
-              "syntax": "every {interval:measure_literal} (until {until:expression}|{times:number} times)? (:|,)? {statement_body}?"
-            },
-            {
-              "syntax": "every {unit:unit_words} (until {until:expression}|{times:number} times)? (:|,)? {statement_body}?"
             }
           ],
           "aliases": ["statement"]
@@ -12433,7 +12696,7 @@
           "ruleNames": ["jsxElement"],
           "internal": false,
           "file": "src/spell/rules/JSX/SpellJSX.ts",
-          "line": 132,
+          "line": 135,
           "purpose": "Match a JSX element (`<tag attr=.../>` or `<tag>...</tag>`) as an `expression`/`jsxChild`.",
           "syntaxes": [
             {
