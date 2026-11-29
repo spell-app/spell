@@ -1777,6 +1777,10 @@ recipe box is an app
   - its pace:  `it takes up to 80 requests a second`
   - Lists side by side (one of hours, one per measure) read as one thing per hour, and a map keyed by a code
     (`"EUR": { ... }`) as a list of things with a code:  neither needs a line.
+    - A map keyed by a name that repeats from thing to thing (each part's own `"front": { ... }` socket) reads the same
+      when its thing declares a `key` in place of a `code`:  `a "socket" is a thing` / `its "key" is text`.
+      Not an `id`:  an id names one thing in the whole program.
+    - At any depth:  a part's parts, and theirs, are lists too.
 - Asking how many:  `if there are no recipes`, `if there are less than 2 recipes where it is quick`, anywhere a condition reads.
   - Not the rider `if there are none:`, under a read in a drawing, which says no noun.
 - A failure's words alone, its Try again kept:  `if that fails say "Can't reach the cookbook."`;
