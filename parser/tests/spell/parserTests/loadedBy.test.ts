@@ -129,6 +129,43 @@ describe("a link loaded by an id", () => {
     expect(earthsea!.author).toBe(atuan!.author)
   })
 
+  test("read by a name held in a variable, in an action:  it waits for the thing, with one request (I24)", async () => {
+    const lines = [
+      ...LINES.slice(0, 13),
+      `\t- to look up (field):`,
+      `\t\treturn the book's (field) property`,
+      ...LINES.slice(13)
+    ]
+    const { compiled: js, errors } = compiled(lines)
+    expect(errors).toEqual([])
+    expect(js).toMatch(/async lookUpField\(field\) \{\s*return await core\.answerNamed\(this, field\)/)
+    const asked = serve()
+    const [earthsea] = (await books(lines)) as Array<Book & { lookUpField(field: string): Promise<{ name: string }> }>
+    // nothing has read its author:  no hover, no drawing
+    expect((await earthsea!.lookUpField("author")).name).toBe("Ursula K. Le Guin")
+    expect(asked.filter((url) => url.startsWith(`${HOST}/authors`))).toEqual([`${HOST}/authors/OL1A`])
+    // known now:  read by name again, at once, asking nothing more
+    expect(await core.answerNamed(earthsea, "author key")).toBe("OL1A")
+    expect(await earthsea!.lookUpField("author")).toBe(earthsea!.author)
+    expect(asked.filter((url) => url.startsWith(`${HOST}/authors`))).toHaveLength(1)
+  })
+
+  test("read by a name in a getter or a drawing:  as ever, no wait (I24)", () => {
+    registerTestComponentPack()
+    const { compiled: js, errors } = compiled([
+      ...LINES,
+      `a "book card" is a view:`,
+      `\t- its "book" is a book`,
+      `\t- its "field" is text`,
+      `\t- its "linked" is its book's (its field) property`,
+      `\t- to draw it:`,
+      `\t\t<div>{the name of its book's (its field) property}</div>`
+    ])
+    expect(errors).toEqual([])
+    expect(js).not.toContain("answerNamed")
+    expect(js).toContain(`core.propertyNamed(this.book, this.field)`)
+  })
+
   test("an id the place doesn't hold is nothing", async () => {
     serve()
     const nobody = (await books())[3]!

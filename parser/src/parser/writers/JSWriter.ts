@@ -597,6 +597,7 @@ export class JSWriter extends ProgramWriter {
     }
     const waits = this.writesAwait(node)
     if (waits && this.project.waitsInTurn(node)) return this.inTurn(node)
+    if (waits && this.project.readsNamedProperty(node)) return this.namedAnswerOf(node)
     const drawn = this.drawnRead(node)
     if (drawn) return this.write(drawn)
     const written = this.call(node)
@@ -614,6 +615,15 @@ export class JSWriter extends ProgramWriter {
     const methodName = WAITING_TWINS[node.methodName] ?? "forEachSequential"
     const args = node.args.args ?? []
     return `await ${this.call(new P.ASTCoreMethodInvocation(node.match, { methodName, args }))}`
+  }
+
+  /**
+   * `row's (prop) property` in a function that waits:  `await core.answerNamed(row, prop)`, the answer of what may wait,
+   * a link (`P.WriterProject.readsNamedProperty()`).
+   */
+  protected namedAnswerOf(node: P.ASTScopedMethodInvocation): string {
+    const args = node.args.args ?? []
+    return `await ${this.call(new P.ASTCoreMethodInvocation(node.match, { methodName: "answerNamed", args }))}`
   }
 
   /** `ASTScopedMethodInvocation()`'s call, before any `await`. */

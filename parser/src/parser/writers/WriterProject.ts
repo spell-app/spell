@@ -198,6 +198,8 @@ export class WriterProject {
    *   - A plain getter over one:  on Solid (`readsThroughSolid`), "not yet" passes through it, so it stays plain;
    *     anywhere else it waits too.
    *   - A drawing never waits:  see `noteDrawing()`.
+   * - A read of a property by a name held in a variable, `row's (prop) property`, may be one that waits, a link:
+   *   an action (not a getter, a drawing or an inline function) waits for its answer (`readsNamedProperty()`).
    */
   findWaiting(
     files: P.ASTNode[][],
@@ -261,6 +263,9 @@ export class WriterProject {
       }
     }
     const readWaits = (node: P.ASTNode) => this.readsWaitingValue(node)
+    // a property read by a name held in a variable may be one that waits, a link:  only running tells, so an action
+    // waits for its answer (epic `data-explorer` I24);  a getter, a drawing and an inline function read it as ever
+    const namedReadWaits = (node: P.ASTNode) => how.readsThroughSolid && this.readsNamedProperty(node)
     // a debugging build's:  every action and handler, so each can stop between its lines
     const actions = how.actionsWait ? actionNamesIn(files) : undefined
     const isAction = (method: P.ASTMethodDefinition, name: string | undefined) =>
@@ -284,10 +289,18 @@ export class WriterProject {
             this.waitingValues.add(name)
             changed = true
           }
+        } else if (
+          !getters.has(method) &&
+          !method.inline &&
+          !DRAWING_NAME.test(name ?? "") &&
+          this.callsWaiting(method, namedReadWaits)
+        ) {
+          mark(method, name)
+          changed = true
         }
       }
     }
-    const callOrReadWaits = (node: P.ASTNode) => callWaits(node) || readWaits(node)
+    const callOrReadWaits = (node: P.ASTNode) => callWaits(node) || readWaits(node) || namedReadWaits(node)
     for (const method of named.keys()) if (method.isAsync) this.noteAwaited(method.body, callOrReadWaits)
     for (const file of files) for (const statement of file) this.noteHeldSteps(statement, callWaits)
     // a `create()` that can't wait (javascript's):  its steps that wait are held as a top level's are,
@@ -368,6 +381,15 @@ export class WriterProject {
     if (!(node instanceof P.ASTPropertyExpression) || unwrapped(node.object) instanceof P.ASTTypeExpression)
       return false
     return this.waitingValues.has(node.property.value)
+  }
+
+  /**
+   * Is `node` a read of a property by a name held in a variable, `row's (prop) property` (`core.propertyNamed()`)?
+   * - It may be a value that waits, a link:  only running tells.  In a function that waits it's read with its answer,
+   *   `await core.answerNamed(row, prop)` (epic `data-explorer` I24).
+   */
+  readsNamedProperty(node: P.ASTNode): boolean {
+    return isCoreCall(node) && (node as P.ASTMethodInvocation).methodName === PROPERTY_NAMED
   }
 
   /**
@@ -1178,6 +1200,9 @@ const linkedFields = new WeakMap<P.ASTNode, readonly string[]>()
 
 /** What `findWaiting()` calls a function a drawing draws with:  a name `DRAWING_NAME` knows, so it never waits. */
 const DRAWN_FUNCTION_NAME = "drawEach"
+
+/** What `row's (prop) property` compiles to, a call of `core`'s (`readsNamedProperty()`). */
+export const PROPERTY_NAMED = "propertyNamed"
 
 /**
  * `expression`'s if-chain, if it's one (`core.drawIf(() => c1, () => [...], ...)`):  its conditions' and its
