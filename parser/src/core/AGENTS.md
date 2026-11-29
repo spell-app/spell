@@ -113,6 +113,10 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - A drawing's SECOND write to one property before things settle is skipped, with a dev warning:  `Thing.setProp()`,
       `List.setProp()` and `List.writeItems()` ask (`refusesPropWrite()`, `refusesStateWrite()`) BEFORE `noteSetting()`
       / `noteItems()`, so undo, places and `when it changes` never hear it.
+    - A change to a list never follows what it reads to place itself:  `List`'s own changes (`List.writeItems()`), and
+      the collection helpers that add or remove (`placingChange()`, in [collection-core.ts](collection-core.ts)).
+      Else a computation filling a NEW list would wake itself with each item, a new list each time, forever
+      (epic `editor` I393).
 - A PAGE's sections appear top-down as their reads answer (epic `solid-2-final` P33, TLDR 68):
   its drawing is inside Solid's `<Reveal>` (`Page.revealsInOrder`, `drawInBoundary()`).
   - Each read written in the page's drawing is a slot:  `core.drawRead()` and `core.whileWaiting()` put their

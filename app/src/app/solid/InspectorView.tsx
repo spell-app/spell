@@ -15,6 +15,7 @@ import { Design } from "./Design"
 import { CodeCard, InspectorCard, WrittenCode, InspectorViews, NoCodeCard, appParts } from "./InspectorParts"
 import { InspectorData } from "./InspectorData"
 import { InspectorWrites, type NotWritten } from "./InspectorWrites"
+import { memoOf } from "./memoOf"
 import { on } from "./on"
 import { rememberedSizes } from "./rememberedSizes"
 import { ThingMembers, type MemberBand, type ThingMember } from "./ThingMembers"
@@ -1172,6 +1173,8 @@ function TypeChoicesField(props: { thing: object; member: ThingMember; values: s
  * A thing's computed property (`value`, `color`, `picture`):  its value, read only, as text with no box,
  * so it doesn't look like a field to type in.
  * - Read live:  it follows what the getter reads, as a stored property's field does.
+ *   - Through `memoOf()`, as the program's code runs there:  a getter that changes something as it works never
+ *     reads itself again for its own change (epic `editor` I393).
  * - A yes or no is a read-only toggle, dimmed (Spell UI's disabled look), so it doesn't look like one to press
  *   (Owen, 2026-11-16, epic `editor` I224:  "These should be read-only since they are getters");
  *   a thing, a link to it (`<ThingLink>`);  a list, its count.
@@ -1186,7 +1189,7 @@ function ComputedField(props: { thing: object; member: ThingMember }): JSX.Eleme
     const origin = InspectorData.originOf(props.thing, props.member.name)
     return origin && InspectorData.propertyOrigin(origin)
   })
-  const read = createMemo((): { value?: unknown; error?: unknown } => {
+  const read = memoOf((): { value?: unknown; error?: unknown } => {
     try {
       return { value: (props.thing as Record<string, unknown>)[props.member.name] }
     } catch (error) {

@@ -2,6 +2,7 @@ import { parseHTML } from "linkedom"
 import {
   action,
   createEffect,
+  createMemo,
   createOptimistic,
   createRenderEffect,
   createRoot,
@@ -13,7 +14,7 @@ import { render } from "@solidjs/web"
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from "vite-plus/test"
 
 import { useSolid, observe, showNow, sourcesReadBy } from "spell/util"
-import { core, Thing, h } from "spell/parser/core"
+import { core, List, Thing, h } from "spell/parser/core"
 import { registerTestComponentPack, runSpellFiles } from "spell/parser/spell/test"
 import type { Drawing } from "spell/parser/core/drawing"
 import { InOrder } from "spell/test-helpers/InOrder"
@@ -361,6 +362,60 @@ describe("a drawing that writes what it read (engine-b.md's loop checks)", () =>
     const board = new Board()
     const element = drawn(() => core.drawThing(board))
     expect([runs, element.textContent]).toEqual([1, "board 1"])
+  })
+
+  // A bare memo, unguarded, as the editor's Inspector read a worked-out property:  the Deck's froze it (epic `editor` I393)
+  test("a bare memo reading a worked-out property that fills a NEW list (`the shorthand of each card`):  runs once, every item in it", () => {
+    class Hand extends List<Counter> {
+      get shorthand(): string {
+        return "hand: " + String(core.mapToList(this, (card) => (card as Counter).count))
+      }
+    }
+    const hand = new Hand()
+    hand.add(new Counter({ count: 1 }), new Counter({ count: 2 }), new Counter({ count: 3 }))
+    let runs = 0
+    let shown: string | undefined
+    inRoot(() => {
+      const read = createMemo(() => {
+        if (++runs > MOST_RUNS) return "looped"
+        return hand.shorthand
+      })
+      createRenderEffect(read, (value) => {
+        shown = value
+      })
+    })
+    core.flush()
+    expect([runs, shown]).toEqual([1, "hand: 1, 2, 3"])
+    hand.add(new Counter({ count: 4 }))
+    core.flush()
+    expect([runs, shown]).toEqual([2, "hand: 1, 2, 3, 4"])
+  })
+
+  test("a bare memo filling a NEW list every way spell adds and removes:  runs once, every item in it", () => {
+    const counter = new Counter({ count: 1 })
+    let runs = 0
+    let shown: string | undefined
+    inRoot(() => {
+      const read = createMemo(() => {
+        if (++runs > MOST_RUNS) return "looped"
+        const made = core.newScratch(List) as List<number>
+        core.append(made, counter.count)
+        core.append(made, 3)
+        core.addBefore(made, 3, 2)
+        core.addAfter(made, 3, 4)
+        core.prepend(made, 0)
+        core.addAtPosition(made, 1, 9, 9)
+        core.remove(made, 9)
+        core.append(made, 5, 6)
+        core.removeRangeBetween(made, 5)
+        return String(made)
+      })
+      createRenderEffect(read, (value) => {
+        shown = value
+      })
+    })
+    core.flush()
+    expect([runs, shown]).toEqual([1, "0, 1, 2, 3, 4"])
   })
 
   // NOTE: the one check that CHANGED with P25's guard:  the bridged trackers looped here

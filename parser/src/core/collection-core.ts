@@ -9,6 +9,8 @@
  * - TODO: collections for `words`, `lines`, etc?
  */
 import { range } from "lodash-es"
+
+import { untrackReads } from "spell/util/reactive"
 import { core } from "./core"
 // Import directly, never through the barrel:
 // `spell/parser/core/model` loads this file, and must not load drawing (Solid)
@@ -83,6 +85,22 @@ export type KeyOf<C> = C extends null | undefined
  */
 export function isSomething(value: unknown): boolean {
   return value !== undefined && value !== null
+}
+
+/**
+ * Run `change`, a change to a collection that reads it to work out where the change goes
+ * (its length, an item's position, whether it's a list at all):  what it reads isn't followed,
+ * as `List`'s own changes aren't (`List.writeItems()`).
+ * - Why:  a computation that fills a NEW list as it runs would follow that list, so each item added would run it
+ *   again, making another new list, forever.
+ *   - e.g. the Deck's `the shorthand of each card in the deck` (`mapToList()`, then `append()`), read by a bare memo:
+ *     picking the deck in the editor's Inspector froze the page (epic `editor` I393).
+ *   - The trackers' backstop can't stop it:  it skips a second write to the SAME list, and each run's list is new.
+ * - What the change writes still tells whoever reads the collection.
+ * - For `core.addAtPosition()`, where every way spell adds comes, and the helpers that work out its position.
+ */
+export function placingChange<T>(change: () => T): T {
+  return untrackReads(change)
 }
 
 /** Cast a genuinely-dynamic `collection` argument to its duck-typed shape. */
@@ -206,18 +224,21 @@ export const collectionCoreMethods = defineCoreModule({
    * - Adding nothing (`undefined` / `null`) adds nothing:  people skip it, as `add the top card of an empty stock`
    *   should (epic `language` T153).
    *   Every way spell adds comes here:  `append()`, `prepend()`, `addBefore()`, `addAfter()`, `move()`, merging.
+   * - What it reads of `collection` to make the change isn't followed:  see `placingChange()`.
    */
   addAtPosition(collection?: unknown, start?: number, ...things: unknown[]): void {
-    if (!assert.isArrayLike(collection, "core.addAtPosition(collection)")) return
-    things = things.filter(isSomething)
-    if (!things.length) return
-    const coll = asCollection(collection)
-    const at = start ?? 0
-    if (typeof coll.addAtPosition === "function") {
-      coll.addAtPosition(at, ...things)
-      return
-    }
-    Array.prototype.splice.call(collection, at, 0, ...things)
+    placingChange(() => {
+      if (!assert.isArrayLike(collection, "core.addAtPosition(collection)")) return
+      things = things.filter(isSomething)
+      if (!things.length) return
+      const coll = asCollection(collection)
+      const at = start ?? 0
+      if (typeof coll.addAtPosition === "function") {
+        coll.addAtPosition(at, ...things)
+        return
+      }
+      Array.prototype.splice.call(collection, at, 0, ...things)
+    })
   },
 
   /**
