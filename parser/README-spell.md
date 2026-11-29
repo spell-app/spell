@@ -1618,6 +1618,13 @@ recipe box is an app
   - `load the recipes`
   - A server that searches says so:  `it searches names with "search"`.
     Then `every recipe where its name includes the search` asks it, `?search=soup`, not every page;  the program still checks what comes back.
+  - A `where` goes to the server in the parts its list filters by, and a sort the list can do goes too.
+    - A part it can't take is an error, naming that part, unless the read ends `, filtered here`;
+      a sort it can't do, unless the read ends `, sorted here`.  Then every row is fetched, and the Spell server does it.
+    - `the first 20 recipes` asks for one page;  `the first 20 recipes where ...`, with a part left over, reads page by
+      page and stops at 20 that pass.
+    - `the number of recipes` asks for one row and reads the server's own total.
+      With `, roughly` after it, a server that counts only its pages gives its estimate, pages times page size.
   - What the program has by that name wins over the type's plural:  a list property or variable called `recipes`.
   - `the saved recipes` always means the place's, even beside a property of that name.
   - A filter says what a `where` would, shorter:  `every favourite with the same address and name "blah"`;
@@ -1658,6 +1665,17 @@ recipe box is an app
   - answers only to a question:  `forecasts are asked for by their latitude and longitude`;
     a read without both won't compile
   - its pace:  `it takes up to 80 requests a second`
+  - what one list does for itself, one step in under its line, `recipes live at "/dishes"`:
+    - `it filters by cuisine and cook-id`, the fields it filters on, one dashed word each
+    - `it searches names with "search"`
+    - `it sorts with "order_by"`, then `recipes can be sorted by:` with one named sort a line under it:
+      ```text
+      recipes can be sorted by:
+      	- "creation" as "created_at"
+      	- "completion" as "recency", by end time
+      ```
+      `, by end time` says the field when the value doesn't name one.
+    - any field:  `recipes can be sorted by any field, with "sort"`, `recipes can be filtered by any field, with "field" and "value"`
   - Lists side by side (one of hours, one per measure) read as one thing per hour, and a map keyed by a code
     (`"EUR": { ... }`) as a list of things with a code:  neither needs a line.
 - Asking how many:  `if there are no recipes`, `if there are less than 2 recipes where it is quick`, anywhere a condition reads.
@@ -1681,6 +1699,8 @@ recipe box is an app
   - A number written as text reads as one:  `"172"`, `"1,200"`.
     A field the server didn't send is nothing, not 0.
   - The server's word for none:  `its "servings" is a number or "unknown"`, quiet, and what saving nothing writes back.
+  - A yes or no the server sends as null is no, unless it says `its "passed" is yes, no or nothing`:
+    then null is nothing, and `its passed is no` only a real no.
   - Rarely needed, as the ingest writes them when it sees it:  `it writes numbers like "1.200,5"`, `it writes names like "cook_name"`.
 - The person using the program, who may not be whoever wrote it:  `they`, `them`.
   - Or `their name`, `the person`.
