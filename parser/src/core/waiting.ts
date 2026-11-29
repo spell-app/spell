@@ -41,6 +41,7 @@ import type { Drawing } from "./drawing"
 import { SKELETON_TAGS, SkeletonShapes, type SkeletonShape } from "spell/element/SkeletonShapes"
 import type { SkeletonSpec } from "spell/element/vocabulary.types"
 import { lookSaid, type WaitingLook } from "./looks"
+import { stillArrivingWhile } from "./asItComes"
 
 /** One getter's value on one thing. */
 type WaitedValue = {
@@ -181,7 +182,9 @@ export const waitingMethods = defineCoreModule({
   /**
    * Is what `read` reads being fetched again, after it has already shown?  What `if the matches are still arriving`
    * compiles to (epic `solid-2-final` P35, Q40).
-   * - The same words a read's status uses for a first load, `still waiting`;  a growing AI answer is to say them too.
+   * - The same words a read's status uses for a first load, `still waiting`.
+   * - A place's answer drawn as it comes is still arriving from its ask to its last word (`core.answerAsItComes()`,
+   *   Q39):  `if the answer is still arriving`.
    * - It's Solid's `isPending()`:  true while a waited value that has an answer works out a new one, its old answer
    *   showing meanwhile.  A new search, or `reload the books`, does that (`SavedRead.refresh()`).
    * - A first load is never still arriving:  that's the `<loading>` slot, so it's `false` until the first answer.
@@ -192,6 +195,7 @@ export const waitingMethods = defineCoreModule({
    * - NEVER throws:  a read that failed isn't still arriving.
    */
   isStillArriving(read: () => unknown): boolean {
+    if (stillArrivingWhile(read)) return true
     try {
       return isPending(read)
     } catch (ignored) {

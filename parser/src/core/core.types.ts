@@ -26,6 +26,7 @@ import type { actingMethods } from "./acting"
 import type { waitingMethods } from "./waiting"
 import type { timerMethods } from "./timers"
 import type { savedMethods } from "./saved"
+import type { asItComesMethods } from "./asItComes"
 import type { abilityMethods } from "./abilities"
 import type { dimensionMethods } from "./dimensions"
 import type { siteMethods } from "./sites"
@@ -122,6 +123,7 @@ export type Core = typeof coreMethods &
   typeof classesMethods &
   typeof messageMethods &
   typeof savedMethods &
+  typeof asItComesMethods &
   typeof describedMethods &
   typeof sendingMethods &
   typeof browserMethods &

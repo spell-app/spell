@@ -418,5 +418,4 @@ function hubFor(places: Places): PlacesHub {
   return hub
 }
 
-// oxlint-disable-next-line react-hooks/rules-of-hooks -- the trackers' `useSolid()` is no React hook
 useSolid({ createSignal, getObserver, flush } as unknown as SolidForTrackers)

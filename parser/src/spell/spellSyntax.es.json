@@ -9900,6 +9900,32 @@
           "aliases": ["expression"]
         },
         {
+          "className": "AsItComes",
+          "ruleNames": ["as_it_comes"],
+          "internal": false,
+          "file": "src/spell/rules/places/AsItComes.ts",
+          "line": 30,
+          "purpose": "What a place says about a question, drawn as it comes (epic `solid-2-final` P35, Q39).",
+          "syntaxes": [
+            {
+              "syntax": "lo que {place:expression} dice sobre {question:expression} , a medida que llega",
+              "example": "modelo es un servidor web en \"https://api.example.com\"\nuna \"charla\" es una cosa\n\tsu \"pregunta\" es texto\n\tsu \"respuesta\" es lo que el modelo dice sobre la pregunta, a medida que llega",
+              "outputs": {
+                "js": {
+                  "code": "export class Modelo extends Place {}\nexport const modelo = core.place(new Modelo(), {\n  name: \"modelo\",\n  kind: \"web server\",\n  at: \"https://api.example.com\",\n  unclearNumbers: \",\"\n})\nexport class Charla extends Thing {\n  static { this.declareProp(\"pregunta\", { type: \"text\" }) }\n  get pregunta() { return this.getProp(\"pregunta\") }\n  set pregunta(value) { this.setProp(\"pregunta\", value) }\n\n  get respuesta() {\n    return core.answerAsItComes(\n      this,\n      \"lo que el modelo dice sobre la pregunta, a medida que llega\",\n      \"modelo\",\n      \"say\",\n      () => this.pregunta\n    )\n  }\n}"
+                },
+                "ts": {
+                  "code": "export class Modelo extends Place {}\nexport const modelo = core.place(new Modelo(), {\n  name: \"modelo\",\n  kind: \"web server\",\n  at: \"https://api.example.com\",\n  unclearNumbers: \",\"\n})\nexport class Charla extends Thing {\n  @prop({ type: \"text\" })\n  accessor pregunta!: string\n\n  @derived get respuesta() {\n    return core.answerAsItComes(this, \"lo que el modelo dice sobre la pregunta, a medida que llega\", \"modelo\", \"say\", () => this.pregunta)\n  }\n}"
+                },
+                "py": {
+                  "code": "class Modelo(Place):\n    pass\n\nmodelo = core.place(\n    Modelo(),\n    {\n        \"name\": \"modelo\",\n        \"kind\": \"web server\",\n        \"at\": \"https://api.example.com\",\n        \"unclear_numbers\": \",\",\n    },\n)\n\nclass Charla(Thing):\n    pregunta = prop(type=\"text\")\n\n    @property\n    def respuesta(self) -> str:\n        return core.answer_as_it_comes(\n            self,\n            \"lo que el modelo dice sobre la pregunta, a medida que llega\",\n            \"modelo\",\n            \"say\",\n            lambda: self.pregunta,\n        )"
+                }
+              }
+            }
+          ],
+          "aliases": ["expression"]
+        },
+        {
           "className": "TotalOf",
           "ruleNames": ["total_of"],
           "internal": false,

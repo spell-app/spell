@@ -611,7 +611,8 @@ class SpellObject:
     def spell_type(self) -> str:
         """Spell's own name for our type, as `type` is, even when our type declares a field `type` of its own.
 
-        - What `its spell type` reads (epic `data` P54):  a place's `"type": "cat6"` is then `type`, this stays `"Cable"`.
+        - What `its spell type` reads (epic `data` P54):
+          a place's `"type": "cat6"` is then `type`, this stays `"Cable"`.
         """
         return self.__dict__.get("_type_name", builtins.type(self).__name__)
 

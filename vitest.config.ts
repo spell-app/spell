@@ -7,6 +7,7 @@ import { playwright } from "vite-plus/test/browser-playwright"
 import { browserMode } from "spell/toolchain/browserMode"
 import { standardDecorators } from "spell/toolchain/decorators"
 import { packageVersion } from "spell/toolchain/packageVersion"
+import { UNSIGNED_GIT } from "spell/toolchain/unsignedGit"
 
 /**
  * The kit's tests:  ONE Vitest config, a project per folder of `src/` (epic `repo-split` P14), its tests in
@@ -74,6 +75,8 @@ const PLACES_NODE = [
  * a test's page server never asks the machine's keeper, nor takes a port written down for a real worktree
  */
 const NO_KEEPER = {
+  // and no test's git commit is signed (`UNSIGNED_GIT`)
+  ...UNSIGNED_GIT,
   SPELL_KEEPER_FILE: join(tmpdir(), `spell-tests-${process.pid}`, "server-keeper.json"),
   SPELL_KEEPER_HOME: join(tmpdir(), `spell-tests-${process.pid}`, "keeper"),
   SPELL_PORTS_FILE: join(tmpdir(), `spell-tests-${process.pid}`, "server-ports.json")
@@ -94,7 +97,7 @@ export default defineConfig({
       },
       {
         plugins: [standardDecorators(), packageVersion(KIT)],
-        test: { name: "util:node", environment: "node", dir: testsOf("util"), include: UTIL_NODE }
+        test: { name: "util:node", environment: "node", dir: testsOf("util"), include: UTIL_NODE, env: NO_KEEPER }
       },
       {
         plugins: [standardDecorators()],
@@ -112,7 +115,7 @@ export default defineConfig({
       },
       {
         plugins: [standardDecorators(), packageVersion(KIT)],
-        test: { name: "places:node", environment: "node", dir: testsOf("places"), include: PLACES_NODE }
+        test: { name: "places:node", environment: "node", dir: testsOf("places"), include: PLACES_NODE, env: NO_KEEPER }
       },
       {
         plugins: [standardDecorators(), solid()],

@@ -1361,3 +1361,16 @@ test("phase-body --plan ... --accepted writes the plan ACCEPTED:  no waiting, no
   expect(await owner.run(["phase-body", "x", "P1", "--plan", "<ol><li>Waits.</li></ol>"])).toBe(0)
   expect(PlanDoc.parse(readFileSync(file, "utf8")).phase(1).getAttribute("plan")).toBe("waiting")
 })
+
+// epic `epic-engine` I509 (r115, from epic `data` P64):  a plan rewritten after its Accept kept the field's
+// `accepted="..."` stamp, though the phase said `plan="waiting"`
+test("phase-body --plan over an accepted plan:  waits again, the field's accepted stamp gone", async () => {
+  withPhases()
+  const owner = commands()
+  const field = () => PlanDoc.parse(readFileSync(file, "utf8")).phase(2).querySelector('epic-field[name="plan"]')!
+  expect(await owner.run(["phase-body", "x", "P2", "--plan", "<ol><li>First.</li></ol>", "--accepted"])).toBe(0)
+  expect(field().hasAttribute("accepted")).toBe(true)
+  expect(await owner.run(["phase-body", "x", "P2", "--plan", "<ol><li>Rewritten.</li></ol>"])).toBe(0)
+  expect(PlanDoc.parse(readFileSync(file, "utf8")).phase(2).getAttribute("plan")).toBe("waiting")
+  expect(field().hasAttribute("accepted")).toBe(false)
+})

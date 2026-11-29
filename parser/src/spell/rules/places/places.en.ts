@@ -109,6 +109,7 @@ import { CallTheServer, WrapperAction } from "./WrapperAction"
 import { ThingWithId } from "./ThingWithId"
 import { ThingsWithIds } from "./ThingsWithIds"
 import { TotalOf } from "./TotalOf"
+import { AsItComes } from "./AsItComes"
 import { TryAgain } from "./TryAgain"
 import { VersionsIn } from "./VersionsIn"
 
@@ -2288,6 +2289,67 @@ places.addRule(
 )
 places.addRule(ThereAreThings, { syntax: `${THERE_ARE} (where:where|which|that|who) {inline_expression}?` })
 places.addRule(ThereAreThings, { syntax: THERE_ARE })
+// A place's answer drawn as it comes, word by word (epic `solid-2-final` P35, Q39):  Owen's words
+places.addRule(AsItComes, {
+  roles: { match: "value" },
+  syntax: "what {place:expression} says about {question:expression} , as it comes",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: [
+            'model is a web server at "https://api.example.com"',
+            'a "chat" is a thing',
+            '\tits "question" is text',
+            '\tits "answer" is what the model says about the question, as it comes'
+          ],
+          js: [
+            "export class Model extends Place {}",
+            "export const model = core.place(new Model(), {",
+            '  name: "model",',
+            '  kind: "web server",',
+            '  at: "https://api.example.com"',
+            "})",
+            "export class Chat extends Thing {",
+            '  // - its "question" is text',
+            '  static { this.declareProp("question", { type: "text" }) }',
+            '  get question() { return this.getProp("question") }',
+            '  set question(value) { this.setProp("question", value) }',
+            "",
+            "  get answer() {",
+            "    return core.answerAsItComes(",
+            "      this,",
+            '      "what the model says about the question, as it comes",',
+            '      "model",',
+            '      "say",',
+            "      () => this.question",
+            "    )",
+            "  }",
+            "}"
+          ],
+          ts: [
+            "export class Model extends Place {}",
+            "export const model = core.place(new Model(), {",
+            '  name: "model",',
+            '  kind: "web server",',
+            '  at: "https://api.example.com"',
+            "})",
+            "export class Chat extends Thing {",
+            '  // - its "question" is text',
+            '  @prop({ type: "text" })',
+            "  accessor question!: string",
+            "",
+            "  @derived get answer() {",
+            '    return core.answerAsItComes(this, "what the model says about the question, as it comes", "model", "say", () => this.question)',
+            "  }",
+            "}"
+          ]
+        }
+      ]
+    }
+  ]
+})
 places.addRule(TotalOf, {
   syntax: "the (total|sum) of {list:operand}",
   tests: [

@@ -449,6 +449,27 @@ class ProgramPlaces {
   }
 
   /**
+   * The place called `nameOrId`, made if this is its first use, and its id:  what a question is asked of
+   * (`core.answerAsItComes()`, epic `solid-2-final` P35, Q39).
+   * - Call after `load()`.
+   * - Its sign-in shows, as any first use's does.
+   * - `undefined` when the program declares no such place.
+   */
+  placeAsked(nameOrId: string): { name: string; behind: PlaceBehind } | undefined {
+    const name = this.idFor(nameOrId)
+    const declared = this.declared.get(name)
+    let behind = this.places!.placeFor(name)
+    if (!behind && declared) {
+      const { thing, details } = declared
+      behind = details.kind ? this.placeNeedingNoClass(details) : (thing.makePlace(details, this.folder) as PlaceBehind)
+      this.places!.add(name, behind)
+    }
+    if (!behind) return undefined
+    this.startSignIn(name, behind)
+    return { name, behind }
+  }
+
+  /**
    * The id of the place called `name` (epic `language` J310):  `@test/store-b#store` for `store`.
    * - A person's words name a place alone, `<uploader for="cookbook file">`:  the first one declared by that name.
    * - An id already, or no such place:  `name`, as it is.
@@ -2806,6 +2827,20 @@ export const savedMethods = defineCoreModule({
    * - `undefined` until the program names a place and its folder has loaded, and while no program runs.
    * - The core's own helper (`_`):  compiled code never calls it.
    */
+  /**
+   * The program's places, and the id of the place called `placeName`, made if this is its first use:
+   * what a question asked of it waits for (`core.answerAsItComes()`, epic `solid-2-final` P35, Q39).
+   * - The core's own helper (`_`):  compiled code never calls it.
+   * - throws `TypeError` when the program declares no such place
+   */
+  async _placeToAsk(placeName: string): Promise<{ places: Places; placeName: string }> {
+    const program = programPlaces()
+    await program.load()
+    const asked = program.placeAsked(placeName)
+    if (!asked) throw new TypeError(`core.answerAsItComes():  the program declares no place called "${placeName}"`)
+    return { places: program.placesNow!, placeName: asked.name }
+  },
+
   _placesNow(): { places: Places; things: PlaceThings } | undefined {
     // nothing running:  no program, so no places
     if (!core.RUNTIME) return undefined

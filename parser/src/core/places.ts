@@ -107,6 +107,7 @@ import type { CoreMessageKey } from "./core.types"
 import { core, onPlaceWrite, whileReading, type PlaceWriteListener } from "./core"
 import { keepsKeyAsItCame, valueAsDeclared, valueAsWritten, Loader, REF_KEY, Saver, type LoaderOptions } from "./saving"
 import { fieldsOf, hasSetter, isPlainObject, setField } from "./state"
+import { arrivingAnswerHolding } from "./asItComes"
 // Import directly to avoid circular import
 import { List } from "./classes/List"
 import { Thing } from "./classes/Thing"
@@ -184,6 +185,20 @@ const NEEDS_MESSAGES: Partial<Record<string, CoreMessageKey>> = {
   manager: "write-refused-manager"
 }
 
+/**
+ * `thing`'s `field`, set to `value`, the text so far of an answer still arriving (`core.answerAsItComes()`):
+ * it takes the whole answer once the last word is in, as the change saving it does (epic `solid-2-final` Q39).
+ * - Not if something else was set there meanwhile, nor after a break:  what came is what was set.
+ */
+function holdUntilArrived(thing: SpellObject, field: string, value: unknown): void {
+  const answer = arrivingAnswerHolding(value)
+  if (!answer) return
+  void answer.arrived.then((how) => {
+    const fields = thing as unknown as Record<string, unknown>
+    if (how === "complete" && fields[field] === value) fields[field] = answer.contents
+  })
+}
+
 /** Every write, sent to whichever `PlaceThings` or draft the thing belongs to:  ONE for all of them. */
 const PLACE_WRITES: PlaceWriteListener = {
   setting(target, property, was, value) {
@@ -192,7 +207,10 @@ const PLACE_WRITES: PlaceWriteListener = {
     const draft = DRAFT_COPIES.get(target)
     if (draft) return draft.noteField(property, value)
     const home = HOMES.get(target)
-    if (home) return home.things.noteWrite(home, property, was, value)
+    if (home) {
+      home.things.noteWrite(home, property, was, value)
+      return holdUntilArrived(target as SpellObject, property, value)
+    }
     const holder = HELD_BY.get(target)
     if (holder) noteWriteToHeld(target as SpellObject, holder, property, value)
   },
@@ -1014,9 +1032,11 @@ export class PlaceThings extends Loader implements PlaceThingMaker {
     const asJson = this.fieldAsWritten(Class, field, value)
     const wasJson = this.fieldAsWritten(Class, field, was)
     const thing = { collection, type, id, field, ...(group !== undefined && { group }) }
+    // the text so far of an answer still arriving:  its change waits for the whole answer (epic `solid-2-final` Q39)
+    const arriving = arrivingAnswerHolding(value)
     this.writing(() => {
       if (Array.isArray(asJson) && Array.isArray(wasJson)) pending.changeList({ ...thing, items: asJson, was: wasJson })
-      else pending.setField({ ...thing, value: asJson, was: wasJson })
+      else pending.setField({ ...thing, value: asJson, was: wasJson, ...(arriving && { arriving }) })
     })
     this.noteWrote(home, field)
   }
