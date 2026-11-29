@@ -1225,7 +1225,8 @@ export const GROUP_VERBS: Record<GroupName, GroupVerb[]> = {
         "another name for spell server status:  the page server's details, a server's line, or (--watch) every server",
       example: "epic servers status editor",
       flags: {
-        "--repo <name>": "which repo's main checkout (default:  the one this checkout is of, else the hub's default)"
+        "--repo <name>": "which repo's main checkout (default:  the one this checkout is of, else the hub's default)",
+        "--watch": "every server in a table, redrawn until Ctrl-C"
       }
     }
   ],
