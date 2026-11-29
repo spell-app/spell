@@ -273,6 +273,10 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
     '"para cada propiedad de la colección" va bajo una preferencia por colección, p. ej. "propiedades visibles" es una preferencia por colección, y para cada propiedad de la colección sangrado debajo',
   "property-describing-word-unknown":
     '"{word}" no es un sí o no que tenga una propiedad:  declaralo bajo una preferencia por colección, p. ej. su "{word}" es sí o no, por defecto sí',
+  "view-title-declared-later":
+    '<{tag} "{word}">:  su vista tiene un título, pero se declara más abajo, así que aquí "{word}" se leyó como su id:  di {title}="{word}", o declara la vista antes',
+  "view-title-names-a-thing":
+    '<{tag} "{word}"> toma "{word}" como su título, porque tiene uno, no como el "{word}" que tiene esta página:  para dibujar ese, di id="{id}"',
   "not-an-element": "<{tag}> no es un elemento:  escribe la etiqueta propia de Spell UI, p. ej. <ui-form>",
   /** A bare tag in a page's drawing that no pack has (epic `elemental-spell` P7). */
   "page-unknown-component":

@@ -693,6 +693,10 @@ export class Tableau extends Pile {
     `if it is face up`, then markup, `otherwise`, then other markup.
   - Several such lines draw all of them, in order;  so does a loop, one each time round:
     `<ui-text>Scores</ui-text>`, then `for score in its scores` with `<ui-text>{the score}</ui-text>` under it.
+- A view's tag names the thing it draws by its quoted word, its id:  `<tableau "T1"/>` ~== `<tableau id="T1"/>`.
+  - A view whose type declares a title, `its "title" is text`, takes its quoted word as that instead:
+    `<data-explorer "Recipes API"/>` ~== `<data-explorer title="Recipes API"/>`.  A word naming a thing the page has
+    too is warned about;  the view declared further down is an error saying to write `title="..."`.
 - A view can have SLOTS, named drawings it places:
   - `it has slots "front" and "back"` names them;  `to draw its front:` draws one, `drawFront()`
     (Spanish:  `tiene las ranuras "frente" y "dorso"`)

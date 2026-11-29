@@ -1849,6 +1849,10 @@ What a drawing's markup may say, a page's or a plain file's (epic `elemental-spe
     With a quoted word, such a type wins over a pack's component of its name:
     Solitario's `<columna "C1"/>` is its column, `<columna/>` the grid's.
   - Any language's tags alike:  it's the tag being a view that counts.
+  - EXCEPT a view whose type declares a title, `its "title" is text` (Spanish `su "título" es texto`):  its quoted word
+    is its title (epic `data-explorer` P10, Q2b), `<data-explorer "Recipes API">` ~== `title="Recipes API"`
+    (`SpellJSX.titleOf()`), and declares no member.  One naming a member of the drawing thing is warned about;  a view
+    declared further down, still a stub here, is refused, saying to write `title="..."`.
   - A member made new takes its name as its thing's `id` (`DefinePropertyHas.withMemberId()`):
     `"T1" is a new tableau` is `new Tableau({ id: "T1" })`, so the drawing names it with no `with name "T1"`.
     - Several words are joined by dashes, each as written (epic `language` T147):  `"discard pile" is a new discard pile`
