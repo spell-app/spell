@@ -1695,6 +1695,15 @@ recipe box is an app
   - So a small mark beside the old matches says a new answer is coming:
     `<if the matches are still arriving><text size="small" color="grey">Asking again…</text></if>`.
   - A type with its own property `still arriving` reads that instead, with a warning (S130).
+- A model's answer, word by word:  `its "answer" is what the model says about the question, as it comes`
+  (Spanish's `su "respuesta" es lo que el modelo dice sobre la pregunta, a medida que llega`).
+  - Its value is the text that's come so far:  empty until the first words, longer with each piece.
+    A check on it sees what's come so far.
+  - `if the answer is still arriving` from the moment it's asked until its last word.
+  - Asked again as the question changes;  an empty question asks nothing.
+  - Set into something saved, it's saved once the whole answer is in, never a part.
+  - `the model` is a place, and its operation `say` is what's asked:  a place can't say yet in Spell that its answer
+    comes as it's made, nor in which shape (a question waiting on Owen, epic `solid-2-final`).
 - When a place is read:  a page reads only what it draws, as it draws it.  Spell never reads ahead.
   - Lists one drawing asks for at once go in one request, where the place can take several.
   - A collection every page needs at once can say so, a line under its place:  `tags are read on startup`

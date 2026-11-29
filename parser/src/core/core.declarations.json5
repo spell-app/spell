@@ -5160,6 +5160,30 @@
       "description": "Show `message` as the system's own notification, seen even when the program's tab is hidden: `send a system notification \"Timer done\"`."
     },
     {
+      "kind": "method",
+      "name": "answerAsItComes",
+      "of": "core",
+      "module": "asItComes",
+      "params": [
+        {
+          "name": "thing"
+        },
+        {
+          "name": "words"
+        },
+        {
+          "name": "placeName"
+        },
+        {
+          "name": "operation"
+        },
+        {
+          "name": "question"
+        }
+      ],
+      "description": "The text so far of what the place `placeName` says about `question()`, as it comes:  what `its \"answer\" is what the model says about the question, as it comes` compiles to (epic `solid-2-final` P35, Q39)."
+    },
+    {
       "type": "Thing",
       "module": "classes/Thing",
       "description": "`Thing`: base for all object-like things in spell -- what `a task is a thing` extends. All things can be drawn, with Solid (`drawing.ts`), e.g.:"

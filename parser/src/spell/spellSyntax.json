@@ -9947,6 +9947,32 @@
           "aliases": ["expression"]
         },
         {
+          "className": "AsItComes",
+          "ruleNames": ["as_it_comes"],
+          "internal": false,
+          "file": "src/spell/rules/places/AsItComes.ts",
+          "line": 30,
+          "purpose": "What a place says about a question, drawn as it comes (epic `solid-2-final` P35, Q39).",
+          "syntaxes": [
+            {
+              "syntax": "what {place:expression} says about {question:expression} , as it comes",
+              "example": "model is a web server at \"https://api.example.com\"\na \"chat\" is a thing\n\tits \"question\" is text\n\tits \"answer\" is what the model says about the question, as it comes",
+              "outputs": {
+                "js": {
+                  "code": "export class Model extends Place {}\nexport const model = core.place(new Model(), {\n  name: \"model\",\n  kind: \"web server\",\n  at: \"https://api.example.com\"\n})\nexport class Chat extends Thing {\n  static { this.declareProp(\"question\", { type: \"text\" }) }\n  get question() { return this.getProp(\"question\") }\n  set question(value) { this.setProp(\"question\", value) }\n\n  get answer() {\n    return core.answerAsItComes(\n      this,\n      \"what the model says about the question, as it comes\",\n      \"model\",\n      \"say\",\n      () => this.question\n    )\n  }\n}"
+                },
+                "ts": {
+                  "code": "export class Model extends Place {}\nexport const model = core.place(new Model(), {\n  name: \"model\",\n  kind: \"web server\",\n  at: \"https://api.example.com\"\n})\nexport class Chat extends Thing {\n  @prop({ type: \"text\" })\n  accessor question!: string\n\n  @derived get answer() {\n    return core.answerAsItComes(this, \"what the model says about the question, as it comes\", \"model\", \"say\", () => this.question)\n  }\n}"
+                },
+                "py": {
+                  "code": "class Model(Place):\n    pass\n\nmodel = core.place(\n    Model(),\n    {\"name\": \"model\", \"kind\": \"web server\", \"at\": \"https://api.example.com\"},\n)\n\nclass Chat(Thing):\n    question = prop(type=\"text\")\n\n    @property\n    def answer(self) -> str:\n        return core.answer_as_it_comes(\n            self,\n            \"what the model says about the question, as it comes\",\n            \"model\",\n            \"say\",\n            lambda: self.question,\n        )"
+                }
+              }
+            }
+          ],
+          "aliases": ["expression"]
+        },
+        {
           "className": "TotalOf",
           "ruleNames": ["total_of"],
           "internal": false,

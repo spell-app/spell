@@ -45,6 +45,7 @@ describe("priority and precedence", () => {
         "as_a_duration:  Precedence.comparison",
         "as_a_type:  Precedence.comparison",
         "as_file_contents:  Precedence.comparison",
+        "as_it_comes:  Priority.specific",
         "as_lowercase:  Precedence.comparison",
         "as_title_case:  Precedence.comparison",
         "as_two_digits:  Precedence.comparison",
