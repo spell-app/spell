@@ -19,6 +19,8 @@ import type {
  *     never an action's pill with blanks in it, `to "play a card"`:  plain, but its blanks' kind words (epic `language` I109)
  *   - a heading's `#`s apart from its words (`heading-mark`, then `heading`)
  *   - the part of speech of the band a head's stretches sit on:  `partOfSpeech`
+ *   - a drawing's tag names (`<action>`, `<text>`) the part of speech of the block they're in, `partOfSpeech` too:
+ *     the page draws each a shade of its block's hue (`.bubbly-tag`, epic `language` T116)
  *   - each underline, ONE stretch from where its value or question starts to where it ends, so an editor draws it
  *     as one line, its dots even, never one per piece
  * - each name inside an action head's pill (`BubblyLine.pillNames`), a `reference` stretch over its pill's own, `inPill`:
@@ -33,17 +35,17 @@ export class BubblyStretches {
   /** Every stretch of `drawing`, in order. */
   static of(drawing: BubblyDrawing): BubblyStretch[] {
     const stretches: BubblyStretch[] = []
-    const walk = (nodes: BubblyNode[]) => {
+    const walk = (nodes: BubblyNode[], block?: BubblyPartOfSpeech) => {
       for (const node of nodes) {
         switch (node.kind) {
           case "gap":
             break
           case "line":
-            stretches.push(...BubblyStretches.ofLine(drawing.text, node))
+            stretches.push(...BubblyStretches.ofLine(drawing.text, node, { block }))
             break
           case "block":
             stretches.push(...BubblyStretches.ofLine(drawing.text, node.head, { band: node.partOfSpeech }))
-            walk(node.body)
+            walk(node.body, node.partOfSpeech)
             break
         }
       }
@@ -56,8 +58,13 @@ export class BubblyStretches {
    * The stretches of `line`, a line of `text`.
    * - `band`:  the line is a declaration's head, on a band of this part of speech;
    *   its first quoted input is the name it defines;  a thing's first input, quoted or bare (`solitaire is an app`).
+   * - `block`:  the line is in the body of a block of this part of speech;  only its tag names say so (T116).
    */
-  static ofLine(text: string, line: BubblyLine, { band }: { band?: BubblyPartOfSpeech } = {}): BubblyStretch[] {
+  static ofLine(
+    text: string,
+    line: BubblyLine,
+    { band, block }: { band?: BubblyPartOfSpeech; block?: BubblyPartOfSpeech } = {}
+  ): BubblyStretch[] {
     const stretches: BubblyStretch[] = []
     const add = (start: number, end: number, kind: BubblyStretchKind, more: Partial<BubblyStretch> = {}) => {
       if (end > start) stretches.push({ start, end, kind, ...(band ? { partOfSpeech: band } : {}), ...more })
@@ -84,6 +91,9 @@ export class BubblyStretches {
         const marks = /^#+/.exec(text.slice(start, end))?.[0].length ?? 0
         add(start, start + marks, "heading-mark")
         add(start + marks, end, "heading")
+      } else if (kind === "tag" && !band && block) {
+        // a tag's name:  a shade of its block's hue, as the page draws it (T116)
+        add(start, end, kind, { partOfSpeech: block })
       } else {
         add(start, end, kind)
       }
@@ -112,7 +122,10 @@ export type BubblyStretch = {
   end: number
   /** what it is to a reader */
   kind: BubblyStretchKind
-  /** on a declaration's band of this part of speech:  every stretch of a head */
+  /**
+   * on a declaration's band of this part of speech:  every stretch of a head;
+   * a tag's name in a block's body:  that block's (T116)
+   */
   partOfSpeech?: BubblyPartOfSpeech
   /** a quoted input's words, its `"` marks apart */
   isQuoted?: boolean

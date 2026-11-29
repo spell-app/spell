@@ -458,5 +458,31 @@
         "dark": "#3f3e47cc"
       }
     }
+  },
+  "tags": {
+    "structure": {
+      "light": "#326fae",
+      "dark": "#75a5d9"
+    },
+    "thing": {
+      "light": "#6c54b2",
+      "dark": "#a390dc"
+    },
+    "action": {
+      "light": "#328555",
+      "dark": "#75b793"
+    },
+    "property": {
+      "light": "#ae7d1b",
+      "dark": "#d8b164"
+    },
+    "plain": {
+      "light": "#767a84",
+      "dark": "#acaeb8"
+    },
+    "control": {
+      "light": "#999ca3",
+      "dark": "#c8c9d1"
+    }
   }
 }

@@ -41,6 +41,16 @@ describe("BubblyDecorations", () => {
     expect(underline.light?.color).toBeUndefined()
   })
 
+  test("a drawing's tag name:  a shade of its block's hue, light and dark;  plain outside a block (T116)", () => {
+    expect(styleKey(stretch("tag", { partOfSpeech: "action" }))).toBe("tag:action")
+    expect(styleKey(stretch("tag"))).toBe("tag:plain")
+    expect(optionsFor(stretch("tag", { partOfSpeech: "action" }))).toEqual({
+      light: { color: values.tags.action.light },
+      dark: { color: values.tags.action.dark }
+    })
+    expect(optionsFor(stretch("tag")).light?.color).toBe(values.tags.plain.light)
+  })
+
   test("a pill:  its band's colour, rounded, an edge, room either side as attachments, never padding", () => {
     const options = optionsFor(stretch("input", { partOfSpeech: "action", isName: true }))
     expect(options).toMatchObject({
