@@ -50,6 +50,24 @@ describe("a page's stories", () => {
     expect(code).toContain('static description = "Every film."')
   })
 
+  test("a story's `----` line, between its words and its details, passes through as written (epic `system-page` P6)", () => {
+    const { code, errors } = compiled(
+      [
+        'a "films page" is a page:',
+        "\t<stories>",
+        '\t\t<story "S1">',
+        "\t\t\tAs a fan, I want to sort the films, so that I can watch them in story order",
+        "\t\t\t----",
+        "\t\t\t- done when:  a switch flips the list",
+        "\t\t</story>",
+        "\t</stories>"
+      ],
+      "/Galaxy.spell"
+    )
+    expect(errors).toEqual([])
+    expect(code).toContain("story order\\n\\t----\\n\\t- done when:  a switch flips the list\\n</story>")
+  })
+
   test("the old markdown list is refused, saying what to write", () => {
     const { errors } = compiled(
       ['a "films page" is a page:', "\t<stories>", "\t\t- [ ] see a film", "\t</stories>"],

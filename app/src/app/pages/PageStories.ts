@@ -6,7 +6,13 @@ import { SiteEdits } from "./SiteEdits"
  * kept with it for good, through the mockup and into the real site.
  * - Written in the page's own declaration, first in its body, one `<story>` tag each:  `<stories>` ... `</stories>`,
  *   which compiles to the page's `static stories`;  the running page draws nothing for them.
- * - A story is one piece of text:  its words, then two blank lines and its description, if it has one.
+ * - A story is one piece of text:  its words, then a line `----` and its details, if it has some (epic `system-page` P6).
+ *   - Read apart by `partsOf()`:  at its first `----` line, else at its first two blank lines, as stories were written
+ *     before;  a later `----` is part of its details.
+ *   - Written by `withStories()` the new way, every story of the block:  a page written the old way gets its `----`
+ *     lines the next time its stories are written.
+ * - Who a story is for, read from its words (`whoOf()`):  `As a fan, I want ...`, `Como fan, quiero ...`;
+ *   the site editor groups the stories by it, the file's text unchanged.
  * - `<story "S1" done>`:  each numbered when it's first written, the number staying with it as stories move.
  * - Plain text in, text out, as `SiteEdits` is:  it loads no parser, so it's tested in node;
  *   the site editor applies the result as one step of the editor's history (`SiteWrites.changeStories()`).
@@ -55,6 +61,47 @@ export class PageStories {
   /** A new story:  its words, empty when just added, for the person to fill in;  its number comes when it's written. */
   static newStory(text: string): PageStory {
     return { text, done: false }
+  }
+
+  /**
+   * A story's `text` read apart:  its words, and its details, `""` for none.
+   * - At its first line of nothing but dashes, four or more (`----`);  else at its first two blank lines, the old form;
+   *   else it's all words, its lines next to each other.
+   */
+  static partsOf(text: string): StoryParts {
+    const rule = RULE_LINE.exec(text)
+    const apart = rule ?? OLD_GAP.exec(text)
+    if (!apart) return { words: text.trim(), details: "" }
+    return { words: text.slice(0, apart.index).trim(), details: text.slice(apart.index + apart[0].length).trim() }
+  }
+
+  /** A story's text from its `words` and `details`:  a line `----` between them;  its words alone when it has none. */
+  static joined(words: string, details: string): string {
+    return details.trim() ? `${words.trim()}\n${RULE}\n${details.trim()}` : words.trim()
+  }
+
+  /**
+   * Who a story's `words` say it's for:  `As a fan, I want ...` => `As a fan`, the `fan`'s, `I want ...` the rest.
+   * - `As a`, `As an`, `As the`;  Spanish `Como`, with or without `un`, `una`, `el`, `la`;  up to the first comma.
+   * - `key`:  the same user however capitalized, `As a Fan` and `As a fan`.
+   * - `undefined` for words with no such lead:  `see every film`.
+   */
+  static whoOf(words: string): StoryUser | undefined {
+    const lead = USER_LEAD.exec(words)
+    if (!lead) return undefined
+    return {
+      heading: `${lead[1]}${lead[2]}`.replace(/\s+/g, " ").trim(),
+      key: lead[2]!.trim().toLowerCase(),
+      rest: words.slice(lead[0].length)
+    }
+  }
+
+  /**
+   * A story's words from its user's `heading` and the `rest` typed after it:  `As a fan, I want ...`.
+   * - `rest` with a user's lead of its own is taken whole:  typing another user's lead moves the story to them.
+   */
+  static withUser(heading: string, rest: string): string {
+    return PageStories.whoOf(rest) ? rest.trim() : `${heading}, ${rest.trim()}`.trim()
   }
 
   /** How many of `stories` are ticked off. */
@@ -126,7 +173,8 @@ export class PageStories {
   private static storyText(words: BlockWords, id: string, { text, done }: PageStory): string {
     const opened = `\t\t<${words.story} "${id}"${done ? ` ${words.done}` : ""}>`
     const closed = `</${words.story}>`
-    const written = escaped(text.trim())
+    const { words: said, details } = PageStories.partsOf(text)
+    const written = escaped(PageStories.joined(said, details))
     if (!written.includes("\n")) return `${opened}${written}${closed}`
     const lines = written.split("\n").map((line) => (line.trim() ? `\t\t\t${line}` : ""))
     return `${opened}\n${lines.join("\n")}\n\t\t${closed}`
@@ -137,10 +185,28 @@ export class PageStories {
 export type PageStory = {
   /** Its number, `S1`:  none until it's first written. */
   id?: string
-  /** Its words:  `see a film's opening crawl`;  two blank lines, then its description, if it has one. */
+  /** Its words:  `see a film's opening crawl`;  a line `----`, then its details, if it has some (`partsOf()`). */
   text: string
   /** Ticked off? */
   done: boolean
+}
+
+/** A story's text read apart (`PageStories.partsOf()`). */
+export type StoryParts = {
+  /** What it must let people do:  `As a fan, I want to see who's in a film`. */
+  words: string
+  /** What's under its `----`:  `- done when:  ...`;  `""` for none. */
+  details: string
+}
+
+/** Who a story is for, from its words (`PageStories.whoOf()`). */
+export type StoryUser = {
+  /** Its lead as written, less its comma:  `As a fan`, `Como fan`. */
+  heading: string
+  /** The user, the same however capitalized:  `fan`. */
+  key: string
+  /** Its words after the lead and its comma:  `I want to see who's in a film`. */
+  rest: string
 }
 
 /** A stories block in a page's declaration. */
@@ -161,6 +227,18 @@ const OPENER = /^([ \t]*)<(spell-stories|encanto-historias|historias|stories)>[ 
 
 /** One `<story "S1" done>...</story>`:  its tag's word, its number, the rest of its tag, what's inside. */
 const STORY = /<(story|historia)\b\s*(?:"([^"]*)")?([^>]*)>([^]*?)<\/\1>/g
+
+/** The line between a story's words and its details, as written. */
+const RULE = "----"
+
+/** A line of nothing but dashes, four or more, spaces round them:  where a story's details start. */
+const RULE_LINE = /\n[ \t]*-{4,}[ \t]*(?:\n|$)/
+
+/** Two blank lines:  where a story written the old way has its details. */
+const OLD_GAP = /\n[ \t]*\n[ \t]*\n/
+
+/** A story's user's lead:  `As a fan, `, `Como fan, `;  its words, then who, up to the first comma. */
+const USER_LEAD = /^(As\s+(?:an?|the)\s+|Como\s+(?:(?:un|una|el|la)\s+)?)([^,\n]+?)\s*,[ \t]*/i
 
 /** What says a story is done. */
 const DONE = /(?:^|\s)(?:done|hecha)(?:\s|$)/

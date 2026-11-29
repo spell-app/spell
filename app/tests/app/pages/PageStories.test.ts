@@ -31,6 +31,8 @@ describe("PageStories", () => {
     text: "As a fan, I want to see who's in a film, so that I can find their other films\n\n\nDone when its people are listed, each a link",
     done: true
   }
+  /** The second, as it's written back:  its `----` line in place of the two blank lines. */
+  const SECOND_WRITTEN = { ...SECOND, text: SECOND.text.replace("\n\n\n", "\n----\n") }
 
   test("reads a page's stories:  its number, whether it's done, its one piece of text", () => {
     expect(PageStories.of(PAGES, "film page")).toEqual([FIRST, SECOND])
@@ -41,8 +43,80 @@ describe("PageStories", () => {
     expect(PageStories.of(PAGES, "planet page")).toBeUndefined()
   })
 
-  test("writes them back as it read them", () => {
-    expect(PageStories.withStories(PAGES, "film page", [FIRST, SECOND])).toBe(PAGES)
+  test("writes them back the new way:  a story written with two blank lines gets its `----` line (Q17)", () => {
+    const written = PageStories.withStories(PAGES, "film page", [FIRST, SECOND])
+    expect(written).toBe(PAGES.replace("\n\n\n\t\t\tDone when", "\n\t\t\t----\n\t\t\tDone when"))
+    expect(PageStories.of(written, "film page")).toEqual([FIRST, SECOND_WRITTEN])
+    expect(PageStories.withStories(written, "film page", PageStories.of(written, "film page")!)).toBe(written)
+  })
+
+  describe("a story's words and details", () => {
+    test("apart at a `----` line, four dashes or more, spaces round them", () => {
+      expect(PageStories.partsOf("see a film\n----\n- done when:  it's listed")).toEqual({
+        words: "see a film",
+        details: "- done when:  it's listed"
+      })
+      expect(PageStories.partsOf("see a film\n  ------  \nlisted").details).toBe("listed")
+    })
+
+    test("the old form, two blank lines, reads the same;  none, or one blank line, is all words", () => {
+      expect(PageStories.partsOf("see a film\n\n\nlisted")).toEqual({ words: "see a film", details: "listed" })
+      expect(PageStories.partsOf("see a film")).toEqual({ words: "see a film", details: "" })
+      expect(PageStories.partsOf("see a film\n- done when:  listed")).toEqual({
+        words: "see a film\n- done when:  listed",
+        details: ""
+      })
+      expect(PageStories.partsOf("see a film\n\nmore words").details).toBe("")
+    })
+
+    test("only the first `----` counts:  a later one, and paragraphs, are part of its details (Q18)", () => {
+      expect(PageStories.partsOf("see a film\n----\none\n\ntwo\n----\nthree").details).toBe("one\n\ntwo\n----\nthree")
+    })
+
+    test("joined with a `----` line;  its words alone with no details", () => {
+      expect(PageStories.joined("see a film", "listed")).toBe("see a film\n----\nlisted")
+      expect(PageStories.joined("see a film", "  ")).toBe("see a film")
+    })
+
+    test("a story with no details stays on one line", () => {
+      const text = PageStories.withStories(PAGES, "films page", [PageStories.newStory("see every film")])
+      expect(text).toContain('\t\t<story "S1">see every film</story>\n')
+    })
+  })
+
+  describe("who a story is for", () => {
+    test("read from its lead:  `As a`, `As an`, `As the`, up to the first comma", () => {
+      expect(PageStories.whoOf("As a fan, I want to see who's in a film")).toEqual({
+        heading: "As a fan",
+        key: "fan",
+        rest: "I want to see who's in a film"
+      })
+      expect(PageStories.whoOf("As an admin, I want to hide a review")?.heading).toBe("As an admin")
+      expect(PageStories.whoOf("As the owner, I want to close it")?.key).toBe("owner")
+      expect(PageStories.whoOf("As a Fan, I want more")?.key).toBe("fan")
+    })
+
+    test("Spanish:  `Como`, with or without its article", () => {
+      expect(PageStories.whoOf("Como fan, quiero ordenar las películas")).toEqual({
+        heading: "Como fan",
+        key: "fan",
+        rest: "quiero ordenar las películas"
+      })
+      expect(PageStories.whoOf("Como una editora, quiero")?.key).toBe("editora")
+    })
+
+    test("no lead, no user", () => {
+      expect(PageStories.whoOf("see every film, in the order they came out")).toBeUndefined()
+      expect(PageStories.whoOf("Asa fan, x")).toBeUndefined()
+    })
+
+    test("written back whole;  another user's lead typed is taken as it is", () => {
+      expect(PageStories.withUser("As a fan", "I want to sort them")).toBe("As a fan, I want to sort them")
+      expect(PageStories.withUser("As a fan", "As an admin, I want to hide one")).toBe(
+        "As an admin, I want to hide one"
+      )
+      expect(PageStories.withUser("As a fan", "")).toBe("As a fan,")
+    })
   })
 
   test("ticks one off, and takes the block out when none are left", () => {
@@ -53,7 +127,7 @@ describe("PageStories", () => {
 
   test("a story just added is numbered after the highest, and keeps its number as stories move", () => {
     const text = PageStories.withStories(PAGES, "film page", [SECOND, PageStories.newStory(""), FIRST])
-    expect(PageStories.of(text, "film page")).toEqual([SECOND, { id: "S3", text: "", done: false }, FIRST])
+    expect(PageStories.of(text, "film page")).toEqual([SECOND_WRITTEN, { id: "S3", text: "", done: false }, FIRST])
   })
 
   test("what would close its tag is kept safe, and comes back as typed", () => {
