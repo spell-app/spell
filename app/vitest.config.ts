@@ -14,6 +14,25 @@ import { appConfig } from "./app/vite.shared.ts"
 const BROWSER_TESTS = ["**/*.browser.test.{ts,tsx}"]
 
 /**
+ * The app's browser tests that move the REAL mouse (Playwright's `userEvent.hover()`, `click()`):  `app:pointer`'s,
+ * ONE FILE AT A TIME, from `APP_TESTS`.
+ * - `app:browser` runs its files side by side, an iframe each, stacked in ONE page that has one pointer:  each real
+ *   pointer action first scrolls the page to its own iframe, so two at once move each other's target, and Playwright
+ *   tries again until its time runs out (a tab's hover, 17s, beside a full run;  epic `epic-engine` T181).
+ * - Events a test sends itself (`element.click()`, `dispatchEvent()`) and the keyboard (each iframe has its own
+ *   focus in chromium) need no project of their own.
+ * - A new test that moves the real mouse:  its file goes here.
+ */
+const POINTER_TESTS = [
+  "runner/runner.browser.test.tsx",
+  "solid/InputEditor.browser.test.tsx",
+  "ui/codemirror/CodeMirrorDescription.browser.test.ts",
+  "ui/codemirror/CodeMirrorTyping.browser.test.ts"
+]
+/** What every browser test file loads first:  Spell UI's core, Solid's warnings watched, spell's grammar. */
+const BROWSER_SETUP = ["spell/ui/test-helpers/setup.ts", "spell/test-helpers/watchSolid.ts", "tests/grammar.ts"]
+
+/**
  * How long a test in `spaces`, `lsp` or `spell` may take:  many parse or compile a whole project (Solitaire).
  * - About 3s each on their own, past Vitest's 5s beside a full run on a busy machine (epic `solid-2-final` I1).
  */
@@ -35,10 +54,11 @@ const ALL_LANGUAGES = "tests/allLanguages.ts"
 /**
  * spell-app's Vitest config:  one project per folder of `src/`,
  * each over its tests in `tests/<folder>/`, at the same paths as the code.
- * - `yarn vp test run --project spaces` runs one;  the app's are `app:node`, `app:integration` and `app:browser`.
+ * - `yarn vp test run --project spaces` runs one;  the app's are `app:node`, `app:integration`, `app:browser`
+ *   and `app:pointer`.
  * - `standardDecorators()` lowers standard decorators (spell's, which most of them load):
  *   vite 8's own transform (oxc) doesn't.
- * - The app's three each have their OWN `appConfig()` (decorator lowering, the Solid plugin, Lightning CSS),
+ * - The app's four each have their OWN `appConfig()` (decorator lowering, the Solid plugin, Lightning CSS),
  *   not this file's plugins (`extends: false`):
  *   - `app:node`:  every app test but `BROWSER_TESTS` and `INTEGRATION_TESTS`.
  *     - `solid-js` is its SERVER build there:  `renderToString`, writes NOT staged (`solid.test.tsx` pins it).
@@ -52,6 +72,7 @@ const ALL_LANGUAGES = "tests/allLanguages.ts"
  *     - No editor running:  in CI they skip themselves;  anywhere else they fail, saying to start it (`runningEditor.ts`).
  *   - `app:browser`:  `BROWSER_TESTS`, in chromium (Vitest browser mode + Playwright):
  *     Solid's client build, so staged writes, effects and `flush()` behave as in the app.
+ *   - `app:pointer`:  `POINTER_TESTS`, the browser tests that move the real mouse, the same way but ONE FILE AT A TIME.
  * - `spell`:  spell-parser's language on the frozen test projects (`spaces/@spell/test/`), in `tests/spell/`, at the
  *   same paths their tests had in spell-parser (epic `spanish` P18):  the projects' snapshots, `tsc` and pyright on them,
  *   whole-project parsing.
@@ -88,7 +109,7 @@ export default defineConfig({
   }
 })
 
-/** The app's three projects, `app:node`, `app:integration` and `app:browser` (above). */
+/** The app's four projects, `app:node`, `app:integration`, `app:browser` and `app:pointer` (above). */
 function appProjects(): TestProjectConfiguration[] {
   return [
     {
@@ -123,9 +144,23 @@ function appProjects(): TestProjectConfiguration[] {
         name: "app:browser",
         dir: APP_TESTS,
         include: BROWSER_TESTS,
+        exclude: [...configDefaults.exclude, ...POINTER_TESTS],
         // Spell UI's core first, as a page has it:  its settings for `spell/element`;  then spell's grammar
-        setupFiles: ["spell/ui/test-helpers/setup.ts", "spell/test-helpers/watchSolid.ts", "tests/grammar.ts"],
+        setupFiles: BROWSER_SETUP,
         // chromium, animations off (the kit's `browserMode()`, every repo's)
+        browser: browserMode(playwright)
+      }
+    },
+    {
+      ...browserConfig(),
+      extends: false,
+      test: {
+        name: "app:pointer",
+        dir: APP_TESTS,
+        include: POINTER_TESTS,
+        setupFiles: BROWSER_SETUP,
+        // one file at a time:  they share the page's one pointer (`POINTER_TESTS`)
+        fileParallelism: false,
         browser: browserMode(playwright)
       }
     }
