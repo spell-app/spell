@@ -786,8 +786,9 @@ core.heading("Wikipedia:  a page each, by its name.  Not every name has one")
 
 export class WikiPage extends Thing {
   // - its "type" is text
-  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1104, end: 1122 } })
-  accessor type!: string
+  static { this.declareProp("type", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1104, end: 1122 } }) }
+  get type(): string { return this.getProp("type") as string }
+  set type(value: string) { this.setProp("type", value) }
 
   // - its "displaytitle" is text
   @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1124, end: 1150 } })

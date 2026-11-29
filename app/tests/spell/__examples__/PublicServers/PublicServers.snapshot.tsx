@@ -264,8 +264,9 @@ export class Contributor extends Thing {
   accessor receivedEventsUrl!: string
 
   // - its "type" is text
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3396, end: 3414 } })
-  accessor type!: string
+  static { this.declareProp("type", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3396, end: 3414 } }) }
+  get type(): string { return this.getProp("type") as string }
+  set type(value: string) { this.setProp("type", value) }
 
   // - its "user view type" is text
   @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3416, end: 3444 } })
@@ -383,8 +384,9 @@ export class User extends Thing {
   accessor receivedEventsUrl!: string
 
   // - its "type" is text
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4167, end: 4185 } })
-  accessor type!: string
+  static { this.declareProp("type", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4167, end: 4185 } }) }
+  get type(): string { return this.getProp("type") as string }
+  set type(value: string) { this.setProp("type", value) }
 
   // - its "user view type" is text
   @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4187, end: 4215 } })
@@ -633,8 +635,9 @@ export class IssueUser extends Thing {
   accessor receivedEventsUrl!: string
 
   // - its "type" is text
-  @prop({ type: "text" })
-  accessor type!: string
+  static { this.declareProp("type", { type: "text" }) }
+  get type(): string { return this.getProp("type") as string }
+  set type(value: string) { this.setProp("type", value) }
 
   // - its "user view type" is text
   @prop({ type: "text" })
@@ -893,8 +896,9 @@ export class Owner extends Thing {
   accessor receivedEventsUrl!: string
 
   // - its "type" is text
-  @prop({ type: "text" })
-  accessor type!: string
+  static { this.declareProp("type", { type: "text" }) }
+  get type(): string { return this.getProp("type") as string }
+  set type(value: string) { this.setProp("type", value) }
 
   // - its "user view type" is text
   @prop({ type: "text" })
@@ -1517,8 +1521,9 @@ export class Assignee extends Thing {
   accessor receivedEventsUrl!: string
 
   // - its "type" is text
-  @prop({ type: "text" })
-  accessor type!: string
+  static { this.declareProp("type", { type: "text" }) }
+  get type(): string { return this.getProp("type") as string }
+  set type(value: string) { this.setProp("type", value) }
 
   // - its "user view type" is text
   @prop({ type: "text" })
@@ -1936,8 +1941,9 @@ export class Author extends Thing {
   accessor links!: List<Link>
 
   // - its "type" is a type
-  @prop({ type: "Type", declaredAt: { path: "/OpenLibrary.api.spell", start: 2604, end: 2624 } })
-  accessor type!: Type
+  static { this.declareProp("type", { type: "Type", declaredAt: { path: "/OpenLibrary.api.spell", start: 2604, end: 2624 } }) }
+  get type(): Type { return this.getProp("type") as Type }
+  set type(value: Type) { this.setProp("type", value) }
 
   // - its "key" is text
   @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2626, end: 2643 } })
@@ -2023,8 +2029,9 @@ export class Author extends Thing {
 
 export class Edition extends Thing {
   // - its "type" is a type
-  @prop({ type: "Type", declaredAt: { path: "/OpenLibrary.api.spell", start: 3117, end: 3137 } })
-  accessor type!: Type
+  static { this.declareProp("type", { type: "Type", declaredAt: { path: "/OpenLibrary.api.spell", start: 3117, end: 3137 } }) }
+  get type(): Type { return this.getProp("type") as Type }
+  set type(value: Type) { this.setProp("type", value) }
 
   // - its "title" is text
   @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 3139, end: 3158 } })
@@ -2127,8 +2134,9 @@ export class Link extends Thing {
   accessor url!: string
 
   // - its "type" is a type
-  @prop({ type: "Type" })
-  accessor type!: Type
+  static { this.declareProp("type", { type: "Type" }) }
+  get type(): Type { return this.getProp("type") as Type }
+  set type(value: Type) { this.setProp("type", value) }
 }
 
 export class Type extends Thing {
@@ -2205,8 +2213,9 @@ export class RemoteId extends Thing {
 
 export class Created extends Thing {
   // - its "type" is text
-  @prop({ type: "text" })
-  accessor type!: string
+  static { this.declareProp("type", { type: "text" }) }
+  get type(): string { return this.getProp("type") as string }
+  set type(value: string) { this.setProp("type", value) }
 
   // - its "value" is a date
   @prop({ type: "date" })
@@ -2215,8 +2224,9 @@ export class Created extends Thing {
 
 export class LastModified extends Thing {
   // - its "type" is text
-  @prop({ type: "text" })
-  accessor type!: string
+  static { this.declareProp("type", { type: "text" }) }
+  get type(): string { return this.getProp("type") as string }
+  set type(value: string) { this.setProp("type", value) }
 
   // - its "value" is a date
   @prop({ type: "date" })
@@ -2231,8 +2241,9 @@ export class EditionAuthor extends Thing {
 
 export class Note extends Thing {
   // - its "type" is text
-  @prop({ type: "text" })
-  accessor type!: string
+  static { this.declareProp("type", { type: "text" }) }
+  get type(): string { return this.getProp("type") as string }
+  set type(value: string) { this.setProp("type", value) }
 
   // - its "value" is text
   @prop({ type: "text" })
