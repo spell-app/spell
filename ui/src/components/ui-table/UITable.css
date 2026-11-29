@@ -1873,8 +1873,12 @@
       border-style: dashed;
     }
   }
-  /* The headings over a search row:  the head's line moves under it, and each heading sits close over its box. */
+  /*
+   * The headings over a search row:  the head's line moves under it, and each heading sits close over its box, at the
+   * bottom of its cell, its sort arrow with it:  in a tall head (a wrapped name), every name stays right over its box.
+   */
   .ui.table:state(rows):state(search-row) > :is(ui-row, es-fila):state(header) > :is(ui-cell, es-celda) {
+    align-content: end;
     padding-block-end: var(--ui-space-xs);
     border-block-end: none;
   }

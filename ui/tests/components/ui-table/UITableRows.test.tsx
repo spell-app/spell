@@ -158,7 +158,7 @@ describe("<ui-table> rows and cells", () => {
     expect(header.hasAttribute("slot")).toBe(false)
   })
 
-  it("with a `search`:  every box on one line, whatever the headings' heights, each as wide as its column", async () => {
+  it("with a `search`:  every box on one line, whatever the headings' heights, each name right over its box", async () => {
     const host = await table(
       "sortable",
       `<ui-row header><ui-cell sort="completion" search="completion">Completed, a long heading that wraps</ui-cell>` +
@@ -184,6 +184,18 @@ describe("<ui-table> rows and cells", () => {
       expect(Math.abs(cell.left - column.left)).toBeLessThan(1)
       expect(Math.abs(cell.width - column.width)).toBeLessThan(1)
     }
+    // each name at the bottom of its heading, its sort arrow with it:  the short one ends where the wrapped one does
+    const [wrapped, sorted] = headings
+    const textBottom = (heading: Element) => {
+      const range = document.createRange()
+      range.selectNodeContents(heading)
+      return range.getBoundingClientRect().bottom
+    }
+    expect(wrapped!.getBoundingClientRect().height).toBe(sorted!.getBoundingClientRect().height)
+    expect(Math.abs(textBottom(sorted!) - textBottom(wrapped!))).toBeLessThan(2)
+    expect(sorted!.getAttribute("aria-sort")).toBe("ascending")
+    const arrow = getComputedStyle(sorted!, "::after")
+    expect(arrow.display).toBe("inline-block")
   })
 
   it("with a `search`:  each box Spell UI's field, small, filling its column;  `onPage` marks a box, quietly", async () => {
