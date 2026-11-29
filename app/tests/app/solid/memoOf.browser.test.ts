@@ -112,6 +112,32 @@ describe("memoOf()", () => {
     dispose()
   })
 
+  test("a read that makes something NEW and changes it as it reads, each time, reads once (epic `editor` I393)", () => {
+    const state = newState()
+    let reads = 0
+    const dispose = createRoot((dispose) => {
+      const count = memoOf(() => {
+        // a bare `createMemo()` ran this forever:  each read's new counter woke it, and the next read made another
+        if (++reads > 50) return -1
+        const made = reactiveObject({ count: state.tasks.length })
+        made.count = made.count + 1
+        return made.count
+      })
+      createEffect(
+        () => count(),
+        () => {}
+      )
+      return dispose
+    })
+    flush()
+    flush()
+    expect(reads).toBe(1)
+    state.tasks = ["a"]
+    flush()
+    expect(reads).toBe(2)
+    dispose()
+  })
+
   test("a write from inside a Solid effect's apply doesn't throw", () => {
     const state = newState()
     const dispose = createRoot((dispose) => {
