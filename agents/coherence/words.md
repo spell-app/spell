@@ -242,8 +242,8 @@ The coherence agent reads it too, and flags a second word for the same idea (epi
   `<ui-card appearance="dashed" class="spell-picture-to-come">`, its heading 🌱 and the picture's title, its
   description one line saying what it will show (the guide template's "A picture to come").
   - Drawn later, the picture takes the card's place, and its caption keeps the title.
-  - Drawn in Mermaid, styled like the READMEs' (epic `docs` Q8, Owen, 2026-11-27:  "Back to Mermaid"):
-    its Mermaid source and the SVG drawn from it, side by side in the guide's `pictures/` folder.
+  - Drawn in Mermaid (epic `docs` Q8, Owen, 2026-11-27:  "Back to Mermaid"), on the page (epic `docs` T4):
+    a `<ui-mermaid-diagram>` reading its source, `<name>.mmd`, from the guide's `pictures/` folder.
 - **Not:**  placeholder:  `<ui-placeholder>` is the grey shimmer of content still loading, and "placeholder" is an
   input's hint text.
 - **Decided:**  epic `docs` Q4 (Owen, 2026-11-26:  A, a captioned box saying what it will show).

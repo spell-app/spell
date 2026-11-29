@@ -1136,15 +1136,9 @@ pre > .spell-code-copy {
   --ui-card-description-color: var(--spell-ink);
 }
 
-/* A drawn picture:  as wide as the column at most, its caption under it (what a picture to come becomes) */
+/* A drawn picture (a `<ui-mermaid-diagram>`, which keeps itself inside the column):  its caption under it (what a picture to come becomes) */
 .spell-doc-main figure.spell-picture {
   margin-block: 16px;
-}
-.spell-doc-main figure.spell-picture img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  margin-inline: auto;
 }
 .spell-doc-main figure.spell-picture figcaption {
   margin-top: 8px;

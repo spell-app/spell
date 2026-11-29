@@ -38,6 +38,12 @@ const PASSED_BACK = /^(content-type|etag|last-modified|link|retry-after|x-rateli
 /** An answer whose body is text, which has the place's address and its secret taken out of it. */
 const TEXT_TYPE = /json|text|xml|javascript|graphql/i
 
+/**
+ * An answer that comes as it's made, a model's word by word (epic `data` P66):  passed back as it comes, line by line,
+ * never read whole first.
+ */
+const AS_IT_COMES_TYPE = /text\/event-stream|ndjson|jsonl|text\/plain/i
+
 /** A GraphQL request that writes. */
 const GRAPHQL_MUTATION = /^\s*mutation\b/
 
@@ -336,19 +342,29 @@ export class AuthenticatedPlaces {
           method: request.method,
           headers,
           ...(body && body.length && { body: new Uint8Array(body) })
-        }).then(passedOf)
+        })
+      // a write's answer that comes as it's made goes back as it comes (epic `data` P66);  the rest is read whole
+      const sendWrite = async (): Promise<Response | PassedAnswer> => {
+        const answer = await send()
+        return isAsItComes(answer) ? answer : passedOf(answer)
+      }
       // a read is shared, for everyone asking the same of the same place with the same secret (epic `data` P60, Q2 A)
       const question = [served, `${rest}${query}`, ...PASSED_ON.map((name) => headers.get(name) ?? ""), hashOf(secret)]
-      const answer = await (isGet ? this.shared.answer(question.join("\n"), served, send) : send()).catch(
-        async (error: unknown) => {
-          const text = await saved()
-          if (text !== undefined) return text
-          throw new SRV.HttpError(502, keys.scrubbed(`${place.name} didn't answer:  ${(error as Error).message}`))
-        }
-      )
+      const answer = await (
+        isGet ? this.shared.answer(question.join("\n"), served, () => send().then(passedOf)) : sendWrite()
+      ).catch(async (error: unknown) => {
+        const text = await saved()
+        if (text !== undefined) return text
+        throw new SRV.HttpError(502, keys.scrubbed(`${place.name} didn't answer:  ${(error as Error).message}`))
+      })
       // a write:  what's shared of this place may not hold it
       if (!isGet) this.shared.forget(served)
       if (typeof answer === "string") return answerSaved(answer)
+      if (answer instanceof Response) {
+        return await passBackAsItComes(answer, reply, (text) =>
+          keys.scrubbed(text.replaceAll(place.at, servedAddress(served)))
+        )
+      }
       if (SAVED_INSTEAD.test(`${answer.status}`)) {
         const text = await saved()
         if (text !== undefined) return answerSaved(text)
@@ -472,6 +488,43 @@ type PassedAnswer = {
   headers: [string, string][]
   /** Its body. */
   body: Buffer
+}
+
+/** Does `answer` come as it's made, so it's passed back as it comes?  Only an OK one:  a refusal is read whole. */
+function isAsItComes(answer: Response): boolean {
+  return answer.ok && !!answer.body && AS_IT_COMES_TYPE.test(answer.headers.get("content-type") ?? "")
+}
+
+/**
+ * Pass `answer` back to the page as it comes, each whole line `scrubbed` (its secret and address taken out), so a
+ * secret split between two pieces is still found.
+ * - Its content type and the headers a page reads go too;  never compressed, so each piece goes at once.
+ * - The page leaving ends the request to the place.
+ */
+async function passBackAsItComes(answer: Response, reply: SRV.Reply, scrubbed: (text: string) => string) {
+  const out = reply.raw
+  out.statusCode = answer.status
+  out.setHeader("cache-control", "no-store")
+  answer.headers.forEach((value, name) => {
+    if (PASSED_BACK.test(name)) out.setHeader(name, scrubbed(value))
+  })
+  const reader = answer.body!.getReader()
+  out.on("close", () => void reader.cancel().catch(() => undefined))
+  const decoder = new TextDecoder()
+  let rest = ""
+  try {
+    for (;;) {
+      const { value, done } = await reader.read()
+      rest += value ? decoder.decode(value, { stream: true }) : decoder.decode()
+      const end = done ? rest.length : rest.lastIndexOf("\n") + 1
+      if (end) out.write(scrubbed(rest.slice(0, end)))
+      rest = rest.slice(end)
+      if (done) break
+    }
+  } catch {
+    // the place, or the page, went mid-answer:  the page's reader says it broke off
+  }
+  out.end()
 }
 
 /** `answer`, read whole. */

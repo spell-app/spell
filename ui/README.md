@@ -56,7 +56,7 @@ and a page needs nothing else of Spell's to use it.
 - **Accessible:**  each element draws real, semantic markup into its shadow root,
   a `<button>`, a `<dialog>`, an `<input>`, never a `<div>` pretending to be one.
   The tests run axe, the accessibility checker, in a real browser,
-  on every example of every family that has examples:  92 of the 96.
+  on every example of 91 of the 93 families that have examples.
 - **Themeable:**  everything draws from CSS tokens, in OKLCH colours that work in light and dark.
   Set a few, or switch the whole look to one of Spell's ten themes with one call, `UI.themes.apply("merlot")`,
   or let people pick with `<ui-theme-menu>`.

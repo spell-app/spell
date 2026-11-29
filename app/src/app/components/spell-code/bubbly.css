@@ -49,10 +49,12 @@
  * `<spell-code appearance="plain">`:  the drawing with no frame of its own (no hairline, corners, paper, margin or
  * padding), for a box around it that has one already:  a fold, a card (epic `docs` T6)
  * - in the element's shadow root, where this sheet lives;  anywhere else (the editor) `:host` matches nothing
+ * - keeps its left padding, the line inset:  a top-level band starts that far left of the lines (below), so with none
+ *   its round left end is cut off
  */
 :host([appearance~="plain"]) .bubbly {
   margin: 0;
-  padding: 0;
+  padding: 0 0 0 var(--bubbly-line-inset);
   border: 0;
   border-radius: 0;
   background: none;

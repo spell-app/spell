@@ -880,11 +880,17 @@ A press held still, about half a second:  `ui-long-press` on what was pressed, t
   heard live, on `Reconnecting`:  Server-Sent Events read with `fetch`, lines that keep coming (NDJSON), a websocket,
   a long poll, which one its answer's own;  carrying on from where it stood after a break;  ONE stream to an address
   (`ChangeStream.listen()`);  a `ChangeMapping` turns its messages into a place's changes
-- **Use it when:**  a place hears a service's changes as they happen:  a web server's (`RestPlace`'s `announces`).
+  - and ONE answer heard as it comes (epic `data` P66):  `messagesIn()` reads one answer's messages, the same readers
+    with no coming back;  `piecesOf()` picks its text out with an `AnswerMapping` (Anthropic's, OpenAI's, bare text),
+    for `Place.askAsItComes()` and `AnswerAsItComes`
+- **Use it when:**  a place hears a service's changes as they happen:  a web server's (`RestPlace`'s `announces`);
+  or a model's answer, word by word (`RestOperation.answersAsItComes`).
 - **Flag:**  `new EventSource\(`, `text/event-stream` read by hand, a `getReader\(` loop splitting lines outside it
 - **Copies:**  `--`
 - **Fine:**  `GraphPlace`'s subscriptions:  `graphql-transport-ws`, its own protocol, straight on `ReconnectingSocket`;
-  `AtProtoPlace`'s Jetstream, the same;  the page server's live reload, which never holds a request open
+  `AtProtoPlace`'s Jetstream, the same;  the page server's live reload, which never holds a request open;
+  `AuthenticatedPlaces`' pass-through of an answer as it comes (`passBackAsItComes()`):  it reads no messages, only
+  passes the bytes on, each whole line scrubbed of its secret
 
 ### Everyone's changes, in one order
 
