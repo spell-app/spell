@@ -16,6 +16,12 @@ import {
 } from "./jsShapes"
 import { forEachNode, listNamedBy, type TSUndeclared, type WriterProject } from "./WriterProject"
 
+/**
+ * `Thing`'s own getters a thing's property may replace:  `type`, its class's name till its data says one (a file read
+ * from a place whose things each say their `type`).  TypeScript won't let an `accessor` replace a getter.
+ */
+const THING_GETTERS = new Set(["type"])
+
 /****************
  * ### `TSWriter`
  * Writes a spell tree as TypeScript on Solid, as a person would write it by hand:
@@ -761,7 +767,10 @@ export class TSWriter extends JSWriter {
     // one that replaces a member of a class above, e.g. a joker's `color` property for a card's `color` getter:
     // TypeScript won't let an `accessor` do that, so the pair javascript writes
     // one that follows an address has a getter of its own to write
-    if (node.linksTo || this.project.isInherited(node.typeName, node.property.value))
+    // one that replaces `Thing`'s own getter, a file's `its "type" is text`:  the same pair (`THING_GETTERS`)
+    const name = node.property.value
+    const replacesThings = THING_GETTERS.has(name) && !this.project.isListClass(node.typeName)
+    if (node.linksTo || replacesThings || this.project.isInherited(node.typeName, name))
       return super.ASTReactivePropertyAsMember(node)
     const info = this.propInfo(node)
     // a decorator with arguments on its own line, one without on its member's (Owen, epic `people-and-orgs` P19)
