@@ -100,7 +100,9 @@ describe("<ui-action>", () => {
     expect(undo!.box.title).toBe(`Undo (${UI.browser.isApple ? "⌘Z" : "Ctrl+Z"})`)
     expect(undo!.box.getAttribute("aria-label")).toBe("Undo")
     expect(redo!.box.title).toBe("Redo")
-    // in one row:  Redo beside Undo, at its top
+    // in one row:  Redo beside Undo, at its top, once both icons are drawn (each loads on its own:  one drawn and
+    // one not, the drawn one is taller, and the row's items centre on it)
+    await expect.poll(() => [undo, redo].every(({ box }) => box.querySelector("[part~=icon] svg"))).toBe(true)
     const [undoBox, redoBox] = [undo!.box.getBoundingClientRect(), redo!.box.getBoundingClientRect()]
     expect(redoBox.left).toBeGreaterThanOrEqual(undoBox.right - 1)
     expect(Math.abs(redoBox.top - undoBox.top)).toBeLessThan(2)
