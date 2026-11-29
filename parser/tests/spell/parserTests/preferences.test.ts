@@ -189,6 +189,21 @@ describe("a preference per collection (epic `data-explorer` P4, I5)", () => {
     )
   })
 
+  test("a describing word both a property's own yes or no and the preference's:  an error naming both (Q7)", () => {
+    const { errors } = compiled([
+      `"sort choices" is a preference per collection`,
+      `\tfor each property in the collection`,
+      `\t\tits "sortable" is yes or no, with default yes`,
+      ...PROGRAM(
+        `\tto draw it`,
+        `\t\t<for prop in every sortable property in the collection><text>{its name}</text></for>`
+      )
+    ])
+    expect(errors.join("\n")).toContain(
+      `"sortable" is both a property's own yes or no and one the "sort choices" preference keeps, so it can't say which`
+    )
+  })
+
   test("in a page's body too, its type the program's own", () => {
     const { errors, compiled: code } = compiled([
       `a "cookbook page" is a page`,

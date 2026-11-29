@@ -24,7 +24,8 @@ const YES_OR_NO = "choice"
  *   that property of that collection, and `set prop's visible to no` keeps it, taking it out of the list.
  *   - Or a yes or no every property has:  `every sortable property in the collection`.
  * - Each item reads as a property does:  `its name`, `the row's (prop) property`.
- * - A word no property's yes or no goes by is an error, once every type the program declares is known.
+ * - A word no property's yes or no goes by is an error, once every type the program declares is known;  so is a word
+ *   that's both a property's own and a preference's, `sortable` kept by a preference too (epic `data-explorer` P10, Q7).
  * - Compiles to `core.propertiesWhere(collection, "visible", VisibleProperty)`, read again as a kept value changes.
  * - With no word, `every property in the collection`:  every one, the hidden ones too, each the preference's thing
  *   holding its kept values (epic `data-explorer` P10, Q5) -- `core.propertiesIn(collection, VisibleProperty)`.
@@ -52,8 +53,17 @@ export class EveryPropertyWhere extends SpellExpression<"word?|collection"> {
       return match
     }
     const word = `${match.groups.word.value}`
-    const message = language.parserMessage("property-describing-word-unknown", { word })
-    SP.SpellWarnings.refuseIf(match, message, () => EveryPropertyWhere.isUnknown(match))
+    // one refusal a line:  a word no property has, or one that's both a property's own and a preference's
+    SP.SpellWarnings.refuseIf(
+      match,
+      () => {
+        const preference = EveryPropertyWhere.preferenceOf(match)?.type
+        if (!preference) return language.parserMessage("property-describing-word-unknown", { word })
+        const words = PreferencePerCollection.wordsOf(preference) ?? preference.name
+        return language.parserMessage("property-describing-word-both", { word, preference: words })
+      },
+      () => EveryPropertyWhere.isUnknown(match) || EveryPropertyWhere.isBoth(match)
+    )
     return match
   }
 
@@ -138,6 +148,11 @@ export class EveryPropertyWhere extends SpellExpression<"word?|collection"> {
   private static isUnknown(match: P.MatchFor<EveryPropertyWhere>): boolean {
     if (EveryPropertyWhere.preferenceOf(match) || EveryPropertyWhere.builtInMember(match)) return false
     return !EveryPropertyWhere.typesOf(match.scope).some((type) => type.stub)
+  }
+
+  /** Is the word both a preference's yes or no and the built-in `property`'s own:  `sortable`, kept by a preference? */
+  private static isBoth(match: P.MatchFor<EveryPropertyWhere>): boolean {
+    return !!EveryPropertyWhere.preferenceOf(match) && !!EveryPropertyWhere.builtInMember(match)
   }
 
   /** Every type `scope` sees, its own and its parents'. */

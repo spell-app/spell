@@ -240,6 +240,7 @@ a "card" is a draggable two sided view, aka "playing card"
   - `every visible property in the collection` is the properties whose `visible` is yes, a yes or no as a describing
     word;  each reads as its property does (`its name`, `the row's (prop) property`), and `set prop's visible to no`
     keeps it.  A yes or no every property has reads the same way:  `every sortable property in the collection`.
+    A word that's both, a property's own and one a preference keeps, is an error naming both.
   - `every property in the collection` is every one, the hidden ones too, each holding its kept values:  a Columns
     panel ticks `prop's visible` for each.  With no preference per collection, a collection's plain properties;  with
     two, an error saying which describing word picks one.
