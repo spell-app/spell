@@ -294,10 +294,13 @@ describe.skipIf(!SERVING)("Anatomy, over Solitaire", { timeout: 180_000 }, () =>
     await page.waitForTimeout(800)
     expect(await selectedTag()).toBe("solitaire-card-image")
 
-    // Play:  a click goes to the game, so it never picks the foundation, as Inspect would now (T117)
+    // Play:  a click goes to the game, so it never picks the foundation, as Inspect would now (T117);
+    // where the foundation is what's drawn on top, so the game's click lands on it, an empty pile, and changes nothing
+    // (where the stock pile's floor is over it, the click deals a card)
     await page.locator(".AnatomyClicks ui-item[value=play] [part~=item]").click()
     await page.waitForTimeout(300)
-    await page.mouse.click(foundation.x, foundation.y)
+    const onTop = await spotIn("solitaire-foundation")
+    await page.mouse.click(onTop.x, onTop.y)
     await page.waitForTimeout(800)
     expect(await selectedTag()).not.toBe("solitaire-foundation")
     await page.locator(".AnatomyClicks ui-item[value=inspect] [part~=item]").click()
@@ -336,7 +339,7 @@ describe.skipIf(!SERVING)("Anatomy, over Solitaire", { timeout: 180_000 }, () =>
     await page.waitForTimeout(800)
     expect(await stylesNow()).toEqual(before)
     // and the add bar back, without its first arrival again (I263)
-    expect(await page.locator(".PaletteRailPlace").getAttribute("class")).toBe("PaletteRailPlace")
+    expect(await page.locator(".PaletteRailPlace").getAttribute("class")).toBe("PaletteRailPlace top")
     expect(warnings).toEqual([])
   })
 

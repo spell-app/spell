@@ -62,6 +62,7 @@ import "./PaletteView.css"
  *   switching modes or pages:  it stays where it was.
  * - Drawn on a blank app just made, or by ⌥⌘V in Run or with the bar hidden (`Palette.openOnArrival()`),
  *   it opens its `+` panel.
+ * - A landmark of its own, "Add to the app" (`role="region"`):  under the top bar it's outside the page's `<main>`.
  * - Spell UI's own:  an icon `<ui-menu>`, its buttons `<ui-item>`s, its flyouts `<ui-popup>`s.
  *   - Its buttons are buttons (`appearance="link"`;  epic `solid-2-final` P29):  each a Tab stop a screen reader
  *     names;  plain, they were boxes no key reached, named where nothing reads a name.
@@ -81,6 +82,9 @@ export function PaletteRail(props: { place: AddBarPlace }): JSX.Element {
     <div
       id={props.place === "top" ? TOP_ROW_ID : undefined}
       class={["PaletteRailPlace", props.place, { arriving: isArriving }]}
+      // a landmark of its own:  under the top bar, it's outside the page's main one (`<main>`), which holds the panes
+      role="region"
+      aria-label={appTexts.text("addPart")}
       {...{ [RAIL_MARK]: "" }}
     >
       <div class={["PaletteRail", { SplitPane: props.place === "side" }]} data-tour="add-bar">

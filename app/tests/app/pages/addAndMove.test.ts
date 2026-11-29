@@ -35,6 +35,17 @@ const SETTLE_MS = 2500
 /** How long the mouse rests on an add bar button before its menu shows:  the page's hover delay, and some (T162). */
 const HOVER_OPENS_MS = 1500
 
+/**
+ * Solitaire's code open in `page`, as the tests on it were laid out:  a project opens with it closed (epic `editor`
+ * I387), and its board then fills the wider app, its cards reaching the pane's corner.
+ */
+async function withSolitairesCode(page: Page): Promise<void> {
+  await page.addInitScript((project) => {
+    const open = JSON.parse(localStorage.getItem("spellEditor:codeOpen") ?? "[]") as string[]
+    if (!open.includes(project)) localStorage.setItem("spellEditor:codeOpen", JSON.stringify([...open, project]))
+  }, "@spell/examples/Solitaire")
+}
+
 /** A part as it's drawn. */
 type Drawn = { tag: string; x: number; y: number; width: number; height: number }
 
@@ -802,6 +813,7 @@ describe.skipIf(!SERVING)("adding and moving parts", { timeout: 180_000 }, () =>
 
   test("Inspect Card inspects the card;  Inspect Other Views lists the parts seen under the mouse, which rings and selects (P31, Q37, T160)", async () => {
     const other = await context.newPage()
+    await withSolitairesCode(other)
     await other.goto(`${EDITOR}edit/@spell/examples/Solitaire`, { timeout: 60_000 })
     await other.waitForSelector(".InspectAppButton", { state: "attached", timeout: 60_000 })
     await other.waitForTimeout(7000)
@@ -936,6 +948,7 @@ describe.skipIf(!SERVING)("adding and moving parts", { timeout: 180_000 }, () =>
 
   test("in Edit, the game's own right-click menu is under App Menu, between thick lines, below the editor's (T120, T160)", async () => {
     const other = await context.newPage()
+    await withSolitairesCode(other)
     await other.goto(`${EDITOR}edit/@spell/examples/Solitaire`, { timeout: 60_000 })
     await other.waitForSelector(".InspectAppButton", { state: "attached", timeout: 60_000 })
     await other.waitForTimeout(7000)
