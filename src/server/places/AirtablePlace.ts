@@ -303,7 +303,13 @@ export class AirtablePlace extends WebPlace implements Place {
     const notes: string[] = []
     const rows = this.rowsFrom(records, collection, { select: handled.select ? ask.select : undefined, notes })
     const isWhole = !ask.filter && !ask.select
-    if (isWhole && writesBefore === (this.writesTo.get(collection) ?? 0)) this.compareWithLast(collection, rows)
+    if (isWhole) {
+      if (writesBefore === (this.writesTo.get(collection) ?? 0)) this.compareWithLast(collection, rows)
+      // a write overlapped it:  no read to compare with, but the first to remember, when there's none yet;  else the
+      // first read no write overlaps would only remember, and miss what changed in Airtable before it (epic
+      // `epic-engine` T181:  the room's write over the first polls, then an edit in Airtable's window, never heard)
+      else if (!this.lastRead.has(collection)) this.rememberRead(collection, rows)
+    }
     if (this.schemaNote) notes.push(this.schemaNote)
     const readOnlyFields = this.readOnlyFieldsOf(collection)
     return {
@@ -459,11 +465,20 @@ export class AirtablePlace extends WebPlace implements Place {
     return field.options?.prefersSingleRecordLink ? (ids[0] ?? "") : ids
   }
 
+  /**
+   * Remember `rows` as `collection`'s last read whole, what the next one is compared with:  what it remembered.
+   * - A row this place wrote since may be older in it:  the next read tells that row again, as it is in Airtable.
+   */
+  private rememberRead(collection: string, rows: readonly PlaceRow[]): Map<string, { row: PlaceRow; json: string }> {
+    const read = new Map(rows.map((row) => [`${row[ID_FIELD] as string}`, { row, json: JSON.stringify(row) }]))
+    this.lastRead.set(collection, read)
+    return read
+  }
+
   /** What's changed since `collection` was last read whole is told to whoever's watching;  the first read only remembers. */
   private compareWithLast(collection: string, rows: readonly PlaceRow[]): void {
     const last = this.lastRead.get(collection)
-    const now = new Map(rows.map((row) => [`${row[ID_FIELD] as string}`, { row, json: JSON.stringify(row) }]))
-    this.lastRead.set(collection, now)
+    const now = this.rememberRead(collection, rows)
     if (!last) return
     for (const [id, { row, json }] of now) {
       if (last.get(id)?.json !== json) this.events.tell({ collection, id, row })
