@@ -369,7 +369,6 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
    * `<data-explorer "recipes"/>` in a page with `recipes`, which before meant that one (Q2b).
    */
   private static warnIfTitleNamesAThing(scope: P.Scope, match: P.MatchFor<SpellJSX>, element: P.JSXElementToken): void {
-    SpellJSX.refuseLaterTitledView(scope, match, element)
     const title = SpellJSX.titleOf(match.data.view)
     const owner = SpellJSX.drawingThingOf(scope)
     if (!title || !owner || !element.quotedWord) return
@@ -381,23 +380,6 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
       id: QuotedMember.idOf(name)
     })
     SP.SpellWarnings.note(match, message)
-  }
-
-  /**
-   * SIDE EFFECT:  refuses a quoted word on a view declared further down that turns out to have a title:  it was read as
-   * its id while the view was still a stub, so the error says to write `title="..."` (Q2b).
-   */
-  private static refuseLaterTitledView(scope: P.Scope, match: P.MatchFor<SpellJSX>, element: P.JSXElementToken): void {
-    const { laterView } = match.data
-    if (!laterView || !element.quotedWord) return
-    const word = textOf(element.quotedWord.value)
-    const message = () =>
-      SP.Language.of(scope).parserMessage("view-title-declared-later", {
-        tag: element.tagName,
-        word,
-        title: SpellJSX.titleOf(laterView.type) ?? VIEW_TITLE_MEMBERS[0]!
-      })
-    SP.SpellWarnings.refuseIf(match, message, () => !!SpellJSX.titleOf(laterView.type))
   }
 
   ////////////////
@@ -706,9 +688,18 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
       text,
       tag: element.tagName
     })
-    // a type declared further down:  its quoted word is unreadable only if its line doesn't make it a view
+    // a type declared further down:  its quoted word is unreadable only if its line doesn't make it a view;  and read as
+    // its id while it was a stub, so a view with a title is refused, saying to write `title="..."` (epic
+    // `data-explorer` P10, Q2b)
     if (laterView && !element.unreadable) {
-      return SP.SpellWarnings.refuseIf(match, message, () => !SpellJSX.isLaterView(laterView.type))
+      const title = () => SpellJSX.titleOf(laterView.type)
+      const said = () => {
+        const titled = title()
+        if (!titled) return message
+        const params = { tag: element.tagName, word: text, title: titled }
+        return SP.Language.of(scope).parserMessage("view-title-declared-later", params)
+      }
+      return SP.SpellWarnings.refuseIf(match, said, () => !SpellJSX.isLaterView(laterView.type) || !!title())
     }
     const { data } = match as P.Match<P.MatchGroups, { error?: P.Match }>
     // an attribute it skipped:  that much broken, not the whole tag and all it holds (epic `language` I145)
