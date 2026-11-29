@@ -1003,6 +1003,7 @@ export class TSWriter extends JSWriter {
    * - Named as the page names them:  see `viewAttributeFor()` in `spell/util`.
    * - Not a super-type's, nor the list holding it (`a card belongs to one pile`):  the page adds those.
    * - None for a name the page or Spell UI already means something by, e.g. `id`.
+   * - A `title` names its property and never reflects:  the view's own, not the tooltip (`propertyOnly`).
    */
   elementAttributes(node: P.ASTClassDeclaration): string[] {
     const attributes: string[] = []
@@ -1010,9 +1011,11 @@ export class TSWriter extends JSWriter {
       if (!(member instanceof P.ASTReactiveProperty)) continue
       const attribute = viewAttributeFor(String(this.write(member.property)), this.declaredTypeOf(member))
       if (!attribute) continue
-      const { name, kind, description } = attribute
+      const { name, kind, description, property, propertyOnly } = attribute
+      // a `title`:  the view's own, never the browser's tooltip
+      const own = propertyOnly ? `, property: ${this.quoted(property)}, reflect: false` : ""
       attributes.push(
-        `{ name: ${this.quoted(name)}, kind: ${this.quoted(kind)}, description: ${this.quoted(description)} }`
+        `{ name: ${this.quoted(name)}, kind: ${this.quoted(kind)}, description: ${this.quoted(description)}${own} }`
       )
     }
     return attributes

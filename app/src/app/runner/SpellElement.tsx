@@ -1711,7 +1711,7 @@ export class SpellElement<Thing extends object = object> extends E.UIComponent<t
    */
   private pageWrote(property: TypeProperty): boolean {
     if (this.handedThing) return false
-    if (property.spec.kind === "json") return this.elementValueOf(property) != null
+    if (SpellElement.isPropertyOnly(property)) return this.elementValueOf(property) != null
     return this.domElement.hasAttribute(property.spec.name)
   }
 
@@ -1778,16 +1778,26 @@ export class SpellElement<Thing extends object = object> extends E.UIComponent<t
   /**
    * Write `thing`'s value of `property` to the element's property, so its attribute shows it.
    * - Nothing when they agree already.
-   * - A property holding a list has no attribute:  its element property reads the thing's (`readThroughThing()`).
+   * - A property holding a list has no attribute, nor does a `title` (`isPropertyOnly()`):
+   *   its element property reads the thing's (`readThroughThing()`).
    * - Through the element's own property, which Spell UI writes back to the attribute:
    *   `rank="2"`, `face-up` when yes and gone when no, no attribute for nothing,
    *   `pile="Tableau#T1"` for a thing (P18).
    */
   private writeElement(property: TypeProperty, thing: object) {
-    if (property.spec.kind === "json") return
+    if (SpellElement.isPropertyOnly(property)) return
     const value = this.shownValueOf(property, thing)
     if (this.agree(property, this.elementValueOf(property), value)) return
     ;(this.domElement as unknown as Record<string, unknown>)[property.property] = value
+  }
+
+  /**
+   * Is `property` the element's property only, never written back to its attribute:
+   * a list (`json`), or a `title` (`viewAttributeFor()`'s `propertyOnly`)?
+   * - Its element value is only ever the page's:  the thing's is read through it (`readThroughThing()`).
+   */
+  private static isPropertyOnly(property: TypeProperty): boolean {
+    return property.spec.kind === "json" || property.spec.reflect === false
   }
 
   /** The element's own value of `property`, as its attribute converted it, e.g. `"2"` for `rank="2"`. */
@@ -2046,6 +2056,8 @@ export class SpellElement<Thing extends object = object> extends E.UIComponent<t
    *   So is the list holding it, for `a card belongs to one pile`.
    * - Anything else, e.g. a list:  a property only.
    * - A name the page or Spell UI already means something by (`id`, `hidden`, `disabled` ...) is left out.
+   * - A `title` is the view's own:  its element's `title` property, never written back as the tooltip attribute
+   *   (`propertyOnly`, `isPropertyOnly()`).
    * - `written`:  attributes an element class names itself (`writtenAttributesOf()`), each used as written.
    */
   static typePropertiesOf(api: ElementApi, written: E.AttributeSpec[] = []): TypeProperty[] {
@@ -2053,7 +2065,7 @@ export class SpellElement<Thing extends object = object> extends E.UIComponent<t
     for (const { name, type, values, owner } of api.properties) {
       const attribute = viewAttributeFor(name, type, owner)
       if (!attribute) continue
-      const { kind, description, reference } = attribute
+      const { kind, description, reference, propertyOnly } = attribute
       properties.push({
         name,
         property: attribute.property,
@@ -2064,7 +2076,9 @@ export class SpellElement<Thing extends object = object> extends E.UIComponent<t
           name: attribute.name,
           kind,
           description,
-          ...(values?.length ? { values: values.map(String) } : {})
+          ...(values?.length ? { values: values.map(String) } : {}),
+          // a `title`:  the view's own, never the browser's tooltip
+          ...(propertyOnly ? { property: attribute.property, reflect: false } : {})
         }
       })
     }

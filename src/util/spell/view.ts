@@ -51,6 +51,7 @@ function tagWords(name: string): string {
 /**
  * The attribute a view's property `name` is on its element, e.g. `short-rank` for `shortRank` --
  * `undefined` for a name the page or Spell UI already means something by (`id`, `hidden` ...).
+ * - A `title` is the view's own, taken over from the browser's tooltip (`OWN_MEMBERS`):  `propertyOnly`.
  * - `type`:  the property's declared type, as `core.elementApiOf()` gives it:
  *   e.g. `number`, `Pile`, `list`;  none is text.
  * - `owner`:  is it the list holding the thing, e.g. a card's `pile` for `a card belongs to one pile`?
@@ -62,6 +63,7 @@ function tagWords(name: string): string {
 export function viewAttributeFor(name: string, type?: string, owner?: boolean): ViewAttribute | undefined {
   const attribute = kebabCase(name.replace(/_/g, "-"))
   if (TAKEN_ATTRIBUTES.has(attribute)) return undefined
+  const propertyOnly = OWN_MEMBERS.has(attribute)
   const reference = owner ? "owner" : type && THING_TYPE.test(type) ? "thing" : undefined
   const kind = reference ? "string" : (ATTRIBUTE_KINDS[type ?? "text"] ?? "json")
   return {
@@ -69,7 +71,8 @@ export function viewAttributeFor(name: string, type?: string, owner?: boolean): 
     property: camelCase(attribute),
     kind,
     description: `Its ${name.replace(/_/g, " ")}.`,
-    ...(reference ? { reference } : {})
+    ...(reference ? { reference } : {}),
+    ...(propertyOnly ? { propertyOnly } : {})
   }
 }
 
@@ -89,6 +92,14 @@ export type ViewAttribute = {
    * - `owner`:  the list holding it, e.g. a card's `pile`, for `a card belongs to one pile`:  set by a move
    */
   reference?: "thing" | "owner"
+  /**
+   * Is it the view's own property, named like one of the element's members (`title`, `OWN_MEMBERS`)?
+   * - Its vocabulary names the property itself, so it takes over the element's (`property: "title"`),
+   *   and never writes the attribute back (`reflect: false`):  `el.title = "Accounts"` reaches the view's thing,
+   *   and shows no tooltip.
+   * - The page writing the attribute (`title="Accounts"`) reaches it too;  the browser shows that one as a tooltip.
+   */
+  propertyOnly?: true
 }
 
 /**
@@ -119,7 +130,6 @@ const TAKEN_ATTRIBUTES = new Set([
   "is",
   "lang",
   "dir",
-  "title",
   "hidden",
   "inert",
   "disabled",
@@ -127,3 +137,10 @@ const TAKEN_ATTRIBUTES = new Set([
   "visible",
   "animation"
 ])
+
+/**
+ * Attributes the page means something by that a view takes over when it declares a property of that name:
+ * a view's `title` is its own, set as a property only -- see `ViewAttribute.propertyOnly`.
+ * - So `<accounts-explorer "Accounts">` (its quoted title) and `title={its title}` reach `its "title" is text`.
+ */
+const OWN_MEMBERS = new Set(["title"])
