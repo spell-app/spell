@@ -445,12 +445,16 @@ export class CodeMirrorDecorations {
     return classes
   }
 
-  /** The line `at` is on:  inside the blocks `rails` holds, outermost first, and in `classes`. */
-  line(at: number, rails: Rail[], classes: string[] = []): void {
+  /**
+   * The line `at` is on:  inside the blocks `rails` holds, outermost first, in `classes`,
+   * with `styles`' custom properties (`--cmb-line-indent` ...).
+   */
+  line(at: number, rails: Rail[], classes: string[] = [], styles: Record<string, string> = {}): void {
     if (this.part === "marks") return
     const from = this.state.doc.lineAt(at).from
     const line = this.decorationOf(from)
     for (const each of classes) line.classes.add(each)
+    Object.assign(line.styles, styles)
     // the most a line's in:  a drawing's tags inside a Spell block hold its rails, and their own
     if (rails.length >= line.rails.length) line.rails = rails
     this.lines.set(from, line)
@@ -479,7 +483,7 @@ export class CodeMirrorDecorations {
 
   /** The decoration so far of the line starting at `from`, or a new one. */
   private decorationOf(from: number): LineDecoration {
-    return this.lines.get(from) ?? { classes: new Set(), rails: [], stopped: new Set(), ended: new Set() }
+    return this.lines.get(from) ?? { classes: new Set(), styles: {}, rails: [], stopped: new Set(), ended: new Set() }
   }
 
   /** Room `spacer` injected at `at`, before or after the text there. */
@@ -672,10 +676,11 @@ export class CodeMirrorDecorations {
   /** Every line's decoration:  its classes, the rails of the blocks round it. */
   private lineDecorations(): Array<Range<Decoration>> {
     const ranges: Array<Range<Decoration>> = []
-    for (const [from, { classes, rails, stopped, ended, feet }] of this.lines) {
+    for (const [from, { classes, styles: lineStyles, rails, stopped, ended, feet }] of this.lines) {
       const innermost = rails.at(-1)
       const lineClasses = [...classes, ...(innermost ? hueOf(innermost.partOfSpeech) : [])]
       const styles = rails.length ? [railsStyle(rails, stopped, ended)] : []
+      for (const [name, value] of Object.entries(lineStyles)) styles.push(`${name}: ${value}`)
       if (feet) styles.push(`--cmb-feet: ${feet}`)
       // inside a drawing's tags:  its first tag pulled left a step for each (`.cmb-tag-nested`);
       // a row of feet places each foot itself
@@ -721,10 +726,17 @@ export type MarkupReadings = Map<string, MarkupMarks<MarkedStretch>>
 export type Region = { from: number; to: number }
 
 /**
- * A line's decoration being made:  its classes, the rails of the blocks round it, which of them stop short or end;
- * `feet`, how many feet it draws, a row of them (`CodeMirrorDecorations.feetRow()`).
+ * A line's decoration being made:  its classes, its custom properties, the rails of the blocks round it, which of them
+ * stop short or end;  `feet`, how many feet it draws, a row of them (`CodeMirrorDecorations.feetRow()`).
  */
-type LineDecoration = { classes: Set<string>; rails: Rail[]; stopped: Set<number>; ended: Set<number>; feet?: number }
+type LineDecoration = {
+  classes: Set<string>
+  styles: Record<string, string>
+  rails: Rail[]
+  stopped: Set<number>
+  ended: Set<number>
+  feet?: number
+}
 
 /** An HTML block's end tag alone on its line:  where it is, the rails of the blocks round it, its own the last. */
 type FootAlone = { start: number; end: number; rails: Rail[] }
