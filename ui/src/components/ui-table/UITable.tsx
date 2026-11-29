@@ -129,6 +129,7 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
       return content
     }
     this.domElement.addReleaseCallback(() => this.classMirror.detach())
+    this.domElement.addReleaseCallback(() => this.placeHead(undefined))
     // stays explicit, a RENDER effect:  the class mirror is the element's main DOM binding,
     // and a throw in its compute (the classes) must reach the element's error boundary --
     // a plain effect's error is only logged
@@ -157,6 +158,8 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
           role={this.isScrollRegion ? "region" : undefined}
           aria-label={this.isScrollRegion ? this.regionLabel : undefined}
         >
+          <slot name={HEAD_SLOT} />
+          <Show when={this.searchColumns}>{this.searchRow()}</Show>
           <slot />
           {isServer ? <Show when={this.isInDataMode}>{this.staticTable()}</Show> : undefined}
         </div>
@@ -760,17 +763,111 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
   @E.controlled("search") accessor search: UIT.TableSearchValue | undefined = undefined
 
   /**
-   * Typing in a header's box (`UICell`'s `search` part) asks for the next search:  `ui-searching` first (cancelable,
-   * with the search it's about to hold), then `search`.
+   * The head's leading header rows, top first:  the search row goes under the last of them.
+   * - Follows the rows and their `header` (`tableRevision`).
+   */
+  get headingRows(): readonly Element[] {
+    void this.tableRevision
+    const rows = this.rowElements
+    const first = rows.findIndex((row) => !TableRows.isHeaderRow(row))
+    return first === -1 ? rows : rows.slice(0, first)
+  }
+
+  /**
+   * The search row's cells, one per header cell of the last heading row:  the columns it covers, and its `search`
+   * (`undefined`:  an empty cell).
+   * - `undefined` while there's no search row:  not in rows mode, no `search` on the table, or no header with one.
+   */
+  get searchColumns(): readonly SearchColumn[] | undefined {
+    void this.tableRevision
+    const head = this.isInRowsMode && this.search !== undefined ? this.headingRows.at(-1) : undefined
+    if (!head) return undefined
+    const columns = TableRows.cells(head).map((cell) => ({ span: TableRows.span(cell), key: TableRows.searchOf(cell) }))
+    return columns.some((column) => column.key !== undefined) ? columns : undefined
+  }
+
+  /** A search row under the headings:  `:state(search-row)`. */
+  @E.cssState("search-row")
+  get hasSearchRow(): boolean {
+    return this.searchColumns !== undefined
+  }
+
+  /**
+   * The search row:  a row of the grid under the headings, a cell per heading, each holding its column's box (part
+   * `search`), so every box lines up whatever the headings' heights (epic `data-explorer` T7).
+   * - Its text is the table's for the column's `search`;  typing in it asks for the next search (`searchTyped()`).
+   * - Matched on this page, not by the rows' server (the search's `onPage`):  part `on-page` too, a dashed frame,
+   *   and its title says so (epic `data-explorer` I10).
+   * - In the shadow root, between the heading rows' slot and the rest's (`placeHead()`):  read and tabbed through in
+   *   the order it's seen in.
+   */
+  private searchRow(): JSX.Element {
+    const label = this.translationForKey("search")
+    const text = (key: string) => this.search?.texts?.[key] ?? ""
+    const isOnPage = (key: string) => !!this.search?.texts?.[key] && !!this.search.onPage?.includes(key)
+    const part = (key: string) =>
+      isOnPage(key) ? `${this.partForName("search")} ${this.partForName(ON_PAGE)}` : this.partForName("search")
+    return (
+      <div class={SEARCH_ROW} part={this.partForName("search-row")} role="row">
+        <For each={this.searchColumns ?? []} keyed={false}>
+          {(column) => (
+            <div class={SEARCH_CELL} role="cell" style={{ "grid-column": `span ${column().span}` }}>
+              <Show when={column().key}>
+                {(key) => (
+                  <input
+                    class={[SEARCH_BOX, { [ON_PAGE]: isOnPage(key()) }]}
+                    part={part(key())}
+                    type="search"
+                    placeholder={label}
+                    aria-label={label}
+                    title={isOnPage(key()) ? this.translationForKey("search-on-page") : undefined}
+                    value={text(key())}
+                    onInput={(event: Event) => this.searchTyped(key(), event)}
+                  />
+                )}
+              </Show>
+            </div>
+          )}
+        </For>
+      </div>
+    )
+  }
+
+  /** Rows this element put in the heading rows' slot (`slot`). */
+  private readonly rowsInHead = new Set<Element>()
+
+  /** The search row, or the heading rows, changed:  the heading rows go in their slot, above it, while it's drawn. */
+  @E.onChange("hasSearchRow", "headingRows")
+  protected onSearchRowChanged(hasSearchRow: boolean, rows: readonly Element[]) {
+    this.placeHead(hasSearchRow ? rows : undefined)
+  }
+
+  /**
+   * Put `rows` in the heading rows' slot, and take every other row this element put there out of it.
+   * - SIDE EFFECT:  writes the rows' `slot`;  `undefined` takes every one out (the DOM element released).
+   */
+  private placeHead(rows: readonly Element[] | undefined) {
+    const wanted = new Set(rows)
+    for (const row of this.rowsInHead) {
+      if (wanted.has(row)) continue
+      if (row.getAttribute("slot") === HEAD_SLOT) row.removeAttribute("slot")
+      this.rowsInHead.delete(row)
+    }
+    for (const row of wanted) {
+      if (row.getAttribute("slot") !== HEAD_SLOT) row.setAttribute("slot", HEAD_SLOT)
+      this.rowsInHead.add(row)
+    }
+  }
+
+  /**
+   * Typing in a column's box asks for the next search:  `ui-searching` first (cancelable, with the search it's about
+   * to hold), then `search`.
    * - Nothing changes when the event is cancelled (a Spell page sets its own search), or a handler set `search`.
    */
-  @E.on("input")
-  protected onSearchInput(event: Event) {
-    const box = UITable.searchBoxOf(event)
-    const table = this.sortTarget ?? this.domElement
-    const header = box && TableSort.header(table, event.target)
-    const key = header && TableRows.searchOf(header)
-    if (!box || key === undefined || this.search === undefined) return
+  @E.untracked
+  private searchTyped(key: string, event: Event) {
+    const box = event.currentTarget as HTMLInputElement
+    if (this.search === undefined) return
     const text = box.value
     const texts = Object.fromEntries(
       Object.entries({ ...this.search.texts, [key]: text }).filter(([, each]) => each.trim() !== "")
@@ -780,18 +877,10 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
     this.requestChange("search", search, () => this.send("ui-searching", detail))
   }
 
-  /** The header box `event` came from, a cell's `search` part, if it did. */
-  private static searchBoxOf(event: Event): HTMLInputElement | undefined {
-    const origin = event.composedPath()[0] as Element | undefined
-    // `search`, and `on-page` beside it while its text is matched on the page
-    return origin?.localName === "input" && !!origin.part?.contains(SEARCH_PART)
-      ? (origin as HTMLInputElement)
-      : undefined
-  }
-
-  /** Did `event` happen in a header's box:  a click or a key there is the box's, never a sort. */
+  /** Did `event` happen in a column's box:  a click or a key there is the box's, never a sort. */
   private static isInSearchBox(event: Event): boolean {
-    return UITable.searchBoxOf(event) !== undefined
+    const origin = event.composedPath()[0] as Element | undefined
+    return origin?.localName === "input" && !!origin.classList?.contains(SEARCH_BOX)
   }
 
   ////////////////
@@ -1290,8 +1379,11 @@ const COLUMNS_TOKEN = "--_table-columns"
 /** A `fixed` rows-mode grid's columns, each one's width, on the scroller. */
 const TRACKS_TOKEN = "--_table-tracks"
 
-/** Rows-mode attributes that move columns or headers:  a row's `header` / `footer`, a cell's `span` and widths. */
-const ROW_ATTRIBUTES = ["header", "footer", "span", "sort", "width", "min-width"]
+/**
+ * Rows-mode attributes that move columns or headers:  a row's `header` / `footer`, a cell's `span`, widths, `sort` and
+ * `search`.
+ */
+const ROW_ATTRIBUTES = ["header", "footer", "span", "sort", "search", "width", "min-width"]
 
 /** A cell of an editable table, by its row (as shown;  `sortedRows.length` is the empty last row) and column. */
 type CellAt = {
@@ -1395,5 +1487,21 @@ export function lightRulesOf(css: string): string {
   return light
 }
 
-/** A header cell's box, its part (`UICell`). */
-const SEARCH_PART = "search"
+/** The heading rows' slot, above the search row (`placeHead()`). */
+const HEAD_SLOT = "heading-rows"
+
+/** The search row's class, its cells' and their boxes'. */
+const SEARCH_ROW = "search-row"
+const SEARCH_CELL = "search-cell"
+const SEARCH_BOX = "search"
+
+/** A box's class, and its part beside `search`, while its text is matched on the page. */
+const ON_PAGE = "on-page"
+
+/** A cell of the search row:  the columns it covers, and the `search` its box looks in (none:  an empty cell). */
+type SearchColumn = {
+  /** columns it covers, its heading's `span` */
+  span: number
+  /** its heading's `search`, if any */
+  key: string | undefined
+}

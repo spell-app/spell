@@ -29,6 +29,8 @@ export const tableEs = {
   events: { "ui-sorting": "ordenando", "ui-searching": "buscando", "ui-editing": "editando" },
   texts: {
     label: "Tabla",
+    search: "Buscar",
+    "search-on-page": "Buscado en esta página, entre las filas leídas",
     "delete-row": "Borrar fila",
     "new-row": "Fila nueva:  escribe para añadirla"
   }

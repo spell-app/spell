@@ -1,7 +1,6 @@
-import { Show } from "solid-js"
 import type { JSX } from "@solidjs/web"
 
-import { E, type UIT } from "spell/ui/core"
+import { E } from "spell/ui/core"
 import { cellVocabulary } from "./UICell.en"
 import { TableRows } from "./TableRows"
 
@@ -19,12 +18,9 @@ import { TableRows } from "./TableRows"
  * - Its own layout (`span`, `align`, `vertical-align`) is a `:host` rule of its own (`hostLayout`),
  *   so the page's own `style` stays the author's.
  * - Which table it's in:  its OWNER (`PartContext`), climbing through its row (a part too).
- * - A header cell with a `search`, in a header row of a table with a `search` (`TableSearchValue`), draws a box under
- *   its heading, its `search` part, holding the table's text for it (epic `data-explorer` P3).  Typing in it bubbles
- *   an `input` the table hears (`UITable`), which asks for the next search (`ui-searching`):  the cell holds no state.
- *   - Its look is the table's page sheet's (`::part(search)`):  Spell UI's field, small, filling its column.
- *   - Its text matched on this page, not by the rows' server (the search's `onPage`):  part `on-page` too, a dashed
- *     frame, and its title says so (epic `data-explorer` I10).
+ * - A header cell's `search` names the property its column's box looks in, in a table with a `search`
+ *   (`TableSearchValue`;  epic `data-explorer` P3).  The TABLE draws the box, in a search row of its own under the
+ *   headings, so every box lines up (`UITable.searchRow()`, epic `data-explorer` T7):  the cell draws nothing for it.
  ****************/
 export class UICell extends E.UIComponent<typeof cellVocabulary> {
   @E.proto static vocabulary = cellVocabulary
@@ -77,48 +73,8 @@ export class UICell extends E.UIComponent<typeof cellVocabulary> {
     return rules.join(";  ")
   }
 
-  /**
-   * The text of the box under its heading:  the table's for its `search`, `""` when the table holds none for it;
-   * `undefined` when it draws no box (no `search`, not in a header row, or a table with no `search`).
-   */
-  @E.derived
-  get searchText(): string | undefined {
-    const key = this.isInTable ? this.search?.trim() : undefined
-    const row = this.domElement.parentElement
-    if (!key || !row || !TableRows.isHeaderRow(row)) return undefined
-    // the table's own value, tracked:  a new search shows in every box
-    const search = this.context.ownerComponent<{ search?: UIT.TableSearchValue }>()?.search
-    return search ? (search.texts?.[key] ?? "") : undefined
-  }
-
-  /**
-   * Is the text of the box under its heading matched on this page, over the rows read, not by their server:  its
-   * `search` one of the table's search's `onPage`?
-   */
-  @E.derived
-  get searchedOnPage(): boolean {
-    const key = this.searchText === undefined ? undefined : this.search?.trim()
-    const search = key && this.context.ownerComponent<{ search?: UIT.TableSearchValue }>()?.search
-    return !!search && !!search.texts?.[key] && !!search.onPage?.includes(key)
-  }
-
   render(): JSX.Element {
-    const label = this.translationForKey("search")
-    return (
-      <>
-        <slot />
-        <Show when={this.searchText !== undefined}>
-          <input
-            part={this.searchedOnPage ? "search on-page" : "search"}
-            type="search"
-            placeholder={label}
-            aria-label={label}
-            title={this.searchedOnPage ? this.translationForKey("searchOnPage") : undefined}
-            value={this.searchText ?? ""}
-          />
-        </Show>
-      </>
-    )
+    return <slot />
   }
 }
 

@@ -51,6 +51,16 @@ async function table(attributes = "", inner = ROWS) {
   return wrapper.querySelector<TableDOMElement>("ui-table")!
 }
 
+/** The table's search row, if it draws one. */
+function searchRow(host: Element): HTMLElement | null {
+  return host.shadowRoot!.querySelector<HTMLElement>("[part~=search-row]")
+}
+
+/** Each search row cell's box, in order;  `null` for an empty cell. */
+function boxes(host: Element): (HTMLInputElement | null)[] {
+  return [...(searchRow(host)?.children ?? [])].map((cell) => cell.querySelector<HTMLInputElement>("input[part~=search]"))
+}
+
 /** The first column's text, top to bottom, body rows only. */
 function names(host: Element): string[] {
   return [...host.querySelectorAll("ui-row:not([header]) > ui-cell:first-child")].map((cell) => cell.textContent!)
@@ -115,23 +125,77 @@ describe("<ui-table> rows and cells", () => {
     expect(host.firstElementChild!.hasAttribute("header")).toBe(true)
   })
 
-  it("with a `search`:  a box under each heading with a `search`, holding the table's text for it", async () => {
+  it("with a `search`:  a search row under the headings, a cell per heading, each with a `search` holding a box", async () => {
     const host = await table("sortable", SEARCHED_ROWS)
-    const boxes = () =>
-      [...host.querySelectorAll("ui-row[header] > ui-cell")].map(
-        (cell) => cell.shadowRoot?.querySelector<HTMLInputElement>("input[part=search]") ?? null
-      )
-    // no `search` on the table:  no boxes
-    expect(boxes().every((box) => box === null)).toBe(true)
+    // no `search` on the table:  no search row
+    expect(searchRow(host)).toBeNull()
+    expect(host.matches(":state(search-row)")).toBe(false)
     host.search = { texts: { name: "ji" } }
     await ElementFixture.settle()
-    const [completed, name, notes] = boxes()
+    const row = searchRow(host)!
+    expect(row.getAttribute("role")).toBe("row")
+    expect(host.matches(":state(search-row)")).toBe(true)
+    const [completed, name, notes] = boxes(host)
     expect(completed!.value).toBe("")
     expect(name!.value).toBe("ji")
     expect(name!.getAttribute("aria-label")).toBe("Search")
-    // a header with no `search` has no box;  nor does a body row's cell
+    // a heading with no `search`:  an empty cell in its column;  the headings hold no box
     expect(notes).toBeNull()
-    expect(host.querySelector("ui-row:not([header]) > ui-cell")!.shadowRoot?.querySelector("input")).toBeFalsy()
+    expect(row.children).toHaveLength(3)
+    for (const cell of host.querySelectorAll("ui-cell")) expect(cell.shadowRoot?.querySelector("input")).toBeFalsy()
+    // under the headings, above the body rows:  in the grid and in the order it's read and tabbed through
+    const header = host.querySelector("ui-row[header]")!
+    const first = host.querySelector("ui-row:not([header])")!
+    expect(row.getBoundingClientRect().top).toBeGreaterThanOrEqual(header.getBoundingClientRect().bottom - 1)
+    expect(first.getBoundingClientRect().top).toBeGreaterThanOrEqual(row.getBoundingClientRect().bottom - 1)
+    expect(header.assignedSlot!.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(first.assignedSlot!.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy()
+    await expectAccessible(host)
+    // no `search` again:  the row goes, and the headings go back to the rows' slot
+    host.search = undefined
+    await ElementFixture.settle()
+    expect(searchRow(host)).toBeNull()
+    expect(header.hasAttribute("slot")).toBe(false)
+  })
+
+  it("with a `search`:  every box on one line, whatever the headings' heights, each name right over its box", async () => {
+    const host = await table(
+      "sortable",
+      `<ui-row header><ui-cell sort="completion" search="completion">Completed, a long heading that wraps</ui-cell>` +
+        `<ui-cell sort="name" search="name" span="2">Name</ui-cell><ui-cell>Notes</ui-cell>` +
+        `<ui-cell search="tag">Tag</ui-cell></ui-row>` +
+        `<ui-row><ui-cell>2</ui-cell><ui-cell span="2">Jill</ui-cell><ui-cell>a</ui-cell><ui-cell>x</ui-cell></ui-row>`
+    )
+    host.style.inlineSize = "420px"
+    host.search = { texts: {} }
+    host.sortColumn = 1
+    await ElementFixture.settle()
+    const shown = boxes(host).filter((box): box is HTMLInputElement => box !== null)
+    expect(shown).toHaveLength(3)
+    const tops = shown.map((box) => Math.round(box.getBoundingClientRect().top))
+    expect(new Set(tops).size).toBe(1)
+    // each box inside its heading's column:  the spanning one across both of its columns
+    const headings = [...host.querySelectorAll<HTMLElement>("ui-row[header] > ui-cell")]
+    const cells = [...searchRow(host)!.children]
+    expect(cells).toHaveLength(headings.length)
+    for (const [at, heading] of headings.entries()) {
+      const column = heading.getBoundingClientRect()
+      const cell = cells[at]!.getBoundingClientRect()
+      expect(Math.abs(cell.left - column.left)).toBeLessThan(1)
+      expect(Math.abs(cell.width - column.width)).toBeLessThan(1)
+    }
+    // each name at the bottom of its heading, its sort arrow with it:  the short one ends where the wrapped one does
+    const [wrapped, sorted] = headings
+    const textBottom = (heading: Element) => {
+      const range = document.createRange()
+      range.selectNodeContents(heading)
+      return range.getBoundingClientRect().bottom
+    }
+    expect(wrapped!.getBoundingClientRect().height).toBe(sorted!.getBoundingClientRect().height)
+    expect(Math.abs(textBottom(sorted!) - textBottom(wrapped!))).toBeLessThan(2)
+    expect(sorted!.getAttribute("aria-sort")).toBe("ascending")
+    const arrow = getComputedStyle(sorted!, "::after")
+    expect(arrow.display).toBe("inline-block")
   })
 
   it("with a `search`:  each box Spell UI's field, small, filling its column;  `onPage` marks a box, quietly", async () => {
@@ -139,15 +203,13 @@ describe("<ui-table> rows and cells", () => {
     host.style.inlineSize = "360px"
     host.search = { texts: { name: "ji", completion: "2" }, onPage: ["name"] }
     await ElementFixture.settle()
-    const [completed, name] = [...host.querySelectorAll<HTMLElement>("ui-row[header] > ui-cell")].map(
-      (cell) => cell.shadowRoot!.querySelector<HTMLInputElement>("input[part~=search]")!
-    )
+    const [completed, name] = boxes(host)
     const look = getComputedStyle(name!)
     expect(look.display).toBe("block")
     expect(look.appearance).toBe("none")
     // inside its column, never wider:  a `fixed` table cuts nothing
-    const cell = name!.getRootNode() as ShadowRoot
-    expect(name!.getBoundingClientRect().width).toBeLessThanOrEqual(cell.host.getBoundingClientRect().width)
+    const heading = host.querySelectorAll("ui-row[header] > ui-cell")[1]!
+    expect(name!.getBoundingClientRect().width).toBeLessThanOrEqual(heading.getBoundingClientRect().width)
     expect(name!.getBoundingClientRect().width).toBeGreaterThan(0)
     // matched on the page:  a dashed frame, and its title says so;  one matched by the server, neither
     expect(name!.part.contains("on-page")).toBe(true)
@@ -169,8 +231,7 @@ describe("<ui-table> rows and cells", () => {
     await ElementFixture.settle()
     const asked: unknown[] = []
     host.addEventListener("ui-searching", (event) => asked.push((event as CustomEvent).detail))
-    const header = host.querySelectorAll("ui-row[header] > ui-cell")[1]!
-    const box = header.shadowRoot!.querySelector<HTMLInputElement>("input[part=search]")!
+    const box = boxes(host)[1]!
     await userEvent.click(box)
     await userEvent.keyboard("J")
     await ElementFixture.settle()
@@ -180,6 +241,8 @@ describe("<ui-table> rows and cells", () => {
     // not cancelled:  the table holds it;  the click and the key were the box's, not a sort
     expect(host.search).toEqual({ texts: { completion: "2", name: "J" } })
     expect(host.sortColumn).toBeUndefined()
+    // the box kept its focus as the table took the new search
+    expect(host.shadowRoot!.activeElement).toBe(box)
   })
 
   it("with a `search`:  `ui-searching` cancelled keeps the table's search", async () => {
@@ -187,13 +250,18 @@ describe("<ui-table> rows and cells", () => {
     host.search = { texts: {} }
     await ElementFixture.settle()
     host.addEventListener("ui-searching", (event) => event.preventDefault())
-    const box = host
-      .querySelectorAll("ui-row[header] > ui-cell")[0]!
-      .shadowRoot!.querySelector<HTMLInputElement>("input[part=search]")!
+    const box = boxes(host)[0]!
     await userEvent.click(box)
     await userEvent.keyboard("1")
     await ElementFixture.settle()
     expect(host.search).toEqual({ texts: {} })
+  })
+
+  it("with a `search` and no body rows:  the head keeps its search row", async () => {
+    const host = await table("sortable", SEARCHED_ROWS.slice(0, SEARCHED_ROWS.indexOf("</ui-row>") + 9))
+    host.search = { texts: { name: "zz" } }
+    await ElementFixture.settle()
+    expect(boxes(host)[1]!.value).toBe("zz")
   })
 
   it("with a `sort`:  `sort-column` and `sort-direction` follow it, by the header whose `sort` is its `by`", async () => {

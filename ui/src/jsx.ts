@@ -6695,7 +6695,7 @@ export interface UICellAttributes {
    */
   "prop:sort"?: string
   /**
-   * A header cell of a table with a `search`:  the property the box under its heading looks in, `title`;  the box holds the table's text for it, and typing in it asks for the next search (`ui-searching`).
+   * A header cell of a table with a `search`:  the property its column's box looks in, `title`.  The box, in the table's search row under the headings, holds the table's text for it, and typing in it asks for the next search (`ui-searching`).
    * - takes:  text
    */
   search?: string
@@ -52679,12 +52679,12 @@ export interface UITableAttributes {
    */
   "prop:sort"?: unknown
   /**
-   * The page's search it shows and sets, `{ texts }` (`TableSearchValue`), each text by a header's `search`:  each header with a `search` draws a box under its heading, holding its text.  Typing in one asks for the next (`ui-searching`, with `search`);  not cancelled, the table holds it.  The table never filters its own rows:  the page reads them again.  `onPage`, the `search`es matched on the page rather than by the rows' server:  their boxes are marked, quietly.
+   * The page's search it shows and sets, `{ texts }` (`TableSearchValue`), each text by a header's `search`:  each header with a `search` has a box in a row of its own under the headings, holding its text, so every box lines up.  Typing in one asks for the next (`ui-searching`, with `search`);  not cancelled, the table holds it.  The table never filters its own rows:  the page reads them again.  `onPage`, the `search`es matched on the page rather than by the rows' server:  their boxes are marked, quietly.
    * - a JS property (rich data):  an object, array or function, given as it is
    */
   search?: unknown
   /**
-   * The page's search it shows and sets, `{ texts }` (`TableSearchValue`), each text by a header's `search`:  each header with a `search` draws a box under its heading, holding its text.  Typing in one asks for the next (`ui-searching`, with `search`);  not cancelled, the table holds it.  The table never filters its own rows:  the page reads them again.  `onPage`, the `search`es matched on the page rather than by the rows' server:  their boxes are marked, quietly.
+   * The page's search it shows and sets, `{ texts }` (`TableSearchValue`), each text by a header's `search`:  each header with a `search` has a box in a row of its own under the headings, holding its text, so every box lines up.  Typing in one asks for the next (`ui-searching`, with `search`);  not cancelled, the table holds it.  The table never filters its own rows:  the page reads them again.  `onPage`, the `search`es matched on the page rather than by the rows' server:  their boxes are marked, quietly.
    * - a JS property (rich data):  an object, array or function, given as it is
    * @deprecated write `search` -- `prop:` stays only for compiled spell
    */
