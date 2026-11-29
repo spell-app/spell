@@ -1721,7 +1721,7 @@ recipe box is an app
   - Asked again as the question changes;  an empty question asks nothing.
   - Set into something saved, it's saved once the whole answer is in, never a part.
   - `the model` is a place, and its operation `say` is what's asked:  a place can't say yet in Spell that its answer
-    comes as it's made, nor in which shape (a question waiting on Owen, epic `solid-2-final`).
+    comes as it's made, nor in which shape:  not decided yet.
 - When a place is read:  a page reads only what it draws, as it draws it.  Spell never reads ahead.
   - Lists one drawing asks for at once go in one request, where the place can take several.
   - A collection every page needs at once can say so, a line under its place:  `tags are read on startup`
