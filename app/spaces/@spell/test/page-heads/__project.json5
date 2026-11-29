@@ -1,0 +1,11 @@
+{
+  "title": "Page heads",
+  "description": "A site whose pages say what their head shows (epic solid-2-final Q37):  `its page title is`, `its page summary is`, `its page picture is`, on the site and on a page;  `spell site write`'s test writes it out",
+  "imports": [
+    {
+      "path": "/PageHeads.spell",
+      "active": true
+    }
+  ],
+  "spellVersion": "0.9.0"
+}

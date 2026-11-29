@@ -66,6 +66,49 @@ const SPELL_OWN_MEMBERS: SP.BuiltInMember[] = [
 ]
 
 /**
+ * What a site's page says of itself in its head (epic `solid-2-final` Q37):  `page title`, `page summary`,
+ * `page picture`.
+ * - The same three on a site (every page's) and on a page (its own, which wins:  `SiteBase.headOf()`).
+ * - `whose`:  which one's they are, for their docs.
+ */
+function pageHeadMembers(whose: "a site" | "a page"): SP.BuiltInMember[] {
+  const own =
+    whose === "a site"
+      ? "- On a site it's every page's, unless the page says its own."
+      : "- On a page it's its own, over its site's;  it may read the page's things, `its film's title`."
+  const member = (words: string, ...docstring: string[]): SP.BuiltInMember => ({
+    words,
+    kind: "property",
+    datatype: "text",
+    stored: true,
+    declarable: true,
+    docstring: md(...docstring)
+  })
+  return [
+    member(
+      "page title",
+      "The title its browser tab shows, and a search result or a shared link:  `A New Hope`.",
+      own,
+      "- None:  the page's name in the navigation, then the site's, `Film · Galaxy Guide`.",
+      '- Say it in its body:  `its page title is "Galaxy Guide"`.'
+    ),
+    member(
+      "page summary",
+      "A line or two a search result or a shared link shows under its title:  `Every film, every planet`.",
+      own,
+      '- Say it in its body:  `its page summary is "Every film, every planet"`.'
+    ),
+    member(
+      "page picture",
+      "The picture a shared link shows:  a file of its project, `snapshots/galaxy.jpg`, or an address of its own.",
+      own,
+      "- None:  a site written out (`spell site write`) takes a picture of the page itself.",
+      '- Say it in its body:  `its page picture is "snapshots/galaxy.jpg"`.'
+    )
+  ]
+}
+
+/**
  * Spell's built-in types, in the order the Type Explorer lists them -- see `SP.BuiltInType`.
  * - TODO:  members still to add:
  *   - `number`'s `absolute value` and `round`:  their rules (`math/`) compile to `core` methods
@@ -444,7 +487,8 @@ export const BUILT_IN_TYPE_TABLE: SP.BuiltInType[] = [
           "The colour its tab's icon is drawn in, when its `icon` is an icon's name:  `green`, `red` ...",
           '- Say it in its body:  `its icon color is "green"`.'
         )
-      }
+      },
+      ...pageHeadMembers("a site")
     ]
   },
   {
@@ -509,7 +553,8 @@ export const BUILT_IN_TYPE_TABLE: SP.BuiltInType[] = [
           "- On a locked page every edit is a try-out:  the editor saves it for nobody, its own author included.",
           '- Say it on its line, `"guide" is a locked page`, or in its body, `it is locked` or `its lock is locked`.'
         )
-      }
+      },
+      ...pageHeadMembers("a page")
     ]
   },
   {

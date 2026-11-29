@@ -2390,9 +2390,65 @@
           </p>
         </ui-section>
 
+        <ui-section
+          id="s130"
+          label="S130 · A property named still arriving hides the words"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >A card has its own "still arriving" property, so this line checks that property.<br />It doesn't check
+              whether new information is still being loaded.<br />To check that, give the property another name, like
+              "being moved".</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> <code>if the matches are still arriving</code> asks whether a value that has already shown is
+            being read again from its place. When a type has its own property called <code>still arriving</code>, that
+            property wins: <code>if the card is still arriving</code> reads the card's property instead.
+          </p>
+          <p>
+            <b>Write instead:</b> Give the property another name, like <code>its "being moved" is yes or no</code>. Then
+            <code>if the card is still arriving</code> means Spell's words again. If you meant the property, write
+            <code>if its still arriving</code> to say so.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s131"
+          label="S131 · Your own name hides one of the browser's live values"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >A card has its own "visible width", so this line reads that.<br />It doesn't read the browser's own
+              "visible width".<br />To read the browser's, give yours another name, like "my visible width".</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> Spell reads some values straight from the browser, and keeps them up to date:
+            <code>the window width</code>, <code>dark mode is on</code>, <code>the mouse x</code>,
+            <code>the current location</code>, <code>its visible width</code> and others. When your program has its own
+            variable or property of the same words, yours wins, and this line reads it.
+          </p>
+          <p>
+            <b>Write instead:</b> Give yours another name, like <code>its "my visible width" is a number</code>. Then
+            <code>its visible width</code> means the browser's again. If you meant yours, keep it, and ignore the
+            warning.
+          </p>
+        </ui-section>
+
         <footer class="spell-doc-footer">
           <ui-divider></ui-divider>
-          <p class="meta">Updated 2026-11-27.</p>
+          <p class="meta">Updated 2026-11-28.</p>
         </footer>
       </main>
     </div>

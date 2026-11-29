@@ -21,9 +21,9 @@ import { EpicConfig } from "spell/epic/config/EpicConfig.ts"
  * - The metas, beside `spell-saga`, after the description:
  *
  *   ```html
- *   <meta name="spell-audience" content="makers" />        makers, or programmers
- *   <meta name="spell-topic" content="Writing Spell" />    its section on the Guides page
- *   <meta name="spell-start-here" content="2" />           a Start here, 2nd;  more than one for a chapter:
+ *   <meta name="spell-audience" content="makers" />             makers, or programmers
+ *   <meta name="spell-topic" content="Write it in English" />   its section on the Guides page
+ *   <meta name="spell-start-here" content="2" />                a Start here, 2nd;  more than one for a chapter:
  *   <meta name="spell-start-here" content="5" data-anchor="views" data-title="Views" />
  *   ```
  *
@@ -215,7 +215,7 @@ export type ShippedGuide = {
   description: string
   /** who it's for */
   audience: "makers" | "programmers"
-  /** its section on the Guides page:  `Writing Spell` */
+  /** its section on the Guides page:  `Write it in English` */
   topic: string
 }
 

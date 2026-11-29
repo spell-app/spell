@@ -30,6 +30,7 @@ exports[`testing spell module expressions, in Spanish > rule group specs > match
   "is_meridiem": "operator|am?|pm?",
   "is_same_day_as": "operator|expression",
   "is_same_type_as": "operator|expression",
+  "is_still_arriving": "operator",
   "is_weekend_day": "operator",
   "joined": "operator|expression",
   "measure_in": "units",

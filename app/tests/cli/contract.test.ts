@@ -42,6 +42,8 @@ import { CLI } from "spell/app/cli"
  * - Only STDOUT is compared:  the program's own output, as data.
  *   A dump of a thing (`print the card`) goes to stderr, as do warnings (epic `python-target`, Q17):
  *   how a thing looks dumped is each target's own business.
+ * - A time to the second (a live clock's, `{now as a long time}`) is printed as `h:mm:ss`:  the targets run a moment
+ *   apart, and the snapshot on another day (`withoutClockTimes()`).
  * - Changed on purpose:  `spell content check --bless`, then read the diff.
  */
 const TARGET_FILES: Record<string, string> = { "js/solid": ".mjs", "ts/solid": ".tsx", py: ".py" }
@@ -72,7 +74,7 @@ async function printed(name: string, target: string, code = compiledFixture(name
       offline: true
     })
     expect(exitCode, `${name} on ${target} exited ${exitCode}:\n${output}`).toBe(CLI.EXIT.OK)
-    return stdout
+    return withoutClockTimes(stdout)
   } finally {
     rmSync(folder, { recursive: true, force: true })
   }
@@ -120,6 +122,11 @@ function snapshotOf(name: string): string {
   const projectId = fixtureProjectId(name)
   const folder = projectId.startsWith(`${FIXTURES_GROUP}/`) ? "" : `${projectId.split("/").at(-2)}/`
   return resolve(import.meta.dirname, `__snapshots__/contract/${folder}${bareNameOf(name)}.out.txt`)
+}
+
+/** `printed`, each time of day to the second as `h:mm:ss`:  a live clock's, which no two runs share. */
+function withoutClockTimes(printed: string): string {
+  return printed.replace(/\b\d{1,2}:\d{2}:\d{2}(\s?([AP]M|[ap]\.\s?m\.))?/g, "h:mm:ss")
 }
 
 /** Every target that runs a program:  all but a library (`ts/lib`), which keeps only the classes. */

@@ -43,6 +43,7 @@ import { Includes } from "./Includes"
 import { IsA } from "./IsA"
 import { IsDefined } from "./IsDefined"
 import { IsEmpty } from "./IsEmpty"
+import { IsStillArriving } from "./IsStillArriving"
 import { IsEqual } from "./IsEqual"
 import { IsListedValue } from "./IsListedValue"
 import { IsExactly } from "./IsExactly"
@@ -631,6 +632,44 @@ expressionsEs.addRule(IsEmpty, {
         ["things estan vacias", "core.isEmpty(things)"],
         ["things no están vacías", "!core.isEmpty(things)"],
         ["things son vacíos", "core.isEmpty(things)"]
+      ]
+    }
+  ]
+})
+
+// Un valor que ya se mostró, pedido de nuevo (epic `solid-2-final` P35, Q40):  `si las coincidencias todavía están llegando`;
+// `no` va con el verbo, como en `todavía no están llegando`
+expressionsEs.addRule(IsStillArriving.specialize({ word: "llegando" }), {
+  syntax: "todavía {operator:is_or_is_not} llegando",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add("cosa")
+        scope.variables?.add("coincidencias")
+      },
+      tests: [
+        ["coincidencias todavía están llegando", "core.isStillArriving(() => coincidencias)"],
+        ["cosa todavía está llegando", "core.isStillArriving(() => cosa)"],
+        ["coincidencias todavía no estan llegando", "!core.isStillArriving(() => coincidencias)"]
+      ]
+    }
+  ]
+})
+// ... y con `todavía` al final:  `las coincidencias están llegando todavía`
+expressionsEs.addRule(IsStillArriving.specialize({ word: "llegando" }), {
+  syntax: "{operator:is_or_is_not} llegando todavía",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add("cosa")
+        scope.variables?.add("coincidencias")
+      },
+      tests: [
+        ["cosa está llegando todavía", "core.isStillArriving(() => cosa)"],
+        ["coincidencias están llegando todavía", "core.isStillArriving(() => coincidencias)"],
+        ["coincidencias no están llegando todavía", "!core.isStillArriving(() => coincidencias)"]
       ]
     }
   ]

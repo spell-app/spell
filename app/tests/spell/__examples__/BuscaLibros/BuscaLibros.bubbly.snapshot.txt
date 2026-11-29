@@ -1,0 +1,81 @@
+==== /BuscaLibros.api.es.spell
+⟪## Open Library:  libros, encontrados por su título⟫
+⟦// Un servidor que lleva otra gente, y lo que guarda.  Lo que se dibuja con ello está en BuscaLibros.es.spell.⟧
+⟦// No tiene una lista de todos los libros, solo una búsqueda:  un programa la usa, `cada libro donde su título incluye ...`.⟧
+⟦// Sus portadas son imágenes en otro servidor, covers.openlibrary.org, cada dirección hecha con el número de portada del libro.⟧
+
+[thing create_place L0]
+| «biblioteca abierta» es un servidor web en «"https://openlibrary.org"»
+|   su identificador está en _"key"_
+|   sus filas están en _"docs"_
+|   se revisa cada _30_ segundos    ‾quantity(30 segundos)
+|   escribe los nombres como _"author_key"_
+|   busca **títulos** con _"q"_
+|   los **libros** se buscan en _"/search.json"_
+|   la _"portada"_ de un **libro** es una imagen en _"https://covers.openlibrary.org/b/id/{id}-M.jpg"_
+
+[thing create_type L0]
+| un «"libro"» es una **cosa**
+|   vive en **biblioteca abierta**    ‾value(biblioteca abierta)
+|   [property define_property_has L1]
+|   | su «"título"» es **texto**, guardado como «"title"»
+|   [property define_property_has L1]
+|   | sus «"autores"» es una lista de **texto**, guardada como «"author_name"»
+|   [property define_property_has L1]
+|   | su «"año"» es un **número**, guardado como «"first_publish_year"»
+|   [property define_property_has L1]
+|   | su «"portada"» es **texto**, guardada como «"cover_i"»
+|   |   ⟦-- la dirección de una imagen⟧
+
+==== /BuscaLibros.es.spell
+⟪# Busca libros⟫
+⟦// Libros por su título, de Open Library, encontrados mientras escribes.⟧
+⟦// Una búsqueda nueva deja a la vista los libros de antes, con una marca pequeña que dice que vuelve a preguntar, hasta que llegan los nuevos:⟧
+⟦// `si las coincidencias todavía están llegando`.  La primera búsqueda muestra su cargador en su lugar.⟧
+⟦// De dónde vienen los libros está en BuscaLibros.api.es.spell.⟧
+
+[thing create_one_of_a_kind L0]
+| «busca libros» es una **aplicación**
+|   [property define_property_has L1]
+|   | su «"búsqueda"» es **texto**
+|   [action create_hook L1]
+|   | al «crearla»
+|   |   fijar su **búsqueda** a _"dune"_    ‾value(su búsqueda)
+|   [property property_value_getter L1]
+|   | sus «"coincidencias"» es cada **libro** donde su **título** incluye la **búsqueda**
+|   |   ⟦// Lo que Open Library encuentra para la búsqueda⟧
+
+|   [action draw_it L1]
+|   | para **dibujar** eso
+|   |   <⟨contenedor⟩>
+|   |     <⟨pila⟩ espaciado=«"lg"»>
+|   |       <⟨formulario⟩ value={eso}>    code({eso})
+|   |         <⟨pila⟩ direccion=«"horizontal"» ajustar alinear=«"centro"» repartir=«"entre"» espaciado=«"sm"»>
+|   |           <⟨encabezado⟩ tamano=«"grande"»>Busca libros</⟨encabezado⟩>
+|   |           <⟨entrada⟩ name=«"búsqueda"» icono=«"search"» placeholder=«"Un libro, por su título"» aria-label=«"Buscar en Open Library"» />
+|   |         </⟨pila⟩>
+|   |       </⟨formulario⟩>
+|   |       <⟨si⟩ las coincidencias todavía están llegando>
+|   |         <⟨texto⟩ class=«"arriving"» tamano=«"pequeño"» color=«"gris"»>Preguntando otra vez a Open Library…</⟨texto⟩>
+|   |       </⟨si⟩>
+|   |       <⟨para⟩ las coincidencias como=«"tarjetas"» columnas=«"5"» duplicable cargando=«"Preguntando a Open Library"» fallo=«"No se puede llegar a Open Library ahora mismo."» vacío=«"Ningún libro se llama así."» />
+|   |       <⟨texto⟩ tamano=«"pequeño"» color=«"gris"» párrafo>
+|   |         De <enlace enlace=_"https://openlibrary.org/developers/api"_>la API de Open Library</enlace>, a la que se pregunta otra vez en cada búsqueda.
+|   |       </⟨texto⟩>
+|   |     </⟨pila⟩>
+|   |   </⟨contenedor⟩>
+
+⟪# Un libro⟫
+⟦// Su portada, su título, quién lo escribió y cuándo.⟧
+
+[thing reopen_type L0]
+| un **libro**
+|   [action draw_it L1]
+|   | para **dibujarlo**
+|   |   <⟨tarjeta⟩ class=«"book"»>
+|   |     <⟨imagen⟩ src={su **portada**} alt=«""» aspect-ratio=«"2:3"» crop />    code({su portada})
+|   |     <⟨contenido⟩>
+|   |       <⟨encabezado⟩>{su **título**}</⟨encabezado⟩>    code({su título})
+|   |       <⟨meta⟩>{el primer **elemento** de sus **autores**} · {su **año**}</⟨meta⟩>    code({el primer elemento de sus autores}) code({su año})
+|   |     </⟨contenido⟩>
+|   |   </⟨tarjeta⟩>

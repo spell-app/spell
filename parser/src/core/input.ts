@@ -9,6 +9,10 @@
  * core.input.mouseStillDown      // `the mouse is still down`:  held a second, barely moving
  * core.input.isKeyDown(" ")      // `space is down`
  * core.input.thingUnderMouse     // `the thing under the mouse`, and every mouse event's original target
+ * core.input.mouseX              // `the mouse x`, and `the mouse y`:  in the program's own pixels, page zoom and all
+ * core.input.mouseLocation       // `the mouse location`:  both, said `120, 45`
+ * core.input.focusedThing        // `the focused thing`:  the thing being typed in (epic `solid-2-final` P35, Q41)
+ * core.input.selectedText        // `the selected text`:  the words the person highlighted
  * ```
  *
  * - NOT carried on an event:  a handler that waits reads what's true THEN, so it notes what it needs before it waits.
@@ -17,6 +21,9 @@
  *   - `spell run` and tests have no page:  everything is up, nothing under the mouse;  a test may `set()` it.
  * - Reactive:  each read is tracked, so a drawing that shows `the shift key is down` redraws as it changes,
  *   and a `while` handler's condition is checked again (`whileHolds()`).
+ * - The mouse's place has its own tracker:  a drawing showing `the shift key is down` doesn't redraw as it moves.
+ *   - Counted from the program's own area (`listen()`'s `root`), in its pixels:  a page zoomed to 200% still says 100
+ *     where the program's `left` of 100 is (Q41, Owen:  "make sure this respects page zoom").
  * - Imports only `spell/util`:  core's own, no browser global but the target `listen()` is handed.
  */
 import { Tracker } from "spell/util"
@@ -44,6 +51,18 @@ export type InputFields = {
   mouseStillDown: boolean
   /** the thing whose element the mouse is over, if a view's element said so (`pointAt()`) */
   thingUnderMouse: object | undefined
+  /** the thing whose element has the focus, if a view's element said so (`focusOn()`) */
+  focusedThing: object | undefined
+  /** the text the person has highlighted on the page, `""` for none */
+  selectedText: string
+}
+
+/** Where the mouse is:  `the mouse location`, said as text `120, 45`. */
+export type MouseLocation = {
+  x: number
+  y: number
+  /** said as text:  `120, 45` */
+  toString(): string
 }
 
 /** The mouse and keys:  see the module's docs.  ONE per running core, `core.input`. */
@@ -51,6 +70,8 @@ export class InputState {
   private fields: InputFields = upFields()
   private keys = new Set<string>()
   private tracker = new Tracker()
+  /** Where the mouse is, and its own tracker:  it changes far more often than the rest. */
+  private mouse = { x: 0, y: 0, tracker: new Tracker() }
   /** Where the mouse went down, and its timer, while it's down. */
   private press: { x: number; y: number; stopTimer?: () => void } | undefined
   /** Called as the mouse becomes still down, with what's under it:  the page sends `mouse still down` there. */
@@ -88,6 +109,28 @@ export class InputState {
   get thingUnderMouse() {
     return this.read().thingUnderMouse
   }
+  get focusedThing() {
+    return this.read().focusedThing
+  }
+  get selectedText() {
+    return this.read().selectedText
+  }
+  /** How far the mouse is from the program's left edge, in its pixels:  `the mouse x`. */
+  get mouseX(): number {
+    this.mouse.tracker.track()
+    return this.mouse.x
+  }
+  /** How far the mouse is from the program's top edge, in its pixels:  `the mouse y`. */
+  get mouseY(): number {
+    this.mouse.tracker.track()
+    return this.mouse.y
+  }
+  /** Where the mouse is, both at once:  `the mouse location`, said as text `120, 45`. */
+  get mouseLocation(): MouseLocation {
+    this.mouse.tracker.track()
+    const { x, y } = this.mouse
+    return Object.freeze({ x, y, toString: () => `${x}, ${y}` })
+  }
 
   /** Is the key named `key` down, by the browser's name for it (`"a"`, `" "`, `"Enter"`, `"ArrowUp"`)? */
   isKeyDown(key: string): boolean {
@@ -105,6 +148,19 @@ export class InputState {
     this.tracker.changed()
   }
 
+  /** SIDE EFFECT:  the mouse is at (`x`, `y`) in the program's pixels, e.g. a test's;  its readers re-run. */
+  moveMouse(x: number, y: number): void {
+    if (x === this.mouse.x && y === this.mouse.y) return
+    this.mouse.x = x
+    this.mouse.y = y
+    this.mouse.tracker.changed()
+  }
+
+  /** SIDE EFFECT:  `thing`'s element has the focus now, or none's (the page says so as the focus moves). */
+  focusOn(thing: object | undefined): void {
+    this.set({ focusedThing: thing })
+  }
+
   /** SIDE EFFECT:  the mouse is over `thing`'s element now (a view's element says so as the mouse enters it). */
   pointAt(thing: object | undefined): void {
     this.set({ thingUnderMouse: thing })
@@ -114,18 +170,28 @@ export class InputState {
   reset(): void {
     this.endPress()
     this.keys.clear()
-    this.set(upFields())
+    // the focus and the highlighted words outlast the window losing the focus:  the page says when they change
+    this.set({ ...upFields(), focusedThing: this.fields.focusedThing, selectedText: this.fields.selectedText })
   }
 
   /**
    * Keep up with the page's keys and mouse:  listens on `target` (the window), early, before any handler.
    * - `isMac`:  whether the meta key is command (a Mac) or control;  the page's system says.
+   * - `root`:  the program's own area, where the mouse is counted from, in its own pixels (its CSS zoom undone).
    * - Returns what stops listening.
    */
-  listen(target: EventTarget, { isMac = false }: { isMac?: boolean } = {}): () => void {
+  listen(
+    target: EventTarget,
+    { isMac = false, root }: { isMac?: boolean; root?: () => Element | undefined } = {}
+  ): () => void {
     this.isMac = isMac
     const keys = (event: Event) => this.noteKeys(event as KeyboardEvent, isMac)
-    const mouse = (event: Event) => this.noteMouse(event as MouseEvent, isMac)
+    const mouse = (event: Event) => {
+      this.noteMouse(event as MouseEvent, isMac)
+      this.notePlace(event as MouseEvent, root?.())
+    }
+    const document = (target as Window).document
+    const selection = () => this.set({ selectedText: `${document?.getSelection?.() ?? ""}` })
     const reset = () => this.reset()
     const listeners: Array<[string, (event: Event) => void]> = [
       ["keydown", keys],
@@ -137,8 +203,10 @@ export class InputState {
       ["focus", reset]
     ]
     for (const [type, listener] of listeners) target.addEventListener(type, listener, { capture: true })
+    document?.addEventListener("selectionchange", selection)
     return () => {
       for (const [type, listener] of listeners) target.removeEventListener(type, listener, { capture: true })
+      document?.removeEventListener("selectionchange", selection)
     }
   }
 
@@ -170,6 +238,19 @@ export class InputState {
       const moved = Math.hypot(event.clientX - this.press.x, event.clientY - this.press.y)
       if (moved > STILL_DOWN_SLOP) this.endPress()
     }
+  }
+
+  /**
+   * Where the mouse is now, from `root`'s top left, in its own pixels:  its CSS zoom undone, so the page's zoom
+   * doesn't change what a program reads.
+   */
+  private notePlace(event: MouseEvent, root: Element | undefined): void {
+    if (typeof event.clientX !== "number") return
+    const box = root?.getBoundingClientRect?.()
+    const zoom = (root as (Element & { currentCSSZoom?: number }) | undefined)?.currentCSSZoom || 1
+    const x = (event.clientX - (box?.left ?? 0)) / zoom
+    const y = (event.clientY - (box?.top ?? 0)) / zoom
+    this.moveMouse(Math.round(x), Math.round(y))
   }
 
   /** The left button went down at (`x`, `y`):  after `STILL_DOWN_MS` without moving off, it's still down. */
@@ -210,7 +291,9 @@ function upFields(): InputFields {
     rightButton: false,
     centerButton: false,
     mouseStillDown: false,
-    thingUnderMouse: undefined
+    thingUnderMouse: undefined,
+    focusedThing: undefined,
+    selectedText: ""
   }
 }
 

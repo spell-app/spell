@@ -33,6 +33,7 @@ describe("projectChoices()", () => {
       "@spell/test/list-bench/",
       "@spell/test/lists-from-zero/",
       "@spell/test/live-room/",
+      "@spell/test/page-heads/",
       "@spell/test/people/",
       "@spell/test/recetario/",
       "@spell/test/recipe-box/",

@@ -64,6 +64,14 @@ Only what's local is below;  a section named like a WWOD rule extends it.
       `parser/tests/core/places.build.test.ts` builds one, and looks.
   - `PlaceResult`:  one reader's read of one place, on `Loadable`;  its `status` and `leave()` are new.
     - A failed refresh leaves its rows there, `"couldn't update"`.
+  - [AnswerAsItComes](AnswerAsItComes.ts) (epic `data` P66):  a question asked of a place, its answer a text that grows
+    piece by piece as it comes, a model's word by word (`Places.askAsItComes()`).
+    - Asked once, through `Place.askAsItComes()`:  never again after a break, as a model can't carry on from where it stood.
+    - `status` in `PlaceResult`'s words:  `"still waiting"`, `"still arriving"` (Q134), `"complete"`, and
+      `"couldn't update"` with what came kept when it breaks off (`BrokenAnswerError`).
+    - Every reader sees each piece, so a check on it sees what's come so far;  `leave()` aborts the request.
+    - An `ArrivingValue`:  a change holding it waits for the whole answer (`PendingChanges`, below).
+    - The key is the place's own, through the page server, as any request's (Q136):  no kind of place just for models.
   - [solid.ts](solid.ts) (epic `solid-2-final` P31, P37, Q36):  places for any Solid app, `spell/places/solid`:
     offline edits, many tabs and three-way merges, with no Spell in the page.
     - `createPlace(places, ask)`:  a place's list as a Solid async value:  `<Loading>` until the place answers,
@@ -354,11 +362,16 @@ Only what's local is below;  a section named like a WWOD rule extends it.
       - `callShownAtOnce()` (epic `data` T29):  a named action a page has the code for, held as a group, never sent:
         the referee's answer settles it (`settled()`);  a refusal drops it, and the notice shows.
     - `modified` is stamped as a change goes out (`placeChangeFor()`), so it's never a change of its own (epic `data` T57).
+    - A change holding an answer still arriving (`setField()`'s `arriving`, epic `data` P66, Q135) is held:  never sent,
+      nor what comes after it to the same thing, until the answer is whole, then sent once.  One that broke off is kept
+      as far as it got (`waitsForSave`), and goes when the person saves again (`saveNow()`, or their next change here);
+      the page going mid-answer keeps it that way too.
     - A change says the version it was made from (`Place.versionOf()`).  Refused as out of date:  a three-way merge per
       field, against its `was`, then sent again;  mine wins, and `Places.onConflict()` hears what was lost.
   - [SaveQueue](SaveQueue.ts):  saving in the background, in order, until it goes through;
     `PendingChanges` and spell-epic's `DraftSaver` are both on it.
     - Taken by file, `spell/places/SaveQueue`:  a page that only types pays for no place.
+    - `isHolding`:  what its user holds back (an answer still arriving) leaves it `"unsaved"` after a save went through.
     - `BrowserCopy` beside it:  one value kept in the browser, under one key.
   - [streamReaders.ts](streamReaders.ts) (epic `data` P63):  reading a service that TELLS of its changes, as they
     happen:  `ChangeStream`.
@@ -370,6 +383,11 @@ Only what's local is below;  a section named like a WWOD rule extends it.
         a browser won't send that site a `Last-Event-ID` it doesn't take, and Wikimedia's doesn't.
     - ONE stream to an address on a page, shared:  `ChangeStream.listen()`.
     - `ChangeMapping`s turn its messages into a place's changes:  `CHANGES_AS_THEY_ARE`, `eachMessageARow()`.
+    - ONE answer heard as it comes (epic `data` P66):  `messagesIn()`, the same readers with no coming back;
+      `piecesOf()` picks its text out with an `AnswerMapping`, one per `AnswerShape` (`ANSWER_MAPPINGS`, Q133):
+      Anthropic's streamed Messages, OpenAI's Chat Completions and Responses, and bare text lines, read as they arrive.
+      - `RestPlace`'s operations say which (`answersAsItComes`), asked by `askAsItComes()` (`WebPlace.piecesAnswering()`).
+      - Its tests run against `ModelServer` (`spell/server/test/modelServer`).
     - Taken by file, in no barrel;  its tests run against `StreamingServer` (`spell/server/test/streamingServers`).
   - `PlaceHeal` (`Places.heal`):  fetch the latest, replay what's pending;  on opening, on a refusal and on demand.
     What changed is told through `Places.onRows()`.

@@ -2,8 +2,9 @@ import { after } from "spell/util/timing"
 import { CLI } from "spell/cli"
 
 /**
- * `spell pony [words...] [--gallop]`:  prints a pony in Spell's wizard hat, saying the words
- * (else one of `PONY_SAYINGS`).
+ * `spell pony [words...] [--gallop]`:  prints Sparkle, Spell's pony, in her wizard hat, saying the words
+ * (else one of `PONY_SAYINGS`), and signing her name under her hooves.
+ * - Her name, `PONY_NAME`:  Owen's pick (epic `epic-engine` T180).
  * - Owen asked for a pony (epic `claude-design`, 2026-10-05;  its other pony is `brand/pony.html`).
  * - `--gallop` (epic `property-editor` P8):  her legs gallop.
  *   - In a terminal:  drawn in place, a few strides, then she stands.
@@ -13,20 +14,22 @@ import { CLI } from "spell/cli"
 export async function ponyCommand(words: string[], options: CLI.PonyOptions = {}): Promise<number> {
   const saying = words.join(" ").trim() || pickSaying()
   if (!options.gallop) {
-    for (const line of ponyLines(saying)) CLI.out(line)
+    for (const line of [...ponyLines(saying), PONY_SIGNATURE]) CLI.out(line)
     return CLI.EXIT.OK
   }
   const frames = gallopFrames(saying)
   if (!process.stdout.isTTY) {
     for (const frame of frames) for (const line of [...frame, ""]) CLI.out(line)
+    CLI.out(PONY_SIGNATURE)
     return CLI.EXIT.OK
   }
   await gallopInPlace(frames, ponyLines(saying))
+  CLI.out(PONY_SIGNATURE)
   return CLI.EXIT.OK
 }
 
 /**
- * The pony, as lines, with `saying` in a speech bubble above it, and her legs as `legs` says.
+ * Sparkle, as lines, with `saying` in a speech bubble above it, and her legs as `legs` says.
  * - pure:  `ponyCommand()` prints it;  tests read it
  * - the bubble is as wide as the saying;  a long saying stays on one line
  */
@@ -60,7 +63,13 @@ export function gallopFrames(saying: string): string[][] {
 /** Where her legs are. */
 export type PonyLegs = keyof typeof LEGS
 
-/** What the pony says when told nothing. */
+/** The pony's name. */
+export const PONY_NAME = "Sparkle"
+
+/** The line under her hooves, once she's drawn (and done galloping). */
+export const PONY_SIGNATURE = `          ~ ${PONY_NAME}, Spell's pony`
+
+/** What Sparkle says when told nothing. */
 export const PONY_SAYINGS = [
   "Spell it, and it shall be.",
   "Neigh-tive custom elements, at your service.",

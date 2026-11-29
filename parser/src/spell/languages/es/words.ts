@@ -394,7 +394,11 @@ export const spanishWords: SP.LanguageWords = {
     thumbnail: ["miniatura"],
     // el icono de la pestaña mientras corre una app (épica `editor` P50)
     icon: ["icono", "ícono"],
-    "icon color": ["color del icono", "color del ícono"]
+    "icon color": ["color del icono", "color del ícono"],
+    // lo que la página de un sitio dice de sí en su cabecera (épica `solid-2-final` Q37)
+    "page title": ["título de página", "titulo de pagina"],
+    "page summary": ["resumen de página", "resumen de pagina"],
+    "page picture": ["imagen de página", "imagen de pagina"]
   },
 
   builtInMemberValues: {

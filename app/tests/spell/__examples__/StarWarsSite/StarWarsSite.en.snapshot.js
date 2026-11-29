@@ -35,6 +35,8 @@ export const words = {
     },
     FilmPage: {
       film: "film",
+      pageTitle: "page title",
+      pageSummary: "page summary",
       reviews: "reviews",
       draw: "draw it"
     },
@@ -77,7 +79,10 @@ export const words = {
       draw: "draw it"
     },
     GalaxyGuide: {
-      theme: "theme"
+      theme: "theme",
+      pageTitle: "page title",
+      pageSummary: "page summary",
+      pagePicture: "page picture"
     }
   }
 }

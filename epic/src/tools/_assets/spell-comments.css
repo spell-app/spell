@@ -227,6 +227,16 @@ ui-markdown {
 .spell-comment-float[hidden] {
   display: none;
 }
+/* over a modal dialog, in the top layer (`showOverModal()`, epic `epic-engine` I508):  none of the browser's popover
+   look (centred, a border, Canvas) */
+.spell-comment-float[popover] {
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: visible;
+}
 /* a comment's quote on the page, under the pointer:  a click opens it */
 .spell-over-quote :is(.spell-doc-main, .site-main) {
   cursor: pointer;

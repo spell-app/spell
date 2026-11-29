@@ -1,0 +1,13 @@
+
+<div id="spell-app-root"><test-project-head-site><div class="spell-site-frame"><style>
+/* the whole height of the box its element is drawn in (Run's):  that element, whatever its tag, a column */
+:has(> .spell-site-frame) { display: flex; flex-direction: column; min-height: 100% }
+.spell-site-frame { flex: 1 0 auto; display: flex; flex-direction: column }
+.spell-site, .spell-site-alone { flex: 1 0 auto }
+.spell-site[hidden], .spell-site-alone[hidden] { display: none }
+.spell-site-slot, .spell-site-page { display: contents }
+/* a kept page's wrapper is no box:  a fluid layout's column for its page (`::slotted(*)`) reaches the page */
+:state(page-fluid) > .spell-site-page > * { flex: 1 1 0; min-block-size: 0; display: flex; flex-direction: column }
+/* a page whose whole drawing waits:  its spinner in the middle of the page's room (core's `pageWaitingLoader()`) */
+.spell-page-waiting { display: flex; align-items: center; justify-content: center; min-height: 50vh; height: 100% }
+</style><ui-page-layout class="spell-site"><ui-site-nav appearance="nav" class="spell-site-nav" current="/" data-shown="[]" pages="[{&quot;title&quot;:&quot;Home&quot;,&quot;href&quot;:&quot;/&quot;,&quot;id&quot;:&quot;home page&quot;},{&quot;title&quot;:&quot;About&quot;,&quot;href&quot;:&quot;/about&quot;,&quot;id&quot;:&quot;about page&quot;}]" remember="HeadSite" slot="drawer"></ui-site-nav><div class="spell-site-page"><test-project-home-page><ui-header size="large">Welcome</ui-header></test-project-home-page></div></ui-page-layout></div></test-project-head-site></div>

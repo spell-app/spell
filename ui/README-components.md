@@ -168,7 +168,7 @@ _A Section and a Panel, Spell UI's own:  Fomantic has neither._
   then an extra footer.  `link` makes the whole card go somewhere on a click.
 - **Section** is a titled block with a real heading, `<h2>` unless it's nested or `level` says otherwise.
   `collapsible` lets its title fold it, and `open="false"` starts it folded;
-  `sticky` keeps its title in view while you scroll through it.  It's still in progress.
+  `sticky` keeps its title in view while you scroll through it.
 - **Panel** is a Section dressed as an inspector:  a tinted box of fields under a header band, with sub-heads that
   fold.  It takes every Section attribute.
 - **Accordion** is a stack of title and content pairs on the browser's own `<details>`:

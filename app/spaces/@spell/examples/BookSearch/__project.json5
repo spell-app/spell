@@ -1,0 +1,9 @@
+{
+  "title": "Book Search",
+  "description": "Books by their title, from Open Library, as you type:  a new search keeps the books it found last on screen, with a small mark saying it's asking again, until the new ones come (`if the matches are still arriving`);  its API in a file of its own",
+  "imports": [
+    { "path": "/BookSearch.api.spell", "active": true },
+    { "path": "/BookSearch.spell", "active": true }
+  ],
+  "spellVersion": "0.9.0"
+}

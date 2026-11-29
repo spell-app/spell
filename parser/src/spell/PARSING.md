@@ -2094,6 +2094,9 @@ What a drawing's markup may say, a page's or a plain file's (epic `elemental-spe
 - A line in an element that reads whole as a loop or a draw warns, as it only shows as text:  [`SpellJSXText`](rules/JSX/SpellJSXText.ts).
   A sentence that starts the same way doesn't.
 - `it is empty`, where `it` is a type that holds no items, warns:  it can never be true ([`IsEmpty`](rules/expressions/IsEmpty.ts)).
+- `it is still arriving`, where `it` is a type with its own `still arriving` property, reads that property and warns
+  (S130):  the property hides the words ([`IsStillArriving`](rules/expressions/IsStillArriving.ts), epic `solid-2-final` P35).
+  Found while parsing (`TypeScope.hasProperty()`), so it compiles the property read, not `core.isStillArriving()`.
 - Types whose `a new ...` properties make each other are refused, naming the circle:
   `DefinePropertyHas.refuseCircle()`, asked when errors are gathered, as the other half may be in another file.
 - `- to it:` names no action, and is refused:  `MethodDefinition.getRule()`.
@@ -2598,6 +2601,13 @@ sidebars any of them opens.
   - Said on a site's line, `with icon "rocket"`, or in its body, `its icon is "static/icon.png"`.
   - Spanish words:  `icono`, `color del icono`.
   - The running app asks its host to show it (`SiteHost.showIcon()`);  the run page and the editor's Run draw it (`TabIcons`).
+- What its pages say in their head (epic `solid-2-final` Q37):  three properties every app and every page has,
+  `page title`, `page summary` and `page picture`, in the built-in types table.
+  - Said under a site (every page's), under a page (its own, which may read its things), or on a site's line.
+  - Spanish words:  `título de página`, `resumen de página`, `imagen de página`.
+  - They compile to the class's `pageTitle`, `pageSummary` and `pagePicture`;  the running site puts them together
+    with any code-level head (`SiteBase.headOf()`), and tells its host as each page shows and as they change
+    (`SiteHost.showHead()`).
 - Its look while its pages wait:  the template's `loading` property, `galaxy guide is a site with loading "skeleton"`
   (Spanish `con carga "esqueleto"`), the same words as `<for loading>`;  every loader on its pages, dialogs and
   sidebars reads it unless an element's `loading` nearer says otherwise (`drawnWithLook()`);  unset, a spinner.

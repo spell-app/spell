@@ -83,6 +83,7 @@ export type BrowserCopyProps = {
  *   - saves `wait` ms after the last change (`changed()`), or at once (`changed({ now: true })`);
  *     one save at a time, in order:  a later save never lands before an earlier one
  *   - a save that fails says so (`state`), and tries again every `retry` ms (3s) until one goes through
+ *   - what its user holds back (`isHolding`, an answer still arriving) leaves it `"unsaved"` until a later save
  *   - as the page goes away (`watch()`:  `pagehide`, the page hidden), sends at once, a request that outlives the page
  *   - off the page server (`isOffServer`):  saves nothing, says so;  the browser's copy is all there is
  *   - the browser's copy (`keep()`, `kept()`, `drop()`):  `BrowserCopy`
@@ -296,6 +297,12 @@ export class SaveQueue {
     try {
       const at = await this.props.save({ keepalive })
       if (round !== this.round) return true
+      if (this.props.isHolding?.()) {
+        // what's held goes once it's let go:  `changed()` again, not a timer of its own
+        this.isUnsaved = true
+        this.setState({ kind: "unsaved" })
+        return false
+      }
       this.setState({ kind: "saved", at: at ?? new Date().toISOString() })
       return !this.isUnsaved
     } catch (failure) {
@@ -342,6 +349,11 @@ export type SaveQueueProps = {
   key?: string
   /** Finds where the browser's copy is kept:  `BrowserCopyProps.storage`. */
   storage?: () => StorageLike | undefined
+  /**
+   * Is something held back from this save, to go in a later one?  Then a save that went through still says
+   * `"unsaved"`, and resolves `false`:  `PendingChanges`' answers still arriving (epic `data` P66).
+   */
+  isHolding?: () => boolean
   /** Is this page off the server it saves to?  Then nothing is saved.  None:  `save` decides. */
   isOffServer?: () => boolean
   /** Called whenever `state` changes. */

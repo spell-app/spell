@@ -1,9 +1,9 @@
-%%{init: {"theme":"base","themeVariables":{"fontFamily":"-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif","fontSize":"15px","primaryColor":"#EFECFB","primaryBorderColor":"#6550CA","primaryTextColor":"#1A1C27","secondaryColor":"#F4F1E9","tertiaryColor":"#F7F6FC","lineColor":"#7F6FD6","textColor":"#7F6FD6","clusterBkg":"#F7F6FC","clusterBorder":"#B9B0E8","titleColor":"#1A1C27","edgeLabelBackground":"#F7F6FC","actorBkg":"#EFECFB","actorBorder":"#6550CA","actorTextColor":"#1A1C27","actorLineColor":"#9C90DE","signalColor":"#7F6FD6","signalTextColor":"#7F6FD6","labelBoxBkgColor":"#EFECFB","labelBoxBorderColor":"#6550CA","labelTextColor":"#1A1C27","loopTextColor":"#7F6FD6","noteBkgColor":"#F1E7D4","noteBorderColor":"#C9B48A","noteTextColor":"#1A1C27","activationBkgColor":"#DCD6F7","activationBorderColor":"#6550CA","sequenceNumberColor":"#FFFFFF"},"flowchart":{"curve":"basis","padding":12,"nodeSpacing":40,"rankSpacing":44}}}%%
+%%{init: {"flowchart": {"wrappingWidth": 420}}}%%
 flowchart TB
   outline["As an outline<br/>a #quot;card#quot; is a view<br/>its #quot;suit#quot; is one of …<br/>its #quot;color#quot; is …<br/>it #quot;is a face card#quot; if …<br/>it #quot;is a (rank)#quot;"]
   sentences["As sentences<br/>a card is a thing<br/>cards have a suit as one of …<br/>the color of a card is …<br/>a card #quot;is a face card#quot; if …<br/>a card #quot;is a (rank)#quot; for its ranks"]
   card["the same class, member for member<br/>static Suits, and a suit declared as one of them<br/>get color(), worked out each time it's read<br/>get isAFaceCard(), a yes-or-no question<br/>isARank(rank), a phrase with a blank to fill"]
   outline -- "extends View" --> card
   sentences -- "a plain Thing" --> card
-  %% the Spell look:  yarn mermaid:pretty
-  classDef default fill:#EFECFB,stroke:#6550CA,stroke-width:1.5px,color:#1A1C27,rx:8px,ry:8px
+  %% shapes only:  the colours are the page's (<ui-mermaid-diagram>, its spell theme)
+  classDef default rx:8px,ry:8px
