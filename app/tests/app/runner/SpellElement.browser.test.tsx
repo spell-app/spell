@@ -2099,12 +2099,11 @@ describe("SpellElement", () => {
       flush()
     }
 
-    test("a drawing's title={...} (a property, as Solid sets a custom element's) is its thing's, with no tooltip", async () => {
+    test("a script's el.title = ... is its thing's, with no tooltip;  reading it reads the thing's", async () => {
       await Promise.resolve()
       const root = document.createElement("div")
       document.body.append(root)
       onTestFinished(() => root.remove())
-      // as a drawing writes `<titled-panel "Accounts">`:  Solid sets a custom element's `title` as a property
       const panel = document.createElement("titled-panel") as PanelElement
       panel.title = "Accounts"
       root.append(panel)
@@ -2127,7 +2126,7 @@ describe("SpellElement", () => {
       expect(thing.title).toBe("Payments")
     })
 
-    test('a page\'s title="..." attribute reaches its thing too', async () => {
+    test("a title=\"...\" attribute reaches its thing too:  a page's, or a drawing's (Solid writes it as one)", async () => {
       const panel = await ElementFixture.render<PanelElement>('<titled-panel title="Accounts"></titled-panel>')
       await ElementFixture.settle(panel)
       settle()

@@ -97,7 +97,8 @@ export type ViewAttribute = {
    * - Its vocabulary names the property itself, so it takes over the element's (`property: "title"`),
    *   and never writes the attribute back (`reflect: false`):  `el.title = "Accounts"` reaches the view's thing,
    *   and shows no tooltip.
-   * - The page writing the attribute (`title="Accounts"`) reaches it too;  the browser shows that one as a tooltip.
+   * - The attribute (`title="Accounts"`) reaches it too, and the browser shows that one as a tooltip:
+   *   a page's, and a drawing's (`<panel "Accounts">`, `title={...}`), which Solid writes as an attribute.
    */
   propertyOnly?: true
 }
