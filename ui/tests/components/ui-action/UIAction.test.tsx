@@ -54,6 +54,23 @@ describe("<ui-action>", () => {
     await expectAccessible(action!.closest("ui-menu")!)
   })
 
+  it("in a vertical menu, every row's key caps line up at the menu's end, after short and long titles alike", async () => {
+    const { actions, boxOf } = await menuOf(
+      '<ui-action shortcut="mod+O">Open</ui-action><ui-action icon="play" shortcut="mod+shift+N">A new game</ui-action>'
+    )
+    const ends = actions.map((action) => {
+      const item = boxOf(action)
+      const caps = item.querySelector("[part~=shortcut]")!.getBoundingClientRect()
+      return Math.round(item.getBoundingClientRect().right - caps.right)
+    })
+    // the same gap to the row's end:  its end padding (epic `language` T28:  each sat just after its own title)
+    expect(ends[0]).toBe(ends[1])
+    // the title before the key caps, the icon between them, as in a vertical menu
+    const item = boxOf(actions[1]!)
+    const left = (part: string) => item.querySelector(`[part~=${part}]`)!.getBoundingClientRect().left
+    expect(left("title")).toBeLessThan(left("shortcut"))
+  })
+
   it("draws its `action` property, live:  title, greyed while not enabled, ticked while selected", async () => {
     const { actions, boxOf } = await menuOf("<ui-action></ui-action>")
     const element = actions[0]!

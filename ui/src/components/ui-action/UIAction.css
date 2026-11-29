@@ -3,7 +3,7 @@
  * (`UIItem.css`, then the owner's:  `UIMenu.css` ...).
  * - Shadow markup contract:  the item's box holding the icon box, then `<span class="title" part="title">` and
  *   `<span class="shortcut" part="shortcut">` of one `<kbd>` per key.
- * - The key caps sit at the box's end, quieter than the title.
+ * - The key caps sit at the box's end, quieter than the title:  lined up at a vertical menu's end too.
  */
 
 @layer ui.components.action.content;
@@ -24,6 +24,23 @@
 
   .item > .shortcut > kbd {
     font: inherit;
+  }
+
+  /* A row with key caps is a flex row, in a vertical menu too (whose rows are blocks):  the title takes the room
+     between, so every row's key caps line up at the menu's end, not just after their own title (epic `language` T28).
+     The menu's own switches, as `<ui-submenu>`'s row sets them;  a vertical menu's icons, which float to the end
+     there, go after the title instead, before the key caps */
+  .item:has(> .shortcut) {
+    --_ui-menu-item-display: flex;
+    --_ui-menu-icon-float: none;
+  }
+  @container style(--_ui-menu-layout: vertical) {
+    :host(:not(:state(in-icon-column))) > .item:has(> .shortcut) > .icon {
+      order: 1;
+    }
+    .item > .shortcut {
+      order: 2;
+    }
   }
 
   /* `icon-only`:  its icon alone.  Its title box stays drawn, hidden:  a shrinkable menu still folds it into its

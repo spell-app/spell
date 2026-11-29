@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test"
+import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vite-plus/test"
+import { userEvent } from "vite-plus/test/browser"
 import { flush } from "solid-js"
 import h from "@solidjs/h"
 
@@ -409,15 +410,32 @@ describe("ActionMenus:  a Solitaire's game menu", () => {
   })
 })
 
+/** How long after a long press the page swallows the browser's own click and right click for it (`LongPress`'s). */
+const LONG_PRESS_ECHO_MS = 1000
+
 describe("ActionMenus:  a menu bar of menus (epic `language` P19)", () => {
   installSpellElements(core)
 
-  /** A desk:  its menu bar is a menu of its File and Edit menus, File holding a sub-menu of its examples. */
+  /** A pad on the desk:  right-clicked, the desk's File menu. */
+  class Pad extends View {
+    static elementTag = core.defineElement(this, "Desk")
+    draw(): ReturnType<View["draw"]> {
+      return (
+        h("span", { class: "pad", "context-menu": "file menu" }, "a pad") as unknown as () => ReturnType<View["draw"]>
+      )()
+    }
+  }
+
+  /**
+   * A desk:  its menu bar is a menu of its File and Edit menus, File holding a sub-menu of its examples;
+   * a toolbar and a right click on its pad show its File menu too.
+   */
   class Desk extends App {
     static elementTag = core.defineElement(this, "Desk", "App")
     static menuBar = "menu bar"
     examples = [{ title: "Solitaire" }, { title: "Cards" }]
     opened: unknown[] = []
+    pad = new Pad({})
     save(): void {}
     openExample(example: unknown): void {
       this.opened.push(example)
@@ -425,8 +443,16 @@ describe("ActionMenus:  a menu bar of menus (epic `language` P19)", () => {
     get moreExamplesItems(): unknown[] {
       return this.examples
     }
+    draw(): ReturnType<View["draw"]> {
+      return (
+        h("div", { class: "desk" }, h("ui-toolbar", { menu: "file menu", "aria-label": "File" }), () =>
+          core.drawThing(this.pad)
+        ) as unknown as () => ReturnType<View["draw"]>
+      )()
+    }
   }
   core.describeAction(Desk, "save", { title: "Save" })
+  core.describeAction(Desk, "openExample", { title: "Open Example" })
   core.describeMenu(Desk, "fileMenu", { items: ["save", "-", "moreExamples"], title: "File" })
   core.describeMenu(Desk, "moreExamples", {
     items: [],
@@ -437,31 +463,111 @@ describe("ActionMenus:  a menu bar of menus (epic `language` P19)", () => {
   core.describeMenu(Desk, "editMenu", { items: ["undo", "redo"], title: "Edit" })
   core.describeMenu(Desk, "menuBar", { items: ["fileMenu", "editMenu"] })
 
-  test("each menu an item of the bar, holding its menu;  a sub-menu inside, its items from the list", async () => {
+  let root: HTMLElement
+
+  // the long presses of the tests above:  for a second after one, the page swallows a click and a right click
+  // (`LongPress`, page-wide), which would be this file's first ones
+  beforeAll(() => new Promise((resolve) => setTimeout(resolve, LONG_PRESS_ECHO_MS)))
+
+  beforeEach(() => {
     core.resetRuntime()
-    const root = document.createElement("div")
+    root = document.createElement("div")
     document.body.append(root)
-    try {
-      await Promise.resolve()
-      core.mountApp(new Desk(), root)
-      flush()
-      const app = root.querySelector("desk-app") as HTMLElement & { ready: Promise<void> }
-      await app.ready
-      flush()
-      const menuBar = app.shadowRoot!.querySelector("[part~=menu-bar]")!
-      const menus = [...menuBar.children]
-      expect(menus.map((menu) => menu.localName)).toEqual(["ui-item", "ui-item"])
-      expect(menus.map((menu) => menu.firstChild?.textContent)).toEqual(["File", "Edit"])
-      const file = menus[0]!.querySelector(":scope > ui-menu")!
-      expect([...file.children].map((item) => item.localName)).toEqual(["ui-action", "ui-item", "ui-item"])
-      const more = file.querySelector(":scope > ui-item:last-child")!
-      expect(more.firstChild?.textContent).toBe("More Examples")
-      const examples = more.querySelectorAll(":scope > ui-menu > ui-action")
-      expect(examples).toHaveLength(2)
-      const solitaire = examples[0] as HTMLElement & { action: { title: string } }
-      expect(solitaire.action.title).toBe("Solitaire")
-    } finally {
-      root.remove()
-    }
+  })
+
+  afterEach(() => {
+    ActionMenus.closeContextMenu()
+    root.remove()
+  })
+
+  /** The desk, mounted, its app's element drawn;  the real pointer parked in the window's corner first. */
+  async function mountedDesk() {
+    await parkPointer()
+    const desk = new Desk()
+    core.mountApp(desk, root)
+    flush()
+    const app = root.querySelector("desk-app") as HTMLElement & { ready: Promise<void> }
+    await app.ready
+    flush()
+    return { desk, app }
+  }
+
+  /**
+   * Move the real pointer to the window's corner, off where the desk draws:
+   * left where an earlier test put it, it lands on a row and opens (or closes) a fly-out.
+   */
+  async function parkPointer() {
+    const spot = document.createElement("div")
+    spot.style.cssText = "position: fixed; right: 0; bottom: 0; width: 4px; height: 4px"
+    document.body.append(spot)
+    await userEvent.hover(spot)
+    spot.remove()
+  }
+
+  /** A `<ui-submenu>`'s fly-out is showing. */
+  const isOpen = (submenu: Element) => submenu.matches(":state(open)")
+
+  /** A `<ui-submenu>`'s row, which a click or a key opens. */
+  const rowOf = (submenu: Element) => submenu.shadowRoot!.querySelector<HTMLElement>("[part~=item]")!
+
+  test("each menu a sub-menu of the bar, its fly-out under it;  a sub-menu inside, its items from the list", async () => {
+    const { desk, app } = await mountedDesk()
+    const menuBar = app.shadowRoot!.querySelector("[part~=menu-bar]")!
+    const menus = [...menuBar.children] as Array<HTMLElement & { ready: Promise<void> }>
+    expect(menus.map((menu) => [menu.localName, menu.getAttribute("label")])).toEqual([
+      ["ui-submenu", "File"],
+      ["ui-submenu", "Edit"]
+    ])
+    const [file] = menus
+    // its items inside it, Spell UI's fly-out (epic `language` T28):  never a `<ui-menu>` drawn inline
+    expect([...file!.children].map((item) => item.localName)).toEqual(["ui-action", "ui-item", "ui-submenu"])
+    const more = file!.querySelector(":scope > ui-submenu")!
+    expect(more.getAttribute("label")).toBe("More Examples")
+    const examples = more.querySelectorAll(":scope > ui-action")
+    expect(examples).toHaveLength(2)
+    const solitaire = examples[0] as HTMLElement & { action: { title: string } }
+    expect(solitaire.action.title).toBe("Solitaire")
+    // ↓ on File drops its menu under it, focus on Save;  ↓ → opens More Examples, focus on Solitaire
+    await file!.ready
+    await expect.poll(() => file!.matches(":state(sideways)")).toBe(true)
+    rowOf(file!).focus()
+    await userEvent.keyboard("{ArrowDown}")
+    await expect.poll(() => isOpen(file!)).toBe(true)
+    await userEvent.keyboard("{ArrowDown}{ArrowRight}")
+    await expect.poll(() => isOpen(more)).toBe(true)
+    await expect.poll(() => examples[0]!.shadowRoot!.activeElement).toBeTruthy()
+    // Enter runs it, with its thing from the list
+    await userEvent.keyboard("{Enter}")
+    await expect.poll(() => (flush(), desk.opened.length)).toBe(1)
+    expect(desk.opened[0]).toMatchObject({ title: "Solitaire" })
+  })
+
+  test("a toolbar's sub-menu opens under it, at a click;  a right click's, beside its row", async () => {
+    const { app } = await mountedDesk()
+    const toolbar = app.querySelector("ui-toolbar[menu]")!
+    await expect.poll(() => toolbar.querySelector(":scope > ui-submenu")).toBeTruthy()
+    const more = toolbar.querySelector(":scope > ui-submenu") as HTMLElement & { ready: Promise<void> }
+    await more.ready
+    await userEvent.click(rowOf(more))
+    await expect.poll(() => isOpen(more)).toBe(true)
+    const row = rowOf(more).getBoundingClientRect()
+    const flyout = more.shadowRoot!.querySelector("[part~=flyout]")!.getBoundingClientRect()
+    expect(flyout.top).toBeGreaterThanOrEqual(row.bottom - 2)
+    await userEvent.keyboard("{Escape}")
+    // a right click's menu:  the same sub-menu, a row with its fly-out beside it
+    const padElement = app.querySelector("desk-pad") as HTMLElement & { ready: Promise<void> }
+    await padElement.ready
+    flush()
+    const pad = padElement.shadowRoot!.querySelector(".pad")!
+    pad.dispatchEvent(
+      new MouseEvent("contextmenu", { bubbles: true, composed: true, cancelable: true, clientX: 20, clientY: 20 })
+    )
+    const menu = document.querySelector("ui-menu[data-spell-action-menu]")!
+    const inMenu = menu.querySelector(":scope > ui-submenu") as HTMLElement & { ready: Promise<void> }
+    expect(inMenu.getAttribute("label")).toBe("More Examples")
+    await inMenu.ready
+    await userEvent.click(rowOf(inMenu))
+    await expect.poll(() => isOpen(inMenu)).toBe(true)
+    expect(inMenu.matches(":state(sideways)")).toBe(false)
   })
 })

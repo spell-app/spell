@@ -47,6 +47,20 @@ const SPLIT = `
     </ui-submenu>
   </ui-menu>`
 
+/** A menu bar:  its items run sideways, each a row whose fly-out drops under it, one holding a fly-out of its own. */
+const SIDEWAYS = `
+  <ui-menu aria-label="Menu bar">
+    <ui-submenu label="File">
+      <ui-item>Open</ui-item>
+      <ui-submenu label="More Examples">
+        <ui-item>Solitaire</ui-item>
+      </ui-submenu>
+    </ui-submenu>
+    <ui-submenu label="Edit">
+      <ui-item>Undo</ui-item>
+    </ui-submenu>
+  </ui-menu>`
+
 /** What `A11y.format()` says of no violations. */
 const CLEAN = "no accessibility violations"
 
@@ -142,6 +156,31 @@ describe("<ui-submenu> opening", () => {
     const light = theme!.querySelector("ui-item")!
     expect(light.matches(":state(in-menu)")).toBe(true)
     expect(rowOf(light).getBoundingClientRect().width).toBeGreaterThan(0)
+  })
+
+  test("in a menu whose items run sideways (a menu bar):  the fly-out drops under its row;  ↓ opens it", async () => {
+    const { submenus } = await render(SIDEWAYS)
+    await Viewport.resize(1000)
+    const [file] = submenus
+    expect(file!.matches(":state(sideways)")).toBe(true)
+    await userEvent.click(rowOf(file!))
+    await ElementFixture.settle()
+    expect(isShowing(flyoutOf(file!))).toBe(true)
+    const row = rowOf(file!).getBoundingClientRect()
+    const flyout = flyoutOf(file!).getBoundingClientRect()
+    // under the row, its start edge level with the row's:  beside it, it covered the row (epic `language` T28)
+    expect(flyout.top).toBeGreaterThanOrEqual(row.bottom - 2)
+    expect(Math.abs(flyout.left - row.left)).toBeLessThan(2)
+    // a fly-out inside it opens beside its row, as ever
+    const more = file!.querySelector("ui-submenu")!
+    expect(more.matches(":state(sideways)")).toBe(false)
+    await userEvent.keyboard("{Escape}")
+    await ElementFixture.settle()
+    rowOf(file!).focus()
+    await userEvent.keyboard("{ArrowDown}")
+    await ElementFixture.settle()
+    expect(isShowing(flyoutOf(file!))).toBe(true)
+    expect(deepActive()).toBe(rowOf(file!.querySelector("ui-item")!))
   })
 
   test("a click opens it, and leaves it open;  its row chooses nothing", async () => {

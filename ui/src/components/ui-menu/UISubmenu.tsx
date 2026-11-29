@@ -57,14 +57,33 @@ const FLYOUT_STYLE: Readonly<Record<string, string>> = {
 }
 
 /**
+ * The fly-out of a row in a menu whose items run sideways (a menu bar, a toolbar):  `:state(sideways)`.
+ * - Under the row, its start edge level with the row's, as a menu bar's menu drops:
+ *   beside it, it covered the row the pointer was on, and closed again (epic `language` T28).
+ * - Above it when it doesn't fit below;  ending at the row's end when it doesn't fit after its start.
+ * - No margin:  the beside-the-row one rises a little, to put its first item level with the row.
+ * - Above the class, as `FLYOUT_STYLE`.
+ */
+const SIDEWAYS_FLYOUT_STYLE: Readonly<Record<string, string>> = {
+  "position-area": "block-end span-inline-end",
+  "position-try-fallbacks": "flip-block, flip-inline, flip-block flip-inline",
+  margin: "0"
+}
+
+/** A style's declarations, as a CSS rule's body. */
+function cssOf(style: Readonly<Record<string, string>>): string {
+  return Object.entries(style)
+    .map(([name, value]) => `${name}: ${value};`)
+    .join(" ")
+}
+
+/**
  * The box drawn round the items inside, while open:  `FLYOUT_STYLE`, as a rule of its own sheet, never inline.
  * - So a page's `::part(flyout)` rules win over it (a page's rule beats a shadow root's own):
  *   its background, blur, padding, min-width.
  * - Above the class:  `elementSetup` reads it while the class is defined.
  */
-const FLYOUT_SHEET = `@layer ui.components.submenu.types { .flyout:popover-open { ${Object.entries(FLYOUT_STYLE)
-  .map(([name, value]) => `${name}: ${value};`)
-  .join(" ")} } }`
+const FLYOUT_SHEET = `@layer ui.components.submenu.types { .flyout:popover-open { ${cssOf(FLYOUT_STYLE)} } :host(:state(sideways)) > .flyout:popover-open { ${cssOf(SIDEWAYS_FLYOUT_STYLE)} } }`
 
 /****************
  * ### `<ui-submenu>`
@@ -183,8 +202,21 @@ export class UISubmenu extends UIItem {
     return this.flyout.ariaExpanded
   }
 
-  /** The chevron at the row's end. */
-  readonly chevronGlyph = new E.IconGlyph({ owner: this, name: () => (this.itemContext ? CHEVRON_ICON : undefined) })
+  /** The chevron at the row's end:  pointing where its fly-out opens, down in a menu whose items run sideways. */
+  readonly chevronGlyph = new E.IconGlyph({
+    owner: this,
+    name: () => (this.itemContext ? (this.isSideways ? CHEVRON_DOWN_ICON : CHEVRON_ICON) : undefined)
+  })
+
+  /**
+   * Its row is in a menu whose items run sideways (a menu bar, a toolbar), not in a fly-out:  `:state(sideways)`.
+   * - Its fly-out opens under the row (`SIDEWAYS_FLYOUT_STYLE`), ↓ opens it, its chevron points down.
+   */
+  @E.cssState("sideways")
+  get isSideways(): boolean {
+    const menu = this.ownerMenu
+    return !!menu && !menu.isVertical && !menu.isAFlyout
+  }
 
   /** The row's menu:  the component its row asked for its item context. */
   get ownerMenu(): UIMenu | undefined {
@@ -333,7 +365,7 @@ export class UISubmenu extends UIItem {
       return
     }
     // the box drawn round the items inside is framed by its own sheet (`FLYOUT_SHEET`)
-    const unframe = this.namesAMenu ? UISubmenu.frame(box) : undefined
+    const unframe = this.namesAMenu ? UISubmenu.frame(box, this.isSideways) : undefined
     const hide = this.flyout.follow(box, true, row)
     // `HTMLElement`'s event map, for `pointerover`
     const owner = this.ownerElement as HTMLElement | undefined
@@ -491,8 +523,7 @@ export class UISubmenu extends UIItem {
   /** The key that opens the fly-out from the row:  the arrow toward it;  ↓ in a menu whose items run sideways. */
   @E.untracked
   private get openKey(): UIT.Key {
-    const menu = this.ownerMenu
-    if (menu && !menu.isVertical && !menu.isAFlyout) return UIT.Key.arrowDown
+    if (this.isSideways) return UIT.Key.arrowDown
     return this.isRightToLeft ? UIT.Key.arrowLeft : UIT.Key.arrowRight
   }
 
@@ -653,14 +684,16 @@ export class UISubmenu extends UIItem {
 
   /**
    * Frame and place a NAMED menu as a fly-out (`FLYOUT_STYLE`), inline;  returns what puts its own style back.
+   * - `isSideways`:  under its row (`SIDEWAYS_FLYOUT_STYLE`).
    * - Inline, and only while open:  a named menu is the page's element, and no sheet of this one reaches it.
    * - The box drawn round the items inside has the same rules in its sheet instead (`FLYOUT_SHEET`).
    * - STATIC:  needs no instance, only the box.
    */
-  private static frame(box: HTMLElement): () => void {
+  private static frame(box: HTMLElement, isSideways: boolean): () => void {
     const { style } = box
-    const before = Object.keys(FLYOUT_STYLE).map((name) => [name, style.getPropertyValue(name)] as const)
-    for (const [name, value] of Object.entries(FLYOUT_STYLE)) style.setProperty(name, value)
+    const frame = isSideways ? { ...FLYOUT_STYLE, ...SIDEWAYS_FLYOUT_STYLE } : FLYOUT_STYLE
+    const before = Object.keys(frame).map((name) => [name, style.getPropertyValue(name)] as const)
+    for (const [name, value] of Object.entries(frame)) style.setProperty(name, value)
     return () => {
       for (const [name, value] of before) {
         if (value) style.setProperty(name, value)
@@ -706,6 +739,9 @@ const RIGHT_TO_LEFT = ":dir(rtl)"
 
 /** The chevron's icon, turned round in a right-to-left page (`UISubmenu.css`). */
 const CHEVRON_ICON = "chevron right"
+
+/** Its chevron in a menu whose items run sideways:  its fly-out opens under it. */
+const CHEVRON_DOWN_ICON = "chevron down"
 
 /** Class words and parts of the row's pieces and the fly-out's box. */
 const TITLE = "title"

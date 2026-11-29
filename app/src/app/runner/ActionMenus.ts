@@ -128,7 +128,7 @@ export class ActionMenus {
 
   /**
    * A menu's items as elements:  a `<ui-action>` drawing each action, a divider for each line between groups,
-   * and an item holding a `<ui-menu>` for each menu inside it, Spell UI's sub-menu (epic `language` P19).
+   * and a `<ui-submenu>` for each menu inside it, its fly-out (epic `language` P19, T28).
    * - An action's shortcut goes on as its `shortcut` attribute, in Spell UI's words (`shortcutForUI()`).
    * - So do the attributes its tag gave it in a `<context-menu>` (`item.attributes`):
    *   `<action "undo" icon-only />` is `<ui-action icon-only>`, its icon alone.
@@ -152,16 +152,20 @@ export class ActionMenus {
     })
   }
 
-  /** A menu inside a menu:  an item with its title, holding a vertical `<ui-menu>` of its items. */
+  /**
+   * A menu inside a menu:  Spell UI's `<ui-submenu>`, its title the row's `label`, its items written inside it.
+   * - A row whose fly-out opens beside it (below it, in a menu bar), on hover, a click, Enter or the arrow key.
+   * - NOT an `<ui-item>` holding a `<ui-menu>`:  that's Fomantic's sub-menu, drawn inline as a row of its own
+   *   (epic `language` T28:  a right click's "More Examples" showed its items under it, a toolbar's ran them on sideways).
+   */
   private static subMenuFor(item: MenuItem & { kind: "menu" }): HTMLElement {
-    const element = document.createElement(ITEM_TAG)
+    const element = document.createElement(SUBMENU_TAG)
     element.setAttribute(MADE, "")
-    element.append(item.title)
-    const menu = document.createElement(MENU_TAG)
-    menu.setAttribute("direction", "vertical")
-    menu.setAttribute("aria-label", item.title)
-    menu.append(...ActionMenus.itemsFor(item.items))
-    element.append(menu)
+    element.setAttribute("label", item.title)
+    element.append(...ActionMenus.itemsFor(item.items))
+    RootLoader.loadTag(SUBMENU_TAG)?.catch((error: unknown) =>
+      E.Warnings.warn("menu", `can't load <${SUBMENU_TAG}>`, error)
+    )
     return element
   }
 
@@ -258,6 +262,7 @@ const POPUP_TAG = "ui-popup"
 const MENU_TAG = "ui-menu"
 const ACTION_TAG = "ui-action"
 const ITEM_TAG = "ui-item"
+const SUBMENU_TAG = "ui-submenu"
 
 /** Each toolbar or menu filled, with the name it was filled from. */
 const FILLED = new WeakMap<Element, string>()
