@@ -82,7 +82,9 @@ export class PageTop extends View {
  * - What every view's element does, e.g. drawing its page top, is `SpellElement`'s.
  */
 export class PageTopElement extends SpellElement<PageTop> {
-  @E.proto static vocabulary = SpellElement.vocabularyFor("test-project-page-top", "page top", [])
+  @E.proto static vocabulary = SpellElement.vocabularyFor("test-project-page-top", "page top", [
+    { name: "title", kind: "string", description: "Its title.", property: "title", reflect: false }
+  ])
 }
 core.useElement(PageTop, PageTopElement)
 

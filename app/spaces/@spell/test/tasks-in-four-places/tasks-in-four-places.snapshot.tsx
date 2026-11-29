@@ -90,6 +90,7 @@ export class Task extends View {
  */
 export class TaskElement extends SpellElement<Task> {
   @E.proto static vocabulary = SpellElement.vocabularyFor("test-project-task", "task", [
+    { name: "title", kind: "string", description: "Its title.", property: "title", reflect: false },
     { name: "notes", kind: "string", description: "Its notes." },
     { name: "priority", kind: "string", description: "Its priority." },
     { name: "done", kind: "boolean", description: "Its done." },
