@@ -5,7 +5,6 @@
 667:13 TS2339 Property 'spacer' does not exist on type 'JSX.IntrinsicElements'.
 674:63 TS2322 Type '{ children: Element; direction: "vertical"; fluid: true; basic: boolean; }' is not assignable to type 'UIButtonsJSXAttributes'.
 675:125 TS2322 Type '{ children: string; active: boolean; onClick: (event: Event) => void; style: string; }' is not assignable to type 'UIButtonJSXAttributes'.
-675:151 TS2339 Property 'chosen' does not exist on type 'Recipe'.
 780:5 TS2322 Type 'undefined' is not assignable to type 'Recipe'.
 786:5 TS2322 Type 'undefined' is not assignable to type 'Recipe'.
 895:57 TS18048 'place' is possibly 'undefined'.

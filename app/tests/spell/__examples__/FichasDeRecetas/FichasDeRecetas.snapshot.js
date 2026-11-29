@@ -691,7 +691,7 @@ export class Ficha extends App {
             h("es-pila",
               h("es-botones", { direccion: "vertical", fluido: true, basico: true },
                 () => core.drawRead(async () => await core.savedThings(Receta, {}, "as drawn"), (receta) => h("es-boton", {
-                  activo: () => receta === receta.elegida,
+                  activo: () => receta === this.elegida,
                   onClick: core.pressed(this, () => receta.elegir()),
                   style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
                 }, () => receta.título))
