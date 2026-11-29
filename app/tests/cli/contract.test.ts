@@ -149,14 +149,15 @@ const RUNNING_TARGETS = Object.values(SP.TARGETS)
   .filter((target) => target.can.run !== false)
   .map((target) => target.name)
 
+// on its own:  inside the group below, its 5 seconds ran while the others compiled in this same thread, and ran out
+test("every target has a file extension to run from", () => {
+  expect([...RUNNING_TARGETS].sort()).toEqual(Object.keys(TARGET_FILES).sort())
+})
+
 // side by side (`describe.concurrent`, Vitest's 5 at once):  each waits on the child processes that run a fixture,
 // so the machine's cores run several (epic `solid-2-final` P39);  each takes its `expect` from its context,
 // as a file snapshot needs side by side
 describe.concurrent("the core contract:  every target prints the same", () => {
-  test("every target has a file extension to run from", ({ expect }) => {
-    expect([...RUNNING_TARGETS].sort()).toEqual(Object.keys(TARGET_FILES).sort())
-  })
-
   for (const name of fixtureProjectNames()) {
     test(
       name,

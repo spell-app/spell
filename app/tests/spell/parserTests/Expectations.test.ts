@@ -11,7 +11,8 @@ describe("expectedAfter()", () => {
   test("quick enough for every keystroke, on every line of Solitaire", () => {
     const project = parseSpellProject(loadFixtureProject("@spell/examples/Solitaire"))
     let calls = 0
-    const start = performance.now()
+    // its own CPU time, never the clock's:  on a busy machine the clock counts the time it waits for a core too
+    const start = process.cpuUsage()
     for (const file of project.files) {
       for (const line of file.contents.split("\n")) {
         const words = line.trim().split(/\s+/).filter(Boolean)
@@ -21,7 +22,8 @@ describe("expectedAfter()", () => {
         }
       }
     }
-    const average = (performance.now() - start) / calls
+    const { user, system } = process.cpuUsage(start)
+    const average = (user + system) / 1000 / calls
     // ~0.2 msec each when written, ~0.6 alone today;  WITHOUT `Expectations.memoized()` it was ~9 msec, and over a
     // second at worst:  5 still catches that, and leaves room for the whole suite's load (2.3 msec under it, epic
     // `language` J176) and a shared CI runner's
