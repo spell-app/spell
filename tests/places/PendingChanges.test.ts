@@ -668,3 +668,125 @@ describe("PendingChanges, a place that makes its own ids", () => {
     expect((await kept(place, "m-1"))!.title).toBe("Tart")
   })
 })
+
+/** An answer still arriving, its pieces and its end in a test's hands:  an `ArrivingValue`. */
+function arrivingAnswer(first: string) {
+  let settle!: (how: "complete" | "broke off") => void
+  const answer = {
+    isStillArriving: true,
+    contents: first,
+    arrived: new Promise<"complete" | "broke off">((done) => (settle = done)),
+    more(text: string) {
+      answer.contents += text
+    },
+    end(how: "complete" | "broke off") {
+      answer.isStillArriving = false
+      settle(how)
+    }
+  }
+  return answer
+}
+
+/** A while for anything that would be sent to have gone. */
+const aWhile = () => new Promise((done) => setTimeout(done, 30))
+
+describe("PendingChanges, an answer still arriving", () => {
+  test("a save asked mid-answer waits, then sends the whole answer once", async () => {
+    const { place, pending } = cookbook()
+    const answer = arrivingAnswer("The capital")
+    pending.setField({ ...titleWrite(answer.contents, "Soup"), arriving: answer })
+    expect(pending.changes[0]!.fields).toEqual({ title: "The capital" })
+    await pending.saveNow()
+    await aWhile()
+    expect(place.sent).toEqual([])
+    expect(pending.queue.state.kind).toBe("unsaved")
+    expect((await kept(place))!.title).toBe("Soup")
+
+    answer.more(" of France is Paris.")
+    answer.end("complete")
+    await allSent(pending)
+    expect(place.sent).toHaveLength(1)
+    expect(place.sent[0]![0]!.fields).toEqual({ title: "The capital of France is Paris." })
+    expect((await kept(place))!.title).toBe("The capital of France is Paris.")
+  })
+
+  test("other things' changes go meanwhile;  a later change to the same thing waits behind it", async () => {
+    const { place, pending } = cookbook()
+    const answer = arrivingAnswer("Pa")
+    pending.setField({ ...titleWrite(answer.contents, "Soup"), arriving: answer })
+    pending.setField({ ...titleWrite("Hotpot", "Stew", "r-2") })
+    pending.setField({ collection: "recipes", type: "Recipe", id: "r-1", field: "serves", value: 6, was: 2 })
+    await vi.waitFor(() => expect(place.sent).toHaveLength(1))
+    expect(place.sent[0]!.map(({ id }) => id)).toEqual(["r-2"])
+    await aWhile()
+    expect(place.sent).toHaveLength(1)
+
+    answer.more("ris")
+    answer.end("complete")
+    await allSent(pending)
+    const sent = place.sent.flat().filter(({ id }) => id === "r-1")
+    expect(sent.map(({ fields }) => fields)).toEqual([{ title: "Paris" }, { serves: 6 }])
+  })
+
+  test("an answer that broke off is kept as far as it got, and saved only when the person saves again", async () => {
+    const { place, places, pending } = cookbook()
+    const reading = places.read({ placeName: "cookbook", collection: "recipes", type: "Recipe" })
+    await reading.load()
+    const answer = arrivingAnswer("The capital")
+    pending.setField({ ...titleWrite(answer.contents, "Soup"), arriving: answer })
+    answer.more(" of")
+    answer.end("broke off")
+    await vi.waitFor(() => expect(pending.changes[0]!.waitsForSave).toBe(true))
+    expect(reading.contents![0]!.title).toBe("The capital of")
+    await aWhile()
+    expect(place.sent).toEqual([])
+
+    expect(await pending.saveNow()).toBe(true)
+    expect(place.sent[0]![0]!.fields).toEqual({ title: "The capital of" })
+    expect(pending.hasPending).toBe(false)
+  })
+
+  test("the person's next change saves an answer that broke off too", async () => {
+    const { place, pending } = cookbook()
+    const answer = arrivingAnswer("Par")
+    pending.setField({ ...titleWrite(answer.contents, "Soup"), arriving: answer })
+    answer.end("broke off")
+    await vi.waitFor(() => expect(pending.changes[0]!.waitsForSave).toBe(true))
+    pending.setField({ ...titleWrite("Broth", "Stew", "r-2") })
+    await allSent(pending)
+    expect(place.sent.flat().map(({ id, fields }) => [id, fields])).toEqual([
+      ["r-1", { title: "Par" }],
+      ["r-2", { title: "Broth" }]
+    ])
+  })
+
+  test("written over before it's whole:  only the new value goes", async () => {
+    const { place, pending } = cookbook()
+    const answer = arrivingAnswer("Pa")
+    pending.setField({ ...titleWrite(answer.contents, "Soup"), arriving: answer })
+    pending.setField(titleWrite("Broth", "Soup"))
+    await allSent(pending)
+    answer.end("complete")
+    await aWhile()
+    expect(place.sent.flat().map(({ fields }) => fields)).toEqual([{ title: "Broth" }])
+  })
+
+  test("the page going mid-answer keeps what came on the device, waiting for the person to save", async () => {
+    const storage = new MemoryStorage()
+    const props = { keepPendingAs: "@owen/cookbook", storage: () => storage }
+    const first = cookbook({}, props)
+    const answer = arrivingAnswer("The capital")
+    first.pending.setField({ ...titleWrite(answer.contents, "Soup"), arriving: answer })
+    first.pending.queue.stop()
+
+    // the same device, a new page:  what came is there, and nothing goes until the person saves
+    const place = new TroubledPlace({ collections: { recipes: [{ id: "r-1", title: "Soup" }] } })
+    const pending = new Places({ wait: 0, retry: 1, ...props }).add("cookbook", place).pendingFor("cookbook")
+    expect(pending.changes[0]).toMatchObject({ fields: { title: "The capital" }, waitsForSave: true })
+    await pending.open()
+    await aWhile()
+    expect(place.sent).toEqual([])
+    await pending.saveNow()
+    expect(place.sent[0]![0]!.fields).toEqual({ title: "The capital" })
+  })
+})

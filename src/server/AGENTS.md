@@ -801,6 +801,8 @@ Only what's local is below;  a section named like a WWOD rule extends it.
       - SAVED ANSWERS (a deployment's `fixtures`, `spell/places/SavedAnswers`):  a `GET` its server won't answer (none,
         a 5xx, a 401 or 403, a secret not set or run out) answered from its saved file, marked `SAVED_ANSWER_HEADER`;
         an `offline` deployment (or path) reads them alone, and refuses a write
+      - a write's answer that comes as it's made (Server-Sent Events, lines, plain text) goes back AS IT COMES, each
+        whole line scrubbed, never read whole first:  a model's answer word by word (epic `data` P66)
       - read only when its lines or its deployment say so:  a write refused, a graphql server's mutation too
       - a secret that isn't set:  refused in words naming it and the place, `PAGE_SERVER_ANSWER_HEADER` on the answer,
         which the page says;  and said as the server starts (`sayMissing()`), never a value
@@ -1053,6 +1055,8 @@ The steps between a page's content and its file on disk, for every tool that wri
   Never `fetch`, which resolves `..` before sending.
   - `spell/server/test/RecipeFile`:  that box as a CSV file, on `CsvPlace`;  `spell/server/test/recipeDemo`:  the demo's two sources, a CSV file
     and a folder, each with several ways in.
+- `spell/server/test/modelServer`:  `ModelServer`, a fake model answering word by word (epic `data` P66), in
+  Anthropic's, OpenAI's two and bare text's shapes;  a test drives it with `say()`, `finish()`, `fail()`, `drop()`.
 - `spell/server/test/streamingServers`:  `StreamingServer`, a fake service that tells of its changes every way one
   does (epic `data` P63), for the change streams' tests:
   Server-Sent Events, lines that keep coming, a long poll, a socket, GraphQL subscriptions;
