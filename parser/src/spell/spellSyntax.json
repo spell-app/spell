@@ -3295,6 +3295,437 @@
             },
             {
               "syntax": "the thing under the mouse"
+            },
+            {
+              "syntax": "the focused thing",
+              "example": "the focused thing",
+              "outputs": {
+                "js": {
+                  "code": "core.input.focusedThing"
+                },
+                "ts": {
+                  "code": "core.input.focusedThing"
+                },
+                "py": {
+                  "code": "core.input.focused_thing"
+                }
+              }
+            },
+            {
+              "syntax": "the selected text",
+              "example": "the selected text",
+              "outputs": {
+                "js": {
+                  "code": "core.input.selectedText"
+                },
+                "ts": {
+                  "code": "core.input.selectedText"
+                },
+                "py": {
+                  "code": "core.input.selected_text"
+                }
+              }
+            }
+          ],
+          "aliases": ["expression"]
+        },
+        {
+          "className": "LiveValue",
+          "ruleNames": ["live_value"],
+          "internal": false,
+          "file": "src/spell/rules/events/LiveValue.ts",
+          "line": 24,
+          "purpose": "One of the browser's live values, readable anywhere (epic `solid-2-final` P35, Q41): the core's `screen`, `device` and `input` (`screen.ts`, `device.ts`, `input.ts`).",
+          "syntaxes": [
+            {
+              "syntax": "the mouse x",
+              "example": "the mouse x",
+              "outputs": {
+                "js": {
+                  "code": "core.input.mouseX"
+                },
+                "ts": {
+                  "code": "core.input.mouseX"
+                },
+                "py": {
+                  "code": "core.input.mouse_x"
+                }
+              }
+            },
+            {
+              "syntax": "the mouse y",
+              "example": "the mouse y",
+              "outputs": {
+                "js": {
+                  "code": "core.input.mouseY"
+                },
+                "ts": {
+                  "code": "core.input.mouseY"
+                },
+                "py": {
+                  "code": "core.input.mouse_y"
+                }
+              }
+            },
+            {
+              "syntax": "the mouse location",
+              "example": "the mouse location",
+              "outputs": {
+                "js": {
+                  "code": "core.input.mouseLocation"
+                },
+                "ts": {
+                  "code": "core.input.mouseLocation"
+                },
+                "py": {
+                  "code": "core.input.mouse_location"
+                }
+              }
+            },
+            {
+              "syntax": "the window width",
+              "example": "the window width",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.width"
+                },
+                "ts": {
+                  "code": "core.screen.width"
+                },
+                "py": {
+                  "code": "core.screen.width"
+                }
+              }
+            },
+            {
+              "syntax": "the window height",
+              "example": "the window height",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.height"
+                },
+                "ts": {
+                  "code": "core.screen.height"
+                },
+                "py": {
+                  "code": "core.screen.height"
+                }
+              }
+            },
+            {
+              "syntax": "the screen {operator:is_or_is_not} small",
+              "example": "the screen is small",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.isSize(\"small\")"
+                },
+                "ts": {
+                  "code": "core.screen.isSize(\"small\")"
+                },
+                "py": {
+                  "code": "core.screen.is_size(\"small\")"
+                }
+              }
+            },
+            {
+              "syntax": "the screen {operator:is_or_is_not} medium",
+              "example": "the screen is medium",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.isSize(\"medium\")"
+                },
+                "ts": {
+                  "code": "core.screen.isSize(\"medium\")"
+                },
+                "py": {
+                  "code": "core.screen.is_size(\"medium\")"
+                }
+              }
+            },
+            {
+              "syntax": "the screen {operator:is_or_is_not} large",
+              "example": "the screen is large",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.isSize(\"large\")"
+                },
+                "ts": {
+                  "code": "core.screen.isSize(\"large\")"
+                },
+                "py": {
+                  "code": "core.screen.is_size(\"large\")"
+                }
+              }
+            },
+            {
+              "syntax": "dark mode {operator:is_or_is_not} on",
+              "example": "dark mode is on",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.darkMode"
+                },
+                "ts": {
+                  "code": "core.screen.darkMode"
+                },
+                "py": {
+                  "code": "core.screen.dark_mode"
+                }
+              }
+            },
+            {
+              "syntax": "light mode {operator:is_or_is_not} on",
+              "example": "light mode is on",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.lightMode"
+                },
+                "ts": {
+                  "code": "core.screen.lightMode"
+                },
+                "py": {
+                  "code": "core.screen.light_mode"
+                }
+              }
+            },
+            {
+              "syntax": "reduce motion {operator:is_or_is_not} on",
+              "example": "reduce motion is on",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.reduceMotion"
+                },
+                "ts": {
+                  "code": "core.screen.reduceMotion"
+                },
+                "py": {
+                  "code": "core.screen.reduce_motion"
+                }
+              }
+            },
+            {
+              "syntax": "the browser tab {operator:is_or_is_not} hidden",
+              "example": "the browser tab is hidden",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.tabHidden"
+                },
+                "ts": {
+                  "code": "core.screen.tabHidden"
+                },
+                "py": {
+                  "code": "core.screen.tab_hidden"
+                }
+              }
+            },
+            {
+              "syntax": "the window {operator:is_or_is_not} scrolled down",
+              "example": "the window is scrolled down",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.scrolledDown"
+                },
+                "ts": {
+                  "code": "core.screen.scrolledDown"
+                },
+                "py": {
+                  "code": "core.screen.scrolled_down"
+                }
+              }
+            },
+            {
+              "syntax": "the app {operator:is_or_is_not} (in)? full screen",
+              "example": "the app is full screen",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.fullScreen"
+                },
+                "ts": {
+                  "code": "core.screen.fullScreen"
+                },
+                "py": {
+                  "code": "core.screen.full_screen"
+                }
+              }
+            },
+            {
+              "syntax": "its visible width",
+              "example": "its visible width",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.visibleWidthOf(this)"
+                },
+                "ts": {
+                  "code": "core.screen.visibleWidthOf(this)"
+                },
+                "py": {
+                  "code": "core.screen.visible_width_of(self)"
+                }
+              }
+            },
+            {
+              "syntax": "the visible width of {thing:operand}",
+              "example": "the visible width of card",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.visibleWidthOf(card)"
+                },
+                "ts": {
+                  "code": "core.screen.visibleWidthOf(card)"
+                },
+                "py": {
+                  "code": "core.screen.visible_width_of(card)"
+                }
+              }
+            },
+            {
+              "syntax": "its visible height",
+              "example": "its visible height",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.visibleHeightOf(this)"
+                },
+                "ts": {
+                  "code": "core.screen.visibleHeightOf(this)"
+                },
+                "py": {
+                  "code": "core.screen.visible_height_of(self)"
+                }
+              }
+            },
+            {
+              "syntax": "the visible height of {thing:operand}",
+              "example": "the visible height of card",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.visibleHeightOf(card)"
+                },
+                "ts": {
+                  "code": "core.screen.visibleHeightOf(card)"
+                },
+                "py": {
+                  "code": "core.screen.visible_height_of(card)"
+                }
+              }
+            },
+            {
+              "syntax": "the device {operator:is_or_is_not} online",
+              "example": "the device is online",
+              "outputs": {
+                "js": {
+                  "code": "core.device.online"
+                },
+                "ts": {
+                  "code": "core.device.online"
+                },
+                "py": {
+                  "code": "core.device.online"
+                }
+              }
+            },
+            {
+              "syntax": "the device {operator:is_or_is_not} offline",
+              "example": "the device is offline",
+              "outputs": {
+                "js": {
+                  "code": "core.device.offline"
+                },
+                "ts": {
+                  "code": "core.device.offline"
+                },
+                "py": {
+                  "code": "core.device.offline"
+                }
+              }
+            },
+            {
+              "syntax": "the device {operator:is_or_is_not_a} phone",
+              "example": "the device is a phone",
+              "outputs": {
+                "js": {
+                  "code": "core.device.isKind(\"phone\")"
+                },
+                "ts": {
+                  "code": "core.device.isKind(\"phone\")"
+                },
+                "py": {
+                  "code": "core.device.is_kind(\"phone\")"
+                }
+              }
+            },
+            {
+              "syntax": "the device {operator:is_or_is_not_a} tablet",
+              "example": "the device is a tablet",
+              "outputs": {
+                "js": {
+                  "code": "core.device.isKind(\"tablet\")"
+                },
+                "ts": {
+                  "code": "core.device.isKind(\"tablet\")"
+                },
+                "py": {
+                  "code": "core.device.is_kind(\"tablet\")"
+                }
+              }
+            },
+            {
+              "syntax": "the device {operator:is_or_is_not_a} computer",
+              "example": "the device is a computer",
+              "outputs": {
+                "js": {
+                  "code": "core.device.isKind(\"computer\")"
+                },
+                "ts": {
+                  "code": "core.device.isKind(\"computer\")"
+                },
+                "py": {
+                  "code": "core.device.is_kind(\"computer\")"
+                }
+              }
+            },
+            {
+              "syntax": "the current location",
+              "example": "the current location",
+              "outputs": {
+                "js": {
+                  "code": "core.device.location"
+                },
+                "ts": {
+                  "code": "core.device.location"
+                },
+                "py": {
+                  "code": "core.device.location"
+                }
+              }
+            },
+            {
+              "syntax": "the battery level",
+              "example": "the battery level",
+              "outputs": {
+                "js": {
+                  "code": "core.device.batteryLevel"
+                },
+                "ts": {
+                  "code": "core.device.batteryLevel"
+                },
+                "py": {
+                  "code": "core.device.battery_level"
+                }
+              }
+            },
+            {
+              "syntax": "the network {operator:is_or_is_not} slow",
+              "example": "the network is slow",
+              "outputs": {
+                "js": {
+                  "code": "core.device.networkSlow"
+                },
+                "ts": {
+                  "code": "core.device.networkSlow"
+                },
+                "py": {
+                  "code": "core.device.network_slow"
+                }
+              }
             }
           ],
           "aliases": ["expression"]
@@ -3375,6 +3806,165 @@
                 },
                 "py": {
                   "code": "core.send(None, \"card-picked\", {\"card\": 1})"
+                }
+              }
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "LiveEvent",
+          "ruleNames": ["live_event"],
+          "internal": false,
+          "file": "src/spell/rules/events/LiveEvent.ts",
+          "line": 19,
+          "purpose": "Run this as one of the browser's live values changes (epic `solid-2-final` P35, Q41): `when the browser tab is hidden:`, and in a template's outline `- when it comes on screen:`, `- when it goes off screen:`.",
+          "syntaxes": [
+            {
+              "syntax": "when the browser tab is hidden (:|,)? {statement_body}?",
+              "example": "when the browser tab is hidden\n\tprint 1",
+              "outputs": {
+                "js": {
+                  "code": "on(\"browser-tab-hidden\", () => core.console.log(1))"
+                },
+                "ts": {
+                  "code": "on(\"browser-tab-hidden\", () => core.console.log(1))"
+                },
+                "py": {
+                  "code": "@core.on(\"browser-tab-hidden\")\ndef on_browser_tab_hidden(event: Any) -> None:\n    print(1)"
+                }
+              }
+            },
+            {
+              "syntax": "when it comes on screen (:|,)? {statement_body}?"
+            },
+            {
+              "syntax": "when it goes off screen (:|,)? {statement_body}?"
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "WhenIdle",
+          "ruleNames": ["when_idle"],
+          "internal": false,
+          "file": "src/spell/rules/events/WhenIdle.ts",
+          "line": 17,
+          "purpose": "Steps to run once the person has touched nothing for a while, `when the app is idle for 5 minutes:` (epic `solid-2-final` P35, Q41; Owen's words); Spanish `cuando la aplicación está inactiva durante 5 minutos:`.",
+          "syntaxes": [
+            {
+              "syntax": "when the app is idle for {interval:measure_literal} (:|,)? {statement_body}?",
+              "example": "when the app is idle for 5 minutes\n\tprint 1",
+              "outputs": {
+                "js": {
+                  "code": "core.whenIdle(300, () => core.console.log(1))"
+                },
+                "ts": {
+                  "code": "core.whenIdle(300, () => core.console.log(1))"
+                },
+                "py": {
+                  "code": "core.when_idle(300, lambda event: print(1))"
+                }
+              }
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "BrowserAction",
+          "ruleNames": ["browser_action"],
+          "internal": false,
+          "file": "src/spell/rules/events/BrowserAction.ts",
+          "line": 17,
+          "purpose": "Ask the browser to do something for the program (epic `solid-2-final` P35, Q41).",
+          "syntaxes": [
+            {
+              "syntax": "go full screen",
+              "example": "go full screen",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.goFullScreen()"
+                },
+                "ts": {
+                  "code": "core.screen.goFullScreen()"
+                },
+                "py": {
+                  "code": "core.screen.go_full_screen()"
+                }
+              }
+            },
+            {
+              "syntax": "exit full screen",
+              "example": "exit full screen",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.exitFullScreen()"
+                },
+                "ts": {
+                  "code": "core.screen.exitFullScreen()"
+                },
+                "py": {
+                  "code": "core.screen.exit_full_screen()"
+                }
+              }
+            },
+            {
+              "syntax": "copy {value:expression} to the clipboard",
+              "example": "copy \"hi\" to the clipboard",
+              "outputs": {
+                "js": {
+                  "code": "core.copyToClipboard(\"hi\")"
+                },
+                "ts": {
+                  "code": "core.copyToClipboard(\"hi\")"
+                },
+                "py": {
+                  "code": "core.copy_to_clipboard(\"hi\")"
+                }
+              }
+            },
+            {
+              "syntax": "share {value:expression} titled {title:expression}",
+              "example": "share \"https://spell.app\" titled \"Spell\"",
+              "outputs": {
+                "js": {
+                  "code": "core.share(\"https://spell.app\", \"Spell\")"
+                },
+                "ts": {
+                  "code": "core.share(\"https://spell.app\", \"Spell\")"
+                },
+                "py": {
+                  "code": "core.share(\"https://spell.app\", \"Spell\")"
+                }
+              }
+            },
+            {
+              "syntax": "share {value:expression}",
+              "example": "share \"https://spell.app\"",
+              "outputs": {
+                "js": {
+                  "code": "core.share(\"https://spell.app\")"
+                },
+                "ts": {
+                  "code": "core.share(\"https://spell.app\")"
+                },
+                "py": {
+                  "code": "core.share(\"https://spell.app\")"
+                }
+              }
+            },
+            {
+              "syntax": "send a system notification {value:expression}",
+              "example": "send a system notification \"Timer done\"",
+              "outputs": {
+                "js": {
+                  "code": "core.sendSystemNotification(\"Timer done\")"
+                },
+                "ts": {
+                  "code": "core.sendSystemNotification(\"Timer done\")"
+                },
+                "py": {
+                  "code": "core.send_system_notification(\"Timer done\")"
                 }
               }
             }

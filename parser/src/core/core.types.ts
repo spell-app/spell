@@ -21,6 +21,7 @@ import type { deprecatedMethods } from "./deprecated"
 import type { messageMethods } from "./messages"
 import type { describedMethods } from "./described"
 import type { sendingMethods } from "./sending"
+import type { browserMethods } from "./browser"
 import type { actingMethods } from "./acting"
 import type { waitingMethods } from "./waiting"
 import type { timerMethods } from "./timers"
@@ -123,6 +124,7 @@ export type Core = typeof coreMethods &
   typeof savedMethods &
   typeof describedMethods &
   typeof sendingMethods &
+  typeof browserMethods &
   typeof actingMethods &
   typeof waitingMethods &
   typeof timerMethods &

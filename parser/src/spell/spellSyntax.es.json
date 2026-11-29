@@ -3277,6 +3277,437 @@
             },
             {
               "syntax": "la cosa bajo el (ratón|raton)"
+            },
+            {
+              "syntax": "la cosa enfocada",
+              "example": "la cosa enfocada",
+              "outputs": {
+                "js": {
+                  "code": "core.input.focusedThing"
+                },
+                "ts": {
+                  "code": "core.input.focusedThing"
+                },
+                "py": {
+                  "code": "core.input.focused_thing"
+                }
+              }
+            },
+            {
+              "syntax": "el texto seleccionado",
+              "example": "el texto seleccionado",
+              "outputs": {
+                "js": {
+                  "code": "core.input.selectedText"
+                },
+                "ts": {
+                  "code": "core.input.selectedText"
+                },
+                "py": {
+                  "code": "core.input.selected_text"
+                }
+              }
+            }
+          ],
+          "aliases": ["expression"]
+        },
+        {
+          "className": "LiveValue",
+          "ruleNames": ["live_value"],
+          "internal": false,
+          "file": "src/spell/rules/events/LiveValue.ts",
+          "line": 24,
+          "purpose": "One of the browser's live values, readable anywhere (epic `solid-2-final` P35, Q41): the core's `screen`, `device` and `input` (`screen.ts`, `device.ts`, `input.ts`).",
+          "syntaxes": [
+            {
+              "syntax": "la x del (ratón|raton)",
+              "example": "la x del ratón",
+              "outputs": {
+                "js": {
+                  "code": "core.input.mouseX"
+                },
+                "ts": {
+                  "code": "core.input.mouseX"
+                },
+                "py": {
+                  "code": "core.input.mouse_x"
+                }
+              }
+            },
+            {
+              "syntax": "la y del (ratón|raton)",
+              "example": "la y del ratón",
+              "outputs": {
+                "js": {
+                  "code": "core.input.mouseY"
+                },
+                "ts": {
+                  "code": "core.input.mouseY"
+                },
+                "py": {
+                  "code": "core.input.mouse_y"
+                }
+              }
+            },
+            {
+              "syntax": "la (ubicación|ubicacion) del (ratón|raton)",
+              "example": "la ubicación del ratón",
+              "outputs": {
+                "js": {
+                  "code": "core.input.mouseLocation"
+                },
+                "ts": {
+                  "code": "core.input.mouseLocation"
+                },
+                "py": {
+                  "code": "core.input.mouse_location"
+                }
+              }
+            },
+            {
+              "syntax": "(el|la) ancho de la ventana",
+              "example": "el ancho de la ventana",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.width"
+                },
+                "ts": {
+                  "code": "core.screen.width"
+                },
+                "py": {
+                  "code": "core.screen.width"
+                }
+              }
+            },
+            {
+              "syntax": "(el|la) (alto|altura) de la ventana",
+              "example": "el alto de la ventana",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.height"
+                },
+                "ts": {
+                  "code": "core.screen.height"
+                },
+                "py": {
+                  "code": "core.screen.height"
+                }
+              }
+            },
+            {
+              "syntax": "la pantalla {operator:is_or_is_not} mediana",
+              "example": "la pantalla es mediana",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.isSize(\"medium\")"
+                },
+                "ts": {
+                  "code": "core.screen.isSize(\"medium\")"
+                },
+                "py": {
+                  "code": "core.screen.is_size(\"medium\")"
+                }
+              }
+            },
+            {
+              "syntax": "la pantalla {operator:is_or_is_not} grande",
+              "example": "la pantalla es grande",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.isSize(\"large\")"
+                },
+                "ts": {
+                  "code": "core.screen.isSize(\"large\")"
+                },
+                "py": {
+                  "code": "core.screen.is_size(\"large\")"
+                }
+              }
+            },
+            {
+              "syntax": "la pantalla {operator:is_or_is_not} (pequeña|pequena)",
+              "example": "la pantalla es pequeña",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.isSize(\"small\")"
+                },
+                "ts": {
+                  "code": "core.screen.isSize(\"small\")"
+                },
+                "py": {
+                  "code": "core.screen.is_size(\"small\")"
+                }
+              }
+            },
+            {
+              "syntax": "el modo oscuro {operator:is_or_is_not} activado",
+              "example": "el modo oscuro está activado",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.darkMode"
+                },
+                "ts": {
+                  "code": "core.screen.darkMode"
+                },
+                "py": {
+                  "code": "core.screen.dark_mode"
+                }
+              }
+            },
+            {
+              "syntax": "el modo claro {operator:is_or_is_not} activado",
+              "example": "el modo claro está activado",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.lightMode"
+                },
+                "ts": {
+                  "code": "core.screen.lightMode"
+                },
+                "py": {
+                  "code": "core.screen.light_mode"
+                }
+              }
+            },
+            {
+              "syntax": "reducir movimiento {operator:is_or_is_not} activado",
+              "example": "reducir movimiento está activado",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.reduceMotion"
+                },
+                "ts": {
+                  "code": "core.screen.reduceMotion"
+                },
+                "py": {
+                  "code": "core.screen.reduce_motion"
+                }
+              }
+            },
+            {
+              "syntax": "la (pestaña|pestana) del navegador {operator:is_or_is_not} oculta",
+              "example": "la pestaña del navegador está oculta",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.tabHidden"
+                },
+                "ts": {
+                  "code": "core.screen.tabHidden"
+                },
+                "py": {
+                  "code": "core.screen.tab_hidden"
+                }
+              }
+            },
+            {
+              "syntax": "la ventana {operator:is_or_is_not} desplazada hacia abajo",
+              "example": "la ventana está desplazada hacia abajo",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.scrolledDown"
+                },
+                "ts": {
+                  "code": "core.screen.scrolledDown"
+                },
+                "py": {
+                  "code": "core.screen.scrolled_down"
+                }
+              }
+            },
+            {
+              "syntax": "la (aplicación|aplicacion) {operator:is_or_is_not} en pantalla completa",
+              "example": "la aplicación está en pantalla completa",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.fullScreen"
+                },
+                "ts": {
+                  "code": "core.screen.fullScreen"
+                },
+                "py": {
+                  "code": "core.screen.full_screen"
+                }
+              }
+            },
+            {
+              "syntax": "su ancho visible",
+              "example": "su ancho visible",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.visibleWidthOf(this)"
+                },
+                "ts": {
+                  "code": "core.screen.visibleWidthOf(this)"
+                },
+                "py": {
+                  "code": "core.screen.visible_width_of(self)"
+                }
+              }
+            },
+            {
+              "syntax": "(el|la) ancho visible de {thing:operand}",
+              "example": "el ancho visible de carta",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.visibleWidthOf(carta)"
+                },
+                "ts": {
+                  "code": "core.screen.visibleWidthOf(carta)"
+                },
+                "py": {
+                  "code": "core.screen.visible_width_of(carta)"
+                }
+              }
+            },
+            {
+              "syntax": "su (alto|altura) visible",
+              "example": "su alto visible",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.visibleHeightOf(this)"
+                },
+                "ts": {
+                  "code": "core.screen.visibleHeightOf(this)"
+                },
+                "py": {
+                  "code": "core.screen.visible_height_of(self)"
+                }
+              }
+            },
+            {
+              "syntax": "(el|la) (alto|altura) visible de {thing:operand}",
+              "example": "el alto visible de carta",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.visibleHeightOf(carta)"
+                },
+                "ts": {
+                  "code": "core.screen.visibleHeightOf(carta)"
+                },
+                "py": {
+                  "code": "core.screen.visible_height_of(carta)"
+                }
+              }
+            },
+            {
+              "syntax": "el dispositivo {operator:is_or_is_not} (con conexión|con conexion|en línea|en linea)",
+              "example": "el dispositivo está con conexión",
+              "outputs": {
+                "js": {
+                  "code": "core.device.online"
+                },
+                "ts": {
+                  "code": "core.device.online"
+                },
+                "py": {
+                  "code": "core.device.online"
+                }
+              }
+            },
+            {
+              "syntax": "el dispositivo {operator:is_or_is_not} (sin conexión|sin conexion)",
+              "example": "el dispositivo está sin conexión",
+              "outputs": {
+                "js": {
+                  "code": "core.device.offline"
+                },
+                "ts": {
+                  "code": "core.device.offline"
+                },
+                "py": {
+                  "code": "core.device.offline"
+                }
+              }
+            },
+            {
+              "syntax": "el dispositivo {operator:is_or_is_not_a} (teléfono|telefono|móvil|movil)",
+              "example": "el dispositivo es un teléfono",
+              "outputs": {
+                "js": {
+                  "code": "core.device.isKind(\"phone\")"
+                },
+                "ts": {
+                  "code": "core.device.isKind(\"phone\")"
+                },
+                "py": {
+                  "code": "core.device.is_kind(\"phone\")"
+                }
+              }
+            },
+            {
+              "syntax": "el dispositivo {operator:is_or_is_not_a} tableta",
+              "example": "el dispositivo es una tableta",
+              "outputs": {
+                "js": {
+                  "code": "core.device.isKind(\"tablet\")"
+                },
+                "ts": {
+                  "code": "core.device.isKind(\"tablet\")"
+                },
+                "py": {
+                  "code": "core.device.is_kind(\"tablet\")"
+                }
+              }
+            },
+            {
+              "syntax": "el dispositivo {operator:is_or_is_not_a} (ordenador|computadora)",
+              "example": "el dispositivo es un ordenador",
+              "outputs": {
+                "js": {
+                  "code": "core.device.isKind(\"computer\")"
+                },
+                "ts": {
+                  "code": "core.device.isKind(\"computer\")"
+                },
+                "py": {
+                  "code": "core.device.is_kind(\"computer\")"
+                }
+              }
+            },
+            {
+              "syntax": "la (ubicación|ubicacion) actual",
+              "example": "la ubicación actual",
+              "outputs": {
+                "js": {
+                  "code": "core.device.location"
+                },
+                "ts": {
+                  "code": "core.device.location"
+                },
+                "py": {
+                  "code": "core.device.location"
+                }
+              }
+            },
+            {
+              "syntax": "el nivel de (la)? (batería|bateria)",
+              "example": "el nivel de batería",
+              "outputs": {
+                "js": {
+                  "code": "core.device.batteryLevel"
+                },
+                "ts": {
+                  "code": "core.device.batteryLevel"
+                },
+                "py": {
+                  "code": "core.device.battery_level"
+                }
+              }
+            },
+            {
+              "syntax": "la red {operator:is_or_is_not} lenta",
+              "example": "la red es lenta",
+              "outputs": {
+                "js": {
+                  "code": "core.device.networkSlow"
+                },
+                "ts": {
+                  "code": "core.device.networkSlow"
+                },
+                "py": {
+                  "code": "core.device.network_slow"
+                }
+              }
             }
           ],
           "aliases": ["expression"]
@@ -3357,6 +3788,165 @@
                 },
                 "py": {
                   "code": "core.send(None, \"carta-elegida\", {\"carta\": 1})"
+                }
+              }
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "LiveEvent",
+          "ruleNames": ["live_event"],
+          "internal": false,
+          "file": "src/spell/rules/events/LiveEvent.ts",
+          "line": 19,
+          "purpose": "Run this as one of the browser's live values changes (epic `solid-2-final` P35, Q41): `when the browser tab is hidden:`, and in a template's outline `- when it comes on screen:`, `- when it goes off screen:`.",
+          "syntaxes": [
+            {
+              "syntax": "cuando la (pestaña|pestana) del navegador se oculta (:|,)? {statement_body}?",
+              "example": "cuando la pestaña del navegador se oculta\n\timprimir 1",
+              "outputs": {
+                "js": {
+                  "code": "on(\"browser-tab-hidden\", () => core.console.log(1))"
+                },
+                "ts": {
+                  "code": "on(\"browser-tab-hidden\", () => core.console.log(1))"
+                },
+                "py": {
+                  "code": "@core.on(\"browser-tab-hidden\")\ndef on_browser_tab_hidden(event: Any) -> None:\n    print(1)"
+                }
+              }
+            },
+            {
+              "syntax": "cuando aparece en pantalla (:|,)? {statement_body}?"
+            },
+            {
+              "syntax": "cuando sale de (la)? pantalla (:|,)? {statement_body}?"
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "WhenIdle",
+          "ruleNames": ["when_idle"],
+          "internal": false,
+          "file": "src/spell/rules/events/WhenIdle.ts",
+          "line": 17,
+          "purpose": "Steps to run once the person has touched nothing for a while, `when the app is idle for 5 minutes:` (epic `solid-2-final` P35, Q41; Owen's words); Spanish `cuando la aplicación está inactiva durante 5 minutos:`.",
+          "syntaxes": [
+            {
+              "syntax": "cuando la (aplicación|aplicacion) (está|esta) inactiva durante {interval:measure_literal} (:|,)? {statement_body}?",
+              "example": "cuando la aplicación está inactiva durante 5 minutos\n\timprimir 1",
+              "outputs": {
+                "js": {
+                  "code": "core.whenIdle(300, () => core.console.log(1))"
+                },
+                "ts": {
+                  "code": "core.whenIdle(300, () => core.console.log(1))"
+                },
+                "py": {
+                  "code": "core.when_idle(300, lambda event: print(1))"
+                }
+              }
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "BrowserAction",
+          "ruleNames": ["browser_action"],
+          "internal": false,
+          "file": "src/spell/rules/events/BrowserAction.ts",
+          "line": 17,
+          "purpose": "Ask the browser to do something for the program (epic `solid-2-final` P35, Q41).",
+          "syntaxes": [
+            {
+              "syntax": "(pasa|pasar) a pantalla completa",
+              "example": "pasar a pantalla completa",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.goFullScreen()"
+                },
+                "ts": {
+                  "code": "core.screen.goFullScreen()"
+                },
+                "py": {
+                  "code": "core.screen.go_full_screen()"
+                }
+              }
+            },
+            {
+              "syntax": "(sal|salir) de (la)? pantalla completa",
+              "example": "salir de pantalla completa",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.exitFullScreen()"
+                },
+                "ts": {
+                  "code": "core.screen.exitFullScreen()"
+                },
+                "py": {
+                  "code": "core.screen.exit_full_screen()"
+                }
+              }
+            },
+            {
+              "syntax": "(copia|copiar) {value:expression} al portapapeles",
+              "example": "copiar \"hola\" al portapapeles",
+              "outputs": {
+                "js": {
+                  "code": "core.copyToClipboard(\"hola\")"
+                },
+                "ts": {
+                  "code": "core.copyToClipboard(\"hola\")"
+                },
+                "py": {
+                  "code": "core.copy_to_clipboard(\"hola\")"
+                }
+              }
+            },
+            {
+              "syntax": "(comparte|compartir) {value:expression} (titulado|titulada) {title:expression}",
+              "example": "compartir \"https://spell.app\" titulado \"Spell\"",
+              "outputs": {
+                "js": {
+                  "code": "core.share(\"https://spell.app\", \"Spell\")"
+                },
+                "ts": {
+                  "code": "core.share(\"https://spell.app\", \"Spell\")"
+                },
+                "py": {
+                  "code": "core.share(\"https://spell.app\", \"Spell\")"
+                }
+              }
+            },
+            {
+              "syntax": "(comparte|compartir) {value:expression}",
+              "example": "compartir \"https://spell.app\"",
+              "outputs": {
+                "js": {
+                  "code": "core.share(\"https://spell.app\")"
+                },
+                "ts": {
+                  "code": "core.share(\"https://spell.app\")"
+                },
+                "py": {
+                  "code": "core.share(\"https://spell.app\")"
+                }
+              }
+            },
+            {
+              "syntax": "(envía|envia|enviar) una (notificación|notificacion) del sistema {value:expression}",
+              "example": "enviar una notificación del sistema \"Listo\"",
+              "outputs": {
+                "js": {
+                  "code": "core.sendSystemNotification(\"Listo\")"
+                },
+                "ts": {
+                  "code": "core.sendSystemNotification(\"Listo\")"
+                },
+                "py": {
+                  "code": "core.send_system_notification(\"Listo\")"
                 }
               }
             }

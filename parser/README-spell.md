@@ -783,7 +783,30 @@ A thing hears an event when its handler says so, and sends one with `send`:
   - `the mouse is down` (the left button), `the right button`, `the center button`, `the mouse is still down`
     (held a second, barely moving)
   - `space is down`, `the escape key is down`, `the up arrow is down` ...
-  - `the thing under the mouse`
+  - `the thing under the mouse`;  `the focused thing`, the one being typed in;  `the selected text`
+  - `the mouse x`, `the mouse y`, `the mouse location`:  in the program's own pixels, from its top left, whatever the
+    page's zoom
+- The browser's other live values read the same way, and a drawing that shows one keeps itself up to date
+  (epic `solid-2-final` P35;  the core's `screen`, `clock` and `device`):
+  - the window:  `the window width`, `the window height` (the page's own area, without the browser's bars),
+    `the screen is small` (or `medium`, `large`:  Spell UI's sizes), `the window is scrolled down`,
+    `the app is full screen`
+  - the person's settings:  `dark mode is on`, `light mode is on`, `reduce motion is on`
+  - `the browser tab is hidden`, and `when the browser tab is hidden:` as it happens
+  - a thing's drawing:  `its visible width`, `its visible height`;  in its outline, `- when it comes on screen:`,
+    `- when it goes off screen:`
+  - the device:  `the device is online` (or `offline`), `the device is a phone` (or `a tablet`, `a computer`),
+    `the current location` (the browser asks the person the first time), `the battery level`, `the network is slow`
+    (the last two only in Chrome and Edge)
+  - the clock:  `now`, `the time`, `the date` and `as a duration` keep themselves right where they're drawn,
+    redrawing as often as what they show changes:  `{now as a short time}` each minute, `{now as a long time}` each
+    second, "5 minutes ago" as it becomes 6
+  - `when the app is idle for 5 minutes:`, any duration:  once each time the person touches nothing that long
+  - A program's own variable or property of the same words wins, with a warning (S131).
+- The browser does a few things for a program, as the person clicks or presses a key:
+  `go full screen`, `exit full screen`, `copy its link to the clipboard`, `share its link titled "Soup"` (the device's
+  own Share menu, or a copy where there's none), `send a system notification "Timer done"` (the system's own, seen
+  even when the tab is hidden;  `notify` shows one inside the program).
 - `trigger` and `fire` stay what they were:  to every listener, no chain, nothing to cancel.
   - The app and each page hear it too, by their own handler:  a page's `<on fizz>` hears `trigger fizz`,
     with no `on fizz:` at a file's top (FizzBuzz's explainer).

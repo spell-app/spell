@@ -10,7 +10,9 @@ import {
   WhenMedia,
   WhenSomeoneElseChanges,
   WhenThingChanges,
-  WhenUploading
+  WhenUploading,
+  LiveEvent,
+  WhenIdle
 } from "spell/parser/spell/rules/events"
 import { parseSpellProject } from "spell/parser/spell/test"
 import { EventsPage, SPELL_LINES } from "spell/app/cli/EventsPage"
@@ -63,7 +65,10 @@ describe("EventsPage", () => {
       [On, []],
       // a thing's own changes:  no page sends them
       [WhenThingChanges, []],
-      [WhenSomeoneElseChanges, []]
+      [WhenSomeoneElseChanges, []],
+      // the browser's own, the core sends from its events (`browser-tab-hidden`, `comes-on-screen`):  no element does
+      [LiveEvent, []],
+      [WhenIdle, []]
     ])
     // a new hearing rule fails here until it says which events it hears
     expect(

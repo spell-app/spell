@@ -126,6 +126,19 @@
       "names": ["input"]
     },
     {
+      "why": "The browser's live values and abilities (epic solid-2-final P35):  the window, the clock, the device, copying, sharing and system notifications are a page's;  a Python program's page has them",
+      "names": [
+        "screen",
+        "clock",
+        "device",
+        "listenToBrowser",
+        "whenIdle",
+        "copyToClipboard",
+        "share",
+        "sendSystemNotification"
+      ]
+    },
+    {
       "why": "A page's drag handlers (epic outline-spell P28):  the page calls them;  a Python program's page sends them to its things, as `start_while()` and `end_while()`",
       "names": [
         "remote",

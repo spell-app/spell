@@ -2418,6 +2418,34 @@
           </p>
         </ui-section>
 
+        <ui-section
+          id="s131"
+          label="S131 · Your own name hides one of the browser's live values"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >A card has its own "visible width", so this line reads that.<br />It doesn't read the browser's own
+              "visible width".<br />To read the browser's, give yours another name, like "my visible width".</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> Spell reads some values straight from the browser, and keeps them up to date:
+            <code>the window width</code>, <code>dark mode is on</code>, <code>the mouse x</code>,
+            <code>the current location</code>, <code>its visible width</code> and others. When your program has its own
+            variable or property of the same words, yours wins, and this line reads it.
+          </p>
+          <p>
+            <b>Write instead:</b> Give yours another name, like <code>its "my visible width" is a number</code>. Then
+            <code>its visible width</code> means the browser's again. If you meant yours, keep it, and ignore the
+            warning.
+          </p>
+        </ui-section>
+
         <footer class="spell-doc-footer">
           <ui-divider></ui-divider>
           <p class="meta">Updated 2026-11-28.</p>

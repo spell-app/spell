@@ -2672,6 +2672,35 @@
           </p>
         </ui-section>
 
+        <ui-section
+          id="s131"
+          label="S131 · Un nombre tuyo tapa uno de los valores vivos del navegador"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Una carta tiene su propio "ancho visible", así que esta línea lee ese.<br />No lee el "ancho visible" del
+              propio navegador.<br />Para leer el del navegador, ponle otro nombre al tuyo, como "mi ancho
+              visible".</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> Spell lee algunos valores directamente del navegador, y los mantiene al día:
+            <code>el ancho de la ventana</code>, <code>el modo oscuro está activado</code>, <code>la x del ratón</code>,
+            <code>la ubicación actual</code>, <code>su ancho visible</code> y otros. Cuando tu programa tiene su propia
+            variable o propiedad de las mismas palabras, gana la tuya, y esta línea la lee.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> Ponle otro nombre a la tuya, como
+            <code>su "mi ancho visible" es un número</code>. Así <code>su ancho visible</code> vuelve a ser el del
+            navegador. Si querías la tuya, déjala, y no hagas caso del aviso.
+          </p>
+        </ui-section>
+
         <footer class="spell-doc-footer">
           <ui-divider></ui-divider>
           <p class="meta">Actualizado 2026-11-28.</p>

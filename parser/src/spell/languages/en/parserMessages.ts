@@ -387,6 +387,14 @@ export const PARSER_MESSAGES = {
    */
   "field-hides-still-arriving":
     '{AType} has its own "{word}" property, so this line checks that property.\nIt doesn\'t check whether new information is still being loaded.\nTo check that, give the property another name, like "being moved".',
+  /**
+   * `if dark mode is on`, `its visible width`, where the program has its own variable or field of those words
+   * (epic `solid-2-final` P35, Q41):  that's read, not the browser's live value.
+   */
+  "field-hides-live-word":
+    '{AType} has its own "{word}", so this line reads that.\nIt doesn\'t read the browser\'s own "{word}".\nTo read the browser\'s, give yours another name, like "my {word}".',
+  /** Who has its own word, when it's the program's own variable:  `field-hides-live-word`'s `{AType}`. */
+  "live-word-own-program": "This program",
   /** A built-in type, as a warning's example writes it after `as`. */
   "example-text": "text",
   "example-number": "a number",

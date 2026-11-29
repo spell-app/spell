@@ -22,6 +22,10 @@ import { EventPart } from "./EventPart"
 import { PassEvent } from "./PassEvent"
 import { CancelEvent } from "./CancelEvent"
 import { InputState } from "./InputState"
+import { LiveValue } from "./LiveValue"
+import { LiveEvent } from "./LiveEvent"
+import { WhenIdle } from "./WhenIdle"
+import { BrowserAction } from "./BrowserAction"
 import { WhileHandler } from "./WhileHandler"
 import { FileUploadHandler, UPLOAD_MOMENTS, WhenUploading } from "./Uploading"
 
@@ -135,6 +139,233 @@ for (const [words, key] of [
 }
 eventsEs.addRule(InputState.specialize({ reads: "thingUnderMouse", datatype: "thing" }), {
   syntax: "la cosa bajo el (ratón|raton)"
+})
+eventsEs.addRule(InputState.specialize({ reads: "focusedThing", datatype: "thing" }), {
+  syntax: "la cosa enfocada",
+  tests: [{ compileAs: "expression", tests: [["la cosa enfocada", "core.input.focusedThing"]] }]
+})
+eventsEs.addRule(InputState.specialize({ reads: "selectedText", datatype: "text" }), {
+  syntax: "el texto seleccionado",
+  tests: [{ compileAs: "expression", tests: [["el texto seleccionado", "core.input.selectedText"]] }]
+})
+
+////////////////
+// ## Los valores vivos del navegador (épica `solid-2-final` P35, Q41)
+////////////////
+
+// dónde está el ratón, en los píxeles del programa:  `la x del ratón`, `la ubicación del ratón`
+for (const [words, reads] of [
+  ["x", "mouseX"],
+  ["y", "mouseY"]
+] as const) {
+  eventsEs.addRule(LiveValue.specialize({ of: "input", reads, datatype: "number", word: `${words} del ratón` }), {
+    syntax: `la ${words} del (ratón|raton)`,
+    tests: [{ compileAs: "expression", tests: [[`la ${words} del ratón`, `core.input.${reads}`]] }]
+  })
+}
+eventsEs.addRule(
+  LiveValue.specialize({ of: "input", reads: "mouseLocation", datatype: "", word: "ubicación del ratón" }),
+  {
+    syntax: "la (ubicación|ubicacion) del (ratón|raton)",
+    tests: [{ compileAs: "expression", tests: [["la ubicación del ratón", "core.input.mouseLocation"]] }]
+  }
+)
+
+// la ventana:  su tamaño, sin las barras del propio navegador
+for (const [words, reads] of [
+  ["ancho", "width"],
+  ["(alto|altura)", "height"]
+] as const) {
+  eventsEs.addRule(LiveValue.specialize({ of: "screen", reads, datatype: "number" }), {
+    syntax: `(el|la) ${words} de la ventana`,
+    tests: [
+      {
+        compileAs: "expression",
+        tests: [[`el ${reads === "width" ? "ancho" : "alto"} de la ventana`, `core.screen.${reads}`]]
+      }
+    ]
+  })
+}
+for (const [words, size] of [
+  ["mediana", "medium"],
+  ["grande", "large"]
+] as const) {
+  eventsEs.addRule(LiveValue.specialize({ of: "screen", reads: "isSize", arg: size }), {
+    syntax: `la pantalla {operator:is_or_is_not} ${words}`,
+    tests: [{ compileAs: "expression", tests: [[`la pantalla es ${words}`, `core.screen.isSize("${size}")`]] }]
+  })
+}
+eventsEs.addRule(LiveValue.specialize({ of: "screen", reads: "isSize", arg: "small" }), {
+  syntax: "la pantalla {operator:is_or_is_not} (pequeña|pequena)",
+  tests: [
+    {
+      compileAs: "expression",
+      tests: [
+        ["la pantalla es pequeña", 'core.screen.isSize("small")'],
+        ["la pantalla no es pequeña", '!core.screen.isSize("small")']
+      ]
+    }
+  ]
+})
+for (const [words, reads, word] of [
+  ["el modo oscuro", "darkMode", "modo oscuro"],
+  ["el modo claro", "lightMode", "modo claro"],
+  ["reducir movimiento", "reduceMotion", "reducir movimiento"]
+] as const) {
+  eventsEs.addRule(LiveValue.specialize({ of: "screen", reads, word }), {
+    syntax: `${words} {operator:is_or_is_not} activado`,
+    tests: [
+      {
+        compileAs: "expression",
+        tests: [
+          [`${words} está activado`, `core.screen.${reads}`],
+          [`${words} no está activado`, `!core.screen.${reads}`]
+        ]
+      }
+    ]
+  })
+}
+eventsEs.addRule(LiveValue.specialize({ of: "screen", reads: "tabHidden" }), {
+  syntax: "la (pestaña|pestana) del navegador {operator:is_or_is_not} oculta",
+  tests: [{ compileAs: "expression", tests: [["la pestaña del navegador está oculta", "core.screen.tabHidden"]] }]
+})
+eventsEs.addRule(LiveValue.specialize({ of: "screen", reads: "scrolledDown" }), {
+  syntax: "la ventana {operator:is_or_is_not} desplazada hacia abajo",
+  tests: [{ compileAs: "expression", tests: [["la ventana está desplazada hacia abajo", "core.screen.scrolledDown"]] }]
+})
+eventsEs.addRule(LiveValue.specialize({ of: "screen", reads: "fullScreen" }), {
+  syntax: "la (aplicación|aplicacion) {operator:is_or_is_not} en pantalla completa",
+  tests: [{ compileAs: "expression", tests: [["la aplicación está en pantalla completa", "core.screen.fullScreen"]] }]
+})
+// el dibujo de una cosa, tan grande como está en la página ahora
+for (const [words, reads, word] of [
+  ["ancho", "visibleWidthOf", "ancho visible"],
+  ["(alto|altura)", "visibleHeightOf", "alto visible"]
+] as const) {
+  eventsEs.addRule(LiveValue.specialize({ of: "screen", reads, about: "it", datatype: "number", word }), {
+    syntax: `su ${words} visible`,
+    tests: [{ compileAs: "expression", tests: [[`su ${word}`, `core.screen.${reads}(this)`]] }]
+  })
+  eventsEs.addRule(LiveValue.specialize({ of: "screen", reads, about: "thing", datatype: "number" }), {
+    syntax: `(el|la) ${words} visible de {thing:operand}`,
+    tests: [
+      {
+        compileAs: "expression",
+        beforeEach(scope: P.Scope) {
+          scope.variables?.add("carta")
+        },
+        tests: [[`el ${reads === "visibleWidthOf" ? "ancho" : "alto"} visible de carta`, `core.screen.${reads}(carta)`]]
+      }
+    ]
+  })
+}
+
+// el dispositivo
+eventsEs.addRule(LiveValue.specialize({ of: "device", reads: "online" }), {
+  syntax: "el dispositivo {operator:is_or_is_not} (con conexión|con conexion|en línea|en linea)",
+  tests: [{ compileAs: "expression", tests: [["el dispositivo está con conexión", "core.device.online"]] }]
+})
+eventsEs.addRule(LiveValue.specialize({ of: "device", reads: "offline" }), {
+  syntax: "el dispositivo {operator:is_or_is_not} (sin conexión|sin conexion)",
+  tests: [{ compileAs: "expression", tests: [["el dispositivo está sin conexión", "core.device.offline"]] }]
+})
+for (const [words, kind, sample] of [
+  ["(teléfono|telefono|móvil|movil)", "phone", "un teléfono"],
+  ["tableta", "tablet", "una tableta"],
+  ["(ordenador|computadora)", "computer", "un ordenador"]
+] as const) {
+  eventsEs.addRule(LiveValue.specialize({ of: "device", reads: "isKind", arg: kind }), {
+    syntax: `el dispositivo {operator:is_or_is_not_a} ${words}`,
+    tests: [{ compileAs: "expression", tests: [[`el dispositivo es ${sample}`, `core.device.isKind("${kind}")`]] }]
+  })
+}
+eventsEs.addRule(LiveValue.specialize({ of: "device", reads: "location", datatype: "", word: "ubicación actual" }), {
+  syntax: "la (ubicación|ubicacion) actual",
+  tests: [{ compileAs: "expression", tests: [["la ubicación actual", "core.device.location"]] }]
+})
+eventsEs.addRule(
+  LiveValue.specialize({ of: "device", reads: "batteryLevel", datatype: "number", word: "nivel de batería" }),
+  {
+    syntax: "el nivel de (la)? (batería|bateria)",
+    tests: [{ compileAs: "expression", tests: [["el nivel de batería", "core.device.batteryLevel"]] }]
+  }
+)
+eventsEs.addRule(LiveValue.specialize({ of: "device", reads: "networkSlow" }), {
+  syntax: "la red {operator:is_or_is_not} lenta",
+  tests: [{ compileAs: "expression", tests: [["la red es lenta", "core.device.networkSlow"]] }]
+})
+
+// lo que pasa:  la pestaña se oculta, el dibujo de una cosa aparece en pantalla, la persona se ausenta
+eventsEs.addRule(LiveEvent.specialize({ event: "browser-tab-hidden" }), {
+  syntax: "cuando la (pestaña|pestana) del navegador se oculta (:|,)? {statement_body}?",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: ["cuando la pestaña del navegador se oculta", "\timprimir 1"],
+          js: ['on("browser-tab-hidden", () => core.console.log(1))']
+        }
+      ]
+    }
+  ]
+})
+eventsEs.addRule(LiveEvent.specialize({ event: "comes-on-screen" }), {
+  syntax: "cuando aparece en pantalla (:|,)? {statement_body}?"
+})
+eventsEs.addRule(LiveEvent.specialize({ event: "goes-off-screen" }), {
+  syntax: "cuando sale de (la)? pantalla (:|,)? {statement_body}?"
+})
+eventsEs.addRule(WhenIdle, {
+  syntax:
+    "cuando la (aplicación|aplicacion) (está|esta) inactiva durante {interval:measure_literal} (:|,)? {statement_body}?",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: ["cuando la aplicación está inactiva durante 5 minutos", "\timprimir 1"],
+          js: ["core.whenIdle(300, () => core.console.log(1))"]
+        }
+      ]
+    }
+  ]
+})
+
+// lo que el navegador hace por el programa
+eventsEs.addRule(BrowserAction.specialize({ of: "screen", method: "goFullScreen" }), {
+  syntax: "(pasa|pasar) a pantalla completa",
+  tests: [{ compileAs: "statement", tests: [["pasar a pantalla completa", "core.screen.goFullScreen()"]] }]
+})
+eventsEs.addRule(BrowserAction.specialize({ of: "screen", method: "exitFullScreen" }), {
+  syntax: "(sal|salir) de (la)? pantalla completa",
+  tests: [{ compileAs: "statement", tests: [["salir de pantalla completa", "core.screen.exitFullScreen()"]] }]
+})
+eventsEs.addRule(BrowserAction.specialize({ method: "copyToClipboard" }), {
+  syntax: "(copia|copiar) {value:expression} al portapapeles",
+  tests: [{ compileAs: "statement", tests: [['copiar "hola" al portapapeles', 'core.copyToClipboard("hola")']] }]
+})
+eventsEs.addRule(BrowserAction.specialize({ method: "share" }), {
+  syntax: "(comparte|compartir) {value:expression} (titulado|titulada) {title:expression}",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [['compartir "https://spell.app" titulado "Spell"', 'core.share("https://spell.app", "Spell")']]
+    }
+  ]
+})
+eventsEs.addRule(BrowserAction.specialize({ method: "share" }), {
+  syntax: "(comparte|compartir) {value:expression}",
+  tests: [{ compileAs: "statement", tests: [['compartir "https://spell.app"', 'core.share("https://spell.app")']] }]
+})
+eventsEs.addRule(BrowserAction.specialize({ method: "sendSystemNotification" }), {
+  syntax: "(envía|envia|enviar) una (notificación|notificacion) del sistema {value:expression}",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [['enviar una notificación del sistema "Listo"', 'core.sendSystemNotification("Listo")']]
+    }
+  ]
 })
 
 eventsEs.addRule(On, {

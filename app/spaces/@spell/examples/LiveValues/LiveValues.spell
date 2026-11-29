@@ -1,0 +1,38 @@
+# Live Values
+// What the browser knows, kept up to date by itself:  no timer, no listener of the program's own.
+// Each line below redraws only when what it shows changes:  resize the window, move the mouse,
+// switch your computer to dark mode, or turn off its wifi.
+
+live values is an app
+	to draw it
+		<container width="32em">
+			<segment padding="lg">
+				<header size="large">Live Values</header>
+				<stack spacing="sm">
+					<text class="window">The window is {the window width} by {the window height} pixels.</text>
+					<text class="screen">
+						<if the screen is small>
+							That's a phone's size.
+						<else>
+							That's bigger than a phone.
+						</if>
+					</text>
+					<text class="mode">
+						<if dark mode is on>
+							Your computer is in dark mode.
+						<else>
+							Your computer is in light mode.
+						</if>
+					</text>
+					<text class="mouse">The mouse is at {the mouse x}, {the mouse y}.</text>
+					<text class="clock">It is {now as a long time}.</text>
+					<text class="online">
+						<if the device is offline>
+							This device is offline.
+						<else>
+							This device is online.
+						</if>
+					</text>
+				</stack>
+			</segment>
+		</container>
