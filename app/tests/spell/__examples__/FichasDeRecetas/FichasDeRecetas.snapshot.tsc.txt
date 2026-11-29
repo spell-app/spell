@@ -1,8 +1,8 @@
 45:5 TS2322 Type 'undefined' is not assignable to type 'Receta'.
-119:38 TS2345 Argument of type '(item: Paso, index: number) => Element' is not assignable to parameter of type '(item: unknown, position: number, list: unknown) => Element'.
-361:29 TS2345 Argument of type 'number' is not assignable to parameter of type 'string'.
-671:13 TS2339 Property 'spacer' does not exist on type 'JSX.IntrinsicElements'.
-792:5 TS2322 Type 'undefined' is not assignable to type 'Receta'.
-798:5 TS2322 Type 'undefined' is not assignable to type 'Receta'.
-910:59 TS18048 'puesto' is possibly 'undefined'.
-985:59 TS18048 'puesto' is possibly 'undefined'.
+121:38 TS2345 Argument of type '(item: Paso, index: number) => Element' is not assignable to parameter of type '(item: unknown, position: number, list: unknown) => Element'.
+363:29 TS2345 Argument of type 'number' is not assignable to parameter of type 'string'.
+675:13 TS2339 Property 'spacer' does not exist on type 'JSX.IntrinsicElements'.
+796:5 TS2322 Type 'undefined' is not assignable to type 'Receta'.
+802:5 TS2322 Type 'undefined' is not assignable to type 'Receta'.
+914:59 TS18048 'puesto' is possibly 'undefined'.
+989:59 TS18048 'puesto' is possibly 'undefined'.

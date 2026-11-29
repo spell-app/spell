@@ -17,8 +17,13 @@
          storage as it went;  `?editor` asks its server for the editor (the app's `editorTab.ts`, `editorPageFor()`). -->
     <script>
       try {
-        if (sessionStorage.getItem("spell:editor-at") === location.pathname && !/[?&]editor(=|&|$)/.test(location.search))
-          location.replace(location.pathname + (location.search ? location.search + "&" : "?") + "editor" + location.hash)
+        if (
+          sessionStorage.getItem("spell:editor-at") === location.pathname &&
+          !/[?&]editor(=|&|$)/.test(location.search)
+        )
+          location.replace(
+            location.pathname + (location.search ? location.search + "&" : "?") + "editor" + location.hash
+          )
       } catch (e) {}
     </script>
     <!-- Light / dark before first paint, as the editor's `index.html` does (`ThemePreference.HEAD_SCRIPT`) -->

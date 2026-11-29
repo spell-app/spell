@@ -88,7 +88,7 @@ a user
 						<header>
 							{its login} <link link={its html url} target="_blank" aria-label="On GitHub"><icon name="github" /></link>
 						</header>
-						<meta>{its kind}</meta>
+						<meta>{its type}</meta>
 					</stack>
 				</stack>
 			</content>
@@ -105,7 +105,7 @@ a user
 			<stack direction="horizontal" wrap align="start" spacing="md">
 				<image src={its avatar url} alt="" size="small" appearance="rounded" />
 				<stack spacing="sm">
-					<text color="grey">{its login} · {its kind}</text>
+					<text color="grey">{its login} · {its type}</text>
 					<if its bio>
 						<text>{its bio}</text>
 					</if>

@@ -1,4 +1,4 @@
-import { TextFile, batch } from "spell/util"
+import { TextFile } from "spell/util"
 import { P } from "spell/parser/parser"
 import { SP } from "spell/parser/spell"
 
@@ -151,20 +151,16 @@ export class SpellCSSFile extends TextFile {
     // NOTE: `Scope.parse()` is typed for string input only; call `parser.parse()` directly
     // (exactly what `Scope.parse()` would do internally) so we can pass tokens instead.
     const match = scope.parser?.parse([token], "css", scope)
-    batch(() => {
-      this.setState("scope", scope)
-      this.setState("match", match)
-    })
+    this.setState("scope", scope)
+    this.setState("match", match)
     return this.match
   }
 
   /** "Compile" file -- `parse()`, then `match.compile()`. */
   async compile(parentScope?: P.Scope): Promise<string | undefined> {
     const match = await this.parse(parentScope)
-    batch(() => {
-      this.setState("AST", match?.AST)
-      this.setState("compiled", match?.compile() as string | undefined)
-    })
+    this.setState("AST", match?.AST)
+    this.setState("compiled", match?.compile() as string | undefined)
     return this.compiled
   }
 

@@ -1,0 +1,13 @@
+%%{init: {"flowchart": {"wrappingWidth": 420}}}%%
+flowchart LR
+  project["One project<br/>the top bar picks a mode"]
+  run["Run · /run/…<br/>the app alone, the whole window"]
+  edit["Edit<br/>code on the left, the app on the right"]
+  design["Design · /design/…<br/>one bit of a view, drawn large"]
+  site["Site · /site/…<br/>a site's pages as a board of cards"]
+  project -- "Run" --> run
+  project == "Edit" ==> edit
+  project -- "Design" --> design
+  project -- "Site" --> site
+  %% shapes only:  the colours are the page's (<ui-mermaid-diagram>, its spell theme)
+  classDef default rx:8px,ry:8px

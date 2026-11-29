@@ -19,10 +19,10 @@ import { AppUIDataBuilder } from "spell/app/app/tools/AppUIDataBuilder"
 const { values } = parseArgs({ options: { check: { type: "boolean", default: false } } })
 const builder = new AppUIDataBuilder()
 const data = await builder.build()
-const stale = writeOrCheck(
-  [[builder.dataFile, SiteDataBuilder.stringify(data)]],
-  { command: "site:data", isCheck: values.check }
-)
+const stale = writeOrCheck([[builder.dataFile, SiteDataBuilder.stringify(data)]], {
+  command: "site:data",
+  isCheck: values.check
+})
 const names = stale.join(", ")
 Terminal.out(
   `app site data:  ${data.components.length} tags on ${Object.keys(data.families).length} pages, ` +

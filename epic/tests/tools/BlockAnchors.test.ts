@@ -85,6 +85,15 @@ describe("findBlock()", () => {
     expect([gone.block.id, gone.exact]).toEqual(["memory", false])
     expect(findBlock(mainOf(), { anchor: "nowhere" })).toEqual({ block: null, exact: false })
   })
+
+  test("a dialog's block showing something else is NOT the comment's:  its content was swapped (I508)", () => {
+    // one dialog, its content swapped for each example it shows ("Show me");  each example's code is `page#table-1`
+    const main = mainOf(`<main><ui-sticky class="spell-h1"><header class="spell-page-head"><h1>Page</h1></header></ui-sticky>
+      <dialog><ui-table><table><tr><td>Example two</td></tr></table></ui-table></dialog></main>`)
+    const showing = findBlock(main, { anchor: "page#table-1", excerpt: "Example two" })
+    expect([excerptOf(showing.block), showing.exact]).toEqual(["Example two", true])
+    expect(findBlock(main, { anchor: "page#table-1", excerpt: "Example one" })).toEqual({ block: null, exact: false })
+  })
 })
 
 describe("blocksIn() on an epic page", () => {

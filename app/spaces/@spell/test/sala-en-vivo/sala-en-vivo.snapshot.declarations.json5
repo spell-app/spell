@@ -32,6 +32,7 @@
       "superType": "Place",
       "place": {
         "name": "recetario_familiar",
+        "project": "@spell/test/sala-en-vivo",
         "kind": "room"
       },
       "defined": "/SalaEnVivo.es.spell:102-156"

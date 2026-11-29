@@ -4,6 +4,7 @@
  *   "Say what "input" is, e.g. "a calculator has an input as text"".
  * - Worded in the program's language, by its pack's messages (epic `spanish` P17):
  *   `SP.Language.of(scope).parserMessage(key, params)`, e.g. Spanish's `Di qué es "entrada" ...`.
+ * - Each has a code, `S006`, and a page with its fix:  `SP.WarningCodes`, read off its words by `in()`.
  * - Parse errors are the other kind of problem:  a line spell can't read (`SP.Block.getParseErrors()`).
  *   A line with a warning compiles as it is.
  * - Plain matches and their `data`, no scope of its own:
@@ -43,6 +44,8 @@ export class SpellWarnings {
    *   e.g. a property read here (`the name of the pile`) which `a pile has a name` further down declares.
    * - `stillHolds()` is asked when the warnings are gathered:  with what the whole project declares by then.
    *   So it may read scope records found while parsing (a `P.TypeScope`), but NEVER look them up afresh.
+   *   - It's handed the match it's found on, in the tree:  a copy of `match` the parse memo handed out
+   *     (`P.Match.copy()`, the same `data`), named as its caller named it.
    * - `message` may be a function, worded only when the warnings are read:
    *   for words a later line settles, as `refuseIf()`'s,
    *   or one naming what the project declares by then, e.g. a published type's decimal fields (epic `atmosphere` P10).
@@ -52,7 +55,7 @@ export class SpellWarnings {
   static noteIf(
     match: P.Match,
     message: string | (() => string),
-    stillHolds: () => boolean,
+    stillHolds: (holder: P.Match) => boolean,
     at: P.Match = match,
     key = typeof message === "string" ? message : ""
   ): void {
@@ -73,7 +76,7 @@ export class SpellWarnings {
   static refuseIf(
     match: P.Match,
     message: string | (() => string),
-    stillHolds: () => boolean,
+    stillHolds: (holder: P.Match) => boolean,
     at: P.Match = match
   ): void {
     const data = match.data as WarningsData
@@ -92,7 +95,11 @@ export class SpellWarnings {
     const tokens = new Set<P.Token>()
     P.Tokenizer.forEachToken(match.tokens, (token) => tokens.add(token))
     return [...SpellWarnings.notedUnder(match)]
-      .filter(({ refused, at, stillHolds }) => refused && tokens.has(at.tokens[0]!) && (stillHolds?.() ?? true))
+      .filter(
+        ([{ refused, at, stillHolds }, holder]) =>
+          refused && tokens.has(at.tokens[0]!) && (stillHolds?.(holder) ?? true)
+      )
+      .map(([warning]) => warning)
       .map(({ wording, message, at }) => {
         const { scope, tokens: itsTokens } = at
         return new P.Match({
@@ -249,14 +256,25 @@ export class SpellWarnings {
    *   or at one parsed from a string, e.g. the signature in `a card "is the (color) joker" if ...`,
    *   whose positions are in that string.  Such a rule notes its warnings again, about its own text.
    * - Only those which still hold, for one noted with `noteIf()`.
+   * - Each with its code, when its message has one (`SP.WarningCodes.codeOf()`).
    */
   static in(match: P.Match): SP.SpellWarning[] {
     const tokens = new Set<P.Token>()
     P.Tokenizer.forEachToken(match.tokens, (token) => tokens.add(token))
     return [...SpellWarnings.notedUnder(match)]
-      .filter(({ refused, at, stillHolds }) => !refused && tokens.has(at.tokens[0]!) && (stillHolds?.() ?? true))
+      .filter(
+        ([{ refused, at, stillHolds }, holder]) =>
+          !refused && tokens.has(at.tokens[0]!) && (stillHolds?.(holder) ?? true)
+      )
+      .map(([warning]) => warning)
       .sort((one, other) => (one.at.start ?? 0) - (other.at.start ?? 0))
-      .map(({ message, wording, at }) => ({ message: wording?.() ?? message, at }))
+      .map(({ message, wording, at }) => SpellWarnings.coded(wording?.() ?? message, at))
+  }
+
+  /** The warning `message` about `at`, with its code, if it has one (`SP.WarningCodes`). */
+  private static coded(message: string, at: P.Match): SP.SpellWarning {
+    const code = SP.WarningCodes.codeOf(message, SP.Language.of(at.scope))
+    return code ? { message, at, code } : { message, at }
   }
 
   /**
@@ -264,18 +282,19 @@ export class SpellWarnings {
    * `in()` keeps only warnings about a file's own tokens, and a string's aren't, e.g. a text's `[the score]`.
    */
   static noteAgain(match: P.Match, parsed: P.Match): void {
-    for (const warning of SpellWarnings.notedUnder(parsed)) SpellWarnings.add(match, { ...warning, at: match })
+    for (const warning of SpellWarnings.notedUnder(parsed).keys()) SpellWarnings.add(match, { ...warning, at: match })
   }
 
   /** Every warning noted on `match` and the matches below:  what it `matched`, and the matches in its `data`. */
-  private static notedUnder(match: P.Match): Set<NotedWarning> {
-    const found = new Set<NotedWarning>()
+  private static notedUnder(match: P.Match): Map<NotedWarning, P.Match> {
+    // each, with the match it's on:  the first found
+    const found = new Map<NotedWarning, P.Match>()
     const seen = new Set<P.Match>()
     const visit = (each: P.Match) => {
       if (seen.has(each)) return
       seen.add(each)
       const { warnings } = each.data as WarningsData
-      for (const warning of warnings ?? []) found.add(warning)
+      for (const warning of warnings ?? []) if (!found.has(warning)) found.set(warning, each)
       for (const item of each.matched) if (item instanceof P.Match) visit(item)
       for (const value of Object.values(each.data)) {
         for (const item of [value].flat()) if (item instanceof P.Match) visit(item)
@@ -338,11 +357,15 @@ export class SpellWarnings {
   }
 }
 
-/** What to say of a type read whole, by why:  a reason left out isn't worth saying. */
+/**
+ * What to say of a type read whole, by why:  a reason left out isn't worth saying.
+ * - And of a drawing's read with nothing for when it fails (`P.WriterProject.notes`):  `failure-not-handled`.
+ */
 const READ_WHOLE_MESSAGES: Partial<Record<P.ReadNote["kind"], SP.ParserMessageKey>> = {
   "field named by a value": "read-whole-field-named-by-a-value",
   "element reads it": "read-whole-element-reads-it",
-  "library reads it": "read-whole-library-reads-it"
+  "library reads it": "read-whole-library-reads-it",
+  "failure not handled": "failure-not-handled"
 }
 
 /** The word rules whose forms are articles, which must agree with their noun -- see `SpellWarnings.noteArticles()`. */
@@ -368,8 +391,8 @@ const PYTHON_TARGET = "py"
 const READ_NOTED = new WeakMap<object, Array<[P.Match, string]>>()
 
 type NotedWarning = SP.SpellWarning & {
-  /** Is it still so?  Asked when they're gathered. */
-  stillHolds?: () => boolean
+  /** Is it still so?  Asked when they're gathered, with the match it's found on -- see `SpellWarnings.noteIf()`. */
+  stillHolds?: (holder: P.Match) => boolean
   /** Words it when it's asked for:  so a line that's never refused pays nothing. */
   wording?: () => string
   /** It's no warning:  the line won't compile, `refuseIf()`. */

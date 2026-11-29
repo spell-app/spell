@@ -43,9 +43,9 @@ import { staticFiles } from "spell/app/app/static/StaticFiles"
 
 /**
  * The editor:  what the app shows -- project root, project, file, selection, notices -- and everything it does.
- * - Its state is spell cells (`@prop`):
+ * - Its state is trackers (`@prop`):
  *   `editor.x = y` anywhere, and Solid code reading `editor.x` re-runs
- *   (through the cells bridge, `spell/app/app/solid/cellsBridge`).
+ *   (through each tracker's own Solid signal:  `spell/app/app/solid/trackersOnSolid`).
  *   A read right after a write sees it.
  * - ONE instance, `editor`, below.
  * - NOTE: methods say `editor.x`, NEVER `this`:  they're handed around unbound, e.g. `setTimeout(editor.compileApp)`.
@@ -971,7 +971,7 @@ export class EditorStore extends Observable {
       await RootLoader.useLanguage(lang)
     }
     // while debugging, its debugging build, where each line of an action may stop (epic `editor` P33)
-    const built = debugging.buildFor(project, compiled)
+    const built = await debugging.buildFor(project, compiled)
     const sourceMap = built?.map ?? project.sourceMapFileFor(SP.targetFor(SP.RUNNING_TARGET)).contents ?? undefined
     // the page may have gone while its language loaded:  it starts afresh when one shows it again
     if (!isShowingApp(project)) {
@@ -1035,7 +1035,8 @@ export class EditorStore extends Observable {
 
   /**
    * Run the program's tests, as `spell test` does (`testApp()`), on a copy of the runtime of their own:
-   * the program the editor ran last, afresh, so the running app keeps its game (epic `editor` P23, the Tests card).
+   * the program the editor ran last, afresh, so the running app keeps its game
+   * (epic `editor` P23;  the Code card's Tests band since I389).
    * - Answers how each went;  `undefined` when nothing has run yet.
    * - In dev, the copy is the runtime with a query of its own, so its modules are its own (`runtimeCopyInDev()`).
    * - NEVER throws:  a copy that won't load answers its error as the run's `problem`.
@@ -1121,6 +1122,7 @@ export class EditorStore extends Observable {
    * The open project parsed on the page, for a console line to read in its scope (`runInConsole()`):
    * where the language worker parses it, the page parses it only for that (epic `solid-2-final` T36), the first time
    * in full, after that only what was typed since.
+   * - The step debugger's build is written from it too (`debugging.buildFor()`, epic `solid-2-final` P37).
    * - NEVER throws:  a parse that fails leaves Spell's own rules, and says why in devtools.
    */
   async parsedForConsole(): Promise<void> {
@@ -1345,14 +1347,14 @@ export class EditorStore extends Observable {
   /**
    * Make a project of the person's own from starter program `starter`, with no question asked, and show it.
    * - Not one of their apps until they change it, and gone if they leave it untouched (`leaveProject()`).
-   * - Its code shown, Blank's closed (`codeClosed`):  never what a thrown-away project at the same address had
-   *   (epic `mockup` T50, J217)
+   * - Its code closed, as every project opens (epic `editor` I387;  the cards but Blank opened theirs, epic `mockup`
+   *   T50, until then):  never what a thrown-away project at the same address had (J217)
    */
-  async startFrom(starter: SPACES.StarterProgram, { codeClosed = false } = {}): Promise<void> {
+  async startFrom(starter: SPACES.StarterProgram): Promise<void> {
     try {
       const project = await SPACES.SpellProjectRoot.projects.createFrom(starter, { untouched: !isStaticBuild })
-      // a fresh start's own choice, never what a thrown-away project at the same address had (J217)
-      await editor.showCodeOf(project.path, !codeClosed)
+      // a fresh start's own, never what a thrown-away project at the same address had (J217)
+      await editor.showCodeOf(project.path, false)
       editor.showEditor(project.path)
       editor.showKept()
     } catch (error) {

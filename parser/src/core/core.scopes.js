@@ -16,7 +16,24 @@
     {
       path: "type:Thing/property:id",
       detail: "text",
-      description: "What names it among the others of its kind, e.g. `the id of the person`.\n- Every thing and list has one:  nobody declares it, and a type can't declare its own.\n- Made up the first time it's read, e.g. `person-k3x9q2mf`, unless you set it first:\n  `a new person with id = \"owen\"`, or `set the id of the person to \"owen\"`.\n- Saving uses it:  a thing saved in its own file is referred to by it."
+      description: "What names it among the others of its kind, e.g. `the id of the person`.\n- Every thing and list has one:  nobody declares it.\n- Made up the first time it's read, e.g. `person-k3x9q2mf`, unless you set it first:\n  `a new person with id = \"owen\"`, or `set the id of the person to \"owen\"`.\n- Saving uses it:  a thing saved in its own file is referred to by it.\n- A type whose data has an `id` of its own may declare it, `its \"id\" is a number`:\n  `its id` is then that, and `its spell id` this one (epic `data` P54)."
+    },
+    {
+      path: "type:Thing/property:spell_id",
+      name: "spell id",
+      detail: "text",
+      description: "Spell's own id for it, e.g. `the spell id of the cable`:  the same as `id`,\nunless its type declares an `id` of its own.\n- A place's rows may hold an `id` of their own, `its \"id\" is a number`:  `its id` reads that, `its spell id` this.\n- Saving refers to it by this one."
+    },
+    {
+      path: "type:Thing/property:type",
+      detail: "text",
+      description: "The name of its type, e.g. `Card` for a card.\n- A type whose data has a `type` of its own may declare it, `its \"type\" is text`:\n  `its type` is then that, and `its spell type` this (epic `data` P54)."
+    },
+    {
+      path: "type:Thing/property:spell_type",
+      name: "spell type",
+      detail: "text",
+      description: "Spell's own name for its type, e.g. `Cable`:  the same as `type`, unless its type declares a `type` of its own.\n- A cable's `its \"type\" is one of cat5 or cat6` is its own data:  `its type` reads that, `its spell type` this."
     },
     {
       path: "type:Thing/method:(a thing) belongs to one (list)",
@@ -49,7 +66,24 @@
     {
       path: "type:List/property:id",
       detail: "text",
-      description: "What names it among the others of its kind, e.g. `the id of the person`.\n- Every thing and list has one:  nobody declares it, and a type can't declare its own.\n- Made up the first time it's read, e.g. `person-k3x9q2mf`, unless you set it first:\n  `a new person with id = \"owen\"`, or `set the id of the person to \"owen\"`.\n- Saving uses it:  a thing saved in its own file is referred to by it."
+      description: "What names it among the others of its kind, e.g. `the id of the person`.\n- Every thing and list has one:  nobody declares it.\n- Made up the first time it's read, e.g. `person-k3x9q2mf`, unless you set it first:\n  `a new person with id = \"owen\"`, or `set the id of the person to \"owen\"`.\n- Saving uses it:  a thing saved in its own file is referred to by it.\n- A type whose data has an `id` of its own may declare it, `its \"id\" is a number`:\n  `its id` is then that, and `its spell id` this one (epic `data` P54)."
+    },
+    {
+      path: "type:List/property:spell_id",
+      name: "spell id",
+      detail: "text",
+      description: "Spell's own id for it, e.g. `the spell id of the cable`:  the same as `id`,\nunless its type declares an `id` of its own.\n- A place's rows may hold an `id` of their own, `its \"id\" is a number`:  `its id` reads that, `its spell id` this.\n- Saving refers to it by this one."
+    },
+    {
+      path: "type:List/property:type",
+      detail: "text",
+      description: "The name of its type, e.g. `Card` for a card.\n- A type whose data has a `type` of its own may declare it, `its \"type\" is text`:\n  `its type` is then that, and `its spell type` this (epic `data` P54)."
+    },
+    {
+      path: "type:List/property:spell_type",
+      name: "spell type",
+      detail: "text",
+      description: "Spell's own name for its type, e.g. `Cable`:  the same as `type`, unless its type declares a `type` of its own.\n- A cable's `its \"type\" is one of cat5 or cat6` is its own data:  `its type` reads that, `its spell type` this."
     },
     {
       path: "type:List/property:name",
@@ -273,6 +307,24 @@
       description: "The colour its tab's icon is drawn in, when its `icon` is an icon's name:  `green`, `red` ...\n- Say it in its body:  `its icon color is \"green\"`."
     },
     {
+      path: "type:App/property:page_title",
+      name: "page title",
+      detail: "text",
+      description: "The title its browser tab shows, and a search result or a shared link:  `A New Hope`.\n- On a site it's every page's, unless the page says its own.\n- None:  the page's name in the navigation, then the site's, `Film · Galaxy Guide`.\n- Say it in its body:  `its page title is \"Galaxy Guide\"`."
+    },
+    {
+      path: "type:App/property:page_summary",
+      name: "page summary",
+      detail: "text",
+      description: "A line or two a search result or a shared link shows under its title:  `Every film, every planet`.\n- On a site it's every page's, unless the page says its own.\n- Say it in its body:  `its page summary is \"Every film, every planet\"`."
+    },
+    {
+      path: "type:App/property:page_picture",
+      name: "page picture",
+      detail: "text",
+      description: "The picture a shared link shows:  a file of its project, `snapshots/galaxy.jpg`, or an address of its own.\n- On a site it's every page's, unless the page says its own.\n- None:  a site written out (`spell site write`) takes a picture of the page itself.\n- Say it in its body:  `its page picture is \"snapshots/galaxy.jpg\"`."
+    },
+    {
       path: "type:View",
       super: "type:Thing",
       description: "A thing drawn as its own custom element -- `a card is a view` makes a card that is one.\n- Everything a thing has.\n- Its tag starts with the project's or library's name, made singular:  `<solitaire-card>` in a solitaire app.\n- ONE drawing, its `to draw it`:  a card face down checks its own direction there.\n\n```spell\na card is a view where:\n  - its rank is a number\n  - to \"draw it\": <div>{its rank}</div>\n```",
@@ -305,6 +357,24 @@
       path: "type:Page/property:lock",
       detail: "text",
       description: "Whether what's changed on the page is saved:  `unlocked` (the default) or `locked`.\n- On a locked page every edit is a try-out:  the editor saves it for nobody, its own author included.\n- Say it on its line, `\"guide\" is a locked page`, or in its body, `it is locked` or `its lock is locked`."
+    },
+    {
+      path: "type:Page/property:page_title",
+      name: "page title",
+      detail: "text",
+      description: "The title its browser tab shows, and a search result or a shared link:  `A New Hope`.\n- On a page it's its own, over its site's;  it may read the page's things, `its film's title`.\n- None:  the page's name in the navigation, then the site's, `Film · Galaxy Guide`.\n- Say it in its body:  `its page title is \"Galaxy Guide\"`."
+    },
+    {
+      path: "type:Page/property:page_summary",
+      name: "page summary",
+      detail: "text",
+      description: "A line or two a search result or a shared link shows under its title:  `Every film, every planet`.\n- On a page it's its own, over its site's;  it may read the page's things, `its film's title`.\n- Say it in its body:  `its page summary is \"Every film, every planet\"`."
+    },
+    {
+      path: "type:Page/property:page_picture",
+      name: "page picture",
+      detail: "text",
+      description: "The picture a shared link shows:  a file of its project, `snapshots/galaxy.jpg`, or an address of its own.\n- On a page it's its own, over its site's;  it may read the page's things, `its film's title`.\n- None:  a site written out (`spell site write`) takes a picture of the page itself.\n- Say it in its body:  `its page picture is \"snapshots/galaxy.jpg\"`."
     },
     {
       path: "type:TwoSidedView", line: [4, 53],

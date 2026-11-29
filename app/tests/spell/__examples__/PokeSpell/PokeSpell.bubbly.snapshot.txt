@@ -17,7 +17,7 @@
 |   it gives up to _2000_ at a time
 |   its lists give only each one's _"name"_
 |   check it once a day
-|   keep a copy on this device
+|   keep a copy on each device
 |   it writes names like _"base_experience"_
 |   **pokemon** live at _"/pokemon"_
 |   **pokemon species** live at _"/pokemon-species"_
@@ -31,7 +31,7 @@
 | a «"pokemon"» is a **thing**
 |   it lives in **poke api**    ‾value(poke api)
 |   [property define_property_has L1]
-|   | its «"number"» is a **number**, stored as «"id"»
+|   | its «"id"» is a **number**
 |   [property define_property_has L1]
 |   | its «"name"» is **text**
 |   [property define_property_has L1]
@@ -78,7 +78,7 @@
 | a «"pokemon species"» is a **thing**
 |   it lives in **poke api**    ‾value(poke api)
 |   [property define_property_has L1]
-|   | its «"number"» is a **number**, stored as «"id"»
+|   | its «"id"» is a **number**
 |   [property define_property_has L1]
 |   | its «"name"» is **text**
 |   [property define_property_has L1]
@@ -136,7 +136,7 @@
 | a «"type"» is a **thing**
 |   it lives in **poke api**    ‾value(poke api)
 |   [property define_property_has L1]
-|   | its «"number"» is a **number**, stored as «"id"»
+|   | its «"id"» is a **number**
 |   [property define_property_has L1]
 |   | its «"name"» is **text**
 |   [property define_property_has L1]
@@ -160,7 +160,7 @@
 | an «"ability"» is a **thing**
 |   it lives in **poke api**    ‾value(poke api)
 |   [property define_property_has L1]
-|   | its «"number"» is a **number**, stored as «"id"»
+|   | its «"id"» is a **number**
 |   [property define_property_has L1]
 |   | its «"name"» is **text**
 |   [property define_property_has L1]
@@ -182,7 +182,7 @@
 | a «"move"» is a **thing**
 |   it lives in **poke api**    ‾value(poke api)
 |   [property define_property_has L1]
-|   | its «"number"» is a **number**, stored as «"id"»
+|   | its «"id"» is a **number**
 |   [property define_property_has L1]
 |   | its «"name"» is **text**
 |   [property define_property_has L1]
@@ -220,7 +220,7 @@
 |   [property define_property_has L1]
 |   | its «"target"» is a **poke api name**
 |   [property define_property_has L1]
-|   | its «"kind"» is a **type**, stored as «"type"»
+|   | its «"type"» is a **type**
 |   [property define_property_has L1]
 |   | its «"machines"» is a list of **text**
 |   [property define_property_has L1]
@@ -232,7 +232,7 @@
 | an «"evolution chain"» is a **thing**
 |   it lives in **poke api**    ‾value(poke api)
 |   [property define_property_has L1]
-|   | its «"number"» is a **number**, stored as «"id"»
+|   | its «"id"» is a **number**
 |   [property define_property_has L1]
 |   | its «"chain"» is a **chain**
 
@@ -240,7 +240,7 @@
 | a «"generation"» is a **thing**
 |   it lives in **poke api**    ‾value(poke api)
 |   [property define_property_has L1]
-|   | its «"number"» is a **number**, stored as «"id"»
+|   | its «"id"» is a **number**
 |   [property define_property_has L1]
 |   | its «"name"» is **text**
 |   [property define_property_has L1]
@@ -403,7 +403,7 @@
 |   [property define_property_has L1]
 |   | its «"slot"» is a **number**
 |   [property define_property_has L1]
-|   | its «"kind"» is a **type**, stored as «"type"»
+|   | its «"type"» is a **type**
 
 [thing create_type L0]
 | a «"pokedex number"» is a **thing**
@@ -539,7 +539,7 @@
 |   [property define_property_has L1]
 |   | its «"effect entries"» is a list of **text**
 |   [property define_property_has L1]
-|   | its «"kind"» is a **type**, stored as «"type"»
+|   | its «"type"» is a **type**
 |   [property define_property_has L1]
 |   | its «"version group"» is a **poke api name**
 
@@ -596,15 +596,15 @@
 |   | its «"number tag"» is
 |   |   ⟦// Its number as the games write it, four figures:  #0001⟧
 |   |   [control if L2]
-|   |   | if its **number** < _10_    ‾value(its number)
-|   |   |   return _"#000[its number]"_
+|   |   | if its **id** < _10_    ‾value(its id)
+|   |   |   return _"#000[its id]"_
 |   |   [control if L2]
-|   |   | if its **number** < _100_    ‾value(its number)
-|   |   |   return _"#00[its number]"_
+|   |   | if its **id** < _100_    ‾value(its id)
+|   |   |   return _"#00[its id]"_
 |   |   [control if L2]
-|   |   | if its **number** < _1000_    ‾value(its number)
-|   |   |   return _"#0[its number]"_
-|   |   return _"#[its number]"_
+|   |   | if its **id** < _1000_    ‾value(its id)
+|   |   |   return _"#0[its id]"_
+|   |   return _"#[its id]"_
 |   [property property_value_getter L1]
 |   | its «"evolutions"» is
 |   |   ⟦// Its family, from the first:  its species' evolution chain⟧
@@ -612,7 +612,7 @@
 |   [property property_value_getter L1]
 |   | its «"loved"» is
 |   |   ⟦// Is it one of your favourites?⟧
-|   |   set **address** to its **id**    ‾value(address) ‾value(its id)
+|   |   set **address** to its **spell id**    ‾value(address) ‾value(its spell id)
 |   |   return there is a **favourite** where its **address** is **address**    ‾value(there is a favourite where its address is address)
 
 |   [action to_do_something L1]
@@ -640,7 +640,7 @@
 |   [action to_do_something L1]
 |   | to «love it»
 |   |   ⟦// Its heart:  keep it as a favourite, or let it go⟧
-|   |   set **address** to its **id**    ‾value(address) ‾value(its id)
+|   |   set **address** to its **spell id**    ‾value(address) ‾value(its spell id)
 |   |   [control if L2]
 |   |   | if there is a **favourite** where its **address** is **address**    ‾value(there is a favourite where its address is address)
 |   |   |   remove saved **favourites** with the same **address**    ‾value(saved favourites with the same address)
@@ -655,7 +655,7 @@
 |   |     <⟨image⟩ appearance=«"circular"» background=«"yellow"» src={its **picture**} alt=«""» aspect-ratio=«"1"» />    code({its picture})
 |   |     <⟨content⟩>
 |   |       <⟨header⟩ size=«"large"» font=«"title-caps"»>{its **name**}</⟨header⟩>    code({its name})
-|   |       <⟨meta⟩>Number {its **number**}</⟨meta⟩>    code({its number})
+|   |       <⟨meta⟩>Number {its **id**}</⟨meta⟩>    code({its id})
 |   |     </⟨content⟩>
 |   |   </⟨card⟩>
 
@@ -665,7 +665,7 @@
 |   |     <⟨image⟩ appearance=«"circular"» background=«"yellow"» size=«"large"» src={its **picture**} alt={its **name**} aspect-ratio=«"1"» />    code({its picture}) code({its name})
 |   |     <⟨stack⟩ fluid align=«"start"»>
 |   |       <⟨header⟩ size=«"poster"» color=«"red"» font=«"title-caps heavy"»>{its **name**}</⟨header⟩>    code({its name})
-|   |       <⟨text⟩ size=«"huge"»>Number {its **number**}</⟨text⟩>    code({its number})
+|   |       <⟨text⟩ size=«"huge"»>Number {its **id**}</⟨text⟩>    code({its id})
 |   |       <⟨stack⟩ direction=«"horizontal"» wrap>
 |   |         {draw its **kinds**}
 |   |       </⟨stack⟩>
@@ -815,7 +815,7 @@
 |   ⟦// One of a Pokémon's kinds:  a label of its colour⟧
 |   [action to_do_something L1]
 |   | to **draw** it
-|   |   <⟨label⟩ class=«"kind"» color={its **kind's colour**} size=«"huge"» font=«"title-caps"»>{its **kind's name**}</⟨label⟩>    code({its kind's colour}) code({its kind's name})
+|   |   <⟨label⟩ class=«"kind"» color={its **type's colour**} size=«"huge"» font=«"title-caps"»>{its **type's name**}</⟨label⟩>    code({its type's colour}) code({its type's name})
 
 [thing reopen_type L0]
 | a **type pokemon**
@@ -835,6 +835,7 @@
 |   | to **draw** it
 |   |   <⟨stack⟩ direction=«"horizontal"» align=«"center"» spacing=«"sm"» stackable=«"34em"»>
 |   |     {draw its **species**}
+|   |     <⟨failed⟩>Couldn't reach PokéAPI.</⟨failed⟩>
 |   |     <⟨if⟩ its evolves to is not empty>
 |   |       <⟨icon⟩ name=«"chevron right"» size=«"large"» rotated=«"when stacked"» />
 |   |       <⟨stack⟩ direction=«"horizontal"» wrap align=«"center"» justify=«"center"» spacing=«"sm"»>
@@ -923,10 +924,10 @@
 |   |   | if its **found out**    ‾value(its found out)
 |   |   |   [control if L3]
 |   |   |   | if its **right**    ‾value(its right)
-|   |   |   |   <⟨header⟩ class=«"said"» size=«"huge"» align=«"center"» font=«"title-caps"»>Yes!  It's {its **hiding's name**}!</⟨header⟩>    code({its hiding's name})
+|   |   |   |   <⟨header⟩ class=«"said"» size=«"huge"» align=«"center"» font=«"title-caps"»>Yes!  It's {its **hiding's name**}<⟨failed⟩>them</⟨failed⟩>!</⟨header⟩>    code({its hiding's name})
 |   |   |   [control else L3]
 |   |   |   | otherwise
-|   |   |   |   <⟨header⟩ class=«"said"» size=«"huge"» align=«"center"» font=«"title-caps"»>It's {its **hiding's name**}!</⟨header⟩>    code({its hiding's name})
+|   |   |   |   <⟨header⟩ class=«"said"» size=«"huge"» align=«"center"» font=«"title-caps"»>It's {its **hiding's name**}<⟨failed⟩>them</⟨failed⟩>!</⟨header⟩>    code({its hiding's name})
 |   |   |   <⟨stack⟩ direction=«"horizontal"» justify=«"center"»>
 |   |   |     <⟨button⟩ color=«"yellow"» size=«"massive"» appearance=«"pill raised"» onClick={play again}>Play again</⟨button⟩>    code({play again})
 |   |   |   </⟨stack⟩>

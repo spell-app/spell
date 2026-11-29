@@ -83,3 +83,28 @@ function randomBase36(length: number): string {
   }
   return text
 }
+
+////////////////
+// ## Its type
+////////////////
+
+/**
+ * SIDE EFFECT:  `prototype`'s `type`, by default its class's name, `"Card"`:  what a type declaring no `type` of its own
+ * reads (epic `data` P54).
+ * - On the prototype, not in `Thing`'s or `List`'s class body:  so a type whose data has a `type` of its own declares it,
+ *   `its "type" is one of cat3, cat6`, compiled to `@prop(...) accessor type!: ...`, which a getter in the class body
+ *   would make a TypeScript error (TS2612), as `List.name`'s is.
+ * - Set on one thing, it's that one's only:  `overrideProp()`'s own getter, which `spellType` reads.
+ * - The core reads `spellType`, never this.
+ */
+export function defineDefaultType(prototype: object): void {
+  Object.defineProperty(prototype, "type", {
+    get(this: object) {
+      return this.constructor.name
+    },
+    set(this: { override(name: string, value: unknown): void }, type: unknown) {
+      this.override("type", type)
+    },
+    configurable: true
+  })
+}

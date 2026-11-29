@@ -15,6 +15,7 @@ import { ActionMenus } from "spell/app/app/runner/ActionMenus"
 import { Action, Actions } from "./Actions"
 import { NotebookPageCells } from "spell/app/app/solid/notebook/NotebookPageCells"
 import { ChangeThis } from "./ChangeThis"
+import { barTooltip } from "./chrome"
 import { Inspector, type PartRow } from "./Inspector"
 import { on } from "./on"
 import { LazyPiece } from "./LazyPiece"
@@ -25,9 +26,13 @@ import "./Palette.css"
 
 /**
  * What can be added to the app, and whether it's kept open.
- * - The top bar's popup:  a menu in columns by topic.
- * - In Edit, the add bar down the editor's left edge:  a button per group, each opening its parts beside it, your
- *   starred parts first (epic `editor` T151, T152;  a second row under the top bar, kept open by its pin, before).
+ * - The add panel:  a menu in columns by topic, out of the add bar's `+`, or a dialog of its own.
+ * - In Edit, the ADD BAR:  a button per group, each opening its parts beside it, your starred parts first
+ *   (epic `editor` T151, T152).
+ *   - Under the top bar, centred, as it was before T151;  or down the app's left edge, as Code Editor Settings… says
+ *     (`CodeSettings.addBarPlace`, epic `editor` T190).
+ *   - The top bar's `+` shows it or hides it (`<AddBarButton>`), and so does View › Add Bar:  remembered for every
+ *     project, shown until it's hidden (`Palette.isBarShown`).
  * - It reads the components' own descriptions (`ComponentDefinitions`), loaded the first time it opens:
  *   every vocabulary, which the page never needs otherwise;  and files them in its groups by its own rule and table
  *   (`PaletteGroups`, arranged on the palette groups page, `/palette`).
@@ -64,8 +69,9 @@ export class Palette {
 
   /**
    * Show the add panel:  its key, ⌥⌘V, and View › Add a View….
-   * - In Edit, beside the add bar, as a click on its `+` opens it (`<PlusPanel>`;  epic `editor` T175, Owen:
+   * - In Edit, out of the add bar's `+`, as a click on it opens it (`<PlusPanel>`;  epic `editor` T175, Owen:
    *   "Beside the bar in Edit"), the cursor in its search.
+   *   - The add bar hidden:  it shows first, then opens it (epic `editor` T190).
    * - With no add bar (Run, Design):  over the editor, a `<ui-modal>` of every part (`<PalettePanel>`;  T167).
    *   - SIDE EFFECT:  a `<div class="PalettePanelRoot">` in `<body>` holding it, until it closes.
    * - Shown already:  nothing more.
@@ -73,6 +79,10 @@ export class Palette {
    */
   static async showPanel(): Promise<void> {
     if (opensPlus) return opensPlus()
+    if (!barShown() && barCouldShow?.()) {
+      Palette.showBar(true)
+      return Palette.openOnArrival()
+    }
     if (panelRoot) return
     const root = (panelRoot = document.createElement("div"))
     root.className = "PalettePanelRoot"
@@ -103,6 +113,37 @@ export class Palette {
     return () => {
       if (opensPlus === open) opensPlus = undefined
     }
+  }
+
+  /**
+   * The editor page shows the add bar while `couldShow()` says so, and the bar isn't hidden (Edit):
+   * so `showPanel()` shows a hidden bar first (epic `editor` T190).
+   * - Returns what forgets it, as the page goes.
+   */
+  static offerBar(couldShow: () => boolean): () => void {
+    barCouldShow = couldShow
+    return () => {
+      if (barCouldShow === couldShow) barCouldShow = undefined
+    }
+  }
+
+  /**
+   * Does the add bar show in Edit (reactive)?  Yes, until it's hidden (epic `editor` T190).
+   * - The top bar's `+` and View › Add Bar show it or hide it;  remembered for every project.
+   */
+  static get isBarShown(): boolean {
+    return barShown()
+  }
+
+  /** Show the add bar, or hide it;  remember which. */
+  static showBar(shown: boolean): void {
+    setBarShown(shown)
+    editorPrefs.set(BAR_SHOWN_PREF, shown)
+  }
+
+  /** Show the add bar if it's hidden, else hide it. */
+  static toggleBar(): void {
+    Palette.showBar(!barShown())
   }
 
   /**
@@ -234,6 +275,14 @@ let opensOnArrival = false
 
 /** Opens the add bar's `+` panel, while the add bar is drawn:  `Palette.offerPlus()`. */
 let opensPlus: (() => void) | undefined
+
+/** Could the editor page show the add bar, were it not hidden:  `Palette.offerBar()`. */
+let barCouldShow: (() => boolean) | undefined
+
+/** The preference that remembers whether the add bar shows (epic `editor` T190). */
+const BAR_SHOWN_PREF = "addBarShown"
+editorPrefs.declare(BAR_SHOWN_PREF, { type: "choice", default: true })
+const [barShown, setBarShown] = createSignal(editorPrefs.get(BAR_SHOWN_PREF) !== false)
 
 /** The add panel's place in `<body>`, while it shows:  `Palette.showPanel()`. */
 let panelRoot: HTMLElement | undefined
@@ -482,8 +531,36 @@ export function thisGroupMatches(words: string): boolean {
   return onPage || ownViewsMatching(words).length > 0
 }
 
-/** The add bar down the editor's left edge, in Edit:  loaded on first use, see `PaletteView.tsx` (epic `editor` T151). */
+/**
+ * The add bar, in Edit:  under the top bar, or down the app's left edge (`place`, epic `editor` T190);
+ * loaded on first use, see `PaletteView.tsx`.
+ */
 export const PaletteRail = Palette.views.view("PaletteRail")
+
+/****************
+ * ### `<AddBarButton>`
+ * The top bar's `+`, the last of its tools, after Inspect app (epic `editor` T190, Owen:  "Have a + button in the spell
+ * toolbar to show it"):  shows the add bar or hides it, wherever it is (`Palette.toggleBar()`).
+ * - Pressed while it shows;  its tooltip says what a click does.
+ * - Loads the add bar ahead while the pointer rests on it (`Palette.views.ahead`).
+ ****************/
+export function AddBarButton(): JSX.Element {
+  return (
+    <ui-item
+      icon={ADD_BAR_ICON}
+      appearance="circular"
+      class="AddBarToggle"
+      label={appTexts.text("addBar")}
+      pressed={Palette.isBarShown ? "true" : "false"}
+      {...barTooltip(appTexts.text(Palette.isBarShown ? "hideAddBarTip" : "showAddBarTip"))}
+      onClick={() => Palette.toggleBar()}
+      ref={(button: Element) => Palette.views.ahead(button)}
+    />
+  )
+}
+
+/** The add bar's icon, on the top bar's `+` and View › Add Bar (`SpellEditor.spell`). */
+const ADD_BAR_ICON = "plus"
 
 /**
  * Edit › Cut, Copy, Paste, Duplicate and Delete, and the same in a right click's menu.

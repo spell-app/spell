@@ -51,8 +51,13 @@ export class EpicChoiceRows extends E.UIComponent<typeof epicChoiceRowsVocabular
     return !isServer && hasNotes(this.domElement)
   }
 
-  /** The page's form's `version`, as last heard:  `badgeText` reads it, so it counts again on every change. */
-  @E.state accessor version = 0
+  /** The page's form, once connected. */
+  @E.state private accessor form: ChoicesForm | undefined = undefined
+
+  /** The page's form's `version`, a tracker read:  `badgeText` reads it, so it counts again on every change. */
+  get version(): number {
+    return this.form?.version ?? 0
+  }
 
   /** With `reorder`:  its rows' names in the order Claude proposed, as written;  read as it first connects. */
   private proposed: string[] | undefined
@@ -99,11 +104,10 @@ export class EpicChoiceRows extends E.UIComponent<typeof epicChoiceRowsVocabular
   @E.whileConnected
   protected followForm() {
     const form = ChoicesForm.forPage()
-    if (this.reorder) this.proposed ??= this.names
-    const heard = () => {
-      if (this.reorder) this.restoreOrder(form)
-      this.version = form.version
-    }
+    this.form = form
+    if (!this.reorder) return undefined
+    this.proposed ??= this.names
+    const heard = () => this.restoreOrder(form)
     heard()
     return form.subscribe(heard)
   }

@@ -12,6 +12,9 @@ import { AccountIncluded } from "./AccountIncluded"
 import { CheckedAt } from "./CheckedAt"
 import { KeptOnDevice } from "./KeptOnDevice"
 import { CheckedEvery } from "./CheckedEvery"
+import { AnnouncesChanges } from "./AnnouncesChanges"
+import { HeldFor } from "./HeldFor"
+import { FreshFor } from "./FreshFor"
 import { CollectionAt } from "./CollectionAt"
 import { OneThingAt } from "./OneThingAt"
 import { CreatePlace } from "./CreatePlace"
@@ -34,6 +37,7 @@ import { ListsUnder } from "./ListsUnder"
 import { LoadThings } from "./LoadThings"
 import { NumberOfThingsWhere } from "./NumberOfThingsWhere"
 import { OperationAt } from "./OperationAt"
+import { OperationInput } from "./OperationInput"
 import { PictureAt } from "./PictureAt"
 import { ProjectedFields } from "./ProjectedFields"
 import { ProjectedInto } from "./ProjectedInto"
@@ -103,11 +107,13 @@ import { Nevermind, PassTheError } from "./FailureWords"
 import { ThingById } from "./ThingById"
 import { CallTheServer, WrapperAction } from "./WrapperAction"
 import { ThingWithId } from "./ThingWithId"
+import { ThingsWithIds } from "./ThingsWithIds"
 import { TotalOf } from "./TotalOf"
 import { EveryCollectionIn } from "./EveryCollectionIn"
 import { EveryPropertyWhere } from "./EveryPropertyWhere"
 import { FirstFewThingsIn } from "./FirstFewThingsIn"
 import { EveryThingIn } from "./EveryThingIn"
+import { AsItComes } from "./AsItComes"
 import { TryAgain } from "./TryAgain"
 import { VersionsIn } from "./VersionsIn"
 
@@ -137,6 +143,11 @@ const KINDS_AT = [
  */
 function addPost(scope: P.Scope) {
   ;(scope as P.RootScope).types.add({ name: "Post" })
+}
+
+/** A rule test's known type, for a list that tells of its changes (`AnnouncesChanges`, epic `data` P63). */
+function addRecentChange(scope: P.Scope) {
+  ;(scope as P.RootScope).types.add({ name: "RecentChange" })
 }
 
 /** A rule test's known type, for one thing at a place's own address (`OneThingAt`). */
@@ -681,6 +692,90 @@ places.addRule(OLD_KEY_GOES_IN_ADDRESS, { syntax: "{type:subject_its} key goes i
 places.addRule(CheckedEvery, { syntax: "check {type:subject_it} every {interval:measure_literal}" })
 places.addRule(CheckedEvery, { syntax: "check {type:subject_it} every {number}" })
 places.addRule(CheckedEvery, { syntax: "check {type:subject_it} every {unit:unit_words}" })
+places.addRule(HeldFor, {
+  syntax: "hold what {type:subject_it} read for {interval:measure_literal} after nothing uses it",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        [
+          'film archive is a web server at "https://swapi.py4e.com/api"\n\t- hold what it read for 5 minutes after nothing uses it',
+          [
+            "export class FilmArchive extends Place {}",
+            "export const filmArchive = core.place(new FilmArchive(), {",
+            '  name: "film_archive",',
+            '  kind: "web server",',
+            '  at: "https://swapi.py4e.com/api",',
+            "  holdFor: 300",
+            "})"
+          ]
+        ]
+      ]
+    }
+  ]
+})
+places.addRule(FreshFor, {
+  syntax: "{type:subject_it} is fresh for {interval:measure_literal}",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        [
+          'film archive is a web server at "https://swapi.py4e.com/api"\n\t- it is fresh for 30 seconds',
+          [
+            "export class FilmArchive extends Place {}",
+            "export const filmArchive = core.place(new FilmArchive(), {",
+            '  name: "film_archive",',
+            '  kind: "web server",',
+            '  at: "https://swapi.py4e.com/api",',
+            "  freshFor: 30",
+            "})"
+          ]
+        ]
+      ]
+    }
+  ]
+})
+places.addRule(AnnouncesChanges, {
+  syntax: "{type:subject_it} announces changes at {path:text}",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        [
+          'recipe box is a web server at "/api/recipes"\n\t- it announces changes at "/api/recipes/changes"',
+          [
+            "export class RecipeBox extends Place {}",
+            "export const recipeBox = core.place(new RecipeBox(), {",
+            '  name: "recipe_box",',
+            '  kind: "web server",',
+            '  at: "/api/recipes",',
+            '  announces: { at: "/api/recipes/changes" }',
+            "})"
+          ]
+        ]
+      ]
+    },
+    {
+      compileAs: "block",
+      beforeEach: addRecentChange,
+      tests: [
+        [
+          'wiki is a web server at "https://en.wikipedia.org/w/api.php"\n\t- recent changes live at "?action=query&list=recentchanges"\n\t\t- it announces changes at "https://stream.wikimedia.org/v2/stream/recentchange"',
+          [
+            "export class Wiki extends Place {}",
+            "export const wiki = core.place(new Wiki(), {",
+            '  name: "wiki",',
+            '  kind: "web server",',
+            '  at: "https://en.wikipedia.org/w/api.php",',
+            '  collections: { recentChanges: { at: "?action=query&list=recentchanges", announces: "https://stream.wikimedia.org/v2/stream/recentchange" } }',
+            "})"
+          ]
+        ]
+      ]
+    }
+  ]
+})
 places.addRule(Wording.specialize({ ruleName: "day_half", meanings: ["am", "pm"] }), {
   syntax: "((am:am|AM)|(pm:pm|PM))"
 })
@@ -698,13 +793,13 @@ places.addRule(Wording.specialize({ ruleName: "size_unit", meanings: ["kb", "mb"
   syntax: "((kb:KB|kilobytes)|(mb:MB|megabytes)|(gb:GB|gigabytes))"
 })
 places.addRule(KeptOnDevice, {
-  syntax: "keep a copy on this device (, up to {size:number} {unit:size_unit})?",
+  syntax: "keep a copy on each device (, up to {size:number} {unit:size_unit})?",
   tests: [
     {
       compileAs: "block",
       tests: [
         [
-          'film archive is a web server at "https://swapi.py4e.com/api"\n\t- keep a copy on this device',
+          'film archive is a web server at "https://swapi.py4e.com/api"\n\t- keep a copy on each device',
           [
             "export class FilmArchive extends Place {}",
             "export const filmArchive = core.place(new FilmArchive(), {",
@@ -716,7 +811,7 @@ places.addRule(KeptOnDevice, {
           ]
         ],
         [
-          'film archive is a web server at "https://swapi.py4e.com/api"\n\t- keep a copy on this device, up to 20 MB',
+          'film archive is a web server at "https://swapi.py4e.com/api"\n\t- keep a copy on each device, up to 20 MB',
           [
             "export class FilmArchive extends Place {}",
             "export const filmArchive = core.place(new FilmArchive(), {",
@@ -731,6 +826,8 @@ places.addRule(KeptOnDevice, {
     }
   ]
 })
+// its old words, `this device`:  the same, with a warning (an old form, `each-device`;  epic `data` Q126)
+places.addRule(KeptOnDevice, { syntax: "keep a copy on this device (, up to {size:number} {unit:size_unit})?" })
 places.addRule(VersionsIn, { syntax: "{type:subject_its} version is its? {field:text}" })
 places.addRule(IdColumn, { syntax: "{type:subject_its} id is its? {column:text}" })
 places.addRule(RowsIn, {
@@ -1337,7 +1434,13 @@ places.addRule(ReadOnStartup, {
   ]
 })
 places.addRule(AccountIncluded, { syntax: "{type:subject_it} includes the account {account:text}" })
-places.addRule(OperationAt, { syntax: "to {signature:method_signature} is at {path:text}" })
+// the word a call gives a server's action its inputs after:  `move the job with queue = "night"` (epic `data` I113)
+places.addRule(Synonyms.specialize({ ruleName: "operation_with" }), { syntax: "with" })
+places.addRule(OperationAt, { syntax: "to {signature:method_signature} is at {path:text} {nested_statements}?" })
+// one input of the action above, on a line under it (epic `data` I113, Owen's pick):  `its "queue" is text`
+places.addRule(OperationInput, {
+  syntax: "its {input:quoted_member} is {specifier:outline_specifier}"
+})
 
 places.addRule(SavedInPlace, { syntax: "{type:subject_it} (is saved|lives) in {place:expression}" })
 places.addRule(SavedInPlace, { syntax: "(a|an) {type:known_type} (is saved|lives) in {place:expression}" })
@@ -1709,9 +1812,22 @@ places.addRule(SaveDraft, {
             '  kind: "file",',
             "  picked: true",
             "})",
-            "export async function keepIt() {",
-            '  return core.asAction({ undoneAs: "Keep It" }, async () => {',
-            '    await core.savePickedFile("family_cookbook")',
+            "export function keepIt() {",
+            '  return core.asAction({ undoneAs: "Keep It" }, function* () {',
+            '    yield core.savePickedFile("family_cookbook")',
+            "  })",
+            "}"
+          ],
+          ts: [
+            "export class FamilyCookbook extends Place {}",
+            "export const familyCookbook = core.place(new FamilyCookbook(), {",
+            '  name: "family_cookbook",',
+            '  kind: "file",',
+            "  picked: true",
+            "})",
+            "export function keepIt() {",
+            '  return core.asAction({ undoneAs: "Keep It" }, function* () {',
+            '    yield* core.waitFor(core.savePickedFile("family_cookbook"))',
             "  })",
             "}"
           ]
@@ -1736,9 +1852,22 @@ places.addRule(PickFileFor, {
             '  kind: "file",',
             "  picked: true",
             "})",
-            "export async function open() {",
-            '  return core.asAction({ undoneAs: "Open" }, async () => {',
-            '    await core.pickFileFor("family_cookbook")',
+            "export function open() {",
+            '  return core.asAction({ undoneAs: "Open" }, function* () {',
+            '    yield core.pickFileFor("family_cookbook")',
+            "  })",
+            "}"
+          ],
+          ts: [
+            "export class FamilyCookbook extends Place {}",
+            "export const familyCookbook = core.place(new FamilyCookbook(), {",
+            '  name: "family_cookbook",',
+            '  kind: "file",',
+            "  picked: true",
+            "})",
+            "export function open() {",
+            '  return core.asAction({ undoneAs: "Open" }, function* () {',
+            '    yield* core.waitFor(core.pickFileFor("family_cookbook"))',
             "  })",
             "}"
           ]
@@ -1774,8 +1903,15 @@ places.addRule(ThingById, {
           ],
           js: [
             "export class Job extends Thing {",
-            "  async complete() {",
-            '    return await core.callPlace("work", "complete", this)',
+            "  complete(props = {}) {",
+            "    return core.steps(this, function* complete() {",
+            "      return yield core.callPlace(",
+            '        "work",',
+            '        "complete",',
+            "        this,",
+            "        props",
+            "      )",
+            "    })",
             "  }",
             "",
             "  static savedIn = {",
@@ -1802,14 +1938,18 @@ places.addRule(ThingById, {
             '  at: "https://jobs.test",',
             '  operations: { complete: "/jobs/{id}/complete" }',
             "})",
-            "export async function finish() {",
-            '  return core.asAction({ undoneAs: "Finish" }, async () => await (await core.savedThingOrMissing(Job, 7151)).complete())',
+            "export function finish() {",
+            '  return core.asAction({ undoneAs: "Finish" }, function* () {',
+            "    return yield (yield core.savedThingOrMissing(Job, 7151)).complete()",
+            "  })",
             "}"
           ],
           ts: [
             "export class Job extends Thing {",
-            "  async complete() {",
-            '    return await core.callPlace("work", "complete", this)',
+            "  complete(props: Object = {}) {",
+            "    return core.steps(this, function* complete() {",
+            '      return yield* core.waitFor(core.callPlace("work", "complete", this, props))',
+            "    })",
             "  }",
             "",
             "  static savedIn = {",
@@ -1834,8 +1974,10 @@ places.addRule(ThingById, {
             '  at: "https://jobs.test",',
             '  operations: { complete: "/jobs/{id}/complete" }',
             "})",
-            "export async function finish() {",
-            '  return core.asAction({ undoneAs: "Finish" }, async () => await (await core.savedThingOrMissing(Job, 7151)).complete())',
+            "export function finish() {",
+            '  return core.asAction({ undoneAs: "Finish" }, function* () {',
+            "    return yield* core.waitFor((yield* core.waitFor(core.savedThingOrMissing(Job, 7151))).complete())",
+            "  })",
             "}"
           ]
         }
@@ -1864,14 +2006,23 @@ places.addRule(WrapperAction, {
           ],
           js: [
             "export class Job extends Thing {",
-            "  async complete() {",
-            '    return await core.callPlace("work", "complete", this)',
+            "  complete(props = {}) {",
+            "    return core.steps(this, function* complete() {",
+            "      return yield core.callPlace(",
+            '        "work",',
+            '        "complete",',
+            "        this,",
+            "        props",
+            "      )",
+            "    })",
             "  }",
             "",
-            "  async aroundComplete(serverCall) {",
-            '    core.console.log("about to")',
-            "    await serverCall()",
-            '    core.console.log("done")',
+            "  aroundComplete(serverCall) {",
+            "    return core.steps(this, function* aroundComplete() {",
+            '      core.console.log("about to")',
+            "      yield serverCall()",
+            '      core.console.log("done")',
+            "    })",
             "  }",
             "",
             "  static savedIn = {",
@@ -1902,14 +2053,18 @@ places.addRule(WrapperAction, {
           ],
           ts: [
             "export class Job extends Thing {",
-            "  async complete() {",
-            '    return await core.callPlace("work", "complete", this)',
+            "  complete(props: Object = {}) {",
+            "    return core.steps(this, function* complete() {",
+            '      return yield* core.waitFor(core.callPlace("work", "complete", this, props))',
+            "    })",
             "  }",
             "",
-            "  async aroundComplete(serverCall: any /* spell: type unknown */) {",
-            '    core.console.log("about to")',
-            "    await serverCall()",
-            '    core.console.log("done")',
+            "  aroundComplete(serverCall: any /* spell: type unknown */): PromiseLike<void> {",
+            "    return core.steps(this, function* aroundComplete() {",
+            '      core.console.log("about to")',
+            "      yield* core.waitFor(serverCall())",
+            '      core.console.log("done")',
+            "    })",
             "  }",
             "",
             "  static savedIn = {",
@@ -1950,8 +2105,15 @@ places.addRule(WrapperAction, {
           ],
           js: [
             "export class Job extends Thing {",
-            "  async complete() {",
-            '    return await core.callPlace("work", "complete", this)',
+            "  complete(props = {}) {",
+            "    return core.steps(this, function* complete() {",
+            "      return yield core.callPlace(",
+            '        "work",',
+            '        "complete",',
+            "        this,",
+            "        props",
+            "      )",
+            "    })",
             "  }",
             "",
             "  aroundComplete(serverCall) {",
@@ -1986,8 +2148,10 @@ places.addRule(WrapperAction, {
           ],
           ts: [
             "export class Job extends Thing {",
-            "  async complete() {",
-            '    return await core.callPlace("work", "complete", this)',
+            "  complete(props: Object = {}) {",
+            "    return core.steps(this, function* complete() {",
+            '      return yield* core.waitFor(core.callPlace("work", "complete", this, props))',
+            "    })",
             "  }",
             "",
             "  aroundComplete(serverCall: any /* spell: type unknown */) {",
@@ -2066,6 +2230,7 @@ places.addRule(AnyServerCallFails, {
   ]
 })
 places.addRule(ThingWithId, { syntax: "the {type:known_type} whose id is {id:expression}" })
+places.addRule(ThingsWithIds, { syntax: "the {type:plural_type} whose ids are {ids:expression}" })
 places.addRule(EveryThingMatching, {
   syntax: "every {type:known_type} (matching|which matches) {words:expression}",
   tests: [
@@ -2219,6 +2384,67 @@ places.addRule(FirstFewThingsIn, {
   ]
 })
 
+// A place's answer drawn as it comes, word by word (epic `solid-2-final` P35, Q39):  Owen's words
+places.addRule(AsItComes, {
+  roles: { match: "value" },
+  syntax: "what {place:expression} says about {question:expression} , as it comes",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: [
+            'model is a web server at "https://api.example.com"',
+            'a "chat" is a thing',
+            '\tits "question" is text',
+            '\tits "answer" is what the model says about the question, as it comes'
+          ],
+          js: [
+            "export class Model extends Place {}",
+            "export const model = core.place(new Model(), {",
+            '  name: "model",',
+            '  kind: "web server",',
+            '  at: "https://api.example.com"',
+            "})",
+            "export class Chat extends Thing {",
+            '  // - its "question" is text',
+            '  static { this.declareProp("question", { type: "text" }) }',
+            '  get question() { return this.getProp("question") }',
+            '  set question(value) { this.setProp("question", value) }',
+            "",
+            "  get answer() {",
+            "    return core.answerAsItComes(",
+            "      this,",
+            '      "what the model says about the question, as it comes",',
+            '      "model",',
+            '      "say",',
+            "      () => this.question",
+            "    )",
+            "  }",
+            "}"
+          ],
+          ts: [
+            "export class Model extends Place {}",
+            "export const model = core.place(new Model(), {",
+            '  name: "model",',
+            '  kind: "web server",',
+            '  at: "https://api.example.com"',
+            "})",
+            "export class Chat extends Thing {",
+            '  // - its "question" is text',
+            '  @prop({ type: "text" })',
+            "  accessor question!: string",
+            "",
+            "  @derived get answer() {",
+            '    return core.answerAsItComes(this, "what the model says about the question, as it comes", "model", "say", () => this.question)',
+            "  }",
+            "}"
+          ]
+        }
+      ]
+    }
+  ]
+})
 places.addRule(TotalOf, {
   syntax: "the (total|sum) of {list:operand}",
   tests: [

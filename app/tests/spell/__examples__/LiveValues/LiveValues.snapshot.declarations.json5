@@ -1,0 +1,30 @@
+{
+  "spellVersion": "0.9.0",
+  "provides": [
+    "LiveValue"
+  ],
+  "statements": [
+    {
+      "type": "LiveValue",
+      "superType": "App",
+      "defined": "/LiveValues.spell:270-1191"
+    },
+    {
+      "syntax": "draw {thisArg:expression}",
+      "output": "draw",
+      "rule": "method_call",
+      "of": "LiveValue",
+      "alias": [
+        "statement",
+        "expression"
+      ],
+      "kind": "method",
+      "name": "draw it",
+      "defined": "/LiveValues.spell:293-1191"
+    }
+  ],
+  "codeLines": [
+    10,
+    13
+  ]
+}

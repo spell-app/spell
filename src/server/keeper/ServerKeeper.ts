@@ -67,6 +67,9 @@ import {
  *     opener starts it), on the port written down for it (`SRV.PortBook`), and stopped after 30 minutes with no
  *     request and no page open (`IDLE_MINUTES`)
  *   - itself, a row of its own (`self`)
+ * - STRAYS (epic `epic-engine` I503):  each look that keeps main's page server up also ends every OTHER page server of
+ *   that checkout (`PageServer.endStrays()`):  one that was stopped and never ended answers nobody, so no pid file or
+ *   port finds it again;  fifteen of main's had piled up
  * - What it starts carries its mark (`SRV.KEEPER_START_VARIABLE`, epic `epic-engine` P84):  main's page server and
  *   editor refuse an agent's start without it (`SRV.KeeperLink.refusedStart()`)
  * - Asked by others through `SRV.KeeperLink`:  its record, `~/.spell/server-keeper.json`, names it, and
@@ -412,6 +415,7 @@ export class ServerKeeper {
       const before = await this.control.status(repo.checkout)
       if (!before) this.lastStart.set(id, this.now())
       const server = await this.control.ensure(repo.checkout)
+      await this.endStrays(repo.checkout, server)
       const since = server.launched ? new Date(this.now()).toISOString() : this.rows.get(id)?.since
       return {
         ...row,
@@ -425,6 +429,20 @@ export class ServerKeeper {
       this.lastStart.set(id, this.now())
       return { ...row, state: "down", why: (error as Error).message }
     }
+  }
+
+  /**
+   * SIDE EFFECT:  every other page server of main's checkout ended, beside `server`, the one that serves it
+   * (`PageServer.endStrays()`, epic `epic-engine` I503):  a stopped one that never ended answers nobody, so only a look
+   * by process finds it;  each one said in the keeper's log.  NEVER throws
+   */
+  private async endStrays(checkout: string, server: SRV.RunningServer): Promise<void> {
+    const strays = await this.control.endStrays(checkout, server)
+    if (strays.length)
+      console.error(
+        `server keeper:  ended ${strays.length} stray page server${strays.length === 1 ? "" : "s"} of ${checkout} ` +
+          `(pid ${strays.map((stray) => stray.pid).join(", ")}), beside pid ${server.pid} on port ${server.port}`
+      )
   }
 
   /** the editor's row:  up while its record's address answers;  it comes with the page server */
@@ -987,6 +1005,8 @@ export type PageServerControl = {
   status: (checkout: string) => Promise<SRV.RunningServer | undefined>
   ensure: (checkout: string) => Promise<SRV.RunningServer & { launched: boolean }>
   stop: (checkout: string, options?: { restart?: boolean }) => Promise<boolean>
+  /** every other page server of `checkout` ended, beside `running`;  those it ended (`PageServer.endStrays()`) */
+  endStrays: (checkout: string, running: { pid: number; port: number }) => Promise<{ pid: number }[]>
 }
 
 /** Its own row, when it's handed none:  Spell's keeper. */
@@ -1005,7 +1025,8 @@ const HOLDER_WAIT_MS = 5_000
 const PAGE_SERVERS: PageServerControl = {
   status: (checkout) => SRV.PidFile.forPageServer(checkout).status(),
   ensure: (checkout) => PageServer.ensureHere(checkout),
-  stop: (checkout, options) => PageServer.stopHere(checkout, options)
+  stop: (checkout, options) => PageServer.stopHere(checkout, options),
+  endStrays: (checkout, running) => PageServer.endStrays(checkout, running)
 }
 
 /** How often the keeper looks at every server, seconds (Owen's C1:  every 10 seconds). */

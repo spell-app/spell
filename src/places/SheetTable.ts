@@ -22,14 +22,25 @@ export class SheetTable {
   /** What each column is called, in order:  `""` for one with no name, or one that repeats a name. */
   readonly columns: string[]
   /** The rows, with column names as fields. */
-  readonly rows: PlaceRow[] = []
+  readonly rows: PlaceRow[]
   /** What's wrong with it, in words for whoever keeps the sheet. */
   readonly notes: string[] = []
   /** Which row of the cells holds each id, from 0. */
   private readonly rowIndexes = new Map<string, number>()
+  /** What to call it in a note. */
+  private readonly name: string
+  /** The column holding each row's id. */
+  private readonly idColumn: string | undefined
+  /** The columns that hold numbers. */
+  private readonly numbers: readonly string[]
+  /** How many rows of cells it's had, the column names too. */
+  private cellRowsHad = 1
 
   /** - throws `PlaceError` `"not found"` if `idColumn` isn't one of its columns */
   constructor({ name, cells, idColumn, numbers = [] }: SheetTableProps) {
+    this.name = name
+    this.idColumn = idColumn
+    this.numbers = numbers
     this.columns = this.columnsFrom(name, cells[0] ?? [])
     if (idColumn !== undefined && cells.length && !this.columns.includes(idColumn)) {
       throw new PlaceError(
@@ -37,27 +48,47 @@ export class SheetTable {
         { cause: { kind: "not found" } }
       )
     }
+    const { rows, notes } = this.moreRows(cells.slice(1))
+    this.rows = rows
+    for (const note of notes) this.notes.push(note)
+  }
+
+  /**
+   * The rows of more of its cells, the rows of cells after those it's had:  a sheet read as it arrives (epic `data` P61).
+   * - Ids are checked against every row it's had, so a repeat on a later page is left out too.
+   * - `notes` are about these rows alone;  its own `rows` and `notes` stay as they are.
+   */
+  moreRows(cells: readonly (readonly unknown[])[]): { rows: PlaceRow[]; notes: string[] } {
+    const { name, idColumn } = this
+    const rows: PlaceRow[] = []
+    const notes: string[] = []
     const noId: number[] = []
     const repeated: number[] = []
     const overflowing: number[] = []
-    cells.slice(1).forEach((cellsOfRow, index) => {
-      const rowIndex = index + 1
-      if (cellsOfRow.every(isBlank)) return
+    for (const cellsOfRow of cells) {
+      const rowIndex = this.cellRowsHad++
+      if (cellsOfRow.every(isBlank)) continue
       if (cellsOfRow.slice(this.columns.length).some((cell) => !isBlank(cell))) overflowing.push(rowIndex + 1)
-      const row = this.rowFrom(cellsOfRow, numbers)
+      const row = this.rowFrom(cellsOfRow, this.numbers)
       const id = idOfRow(row, idColumn)
       if (idColumn !== undefined) {
-        if (!id) return void noId.push(rowIndex + 1)
-        if (this.rowIndexes.has(id)) return void repeated.push(rowIndex + 1)
+        if (!id) {
+          noId.push(rowIndex + 1)
+          continue
+        }
+        if (this.rowIndexes.has(id)) {
+          repeated.push(rowIndex + 1)
+          continue
+        }
         this.rowIndexes.set(id, rowIndex)
       }
-      this.rows.push(row)
-    })
-    if (noId.length) this.notes.push(`"${name}":  ${rowsNamed(noId)} no id in "${idColumn}", so left out`)
-    if (repeated.length)
-      this.notes.push(`"${name}":  ${rowsNamed(repeated)} an id a row above already has, so left out`)
+      rows.push(row)
+    }
+    if (noId.length) notes.push(`"${name}":  ${rowsNamed(noId)} no id in "${idColumn}", so left out`)
+    if (repeated.length) notes.push(`"${name}":  ${rowsNamed(repeated)} an id a row above already has, so left out`)
     if (overflowing.length)
-      this.notes.push(`"${name}":  ${rowsNamed(overflowing)} more cells than there are columns, and those are ignored`)
+      notes.push(`"${name}":  ${rowsNamed(overflowing)} more cells than there are columns, and those are ignored`)
+    return { rows, notes }
   }
 
   /** Which column this field is in, from 0:  `-1` if there's none. */

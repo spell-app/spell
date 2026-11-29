@@ -917,7 +917,7 @@
         }
       ],
       "section": "iteration",
-      "description": "Execute `method` for each item of map, `await`ing method's completion."
+      "description": "Execute `method` for each item of map, waiting for each to end before the next."
     },
     {
       "kind": "method",
@@ -2975,7 +2975,7 @@
       "property": "beforeMove",
       "of": "core",
       "module": "elements",
-      "description": "What the page does just before things MOVE from one list to another, e.g. a card onto the discards -- `undefined` until the page running programs sets it."
+      "description": "What the page does just before things MOVE, from one list to another or within one, e.g. a card onto the discards -- `undefined` until the page running programs sets it."
     },
     {
       "property": "remote",
@@ -4056,6 +4056,33 @@
     },
     {
       "kind": "method",
+      "name": "steps",
+      "of": "core",
+      "module": "acting",
+      "params": [
+        {
+          "name": "self"
+        },
+        {
+          "name": "run"
+        }
+      ],
+      "description": "Steps running `run`, a generator function, on `self`:  what compiled spell's actions that wait are (epic `solid-2-final` P27)."
+    },
+    {
+      "kind": "method",
+      "name": "waitFor",
+      "of": "core",
+      "module": "acting",
+      "params": [
+        {
+          "name": "value"
+        }
+      ],
+      "description": "Wait for `value` in steps, its answer typed:  what compiled TypeScript writes for each wait, `const card = yield* core.waitFor(core.choose(cards))` (epic `solid-2-final` P27)."
+    },
+    {
+      "kind": "method",
       "name": "meanwhile",
       "of": "core",
       "module": "acting",
@@ -4439,6 +4466,18 @@
     },
     {
       "kind": "method",
+      "name": "isStillArriving",
+      "of": "core",
+      "module": "waiting",
+      "params": [
+        {
+          "name": "read"
+        }
+      ],
+      "description": "Is what `read` reads being fetched again, after it has already shown?  What `if the matches are still arriving` compiles to (epic `solid-2-final` P35, Q40)."
+    },
+    {
+      "kind": "method",
       "name": "answerOf",
       "of": "core",
       "module": "waiting",
@@ -4703,6 +4742,22 @@
         }
       ],
       "description": "The thing of `Class` with this id, from the place it's saved in:  what `the wiki page whose id is its name` compiles to."
+    },
+    {
+      "kind": "method",
+      "name": "savedThingsWithIds",
+      "of": "core",
+      "module": "saved",
+      "waits": true,
+      "params": [
+        {
+          "name": "Class"
+        },
+        {
+          "name": "ids"
+        }
+      ],
+      "description": "The things of `Class` with these ids, from the place they're saved in, in their order:  what `the authors whose ids are its author keys` compiles to (epic `data` P54, Owen's words)."
     },
     {
       "kind": "method",
@@ -5266,6 +5321,120 @@
       "of": "core",
       "module": "tours",
       "description": "Show the step before, in the tour showing:  what `go back a step` compiles to."
+    },
+    {
+      "property": "screen",
+      "of": "core",
+      "module": "browser",
+      "description": "The window and what's on it, readable anywhere:  `the window width` is `core.screen.width` -- see `screen.ts`."
+    },
+    {
+      "property": "clock",
+      "of": "core",
+      "module": "browser",
+      "description": "The clock drawings keep time by:  `now`, drawn, stays right -- see `clock.ts`."
+    },
+    {
+      "property": "device",
+      "of": "core",
+      "module": "browser",
+      "description": "The device, readable anywhere:  `the device is offline` is `core.device.offline` -- see `device.ts`."
+    },
+    {
+      "kind": "method",
+      "name": "listenToBrowser",
+      "of": "core",
+      "module": "browser",
+      "params": [
+        {
+          "name": "window"
+        },
+        {
+          "name": "options"
+        }
+      ],
+      "description": "Keep the program's live values up to date from `window`:  the screen, the clock, the device, the mouse and keys."
+    },
+    {
+      "kind": "method",
+      "name": "whenIdle",
+      "of": "core",
+      "module": "browser",
+      "params": [
+        {
+          "name": "seconds"
+        },
+        {
+          "name": "run"
+        }
+      ],
+      "description": "Run `run` once the person has touched nothing for `seconds`, while the program runs: `when the app is idle for 5 minutes:`."
+    },
+    {
+      "kind": "method",
+      "name": "copyToClipboard",
+      "of": "core",
+      "module": "browser",
+      "waits": true,
+      "params": [
+        {
+          "name": "value"
+        }
+      ],
+      "description": "Put `value` on the clipboard, as text:  `copy its link to the clipboard`."
+    },
+    {
+      "kind": "method",
+      "name": "share",
+      "of": "core",
+      "module": "browser",
+      "waits": true,
+      "params": [
+        {
+          "name": "value"
+        },
+        {
+          "name": "title"
+        }
+      ],
+      "description": "Open the device's own Share menu with `value`, a link or text, titled `title`: `share the recipe's link titled \"Soup\"`."
+    },
+    {
+      "kind": "method",
+      "name": "sendSystemNotification",
+      "of": "core",
+      "module": "browser",
+      "waits": true,
+      "params": [
+        {
+          "name": "message"
+        }
+      ],
+      "description": "Show `message` as the system's own notification, seen even when the program's tab is hidden: `send a system notification \"Timer done\"`."
+    },
+    {
+      "kind": "method",
+      "name": "answerAsItComes",
+      "of": "core",
+      "module": "asItComes",
+      "params": [
+        {
+          "name": "thing"
+        },
+        {
+          "name": "words"
+        },
+        {
+          "name": "placeName"
+        },
+        {
+          "name": "operation"
+        },
+        {
+          "name": "question"
+        }
+      ],
+      "description": "The text so far of what the place `placeName` says about `question()`, as it comes:  what `its \"answer\" is what the model says about the question, as it comes` compiles to (epic `solid-2-final` P35, Q39)."
     },
     {
       "type": "Thing",

@@ -1,0 +1,19 @@
+%%{init: {"flowchart": {"wrappingWidth": 420}}}%%
+flowchart LR
+  program["Your program<br/>a recipe is a thing"]
+  where["The where line<br/>it lives in<br/>family cookbook<br/>change only this line"]
+  rest["A web server<br/>REST, checked<br/>every 5 minutes"]
+  files["Files in a folder<br/>CSV, Excel, JSON"]
+  device["This device<br/>kept in the browser"]
+  room["A live room<br/>several people,<br/>one order"]
+  cloud["Spell's cloud<br/>signed in, every device"]
+  more["More back ends<br/>GraphQL, Airtable,<br/>Google Sheets<br/>partly:  stand-ins only"]
+  program == "reads and saves" ==> where
+  where --> rest
+  where --> files
+  where --> device
+  where --> room
+  where --> cloud
+  where -.-> more
+  %% shapes only:  the colours are the page's (<ui-mermaid-diagram>, its spell theme)
+  classDef default rx:8px,ry:8px

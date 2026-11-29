@@ -56,6 +56,8 @@
  *
  *   `collapsing` sets the private switch `--_ui-sections-stack` (0px), inherited by every section below it,
  *   which then stacks ("Stacked");  a plain group resets it.
+ * - Badge at the start (`badge-place="start"`, `:state(badge-at-start)`):  the heading doesn't grow, so the badge
+ *   follows the title, and pushes what's after it (actions, an end chevron) to the far end.
  * - End chevron (`fold-icon="end"`):  the fold icon sits after the badge and actions, at the far end of the bar;
  *   it turns as the start one does, by the toggle's `aria-expanded` (`:has()`).
  * - Description tip (`description`):  under the title bar at its start edge;  the title is its positioned box.
@@ -517,6 +519,14 @@
     font-weight: var(--ui-font-weight-bold);
     line-height: 1;
     white-space: nowrap;
+  }
+
+  /* `badge-place="start"`:  the badge right after the title;  what follows it still at the far end. */
+  :host(:state(badge-at-start)) .ui.section > .title > .heading {
+    flex: 0 1 auto;
+  }
+  :host(:state(badge-at-start)) .ui.section > .title > .badge {
+    margin-inline-end: auto;
   }
 
   /* Actions:  at the far end of the title bar. */

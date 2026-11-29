@@ -52,12 +52,15 @@
       "searchedFor": "dune",
       "fields": {
         "author_key": {
-          "words": "authors",
+          "words": "author keys",
           "type": "list of text",
           "example": [
             "OL79034A"
           ],
-          "linksTo": "authors"
+          "loads": {
+            "words": "authors",
+            "collection": "authors"
+          }
         },
         "author_name": {
           "words": "author name",
@@ -67,10 +70,13 @@
           ]
         },
         "cover_edition_key": {
-          "words": "cover edition",
+          "words": "cover edition key",
           "type": "text",
           "example": "OL32848840M",
-          "linksTo": "editions"
+          "loads": {
+            "words": "cover edition",
+            "collection": "editions"
+          }
         },
         "cover_height": {
           "words": "cover height",
@@ -227,7 +233,7 @@
               "example": "https://dunenovels.com"
             },
             "type": {
-              "words": "kind",
+              "words": "type",
               "type": "inside",
               "example": "{\"key\":\"/type/link\"}",
               "inside": {
@@ -242,7 +248,7 @@
           "isListInside": true
         },
         "type": {
-          "words": "kind",
+          "words": "type",
           "type": "inside",
           "example": "{\"key\":\"/type/author\"}",
           "inside": {
@@ -421,7 +427,7 @@
           "example": "{\"type\":\"/type/datetime\",\"value\":\"2008-04-01T03:28:50.625462\"}",
           "inside": {
             "type": {
-              "words": "kind",
+              "words": "type",
               "type": "text",
               "example": "/type/datetime"
             },
@@ -438,7 +444,7 @@
           "example": "{\"type\":\"/type/datetime\",\"value\":\"2026-07-24T15:54:06.808231\"}",
           "inside": {
             "type": {
-              "words": "kind",
+              "words": "type",
               "type": "text",
               "example": "/type/datetime"
             },
@@ -463,7 +469,7 @@
       ],
       "fields": {
         "type": {
-          "words": "kind",
+          "words": "type",
           "type": "inside",
           "example": "{\"key\":\"/type/edition\"}",
           "inside": {
@@ -549,7 +555,7 @@
           "example": "{\"type\":\"/type/text\",\"value\":\"Source title: Dune (Dune Chronicles, Book One)\"}",
           "inside": {
             "type": {
-              "words": "kind",
+              "words": "type",
               "type": "text",
               "example": "/type/text"
             },
@@ -617,7 +623,7 @@
           "example": "{\"type\":\"/type/datetime\",\"value\":\"2021-07-22T19:56:02.774089\"}",
           "inside": {
             "type": {
-              "words": "kind",
+              "words": "type",
               "type": "text",
               "example": "/type/datetime"
             },
@@ -634,7 +640,7 @@
           "example": "{\"type\":\"/type/datetime\",\"value\":\"2026-07-25T12:46:42.414666\"}",
           "inside": {
             "type": {
-              "words": "kind",
+              "words": "type",
               "type": "text",
               "example": "/type/datetime"
             },

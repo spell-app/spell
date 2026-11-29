@@ -70,11 +70,11 @@
 		</>
 		<markdown>
 			```bash
-			npm install spell-ui@next solid-js@2.0.0-rc.17 @solidjs/web@2.0.0-rc.17
+			npm install spell-ui@next solid-js@2.0.4 @solidjs/web@2.0.4
 			```
 		</>
 		<markdown>
-			Solid 2 is a peer: your app and Spell UI share one copy. Then load the components, in one of three
+			Solid 2 is a peer (`^2.0.4`): your app and Spell UI share one copy, your app's own. Then load the components, in one of three
 			ways:
 
 			- **Everything**: `import "spell-ui"` registers every `ui-*` element.
@@ -157,9 +157,13 @@
 			| React 19  | `<ui-dropdown options={arr} value="x" open onui-changed={fn} />`                                                       |
 			| Vue 3.5   | `isCustomElement: (tag) => tag.startsWith("ui-")`, then `<ui-dropdown .options="arr" value="x" open @ui-changed="fn">` |
 			| Svelte 5  | `<ui-dropdown options={arr} value="x" open onui-changed={fn}>`                                                         |
-			| Solid     | `<ui-dropdown options={arr} value="x" open={o} on-ui-changed={fn}>`                                                    |
+			| Solid     | `<ui-dropdown prop:options={arr} value="x" open={o} ref={(el) => el.addEventListener("ui-changed", fn)}>`              |
 			| Angular   | `[options]="arr" (ui-changed)="fn($event)"` plus `CUSTOM_ELEMENTS_SCHEMA`                                              |
 
+			- Solid: `prop:` and a ref, as any custom element takes them. Spell UI's own elements also take
+			  `options={arr}` and `on-ui-changed={fn}` as plain props.
+			- One Solid per page: install Spell UI beside your app's own Solid 2 (any from 2.0.4), never a
+			  second copy.
 			- Define the elements before the framework renders them. As a backstop, a property set before
 			  definition is upgraded (above).
 			- Vue may send `open="false"` when it can't find a property; the boolean converter reads that as

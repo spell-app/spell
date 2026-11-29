@@ -1,6 +1,6 @@
-import { Observable, prop, setDebugGlobal } from "spell/util"
+import { Observable, prop, setDebugGlobal, type UndoStack } from "spell/util"
 
-import type { SP } from "spell/parser/spell"
+import { SP } from "spell/parser/spell"
 import type { DebugFrame, Stepper } from "spell/parser/core/stepping"
 import { editor, runtimeCore } from "spell/app/app/editor"
 
@@ -65,12 +65,16 @@ export class Debugging extends Observable {
    * none, the shipped build.
    * - What the editor runs (`editor.executeCompiledApp()`);  never what's saved, nor what its tests run.
    * - Made once per compile of the project.
+   * - Written on the page, from the page's own parse of the project:  the language worker compiles the shipped build,
+   *   so the page loads its grammar and parses the project first, as a console line does (`parsedForConsole()`).
    * - NEVER throws:  a project that can't be written so says why, and runs its shipped build.
    */
-  buildFor(project: SP.SpellProject, compiled: string): { code: string; map: string } | undefined {
+  async buildFor(project: SP.SpellProject, compiled: string): Promise<{ code: string; map: string } | undefined> {
     if (!debugging.isOn) return undefined
     if (debugging.build?.from !== compiled) {
       try {
+        await SP.loadGrammar()
+        await editor.parsedForConsole()
         const { code, map } = project.debugCodeWithMap()
         debugging.build = { from: compiled, code, map: JSON.stringify(map) }
       } catch (error) {
@@ -119,6 +123,45 @@ export class Debugging extends Observable {
     if (!stepper?.stopped) return false
     step(stepper)
     return true
+  }
+
+  ////////////////
+  // ## Time travel
+  ////////////////
+
+  /**
+   * The running program's undo history, which time travel moves along:  `undefined` before its runtime has loaded.
+   * - A new one each run:  reads `editor.programRuns`, so a reader follows it to the next run's.
+   * - So it holds what the app did since debugging started:  starting it runs the app again, the game kept.
+   */
+  get history(): UndoStack | undefined {
+    void editor.programRuns
+    return (runtimeCore() as { RUNTIME?: { history?: UndoStack } } | undefined)?.RUNTIME?.history
+  }
+
+  /**
+   * TIME TRAVEL (epic `solid-2-final` P37):  put the running app as it was once `position` of its steps were done,
+   * scrubbing back or forth along its undo history (`UndoStack.goTo()`).
+   * - Each step's changes are put back at once:  nothing runs again.
+   * - `false` when it can't:  nothing's running, it's paused on a line, or an action is still going.
+   * - A new move made partway back drops the steps after it, as Undo then a move does.
+   */
+  goTo = (position: number): boolean => {
+    const { history } = debugging
+    if (!history || debugging.stopped) return false
+    return history.goTo(Math.max(0, Math.min(position, history.timeline.length)))
+  }
+
+  /** Back one step on the history.  `false` at the start, or when it can't (`goTo()`). */
+  stepBack = (): boolean => {
+    const position = debugging.history?.position ?? 0
+    return position > 0 && debugging.goTo(position - 1)
+  }
+
+  /** Forward one step on the history.  `false` at the newest, or when it can't (`goTo()`). */
+  stepForward = (): boolean => {
+    const { history } = debugging
+    return !!history && history.position < history.timeline.length && debugging.goTo(history.position + 1)
   }
 
   ////////////////

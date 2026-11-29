@@ -24,9 +24,11 @@ open library is a web server at "https://openlibrary.org"
 
 a "book" is a thing
 	it lives in open library
-	its "authors" is a list of authors, stored as "author_key"
+	its "author keys" is a list of text, stored as "author_key"
+	its "authors" are the authors whose ids are its author keys
 	its "author name" is a list of text
-	its "cover edition" is an edition, stored as "cover_edition_key"
+	its "cover edition key" is text
+	its "cover edition" is the edition whose id is its cover edition key
 	its "cover height" is a number
 	its "cover i" is text
 		-- a picture's address
@@ -51,7 +53,7 @@ a "book" is a thing
 an "author" is a thing
 	it lives in open library
 	its "links" is a list of links
-	its "kind" is a kind, stored as "type"
+	its "type" is a type
 	its "key" is text
 	its "name" is text
 	its "source records" is a list of text
@@ -70,7 +72,7 @@ an "author" is a thing
 
 an "edition" is a thing
 	it lives in open library
-	its "kind" is a kind, stored as "type"
+	its "type" is a type
 	its "title" is text
 	its "authors" is a list of edition authors
 	its "publish date" is text
@@ -93,9 +95,9 @@ a "link" is a thing
 	its "title" is text
 	its "url" is text
 		-- an address
-	its "kind" is a kind, stored as "type"
+	its "type" is a type
 
-a "kind" is a thing
+a "type" is a thing
 	its "key" is text
 
 a "remote id" is a thing
@@ -117,18 +119,18 @@ a "remote id" is a thing
 	its "opac sbn" is text
 
 a "created" is a thing
-	its "kind" is text, stored as "type"
+	its "type" is text
 	its "value" is a date
 
 a "last modified" is a thing
-	its "kind" is text, stored as "type"
+	its "type" is text
 	its "value" is a date
 
 an "edition author" is a thing
 	its "key" is text
 
 a "note" is a thing
-	its "kind" is text, stored as "type"
+	its "type" is text
 	its "value" is text
 
 a "work" is a thing

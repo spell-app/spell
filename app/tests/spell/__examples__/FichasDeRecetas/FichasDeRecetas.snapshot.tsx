@@ -34,7 +34,7 @@ export class Receta extends View {
   @prop({ itemType: "Paso", init: () => new List<Paso>({ instanceType: "Paso" }), declaredAt: { path: "/FichasDeRecetas.api.es.spell", start: 1019, end: 1120 } })
   accessor pasos!: List<Paso>
 
-  static { this.declareProp("totalMarcados", { declaredAt: { path: "/Ficha.es.spell", start: 239, end: 331 }, readsFrom: ["recetario"] }) }
+  static { this.declareProp("totalMarcados", { declaredAt: { path: "/Ficha.es.spell", start: 239, end: 331 }, readsFrom: ["@spell/examples/FichasDeRecetas#recetario"] }) }
   @derived get totalMarcados() {
     return core.itemCountOf(core.filter(this.ingredientes, (ingrediente: Ingrediente) => ingrediente.marcado))
   }
@@ -51,24 +51,26 @@ export class Receta extends View {
   }
 
   /** Cada ingrediente marcado, para cuantos comen, a la lista de Lista de la compra;  lo mismo en la misma `unidad` se suma */
-  async agregarLosMarcadosALaListaDeLaCompra() {
-    const plato = this.título
-    await core.forEachSequential(this.ingredientes, async (ingrediente: Ingrediente) => {
-      if (ingrediente.marcado) {
-        const medida = ingrediente.mostrada
-        const igual = core.getItemAt<Artículo>(core.filter(await core.savedThings(Artículo, { filter: { comprado: false } }), (artículo: Artículo) => artículo.nombre === ingrediente.nombre && artículo.unidad === medida.unidad), 0)
-        if (igual !== undefined) igual.cantidad = igual.cantidad + medida.número
-        else {
-          core.saveThing(new Artículo({
-            nombre: ingrediente.nombre,
-            cantidad: medida.número,
-            unidad: medida.unidad,
-            pasillo: ingrediente.pasillo,
-            receta: plato
-          }))
+  agregarLosMarcadosALaListaDeLaCompra(): PromiseLike<void> {
+    return core.steps(this, function* agregarLosMarcadosALaListaDeLaCompra() {
+      const plato = this.título
+      yield* core.waitFor(core.forEachSequential(this.ingredientes, (ingrediente: Ingrediente) => core.steps(this, function* () {
+        if (ingrediente.marcado) {
+          const medida = ingrediente.mostrada
+          const igual = core.getItemAt<Artículo>(core.filter((yield* core.waitFor(core.savedThings(Artículo, { filter: { comprado: false } }))), (artículo: Artículo) => artículo.nombre === ingrediente.nombre && artículo.unidad === medida.unidad), 0)
+          if (igual !== undefined) igual.cantidad = igual.cantidad + medida.número
+          else {
+            core.saveThing(new Artículo({
+              nombre: ingrediente.nombre,
+              cantidad: medida.número,
+              unidad: medida.unidad,
+              pasillo: ingrediente.pasillo,
+              receta: plato
+            }))
+          }
+          ingrediente.marcado = false
         }
-        ingrediente.marcado = false
-      }
+      })))
     })
   }
 
@@ -96,7 +98,7 @@ export class Receta extends View {
               {core.drawEach(this.ingredientes, (ingrediente) => core.drawThing(ingrediente))}
             </es-pila>
             <es-pila direccion="horizontal">
-              <es-boton color="primario" icono="cart plus" desactivado={this.totalMarcados === 0} onClick={core.pressed(this, async () => await this.agregarLosMarcadosALaListaDeLaCompra())} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+              <es-boton color="primario" icono="cart plus" desactivado={this.totalMarcados === 0} onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.agregarLosMarcadosALaListaDeLaCompra()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
                 {"Agregar "}
                 {this.totalMarcados}
                 {" ingredientes marcados a la lista de la compra"}
@@ -123,7 +125,7 @@ export class Receta extends View {
   }
 
   static savedIn = {
-    place: "recetario",
+    place: "@spell/examples/FichasDeRecetas#recetario",
     collection: "recetas",
     times: ["created", "modified"]
   }
@@ -213,13 +215,13 @@ export class Ingrediente extends View {
   accessor marcado!: boolean
 
   /** Para cuantos comen:  su `cantidad` por `comensales` entre `raciones` */
-  static { this.declareProp("cantidadEscalada", { declaredAt: { path: "/Ingrediente.es.spell", start: 273, end: 332 }, readsFrom: ["recetario"] }) }
+  static { this.declareProp("cantidadEscalada", { declaredAt: { path: "/Ingrediente.es.spell", start: 273, end: 332 }, readsFrom: ["@spell/examples/FichasDeRecetas#recetario"] }) }
   get cantidadEscalada() {
     return this.cantidad * fichas.escala
   }
 
   /** Su `cantidad escalada` en las unidades de quien cocina */
-  static { this.declareProp("mostrada", { declaredAt: { path: "/Ingrediente.es.spell", start: 408, end: 1457 }, readsFrom: ["recetario"] }) }
+  static { this.declareProp("mostrada", { declaredAt: { path: "/Ingrediente.es.spell", start: 408, end: 1457 }, readsFrom: ["@spell/examples/FichasDeRecetas#recetario"] }) }
   get mostrada() {
     const escalada = this.cantidadEscalada
     if (fichas.unidades === "tazas") {
@@ -300,7 +302,7 @@ core.useElement(Paso, PasoElement)
  */
 export class Recetario extends Place {}
 export const recetario = core.place(new Recetario(), {
-  name: "recetario",
+  name: "@spell/examples/FichasDeRecetas#recetario",
   kind: "file",
   at: "/api/places/spaces/@spell/examples/FichasDeRecetas/__data/recetas.json",
   checkedEvery: 30,
@@ -619,7 +621,7 @@ export class Ficha extends App {
   accessor unidades!: Unidades
 
   /** Cuánto más, o menos, de lo que dice la receta */
-  static { this.declareProp("escala", { declaredAt: { path: "/FichasDeRecetas.es.spell", start: 671, end: 862 }, readsFrom: ["recetario"] }) }
+  static { this.declareProp("escala", { declaredAt: { path: "/FichasDeRecetas.es.spell", start: 671, end: 862 }, readsFrom: ["@spell/examples/FichasDeRecetas#recetario"] }) }
   get escala() {
     if (this.elegida === undefined || this.elegida?.raciones === 0) return 1
     return this.comensales / this.elegida?.raciones
@@ -631,19 +633,21 @@ export class Ficha extends App {
   accessor recorrido!: Recorrido
 
   /** La primera vez, con un archivo vacío, tres recetas para empezar */
-  async create() {
-    try {
-      if (core.itemCountOf(await core.savedThings(Receta)) === 0) {
-        agregarLaSopaDeTomate()
-        agregarElDalDeLentejasRojas()
-        agregarLasTortitas()
+  create(): PromiseLike<void> {
+    return core.steps(this, function* create() {
+      try {
+        if (core.itemCountOf((yield* core.waitFor(core.savedThings(Receta)))) === 0) {
+          agregarLaSopaDeTomate()
+          agregarElDalDeLentejasRojas()
+          agregarLasTortitas()
+        }
       }
-    }
-    catch (error) {
-      // El archivo no se puede leer ahora:  la lista de recetas lo dice
-      return
-    }
-    this.elegida = core.getItemAt(await core.savedThings(Receta), 0)!
+      catch (error) {
+        // El archivo no se puede leer ahora:  la lista de recetas lo dice
+        return
+      }
+      this.elegida = core.getItemAt((yield* core.waitFor(core.savedThings(Receta))), 0)!
+    })
   }
 
   mostrarMétrico() {

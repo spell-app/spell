@@ -97,28 +97,30 @@ export class ProjectPlaces implements AuthenticatedPlaceSource {
     if (!served.length) return []
     const project = projectId ?? projectIn(served[0]!.served.servedAt, served[0]!.name)
     const { deployments, refusal } = await this.deploymentsOf(project)
-    return served.map(({ name, served: { at, kind, keyNamed, keyGoes, tokenFrom, renewsAt, readOnly, writes, asks } }) => {
-      const deployed = deployments[name]
-      const token = deployed?.tokenFrom ?? tokenFrom
-      const fixtures = typeof deployed?.fixtures === "string" ? this.folderIn(project, deployed.fixtures) : undefined
-      const offline = deployed?.offline === true || Array.isArray(deployed?.offline) ? deployed.offline : undefined
-      return {
-        project,
-        name,
-        kind,
-        at: deployed?.at ?? at,
-        keyNamed: deployed?.key ?? keyNamed,
-        ...(keyGoes && { keyGoes }),
-        ...(token !== undefined && { tokenFrom: token }),
-        ...(renewsAt !== undefined && { renewsAt }),
-        ...(fixtures !== undefined && { fixtures }),
-        ...(offline !== undefined && { offline }),
-        ...((readOnly || deployed?.readOnly) && { readOnly: true }),
-        ...(refusal !== undefined && { refusal }),
-        ...(writes && { writes }),
-        ...(asks && { asks })
+    return served.map(
+      ({ name, served: { at, kind, keyNamed, keyGoes, tokenFrom, renewsAt, readOnly, writes, asks } }) => {
+        const deployed = deployments[name]
+        const token = deployed?.tokenFrom ?? tokenFrom
+        const fixtures = typeof deployed?.fixtures === "string" ? this.folderIn(project, deployed.fixtures) : undefined
+        const offline = deployed?.offline === true || Array.isArray(deployed?.offline) ? deployed.offline : undefined
+        return {
+          project,
+          name,
+          kind,
+          at: deployed?.at ?? at,
+          keyNamed: deployed?.key ?? keyNamed,
+          ...(keyGoes && { keyGoes }),
+          ...(token !== undefined && { tokenFrom: token }),
+          ...(renewsAt !== undefined && { renewsAt }),
+          ...(fixtures !== undefined && { fixtures }),
+          ...(offline !== undefined && { offline }),
+          ...((readOnly || deployed?.readOnly) && { readOnly: true }),
+          ...(refusal !== undefined && { refusal }),
+          ...(writes && { writes }),
+          ...(asks && { asks })
+        }
       }
-    })
+    )
   }
 
   /** `folder`, whole:  under the project's own folder, unless it starts `/`, or `~` (your home). */

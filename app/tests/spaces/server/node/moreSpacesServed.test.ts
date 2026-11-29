@@ -52,9 +52,13 @@ describe("a more spaces folder, served", () => {
     expect(built.serverPath).toBe(
       join(build, `spell-spaces.${SRV.spacesTag(acme)}`, "@acme/tools/dashboard", `dashboard${SP.COMPILED_JS_SUFFIX}`)
     )
-    expect(await projectUtils.getProjectList("@acme/tools")).toEqual([expect.objectContaining({ path: "@acme/tools/dashboard" })])
+    expect(await projectUtils.getProjectList("@acme/tools")).toEqual([
+      expect.objectContaining({ path: "@acme/tools/dashboard" })
+    ])
 
     // spell.spaces' own stay where they were
-    expect(SP.SpellLocation.getProjectLocation("owen@spell/mine").serverPath).toBe(join(temp, "spell.spaces/@spell/owen@/mine"))
+    expect(SP.SpellLocation.getProjectLocation("owen@spell/mine").serverPath).toBe(
+      join(temp, "spell.spaces/@spell/owen@/mine")
+    )
   })
 })

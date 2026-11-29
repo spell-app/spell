@@ -12,7 +12,7 @@ const FIELD_ATTRIBUTE = "name"
 const FORM_TAG = "ui-form"
 
 /** `core`'s calls that read a saved type from its place. */
-const SAVED_READS = new Set(["savedThings", "savedThingAt", "savedThingWithId"])
+const SAVED_READS = new Set(["savedThings", "savedThingAt", "savedThingWithId", "savedThingsWithIds"])
 
 /** `core`'s reads of a saved type sorted by a sort a page holds:  `core.savedThingsSortedBy(sort, Recipe, ...)`. */
 const SORTED_READ = "savedThingsSortedBy"
@@ -636,12 +636,16 @@ export type WholeReason = {
   match: P.AnyMatch
 }
 
-/** What to tell the author:  `P.WriterOptions.noteReadWidened`. */
+/**
+ * What to tell the author:  `P.WriterOptions.noteForAuthor`.
+ * - Why a type is read whole (`ReadGathering.notes`), or a drawing's read with nothing for when it fails
+ *   (`P.WriterProject.notes`).
+ */
 export type ReadNote = {
   /** The line. */
   match: P.AnyMatch
   /** Why. */
-  kind: WholeReason["kind"]
+  kind: WholeReason["kind"] | "failure not handled"
   /** The type read whole.  Left out:  every saved type. */
   typeName?: string
 }

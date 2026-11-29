@@ -67,20 +67,22 @@
  */
 import {
   CanceledError,
-  cellsOf,
+  trackersOf,
   ITEMS_KEY,
   keysOf,
+  nestedFieldOf,
   schemaOf,
   getProp,
   safelyCallAll,
   setProp,
   sourcesReadBy,
   TYPE_KEY,
-  untrackCells,
+  untrackReads,
   unsetReadsNothing,
   type Schema
 } from "spell/util"
-import { Cell } from "spell/util/reactive"
+import { HeldMap } from "spell/util/HeldMap"
+import { Tracker } from "spell/util/reactive"
 import type { UndoRecord } from "spell/util/persist/persist.types"
 import type { UndoStack } from "spell/util/persist/UndoStack"
 import type {
@@ -96,7 +98,7 @@ import type { PlaceCache } from "spell/places/PlaceCache"
 import type { PlaceResult } from "spell/places/PlaceResult"
 import type { PlaceThingMaker, Places, SavedValue, WorkedOutValue } from "spell/places/Places"
 import { ourNameFor } from "spell/places/FieldNames"
-import { idOfRow, type PlaceRow } from "spell/places/places.types"
+import { DRAFT_STORE, idOfRow, placeNameOf, type PlaceRow } from "spell/places/places.types"
 import { POSITIONS_KEY } from "spell/places/positions"
 import { parseRef } from "spell/places/refs"
 import { BrowserCopy } from "spell/places/SaveQueue"
@@ -105,6 +107,7 @@ import type { CoreMessageKey } from "./core.types"
 import { core, onPlaceWrite, whileReading, type PlaceWriteListener } from "./core"
 import { keepsKeyAsItCame, valueAsDeclared, valueAsWritten, Loader, REF_KEY, Saver, type LoaderOptions } from "./saving"
 import { fieldsOf, hasSetter, isPlainObject, setField } from "./state"
+import { arrivingAnswerHolding } from "./asItComes"
 // Import directly to avoid circular import
 import { List } from "./classes/List"
 import { Thing } from "./classes/Thing"
@@ -163,9 +166,6 @@ export type SavedChangeKind = "changed" | "added" | "removed"
 /** Each draft's copy, and its draft. */
 const DRAFT_COPIES = new WeakMap<object, PlaceDraft>()
 
-/** The store a draft is kept in on this device. */
-const DRAFT_STORE = "spell-place-drafts"
-
 /** The event Show me sends, unless `PlaceThingsOptions.showMe` says otherwise. */
 const SHOW_ME_EVENT = "show-me"
 
@@ -185,6 +185,20 @@ const NEEDS_MESSAGES: Partial<Record<string, CoreMessageKey>> = {
   manager: "write-refused-manager"
 }
 
+/**
+ * `thing`'s `field`, set to `value`, the text so far of an answer still arriving (`core.answerAsItComes()`):
+ * it takes the whole answer once the last word is in, as the change saving it does (epic `solid-2-final` Q39).
+ * - Not if something else was set there meanwhile, nor after a break:  what came is what was set.
+ */
+function holdUntilArrived(thing: SpellObject, field: string, value: unknown): void {
+  const answer = arrivingAnswerHolding(value)
+  if (!answer) return
+  void answer.arrived.then((how) => {
+    const fields = thing as unknown as Record<string, unknown>
+    if (how === "complete" && fields[field] === value) fields[field] = answer.contents
+  })
+}
+
 /** Every write, sent to whichever `PlaceThings` or draft the thing belongs to:  ONE for all of them. */
 const PLACE_WRITES: PlaceWriteListener = {
   setting(target, property, was, value) {
@@ -193,7 +207,10 @@ const PLACE_WRITES: PlaceWriteListener = {
     const draft = DRAFT_COPIES.get(target)
     if (draft) return draft.noteField(property, value)
     const home = HOMES.get(target)
-    if (home) return home.things.noteWrite(home, property, was, value)
+    if (home) {
+      home.things.noteWrite(home, property, was, value)
+      return holdUntilArrived(target as SpellObject, property, value)
+    }
     const holder = HELD_BY.get(target)
     if (holder) noteWriteToHeld(target as SpellObject, holder, property, value)
   },
@@ -355,24 +372,33 @@ function rowsOfListsSideBySide(value: unknown): unknown {
   )
 }
 
-/** The field a map by code's key goes in, in each thing it makes:  `rowsOfMapByCode()`. */
-const MAP_CODE_FIELD = "code"
+/**
+ * The fields a map by name's key can go in, in each thing it makes, the first its type declares:  `rowsOfMapByKey()`.
+ * - `code`:  REST Countries' `"EUR"` (epic `data` P35)
+ * - `key`:  a name that repeats from thing to thing, as a part's sockets' names do, which an `id` can't hold:  an id
+ *   names one thing in the whole program
+ */
+const MAP_KEY_FIELDS = ["code", "key"] as const
 
 /**
- * `value`, a map by a code, as the list of things it makes, each its code and what it holds (epic `data` P35):
+ * `value`, a map by name, as the list of things it makes, each its key and what it holds (epic `data` P35):
  * REST Countries' `"currencies": { "EUR": { "name": "Euro", "symbol": "€" } }`,
  * read by `its "currencies" is a list of currencies`, is a currency whose `code` is `EUR`.
- * - Only where a list of things with a `code` is declared:  `schema` is the things'.
+ * - Only where a list of things with a `code` or a `key` is declared:  `schema` is the things'.
+ *   - Its key goes in the one the type declares (`MAP_KEY_FIELDS`), `code` if it declares both.
  * - A plain value goes in the one other field the type declares:
  *   `"languages": { "fra": "French" }` is a language whose `code` is `fra`, and its `name` `French`.
+ * - At any depth:  each thing it makes is read by the same steps, so a map by name inside one is a list too.
  * - Anything but a plain object as it is.
  */
-function rowsOfMapByCode(value: unknown, schema: ReturnType<typeof schemaOf>): unknown {
-  if (!isPlainObject(value) || !schema.info(MAP_CODE_FIELD)) return value
-  const others = [...schema.declared.keys()].filter((field) => field !== MAP_CODE_FIELD)
-  return Object.entries(value as Record<string, unknown>).map(([code, held]) => {
-    if (isPlainObject(held)) return { [MAP_CODE_FIELD]: code, ...(held as object) }
-    return others.length === 1 ? { [MAP_CODE_FIELD]: code, [others[0]!]: held } : { [MAP_CODE_FIELD]: code }
+function rowsOfMapByKey(value: unknown, schema: ReturnType<typeof schemaOf>): unknown {
+  if (!isPlainObject(value)) return value
+  const keyField = MAP_KEY_FIELDS.find((field) => schema.info(field))
+  if (!keyField) return value
+  const others = [...schema.declared.keys()].filter((field) => field !== keyField)
+  return Object.entries(value as Record<string, unknown>).map(([key, held]) => {
+    if (isPlainObject(held)) return { [keyField]: key, ...(held as object) }
+    return others.length === 1 ? { [keyField]: key, [others[0]!]: held } : { [keyField]: key }
   })
 }
 
@@ -488,6 +514,8 @@ export class PlaceThings extends Loader implements PlaceThingMaker {
     const rows = cache ?? places?.cache
     if (!rows) throw new TypeError("new PlaceThings():  it needs `places`, or a `cache` of rows to find references in")
     super({ entryFor: (ref) => entryOfCachedRow(rows, ref), ...(classNamed && { classNamed }) })
+    // a thing nothing reads any more is held weakly (`letGo()`):  whoever still holds it keeps the one
+    this.loaded = new HeldMap()
     this.places = places
     places?.stampTimesBy(
       (type) => (this.classNamed(type) as { savedIn?: { times?: string[] } } | undefined)?.savedIn?.times ?? []
@@ -525,7 +553,7 @@ export class PlaceThings extends Loader implements PlaceThingMaker {
     const { placeName, collection } = result
     const { idOf, live } = result.place.describe()
     if (this.places && live === "push") this.followPlace(placeName, collection, type, reader)
-    return untrackCells(() =>
+    return untrackReads(() =>
       whileReading(() =>
         contents.map((row) => {
           const thing = this.thingFrom(type, row, idOf, { tellsChanges: !quietly })
@@ -551,13 +579,48 @@ export class PlaceThings extends Loader implements PlaceThingMaker {
     const key = `${placeName}\n${collection}\n${type}`
     let followed = this.following.get(key)
     if (!followed) {
-      const stop = this.places!.heal.follow({ placeName, collection, type })
+      const stops = [this.places!.heal.follow({ placeName, collection, type }), this.noticeWhileAway(placeName)]
+      const stop = () => safelyCallAll(stops)
       followed = { stop, readers: new Set(), isForGood: false }
       this.following.set(key, followed)
     }
     if (reader) followed.readers.add(reader)
     else followed.isForGood = true
   }
+
+  /**
+   * While its place's stream is away, one notice says so, once a break (epic `data` Q130, T178):  what's shown may be
+   * out of date, and catches up by itself.  Nothing is said when it's back.
+   * - One per place, however many of its lists are followed.
+   * - Returns what stops it.
+   */
+  private noticeWhileAway(placeName: string): () => void {
+    const place = this.places!.placeFor(placeName)
+    if (!place?.onAway) return () => {}
+    let away = this.awayNotices.get(placeName)
+    if (!away) {
+      const state = { isAway: false, followers: 0, stops: [] as (() => void)[] }
+      state.stops.push(
+        place.onAway(() => {
+          if (state.isAway) return
+          state.isAway = true
+          void core.notify(core.message("stream-away", { place: placeNameOf(placeName).replaceAll("_", " ") }), {
+            class: "warning"
+          })
+        }),
+        place.onBack?.(() => void (state.isAway = false)) ?? (() => {})
+      )
+      this.awayNotices.set(placeName, (away = state))
+    }
+    away.followers++
+    return () => {
+      if (--away.followers) return
+      this.awayNotices.delete(placeName)
+      safelyCallAll(away.stops)
+    }
+  }
+  /** Each place's notice while away:  whether it's said, how many follow it, and what stops hearing it. */
+  private readonly awayNotices = new Map<string, { isAway: boolean; followers: number; stops: (() => void)[] }>()
 
   /** `reader` reads none of what it read any more:  what nothing else reads stops being followed.  NEVER throws. */
   letGoOf(reader: object): void {
@@ -566,6 +629,20 @@ export class PlaceThings extends Loader implements PlaceThingMaker {
       this.following.delete(key)
       safelyCallAll([followed.stop])
     }
+  }
+
+  /**
+   * Nothing reads the thing of `type` and `id` now (epic `data` P59):  it's held weakly, as its row in the cache, so it
+   * leaves memory unless something still holds it -- a page's variable, an element drawn -- which then keeps the same thing.
+   * - Kept as it is:  one with changes waiting to go out, or a draft open.
+   * - NEVER throws.
+   */
+  letGo(placeName: string, type: string, id: string): void {
+    const ref = `${type}#${id}`
+    const thing = (this.loaded as HeldMap<string, SpellObject>).isHeld(ref) ? this.loaded.get(ref) : undefined
+    if (!thing || this.drafts.get(thing)?.isStillGood || this.places?.hasPendingFor(placeName, type, id)) return
+    ;(this.loaded as HeldMap<string, SpellObject>).letGo(ref)
+    this.places?.letGoRow(placeName, type, id)
   }
 
   /** What it's following, by place, collection and type:  what stops it, and who reads it. */
@@ -683,10 +760,10 @@ export class PlaceThings extends Loader implements PlaceThingMaker {
     if (draft && !draft.isStillGood) draft = undefined
     // untracked:  a drawing asking for it hears when it ends, not of each field it copies
     if (!draft) {
-      draft = untrackCells(() => new PlaceDraft(thing, home, () => this.draftEnded(thing)))
+      draft = untrackReads(() => new PlaceDraft(thing, home, () => this.draftEnded(thing)))
       this.drafts.set(thing, draft)
     }
-    this.anyDraftEnded.read()
+    this.anyDraftEnded.track()
     return draft
   }
 
@@ -697,7 +774,7 @@ export class PlaceThings extends Loader implements PlaceThingMaker {
   }
 
   /** Read by whoever asks for a draft:  a draft kept in a property, `its draft`, is a new one once this one ends. */
-  private readonly anyDraftEnded = new Cell()
+  private readonly anyDraftEnded = new Tracker()
 
   /** Each thing's draft, while it has one. */
   private readonly drafts = new WeakMap<SpellObject, PlaceDraft>()
@@ -754,7 +831,7 @@ export class PlaceThings extends Loader implements PlaceThingMaker {
    * - throws `TypeError` if nothing is known by the name `type`
    */
   thingForRow({ placeName, collection, type, row, idField }: PlaceRowOf): SpellObject {
-    const thing = untrackCells(() => whileReading(() => this.thingFrom(type, row, idField)))
+    const thing = untrackReads(() => whileReading(() => this.thingFrom(type, row, idField)))
     const id = idOfRow(row, idField)
     if (id !== undefined) this.remember(thing, { things: this, placeName, collection, type, id })
     return thing
@@ -838,12 +915,21 @@ export class PlaceThings extends Loader implements PlaceThingMaker {
     return { placeName, collection, type, id, field, isIdentity: field === "id", ...declared }
   }
 
-  /** The name of the place of each thing whose cells are among `sources`. */
+  /**
+   * The name of the place of each thing whose trackers are among `sources`:
+   * its own props', or those of the nested JSON its props hold (`nestedFieldOf()`).
+   */
   private placesHolding(sources: ReadonlySet<unknown>): string[] {
     const names = new Set<string>()
+    const nestedOwners = new Set<object>()
+    for (const source of sources) {
+      const field = nestedFieldOf(source)
+      if (field) nestedOwners.add(field.target)
+    }
     for (const thing of this.loaded.values()) {
       const placeName = HOMES.get(thing)?.placeName
-      if (placeName !== undefined && cellsOf(thing).some((cell) => sources.has(cell))) names.add(placeName)
+      if (placeName === undefined) continue
+      if (nestedOwners.has(thing) || trackersOf(thing).some((tracker) => sources.has(tracker))) names.add(placeName)
     }
     return [...names]
   }
@@ -955,9 +1041,11 @@ export class PlaceThings extends Loader implements PlaceThingMaker {
     const asJson = this.fieldAsWritten(Class, field, value)
     const wasJson = this.fieldAsWritten(Class, field, was)
     const thing = { collection, type, id, field, ...(group !== undefined && { group }) }
+    // the text so far of an answer still arriving:  its change waits for the whole answer (epic `solid-2-final` Q39)
+    const arriving = arrivingAnswerHolding(value)
     this.writing(() => {
       if (Array.isArray(asJson) && Array.isArray(wasJson)) pending.changeList({ ...thing, items: asJson, was: wasJson })
-      else pending.setField({ ...thing, value: asJson, was: wasJson })
+      else pending.setField({ ...thing, value: asJson, was: wasJson, ...(arriving && { arriving }) })
     })
     this.noteWrote(home, field)
   }
@@ -1261,7 +1349,7 @@ export class PlaceThings extends Loader implements PlaceThingMaker {
   /**
    * `sent`, read as the list `info` declares, when it is one:
    * - lists side by side, as the things they make (`rowsOfListsSideBySide()`)
-   * - a map by a code, as its things, each with its code (`rowsOfMapByCode()`)
+   * - a map by name, as its things, each with its key in its `code` or `key` (`rowsOfMapByKey()`)
    * - anything else as it is
    */
   private listedAs(info: { itemType?: unknown } | undefined, sent: unknown): unknown {
@@ -1269,7 +1357,7 @@ export class PlaceThings extends Loader implements PlaceThingMaker {
     const listed = rowsOfListsSideBySide(sent)
     if (listed !== sent) return listed
     const Class = typeof info.itemType === "string" ? this.classNamed(info.itemType) : undefined
-    return Class ? rowsOfMapByCode(sent, schemaOf(Class)) : sent
+    return Class ? rowsOfMapByKey(sent, schemaOf(Class)) : sent
   }
 
   /** Is `type` a type held inside a row, one no place holds:  its plain objects are made as things of it. */

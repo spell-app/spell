@@ -68,6 +68,7 @@ describe("spell pony", () => {
     const { status, stdout } = spell(["pony", "hello", "there"])
     expect(status).toBe(0)
     expect(stdout).toContain(" < hello there >")
+    expect(stdout).toContain("Sparkle")
   })
 })
 

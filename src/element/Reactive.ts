@@ -3,17 +3,27 @@ import {
   createMemo,
   createRoot,
   createSignal,
+  flush,
   getObserver,
   getOwner,
   runWithOwner,
   untrack,
-  type Accessor,
-  type Signal
+  type Accessor
 } from "solid-js"
 import { isServer } from "@solidjs/web"
 
 import { camelCase } from "spell/util/string"
-import { afterSolidUpdate } from "spell/util/timing"
+import { Derived } from "spell/util/reactive/Derived"
+import { Tracker } from "spell/util/reactive/Tracker"
+import {
+  READER_DIRTY,
+  isTracking,
+  refusesWrite,
+  sourceChanged,
+  unlinkTrackers,
+  useSolid,
+  type SolidForTrackers
+} from "spell/util/reactive/trackers"
 import type { E } from "spell/element"
 // Import directly to avoid circular import:  the decorators run as the classes using them are defined
 import { AriaNames } from "./elements.types"
@@ -24,19 +34,23 @@ import { AriaNames } from "./elements.types"
  * so a member reads and writes like a plain property, fresh at once, and Solid still follows it.
  * - `@state accessor isOpen = false`:  the value lives in the instance's record, read and written synchronously
  *   (`this.isOpen = true;  this.isOpen` is `true`, no flush).
- *   - A Solid listener reading it (JSX, an effect, a memo) also reads a NOTIFIER signal,
+ *   - Each member has a TRACKER (`spell/util/reactive`, the one engine Spell's programs run on too):
+ *     a Solid listener reading it (JSX, an effect, a memo) follows the tracker's value-less Solid signal,
  *     made on the first tracked read, which every real change sets.
  * - `@controlled("open") accessor isOpen = false`:  the DOM element's property when set, else the starting value.
  *   - Writes go to the DOM element's property (and reflect).
  *   - A user change is `requestChange("isOpen", next, announce)`.
- * - `@derived get rows()`:  a self-tracking cache, NOT a Solid memo
+ * - `@derived get rows()`:  the trackers' `Derived`, NOT a Solid memo
  *   (a memo hears of a change through a staged signal, so a read right after a write would give the OLD value).
- *   - While it computes, every record member it reads registers with the version it saw;
- *     a read checks those versions and recomputes only when one moved.
- *   - It MUST read only record members:
- *     `@state`, `@controlled`, vocabulary getters, `this.attributes`, other `@derived`.
- *     Anything else (a `Cell`, a Solid signal, `UI.browser`, a module global) can't be seen changing outside Solid:
+ *   - While it computes, every tracker it reads registers with the version it saw;
+ *     a change marks it stale, and it recomputes on its next read.
+ *   - It may read any tracked value:  `@state`, `@controlled`, vocabulary getters, `this.attributes`, other
+ *     `@derived`, and a program's Things and lists (their props are trackers too), so each side sees the other's
+ *     changes.
+ *     Anything else (a Solid signal or memo, `UI.browser`, a module global) can't be seen changing outside Solid:
  *     move it into the record, or make the member a plain getter.
+ *   - Its Solid listeners hear of a change a microtask after it (or at `flushTrackers()`), and only if its value
+ *     moved:  tests settle with `flushTrackers()` (`ElementFixture.settle()`), not Solid's bare `flush()`.
  *   - `@derived({ equals })`:  an equal result keeps the old value (`isSameList` for a filtered list).
  * - `@cssState("open")` on a getter or accessor:  `UIComponent` keeps `:state(open)` in step with it.
  *   - A state that only mirrors its attribute needs no getter:  its name goes in `elementSetup.cssStates`.
@@ -67,11 +81,15 @@ import { AriaNames } from "./elements.types"
  *   and raw attributes (`attributesOf()`) are record members too:
  *   - their versions are bumped when the DOM element's `attributeValues` or the DOM attribute changes
  *   - they're notified by the DOM element's change callbacks and a `MutationObserver`
- * - Writes never throw:  a notifier set inside an owned scope (a render, a memo), which Solid 2 forbids,
- *   is deferred to a microtask;  the record is written at once either way.
- * - A leaf of the element core:  imports only Solid, `spell/ui/util` and `elements.types`' constants,
- *   so element-core classes import its decorators directly (their class definitions read them)
- *   without entering the `E` cycle.
+ * - Writes never throw, and tell Solid at once, inside a render too:  every tracker's signal is written by
+ *   design inside computations (Solid's `ownedWrite`).
+ *   - The trackers' guard, one rule for Spell UI and programs:  a computation's SECOND write to one member before
+ *     things settle is skipped, with a dev warning (`refusesWrite()`), so two drawings can't feed each other forever.
+ *   - The lint rule against writes in a render stays:  a write there is still a smell.
+ * - A leaf of the element core:  imports only Solid, util's generic files (the trackers among them, file by file)
+ *   and `elements.types`' constants, so element-core classes import its decorators directly
+ *   (their class definitions read them) without entering the `E` cycle.
+ * - Hands the trackers its Solid as it loads (`useSolid()`), so a page with only Spell UI on it has them too.
  * - Knows components only by shape (`ComponentShape`).
  ****************/
 export class Reactive {
@@ -142,14 +160,15 @@ export class Reactive {
 
   /** Converted value of attribute `key` on `component`'s DOM element, fresh;  tracked as a record member. */
   static attributeValue(component: ComponentShape, key: string): unknown {
-    if (collecting || getObserver()) {
+    if (isTracking()) {
       const record = Reactive.recordOf(component)
-      let source = record.sources.get(ATTRIBUTE_PREFIX + key) as AttributeSource | undefined
+      let source = record.sources.get(ATTRIBUTE_PREFIX + key) as PolledSource | undefined
       if (!source) {
-        record.sources.set(ATTRIBUTE_PREFIX + key, (source = new AttributeSource(component, key)))
+        const read = () => attributeValueNow(component, key)
+        record.sources.set(ATTRIBUTE_PREFIX + key, (source = new PolledSource(read)))
         watchAttributeValues(record, component)
       }
-      reading(source)
+      source.read()
     }
     return attributeValueNow(component, key)
   }
@@ -173,7 +192,7 @@ export class Reactive {
       get: (_target, name) => {
         if (typeof name !== "string") return undefined
         const attribute = rename(name)
-        if (collecting || getObserver()) reading(rawAttributeSource(record, domElement, attribute))
+        if (isTracking()) rawAttributeSource(record, domElement, attribute).read()
         return domElement.getAttribute(attribute)
       }
     }))
@@ -378,10 +397,9 @@ export class Reactive {
 
 /**
  * `@state accessor x = v`:  reactive state, in the instance's record -- see `Reactive`.
- * - `@state({ equals, ownedWrite })`:
- *   - `equals(old, next)` true skips the write (default `===`;  `false`:  every write notifies)
- *   - `ownedWrite` lets a write inside an owned scope notify at once instead of a microtask later
- *     (Solid's option, for state written by design while a render runs)
+ * - `@state({ equals })`:  `equals(old, next)` true skips the write (default `===`;  `false`:  every write notifies).
+ * - A write tells Solid at once, inside a render too;  a computation's second write before things settle is
+ *   skipped (the trackers' guard, `refusesWrite()`).
  * - Works on `static accessor` too (`RootSettings.generation`):  the record is the class's.
  */
 export function state<This extends object, T>(
@@ -453,9 +471,9 @@ function watchPropertyWrites(record: ReactiveRecord, component: ComponentShape):
 }
 
 /**
- * `@derived get x()`:  a self-tracking cache -- see `Reactive`.
+ * `@derived get x()`:  the trackers' `Derived` -- see `Reactive`.
  * - For a getter doing real work (loops, parsing, new DOM);  a cheap one stays a plain getter, already fresh.
- * - Recomputes on read when a record member it read last time changed;  else returns the same value (`===`).
+ * - Recomputes on read when a tracker it read last time changed;  else returns the same value (`===`).
  * - `@derived({ equals })`:  `equals(old, next)` true keeps the OLD value,
  *   e.g. `{ equals: E.isSameList }` for a filtered list.
  *   Same identity, so readers (an outer `@derived`, an `@onChange`) see no change.
@@ -486,8 +504,8 @@ function derivedGetter<This extends object, T>(
   return function (this: This): T {
     const record = Reactive.recordOf(this)
     let cache = record.caches.get(name)
-    if (!cache) record.caches.set(name, (cache = new DerivedCache(() => getter.call(this), equals)))
-    return cache.read() as T
+    if (!cache) record.caches.set(name, (cache = derivedFor(record, this, getter, equals)))
+    return cache.get() as T
   }
 }
 
@@ -621,13 +639,14 @@ export function watches(options: WatchesOptions) {
     const { equals = isSame } = options
     return function (this: This): T {
       const record = Reactive.recordOf(this)
-      let cache = record.caches.get(name) as ContentCache | undefined
+      let cache = record.caches.get(name) as ContentDerived<T> | undefined
       if (!cache) {
-        const created = (cache = new ContentCache(() => member.call(this), equals))
+        const created = (cache = new ContentDerived(() => member.call(this), equals))
         record.caches.set(name, created)
+        releaseWithElement(record, this)
         if (!isServer) watchContent(this, options, () => created.contentChanged())
       }
-      return cache.read() as T
+      return cache.get() as T
     }
   }
   return decorate
@@ -728,293 +747,140 @@ function untrackedCall(fn: AnyFunction): AnyFunction {
 }
 
 /****************
- * ### Sources and caches
+ * ### Trackers and derived values
  ****************/
 
-/** A member's change source:  a version a cache compares, and the Solid signal a listener reads. */
-type Source = {
-  /** Bumped on every real change. */
-  version: number
-  /** Bring `version` up to date first, for sources read from outside (attributes, caches). */
-  refresh?(): void
-  /** Have the current Solid listener (if any) follow it. */
-  track(): void
-}
-
-/** A `@state` / `@controlled` member's source:  `changed()` on every real write. */
-class Notifier implements Source {
-  version = 0
-
-  /** Made on the first tracked read;  nobody listened before it. */
-  private signal?: Signal<undefined>
-
-  /** Solid's `ownedWrite`:  see `StateOptions`. */
-  private readonly ownedWrite: boolean
-
-  constructor(ownedWrite: boolean) {
-    this.ownedWrite = ownedWrite
-  }
-
-  track() {
-    if (!getObserver()) return
-    ;(this.signal ??= createSignal<undefined>(undefined, { equals: false, ownedWrite: this.ownedWrite }))[0]()
-  }
-
-  /** The value changed:  bump, and tell Solid. */
-  changed() {
-    this.version++
-    this.tell()
-  }
-
-  /** Tell Solid's listeners (if any) to read again. */
-  protected tell() {
-    const signal = this.signal
-    if (signal) notify(() => signal[1]())
-  }
-}
-
 /**
- * A vocabulary attribute's source:  its version follows the converted value in the DOM element's `attributeValues`,
- * and the DOM element's change callbacks tell Solid (`watchAttributeValues()`).
- * - `ownedWrite`:  the DOM element's property setters write it,
- *   and anyone may call those from anywhere, inside a Solid computation included.
+ * A tracker whose value is read from outside the record:  a vocabulary attribute's converted value, or a raw
+ * attribute's text.
+ * - `read()` (a tracked read) brings `version` up to date first, and NEVER tells Solid:  it's often inside a
+ *   computation (a component's drawing), where telling Solid would wake it.
+ * - `tellIfMoved()`, from the DOM element's change callbacks or its attribute observer:  if the value moved since
+ *   readers last heard, they're told (its Solid signal, and plain readers marked stale).
+ * - `startWatching`:  run on each tracked read (once is enough for it), e.g. the DOM element's attribute observer.
  */
-class AttributeSource extends Notifier {
-  /** The component whose DOM element has the attribute. */
-  private readonly component: ComponentShape
-
-  /** The attribute's key (camelCase canonical). */
-  private readonly key: string
-
-  /** Value at the last refresh. */
+class PolledSource extends Tracker {
+  /** Value at the last look:  `version` follows it. */
   private last: unknown
 
-  constructor(component: ComponentShape, key: string) {
-    super(true)
-    this.component = component
-    this.key = key
-    this.last = attributeValueNow(component, key)
+  /** The version its readers last heard of. */
+  private heard = 0
+
+  constructor(
+    private readonly valueNow: () => unknown,
+    private readonly startWatching?: () => void
+  ) {
+    super()
+    this.last = valueNow()
   }
 
+  /** A tracked read:  up to date, and followed by whoever is reading. */
+  read() {
+    this.refresh()
+    this.startWatching?.()
+    this.track()
+  }
+
+  /** Bring `version` up to date:  bumped when the value moved since the last look.  Tells nobody. */
   refresh() {
-    this.hasMoved()
-  }
-
-  /** The DOM element wrote the value (equal or not):  if it moved, bump and tell Solid. */
-  written() {
-    if (this.hasMoved()) this.tell()
-  }
-
-  /** Bring `version` up to date;  true when the value moved since the last look. */
-  private hasMoved(): boolean {
-    const value = attributeValueNow(this.component, this.key)
-    if (value === this.last) return false
+    const value = this.valueNow()
+    if (value === this.last) return
     this.last = value
     this.version++
-    return true
-  }
-}
-
-/**
- * A raw attribute's source:  its version follows `getAttribute()`;  its signal is set by the DOM element's observer.
- * - A read only brings `version` up to date:  it's often inside a computation (a component's drawing), where
- *   telling Solid is a write, `REACTIVE_WRITE_IN_OWNED_SCOPE`.
- * - The observer, a moment after each change, tells Solid's listeners (`observed()`):  as `AttributeSource` does.
- */
-class RawAttributeSource extends Notifier {
-  /** The element. */
-  private readonly domElement: AttributeElement
-
-  /** The attribute. */
-  private readonly name: string
-
-  /** Starts the DOM element's observer (once). */
-  private readonly startWatching: () => void
-
-  /** Text at the last look:  `version` follows it. */
-  private last: string | null
-
-  /** Text Solid's listeners last heard of. */
-  private told: string | null
-
-  constructor(domElement: AttributeElement, name: string, startWatching: () => void) {
-    super(false)
-    this.domElement = domElement
-    this.name = name
-    this.startWatching = startWatching
-    this.last = this.told = domElement.getAttribute(name)
   }
 
-  /** A read:  bring `version` up to date, and NEVER tell Solid. */
-  refresh() {
-    const text = this.domElement.getAttribute(this.name)
-    if (text === this.last) return
-    this.last = text
-    this.version++
-  }
-
-  /** The DOM element's observer saw the attribute written:  tell Solid's listeners if it moved since they heard. */
-  observed() {
+  /** The value may have changed:  if it moved since readers last heard, tell them. */
+  tellIfMoved() {
     this.refresh()
-    if (this.last === this.told) return
-    this.told = this.last
-    this.tell()
-  }
-
-  track() {
-    if (!getObserver()) return
-    this.startWatching()
-    super.track()
+    if (this.version === this.heard) return
+    this.heard = this.version
+    sourceChanged(this)
   }
 }
 
 /**
- * A `@derived` member's cache:  its value, and the version each source had when it was computed.
- * - A source too:  an outer `@derived` reading it depends on it, through its `version`.
- */
-class DerivedCache implements Source {
-  version = 0
-
-  /** Last computed value. */
-  private value: unknown
-
-  /** Computed at least once? */
-  private isComputed = false
-
-  /** What the last compute read, with the version it saw. */
-  private dependencies = new Map<Source, number>()
-
-  /** The getter's body, bound to its instance. */
-  private readonly compute: () => unknown
-
-  /** `equals(old, next)` true keeps the old value. */
-  private readonly equals: (a: unknown, b: unknown) => boolean
-
-  constructor(compute: () => unknown, equals: (a: unknown, b: unknown) => boolean) {
-    this.compute = compute
-    this.equals = equals
-  }
-
-  /** The value, recomputed first when a dependency changed;  registers with an outer cache and Solid. */
-  read(): unknown {
-    this.refresh()
-    collecting?.set(this, this.version)
-    if (getObserver()) this.track()
-    return this.value
-  }
-
-  refresh() {
-    if (this.isComputed && !this.isStale()) return
-    const outer = collecting
-    const dependencies = new Map<Source, number>()
-    collecting = dependencies
-    let next: unknown
-    try {
-      next = this.compute()
-    } finally {
-      collecting = outer
-    }
-    this.dependencies = dependencies
-    if (!this.isComputed || !this.equals(this.value, next)) {
-      this.value = next
-      this.version++
-    }
-    this.isComputed = true
-  }
-
-  track() {
-    for (const source of this.dependencies.keys()) source.track()
-  }
-
-  /** Did a dependency move since the last compute? */
-  private isStale(): boolean {
-    for (const [source, seen] of this.dependencies) {
-      source.refresh?.()
-      if (source.version !== seen) return true
-    }
-    return false
-  }
-}
-
-/**
- * A `@watches` getter's cache:  a `DerivedCache` with one more source, the light DOM.
- * - The light DOM's source has a version and no Solid signal:
- *   `contentChanged()` recomputes at once instead, and tells Solid only when the value moved.
+ * A `@watches` getter's value:  a `Derived` with one more source, the light DOM (`content`).
+ * - `contentChanged()` recomputes at once, and tells Solid only when the value moved.
  * - Why:  a rescan finding the same thing (a chip's `selected` written back, text re-set)
  *   must not re-run every reader, or a reader writing the light DOM would loop.
  */
-class ContentCache extends DerivedCache {
-  /** The light DOM's source:  bumped on each change the observer reports. */
-  private readonly content: Source
+class ContentDerived<T> extends Derived<T> {
+  /** The light DOM's tracker:  changed on each change the observer reports. */
+  private readonly content: Tracker
 
-  /** Tells Solid's listeners the value moved. */
-  private readonly changes = new Notifier(false)
-
-  constructor(compute: () => unknown, equals: (a: unknown, b: unknown) => boolean) {
-    const content: Source = { version: 0, track: () => undefined }
-    super(() => {
-      reading(content)
-      return compute()
-    }, equals)
+  constructor(compute: () => T, equals: (a: T, b: T) => boolean) {
+    const content = new Tracker()
+    super(
+      () => {
+        content.track()
+        return compute()
+      },
+      undefined,
+      equals
+    )
     this.content = content
-  }
-
-  track() {
-    super.track()
-    this.changes.track()
   }
 
   /** The observer saw a change it watches:  recompute now;  tell Solid if the value moved. */
   contentChanged() {
-    this.content.version++
-    const before = this.version
-    this.refresh()
-    if (this.version !== before) this.changes.changed()
+    this.content.changed()
+    this.check()
   }
-}
-
-/** The dependencies the `@derived` computing right now collects, if any. */
-let collecting: Map<Source, number> | undefined
-
-/** `source` was read:  bring it up to date, register it with the computing cache, and with Solid's listener. */
-function reading(source: Source) {
-  source.refresh?.()
-  collecting?.set(source, source.version)
-  source.track()
 }
 
 /**
- * Run a Solid signal write now;
- * inside an owned scope, where Solid 2 throws (`REACTIVE_WRITE_IN_OWNED_SCOPE`), a microtask later.
- * - NEVER throws:  the record is already written, only the notification waits.
+ * A `@derived` member's value for `instance`, let go with its DOM element (`releaseWithElement()`).
  */
-function notify(write: () => void) {
-  if (!getOwner()) return write()
-  try {
-    write()
-  } catch {
-    afterSolidUpdate(write)
-  }
+function derivedFor<This extends object, T>(
+  record: ReactiveRecord,
+  instance: This,
+  getter: (this: This) => T,
+  equals: (a: T, b: T) => boolean
+): Derived<T> {
+  releaseWithElement(record, instance)
+  return new Derived(getter, instance, equals)
+}
+
+/**
+ * When `instance`'s DOM element is released, its derived values stop following what they read, once per record.
+ * - Why:  a tracker keeps its plain readers, so a `@derived` reading something that outlives the element (the
+ *   runtime's settings, a program's Thing) would keep the component alive.
+ * - Read again after that, a derived value computes afresh.
+ * - Only for an instance with a DOM element that can be released (`DOMElement.addReleaseCallback()`).
+ */
+function releaseWithElement(record: ReactiveRecord, instance: object) {
+  if (record.isReleasing) return
+  const domElement = (instance as Partial<ContentShape>).domElement
+  if (!domElement?.addReleaseCallback) return
+  record.isReleasing = true
+  domElement.addReleaseCallback(() => {
+    for (const derived of record.caches.values()) {
+      unlinkTrackers(derived)
+      derived.state = READER_DIRTY
+    }
+  })
 }
 
 /** `@state`'s accessor for member `context.name`. */
 function stateAccessor<This extends object, T>(
   context: ClassAccessorDecoratorContext<This, T>,
-  { equals = isSame, ownedWrite = false }: StateOptions
+  { equals = isSame }: StateOptions
 ): ClassAccessorDecoratorResult<This, T> {
   const name = context.name
   const isEqual = equals === false ? isNever : equals
   return {
     get(this: This): T {
       const record = Reactive.recordOf(this)
-      if (collecting || getObserver()) reading(notifierFor(record, name, ownedWrite))
+      if (isTracking()) trackerFor(record, name).track()
       return record.values[name] as T
     },
     set(this: This, next: T) {
       const record = Reactive.recordOf(this)
       if (isEqual(record.values[name], next)) return
+      const tracker = record.sources.get(name)
+      if (tracker && refusesWrite(tracker, String(name))) return
       record.values[name] = next
-      ;(record.sources.get(name) as Notifier | undefined)?.changed()
+      tracker?.changed()
     },
     init(this: This, initial: T): T {
       Reactive.recordOf(this).values[name] = initial
@@ -1023,25 +889,24 @@ function stateAccessor<This extends object, T>(
   }
 }
 
-/** Member `name`'s notifier in `record`, made on first use. */
-function notifierFor(record: ReactiveRecord, name: PropertyKey, ownedWrite: boolean): Notifier {
-  let source = record.sources.get(name) as Notifier | undefined
-  if (!source) record.sources.set(name, (source = new Notifier(ownedWrite)))
-  return source
+/** Member `name`'s tracker in `record`, made on first use. */
+function trackerFor(record: ReactiveRecord, name: PropertyKey): Tracker {
+  let tracker = record.sources.get(name)
+  if (!tracker) record.sources.set(name, (tracker = new Tracker()))
+  return tracker
 }
 
 /**
  * Raw attribute `name`'s source in `record`, made on first use;
  * the DOM element's observer starts on the first tracked read.
  */
-function rawAttributeSource(record: ReactiveRecord, domElement: AttributeElement, name: string): RawAttributeSource {
+function rawAttributeSource(record: ReactiveRecord, domElement: AttributeElement, name: string): PolledSource {
   const key = RAW_PREFIX + name
-  let source = record.sources.get(key) as RawAttributeSource | undefined
-  if (!source)
-    record.sources.set(
-      key,
-      (source = new RawAttributeSource(domElement, name, () => watchAttributes(record, domElement)))
-    )
+  let source = record.sources.get(key) as PolledSource | undefined
+  if (!source) {
+    const textNow = () => domElement.getAttribute(name)
+    record.sources.set(key, (source = new PolledSource(textNow, () => watchAttributes(record, domElement))))
+  }
   return source
 }
 
@@ -1053,7 +918,7 @@ function watchAttributes(record: ReactiveRecord, domElement: AttributeElement) {
   if (isServer || record.attributeObserver) return
   const observer = (record.attributeObserver = new MutationObserver((mutations) => {
     for (const { attributeName } of mutations) {
-      ;(record.sources.get(RAW_PREFIX + attributeName) as RawAttributeSource | undefined)?.observed()
+      ;(record.sources.get(RAW_PREFIX + attributeName) as PolledSource | undefined)?.tellIfMoved()
     }
   }))
   observer.observe(domElement as unknown as Node, { attributes: true })
@@ -1062,14 +927,14 @@ function watchAttributes(record: ReactiveRecord, domElement: AttributeElement) {
 
 /**
  * Hear every write to `component`'s DOM element's attribute values, once per record,
- * so its attribute sources tell Solid (`AttributeSource.written()`).
+ * so its attribute sources tell their readers (`PolledSource.tellIfMoved()`).
  * - Released with the DOM element.
  */
 function watchAttributeValues(record: ReactiveRecord, component: ComponentShape) {
   if (record.isWatchingValues) return
   record.isWatchingValues = true
   component.domElement.addPropertyChangedCallback((key: string) => {
-    ;(record.sources.get(ATTRIBUTE_PREFIX + key) as AttributeSource | undefined)?.written()
+    ;(record.sources.get(ATTRIBUTE_PREFIX + key) as PolledSource | undefined)?.tellIfMoved()
   })
 }
 
@@ -1188,8 +1053,6 @@ export function isSameList(a: readonly unknown[], b: readonly unknown[]): boolea
 export type StateOptions = {
   /** `equals(old, next)` true skips the write;  `false`:  every write notifies.  Default `===`. */
   equals?: false | ((a: any, b: any) => boolean)
-  /** Notify at once even inside an owned scope (Solid's `ownedWrite`).  Default:  a microtask later there. */
-  ownedWrite?: boolean
 }
 
 /** Options of `@derived`. */
@@ -1276,10 +1139,10 @@ export type AttributeElement = {
 export type ReactiveRecord = {
   /** `@state` / `@controlled` values by member name:  the truth, read and written synchronously */
   readonly values: Record<PropertyKey, unknown>
-  /** each member's source, made on its first tracked read */
-  readonly sources: Map<PropertyKey, Source>
-  /** each `@derived` member's cache */
-  readonly caches: Map<PropertyKey, DerivedCache>
+  /** each member's tracker, made on its first tracked read */
+  readonly sources: Map<PropertyKey, Tracker>
+  /** each `@derived` / `@watches` member's derived value */
+  readonly caches: Map<PropertyKey, Derived<any>>
   /** `@controlled` member => its canonical attribute name */
   controlled?: Record<PropertyKey, string>
   /** DOM element's property writes per attribute key, for `requestChange()` */
@@ -1292,6 +1155,8 @@ export type ReactiveRecord = {
   attributeObserver?: MutationObserver
   /** the attribute sources' change callback is on the DOM element already (`watchAttributeValues()`) */
   isWatchingValues?: boolean
+  /** its derived values let go of what they read when the DOM element is released (`releaseWithElement()`) */
+  isReleasing?: boolean
   /** the light DOM's observer and its watches, for `@watches` (`watchContent()`) */
   content?: { readonly observer: MutationObserver; readonly watches: ContentWatch[] }
 }
@@ -1390,3 +1255,6 @@ const RAW_PREFIX = "raw:"
  * - Holds no context and no state:  only there so a root made inside an effect's callback has an owner.
  */
 const OWN_ROOTS = createRoot(() => getOwner())
+
+// The page's Solid, for the trackers under every member:  a page with only Spell UI on it has no other host
+useSolid({ createSignal, getObserver, flush } as unknown as SolidForTrackers)

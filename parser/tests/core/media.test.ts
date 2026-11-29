@@ -142,6 +142,9 @@ describe("named sounds and videos (epic `language` P65)", () => {
     })
     void core.play(music, { volume: 7 })
     expect(FakeAudio.made[0]).toMatchObject({ playbackRate: 1, currentTime: 0, volume: 1, muted: false, loop: false })
+    // a play that says no volume:  half, as full was too loud
+    void core.play(music)
+    expect(FakeAudio.made[0]).toMatchObject({ volume: 0.5 })
   })
 
   test("`and wait` ends once it ends, or is stopped;  a loop's end doesn't count", async () => {

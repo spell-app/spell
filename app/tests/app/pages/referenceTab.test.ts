@@ -98,10 +98,10 @@ describe.skipIf(!SERVING)("the Views card's Reference tab", { timeout: 120_000 }
     expect(await page.locator('.ProgramPanel [data-tab="reference"]').first().textContent()).toContain(
       "Spell Reference"
     )
-    await page.locator(".ModeTabs .CompiledCodeToggle [part~=item]").first().click()
+    await page.locator(".ModeTools .CompiledCodeToggle [part~=item]").first().click()
     await page.locator(".CodeOutputPane").waitFor({ timeout: 10_000 })
     expect(await page.locator(".CodeOutputPane .SpellReference, .CodeOutputPane [data-tab=reference]").count()).toBe(0)
-    await page.locator(".ModeTabs .CompiledCodeToggle [part~=item]").first().click()
+    await page.locator(".ModeTools .CompiledCodeToggle [part~=item]").first().click()
   })
 
   test("gives a constant, a word that's its own text, the text icon", async () => {

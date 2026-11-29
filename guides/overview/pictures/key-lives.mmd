@@ -1,0 +1,12 @@
+sequenceDiagram
+  participant page as The page<br/>in the browser
+  participant server as Spell's server<br/>the place server
+  participant secret as The secret<br/>kept on the server side
+  participant api as The outside API<br/>a REST server
+  page->>server: read the recipes, no key
+  server->>secret: COOKBOOK_KEY?
+  secret-->>server: the key
+  server->>api: request + Authorization: Bearer
+  api-->>server: rows
+  server-->>page: rows, never the key
+  Note over page,secret: the program only names it:<br/>it is authenticated with the secret #quot;COOKBOOK_KEY#quot;<br/>a key written into a program won't compile

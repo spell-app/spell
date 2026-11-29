@@ -346,6 +346,17 @@ export const SHARED_DEFAULTS: Readonly<Record<string, string>> = { [H_PACKAGE]: 
 /** Virtual module `sharedFiles()` resolves `H_PACKAGE` to:  `spell-solid-shared.js`'s `h`, as a default export. */
 const SHARED_H = "\0spell-shared-h"
 
+/**
+ * Spell UI's runtime loader, by its own file's name:  the editor's icons import it so (`appIcons.ts`, epic
+ * `solid-2-final` J48), to keep the `spell/ui/core` barrel out of their small chunk.
+ * - A build that shares takes it from `spell-solid-shared.js`, whose core exports it as `loadUI`:
+ *   a copy of its own would load a second runtime, not the page's (epic `solid-2-final` I77).
+ */
+const RUNTIME_LOAD = "spell/ui/runtime/load"
+
+/** Virtual module `sharedFiles()` resolves `RUNTIME_LOAD` to:  the shared core's `loadUI` and `UI`, by that file's names. */
+const SHARED_RUNTIME_LOAD = "\0spell-shared-runtime-load"
+
 /** Any other import from Solid's or `ui`'s packages:  `sharedFiles()` refuses it, as the shared files may lack it. */
 const SOLID_FAMILY = /^(solid-js|@solidjs\/[^/]+|spell\/ui|spell\/element)(\/|$)/
 
@@ -383,6 +394,7 @@ export function sharedFiles(options: SharedFilesOptions = {}): Plugin {
     enforce: "pre",
     resolveId(source) {
       if (source === H_PACKAGE) return SHARED_H
+      if (source === RUNTIME_LOAD) return SHARED_RUNTIME_LOAD
       if (source.startsWith(SHARED_ID)) return { id: source, external: true }
       const file = sharedFileFor(source, options)
       if (file === "bundled") return null
@@ -392,8 +404,12 @@ export function sharedFiles(options: SharedFilesOptions = {}): Plugin {
       }
       return null
     },
-    // `@solidjs/h` has only a DEFAULT export, which `spell-solid-shared.js` re-exports as `h`
-    load: (id) => (id === SHARED_H ? `export { h as default } from "${SHARED_ID}${SHARED_SOLID.shared}"` : null),
+    // `@solidjs/h` has only a DEFAULT export, which `spell-solid-shared.js` re-exports as `h`;  the runtime loader by its core names
+    load(id) {
+      if (id === SHARED_H) return `export { h as default } from "${SHARED_ID}${SHARED_SOLID.shared}"`
+      if (id === SHARED_RUNTIME_LOAD) return `export { loadUI as load, UI } from "${SHARED_ID}${SHARED_SOLID.shared}"`
+      return null
+    },
     outputOptions(outputOptions) {
       return {
         ...outputOptions,

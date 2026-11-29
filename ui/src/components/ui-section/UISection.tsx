@@ -5,7 +5,7 @@ import { E, UI, UIT } from "spell/ui/core"
 import { sectionVocabulary } from "./UISection.en"
 import statePanesCSS from "spell/ui/elements/StatePanes.css?inline"
 import { UISections } from "./UISections"
-import { FoldIconPlace, type SectionVocabulary } from "./UISection.types"
+import { BadgePlace, FoldIconPlace, type SectionVocabulary } from "./UISection.types"
 
 import sectionCSS from "./UISection.css?inline"
 
@@ -214,6 +214,15 @@ export class UISection extends E.UIComponent<SectionVocabulary> {
 
   /** Glyph of the fold button, while `isCollapsible`. */
   readonly foldGlyph = new E.IconGlyph({ owner: this, name: () => (this.isCollapsible ? FOLD_ICON : undefined) })
+
+  /**
+   * The badge sits right after the title, not at the bar's far end:  `badge-place="start"` (epic `data` I127).
+   * - A page that wants it so says it on its sections:  the place reference page's folds.
+   */
+  @E.cssState("badge-at-start")
+  get badgeIsAtStart(): boolean {
+    return this.badgePlace === BadgePlace.start
+  }
 
   /** The fold chevron sits at the far end of the title bar:  `fold-icon`, else the class's `defaultFoldIcon`. */
   get foldIconIsAtEnd(): boolean {

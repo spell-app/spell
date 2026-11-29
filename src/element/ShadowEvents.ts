@@ -264,8 +264,50 @@ export class ShadowEvents {
       last = host
     }
     const marker = last === host && slotted ? (ShadowEvents.parentOf(host) ?? true) : host
-    event[OWNER] = marker
-    progress.set(event, { node: last, marker })
+    event[OWNER] = ShadowEvents.pastHeldRoots(event, marker)
+    progress.set(event, { node: last, marker: event[OWNER] })
+  }
+
+  /**
+   * The marker `after()` leaves, lifted out of every shadow root around it that holds its listener for the event's
+   * kind:  nothing inside one handles it, so the walk goes on at its host, as if that root had walked its part.
+   * - Why:  only a root that listens moves the marker up to its host.
+   *   A held root left it inside, where no outer container `contains()` it, and the event was dropped:
+   *   a tab in `<ui-site-tabs>`, inside `<ui-app-menu>`, inside a Spell site's `<ui-page-layout>`, never reached the
+   *   site's link handler, so the browser left Run for `/button/examples` (epic `solid-2-final` I74).
+   * - Each host's own handler runs as `after()` runs it:  at the host, when the next walker wouldn't.
+   */
+  private static pastHeldRoots(event: Walked, _marker: Node | true): Node | true {
+    let marker = _marker
+    while (marker !== true) {
+      const root = marker.getRootNode()
+      if (!(root instanceof ShadowRoot) || !ShadowEvents.holds(root, event.type)) return marker
+      const host = root.host as unknown as Delegating
+      if (host[`${HANDLER}${event.type}`] !== undefined && !ShadowEvents.bridgeWalksNext(event, root, host)) {
+        ShadowEvents.runAtHost(event, host)
+        // ran:  from slotted light content, the next walker would come to the host again
+        marker = ShadowEvents.isInside(event.composedPath()[0] as Node, root)
+          ? host
+          : (ShadowEvents.parentOf(host) ?? true)
+      } else marker = host
+    }
+    return marker
+  }
+
+  /** Whether `root` is a bridged shadow root holding Solid's listener for `type` back:  nothing inside uses it. */
+  private static holds(root: ShadowRoot, type: string): boolean {
+    const kinds = kindsInUse.get(root)
+    return !!kinds && !kinds.used.has(type)
+  }
+
+  /** Whether `node` is inside `root`, through any shadow roots between them. */
+  private static isInside(node: Node, root: ShadowRoot): boolean {
+    for (let at: Node | undefined = node; at;) {
+      const its = at.getRootNode()
+      if (its === root) return true
+      at = its instanceof ShadowRoot ? its.host : undefined
+    }
+    return false
   }
 
   /** Whether the next container on the path after `host` is another element's render root (not plain Solid). */

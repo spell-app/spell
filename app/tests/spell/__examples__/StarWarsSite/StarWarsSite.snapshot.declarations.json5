@@ -59,6 +59,7 @@
       "superType": "Place",
       "place": {
         "name": "galaxy_reviews",
+        "project": "@spell/examples/StarWarsSite",
         "kind": "database on this device"
       },
       "defined": "/StarWarsReviews.api.spell:220-259"
@@ -90,13 +91,13 @@
     {
       "type": "PersonFact",
       "superType": "View",
-      "defined": "/StarWarsSite.spell:6524-7087"
+      "defined": "/StarWarsSite.spell:6606-7191"
     },
     {
       "property": "person",
       "of": "PersonFact",
       "datatype": "Character",
-      "defined": "/StarWarsSite.spell:6622-6649"
+      "defined": "/StarWarsSite.spell:6704-6731"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -109,18 +110,18 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/StarWarsSite.spell:6651-7087"
+      "defined": "/StarWarsSite.spell:6733-7191"
     },
     {
       "type": "PersonSidebar",
       "superType": "View",
-      "defined": "/StarWarsSite.spell:7089-7394"
+      "defined": "/StarWarsSite.spell:7193-7522"
     },
     {
       "property": "person",
       "of": "PersonSidebar",
       "datatype": "Character",
-      "defined": "/StarWarsSite.spell:7119-7172"
+      "defined": "/StarWarsSite.spell:7223-7276"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -133,12 +134,12 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/StarWarsSite.spell:7174-7394"
+      "defined": "/StarWarsSite.spell:7278-7522"
     },
     {
       "type": "SettingsDialog",
       "superType": "View",
-      "defined": "/StarWarsSite.spell:14670-15306"
+      "defined": "/StarWarsSite.spell:14798-15434"
     },
     {
       "property": "units",
@@ -148,7 +149,7 @@
         "metric",
         "imperial"
       ],
-      "defined": "/StarWarsSite.spell:14701-14734"
+      "defined": "/StarWarsSite.spell:14829-14862"
     },
     {
       "property": "crawl",
@@ -158,7 +159,7 @@
         "shown",
         "hidden"
       ],
-      "defined": "/StarWarsSite.spell:14736-14766"
+      "defined": "/StarWarsSite.spell:14864-14894"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -171,24 +172,24 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/StarWarsSite.spell:14768-15306"
+      "defined": "/StarWarsSite.spell:14896-15434"
     },
     {
       "type": "ReviewDialog",
       "superType": "View",
-      "defined": "/StarWarsSite.spell:15308-16108"
+      "defined": "/StarWarsSite.spell:15436-16262"
     },
     {
       "property": "film",
       "of": "ReviewDialog",
       "datatype": "Film",
-      "defined": "/StarWarsSite.spell:15337-15388"
+      "defined": "/StarWarsSite.spell:15465-15516"
     },
     {
       "property": "draft",
       "of": "ReviewDialog",
       "datatype": "Review",
-      "defined": "/StarWarsSite.spell:15390-15485"
+      "defined": "/StarWarsSite.spell:15518-15613"
     },
     {
       "syntax": "save the review (of {thisArg:expression})?",
@@ -203,7 +204,7 @@
       "name": "save the review",
       "returns": "nothing",
       "waits": true,
-      "defined": "/StarWarsSite.spell:15487-15658"
+      "defined": "/StarWarsSite.spell:15615-15786"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -216,7 +217,7 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/StarWarsSite.spell:15660-16108"
+      "defined": "/StarWarsSite.spell:15788-16262"
     },
     {
       "type": "FilmsPage",
@@ -239,7 +240,7 @@
     {
       "type": "FilmPage",
       "superType": "Page",
-      "defined": "/StarWarsSite.spell:1998-4865"
+      "defined": "/StarWarsSite.spell:1998-4947"
     },
     {
       "property": "film",
@@ -248,10 +249,24 @@
       "defined": "/StarWarsSite.spell:2571-2638"
     },
     {
+      "property": "page_title",
+      "asWritten": "page title",
+      "of": "FilmPage",
+      "datatype": "text",
+      "defined": "/StarWarsSite.spell:2640-2674"
+    },
+    {
+      "property": "page_summary",
+      "asWritten": "page summary",
+      "of": "FilmPage",
+      "datatype": "text",
+      "defined": "/StarWarsSite.spell:2676-2720"
+    },
+    {
       "property": "reviews",
       "of": "FilmPage",
       "datatype": "list of reviews",
-      "defined": "/StarWarsSite.spell:2640-2821"
+      "defined": "/StarWarsSite.spell:2722-2903"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -264,12 +279,12 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/StarWarsSite.spell:2823-4865"
+      "defined": "/StarWarsSite.spell:2905-4947"
     },
     {
       "type": "PeoplePage",
       "superType": "Page",
-      "defined": "/StarWarsSite.spell:4882-5704"
+      "defined": "/StarWarsSite.spell:4964-5786"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -282,18 +297,18 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/StarWarsSite.spell:5147-5704"
+      "defined": "/StarWarsSite.spell:5229-5786"
     },
     {
       "type": "PersonPage",
       "superType": "Page",
-      "defined": "/StarWarsSite.spell:5706-6522"
+      "defined": "/StarWarsSite.spell:5788-6604"
     },
     {
       "property": "person",
       "of": "PersonPage",
       "datatype": "Character",
-      "defined": "/StarWarsSite.spell:6025-6104"
+      "defined": "/StarWarsSite.spell:6107-6186"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -306,12 +321,12 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/StarWarsSite.spell:6106-6522"
+      "defined": "/StarWarsSite.spell:6188-6604"
     },
     {
       "type": "PlanetsPage",
       "superType": "Page",
-      "defined": "/StarWarsSite.spell:7412-8083"
+      "defined": "/StarWarsSite.spell:7540-8211"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -324,18 +339,18 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/StarWarsSite.spell:7602-8083"
+      "defined": "/StarWarsSite.spell:7730-8211"
     },
     {
       "type": "PlanetPage",
       "superType": "Page",
-      "defined": "/StarWarsSite.spell:8085-9154"
+      "defined": "/StarWarsSite.spell:8213-9282"
     },
     {
       "property": "planet",
       "of": "PlanetPage",
       "datatype": "Planet",
-      "defined": "/StarWarsSite.spell:8247-8324"
+      "defined": "/StarWarsSite.spell:8375-8452"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -348,12 +363,12 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/StarWarsSite.spell:8326-9154"
+      "defined": "/StarWarsSite.spell:8454-9282"
     },
     {
       "type": "SpeciesListPage",
       "superType": "Page",
-      "defined": "/StarWarsSite.spell:9172-9852"
+      "defined": "/StarWarsSite.spell:9300-9980"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -366,18 +381,18 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/StarWarsSite.spell:9370-9852"
+      "defined": "/StarWarsSite.spell:9498-9980"
     },
     {
       "type": "SpeciesPage",
       "superType": "Page",
-      "defined": "/StarWarsSite.spell:9854-10590"
+      "defined": "/StarWarsSite.spell:9982-10718"
     },
     {
       "property": "species",
       "of": "SpeciesPage",
       "datatype": "Species",
-      "defined": "/StarWarsSite.spell:10004-10085"
+      "defined": "/StarWarsSite.spell:10132-10213"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -390,12 +405,12 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/StarWarsSite.spell:10087-10590"
+      "defined": "/StarWarsSite.spell:10215-10718"
     },
     {
       "type": "VehiclesPage",
       "superType": "Page",
-      "defined": "/StarWarsSite.spell:10623-11227"
+      "defined": "/StarWarsSite.spell:10751-11355"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -408,18 +423,18 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/StarWarsSite.spell:10790-11227"
+      "defined": "/StarWarsSite.spell:10918-11355"
     },
     {
       "type": "VehiclePage",
       "superType": "Page",
-      "defined": "/StarWarsSite.spell:11229-12322"
+      "defined": "/StarWarsSite.spell:11357-12450"
     },
     {
       "property": "vehicle",
       "of": "VehiclePage",
       "datatype": "Vehicle",
-      "defined": "/StarWarsSite.spell:11388-11470"
+      "defined": "/StarWarsSite.spell:11516-11598"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -432,12 +447,12 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/StarWarsSite.spell:11472-12322"
+      "defined": "/StarWarsSite.spell:11600-12450"
     },
     {
       "type": "StarshipsPage",
       "superType": "Page",
-      "defined": "/StarWarsSite.spell:12324-13126"
+      "defined": "/StarWarsSite.spell:12452-13254"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -450,18 +465,18 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/StarWarsSite.spell:12660-13126"
+      "defined": "/StarWarsSite.spell:12788-13254"
     },
     {
       "type": "StarshipPage",
       "superType": "Page",
-      "defined": "/StarWarsSite.spell:13128-13973"
+      "defined": "/StarWarsSite.spell:13256-14101"
     },
     {
       "property": "starship",
       "of": "StarshipPage",
       "datatype": "Starship",
-      "defined": "/StarWarsSite.spell:13284-13371"
+      "defined": "/StarWarsSite.spell:13412-13499"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -474,12 +489,12 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/StarWarsSite.spell:13373-13973"
+      "defined": "/StarWarsSite.spell:13501-14101"
     },
     {
       "type": "ReviewsPage",
       "superType": "Page",
-      "defined": "/StarWarsSite.spell:14019-14613"
+      "defined": "/StarWarsSite.spell:14147-14741"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -492,18 +507,39 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/StarWarsSite.spell:14509-14613"
+      "defined": "/StarWarsSite.spell:14637-14741"
     },
     {
       "type": "GalaxyGuide",
       "superType": "Site",
-      "defined": "/StarWarsSite.spell:16194-17316"
+      "defined": "/StarWarsSite.spell:16348-17625"
     },
     {
       "property": "theme",
       "of": "GalaxyGuide",
       "datatype": "text",
-      "defined": "/StarWarsSite.spell:16222-16236"
+      "defined": "/StarWarsSite.spell:16376-16390"
+    },
+    {
+      "property": "page_title",
+      "asWritten": "page title",
+      "of": "GalaxyGuide",
+      "datatype": "text",
+      "defined": "/StarWarsSite.spell:16502-16534"
+    },
+    {
+      "property": "page_summary",
+      "asWritten": "page summary",
+      "of": "GalaxyGuide",
+      "datatype": "text",
+      "defined": "/StarWarsSite.spell:16536-16616"
+    },
+    {
+      "property": "page_picture",
+      "asWritten": "page picture",
+      "of": "GalaxyGuide",
+      "datatype": "text",
+      "defined": "/StarWarsSite.spell:16618-16655"
     },
     {
       "type": "MainLayout",
@@ -534,42 +570,47 @@
     191,
     197,
     202,
-    209,
-    231,
-    236,
-    252,
-    258,
-    264,
-    270,
-    318,
-    323,
-    346,
-    352,
-    357,
-    372,
-    377,
-    393,
-    399,
-    404,
-    433,
-    438,
-    454,
-    460,
-    465,
-    489,
-    494,
-    509,
-    515,
-    520,
-    547,
-    552,
-    567,
-    573,
-    578,
-    609,
-    614,
-    637,
-    639,
-    739
+    211,
+    233,
+    238,
+    254,
+    260,
+    265,
+    269,
+    274,
+    280,
+    328,
+    333,
+    356,
+    362,
+    367,
+    382,
+    387,
+    403,
+    409,
+    414,
+    443,
+    448,
+    464,
+    470,
+    475,
+    499,
+    504,
+    519,
+    525,
+    530,
+    557,
+    562,
+    577,
+    583,
+    588,
+    619,
+    624,
+    647,
+    649,
+    743,
+    747,
+    751,
+    761
   ]
 }

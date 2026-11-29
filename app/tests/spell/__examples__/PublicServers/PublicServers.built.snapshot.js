@@ -1,4 +1,4 @@
-import { core, Thing, List, App, Place, h } from "@spell/core"
+import { core, Thing, List, App, Page, Place, h } from "@spell/core"
 
 export class Issue extends Thing {
   static { this.declareProp("url", { type: "Issue", link: true }) }
@@ -133,9 +133,9 @@ export class Issue extends Thing {
   }
 
   static savedIn = {
-    place: "github",
+    place: "@spell/examples/PublicServers#github",
     collection: "issues",
-    times: ["created", "modified"], select: ["htmlUrl", "number", "title", "state", "comments", "createdAt", "body", "pullRequest"] }
+    times: ["created", "modified"], select: ["htmlUrl", "number", "title", "user", "state", "comments", "createdAt", "body", "pullRequest"] }
 
   static { this.declareProp("created", { type: "date" }) }
   get created() { return this.getProp("created") }
@@ -207,9 +207,9 @@ export class Contributor extends Thing {
   get receivedEventsUrl() { return this.getProp("receivedEventsUrl") }
   set receivedEventsUrl(value) { this.setProp("receivedEventsUrl", value) }
 
-  static { this.declareProp("kind", { type: "text", storedAs: "type" }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  static { this.declareProp("type", { type: "text" }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 
   static { this.declareProp("userViewType", { type: "text" }) }
   get userViewType() { return this.getProp("userViewType") }
@@ -224,9 +224,9 @@ export class Contributor extends Thing {
   set contributions(value) { this.setProp("contributions", value) }
 
   static savedIn = {
-    place: "github",
+    place: "@spell/examples/PublicServers#github",
     collection: "contributors",
-    times: ["created", "modified"], select: ["login", "avatarUrl", "htmlUrl", "kind"] }
+    times: ["created", "modified"], select: ["login", "avatarUrl", "htmlUrl", "type"] }
 
   static { this.declareProp("created", { type: "date" }) }
   get created() { return this.getProp("created") }
@@ -242,9 +242,9 @@ export class User extends Thing {
   get login() { return this.getProp("login") }
   set login(value) { this.setProp("login", value) }
 
-  static { this.declareProp("number", { type: "number", storedAs: "id" }) }
-  get number() { return this.getProp("number") }
-  set number(value) { this.setProp("number", value) }
+  static { this.declareProp("idField", { type: "number", storedAs: "id" }) }
+  get idField() { return this.getProp("idField") }
+  set idField(value) { this.setProp("idField", value) }
 
   static { this.declareProp("nodeId", { type: "text" }) }
   get nodeId() { return this.getProp("nodeId") }
@@ -302,9 +302,9 @@ export class User extends Thing {
   get receivedEventsUrl() { return this.getProp("receivedEventsUrl") }
   set receivedEventsUrl(value) { this.setProp("receivedEventsUrl", value) }
 
-  static { this.declareProp("kind", { type: "text", storedAs: "type" }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  static { this.declareProp("type", { type: "text" }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 
   static { this.declareProp("userViewType", { type: "text" }) }
   get userViewType() { return this.getProp("userViewType") }
@@ -366,17 +366,21 @@ export class User extends Thing {
   get bio() { return this.getProp("bio") }
   set bio(value) { this.setProp("bio", value) }
 
-  async lookAtUser() {
-    publicServers.github.showing = this
+  lookAtUser() {
+    return core.steps(this, function* lookAtUser() {
+      publicServers.github.showing = this
+    })
   }
 
-  async lookAwayFromUser() {
-    publicServers.github.showing = undefined
+  lookAwayFromUser() {
+    return core.steps(this, function* lookAwayFromUser() {
+      publicServers.github.showing = undefined
+    })
   }
 
   draw() {
     return h("ui-card", {
-      onClick: core.pressed(this, async () => await this.lookAtUser()),
+      onClick: core.pressed(this, () => core.steps(this, function* () { yield this.lookAtUser() })),
       style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
     },
       h("ui-content",
@@ -390,7 +394,7 @@ export class User extends Thing {
                 h("ui-icon", { name: "github" })
               )
             ),
-            h("ui-meta", () => this.kind)
+            h("ui-meta", () => this.type)
           )
         )
       )
@@ -405,7 +409,7 @@ export class User extends Thing {
           appearance: "basic",
           "aria-label": "Back",
           title: "Back",
-          onClick: core.pressed(this, async () => await this.lookAwayFromUser()),
+          onClick: core.pressed(this, () => core.steps(this, function* () { yield this.lookAwayFromUser() })),
           style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
         }),
         h("ui-header", { size: "large" },
@@ -419,7 +423,7 @@ export class User extends Thing {
       h("ui-stack", { direction: "horizontal", wrap: true, align: "start", spacing: "md" },
         h("ui-image", { src: () => this.avatarUrl, alt: "", size: "small", appearance: "rounded" }),
         h("ui-stack", { spacing: "sm" },
-          h("ui-text", { color: "grey" }, () => this.login, " · ", () => this.kind),
+          h("ui-text", { color: "grey" }, () => this.login, " · ", () => this.type),
           () => core.drawIf(() => this.bio, () => [h("ui-text", () => this.bio)]),
           () => core.drawIf(() => this.createdAt, () => [
             h("ui-text", { size: "small", color: "grey" },
@@ -444,9 +448,9 @@ export class User extends Thing {
   }
 
   static savedIn = {
-    place: "github",
+    place: "@spell/examples/PublicServers#github",
     collection: "users",
-    times: ["created", "modified"], select: ["login", "number", "avatarUrl", "htmlUrl", "kind", "name", "email", "publicRepos", "followers", "createdAt", "bio"] }
+    times: ["created", "modified"], select: ["login", "avatarUrl", "htmlUrl", "type", "name", "email", "publicRepos", "followers", "createdAt", "bio"] }
 
   static { this.declareProp("created", { type: "date" }) }
   get created() { return this.getProp("created") }
@@ -464,9 +468,9 @@ export class IssueUser extends Thing {
   get login() { return this.getProp("login") }
   set login(value) { this.setProp("login", value) }
 
-  static { this.declareProp("number", { type: "number", storedAs: "id" }) }
-  get number() { return this.getProp("number") }
-  set number(value) { this.setProp("number", value) }
+  static { this.declareProp("idField", { type: "number", storedAs: "id" }) }
+  get idField() { return this.getProp("idField") }
+  set idField(value) { this.setProp("idField", value) }
 
   static { this.declareProp("nodeId", { type: "text" }) }
   get nodeId() { return this.getProp("nodeId") }
@@ -524,9 +528,9 @@ export class IssueUser extends Thing {
   get receivedEventsUrl() { return this.getProp("receivedEventsUrl") }
   set receivedEventsUrl(value) { this.setProp("receivedEventsUrl", value) }
 
-  static { this.declareProp("kind", { type: "text", storedAs: "type" }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  static { this.declareProp("type", { type: "text" }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 
   static { this.declareProp("userViewType", { type: "text" }) }
   get userViewType() { return this.getProp("userViewType") }
@@ -538,9 +542,9 @@ export class IssueUser extends Thing {
 }
 
 export class Label extends Thing {
-  static { this.declareProp("number", { type: "number", storedAs: "id" }) }
-  get number() { return this.getProp("number") }
-  set number(value) { this.setProp("number", value) }
+  static { this.declareProp("idField", { type: "number", storedAs: "id" }) }
+  get idField() { return this.getProp("idField") }
+  set idField(value) { this.setProp("idField", value) }
 
   static { this.declareProp("nodeId", { type: "text" }) }
   get nodeId() { return this.getProp("nodeId") }
@@ -634,9 +638,9 @@ export class Reaction extends Thing {
 }
 
 export class PerformedViaGithubApp extends Thing {
-  static { this.declareProp("number", { type: "number", storedAs: "id" }) }
-  get number() { return this.getProp("number") }
-  set number(value) { this.setProp("number", value) }
+  static { this.declareProp("idField", { type: "number", storedAs: "id" }) }
+  get idField() { return this.getProp("idField") }
+  set idField(value) { this.setProp("idField", value) }
 
   static { this.declareProp("clientId", { type: "text" }) }
   get clientId() { return this.getProp("clientId") }
@@ -692,9 +696,9 @@ export class Owner extends Thing {
   get login() { return this.getProp("login") }
   set login(value) { this.setProp("login", value) }
 
-  static { this.declareProp("number", { type: "number", storedAs: "id" }) }
-  get number() { return this.getProp("number") }
-  set number(value) { this.setProp("number", value) }
+  static { this.declareProp("idField", { type: "number", storedAs: "id" }) }
+  get idField() { return this.getProp("idField") }
+  set idField(value) { this.setProp("idField", value) }
 
   static { this.declareProp("nodeId", { type: "text" }) }
   get nodeId() { return this.getProp("nodeId") }
@@ -752,9 +756,9 @@ export class Owner extends Thing {
   get receivedEventsUrl() { return this.getProp("receivedEventsUrl") }
   set receivedEventsUrl(value) { this.setProp("receivedEventsUrl", value) }
 
-  static { this.declareProp("kind", { type: "text", storedAs: "type" }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  static { this.declareProp("type", { type: "text" }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 
   static { this.declareProp("userViewType", { type: "text" }) }
   get userViewType() { return this.getProp("userViewType") }
@@ -1187,9 +1191,9 @@ export class Repository extends Thing {
   }
 
   static savedIn = {
-    place: "github",
+    place: "@spell/examples/PublicServers#github",
     collection: "repositories",
-    times: ["created", "modified"], select: ["name", "fullName", "htmlUrl", "description", "createdAt", "stargazersCount", "language"] }
+    times: ["created", "modified"], select: ["name", "fullName", "htmlUrl", "description", "createdAt", "stargazersCount", "language", "wiki"] }
 
   static { this.declareProp("created", { type: "date" }) }
   get created() { return this.getProp("created") }
@@ -1205,9 +1209,9 @@ export class Assignee extends Thing {
   get login() { return this.getProp("login") }
   set login(value) { this.setProp("login", value) }
 
-  static { this.declareProp("number", { type: "number", storedAs: "id" }) }
-  get number() { return this.getProp("number") }
-  set number(value) { this.setProp("number", value) }
+  static { this.declareProp("idField", { type: "number", storedAs: "id" }) }
+  get idField() { return this.getProp("idField") }
+  set idField(value) { this.setProp("idField", value) }
 
   static { this.declareProp("nodeId", { type: "text" }) }
   get nodeId() { return this.getProp("nodeId") }
@@ -1265,9 +1269,9 @@ export class Assignee extends Thing {
   get receivedEventsUrl() { return this.getProp("receivedEventsUrl") }
   set receivedEventsUrl(value) { this.setProp("receivedEventsUrl", value) }
 
-  static { this.declareProp("kind", { type: "text", storedAs: "type" }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  static { this.declareProp("type", { type: "text" }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 
   static { this.declareProp("userViewType", { type: "text" }) }
   get userViewType() { return this.getProp("userViewType") }
@@ -1302,7 +1306,7 @@ export class License extends Thing {
 
 export class Github extends Place {}
 export const github = core.place(new Github(), {
-  name: "github",
+  name: "@spell/examples/PublicServers#github",
   kind: "web server",
   at: "https://api.github.com",
   keyNamed: "GITHUB_TOKEN",
@@ -1350,9 +1354,11 @@ export class GithubPage extends Thing {
     this.search = "solid"
   }
 
-  async tryWords(words) {
-    this.showing = undefined
-    this.search = words
+  tryWords(words) {
+    return core.steps(this, function* tryWords() {
+      this.showing = undefined
+      this.search = words
+    })
   }
 
   draw() {
@@ -1372,23 +1378,23 @@ export class GithubPage extends Thing {
           h("ui-toolbar", { appearance: "secondary", size: "small", "aria-label": "Try a search" },
             h("ui-text", { slot: "title", size: "small", color: "grey" }, "Try"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("ryansolid")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("ryansolid") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "ryansolid"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("solidjs")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("solidjs") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "solidjs"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("vite")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("vite") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "vite"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("torvalds")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("torvalds") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "torvalds"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("spreadsheet")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("spreadsheet") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "spreadsheet")
           )
@@ -1461,17 +1467,27 @@ core.describeAction(GithubPage, "tryWords", { title: "Try Words", undoneAs: "Try
 
 // -----------
 export class Book extends Thing {
-  static { this.declareProp("authors", { itemType: "Author", storedAs: "author_key", init: () => new List({ instanceType: "Author" }) }) }
-  get authors() { return core.linked(this, "authors", Author) }
-  set authors(value) { this.setProp("authors", value) }
+  static { this.declareProp("authorKeys", { itemType: "text", storedAs: "author_key", init: () => new List({ instanceType: "text" }) }) }
+  get authorKeys() { return this.getProp("authorKeys") }
+  set authorKeys(value) { this.setProp("authorKeys", value) }
+
+  static { this.declareProp("authors", { readsFrom: ["@spell/examples/PublicServers#open_library"] }) }
+  get authors() { return core.waitedValue(this, "authors", async () => {
+    return await core.savedThingsWithIds(Author, this.authorKeys)
+  }, () => [this.authorKeys]) }
 
   static { this.declareProp("authorName", { itemType: "text", init: () => new List({ instanceType: "text" }) }) }
   get authorName() { return this.getProp("authorName") }
   set authorName(value) { this.setProp("authorName", value) }
 
-  static { this.declareProp("coverEdition", { type: "Edition", storedAs: "cover_edition_key", link: true }) }
-  get coverEdition() { return core.linked(this, "coverEdition", Edition) }
-  set coverEdition(value) { this.setProp("coverEdition", value) }
+  static { this.declareProp("coverEditionKey", { type: "text" }) }
+  get coverEditionKey() { return this.getProp("coverEditionKey") }
+  set coverEditionKey(value) { this.setProp("coverEditionKey", value) }
+
+  static { this.declareProp("coverEdition", { readsFrom: ["@spell/examples/PublicServers#open_library"] }) }
+  get coverEdition() { return core.waitedValue(this, "coverEdition", async () => {
+    return await core.savedThingWithId(Edition, this.coverEditionKey)
+  }, () => [this.coverEditionKey]) }
 
   static { this.declareProp("coverHeight", { type: "number" }) }
   get coverHeight() { return this.getProp("coverHeight") }
@@ -1549,23 +1565,27 @@ export class Book extends Thing {
   get subtitle() { return this.getProp("subtitle") }
   set subtitle(value) { this.setProp("subtitle", value) }
 
-  static { this.declareProp("writer", { readsFrom: ["open_library"] }) }
+  static { this.declareProp("writer", { readsFrom: ["@spell/examples/PublicServers#open_library"] }) }
   get writer() {
     return core.getItemAt(this.authors, 0)
   }
 
-  async open() {
-    publicServers.library.showing = this
+  open() {
+    return core.steps(this, function* open() {
+      publicServers.library.showing = this
+    })
   }
 
-  async close() {
-    publicServers.library.showing = undefined
+  close() {
+    return core.steps(this, function* close() {
+      publicServers.library.showing = undefined
+    })
   }
 
   draw() {
     return h("ui-card", {
       class: "book",
-      onClick: core.pressed(this, async () => await this.open()),
+      onClick: core.pressed(this, () => core.steps(this, function* () { yield this.open() })),
       style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
     },
       h("ui-image", { src: () => this.coverI, alt: "", "aspect-ratio": "2:3", crop: true }),
@@ -1584,7 +1604,7 @@ export class Book extends Thing {
           appearance: "basic",
           "aria-label": "Back",
           title: "Back",
-          onClick: core.pressed(this, async () => await this.close()),
+          onClick: core.pressed(this, () => core.steps(this, function* () { yield this.close() })),
           style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
         }),
         h("ui-header", { size: "large" }, () => this.title)
@@ -1623,9 +1643,9 @@ export class Book extends Thing {
   }) }
 
   static savedIn = {
-    place: "open_library",
+    place: "@spell/examples/PublicServers#open_library",
     collection: "books",
-    times: ["created", "modified"], select: ["authors", "authorName", "coverI", "editionCount", "firstPublishYear", "language", "editions", "title"] }
+    times: ["created", "modified"], select: ["authorKeys", "authorName", "coverEditionKey", "coverI", "editionCount", "firstPublishYear", "language", "editions", "title"] }
 
   static { this.declareProp("created", { type: "date" }) }
   get created() { return this.getProp("created") }
@@ -1643,9 +1663,9 @@ export class Author extends Thing {
   get links() { return this.getProp("links") }
   set links(value) { this.setProp("links", value) }
 
-  static { this.declareProp("kind", { type: "Kind", storedAs: "type" }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  static { this.declareProp("type", { type: "Type" }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 
   static { this.declareProp("key", { type: "text" }) }
   get key() { return this.getProp("key") }
@@ -1718,9 +1738,9 @@ export class Author extends Thing {
   }
 
   static savedIn = {
-    place: "open_library",
+    place: "@spell/examples/PublicServers#open_library",
     collection: "authors",
-    times: ["modified"], select: ["kind", "name", "birthDate", "bio", "title"] }
+    times: ["modified"], select: ["type", "name", "birthDate", "bio", "title"] }
 
   static { this.declareProp("modified", { type: "date" }) }
   get modified() { return this.getProp("modified") }
@@ -1728,9 +1748,9 @@ export class Author extends Thing {
 }
 
 export class Edition extends Thing {
-  static { this.declareProp("kind", { type: "Kind", storedAs: "type" }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  static { this.declareProp("type", { type: "Type" }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 
   static { this.declareProp("title", { type: "text" }) }
   get title() { return this.getProp("title") }
@@ -1810,9 +1830,9 @@ export class Edition extends Thing {
   }
 
   static savedIn = {
-    place: "open_library",
+    place: "@spell/examples/PublicServers#open_library",
     collection: "editions",
-    times: ["modified"], select: ["kind", "title", "authors", "publishDate", "publishers"] }
+    times: ["modified"], select: ["type", "title", "authors", "publishDate", "publishers"] }
 
   static { this.declareProp("modified", { type: "date" }) }
   get modified() { return this.getProp("modified") }
@@ -1828,12 +1848,12 @@ export class Link extends Thing {
   get url() { return this.getProp("url") }
   set url(value) { this.setProp("url", value) }
 
-  static { this.declareProp("kind", { type: "Kind", storedAs: "type" }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  static { this.declareProp("type", { type: "Type" }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 }
 
-export class Kind extends Thing {
+export class Type extends Thing {
   static { this.declareProp("key", { type: "text" }) }
   get key() { return this.getProp("key") }
   set key(value) { this.setProp("key", value) }
@@ -1906,9 +1926,9 @@ export class RemoteId extends Thing {
 }
 
 export class Created extends Thing {
-  static { this.declareProp("kind", { type: "text", storedAs: "type" }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  static { this.declareProp("type", { type: "text" }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 
   static { this.declareProp("value", { type: "date" }) }
   get value() { return this.getProp("value") }
@@ -1916,9 +1936,9 @@ export class Created extends Thing {
 }
 
 export class LastModified extends Thing {
-  static { this.declareProp("kind", { type: "text", storedAs: "type" }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  static { this.declareProp("type", { type: "text" }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 
   static { this.declareProp("value", { type: "date" }) }
   get value() { return this.getProp("value") }
@@ -1932,9 +1952,9 @@ export class EditionAuthor extends Thing {
 }
 
 export class Note extends Thing {
-  static { this.declareProp("kind", { type: "text", storedAs: "type" }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  static { this.declareProp("type", { type: "text" }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 
   static { this.declareProp("value", { type: "text" }) }
   get value() { return this.getProp("value") }
@@ -1949,7 +1969,7 @@ export class Work extends Thing {
 
 export class OpenLibrary extends Place {}
 export const openLibrary = core.place(new OpenLibrary(), {
-  name: "open_library",
+  name: "@spell/examples/PublicServers#open_library",
   kind: "web server",
   at: "https://openlibrary.org",
   idColumn: "key",
@@ -1983,7 +2003,7 @@ export class OpenLibraryPage extends Thing {
     this.search = "dune"
   }
 
-  static { this.declareProp("found", { readsFrom: ["open_library"] }) }
+  static { this.declareProp("found", { readsFrom: ["@spell/examples/PublicServers#open_library"] }) }
   get found() { return core.waitedValue(this, "found", async () => {
     return core.filter(await core.savedThings(Book, { search: { title: this.search } }, "looks through"), (book) => core.includes(book.title, this.search))
   }, () => [this.search]) }
@@ -2054,7 +2074,7 @@ export class Post extends Thing {
   }
 
   static savedIn = {
-    place: "jsonplaceholder",
+    place: "@spell/examples/PublicServers#jsonplaceholder",
     collection: "posts",
     times: ["created", "modified"], select: ["userId", "title", "body", "comments"] }
 
@@ -2094,7 +2114,7 @@ export class Comment extends Thing {
   }
 
   static savedIn = {
-    place: "jsonplaceholder",
+    place: "@spell/examples/PublicServers#jsonplaceholder",
     collection: "comments",
     times: ["created", "modified"], select: ["name", "email", "body"] }
 
@@ -2145,7 +2165,7 @@ export class JsonplaceholderUser extends Thing {
   set todos(value) { this.setProp("todos", value) }
 
   static savedIn = {
-    place: "jsonplaceholder",
+    place: "@spell/examples/PublicServers#jsonplaceholder",
     collection: "jsonplaceholder_users",
     times: ["created", "modified"], select: ["name", "email", "posts", "todos"] }
 
@@ -2189,7 +2209,7 @@ export class Todo extends Thing {
   }
 
   static savedIn = {
-    place: "jsonplaceholder",
+    place: "@spell/examples/PublicServers#jsonplaceholder",
     collection: "todos",
     times: ["created", "modified"]
   }
@@ -2251,7 +2271,7 @@ export class Company extends Thing {
 
 export class Jsonplaceholder extends Place {}
 export const jsonplaceholder = core.place(new Jsonplaceholder(), {
-  name: "jsonplaceholder",
+  name: "@spell/examples/PublicServers#jsonplaceholder",
   kind: "web server",
   at: "https://jsonplaceholder.typicode.com",
   checkedEvery: 30,
@@ -2271,19 +2291,21 @@ export class JsonplaceholderPage extends Thing {
   get newTodo() { return core.linked(this, "newTodo", Todo) }
   set newTodo(value) { this.setProp("newTodo", value) }
 
-  static { this.declareProp("person", { readsFrom: ["jsonplaceholder"] }) }
+  static { this.declareProp("person", { readsFrom: ["@spell/examples/PublicServers#jsonplaceholder"] }) }
   get person() { return core.waitedValue(this, "person", async () => {
     return await core.savedThingWithId(JsonplaceholderUser, 1)
   }) }
 
-  static { this.declareProp("todos", { readsFrom: ["jsonplaceholder"] }) }
+  static { this.declareProp("todos", { readsFrom: ["@spell/examples/PublicServers#jsonplaceholder"] }) }
   get todos() { return core.waitedValue(this, "todos", async (how) => {
     return await core.savedThings(Todo, { filter: { userId: 1 } }, how)
   }) }
 
-  async addTheNewTodo() {
-    core.saveThing(await core.answerOf(this, "newTodo"))
-    this.newTodo = new Todo({ userId: 1 })
+  addTheNewTodo() {
+    return core.steps(this, function* addTheNewTodo() {
+      core.saveThing(yield core.answerOf(this, "newTodo"))
+      this.newTodo = new Todo({ userId: 1 })
+    })
   }
 
   draw() {
@@ -2311,7 +2333,7 @@ export class JsonplaceholderPage extends Thing {
   }
 
   drawChecklist() {
-    return h("ui-stack", { spacing: "sm", part: "checklist" },
+    return () => core.drawLooking("", () => h("ui-stack", { spacing: "sm", part: "checklist" },
       () => core.drawWaiting(() => h("ui-form", { "prop:value": () => this.newTodo },
         h("ui-input", {
           name: "title",
@@ -2324,13 +2346,13 @@ export class JsonplaceholderPage extends Thing {
             slot: "action",
             color: "primary",
             disabled: () => this.newTodo.title === "",
-            onClick: core.pressed(this, async () => await this.addTheNewTodo()),
+            onClick: core.pressed(this, () => core.steps(this, function* () { yield this.addTheNewTodo() })),
             style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
           }, "Add"), "ui-button")
         )
       ), "ui-form"),
       () => this.drawTodoList()
-    )
+    ), true, { failed: (error) => ["JSONPlaceholder can't be reached just now."] })
   }
 
   drawTodoList() {
@@ -2406,7 +2428,7 @@ export class Forecast extends Thing {
   }
 
   static savedIn = {
-    place: "open_meteo",
+    place: "@spell/examples/PublicServers#open_meteo",
     collection: "forecasts",
     times: ["created", "modified"], select: ["latitude", "longitude", "timezone", "hours"] }
 
@@ -2439,7 +2461,7 @@ export class Hour extends Thing {
 
 export class OpenMeteo extends Place {}
 export const openMeteo = core.place(new OpenMeteo(), {
-  name: "open_meteo",
+  name: "@spell/examples/PublicServers#open_meteo",
   kind: "web server",
   at: "https://api.open-meteo.com",
   checkedEvery: 30,
@@ -2481,12 +2503,12 @@ export class OpenMeteoPage extends Thing {
     this.city = core.getItemAt(this.cities, 0)
   }
 
-  static { this.declareProp("forecasts", { readsFrom: ["open_meteo"] }) }
+  static { this.declareProp("forecasts", { readsFrom: ["@spell/examples/PublicServers#open_meteo"] }) }
   get forecasts() { return core.waitedValue(this, "forecasts", async (how) => {
     return await core.savedThings(Forecast, { filter: { latitude: this.city?.latitude, longitude: this.city?.longitude } }, how)
   }, () => [this.city]) }
 
-  static { this.declareProp("forecast", { readsFrom: ["open_meteo"] }) }
+  static { this.declareProp("forecast", { readsFrom: ["@spell/examples/PublicServers#open_meteo"] }) }
   get forecast() {
     return core.getItemAt(this.forecasts, 0)
   }
@@ -2814,7 +2836,7 @@ export class Artwork extends Thing {
   }
 
   static savedIn = {
-    place: "met_museum",
+    place: "@spell/examples/PublicServers#met_museum",
     collection: "artworks",
     times: ["created", "modified"], select: ["primaryImageSmall", "department", "title", "artistDisplayName", "objectDate", "medium", "dimensions", "creditLine", "city", "state", "region", "objectUrl"] }
 
@@ -2901,7 +2923,7 @@ export class Tag extends Thing {
 
 export class MetMuseum extends Place {}
 export const metMuseum = core.place(new MetMuseum(), {
-  name: "met_museum",
+  name: "@spell/examples/PublicServers#met_museum",
   kind: "web server",
   at: "https://collectionapi.metmuseum.org/public/collection",
   idColumn: "objectID",
@@ -2929,13 +2951,15 @@ export class MetMuseumPage extends Thing {
     this.search = "sunflowers"
   }
 
-  static { this.declareProp("found", { readsFrom: ["met_museum"] }) }
+  static { this.declareProp("found", { readsFrom: ["@spell/examples/PublicServers#met_museum"] }) }
   get found() { return core.waitedValue(this, "found", async (how) => {
     return await core.savedThings(Artwork, { search: { "*": this.search } }, how)
   }, () => [this.search]) }
 
-  async tryWords(words) {
-    this.search = words
+  tryWords(words) {
+    return core.steps(this, function* tryWords() {
+      this.search = words
+    })
   }
 
   draw() {
@@ -2955,27 +2979,27 @@ export class MetMuseumPage extends Thing {
           h("ui-toolbar", { appearance: "secondary", size: "small", "aria-label": "Try a search" },
             h("ui-text", { slot: "title", size: "small", color: "grey" }, "Try"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("sunflowers")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("sunflowers") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "Sunflowers"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("van gogh")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("van gogh") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "Van Gogh"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("armor")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("armor") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "Armor"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("egypt")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("egypt") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "Egypt"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("cats")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("cats") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "Cats"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("hokusai")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("hokusai") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "Hokusai")
           )
@@ -3097,7 +3121,7 @@ export class Country extends Thing {
   set demonyms(value) { this.setProp("demonyms", value) }
 
   static savedIn = {
-    place: "rest_countries",
+    place: "@spell/examples/PublicServers#rest_countries",
     collection: "countries",
     times: ["created", "modified"], select: ["name", "currencies", "capital", "region", "languages", "translations", "flag"] }
 
@@ -3232,7 +3256,7 @@ export class Fra extends Thing {
 
 export class RestCountry extends Place {}
 export const restCountries = core.place(new RestCountry(), {
-  name: "rest_countries",
+  name: "@spell/examples/PublicServers#rest_countries",
   kind: "web server",
   at: "https://cdn.jsdelivr.net/gh/mledoze/countries@5.1.0",
   checkedEvery: 30,
@@ -3254,7 +3278,7 @@ export class RestCountriesPage extends Thing {
     this.language = "fra"
   }
 
-  static { this.declareProp("countries", { readsFrom: ["rest_countries"] }) }
+  static { this.declareProp("countries", { readsFrom: ["@spell/examples/PublicServers#rest_countries"] }) }
   get countries() { return core.waitedValue(this, "countries", async () => {
     return core.sortedBy(core.filter(await core.savedThings(Country, {}, "looks through"), (country) => country.region === this.region), (item) => item.name?.common)
   }, () => [this.region]) }
@@ -3351,6 +3375,89 @@ export class RestCountriesPage extends Thing {
 core.describeAction(RestCountriesPage, "pickRegionRegion", { title: "Pick Region Region", undoneAs: "Pick Region Region" })
 
 // -----------
+export class RecentChange extends Thing {
+  static { this.declareProp("title", { type: "text" }) }
+  get title() { return this.getProp("title") }
+  set title(value) { this.setProp("title", value) }
+
+  static { this.declareProp("user", { type: "text" }) }
+  get user() { return this.getProp("user") }
+  set user(value) { this.setProp("user", value) }
+
+  static { this.declareProp("comment", { type: "text" }) }
+  get comment() { return this.getProp("comment") }
+  set comment(value) { this.setProp("comment", value) }
+
+  static { this.declareProp("wiki", { type: "text" }) }
+  get wiki() { return this.getProp("wiki") }
+  set wiki(value) { this.setProp("wiki", value) }
+
+  static savedIn = {
+    place: "@spell/examples/PublicServers#wikipedia",
+    collection: "recent_changes",
+    times: ["created", "modified"], select: ["title", "user", "comment", "wiki"] }
+
+  static { this.declareProp("created", { type: "date" }) }
+  get created() { return this.getProp("created") }
+  set created(value) { this.setProp("created", value) }
+
+  static { this.declareProp("modified", { type: "date" }) }
+  get modified() { return this.getProp("modified") }
+  set modified(value) { this.setProp("modified", value) }
+}
+
+export class Wikipedia extends Place {}
+export const wikipedia = core.place(new Wikipedia(), {
+  name: "@spell/examples/PublicServers#wikipedia",
+  kind: "web server",
+  at: "https://en.wikipedia.org/w/api.php",
+  readOnly: true,
+  idColumn: "rcid",
+  rowsIn: "query.recentchanges",
+  collections: { recentChanges: { at: "?action=query&list=recentchanges&rcprop=ids|title|user|timestamp|comment&format=json&formatversion=2&origin=*", announces: "https://stream.wikimedia.org/v2/stream/recentchange" } }
+})
+
+// -----------
+export class WikipediaPage extends Thing {
+  static { this.declareProp("edits", { readsFrom: ["@spell/examples/PublicServers#wikipedia"] }) }
+  get edits() { return core.waitedValue(this, "edits", async () => {
+    return core.sortedBy(core.filter(await core.savedThings(RecentChange, {}, "looks through"), (recentchange) => recentchange.wiki === "enwiki"), (item) => core.descending(item.id))
+  }) }
+
+  draw() {
+    return h("ui-stack", { spacing: "xl" },
+      h("ui-stack", { spacing: "sm" },
+        h("ui-header", { size: "large" }, "Wikipedia, as it's edited"),
+        h("ui-text", { color: "grey" }, "Each edit shows here the moment someone makes it.")
+      ),
+      () => this.drawEditsTable(),
+      h("ui-text", { size: "small", paragraph: true },
+        "From ",
+        h("ui-link", { link: "https://wikitech.wikimedia.org/wiki/Event_Platform/EventStreams_HTTP_Service" },
+          "Wikimedia's stream of recent changes"
+        ),
+        ", heard live."
+      )
+    )
+  }
+
+  drawEditsTable() {
+    return core.drawRead(() => this.edits, (edit) => [
+      h("ui-cell", { "data-column": "Page", header: true }, () => edit.title),
+      h("ui-cell", { "data-column": "By" }, () => edit.user),
+      h("ui-cell", { "data-column": "What they said" }, () => edit.comment)
+    ], {
+      waiting: () => h("ui-loader", { visible: true, inline: true, text: true, part: "edits_table" },
+        "Listening to Wikipedia"
+      ),
+      failedSay: () => "Wikipedia can't be reached just now.",
+      items: () => h("ui-table", { appearance: "very-basic", padding: "compact", "vertical-align": "top", part: "edits_table" },
+        h("ui-row")
+      )
+    })
+  }
+}
+// -----------
 export class PublicServer extends App {
   static elementTag = core.defineElement(this, "test-project", "App")
 
@@ -3378,6 +3485,10 @@ export class PublicServer extends App {
   get atlas() { return this.getProp("atlas") }
   set atlas(value) { this.setProp("atlas", value) }
 
+  static { this.declareProp("wiki", { init: () => new WikipediaPage({ id: "wiki" }), early: true }) }
+  get wiki() { return this.getProp("wiki") }
+  set wiki(value) { this.setProp("wiki", value) }
+
   create() {
     this.tab = "github"
   }
@@ -3392,7 +3503,8 @@ export class PublicServer extends App {
             h("ui-tab", { label: "JSONPlaceholder", value: "jsonplaceholder" }),
             h("ui-tab", { label: "Open-Meteo", value: "weather" }),
             h("ui-tab", { label: "The Met", value: "met" }),
-            h("ui-tab", { label: "REST Countries", value: "countries" })
+            h("ui-tab", { label: "REST Countries", value: "countries" }),
+            h("ui-tab", { label: "Wikipedia", value: "wikipedia" })
           )
         ),
         () => this.drawServer()
@@ -3407,6 +3519,7 @@ export class PublicServer extends App {
     else if (this.tab === "weather") return core.drawThing(this.weather)
     else if (this.tab === "met") return core.drawThing(this.museum)
     else if (this.tab === "countries") return core.drawThing(this.atlas)
+    else if (this.tab === "wikipedia") return core.drawThing(this.wiki)
   }
 }
 export const publicServers = new PublicServer()

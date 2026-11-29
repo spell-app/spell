@@ -109,7 +109,7 @@ org admin is an app
 					<input name="name" placeholder="A new project:  2026 Q4" aria-label="A new project" fluid/>
 					<select name="team" placeholder="Under the org itself" aria-label="Under the team">
 						<for team in every team sorted by its name a-z>
-							<item value={its id}>{its name}</item>
+							<item value={its spell id}>{its name}</item>
 						</for>
 					</select>
 					<button class="add-project" color="primary" title="Add this project" disabled={the name of the new project is ""} onClick={add the new project}>Add project</button>
@@ -133,20 +133,20 @@ org admin is an app
 							<item value={its person}>{its name}</item>
 						</for>
 						<for team in every team sorted by its name a-z>
-							<item value={its id}>{its name}</item>
+							<item value={its spell id}>{its name}</item>
 						</for>
 					</select>
 					<select name="role" placeholder="Role" aria-label="Role">
 						<for one in every org role>
-							<item value={its id}>{its name}</item>
+							<item value={its spell id}>{its name}</item>
 						</for>
 					</select>
 					<select name="manages" placeholder="The whole org" aria-label="Of">
 						<for team in every team sorted by its name a-z>
-							<item value={its id}>{its name}</item>
+							<item value={its spell id}>{its name}</item>
 						</for>
 						<for project in every project sorted by its name a-z>
-							<item value={its id}>{its name}</item>
+							<item value={its spell id}>{its name}</item>
 						</for>
 					</select>
 					<input name="ends" type="date" aria-label="Until"/>
@@ -223,7 +223,7 @@ org admin is an app
 					<input name="name" placeholder="A stage:  Rehearsal" aria-label="Stage" fluid/>
 					<select name="moves to" placeholder="Moves to" aria-label="Moves to">
 						<for stage in every stage>
-							<item value={its id}>{its name}</item>
+							<item value={its spell id}>{its name}</item>
 						</for>
 					</select>
 					<select name="moved by" placeholder="Moved by" aria-label="Moved by">

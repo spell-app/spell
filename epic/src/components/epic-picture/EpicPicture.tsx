@@ -123,7 +123,7 @@ export class EpicPicture extends E.UIComponent<typeof epicPictureVocabulary> {
         </Show>
         <Show when={this.removable}>
           <ui-button
-            appearance="circular basic"
+            appearance="basic"
             size="mini"
             icon="xmark"
             part={this.partForName("remove")}
@@ -134,7 +134,7 @@ export class EpicPicture extends E.UIComponent<typeof epicPictureVocabulary> {
         </Show>
         <Show when={this.canDelete}>
           <ui-button
-            appearance="circular basic"
+            appearance="basic"
             size="mini"
             icon="trash can"
             part={this.partForName("delete")}

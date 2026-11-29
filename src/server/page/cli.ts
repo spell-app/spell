@@ -44,6 +44,7 @@ import { fileURLToPath } from "node:url"
 
 import { SRV } from "spell/server"
 import {
+  CODE_KIT,
   DEFAULT_PORT,
   PageServer,
   componentSetAddressOf,
@@ -133,6 +134,8 @@ async function main(args: string[]): Promise<void> {
   switch (command) {
     case "local":
     case "serve": {
+      // a kit's server runs ITS code, never another checkout's through linked node_modules (epic `epic-engine` I502)
+      PageServer.refuseMixedCode(root, CODE_KIT)
       // a kit's server runs ITS code (epic `epic-engine` I287):  another kit's Router over its route modules answered
       // every `/api` with a 500
       const foreign = PageServer.foreignCodeFor(root)
@@ -161,7 +164,8 @@ async function main(args: string[]): Promise<void> {
       if (server.web.secureUrl) server.log.info(`${server.web.secureUrl}/  (HTTPS and HTTP/2, for browsers)`)
       else if (https.why) server.log.info(https.why)
       server.log.gap()
-      await SRV.untilInterrupted(server.web.server, () => server.stop())
+      // once stopped, the process ENDS, whatever a route module left open (epic `epic-engine` I503)
+      await SRV.untilInterrupted(server.web.server, () => server.stop(), { exit: true })
       return
     }
     case "start":

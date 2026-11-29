@@ -300,7 +300,7 @@ Moving their work down into the parser is still to come ([below](#-coming)).
 The commands of the shared code under `src/`:  the page server, its bundles, the house checks.
 They load no Spell, so they answer in a fraction of a second.
 `spell pony` exists to prove exactly that.
-If a pony in a wizard hat tells you "Neigh-tive custom elements, at your service." 0.13 s later, `spell` works.
+If Sparkle, a pony in a wizard hat, tells you "Neigh-tive custom elements, at your service." 0.13 s later, `spell` works.
 
 | Command | What it does |
 | --- | --- |
@@ -318,7 +318,8 @@ If a pony in a wizard hat tells you "Neigh-tive custom elements, at your service
 | `spell coherence score` | how coherent the code is:  each mechanism's copies left and its users, scored 0-100, and saved so it trends ([below](#scoring-coherence)) |
 | `spell runbook <verb>` | a file of steps it walks you through in the terminal, running the commands itself and remembering where you got to ([below](#walking-a-runbook)) |
 | `spell epic <args...>` | the epic tool, `epic`, with its own verbs:  `npx spell@next epic init` sets a repo up for epics, from nothing installed;  it runs the checkout's `epic/bin/epic`, which the published `spell` ships too, else the installed `spell-epic`'s, else `spell-epic` fetched at `spell`'s own version |
-| `spell pony [words...]` | a pony in Spell's wizard hat says your words, or one of its own |
+| `spell cli build \| status` | the prebuilt `spell`:  `build` builds it now, as `yarn install` does;  `status` says whether the next `spell` runs it or its source, and why.  `spell` starts from it while every file it was built from is unchanged (about 0.13 s, against 0.22 s from the source), else runs the source and builds it again in the background;  `SPELL_SOURCE=1` always runs the source |
+| `spell pony [words...]` | Sparkle, Spell's pony, in her wizard hat, says your words, or one of her own, and signs her name |
 | `spell help [command...]` | every command, grouped by repo;  or one command's help:  `spell help compile` is `spell compile --help`, and `spell help server stop` a sub-command's |
 
 `spell server` manages the page server;  `spell app serve` opens the editor on it.
@@ -442,6 +443,9 @@ spell keeper add proxy --check 8080 --start "yarn proxy"   # one of your project
       The rest (CodeMirror, Solid, Vite+ ...) publishes as optional peers, the kit's `"spellPublish": { "optionalPeers" }`.
     - A command that needs one prints the `npm install spell@next ...` line to paste.
   - `spell-ui`:  Spell UI on its own, its Vite library build, with the element code inside.
+  - Solid's peers are a RANGE in both, `^2.0.4`, the kit's `"spellPublish": { "peerRanges" }` (epic `solid-2-final`
+    P24):  an app on its own Solid 2 installs them beside it, while the kit itself stays on one exact Solid.
+  - Each ships the kit's `LICENSE`:  MIT, and Fomantic UI's notice, the CSS Spell UI grew from.
   - `spell-epic`:  the epic plugin for Claude Code, its parts at its root, its code `spell`'s.
   - The code is built to JavaScript, one file per source file, so every name its `exports` gives still finds its file;
     types stripped, standard decorators lowered, Solid's JSX compiled.
@@ -449,11 +453,13 @@ spell keeper add proxy --check 8080 --start "yarn proxy"   # one of your project
     no `private`, `workspaces`, scripts or dev dependencies;  the checkout's own never changes.
   - One version for all, the kit's `package.json` `version`.
   - Then `npm pack` into `dist-packs/`, the checks (built code only, every `exports` file packed, one `DOMElement`),
-    and two scratch projects outside the checkout:
+    and three scratch projects outside the checkout:
     - lean, `spell` alone:  under a size limit, `npx spell help`, `spell epic init` starting the epic server with its page and
       pack answering, an item saved, and the line to paste for a package left out
     - whole, every package and the add-ons:  a node import, a Vite page that draws a `<ui-button>`, `npx spell help`,
       a command that needs an add-on, `npx epic --help`, and the epic server again
+    - a Solid app, `spell-ui` beside the app's own Solid 2.0.4:  npm warns of no peer, one `solid-js` and one
+      `@solidjs/web` installed, and a Vite page whose Solid `render()` draws a `<ui-button>`, on one Solid
   - Without `--dry-run`, and only when every check passed:  `npm publish --tag <tag>` for each, lowest first.
   - Where a real publish runs:  the publish workflow (`.github/workflows/publish.yml`), started by hand from GitHub's
     Actions tab;  npm trusts it by name, so it needs no token (epic `repo-split` P29).
@@ -928,6 +934,7 @@ Two more in action, a whole match tree from `spell parse` and FizzBuzz under `sp
 | `spell perf run --page editor,docs` | which pages:  `editor`, `docs`, `epic`, `run` (the default);  also `site` (a built site on the run page), `cloud` (one program on a plain page) and `programs` (several on one page) |
 | `spell perf run --profile phone` | which profiles:  `desktop`, `phone`, `phonewide` (default `desktop` and `phone`) |
 | `spell perf run --steps load,typing` | which measurements (default `load`) |
+| `spell perf run --steps bench` | the list benchmark:  the same 1,000 rows as Spell views (`@spell/test/list-bench`, on the run page) and as plain Solid components, each press (make, change every 10th, clear) timed to the frame that shows it;  a Spell list draws only the rows on screen, so each half says how many it drew |
 | `spell perf run --steps warnings --page editor` | Solid's dev warnings while it walks this checkout's RUNNING editor (dev mode, `spell server start`) through three projects:  the code, the Inspector, the palette, every menu, the compiled code, typing, Run mode;  writes refused, a step it can't run a failure |
 | `spell perf run --runs <count>` | cold loads per page and profile, medians reported (default 1, 5 with `--full`) |
 | `spell perf run --wait <minutes>` / `--force` | how long to wait for a quiet machine (default 10) / don't wait |
@@ -1240,6 +1247,28 @@ spell site screenshots owen@spell/my-site --size 1440x900 --signed-in work
 - Save writes `snapshots/<name>.jpg` into the site's project, sets that page's `thumbnail`,
   and records the address it was taken at as its `live` link, what its card's new-tab icon opens.
 - A new page is added at the address the browser is on.
+
+`spell site write <site>` writes a site out as plain files any web host serves, each page drawn already:
+
+```sh
+spell site write @spell/examples/StarWarsSite --out dist-sites/galaxy --origin https://galaxy.example.com --serve
+```
+
+- Each page paints before any script:  the site is run in a headless page, address by address, and each page written
+  down as it showed, its shadow roots and all.  Then `<spell-viewer>` starts over it, and the site runs as usual.
+- Which pages:  each one with no address part it can't do without (`/settings` for `/settings/:tab?`),
+  and every address those pages link to (`/films/1`, linked from `/films`);  up to `--limit`, 500 by default.
+- An address it didn't write (`/films/99`) gets the site's `404.html`, its not found page, whose viewer then shows
+  the page the address names.
+- Each page's head says its title and, for a shared link, its words and a picture of the page (`--no-pictures`
+  leaves the picture out);  `sitemap.xml` lists every page, whole when `--origin` says where the site will be.
+  - The site or the page says them in Spell:  `its page title is "Galaxy Guide"`, `its page summary is ...`,
+    `its page picture is ...`;  with no picture of its own, the page's is taken.
+- `--serve` shows it after, as a host would.  Putting it on a host is up to you.
+- `--no-build` takes `<spell-viewer>`'s last build as it is, rather than building it first.
+
+The page server streams a site too:  `/sites/<project>/<address>` (`/sites/@spell/examples/StarWarsSite/films`)
+sends the page as soon as its program has drawn, then what its places answered, then the script that runs it.
 
 ## spell-ui
 
@@ -1717,11 +1746,13 @@ If you find yourself writing a second copy of any of these, stop and reuse.
 | [commands/publishCommand.ts](../src/cli/commands/publishCommand.ts) | `spell publish`:  which repos, the version, the order, the publish |
 | [publish/PackageBuild.ts](../src/cli/publish/PackageBuild.ts) | one repo's `src/` built into the JavaScript its package ships |
 | [publish/PublishedPackage.ts](../src/cli/publish/PublishedPackage.ts) | one package's staging folder, its published `package.json`, `npm pack`, the checks |
-| [publish/ScratchInstall.ts](../src/cli/publish/ScratchInstall.ts) | the packed packages installed in a scratch project, and its three checks |
+| [publish/ScratchInstall.ts](../src/cli/publish/ScratchInstall.ts) | the packed packages installed in scratch projects (lean, whole, a Solid app), and their checks |
 | [publish/publish.types.ts](../src/cli/publish/publish.types.ts) | `"spellPublish"`'s shape, the reports, the folders |
 | [commands/runbookCommand.ts](../src/cli/commands/runbookCommand.ts) | `spell runbook`:  its five verbs |
 | [runbook/](../src/cli/runbook/index.ts) | `Runbook` (a runbook read), `RunbookWalk` (the walk), `RunbookProgress` (how far it got), `Runbooks` (finding one) |
 | [commandBlocks.ts](../src/cli/commandBlocks.ts) | a page's fenced blocks, an `sh` block's Output fold, and matching what was printed:  the README tester's and the runbooks' |
+| [CliBuild.ts](../src/cli/CliBuild.ts) | the prebuilt `spell`:  every file the command line reaches, compiled on its own into `node_modules/.cache/spell-cli/`, and whether it's current |
+| [commands/cliCommand.ts](../src/cli/commands/cliCommand.ts) | `spell cli build \| status` |
 | [commands/ponyCommand.ts](../src/cli/commands/ponyCommand.ts) | `spell pony` |
 | [tsconfig.node.json](../tsconfig.node.json) | the kit's node settings, and its node type check |
 | [tsconfig.tsx.json](../tsconfig.tsx.json) | the settings `tsx` runs every folder's commands under:  `tsconfig.node.json`'s, over every folder's files |

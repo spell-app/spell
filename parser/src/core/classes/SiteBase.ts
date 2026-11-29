@@ -1,4 +1,3 @@
-import h from "@solidjs/h"
 import {
   For,
   createEffect,
@@ -11,11 +10,12 @@ import {
   type Owner
 } from "solid-js"
 
-import { PrefStore, schemaOf } from "spell/util"
+import { PrefStore, guardedDrawing, schemaOf } from "spell/util"
 import { MostRecent } from "spell/util/MostRecent"
 import { waitUntil } from "spell/util/timing"
+import { LoadOnce } from "spell/util/LoadOnce"
+import { AddressRoutes } from "spell/util/AddressRoutes"
 import {
-  compilePattern,
   filledPattern,
   optionalParamsOf,
   paramsOf,
@@ -27,10 +27,12 @@ import {
   type AddressValue
 } from "spell/util/addressPattern"
 
+// its live values guarded:  a write one makes to what it read never runs it again
+import { h } from "spell/parser/core/liveValues"
 import { core } from "spell/parser/core/core"
 import { addressPartOf, sameInAddress, valueFromAddress } from "spell/parser/core/addressParts"
 import { isPageSearch } from "spell/parser/core/collection-other"
-import type { SiteHost, SiteLinkEntry, SiteOverlayEntry, SitePageEntry } from "spell/parser/core/core.types"
+import type { SiteHead, SiteHost, SiteLinkEntry, SiteOverlayEntry, SitePageEntry } from "spell/parser/core/core.types"
 import { followsEditsOf, isElementThunk, type Drawing } from "spell/parser/core/drawing"
 import { drawnWithLook, pageWaitingLoader } from "spell/parser/core/waiting"
 // Import directly to avoid circular import
@@ -46,7 +48,8 @@ import { Thing } from "./Thing"
  * - Spell can't say this part, so it's written here, by hand:
  *   the template keeps what spell can say, its words in every language (`its current address`).
  * - The site's lines compile to its class's statics (`static pages`, `static dialogs` ...):  this reads them.
- * - An address is matched by the kit's ONE address grammar (`spell/util/addressPattern`), the page server router's:
+ * - An address is matched by the kit's ONE client router core (`spell/util/AddressRoutes`, epic `solid-2-final` P32),
+ *   on its ONE address grammar (`spell/util/addressPattern`), the page server router's:
  *   `/films/:film` shows the film page, its `film` the film the address names.
  *   - A parameter that may be left out, `/settings/:section?`:  `/settings` shows the page with its `section` at its
  *     starting value (`startingValues()`), `/settings/billing` with it `"billing"`.
@@ -62,6 +65,8 @@ import { Thing } from "./Thing"
  *     and made again around it (`heldInAddressOf()`, `heldFromAddress()`;  epic `data-explorer` J30).
  * - `/` with no page of its own shows its first page:  where Run starts.
  * - The page shown, its parameters filled in, then drawn inside the site, with an open dialog or sidebar over it.
+ * - A link to one of its pages, rested on, focused or pressed, loads that page ahead (`loadAhead()`):  its code through
+ *   the host, and the things its address names from their places, so the page shows sooner once it's clicked.
  * - An address no page has shows the site's NOT FOUND page;  a page that fails to draw or load, its ERROR page:
  *   the program's own when it has one (`- it has a not found page`), else a plain built-in one.
  * - Where the address comes from, and where it goes, is the HOST's (`core.siteHost`):  the editor's Run keeps it in its
@@ -94,6 +99,14 @@ export class SiteBase extends App {
   static livesAt?: string
 
   /**
+   * What every page's head says, unless the page says otherwise (`SiteHead`):  its title, words and picture,
+   * in code (epic `solid-2-final` P36).
+   * - Spell says them on the site itself, `its page title is "Galaxy Guide"` (`pageTitle`, Q37), which wins over
+   *   this;  a page's own are its entry's `head`, its `head` getter, or its own words (`headOf()`).
+   */
+  static head?: SiteHead
+
+  /**
    * The class of its MAIN layout, every page's unless its own line picks another, when the program has one:
    * `main layout is a page layout` => `"MainLayout"` (epic `mockup` T39).
    * - None:  its pages are drawn in its built-in frame, the navigation and the page.
@@ -120,16 +133,8 @@ export class SiteBase extends App {
    * - `undefined` when no page has it;  a parameter that won't decode is no match either.
    */
   pageFor(address: string): { entry: SitePageEntry; params: AddressParams } | undefined {
-    for (const { entry, match } of this.matchers()) {
-      let params: AddressParams | undefined
-      try {
-        params = match(address)
-      } catch {
-        params = undefined
-      }
-      if (params) return { entry, params }
-    }
-    return undefined
+    const found = this.routes().match(address)
+    return found && { entry: found.route, params: found.params }
   }
 
   /**
@@ -178,6 +183,32 @@ export class SiteBase extends App {
     if (dialog) return { kind: "dialog", entry: dialog }
     const sidebar = this.siteClass.sidebars?.find((entry) => entry.name === name)
     return sidebar && { kind: "sidebar", entry: sidebar }
+  }
+
+  /**
+   * What page `entry`'s head says (`SiteHead`), its own over its line's over the site's (epic `solid-2-final` P36):
+   * - the site's, then its entry's `head`, then the page's own, each part it gives winning
+   *   - the site's:  its `static head`, then its own words, `its page title is "Galaxy Guide"` (Q37)
+   *   - the page's:  its `head` getter, then its own words, which may read its things:
+   *     `its page title is its film's title`
+   * - none says a title:  the page's name in the navigation, then the site's title, `Film · Galaxy Guide`
+   * - its picture's address, a file of the project's (`core.addressOfFile()`)
+   * - Followed as the page's things change (`followHead()`):  a film read after the page shows gives it its title.
+   */
+  headOf(entry: SitePageEntry, page?: Page): SiteHead {
+    const siteHead = { ...this.siteClass.head, ...spokenHeadOf(this) }
+    const pageHead = page && { ...headGetterOf(page), ...spokenHeadOf(page) }
+    const head: SiteHead = {}
+    for (const part of [siteHead, entry.head, pageHead]) {
+      for (const key of HEAD_KEYS) {
+        const value = part?.[key]
+        if (typeof value === "string" && value) head[key] = value
+      }
+    }
+    if (!entry.head?.title && !pageHead?.title && entry.title)
+      head.title = siteHead.title ? `${entry.title} · ${siteHead.title}` : entry.title
+    if (head.picture) head.picture = core.addressOfFile(head.picture)
+    return head
   }
 
   ////////////////
@@ -296,7 +327,7 @@ export class SiteBase extends App {
     try {
       for (const [param, id] of Object.entries(found.params)) {
         const property = propertyFor(param)
-        const value = property in known ? known[property] : await valueFor(page, property, id)
+        const value = property in known ? known[property] : await this.readFor(found.entry, page, property, id)
         // a newer address came while this one waited:  it wins
         if (this.currentAddressHere !== address) return
         ;(page as unknown as Record<string, unknown>)[property] = value
@@ -558,6 +589,46 @@ export class SiteBase extends App {
   private partWaiting?: string
 
   /**
+   * Show what page `showing`'s head says (`headOf()`) through the host (`SiteHost.showHead()`), as it shows, and
+   * again each time it changes:  a title that's its film's shows once the film is read.
+   * - What it followed before is let go:  one page's head followed at a time.
+   * - A head that fails to read (a page's words that throw) shows nothing new, and says so on the console.
+   */
+  private followHead(showing: Extract<Showing, { kind: "page" }>): void {
+    this.stopFollowingHead?.()
+    this.stopFollowingHead = undefined
+    const host = core.siteHost
+    if (!host?.showHead) return
+    const { entry, page } = showing
+    const read = (): SiteHead | undefined => {
+      try {
+        return this.headOf(entry, page)
+      } catch (error) {
+        console.error(`${this.constructor.name}:  page "${entry.name}"'s head couldn't be read`, error)
+        return undefined
+      }
+    }
+    // shown at once, as the page shows:  a site written out or streamed reads it then
+    let shown = untrack(read)
+    if (shown) host.showHead(shown)
+    runWithOwner(HEAD_OWNER, () =>
+      createRoot((dispose) => {
+        this.stopFollowingHead = dispose
+        // the program's words:  a write they make to what they read never runs them again
+        createEffect(guardedDrawing(read), (head) => {
+          const now = this.getState<Showing>("showing")
+          if (!head || sameHead(head, shown) || now?.kind !== "page" || now.page !== page) return
+          shown = head
+          host.showHead?.(head)
+        })
+      })
+    )
+  }
+
+  /** Lets go of what `followHead()` follows. */
+  private stopFollowingHead?: () => void
+
+  /**
    * Show the error page for page `name`, which failed with `error`:  what a page that throws as it draws comes to
    * (`core.drawingFailed()` asks `pageFailed()` first).
    */
@@ -792,7 +863,10 @@ export class SiteBase extends App {
           return tokens ? `${tokens};  ${THEMED_FRAME}` : ""
         },
         "data-theme": () => this.themeName,
-        onClick: (event: MouseEvent) => this.followLink(event)
+        onClick: (event: MouseEvent) => this.followLink(event),
+        // a link rested on, focused or pressed:  its page loaded ahead
+        onPointerOver: this.aheadOfLinks,
+        onFocusIn: this.aheadOfLinks
       },
       h("style", {}, SITE_CSS),
       h(For, { each: () => this.layoutsDrawn, children: (name: string) => this.drawLayout(name) }),
@@ -864,8 +938,12 @@ export class SiteBase extends App {
     if (showing.kind !== "page") {
       this.stopFollowing?.()
       this.stopFollowing = undefined
-    } else if (was?.kind !== "page" || was.page !== showing.page || was.entry !== showing.entry)
+      this.stopFollowingHead?.()
+      this.stopFollowingHead = undefined
+    } else if (was?.kind !== "page" || was.page !== showing.page || was.entry !== showing.entry) {
       this.followParams(showing)
+      this.followHead(showing)
+    }
   }
 
   /**
@@ -1002,7 +1080,8 @@ export class SiteBase extends App {
     if (!nav.hasAttribute("appearance")) nav.setAttribute("appearance", "nav")
     if (!nav.hasAttribute("remember")) nav.setAttribute("remember", this.constructor.name)
     for (const [name, value] of Object.entries(this.navValues(nav.getAttribute("groups") === "headings")))
-      createEffect(value, (text) => {
+      // the program's getters:  a write one makes to what it read never runs them again
+      createEffect(guardedDrawing(value), (text) => {
         if (text === undefined) nav.removeAttribute(name)
         else nav.setAttribute(name, text)
       })
@@ -1209,16 +1288,57 @@ export class SiteBase extends App {
    *     "State texts"), and the landing would find that one (epic `editor` I293).
    */
   followLink(event: MouseEvent): void {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return
-    const link = (event.composedPath() as Element[]).find((element) => element.localName === "a") as
-      | HTMLAnchorElement
-      | undefined
-    const href = link?.getAttribute("href")
-    if (!href || !SiteBase.isOwnAddress(href) || link?.target || link?.hasAttribute("download")) return
+    // a plain click, on a link of the page's own (`AddressRoutes.linkClicked()`, the ONE test)
+    const href = AddressRoutes.linkClicked(event)?.href
+    if (!href || !SiteBase.isOwnAddress(href)) return
     event.preventDefault()
     const [address = "", section] = href.split("#")
     const shown = this.navigate(address)
     if (section) void shown.then(() => core.siteHost?.landOn?.(section))
+  }
+
+  /**
+   * Load the page at `href`, one of its own addresses, ahead of its showing:  what a link to it rested on, focused or
+   * pressed asks for (epic `solid-2-final` P32).
+   * - Its code:  the host fetches it, for a page not compiled into the program yet (`SiteHost.loadAhead()`).
+   * - The things its address names, `/films/4`'s film:  read from their places now, and handed to the page as it's
+   *   shown (`readFor()`), once;  a page's other reads still start as it's drawn.
+   *   Only for a page the program has made already:  a page still to come has no types to read by yet.
+   * - Never at idle, nor under Save-Data but on a press (`LoadOnce.ahead()`):  a person reaching for the link.
+   * - NEVER throws:  a read that fails here is tried again as the page shows.
+   */
+  loadAhead(href: string): void {
+    if (!SiteBase.isOwnAddress(href)) return
+    const found = this.pageFor(href.split(/[?#]/)[0] || "/")
+    if (!found) return
+    core.siteHost?.loadAhead?.(found.entry.page)
+    const page = this.pageInstance(found.entry)
+    if (!page) return
+    for (const [param, id] of Object.entries(found.params))
+      this.readAhead(found.entry, page, propertyFor(param), id).catch(() => undefined)
+  }
+
+  /** The handler on its frame that loads a link's page ahead (`loadAhead()`):  one per site, each link watched once. */
+  private readonly aheadOfLinks = AddressRoutes.aheadOfLinks((href) => this.loadAhead(href))
+
+  /** The reads `loadAhead()` started, by page, property and id:  each taken once, by the page's showing. */
+  private readonly readsAhead = new LoadOnce<string, unknown>({ failures: "forgotten" })
+
+  /** The value of `page`'s `property` from `id`, read now or found among those read ahead (`valueFor()`). */
+  private readAhead(entry: SitePageEntry, page: Page, property: string, id: string): Promise<unknown> {
+    return this.readsAhead.get(readKey(entry, property, id), () => valueFor(page, property, id))
+  }
+
+  /**
+   * The value `page`'s `property` takes from `id` as the page shows:  the one read ahead, if it was (then forgotten, so
+   * the next showing reads again), else read now.
+   */
+  private async readFor(entry: SitePageEntry, page: Page, property: string, id: string): Promise<unknown> {
+    try {
+      return await this.readAhead(entry, page, property, id)
+    } finally {
+      this.readsAhead.forget(readKey(entry, property, id))
+    }
   }
 
   /**
@@ -1330,12 +1450,12 @@ export class SiteBase extends App {
     return this.getProp("currentAddress") as string | undefined
   }
 
-  /** Each page's matcher, made once per site class. */
-  private matchers(): { entry: SitePageEntry; match: ReturnType<typeof compilePattern> }[] {
-    let made = MATCHERS.get(this.siteClass)
+  /** Its pages as routes, by their addresses (`AddressRoutes`), made once per site class. */
+  private routes(): AddressRoutes<SitePageEntry> {
+    let made = ROUTES.get(this.siteClass)
     if (!made) {
-      made = this.allPages().map((entry) => ({ entry, match: compilePattern(entry.address) }))
-      MATCHERS.set(this.siteClass, made)
+      made = new AddressRoutes(this.allPages(), (entry) => entry.address)
+      ROUTES.set(this.siteClass, made)
     }
     return made
   }
@@ -1528,8 +1648,55 @@ class KeptPages {
   }
 }
 
+/**
+ * What owns the head a page's shown with (`followHead()`):  never disposed, as a page may be shown from anywhere,
+ * even an effect's apply, where a new root with no owner is refused.
+ */
+const HEAD_OWNER = createRoot(() => getOwner())
+
 /** How many of the last pages a layout keeps drawn:  Back to any of them is instant. */
 const KEPT_PAGES = 3
+
+/** What a head says (`SiteHead`), each a text. */
+const HEAD_KEYS = ["title", "description", "picture"] as const
+
+/**
+ * What `thing`, a site or a page, says of its head in Spell:  `its page title is ...` compiles to its `pageTitle`
+ * getter (epic `solid-2-final` Q37);  each it doesn't say, left out.
+ */
+function spokenHeadOf(thing: object): SiteHead {
+  const spoken = thing as { pageTitle?: unknown; pageSummary?: unknown; pagePicture?: unknown }
+  const head: SiteHead = {}
+  const title = textOf(spoken.pageTitle)
+  const description = textOf(spoken.pageSummary)
+  const picture = textOf(spoken.pagePicture)
+  if (title) head.title = title
+  if (description) head.description = description
+  if (picture) head.picture = picture
+  return head
+}
+
+/** A page's `head` getter, written in code (`SiteHead`):  `undefined` for none. */
+function headGetterOf(page: Page): SiteHead | undefined {
+  const own = (page as unknown as { head?: unknown }).head
+  return isRecord(own) ? (own as SiteHead) : undefined
+}
+
+/** `value` as a head's text:  a number's too;  `undefined` for nothing or an empty text. */
+function textOf(value: unknown): string | undefined {
+  if (typeof value === "number") return String(value)
+  return typeof value === "string" && value ? value : undefined
+}
+
+/** Do heads `a` and `b` say the same? */
+function sameHead(a: SiteHead, b: SiteHead | undefined): boolean {
+  return !!b && HEAD_KEYS.every((key) => a[key] === b[key])
+}
+
+/** Is `value` a plain object, as a page's `head` is? */
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === "object" && !Array.isArray(value)
+}
 
 /** What a site shows:  a page, the not found page for an address, or the error page for a page that failed. */
 type Showing =
@@ -1566,8 +1733,13 @@ const THEMED_FRAME =
   "font-family: var(--ui-font-family);  font-size: var(--ui-font-size);  color: var(--ui-text-color);  " +
   "background-color: var(--ui-background)"
 
-/** Each site class's matchers, made once. */
-const MATCHERS = new WeakMap<Function, { entry: SitePageEntry; match: ReturnType<typeof compilePattern> }[]>()
+/** Each site class's pages as routes, made once. */
+const ROUTES = new WeakMap<Function, AddressRoutes<SitePageEntry>>()
+
+/** A read ahead's key in `readsAhead`:  its page, property and id. */
+function readKey(entry: SitePageEntry, property: string, id: string): string {
+  return `${entry.page}\n${property}\n${id}`
+}
 
 /** Is `param` one of `page`'s TEXT parameters:  its property is text, not a thing (`:film`) or a number? */
 function isTextParam(page: object, param: string): boolean {

@@ -266,6 +266,15 @@ describe("<ui-button> tooltip", () => {
     expect(link.getAttribute("title")).toBe("Cloud")
   })
 
+  it("an icon-only button with only a `title` is named by it;  one with words of its own keeps theirs (epic `solid-2-final` P29)", async () => {
+    const { host, control } = await button(`<ui-button icon="bell" title="Notices"></ui-button>`)
+    expect(control.getAttribute("aria-label")).toBe("Notices")
+    expect(control.hasAttribute("title")).toBe(false)
+    await expectAccessible(host)
+    const { control: worded } = await button(`<ui-button icon="bell" title="Notices">Bell</ui-button>`)
+    expect(worded.hasAttribute("aria-label")).toBe(false)
+  })
+
   it("gives the browser's tooltip up to Spell UI's own (`data-tooltip`):  never two at once", async () => {
     const { control } = await button(`<ui-button icon="star" aria-label="Star it" data-tooltip="Star it"></ui-button>`)
     expect(control.hasAttribute("title")).toBe(false)

@@ -122,6 +122,7 @@
       "superType": "Place",
       "place": {
         "name": "org_events",
+        "project": "@spell/library/OrgEvents",
         "kind": "data folder",
         "at": "/api/places/spaces/@rs/__admin/events",
         "details": {

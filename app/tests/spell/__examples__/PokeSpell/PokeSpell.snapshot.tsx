@@ -15,140 +15,142 @@ core.heading("PokéAPI:  every pokemon, and all about it")
 // Pokémon belongs to Nintendo, Game Freak and Creatures.
 
 export class Pokemon extends Thing {
-  // - its "number" is a number, stored as "id"
-  @prop({ type: "number", storedAs: "id", declaredAt: { path: "/PokeSpell.api.spell", start: 1250, end: 1290 } })
-  accessor number!: number
+  // - its "id" is a number
+  @prop({ type: "number", storedAs: "id", declaredAt: { path: "/PokeSpell.api.spell", start: 1250, end: 1270 } })
+  accessor idField!: number
 
   // - its "name" is text
-  @prop({ type: "text", declaredAt: { path: "/PokeSpell.api.spell", start: 1292, end: 1310 } })
+  @prop({ type: "text", declaredAt: { path: "/PokeSpell.api.spell", start: 1272, end: 1290 } })
   accessor name!: string
 
   // - its "base experience" is a number
-  @prop({ type: "number", declaredAt: { path: "/PokeSpell.api.spell", start: 1312, end: 1345 } })
+  @prop({ type: "number", declaredAt: { path: "/PokeSpell.api.spell", start: 1292, end: 1325 } })
   accessor baseExperience!: number
 
   // - its "height" is a number
-  @prop({ type: "number", declaredAt: { path: "/PokeSpell.api.spell", start: 1347, end: 1371 } })
+  @prop({ type: "number", declaredAt: { path: "/PokeSpell.api.spell", start: 1327, end: 1351 } })
   accessor height!: number
 
   // - its "default" is yes or no, stored as "is_default"
-  @prop({ type: "choice", storedAs: "is_default", declaredAt: { path: "/PokeSpell.api.spell", start: 1373, end: 1423 } })
+  @prop({ type: "choice", storedAs: "is_default", declaredAt: { path: "/PokeSpell.api.spell", start: 1353, end: 1403 } })
   accessor default!: boolean
 
   // - its "order" is a number
-  @prop({ type: "number", declaredAt: { path: "/PokeSpell.api.spell", start: 1425, end: 1448 } })
+  @prop({ type: "number", declaredAt: { path: "/PokeSpell.api.spell", start: 1405, end: 1428 } })
   accessor order!: number
 
   // - its "weight" is a number
-  @prop({ type: "number", declaredAt: { path: "/PokeSpell.api.spell", start: 1450, end: 1474 } })
+  @prop({ type: "number", declaredAt: { path: "/PokeSpell.api.spell", start: 1430, end: 1454 } })
   accessor weight!: number
 
   // - its "abilities" is a list of pokemon abilities
-  @prop({ itemType: "PokemonAbility", init: () => new List<PokemonAbility>({ instanceType: "PokemonAbility" }), declaredAt: { path: "/PokeSpell.api.spell", start: 1476, end: 1522 } })
+  @prop({ itemType: "PokemonAbility", init: () => new List<PokemonAbility>({ instanceType: "PokemonAbility" }), declaredAt: { path: "/PokeSpell.api.spell", start: 1456, end: 1502 } })
   accessor abilities!: List<PokemonAbility>
 
   // - its "past abilities" is a list of past abilities
-  @prop({ itemType: "PastAbility", init: () => new List<PastAbility>({ instanceType: "PastAbility" }), declaredAt: { path: "/PokeSpell.api.spell", start: 1524, end: 1572 } })
+  @prop({ itemType: "PastAbility", init: () => new List<PastAbility>({ instanceType: "PastAbility" }), declaredAt: { path: "/PokeSpell.api.spell", start: 1504, end: 1552 } })
   accessor pastAbilities!: List<PastAbility>
 
   // - its "forms" is a list of poke api names
-  @prop({ itemType: "PokeApiName", init: () => new List<PokeApiName>({ instanceType: "PokeApiName" }), declaredAt: { path: "/PokeSpell.api.spell", start: 1574, end: 1613 } })
+  @prop({ itemType: "PokeApiName", init: () => new List<PokeApiName>({ instanceType: "PokeApiName" }), declaredAt: { path: "/PokeSpell.api.spell", start: 1554, end: 1593 } })
   accessor forms!: List<PokeApiName>
 
   // - its "game indices" is a list of game indices
-  @prop({ itemType: "GameIndex", init: () => new List<GameIndex>({ instanceType: "GameIndex" }), declaredAt: { path: "/PokeSpell.api.spell", start: 1615, end: 1659 } })
+  @prop({ itemType: "GameIndex", init: () => new List<GameIndex>({ instanceType: "GameIndex" }), declaredAt: { path: "/PokeSpell.api.spell", start: 1595, end: 1639 } })
   accessor gameIndices!: List<GameIndex>
 
   // - its "held items" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/PokeSpell.api.spell", start: 1661, end: 1695 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/PokeSpell.api.spell", start: 1641, end: 1675 } })
   accessor heldItems!: List<string>
 
   /** an address */
   // - its "location area encounters" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/PokeSpell.api.spell", start: 1697, end: 1751 } })
+  @prop({ type: "text", declaredAt: { path: "/PokeSpell.api.spell", start: 1677, end: 1731 } })
   accessor locationAreaEncounters!: string
 
   // - its "moves" is a list of pokemon moves
-  @prop({ itemType: "PokemonMove", init: () => new List<PokemonMove>({ instanceType: "PokemonMove" }), declaredAt: { path: "/PokeSpell.api.spell", start: 1753, end: 1791 } })
+  @prop({ itemType: "PokemonMove", init: () => new List<PokemonMove>({ instanceType: "PokemonMove" }), declaredAt: { path: "/PokeSpell.api.spell", start: 1733, end: 1771 } })
   accessor moves!: List<PokemonMove>
 
   // - its "species" is a pokemon species
-  static { this.declareProp("species", { type: "PokemonSpecies", link: true, declaredAt: { path: "/PokeSpell.api.spell", start: 1793, end: 1827 } }) }
+  static { this.declareProp("species", { type: "PokemonSpecies", link: true, declaredAt: { path: "/PokeSpell.api.spell", start: 1773, end: 1807 } }) }
   get species(): PokemonSpecies { return core.linked(this, "species", PokemonSpecies) as PokemonSpecies }
   set species(value: PokemonSpecies) { this.setProp("species", value) }
 
   // - its "sprites" is a sprite
-  @prop({ type: "Sprite", declaredAt: { path: "/PokeSpell.api.spell", start: 1829, end: 1854 } })
+  @prop({ type: "Sprite", declaredAt: { path: "/PokeSpell.api.spell", start: 1809, end: 1834 } })
   accessor sprites!: Sprite
 
   // - its "cries" is a cry
-  @prop({ type: "Cry", declaredAt: { path: "/PokeSpell.api.spell", start: 1856, end: 1876 } })
+  @prop({ type: "Cry", declaredAt: { path: "/PokeSpell.api.spell", start: 1836, end: 1856 } })
   accessor cries!: Cry
 
   // - its "stats" is a list of stats
-  @prop({ itemType: "Stat", init: () => new List<Stat>({ instanceType: "Stat" }), declaredAt: { path: "/PokeSpell.api.spell", start: 1878, end: 1908 } })
+  @prop({ itemType: "Stat", init: () => new List<Stat>({ instanceType: "Stat" }), declaredAt: { path: "/PokeSpell.api.spell", start: 1858, end: 1888 } })
   accessor stats!: List<Stat>
 
   // - its "past stats" is a list of past stats
-  @prop({ itemType: "PastStat", init: () => new List<PastStat>({ instanceType: "PastStat" }), declaredAt: { path: "/PokeSpell.api.spell", start: 1910, end: 1950 } })
+  @prop({ itemType: "PastStat", init: () => new List<PastStat>({ instanceType: "PastStat" }), declaredAt: { path: "/PokeSpell.api.spell", start: 1890, end: 1930 } })
   accessor pastStats!: List<PastStat>
 
   // - its "types" is a list of pokemon types
-  @prop({ itemType: "PokemonType", init: () => new List<PokemonType>({ instanceType: "PokemonType" }), declaredAt: { path: "/PokeSpell.api.spell", start: 1952, end: 1990 } })
+  @prop({ itemType: "PokemonType", init: () => new List<PokemonType>({ instanceType: "PokemonType" }), declaredAt: { path: "/PokeSpell.api.spell", start: 1932, end: 1970 } })
   accessor types!: List<PokemonType>
 
   // - its "past types" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/PokeSpell.api.spell", start: 1992, end: 2026 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/PokeSpell.api.spell", start: 1972, end: 2006 } })
   accessor pastTypes!: List<string>
 
   /** Its big picture, the official artwork */
-  static { this.declareProp("picture", { declaredAt: { path: "/Pokemon.spell", start: 190, end: 328 }, readsFrom: ["poke_api"] }) }
+  static { this.declareProp("picture", { declaredAt: { path: "/Pokemon.spell", start: 190, end: 328 }, readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
   get picture() {
     return this.sprites?.other?.officialArtwork?.frontDefault
   }
 
   /** What it says:  its cry, a sound file */
-  static { this.declareProp("sound", { declaredAt: { path: "/Pokemon.spell", start: 330, end: 419 }, readsFrom: ["poke_api"] }) }
+  static { this.declareProp("sound", { declaredAt: { path: "/Pokemon.spell", start: 330, end: 419 }, readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
   get sound() {
     return this.cries?.latest
   }
 
   /** Its number as the games write it, four figures:  #0001 */
-  static { this.declareProp("numberTag", { declaredAt: { path: "/Pokemon.spell", start: 421, end: 675 }, readsFrom: ["poke_api"] }) }
+  static { this.declareProp("numberTag", { declaredAt: { path: "/Pokemon.spell", start: 421, end: 647 }, readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
   get numberTag() {
-    if (this.number < 10) return `#000${this.number}`
-    if (this.number < 100) return `#00${this.number}`
-    if (this.number < 1000) return `#0${this.number}`
-    return `#${this.number}`
+    if (this.idField < 10) return `#000${this.idField}`
+    if (this.idField < 100) return `#00${this.idField}`
+    if (this.idField < 1000) return `#0${this.idField}`
+    return `#${this.idField}`
   }
 
   /** Its family, from the first:  its species' evolution chain */
-  static { this.declareProp("evolutions", { declaredAt: { path: "/Pokemon.spell", start: 677, end: 816 }, readsFrom: ["poke_api"] }) }
+  static { this.declareProp("evolutions", { declaredAt: { path: "/Pokemon.spell", start: 649, end: 788 }, readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
   get evolutions() {
     return this.species?.evolutionChain?.chain
   }
 
   /** Is it one of your favourites? */
-  static { this.declareProp("loved", { declaredAt: { path: "/Pokemon.spell", start: 818, end: 950 }, readsFrom: ["my_favourites"] }) }
+  static { this.declareProp("loved", { declaredAt: { path: "/Pokemon.spell", start: 790, end: 928 }, readsFrom: ["@spell/examples/PokeSpell#my_favourites"] }) }
   get loved() { return core.waitedValue(this, "loved", async () => {
     const address = this.id
     return core.itemCountOf(await core.savedThings(Favourite, { filter: { address: address } })) > 0
   }, () => [this.id]) }
 
   /** Its own page:  the page before it is kept, for Back */
-  async open() {
-    if ((await core.answerOf(pokedex, "showing")) === this) return
-    if (await core.answerOf(pokedex, "showing")) {
-      core.stop((await core.answerOf(pokedex, "showing"))?.sound!)
-      // the last one's cry ends with its page
-      core.append(await core.answerOf(pokedex, "trail"), (await core.answerOf(pokedex, "showing"))!)
-    }
-    pokedex.search = ""
-    pokedex.showing = this
-    core.loadSound(this.sound)
-    // so Hear it plays it at once
-    core.scrollToTop()
+  open(): PromiseLike<void> {
+    return core.steps(this, function* open() {
+      if ((yield* core.waitFor(core.answerOf(pokedex, "showing"))) === this) return
+      if ((yield* core.waitFor(core.answerOf(pokedex, "showing")))) {
+        core.stop((yield* core.waitFor(core.answerOf(pokedex, "showing")))?.sound!)
+        // the last one's cry ends with its page
+        core.append((yield* core.waitFor(core.answerOf(pokedex, "trail"))), (yield* core.waitFor(core.answerOf(pokedex, "showing")))!)
+      }
+      pokedex.search = ""
+      pokedex.showing = this
+      core.loadSound(this.sound)
+      // so Hear it plays it at once
+      core.scrollToTop()
+    })
   }
 
   /** Its cry, from the start:  played by the click itself, so every browser lets it */
@@ -157,20 +159,22 @@ export class Pokemon extends Thing {
   }
 
   /** Its heart:  keep it as a favourite, or let it go */
-  async love() {
-    const address = this.id
-    if (core.itemCountOf(await core.savedThings(Favourite, { filter: { address: address } })) > 0) await core.inOneGo(async () => core.map(core.filter(await core.savedThings(Favourite, { filter: { address: address } }), (favourite: Favourite) => favourite.address === address), (favourite: Favourite) => core.removeSaved(favourite)))
-    else core.saveThing(new Favourite({ name: this.name, address: address }))
+  love(): PromiseLike<void> {
+    return core.steps(this, function* love() {
+      const address = this.id
+      if (core.itemCountOf((yield* core.waitFor(core.savedThings(Favourite, { filter: { address: address } })))) > 0) yield* core.waitFor(core.inOneGo(() => core.steps(this, function* () { return core.map(core.filter((yield* core.waitFor(core.savedThings(Favourite, { filter: { address: address } }))), (favourite: Favourite) => favourite.address === address), (favourite: Favourite) => core.removeSaved(favourite)) })))
+      else core.saveThing(new Favourite({ name: this.name, address: address }))
+    })
   }
 
   /** Its card:  a click anywhere on it opens its page */
   @drawn draw() {
     return (
-      <ui-card appearance="link raised" onClick={core.pressed(this, async () => await this.open())} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+      <ui-card appearance="link raised" onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.open()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
         <ui-image appearance="circular" background="yellow" src={this.picture} alt="" aspect-ratio="1" />
         <ui-content>
           <ui-header size="large" font="title-caps">{this.name}</ui-header>
-          <ui-meta>Number {this.number}</ui-meta>
+          <ui-meta>Number {this.idField}</ui-meta>
         </ui-content>
       </ui-card>
     )
@@ -182,7 +186,7 @@ export class Pokemon extends Thing {
         <ui-image appearance="circular" background="yellow" size="large" src={this.picture} alt={this.name} aspect-ratio="1" />
         <ui-stack fluid={true} align="start">
           <ui-header size="poster" color="red" font="title-caps heavy">{this.name}</ui-header>
-          <ui-text size="huge">Number {this.number}</ui-text>
+          <ui-text size="huge">Number {this.idField}</ui-text>
           <ui-stack direction="horizontal" wrap={true}>
             <slot name="kinds">{this.drawKinds()}</slot>
           </ui-stack>
@@ -213,7 +217,7 @@ export class Pokemon extends Thing {
   drawEvolution() {
     // Its place in its family:  a round picture, its name, number and kinds;  a click opens its page
     return (
-      <ui-card appearance="link" width="10em" onClick={core.pressed(this, async () => await this.open())} style="cursor:var(--ui-control-cursor,pointer);user-select:none" part="evolution">
+      <ui-card appearance="link" width="10em" onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.open()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none" part="evolution">
         <ui-image appearance="circular" background="yellow" aspect-ratio="1" size="small" align="center" src={this.picture} alt="" />
         <ui-content align="center">
           <ui-header>{this.name}</ui-header>
@@ -231,8 +235,8 @@ export class Pokemon extends Thing {
 
   drawHeart() { return core.drawWaiting(() => {
     // Full and red when it's a favourite;  press it to change
-    if (this.loved) return <ui-button color="red" appearance="circular" size="massive" icon="heart" onClick={core.pressed(this, async () => await this.love())} title="One of my favourites" aria-label="One of my favourites" style="cursor:var(--ui-control-cursor,pointer);user-select:none" part="heart" />
-    else return <ui-button appearance="circular" size="massive" icon="heart outline" onClick={core.pressed(this, async () => await this.love())} title="Keep it as a favourite" aria-label="Keep it as a favourite" style="cursor:var(--ui-control-cursor,pointer);user-select:none" part="heart" />
+    if (this.loved) return <ui-button color="red" appearance="circular" size="massive" icon="heart" onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.love()) }))} title="One of my favourites" aria-label="One of my favourites" style="cursor:var(--ui-control-cursor,pointer);user-select:none" part="heart" />
+    else return <ui-button appearance="circular" size="massive" icon="heart outline" onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.love()) }))} title="Keep it as a favourite" aria-label="Keep it as a favourite" style="cursor:var(--ui-control-cursor,pointer);user-select:none" part="heart" />
   }) }
 
   drawKinds() {
@@ -246,9 +250,9 @@ export class Pokemon extends Thing {
   }
 
   static savedIn = {
-    place: "poke_api",
+    place: "@spell/examples/PokeSpell#poke_api",
     collection: "pokemon",
-    times: ["created", "modified"], select: ["number", "name", "height", "weight", "species", "sprites", "cries", "stats", "types"] }
+    times: ["created", "modified"], select: ["idField", "name", "height", "weight", "species", "sprites", "cries", "stats", "types"] }
 
   // - it lives in poke api
   @prop({ type: "date", declaredAt: { path: "/PokeSpell.api.spell", start: 1228, end: 1248 } })
@@ -263,119 +267,119 @@ core.describeAction(Pokemon, "hear", { title: "Hear It", undoneAs: "Hear It" })
 core.describeAction(Pokemon, "love", { title: "Love It", undoneAs: "Love It" })
 
 export class PokemonSpecies extends Thing {
-  // - its "number" is a number, stored as "id"
-  @prop({ type: "number", storedAs: "id", declaredAt: { path: "/PokeSpell.api.spell", start: 2082, end: 2122 } })
-  accessor number!: number
+  // - its "id" is a number
+  @prop({ type: "number", storedAs: "id", declaredAt: { path: "/PokeSpell.api.spell", start: 2062, end: 2082 } })
+  accessor idField!: number
 
   // - its "name" is text
-  @prop({ type: "text", declaredAt: { path: "/PokeSpell.api.spell", start: 2124, end: 2142 } })
+  @prop({ type: "text", declaredAt: { path: "/PokeSpell.api.spell", start: 2084, end: 2102 } })
   accessor name!: string
 
   // - its "order" is a number
-  @prop({ type: "number", declaredAt: { path: "/PokeSpell.api.spell", start: 2144, end: 2167 } })
+  @prop({ type: "number", declaredAt: { path: "/PokeSpell.api.spell", start: 2104, end: 2127 } })
   accessor order!: number
 
   // - its "gender rate" is a number
-  @prop({ type: "number", declaredAt: { path: "/PokeSpell.api.spell", start: 2169, end: 2198 } })
+  @prop({ type: "number", declaredAt: { path: "/PokeSpell.api.spell", start: 2129, end: 2158 } })
   accessor genderRate!: number
 
   // - its "capture rate" is a number
-  @prop({ type: "number", declaredAt: { path: "/PokeSpell.api.spell", start: 2200, end: 2230 } })
+  @prop({ type: "number", declaredAt: { path: "/PokeSpell.api.spell", start: 2160, end: 2190 } })
   accessor captureRate!: number
 
   // - its "base happiness" is a number
-  @prop({ type: "number", declaredAt: { path: "/PokeSpell.api.spell", start: 2232, end: 2264 } })
+  @prop({ type: "number", declaredAt: { path: "/PokeSpell.api.spell", start: 2192, end: 2224 } })
   accessor baseHappiness!: number
 
   // - its "baby" is yes or no, stored as "is_baby"
-  @prop({ type: "choice", storedAs: "is_baby", declaredAt: { path: "/PokeSpell.api.spell", start: 2266, end: 2310 } })
+  @prop({ type: "choice", storedAs: "is_baby", declaredAt: { path: "/PokeSpell.api.spell", start: 2226, end: 2270 } })
   accessor baby!: boolean
 
   // - its "legendary" is yes or no, stored as "is_legendary"
-  @prop({ type: "choice", storedAs: "is_legendary", declaredAt: { path: "/PokeSpell.api.spell", start: 2312, end: 2366 } })
+  @prop({ type: "choice", storedAs: "is_legendary", declaredAt: { path: "/PokeSpell.api.spell", start: 2272, end: 2326 } })
   accessor legendary!: boolean
 
   // - its "mythical" is yes or no, stored as "is_mythical"
-  @prop({ type: "choice", storedAs: "is_mythical", declaredAt: { path: "/PokeSpell.api.spell", start: 2368, end: 2420 } })
+  @prop({ type: "choice", storedAs: "is_mythical", declaredAt: { path: "/PokeSpell.api.spell", start: 2328, end: 2380 } })
   accessor mythical!: boolean
 
   // - its "hatch counter" is a number
-  @prop({ type: "number", declaredAt: { path: "/PokeSpell.api.spell", start: 2422, end: 2453 } })
+  @prop({ type: "number", declaredAt: { path: "/PokeSpell.api.spell", start: 2382, end: 2413 } })
   accessor hatchCounter!: number
 
   // - its "gender differences" is yes or no, stored as "has_gender_differences"
-  @prop({ type: "choice", storedAs: "has_gender_differences", declaredAt: { path: "/PokeSpell.api.spell", start: 2455, end: 2528 } })
+  @prop({ type: "choice", storedAs: "has_gender_differences", declaredAt: { path: "/PokeSpell.api.spell", start: 2415, end: 2488 } })
   accessor genderDifferences!: boolean
 
   // - its "forms switchable" is yes or no
-  @prop({ type: "choice", declaredAt: { path: "/PokeSpell.api.spell", start: 2530, end: 2565 } })
+  @prop({ type: "choice", declaredAt: { path: "/PokeSpell.api.spell", start: 2490, end: 2525 } })
   accessor formsSwitchable!: boolean
 
   // - its "growth rate" is a poke api name
-  @prop({ type: "PokeApiName", declaredAt: { path: "/PokeSpell.api.spell", start: 2567, end: 2603 } })
+  @prop({ type: "PokeApiName", declaredAt: { path: "/PokeSpell.api.spell", start: 2527, end: 2563 } })
   accessor growthRate!: PokeApiName
 
   // - its "pokedex numbers" is a list of pokedex numbers
-  @prop({ itemType: "PokedexNumber", init: () => new List<PokedexNumber>({ instanceType: "PokedexNumber" }), declaredAt: { path: "/PokeSpell.api.spell", start: 2605, end: 2655 } })
+  @prop({ itemType: "PokedexNumber", init: () => new List<PokedexNumber>({ instanceType: "PokedexNumber" }), declaredAt: { path: "/PokeSpell.api.spell", start: 2565, end: 2615 } })
   accessor pokedexNumbers!: List<PokedexNumber>
 
   // - its "egg groups" is a list of poke api names
-  @prop({ itemType: "PokeApiName", init: () => new List<PokeApiName>({ instanceType: "PokeApiName" }), declaredAt: { path: "/PokeSpell.api.spell", start: 2657, end: 2701 } })
+  @prop({ itemType: "PokeApiName", init: () => new List<PokeApiName>({ instanceType: "PokeApiName" }), declaredAt: { path: "/PokeSpell.api.spell", start: 2617, end: 2661 } })
   accessor eggGroups!: List<PokeApiName>
 
   // - its "color" is a poke api name
-  @prop({ type: "PokeApiName", declaredAt: { path: "/PokeSpell.api.spell", start: 2703, end: 2733 } })
+  @prop({ type: "PokeApiName", declaredAt: { path: "/PokeSpell.api.spell", start: 2663, end: 2693 } })
   accessor color!: PokeApiName
 
   // - its "shape" is a poke api name
-  @prop({ type: "PokeApiName", declaredAt: { path: "/PokeSpell.api.spell", start: 2735, end: 2765 } })
+  @prop({ type: "PokeApiName", declaredAt: { path: "/PokeSpell.api.spell", start: 2695, end: 2725 } })
   accessor shape!: PokeApiName
 
   // - its "evolves from species" is a pokemon species
-  static { this.declareProp("evolvesFromSpecies", { type: "PokemonSpecies", link: true, declaredAt: { path: "/PokeSpell.api.spell", start: 2767, end: 2814 } }) }
+  static { this.declareProp("evolvesFromSpecies", { type: "PokemonSpecies", link: true, declaredAt: { path: "/PokeSpell.api.spell", start: 2727, end: 2774 } }) }
   get evolvesFromSpecies(): PokemonSpecies { return core.linked(this, "evolvesFromSpecies", PokemonSpecies) as PokemonSpecies }
   set evolvesFromSpecies(value: PokemonSpecies) { this.setProp("evolvesFromSpecies", value) }
 
   // - its "evolution chain" is an evolution chain
-  static { this.declareProp("evolutionChain", { type: "EvolutionChain", link: true, declaredAt: { path: "/PokeSpell.api.spell", start: 2816, end: 2859 } }) }
+  static { this.declareProp("evolutionChain", { type: "EvolutionChain", link: true, declaredAt: { path: "/PokeSpell.api.spell", start: 2776, end: 2819 } }) }
   get evolutionChain(): EvolutionChain { return core.linked(this, "evolutionChain", EvolutionChain) as EvolutionChain }
   set evolutionChain(value: EvolutionChain) { this.setProp("evolutionChain", value) }
 
   // - its "habitat" is a poke api name
-  @prop({ type: "PokeApiName", declaredAt: { path: "/PokeSpell.api.spell", start: 2861, end: 2893 } })
+  @prop({ type: "PokeApiName", declaredAt: { path: "/PokeSpell.api.spell", start: 2821, end: 2853 } })
   accessor habitat!: PokeApiName
 
   // - its "generation" is a generation
-  static { this.declareProp("generation", { type: "Generation", link: true, declaredAt: { path: "/PokeSpell.api.spell", start: 2895, end: 2927 } }) }
+  static { this.declareProp("generation", { type: "Generation", link: true, declaredAt: { path: "/PokeSpell.api.spell", start: 2855, end: 2887 } }) }
   get generation(): Generation { return core.linked(this, "generation", Generation) as Generation }
   set generation(value: Generation) { this.setProp("generation", value) }
 
   // - its "names" is a list of names
-  @prop({ itemType: "Name", init: () => new List<Name>({ instanceType: "Name" }), declaredAt: { path: "/PokeSpell.api.spell", start: 2929, end: 2959 } })
+  @prop({ itemType: "Name", init: () => new List<Name>({ instanceType: "Name" }), declaredAt: { path: "/PokeSpell.api.spell", start: 2889, end: 2919 } })
   accessor names!: List<Name>
 
   // - its "pal park encounters" is a list of pal park encounters
-  @prop({ itemType: "PalParkEncounter", init: () => new List<PalParkEncounter>({ instanceType: "PalParkEncounter" }), declaredAt: { path: "/PokeSpell.api.spell", start: 2961, end: 3019 } })
+  @prop({ itemType: "PalParkEncounter", init: () => new List<PalParkEncounter>({ instanceType: "PalParkEncounter" }), declaredAt: { path: "/PokeSpell.api.spell", start: 2921, end: 2979 } })
   accessor palParkEncounters!: List<PalParkEncounter>
 
   // - its "form descriptions" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/PokeSpell.api.spell", start: 3021, end: 3062 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/PokeSpell.api.spell", start: 2981, end: 3022 } })
   accessor formDescriptions!: List<string>
 
   // - its "flavor text entries" is a list of flavor text entries
-  @prop({ itemType: "FlavorTextEntry", init: () => new List<FlavorTextEntry>({ instanceType: "FlavorTextEntry" }), declaredAt: { path: "/PokeSpell.api.spell", start: 3064, end: 3122 } })
+  @prop({ itemType: "FlavorTextEntry", init: () => new List<FlavorTextEntry>({ instanceType: "FlavorTextEntry" }), declaredAt: { path: "/PokeSpell.api.spell", start: 3024, end: 3082 } })
   accessor flavorTextEntries!: List<FlavorTextEntry>
 
   // - its "genera" is a list of genera
-  @prop({ itemType: "Genus", init: () => new List<Genus>({ instanceType: "Genus" }), declaredAt: { path: "/PokeSpell.api.spell", start: 3124, end: 3156 } })
+  @prop({ itemType: "Genus", init: () => new List<Genus>({ instanceType: "Genus" }), declaredAt: { path: "/PokeSpell.api.spell", start: 3084, end: 3116 } })
   accessor genera!: List<Genus>
 
   // - its "varieties" is a list of varieties
-  @prop({ itemType: "Variety", init: () => new List<Variety>({ instanceType: "Variety" }), declaredAt: { path: "/PokeSpell.api.spell", start: 3158, end: 3196 } })
+  @prop({ itemType: "Variety", init: () => new List<Variety>({ instanceType: "Variety" }), declaredAt: { path: "/PokeSpell.api.spell", start: 3118, end: 3156 } })
   accessor varieties!: List<Variety>
 
   /** The Pokémon it is, as the games show it first */
-  static { this.declareProp("pokemon", { declaredAt: { path: "/Pokemon.spell", start: 7422, end: 7545 }, readsFrom: ["poke_api", "my_favourites"] }) }
+  static { this.declareProp("pokemon", { declaredAt: { path: "/Pokemon.spell", start: 7442, end: 7565 }, readsFrom: ["@spell/examples/PokeSpell#poke_api", "@spell/examples/PokeSpell#my_favourites"] }) }
   get pokemon() { return core.waitedValue(this, "pokemon", async () => {
     return await core.answerOf(core.getItemAt(this.varieties, 0), "pokemon")
   }, () => [this.varieties]) }
@@ -386,70 +390,70 @@ export class PokemonSpecies extends Thing {
   }
 
   static savedIn = {
-    place: "poke_api",
+    place: "@spell/examples/PokeSpell#poke_api",
     collection: "pokemon_species",
-    times: ["created", "modified"], select: ["number", "name", "evolutionChain", "varieties"] }
+    times: ["created", "modified"], select: ["idField", "name", "evolutionChain", "varieties"] }
 
   // - it lives in poke api
-  @prop({ type: "date", declaredAt: { path: "/PokeSpell.api.spell", start: 2060, end: 2080 } })
+  @prop({ type: "date", declaredAt: { path: "/PokeSpell.api.spell", start: 2040, end: 2060 } })
   accessor created!: any /* spell: type unknown */
 
   // - it lives in poke api
-  @prop({ type: "date", declaredAt: { path: "/PokeSpell.api.spell", start: 2060, end: 2080 } })
+  @prop({ type: "date", declaredAt: { path: "/PokeSpell.api.spell", start: 2040, end: 2060 } })
   accessor modified!: any /* spell: type unknown */
 }
 
 export class Type extends Thing {
-  // - its "number" is a number, stored as "id"
-  @prop({ type: "number", storedAs: "id", declaredAt: { path: "/PokeSpell.api.spell", start: 3241, end: 3281 } })
-  accessor number!: number
+  // - its "id" is a number
+  @prop({ type: "number", storedAs: "id", declaredAt: { path: "/PokeSpell.api.spell", start: 3201, end: 3221 } })
+  accessor idField!: number
 
   // - its "name" is text
-  @prop({ type: "text", declaredAt: { path: "/PokeSpell.api.spell", start: 3283, end: 3301 } })
+  @prop({ type: "text", declaredAt: { path: "/PokeSpell.api.spell", start: 3223, end: 3241 } })
   accessor name!: string
 
   // - its "damage relations" is a damage relation
-  @prop({ type: "DamageRelation", declaredAt: { path: "/PokeSpell.api.spell", start: 3303, end: 3346 } })
+  @prop({ type: "DamageRelation", declaredAt: { path: "/PokeSpell.api.spell", start: 3243, end: 3286 } })
   accessor damageRelations!: DamageRelation
 
   // - its "past damage relations" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/PokeSpell.api.spell", start: 3348, end: 3393 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/PokeSpell.api.spell", start: 3288, end: 3333 } })
   accessor pastDamageRelations!: List<string>
 
   // - its "game indices" is a list of game indices
-  @prop({ itemType: "GameIndex", init: () => new List<GameIndex>({ instanceType: "GameIndex" }), declaredAt: { path: "/PokeSpell.api.spell", start: 3395, end: 3439 } })
+  @prop({ itemType: "GameIndex", init: () => new List<GameIndex>({ instanceType: "GameIndex" }), declaredAt: { path: "/PokeSpell.api.spell", start: 3335, end: 3379 } })
   accessor gameIndices!: List<GameIndex>
 
   // - its "generation" is a generation
-  static { this.declareProp("generation", { type: "Generation", link: true, declaredAt: { path: "/PokeSpell.api.spell", start: 3441, end: 3473 } }) }
+  static { this.declareProp("generation", { type: "Generation", link: true, declaredAt: { path: "/PokeSpell.api.spell", start: 3381, end: 3413 } }) }
   get generation(): Generation { return core.linked(this, "generation", Generation) as Generation }
   set generation(value: Generation) { this.setProp("generation", value) }
 
   // - its "move damage class" is a poke api name
-  @prop({ type: "PokeApiName", declaredAt: { path: "/PokeSpell.api.spell", start: 3475, end: 3517 } })
+  @prop({ type: "PokeApiName", declaredAt: { path: "/PokeSpell.api.spell", start: 3415, end: 3457 } })
   accessor moveDamageClass!: PokeApiName
 
   // - its "names" is a list of names
-  @prop({ itemType: "Name", init: () => new List<Name>({ instanceType: "Name" }), declaredAt: { path: "/PokeSpell.api.spell", start: 3519, end: 3549 } })
+  @prop({ itemType: "Name", init: () => new List<Name>({ instanceType: "Name" }), declaredAt: { path: "/PokeSpell.api.spell", start: 3459, end: 3489 } })
   accessor names!: List<Name>
 
   // - its "pokemon" is a list of type pokemon
-  @prop({ itemType: "TypePokemon", init: () => new List<TypePokemon>({ instanceType: "TypePokemon" }), declaredAt: { path: "/PokeSpell.api.spell", start: 3551, end: 3590 } })
+  @prop({ itemType: "TypePokemon", init: () => new List<TypePokemon>({ instanceType: "TypePokemon" }), declaredAt: { path: "/PokeSpell.api.spell", start: 3491, end: 3530 } })
   accessor pokemon!: List<TypePokemon>
 
   // - its "moves" is a list of moves
-  static { this.declareProp("moves", { itemType: "Move", init: () => new List<Move>({ instanceType: "Move" }), declaredAt: { path: "/PokeSpell.api.spell", start: 3592, end: 3622 } }) }
+  static { this.declareProp("moves", { itemType: "Move", init: () => new List<Move>({ instanceType: "Move" }), declaredAt: { path: "/PokeSpell.api.spell", start: 3532, end: 3562 } }) }
   get moves(): List<Move> { return core.linked(this, "moves", Move) as List<Move> }
   set moves(value: List<Move>) { this.setProp("moves", value) }
 
   /** Two kinds no Pokémon is:  only in the games' code */
-  static { this.declareProp("isReal", { declaredAt: { path: "/Pokemon.spell", start: 5124, end: 5285 }, readsFrom: ["poke_api"] }) }
+  static { this.declareProp("isReal", { declaredAt: { path: "/Pokemon.spell", start: 5100, end: 5261 }, readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
   get isReal() {
     return this.name !== "unknown" && this.name !== "shadow" && this.name !== "stellar"
   }
 
   /** Each kind's colour, as the games paint it */
-  static { this.declareProp("colour", { declaredAt: { path: "/Pokemon.spell", start: 5288, end: 5981 }, readsFrom: ["poke_api"] }) }
+  static { this.declareProp("colour", { declaredAt: { path: "/Pokemon.spell", start: 5264, end: 5957 }, readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
   get colour() {
     if (this.name === "fire") return "red"
     if (this.name === "water" || this.name === "ice") return "blue"
@@ -466,271 +470,273 @@ export class Type extends Thing {
   }
 
   /** See every Pokémon of this kind */
-  async pick() {
-    pokedex.pickedKind = this
-    pokedex.showing = undefined
+  pick(): PromiseLike<void> {
+    return core.steps(this, function* pick() {
+      pokedex.pickedKind = this
+      pokedex.showing = undefined
+    })
   }
 
   /** A big button:  press it to see every Pokémon of this kind */
   @drawn draw() {
     return (
-      <ui-button class="kind" color={this.colour} size="large" font="title-caps" onClick={core.pressed(this, async () => await this.pick())} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+      <ui-button class="kind" color={this.colour} size="large" font="title-caps" onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.pick()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
         {this.name}
       </ui-button>
     )
   }
 
   static savedIn = {
-    place: "poke_api",
+    place: "@spell/examples/PokeSpell#poke_api",
     collection: "types",
-    times: ["created", "modified"], select: ["number", "name", "pokemon"] }
+    times: ["created", "modified"], select: ["idField", "name", "pokemon"] }
 
   // - it lives in poke api
-  @prop({ type: "date", declaredAt: { path: "/PokeSpell.api.spell", start: 3219, end: 3239 } })
+  @prop({ type: "date", declaredAt: { path: "/PokeSpell.api.spell", start: 3179, end: 3199 } })
   accessor created!: any /* spell: type unknown */
 
   // - it lives in poke api
-  @prop({ type: "date", declaredAt: { path: "/PokeSpell.api.spell", start: 3219, end: 3239 } })
+  @prop({ type: "date", declaredAt: { path: "/PokeSpell.api.spell", start: 3179, end: 3199 } })
   accessor modified!: any /* spell: type unknown */
 }
 core.describeAction(Type, "pick", { title: "Pick It", undoneAs: "Pick It" })
 
 export class Ability extends Thing {
-  // - its "number" is a number, stored as "id"
-  @prop({ type: "number", storedAs: "id", declaredAt: { path: "/PokeSpell.api.spell", start: 3671, end: 3711 } })
-  accessor number!: number
+  // - its "id" is a number
+  @prop({ type: "number", storedAs: "id", declaredAt: { path: "/PokeSpell.api.spell", start: 3611, end: 3631 } })
+  accessor idField!: number
 
   // - its "name" is text
-  @prop({ type: "text", declaredAt: { path: "/PokeSpell.api.spell", start: 3713, end: 3731 } })
+  @prop({ type: "text", declaredAt: { path: "/PokeSpell.api.spell", start: 3633, end: 3651 } })
   accessor name!: string
 
   // - its "main series" is yes or no, stored as "is_main_series"
-  @prop({ type: "choice", storedAs: "is_main_series", declaredAt: { path: "/PokeSpell.api.spell", start: 3733, end: 3791 } })
+  @prop({ type: "choice", storedAs: "is_main_series", declaredAt: { path: "/PokeSpell.api.spell", start: 3653, end: 3711 } })
   accessor mainSeries!: boolean
 
   // - its "generation" is a generation
-  static { this.declareProp("generation", { type: "Generation", link: true, declaredAt: { path: "/PokeSpell.api.spell", start: 3793, end: 3825 } }) }
+  static { this.declareProp("generation", { type: "Generation", link: true, declaredAt: { path: "/PokeSpell.api.spell", start: 3713, end: 3745 } }) }
   get generation(): Generation { return core.linked(this, "generation", Generation) as Generation }
   set generation(value: Generation) { this.setProp("generation", value) }
 
   // - its "names" is a list of names
-  @prop({ itemType: "Name", init: () => new List<Name>({ instanceType: "Name" }), declaredAt: { path: "/PokeSpell.api.spell", start: 3827, end: 3857 } })
+  @prop({ itemType: "Name", init: () => new List<Name>({ instanceType: "Name" }), declaredAt: { path: "/PokeSpell.api.spell", start: 3747, end: 3777 } })
   accessor names!: List<Name>
 
   // - its "effect entries" is a list of effect entries
-  @prop({ itemType: "EffectEntry", init: () => new List<EffectEntry>({ instanceType: "EffectEntry" }), declaredAt: { path: "/PokeSpell.api.spell", start: 3859, end: 3907 } })
+  @prop({ itemType: "EffectEntry", init: () => new List<EffectEntry>({ instanceType: "EffectEntry" }), declaredAt: { path: "/PokeSpell.api.spell", start: 3779, end: 3827 } })
   accessor effectEntries!: List<EffectEntry>
 
   // - its "effect changes" is a list of effect changes
-  @prop({ itemType: "EffectChange", init: () => new List<EffectChange>({ instanceType: "EffectChange" }), declaredAt: { path: "/PokeSpell.api.spell", start: 3909, end: 3957 } })
+  @prop({ itemType: "EffectChange", init: () => new List<EffectChange>({ instanceType: "EffectChange" }), declaredAt: { path: "/PokeSpell.api.spell", start: 3829, end: 3877 } })
   accessor effectChanges!: List<EffectChange>
 
   // - its "flavor text entries" is a list of flavor text entries
-  @prop({ itemType: "FlavorTextEntry", init: () => new List<FlavorTextEntry>({ instanceType: "FlavorTextEntry" }), declaredAt: { path: "/PokeSpell.api.spell", start: 3959, end: 4017 } })
+  @prop({ itemType: "FlavorTextEntry", init: () => new List<FlavorTextEntry>({ instanceType: "FlavorTextEntry" }), declaredAt: { path: "/PokeSpell.api.spell", start: 3879, end: 3937 } })
   accessor flavorTextEntries!: List<FlavorTextEntry>
 
   // - its "pokemon" is a list of ability pokemon
-  @prop({ itemType: "AbilityPokemon", init: () => new List<AbilityPokemon>({ instanceType: "AbilityPokemon" }), declaredAt: { path: "/PokeSpell.api.spell", start: 4019, end: 4061 } })
+  @prop({ itemType: "AbilityPokemon", init: () => new List<AbilityPokemon>({ instanceType: "AbilityPokemon" }), declaredAt: { path: "/PokeSpell.api.spell", start: 3939, end: 3981 } })
   accessor pokemon!: List<AbilityPokemon>
 
   static savedIn = {
-    place: "poke_api",
+    place: "@spell/examples/PokeSpell#poke_api",
     collection: "abilities",
-    times: ["created", "modified"], select: ["number", "name", "pokemon"] }
+    times: ["created", "modified"], select: ["idField", "name", "pokemon"] }
 
   // - it lives in poke api
-  @prop({ type: "date", declaredAt: { path: "/PokeSpell.api.spell", start: 3649, end: 3669 } })
+  @prop({ type: "date", declaredAt: { path: "/PokeSpell.api.spell", start: 3589, end: 3609 } })
   accessor created!: any /* spell: type unknown */
 
   // - it lives in poke api
-  @prop({ type: "date", declaredAt: { path: "/PokeSpell.api.spell", start: 3649, end: 3669 } })
+  @prop({ type: "date", declaredAt: { path: "/PokeSpell.api.spell", start: 3589, end: 3609 } })
   accessor modified!: any /* spell: type unknown */
 }
 
 export class Move extends Thing {
-  // - its "number" is a number, stored as "id"
-  @prop({ type: "number", storedAs: "id", declaredAt: { path: "/PokeSpell.api.spell", start: 4106, end: 4146 } })
-  accessor number!: number
+  // - its "id" is a number
+  @prop({ type: "number", storedAs: "id", declaredAt: { path: "/PokeSpell.api.spell", start: 4026, end: 4046 } })
+  accessor idField!: number
 
   // - its "name" is text
-  @prop({ type: "text", declaredAt: { path: "/PokeSpell.api.spell", start: 4148, end: 4166 } })
+  @prop({ type: "text", declaredAt: { path: "/PokeSpell.api.spell", start: 4048, end: 4066 } })
   accessor name!: string
 
   // - its "accuracy" is a number
-  @prop({ type: "number", declaredAt: { path: "/PokeSpell.api.spell", start: 4168, end: 4194 } })
+  @prop({ type: "number", declaredAt: { path: "/PokeSpell.api.spell", start: 4068, end: 4094 } })
   accessor accuracy!: number
 
   // - its "pp" is a number
-  @prop({ type: "number", declaredAt: { path: "/PokeSpell.api.spell", start: 4196, end: 4216 } })
+  @prop({ type: "number", declaredAt: { path: "/PokeSpell.api.spell", start: 4096, end: 4116 } })
   accessor pp!: number
 
   // - its "priority" is a number
-  @prop({ type: "number", declaredAt: { path: "/PokeSpell.api.spell", start: 4218, end: 4244 } })
+  @prop({ type: "number", declaredAt: { path: "/PokeSpell.api.spell", start: 4118, end: 4144 } })
   accessor priority!: number
 
   // - its "power" is a number
-  @prop({ type: "number", declaredAt: { path: "/PokeSpell.api.spell", start: 4246, end: 4269 } })
+  @prop({ type: "number", declaredAt: { path: "/PokeSpell.api.spell", start: 4146, end: 4169 } })
   accessor power!: number
 
   // - its "contest combos" is a contest combo
-  @prop({ type: "ContestCombo", declaredAt: { path: "/PokeSpell.api.spell", start: 4271, end: 4310 } })
+  @prop({ type: "ContestCombo", declaredAt: { path: "/PokeSpell.api.spell", start: 4171, end: 4210 } })
   accessor contestCombos!: ContestCombo
 
   // - its "contest type" is a poke api name
-  @prop({ type: "PokeApiName", declaredAt: { path: "/PokeSpell.api.spell", start: 4312, end: 4349 } })
+  @prop({ type: "PokeApiName", declaredAt: { path: "/PokeSpell.api.spell", start: 4212, end: 4249 } })
   accessor contestType!: PokeApiName
 
   // - its "contest effect" is a poke api name
-  @prop({ type: "PokeApiName", declaredAt: { path: "/PokeSpell.api.spell", start: 4351, end: 4390 } })
+  @prop({ type: "PokeApiName", declaredAt: { path: "/PokeSpell.api.spell", start: 4251, end: 4290 } })
   accessor contestEffect!: PokeApiName
 
   // - its "damage class" is a poke api name
-  @prop({ type: "PokeApiName", declaredAt: { path: "/PokeSpell.api.spell", start: 4392, end: 4429 } })
+  @prop({ type: "PokeApiName", declaredAt: { path: "/PokeSpell.api.spell", start: 4292, end: 4329 } })
   accessor damageClass!: PokeApiName
 
   // - its "effect entries" is a list of effect entries
-  @prop({ itemType: "EffectEntry", init: () => new List<EffectEntry>({ instanceType: "EffectEntry" }), declaredAt: { path: "/PokeSpell.api.spell", start: 4431, end: 4479 } })
+  @prop({ itemType: "EffectEntry", init: () => new List<EffectEntry>({ instanceType: "EffectEntry" }), declaredAt: { path: "/PokeSpell.api.spell", start: 4331, end: 4379 } })
   accessor effectEntries!: List<EffectEntry>
 
   // - its "effect changes" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/PokeSpell.api.spell", start: 4481, end: 4519 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/PokeSpell.api.spell", start: 4381, end: 4419 } })
   accessor effectChanges!: List<string>
 
   // - its "generation" is a generation
-  static { this.declareProp("generation", { type: "Generation", link: true, declaredAt: { path: "/PokeSpell.api.spell", start: 4521, end: 4553 } }) }
+  static { this.declareProp("generation", { type: "Generation", link: true, declaredAt: { path: "/PokeSpell.api.spell", start: 4421, end: 4453 } }) }
   get generation(): Generation { return core.linked(this, "generation", Generation) as Generation }
   set generation(value: Generation) { this.setProp("generation", value) }
 
   // - its "meta" is a meta
-  @prop({ type: "Meta", declaredAt: { path: "/PokeSpell.api.spell", start: 4555, end: 4575 } })
+  @prop({ type: "Meta", declaredAt: { path: "/PokeSpell.api.spell", start: 4455, end: 4475 } })
   accessor meta!: Meta
 
   // - its "names" is a list of names
-  @prop({ itemType: "Name", init: () => new List<Name>({ instanceType: "Name" }), declaredAt: { path: "/PokeSpell.api.spell", start: 4577, end: 4607 } })
+  @prop({ itemType: "Name", init: () => new List<Name>({ instanceType: "Name" }), declaredAt: { path: "/PokeSpell.api.spell", start: 4477, end: 4507 } })
   accessor names!: List<Name>
 
   // - its "past values" is a list of past values
-  @prop({ itemType: "PastValue", init: () => new List<PastValue>({ instanceType: "PastValue" }), declaredAt: { path: "/PokeSpell.api.spell", start: 4609, end: 4651 } })
+  @prop({ itemType: "PastValue", init: () => new List<PastValue>({ instanceType: "PastValue" }), declaredAt: { path: "/PokeSpell.api.spell", start: 4509, end: 4551 } })
   accessor pastValues!: List<PastValue>
 
   // - its "stat changes" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/PokeSpell.api.spell", start: 4653, end: 4689 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/PokeSpell.api.spell", start: 4553, end: 4589 } })
   accessor statChanges!: List<string>
 
   // - its "super contest effect" is a poke api name
-  @prop({ type: "PokeApiName", declaredAt: { path: "/PokeSpell.api.spell", start: 4691, end: 4736 } })
+  @prop({ type: "PokeApiName", declaredAt: { path: "/PokeSpell.api.spell", start: 4591, end: 4636 } })
   accessor superContestEffect!: PokeApiName
 
   // - its "target" is a poke api name
-  @prop({ type: "PokeApiName", declaredAt: { path: "/PokeSpell.api.spell", start: 4738, end: 4769 } })
+  @prop({ type: "PokeApiName", declaredAt: { path: "/PokeSpell.api.spell", start: 4638, end: 4669 } })
   accessor target!: PokeApiName
 
-  // - its "kind" is a type, stored as "type"
-  static { this.declareProp("kind", { type: "Type", storedAs: "type", link: true, declaredAt: { path: "/PokeSpell.api.spell", start: 4771, end: 4809 } }) }
-  get kind(): Type { return core.linked(this, "kind", Type) as Type }
-  set kind(value: Type) { this.setProp("kind", value) }
+  // - its "type" is a type
+  static { this.declareProp("type", { type: "Type", link: true, declaredAt: { path: "/PokeSpell.api.spell", start: 4671, end: 4691 } }) }
+  get type(): Type { return core.linked(this, "type", Type) as Type }
+  set type(value: Type) { this.setProp("type", value) }
 
   // - its "machines" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/PokeSpell.api.spell", start: 4811, end: 4843 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/PokeSpell.api.spell", start: 4693, end: 4725 } })
   accessor machines!: List<string>
 
   // - its "flavor text entries" is a list of flavor text entries
-  @prop({ itemType: "FlavorTextEntry", init: () => new List<FlavorTextEntry>({ instanceType: "FlavorTextEntry" }), declaredAt: { path: "/PokeSpell.api.spell", start: 4845, end: 4903 } })
+  @prop({ itemType: "FlavorTextEntry", init: () => new List<FlavorTextEntry>({ instanceType: "FlavorTextEntry" }), declaredAt: { path: "/PokeSpell.api.spell", start: 4727, end: 4785 } })
   accessor flavorTextEntries!: List<FlavorTextEntry>
 
   // - its "learned by pokemon" is a list of pokemon
-  static { this.declareProp("learnedByPokemon", { itemType: "Pokemon", init: () => new List<Pokemon>({ instanceType: "Pokemon" }), declaredAt: { path: "/PokeSpell.api.spell", start: 4905, end: 4950 } }) }
+  static { this.declareProp("learnedByPokemon", { itemType: "Pokemon", init: () => new List<Pokemon>({ instanceType: "Pokemon" }), declaredAt: { path: "/PokeSpell.api.spell", start: 4787, end: 4832 } }) }
   get learnedByPokemon(): List<Pokemon> { return core.linked(this, "learnedByPokemon", Pokemon) as List<Pokemon> }
   set learnedByPokemon(value: List<Pokemon>) { this.setProp("learnedByPokemon", value) }
 
   static savedIn = {
-    place: "poke_api",
+    place: "@spell/examples/PokeSpell#poke_api",
     collection: "moves",
-    times: ["created", "modified"], select: ["number", "name", "kind"] }
+    times: ["created", "modified"], select: ["idField", "name", "type"] }
 
   // - it lives in poke api
-  @prop({ type: "date", declaredAt: { path: "/PokeSpell.api.spell", start: 4084, end: 4104 } })
+  @prop({ type: "date", declaredAt: { path: "/PokeSpell.api.spell", start: 4004, end: 4024 } })
   accessor created!: any /* spell: type unknown */
 
   // - it lives in poke api
-  @prop({ type: "date", declaredAt: { path: "/PokeSpell.api.spell", start: 4084, end: 4104 } })
+  @prop({ type: "date", declaredAt: { path: "/PokeSpell.api.spell", start: 4004, end: 4024 } })
   accessor modified!: any /* spell: type unknown */
 }
 
 export class EvolutionChain extends Thing {
-  // - its "number" is a number, stored as "id"
-  @prop({ type: "number", storedAs: "id", declaredAt: { path: "/PokeSpell.api.spell", start: 5007, end: 5047 } })
-  accessor number!: number
+  // - its "id" is a number
+  @prop({ type: "number", storedAs: "id", declaredAt: { path: "/PokeSpell.api.spell", start: 4889, end: 4909 } })
+  accessor idField!: number
 
   // - its "chain" is a chain
-  @prop({ type: "Chain", declaredAt: { path: "/PokeSpell.api.spell", start: 5049, end: 5071 } })
+  @prop({ type: "Chain", declaredAt: { path: "/PokeSpell.api.spell", start: 4911, end: 4933 } })
   accessor chain!: Chain
 
   static savedIn = {
-    place: "poke_api",
+    place: "@spell/examples/PokeSpell#poke_api",
     collection: "evolution_chains",
-    times: ["created", "modified"], select: ["number", "chain"] }
+    times: ["created", "modified"], select: ["idField", "chain"] }
 
   // - it lives in poke api
-  @prop({ type: "date", declaredAt: { path: "/PokeSpell.api.spell", start: 4985, end: 5005 } })
+  @prop({ type: "date", declaredAt: { path: "/PokeSpell.api.spell", start: 4867, end: 4887 } })
   accessor created!: any /* spell: type unknown */
 
   // - it lives in poke api
-  @prop({ type: "date", declaredAt: { path: "/PokeSpell.api.spell", start: 4985, end: 5005 } })
+  @prop({ type: "date", declaredAt: { path: "/PokeSpell.api.spell", start: 4867, end: 4887 } })
   accessor modified!: any /* spell: type unknown */
 }
 
 export class Generation extends Thing {
-  // - its "number" is a number, stored as "id"
-  @prop({ type: "number", storedAs: "id", declaredAt: { path: "/PokeSpell.api.spell", start: 5122, end: 5162 } })
-  accessor number!: number
+  // - its "id" is a number
+  @prop({ type: "number", storedAs: "id", declaredAt: { path: "/PokeSpell.api.spell", start: 4984, end: 5004 } })
+  accessor idField!: number
 
   // - its "name" is text
-  @prop({ type: "text", declaredAt: { path: "/PokeSpell.api.spell", start: 5164, end: 5182 } })
+  @prop({ type: "text", declaredAt: { path: "/PokeSpell.api.spell", start: 5006, end: 5024 } })
   accessor name!: string
 
   // - its "abilities" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/PokeSpell.api.spell", start: 5184, end: 5217 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/PokeSpell.api.spell", start: 5026, end: 5059 } })
   accessor abilities!: List<string>
 
   // - its "main region" is a poke api name
-  @prop({ type: "PokeApiName", declaredAt: { path: "/PokeSpell.api.spell", start: 5219, end: 5255 } })
+  @prop({ type: "PokeApiName", declaredAt: { path: "/PokeSpell.api.spell", start: 5061, end: 5097 } })
   accessor mainRegion!: PokeApiName
 
   // - its "moves" is a list of moves
-  static { this.declareProp("moves", { itemType: "Move", init: () => new List<Move>({ instanceType: "Move" }), declaredAt: { path: "/PokeSpell.api.spell", start: 5257, end: 5287 } }) }
+  static { this.declareProp("moves", { itemType: "Move", init: () => new List<Move>({ instanceType: "Move" }), declaredAt: { path: "/PokeSpell.api.spell", start: 5099, end: 5129 } }) }
   get moves(): List<Move> { return core.linked(this, "moves", Move) as List<Move> }
   set moves(value: List<Move>) { this.setProp("moves", value) }
 
   // - its "names" is a list of names
-  @prop({ itemType: "Name", init: () => new List<Name>({ instanceType: "Name" }), declaredAt: { path: "/PokeSpell.api.spell", start: 5289, end: 5319 } })
+  @prop({ itemType: "Name", init: () => new List<Name>({ instanceType: "Name" }), declaredAt: { path: "/PokeSpell.api.spell", start: 5131, end: 5161 } })
   accessor names!: List<Name>
 
   // - its "pokemon species" is a list of pokemon species
-  static { this.declareProp("pokemonSpecies", { itemType: "PokemonSpecies", init: () => new List<PokemonSpecies>({ instanceType: "PokemonSpecies" }), declaredAt: { path: "/PokeSpell.api.spell", start: 5321, end: 5371 } }) }
+  static { this.declareProp("pokemonSpecies", { itemType: "PokemonSpecies", init: () => new List<PokemonSpecies>({ instanceType: "PokemonSpecies" }), declaredAt: { path: "/PokeSpell.api.spell", start: 5163, end: 5213 } }) }
   get pokemonSpecies(): List<PokemonSpecies> { return core.linked(this, "pokemonSpecies", PokemonSpecies) as List<PokemonSpecies> }
   set pokemonSpecies(value: List<PokemonSpecies>) { this.setProp("pokemonSpecies", value) }
 
   // - its "types" is a list of types
-  static { this.declareProp("types", { itemType: "Type", init: () => new List<Type>({ instanceType: "Type" }), declaredAt: { path: "/PokeSpell.api.spell", start: 5373, end: 5403 } }) }
+  static { this.declareProp("types", { itemType: "Type", init: () => new List<Type>({ instanceType: "Type" }), declaredAt: { path: "/PokeSpell.api.spell", start: 5215, end: 5245 } }) }
   get types(): List<Type> { return core.linked(this, "types", Type) as List<Type> }
   set types(value: List<Type>) { this.setProp("types", value) }
 
   // - its "version groups" is a list of poke api names
-  @prop({ itemType: "PokeApiName", init: () => new List<PokeApiName>({ instanceType: "PokeApiName" }), declaredAt: { path: "/PokeSpell.api.spell", start: 5405, end: 5453 } })
+  @prop({ itemType: "PokeApiName", init: () => new List<PokeApiName>({ instanceType: "PokeApiName" }), declaredAt: { path: "/PokeSpell.api.spell", start: 5247, end: 5295 } })
   accessor versionGroups!: List<PokeApiName>
 
   static savedIn = {
-    place: "poke_api",
+    place: "@spell/examples/PokeSpell#poke_api",
     collection: "generations",
-    times: ["created", "modified"], select: ["number", "name", "types"] }
+    times: ["created", "modified"], select: ["idField", "name", "types"] }
 
   // - it lives in poke api
-  @prop({ type: "date", declaredAt: { path: "/PokeSpell.api.spell", start: 5100, end: 5120 } })
+  @prop({ type: "date", declaredAt: { path: "/PokeSpell.api.spell", start: 4962, end: 4982 } })
   accessor created!: any /* spell: type unknown */
 
   // - it lives in poke api
-  @prop({ type: "date", declaredAt: { path: "/PokeSpell.api.spell", start: 5100, end: 5120 } })
+  @prop({ type: "date", declaredAt: { path: "/PokeSpell.api.spell", start: 4962, end: 4982 } })
   accessor modified!: any /* spell: type unknown */
 }
 
@@ -974,17 +980,17 @@ export class PokemonType extends Thing {
   @prop({ type: "number" })
   accessor slot!: number
 
-  // - its "kind" is a type, stored as "type"
-  static { this.declareProp("kind", { type: "Type", storedAs: "type", link: true }) }
-  get kind(): Type { return core.linked(this, "kind", Type) as Type }
-  set kind(value: Type) { this.setProp("kind", value) }
+  // - its "type" is a type
+  static { this.declareProp("type", { type: "Type", link: true }) }
+  get type(): Type { return core.linked(this, "type", Type) as Type }
+  set type(value: Type) { this.setProp("type", value) }
 
   /** One of a Pokémon's kinds:  a label of its colour */
   static drawsWaiting = true
   @drawn draw() {
     return (
-      <ui-label class="kind" color={this.kind?.colour} size="huge" font="title-caps">
-        {core.whileWaiting(() => this.kind?.name)}
+      <ui-label class="kind" color={this.type?.colour} size="huge" font="title-caps">
+        {core.whileWaiting(() => this.type?.name)}
       </ui-label>
     )
   }
@@ -1210,10 +1216,10 @@ export class PastValue extends Thing {
   @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }) })
   accessor effectEntries!: List<string>
 
-  // - its "kind" is a type, stored as "type"
-  static { this.declareProp("kind", { type: "Type", storedAs: "type", link: true }) }
-  get kind(): Type { return core.linked(this, "kind", Type) as Type }
-  set kind(value: Type) { this.setProp("kind", value) }
+  // - its "type" is a type
+  static { this.declareProp("type", { type: "Type", link: true }) }
+  get type(): Type { return core.linked(this, "type", Type) as Type }
+  set type(value: Type) { this.setProp("type", value) }
 
   // - its "version group" is a poke api name
   @prop({ type: "PokeApiName" })
@@ -1272,7 +1278,7 @@ export class PokeApiName extends Thing {
 
 export class PokeApi extends Place {}
 export const pokeApi = core.place(new PokeApi(), {
-  name: "poke_api",
+  name: "@spell/examples/PokeSpell#poke_api",
   kind: "web server",
   at: "https://pokeapi.co/api/v2",
   idColumn: "url",
@@ -1311,7 +1317,7 @@ export class Favourite extends Thing {
   @prop({ type: "text", declaredAt: { path: "/Favourites.api.spell", start: 327, end: 383 } })
   accessor address!: string
 
-  static { this.declareProp("pokemon", { declaredAt: { path: "/Pokemon.spell", start: 7675, end: 7727 }, readsFrom: ["poke_api", "my_favourites"] }) }
+  static { this.declareProp("pokemon", { declaredAt: { path: "/Pokemon.spell", start: 7695, end: 7747 }, readsFrom: ["@spell/examples/PokeSpell#poke_api", "@spell/examples/PokeSpell#my_favourites"] }) }
   get pokemon() { return core.waitedValue(this, "pokemon", async () => {
     return await core.savedThingWithId(Pokemon, this.address)
   }, () => [this.address]) }
@@ -1322,7 +1328,7 @@ export class Favourite extends Thing {
   }
 
   static savedIn = {
-    place: "my_favourites",
+    place: "@spell/examples/PokeSpell#my_favourites",
     collection: "favourites",
     times: ["created", "modified"]
   }
@@ -1341,7 +1347,7 @@ export class Favourite extends Thing {
  * Change the next line to keep them somewhere else, and nothing else changes.
  */
 export class MyFavourite extends Place {}
-export const myFavourites = core.place(new MyFavourite(), { name: "my_favourites", kind: "database on this device" })
+export const myFavourites = core.place(new MyFavourite(), { name: "@spell/examples/PokeSpell#my_favourites", kind: "database on this device" })
 
 // -----------
 core.heading("A Pokémon:  its card, its own page, and its family")
@@ -1406,11 +1412,13 @@ export class Guess extends Thing {
   }
 
   /** Four from the first 151, and one of them hides */
-  async playAgain() {
-    const firstOnes = core.rangeStartingAt(await core.savedThings(Pokemon), 0, 151)
-    this.choices = core.randomItemsOf(firstOnes, 4)
-    this.hiding = core.randomItemOf(await core.answerOf(this, "choices"))!
-    this.guessed = undefined
+  playAgain(): PromiseLike<void> {
+    return core.steps(this, function* playAgain() {
+      const firstOnes = core.rangeStartingAt((yield* core.waitFor(core.savedThings(Pokemon))), 0, 151)
+      this.choices = core.randomItemsOf(firstOnes, 4)
+      this.hiding = core.randomItemOf((yield* core.waitFor(core.answerOf(this, "choices"))))!
+      this.guessed = undefined
+    })
   }
 
   static drawsWaiting = true
@@ -1426,7 +1434,7 @@ export class Guess extends Thing {
       return (
         <ui-segment class="shadow" align="center">
           <ui-header size="huge">Who's that Pokémon?</ui-header>
-          <ui-button color="yellow" size="massive" appearance="pill raised" onClick={core.pressed(this, async () => await this.playAgain())} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+          <ui-button color="yellow" size="massive" appearance="pill raised" onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.playAgain()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
             Let's play!
           </ui-button>
         </ui-segment>
@@ -1447,7 +1455,7 @@ export class Guess extends Thing {
           !
         </ui-header>,
         <ui-stack direction="horizontal" justify="center" part="answer">
-          <ui-button color="yellow" size="massive" appearance="pill raised" onClick={core.pressed(this, async () => await this.playAgain())} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+          <ui-button color="yellow" size="massive" appearance="pill raised" onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.playAgain()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
             Play again
           </ui-button>
         </ui-stack>
@@ -1462,7 +1470,7 @@ export class Guess extends Thing {
   }) }
 
   drawChoiceButtons() {
-    return core.drawRead(() => this.choices, (choice: Pokemon) => <ui-button color="yellow" size="huge" appearance="pill raised" font="title-caps" onClick={core.pressed(this, async () => (this.guessed = choice))} style="cursor:var(--ui-control-cursor,pointer);user-select:none" part="choice_buttons">
+    return core.drawRead(() => this.choices, (choice: Pokemon) => <ui-button color="yellow" size="huge" appearance="pill raised" font="title-caps" onClick={core.pressed(this, () => core.steps(this, function* () { this.guessed = choice }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none" part="choice_buttons">
       {choice.name}
     </ui-button>)
   }
@@ -1518,36 +1526,42 @@ export class Pokedex extends App {
     this.search = ""
   }
 
-  async goToWhere(where: string) {
-    this.tab = where
-    this.search = ""
-    this.showing = undefined
-    core.clear(await core.answerOf(this, "trail"))
-    core.scrollToTop()
+  goToWhere(where: string): PromiseLike<void> {
+    return core.steps(this, function* goToWhere() {
+      this.tab = where
+      this.search = ""
+      this.showing = undefined
+      core.clear((yield* core.waitFor(core.answerOf(this, "trail"))))
+      core.scrollToTop()
+    })
   }
 
-  async goBack() {
-    if (core.isEmpty(await core.answerOf(this, "trail"))) {
-      this.showing = undefined
-      return
-    }
-    this.showing = core.getItemAt(await core.answerOf(this, "trail"), -1)!
-    core.removeItemAt(await core.answerOf(this, "trail"), -1)
-    core.scrollToTop()
+  goBack(): PromiseLike<void> {
+    return core.steps(this, function* goBack() {
+      if (core.isEmpty((yield* core.waitFor(core.answerOf(this, "trail"))))) {
+        this.showing = undefined
+        return
+      }
+      this.showing = core.getItemAt((yield* core.waitFor(core.answerOf(this, "trail"))), -1)!
+      core.removeItemAt((yield* core.waitFor(core.answerOf(this, "trail"))), -1)
+      core.scrollToTop()
+    })
   }
 
   /** Any Pokémon at all */
-  async surpriseMe() {
-    await core.randomItemOf(await core.savedThings(Pokemon))?.open()
+  surpriseMe(): PromiseLike<void> {
+    return core.steps(this, function* surpriseMe() {
+      yield* core.waitFor(core.randomItemOf((yield* core.waitFor(core.savedThings(Pokemon))))?.open())
+    })
   }
 
-  static { this.declareProp("kindsToPick", { declaredAt: { path: "/PokeSpell.spell", start: 1115, end: 1180 }, readsFrom: ["poke_api"] }) }
+  static { this.declareProp("kindsToPick", { declaredAt: { path: "/PokeSpell.spell", start: 1115, end: 1180 }, readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
   get kindsToPick() { return core.waitedValue(this, "kindsToPick", async () => {
     return core.filter(await core.savedThings(Type, {}, "looks through"), (type: Type) => type.isReal)
   }) }
 
   /** Pokémon names are all small letters:  so the search is too */
-  static { this.declareProp("found", { declaredAt: { path: "/PokeSpell.spell", start: 1183, end: 1381 }, readsFrom: ["poke_api"] }) }
+  static { this.declareProp("found", { declaredAt: { path: "/PokeSpell.spell", start: 1183, end: 1381 }, readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
   get found() { return core.waitedValue(this, "found", async () => {
     const lookingFor = this.search.toLocaleLowerCase()
     return core.filter(await core.savedThings(Pokemon, {}, "looks through"), (pokemon: Pokemon) => core.includes(pokemon.name, lookingFor))
@@ -1556,7 +1570,7 @@ export class Pokedex extends App {
   @drawn draw() {
     return [
       <ui-stack direction="horizontal" wrap={true} align="center" justify="between">
-        <ui-button appearance="tertiary" color="red" padding="none" size="poster" font="heavy" shadow="yellow" onClick={core.pressed(this, async () => await this.goToWhere("everyone"))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+        <ui-button appearance="tertiary" color="red" padding="none" size="poster" font="heavy" shadow="yellow" onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.goToWhere("everyone")) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
           PokéSpell
         </ui-button>
         <ui-form prop:value={this} fluid={true} min-width="16em" max-width="26em">
@@ -1564,21 +1578,21 @@ export class Pokedex extends App {
             <ui-input name="search" icon="search" size="large" placeholder="Pikachu" />
           </ui-field>
         </ui-form>
-        <ui-button color="yellow" size="huge" appearance="pill raised" icon="wand magic sparkles" onClick={core.pressed(this, async () => await this.surpriseMe())} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+        <ui-button color="yellow" size="huge" appearance="pill raised" icon="wand magic sparkles" onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.surpriseMe()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
           Surprise me!
         </ui-button>
       </ui-stack>,
       <ui-toolbar appearance="secondary pointing" size="huge" aria-label="Look through">
-        <ui-item selected={this.tab === "everyone"} onClick={core.pressed(this, async () => await this.goToWhere("everyone"))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+        <ui-item selected={this.tab === "everyone"} onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.goToWhere("everyone")) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
           Everyone
         </ui-item>
-        <ui-item selected={this.tab === "kinds"} onClick={core.pressed(this, async () => await this.goToWhere("kinds"))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+        <ui-item selected={this.tab === "kinds"} onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.goToWhere("kinds")) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
           Kinds
         </ui-item>
-        <ui-item selected={this.tab === "favourites"} onClick={core.pressed(this, async () => await this.goToWhere("favourites"))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+        <ui-item selected={this.tab === "favourites"} onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.goToWhere("favourites")) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
           Favourites
         </ui-item>
-        <ui-item selected={this.tab === "guess"} onClick={core.pressed(this, async () => await this.goToWhere("guess"))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+        <ui-item selected={this.tab === "guess"} onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.goToWhere("guess")) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
           Who's that Pokémon?
         </ui-item>
       </ui-toolbar>,
@@ -1595,7 +1609,7 @@ export class Pokedex extends App {
     // What shows under the tabs:  only the tab that's open reads anything
     if (this.showing && this.search === "") {
       return [
-        <ui-button appearance="basic" icon="arrow left" size="large" onClick={core.pressed(this, async () => await this.goBack())} style="cursor:var(--ui-control-cursor,pointer);user-select:none" part="shelf">
+        <ui-button appearance="basic" icon="arrow left" size="large" onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.goBack()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none" part="shelf">
           Back
         </ui-button>,
         this.showing?.drawPage()

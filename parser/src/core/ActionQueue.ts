@@ -1,4 +1,5 @@
-import { CanceledError } from "spell/util"
+import { CanceledError, Steps } from "spell/util"
+import { PerfTracks } from "spell/util/PerfTracks"
 import { after } from "spell/util/timing"
 
 import { core } from "./core"
@@ -25,6 +26,10 @@ export type QueuedAction = {
 type Entry = QueuedAction & {
   /** Told when it's canceled;  `aborted` from then on. */
   controller: AbortController
+  /** What it runs as, once it's started:  a program's action that waits is steps (`Steps`). */
+  steps?: Steps
+  /** When it was entered (`performance.now()`):  how long it waited, on its span. */
+  enteredAt: number
   /** Ended, or dropped. */
   finished: Promise<void>
   finish: () => void
@@ -46,13 +51,25 @@ type Entry = QueuedAction & {
  *   - Nor does what only reads:  a waiting getter, a drawing's read, so a click never waits behind a slow load.
  * - An action that doesn't wait starts and ends right there, with nothing to wait for:  no turn goes by.
  * - One that fails is said on the program's console, and the next one runs.
- * - Canceling (`cancel()`) stops an action at its next wait, with a `CanceledError`, which nothing reports:
+ * - An action compiled as steps (a generator, `core.steps()`) is HELD (epic `solid-2-final` P27, `Steps.held()`):
+ *   - what it changes before its first wait shows at once:  "clear the box, close the menu"
+ *   - from its first wait on it runs inside the page's Solid `action()`:  what it changes reaches the screen
+ *     together, when it ends, so a board never shows half loaded
+ *   - but a pause lets the screen catch up (`core.pauseFor()`, J100):  a deal shows card by card
+ *   - the program reads its own changes at once all the way
+ *   - not while a debugging build steps through it (`core._stepper.isStepping`):  each line's change shows as it's stepped
+ *   - one compiled before, which hands back a promise, runs as before:  only the screen isn't held
+ * - Canceling (`cancel()`) stops an action at its next wait, which nothing reports:
+ *   - steps end at the wait they're in, their `finally` blocks run, and nothing is thrown into them after;
+ *     one compiled before hears a `CanceledError` at its next wait
  *   - what it wrote to properties stays;  its `signal` tells who started it, to drop what's theirs
  *   - except a thing kept in a place:  its writes hadn't left, and go back (`spell/parser/core/places`, epic `data` P3)
  *   - the next action waits until it has really ended, so two never overlap:
  *     a wait outside `core` (a fetch) should pass `core.runningAction()?.signal` along, to end sooner
  * - NOTE:  javascript can't say whose wait is whose, so a `core` wait made while an action is being canceled counts
  *   as that action's, even from a `meanwhile`.
+ * - Each action is a span on the Performance panel's `Actions` track, in a dev build (`PerfTracks`, epic
+ *   `solid-2-final` P39):  from its start to its end, with how long it waited its turn.
  * - Imports only `spell/util` and the core's own `core.ts`:  `runtime.ts` makes one, under the model too.
  */
 export class ActionQueue {
@@ -120,8 +137,10 @@ export class ActionQueue {
       this.waiting = undefined
       any = true
     }
-    if (this.running && matches(this.running) && !this.running.controller.signal.aborted) {
-      this.running.controller.abort()
+    const { running } = this
+    if (running && matches(running) && !running.controller.signal.aborted) {
+      running.controller.abort()
+      running.steps?.cancel(new CanceledError(`${running.title}:  canceled`))
       any = true
     }
     return any
@@ -180,14 +199,20 @@ export class ActionQueue {
       return this.startNext()
     }
     this.running = entry
+    const waited = Math.round(performance.now() - entry.enteredAt)
+    const span = PerfTracks.start("Actions", entry.title)
     const end = () => {
       // one that went on beside the queue (`letNextRun()`) leaves what runs now alone
       if (this.running === entry) this.running = undefined
+      span({ waitedMs: waited, ...(entry.controller.signal.aborted && { canceled: true }) })
       entry.finish()
       if (!this.isBusy) this.startNext()
     }
     const fail = (error: unknown) => {
-      if (!(error instanceof CanceledError)) core.console.error(`${entry.title} failed`, error)
+      if (!(error instanceof CanceledError)) {
+        core.console.error(`${entry.title} failed`, error)
+        span({ waitedMs: waited, failed: String(error) })
+      }
       end()
     }
     let result: unknown
@@ -197,9 +222,18 @@ export class ActionQueue {
     } catch (error) {
       return fail(error)
     }
-    if (result instanceof Promise) result.then(end, fail)
+    if (Steps.isSteps(result) && !result.isDone) {
+      entry.steps = result
+      if (!(core as { _stepper?: { isStepping: boolean } })._stepper?.isStepping) result = Steps.held(result)
+    }
+    if (isThenable(result)) result.then(end, fail)
     else end()
   }
+}
+
+/** Is `value` something to wait for:  a promise, or steps? */
+function isThenable(value: unknown): value is PromiseLike<unknown> {
+  return typeof (value as { then?: unknown } | null | undefined)?.then === "function"
 }
 
 /** Is `action` the same as `entry`:  the same name, on the same thing? */
@@ -211,5 +245,5 @@ function isSame(entry: Entry, action: QueuedAction): boolean {
 function entryFor(action: QueuedAction): Entry {
   let finish = () => {}
   const finished = new Promise<void>((resolve) => (finish = resolve))
-  return { ...action, controller: new AbortController(), finished, finish }
+  return { ...action, controller: new AbortController(), enteredAt: performance.now(), finished, finish }
 }

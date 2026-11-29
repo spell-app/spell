@@ -127,12 +127,13 @@
 		<header level="4" id="framework-solid">Solid 2</>
 		<markdown>
 			```jsx
-			// events and rich data are plain props:  `on-<event>={...}`, `options={...}`
+			// Solid's own way:  `prop:` for rich data, a `ref` for events, as for any custom element;
+			// Spell UI's elements also take them as plain props:  `options={...}`, `on-<event>={...}`
 			<ui-flyout
 			  visible={open()}
 			  position="right"
 			  heading="Help"
-			  on-ui-closing={() => setOpen(false)}
+			  ref={(flyout) => flyout.addEventListener("ui-closing", () => setOpen(false))}
 			>
 			  ...
 			</ui-flyout>

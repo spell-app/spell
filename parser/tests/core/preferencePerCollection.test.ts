@@ -1,9 +1,9 @@
 import { parseHTML } from "linkedom"
-import { enableExternalSource, flush } from "solid-js"
+import { createSignal, flush, getObserver } from "solid-js"
 import { render } from "@solidjs/web"
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vite-plus/test"
 
-import { bridgeSolid, MemoryStorage, StoragePlace } from "spell/util"
+import { MemoryStorage, StoragePlace, useSolid } from "spell/util"
 import { core } from "spell/parser/core"
 import { registerTestComponentPack, runSpellFiles } from "spell/parser/spell/test"
 
@@ -62,7 +62,7 @@ beforeAll(() => {
     vi.stubGlobal(name, page[name as keyof typeof page])
   }
   registerTestComponentPack()
-  bridgeSolid({ enableExternalSource, flush })
+  useSolid({ createSignal, getObserver, flush })
 })
 
 afterAll(() => void vi.unstubAllGlobals())

@@ -36,8 +36,10 @@ export class EpicChoicesBar extends E.UIComponent<typeof epicChoicesBarVocabular
   /** The page's form;  none in a server render. */
   readonly form = isServer ? undefined : ChoicesForm.forPage()
 
-  /** The form's `version`, as last heard:  the getters below read it, so the bar redraws on each change. */
-  @E.state accessor version = 0
+  /** The form's `version`, a tracker read:  the getters below read it, so the bar redraws on each change. */
+  get version(): number {
+    return this.form?.version ?? 0
+  }
 
   /** Every section of rows is open:  the button says Collapse all. */
   @E.state accessor isAllOpen = false
@@ -60,14 +62,9 @@ export class EpicChoicesBar extends E.UIComponent<typeof epicChoicesBarVocabular
   protected followForm() {
     const form = this.form
     if (!form) return undefined
-    this.version = form.version
-    const unsubscribe = form.subscribe(() => (this.version = form.version))
     const unwatch = form.watch(window)
     void this.restore(form)
-    return () => {
-      unsubscribe()
-      unwatch()
-    }
+    return unwatch
   }
 
   /** What was typed and sent before, back:  the feedback into its box;  the Expand all button as the folds stand. */

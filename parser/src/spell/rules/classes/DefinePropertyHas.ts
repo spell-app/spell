@@ -80,7 +80,7 @@ const WEB_SERVER = "web server"
  */
 export class DefinePropertyHas extends SpellStatement<
   "type|property|specifier?|nothing?|storedAs?|loadedBy?|minimum?|maximum?|lengthCount?|rule?|body?|preference?|each_tab?",
-  { valueType?: P.TypeScope; builtInName?: string }
+  { valueType?: P.TypeScope; builtInName?: string; ownName?: string }
 > {
   @proto static priority = Priority.declaration
   @proto static alias = "statement"
@@ -107,18 +107,29 @@ export class DefinePropertyHas extends SpellStatement<
     if (valueType) match.data.valueType = valueType
     DefinePropertyHas.warnUntyped(match)
     const { type, property } = match.groups
-    const refused = SpellStatement.refuseBuiltInType(match, type, property, specifier?.datatype)
+    const refused = SpellStatement.refuseBuiltInType(match, type, property, specifier?.datatype, { givesWay: true })
     if (refused !== match) return refused
+    const builtIn = SP.builtInStoredMember(scope.types?.get(`${type.value}`), `${property.value}`)
+    // a field named as a member that gives way to it, a place's `its "id" is a number`:  the field's, under a name
+    // of its own, `id field` (`idField`), so the two never meet;  `its spell id` reads the member (epic `data` P54)
+    if (builtIn?.member.givesWay) match.data.ownName = `${builtIn.name}Field`
     // a built-in member in the language's own words, e.g. Spanish's `una pila tiene un nombre como texto`:
     // it declares the member, `name`, not a property of its own
-    const builtIn = SP.builtInStoredMember(scope.types?.get(`${type.value}`), `${property.value}`)
-    if (builtIn && builtIn.name !== property.value) match.data.builtInName = builtIn.name
+    else if (builtIn && builtIn.name !== property.value) match.data.builtInName = builtIn.name
     return match
   }
 
-  /** Name of the property `match` declares, as it compiles:  its words', or the built-in member's it names. */
+  /** Name of the property `match` declares, as its type knows it:  its words', or the built-in member's it names. */
   static propertyName(match: P.MatchFor<DefinePropertyHas>): string {
     return match.data.builtInName ?? `${match.groups.property.value}`
+  }
+
+  /**
+   * Name of the property `match` declares, as it compiles:  `propertyName()`, unless it's a field named as a member
+   * that gives way to it (`SP.BuiltInMember.givesWay`):  then a name of its own, `id field` (`idField`), stored as `id`.
+   */
+  static compiledName(match: P.MatchFor<DefinePropertyHas>): string {
+    return match.data.ownName ?? DefinePropertyHas.propertyName(match)
   }
 
   /**
@@ -272,7 +283,9 @@ export class DefinePropertyHas extends SpellStatement<
     const name = DefinePropertyHas.propertyName(match)
     // what it measures, if it's a measure:  `its "height" is a length in cm` (epic `language` P23)
     const { measure } = (specifier?.data ?? {}) as { measure?: P.Measure }
-    typeScope.declareProperty(name, match, { asWritten: property.raw, datatype: specifier?.datatype, measure })
+    const { ownName: output } = match.data
+    const own = output ? { output } : {}
+    typeScope.declareProperty(name, match, { asWritten: property.raw, datatype: specifier?.datatype, measure, ...own })
     if (specifierAST instanceof P.ASTNewInstanceExpression) DefinePropertyHas.refuseCircle(match, typeScope)
     if (match.groups.loadedBy) DefinePropertyHas.refuseLoadedByNothing(match, typeScope)
     // a sound or a video, by its name:  `play sound "card slide"` finds it (epic `language` P65)
@@ -543,8 +556,10 @@ export class DefinePropertyHas extends SpellStatement<
     }
 
     // what its place calls it, and its words for no value:  `stored as "avg_ht"`, `or "unknown"` (epic `data` P23)
+    // a field under a name of its own (`idField`) is its place's by the name it was written with
     const { storedAs } = match.groups
-    if (storedAs) check.addProp("storedAs", new P.ASTStringLiteral(match, { value: JSON.stringify(textOf(storedAs)) }))
+    const stored = storedAs ? textOf(storedAs) : match.data.ownName && DefinePropertyHas.propertyName(match)
+    if (stored) check.addProp("storedAs", new P.ASTStringLiteral(match, { value: JSON.stringify(stored) }))
     const nothingAs = DefinePropertyHas.nothingWordsOf(match)
     if (nothingAs.length) {
       const items = nothingAs.map((word) => new P.ASTStringLiteral(match, { value: JSON.stringify(word) }))
@@ -561,7 +576,7 @@ export class DefinePropertyHas extends SpellStatement<
     statements.push(
       new P.ASTReactiveProperty(match, {
         type: typeAST,
-        property: DefinePropertyHas.propertyName(match),
+        property: DefinePropertyHas.compiledName(match),
         check: check.properties.length ? check : undefined,
         initializer,
         ...(early && { early }),

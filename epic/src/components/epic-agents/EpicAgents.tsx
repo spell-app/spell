@@ -57,11 +57,15 @@ export class EpicAgents extends E.UIComponent<typeof epicAgentsVocabulary> {
   /** The page's review client:  what the listening session is doing (`doing`);  none in a server render. */
   readonly review = isServer ? undefined : ReviewClient.forPage()
 
-  /** The agents client's `version`, as last heard:  `agents` reads it, so the button redraws on every change. */
-  @E.state accessor version = 0
+  /** The agents client's `version`, a tracker read:  `agents` reads it, so the button redraws on every change. */
+  get version(): number {
+    return this.client?.version ?? 0
+  }
 
-  /** The review client's `version`, as last heard:  `doing` reads it. */
-  @E.state accessor reviewVersion = 0
+  /** The review client's `version`, a tracker read:  `doing` reads it. */
+  get reviewVersion(): number {
+    return this.review?.version ?? 0
+  }
 
   /** The agents shown:  every one running while listed;  none otherwise. */
   get agents(): RunningAgent[] {
@@ -73,22 +77,6 @@ export class EpicAgents extends E.UIComponent<typeof epicAgentsVocabulary> {
   get doing(): InboxDoing | null {
     void this.reviewVersion
     return this.review?.doing ?? null
-  }
-
-  /** Follow both clients while connected. */
-  @E.whileConnected
-  protected followClients() {
-    const undo: (() => void)[] = []
-    const { client, review } = this
-    if (client) {
-      this.version = client.version
-      undo.push(client.subscribe(() => (this.version = client.version)))
-    }
-    if (review) {
-      this.reviewVersion = review.version
-      undo.push(review.subscribe(() => (this.reviewVersion = review.version)))
-    }
-    return () => undo.forEach((each) => each())
   }
 
   ////////////////

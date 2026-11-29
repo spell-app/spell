@@ -63,6 +63,14 @@ export class LibraryWriter extends TSWriter {
     return `${name}${this.params(method, thisType)} ${jsText.Block({ children: answer })}`
   }
 
+  /**
+   * Never steps:  a library's core (`spell/parser/core/model`) has no `core.steps()`, and no page to hold for;
+   * what waits is plain `async`.
+   */
+  protected writesAsSteps(_method: P.ASTMethodDefinition): boolean {
+    return false
+  }
+
   /** It answers with a promise:  see `waitedGetter()`. */
   protected answersAtOnce(_method: P.ASTMethodDefinition): boolean {
     return false

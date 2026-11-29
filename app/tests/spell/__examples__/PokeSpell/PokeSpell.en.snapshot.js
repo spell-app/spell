@@ -3,7 +3,7 @@ export const words = {
   lang: "en",
   types: {
     Pokemon: {
-      number: "number",
+      id: "id",
       name: "name",
       baseExperience: "base experience",
       height: "height",
@@ -35,7 +35,7 @@ export const words = {
       draw: "draw it"
     },
     PokemonSpecies: {
-      number: "number",
+      id: "id",
       name: "name",
       order: "order",
       genderRate: "gender rate",
@@ -66,7 +66,7 @@ export const words = {
       draw: "draw it"
     },
     Type: {
-      number: "number",
+      id: "id",
       name: "name",
       damageRelations: "damage relations",
       pastDamageRelations: "past damage relations",
@@ -82,7 +82,7 @@ export const words = {
       draw: "draw it"
     },
     Ability: {
-      number: "number",
+      id: "id",
       name: "name",
       mainSeries: "main series",
       generation: "generation",
@@ -93,7 +93,7 @@ export const words = {
       pokemon: "pokemon"
     },
     Move: {
-      number: "number",
+      id: "id",
       name: "name",
       accuracy: "accuracy",
       pp: "pp",
@@ -112,17 +112,17 @@ export const words = {
       statChanges: "stat changes",
       superContestEffect: "super contest effect",
       target: "target",
-      kind: "kind",
+      type: "type",
       machines: "machines",
       flavorTextEntries: "flavor text entries",
       learnedByPokemon: "learned by pokemon"
     },
     EvolutionChain: {
-      number: "number",
+      id: "id",
       chain: "chain"
     },
     Generation: {
-      number: "number",
+      id: "id",
       name: "name",
       abilities: "abilities",
       mainRegion: "main region",
@@ -205,7 +205,7 @@ export const words = {
     },
     PokemonType: {
       slot: "slot",
-      kind: "kind",
+      type: "type",
       draw: "draw it"
     },
     PokedexNumber: {
@@ -281,7 +281,7 @@ export const words = {
     },
     PastValue: {
       effectEntries: "effect entries",
-      kind: "kind",
+      type: "type",
       versionGroup: "version group"
     },
     Chain: {

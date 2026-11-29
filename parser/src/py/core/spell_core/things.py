@@ -607,6 +607,15 @@ class SpellObject:
         """
         return {TYPE_KEY: type(self).__name__, **{name: to_json_value(value) for name, value in self._props.items()}}
 
+    @property
+    def spell_type(self) -> str:
+        """Spell's own name for our type, as `type` is, even when our type declares a field `type` of its own.
+
+        - What `its spell type` reads (epic `data` P54):
+          a place's `"type": "cat6"` is then `type`, this stays `"Cable"`.
+        """
+        return self.__dict__.get("_type_name", builtins.type(self).__name__)
+
     # LAST in the class body:  below it, `type` in this body is the property, not Python's `type()`.
     @property
     def type(self) -> str:

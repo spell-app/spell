@@ -1,0 +1,22 @@
+stateDiagram-v2
+  direction TB
+  shown: Shown at once, no save step
+  kept: Kept on the device
+  sent: Sent, one field of one thing
+  saved: Saved, the server agrees
+  refused: Refused, the server says no
+  healed: Healed, merged per field, yours wins
+  theirs: Theirs kept
+  failed: Not sent, offline or an error
+  dropped: Dropped
+  [*] --> shown
+  shown --> kept
+  kept --> sent: its action ends
+  kept --> dropped: Undo, before it was sent
+  sent --> saved: accepted
+  sent --> refused: refused
+  sent --> failed: fails
+  failed --> sent: Retry
+  refused --> healed: merge, with a notice
+  healed --> theirs: Use theirs
+  saved --> [*]

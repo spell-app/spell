@@ -1,0 +1,19 @@
+%%{init: {"flowchart": {"wrappingWidth": 420}}}%%
+flowchart TB
+  subgraph edit ["In the editor"]
+    direction LR
+    open["1 · Open a project"] --> type["2 · Type"]
+    type -- "you stop for<br/>two seconds" --> compile["3 · Compile,<br/>in the browser"]
+    compile --> runtime["4 · Load<br/>the runtime"]
+  end
+  subgraph app ["The running app"]
+    direction LR
+    run["5 · Run"] --> keep["6 · Keep the<br/>game going"]
+    keep --> draw["7 · Draw"]
+    draw --> inspect["8 · Inspect"]
+  end
+  edit == "after every edit" ==> app
+  %% shapes only:  the colours are the page's (<ui-mermaid-diagram>, its spell theme)
+  classDef default rx:8px,ry:8px
+  classDef step rx:16px,ry:16px
+  class open,type,compile,runtime,run,keep,draw,inspect step

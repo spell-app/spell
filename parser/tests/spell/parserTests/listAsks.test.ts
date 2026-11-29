@@ -277,8 +277,8 @@ describe("the number of, waited for (epic `data` I64)", () => {
   test("in a method's body:  the method waits for it", () => {
     const { errors, compiled: code } = SHELF(`to count:`, `\tset its counted to the number of jobs`)
     expect(errors).toEqual([])
-    expect(code).toContain("async count() {")
-    expect(code).toContain("this.counted = await core.savedCount(Job)")
+    expect(code).toContain("return core.steps(this, function* count() {")
+    expect(code).toContain("this.counted = yield core.savedCount(Job)")
   })
 
   test("in a drawing's attribute:  a waited value, as a read there is", () => {

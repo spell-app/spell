@@ -161,6 +161,24 @@ The overview, for people:  [README-parser](../../README-parser.md) and [README-s
     - That's `allowRunOut`, a module flag:  the test walk is too hot for an argument.
   - `Subrule` parses are memoized for the one call (`Expectations.memoized()`), or it's ~40x slower.
   - Normal parsing pays ~1%:  one static read per hook.
+- Normal parsing remembers each subrule's match by place too, for one statement:  `P.ParseMemo` (epic `language` P69).
+  - Each `Parser.parse()` has a memo of its own:  a line's statement, a text's fill-in ... each let go when it's parsed.
+  - Keyed as the expecting-mode memo is:  scope, first token, token count, rule name;  the last token is checked too.
+  - Each caller gets a COPY, `P.Match.copy()`.
+    Its `data` is the SAME, so what a rule notes on its match (warnings, `, filtered here`) is on every copy.
+    - The copy's own:  its match group, its choice rule, its priority.
+    - A check made later reads the copy its caller named, not the remembered match (epic `language` I196).
+      - It's handed the match found in the tree:  `SpellWarnings`' `stillHolds(holder)`.
+      - E.g. an `if`'s `condition`.
+  - A suffix's parse is remembered per left side (`P.ParseMemo.within()`, from `SuffixLeft.while()`):
+    it reads it, and may mark it.
+  - A rule that parses another on tokens it cut itself remembers it the same way (`P.ParseMemo.parseRule()`):
+    a possessive's owner, cut at each `'s`.
+  - A rule whose caller changes its match's lists says `@proto static memoized = false`:  `method_signature`.
+  - Why:  a long line's alternatives read the same words over and over, each possessive's owner cut short at every
+    `'s` on the rest of the line.
+    An `a new run with ...` line of eight fields, each `a or b or c`, took minutes, each field multiplying the work
+    by 2 to 10;  now under a second.
 
 ## Rule modules and rule names
 
@@ -593,7 +611,13 @@ The overview, for people:  [README-parser](../../README-parser.md) and [README-s
     - a set is allowed, unlike a `readAs` member's:  `set the id of the person to "owen"` => `person.id = "owen"`
   - In another language's words, its record's `output` is the member's name, so both still compile to it:
     Spanish's `el nombre de la pila` => `pila.name`, `poner el nombre de la pila a "mazo"` => `pila.name = "mazo"`.
-  - No type may declare its own, e.g. `a person has an id as text` is refused.
+  - A type whose data has an `id` of its own may declare it (`givesWay`, epic `data` P54):
+    `its "id" is a number` compiles to `idField`, stored as `"id"`, and `its id` then reads it.
+    - `spell id` is Spell's own, always:  `the spell id of the cable` => `cable.id`.
+    - A thing's `type` is the same:  `its "type" is text` is the type's own field, `type`;
+      `its spell type` reads Spell's, `{it}.spellType`, which the core reads too, never `type`.
+    - Spanish:  `id de encanto`, `tipo de encanto`.
+  - Any other stored member no type may declare, e.g. an app's `icon` with a datatype of its own.
     - That's `SpellStatement.refuseBuiltInType()`, through `SP.builtInStoredMember()`:
       the built-in type a type comes from says what it has, so a card may declare a `name`, a pile not an `id`.
   - EXCEPT a `declarable` one, with its own datatype or none:  `a pile has a name as text` is fine,
@@ -643,7 +667,8 @@ Numbers with units (epic `language` P23):  a DIMENSION is a type whose record ho
   `dimension` and `unit` (`SpellJSX.withMeasure()`).  The reader's system is the kit's `MeasureSystem`.
   - The Spanish twin pairs with the English line by line, so `pulgada` is the inch's id.
 - A DURATION (T140):  the built-in dimension of how long, its units millisecond (`ms`, `msec`), second, a tick (1/60 of a
-  second, HyperCard's), minute, hour and day.  `pause for 300 msec` and a place's `check it every 5 minutes` read one
+  second, HyperCard's), minute, hour and day.  `pause for 300 msec` and a place's `check it every 5 minutes`
+  (and `hold what it read for`, `it is fresh for`:  `PlaceDuration`) read one
   (`SP.durationUnitOf()`):  a measure written out, anything that measures one (`pause for the delay`), or a number then a
   duration's unit (`pause for (10 + 10) sec`);  a pause compiles to the core's name for its unit, `SP.CORE_TIME_UNITS`.
 - A property that measures:  `its "height" is a length in cm` (`outline_specifier_measure`) holds a `number`, and its
@@ -984,9 +1009,26 @@ A kind that says so is saved in a file of its own.
     - It's asked then, with what the whole project declares by then.
   - What only a whole-project pass can say, while compiling (epic `data` P12):  `P.WriterOptions.noteForAuthor`, which
     `SP.SpellProject.combineCompiled()` hands every writer.
-    - A writer words nothing:  it knows no language.  `SP.SpellWarnings.noteRead()` words it, and notes it on the line it's about,
+    - A writer words nothing:  it knows no language.  `SP.SpellWarnings.readNoterFor()` words it, and notes it on the line it's about,
       so it joins the same list.
     - It's there once a compile has run, not after a parse alone.
+    - e.g. a drawing that shows a read of a place with nothing for when it fails (epic `solid-2-final` P34):
+      `P.WriterProject.noteUnhandledFailure()`, `failure-not-handled`.
+      - Only a value with a spot of its own inside an element (`{the forecast}`, an element whose attribute waits),
+        once a drawing:  if its read fails, a "⚠" is all that shows.
+      - Not a value the whole drawing already waits for (an `if` at its top), nor one that only pauses or asks
+        the person something:  it never fails (`WriterProject.noteFailing()`).
+      - Not a list:  with nothing said, it shows Spell's message and Try again.
+      - A `<failed>` in an element round it, or a list's `if that fails:`, settles it;  at run time that `<failed>`
+        shows in the value's place (`failedHere()`).
+  - Each has a CODE, `S014`, and a page with its fix, in English and Spanish (`SP.WarningCodes`, epic `solid-2-final`
+    P34):  each warning's message key in `parserMessages` has one, a line refused (`refuseIf()`) too.
+    - `SP.SpellWarnings.in()` gives it (`SP.SpellWarning.code`), found from the message's words.
+    - The language server puts it on the diagnostic (`code`, `codeDescription` its page), `spell lint` after the
+      message:  `(S014:  http://localhost:4747/guides/warnings/warnings.html#s014)`.
+    - The pages:  the kit's guides, `guides/warnings/warnings.html` and `warnings.es.html`, a section per code.
+    - A NEW warning:  its key, its code at the end of `WARNING_CODES`, and a section in both pages;
+      `WarningCodes.test.ts` fails one missing.
   - So far:
     - a property with no type, or a list of nothing said (`define_property_has`)
     - a parameter with no type (`var_method_arg`)
@@ -1013,6 +1055,12 @@ A kind that says so is saved in a file of its own.
         no file is read again
       - the same look marked ONE field of the type NEW, of the same type of value:  the warning names it, and the
         language server offers "Change to ..." (`SP.PlaceFieldMarks.renameAt()`)
+    - a drawing that changes a property (epic `solid-2-final` P25)
+      - e.g. `set its count to its count + 1` in `to draw it` =>
+        `A drawing shows things, it doesn't change them:  move "set the count ..." into an action, or into "when count changes"`
+      - its rule:  `assignment` (`AssignmentStatement.isInDrawing()`:  its method's name starts `draw`, as
+        `MethodDefinition.returnsLastLine()` reads it);  the line still compiles, and runs once (the runtime's guard)
+      - only a write written in the drawing:  a getter or an action it calls slips through
     - an article that doesn't agree with its noun (epic `spanish` P8), the ONE warning no rule notes:
       - e.g. `a apple` => `Did you mean "an apple"?`
       - Spanish's:  `el carta` => `¿Querías decir "la carta"?`
@@ -2076,6 +2124,9 @@ What a drawing's markup may say, a page's or a plain file's (epic `elemental-spe
 - A line in an element that reads whole as a loop or a draw warns, as it only shows as text:  [`SpellJSXText`](rules/JSX/SpellJSXText.ts).
   A sentence that starts the same way doesn't.
 - `it is empty`, where `it` is a type that holds no items, warns:  it can never be true ([`IsEmpty`](rules/expressions/IsEmpty.ts)).
+- `it is still arriving`, where `it` is a type with its own `still arriving` property, reads that property and warns
+  (S130):  the property hides the words ([`IsStillArriving`](rules/expressions/IsStillArriving.ts), epic `solid-2-final` P35).
+  Found while parsing (`TypeScope.hasProperty()`), so it compiles the property read, not `core.isStillArriving()`.
 - Types whose `a new ...` properties make each other are refused, naming the circle:
   `DefinePropertyHas.refuseCircle()`, asked when errors are gathered, as the other half may be in another file.
 - `- to it:` names no action, and is refused:  `MethodDefinition.getRule()`.
@@ -2092,7 +2143,8 @@ one step.
   - It's dropped in the next major by default (`1.0.0` for `0.8.0` and `0.9.0`), unless its own `droppedIn` says
     otherwise (J287).
   - Today's:  `parts` (elemental-spell P27), `animation` and `wait-for` (language P13), all from `0.8.0`;
-    `line-end-comment` (T166), from `0.9.0`.
+    `line-end-comment` (T166) and `each-device` (data Q126:  a place's `keep a copy on this device`, two words of one
+    rule's, its language's `retiredRuleWords`), from `0.9.0`.
 - Until its drop version, each use is a WARNING (Q81):  the line still compiles and runs.
   - Its words:  the language pack's own for the form, then `old-form-deprecated`, the Spell that changed it, the day,
     and the Spell that drops it (`OldForms.messageFor()`).
@@ -2456,6 +2508,13 @@ What a program's lines about where data lives compile to, and what reads the res
   - Its kind is a word (`place_kind`), or a type made from `place`, which is how a library adds one.
   - Compiled:  its class, then `core.place(new FamilyCookbook(), { name, kind, at, ...what the lines under it say })`.
   - The lines under it compile to nothing by themselves (`PlaceDetail`):  `create_place` gathers them, walking its body.
+  - Its `name` there is its ID:  its project and its name, `@acme/cookbook#family_cookbook` (epic `language` J310,
+    `placeIdFor()` in `spell/places`), so two projects' places of one name both work in one program.
+    - A project with no address (a test's):  its name alone.
+    - The project is `P.TypeScope.placeProject`, and `project` on the declarations' `place`;  the name stays as written.
+    - Every line naming the place at run time writes the id (`SP placeIdOf()`):  `savedIn.place`, `core.callPlace()`,
+      a picked file.  What people see says the name alone (`placeNameOf()`):  the sign-in bar, an uploader's `for`.
+    - What this device kept under the name alone moves to the id once (`Places.moveKept()`, `DeviceCopy`'s `movedFrom`).
 - `- it is saved in the family cookbook` (`saved_in_place`) marks the type's RECORD (`P.TypeScope.declareSaved()`, journaled).
   - Compiled:  `static savedIn = { place, collection }`.
   - The project's declarations say it too (epic `data` I19):  `savedIn` on the type, `place` on the place's type,
@@ -2571,6 +2630,17 @@ sidebars any of them opens.
 - Its theme (epic `mockup` P8, I30):  the template's `theme` property, on its line, `galaxy guide is a site with theme "mockup"`,
   or in its body, `its "theme" is "mockup"`;  no words of its own;  the running site asks its host for that theme's tokens and wears them on its frame
   alone (`SiteHost.themeTokens()`, the editor's `RunSite`).
+- Its tab's icon (epic `editor` P50):  two properties every app has, `icon` and `icon color`, in the built-in types table.
+  - Said on a site's line, `with icon "rocket"`, or in its body, `its icon is "static/icon.png"`.
+  - Spanish words:  `icono`, `color del icono`.
+  - The running app asks its host to show it (`SiteHost.showIcon()`);  the run page and the editor's Run draw it (`TabIcons`).
+- What its pages say in their head (epic `solid-2-final` Q37):  three properties every app and every page has,
+  `page title`, `page summary` and `page picture`, in the built-in types table.
+  - Said under a site (every page's), under a page (its own, which may read its things), or on a site's line.
+  - Spanish words:  `título de página`, `resumen de página`, `imagen de página`.
+  - They compile to the class's `pageTitle`, `pageSummary` and `pagePicture`;  the running site puts them together
+    with any code-level head (`SiteBase.headOf()`), and tells its host as each page shows and as they change
+    (`SiteHost.showHead()`).
 - Its look while its pages wait:  the template's `loading` property, `galaxy guide is a site with loading "skeleton"`
   (Spanish `con carga "esqueleto"`), the same words as `<for loading>`;  every loader on its pages, dialogs and
   sidebars reads it unless an element's `loading` nearer says otherwise (`drawnWithLook()`);  unset, a spinner.
@@ -2839,6 +2909,15 @@ sidebars any of them opens.
   - After parsing, a type the project declares AND imports is a `parseError` (`checkImportClashes()`).
     - `create_type` declares an imported type again, just so it's seen.
     - Rule names may repeat:  they merge.
+  - A place type an import brings only for a type it picked, which another import also has, is kept apart
+    (`placesKeptApart()`, epic `language` J310):  known only to the types saved in it, never one of the importer's
+    names, nor on its import line.  So `@test/store-a` whole beside `@test/store-b` for `Film` compiles.
+  - Two places of one ID are a `parseError` (epic `language` P69):  importing a project runs its whole
+    module, so each of its places is declared, picked or not (`ImportScope.places`).
+    - Only places of projects with no address can share one:  an id carries its project.
+    - Two imports' places:  as the import layer is made (`importScope()`), naming both projects.
+    - The project's own and an import's:  after parsing (`checkImportClashes()`).
+    - The core's `ProgramPlaces.declare()` warns too, as a safety net:  under a test it throws.
 - Compiled spell uses NO globals:  it `import`s what it didn't declare (`SpellProject.importHeader()`).
   - `import { core, Thing, List, App } from "@spell/core"` (`SC.SPELL_CORE_MODULE`)
   - `import { Card, Deck } from "@spell/project/<projectId>"`, for each compiled import (`ImportScope.modules`)
@@ -3186,7 +3265,7 @@ sidebars any of them opens.
       Solitaire's card extends jokers' card extends the library's.
     - A library's own `a new card`, for a type its project file `exports`:  `new (core.classToMake(Card))()`,
       the running program's card;  the subclass registers when it's defined (`core.registerClass()`).
-  - A property is a getter / setter pair over the instance's reactive props (spell cells, `P.ASTReactiveProperty`).
+  - A property is a getter / setter pair over the instance's reactive props (trackers, `P.ASTReactiveProperty`).
     - `this.getProp("title")` / `this.setProp("title", value)`
     - NEVER a class field:  that would shadow the accessor, and nothing would redraw.
     - What it's checked against, and its default, go in the class's SCHEMA, declared once:

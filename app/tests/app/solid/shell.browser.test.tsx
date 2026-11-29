@@ -133,7 +133,7 @@ describe("`trackProjectRoot()` / `openProject()`", () => {
 // ## Helpers
 ////////////////
 
-/** A project root of two examples, as spell cells (as real ones are), `isLoaded` or not. */
+/** A project root of two examples, as trackers (as real ones are), `isLoaded` or not. */
 function fakeRoot(isLoaded: boolean): SPACES.SpellProjectRoot & { load: ReturnType<typeof vi.fn> } {
   return reactiveObject({
     path: "@spell/examples",

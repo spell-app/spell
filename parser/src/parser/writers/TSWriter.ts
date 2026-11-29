@@ -16,6 +16,12 @@ import {
 } from "./jsShapes"
 import { forEachNode, listNamedBy, type TSUndeclared, type WriterProject } from "./WriterProject"
 
+/**
+ * `Thing`'s own getters a thing's property may replace:  `type`, its class's name till its data says one (a file read
+ * from a place whose things each say their `type`).  TypeScript won't let an `accessor` replace a getter.
+ */
+const THING_GETTERS = new Set(["type"])
+
 /****************
  * ### `TSWriter`
  * Writes a spell tree as TypeScript on Solid, as a person would write it by hand:
@@ -367,10 +373,12 @@ export class TSWriter extends JSWriter {
     const names = this.destructured(first as P.ASTDestructuredAssignment)
     const async = method.isAsync ? "async " : ""
     const [only] = rest
-    const body =
+    // a listener stays `async`:  the program's own, heard through `trigger()`
+    const body = this.inFunction(false, () =>
       rest.length === 1 && (only instanceof P.ASTScopedMethodInvocation || only instanceof P.ASTMethodInvocation)
         ? String(this.write(only))
         : this.write(new P.ASTStatementBlock(method.body.match, { statements: rest, wrap: true }))
+    )
     return `on<${shape}>(${this.bare(type!)}, ${async}({ ${names.join(", ")} }) => ${body})`
   }
 
@@ -399,7 +407,42 @@ export class TSWriter extends JSWriter {
     if (!type) return super.methodNamed(method, name, thisType)
     const async = method.isAsync ? "async " : ""
     const error = method.error ? ` ${this.write(method.error)}` : ""
-    return `${async}${name}${this.params(method, thisType)}: ${type} ${this.write(method.body)}${error}`
+    const body = this.inFunction(false, () => this.write(method.body))
+    return `${async}${name}${this.params(method, thisType)}: ${type} ${body}${error}`
+  }
+
+  /**
+   * `: PromiseLike<T>`, what a method written as steps gives back, when spell knows `T`:  `autoPlay(): PromiseLike<void>`.
+   * - Why:  TypeScript works a method's type out from its body, and one that waits for itself (`yield* core.waitFor(this.autoPlay())`)
+   *   goes round in a circle, `implicitly has return type 'any'` (TS7023).
+   */
+  protected stepsReturnType(method: P.ASTMethodDefinition, thisType?: string): string {
+    const typeName = thisType ?? this.currentClass
+    const type = typeName ? this.returnType(typeName, method) : undefined
+    if (type) return `: ${type}`
+    return this.givesBackNothing(method) ? ": PromiseLike<void>" : ""
+  }
+
+  /** Does `method` give nothing back:  none of its own `return`s has a value, but a call that gives nothing? */
+  private givesBackNothing(method: P.ASTMethodDefinition): boolean {
+    let gives = false
+    const visit = (node: unknown): void => {
+      if (gives || !node) return
+      if (Array.isArray(node)) return node.forEach(visit)
+      if (!(node instanceof P.ASTNode) || (node instanceof P.ASTMethodDefinition && node !== method)) return
+      if (node instanceof P.ASTReturnStatement && node.value && !this.givesNothing(node.value)) gives = true
+      for (const [key, value] of Object.entries(node)) if (key !== "match") visit(value)
+    }
+    visit(method.body)
+    return !gives
+  }
+
+  /**
+   * As javascript's, but in steps its answer typed:  `(yield* core.waitFor(text))` -- see `core.waitFor()`.
+   * - A plain `yield`'s answer has no type:  `const tasks = yield core.savedThings(Task)` would lose `List<Task>`.
+   */
+  protected waited(text: string): string {
+    return this.inSteps ? `(yield* core.waitFor(${text}))` : super.waited(text)
   }
 
   /** As javascript's, its item not typed by a list it's given to:  see `callback()`. */
@@ -535,7 +578,7 @@ export class TSWriter extends JSWriter {
     if (this.givesNothing(node.value)) return super.ASTReturnStatement(node)
     const fallback = this.getterDefault
     if (fallback && this.mayBeNothing(node.value)) return `return ${this.tight(node.value)} ?? ${this.bare(fallback)}`
-    return `return ${this.parenthesized(this.bare(node.value))}`
+    return `return ${this.parenthesized(jsText.withoutWaitParens(this.bare(node.value)))}`
   }
 
   ////////////////
@@ -761,7 +804,10 @@ export class TSWriter extends JSWriter {
     // one that replaces a member of a class above, e.g. a joker's `color` property for a card's `color` getter:
     // TypeScript won't let an `accessor` do that, so the pair javascript writes
     // one that follows an address has a getter of its own to write
-    if (node.linksTo || this.project.isInherited(node.typeName, node.property.value))
+    // one that replaces `Thing`'s own getter, a file's `its "type" is text`:  the same pair (`THING_GETTERS`)
+    const name = node.property.value
+    const replacesThings = THING_GETTERS.has(name) && !this.project.isListClass(node.typeName)
+    if (node.linksTo || replacesThings || this.project.isInherited(node.typeName, name))
       return super.ASTReactivePropertyAsMember(node)
     const info = this.propInfo(node)
     // a decorator with arguments on its own line, one without on its member's (Owen, epic `people-and-orgs` P19)
@@ -873,12 +919,14 @@ export class TSWriter extends JSWriter {
    * - Spell's datatype for it, if it knows it.
    * - Else what its `return`s give (`returnedKinds()`), each alike or not:
    *   `boolean | undefined` for `return false`, `return` and `return true`.
-   * - One that waits, a promise of it:  `Promise<boolean | undefined>` (epic `output-targets`, T24).
+   * - One that waits, a promise of it:  `Promise<boolean | undefined>` (epic `output-targets`, T24);
+   *   steps (`core.steps()`, epic `solid-2-final` P27), a promise-like one:  `PromiseLike<boolean | undefined>`.
    */
   returnType(typeName: string, method: P.ASTMethodDefinition): string | undefined {
     const returned = this.typeFor(method.datatype) ?? this.returnedType(typeName, method)
     if (!returned) return undefined
-    return method.isAsync && !this.answersAtOnce(method) ? `Promise<${returned}>` : returned
+    if (!method.isAsync || this.answersAtOnce(method)) return returned
+    return this.writesAsSteps(method) ? `PromiseLike<${returned}>` : `Promise<${returned}>`
   }
 
   /** Does `method`, which waits, answer with its value?  A getter that waits does, through `core.waitedValue()`. */
@@ -1109,6 +1157,7 @@ export class TSWriter extends JSWriter {
     "agreeing",
     "animationToRun",
     "appContext",
+    "appContextRoot",
     "attributes",
     "boundThing",
     "carriedElements",
@@ -1124,6 +1173,7 @@ export class TSWriter extends JSWriter {
     "draggedOver",
     "drawing",
     "drawnElements",
+    "drawnThing",
     "dropLine",
     "dropLineAt",
     "dropOn",
@@ -1164,6 +1214,7 @@ export class TSWriter extends JSWriter {
     "heardUploader",
     "hostLayout",
     "idName",
+    "inputCore",
     "internalState",
     "isAcceptingDrop",
     "isClickable",
@@ -1265,6 +1316,7 @@ export class TSWriter extends JSWriter {
     "placeOffer",
     "placed",
     "placing",
+    "releaseInput",
     "render",
     "requestChange",
     "resizeBox",
@@ -1298,6 +1350,7 @@ export class TSWriter extends JSWriter {
     "slotForName",
     "startListeners",
     "stopPlacing",
+    "stopWatchingScreen",
     "styleSheetNames",
     "tagDefinition",
     "takesDrag",
@@ -1307,6 +1360,8 @@ export class TSWriter extends JSWriter {
     "translationForKey",
     "typeProperties",
     "vocabulary",
+    "watchOnScreen",
+    "whileOnPage",
     "whileRunning",
     "wrapperClass",
     "writeElement",
@@ -1589,9 +1644,10 @@ export class TSWriter extends JSWriter {
     // bare, as HTML writes it (`hidden`);  a `<ui-*>` tag's bare attribute would ask for an icon called `true`
     if (!value) return tag.includes("-") ? `${key}={true}` : key
     if (value instanceof P.ASTMethodDefinition) {
-      const handler = this.arrow(value)
+      const isPressed = PRESS_ATTRIBUTES.test(key)
+      const handler = isPressed ? this.pressedArrow(value) : this.arrow(value)
       const written = this.sharedHandlers.get(handler) ?? handler
-      return `${key}={${PRESS_ATTRIBUTES.test(key) ? `core.pressed(this, ${written})` : written}}`
+      return `${key}={${isPressed ? `core.pressed(this, ${written})` : written}}`
     }
     const inner = unwrapped(value)
     // over several lines it's a `{"..."}`:  a JSX attribute's own text would be indented again with the element

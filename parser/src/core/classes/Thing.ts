@@ -1,7 +1,18 @@
 /**
  * Base classes for spell.
  */
-import { isLastToConstruct, Observable, peekProp, runsCreate, schemaOf, typedJSON, type PropInfo } from "spell/util"
+import {
+  isLastToConstruct,
+  nestedIsReactiveIn,
+  Observable,
+  peekProp,
+  rawOf,
+  refusesPropWrite,
+  runsCreate,
+  schemaOf,
+  typedJSON,
+  type PropInfo
+} from "spell/util"
 import { CLASSES_DECLARED, heldByRun, registerThing, noteMade, noteSetting, core } from "spell/parser/core/core"
 import type { Drawing } from "spell/parser/core/drawing"
 import { Eventful } from "spell/parser/core/SpellEvent"
@@ -9,7 +20,7 @@ import type { PropCheck } from "spell/parser/core/core.types"
 import { rememberedStartFor, rememberSetting } from "spell/parser/core/remembered"
 import { declareAction, runCreate, type ActionInfo } from "spell/parser/core/undoing"
 
-import { hasChosenId, ID_PROP } from "./ids"
+import { defineDefaultType, hasChosenId, ID_PROP } from "./ids"
 
 /**
  * `Thing`: base for all object-like things in spell -- what `a task is a thing` extends.
@@ -72,6 +83,8 @@ export class Thing extends Eventful(Observable) {
   }
 
   static {
+    // `type`'s getter / setter, on the prototype, not in the class body:  see `Thing.type`, below the class
+    defineDefaultType(this.prototype)
     this.declareProp("id", ID_PROP)
   }
 
@@ -135,8 +148,12 @@ export class Thing extends Eventful(Observable) {
    * - Declared `remembered`:  kept for the app's next run too (`remembered.ts`).
    * - Same as `List.setProp()`.
    */
-  protected setProp<T>(property: string, value: T, check?: PropCheck) {
+  protected setProp<T>(property: string, _value: T, check?: PropCheck) {
+    // nested JSON read through its proxy is written back as what's behind it (`Nested.ts`):  the record holds it raw
+    const value = rawOf(_value)
     if (check) core.checkProp(property, value, check)
+    // a drawing's second change to it is skipped BEFORE anyone hears of it:  undo, places, `when it changes`
+    if (peekProp(this, property) !== value && refusesPropWrite(this, property)) return value
     noteSetting(this, property, value)
     super.setProp(property, value)
     rememberSetting(this, property, value, () => this.rememberedKeyFor(property))
@@ -173,12 +190,17 @@ export class Thing extends Eventful(Observable) {
     this.setProp("id", id)
   }
 
-  /** Default `type` to the name of our constructor.  Instances can override via the setter. */
-  get type(): string {
-    return this.constructor.name
-  }
-  set type(type: string) {
-    this.override("type", type)
+  /**
+   * Spell's own name for our type:  our class's, `"Cable"`, unless set on this one (`thing.type = "..."`).
+   * - What `its spell type` reads (epic `data` P54):  ALWAYS Spell's, even when our type declares a field `type`
+   *   of its own, a place's `"type": "cat6"`, which `its type` then reads instead.
+   * - So the core reads this, never `type`.
+   */
+  get spellType(): string {
+    // set on this one, on a type with no `type` field of its own:  `overrideProp()` keeps it as an own getter
+    const own = Object.getOwnPropertyDescriptor(this, "type")
+    const said = own?.get?.call(this) as unknown
+    return typeof said === "string" ? said : this.constructor.name
   }
 
   /**
@@ -206,6 +228,21 @@ export class Thing extends Eventful(Observable) {
    * - throws:  a thing with no `to draw` can't be drawn.  Its boundary shows a stand-in.
    */
   draw(): Drawing {
-    throw new Error(`${this.type} does not implement draw()`)
+    throw new Error(`${this.spellType} does not implement draw()`)
   }
+}
+
+// a program's JSON is reactive:  `the task's tags` changed in place tells what drew them (epic `solid-2-final` P28)
+nestedIsReactiveIn(Thing)
+
+/** `Thing`'s members declared beside it, for TypeScript:  see each one. */
+export interface Thing {
+  /**
+   * The name of our type, `"Card"`, unless our type declares a `type` of its own (epic `data` P54):
+   * see `spellType`, Spell's own, which the core reads.
+   * - Declared HERE, not in the class body:  so a type whose data has a `type` declares it again, any kind,
+   *   `@prop(...) accessor type!: CableType`;  a getter in the class body would make that a TypeScript error (TS2612).
+   * - Its getter / setter go on the prototype as the class is made (`defineDefaultType()`).
+   */
+  type: unknown
 }

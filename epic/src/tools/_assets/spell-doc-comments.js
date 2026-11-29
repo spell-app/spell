@@ -51,8 +51,10 @@ import {
   dropBlockAction,
   el,
   growField,
+  modalHomeOf,
   noteToast,
   readJSON,
+  showOverModal,
   whenAttached,
   writeJSON
 } from "./spell-doc-helpers.js"
@@ -344,8 +346,8 @@ class PageComments {
      */
     this.open = null
     /**
-     * the open pane's element (`showPane()`, an `<epic-comment-pane>`), in `main` but fixed on the screen:
-     * a redraw never touches it
+     * the open pane's element (`showPane()`, an `<epic-comment-pane>`), in `main` (in the modal dialog its block is
+     * in, when it is) but fixed on the screen:  a redraw never touches it
      */
     this.pane = null
     /**
@@ -907,7 +909,7 @@ class PageComments {
         ? el(
             "span",
             { class: "spell-toolbar-waiting", hidden: true },
-            el("ui-button", { appearance: "circular basic", size: "mini", icon: "bullhorn" }),
+            el("ui-button", { appearance: "basic", size: "mini", icon: "bullhorn" }),
             count
           )
         : el(
@@ -1155,7 +1157,7 @@ class PageComments {
         event.stopPropagation()
         // where it is NOW:  a kept bullhorn's block may have moved since it was drawn (an anchor is its place)
         const now = this.placeOf(block)
-        this.openBox({ key: now.anchor, place: now }, event.currentTarget.getBoundingClientRect())
+        this.openBox({ key: now.anchor, place: now }, event.currentTarget.getBoundingClientRect(), block)
       })
       mark.append(button)
     }
@@ -1334,7 +1336,7 @@ class PageComments {
     const rects = range.getClientRects()
     const near = rects[rects.length - 1] ?? range.getBoundingClientRect()
     const place = { ...this.placeOf(block), quote: quote.slice(0, 2000), offset }
-    this.openBox({ key: `${place.anchor}~${offset}`, place }, near)
+    this.openBox({ key: `${place.anchor}~${offset}`, place }, near, block)
   }
 
   /** The quote under the point (`x`, `y`):  `{ id, rect }`, the comment's id and the line hit;  else `null`. */
@@ -1372,9 +1374,13 @@ class PageComments {
     const selected = this.selected()
     const button = this.floatingBullhorn()
     if (!selected) return button.setAttribute("hidden", "")
+    // in the open modal dialog the selection is in, else `body`:  outside it, it'd sit under it (I508)
+    const home = modalHomeOf(selected.block, document.body)
+    if (button.parentElement !== home) home.append(button)
     const rects = selected.range.getClientRects()
     const last = rects[rects.length - 1] ?? selected.range.getBoundingClientRect()
     button.removeAttribute("hidden")
+    showOverModal(button)
     const size = button.getBoundingClientRect()
     const spot = this.clearOfCode(selected.range, {
       left: Math.min(innerWidth - 36, last.right + 6),
@@ -1412,12 +1418,17 @@ class PageComments {
     return { ...spot, left: code.right - spot.width, top: Math.max(4, Math.min(frame.top, code.top) - spot.height - 4) }
   }
 
-  /** The floating bullhorn, made once (in `body`, outside `main`):  a click comments on the selection. */
+  /**
+   * The floating bullhorn, made once (in `body`, outside `main`;  in a modal dialog while the selection is in one,
+   * `showFloating()`):  a click comments on the selection.
+   */
   floatingBullhorn() {
     if (this.floating) return this.floating
     const tip = `Comment on this text (${/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl "}I)`
     const button = iconButton("bullhorn", tip)
     button.classList.add("spell-comment-float")
+    // ours, so moving it into a dialog in `main` never wakes a redraw (`watchContent()`)
+    button.dataset.spellAdded = ""
     button.hidden = true
     // keep the selection:  a press would otherwise clear it before the click
     button.addEventListener("pointerdown", (event) => event.preventDefault())
@@ -1802,13 +1813,13 @@ class PageComments {
    * - the same one again:  the cursor goes back into it, where Owen put it
    * - the page never scrolls (Owen, 2026-10-10:  "don't scroll the page and lose context!")
    */
-  openBox(open, near) {
-    if (this.pane && this.open?.key === open.key) return this.focusPane()
+  openBox(open, near, from) {
+    if (this.pane?.isConnected && this.open?.key === open.key) return this.focusPane()
     void this.open?.finish?.()
     this.pane?.remove()
     this.open = open
     this.draw()
-    this.showPane(near)
+    this.showPane(near, from)
   }
 
   /** Close the pane, and draw the comments again (the comment it wrote shows as a thread). */
@@ -1825,9 +1836,12 @@ class PageComments {
    * - an `<epic-comment-pane>` (the epics pack), which places itself under `near` and Owen drags;
    *   its field is a `<textarea>` this code makes, slotted into it
    * - fixed on the screen, in `main` (where the comments' styles reach):  the page scrolls under it
+   * - `from` (the block it's on) inside an open modal dialog:  in that dialog instead (`modalHomeOf()`), in the top
+   *   layer over it (`showOverModal()`), so it shows and takes typing (epic `epic-engine` I508:  a "Show me" example's
+   *   code;  outside the dialog it sat under it, inert)
    * - the cursor goes in once the pane has drawn (it upgrades as the pack registers)
    */
-  showPane(near) {
+  showPane(near, from) {
     const open = this.open
     const field = el("textarea", { class: "spell-comment-field", rows: 3, "aria-label": "Your comment" })
     const pane = (this.pane = el(
@@ -1841,7 +1855,8 @@ class PageComments {
     pane.near = near ? { left: near.left, top: near.top, bottom: near.bottom } : undefined
     takesPictures(field, { renumber: true })
     this.wirePane(pane, field, open)
-    this.main.append(pane)
+    modalHomeOf(from, this.main).append(pane)
+    showOverModal(pane)
     void drawn(pane).then(() => {
       if (this.pane !== pane) return
       growField(field)
@@ -2185,12 +2200,12 @@ const UNDO_MS = 6000
 
 /**
  * A control the comments draw (epic `epic-engine` I26;  Owen, 2026-10-19:  "Why are we not using <ui-xxxx> ...
- * components for these pages?"):  a `<ui-button appearance="circular basic" size="mini">` with `icon`, never a raw `<button>`, so
- * the component centres its icon;  `tip` its tooltip (Spell UI's) and name.
+ * components for these pages?"):  a bare `<ui-button appearance="basic" size="mini">` with `icon`, never a raw
+ * `<button>`, so the component centres its icon;  no ring or fill round it (epic `editor` J372);  `tip` its tooltip (Spell UI's) and name.
  * - `size`:  another size (Send's pill:  `tiny`, as the New epic pill)
  */
 export function iconButton(icon, tip, { size = "mini" } = {}) {
-  const button = el("ui-button", { appearance: "circular basic", size, icon, "data-tooltip": tip, "aria-label": tip })
+  const button = el("ui-button", { appearance: "basic", size, icon, "data-tooltip": tip, "aria-label": tip })
   return button
 }
 

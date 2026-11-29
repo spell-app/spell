@@ -80,7 +80,7 @@ export class Forecast extends Thing {
   }
 
   static savedIn = {
-    place: "open_meteo",
+    place: "@spell/examples/Weather#open_meteo",
     collection: "forecasts",
     times: ["created", "modified"], select: ["latitude", "longitude", "current", "hours"] }
 
@@ -148,7 +148,7 @@ export class Hour extends Thing {
 
 export class OpenMeteo extends Place {}
 export const openMeteo = core.place(new OpenMeteo(), {
-  name: "open_meteo",
+  name: "@spell/examples/Weather#open_meteo",
   kind: "web server",
   at: "https://api.open-meteo.com",
   checkedEvery: 30,
@@ -265,7 +265,7 @@ export class Weather extends App {
   }
 
   /** The city's, from Open-Meteo:  asked for by where it is;  it answers with one */
-  static { this.declareProp("forecasts", { declaredAt: { path: "/Weather.spell", start: 929, end: 1056 }, readsFrom: ["open_meteo"] }) }
+  static { this.declareProp("forecasts", { declaredAt: { path: "/Weather.spell", start: 929, end: 1056 }, readsFrom: ["@spell/examples/Weather#open_meteo"] }) }
   get forecasts() { return core.waitedValue(this, "forecasts", async (how) => {
     return await core.savedThings(Forecast, { filter: { latitude: this.city.latitude, longitude: this.city.longitude } }, how)
   }, () => [this.city]) }

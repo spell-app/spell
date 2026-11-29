@@ -1490,6 +1490,47 @@
           "aliases": ["expression_suffix"]
         },
         {
+          "className": "IsStillArriving",
+          "ruleNames": ["is_still_arriving"],
+          "internal": false,
+          "file": "src/spell/rules/expressions/IsStillArriving.ts",
+          "line": 21,
+          "purpose": "`{lhs} is [not] still arriving`, e.g. `if the matches are still arriving` (epic `solid-2-final` P35, Q40; Owen's words, to match a read's status `still waiting`).",
+          "syntaxes": [
+            {
+              "syntax": "{operator:is_or_is_not} still arriving",
+              "example": "thing is still arriving",
+              "outputs": {
+                "js": {
+                  "code": "core.isStillArriving(() => thing)"
+                },
+                "ts": {
+                  "code": "core.isStillArriving(() => thing)"
+                },
+                "py": {
+                  "code": "core.is_still_arriving(lambda: thing)"
+                }
+              }
+            },
+            {
+              "syntax": "{operator:are_or_are_not} still arriving",
+              "example": "matches are still arriving",
+              "outputs": {
+                "js": {
+                  "code": "core.isStillArriving(() => matches)"
+                },
+                "ts": {
+                  "code": "core.isStillArriving(() => matches)"
+                },
+                "py": {
+                  "code": "core.is_still_arriving(lambda: matches)"
+                }
+              }
+            }
+          ],
+          "aliases": ["expression_suffix"]
+        },
+        {
           "className": "AsUppercase",
           "ruleNames": ["as_uppercase"],
           "internal": false,
@@ -1972,6 +2013,7 @@
             "event_name_link",
             "receiver_of",
             "each_persons_own",
+            "operation_with",
             "site_dialog",
             "site_sidebar"
           ],
@@ -2000,6 +2042,9 @@
             },
             {
               "syntax": "personal"
+            },
+            {
+              "syntax": "with"
             },
             {
               "syntax": "(dialog|modal)"
@@ -3276,6 +3321,437 @@
             },
             {
               "syntax": "the thing under the mouse"
+            },
+            {
+              "syntax": "the focused thing",
+              "example": "the focused thing",
+              "outputs": {
+                "js": {
+                  "code": "core.input.focusedThing"
+                },
+                "ts": {
+                  "code": "core.input.focusedThing"
+                },
+                "py": {
+                  "code": "core.input.focused_thing"
+                }
+              }
+            },
+            {
+              "syntax": "the selected text",
+              "example": "the selected text",
+              "outputs": {
+                "js": {
+                  "code": "core.input.selectedText"
+                },
+                "ts": {
+                  "code": "core.input.selectedText"
+                },
+                "py": {
+                  "code": "core.input.selected_text"
+                }
+              }
+            }
+          ],
+          "aliases": ["expression"]
+        },
+        {
+          "className": "LiveValue",
+          "ruleNames": ["live_value"],
+          "internal": false,
+          "file": "src/spell/rules/events/LiveValue.ts",
+          "line": 24,
+          "purpose": "One of the browser's live values, readable anywhere (epic `solid-2-final` P35, Q41): the core's `screen`, `device` and `input` (`screen.ts`, `device.ts`, `input.ts`).",
+          "syntaxes": [
+            {
+              "syntax": "the mouse x",
+              "example": "the mouse x",
+              "outputs": {
+                "js": {
+                  "code": "core.input.mouseX"
+                },
+                "ts": {
+                  "code": "core.input.mouseX"
+                },
+                "py": {
+                  "code": "core.input.mouse_x"
+                }
+              }
+            },
+            {
+              "syntax": "the mouse y",
+              "example": "the mouse y",
+              "outputs": {
+                "js": {
+                  "code": "core.input.mouseY"
+                },
+                "ts": {
+                  "code": "core.input.mouseY"
+                },
+                "py": {
+                  "code": "core.input.mouse_y"
+                }
+              }
+            },
+            {
+              "syntax": "the mouse location",
+              "example": "the mouse location",
+              "outputs": {
+                "js": {
+                  "code": "core.input.mouseLocation"
+                },
+                "ts": {
+                  "code": "core.input.mouseLocation"
+                },
+                "py": {
+                  "code": "core.input.mouse_location"
+                }
+              }
+            },
+            {
+              "syntax": "the window width",
+              "example": "the window width",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.width"
+                },
+                "ts": {
+                  "code": "core.screen.width"
+                },
+                "py": {
+                  "code": "core.screen.width"
+                }
+              }
+            },
+            {
+              "syntax": "the window height",
+              "example": "the window height",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.height"
+                },
+                "ts": {
+                  "code": "core.screen.height"
+                },
+                "py": {
+                  "code": "core.screen.height"
+                }
+              }
+            },
+            {
+              "syntax": "the screen {operator:is_or_is_not} small",
+              "example": "the screen is small",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.isSize(\"small\")"
+                },
+                "ts": {
+                  "code": "core.screen.isSize(\"small\")"
+                },
+                "py": {
+                  "code": "core.screen.is_size(\"small\")"
+                }
+              }
+            },
+            {
+              "syntax": "the screen {operator:is_or_is_not} medium",
+              "example": "the screen is medium",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.isSize(\"medium\")"
+                },
+                "ts": {
+                  "code": "core.screen.isSize(\"medium\")"
+                },
+                "py": {
+                  "code": "core.screen.is_size(\"medium\")"
+                }
+              }
+            },
+            {
+              "syntax": "the screen {operator:is_or_is_not} large",
+              "example": "the screen is large",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.isSize(\"large\")"
+                },
+                "ts": {
+                  "code": "core.screen.isSize(\"large\")"
+                },
+                "py": {
+                  "code": "core.screen.is_size(\"large\")"
+                }
+              }
+            },
+            {
+              "syntax": "dark mode {operator:is_or_is_not} on",
+              "example": "dark mode is on",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.darkMode"
+                },
+                "ts": {
+                  "code": "core.screen.darkMode"
+                },
+                "py": {
+                  "code": "core.screen.dark_mode"
+                }
+              }
+            },
+            {
+              "syntax": "light mode {operator:is_or_is_not} on",
+              "example": "light mode is on",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.lightMode"
+                },
+                "ts": {
+                  "code": "core.screen.lightMode"
+                },
+                "py": {
+                  "code": "core.screen.light_mode"
+                }
+              }
+            },
+            {
+              "syntax": "reduce motion {operator:is_or_is_not} on",
+              "example": "reduce motion is on",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.reduceMotion"
+                },
+                "ts": {
+                  "code": "core.screen.reduceMotion"
+                },
+                "py": {
+                  "code": "core.screen.reduce_motion"
+                }
+              }
+            },
+            {
+              "syntax": "the browser tab {operator:is_or_is_not} hidden",
+              "example": "the browser tab is hidden",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.tabHidden"
+                },
+                "ts": {
+                  "code": "core.screen.tabHidden"
+                },
+                "py": {
+                  "code": "core.screen.tab_hidden"
+                }
+              }
+            },
+            {
+              "syntax": "the window {operator:is_or_is_not} scrolled down",
+              "example": "the window is scrolled down",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.scrolledDown"
+                },
+                "ts": {
+                  "code": "core.screen.scrolledDown"
+                },
+                "py": {
+                  "code": "core.screen.scrolled_down"
+                }
+              }
+            },
+            {
+              "syntax": "the app {operator:is_or_is_not} (in)? full screen",
+              "example": "the app is full screen",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.fullScreen"
+                },
+                "ts": {
+                  "code": "core.screen.fullScreen"
+                },
+                "py": {
+                  "code": "core.screen.full_screen"
+                }
+              }
+            },
+            {
+              "syntax": "its visible width",
+              "example": "its visible width",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.visibleWidthOf(this)"
+                },
+                "ts": {
+                  "code": "core.screen.visibleWidthOf(this)"
+                },
+                "py": {
+                  "code": "core.screen.visible_width_of(self)"
+                }
+              }
+            },
+            {
+              "syntax": "the visible width of {thing:operand}",
+              "example": "the visible width of card",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.visibleWidthOf(card)"
+                },
+                "ts": {
+                  "code": "core.screen.visibleWidthOf(card)"
+                },
+                "py": {
+                  "code": "core.screen.visible_width_of(card)"
+                }
+              }
+            },
+            {
+              "syntax": "its visible height",
+              "example": "its visible height",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.visibleHeightOf(this)"
+                },
+                "ts": {
+                  "code": "core.screen.visibleHeightOf(this)"
+                },
+                "py": {
+                  "code": "core.screen.visible_height_of(self)"
+                }
+              }
+            },
+            {
+              "syntax": "the visible height of {thing:operand}",
+              "example": "the visible height of card",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.visibleHeightOf(card)"
+                },
+                "ts": {
+                  "code": "core.screen.visibleHeightOf(card)"
+                },
+                "py": {
+                  "code": "core.screen.visible_height_of(card)"
+                }
+              }
+            },
+            {
+              "syntax": "the device {operator:is_or_is_not} online",
+              "example": "the device is online",
+              "outputs": {
+                "js": {
+                  "code": "core.device.online"
+                },
+                "ts": {
+                  "code": "core.device.online"
+                },
+                "py": {
+                  "code": "core.device.online"
+                }
+              }
+            },
+            {
+              "syntax": "the device {operator:is_or_is_not} offline",
+              "example": "the device is offline",
+              "outputs": {
+                "js": {
+                  "code": "core.device.offline"
+                },
+                "ts": {
+                  "code": "core.device.offline"
+                },
+                "py": {
+                  "code": "core.device.offline"
+                }
+              }
+            },
+            {
+              "syntax": "the device {operator:is_or_is_not_a} phone",
+              "example": "the device is a phone",
+              "outputs": {
+                "js": {
+                  "code": "core.device.isKind(\"phone\")"
+                },
+                "ts": {
+                  "code": "core.device.isKind(\"phone\")"
+                },
+                "py": {
+                  "code": "core.device.is_kind(\"phone\")"
+                }
+              }
+            },
+            {
+              "syntax": "the device {operator:is_or_is_not_a} tablet",
+              "example": "the device is a tablet",
+              "outputs": {
+                "js": {
+                  "code": "core.device.isKind(\"tablet\")"
+                },
+                "ts": {
+                  "code": "core.device.isKind(\"tablet\")"
+                },
+                "py": {
+                  "code": "core.device.is_kind(\"tablet\")"
+                }
+              }
+            },
+            {
+              "syntax": "the device {operator:is_or_is_not_a} computer",
+              "example": "the device is a computer",
+              "outputs": {
+                "js": {
+                  "code": "core.device.isKind(\"computer\")"
+                },
+                "ts": {
+                  "code": "core.device.isKind(\"computer\")"
+                },
+                "py": {
+                  "code": "core.device.is_kind(\"computer\")"
+                }
+              }
+            },
+            {
+              "syntax": "the current location",
+              "example": "the current location",
+              "outputs": {
+                "js": {
+                  "code": "core.device.location"
+                },
+                "ts": {
+                  "code": "core.device.location"
+                },
+                "py": {
+                  "code": "core.device.location"
+                }
+              }
+            },
+            {
+              "syntax": "the battery level",
+              "example": "the battery level",
+              "outputs": {
+                "js": {
+                  "code": "core.device.batteryLevel"
+                },
+                "ts": {
+                  "code": "core.device.batteryLevel"
+                },
+                "py": {
+                  "code": "core.device.battery_level"
+                }
+              }
+            },
+            {
+              "syntax": "the network {operator:is_or_is_not} slow",
+              "example": "the network is slow",
+              "outputs": {
+                "js": {
+                  "code": "core.device.networkSlow"
+                },
+                "ts": {
+                  "code": "core.device.networkSlow"
+                },
+                "py": {
+                  "code": "core.device.network_slow"
+                }
+              }
             }
           ],
           "aliases": ["expression"]
@@ -3356,6 +3832,165 @@
                 },
                 "py": {
                   "code": "core.send(None, \"card-picked\", {\"card\": 1})"
+                }
+              }
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "LiveEvent",
+          "ruleNames": ["live_event"],
+          "internal": false,
+          "file": "src/spell/rules/events/LiveEvent.ts",
+          "line": 19,
+          "purpose": "Run this as one of the browser's live values changes (epic `solid-2-final` P35, Q41): `when the browser tab is hidden:`, and in a template's outline `- when it comes on screen:`, `- when it goes off screen:`.",
+          "syntaxes": [
+            {
+              "syntax": "when the browser tab is hidden (:|,)? {statement_body}?",
+              "example": "when the browser tab is hidden\n\tprint 1",
+              "outputs": {
+                "js": {
+                  "code": "on(\"browser-tab-hidden\", () => core.console.log(1))"
+                },
+                "ts": {
+                  "code": "on(\"browser-tab-hidden\", () => core.console.log(1))"
+                },
+                "py": {
+                  "code": "@core.on(\"browser-tab-hidden\")\ndef on_browser_tab_hidden(event: Any) -> None:\n    print(1)"
+                }
+              }
+            },
+            {
+              "syntax": "when it comes on screen (:|,)? {statement_body}?"
+            },
+            {
+              "syntax": "when it goes off screen (:|,)? {statement_body}?"
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "WhenIdle",
+          "ruleNames": ["when_idle"],
+          "internal": false,
+          "file": "src/spell/rules/events/WhenIdle.ts",
+          "line": 17,
+          "purpose": "Steps to run once the person has touched nothing for a while, `when the app is idle for 5 minutes:` (epic `solid-2-final` P35, Q41; Owen's words); Spanish `cuando la aplicación está inactiva durante 5 minutos:`.",
+          "syntaxes": [
+            {
+              "syntax": "when the app is idle for {interval:measure_literal} (:|,)? {statement_body}?",
+              "example": "when the app is idle for 5 minutes\n\tprint 1",
+              "outputs": {
+                "js": {
+                  "code": "core.whenIdle(300, () => core.console.log(1))"
+                },
+                "ts": {
+                  "code": "core.whenIdle(300, () => core.console.log(1))"
+                },
+                "py": {
+                  "code": "core.when_idle(300, lambda event: print(1))"
+                }
+              }
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "BrowserAction",
+          "ruleNames": ["browser_action"],
+          "internal": false,
+          "file": "src/spell/rules/events/BrowserAction.ts",
+          "line": 17,
+          "purpose": "Ask the browser to do something for the program (epic `solid-2-final` P35, Q41).",
+          "syntaxes": [
+            {
+              "syntax": "go full screen",
+              "example": "go full screen",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.goFullScreen()"
+                },
+                "ts": {
+                  "code": "core.screen.goFullScreen()"
+                },
+                "py": {
+                  "code": "core.screen.go_full_screen()"
+                }
+              }
+            },
+            {
+              "syntax": "exit full screen",
+              "example": "exit full screen",
+              "outputs": {
+                "js": {
+                  "code": "core.screen.exitFullScreen()"
+                },
+                "ts": {
+                  "code": "core.screen.exitFullScreen()"
+                },
+                "py": {
+                  "code": "core.screen.exit_full_screen()"
+                }
+              }
+            },
+            {
+              "syntax": "copy {value:expression} to the clipboard",
+              "example": "copy \"hi\" to the clipboard",
+              "outputs": {
+                "js": {
+                  "code": "core.copyToClipboard(\"hi\")"
+                },
+                "ts": {
+                  "code": "core.copyToClipboard(\"hi\")"
+                },
+                "py": {
+                  "code": "core.copy_to_clipboard(\"hi\")"
+                }
+              }
+            },
+            {
+              "syntax": "share {value:expression} titled {title:expression}",
+              "example": "share \"https://spell.app\" titled \"Spell\"",
+              "outputs": {
+                "js": {
+                  "code": "core.share(\"https://spell.app\", \"Spell\")"
+                },
+                "ts": {
+                  "code": "core.share(\"https://spell.app\", \"Spell\")"
+                },
+                "py": {
+                  "code": "core.share(\"https://spell.app\", \"Spell\")"
+                }
+              }
+            },
+            {
+              "syntax": "share {value:expression}",
+              "example": "share \"https://spell.app\"",
+              "outputs": {
+                "js": {
+                  "code": "core.share(\"https://spell.app\")"
+                },
+                "ts": {
+                  "code": "core.share(\"https://spell.app\")"
+                },
+                "py": {
+                  "code": "core.share(\"https://spell.app\")"
+                }
+              }
+            },
+            {
+              "syntax": "send a system notification {value:expression}",
+              "example": "send a system notification \"Timer done\"",
+              "outputs": {
+                "js": {
+                  "code": "core.sendSystemNotification(\"Timer done\")"
+                },
+                "ts": {
+                  "code": "core.sendSystemNotification(\"Timer done\")"
+                },
+                "py": {
+                  "code": "core.send_system_notification(\"Timer done\")"
                 }
               }
             }
@@ -5285,7 +5920,7 @@
           "ruleNames": ["list_sorted_here"],
           "internal": false,
           "file": "src/spell/rules/lists/ListSortedHere.ts",
-          "line": 22,
+          "line": 27,
           "purpose": "A read of a place sorted on the Spell server, when its server can't sort it that way.",
           "syntaxes": [
             {
@@ -5299,7 +5934,7 @@
           "ruleNames": ["count_roughly"],
           "internal": false,
           "file": "src/spell/rules/lists/CountRoughly.ts",
-          "line": 21,
+          "line": 26,
           "purpose": "An ending on `the number of`, saying the place's estimate will do.",
           "syntaxes": [
             {
@@ -6907,11 +7542,11 @@
           "ruleNames": ["create_one_of_a_kind"],
           "internal": false,
           "file": "src/spell/rules/classes/CreateOneOfAKind.ts",
-          "line": 32,
+          "line": 33,
           "purpose": "`solitaire is an app` -- declares an app AND its one instance (epic `outline-spell` P21).",
           "syntaxes": [
             {
-              "syntax": "{type:type_words} is (a|an) ([ability:{draggable_or_droppable} ,?] ,?)? {superType:type} (, aka {aka:quoted_type})? (, in the {layout:type_words}|, (no_layout:no layout))? (, (fills_window:filling the window))? {with_nested_statements}?",
+              "syntax": "{type:type_words} is (a|an) ([ability:{draggable_or_droppable} ,?] ,?)? {superType:type} (with {defaults:object_literal_properties})? (, aka {aka:quoted_type})? (, in the {layout:type_words}|, (no_layout:no layout))? (, (fills_window:filling the window))? {with_nested_statements}?",
               "example": "solitaire is an app",
               "outputs": {
                 "js": {
@@ -8021,7 +8656,7 @@
           "ruleNames": ["property_value_getter"],
           "internal": false,
           "file": "src/spell/rules/classes/PropertyValueGetter.ts",
-          "line": 61,
+          "line": 62,
           "purpose": "`the value of a card is:` -- defines a property getter whose body is an inline EXPRESSION or nested block (`{expression_body}?`), with `its`/`it` mapped to `this` inside.",
           "syntaxes": [
             {
@@ -8070,10 +8705,10 @@
               }
             },
             {
-              "syntax": "{type:subject_its} {property:quoted_member} is :? {expression_body}?"
+              "syntax": "{type:subject_its} {property:quoted_member} (is|are) :? {expression_body}?"
             },
             {
-              "syntax": "{type:subject_its} {property:member_words} is :? {expression_body}?"
+              "syntax": "{type:subject_its} {property:member_words} (is|are) :? {expression_body}?"
             },
             {
               "syntax": "{type:subject_implied} {property:quoted_member} (is|are) :? {expression_body}?"
@@ -9257,8 +9892,18 @@
           "ruleNames": [],
           "internal": true,
           "file": "src/spell/rules/places/PlaceDetail.ts",
-          "line": 158,
+          "line": 166,
           "purpose": "A line under a place, saying something about it: the base of each one (epic `data` P11).",
+          "syntaxes": [],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "PlaceDuration",
+          "ruleNames": [],
+          "internal": true,
+          "file": "src/spell/rules/places/PlaceDuration.ts",
+          "line": 15,
+          "purpose": "The base of every place line that says HOW LONG, in seconds: `check it every 5 minutes` (`CheckedEvery`), `hold what it read for 5 minutes after nothing uses it` (`HeldFor`), `it is fresh for 30 seconds` (`FreshFor`).",
           "syntaxes": [],
           "aliases": ["statement"]
         },
@@ -9325,13 +9970,13 @@
               "example": "a job is a thing\nwork is a web server at \"https://jobs.test\":\n\t- to complete a job is at \"/jobs/{id}/complete\"\na job:\n\t- it lives in work\nto finish\n\tcomplete job 7151",
               "outputs": {
                 "js": {
-                  "code": "export class Job extends Thing {\n  async complete() {\n    return await core.callPlace(\"work\", \"complete\", this)\n  }\n\n  static savedIn = {\n    place: \"work\",\n    collection: \"jobs\",\n    times: [\"created\", \"modified\"]\n  }\n\n  static { this.declareProp(\"created\", { type: \"date\" }) }\n  get created() { return this.getProp(\"created\") }\n  set created(value) { this.setProp(\"created\", value) }\n\n  static { this.declareProp(\"modified\", { type: \"date\" }) }\n  get modified() { return this.getProp(\"modified\") }\n  set modified(value) { this.setProp(\"modified\", value) }\n}\ncore.describeAction(Job, \"complete\", { title: \"Complete Job\", callsServer: true, cantBeUndone: \"keeps history\" })\nexport class Work extends Place {}\nexport const work = core.place(new Work(), {\n  name: \"work\",\n  kind: \"web server\",\n  at: \"https://jobs.test\",\n  operations: { complete: \"/jobs/{id}/complete\" }\n})\nexport async function finish() {\n  return core.asAction({ undoneAs: \"Finish\" }, async () => await (await core.savedThingOrMissing(Job, 7151)).complete())\n}"
+                  "code": "export class Job extends Thing {\n  complete(props = {}) {\n    return core.steps(this, function* complete() {\n      return yield core.callPlace(\n        \"work\",\n        \"complete\",\n        this,\n        props\n      )\n    })\n  }\n\n  static savedIn = {\n    place: \"work\",\n    collection: \"jobs\",\n    times: [\"created\", \"modified\"]\n  }\n\n  static { this.declareProp(\"created\", { type: \"date\" }) }\n  get created() { return this.getProp(\"created\") }\n  set created(value) { this.setProp(\"created\", value) }\n\n  static { this.declareProp(\"modified\", { type: \"date\" }) }\n  get modified() { return this.getProp(\"modified\") }\n  set modified(value) { this.setProp(\"modified\", value) }\n}\ncore.describeAction(Job, \"complete\", { title: \"Complete Job\", callsServer: true, cantBeUndone: \"keeps history\" })\nexport class Work extends Place {}\nexport const work = core.place(new Work(), {\n  name: \"work\",\n  kind: \"web server\",\n  at: \"https://jobs.test\",\n  operations: { complete: \"/jobs/{id}/complete\" }\n})\nexport function finish() {\n  return core.asAction({ undoneAs: \"Finish\" }, function* () {\n    return yield (yield core.savedThingOrMissing(Job, 7151)).complete()\n  })\n}"
                 },
                 "ts": {
-                  "code": "export class Job extends Thing {\n  async complete() {\n    return await core.callPlace(\"work\", \"complete\", this)\n  }\n\n  static savedIn = {\n    place: \"work\",\n    collection: \"jobs\",\n    times: [\"created\", \"modified\"]\n  }\n\n  @prop({ type: \"date\" })\n  accessor created!: any\n\n  @prop({ type: \"date\" })\n  accessor modified!: any\n}\ncore.describeAction(Job, \"complete\", { title: \"Complete Job\", callsServer: true, cantBeUndone: \"keeps history\" })\nexport class Work extends Place {}\nexport const work = core.place(new Work(), {\n  name: \"work\",\n  kind: \"web server\",\n  at: \"https://jobs.test\",\n  operations: { complete: \"/jobs/{id}/complete\" }\n})\nexport async function finish() {\n  return core.asAction({ undoneAs: \"Finish\" }, async () => await (await core.savedThingOrMissing(Job, 7151)).complete())\n}"
+                  "code": "export class Job extends Thing {\n  complete(props: Object = {}) {\n    return core.steps(this, function* complete() {\n      return yield* core.waitFor(core.callPlace(\"work\", \"complete\", this, props))\n    })\n  }\n\n  static savedIn = {\n    place: \"work\",\n    collection: \"jobs\",\n    times: [\"created\", \"modified\"]\n  }\n\n  @prop({ type: \"date\" })\n  accessor created!: any\n\n  @prop({ type: \"date\" })\n  accessor modified!: any\n}\ncore.describeAction(Job, \"complete\", { title: \"Complete Job\", callsServer: true, cantBeUndone: \"keeps history\" })\nexport class Work extends Place {}\nexport const work = core.place(new Work(), {\n  name: \"work\",\n  kind: \"web server\",\n  at: \"https://jobs.test\",\n  operations: { complete: \"/jobs/{id}/complete\" }\n})\nexport function finish() {\n  return core.asAction({ undoneAs: \"Finish\" }, function* () {\n    return yield* core.waitFor((yield* core.waitFor(core.savedThingOrMissing(Job, 7151))).complete())\n  })\n}"
                 },
                 "py": {
-                  "code": "class Job(Thing):\n    async def complete(self) -> Any:\n        return await core.call_place(\"work\", \"complete\", self)\n\n    saved_in = {\"place\": \"work\", \"collection\": \"jobs\", \"times\": [\"created\", \"modified\"]}\n\n    created = prop(type=\"date\")\n\n    modified = prop(type=\"date\")\n\ncore.describe_action(Job, \"complete\", {\"title\": \"Complete Job\", \"calls_server\": True, \"cant_be_undone\": \"keeps history\"})\n\nclass Work(Place):\n    pass\n\nwork = core.place(\n    Work(),\n    {\n        \"name\": \"work\",\n        \"kind\": \"web server\",\n        \"at\": \"https://jobs.test\",\n        \"operations\": {\"complete\": \"/jobs/{id}/complete\"},\n    },\n)\n\n@core.as_action({\"undone_as\": \"Finish\"})\nasync def finish() -> Any:\n    return await (await core.saved_thing_or_missing(Job, 7151)).complete()"
+                  "code": "class Job(Thing):\n    async def complete(self, props: Any = {}) -> Any:\n        return await core.call_place(\"work\", \"complete\", self, props)\n\n    saved_in = {\"place\": \"work\", \"collection\": \"jobs\", \"times\": [\"created\", \"modified\"]}\n\n    created = prop(type=\"date\")\n\n    modified = prop(type=\"date\")\n\ncore.describe_action(Job, \"complete\", {\"title\": \"Complete Job\", \"calls_server\": True, \"cant_be_undone\": \"keeps history\"})\n\nclass Work(Place):\n    pass\n\nwork = core.place(\n    Work(),\n    {\n        \"name\": \"work\",\n        \"kind\": \"web server\",\n        \"at\": \"https://jobs.test\",\n        \"operations\": {\"complete\": \"/jobs/{id}/complete\"},\n    },\n)\n\n@core.as_action({\"undone_as\": \"Finish\"})\nasync def finish() -> Any:\n    return await (await core.saved_thing_or_missing(Job, 7151)).complete()"
                 }
               }
             }
@@ -9362,6 +10007,20 @@
           "syntaxes": [
             {
               "syntax": "the {type:known_type} whose id is {id:expression}"
+            }
+          ],
+          "aliases": ["expression"]
+        },
+        {
+          "className": "ThingsWithIds",
+          "ruleNames": ["things_with_ids"],
+          "internal": false,
+          "file": "src/spell/rules/places/ThingsWithIds.ts",
+          "line": 13,
+          "purpose": "The things of a saved type with these ids, the plural of `thing_with_id` (epic `data` P54, Owen's words).",
+          "syntaxes": [
+            {
+              "syntax": "the {type:plural_type} whose ids are {ids:expression}"
             }
           ],
           "aliases": ["expression"]
@@ -9590,6 +10249,32 @@
           "aliases": ["expression"]
         },
         {
+          "className": "AsItComes",
+          "ruleNames": ["as_it_comes"],
+          "internal": false,
+          "file": "src/spell/rules/places/AsItComes.ts",
+          "line": 30,
+          "purpose": "What a place says about a question, drawn as it comes (epic `solid-2-final` P35, Q39).",
+          "syntaxes": [
+            {
+              "syntax": "what {place:expression} says about {question:expression} , as it comes",
+              "example": "model is a web server at \"https://api.example.com\"\na \"chat\" is a thing\n\tits \"question\" is text\n\tits \"answer\" is what the model says about the question, as it comes",
+              "outputs": {
+                "js": {
+                  "code": "export class Model extends Place {}\nexport const model = core.place(new Model(), {\n  name: \"model\",\n  kind: \"web server\",\n  at: \"https://api.example.com\"\n})\nexport class Chat extends Thing {\n  static { this.declareProp(\"question\", { type: \"text\" }) }\n  get question() { return this.getProp(\"question\") }\n  set question(value) { this.setProp(\"question\", value) }\n\n  get answer() {\n    return core.answerAsItComes(\n      this,\n      \"what the model says about the question, as it comes\",\n      \"model\",\n      \"say\",\n      () => this.question\n    )\n  }\n}"
+                },
+                "ts": {
+                  "code": "export class Model extends Place {}\nexport const model = core.place(new Model(), {\n  name: \"model\",\n  kind: \"web server\",\n  at: \"https://api.example.com\"\n})\nexport class Chat extends Thing {\n  @prop({ type: \"text\" })\n  accessor question!: string\n\n  @derived get answer() {\n    return core.answerAsItComes(this, \"what the model says about the question, as it comes\", \"model\", \"say\", () => this.question)\n  }\n}"
+                },
+                "py": {
+                  "code": "class Model(Place):\n    pass\n\nmodel = core.place(\n    Model(),\n    {\"name\": \"model\", \"kind\": \"web server\", \"at\": \"https://api.example.com\"},\n)\n\nclass Chat(Thing):\n    question = prop(type=\"text\")\n\n    @property\n    def answer(self) -> str:\n        return core.answer_as_it_comes(\n            self,\n            \"what the model says about the question, as it comes\",\n            \"model\",\n            \"say\",\n            lambda: self.question,\n        )"
+                }
+              }
+            }
+          ],
+          "aliases": ["expression"]
+        },
+        {
           "className": "TotalOf",
           "ruleNames": ["total_of"],
           "internal": false,
@@ -9724,7 +10409,7 @@
           "ruleNames": ["create_place"],
           "internal": false,
           "file": "src/spell/rules/places/CreatePlace.ts",
-          "line": 103,
+          "line": 104,
           "purpose": "A program's data lives here (epic `data` P11, Q2).",
           "syntaxes": [
             {
@@ -10106,16 +10791,94 @@
           "aliases": ["statement"]
         },
         {
+          "className": "HeldFor",
+          "ruleNames": ["held_for"],
+          "internal": false,
+          "file": "src/spell/rules/places/HeldFor.ts",
+          "line": 15,
+          "purpose": "How long a place holds what it read in memory, once nothing reads or draws it (epic `data` P59, Q120).",
+          "syntaxes": [
+            {
+              "syntax": "hold what {type:subject_it} read for {interval:measure_literal} after nothing uses it",
+              "example": "film archive is a web server at \"https://swapi.py4e.com/api\"\n\t- hold what it read for 5 minutes after nothing uses it",
+              "outputs": {
+                "js": {
+                  "code": "export class FilmArchive extends Place {}\nexport const filmArchive = core.place(new FilmArchive(), {\n  name: \"film_archive\",\n  kind: \"web server\",\n  at: \"https://swapi.py4e.com/api\",\n  holdFor: 300\n})"
+                },
+                "ts": {
+                  "code": "export class FilmArchive extends Place {}\nexport const filmArchive = core.place(new FilmArchive(), {\n  name: \"film_archive\",\n  kind: \"web server\",\n  at: \"https://swapi.py4e.com/api\",\n  holdFor: 300\n})"
+                },
+                "py": {
+                  "code": "class FilmArchive(Place):\n    pass\n\nfilm_archive = core.place(\n    FilmArchive(),\n    {\n        \"name\": \"film_archive\",\n        \"kind\": \"web server\",\n        \"at\": \"https://swapi.py4e.com/api\",\n        \"hold_for\": 300,\n    },\n)"
+                }
+              }
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "FreshFor",
+          "ruleNames": ["fresh_for"],
+          "internal": false,
+          "file": "src/spell/rules/places/FreshFor.ts",
+          "line": 15,
+          "purpose": "For how long what a place read is used as it is, with no request, when something reads it again (epic `data` P59, Q125).",
+          "syntaxes": [
+            {
+              "syntax": "{type:subject_it} is fresh for {interval:measure_literal}",
+              "example": "film archive is a web server at \"https://swapi.py4e.com/api\"\n\t- it is fresh for 30 seconds",
+              "outputs": {
+                "js": {
+                  "code": "export class FilmArchive extends Place {}\nexport const filmArchive = core.place(new FilmArchive(), {\n  name: \"film_archive\",\n  kind: \"web server\",\n  at: \"https://swapi.py4e.com/api\",\n  freshFor: 30\n})"
+                },
+                "ts": {
+                  "code": "export class FilmArchive extends Place {}\nexport const filmArchive = core.place(new FilmArchive(), {\n  name: \"film_archive\",\n  kind: \"web server\",\n  at: \"https://swapi.py4e.com/api\",\n  freshFor: 30\n})"
+                },
+                "py": {
+                  "code": "class FilmArchive(Place):\n    pass\n\nfilm_archive = core.place(\n    FilmArchive(),\n    {\n        \"name\": \"film_archive\",\n        \"kind\": \"web server\",\n        \"at\": \"https://swapi.py4e.com/api\",\n        \"fresh_for\": 30,\n    },\n)"
+                }
+              }
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "AnnouncesChanges",
+          "ruleNames": ["announces_changes"],
+          "internal": false,
+          "file": "src/spell/rules/places/AnnouncesChanges.ts",
+          "line": 15,
+          "purpose": "Where a web server tells of its changes as they happen, so it's heard live, not asked again (epic `data` P63, Q129, Q131).",
+          "syntaxes": [
+            {
+              "syntax": "{type:subject_it} announces changes at {path:text}",
+              "example": "recipe box is a web server at \"/api/recipes\"\n\t- it announces changes at \"/api/recipes/changes\"",
+              "outputs": {
+                "js": {
+                  "code": "export class RecipeBox extends Place {}\nexport const recipeBox = core.place(new RecipeBox(), {\n  name: \"recipe_box\",\n  kind: \"web server\",\n  at: \"/api/recipes\",\n  announces: { at: \"/api/recipes/changes\" }\n})"
+                },
+                "ts": {
+                  "code": "export class RecipeBox extends Place {}\nexport const recipeBox = core.place(new RecipeBox(), {\n  name: \"recipe_box\",\n  kind: \"web server\",\n  at: \"/api/recipes\",\n  announces: { at: \"/api/recipes/changes\" }\n})"
+                },
+                "py": {
+                  "code": "class RecipeBox(Place):\n    pass\n\nrecipe_box = core.place(\n    RecipeBox(),\n    {\n        \"name\": \"recipe_box\",\n        \"kind\": \"web server\",\n        \"at\": \"/api/recipes\",\n        \"announces\": {\"at\": \"/api/recipes/changes\"},\n    },\n)"
+                }
+              }
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
           "className": "KeptOnDevice",
           "ruleNames": ["kept_on_device"],
           "internal": false,
           "file": "src/spell/rules/places/KeptOnDevice.ts",
-          "line": 18,
-          "purpose": "Keep a copy of what a place reads on this device (epic `data` P36).",
+          "line": 23,
+          "purpose": "Keep a copy of what a place reads on each device that reads it (epic `data` P36).",
           "syntaxes": [
             {
-              "syntax": "keep a copy on this device (, up to {size:number} {unit:size_unit})?",
-              "example": "film archive is a web server at \"https://swapi.py4e.com/api\"\n\t- keep a copy on this device",
+              "syntax": "keep a copy on each device (, up to {size:number} {unit:size_unit})?",
+              "example": "film archive is a web server at \"https://swapi.py4e.com/api\"\n\t- keep a copy on each device",
               "outputs": {
                 "js": {
                   "code": "export class FilmArchive extends Place {}\nexport const filmArchive = core.place(new FilmArchive(), {\n  name: \"film_archive\",\n  kind: \"web server\",\n  at: \"https://swapi.py4e.com/api\",\n  keptOnDevice: true\n})"
@@ -10127,6 +10890,9 @@
                   "code": "class FilmArchive(Place):\n    pass\n\nfilm_archive = core.place(\n    FilmArchive(),\n    {\n        \"name\": \"film_archive\",\n        \"kind\": \"web server\",\n        \"at\": \"https://swapi.py4e.com/api\",\n        \"kept_on_device\": True,\n    },\n)"
                 }
               }
+            },
+            {
+              "syntax": "keep a copy on this device (, up to {size:number} {unit:size_unit})?"
             }
           ],
           "aliases": ["statement"]
@@ -10786,10 +11552,10 @@
               "example": "family cookbook is a json file you pick\nto keep it\n\tsave family cookbook",
               "outputs": {
                 "js": {
-                  "code": "export class FamilyCookbook extends Place {}\nexport const familyCookbook = core.place(new FamilyCookbook(), {\n  name: \"family_cookbook\",\n  kind: \"file\",\n  picked: true\n})\nexport async function keepIt() {\n  return core.asAction({ undoneAs: \"Keep It\" }, async () => {\n    await core.savePickedFile(\"family_cookbook\")\n  })\n}"
+                  "code": "export class FamilyCookbook extends Place {}\nexport const familyCookbook = core.place(new FamilyCookbook(), {\n  name: \"family_cookbook\",\n  kind: \"file\",\n  picked: true\n})\nexport function keepIt() {\n  return core.asAction({ undoneAs: \"Keep It\" }, function* () {\n    yield core.savePickedFile(\"family_cookbook\")\n  })\n}"
                 },
                 "ts": {
-                  "code": "export class FamilyCookbook extends Place {}\nexport const familyCookbook = core.place(new FamilyCookbook(), {\n  name: \"family_cookbook\",\n  kind: \"file\",\n  picked: true\n})\nexport async function keepIt() {\n  return core.asAction({ undoneAs: \"Keep It\" }, async () => {\n    await core.savePickedFile(\"family_cookbook\")\n  })\n}"
+                  "code": "export class FamilyCookbook extends Place {}\nexport const familyCookbook = core.place(new FamilyCookbook(), {\n  name: \"family_cookbook\",\n  kind: \"file\",\n  picked: true\n})\nexport function keepIt() {\n  return core.asAction({ undoneAs: \"Keep It\" }, function* () {\n    yield* core.waitFor(core.savePickedFile(\"family_cookbook\"))\n  })\n}"
                 },
                 "py": {
                   "code": "class FamilyCookbook(Place):\n    pass\n\nfamily_cookbook = core.place(\n    FamilyCookbook(),\n    {\"name\": \"family_cookbook\", \"kind\": \"file\", \"picked\": True},\n)\n\n@core.as_action({\"undone_as\": \"Keep It\"})\nasync def keep_it() -> None:\n    core.save_picked_file(\"family_cookbook\")"
@@ -10815,10 +11581,10 @@
               "example": "family cookbook is a json file you pick\nto open\n\tpick a file for family cookbook",
               "outputs": {
                 "js": {
-                  "code": "export class FamilyCookbook extends Place {}\nexport const familyCookbook = core.place(new FamilyCookbook(), {\n  name: \"family_cookbook\",\n  kind: \"file\",\n  picked: true\n})\nexport async function open() {\n  return core.asAction({ undoneAs: \"Open\" }, async () => {\n    await core.pickFileFor(\"family_cookbook\")\n  })\n}"
+                  "code": "export class FamilyCookbook extends Place {}\nexport const familyCookbook = core.place(new FamilyCookbook(), {\n  name: \"family_cookbook\",\n  kind: \"file\",\n  picked: true\n})\nexport function open() {\n  return core.asAction({ undoneAs: \"Open\" }, function* () {\n    yield core.pickFileFor(\"family_cookbook\")\n  })\n}"
                 },
                 "ts": {
-                  "code": "export class FamilyCookbook extends Place {}\nexport const familyCookbook = core.place(new FamilyCookbook(), {\n  name: \"family_cookbook\",\n  kind: \"file\",\n  picked: true\n})\nexport async function open() {\n  return core.asAction({ undoneAs: \"Open\" }, async () => {\n    await core.pickFileFor(\"family_cookbook\")\n  })\n}"
+                  "code": "export class FamilyCookbook extends Place {}\nexport const familyCookbook = core.place(new FamilyCookbook(), {\n  name: \"family_cookbook\",\n  kind: \"file\",\n  picked: true\n})\nexport function open() {\n  return core.asAction({ undoneAs: \"Open\" }, function* () {\n    yield* core.waitFor(core.pickFileFor(\"family_cookbook\"))\n  })\n}"
                 },
                 "py": {
                   "code": "class FamilyCookbook(Place):\n    pass\n\nfamily_cookbook = core.place(\n    FamilyCookbook(),\n    {\"name\": \"family_cookbook\", \"kind\": \"file\", \"picked\": True},\n)\n\n@core.as_action({\"undone_as\": \"Open\"})\nasync def open() -> None:\n    core.pick_file_for(\"family_cookbook\")"
@@ -10841,13 +11607,13 @@
               "example": "a job is a thing\nwork is a web server at \"https://jobs.test\":\n\t- to complete a job is at \"/jobs/{id}/complete\"\na job:\n\t- it lives in work\nto complete a job\n\tprint \"about to\"\n\tcall work\n\tprint \"done\"",
               "outputs": {
                 "js": {
-                  "code": "export class Job extends Thing {\n  async complete() {\n    return await core.callPlace(\"work\", \"complete\", this)\n  }\n\n  async aroundComplete(serverCall) {\n    core.console.log(\"about to\")\n    await serverCall()\n    core.console.log(\"done\")\n  }\n\n  static savedIn = {\n    place: \"work\",\n    collection: \"jobs\",\n    times: [\"created\", \"modified\"]\n  }\n\n  static { this.declareProp(\"created\", { type: \"date\" }) }\n  get created() { return this.getProp(\"created\") }\n  set created(value) { this.setProp(\"created\", value) }\n\n  static { this.declareProp(\"modified\", { type: \"date\" }) }\n  get modified() { return this.getProp(\"modified\") }\n  set modified(value) { this.setProp(\"modified\", value) }\n}\ncore.describeAction(Job, \"complete\", { title: \"Complete Job\", callsServer: true, cantBeUndone: \"keeps history\" })\ncore.addActionHook(Job, \"complete\", { moment: \"around\", hook: \"aroundComplete\", level: \"app\" })\nexport class Work extends Place {}\nexport const work = core.place(new Work(), {\n  name: \"work\",\n  kind: \"web server\",\n  at: \"https://jobs.test\",\n  operations: { complete: \"/jobs/{id}/complete\" }\n})"
+                  "code": "export class Job extends Thing {\n  complete(props = {}) {\n    return core.steps(this, function* complete() {\n      return yield core.callPlace(\n        \"work\",\n        \"complete\",\n        this,\n        props\n      )\n    })\n  }\n\n  aroundComplete(serverCall) {\n    return core.steps(this, function* aroundComplete() {\n      core.console.log(\"about to\")\n      yield serverCall()\n      core.console.log(\"done\")\n    })\n  }\n\n  static savedIn = {\n    place: \"work\",\n    collection: \"jobs\",\n    times: [\"created\", \"modified\"]\n  }\n\n  static { this.declareProp(\"created\", { type: \"date\" }) }\n  get created() { return this.getProp(\"created\") }\n  set created(value) { this.setProp(\"created\", value) }\n\n  static { this.declareProp(\"modified\", { type: \"date\" }) }\n  get modified() { return this.getProp(\"modified\") }\n  set modified(value) { this.setProp(\"modified\", value) }\n}\ncore.describeAction(Job, \"complete\", { title: \"Complete Job\", callsServer: true, cantBeUndone: \"keeps history\" })\ncore.addActionHook(Job, \"complete\", { moment: \"around\", hook: \"aroundComplete\", level: \"app\" })\nexport class Work extends Place {}\nexport const work = core.place(new Work(), {\n  name: \"work\",\n  kind: \"web server\",\n  at: \"https://jobs.test\",\n  operations: { complete: \"/jobs/{id}/complete\" }\n})"
                 },
                 "ts": {
-                  "code": "export class Job extends Thing {\n  async complete() {\n    return await core.callPlace(\"work\", \"complete\", this)\n  }\n\n  async aroundComplete(serverCall: any ) {\n    core.console.log(\"about to\")\n    await serverCall()\n    core.console.log(\"done\")\n  }\n\n  static savedIn = {\n    place: \"work\",\n    collection: \"jobs\",\n    times: [\"created\", \"modified\"]\n  }\n\n  @prop({ type: \"date\" })\n  accessor created!: any\n\n  @prop({ type: \"date\" })\n  accessor modified!: any\n}\ncore.describeAction(Job, \"complete\", { title: \"Complete Job\", callsServer: true, cantBeUndone: \"keeps history\" })\ncore.addActionHook(Job, \"complete\", { moment: \"around\", hook: \"aroundComplete\", level: \"app\" })\nexport class Work extends Place {}\nexport const work = core.place(new Work(), {\n  name: \"work\",\n  kind: \"web server\",\n  at: \"https://jobs.test\",\n  operations: { complete: \"/jobs/{id}/complete\" }\n})"
+                  "code": "export class Job extends Thing {\n  complete(props: Object = {}) {\n    return core.steps(this, function* complete() {\n      return yield* core.waitFor(core.callPlace(\"work\", \"complete\", this, props))\n    })\n  }\n\n  aroundComplete(serverCall: any ): PromiseLike<void> {\n    return core.steps(this, function* aroundComplete() {\n      core.console.log(\"about to\")\n      yield* core.waitFor(serverCall())\n      core.console.log(\"done\")\n    })\n  }\n\n  static savedIn = {\n    place: \"work\",\n    collection: \"jobs\",\n    times: [\"created\", \"modified\"]\n  }\n\n  @prop({ type: \"date\" })\n  accessor created!: any\n\n  @prop({ type: \"date\" })\n  accessor modified!: any\n}\ncore.describeAction(Job, \"complete\", { title: \"Complete Job\", callsServer: true, cantBeUndone: \"keeps history\" })\ncore.addActionHook(Job, \"complete\", { moment: \"around\", hook: \"aroundComplete\", level: \"app\" })\nexport class Work extends Place {}\nexport const work = core.place(new Work(), {\n  name: \"work\",\n  kind: \"web server\",\n  at: \"https://jobs.test\",\n  operations: { complete: \"/jobs/{id}/complete\" }\n})"
                 },
                 "py": {
-                  "code": "class Job(Thing):\n    async def complete(self) -> Any:\n        return await core.call_place(\"work\", \"complete\", self)\n\n    async def around_complete(self, server_call: Any) -> None:\n        print(\"about to\")\n        server_call()\n        print(\"done\")\n\n    saved_in = {\"place\": \"work\", \"collection\": \"jobs\", \"times\": [\"created\", \"modified\"]}\n\n    created = prop(type=\"date\")\n\n    modified = prop(type=\"date\")\n\ncore.describe_action(Job, \"complete\", {\"title\": \"Complete Job\", \"calls_server\": True, \"cant_be_undone\": \"keeps history\"})\ncore.add_action_hook(Job, \"complete\", {\"moment\": \"around\", \"hook\": \"around_complete\", \"level\": \"app\"})\n\nclass Work(Place):\n    pass\n\nwork = core.place(\n    Work(),\n    {\n        \"name\": \"work\",\n        \"kind\": \"web server\",\n        \"at\": \"https://jobs.test\",\n        \"operations\": {\"complete\": \"/jobs/{id}/complete\"},\n    },\n)"
+                  "code": "class Job(Thing):\n    async def complete(self, props: Any = {}) -> Any:\n        return await core.call_place(\"work\", \"complete\", self, props)\n\n    async def around_complete(self, server_call: Any) -> None:\n        print(\"about to\")\n        server_call()\n        print(\"done\")\n\n    saved_in = {\"place\": \"work\", \"collection\": \"jobs\", \"times\": [\"created\", \"modified\"]}\n\n    created = prop(type=\"date\")\n\n    modified = prop(type=\"date\")\n\ncore.describe_action(Job, \"complete\", {\"title\": \"Complete Job\", \"calls_server\": True, \"cant_be_undone\": \"keeps history\"})\ncore.add_action_hook(Job, \"complete\", {\"moment\": \"around\", \"hook\": \"around_complete\", \"level\": \"app\"})\n\nclass Work(Place):\n    pass\n\nwork = core.place(\n    Work(),\n    {\n        \"name\": \"work\",\n        \"kind\": \"web server\",\n        \"at\": \"https://jobs.test\",\n        \"operations\": {\"complete\": \"/jobs/{id}/complete\"},\n    },\n)"
                 }
               }
             }
@@ -10983,7 +11749,7 @@
           "ruleNames": ["collection_at"],
           "internal": false,
           "file": "src/spell/rules/places/CollectionAt.ts",
-          "line": 44,
+          "line": 49,
           "purpose": "Where a place keeps a type's things, when it's not where anyone would look.",
           "syntaxes": [
             {
@@ -11099,7 +11865,7 @@
           "ruleNames": ["checked_every"],
           "internal": false,
           "file": "src/spell/rules/places/CheckedEvery.ts",
-          "line": 18,
+          "line": 17,
           "purpose": "How often to ask a place that can't announce what changed.",
           "syntaxes": [
             {
@@ -11322,7 +12088,21 @@
           "purpose": "An action that happens at a place, by its own address (epic `data` Q14, Q17's C).",
           "syntaxes": [
             {
-              "syntax": "to {signature:method_signature} is at {path:text}"
+              "syntax": "to {signature:method_signature} is at {path:text} {nested_statements}?"
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "OperationInput",
+          "ruleNames": ["operation_input"],
+          "internal": false,
+          "file": "src/spell/rules/places/OperationInput.ts",
+          "line": 23,
+          "purpose": "One input a server's action takes, on a line under the action (epic `data` I113, Owen's pick).",
+          "syntaxes": [
+            {
+              "syntax": "its {input:quoted_member} is {specifier:outline_specifier}"
             }
           ],
           "aliases": ["statement"]
@@ -13211,7 +13991,7 @@
           "ruleNames": ["method_signature"],
           "internal": false,
           "file": "src/spell/rules/methods/MethodSignature.ts",
-          "line": 20,
+          "line": 21,
           "purpose": "A full method signature, alternating keywords and args.",
           "syntaxes": [
             {

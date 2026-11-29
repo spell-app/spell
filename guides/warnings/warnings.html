@@ -1,0 +1,2467 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Spell's Warnings</title>
+    <meta
+      name="description"
+      content="Every warning Spell gives has a code, such as S014, and a section here with its fix:  why it appears, and what to write instead.  The editor, VS Code and spell lint show the code and link its section."
+    />
+    <meta name="spell-audience" content="makers" />
+    <meta name="spell-topic" content="Write it in English" />
+    <meta name="spell-saga" content="spell-language" />
+    <link rel="stylesheet" href="/_epic/assets/spell-doc.css" />
+  </head>
+  <!--
+    One section per warning code (SP.WarningCodes, parser/src/spell/WarningCodes.ts), its id the code in lowercase:
+    the language server links a warning to its section, warnings.html#s014.
+    - A new warning:  a section here AND in warnings.es.html, in the code's order;  their test,
+      parser/tests/spell/WarningCodes.test.ts, fails one missing.
+    - "It says" is the message as the parser words it, each {name} it fills in italics.
+    - A link to a section unfolds it (the script at the end);  the rest start folded.
+  -->
+  <body class="spell-doc-page">
+    <spell-site-header></spell-site-header>
+    <div class="spell-doc">
+      <main class="spell-doc-main">
+        <ui-breadcrumbs class="spell-crumbs" size="small" aria-label="Breadcrumb">
+          <ui-breadcrumb>Guides</ui-breadcrumb>
+          <ui-breadcrumb selected>Spell's Warnings</ui-breadcrumb>
+        </ui-breadcrumbs>
+        <ui-sticky class="spell-h1"
+          ><header class="spell-page-head"><h1>Spell's Warnings</h1></header></ui-sticky
+        >
+        <p class="lede">
+          Write <code>a calculator has an input</code>, and Spell warns:
+          <i>Say what "input" is, e.g. "a calculator has an input as text"</i>. Beside it is its code, <b>S006</b>, and
+          its link brings you here.
+        </p>
+        <p>
+          A warning never stops the program: the line works as it is. Each has a code that never changes, and a section
+          here saying why it appears and what to write instead. A few are lines that won't compile: they show with the
+          errors, their code the same.
+        </p>
+        <ui-list class="spell-meta">
+          <ui-item icon="user">Written for: someone writing Spell who wants to know what a warning means</ui-item>
+          <ui-item icon="search"
+            >Where the code shows: in the warning's hover in the editor and in VS Code, and on each line of
+            <code>spell lint</code></ui-item
+          >
+          <ui-item icon="language">In Spanish: <a href="warnings.es.html">Avisos de Encanto</a></ui-item>
+        </ui-list>
+
+        <ui-section
+          id="s001"
+          label="S001 · An article that doesn't agree with its noun"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p><b>It says:</b> <ui-quote inline>Did you mean "<i>phrase</i>"?</ui-quote></p>
+          <p>
+            <b>Why:</b> A word like <code>a</code> or <code>an</code> (or Spanish's <code>el</code> and <code>la</code>)
+            has to agree with the noun after it, and this one doesn't.
+          </p>
+          <p>
+            <b>Write instead:</b> Write the article the warning suggests: <code>an apple</code>, not
+            <code>a apple</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s002"
+          label="S002 · A field named by a value, so the whole record is read"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >Spell can't tell which field this names, so <i>what</i> is read whole: name the field in words if you
+              can</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> Spell reads only the fields a program uses, but here the field's name is worked out as the
+            program runs, so Spell can't tell which one it is.
+          </p>
+          <p>
+            <b>Write instead:</b> Name the field in words where you can, as in <code>its title</code>; if it really has
+            to come from a value, you can leave it, and the whole record is read.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s003"
+          label="S003 · An element reads a record, so the whole record is read"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline>Spell can't see what this element reads of it, so <i>what</i> is read whole</ui-quote>
+          </p>
+          <p>
+            <b>Why:</b> The element is handed the whole thing, and Spell can't see which of its fields the element uses.
+          </p>
+          <p>
+            <b>Write instead:</b> Nothing has to change. To read less, hand the element only the fields it shows, as in
+            <code>&lt;card title={its title}&gt;</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s004"
+          label="S004 · A library reads a record, so the whole record is read"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline>Spell can't see what this library reads, so <i>what</i> is read whole</ui-quote>
+          </p>
+          <p><b>Why:</b> The record goes to a library's code, and Spell can't see which fields that code reads.</p>
+          <p><b>Write instead:</b> Nothing has to change. To read less, hand the library only the fields it needs.</p>
+        </ui-section>
+
+        <ui-section id="s005" label="S005 · An action's input with no type" sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b> <ui-quote inline>Say what "<i>name</i>" is, e.g. "(<i>name</i> as <i>type</i>)"</ui-quote>
+          </p>
+          <p>
+            <b>Why:</b> An action's input in parentheses says nothing about what it is, so Spell can't check what's
+            passed in, or help you type it.
+          </p>
+          <p>
+            <b>Write instead:</b> Say what it is after <code>as</code>:
+            <code>to append (digit as text) to (a calculator)</code>.
+          </p>
+        </ui-section>
+
+        <ui-section id="s006" label="S006 · A property with no type" sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b> <ui-quote inline>Say what "<i>name</i>" is, e.g. "<i>line</i> as <i>type</i>"</ui-quote>
+          </p>
+          <p><b>Why:</b> The line declares a property but doesn't say what kind of value it holds.</p>
+          <p>
+            <b>Write instead:</b> End the line with <code>as</code> and its type:
+            <code>a calculator has an input as text</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s007"
+          label="S007 · A list property that doesn't say what it holds"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline>Say what "<i>name</i>" holds, e.g. "<i>line</i> as a new list of <i>items</i>"</ui-quote>
+          </p>
+          <p><b>Why:</b> The property is a list, but the line doesn't say what goes in it.</p>
+          <p><b>Write instead:</b> Say what it holds: <code>a deck has cards as a new list of cards</code>.</p>
+        </ui-section>
+
+        <ui-section id="s008" label="S008 · An action line with no name" sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b>
+            <ui-quote inline>"<i>text</i>" doesn't name an action: say what it does, as in "to shuffle it"</ui-quote>
+          </p>
+          <p><b>Why:</b> <code>to it:</code> names only the thing the action works on, not what it does.</p>
+          <p><b>Write instead:</b> Say what it does before <code>it</code>: <code>to shuffle it:</code>.</p>
+        </ui-section>
+
+        <ui-section id="s009" label="S009 · Calling off an action outside one" sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >"<i>text</i>" calls off an action: it goes in one's steps, under "to ..." or "after ..."</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> Calling off an action stops the action it's in, and this line isn't in one.</p>
+          <p>
+            <b>Write instead:</b> Move the line into an action's steps, under <code>to ...</code> or
+            <code>after ...</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s010"
+          label='S010 · A "before" line for an action that doesn&apos;t exist'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >"<i>text</i>" runs with an action, but no action above it reads that way: as in "before completing a
+              job", for "to complete a job"</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> A <code>before ...</code> line runs with an action, and no action above it reads that way.</p>
+          <p>
+            <b>Write instead:</b> Write the action's own words after <code>before</code>:
+            <code>before completing a job</code>, for <code>to complete a job</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s011"
+          label="S011 · A kind of error Spell doesn't know"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b> <ui-quote inline>"<i>name</i>" isn't a kind of error: say one of <i>names</i></ui-quote>
+          </p>
+          <p>
+            <b>Why:</b> The name after <code>when</code> or <code>if</code> isn't one of the kinds of error Spell can
+            tell apart.
+          </p>
+          <p><b>Write instead:</b> Use one of the kinds the warning lists.</p>
+        </ui-section>
+
+        <ui-section
+          id="s012"
+          label="S012 · A failure's words outside the steps for a failure"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >"<i>text</i>" goes in the steps for a failure, under "if completing a job fails" or "when any server call
+              fails"</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> Words about a failure, such as <code>the error</code>, only mean something in the steps that run
+            when something fails.
+          </p>
+          <p>
+            <b>Write instead:</b> Move the line under <code>if completing a job fails:</code> or
+            <code>when any server call fails:</code>.
+          </p>
+        </ui-section>
+
+        <ui-section id="s013" label='S013 · A place called "native"' sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >"native" can't name a place: "call native ..." calls the project's code. Pick another name</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> <code>native</code> is the word for calling the project's own code, so a place can't have it as
+            its name.
+          </p>
+          <p><b>Write instead:</b> Pick another name for the place.</p>
+        </ui-section>
+
+        <ui-section
+          id="s014"
+          label="S014 · Calling the project's code outside an action"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >"<i>text</i>" calls a function from the project's code: it goes in an action's steps, under "to
+              ..."</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> A call into the project's code runs as a step, and this line isn't in an action's steps.</p>
+          <p><b>Write instead:</b> Move it under <code>to ...</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s015"
+          label="S015 · Calling code with no code files listed"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >"<i>name</i>" isn't in any code file: list one in the project file first, e.g. "/clipboard.ts"</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> The project file lists no code files, so there's nothing to call.</p>
+          <p><b>Write instead:</b> List the file in the project file first, e.g. <code>/clipboard.ts</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s016"
+          label="S016 · A function that isn't in the code files"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >"<i>name</i>" isn't a function in the project's code files (<i>files</i>): check its name, or export it
+              there</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> None of the project's code files exports a function by that name.</p>
+          <p><b>Write instead:</b> Check the name, or export the function from one of the files.</p>
+        </ui-section>
+
+        <ui-section
+          id="s017"
+          label="S017 · A function that isn't in the file named"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline>"<i>file</i>" has no function "<i>name</i>": check its name, or export it there</ui-quote>
+          </p>
+          <p><b>Why:</b> The file named exists, but has no function by that name.</p>
+          <p><b>Write instead:</b> Check the name, or export the function from that file.</p>
+        </ui-section>
+
+        <ui-section
+          id="s018"
+          label="S018 · A code file the project doesn't list"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >"<i>file</i>" isn't one of the project's code files: list it in the project file first</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> The line names a file that isn't one of the project's code files.</p>
+          <p><b>Write instead:</b> List it in the project file first.</p>
+        </ui-section>
+
+        <ui-section
+          id="s019"
+          label='S019 · "call the server" outside an action that wraps the server&apos;s'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >"<i>text</i>" goes in an action that wraps a server's own: "to complete a job", its steps around "call
+              the server"</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> <code>call the server</code> runs the server's own action, so it only goes inside an action of
+            the same name that wraps it.
+          </p>
+          <p>
+            <b>Write instead:</b> Put it in the wrapping action's steps: <code>to complete a job:</code>, then
+            <code>call the server</code> where the call goes.
+          </p>
+        </ui-section>
+
+        <ui-section id="s020" label='S020 · "the server" outside its API file' sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >"the server" means the place only in its own API file: here, call it by its name, "call
+              <i>place</i>"</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> <code>the server</code> means the place only in the place's own API file.</p>
+          <p><b>Write instead:</b> Call the place by its name here: <code>call family cookbook</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s021"
+          label="S021 · An action that wraps the server's, but never calls it"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >"<i>text</i>" wraps the server's own action, but never calls the server: say "call the server" where the
+              call goes</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> The action has the server action's name, so it wraps it, but never runs it: the server is never
+            asked.
+          </p>
+          <p><b>Write instead:</b> Say <code>call the server</code> where the call goes.</p>
+        </ui-section>
+
+        <ui-section
+          id="s022"
+          label='S022 · An "after" line for an action that doesn&apos;t exist'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >"<i>text</i>" runs after an action, but no action above it reads that way: as in "after putting a card on
+              a pile", for "to put a card on a pile"</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> An <code>after ...</code> line runs after an action, and no action above it reads that way.</p>
+          <p>
+            <b>Write instead:</b> Write the action's own words: <code>after putting a card on a pile</code>, for
+            <code>to put a card on a pile</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s023"
+          label="S023 · Things that make each other as they're made"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              ><i>circle</i>: each makes the next as it's made, so none can ever be made. Hold one with no "new", and
+              make it in an action</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> Each type makes a new one of the next as it's made, round in a circle, so making any of them
+            would never end.
+          </p>
+          <p><b>Write instead:</b> Hold one of them with no <code>new</code>, and make it in an action instead.</p>
+        </ui-section>
+
+        <ui-section
+          id="s024"
+          label="S024 · A one-of-a-kind used before it's made"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              ><i>name</i> isn't made yet when this line runs: it's made further on. Say it inside an action, as in "to
+              start:"</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> This line runs as the program starts, and the thing it uses is made further down the file.</p>
+          <p><b>Write instead:</b> Move the line into an action, as in <code>to start:</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s025"
+          label="S025 · A line of code inside an element, which shows as text"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >"<i>line</i>" shows as text: it can't sit inside an element on a line of its own. Write it in braces, as
+              in "{for book in its books: draw book}"</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> A loop or a draw on a line of its own inside an element is read as the element's text.</p>
+          <p><b>Write instead:</b> Write it in braces: <code>{for book in its books: draw book}</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s026"
+          label="S026 · A unit under a type that isn't a dimension"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              ><i>AType</i> isn't a dimension: a unit goes under a line like "length is a dimension:"</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> Units belong to a dimension, and the line above isn't one.</p>
+          <p><b>Write instead:</b> Put the unit under a line like <code>length is a dimension:</code>.</p>
+        </ui-section>
+
+        <ui-section id="s027" label="S027 · A unit the dimension doesn't have" sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b> <ui-quote inline><i>Dimension</i> has no unit "<i>unit</i>"</ui-quote>
+          </p>
+          <p><b>Why:</b> The measure uses a unit its dimension never declares.</p>
+          <p><b>Write instead:</b> Use one of the dimension's units, or add this one under the dimension.</p>
+        </ui-section>
+
+        <ui-section
+          id="s028"
+          label="S028 · A measure turned into another dimension's unit"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline>Can't give <i>aDimension</i> in <i>unit</i>: <i>unit</i> is <i>aOther</i></ui-quote>
+          </p>
+          <p><b>Why:</b> A length can't be given in kilograms: the two units measure different things.</p>
+          <p><b>Write instead:</b> Use a unit of the measure's own dimension.</p>
+        </ui-section>
+
+        <ui-section
+          id="s029"
+          label="S029 · Asking if something that isn't a list is empty"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              ><i>AType</i> isn't a list, so it's never empty: say which, as in "if its books is empty"</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> Only a list can be empty, and this thing isn't one.</p>
+          <p><b>Write instead:</b> Say which of its lists you mean: <code>if its books is empty</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s030"
+          label="S030 · A list property that doesn't say what it holds"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline>Say what "<i>name</i>" holds, e.g. "<i>line</i> a list of <i>items</i>"</ui-quote>
+          </p>
+          <p><b>Why:</b> <code>its "books" is a new list</code> says it's a list, but not of what.</p>
+          <p><b>Write instead:</b> Say what it holds: <code>its "books" is a list of books</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s031"
+          label="S031 · A new list that doesn't say what it holds"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >Say what "<i>name</i>" holds, e.g. "set <i>name</i> to a new list of <i>items</i>"</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> The variable is set to an empty list, which doesn't say what will go in it.</p>
+          <p><b>Write instead:</b> Say what it holds: <code>set cards to a new list of cards</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s032"
+          label="S032 · A line that sets a value where a question was meant"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >This sets "<i>thing</i>", it doesn't ask: to ask, end the line with "and"; to set it, write "set
+              <i>thing</i> to <i>value</i>"</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> In the lines that answer yes or no, <code>the card is ...</code> above the last line sets the
+            card, it doesn't ask about it.
+          </p>
+          <p>
+            <b>Write instead:</b> To ask, end the line with <code>and</code>; to set it, write
+            <code>set the card to ...</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s033"
+          label='S033 · A property made by "set" with no type'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >Say what "<i>name</i>" is: declare it, e.g. "<i>aType</i> has a <i>name</i> as <i>type</i>"</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> <code>set</code> makes a new property here, from a value that doesn't say what it is.</p>
+          <p><b>Write instead:</b> Declare it with its type: <code>a game has a score as a number</code>.</p>
+        </ui-section>
+
+        <ui-section id="s034" label="S034 · A drawing that changes a property" sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >A drawing shows things, it doesn't change them: move "set <i>theProperty</i> ..." into an action, or into
+              "when <i>property</i> changes"</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> A drawing shows things; changing a property while it draws makes it draw again, and what it
+            shows can't settle.
+          </p>
+          <p><b>Write instead:</b> Move the <code>set</code> into an action, or into <code>when ... changes:</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s035"
+          label="S035 · Reading something a type never declares"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              ><i>AType</i> never says it has <i>aName</i>: declare it, e.g. "<i>aType</i> has <i>aName</i> as
+              <i>type</i>"</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> The type never says it has this, so the read finds nothing, and Spell can't check its type.</p>
+          <p><b>Write instead:</b> Declare it on the type: <code>a pile has a name as text</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s036"
+          label="S036 · A value that reads other things after it waits"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >After its first wait, this value can't follow what it reads off other things: read them above the
+              wait</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> Once a value has waited, it stops following changes to what it reads off other things.</p>
+          <p><b>Write instead:</b> Read those things above the wait.</p>
+        </ui-section>
+
+        <ui-section
+          id="s037"
+          label='S037 · "without waiting" on something that isn&apos;t a call'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline>Only a call can go without waiting: this has a value or a body to wait for</ui-quote>
+          </p>
+          <p>
+            <b>Why:</b> Only a call can go on without waiting for its answer; this has a value or steps to wait for.
+          </p>
+          <p><b>Write instead:</b> Drop <code>without waiting</code>, or use it on a call.</p>
+        </ui-section>
+
+        <ui-section id="s038" label="S038 · Waiting for a toast that stays" sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b>
+            <ui-quote inline>A toast that stays can't be waited for: clicks would wait until it's closed</ui-quote>
+          </p>
+          <p>
+            <b>Why:</b> A toast that stays open never ends by itself, so a click waiting for it would wait until it's
+            closed.
+          </p>
+          <p><b>Write instead:</b> Don't wait for it, or let it close by itself.</p>
+        </ui-section>
+
+        <ui-section id="s039" label="S039 · A time that isn't a duration" sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b>
+            <ui-quote inline>"<i>said</i>" isn't a duration: say how long, as in "300 msec" or "5 minutes"</ui-quote>
+          </p>
+          <p><b>Why:</b> The words where a length of time goes don't say how long.</p>
+          <p><b>Write instead:</b> Say how long, as in <code>300 msec</code> or <code>5 minutes</code>.</p>
+        </ui-section>
+
+        <ui-section id="s040" label="S040 · Waiting inside a drawing" sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b>
+            <ui-quote inline>A drawing can't wait: make it a property that waits, and draw that</ui-quote>
+          </p>
+          <p><b>Why:</b> A drawing shows what it has at once; it can't stop and wait.</p>
+          <p><b>Write instead:</b> Make the waiting part a property that waits, and draw that property.</p>
+        </ui-section>
+
+        <ui-section
+          id="s041"
+          label='S041 · An action that says both "enabled when" and "disabled when"'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline>An action says "enabled when" or "disabled when", not both: keep one</ui-quote>
+          </p>
+          <p><b>Why:</b> The two lines say the same thing two ways, and could disagree.</p>
+          <p><b>Write instead:</b> Keep one of them.</p>
+        </ui-section>
+
+        <ui-section
+          id="s042"
+          label="S042 · Changing something kept in a read-only place"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >The <i>place</i> is a <i>kind</i>, which is read only here: this can't change it. Keep what changes
+              somewhere else, or read it from a place that takes writes</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> The place is of a kind Spell can only read here, so a change to what's kept there can't be
+            saved.
+          </p>
+          <p>
+            <b>Write instead:</b> Keep what changes in another place, or read it from a place that takes writes, such as
+            a database on this device.
+          </p>
+        </ui-section>
+
+        <ui-section id="s043" label="S043 · Adding to a copy of what was read" sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >This adds only to what was read, and saves nothing: to save it, add it to <i>theSavedThings</i></ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> The list is worked out from a place: adding to it changes only this copy, and the next read puts
+            it back.
+          </p>
+          <p>
+            <b>Write instead:</b> Add it to the list that saves, the one the warning names:
+            <code>add it to the saved todos</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s044"
+          label="S044 · Removing from a copy of what was read"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >This removes only from what was read, and nothing leaves the place: to remove it there, remove it from
+              <i>theSavedThings</i></ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> The list is worked out from a place: removing from it changes only this copy, and nothing leaves
+            the place.
+          </p>
+          <p><b>Write instead:</b> Remove it from the list that saves, the one the warning names.</p>
+        </ui-section>
+
+        <ui-section
+          id="s045"
+          label='S045 · "the saved ..." of a type no place saves'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >No place saves <i>things</i>: for every <i>thing</i> the program has, write "<i>theThings</i>"</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> No place keeps things of this type, so there's no saved list of them.</p>
+          <p><b>Write instead:</b> For every one the program has, write <code>the piles</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s046"
+          label='S046 · "the same ..." with nothing to match'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >Nothing here is called "<i>field</i>", for "the same <i>field</i>" to match: set it first, e.g. "set
+              <i>field</i> to ...", or say the value, e.g. "every <i>thing</i> with <i>field</i> "...""</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> <code>the same address</code> compares with something called <code>address</code> here, and
+            there's nothing by that name.
+          </p>
+          <p>
+            <b>Write instead:</b> Set it first, <code>set address to ...</code>, or say the value itself:
+            <code>every favourite with address "..."</code>.
+          </p>
+        </ui-section>
+
+        <ui-section id="s047" label="S047 · A secret written into the program" sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >A secret written here can be read by anyone with the program: name it instead, e.g. "it is authenticated
+              with the secret "COOKBOOK_KEY"", and keep it on a server side</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> Anyone who has the program can read a key written in it.</p>
+          <p>
+            <b>Write instead:</b> Name the secret instead,
+            <code>it is authenticated with the secret "COOKBOOK_KEY"</code>, and keep the key itself on a server side.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s048"
+          label="S048 · A secret's name that looks like the key itself"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >"<i>name</i>" looks like a key, not its name: a key is never written here. Name it in capitals, e.g. "it
+              is authenticated with the secret "COOKBOOK_KEY""</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> The line should name the secret, but what's written looks like the key.</p>
+          <p>
+            <b>Write instead:</b> Name it in capitals, <code>COOKBOOK_KEY</code>, and keep the key itself out of the
+            program.
+          </p>
+        </ui-section>
+
+        <ui-section id="s049" label="S049 · A secret a browser can't read" sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >A program in a browser can't read "<i>name</i>": this place needs a small server side, which holds the
+              key and answers for it</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> A program running in a browser has no safe way to hold a key.</p>
+          <p><b>Write instead:</b> Give the place a small server side, which holds the key and answers for it.</p>
+        </ui-section>
+
+        <ui-section id="s050" label="S050 · A header name a header can't have" sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >"<i>name</i>" can't be a header's name: it's one word of letters, digits and dashes, e.g.
+              "X-Api-Key"</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> A header's name is one word of letters, digits and dashes.</p>
+          <p><b>Write instead:</b> Use a name like <code>X-Api-Key</code>.</p>
+        </ui-section>
+
+        <ui-section id="s051" label="S051 · A name an address can't ask for" sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >"<i>name</i>" can't be asked in an address: it's one word of letters, digits, dashes and underscores,
+              e.g. "api_key"</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> A name asked for in an address is one word of letters, digits, dashes and underscores.</p>
+          <p><b>Write instead:</b> Use a name like <code>api_key</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s052"
+          label="S052 · Saying where a key goes, with no key named"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >This says where its key goes, and no line names one: add "it is authenticated with the secret
+              "COOKBOOK_KEY""</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> A line says where the place's key goes, and no line names the key.</p>
+          <p>
+            <b>Write instead:</b> Add <code>it is authenticated with the secret "COOKBOOK_KEY"</code> under the place.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s053"
+          label="S053 · Reading a field the place no longer has"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >This reads the "<i>field</i>" of <i>aType</i> from <i>place</i>, where your program gets its data.<br />When
+              <i>place</i> was looked at on <i>date</i>, it no longer had a "<i>field</i>" for <i>aType</i>.<br />This
+              line may fail when you run it. Check <i>place</i> for its new name, then use that instead of
+              "<i>field</i>".</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> The last time Spell looked at the place, the field was gone, so this read may fail when it runs.
+          </p>
+          <p><b>Write instead:</b> Check the place for the field's new name, and use it.</p>
+        </ui-section>
+
+        <ui-section
+          id="s054"
+          label="S054 · Reading a field the place seems to have renamed"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >This reads the "<i>field</i>" of <i>aType</i> from <i>place</i>, where your program gets its data.<br />When
+              <i>place</i> was looked at on <i>date</i>, it no longer had a "<i>field</i>" for <i>aType</i>, but it had
+              a new "<i>newField</i>".<br />That is probably the same thing under a new name.<br />This line may fail
+              when you run it. Try changing "<i>field</i>" to "<i>newField</i>".</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> The field is gone from the place, and a new one of the same kind turned up: probably the same
+            thing under a new name.
+          </p>
+          <p><b>Write instead:</b> Change the field's name to the new one the warning gives.</p>
+        </ui-section>
+
+        <ui-section
+          id="s055"
+          label="S055 · A place that can't announce changes"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >This <i>kind</i> can't announce what's changed, so other people's changes won't show until this page
+              reads again: add "check it every 30 seconds" under it</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> This kind of place doesn't tell the page when someone else changes something, so their changes
+            show only when the page reads again.
+          </p>
+          <p><b>Write instead:</b> Add <code>check it every 30 seconds</code> under the place.</p>
+        </ui-section>
+
+        <ui-section
+          id="s056"
+          label='S056 · "when ... changes" on a type no place saves'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              ><i>what</i> isn't saved in a place, so this would never run. Say where it's saved, e.g. "it is saved in
+              the family cookbook"; or "when its title changes:", for one of its properties</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> Nothing saves things of this type, so nothing would ever tell the program they changed.</p>
+          <p>
+            <b>Write instead:</b> Say where it's saved, <code>it is saved in the family cookbook</code>, or listen for
+            one of its properties: <code>when its title changes:</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s057"
+          label='S057 · "when someone else changes it" outside a type'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >Say what changes: this goes under a saved type, e.g. "when someone else changes it:" under a
+              recipe</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> The line doesn't say what changes.</p>
+          <p><b>Write instead:</b> Put it under a saved type, e.g. under a recipe.</p>
+        </ui-section>
+
+        <ui-section
+          id="s058"
+          label='S058 · "someone else" on a place only you use'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >Nobody else can change what's kept here: this would never run. It takes a place other people
+              share</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> Nobody else can change what's kept in this place, so the line would never run.</p>
+          <p><b>Write instead:</b> Keep the things in a place other people share, such as a room.</p>
+        </ui-section>
+
+        <ui-section
+          id="s059"
+          label='S059 · "someone else" on a place that can&apos;t announce changes'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >This <i>kind</i> can't announce what's changed, so this would never run: add "check it every 30 seconds"
+              under it</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> This kind of place doesn't announce changes, so the line would never run.</p>
+          <p><b>Write instead:</b> Add <code>check it every 30 seconds</code> under the place.</p>
+        </ui-section>
+
+        <ui-section
+          id="s060"
+          label='S060 · "everyone here" with no place that knows who&apos;s here'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >No place here knows who else is here, so this is only ever you: that takes a room</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> No place in the program knows who else is looking, so <code>everyone here</code> is only ever
+            you.
+          </p>
+          <p><b>Write instead:</b> Keep the things in a room.</p>
+        </ui-section>
+
+        <ui-section
+          id="s061"
+          label="S061 · An action at an address, outside its place"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >This action reaches a place only on a line under that place, so here it does nothing: move it under the
+              place</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> An action that reaches a place's address only works on a line under that place.</p>
+          <p><b>Write instead:</b> Move the line under the place.</p>
+        </ui-section>
+
+        <ui-section
+          id="s062"
+          label="S062 · An action at an address, on a place that has none"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >This <i>kind</i> takes no action at an address of its own, so this would fail when it runs: that takes a
+              web server</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> This kind of place has no addresses of its own for actions, so the call would fail.</p>
+          <p><b>Write instead:</b> Put the action on a web server.</p>
+        </ui-section>
+
+        <ui-section id="s063" label='S063 · A "where" the place can&apos;t do' sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >This can't be sent to the place, which only finds exact values: it reads every <i>type</i> and looks
+              through them here, up to a limit</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> The place only finds exact values, so Spell reads every one and looks through them here, up to a
+            limit.
+          </p>
+          <p>
+            <b>Write instead:</b> Nothing has to change; to read less, compare with exact values,
+            <code>where its cook is "Ana"</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s064"
+          label="S064 · A filter the server doesn't support"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >The server doesn't support this filter: <i>clauses</i>.<br />It is possible to have the Spell server
+              pre-fetch rows and filter them here, but this will be slow.<br />Options:<br />- Change to another
+              filter.<br />- End the line with ", filtered here" to pre-fetch all rows and filter in the Spell
+              server.<br />- Say "the first 20 <i>types</i> where ..." to pre-fetch only the first 20 matching
+              rows.</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> The server can't be asked for this filter, so the rows would have to be fetched and filtered
+            here, which is slow.
+          </p>
+          <p>
+            <b>Write instead:</b> Use another filter, end the line with <code>, filtered here</code>, or ask for
+            <code>the first 20 ... where ...</code>.
+          </p>
+        </ui-section>
+
+        <ui-section id="s065" label="S065 · A sort the server doesn't support" sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >The server doesn't support this sort: <i>sort</i>.<br />It is possible to have the Spell server pre-fetch
+              rows and sort them here, but this will be slow.<br />Options:<br />- Change to another sort.<br />- End
+              the line with ", sorted here" to pre-fetch all rows and sort in the Spell server.</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> The server can't sort this way, so the rows would have to be fetched and sorted here, which is
+            slow.
+          </p>
+          <p><b>Write instead:</b> Use another sort, or end the line with <code>, sorted here</code>.</p>
+        </ui-section>
+
+        <ui-section id="s066" label="S066 · A sort by something that waits" sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >A sort can't wait for its key: it would sort in no order. Sort by a field of its own, or work the key out
+              first</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> A sort needs every key at once; a key that waits would sort in no order.</p>
+          <p><b>Write instead:</b> Sort by a field of its own, or work the key out first.</p>
+        </ui-section>
+
+        <ui-section
+          id="s067"
+          label='S067 · "if that fails" with nothing above it'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p><b>It says:</b> <ui-quote inline>This goes under the line it's about, as a read of a place</ui-quote></p>
+          <p><b>Why:</b> <code>if that fails:</code> is about the line above it, and there's none.</p>
+          <p><b>Write instead:</b> Put it right under the read of a place it's about.</p>
+        </ui-section>
+
+        <ui-section
+          id="s068"
+          label='S068 · "otherwise" with no "return ... if ..." above it'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >This goes under a "return ... if ..." line, as its last: e.g. "return 10 if it is a king", then "return 0
+              otherwise"</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> <code>return 0 otherwise</code> is the last of a run of <code>return ... if ...</code> lines,
+            and there's none above it.
+          </p>
+          <p>
+            <b>Write instead:</b> Write the <code>return ... if ...</code> lines first:
+            <code>return 10 if it is a king</code>, then <code>return 0 otherwise</code>.
+          </p>
+        </ui-section>
+
+        <ui-section id="s069" label='S069 · "while waiting" outside a drawing' sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >This shows something while a read has nothing to show, so it only goes in a drawing, under the read: an
+              action just waits</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> <code>while waiting:</code> and its kin say what to show while a read has nothing yet; an action
+            just waits.
+          </p>
+          <p><b>Write instead:</b> Use it in a drawing, under the read.</p>
+        </ui-section>
+
+        <ui-section
+          id="s070"
+          label='S070 · "in one go" on a place that can&apos;t do it'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >A place here can't apply changes all together: they go one by one, so others may see some of them for a
+              moment</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> The place applies changes one by one, so someone else may see some of them for a moment.</p>
+          <p>
+            <b>Write instead:</b> Nothing has to change; for changes that land together, keep the things in a place that
+            can, such as a room.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s071"
+          label='S071 · "save" on something that isn&apos;t a draft'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >"<i>text</i>" isn't a draft: a change is kept as it's made, with no save step. For an Edit screen with a
+              Cancel button: "a draft of ..."</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> A change is kept as it's made: there's no save step.</p>
+          <p>
+            <b>Write instead:</b> For an Edit screen with a Cancel button, make a draft:
+            <code>a draft of the recipe</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s072"
+          label="S072 · Picking a file that isn't a file a person picks"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >"<i>text</i>" isn't a file a person picks: say so where it's declared, "<i>text</i> is a json file you
+              pick"</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> <code>pick a file for</code> only works on something declared as a file a person picks.</p>
+          <p><b>Write instead:</b> Say so where it's declared: <code>settings is a json file you pick</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s073"
+          label="S073 · A word for data from another language"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >Spell can't "<i>word</i>" that: say where the data lives once, "x is a web server at ...", and "it lives
+              in x", then "every recipe where ..." reads it</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> Words like <code>fetch</code> or <code>query</code> come from other languages; in Spell, a read
+            is just the words for what you want.
+          </p>
+          <p>
+            <b>Write instead:</b> Say where the data lives once, <code>x is a web server at ...</code> and
+            <code>it lives in x</code>; then <code>every recipe where ...</code> reads it.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s074"
+          label='S074 · "belongs to" a saved owner with no list'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >A <i>owner</i> keeps them, so it needs a list to keep them in: add its "<i>items</i>" is a list of
+              <i>items</i></ui-quote
+            >
+          </p>
+          <p><b>Why:</b> The owner is saved, so it needs a list of its own to keep the things that belong to it.</p>
+          <p><b>Write instead:</b> Add the list to the owner: <code>its "recipes" is a list of recipes</code>.</p>
+        </ui-section>
+
+        <ui-section id="s075" label='S075 · What "saved in the cloud" means' sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              ><i>place</i> is kept in each person's own space on Spell's server, its folder "<i>folder</i>": until they
+              sign in, in their browser</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> Each person's data goes in their own space on Spell's server; until they sign in, it stays in
+            their browser.
+          </p>
+          <p><b>Write instead:</b> Nothing has to change: this says where the data goes.</p>
+        </ui-section>
+
+        <ui-section
+          id="s076"
+          label='S076 · "in the cloud" on a type, with no place named'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >Name the place first, then say it's saved there: "family cookbook is saved in the cloud", then "it lives
+              in family cookbook"</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> The cloud is kept by a place, and the program names none.</p>
+          <p>
+            <b>Write instead:</b> Name the place first, <code>family cookbook is saved in the cloud</code>, then
+            <code>it lives in family cookbook</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s077"
+          label="S077 · Everything saved in an atmosphere account is public"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >Everything saved in this <i>kind</i> is public: anyone can read it, and it's there for good. Don't keep
+              anything private here</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> Anyone can read what's kept in this kind of place, and it stays there for good.</p>
+          <p><b>Write instead:</b> Keep anything private somewhere else.</p>
+        </ui-section>
+
+        <ui-section
+          id="s078"
+          label="S078 · In an atmosphere account, each person changes only their own"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >In this <i>kind</i> each person changes only their own records: changing someone else's is refused, and
+              "everyone here" means everyone with records here, not who's looking now</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> There's no referee: a change to someone else's record is refused, and
+            <code>everyone here</code> means everyone with records here.
+          </p>
+          <p><b>Write instead:</b> Nothing has to change: this says how the place behaves.</p>
+        </ui-section>
+
+        <ui-section
+          id="s079"
+          label="S079 · An atmosphere account hands out records a page at a time"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >This <i>kind</i> only hands out its records a page at a time, so "where" and "sorted by" load them into
+              the browser, up to 50,000; and it keeps a decimal number as text, "12.50", which other apps read as
+              text</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> So <code>where</code> and <code>sorted by</code> load the records into the browser, up to
+            50,000, and a decimal number is kept as text.
+          </p>
+          <p><b>Write instead:</b> Nothing has to change: this says how the place behaves.</p>
+        </ui-section>
+
+        <ui-section
+          id="s080"
+          label="S080 · An address that isn't an atmosphere account"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline>"<i>address</i>" isn't an account: it starts "did:plc:" or "did:web:"</ui-quote>
+          </p>
+          <p><b>Why:</b> An account's address starts <code>did:plc:</code> or <code>did:web:</code>.</p>
+          <p><b>Write instead:</b> Copy the account's address as it's written, starting <code>did:plc:</code>.</p>
+        </ui-section>
+
+        <ui-section id="s081" label='S081 · An action called "create"' sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >A <i>thing</i>'s action can't be called "create": that's what runs as each <i>thing</i> is made. Call it
+              something else, e.g. "to add a <i>thing</i> is at ..."</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> <code>create</code> is what runs as each thing is made, so an action at an address can't have
+            that name.
+          </p>
+          <p><b>Write instead:</b> Call it something else: <code>to add a recipe is at ...</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s082"
+          label="S082 · A page size that isn't a whole number"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p><b>It says:</b> <ui-quote inline>A page holds a whole number of things, 1 or more</ui-quote></p>
+          <p><b>Why:</b> A page of a list holds 1 thing or more, in whole numbers.</p>
+          <p><b>Write instead:</b> Say a whole number: <code>show them 20 at a time</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s083"
+          label="S083 · An address that isn't an atmosphere space"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline>"<i>address</i>" isn't a space: it looks like "at://did:plc:.../space/family"</ui-quote>
+          </p>
+          <p><b>Why:</b> A space's address looks like <code>at://did:plc:.../space/family</code>.</p>
+          <p><b>Write instead:</b> Copy the space's address as it's written.</p>
+        </ui-section>
+
+        <ui-section
+          id="s084"
+          label="S084 · An address that isn't a corner of an account"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >"<i>address</i>" isn't a corner of an account: it reads like a domain written backwards, e.g.
+              "com.example.cookbook"</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> A personal account's corner reads like a domain written backwards.</p>
+          <p><b>Write instead:</b> Write it like <code>com.example.cookbook</code>.</p>
+        </ui-section>
+
+        <ui-section id="s085" label="S085 · A name that isn't a collection" sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >"<i>address</i>" isn't a collection there: it reads like a domain written backwards, then a name of
+              letters and digits, e.g. "com.example.recipe"</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> A collection's name reads like a domain written backwards, then a name of letters and digits.
+          </p>
+          <p><b>Write instead:</b> Write it like <code>com.example.recipe</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s086"
+          label="S086 · Renaming what an atmosphere account keeps"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >An atmosphere account can't rename what's saved: each person's old records keep their old names for good.
+              This line only changes how they read here; other programs still see the old names, and your new ones the
+              new. To really start afresh, keep them under a new collection name</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> Each person's old records keep their old names for good; the line only changes how they read
+            here.
+          </p>
+          <p><b>Write instead:</b> To really start afresh, keep the records under a new collection name.</p>
+        </ui-section>
+
+        <ui-section id="s087" label='S087 · "personal" before a whole address' sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >"personal" makes one folder for each person, by a name: write a name alone, e.g. personal "recipes", not
+              "<i>address</i>"</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> <code>personal</code> makes one folder for each person, by a name, so it takes a name, not a
+            full address.
+          </p>
+          <p><b>Write instead:</b> Write a name alone: <code>personal "recipes"</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s088"
+          label="S088 · A page's stories written the old way"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >A page's stories are tags: &lt;story "S1"&gt;words&lt;/story&gt;, one for each; this isn't one:
+              <i>text</i></ui-quote
+            >
+          </p>
+          <p><b>Why:</b> A page's stories are tags now, one for each.</p>
+          <p><b>Write instead:</b> Write each one as <code>&lt;story "S1"&gt;words&lt;/story&gt;</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s089"
+          label="S089 · A page's address that doesn't start with &quot;/&quot;"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >A page's address starts with "/", from the site's root: "/<i>address</i>", not "<i>address</i>"</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> A page's address is from the site's root, so it starts with <code>/</code>.</p>
+          <p><b>Write instead:</b> Add the <code>/</code>: <code>"/films"</code>, not <code>"films"</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s090"
+          label="S090 · A link out that's one of the site's own addresses"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >A link goes outside the site, to a whole address like "https://example.com"; "<i>address</i>" is the
+              site's own: list its page, - it has a help page at "<i>address</i>"</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> A link goes outside the site, to a whole address; this address is the site's own.</p>
+          <p><b>Write instead:</b> List it as one of the site's pages: <code>- it has a help page at "/help"</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s091"
+          label="S091 · A part of an address the page has nothing for"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >The <i>page</i> has nothing called <i>param</i> for ":<i>param</i>" to fill: say what it is on the page,
+              e.g. - it has a <i>param</i></ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> <code>:film</code> in the address fills the page's <code>film</code>, and the page has none.
+          </p>
+          <p><b>Write instead:</b> Say what it is on the page: <code>- it has a film</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s092"
+          label="S092 · A page's part named like another page"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >"<i>name</i>" is the name of the <i>page</i>, a page of this project: call it something else</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> The name is already one of the project's pages, so the two would be mixed up.</p>
+          <p><b>Write instead:</b> Call the part something else.</p>
+        </ui-section>
+
+        <ui-section id="s093" label="S093 · Two pages at one address" sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >The <i>page</i> is already at "<i>address</i>": each page needs an address of its own</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> Each page needs an address of its own, and another page already has this one.</p>
+          <p><b>Write instead:</b> Give this page another address.</p>
+        </ui-section>
+
+        <ui-section
+          id="s094"
+          label="S094 · A card's row or column that isn't a whole number from 1"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >A card's row and column count from 1, in whole numbers: <i>row</i> and <i>column</i> aren't</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> A card's row and column count from 1, in whole numbers.</p>
+          <p><b>Write instead:</b> Write <code>in row 1 column 2</code>, not <code>row 0</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s095"
+          label="S095 · Going to a part the site doesn't list"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline>The site has no "<i>part</i>": its pages, dialogs and sidebars are <i>parts</i></ui-quote>
+          </p>
+          <p><b>Why:</b> <code>go to the ...</code> names a page, dialog or sidebar no site of the program lists.</p>
+          <p><b>Write instead:</b> Use one of the names the warning lists, or add the part to the site.</p>
+        </ui-section>
+
+        <ui-section
+          id="s096"
+          label="S096 · A layout on a line that isn't a page's"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >Only a page has a page layout: say it on a page's line, e.g. systems is a page, in the bare
+              layout</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> Only a page has a page layout.</p>
+          <p><b>Write instead:</b> Say it on a page's line: <code>systems is a page, in the bare layout</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s097"
+          label="S097 · &quot;filling the window&quot; on a line that isn't a page's"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >Only a page fills the window: say it on a page's line, e.g. home is a page, filling the window</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> Only a page fills the window.</p>
+          <p><b>Write instead:</b> Say it on a page's line: <code>home is a page, filling the window</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s098"
+          label="S098 · A layout the program doesn't declare"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >The program has no "<i>layout</i>": declare it, e.g. <i>layout</i> is a page layout</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> The page picks a layout the program never declares.</p>
+          <p><b>Write instead:</b> Declare it: <code>bare layout is a page layout</code>.</p>
+        </ui-section>
+
+        <ui-section id="s099" label="S099 · A site's top bar, the old way" sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >A site's top bar is its main layout's app menu now: main layout is a page layout, then - to draw its app
+              menu, with the top bar view's lines in an &lt;app-menu&gt;; this line does nothing</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> A site's top bar is its main layout's app menu now, so this line does nothing.</p>
+          <p>
+            <b>Write instead:</b> Declare <code>main layout is a page layout</code>, and put the top bar's lines in its
+            app menu's drawing.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s100"
+          label='S100 · "no top bar" on a page, the old way'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >A page leaves the site's layout on its own line now: login is a page, no layout; this does
+              nothing</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> A page leaves the site's layout on its own line now, so this does nothing.</p>
+          <p><b>Write instead:</b> Say it on the page's line: <code>login is a page, no layout</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s101"
+          label="S101 · A projection of something that isn't a data folder"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >A projection shows part of a space's data folder: "<i>source</i>" isn't one. Name a place written like
+              this: family cookbook is a data folder at "@family/recipes"</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> A projection shows part of a space's data folder, and this isn't one.</p>
+          <p>
+            <b>Write instead:</b> Name a data folder:
+            <code>family cookbook is a data folder at "@family/recipes"</code>.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s102"
+          label="S102 · A projection that doesn't say which space it's written into"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >Say which space it's written into, by its address, in a line under it: - into "@rs/picnic"</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> A projection is written into a space, and no line says which.</p>
+          <p><b>Write instead:</b> Add a line under it: <code>- into "@rs/picnic"</code>.</p>
+        </ui-section>
+
+        <ui-section id="s103" label="S103 · A projection that shows no fields" sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >Say which fields it shows, in a line under it: - showing each row's person and shift. Only the fields
+              named are shown</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> Only the fields named are shown, and none are.</p>
+          <p><b>Write instead:</b> Add a line under it: <code>- showing each row's person and shift</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s104"
+          label="S104 · Checking a data folder more often than it can be asked"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >A project data folder is asked at most every <i>seconds</i> seconds, as each ask looks at its folder:
+              this checks every <i>seconds</i> seconds</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> Each check looks at the whole folder, so a project data folder is asked at most every so many
+            seconds.
+          </p>
+          <p><b>Write instead:</b> Nothing has to change: it checks as often as the warning says.</p>
+        </ui-section>
+
+        <ui-section
+          id="s105"
+          label="S105 · An address that isn't an Airtable base"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >"<i>address</i>" isn't an Airtable base: its id starts "app", e.g. "appXXXXXXXXXXXXXX", and it's in the
+              base's address on Airtable</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> An Airtable base's id starts <code>app</code>, and it's in the base's address on Airtable.</p>
+          <p><b>Write instead:</b> Copy the id from the base's address: <code>appXXXXXXXXXXXXXX</code>.</p>
+        </ui-section>
+
+        <ui-section id="s106" label="S106 · Airtable: the last save wins" sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >Airtable can't tell that someone else got there first: when two people change one field, the last save
+              wins it, with no notice, and that includes edits made in Airtable itself. Different fields both stand. For
+              a referee that says who lost, put a room in front of it</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> Airtable can't tell when someone else got there first, so when two people change one field, the
+            last save wins, with no notice.
+          </p>
+          <p>
+            <b>Write instead:</b> Nothing has to change; for a referee that says who lost, put a room in front of it.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s107"
+          label="S107 · Airtable's worked-out fields can only be read"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >Airtable works out its formulas, lookups, rollups and counts by itself, and they can only be read: a
+              program that writes one has the change put back when it runs, with a notice saying why</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> Formulas, lookups, rollups and counts are worked out by Airtable; a change to one is put back
+            when it runs.
+          </p>
+          <p><b>Write instead:</b> Don't write to those fields.</p>
+        </ui-section>
+
+        <ui-section id="s108" label="S108 · Airtable counts every request" sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >Every page of 100 rows is one request, and everyone using this base shares 5 a second. Airtable's free
+              plan also stops at 1,000 requests a month, which checking every 30 seconds uses in about 8 hours</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> Each page of 100 rows is one request; a base allows 5 a second, and the free plan 1,000 a month.
+          </p>
+          <p><b>Write instead:</b> Nothing has to change; check less often to use fewer requests.</p>
+        </ui-section>
+
+        <ui-section
+          id="s109"
+          label="S109 · An Airtable with no column for Spell's ids"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >Airtable makes its own ids, so a new row sent again after a lost answer would be a second row: add a text
+              column for Spell's ids, and "its id is its "spell id"" under this</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> Airtable makes its own ids, so a new row sent again after a lost answer would become a second
+            row.
+          </p>
+          <p>
+            <b>Write instead:</b> Add a text column for Spell's ids, and <code>its id is its "spell id"</code> under the
+            place.
+          </p>
+        </ui-section>
+
+        <ui-section id="s110" label="S110 · An Airtable with no key" sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >Airtable answers nobody without a key: add "it is authenticated with the secret "AIRTABLE_KEY"" under
+              this, and keep the key on a server side</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> Airtable answers nobody without a key.</p>
+          <p>
+            <b>Write instead:</b> Add <code>it is authenticated with the secret "AIRTABLE_KEY"</code> under the place,
+            and keep the key on a server side.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s111"
+          label="S111 · Two things that can never both be true"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >One thing can never be both of these at once, so this finds nothing: did you mean "or"?</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> One thing can never be both at once, so the search finds nothing.</p>
+          <p><b>Write instead:</b> Did you mean <code>or</code>?</p>
+        </ui-section>
+
+        <ui-section
+          id="s112"
+          label='S112 · A "where" about a field the type doesn&apos;t have'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              ><i>AType</i> has no "<i>field</i>": declare it there, or say "the <i>field</i> is them" for the program's
+              own</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> <code>where they are the cook</code> compares a field the type never declares.</p>
+          <p>
+            <b>Write instead:</b> Declare the field on the type, or say <code>the cook is them</code> for the program's
+            own.
+          </p>
+        </ui-section>
+
+        <ui-section id="s113" label="S113 · A name that hides a property" sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >Here "<i>name</i>" hides the property "<i>name</i>": use another name, or say "its <i>name</i>" for the
+              property</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> Here the name means the new one, so the property with the same name can't be reached by it.</p>
+          <p><b>Write instead:</b> Use another name, or say <code>its name</code> for the property.</p>
+        </ui-section>
+
+        <ui-section
+          id="s114"
+          label="S114 · A possessive that could mean two things"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >Read as <i>possessive</i> <i>property</i>; <i>whole</i> has a <i>property</i> too: for that one, write
+              "the <i>property</i> of <i>whole</i>"</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> <code>the name of the character's friend</code> reads one way, and the other reading has a match
+            too.
+          </p>
+          <p><b>Write instead:</b> For the other one, write <code>the name of the friend of the character</code>.</p>
+        </ui-section>
+
+        <ui-section id="s115" label='S115 · "it&apos;s" where "its" was meant' sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b>
+            <ui-quote inline>"it's" means "it is": for its <i>property</i>, write "its <i>property</i>"</ui-quote>
+          </p>
+          <p><b>Why:</b> <code>it's</code> means <code>it is</code>.</p>
+          <p><b>Write instead:</b> For its property, write <code>its name</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s116"
+          label='S116 · An apostrophe alone after a word not ending in "s"'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >An apostrophe alone follows a word ending in "s", as in "the cards' names": write "<i>owner</i>'s
+              <i>property</i>"</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> An apostrophe alone follows only a word ending in <code>s</code>, as in
+            <code>the cards' names</code>.
+          </p>
+          <p><b>Write instead:</b> Write <code>the card's name</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s117"
+          label="S117 · A declaration about a plural owner"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >Write "<i>aType</i>'s <i>property</i> is ...": a declaration names one <i>type</i></ui-quote
+            >
+          </p>
+          <p><b>Why:</b> A declaration is about one thing of a type: <code>cards' color is ...</code> names several.</p>
+          <p><b>Write instead:</b> Write <code>a card's color is ...</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s118"
+          label="S118 · A property's rule above the property"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline>Declare "<i>name</i>" above its rule, e.g. "it has a <i>name</i> as text"</ui-quote>
+          </p>
+          <p><b>Why:</b> A rule (<code>must ...</code>) is about a property that has to be declared first.</p>
+          <p><b>Write instead:</b> Declare the property above its rule: <code>it has a name as text</code>.</p>
+        </ui-section>
+
+        <ui-section id="s119" label="S119 · A value that's always the same" sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              ><i>name</i> is always <i>value</i>: to give it a type, write "<i>name</i> is <i>type</i>"</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> <code>- score is 0</code> makes a value that's always 0: it can never change.</p>
+          <p><b>Write instead:</b> To give it a type instead, write <code>score is a number</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s120"
+          label="S120 · A line under a property that isn't its rule or alias"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >Only a property's rules and aliases go under it: this line still works, but write it after the property,
+              not under it</ui-quote
+            >
+          </p>
+          <p><b>Why:</b> Only a property's rules and aliases go under it; the line still works.</p>
+          <p><b>Write instead:</b> Move the line after the property, not under it.</p>
+        </ui-section>
+
+        <ui-section
+          id="s121"
+          label="S121 · Files from the computer, in a project also turned into Python"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >Your project is also set up to turn into a Python program, which runs outside a web page. That version
+              can't receive files from your computer, so this line does nothing there. You don't need to change
+              anything.</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> The Python version runs outside a web page, so it can't receive files from the computer: this
+            line does nothing there.
+          </p>
+          <p><b>Write instead:</b> Nothing has to change.</p>
+        </ui-section>
+
+        <ui-section
+          id="s122"
+          label='S122 · A drag line about the program&apos;s own "file"'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >Your program already uses the name "<i>word</i>" for something it makes. So this line is about those,
+              dragged inside your program, not files dragged in from your computer. To take files from your computer,
+              give the thing you made another name, like "my <i>word</i>".</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> The program has its own type by that name, so the line is about those, dragged inside the
+            program, not files from the computer.
+          </p>
+          <p>
+            <b>Write instead:</b> To take files from the computer, give your own type another name, like
+            <code>my file</code>.
+          </p>
+        </ui-section>
+
+        <ui-section id="s123" label="S123 · Old words that stop working soon" sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b> <ui-quote inline>Say "<i>line</i>": "<i>old</i>" stops working in a later release</ui-quote>
+          </p>
+          <p><b>Why:</b> The words still read, but a later release drops them.</p>
+          <p>
+            <b>Write instead:</b> Write the new words the warning gives; <code>spell lint --fix</code> does it for you.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s124"
+          label='S124 · A list&apos;s rule with the old "if:"'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p><b>It says:</b> <ui-quote inline>Say "when:": "if:" here stops working in a later release</ui-quote></p>
+          <p><b>Why:</b> <code>if:</code> in a list's rule still reads, but a later release drops it.</p>
+          <p><b>Write instead:</b> Write <code>when:</code> instead; <code>spell lint --fix</code> does it for you.</p>
+        </ui-section>
+
+        <ui-section
+          id="s125"
+          label="S125 · A note after the code, the old way"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >This note uses the old style: it starts with "//" and sits after the code. Notes now go on the line under
+              the code, and start with "--".</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> Notes used to start with <code>//</code> after a line's code; now they go on the line under the
+            code.
+          </p>
+          <p>
+            <b>Write instead:</b> Move the note to the line under, starting with <code>--</code>;
+            <code>spell lint --fix</code> does it for you.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s126"
+          label='S126 · "choose" with nothing to choose from'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >This line doesn't say which <i>things</i> to choose from. Name them after "from", like this: choose
+              <i>thing</i> from the <i>things</i></ui-quote
+            >
+          </p>
+          <p><b>Why:</b> The type has no values of its own, so the line has to say which things to choose from.</p>
+          <p><b>Write instead:</b> Name them after <code>from</code>: <code>choose a card from the cards</code>.</p>
+        </ui-section>
+
+        <ui-section id="s127" label="S127 · Two things with the same name" sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b>
+            <ui-quote inline>More than one <i>type</i> is named "<i>name</i>": this finds the first one made</ui-quote>
+          </p>
+          <p><b>Why:</b> More than one thing of the type has this name, so the line finds the first one made.</p>
+          <p><b>Write instead:</b> Give each one a name of its own.</p>
+        </ui-section>
+
+        <ui-section
+          id="s128"
+          label='S128 · "the position of" something with no list'
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline>"<i>text</i>": a <i>kind</i> isn't a kind's value; say which list, "... in ..."</ui-quote>
+          </p>
+          <p>
+            <b>Why:</b> Without a list, <code>the position of</code> only works on one of a kind's values, and this
+            isn't one.
+          </p>
+          <p><b>Write instead:</b> Say which list: <code>the position of the card in the deck</code>.</p>
+        </ui-section>
+
+        <ui-section
+          id="s129"
+          label="S129 · A drawing shows a read that can fail, with nothing for when it does"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >This shows something read from a place.<br />If that read fails, only a small "⚠" shows here.<br />To say
+              what to show instead, put a &lt;failed&gt; in the element around it, e.g. &lt;failed&gt;Couldn't load
+              this.&lt;/failed&gt;</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> What's drawn here is read from a place, and a read can fail: the server is down, or the network
+            drops. If it fails, all that shows is a small "⚠".
+          </p>
+          <p>
+            <b>Write instead:</b> Put a <code>&lt;failed&gt;</code> in the element around it, saying what to show then:
+            <code>&lt;failed&gt;Couldn't load the weather.&lt;/failed&gt;</code>; inside it, <code>the error</code> says
+            why.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s130"
+          label="S130 · A property named still arriving hides the words"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >A card has its own "still arriving" property, so this line checks that property.<br />It doesn't check
+              whether new information is still being loaded.<br />To check that, give the property another name, like
+              "being moved".</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> <code>if the matches are still arriving</code> asks whether a value that has already shown is
+            being read again from its place. When a type has its own property called <code>still arriving</code>, that
+            property wins: <code>if the card is still arriving</code> reads the card's property instead.
+          </p>
+          <p>
+            <b>Write instead:</b> Give the property another name, like <code>its "being moved" is yes or no</code>. Then
+            <code>if the card is still arriving</code> means Spell's words again. If you meant the property, write
+            <code>if its still arriving</code> to say so.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s131"
+          label="S131 · Your own name hides one of the browser's live values"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >A card has its own "visible width", so this line reads that.<br />It doesn't read the browser's own
+              "visible width".<br />To read the browser's, give yours another name, like "my visible width".</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> Spell reads some values straight from the browser, and keeps them up to date:
+            <code>the window width</code>, <code>dark mode is on</code>, <code>the mouse x</code>,
+            <code>the current location</code>, <code>its visible width</code> and others. When your program has its own
+            variable or property of the same words, yours wins, and this line reads it.
+          </p>
+          <p>
+            <b>Write instead:</b> Give yours another name, like <code>its "my visible width" is a number</code>. Then
+            <code>its visible width</code> means the browser's again. If you meant yours, keep it, and ignore the
+            warning.
+          </p>
+        </ui-section>
+
+        <footer class="spell-doc-footer">
+          <ui-divider></ui-divider>
+          <p class="meta">Updated 2026-11-28.</p>
+        </footer>
+      </main>
+    </div>
+    <script>
+      // a warning's link, #s014 from its hover, unfolds its section:  the rest stay folded
+      function openNamedSection() {
+        const section = document.getElementById(location.hash.slice(1).toLowerCase())
+        if (section?.localName === "ui-section") section.removeAttribute("open")
+      }
+      addEventListener("hashchange", openNamedSection)
+      openNamedSection()
+    </script>
+    <script src="/_epic/assets/highlight.min.js"></script>
+    <script src="/_epic/assets/spell-ui.js"></script>
+  </body>
+</html>

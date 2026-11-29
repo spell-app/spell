@@ -4,7 +4,7 @@ import type { JSX } from "@solidjs/web"
 import { CustomError } from "spell/util"
 import { editor } from "spell/app/app/editor"
 import { appTexts } from "spell/app/app/ui/AppTexts"
-import { on, tracked } from "spell/app/app/solid"
+import { on, memoOf } from "spell/app/app/solid"
 
 /****************
  * ### `<ErrorDisplay>`
@@ -147,7 +147,7 @@ export const FLOATING_MESSAGE_STYLE: JSX.CSSProperties = {
  * - SEE:  its page in App UI's guide, `/components/app/error-notice`.
  ****************/
 export function ErrorNotice() {
-  const error = tracked(() => editor.error)
+  const error = memoOf(() => editor.error)
   return (
     <Show when={error()}>
       {(error) => (

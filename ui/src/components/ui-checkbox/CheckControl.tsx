@@ -293,7 +293,11 @@ export abstract class CheckControl<V extends CheckVocabulary = CheckVocabulary> 
     return (
       <div class={this.rootClass} part={this.partForName("checkbox" as never)}>
         <input
-          ref={(element) => (this.control = element)}
+          ref={(element) => {
+            this.control = element
+            // a page's <label for> this checkbox ticks the input itself, where the browser has Reference Target
+            this.domElement.referTo(element)
+          }}
           id={this.inputId}
           type={this.inputType}
           part={this.partForName("control" as never)}

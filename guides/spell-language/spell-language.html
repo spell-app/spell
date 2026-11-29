@@ -9,7 +9,7 @@
       content="Writing Spell:  templates and their properties, new words from aliases, actions and the events and menus that run them, lists, views that draw themselves (slots, lists, ids, dragging), pages, and tests, every example in today's plain Spell."
     />
     <meta name="spell-audience" content="makers" />
-    <meta name="spell-topic" content="Writing Spell" />
+    <meta name="spell-topic" content="Write it in English" />
     <meta name="spell-start-here" content="1" />
     <meta name="spell-start-here" content="5" data-anchor="views" data-title="Views" />
     <link rel="stylesheet" href="/_epic/assets/spell-doc.css" />
@@ -110,6 +110,11 @@ core.console.log(card.isAFaceCard, !card.isARank(7), card.color)</code></pre>
             <li>
               If you've grown a grammar for a parser generator, that's the part to notice. There, a new phrase is an
               edit to a grammar file and a rebuild. Here, a program adds rules of its own as it's read.
+            </li>
+            <li>
+              A long line costs little more than a short one. While a line is read, each rule's match at each word is
+              remembered, the trick a packrat parser uses, so an <code>a new run with ...</code> line of eight fields,
+              each <code>a or b or c</code>, compiles in about a second, where it once took minutes.
             </li>
             <li>
               The commands you'll use most:
@@ -360,10 +365,10 @@ a "column" is a pile
             <li>
               <b><code>where</code></b> filters, and <code>sorted by</code> orders:
               <code>cards in the pile where it is face up</code>,
-              <code>every message, sorted by its sent, newest first</code>.
-              A page can hold a sort, <code>its "order" is a sort:  completion, newest first</code>, and a list sorted
-              by it, <code>sorted by the order</code>, follows it; <code>&lt;table sortable sort="the order"&gt;</code>
-              sets it from its headers' <code>sort</code>s (the data guide's "Reading").
+              <code>every message, sorted by its sent, newest first</code>. A page can hold a sort,
+              <code>its "order" is a sort: completion, newest first</code>, and a list sorted by it,
+              <code>sorted by the order</code>, follows it; <code>&lt;table sortable sort="the order"&gt;</code> sets it
+              from its headers' <code>sort</code>s (the data guide's "Reading").
               <code>every</code> and <code>the first N</code> read a list's items as a type's, after <code>in</code>:
               <code>every recipe in its recipes where its cuisine is "thai"</code>,
               <code>the first 6 properties in mains</code>; the word names what the list holds, or it's an error.
@@ -461,7 +466,19 @@ a card belongs to one pile</ui-code>
             </li>
             <li>
               <b>The mouse and keys</b> can be read anywhere: <code>the shift key is down</code>,
-              <code>the mouse is down</code>, <code>the thing under the mouse</code>.
+              <code>the mouse is down</code>, <code>the thing under the mouse</code>, <code>the mouse x</code>.
+            </li>
+            <li>
+              <b>The browser's live values</b> read the same way, and a drawing that shows one keeps itself up to date:
+              <code>the window width</code>, <code>dark mode is on</code>, <code>the device is offline</code>,
+              <code>its visible width</code>, <code>the current location</code>. <code>{now as a short time}</code>
+              redraws each minute, and "5 minutes ago" becomes "6 minutes ago" by itself.
+            </li>
+            <li>
+              <b>What happens in the browser</b> is heard too: <code>when the browser tab is hidden:</code>,
+              <code>- when it comes on screen:</code>, <code>when the app is idle for 5 minutes:</code>. And the browser
+              does a few things for a program: <code>go full screen</code>, <code>copy its link to the clipboard</code>,
+              <code>share its link</code>, <code>send a system notification "Done"</code>.
             </li>
             <li>
               <b><code>while the mouse is down</code></b> holds while it's true: every property its steps set goes back
@@ -955,7 +972,7 @@ todo is an app
         </ui-section>
         <footer class="spell-doc-footer">
           <ui-divider></ui-divider>
-          <p class="meta">Last checked 2026-11-21, against the kit's code that day.</p>
+          <p class="meta">Last checked 2026-11-27, against the kit's code that day.</p>
         </footer>
       </main>
     </div>

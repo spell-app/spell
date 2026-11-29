@@ -573,6 +573,8 @@ when working with code in this folder, `src/spell/` of the kit's parser folder (
   - "why" is a key in the language pack's `parserMessages`, never a sentence written in the rule:
     `SP.Language.of(scope).parserMessage("cant-save-built-in-inline", { type })`.
     The same for a warning (`SP.SpellWarnings.note()`) and a parse error ("Warnings" in `PARSING.md`).
+  - A new warning also takes the next code (`SP.WarningCodes`) and a section in the kit's warnings guides, in English
+    and Spanish (`guides/warnings/`):  `WarningCodes.test.ts` fails one missing.
 - A rule built WHILE PARSING goes through `scope.addRule(RuleClass, definition, match)`.
   - Never `parser.addRule()` directly.
   - So the scope records the class + definition pair, and can hand on the rules it created.

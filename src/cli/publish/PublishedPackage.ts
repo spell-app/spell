@@ -157,7 +157,8 @@ export class PublishedPackage {
    * - `version`:  the one version.
    * - `dependencies`:  `workspace:*` => the one version, `catalog:` => the catalog's, plus `extraDependencies` and
    *   `"spellPublish": { "pinnedBy" }`, minus `"optionalPeers"`.
-   * - `peerDependencies`:  the checkout's, plus each of `"optionalPeers"`, marked optional, at its `dependencies` version.
+   * - `peerDependencies`:  the checkout's, plus each of `"optionalPeers"`, marked optional, at its `dependencies` version;
+   *   then each of `"peerRanges"` at its range (`withPeerRanges()`)
    * - `exports`:  every name to its built file and declarations (`publishedExports()`).
    * - `bin`, `files`:  what `stage()` wrote.
    * - `sideEffects`, `"spell"` (its commands and hooks) and `"pageServer"`:  their `src/` paths made `dist/` ones.
@@ -192,6 +193,8 @@ export class PublishedPackage {
     for (const field of ["peerDependencies", "optionalDependencies"] as const) {
       if (out[field]) out[field] = this.resolvedVersions(out[field] as Record<string, string>)
     }
+    const ranges = this.repo.settings.peerRanges
+    if (ranges) out.peerDependencies = withPeerRanges(out.peerDependencies as Record<string, string>, ranges, this.name)
     return out
   }
 
@@ -476,6 +479,24 @@ export function builtPathOrNone(entry: string, folders: string[] = []): string[]
   if (rest === "**") return [`./${DIST}/${folder}/**`]
   if (!rest?.startsWith("src/")) return []
   return [builtPath(`./${rest}`).replace(/^\.\/dist\//, `./${DIST}/${folder}/`)]
+}
+
+/**
+ * `peers` with each of `ranges` at its range, not the kit's exact pin (`"solid-js": "^2.0.4"`;  epic `solid-2-final`
+ * P24):  the published package asks for any Solid 2 from the kit's on, while the kit stays on its one.
+ * - Throws when a range names a package that isn't one of `pkg`'s peers:  the list is stale.
+ */
+export function withPeerRanges(
+  peers: Record<string, string> | undefined,
+  ranges: Record<string, string>,
+  pkg: string
+): Record<string, string> {
+  const ranged = { ...peers }
+  for (const [name, range] of Object.entries(ranges)) {
+    if (!ranged[name]) throw new TypeError(`PublishedPackage:  "peerRanges" names ${name}, not a peer of ${pkg}`)
+    ranged[name] = range
+  }
+  return ranged
 }
 
 /** `versions` without `names`. */

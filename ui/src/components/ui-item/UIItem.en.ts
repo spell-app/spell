@@ -108,6 +108,17 @@ export const itemVocabulary = {
         "NOTE: Fomantic's word for it is `active`;  its `selected` means highlighted."
     },
     {
+      name: "pressed",
+      group: "states",
+      kind: "enum",
+      values: ["true", "false"],
+      description:
+        "Menu:  a toggle beside the options, never the chosen one (the editor's Code beside Run | Edit):  " +
+        '`"true"` or `"false"`, its button says whether it\'s on (`aria-pressed`);  ' +
+        "on, it's filled and pressed in.  Write it here, never `aria-pressed` on the item:  " +
+        "an item's own element has no role for a screen reader to read that on."
+    },
+    {
       name: "padding",
       group: "layout",
       kind: "valueOnly",
@@ -179,6 +190,7 @@ export const itemVocabulary = {
   states: [
     { name: "selected", description: "Chosen (`selected` or `active`)." },
     { name: "disabled", description: "Can't be chosen." },
+    { name: "pressed", description: "A toggle that's on (`pressed`)." },
     { name: "dragged", description: "Being dragged along a `<ui-toolbar reorderable>`'s row." },
     { name: "drop-before", description: "Where a dragged item of the row would land:  before this one." },
     { name: "drop-after", description: "Where a dragged item of the row would land:  after this one." }

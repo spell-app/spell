@@ -87,8 +87,11 @@ const MOST_COMPILES_OF_A_SPEC = 60
 /** What a compile says of a line:  `3:12 ...`. */
 const ERROR_LINE = /^(\d+):\d+ (.*)$/s
 
-/** The line that keeps a copy on this device, in either language:  a person's, if it's in the file. */
-const KEEPS_A_COPY = /keep a copy on this device|guarda una copia en este dispositivo/i
+/**
+ * The line that keeps a copy on each device, in either language:  a person's, if it's in the file.
+ * - Its old words too, `on this device` (epic `data` Q126):  a person who wrote them asked for a copy already.
+ */
+const KEEPS_A_COPY = /keep a copy on (?:each|this) device|guarda una copia en (?:cada|este) dispositivo/i
 
 /** An id that's an address of its own:  read where it says, not put in its collection's. */
 const IS_ITS_OWN_ADDRESS = /^https?:\/\//i
@@ -1421,7 +1424,7 @@ function noteKeepingACopy(description: PlaceDescription, text: string): void {
   const onlyReads = /read only|offers none/i.test(description.canDo.write)
   if ((kind !== "web server" && kind !== "graphql server") || !onlyReads || KEEPS_A_COPY.test(text)) return
   description.notes.push(
-    "It only reads, so a program could keep what it read on this device, and open with it the next time:  add `keep a copy on this device`."
+    "It only reads, so a program could keep what it read on this device, and open with it the next time:  add `keep a copy on each device`."
   )
 }
 

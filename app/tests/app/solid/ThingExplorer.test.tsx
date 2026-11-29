@@ -9,7 +9,7 @@ import { ThingExplorer, memberWords } from "spell/app/app/solid/ThingExplorer"
 /**
  * The Solid `<ThingExplorer>` drawn as HTML -- the same cases as React's `app/app/ui/ThingExplorer.test.tsx`.
  * - Node, so Solid's SERVER build:  `renderToString`, no DOM.  The explorer reads things synchronously, through
- *   `tracked()`, so we draw `<ThingExplorer>` itself -- no snapshot step.
+ *   `memoOf()`, so we draw `<ThingExplorer>` itself -- no snapshot step.
  * - Live updates need Solid's client build:  `ThingExplorer.browser.test.tsx`.
  */
 

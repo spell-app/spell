@@ -104,13 +104,14 @@
 		<header level="4" id="framework-solid">Solid 2</>
 		<markdown>
 			```jsx
-			// events and rich data are plain props:  `on-<event>={...}`, `options={...}`
+			// Solid's own way:  `prop:` for rich data, a `ref` for events, as for any custom element;
+			// Spell UI's elements also take them as plain props:  `options={...}`, `on-<event>={...}`
 			<ui-embed
 			  source="youtube"
 			  video-id={id}
 			  label={title}
-			  parameters={{ start: 30 }}
-			  on-ui-loading={track}
+			  prop:parameters={{ start: 30 }}
+			  ref={(embed) => embed.addEventListener("ui-loading", track)}
 			/>
 			```
 		</>

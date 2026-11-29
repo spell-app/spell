@@ -1,0 +1,81 @@
+/**
+ * Solid's own `h()`, each live value in it guarded:  what everything in the core draws with (epic `solid-2-final` P25).
+ * - A live value is a zero-argument function in a drawing, `() => this.shortSuit`:  Solid calls it, and again when what
+ *   it read changes.
+ * - Guarded (`guardedDrawing()`, `spell/util/reactive`):  a write it makes to what it read never runs it again.
+ *   Solid 2 would run it again for that write, and one that writes a new value each time would run forever.
+ * - Compiled javascript's `h` is `drawing.ts`'s, on this one;  the core's own classes (`View`, `TwoSidedView` ...) and
+ *   the built-in templates import this one, `spell/parser/core/liveValues`, straight:
+ *   it imports nothing of the core's, so no class needs `drawing.ts` (a circular import).
+ */
+
+import solidH from "@solidjs/h"
+
+import { guardedDrawing } from "spell/util/reactive"
+
+/**
+ * Solid's `h()`, each live value in its arguments guarded -- see the header.
+ * - A live value:  a zero-argument function, a child (in a fragment too) or a prop's value.
+ * - Not an event handler (`onClick`), a `ref`, a getter, nor a thunk `h()` made (`isElementThunk()`):
+ *   those Solid takes as they are.
+ * - A function that takes arguments is a callback, kept as it is.
+ * - The props are copied when one is guarded:  the caller's object is never changed.
+ */
+export const guardedH = function h(...args: unknown[]) {
+  for (let at = 1; at < args.length; at++) {
+    const arg = args[at]
+    args[at] = at === 1 && isPropsObject(arg) ? guardedProps(arg) : guardedChild(arg)
+  }
+  return (solidH as (...args: unknown[]) => unknown)(...args)
+} as unknown as typeof solidH
+
+/** The same, by the name compiled code and the core's classes draw with. */
+export const h = guardedH
+
+/** Is `value` a thunk Solid's `h()` made, which makes its element when called? */
+export function isElementThunk(value: unknown): value is () => unknown {
+  return typeof value === "function" && !!H_THUNK && (value as unknown as Record<symbol, unknown>)[H_THUNK] === true
+}
+
+/**
+ * The symbol `h()` marks its thunks with (`$ELEMENT`, "hyper-element" in `@solidjs/h`).
+ * - Not exported, so read off a thunk it made.
+ *   `h("i")` only wraps its arguments:  nothing is made, and nothing touches the page.
+ * - `undefined` if an `@solidjs/h` to come stops marking them:  `drawing.test.ts` pins it.
+ */
+export const H_THUNK: symbol | undefined = Object.getOwnPropertySymbols(solidH("i"))[0]
+
+////////////////
+// ## Helpers
+////////////////
+
+/** `props`, each live value guarded:  a copy if any is -- see `guardedH()`. */
+function guardedProps(props: Record<string, unknown>): Record<string, unknown> {
+  let guarded: Record<string, unknown> | undefined
+  for (const key of Object.keys(props)) {
+    if (key === "ref" || /^on[A-Z]/.test(key)) continue
+    const value = Object.getOwnPropertyDescriptor(props, key)?.value
+    if (!isLiveValue(value)) continue
+    guarded ??= Object.defineProperties({}, Object.getOwnPropertyDescriptors(props))
+    guarded[key] = guardedDrawing(value)
+  }
+  return guarded ?? props
+}
+
+/** `child`, guarded if it's a live value;  each item of a fragment too -- see `guardedH()`. */
+function guardedChild(child: unknown): unknown {
+  if (Array.isArray(child)) return child.map(guardedChild)
+  return isLiveValue(child) ? guardedDrawing(child) : child
+}
+
+/** Is `value` a live value:  a function of no arguments, not a thunk `h()` made? */
+function isLiveValue(value: unknown): value is () => unknown {
+  return typeof value === "function" && value.length === 0 && !isElementThunk(value)
+}
+
+/** Is `arg`, `h()`'s second, its props:  a plain object, not a child? */
+function isPropsObject(arg: unknown): arg is Record<string, unknown> {
+  if (arg === null || typeof arg !== "object" || Array.isArray(arg)) return false
+  const proto = Object.getPrototypeOf(arg)
+  return proto === Object.prototype || proto === null
+}

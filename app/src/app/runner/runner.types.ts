@@ -25,12 +25,15 @@ import type { UI } from "spell/app/app/ui"
  *   or `error`, why it couldn't be loaded
  * - `native`:  answer to our `loadNative`:  the javascript of the code file the program imports as `module`,
  *   its types taken out, or `error`, why it couldn't be loaded
+ * - `themeFile`:  answer to our `loadThemeFile`:  the text of the project's file `fileName`;
+ *   neither `text` nor `error` when the project has none, `error` when it couldn't be read
  */
 export type ToRunnerMessage =
   | { type: "run"; compiled: string; words?: string[]; runTests?: boolean }
   | { type: "runTests" }
   | { type: "imported"; projectId: string; compiled?: string; error?: string }
   | { type: "native"; module: string; javascript?: string; error?: string }
+  | { type: "themeFile"; fileName: string; text?: string; error?: string }
   | { type: "scopes"; tree: LSP.ScopeNode }
   | { type: "settings"; settings: ProjectSettings }
   | { type: "details"; path: string; details: LSP.ScopeDetails | null }
@@ -48,6 +51,8 @@ export type ToRunnerMessage =
  *   send its compiled javascript, as the language server's `spell/compiledImport`, in an `imported` message
  * - `loadNative`:  the program calls code file `module` (`call native`), e.g. `@spell/native/owen@spell/clip/clip.ts` --
  *   send its javascript, as the language server's `spell/codeFile`, in a `native` message
+ * - `loadThemeFile`:  a site wears a theme, `with theme "shop"`:  send the project's theme file `fileName`
+ *   (`shop.theme.json5`), beside its Spell, in a `themeFile` message -- the panel has no page server to fetch it from
  * - `testResults`:  how the project's tests went, after each test run -- for the editor to show each failed check
  *   on its line (the language server's `spell/testDiagnostics`)
  */
@@ -61,6 +66,7 @@ export type FromRunnerMessage =
   | { type: "refreshScopes" }
   | { type: "loadImport"; projectId: string }
   | { type: "loadNative"; module: string }
+  | { type: "loadThemeFile"; fileName: string }
   | { type: "testResults"; tests: LSP.TestReport[] }
 
 /**

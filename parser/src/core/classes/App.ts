@@ -54,6 +54,27 @@ export class App extends View {
   @prop({ inPlaces: false })
   accessor iconColor: string | undefined
 
+  ////////////////
+  // ## What its pages say in their head
+  ////////////////
+
+  /**
+   * On a site, every page's browser tab title, unless a page says its own (epic `solid-2-final` Q37):
+   * `its page title is "Galaxy Guide"`.
+   * - Read as each page shows (`SiteBase.headOf()`), and again as it changes;  an app that's no site ignores it.
+   * - Said of the type, so it's no row's field:  a place is never asked for it.
+   */
+  @prop({ inPlaces: false })
+  accessor pageTitle: string | undefined
+
+  /** On a site, every page's words for a search or a shared link:  `its page summary is "Every film"`. */
+  @prop({ inPlaces: false })
+  accessor pageSummary: string | undefined
+
+  /** On a site, every page's picture for a shared link, a file of its project:  `its page picture is "galaxy.jpg"`. */
+  @prop({ inPlaces: false })
+  accessor pagePicture: string | undefined
+
   /**
    * SIDE EFFECT:  the running program's first app is its app, `core.RUNTIME.app`:
    * the last stop up an event's chain before the program's own listeners (`send()`, epic `elemental-spell` P9).

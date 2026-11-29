@@ -4,11 +4,11 @@
  * - The compiling half, and a real server:  `tests/spell/parserTests/followingLinks.test.ts`.
  */
 import { parseHTML } from "linkedom"
-import { enableExternalSource, flush } from "solid-js"
+import { flush, createSignal, getObserver } from "solid-js"
 import { render } from "@solidjs/web"
 import { afterEach, beforeAll, describe, expect, test } from "vite-plus/test"
 
-import { bridgeSolid } from "spell/util"
+import { useSolid } from "spell/util"
 import { core, h, Place, Thing } from "spell/parser/core"
 import type { Drawing } from "spell/parser/core/drawing"
 import { MemoryPlace, type PersonHere, type PlaceRow, type PlaceSignIn, type SelectingContext } from "spell/places"
@@ -120,7 +120,7 @@ const leaving: Array<() => void> = []
 beforeAll(() => {
   const { document, window } = parseHTML("<!doctype html><html><body></body></html>")
   Object.assign(globalThis, { document, window, Node: window.Node, Element: window.Element })
-  bridgeSolid({ enableExternalSource, flush })
+  useSolid({ createSignal, getObserver, flush })
 })
 
 afterEach(() => {

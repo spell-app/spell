@@ -14,7 +14,7 @@ import { FileStates, type EditWay } from "spell/app/app/ui/codemirror/FileStates
  * `FileStates`, one CodeMirror state per file, on a real view in the browser (epic `codemirror` P2):
  * switching files and back keeps each one's text, undo, folds and selection;  an edit from outside the code is one
  * undo step and carries its `EditWay`.
- * - The files are stand-ins:  their `contents` a spell cell, as a project file's is, their project a recorder.
+ * - The files are stand-ins:  their `contents` a tracker, as a project file's is, their project a recorder.
  *   They're not Spell, so no parse is asked for;  the language service is never reached.
  */
 describe("FileStates", () => {
@@ -240,7 +240,7 @@ function textsOf(view: EditorView, selector: string): string[] {
   return [...view.dom.querySelectorAll(selector)].map((element) => element.textContent ?? "")
 }
 
-/** A project file, standing in:  its `contents` a spell cell, as a real one's. */
+/** A project file, standing in:  its `contents` a tracker, as a real one's. */
 class StandInFile extends Observable {
   declare contents: string | undefined
   isDirty = false

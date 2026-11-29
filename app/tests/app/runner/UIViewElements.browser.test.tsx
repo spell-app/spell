@@ -4,7 +4,7 @@ import { core, View } from "spell/parser/core"
 import { ElementFixture } from "spell/test-helpers/ElementFixture"
 import { installSpellElements } from "spell/app/app/runner/SpellElement"
 
-import "spell/app/app/solid/cellsBridge"
+import "spell/app/app/solid/trackersOnSolid"
 
 /**
  * A Spell type built on a Spell UI element:  `a "netlist column" is a ui tree view`,

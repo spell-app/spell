@@ -10,17 +10,22 @@ import {
   PlaceError,
   STALE_TOKEN_ANSWER,
   TooSoonError,
+  type AnswerShape,
   type PlaceCapabilities,
   type PlaceContext,
   type PlaceErrorKind,
   type WhyNotWritable
 } from "./places.types"
+import { piecesOf } from "./streamReaders"
 
 /** The header a change's id goes in, unless the place says otherwise:  a server that remembers them makes it once. */
 export const CHANGE_ID_HEADER = "Idempotency-Key"
 
 /** The header the page server's `Guard` checks:  this page's write token, `window.SPELL_SERVER.token`. */
 export const TOKEN_HEADER = "x-server-token"
+
+/** What an answer heard as it comes is asked to be:  a stream of events, else lines. */
+const AS_IT_COMES_ACCEPTS = "text/event-stream, application/x-ndjson, text/plain;q=0.9"
 
 /** The answers that mean "ask again later", though a server sent them:  so they count as no answer, and it resends. */
 const TRY_AGAIN_STATUSES = new Set([408, 425, 429])
@@ -63,6 +68,7 @@ const LONGEST_WAIT_MS = 15_000
  * - With `mostPerSecond`, it keeps to a server's pace (epic `data` P34):
  *   each request waits its turn, the Met Museum's 80 a second (`- it takes up to 80 requests a second`).
  * - With a `deviceCopy`, a read is answered from a copy kept on this device (epic `data` P36):  `answerFromCopy()`.
+ * - An answer heard as it comes, piece by piece, is asked once (`piecesAnswering()`, epic `data` P66).
  * - Knows nothing of paths or queries.
  ****************/
 export abstract class WebPlace {
@@ -132,6 +138,23 @@ export abstract class WebPlace {
       void this.deviceCopy?.forgetAll()
       return response
     })
+  }
+
+  /**
+   * Send `request` once, and hear its answer AS IT COMES (epic `data` P66):  each piece of its text, as `shape` holds it.
+   * - Never from a copy on this device, never sent again:  a model can't carry on from where it stood.
+   * - Its key, its limits and its pace as any other request's.
+   * - throws as `answerTo()`, and as `piecesOf()`
+   */
+  protected async *piecesAnswering(
+    request: ApiRequest,
+    shape: AnswerShape,
+    context: PlaceContext
+  ): AsyncGenerator<string> {
+    const headers = new Headers(request.headers)
+    if (!headers.has("accept")) headers.set("accept", AS_IT_COMES_ACCEPTS)
+    const response = await this.askServer({ ...request, headers }, context)
+    yield* piecesOf(response, shape)
   }
 
   /**
@@ -353,7 +376,7 @@ export type WebPlaceProps = {
    * - Left out:  no limit.
    */
   mostPerSecond?: number
-  /** A copy of what it reads, kept on this device:  `- keep a copy on this device`.  Left out:  nothing is kept. */
+  /** A copy of what it reads, kept on this device:  `- keep a copy on each device`.  Left out:  nothing is kept. */
   deviceCopy?: DeviceCopy
 }
 

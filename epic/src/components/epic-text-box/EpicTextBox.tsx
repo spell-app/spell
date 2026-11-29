@@ -249,7 +249,7 @@ export class EpicTextBox extends E.UIComponent<typeof epicTextBoxVocabulary> imp
               <ui-button
                 class={KEPT_DROP}
                 size="mini"
-                appearance="basic circular"
+                appearance="basic"
                 icon="xmark"
                 aria-label={this.translationForKey("keptDrop", { label: item.label })}
                 data-tooltip={this.translationForKey("keptDropTip")}

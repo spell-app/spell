@@ -6,7 +6,7 @@ import { core, App, View } from "spell/parser/core"
 import { installSpellElements } from "spell/app/app/runner/SpellElement"
 import { ActionMenus } from "spell/app/app/runner/ActionMenus"
 
-import "spell/app/app/solid/cellsBridge"
+import "spell/app/app/solid/trackersOnSolid"
 import "spell/ui/components/ui-button"
 import "spell/ui/components/ui-action"
 import "spell/ui/components/ui-menu"

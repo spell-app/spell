@@ -23,6 +23,8 @@ export type PlaceDetailValue = {
       paging?: PagingDetails
       /** It's ONE thing at its address, not a list:  see `OneThingAt`. */
       isOne?: boolean
+      /** Where this list alone tells of its changes, each message one new thing of it:  see `AnnouncesChanges` (epic `data` P63). */
+      announces?: string
     } & ListAsks
   >
   keyNamed?: string
@@ -36,6 +38,10 @@ export type PlaceDetailValue = {
   /** Where its key goes on a request:  see `KeyGoesInHeader`, `KeyGoesInAddress`. */
   keyGoes?: { header: string } | { inAddress: string }
   checkedEvery?: number
+  /** How long it holds what it read once nothing uses it, in seconds:  see `HeldFor` (epic `data` P59). */
+  holdFor?: number
+  /** How long what it read is used as it is, in seconds:  see `FreshFor` (epic `data` P59). */
+  freshFor?: number
   checkedAt?: { hour: number; minute: number; utc?: boolean }
   versionsIn?: string
   idColumn?: string
@@ -77,6 +83,8 @@ export type PlaceDetailValue = {
   readOnStartup?: string[]
   /** It takes no writes:  see `IsReadOnly`. */
   readOnly?: boolean
+  /** Where it tells of its changes as they happen, each message a change naming its list:  see `AnnouncesChanges` (epic `data` P63). */
+  announces?: { at: string }
   searches?: { param: string; fields: string[]; at?: string }
   mostPerSecond?: number
   keptOnDevice?: boolean | number

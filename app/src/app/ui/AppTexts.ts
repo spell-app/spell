@@ -21,7 +21,7 @@ const ENGLISH = "en"
  *   - before it loads, and under node, the English is read straight from `APP_TEXTS`
  * - The first text read starts `load()`:  Spell UI's runtime, then the page language's texts.
  *   - It makes Spell UI speak the language too (`RootLoader.useLanguage()`), so its own texts match ours.
- * - Reactive:  `text()` reads `lang`, a spell cell, so a Solid reader redraws when another language's texts arrive.
+ * - Reactive:  `text()` reads `lang`, a tracker, so a Solid reader redraws when another language's texts arrive.
  * - Position in the import graph:  NO value import of Solid or `spell-ui`,
  *   so `editor.ts`, the runners and `<spell-viewer>` can all read it.
  *   - Spell UI comes in through dynamic `import()`s.
@@ -58,7 +58,7 @@ export class AppTexts extends Observable {
    */
   text(key: AppTextKey, params?: AppTextParams): string {
     void this.load()
-    // a spell cell:  a Solid reader redraws when another language's texts arrive
+    // a tracker:  a Solid reader redraws when another language's texts arrive
     if (this.lang && this.i18n) return this.i18n.t(key, params, APP_TEXTS_SCOPE)
     return fillText(APP_TEXTS[key], params)
   }
@@ -88,7 +88,7 @@ export class AppTexts extends Observable {
 
   /**
    * `read()`, redrawn when the page language's texts arrive:
-   * for a web component's own text, which `translationForKey()` looks up, and which no spell cell tracks.
+   * for a web component's own text, which `translationForKey()` looks up, and which no tracker tracks.
    * - e.g. `appTexts.inLanguage(() => this.translationForKey("nothingToRun"))`, read in JSX.
    * - SIDE EFFECT:  starts `load()`, as `text()` does.
    */

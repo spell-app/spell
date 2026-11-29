@@ -99,6 +99,12 @@ export const PARSER_MESSAGES = {
     'This sets "{thing}", it doesn\'t ask:  to ask, end the line with "and";  to set it, write "set {thing} to {value}"',
   /** A property a `set` declares, from a value that doesn't say what it is. */
   "untyped-set-property": 'Say what "{name}" is:  declare it, e.g. "{aType} has a {name} as {type}"',
+  /**
+   * A drawing that changes a property, `set its count to its count + 1` in `to draw it` (epic `solid-2-final` P25):
+   * what a drawing shows can't change as it's drawn.  The line still runs.
+   */
+  "drawing-writes":
+    'A drawing shows things, it doesn\'t change them:  move "set {theProperty} ..." into an action, or into "when {property} changes"',
   /** A read of a member its type never declares, `the name of the pile`. */
   "undeclared-member": '{AType} never says it has {aName}:  declare it, e.g. "{aType} has {aName} as {type}"',
   /** A local, argument or loop variable with the name of a property of the action's thing. */
@@ -384,6 +390,26 @@ export const PARSER_MESSAGES = {
   "named-twice": 'More than one {type} is named "{name}":  this finds the first one made',
   /** `the position of x`, with no list, where `x` isn't one of a value kind's values. */
   "position-not-a-kind": '"{text}":  a {kind} isn\'t a kind\'s value;  say which list, "... in ..."',
+  /**
+   * A drawing's value read from a place, `{the forecast}`, with no `<failed>` round it (epic `solid-2-final` P34):
+   * if the read fails, a "⚠" is all that shows.
+   */
+  "failure-not-handled":
+    'This shows something read from a place.\nIf that read fails, only a small "⚠" shows here.\nTo say what to show instead, put a <failed> in the element around it, e.g. <failed>Couldn\'t load this.</failed>',
+  /**
+   * `if the card is still arriving`, where a card has its own field `still arriving` (epic `solid-2-final` P35, Q40):
+   * that field is read, not whether the value is being fetched again.
+   */
+  "field-hides-still-arriving":
+    '{AType} has its own "{word}" property, so this line checks that property.\nIt doesn\'t check whether new information is still being loaded.\nTo check that, give the property another name, like "being moved".',
+  /**
+   * `if dark mode is on`, `its visible width`, where the program has its own variable or field of those words
+   * (epic `solid-2-final` P35, Q41):  that's read, not the browser's live value.
+   */
+  "field-hides-live-word":
+    '{AType} has its own "{word}", so this line reads that.\nIt doesn\'t read the browser\'s own "{word}".\nTo read the browser\'s, give yours another name, like "my {word}".',
+  /** Who has its own word, when it's the program's own variable:  `field-hides-live-word`'s `{AType}`. */
+  "live-word-own-program": "This program",
   /** A built-in type, as a warning's example writes it after `as`. */
   "example-text": "text",
   "example-number": "a number",

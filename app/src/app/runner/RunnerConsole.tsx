@@ -1,6 +1,6 @@
 import type { SpellConsole } from "spell/parser/core/console"
 // Import directly, NOT through the `spell/app/app/solid` barrel, which pulls in the editor (epic page C9)
-import { tracked } from "spell/app/app/solid/tracked"
+import { memoOf } from "spell/app/app/solid/memoOf"
 import { ConsoleLines } from "spell/app/app/solid/ConsoleLines"
 
 import "./RunnerConsole.css"
@@ -8,14 +8,14 @@ import "./RunnerConsole.css"
 /****************
  * ### `<RunnerConsole>`
  * A `core.console`, e.g. what `print` statements say.
- * - Its lines are spell cells:  read through `tracked()`, so a line logged adds a row.
+ * - Its lines are trackers:  read through `memoOf()`, so a line logged adds a row.
  * - `console` is a prop, NOT the imported `core`'s:  `<spell-viewer>` shows each app's own copy's.
  * - `console` is read ONCE:  remount for another, e.g. `<Show when={loaded()} keyed>`.
  * - SEE:  its page in App UI's guide, `/components/app/runner-console`.
  ****************/
 export function RunnerConsole(props: RunnerConsoleProps) {
   const console = props.console
-  const lines = tracked(() => console.lines)
+  const lines = memoOf(() => console.lines)
   return (
     <div class="RunnerConsole ConsoleViewer scrolling">
       <div class="stretcher">

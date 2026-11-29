@@ -200,12 +200,14 @@ export const spanishWords: SP.LanguageWords = {
     "crear animación": "animation",
     "crear animacion": "animation",
     esperar: "wait-for",
-    "esperar a": "wait-for"
+    "esperar a": "wait-for",
+    "este dispositivo": "each-device"
   },
   retiredRuleWords: {
     start_process: { animación: "proceso", animacion: "proceso" },
     stop_process: { animación: "proceso", animacion: "proceso" },
-    check_process: { animación: "proceso", animacion: "proceso" }
+    check_process: { animación: "proceso", animacion: "proceso" },
+    kept_on_device: { "este dispositivo": "cada dispositivo" }
   },
 
   /** La línea que dice que una cosa tiene una capacidad:  lo que el aviso de `DragAndDrop` dice que se escriba. */
@@ -352,6 +354,10 @@ export const spanishWords: SP.LanguageWords = {
    */
   builtInMembers: {
     name: ["nombre"],
+    // lo de Encanto, aunque el tipo declare un campo `tipo` o `id` propio (épica `data` P54)
+    type: ["tipo"],
+    "spell type": ["tipo de encanto"],
+    "spell id": ["id de encanto"],
     length: ["largo", "longitud"],
     size: ["tamaño", "tamano"],
     characters: ["caracteres"],
@@ -391,8 +397,7 @@ export const spanishWords: SP.LanguageWords = {
     // el icono de la pestaña mientras corre una app (épica `editor` P50)
     icon: ["icono", "ícono"],
     "icon color": ["color del icono", "color del ícono"],
-    // lo que dice de sí una colección de un lugar, y cada propiedad suya (épica `data-explorer` P2)
-    type: ["tipo"],
+    // lo que dice de sí una colección de un lugar, y cada propiedad suya (épica `data-explorer` P2);  su `tipo`, arriba
     properties: ["propiedades"],
     "named sorts": ["órdenes con nombre"],
     kind: ["clase"],
@@ -400,7 +405,11 @@ export const spanishWords: SP.LanguageWords = {
     link: ["enlace"],
     filterable: ["filtrable"],
     searchable: ["buscable"],
-    sortable: ["ordenable"]
+    sortable: ["ordenable"],
+    // lo que la página de un sitio dice de sí en su cabecera (épica `solid-2-final` Q37)
+    "page title": ["título de página", "titulo de pagina"],
+    "page summary": ["resumen de página", "resumen de pagina"],
+    "page picture": ["imagen de página", "imagen de pagina"]
   },
 
   builtInMemberValues: {

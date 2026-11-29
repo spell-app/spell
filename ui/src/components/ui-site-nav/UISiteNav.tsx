@@ -72,6 +72,14 @@ export class DOMSiteNavElement extends E.DOMElement<UISiteNav> {
  *   sidebar).  Its `icon` isn't drawn:  a heading has none, and collapsed it's a thin line.
  * - Its `start` slot shows above its pages (a logo, a picker), its `end` slot at its foot, pushed to the bottom of the
  *   box it fills (a row of buttons):  each drawn only while something's in it.
+ * - Pages that carry `tags` (a Spell site's `tagged "Forms, Inputs"`) can be listed two ways, picked by a switch of
+ *   two icon buttons at its top (epic `editor` I386:  the old docs nav's A-Z / By topic, back):
+ *   - `view="name"`:  as the site lists them
+ *   - `view="group"` (the default):  a band per tag, each folding its pages and counting them
+ *     - Spell UI's own topics first, in their order (`ValueSets.topics`, as the old nav had them), any other tag
+ *       after, in an order its pages agree with (`SitePages.tagOrder()`)
+ *     - a page with two tags is under both;  only the first band holding the page shown opens by itself
+ *   - the person's pick is remembered with `remember`;  set in markup, `view` wins
  * - `collapsed`:  only the icons, each row's title its tooltip (`:state(collapsed)`), all in one column, no step in;
  *   a page with no icon shows its title's first letter, as `<ui-menu>`'s icons-only look does,
  *   and a group with no icon is a thin line.
@@ -123,8 +131,87 @@ export class UISiteNav extends E.UIComponent<typeof siteNavVocabulary> {
         for (const key of above) path.add(key)
         return true
       })
-    walk(this.sitePages, [])
+    walk(this.listedPages, [])
     return path
+  }
+
+  ////////////////
+  // ## By name or by group
+  ////////////////
+
+  /** Do its pages carry tags:  two or more of its top pages do, so they can be listed by group.  `:state(sortable)`. */
+  @E.cssState("sortable")
+  get isSortable(): boolean {
+    return this.sitePages.filter((page) => page.tags?.length).length > 1
+  }
+
+  /** The view the person picked last, remembered under `remember`;  read as it connects. */
+  @E.state accessor rememberedView: SiteNavView | undefined = undefined
+
+  /** `view`:  the DOM element's when set, else what the person picked. */
+  @E.controlled("view") accessor pickedView: SiteNavView | undefined = undefined
+
+  /** How its tagged pages are listed now:  `view`, else the person's pick, else by group. */
+  get shownView(): SiteNavView {
+    return this.pickedView ?? this.rememberedView ?? DEFAULT_VIEW
+  }
+
+  /** The pages as the tree lists them:  its pages, their tagged ones under a band per tag while `group` is shown. */
+  @E.derived
+  get listedPages(): readonly SiteNavPage[] {
+    const pages = this.sitePages
+    if (!this.isSortable || this.shownView !== GROUP_VIEW) return pages
+    const tagged = pages.filter((page) => page.tags?.length)
+    const bands = SitePages.tagOrder(tagged, { known: E.ValueSets.topics }).map((tag): SiteNavPage => {
+      const filed = tagged.filter((page) => page.tags?.includes(tag))
+      const key = TAG_PREFIX + tag
+      return {
+        title: tag,
+        id: key,
+        band: "subheading",
+        count: filed.length,
+        pages: filed.map((page) => UISiteNav.copyUnder(page, key))
+      }
+    })
+    // the bands where the first tagged page was:  the untagged pages keep their places around them
+    const first = pages.indexOf(tagged[0]!)
+    return [
+      ...pages.slice(0, first).filter((page) => !page.tags?.length),
+      ...bands,
+      ...pages.slice(first).filter((page) => !page.tags?.length)
+    ]
+  }
+
+  /**
+   * Switch to `view`, as the person did with `event`:  `ui-changed`, then remembered under `remember`.
+   * - The same view:  nothing.
+   */
+  private switchView(view: SiteNavView, event: Event) {
+    if (view === this.shownView) return
+    const isApplied = this.requestChange("pickedView", view, () =>
+      this.send("ui-changed", { view, originalEvent: event })
+    )
+    if (!isApplied) return
+    this.rememberedView = view
+    const key = this.preferenceKey
+    if (key) PrefStore.setAt(`${key}${VIEW_KEY}`, view)
+  }
+
+  /**
+   * A view button flipped itself (`toggle`):  the pressed one stays pressed, the other un-pressed.
+   * - Set again during the event, so clicking the pressed button doesn't un-press it while the view stays.
+   */
+  @E.untracked
+  private onViewToggled(event: Event) {
+    const button = event.target as HTMLElement & { selected?: boolean }
+    const view = button.getAttribute(DATA_VIEW)
+    if (view) button.selected = view === this.shownView
+  }
+
+  /** `page` and the pages under it as copies filed under band `key`:  their keys apart from the originals'. */
+  private static copyUnder(page: SiteNavPage, key: string): SiteNavPage {
+    const copy: SiteNavPage = { ...page, id: `${key}/${UISiteNav.keyOf(page)}` }
+    return page.pages ? { ...copy, pages: page.pages.map((below) => UISiteNav.copyUnder(below, key)) } : copy
   }
 
   ////////////////
@@ -155,11 +242,13 @@ export class UISiteNav extends E.UIComponent<typeof siteNavVocabulary> {
     return this.openedByPerson.get(key) ?? this.currentPath.has(key)
   }
 
-  /** It connected:  the pages this person left open, when it `remember`s. */
+  /** It connected:  the pages this person left open, and the view they picked, when it `remember`s. */
   onConnect() {
     super.onConnect()
     const key = this.preferenceKey
     if (!key) return
+    const view = PrefStore.getAt(`${key}${VIEW_KEY}`)
+    if (SiteNavViews.includes(view as SiteNavView)) this.rememberedView = view as SiteNavView
     const kept = PrefStore.getAt(key)
     if (kept && typeof kept === "object" && !Array.isArray(kept)) {
       const entries = Object.entries(kept).filter((entry): entry is [string, boolean] => typeof entry[1] === "boolean")
@@ -289,7 +378,7 @@ export class UISiteNav extends E.UIComponent<typeof siteNavVocabulary> {
       }
       return undefined
     }
-    return find(this.sitePages)
+    return find(this.listedPages)
   }
 
   ////////////////
@@ -332,18 +421,66 @@ export class UISiteNav extends E.UIComponent<typeof siteNavVocabulary> {
         aria-label={this.label ?? this.translationForKey("label")}
         ref={(element: HTMLElement) => (this.box = element)}
       >
+        <Show when={this.isSortable && !this.collapsed}>{this.drawViews()}</Show>
         <ui-tree
           part={this.partForName("tree")}
           appearance={this.appearance}
           label={this.label ?? this.translationForKey("label")}
           ref={(tree: HTMLElement) => this.listenToTree(tree)}
         >
-          <For each={this.sitePages} keyed={UISiteNav.keyOf}>
-            {(page) => this.row(page, () => this.sitePages)}
+          <For each={this.listedPages} keyed={UISiteNav.keyOf}>
+            {(page) => this.row(page, () => this.listedPages)}
           </For>
         </ui-tree>
       </nav>
     )
+  }
+
+  /**
+   * The switch between its two views, at its top:  two icon buttons in a group, the one shown pressed,
+   * each a `toggle` so it says `aria-pressed`, its name its tooltip.
+   */
+  private drawViews(): JSX.Element {
+    return (
+      <div class="views" part={this.partForName("views")}>
+        <ui-buttons
+          size="small"
+          icon=""
+          appearance="basic"
+          aria-label={this.translationForKey("views")}
+          ref={(buttons: HTMLElement) => this.listenToViews(buttons)}
+        >
+          <For each={SiteNavViews}>
+            {(view) => {
+              const label = () => this.translationForKey(view === GROUP_VIEW ? "byGroup" : "byName")
+              return (
+                <ui-button
+                  data-site-nav-view={view}
+                  toggle=""
+                  selected={this.shownView === view ? "" : undefined}
+                  icon={VIEW_ICONS[view]}
+                  aria-label={label()}
+                  data-tooltip={label()}
+                />
+              )
+            }}
+          </For>
+        </ui-buttons>
+      </div>
+    )
+  }
+
+  /** Hear the view buttons:  a click switches, and a button's own flip is set right (`onViewToggled()`). */
+  private listenToViews(buttons: HTMLElement) {
+    buttons.addEventListener("click", (event) => {
+      const button = event
+        .composedPath()
+        .find((target): target is Element => target instanceof Element && target.hasAttribute(DATA_VIEW))
+      const view = SiteNavViews.find((each) => each === button?.getAttribute(DATA_VIEW))
+      if (view) this.switchView(view, event)
+    })
+    buttons.addEventListener("ui-selected", (event) => this.onViewToggled(event))
+    buttons.addEventListener("ui-deselected", (event) => this.onViewToggled(event))
   }
 
   /**
@@ -462,6 +599,8 @@ export type SiteNavPage = {
   id?: string
   /** an icon before its title */
   icon?: string
+  /** what it's filed under:  `["Forms", "Inputs"]`;  listed under a band for each while `view="group"` */
+  tags?: readonly string[]
   /** the pages under it */
   pages?: readonly SiteNavPage[]
   /**
@@ -510,6 +649,27 @@ const END = "end"
 /** The slots shown in their place while `collapsed`, when they have content. */
 const COLLAPSED_START = "collapsed-start"
 const COLLAPSED_END = "collapsed-end"
+
+/** `view`'s values:  its tagged pages as the site lists them, or under a band per tag. */
+export const SiteNavViews = ["name", "group"] as const
+/** One of `SiteNavViews`. */
+export type SiteNavView = (typeof SiteNavViews)[number]
+
+/** The view that lists the tagged pages under a band per tag, and the one shown until the person picks. */
+const GROUP_VIEW: SiteNavView = "group"
+const DEFAULT_VIEW: SiteNavView = GROUP_VIEW
+
+/** The view buttons' icons, the old docs nav's A-Z and By topic. */
+const VIEW_ICONS: Record<SiteNavView, string> = { name: "arrow down a z", group: "layer group" }
+
+/** The attribute a view button keeps its view in. */
+const DATA_VIEW = "data-site-nav-view"
+
+/** Where `remember` keeps the view picked:  after the open pages' key, `ui-site-nav:<remember>.view`. */
+const VIEW_KEY = ".view"
+
+/** A tag's band's key:  + the tag. */
+const TAG_PREFIX = "tag:"
 
 /** A star's icons:  starred, and not. */
 const STAR = "star"

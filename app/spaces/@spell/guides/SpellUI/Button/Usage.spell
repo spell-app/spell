@@ -180,8 +180,16 @@
 		<header level="4" id="framework-solid">Solid 2</>
 		<markdown>
 			```jsx
-			// events and rich data are plain props:  `on-<event>={...}`, `options={...}`
-			<ui-button toggle on-ui-selected={(event) => setOn(event.detail.active)} on-ui-deselected={(event) => setOn(event.detail.active)} color="primary">
+			// Solid's own way:  `prop:` for rich data, a `ref` for events, as for any custom element;
+			// Spell UI's elements also take them as plain props:  `options={...}`, `on-<event>={...}`
+			<ui-button
+			  toggle
+			  color="primary"
+			  ref={(button) => {
+			    button.addEventListener("ui-selected", (event) => setOn(event.detail.active))
+			    button.addEventListener("ui-deselected", (event) => setOn(event.detail.active))
+			  }}
+			>
 			  Vote
 			</ui-button>
 			```

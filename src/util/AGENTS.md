@@ -42,7 +42,10 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     `afterSolidUpdate()`, `beforeNextPaint()`, `soon()` (`soonEvenHidden()`:  never held back in a hidden tab),
     `letBrowserIn()`, `after()`, `every()`, `whenIdle()` (the ONE idle wait, epic `solid-2-final` P13);
     and waiting:  `waitUntil()`, `within()`
-  - `polling.ts` -- `pollWhileVisible()`, on `every()`:  the ONE way to poll.  Taken by file, in no barrel
+  - `HeldMap.ts` -- a `Map` that can let go of a value:  held weakly then, found again while something else holds it
+    (epic `data` P59:  the places' rows and the things read from them)
+  - `polling.ts` -- `pollWhileVisible()`, on `every()`:  the ONE way to poll;  a page shown again looks only if its
+    time came while it was hidden (epic `data` P59).  Taken by file, in no barrel
     - and `watchServerFiles()`, the ONE watch of every page, which refreshes:
       - when the page server says a file changed (`spell-server:changed`)
       - when the page shows, and on a poll
@@ -51,8 +54,23 @@ Only what's local is below;  a section named like a WWOD rule extends it.
   - `addressPattern.ts` -- the ONE grammar for an address with parameters (`/films/:film`, `:rest*`, `:section?`):
     `compilePattern()` matches one, `filledPattern()` writes one;  the server's router and a running Spell site
     both match with it (epic `mockup` P2).  Taken by file, in no barrel
+  - `AddressRoutes.ts` -- the ONE core of the client routers (epic `solid-2-final` P32):  a route for an address
+    (`match()`, on `addressPattern`), the clicks on a link a router takes over (`linkClicked()`), and a link's load ahead
+    on hover (`aheadOfLinks()`, on `LoadOnce.ahead()`);  a running site's pages, the Spell UI site's router and the
+    editor's link handlers use it.  Taken by file, in no barrel
+  - `SiteNavigation.ts` -- the ONE way a client router owns the browser's history (epic `solid-2-final` P40):  the
+    Navigation API's `navigate` taken over (`intercept()`) where the browser has it, the History API elsewhere;
+    `go()`, Back and Forward, each step's scroll kept, `loadInFull()`.  The Spell UI site's router is on it.
+    Taken by file, in no barrel
+  - `PerfTracks.ts` -- Spell's tracks in Chrome's Performance panel (epic `solid-2-final` P39):  each place read and
+    write sent (`Places`), each person's action (`Actions`), a span of its own in a "Spell" group, in a dev build;
+    the host hands in Solid's `enablePerformanceTracks()` (`takeSolidTracks()`), so Solid's tracks sit beside them.
+    Taken by file, in no barrel
   - `ReconnectingSocket.ts` -- a websocket that comes back (epic `data` P8):  Spell UI's `ThemePreference`, `LiveRoomPlace` and `AtProtoPlace` are on it.
     Taken by file, in no barrel.  NOT `spell/server`'s `liveClient`, sent to pages as one function's text, which can import nothing
+    - Its base, `Reconnecting`, is ANY connection that comes back, from an opener it's handed (epic `data` P63):
+      the places' change streams (`spell/places/streamReaders`) and the Python page's socket are on it, waiting by
+      `backoffFor()`:  ONE backoff, no other copy
   - `retrying.ts` -- `retryAfter()`, `backoffFor()`:  how long to wait before asking a server again.
     Taken by file, in no barrel
   - `Api.ts` -- requests with URL templates, combined abort signals, a newer one replacing an older (`UI.api`, and the
@@ -155,7 +173,7 @@ Only what's local is below;  a section named like a WWOD rule extends it.
 
 - `spell/util/reactive`:  the ONE reactive engine every reactive class shares (epic `output-targets` P10, Q20).
   - Flattened into the `spell/util` barrel too.
-  - spell CELLS:  `cells.ts` (the page-wide context, tracking, `flushCells()`), `Cell`, `Derived`, `Reaction`
+  - TRACKERS:  `trackers.ts` (the page-wide context, tracking, `flushTrackers()`), `Tracker`, `Derived`, `Reaction`
   - the records, [extend.ts](reactive/extend.ts):
     - `getProp` / `setProp`, `getState` / `setState`, `derive()`
     - `typedJSON()`:  an object's props, its class's name first, `"$type"` (what a spell object's JSON says)
@@ -163,14 +181,26 @@ Only what's local is below;  a section named like a WWOD rule extends it.
   - the decorators, [decorators.ts](reactive/decorators.ts):  `@prop`, `@state`, `@derived`
     - `{ equals }` on the last two
     - the same names and options as Spell UI's `Reactive.ts`
-  - `whileOnlyShowing()`, in `cells.ts`:  a read that follows a value without needing it, an element mirroring its thing.
-  - `bridges.ts`:
-    - `bridgeSolid()`:  every Solid computation reads cells
-      - The host (the app, a runner, `<spell-viewer>`) calls it once with its Solid:  util never imports Solid.
-    - `observe()`:  a plain function re-run as what it read changes
+  - `whileOnlyShowing()`, in `trackers.ts`:  a read that follows a value without needing it, an element mirroring its thing.
+  - Solid, in `trackers.ts` (epic `solid-2-final` P25):
+    - `useSolid()`:  the page's Solid, handed in once by the host (the app, a runner, `<spell-viewer>`):
+      util never imports Solid.  Each tracker then keeps a value-less Solid signal, which Solid follows natively.
+    - the guard:  `guardedDrawing()` (a drawing never wakes itself) and `refusesWrite()` (a computation's second write
+      to one tracker before things settle is skipped)
+  - `observe()`, in `Reaction.ts`:  a plain function re-run as what it read changes
+  - Nested JSON, in `Nested.ts` (epic `solid-2-final` P28):  a plain object or array a reactive class's prop holds,
+    read through a proxy on trackers;  only for a class that says so (`nestedIsReactiveIn()`:  core's `Thing`)
+    - `markRaw()` keeps a value plain;  `rawOf()` is what's behind a proxy;  `onNestedWrite()` tells the owner
+  - `Steps`, in `Steps.ts` (epic `solid-2-final` P27):  a function that waits, as a generator, each wait a `yield`;
+    a promise to everyone else.  `Steps.held()` runs steps inside the page's Solid `action()` (handed in by
+    `useSolid()`), so their writes reach the screen together when they end;  core's actions are steps
+    - while a held run runs, a Solid reader running for another reason reads what it changed as it was
+      (`heldBefore()`, `trackers.ts`):  one check of `null` in `getProp()` / `getState()` otherwise
+    - `isScreenHeld()`, in `trackers.ts`:  is a held run holding the screen now?  For code that measures the page,
+      e.g. app's `Glides` waiting to see where a moved card lands (epic `solid-2-final` P33)
 - GENERIC, like the files beside `index.ts`:  no lodash, no Solid, nothing spell-specific.
-  - So Spell UI may import it file by file, once it moves onto spell cells
-    (caveat C12 of `output-targets`;  epic `spell-element`, which that waited on, is in `main`).
+  - So `spell/element` imports it file by file (`trackers`, `Tracker`, `Derived`):  Spell UI's reactive members are
+    trackers since epic `solid-2-final` P26, one engine with spell's.
 - Its files import each other as peers.
   - Spell's utilities (`spell/`) import it as `spell/util/reactive`, never through the barrel.
 - It's Solid work:  READ [the Solid 2 rules](../../agents/solid/solid-2.md) IN FULL first.

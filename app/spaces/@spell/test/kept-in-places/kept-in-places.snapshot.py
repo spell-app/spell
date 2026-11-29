@@ -16,7 +16,11 @@ class Note(Thing):
 
 
 class DeviceNote(Note):
-    saved_in = {"place": "this_device", "collection": "device_notes", "times": ["created", "modified"]}
+    saved_in = {
+        "place": "@spell/test/kept-in-places#this_device",
+        "collection": "device_notes",
+        "times": ["created", "modified"],
+    }
 
     # - it lives in this device
     created = prop(type="date")
@@ -26,7 +30,11 @@ class DeviceNote(Note):
 
 
 class FolderNote(Note):
-    saved_in = {"place": "note_folder", "collection": "folder_notes", "times": ["created", "modified"]}
+    saved_in = {
+        "place": "@spell/test/kept-in-places#note_folder",
+        "collection": "folder_notes",
+        "times": ["created", "modified"],
+    }
 
     # - it lives in note folder
     created = prop(type="date")
@@ -36,7 +44,11 @@ class FolderNote(Note):
 
 
 class SheetNote(Note):
-    saved_in = {"place": "note_sheet", "collection": "sheet_notes", "times": ["created", "modified"]}
+    saved_in = {
+        "place": "@spell/test/kept-in-places#note_sheet",
+        "collection": "sheet_notes",
+        "times": ["created", "modified"],
+    }
 
     # - it lives in note sheet
     created = prop(type="date")
@@ -55,7 +67,10 @@ class ThisDevice(Place):
     """
 
 
-this_device = core.place(ThisDevice(), {"name": "this_device", "kind": "database on this device"})
+this_device = core.place(
+    ThisDevice(),
+    {"name": "@spell/test/kept-in-places#this_device", "kind": "database on this device"},
+)
 
 
 class NoteFolder(Place):
@@ -65,7 +80,7 @@ class NoteFolder(Place):
 note_folder = core.place(
     NoteFolder(),
     {
-        "name": "note_folder",
+        "name": "@spell/test/kept-in-places#note_folder",
         "kind": "data folder",
         "at": "/api/places/spaces/@spell/test/kept-in-places/__data/notes",
         "checked_every": 30,
@@ -80,7 +95,7 @@ class NoteSheet(Place):
 note_sheet = core.place(
     NoteSheet(),
     {
-        "name": "note_sheet",
+        "name": "@spell/test/kept-in-places#note_sheet",
         "kind": "sheet",
         "at": "/api/places/spaces/@spell/test/kept-in-places/__data/notes.csv",
         "id_column": "id",

@@ -13,6 +13,9 @@ import { AccountIncluded } from "./AccountIncluded"
 import { CheckedAt } from "./CheckedAt"
 import { KeptOnDevice } from "./KeptOnDevice"
 import { CheckedEvery } from "./CheckedEvery"
+import { HeldFor } from "./HeldFor"
+import { FreshFor } from "./FreshFor"
+import { AnnouncesChanges } from "./AnnouncesChanges"
 import { CollectionAt } from "./CollectionAt"
 import { OneThingAt } from "./OneThingAt"
 import { CreatePlace } from "./CreatePlace"
@@ -35,6 +38,7 @@ import { ListsUnder } from "./ListsUnder"
 import { LoadThings } from "./LoadThings"
 import { NumberOfThingsWhere } from "./NumberOfThingsWhere"
 import { OperationAt } from "./OperationAt"
+import { OperationInput } from "./OperationInput"
 import { PictureAt } from "./PictureAt"
 import { ProjectedFields } from "./ProjectedFields"
 import { ProjectedInto } from "./ProjectedInto"
@@ -86,11 +90,13 @@ import { Nevermind, PassTheError } from "./FailureWords"
 import { ThingById } from "./ThingById"
 import { CallTheServer, WrapperAction } from "./WrapperAction"
 import { ThingWithId } from "./ThingWithId"
+import { ThingsWithIds } from "./ThingsWithIds"
 import { TotalOf } from "./TotalOf"
 import { EveryCollectionIn } from "./EveryCollectionIn"
 import { EveryPropertyWhere } from "./EveryPropertyWhere"
 import { FirstFewThingsIn } from "./FirstFewThingsIn"
 import { EveryThingIn } from "./EveryThingIn"
+import { AsItComes } from "./AsItComes"
 import { TryAgain } from "./TryAgain"
 import { VersionsIn } from "./VersionsIn"
 import { NextPageIn } from "./NextPageIn"
@@ -133,6 +139,11 @@ const THERE_ARE =
  */
 function addPublicacion(scope: P.Scope) {
   ;(scope as P.RootScope).types.add({ name: "Publicación" })
+}
+
+/** A rule test's known type, for a list that tells of its changes (`AnnouncesChanges`, epic `data` P63). */
+function addEdicion(scope: P.Scope) {
+  ;(scope as P.RootScope).types.add({ name: "Edición" })
 }
 
 /** A rule test's private sign-up sheet, in a space, for a projection of it (`ProjectionOf`). */
@@ -618,6 +629,94 @@ placesEs.addRule(OLD_KEY_GOES_IN_ADDRESS, { syntax: "{type:subject_its} clave va
 placesEs.addRule(CheckedEvery, { syntax: "{type:subject_implied} se revisa cada {interval:measure_literal}" })
 placesEs.addRule(CheckedEvery, { syntax: "{type:subject_implied} se revisa cada {number}" })
 placesEs.addRule(CheckedEvery, { syntax: "{type:subject_implied} se revisa cada {unit:unit_words}" })
+placesEs.addRule(HeldFor, {
+  syntax: "{type:subject_implied} conserva lo que leyó durante {interval:measure_literal} después de que nada lo use",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        [
+          'guerra de las galaxias es un servidor web en "https://swapi.py4e.com/api"\n\t- conserva lo que leyó durante 5 minutos después de que nada lo use',
+          [
+            "export class GuerraDeLasGalaxias extends Place {}",
+            "export const guerraDeLasGalaxias = core.place(new GuerraDeLasGalaxias(), {",
+            '  name: "guerra_de_las_galaxias",',
+            '  kind: "web server",',
+            '  at: "https://swapi.py4e.com/api",',
+            "  holdFor: 300,",
+            '  unclearNumbers: ","',
+            "})"
+          ]
+        ]
+      ]
+    }
+  ]
+})
+placesEs.addRule(FreshFor, {
+  syntax: "{type:subject_implied} está al día durante {interval:measure_literal}",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        [
+          'guerra de las galaxias es un servidor web en "https://swapi.py4e.com/api"\n\t- está al día durante 30 segundos',
+          [
+            "export class GuerraDeLasGalaxias extends Place {}",
+            "export const guerraDeLasGalaxias = core.place(new GuerraDeLasGalaxias(), {",
+            '  name: "guerra_de_las_galaxias",',
+            '  kind: "web server",',
+            '  at: "https://swapi.py4e.com/api",',
+            "  freshFor: 30,",
+            '  unclearNumbers: ","',
+            "})"
+          ]
+        ]
+      ]
+    }
+  ]
+})
+placesEs.addRule(AnnouncesChanges, {
+  syntax: "{type:subject_implied} avisa de los cambios en {path:text}",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        [
+          'caja de recetas es un servidor web en "/api/recetas"\n\t- avisa de los cambios en "/api/recetas/cambios"',
+          [
+            "export class CajaDeRecetas extends Place {}",
+            "export const cajaDeRecetas = core.place(new CajaDeRecetas(), {",
+            '  name: "caja_de_recetas",',
+            '  kind: "web server",',
+            '  at: "/api/recetas",',
+            '  announces: { at: "/api/recetas/cambios" },',
+            '  unclearNumbers: ","',
+            "})"
+          ]
+        ]
+      ]
+    },
+    {
+      compileAs: "block",
+      beforeEach: addEdicion,
+      tests: [
+        [
+          'wiki es un servidor web en "https://es.wikipedia.org/w/api.php"\n\t- las ediciones están en "?action=query&list=recentchanges"\n\t\t- avisa de los cambios en "https://stream.wikimedia.org/v2/stream/recentchange"',
+          [
+            "export class Wiki extends Place {}",
+            "export const wiki = core.place(new Wiki(), {",
+            '  name: "wiki",',
+            '  kind: "web server",',
+            '  at: "https://es.wikipedia.org/w/api.php",',
+            '  collections: { ediciones: { at: "?action=query&list=recentchanges", announces: "https://stream.wikimedia.org/v2/stream/recentchange" } },',
+            '  unclearNumbers: ","',
+            "})"
+          ]
+        ]
+      ]
+    }
+  ]
+})
 placesEs.addRule(Wording.specialize({ ruleName: "day_half", meanings: ["am", "pm"] }), {
   syntax: "((am:de la mañana|am|AM)|(pm:de la tarde|de la noche|pm|PM))"
 })
@@ -636,13 +735,13 @@ placesEs.addRule(Wording.specialize({ ruleName: "size_unit", meanings: ["kb", "m
   syntax: "((kb:KB|kilobytes)|(mb:MB|megabytes)|(gb:GB|gigabytes))"
 })
 placesEs.addRule(KeptOnDevice, {
-  syntax: "guarda una copia en este dispositivo (, hasta {size:number} {unit:size_unit})?",
+  syntax: "guarda una copia en cada dispositivo (, hasta {size:number} {unit:size_unit})?",
   tests: [
     {
       compileAs: "block",
       tests: [
         [
-          'guerra de las galaxias es un servidor web en "https://swapi.py4e.com/api"\n\t- guarda una copia en este dispositivo, hasta 20 MB',
+          'guerra de las galaxias es un servidor web en "https://swapi.py4e.com/api"\n\t- guarda una copia en cada dispositivo, hasta 20 MB',
           [
             "export class GuerraDeLasGalaxias extends Place {}",
             "export const guerraDeLasGalaxias = core.place(new GuerraDeLasGalaxias(), {",
@@ -657,6 +756,10 @@ placesEs.addRule(KeptOnDevice, {
       ]
     }
   ]
+})
+// sus palabras viejas, `este dispositivo`:  lo mismo, con un aviso (una forma vieja, `each-device`;  épica `data` Q126)
+placesEs.addRule(KeptOnDevice, {
+  syntax: "guarda una copia en este dispositivo (, hasta {size:number} {unit:size_unit})?"
 })
 placesEs.addRule(VersionsIn, { syntax: "{type:subject_its} versión está en {field:text}" })
 placesEs.addRule(IdColumn, { syntax: "{type:subject_its} identificador está en {column:text}" })
@@ -1238,7 +1341,11 @@ placesEs.addRule(ReadOnStartup, {
   ]
 })
 placesEs.addRule(AccountIncluded, { syntax: "{type:subject_implied} incluye la cuenta {account:text}" })
-placesEs.addRule(OperationAt, { syntax: "para {signature:method_signature} está en {path:text}" })
+placesEs.addRule(Synonyms.specialize({ ruleName: "operation_with" }), { syntax: "con" })
+placesEs.addRule(OperationAt, { syntax: "para {signature:method_signature} está en {path:text} {nested_statements}?" })
+placesEs.addRule(OperationInput, {
+  syntax: "su {input:quoted_member} (es|son) {specifier:outline_specifier}"
+})
 
 placesEs.addRule(SavedInPlace, { syntax: "{type:subject_it} (se guarda|vive) en {place:expression}" })
 placesEs.addRule(SavedInPlace, { syntax: `${A} {type:known_type} (se guarda|vive) en {place:expression}` })
@@ -1606,9 +1713,23 @@ placesEs.addRule(SaveDraft, {
             "  picked: true,",
             '  unclearNumbers: ","',
             "})",
-            "export async function guardarlo() {",
-            '  return core.asAction({ undoneAs: "Guardarlo" }, async () => {',
-            '    await core.savePickedFile("recetario_familiar")',
+            "export function guardarlo() {",
+            '  return core.asAction({ undoneAs: "Guardarlo" }, function* () {',
+            '    yield core.savePickedFile("recetario_familiar")',
+            "  })",
+            "}"
+          ],
+          ts: [
+            "export class RecetarioFamiliar extends Place {}",
+            "export const recetarioFamiliar = core.place(new RecetarioFamiliar(), {",
+            '  name: "recetario_familiar",',
+            '  kind: "file",',
+            "  picked: true,",
+            '  unclearNumbers: ","',
+            "})",
+            "export function guardarlo() {",
+            '  return core.asAction({ undoneAs: "Guardarlo" }, function* () {',
+            '    yield* core.waitFor(core.savePickedFile("recetario_familiar"))',
             "  })",
             "}"
           ]
@@ -1638,9 +1759,23 @@ placesEs.addRule(PickFileFor, {
             "  picked: true,",
             '  unclearNumbers: ","',
             "})",
-            "export async function abrir() {",
-            '  return core.asAction({ undoneAs: "Abrir" }, async () => {',
-            '    await core.pickFileFor("recetario_familiar")',
+            "export function abrir() {",
+            '  return core.asAction({ undoneAs: "Abrir" }, function* () {',
+            '    yield core.pickFileFor("recetario_familiar")',
+            "  })",
+            "}"
+          ],
+          ts: [
+            "export class RecetarioFamiliar extends Place {}",
+            "export const recetarioFamiliar = core.place(new RecetarioFamiliar(), {",
+            '  name: "recetario_familiar",',
+            '  kind: "file",',
+            "  picked: true,",
+            '  unclearNumbers: ","',
+            "})",
+            "export function abrir() {",
+            '  return core.asAction({ undoneAs: "Abrir" }, function* () {',
+            '    yield* core.waitFor(core.pickFileFor("recetario_familiar"))',
             "  })",
             "}"
           ]
@@ -1676,8 +1811,15 @@ placesEs.addRule(ThingById, {
           ],
           js: [
             "export class Tarea extends Thing {",
-            "  async completar() {",
-            '    return await core.callPlace("trabajo", "completar", this)',
+            "  completar(props = {}) {",
+            "    return core.steps(this, function* completar() {",
+            "      return yield core.callPlace(",
+            '        "trabajo",',
+            '        "completar",',
+            "        this,",
+            "        props",
+            "      )",
+            "    })",
             "  }",
             "",
             "  static savedIn = {",
@@ -1705,14 +1847,18 @@ placesEs.addRule(ThingById, {
             '  operations: { completar: "/tareas/{id}/completar" },',
             '  unclearNumbers: ","',
             "})",
-            "export async function terminar() {",
-            '  return core.asAction({ undoneAs: "Terminar" }, async () => await (await core.savedThingOrMissing(Tarea, 7151)).completar())',
+            "export function terminar() {",
+            '  return core.asAction({ undoneAs: "Terminar" }, function* () {',
+            "    return yield (yield core.savedThingOrMissing(Tarea, 7151)).completar()",
+            "  })",
             "}"
           ],
           ts: [
             "export class Tarea extends Thing {",
-            "  async completar() {",
-            '    return await core.callPlace("trabajo", "completar", this)',
+            "  completar(props: Object = {}) {",
+            "    return core.steps(this, function* completar() {",
+            '      return yield* core.waitFor(core.callPlace("trabajo", "completar", this, props))',
+            "    })",
             "  }",
             "",
             "  static savedIn = {",
@@ -1738,8 +1884,10 @@ placesEs.addRule(ThingById, {
             '  operations: { completar: "/tareas/{id}/completar" },',
             '  unclearNumbers: ","',
             "})",
-            "export async function terminar() {",
-            '  return core.asAction({ undoneAs: "Terminar" }, async () => await (await core.savedThingOrMissing(Tarea, 7151)).completar())',
+            "export function terminar() {",
+            '  return core.asAction({ undoneAs: "Terminar" }, function* () {',
+            "    return yield* core.waitFor((yield* core.waitFor(core.savedThingOrMissing(Tarea, 7151))).completar())",
+            "  })",
             "}"
           ]
         }
@@ -1766,13 +1914,22 @@ placesEs.addRule(WrapperAction, {
           ],
           js: [
             "export class Tarea extends Thing {",
-            "  async completar() {",
-            '    return await core.callPlace("trabajo", "completar", this)',
+            "  completar(props = {}) {",
+            "    return core.steps(this, function* completar() {",
+            "      return yield core.callPlace(",
+            '        "trabajo",',
+            '        "completar",',
+            "        this,",
+            "        props",
+            "      )",
+            "    })",
             "  }",
             "",
-            "  async aroundCompletar(serverCall) {",
-            '    core.console.log("antes")',
-            "    await serverCall()",
+            "  aroundCompletar(serverCall) {",
+            "    return core.steps(this, function* aroundCompletar() {",
+            '      core.console.log("antes")',
+            "      yield serverCall()",
+            "    })",
             "  }",
             "",
             "  static savedIn = {",
@@ -1804,13 +1961,17 @@ placesEs.addRule(WrapperAction, {
           ],
           ts: [
             "export class Tarea extends Thing {",
-            "  async completar() {",
-            '    return await core.callPlace("trabajo", "completar", this)',
+            "  completar(props: Object = {}) {",
+            "    return core.steps(this, function* completar() {",
+            '      return yield* core.waitFor(core.callPlace("trabajo", "completar", this, props))',
+            "    })",
             "  }",
             "",
-            "  async aroundCompletar(serverCall: any /* spell: type unknown */) {",
-            '    core.console.log("antes")',
-            "    await serverCall()",
+            "  aroundCompletar(serverCall: any /* spell: type unknown */): PromiseLike<void> {",
+            "    return core.steps(this, function* aroundCompletar() {",
+            '      core.console.log("antes")',
+            "      yield* core.waitFor(serverCall())",
+            "    })",
             "  }",
             "",
             "  static savedIn = {",
@@ -1873,6 +2034,9 @@ placesEs.addRule(AnyServerCallFails, {
   ]
 })
 placesEs.addRule(ThingWithId, { syntax: "(el|la) {type:known_type} cuyo identificador es {id:expression}" })
+placesEs.addRule(ThingsWithIds, {
+  syntax: "(los|las) {type:plural_type} cuyos identificadores son {ids:expression}"
+})
 placesEs.addRule(EveryThingMatching, {
   syntax: "(cada|todo|toda) {type:known_type} que (coincide|coincida) con {words:expression}",
   tests: [
@@ -2019,6 +2183,68 @@ placesEs.addRule(FirstFewThingsIn, {
   ]
 })
 
+// La respuesta de un lugar, a medida que llega (epic `solid-2-final` P35, Q39)
+placesEs.addRule(AsItComes, {
+  syntax: "lo que {place:expression} dice sobre {question:expression} , a medida que llega",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: [
+            'modelo es un servidor web en "https://api.example.com"',
+            'una "charla" es una cosa',
+            '\tsu "pregunta" es texto',
+            '\tsu "respuesta" es lo que el modelo dice sobre la pregunta, a medida que llega'
+          ],
+          js: [
+            "export class Modelo extends Place {}",
+            "export const modelo = core.place(new Modelo(), {",
+            '  name: "modelo",',
+            '  kind: "web server",',
+            '  at: "https://api.example.com",',
+            '  unclearNumbers: ","',
+            "})",
+            "export class Charla extends Thing {",
+            '  // su "pregunta" es texto',
+            '  static { this.declareProp("pregunta", { type: "text" }) }',
+            '  get pregunta() { return this.getProp("pregunta") }',
+            '  set pregunta(value) { this.setProp("pregunta", value) }',
+            "",
+            "  get respuesta() {",
+            "    return core.answerAsItComes(",
+            "      this,",
+            '      "lo que el modelo dice sobre la pregunta, a medida que llega",',
+            '      "modelo",',
+            '      "say",',
+            "      () => this.pregunta",
+            "    )",
+            "  }",
+            "}"
+          ],
+          ts: [
+            "export class Modelo extends Place {}",
+            "export const modelo = core.place(new Modelo(), {",
+            '  name: "modelo",',
+            '  kind: "web server",',
+            '  at: "https://api.example.com",',
+            '  unclearNumbers: ","',
+            "})",
+            "export class Charla extends Thing {",
+            '  // su "pregunta" es texto',
+            '  @prop({ type: "text" })',
+            "  accessor pregunta!: string",
+            "",
+            "  @derived get respuesta() {",
+            '    return core.answerAsItComes(this, "lo que el modelo dice sobre la pregunta, a medida que llega", "modelo", "say", () => this.pregunta)',
+            "  }",
+            "}"
+          ]
+        }
+      ]
+    }
+  ]
+})
 placesEs.addRule(TotalOf, {
   syntax: "(el total|la suma) de {list:operand}",
   tests: [

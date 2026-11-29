@@ -21,6 +21,9 @@ import {
   PICTURE_TYPES
 } from "./ChangeThis"
 
+// the look is here, with what it draws:  loaded with it, never in the editor's first load (epic `solid-2-final` J20)
+import "./ChangeThis.css"
+
 /****************
  * ### `<ChangeThisBox>`
  * The small box next to what's selected:  a `<ui-popup>` there, with what to change, then how the request is getting on.

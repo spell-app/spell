@@ -631,7 +631,7 @@ function typeIn(view: EditorView, typed: string) {
   }
 }
 
-/** A project file, standing in:  its `contents` a spell cell, as a real one's. */
+/** A project file, standing in:  its `contents` a tracker, as a real one's. */
 class StandInFile extends Observable {
   declare contents: string | undefined
   isDirty = false

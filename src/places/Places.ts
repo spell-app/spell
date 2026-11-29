@@ -1,5 +1,5 @@
 import type { StorageLike } from "spell/util/persist/persist.types"
-import { Cell, cellsOf, untrackCells, type CellSource, type PropDeclaredAt } from "spell/util/reactive"
+import { Tracker, trackersOf, untrackReads, type TrackerSource, type PropDeclaredAt } from "spell/util/reactive"
 
 import {
   PendingChanges,
@@ -9,12 +9,17 @@ import {
   type PlaceThingDeleted,
   type PlaceWriteFailure
 } from "./PendingChanges"
+import { AnswerAsItComes, type AnswerAsItComesProps } from "./AnswerAsItComes"
+import { deviceLimits } from "./holding"
 import { PlaceCache } from "./PlaceCache"
 import { PlaceHeal } from "./PlaceHeal"
 import { PlaceReads } from "./PlaceReads"
 import { PlaceResult, type PlaceResultProps } from "./PlaceResult"
+import { BrowserCopy } from "./SaveQueue"
 import {
+  PLACE_ID_MARK,
   PlaceError,
+  STORES_BY_PLACE,
   writeAnswerFor,
   type ListHandled,
   type Place,
@@ -36,7 +41,7 @@ export class Places {
   /** The ONE cache of rows, so a thing read from two lists is one row. */
   readonly cache = new PlaceCache()
   /** The reads people are waiting on or looking at, so readers of one list share one request. */
-  readonly reads = new PlaceReads({ saveMark: () => this.saveMark })
+  readonly reads = new PlaceReads({ saveMark: () => this.saveMark, holdFor: (name) => this.holdFor(name) })
   /** Fetch the latest, replay what's pending:  how anything gets back in step with a place. */
   readonly heal = new PlaceHeal({ places: this })
   /** Each place, by its name. */
@@ -64,7 +69,7 @@ export class Places {
   /** Who hears that another place went behind a name, or left. */
   private readonly swapListeners = new Set<(placeName: string) => void>()
   /** Changes when another place goes behind a name, or leaves:  so a side bar's `originOf()` is asked again. */
-  private readonly swaps = new Cell()
+  private readonly swaps = new Tracker()
   /** The ids of each type's rows in the cache that came from each place, by its name. */
   private readonly rowsFromPlace = new Map<string, Map<string, Set<string>>>()
   /** Which type each collection of each place is read as. */
@@ -73,6 +78,35 @@ export class Places {
   private readonly thingMakers = new Set<PlaceThingMaker>()
 
   constructor(private readonly props: PlacesProps = {}) {}
+
+  /**
+   * How long, in ms, what the place called `placeName` read is held once nothing uses it (epic `data` P59):
+   * what `holdReadsFor()` said for it, else this device's (`deviceLimits()`).
+   */
+  holdFor(placeName: string): number {
+    return this.holdsFor?.(placeName) ?? deviceLimits().holdAfterUnused
+  }
+
+  /** Say how long each place's reads are held once nothing uses them:  `undefined` for the device's.  A program does, from its lines. */
+  holdReadsFor(holdsFor: (placeName: string) => number | undefined): void {
+    this.holdsFor = holdsFor
+  }
+  /** See `holdReadsFor()`. */
+  private holdsFor: ((placeName: string) => number | undefined) | undefined
+
+  /**
+   * Nothing reads the row for `type` and `id` now:  the cache holds it weakly (`PlaceCache.letGo()`), so it leaves memory
+   * unless something still holds it.  A row with changes waiting to go out stays (epic `data` P59).
+   */
+  letGoRow(placeName: string, type: string, id: string): void {
+    if (this.hasPendingFor(placeName, type, id)) return
+    this.cache.letGo(type, id)
+  }
+
+  /** Has the place called `placeName` changes to the thing of `type` and `id` waiting to go out? */
+  hasPendingFor(placeName: string, type: string, id: string): boolean {
+    return !!this.pending.get(placeName)?.changes.some((change) => change.id === id && change.type === type)
+  }
 
   /**
    * Name `place`.
@@ -233,6 +267,38 @@ export class Places {
   keyOnDevice(store: string, what: string): string | undefined {
     const { keepPendingAs } = this.props
     return keepPendingAs === undefined ? undefined : `${store}:${keepPendingAs}/${what}`
+  }
+
+  /**
+   * SIDE EFFECT:  what this device keeps for the place once named `from`, moved to its new name `to`:  its changes not
+   * sent yet and its drafts (`STORES_BY_PLACE`;  epic `language` J310);  its samples move as they're first used
+   * (`useSample()`).
+   * - A place's name came to carry its project (`store` => `@test/store-b#store`):  without this, what a person left
+   *   unsent would wait under the old name, and never go.
+   * - Once:  what's moved is gone from the old name.  Something already under the new one stays, the old dropped.
+   * - Call before anything reads them:  before `add(to)`.
+   * - Nothing kept on this device (`keepPendingAs`):  nothing to do.  NEVER throws:  a failure is logged.
+   */
+  moveKept(from: string, to: string): void {
+    const { keepPendingAs, storage } = this.props
+    if (keepPendingAs === undefined || from === to) return
+    const copy = (key: string) => new BrowserCopy({ key, ...(storage && { storage }) })
+    try {
+      for (const store of STORES_BY_PLACE) {
+        const start = `${store}:${keepPendingAs}/`
+        for (const key of copy(`${start}${from}`).keysStartingHere()) {
+          const rest = key.slice(start.length + from.length)
+          // another place whose name starts the same, `store_two`
+          if (rest && rest[0] !== "/" && rest[0] !== PLACE_ID_MARK) continue
+          const old = copy(key)
+          const moved = copy(`${start}${to}${rest}`)
+          if (moved.kept() === undefined) moved.keep(old.kept())
+          old.drop()
+        }
+      }
+    } catch (ignored) {
+      console.error(`Places.moveKept():  couldn't move what this device keeps for "${from}" to "${to}"`, ignored)
+    }
   }
 
   /** Where it keeps things on this device:  `PlacesProps.storage`. */
@@ -397,12 +463,21 @@ export class Places {
    */
   read(props: PlaceResultProps): PlaceResult {
     if (props.type !== undefined) this.typesRead.set(`${props.placeName}\n${props.collection}`, props.type)
-    return untrackCells(() => {
+    return untrackReads(() => {
       const result = new PlaceResult(props, { places: this })
       const earlier = this.reads.releasedFor(props)
       if (earlier) result.showFromEarlierVisit(earlier.rows, earlier.answer, earlier.askedAt)
       return result
     })
+  }
+  /**
+   * A question asked of a place, its answer heard as it comes (epic `data` P66):  not yet asked, so `load()` it, and
+   * `leave()` it when nothing shows it any more.
+   * - Each is its own request:  two readers asking the same question ask twice, as a model answers each afresh.
+   * - Follows nothing, so it's safe inside a memo.
+   */
+  askAsItComes(props: AnswerAsItComesProps): AnswerAsItComes {
+    return untrackReads(() => new AnswerAsItComes(props, { places: this }))
   }
 
   ////////////////
@@ -426,8 +501,8 @@ export class Places {
    * - NEVER throws:  a worked-out value that throws when it's read is logged, and has no origin to give.
    */
   originOf(thing: object, property: string, { identity }: { identity?: string } = {}): ValueOrigin | undefined {
-    this.swaps.read()
-    return untrackCells(() => {
+    this.swaps.track()
+    return untrackReads(() => {
       for (const maker of this.thingMakers) {
         const found = maker.describeValue(thing, property)
         if (!found) continue
@@ -466,7 +541,7 @@ export class Places {
 
   /**
    * What's known of a worked-out value:  `undefined` when it read no place.
-   * - Whose a cell is:  a thing's (its maker says), a reader's rows, or a row in the cache.
+   * - Whose a tracker is:  a thing's (its maker says), a reader's rows, or a row in the cache.
    */
   private workedOutOrigin({ workedOutFrom, readsFrom, declaredAt }: WorkedOutValue): WorkedOutOrigin | undefined {
     const names = new Set(readsFrom)
@@ -502,9 +577,9 @@ export type PlaceSaved = {
   collections: readonly string[]
 }
 
-/** Has anything read one of `target`'s cells? */
-function isAmong(target: object, sources: ReadonlySet<CellSource>): boolean {
-  return cellsOf(target).some((cell) => sources.has(cell))
+/** Has anything read one of `target`'s trackers? */
+function isAmong(target: object, sources: ReadonlySet<TrackerSource>): boolean {
+  return [...trackersOf(target), ...PlaceCache.trackersOf(target)].some((tracker) => sources.has(tracker))
 }
 
 /** What a saved value's place says about it:  one of the answers of `Places.originOf()`. */
@@ -565,7 +640,7 @@ export type SavedValue = {
 /** What a thing's maker knows of a value worked out from others. */
 export type WorkedOutValue = {
   /** Everything reading it read, this time. */
-  workedOutFrom: ReadonlySet<CellSource>
+  workedOutFrom: ReadonlySet<TrackerSource>
   /** The name of the place of each thing among those. */
   readsFrom: readonly string[]
   /** The line that works it out. */

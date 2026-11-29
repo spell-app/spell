@@ -149,7 +149,6 @@ export class CodeColours {
     }
     return pages
   }
-
 }
 
 /**

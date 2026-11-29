@@ -252,11 +252,14 @@ export class CliSession {
     severity: DiagnosticSeverity
   ): CLI.Problem[] {
     return (file ? [file] : spellFiles).flatMap((it) =>
-      this.service.diagnostics(it).flatMap(({ range: { start }, message, severity: its }) => {
+      this.service.diagnostics(it).flatMap(({ range: { start }, message, severity: its, code, codeDescription }) => {
         if (its !== severity) return []
         const path = it.location.serverPath
         const text = typeof message === "string" ? message : message.value
-        return [{ project: projectId, path, line: start.line + 1, column: start.character + 1, message: text }]
+        const coded = code !== undefined && codeDescription ? { code: String(code), href: codeDescription.href } : {}
+        return [
+          { project: projectId, path, line: start.line + 1, column: start.character + 1, message: text, ...coded }
+        ]
       })
     )
   }
@@ -265,10 +268,12 @@ export class CliSession {
    * `problem` on one line:  `path:line:col  message`, which terminals and editors can click.
    * - A warning says so:  `path:line:col  warning:  message`.
    * - A lint rule's problem names it last:  `...  message  (description-before-example)`.
+   * - A coded one, its code and the page with its fix:  `...  message  (S014:  http://localhost:4747/...#s014)`.
    * - Its path is relative to the current folder.
    */
-  problemLine({ project, path, line, column, message: _message, severity, rule }: CLI.Problem): string {
-    const message = (severity === "warning" ? `warning:  ${_message}` : _message) + (rule ? `  (${rule})` : "")
+  problemLine({ project, path, line, column, message: _message, severity, rule, code, href }: CLI.Problem): string {
+    const named = rule ?? (code && href ? `${code}:  ${href}` : code)
+    const message = (severity === "warning" ? `warning:  ${_message}` : _message) + (named ? `  (${named})` : "")
     return path ? `${this.relative(path)}:${line}:${column}  ${message}` : `${project}:  ${message}`
   }
 

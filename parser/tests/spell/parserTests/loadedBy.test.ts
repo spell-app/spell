@@ -138,7 +138,9 @@ describe("a link loaded by an id", () => {
     ]
     const { compiled: js, errors } = compiled(lines)
     expect(errors).toEqual([])
-    expect(js).toMatch(/async lookUpField\(field\) \{\s*return await core\.answerNamed\(this, field\)/)
+    expect(js).toMatch(
+      /lookUpField\(field\) \{\s*return core\.steps\(this, function\* lookUpField\(\) \{\s*return yield core\.answerNamed\(this, field\)/
+    )
     const asked = serve()
     const [earthsea] = (await books(lines)) as Array<Book & { lookUpField(field: string): Promise<{ name: string }> }>
     // nothing has read its author:  no hover, no drawing

@@ -7,7 +7,7 @@
  * - Not class words, which the component draws or reads instead:
  *   - the strings and numbers:  `label`, `hint`, `description`, `level`, `badge`, `offset`, `height`
  *   - the booleans:  `collapsible`, `open` (`collapsed` its old name, turned round)
- *   - `fold-icon`
+ *   - `fold-icon`, `badge-place`
  * - `source` (`UIT.LoadableBody*`):  the content comes from a file the first time the section unfolds.
  *   Spread in here, so a subclass reusing this vocabulary (`<ui-panel>`) has it too.
  * - `open` is CONTROLLED, like the accordion's:  set it to fold or unfold (`open="false"` folds).
@@ -127,6 +127,15 @@ export const sectionVocabulary = {
       description:
         "With `collapsible`:  where the open / close chevron sits:  `start`, before the title (the default), or `end`, at " +
         "the far end of the title bar, after the badge and actions (a click on it closes and opens too)."
+    },
+    {
+      name: "badge-place",
+      group: "appearance",
+      kind: "enum",
+      values: ["start", "end"],
+      description:
+        "Where the badge sits:  `end`, at the far end of the title bar, before the actions (the default), or `start`, " +
+        "right after the title, so a wide bar keeps the two together;  the actions stay at the end."
     },
     {
       name: "sticky",
@@ -313,6 +322,7 @@ export const sectionVocabulary = {
   ],
   states: [
     { name: "collapsed", description: "Closed." },
+    { name: "badge-at-start", description: 'With `badge-place="start"`:  the badge right after the title.' },
     { name: "empty", description: "With `hide-empty`:  nothing in it to see, so it's hidden." },
     { name: "stuck", description: "With `sticky`:  the title bar is stuck to the top." },
     {

@@ -8,7 +8,7 @@ import { appTexts } from "spell/app/app/ui/AppTexts"
 import { isStaticBuild } from "spell/app/app/static/staticBuild"
 import { PageViews } from "spell/app/app/pages/pageViews"
 import { uiReady } from "./loadUI"
-import { tracked } from "./tracked"
+import { memoOf } from "./memoOf"
 // Import directly:  static and DOM-only, so the bench's address needs none of Spell UI's lazy chunk
 import { BenchAddress } from "spell/ui/components/ui-theme-editor/BenchAddress"
 
@@ -307,7 +307,7 @@ export function AppMarkLabel(): JSX.Element {
  * - Call in a component body:  `<AppMarkLabel>`'s, the editor's project menu's (`<ProjectBarMenu>`).
  */
 export function followTabTitle(): () => { title: string | undefined; isNotebook: boolean } {
-  const shown = tracked(() => ({
+  const shown = memoOf(() => ({
     title: editor.project?.title,
     isNotebook: editor.project?.path === SPACES.SPELL_UI_SITE_PROJECT
   }))

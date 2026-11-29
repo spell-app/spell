@@ -339,7 +339,7 @@ const START_CARDS: Record<SPACES.HomeStartCard, { name: AppTextKey; line: AppTex
     start: () => {
       Palette.openOnArrival()
       Inspector.openQuietly()
-      void editor.startFrom("blank", { codeClosed: true })
+      void editor.startFrom("blank")
     }
   }
 }

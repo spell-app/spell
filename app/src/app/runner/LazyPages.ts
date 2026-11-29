@@ -12,10 +12,11 @@ import type { LoadedRuntime } from "./loadRuntime"
  * - The site asks before it shows a page (`SiteHost.pageNeeded()`):  `hostFor()` answers for the host, once the page's
  *   chunk has run;  meanwhile the site shows its waiting state.
  * - Fetched EARLY, never run early (P6's `LoadOnce`):
- *   - on hover, focus or press of a link to the page (`LoadOnce.ahead()`)
+ *   - on hover, focus or press of a link to the page:  the site asks (`SiteHost.loadAhead()`), from the ONE hover
+ *     listener of the client routers' core (`AddressRoutes.aheadOfLinks()`, epic `solid-2-final` P32)
  *   - the site's navigation's first pages at idle (`LoadOnce.atIdle()`), one at a time
  *   - never with Save-Data on:  then each loads as it's shown
- *   - only code:  a page's reads start when it's shown
+ *   - only code:  the site reads the things a page's address names itself, ahead of a click (`SiteBase.loadAhead()`)
  * - The editor's own Run stays ONE module:  it compiles its program itself, with every class.
  * - Its position:  the runner's, in every bundle that runs a built program (`SpellAppRunner`);  no Solid, and nothing of
  *   `spell/parser/core` but its types:  each chunk runs on the runtime copy's own (`runPageChunk()`).
@@ -33,9 +34,6 @@ export class LazyPages {
   /** Each page's chunk run on this program, by its class:  once. */
   private readonly ran = new Map<string, Promise<void>>()
 
-  /** The links watched for a hover:  each once. */
-  private readonly watched = new WeakSet<Element>()
-
   constructor({ names, compiledUrl, copy }: LazyPagesProps) {
     this.names = new Set(names)
     this.compiledUrl = compiledUrl
@@ -52,8 +50,8 @@ export class LazyPages {
   }
 
   /**
-   * `host`, answering for the site that a lazy page can show once its chunk has run (`pageNeeded()`);
-   * everything else `host`'s own.
+   * `host`, answering for the site that a lazy page can show once its chunk has run (`pageNeeded()`), and fetching a
+   * page's chunk ahead as a link to it is reached for (`loadAhead()`);  everything else `host`'s own.
    */
   hostFor(host: SiteHost): SiteHost {
     const lazy = Object.create(host) as SiteHost
@@ -61,6 +59,10 @@ export class LazyPages {
       const own = () => host.pageNeeded?.(className)
       if (!this.names.has(className)) return own()
       return this.run(className).then(async () => (await own()) ?? true)
+    }
+    lazy.loadAhead = (className) => {
+      this.fetchAhead(className)
+      host.loadAhead?.(className)
     }
     return lazy
   }
@@ -74,32 +76,11 @@ export class LazyPages {
   }
 
   /**
-   * Fetch ahead each page a link in `root` goes to, once the pointer rests on it, it takes focus or it's pressed;
-   * and the site's navigation's first pages at idle.  Returns what stops it.
-   * - A link is anything with a site address to go to:  `<a href>`, `<ui-button link>`, inside shadow roots too.
+   * Fetch ahead the site's navigation's first pages, each at an idle moment of its own.  Returns what stops it.
+   * - A link rested on, focused or pressed is the site's to say (`hostFor()`'s `loadAhead()`).
    */
-  fetchAheadIn(root: Element): () => void {
-    const onOver = (event: Event) => {
-      const link = event
-        .composedPath()
-        .find(
-          (node): node is Element => node instanceof Element && (node.hasAttribute("link") || node.hasAttribute("href"))
-        )
-      if (!link || this.watched.has(link)) return
-      this.watched.add(link)
-      const href = link.getAttribute("link") ?? link.getAttribute("href") ?? ""
-      LoadOnce.ahead(link, () => this.fetchAheadFor(href))
-      // a focus or a press:  `ahead()` listens from now on, and this one already happened
-      if (event.type !== "pointerover") this.fetchAheadFor(href)
-    }
-    root.addEventListener("pointerover", onOver)
-    root.addEventListener("focusin", onOver)
-    const stopIdle = this.navigationAtIdle()
-    return () => {
-      root.removeEventListener("pointerover", onOver)
-      root.removeEventListener("focusin", onOver)
-      stopIdle()
-    }
+  fetchAheadAtIdle(): () => void {
+    return this.navigationAtIdle()
   }
 
   /** The class of the page the running site shows at `href`, one of its own addresses;  `undefined` for none. */
@@ -107,12 +88,6 @@ export class LazyPages {
     if (!href.startsWith("/") || href.startsWith("//")) return undefined
     const address = href.split(/[?#]/)[0] || "/"
     return this.site?.pageFor(address)?.entry.page
-  }
-
-  /** Fetch ahead the page at `href`, if it's a lazy one. */
-  private fetchAheadFor(href: string): void {
-    const page = this.pageAt(href)
-    if (page) this.fetchAhead(page)
   }
 
   /**

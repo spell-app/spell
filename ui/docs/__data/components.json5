@@ -687,6 +687,15 @@
           "description": "Chosen:  the dropdown's value, the list's / menu's current item (`aria-current`).  Alias:  `active`.  NOTE: Fomantic's word for it is `active`;  its `selected` means highlighted."
         },
         {
+          "name": "pressed",
+          "kind": "enum",
+          "values": [
+            "true",
+            "false"
+          ],
+          "description": "Menu:  a toggle beside the options, never the chosen one (the editor's Code beside Run | Edit):  `\"true\"` or `\"false\"`, its button says whether it's on (`aria-pressed`);  on, it's filled and pressed in.  Write it here, never `aria-pressed` on the item:  an item's own element has no role for a screen reader to read that on."
+        },
+        {
           "name": "padding",
           "kind": "valueOnly",
           "values": [
@@ -948,6 +957,10 @@
         {
           "name": "disabled",
           "description": "Can't be chosen."
+        },
+        {
+          "name": "pressed",
+          "description": "A toggle that's on (`pressed`)."
         },
         {
           "name": "dragged",
@@ -2243,6 +2256,11 @@
           "key": "more",
           "text": "More",
           "description": "`shrinkable`:  the overflow button's accessible name and tooltip, and its menu's name."
+        },
+        {
+          "key": "bar",
+          "text": "App menu",
+          "description": "The bar's name for a screen reader, when it has no `aria-label` or `label`:  so it never stands as a second unnamed navigation beside the page's others."
         }
       ],
       "mainTag": "ui-app-menu",
@@ -22225,6 +22243,15 @@
           "description": "Chosen:  the dropdown's value, the list's / menu's current item (`aria-current`).  Alias:  `active`.  NOTE: Fomantic's word for it is `active`;  its `selected` means highlighted."
         },
         {
+          "name": "pressed",
+          "kind": "enum",
+          "values": [
+            "true",
+            "false"
+          ],
+          "description": "Menu:  a toggle beside the options, never the chosen one (the editor's Code beside Run | Edit):  `\"true\"` or `\"false\"`, its button says whether it's on (`aria-pressed`);  on, it's filled and pressed in.  Write it here, never `aria-pressed` on the item:  an item's own element has no role for a screen reader to read that on."
+        },
+        {
           "name": "padding",
           "kind": "valueOnly",
           "values": [
@@ -22466,6 +22493,10 @@
         {
           "name": "disabled",
           "description": "Can't be chosen."
+        },
+        {
+          "name": "pressed",
+          "description": "A toggle that's on (`pressed`)."
         },
         {
           "name": "dragged",
@@ -30123,6 +30154,15 @@
           "description": "Where each band's open / close chevron sits:  `end`, at the far end of the band after any actions (the panel's default), or `start`, before the title."
         },
         {
+          "name": "badge-place",
+          "kind": "enum",
+          "values": [
+            "start",
+            "end"
+          ],
+          "description": "Where the badge sits:  `end`, at the far end of the title bar, before the actions (the default), or `start`, right after the title, so a wide bar keeps the two together;  the actions stay at the end."
+        },
+        {
           "name": "sticky",
           "kind": "keyOrValueAndKey",
           "values": [
@@ -30601,6 +30641,10 @@
         {
           "name": "collapsed",
           "description": "Closed."
+        },
+        {
+          "name": "badge-at-start",
+          "description": "With `badge-place=\"start\"`:  the badge right after the title."
         },
         {
           "name": "empty",
@@ -33866,6 +33910,15 @@
           "description": "With `collapsible`:  where the open / close chevron sits:  `start`, before the title (the default), or `end`, at the far end of the title bar, after the badge and actions (a click on it closes and opens too)."
         },
         {
+          "name": "badge-place",
+          "kind": "enum",
+          "values": [
+            "start",
+            "end"
+          ],
+          "description": "Where the badge sits:  `end`, at the far end of the title bar, before the actions (the default), or `start`, right after the title, so a wide bar keeps the two together;  the actions stay at the end."
+        },
+        {
           "name": "sticky",
           "kind": "keyOrValueAndKey",
           "values": [
@@ -34412,6 +34465,10 @@
           "description": "Closed."
         },
         {
+          "name": "badge-at-start",
+          "description": "With `badge-place=\"start\"`:  the badge right after the title."
+        },
+        {
           "name": "empty",
           "description": "With `hide-empty`:  nothing in it to see, so it's hidden."
         },
@@ -34708,6 +34765,15 @@
             "end"
           ],
           "description": "With `collapsible`:  where the open / close chevron sits:  `start`, before the title (the default), or `end`, at the far end of the title bar, after the badge and actions (a click on it closes and opens too)."
+        },
+        {
+          "name": "badge-place",
+          "kind": "enum",
+          "values": [
+            "start",
+            "end"
+          ],
+          "description": "Where the badge sits:  `end`, at the far end of the title bar, before the actions (the default), or `start`, right after the title, so a wide bar keeps the two together;  the actions stay at the end."
         },
         {
           "name": "sticky",
@@ -35188,6 +35254,10 @@
         {
           "name": "collapsed",
           "description": "Closed."
+        },
+        {
+          "name": "badge-at-start",
+          "description": "With `badge-place=\"start\"`:  the badge right after the title."
         },
         {
           "name": "empty",
@@ -39388,6 +39458,15 @@
           "description": "With `collapsible`:  where the open / close chevron sits:  `start`, before the title (the default), or `end`, at the far end of the title bar, after the badge and actions (a click on it closes and opens too)."
         },
         {
+          "name": "badge-place",
+          "kind": "enum",
+          "values": [
+            "start",
+            "end"
+          ],
+          "description": "Where the badge sits:  `end`, at the far end of the title bar, before the actions (the default), or `start`, right after the title, so a wide bar keeps the two together;  the actions stay at the end."
+        },
+        {
           "name": "sticky",
           "kind": "keyOrValueAndKey",
           "values": [
@@ -39846,6 +39925,10 @@
         {
           "name": "collapsed",
           "description": "Closed."
+        },
+        {
+          "name": "badge-at-start",
+          "description": "With `badge-place=\"start\"`:  the badge right after the title."
         },
         {
           "name": "empty",
@@ -43477,9 +43560,18 @@
           "description": "Only the icons, in one column:  each row's title its tooltip, a page with no icon its title's first letter, a group with no icon a thin line, and a heading (`groups=\"headings\"`) a gap.  The `collapsed-start` and `collapsed-end` slots show in place of `start` and `end`, when they have content.  None:  the titles beside the icons."
         },
         {
+          "name": "view",
+          "kind": "enum",
+          "values": [
+            "name",
+            "group"
+          ],
+          "description": "How the pages that carry `tags` are listed:  `name`, as the site lists them, or `group`, under a band per tag (a page with two tags is under both).  The switch at its top sets it (`ui-changed`), shown only while two or more of its top pages carry tags;  set in markup, it wins.  None:  the person's last pick (with `remember`), else `group`."
+        },
+        {
           "name": "remember",
           "kind": "string",
-          "description": "Keep which pages are open for each person, under this name, across reloads and visits.  None:  only for as long as the page is open."
+          "description": "Keep which pages are open, and the view picked, for each person, under this name, across reloads and visits.  None:  only for as long as the page is open."
         },
         {
           "name": "disabled",
@@ -43693,6 +43785,11 @@
           "description": "A page's row is about to close:  cancel it to keep it open."
         },
         {
+          "name": "ui-changed",
+          "detail": "{ view: 'name' | 'group', originalEvent?: Event }",
+          "description": "The person switched between listing the pages by name and by group."
+        },
+        {
           "name": "ui-starred",
           "detail": "{ page: { title: string, href?: string, id?: string }, starred: boolean, originalEvent?: Event }",
           "description": "A page's star was clicked:  `starred` is what the person asked for.  The page decides, and hands the nav its pages again with the new `starred`."
@@ -43714,6 +43811,10 @@
         {
           "name": "end",
           "description": "The box around the `end` slot, at its foot."
+        },
+        {
+          "name": "views",
+          "description": "The box at its top around the switch between by name and by group."
         }
       ],
       "states": [
@@ -43724,6 +43825,10 @@
         {
           "name": "headings",
           "description": "`groups=\"headings\"`:  its groups are headings."
+        },
+        {
+          "name": "sortable",
+          "description": "Two or more of its top pages carry tags:  the switch between its views shows."
         },
         {
           "name": "disabled",
@@ -43789,6 +43894,21 @@
           "key": "unstar",
           "text": "Remove {title} from favourites",
           "description": "A page's star, starred."
+        },
+        {
+          "key": "views",
+          "text": "List pages",
+          "description": "What a screen reader calls the switch between the views."
+        },
+        {
+          "key": "byName",
+          "text": "By name",
+          "description": "The button listing the pages as the site lists them."
+        },
+        {
+          "key": "byGroup",
+          "text": "By group",
+          "description": "The button listing the pages under a band per tag."
         }
       ],
       "mainTag": "ui-site-nav",
@@ -43909,6 +44029,15 @@
           "name": "selected",
           "kind": "keyOnly",
           "description": "Chosen:  the dropdown's value, the list's / menu's current item (`aria-current`).  Alias:  `active`.  NOTE: Fomantic's word for it is `active`;  its `selected` means highlighted."
+        },
+        {
+          "name": "pressed",
+          "kind": "enum",
+          "values": [
+            "true",
+            "false"
+          ],
+          "description": "Menu:  a toggle beside the options, never the chosen one (the editor's Code beside Run | Edit):  `\"true\"` or `\"false\"`, its button says whether it's on (`aria-pressed`);  on, it's filled and pressed in.  Write it here, never `aria-pressed` on the item:  an item's own element has no role for a screen reader to read that on."
         },
         {
           "name": "padding",
@@ -44163,6 +44292,10 @@
         {
           "name": "disabled",
           "description": "Can't be chosen."
+        },
+        {
+          "name": "pressed",
+          "description": "A toggle that's on (`pressed`)."
         },
         {
           "name": "dragged",
@@ -73144,13 +73277,13 @@
         },
         {
           "name": "--ui-text-light",
-          "default": "light-dark( oklch(from var(--ui-ink-on-light) l c h / 0.58), oklch(from var(--ui-ink-on-dark) l c h / 0.7) )",
+          "default": "light-dark( oklch(from var(--ui-ink-on-light) l c h / 0.62), oklch(from var(--ui-ink-on-dark) l c h / 0.7) )",
           "description": "Text role `light`:  an alpha of the ink.",
           "type": "color"
         },
         {
           "name": "--ui-text-unselected",
-          "default": "light-dark( oklch(from var(--ui-ink-on-light) l c h / 0.58), oklch(from var(--ui-ink-on-dark) l c h / 0.5) )",
+          "default": "light-dark( oklch(from var(--ui-ink-on-light) l c h / 0.62), oklch(from var(--ui-ink-on-dark) l c h / 0.5) )",
           "description": "Text role `unselected`:  an alpha of the ink.",
           "type": "color"
         },

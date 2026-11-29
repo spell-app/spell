@@ -83,7 +83,7 @@ import { LspToCodeMirror } from "./LspToCodeMirror"
  *   it, e.g. a `<spell-editor>`.
  * - What it does that has nothing to do with CodeMirror (its waits, `use()`, `saveAfterEdit()`, `applyEdits()` and
  *   `EditWay`) is what the app's code editor did before CodeMirror, copied in (epic `codemirror` J4).
- * - Follows files with `observe()` (`spell/util`, on spell cells):  a plain function, re-run synchronously as the cells
+ * - Follows files with `observe()` (`spell/util`, on trackers):  a plain function, re-run synchronously as the trackers
  *   it read change, so it's fine wherever `stateFor()` is called from.
  * - Its position in the import graph:
  *   CodeMirror, the parser, the language service, the CodeMirror folder's other files.

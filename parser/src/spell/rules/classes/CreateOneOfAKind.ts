@@ -8,6 +8,7 @@ import { CreateType } from "./CreateType"
  * `create_one_of_a_kind` rule:  `solitaire is an app` --
  * declares an app AND its one instance (epic `outline-spell` P21).
  * - e.g. `solitaire is an app where:`, then its outline body, as `a solitaire is an app where:` has
+ * - Its line takes `with ...` as a type's does:  `game is an app with icon "rocket"` (epic `editor` J377)
  * - No article:  it names the thing, not a kind of thing.
  *   - The type is `Solitaire`, as for `a solitaire is an app`;  its one instance is the variable `solitaire`.
  *   - So there's no `set the solitaire to a new solitaire`:  `print solitaire`, `debug the solitaire` just work.

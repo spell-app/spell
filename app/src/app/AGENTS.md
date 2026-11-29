@@ -31,10 +31,10 @@ and in the app's build folder, `app/` at the app folder's root.
   - `spell/app/app/solid` is the app's UI, all Solid (P8).
     - the pages' shell (`SpellPage`, `AppRoot`)
     - menus, panes, dialogs, and the plumbing
-    - `cellsBridge.ts` makes every Solid computation follow spell cells:
+    - `trackersOnSolid.ts` makes every Solid computation follow trackers (epic `solid-2-final` P25):
       spell Things, `SP.*`, the editor (P11).
       - Each entry imports it before rendering.
-      - `tracked()` is a memo over such a read.
+      - `memoOf()` is a memo over such a read.
 - `src/` is the app:
   - `solid/`:  the UI
   - `pages/`:  the pages and the router;  among them a site's editor, `/site/<project>` (`SiteEditorPage`, epic
@@ -582,6 +582,16 @@ and in the app's build folder, `app/` at the app folder's root.
           (`spellDrawingRoutes.server.ts`), `replaces` it;  the kit's `SRV.Drawings`
     - Compiled spell's `<markdown>` blocks stay `<ui-markdown>` (marked):
       they're plain text in a drawing (`LayoutSpell.ts`, `MarkdownBlock`).
+- A site DRAWN ON THE SERVER (epic `solid-2-final` P36):  a `<spell-viewer>` given a `base` runs a site whose pages
+  own the page's head (`RunSiteHost`'s `ownsHead`, `SiteHeadTags`), and can arrive drawn already.
+  - `SiteOnServer` runs it in ONE headless page, address by address, and writes the viewer down as markup
+    (`siteCapture.ts`):  declarative shadow roots, each root's adopted sheets as linked files, custom states as
+    `data-ui-states`, the program's own elements as stand-ins (`<spell-drawn-view data-spell-tag>`), which never start.
+  - The page it's in is `SitePageShell`'s, in pieces a page streams:  the page server's `/sites/<project>/<address>`
+    sends the first drawing, then the settled one, then the viewer's script (`siteRoutes.server.ts`);
+    `spell site write` writes each page out (the cli's `SiteWriter`).
+  - The viewer starting over it keeps the server's drawing showing until its program has drawn
+    (`DOMSpellViewerElement.takeServerDrawing()`):  nothing flashes;  the elements inside don't start on their own.
 - `<spell-reference-page>`:  a REFERENCE PAGE, made from its source each time, with a person's words about each thing
   (epic `data` P53):  a place's today, from its description (`PlaceReferenceSource`);  the language's and an app's
   reference later, handing it the same shapes (`ReferenceSource`, in its `SpellReferencePage.types.ts`).

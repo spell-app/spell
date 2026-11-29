@@ -28,10 +28,10 @@
  *   - So do the events of a Spell UI element in its drawing (`<ui-uploader>`'s `ui-uploading`, as `uploading`),
  *     the page's own event in `pageEvent`:  canceling the one cancels the other (epic `language` P67).
  */
-import { CanceledError } from "spell/util"
+import { CanceledError, Steps } from "spell/util"
 
 import { core, onPropertyChange } from "./core"
-import { defineCoreModule } from "./core.types"
+import { defineCoreModule, waitsAsSteps } from "./core.types"
 import { InputState } from "./input"
 import { SpellEvent, eventName, handlerOf } from "./SpellEvent"
 // Import directly to avoid circular import
@@ -88,40 +88,39 @@ export class SentEvent extends SpellEvent {
  * - Returns the event:  `canceled` says if a handler canceled it.
  * - NEVER throws for a handler:  one that fails is said on the console, and the event goes on as if it took it.
  *   - But for a handler stopped by canceling its action (`CanceledError`):  what sent it stops too.
+ * - Steps (`core.steps()`), started at once:  a handler that waits runs as part of the action that sent it,
+ *   its changes held with the action's (epic `solid-2-final` P27).
  */
-export async function send(
-  target: object | undefined,
-  type: string,
-  params?: object,
-  sender?: object
-): Promise<SentEvent> {
-  // its name last:  a param can't take its place
-  // (`when a type changes:` hands on its thing as `type`;  epic `data` P24)
-  const event = new SentEvent({ ...params, type: eventName(type) })
-  Object.assign(event, { originalTarget: target, target: undefined, sender, canceled: false, passed: false })
-  event.handled = false
-  for (const thing of chainOf(target)) {
-    const handler = handlerOf(thing, event.type)
-    if (!handler) continue
-    event.target = thing
-    event.passed = false
-    event.handled = true
-    try {
-      // only a handler that waits holds the rest:  a passed event reaches the next one at once, on every target
-      const waiting = waitOf(handler, handler.call(thing, event))
-      if (waiting) await waiting
-    } catch (error) {
-      if (error instanceof CanceledError) throw error
-      console.warn(`send ${event.type}:  ${(thing as object).constructor?.name}'s handler failed`, error)
+export function send(target: object | undefined, type: string, params?: object, sender?: object): Steps<SentEvent> {
+  return Steps.of(undefined, function* sending() {
+    // its name last:  a param can't take its place
+    // (`when a type changes:` hands on its thing as `type`;  epic `data` P24)
+    const event = new SentEvent({ ...params, type: eventName(type) })
+    Object.assign(event, { originalTarget: target, target: undefined, sender, canceled: false, passed: false })
+    event.handled = false
+    for (const thing of chainOf(target)) {
+      const handler = handlerOf(thing, event.type)
+      if (!handler) continue
+      event.target = thing
+      event.passed = false
+      event.handled = true
+      try {
+        // only a handler that waits holds the rest:  a passed event reaches the next one at once, on every target
+        const waiting = waitOf(handler, handler.call(thing, event))
+        if (waiting) yield waiting
+      } catch (error) {
+        if (error instanceof CanceledError) throw error
+        console.warn(`send ${event.type}:  ${(thing as object).constructor?.name}'s handler failed`, error)
+      }
+      if (!event.passed) return event
     }
-    if (!event.passed) return event
-  }
-  // nobody took it, or the last handler passed it on:  the program's own `on <event>:` listeners
-  event.target = undefined
-  const results = core.RUNTIME?.trigger(event) ?? []
-  if (results.length) event.handled = true
-  if (results.some(isPromise)) await Promise.all(results)
-  return event
+    // nobody took it, or the last handler passed it on:  the program's own `on <event>:` listeners
+    event.target = undefined
+    const results = core.RUNTIME?.trigger(event) ?? []
+    if (results.length) event.handled = true
+    if (results.some(isPromise)) yield Promise.all(results)
+    return event
+  })
 }
 
 /** Is `value` something to wait for? */
@@ -130,10 +129,12 @@ function isPromise(value: unknown): boolean {
 }
 
 /**
- * What calling `handler` gave, to wait for:  `result` if it's written `async`, else nothing.
+ * What calling `handler` gave, to wait for:  `result` if it's written `async`, or it's steps (`core.steps()`);
+ * else nothing.
  * - So `- on click:` `notify "Saved!"`, which hands back its toast's promise, doesn't hold what sent it.
  */
-export function waitOf(handler: Function, result: unknown): Promise<unknown> | undefined {
+export function waitOf(handler: Function, result: unknown): PromiseLike<unknown> | undefined {
+  if (Steps.isSteps(result)) return result
   return handler.constructor.name === "AsyncFunction" ? (result as Promise<unknown>) : undefined
 }
 
@@ -195,4 +196,5 @@ export const sendingMethods = defineCoreModule({
   /** The mouse and keys, readable anywhere:  `the shift key is down` is `core.input.shiftKey` -- see `input.ts`. */
   input: new InputState()
 })
+waitsAsSteps(send)
 Object.assign(core, sendingMethods)

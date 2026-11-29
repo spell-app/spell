@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from "vite-plus/test"
 
 import { PlaceCache } from "spell/places"
-import { flushCells, observe } from "spell/util/reactive"
+import { flushTrackers, observe } from "spell/util/reactive"
 
 describe("PlaceCache.keep()", () => {
   test("hands out ONE row per type and id, so a change appears in both", () => {
@@ -30,7 +30,7 @@ describe("PlaceCache.keep()", () => {
     new PlaceCache().keep("Recipe", "r-12", { title: "another cache's" })
     expect(reader).toHaveBeenCalledTimes(1)
     row.title = "Stew"
-    flushCells()
+    flushTrackers()
     expect(reader).toHaveBeenCalledTimes(2)
     expect(reader).toHaveLastReturnedWith("Stew")
     stop()

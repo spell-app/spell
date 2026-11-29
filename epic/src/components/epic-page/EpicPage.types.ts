@@ -16,23 +16,6 @@ import type { epicPageVocabulary } from "./EpicPage.en"
 /** `epicPageVocabulary`'s type. */
 export type EpicPageVocabulary = typeof epicPageVocabulary
 
-/**
- * The page-wide values its blocks read, per `<epic-page>` DOM element (`EpicPage.signalsOf()`).
- * - Kept by DOM element, not on the component:  a section may connect before the page's component exists
- *   (the pack defines its families in any order), and reads the same signals either way.
- */
-export type PageSignals = {
-  /** Where top-level titles stick:  below the site header and the page header, px from the viewport top. */
-  top: E.Cell<number>
-  /** Bumped when blocks come or go, or a phase's status or title changes:  numbers and the step label follow. */
-  layout: E.Cell<number>
-  /**
-   * What a link last landed on (an item, a phase, a section):  it shows, whatever hides it, until the reader
-   * filters its section again or a link lands elsewhere (`EpicSection.showLinked()`, epic `epic-engine` I191)
-   */
-  linked: E.Cell<Element | null>
-}
-
 /** One phase, as the step label reads it. */
 export type PhaseLine = {
   /** its stable id, `p-epic-migrate`:  where its step label links */

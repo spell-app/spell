@@ -216,6 +216,21 @@ describe("<ui-table editable>, long", () => {
     return { host, table: host.querySelector("table")!, sent }
   }
 
+  it("a cursor move runs again only the two cells it changed, not every cell drawn (epic `solid-2-final` P30)", async () => {
+    const { table } = await longTable()
+    const first = table.tBodies[0]!.rows[0]!.cells[0]!
+    first.focus()
+    await userEvent.keyboard("{ArrowRight}")
+    await settle()
+    const record = await SolidDiagnostics.capture(async () => {
+      await userEvent.keyboard("{ArrowDown}")
+      await settle()
+    })
+    // a cell's own bindings (its class, its tab stop) are one computation on its `<td>`
+    const cells = record.attribution?.reruns.filter((rerun) => rerun.nodeName.startsWith("td.")) ?? []
+    expect(cells.length).toBe(2)
+  })
+
   it("draws only the rows near the view, a spacer standing in for the rest", async () => {
     const { table } = await longTable()
     const rows = table.tBodies[0]!.rows

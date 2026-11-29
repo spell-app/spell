@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vite-plus/test"
+import { describe, expect, onTestFinished, test, vi } from "vite-plus/test"
 import { userEvent } from "vite-plus/test/browser"
 
 import { E } from "spell/ui/core"
@@ -123,6 +123,28 @@ describe("<ui-repeat>", () => {
     expect(repeat.lastElementChild!.localName).toBe("template")
   })
 
+  test("a list put in another order:  each moved row slides to its new place;  none with less motion (P33)", async () => {
+    const list = new TodoList()
+    const [a, b] = [new Task("A"), new Task("B")]
+    list.tasks = [a, b]
+    const { repeat } = await bound(`<ui-repeat name="tasks">${TASK_ROW}</ui-repeat>`, list)
+    // a row of fields takes no room of its own (`display: contents`):  its fields slide
+    const sliding = () => rows(repeat).filter((row) => row.getAnimations({ subtree: true }).length > 0)
+    // every browser test's page asks for less motion (the kit's `browserMode()`)
+    list.tasks = [b, a]
+    await settle()
+    expect(sliding()).toEqual([])
+    motionOn()
+    list.tasks = [a, b]
+    await settle()
+    expect(sliding()).toHaveLength(2)
+    // only grown:  nothing slides
+    for (const row of rows(repeat)) for (const animation of row.getAnimations({ subtree: true })) animation.finish()
+    list.tasks = [a, b, new Task("C")]
+    await settle()
+    expect(sliding()).toEqual([])
+  })
+
   test("shows nothing for an empty or missing list;  a `<template>` child is the template", async () => {
     const list = new TodoList()
     const { host, repeat } = await bound(
@@ -193,3 +215,17 @@ describe("<ui-repeat>", () => {
     await expectAccessible(host)
   })
 })
+
+/**
+ * Motion ON for this test:  `prefers-reduced-motion: reduce` reads false.
+ * - Every browser test's page asks for reduced motion (the kit's `browserMode()`).
+ */
+function motionOn(): void {
+  const matchMedia = window.matchMedia.bind(window)
+  const spy = vi
+    .spyOn(window, "matchMedia")
+    .mockImplementation((query) =>
+      /prefers-reduced-motion:\s*reduce/.test(query) ? { ...matchMedia(query), matches: false } : matchMedia(query)
+    )
+  onTestFinished(() => spy.mockRestore())
+}

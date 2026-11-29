@@ -46,6 +46,9 @@ Only what's local is below;  a section named like a WWOD rule extends it.
   - `spell/toolchain/packageVersion` ([packageVersion.ts](packageVersion.ts)):  `__PACKAGE_VERSION__`
   - `spell/toolchain/browserMode` ([browserMode.ts](browserMode.ts)):  `browserMode()`, the `browser` block of every
     repo's browser test projects:  headless Playwright, animations off (reduced motion;  epic `debut` I77)
+  - `spell/toolchain/unsignedGit` ([unsignedGit.ts](unsignedGit.ts)):  `UNSIGNED_GIT`, the `env` of every repo's node
+    test projects, so no test's git commit is signed (a person's own signing settings, through a password manager,
+    once failed 14 epic test files;  epic `epic-engine` T181)
   - [`spell/toolchain/tsconfig.base.json`](tsconfig.base.json):  the TypeScript settings every package shares.
     - Every folder's `tsconfig.json` extends it, with `"customConditions": ["spell-source"]` and no `paths`
       (epic `repo-split` P14).
