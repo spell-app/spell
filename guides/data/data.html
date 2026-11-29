@@ -837,8 +837,9 @@ a "cookbook page" is a view
                 </li>
                 <li>
                   <code>&lt;table search="its searches"&gt;</code> (or <code>search={the searches}</code>) shows it, as
-                  <code>sort="the order"</code> shows a sort: each header cell with a <code>search</code> draws a box
-                  under its heading, and a box typed in writes the next search into the page. In a list's table,
+                  <code>sort="the order"</code> shows a sort: each header cell with a <code>search</code> gets a box
+                  in its column, in a row of their own under the headings, so the boxes line up however tall the
+                  headings are; a box typed in writes the next search into the page. In a list's table,
                   <code>&lt;cell "Title" sort="title" search="title"&gt;</code> hands its <code>search</code> to its
                   heading, as it does its <code>sort</code>. <code>search</code> is the same word in every language.
                 </li>
@@ -946,7 +947,7 @@ a "cookbook page" is a view
                       <code>loading</code> words. <code>loading={no}</code>: the head, nothing under it.
                     </li>
                     <li>
-                      With no rows (a search that matches nothing), the head stays, its search boxes with it, and
+                      With no rows (a search that matches nothing), the head stays, its row of search boxes with it, and
                       <code>&lt;empty&gt;</code> shows under it: the search can be changed back.
                     </li>
                     <li>

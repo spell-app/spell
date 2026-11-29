@@ -253,7 +253,8 @@ export const tableVocabulary = {
       reflect: false,
       description:
         "The page's search it shows and sets, `{ texts }` (`TableSearchValue`), each text by a header's `search`:  " +
-        "each header with a `search` draws a box under its heading, holding its text.  Typing in one asks for the " +
+        "each header with a `search` has a box in a row of its own under the headings, holding its text, so every " +
+        "box lines up.  Typing in one asks for the " +
         "next (`ui-searching`, with `search`);  not cancelled, the table holds it.  The table never filters its own " +
         "rows:  the page reads them again.  `onPage`, the `search`es matched on the page rather than by the rows' " +
         "server:  their boxes are marked, quietly."
@@ -336,6 +337,20 @@ export const tableVocabulary = {
       description:
         "Box around the slotted table;  scrolls (a focusable, named region) with `scrolling` / `overflowing`, " +
         "and sideways, its height uncapped, while a table that doesn't stack is wider than it."
+    },
+    {
+      name: "search-row",
+      description: "With a `search`:  the row under the headings holding their boxes, a cell per heading."
+    },
+    {
+      name: "search",
+      description: "A heading's box, in the search row:  Spell UI's field, small, filling its column."
+    },
+    {
+      name: "on-page",
+      description:
+        "The same box, while its text is matched on this page, over the rows read, not by their server " +
+        "(`search`, its `onPage`)."
     }
   ],
   states: [
@@ -351,6 +366,10 @@ export const tableVocabulary = {
       name: "attached",
       description: "Set while `attach-to` is set (any edge):  the host drops the outer margin it carries."
     },
+    {
+      name: "search-row",
+      description: "Set while it draws a search row under the headings (`search`, and a header with one)."
+    },
     { name: "attached-top", description: "Set while `attach-to` is `top`:  the host keeps only its top margin." },
     {
       name: "attached-bottom",
@@ -358,6 +377,12 @@ export const tableVocabulary = {
     }
   ],
   texts: [
+    { key: "search", text: "Search", description: "A heading's box, in the search row:  its name, and its hint." },
+    {
+      key: "search-on-page",
+      text: "Matched on this page, among the rows read",
+      description: "A box's title while its text is matched on the page, not by the rows' server."
+    },
     { key: "delete-row", text: "Delete row", description: "`editable`:  the button at a row's end that removes it." },
     {
       key: "new-row",

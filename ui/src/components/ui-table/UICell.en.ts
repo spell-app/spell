@@ -42,8 +42,9 @@ export const cellVocabulary = {
       group: "behaviour",
       kind: "string",
       description:
-        "A header cell of a table with a `search`:  the property the box under its heading looks in, `title`;  the " +
-        "box holds the table's text for it, and typing in it asks for the next search (`ui-searching`)."
+        "A header cell of a table with a `search`:  the property its column's box looks in, `title`.  The box, in the " +
+        "table's search row under the headings, holds the table's text for it, and typing in it asks for the next " +
+        "search (`ui-searching`)."
     },
     {
       name: "span",
@@ -76,25 +77,10 @@ export const cellVocabulary = {
         "cell's name;  a select-all tick box.  A head holding a control doesn't sort."
     }
   ],
-  parts: [
-    { name: "search", description: "The box under a header's heading, with a `search` in a table with one." },
-    {
-      name: "on-page",
-      description:
-        "The same box, while its text is matched on this page, over the rows read, not by their server " +
-        "(the table's `search`, its `onPage`)."
-    }
-  ],
+  parts: [],
   states: [
     { name: "header", description: "Set while it's a header cell (`header`)." },
     { name: "in-table", description: "Set while it's in a `<ui-table>`." }
   ],
-  texts: [
-    { key: "search", text: "Search", description: "The box under a header's heading:  its name, and its hint." },
-    {
-      key: "searchOnPage",
-      text: "Matched on this page, among the rows read",
-      description: "The box's title while its text is matched on the page, not by the rows' server."
-    }
-  ]
+  texts: []
 } as const satisfies E.ComponentVocabulary

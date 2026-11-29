@@ -12369,7 +12369,7 @@
       "name": "::part(on-page)",
       "description": {
         "kind": "markdown",
-        "value": "Part of:\n\n- `<ui-cell>`:  The same box, while its text is matched on this page, over the rows read, not by their server (the table's `search`, its `onPage`)."
+        "value": "Part of:\n\n- `<ui-table>`:  The same box, while its text is matched on this page, over the rows read, not by their server (`search`, its `onPage`)."
       }
     },
     {
@@ -12733,7 +12733,14 @@
       "name": "::part(search)",
       "description": {
         "kind": "markdown",
-        "value": "Part of:\n\n- `<ui-cell>`:  The box under a header's heading, with a `search` in a table with one.\n- `<ui-dropdown>`:  The search `<input>`.\n- `<ui-icon-browser>`:  The search box, a `<ui-input type=search>`.\n- `<ui-icon-picker>`:  The search box at the panel's top (`<input type=search>`), in a `ui left icon input`:  its magnifying glass at its start, the clear `x` at its end, as every search field's.\n- `<ui-search>`:  The root box (`ui search`):  where the `--ui-search-*` tokens are read."
+        "value": "Part of:\n\n- `<ui-dropdown>`:  The search `<input>`.\n- `<ui-icon-browser>`:  The search box, a `<ui-input type=search>`.\n- `<ui-icon-picker>`:  The search box at the panel's top (`<input type=search>`), in a `ui left icon input`:  its magnifying glass at its start, the clear `x` at its end, as every search field's.\n- `<ui-search>`:  The root box (`ui search`):  where the `--ui-search-*` tokens are read.\n- `<ui-table>`:  A heading's box, in the search row:  Spell UI's field, small, filling its column."
+      }
+    },
+    {
+      "name": "::part(search-row)",
+      "description": {
+        "kind": "markdown",
+        "value": "Part of:\n\n- `<ui-table>`:  With a `search`:  the row under the headings holding their boxes, a cell per heading."
       }
     },
     {
@@ -14325,6 +14332,13 @@
       "description": {
         "kind": "markdown",
         "value": "Custom state of:\n\n- `<ui-code>`:  `save()` is in progress.\n- `<ui-include>`:  `save()` is in progress.\n- `<ui-json>`:  `save()` is in progress.\n- `<ui-markdown>`:  `save()` is in progress.\n- `<ui-mermaid-diagram>`:  `save()` is in progress."
+      }
+    },
+    {
+      "name": ":state(search-row)",
+      "description": {
+        "kind": "markdown",
+        "value": "Custom state of:\n\n- `<ui-table>`:  Set while it draws a search row under the headings (`search`, and a header with one)."
       }
     },
     {
