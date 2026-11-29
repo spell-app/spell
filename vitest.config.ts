@@ -126,10 +126,12 @@ export default defineConfig({
           name: "element",
           dir: testsOf("element"),
           include: ["**/*.test.{ts,tsx}"],
-          // the stand-in settings, installed before every test file;  then every test fails if Solid warns in it
+          // the stand-in settings, installed before every test file;  then every test fails if Solid warns in it;
+          // and the mouse moves off the page after every test, so it hovers nothing the next one draws
           setupFiles: [
             resolve(KIT, "src/test-helpers/TestSettings.ts"),
-            resolve(KIT, "src/test-helpers/watchSolid.ts")
+            resolve(KIT, "src/test-helpers/watchSolid.ts"),
+            resolve(KIT, "src/test-helpers/parkPointer.ts")
           ],
           // a guard:  an element bug that halts rendering must fail its test, not hang the run
           testTimeout: 10_000,

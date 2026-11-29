@@ -42,6 +42,9 @@ type ReducedMotion = "reduce" | "no-preference"
  *     and the setting is the page's, so it would turn motion on for the files beside it too.
  * - `commands.emulateReducedMotion(reduce)`:  Playwright's media emulation, in every browser;  for one test.
  *   - Its types:  a repo's tests declare it where they use it (Spell UI's `tests/tests.types.ts`).
+ * - `commands.parkPointer()`:  moves the mouse off the page, so it hovers nothing.
+ *   - The setup file `spell/test-helpers/parkPointer.ts` calls it after every test, and after every file.
+ *   - Why:  a pointer left resting hovers whatever the NEXT test draws under it (below, `parkPointer()`).
  * - BOUNDED, so a hung browser can't hold a run for ever (epic `epic-engine` I384:  twice on 2026-11-20 a full run sat
  *   silent at 0% CPU in a browser project for ~40 minutes, holding the machine's test turn):
  *   - `connectTimeout`:  the most the browser may take to connect to Vitest, 60s (Vitest's default, said here)
@@ -66,14 +69,15 @@ export function browserMode<Provider>(
     }),
     headless: true,
     connectTimeout: 60_000,
-    commands: { emulateReducedMotion },
+    commands: { emulateReducedMotion, parkPointer },
     instances: browsers.map((browser) => ({ browser }))
   }
 }
 
-/** The part of Playwright's page `emulateReducedMotion()` uses. */
-interface MediaPage {
+/** The part of Playwright's page the commands use. */
+interface CommandPage {
   emulateMedia(options: { reducedMotion: ReducedMotion }): Promise<void>
+  mouse: { move(x: number, y: number): Promise<void> }
 }
 
 /**
@@ -81,6 +85,25 @@ interface MediaPage {
  * or say the person has no preference (`false`).
  * - NOT `null`:  that drops the emulation, and the browser's own setting may still ask for reduced motion.
  */
-async function emulateReducedMotion({ page }: { page: MediaPage }, reduce: boolean): Promise<void> {
+async function emulateReducedMotion({ page }: { page: CommandPage }, reduce: boolean): Promise<void> {
   await page.emulateMedia({ reducedMotion: reduce ? "reduce" : "no-preference" })
+}
+
+/**
+ * Move the mouse off the page, just past its top-left corner, so it hovers nothing.
+ * - A browser keeps the pointer where the last action left it, and re-checks what's under it whenever the page's
+ *   layout changes:  Chromium, Firefox and WebKit all do.
+ *   - So a button the next test draws where the pointer rests turns `:hover`, and gets `pointerenter`,
+ *     though that test never moved the mouse.
+ *   - Across files too:  each page runs its files one after another, each in a new frame in the same place,
+ *     and keeps the pointer from one to the next.
+ *   - Which file runs before which on a page changes from run to run, so the test that fails changes too:
+ *     `dsd.test.ts` read a hover colour, and a popup showed before its delay (epic `epic-engine` T181).
+ * - Off the page, not to a corner of it:  the page is exactly the size of the test's frame, so any point on it may be
+ *   under a test's element.
+ * - Measured in all three browsers:  after `(-1, -1)`, a button drawn and laid out again where the pointer was is
+ *   not `:hover`;  at `(0, 0)`, one there is.
+ */
+async function parkPointer({ page }: { page: CommandPage }): Promise<void> {
+  await page.mouse.move(-1, -1)
 }

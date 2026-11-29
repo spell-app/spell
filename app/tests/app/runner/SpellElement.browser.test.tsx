@@ -2517,10 +2517,12 @@ describe("SpellElement", () => {
  */
 function motionOn(): void {
   const matchMedia = window.matchMedia.bind(window)
-  const spy = vi
-    .spyOn(window, "matchMedia")
-    .mockImplementation((query) =>
-      /prefers-reduced-motion:\s*reduce/.test(query) ? { ...matchMedia(query), matches: false } : matchMedia(query)
-    )
+  const spy = vi.spyOn(window, "matchMedia").mockImplementation((query) => {
+    const list = matchMedia(query)
+    // the real list, `matches` overridden:  the program's core listens to its `change` (epic `solid-2-final` P35),
+    // which a copy (`{ ...list }`) hasn't got
+    if (/prefers-reduced-motion:\s*reduce/.test(query)) Object.defineProperty(list, "matches", { value: false })
+    return list
+  })
   onTestFinished(() => spy.mockRestore())
 }

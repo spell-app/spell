@@ -1001,6 +1001,10 @@ start the box
 
         // Bo's page reads the list file itself, with the credential the write side gave him, as a cookie no script reads
         const bo = await signedIn("direct-bo", EMAILS.bo)
+        // his first read, refused for want of one, asks for it:  only once it's in hand is a reload's first read his
+        const readCookies = async () =>
+          (await bo.page.context().cookies()).filter((cookie) => cookie.name === "spell-space-read").length
+        await expect.poll(readCookies, WAITING).toBe(1)
         const directRead = bo.page.waitForResponse((answer) =>
           answer.url().endsWith("/api/reads/spaces/@family/cookbook/recipes.list.json")
         )

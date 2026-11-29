@@ -107,6 +107,11 @@ export function epicsProjects({
         exclude: ["**/node_modules/**", "components/**", "vscode/**", BROWSER_TOOL_TESTS, ...INTEGRATION_TESTS],
         // a scratch epic home, its person "Owen":  what the tools write never names whoever runs the tests
         setupFiles: [EPIC_HOME_SETUP],
+        // many of its tests run a child process (git, `tsx`, the docs index a command rebuilds, `index.js`), 1-2s each
+        // alone:  side by side in a full run, measured 2026-11-29, StagedDemo's reset 5.0s, EpicLifecycle's rename
+        // 3.9s, MigrateCommands' 3.3s, reviewRoutes' 2.6s, past Vitest's 5s once the machine is busy (epic
+        // `epic-engine` T181);  a test that takes longer than this alone belongs in `integration`
+        testTimeout: 15_000,
         // the throwaway repos' commits are never signed:  no password manager asked
         env: UNSIGNED_GIT
       }
