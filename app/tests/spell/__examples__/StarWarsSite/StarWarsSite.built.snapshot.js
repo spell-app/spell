@@ -191,7 +191,7 @@ export class ReviewDialog extends View {
 export class FilmsPage extends Page {
   static elementTag = core.defineElement(this, "test-project")
 
-  static stories = "<story \"S1\" done>see every film, in the order they came out</story>\n<story \"S2\">\n\tAs a fan, I want to sort the films by when they're set, so that I can watch them in story order\n\n\n\t- done when:  a switch flips the list between release and story order\n</story>\n<story \"S3\" done>open a film's page from its row</story>"
+  static stories = "<story \"S1\" done>see every film, in the order they came out</story>\n<story \"S2\">\n\tAs a fan, I want to sort the films by when they're set, so that I can watch them in story order\n\t----\n\t- done when:  a switch flips the list between release and story order\n</story>\n<story \"S3\" done>open a film's page from its row</story>"
 
   draw() {
     return [
@@ -212,7 +212,7 @@ export const filmsPage = new FilmsPage()
 export class FilmPage extends Page {
   static elementTag = core.defineElement(this, "test-project")
 
-  static stories = "<story \"S1\" done>read the film's opening crawl</story>\n<story \"S2\" done>\n\tAs a fan, I want to see who's in a film, so that I can find their other films\n\n\n\t- done when:  its people are listed, each a link to their page\n</story>\n<story \"S3\" done>see the planets, starships and vehicles it shows</story>\n<story \"S4\" done>\n\tAs a fan, I want to say what I thought of a film, so that I remember it\n\n\n\t- done when:  \"Add a review\" asks for stars and words, and the film's page lists the reviews\n</story>"
+  static stories = "<story \"S1\" done>read the film's opening crawl</story>\n<story \"S2\" done>\n\tAs a fan, I want to see who's in a film, so that I can find their other films\n\t----\n\t- done when:  its people are listed, each a link to their page\n</story>\n<story \"S3\" done>see the planets, starships and vehicles it shows</story>\n<story \"S4\" done>\n\tAs a fan, I want to say what I thought of a film, so that I remember it\n\t----\n\t- done when:  \"Add a review\" asks for stars and words, and the film's page lists the reviews\n</story>"
 
   static { this.declareProp("film", { type: "Film", link: true }) }
   get film() { return core.linked(this, "film", Film) }
@@ -300,7 +300,7 @@ export const peoplePage = new PeoplePage()
 export class PersonPage extends Page {
   static elementTag = core.defineElement(this, "test-project")
 
-  static stories = "<story \"S1\" done>see a person's height, birth year and home planet</story>\n<story \"S2\" done>\n\tAs a fan, I want to see every film a person is in, so that I can follow their story\n\n\n\t- done when:  their films are listed in release order, each a link\n</story>"
+  static stories = "<story \"S1\" done>see a person's height, birth year and home planet</story>\n<story \"S2\" done>\n\tAs a fan, I want to see every film a person is in, so that I can follow their story\n\t----\n\t- done when:  their films are listed in release order, each a link\n</story>"
 
   static { this.declareProp("person", { type: "Character", link: true }) }
   get person() { return core.linked(this, "person", Character) }
@@ -484,7 +484,7 @@ export const vehiclePage = new VehiclePage()
 export class StarshipsPage extends Page {
   static elementTag = core.defineElement(this, "test-project")
 
-  static stories = "<story \"S1\" done>see every starship, with its class and hyperdrive rating</story>\n<story \"S2\">\n\tAs a pilot, I want to compare two starships side by side, so that I can pick the faster one\n\n\n\t- done when:  picking two starships shows their numbers in two columns\n</story>"
+  static stories = "<story \"S1\" done>see every starship, with its class and hyperdrive rating</story>\n<story \"S2\">\n\tAs a pilot, I want to compare two starships side by side, so that I can pick the faster one\n\t----\n\t- done when:  picking two starships shows their numbers in two columns\n</story>"
 
   draw() {
     return [
@@ -541,7 +541,7 @@ export const starshipPage = new StarshipPage()
 export class ReviewsPage extends Page {
   static elementTag = core.defineElement(this, "test-project")
 
-  static stories = "<story \"S1\" done>see every review written on this device, in one table</story>\n<story \"S2\" done>\n\tAs a fan, I want to fix a review's stars or words in place, so that I don't have to write it again\n\n\n\t- done when:  a cell edits as a spreadsheet's does, and Enter keeps it\n</story>\n<story \"S3\" done>add or remove a review right in the table</story>\n<story \"S4\" done>paste a block of reviews copied from a spreadsheet</story>"
+  static stories = "<story \"S1\" done>see every review written on this device, in one table</story>\n<story \"S2\" done>\n\tAs a fan, I want to fix a review's stars or words in place, so that I don't have to write it again\n\t----\n\t- done when:  a cell edits as a spreadsheet's does, and Enter keeps it\n</story>\n<story \"S3\" done>add or remove a review right in the table</story>\n<story \"S4\" done>paste a block of reviews copied from a spreadsheet</story>"
 
   static drawsWaiting = true
   draw() {

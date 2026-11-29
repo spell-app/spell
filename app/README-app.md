@@ -925,6 +925,12 @@ For a project that is a site, View › Site opens its own page, `/site/<project>
 - **Pages:**  a tree of the site's pages, dialogs and sidebars (drag a row to move it), a board of cards
   (double-click opens the page's own file in Edit, making it first if there's none, with Back to the site there),
   and the picked page's form:  its name, title, address, live link, parameters and stories.
+- **The form's pane:**  a header bar, `Page films page`, with the page's State at its right end;  its fields, each with
+  an (i), as [SitePage.editor.spell](spaces/@spell/editor/spell-editor/SitePage.editor.spell) lays them out
+  (a property editors file of the editor's own Spell:  change it and save, and the page reloads with it).
+  One column at the pane's usual width, two once it's dragged wider.
+- **Stories:**  each its words, a thin rule, then its details, written `----` between them in the page's file;
+  "Group by user" heads them by who they're for, `As a fan`, each then reading `… I want to …`.
 - The pencil in a card's corner does what a double-click does, in the same window;
   a page's `live=` link, the real page it stands for, is in its form.
 - A site can be its routing alone, `Galaxy.site.spell`:  titles and addresses, `<group>` lines heading the board's

@@ -1,0 +1,25 @@
+# The site editor's form for a page
+What the pane on the right of the site editor shows for the page picked on the board, in this order:
+each field's label, its kind (`as`), its values (`options`) and its (i) text (`description`).
+- Change it and save:  the site editor's page reloads with it.
+- Each `name` is one of the six fields the site editor writes into a site's file:
+  `name`, `title`, `address`, `state`, `live`, `parameters`;  another name is left out, with a warning.
+- A field left out here is left out of the pane;  `state` is drawn at the right of the pane's header.
+- A dialog, sidebar or section shows only its `name`.
+- No width on any field:  the pane lays them out on one column, or two once it's dragged wider.
+- In Spanish:  `SitePage.editor.es.spell`.
+
+<property-editor "site page">
+	<ui-property name="name" label="Name"
+		description="What Spell calls the page:  other code names it by this.  Renaming it renames its uses." />
+	<ui-property name="title" label="Title"
+		description="What the page's link, tab and card say." />
+	<ui-property name="address" label="Address"
+		description="Where the page is on the site, /films/:film.  A word after a colon is filled from the address." />
+	<ui-property name="parameters" label="Parameters" readonly
+		description="The words the address fills, worked out from it." />
+	<ui-property name="live" label="Live page"
+		description="The real page this one stands for, on the live site." />
+	<ui-property name="state" label="State" as="select" options="old, new, mocked, built"
+		description="How far the page has got, as its line in the site says." />
+</property-editor>

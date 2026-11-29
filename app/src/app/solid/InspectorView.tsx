@@ -811,8 +811,9 @@ function NotSavedNote(props: { part: Inspected }): JSX.Element {
  *   less any `<script>` and `on...` handler, which the Inspector never runs.
  * - An empty tag may close itself, `<ui-property name="rank" />`, as everywhere in spell.
  * - Drawn again when the markup changes.
+ * - Shared:  the site editor's pane draws its fields with it, from `SitePage.editor.spell` (epic `system-page` P6).
  ****************/
-function OwnEditor(props: { markup: string; places?: readonly string[] }): JSX.Element {
+export function OwnEditor(props: { markup: string; places?: readonly string[] }): JSX.Element {
   const holder = document.createElement("div")
   holder.className = "InspectorOwnEditor"
   createEffect(

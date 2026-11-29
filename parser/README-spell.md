@@ -1163,15 +1163,18 @@ film page is a page
 		<story "S1" done>read the film's opening crawl</story>
 		<story "S2" done>
 			As a fan, I want to see who's in a film, so that I can find their other films
-
-
+			----
 			Done when its people are listed, each a link to their page
 		</story>
 	</stories>
 ```
 
 - Nothing draws the stories:  they're kept with the page for good.
-- A story is its words, then two blank lines and its description, if it has one;  `done` ticks it off.
+- A story is its words, then a line `----` and its details, if it has some;  `done` ticks it off.
+  - Two blank lines in place of the line, as stories were written before, read the same.
+  - Only the first `----` counts:  a later one is part of the details.
+- The site editor draws the line as a rule between a story's words and its details, and can group the stories by who
+  they're for, read from their words:  `As a fan, I want ...`.
 - In Spanish:  `<historias>` and `<historia "H1" hecha>`.
 - The example:  [Star Wars Site](https://github.com/spell-app/spell/blob/main/app/spaces/@spell/examples/StarWarsSite/StarWarsSite.spell).
 - **Not yet:**  Python runs no site, and a page has no state

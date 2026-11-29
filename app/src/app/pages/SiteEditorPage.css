@@ -76,6 +76,58 @@
     margin: -12px -14px -14px -14px;
   }
 
+  /* the pane's header (epic `system-page` P6):  the board's bar, its words a size down, the page's State at its end */
+  h2 {
+    margin: 0;
+    overflow: hidden;
+    font-family: var(--ui-font-family-heading);
+    font-weight: var(--ui-font-weight-bold);
+    font-size: 16px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .SitePartHeader {
+    min-height: 44px;
+    box-sizing: border-box;
+  }
+  .SitePartState {
+    flex: none;
+    width: 11em;
+  }
+
+  /*
+   * the pane's form (P6):  two to a row once the pane says `columns="2"` (Q21), every field one column, no width on
+   * any;  each (i) faintly in sight, where the compact look shows it only while its field is pointed at
+   */
+  :is(.SitePartForm, .SitePartState) .InspectorOwnEditor {
+    display: contents;
+  }
+  .SitePartForm.wide ui-property::part(field) {
+    grid-column: span 1;
+  }
+  /* the header's State:  its label beside its select, on the bar's one line */
+  .SitePartState ui-property::part(field) {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+  }
+  .SitePartState ui-property::part(row) {
+    flex: none;
+    margin: 0;
+  }
+  .SitePartState ui-property::part(control) {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  :is(.SitePartForm, .SitePartState) ui-property::part(info) {
+    opacity: 0.35;
+  }
+  :is(.SitePartForm, .SitePartState) ui-property:is(:hover, :focus-within)::part(info) {
+    opacity: 1;
+  }
+
   .actions {
     display: flex;
     flex-wrap: wrap;
@@ -94,10 +146,36 @@
     padding-top: 12px;
     border-top: 1px solid var(--spell-pane-border-color);
 
+    /* its heading, with the Group by user switch at its end */
+    .heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
     h3 {
       margin: 0;
       font-size: 14px;
       font-weight: var(--ui-font-weight-bold);
+    }
+    .heading ui-checkbox {
+      font-size: 12px;
+      color: var(--ui-text-muted);
+    }
+    /* a user's stories, grouped:  their heading, the user's lead as written */
+    .group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .group + .group {
+      margin-top: 6px;
+    }
+    h4 {
+      margin: 0;
+      font-size: 12px;
+      font-weight: var(--ui-font-weight-bold);
+      color: var(--ui-text-muted);
     }
     ol {
       margin: 0;
@@ -147,12 +225,42 @@
       touch-action: none;
     }
 
+    /* a story:  its words, then a thin rule and its details, shown when it has some or while you're in it */
+    .story {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .words {
+      display: flex;
+      align-items: start;
+      gap: 4px;
+    }
+    /* grouped:  the user's lead, said by its heading, as "…" */
+    .lead {
+      margin-top: 5px;
+      color: var(--ui-text-muted);
+    }
+    .details {
+      display: none;
+      flex-direction: column;
+    }
+    li:is(.has-details, :focus-within) .details {
+      display: flex;
+    }
+    hr {
+      width: 100%;
+      margin: 6px 0;
+      border: 0;
+      border-top: 1px solid var(--ui-border-color);
+    }
+
     textarea {
       field-sizing: content;
       resize: none;
-      /* two rows at least:  `rows` does nothing to a field that sizes to its content */
+      /* one row at least for its words, two for its details:  `rows` does nothing to a field sized to its content */
       box-sizing: border-box;
-      min-height: calc(2lh + 10px);
+      min-height: calc(1lh + 10px);
       width: 100%;
       padding: 4px 6px;
       font: inherit;
@@ -160,6 +268,10 @@
       background: var(--ui-input-background, var(--ui-surface));
       border: 1px solid var(--spell-pane-border-color);
       border-radius: var(--ui-radius-s, 4px);
+    }
+    .details textarea {
+      min-height: calc(2lh + 10px);
+      font-size: 12px;
     }
 
     /* a story done:  its words struck, quiet */
