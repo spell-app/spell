@@ -109,6 +109,43 @@ export class MemberReadExpression<
   }
 
   /**
+   * Refuse `its X` in a loop when its item has no `X` and the action's thing has one, e.g.
+   * `every visible property in its shown` inside `<for row in its rows>`:  `its` is the row's there, and a row has no
+   * `shown` -- its error says `the shown` reads the view's (epic `data-explorer` P10, Q3).
+   * - The item has no `X` when spell knows every member its type has, or it's a built-in type (a place's row, a
+   *   property);  never for an item nothing knows the type of.
+   * - Reads as the thing's while refused, so the rest of its line still reads, and this is its only error.
+   * - Checked when the errors are gathered:  the thing's `X` may be declared further down.
+   * - SIDE EFFECT:  notes it on `match`, and the thing's member as `match.data.member`.  Call it WHILE PARSING.
+   */
+  static refuseIfItemLacks(
+    match: P.Match,
+    item: P.ScopeVariable,
+    itemType: P.TypeScope | undefined,
+    property: P.Match
+  ): void {
+    const thingType = P.MethodScope.thingTypeOf(match.scope)
+    if (!thingType || !itemType || thingType === itemType) return
+    const words = `${property.value}`
+    const itemLacks = () =>
+      !itemType.getMember(words) && (!itemType.declaredBy || MemberReadExpression.knowsAllMembersOf(itemType))
+    if (!itemLacks()) return
+    const thingsMember = MemberReadExpression.propertyOf(thingType, words)
+    if (thingsMember) (match.data as MemberData).member = thingsMember
+    const { scope } = match
+    const message = () => {
+      const language = SP.Language.of(scope)
+      return language.parserMessage("its-in-loop-item-lacks", {
+        name: words,
+        item: item.output ?? item.name,
+        thing: language.withArticle("definite", wordsOfType(thingType), thingType),
+        theName: language.withArticle("definite", words)
+      })
+    }
+    SP.SpellWarnings.refuseIf(match, message, () => itemLacks() && !!thingType.getMember(words), property)
+  }
+
+  /**
    * Warn where a local, argument or loop variable hides a property of the thing the action runs on, e.g.
    * `set score to 3` in a game:  `Here "score" hides the property "score" ...` (epic `language`, Q2).
    * - Allowed, but the same words then mean two things in one action:
@@ -209,4 +246,9 @@ export type MemberRead = {
   property: P.Match
   /** What it found, if anything. */
   member?: P.ScopeVariable | P.ScopeMethod
+}
+
+/** A type's name in words, as it was declared:  `RecipeTable` => `recipe table`. */
+function wordsOfType(type: P.TypeScope): string {
+  return type.name.replace(P.CAMEL_WORD_BOUNDARY, " ").toLowerCase()
 }

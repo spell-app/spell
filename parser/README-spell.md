@@ -128,6 +128,8 @@ Compile both, and `diff` finds the same JavaScript, member for member, but for t
   - The rule of thumb:  `the X` is the thing you're in, `its X` is whatever `it` is now.
   - A local, argument or loop variable of that name comes first.
   - It's always the thing the action runs on:  in a loop, `its X` is the item's, and `the X` still the action's thing's.
+    - `its X` in a loop whose item has no `X`, when the action's thing has one, is an error saying so:
+      `"its" here is the row's, and a row has no "shown":  the recipe table's is "the shown"`.
   - A bare `stock` never reads a property.
   - `set the score to 1` writes the property, unless a local has that name;
     `set score to 1` makes a local.
