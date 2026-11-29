@@ -837,7 +837,9 @@ export class SiteBase extends App {
    *   A page whose line says `, no layout` is drawn alone.
    *   A page whose line says `, filling the window` makes its layout the window's height (`shownFillsWindow`).
    * - Not `<ui-page>`:  that's a whole window's frame and root, and Run draws the site inside the editor's page.
-   * - A link on the page to one of its addresses goes there without leaving the page (`followLink()`).
+   * - A link on the page to one of its addresses goes there without leaving the page (`followLink()`);  so does a click
+   *   on any element with a `link` (a table's row, a card), which follows it as a click on an `<a>` would
+   *   (`E.followAsLink()`).  Cmd-, ctrl- or shift-click leaves it to the browser:  a new tab.
    * - What waits on its pages looks as its `loading` says:  `"skeleton"`, `"spinner"` (the default), `"none"`, or
    *   a spinner's words (`core.drawLooking()`).
    */
@@ -1278,7 +1280,8 @@ export class SiteBase extends App {
 
   /**
    * A click on a link to one of its own addresses:  shown here, not loaded as a new page.
-   * - A link to download a file, or one with its own `target`, is left to the browser.
+   * - An element's `link` comes here too:  it's followed as a click on a hidden `<a>` (`E.followAsLink()`).
+   * - A link to download a file, one with its own `target`, or a click with cmd, ctrl or shift is left to the browser.
    * - An address may end in a `#section`:  the part before it picks the page, and the host lands on the section
    *   (`SiteHost.landOn()`) once that page is shown, as the docs site's links do.
    *   - Not before:  the page being left may have a section of the same id (Button's Usage and Examples both have

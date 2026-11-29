@@ -73,6 +73,9 @@ then [ui's AGENTS.md](../../ui/AGENTS.md), "Solid authoring":  how an element is
     place or its corner to resize it, remembered for an element with an id (epic `mockup` P14)
   - [ParentLink](ParentLink.ts):  the `parent` attribute, an element joining the container with that id;
     `UIComponent` follows it for every tag whose vocabulary declares one (Spell UI's until epic `coherence` P21)
+  - [followAsLink](followAsLink.ts):  follow a link from code as a click on an `<a>` would be (a hidden copy, clicked),
+    so a running Spell site shows the page itself, as it does for any link (spell-parser's `SiteBase.followLink()`):
+    an element's shared `link` (`UIComponent.followLink()`), a docs search's pick (Spell UI's `UIDocsSearch`)
   - [PartContext](PartContext.ts) and [OwnerContext](OwnerContext.ts):
     the generic content parts, and the element they belong to
   - [ShadowEvents](ShadowEvents.ts):  Solid's events kept from leaking out of shadow roots
