@@ -13,6 +13,12 @@ import { SiteWriter } from "spell/app/cli/SiteWriter"
 /** Where the written site says it will be. */
 const ORIGIN = "https://heads.example.com"
 
+/**
+ * How long the real `spell site write` may take, ms:  it compiles and writes every page of the site, a process of its own.
+ * - The hook that runs it waits as long:  a hook takes Vitest's 10s, not the describe's `timeout`, which only tests take.
+ */
+const WRITE_MS = 240_000
+
 /** The kit's `spell`. */
 const SPELL = resolve(createRequire(import.meta.url).resolve("spell/package.json"), "../bin/spell.mjs")
 
@@ -34,10 +40,10 @@ describe.runIf(existsSync(VIEWER_BUILD))("spell site write", { timeout: 300_000 
     const args = ["site", "write", "@spell/test/page-heads", "--out", folder, "--origin", ORIGIN, "--no-build"]
     const { status, stdout, stderr } = spawnSync(process.execPath, [SPELL, ...args, "--no-pictures"], {
       encoding: "utf8",
-      timeout: 240_000
+      timeout: WRITE_MS
     })
     if (status !== 0) throw new Error(`spell site write failed:\n${stdout}\n${stderr}`)
-  })
+  }, WRITE_MS)
 
   afterAll(() => rmSync(folder, { recursive: true, force: true }))
 

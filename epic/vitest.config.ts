@@ -71,6 +71,8 @@ const INTEGRATION_TESTS = [
   "command/MainMerge.test.ts",
   "command/OneRepo.test.ts",
   "tools/doc-links.test.js",
+  // two runs of the docs index tool (`index.js`), a node process each:  2-4 seconds even on an idle machine
+  "tools/index.test.js",
   "command/TurnEnd.test.ts",
   "command/MergeCommits.test.ts",
   "command/Turns.test.ts",
