@@ -67,7 +67,7 @@ async function printed(name: string, target: string, code = compiledFixture(name
       dom: true,
       seed: CONTRACT_SEED,
       // a test's lines in the fixture's language, as `spell run` prints them:  `Solitario`'s in Spanish
-      messages: SP.SpellWords.messagesFor(fixtureLanguages(name)[0]!),
+      messages: messagesOf(name),
       // only what's printed matters:  Python needn't wait at a pause (javascript's run as they are)
       pauses: false,
       // what a program on someone's server prints must not follow what they say
@@ -78,6 +78,21 @@ async function printed(name: string, target: string, code = compiledFixture(name
   } finally {
     rmSync(folder, { recursive: true, force: true })
   }
+}
+
+/** What the core says in the language fixture `name` speaks, by its name:  `messagesOf()` asks once. */
+const MESSAGES = new Map<string, Record<string, string> | undefined>()
+
+/**
+ * What the core says in the language fixture `name` speaks first, as `spell run` prints a test's lines:
+ * `Solitario`'s in Spanish.
+ * - Asked once a fixture:  its languages are its declarations', a whole compile of the project
+ *   (`fixtureLanguages()`), which every target asking again made 2 compiles a target, all in this one thread
+ *   (PublicServers, 13 files:  about 2s each alone, so 8s of its 60 before it ran;  timed out once in a full run)
+ */
+function messagesOf(name: string): Record<string, string> | undefined {
+  if (!MESSAGES.has(name)) MESSAGES.set(name, SP.SpellWords.messagesFor(fixtureLanguages(name)[0]!))
+  return MESSAGES.get(name)
 }
 
 /**
