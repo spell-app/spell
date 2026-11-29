@@ -764,6 +764,10 @@ a "recipe" is a thing
                   <code>cada colección en recetario familiar</code>): each collection the place offers, a
                   <code>recipes live at "/dishes"</code> line, in the order its lines name them. Any file of the
                   program may name the place, before or after its own. Nothing is asked of the server.
+                  With a <code>where</code>, the ones that pass:
+                  <code>every collection in family cookbook where its name is "recipes"</code>, and a list's items the
+                  same way, <code>every property in its properties where its sortable</code>,
+                  <code>the first 6 properties in mains</code>.
                 </li>
                 <li>
                   A collection says <code>its name</code> (<code>recipes</code>), <code>its type</code>
@@ -799,6 +803,10 @@ a "recipe" is a thing
                   (<code>a "property" is a thing</code>) keeps it:  in that program the word names its own type, and
                   <code>every collection in</code>, <code>its properties</code> and
                   <code>every visible property in</code> still give the place's collections and their properties.
+                  <code>spell place ingest</code> (and <code>update</code>) never writes one: a type it would name
+                  <code>property</code> or <code>collection</code> gets what holds it in front,
+                  <code>a "device property" is a thing</code>, and its report says so, so a program reading the place
+                  keeps Spell's.
                 </li>
               </ul>
               <ui-code language="spell" collapsed>family cookbook is a web server at "https://api.example.com/v1"
@@ -874,7 +882,16 @@ a "cookbook page" is a view
                   is yes: each reads as its property does (<code>its name</code>,
                   <code>the row's (prop) property</code>), and <code>set prop's visible to no</code> keeps it and
                   takes its column away. A yes or no every property has reads the same way:
-                  <code>every sortable property in the collection</code>.
+                  <code>every sortable property in the collection</code>. A word that's both, a property's own and
+                  one a preference keeps, is an error naming both.
+                </li>
+                <li>
+                  <code>every property in the collection</code> (Spanish
+                  <code>cada propiedad en la colección</code>) is every one, the hidden ones too, each holding its kept
+                  values: a Columns panel ticks <code>prop's visible</code> for each, and ticking one back shows its
+                  column again. With no preference per collection it's the collection's plain properties; with two,
+                  an error. A kept value read on a plain property (<code>the collection's properties</code>' items) is
+                  an error saying to read them from <code>every property in the collection</code>.
                 </li>
               </ul>
               <ui-code language="spell" collapsed>a "cookbook page" is a view

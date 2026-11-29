@@ -97,6 +97,7 @@ import {
   COLLECTION_CLASSES,
   collectionsOfPlace,
   preferenceHolding,
+  onlyPreference,
   preferredPropertiesOf,
   type PlaceCollection,
   type PreferenceClass
@@ -1935,6 +1936,20 @@ export const savedMethods = defineCoreModule({
     const holding = Class ?? preferenceHolding(key, declaredClasses())
     const properties: readonly object[] = holding ? preferredPropertiesOf(holding, collection) : collection.properties
     return properties.filter((property) => (property as Record<string, unknown>)[key] === true)
+  },
+
+  /**
+   * Every one of `collection`'s properties, the hidden ones too, each with its kept values:  what
+   * `every property in the collection` compiles to, `core.propertiesIn(this.collection, VisibleProperty)`
+   * (epic `data-explorer` P10, Q5).
+   * - `Class`:  the preference per collection whose things are answered, one per property, as `propertiesWhere()`'s;
+   *   left out, the program's one preference per collection, found now;  else its plain properties.
+   * - Nothing for no collection.
+   */
+  propertiesIn(collection: PlaceCollection | undefined, Class?: PreferenceClass): readonly object[] {
+    if (!collection) return []
+    const holding = Class ?? onlyPreference(declaredClasses())
+    return holding ? preferredPropertiesOf(holding, collection) : collection.properties
   },
 
   /**

@@ -136,6 +136,74 @@ describe("a preference per collection (epic `data-explorer` P4, I5)", () => {
     expect(code).toContain(`core.propertiesWhere(this.collection, "sortable")`)
   })
 
+  test("`every property in the collection`:  every one, the hidden ones too, each with its kept values (Q5)", () => {
+    const { errors, compiled: code } = compiled(
+      PROGRAM(
+        `\tto draw it`,
+        `\t\t<for prop in every property in the collection>`,
+        `\t\t\t<checkbox checked={prop's visible}>{its name}</checkbox>`,
+        `\t\t</for>`
+      )
+    )
+    expect(errors).toEqual([])
+    expect(code).toContain(`core.propertiesIn(this.collection, VisibleProperty)`)
+    expect(code).toContain(`prop.visible`)
+  })
+
+  test("`every property in the collection` with no preference:  its plain properties;  with two, an error (Q5)", () => {
+    const plain = compiled([
+      `a "cookbook page" is a page`,
+      `\tits "collection" is a collection`,
+      `\tto draw it`,
+      `\t\t<for prop in every property in the collection><text>{its name}</text></for>`
+    ])
+    expect(plain.errors).toEqual([])
+    expect(plain.compiled).toContain(`core.propertiesIn(this.collection)`)
+    const two = compiled(
+      PROGRAM(
+        `"column widths" is a preference per collection`,
+        `\tfor each property in the collection`,
+        `\t\tits "width" is a number`,
+        `a "recipe page" is a page`,
+        `\tits "collection" is a collection`,
+        `\tto draw it`,
+        `\t\t<for prop in every property in the collection><text>{its name}</text></for>`
+      )
+    )
+    expect(two.errors.join("\n")).toContain(`can't tell which preference per collection's values to hold`)
+    expect(two.errors.join("\n")).toContain(`"visible properties", "column widths"`)
+  })
+
+  test("a kept value read on a plain property, `the collection's properties`':  an error saying where they are (Q5)", () => {
+    const { errors } = compiled(
+      PROGRAM(
+        `\tto draw it`,
+        `\t\t<for prop in the collection's properties>`,
+        `\t\t\t<text>{prop's visible} {its name}</text>`,
+        `\t\t</for>`
+      )
+    )
+    expect(errors).toHaveLength(1)
+    expect(errors[0]).toContain(
+      `A collection's plain properties don't hold "visible":  the "visible properties" preference keeps it, so read them from "every property in the collection"`
+    )
+  })
+
+  test("a describing word both a property's own yes or no and the preference's:  an error naming both (Q7)", () => {
+    const { errors } = compiled([
+      `"sort choices" is a preference per collection`,
+      `\tfor each property in the collection`,
+      `\t\tits "sortable" is yes or no, with default yes`,
+      ...PROGRAM(
+        `\tto draw it`,
+        `\t\t<for prop in every sortable property in the collection><text>{its name}</text></for>`
+      )
+    ])
+    expect(errors.join("\n")).toContain(
+      `"sortable" is both a property's own yes or no and one the "sort choices" preference keeps, so it can't say which`
+    )
+  })
+
   test("in a page's body too, its type the program's own", () => {
     const { errors, compiled: code } = compiled([
       `a "cookbook page" is a page`,
@@ -192,5 +260,22 @@ describe("a preference per collection (epic `data-explorer` P4, I5)", () => {
     expect(code).toContain(`this.declareProp("visible", { type: "choice", remembered: true, init: () => true })`)
     // its type named as Spanish makes its name singular
     expect(code).toMatch(/core\.propertiesWhere\(this\.colección, "visible", PropiedadVisibl\w*\)/)
+  })
+
+  test("in Spanish:  `cada propiedad en la colección`, every one (Q5)", () => {
+    const { errors, compiled: code } = compiled(
+      [
+        `"propiedades visibles" es una preferencia por colección, se guarda en este dispositivo`,
+        `\tpara cada propiedad de la colección`,
+        `\t\tsu "visible" es sí o no, por defecto sí`,
+        `una "página de recetas" es una página`,
+        `\tsu "colección" es una colección`,
+        `\tpara dibujarla`,
+        `\t\t<para prop en cada propiedad en la colección><text>{su nombre}</text></para>`
+      ],
+      "/A.es.spell"
+    )
+    expect(errors).toEqual([])
+    expect(code).toMatch(/core\.propertiesIn\(this\.colección, PropiedadVisibl\w*\)/)
   })
 })

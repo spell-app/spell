@@ -672,7 +672,7 @@ export class RecipeCard extends App {
             <ui-column width="5">
               <ui-stack>
                 <ui-buttons direction="vertical" fluid={true} basic={true}>
-                  {core.drawRead(async () => await core.savedThings(Recipe, {}, "as drawn"), (recipe: Recipe) => <ui-button active={recipe === recipe.chosen} onClick={core.pressed(this, () => recipe.pick())} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+                  {core.drawRead(async () => await core.savedThings(Recipe, {}, "as drawn"), (recipe: Recipe) => <ui-button active={recipe === this.chosen} onClick={core.pressed(this, () => recipe.pick())} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
                     {recipe.title}
                   </ui-button>)}
                 </ui-buttons>

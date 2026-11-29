@@ -55,7 +55,7 @@ recipe cards is an app
 						<stack>
 							<buttons direction="vertical" fluid basic>
 								<for recipe in every recipe>
-									<button active={recipe is its chosen} onClick={pick recipe}>{recipe's title}</button>
+									<button active={recipe is the chosen} onClick={pick recipe}>{recipe's title}</button>
 								</for>
 							</buttons>
 							<form value={it}>

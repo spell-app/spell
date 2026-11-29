@@ -69,6 +69,18 @@ export class PreferencePerCollection extends TypeDeclaration<
     return PreferencePerCollection.rememberedOf(type) !== undefined
   }
 
+  /** The preference's words, as its line says them:  `visible properties`;  `undefined` for any other type. */
+  static wordsOf(type: P.TypeScope | undefined): string | undefined {
+    if (!PreferencePerCollection.isPreferenceType(type)) return undefined
+    const written = (type!.declaredBy as P.MatchFor<PreferencePerCollection>).groups.type
+    return PreferencePerCollection.writtenWords(written)
+  }
+
+  /** A quoted type's words, without their quotes:  `visible properties`. */
+  private static writtenWords(type: P.Match): string {
+    return `${type.raw ?? type.value}`.replace(/^["']|["']$/g, "")
+  }
+
   /**
    * `export class VisibleProperty extends Thing { static preference = "visible properties" }`:  a thing, though
    * the language reads it as a property, since its things are the core's (`core.propertiesWhere()`).
@@ -76,7 +88,7 @@ export class PreferencePerCollection extends TypeDeclaration<
   getAST(match: P.MatchFor<this>): P.ASTStatementGroup {
     const { type } = match.groups
     const typeAST = P.matchAST<P.ASTTypeExpression>(type)
-    const words = `${type.raw ?? type.value}`.replace(/^["']|["']$/g, "")
+    const words = PreferencePerCollection.writtenWords(type)
     const preference = new P.ASTStaticDefinition(match, {
       type: typeAST,
       name: "preference",

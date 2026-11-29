@@ -709,6 +709,30 @@ describe("NetBox's shapes that broke a whole description (epic `data` I106)", ()
     expect(description.notes.filter((note) => note.startsWith("Left out"))).toEqual([])
   })
 
+  test("a type named like Spell's own `property` or `collection` says whose it is, and the report says so (Q6)", async () => {
+    const { spell, description } = await ingestOf({
+      paths: { "/api/dcim/devices/": listOf("Device") },
+      components: {
+        schemas: {
+          Device: thing({
+            properties: { type: "array", items: { type: "object", properties: { key: { type: "string" } } } },
+            collection: { type: "object", properties: { label: { type: "string" } } }
+          })
+        }
+      }
+    })
+    expect(spell).toMatch(/^\tits "properties" is a list of device properties$/m)
+    expect(spell).toMatch(/^a "device property" is a thing$/m)
+    expect(spell).toMatch(/^a "device collection" is a thing$/m)
+    expect(spell).not.toMatch(/^a "(property|collection)" is/m)
+    expect(description.notes).toContain(
+      `"property" is Spell's own word, so what a device's "properties" holds is written as "device property".`
+    )
+    expect(description.notes).toContain(
+      `"collection" is Spell's own word, so what a device's "collection" holds is written as "device collection".`
+    )
+  })
+
   describe("a field's choices are written `as one of`, as a sentence says them, and read back (epic `data` J289)", () => {
     const SITES = {
       paths: { "/api/dcim/sites/": listOf("Site") },

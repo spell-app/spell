@@ -364,6 +364,9 @@ a "column" is a pile
               A page can hold a sort, <code>its "order" is a sort:  completion, newest first</code>, and a list sorted
               by it, <code>sorted by the order</code>, follows it; <code>&lt;table sortable sort="the order"&gt;</code>
               sets it from its headers' <code>sort</code>s (the data guide's "Reading").
+              <code>every</code> and <code>the first N</code> read a list's items as a type's, after <code>in</code>:
+              <code>every recipe in its recipes where its cuisine is "thai"</code>,
+              <code>the first 6 properties in mains</code>; the word names what the list holds, or it's an error.
             </li>
             <li>
               <b><code>every collection in family cookbook</code></b>: a place's collections, each with
@@ -393,6 +396,8 @@ a "column" is a pile
               <code>for each property in the collection</code> under it, and the values under that,
               <code>its "visible" is yes or no, with default yes</code>. Kept per place and collection;
               <code>every visible property in the collection</code> is the ones whose <code>visible</code> is yes.
+              <code>every property in the collection</code> is every one, the hidden ones too, each holding its kept
+              values.
             </li>
             <li>
               <b><code>a card belongs to one pile</code></b
@@ -738,6 +743,11 @@ a "board" is a view
               <li>
                 <b>A tag names its thing</b> by its quoted id, <code>&lt;discard-pile "stock" /&gt;</code>. Until the
                 program has it, the tag shows a stand-in, then draws it as soon as it's made.
+              </li>
+              <li>
+                <b>A view with a title</b>, <code>its "title" is text</code>, takes its quoted word as that instead:
+                <code>&lt;data-explorer "Recipes API" /&gt;</code> is <code>title="Recipes API"</code>;
+                <code>id="..."</code> still names one. A word the page has a thing by is warned about.
               </li>
               <li>
                 <b>A tag with no id</b> draws a new thing, made from its attributes:

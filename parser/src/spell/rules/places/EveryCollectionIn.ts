@@ -3,6 +3,10 @@ import { P } from "spell/parser/parser"
 import { SP } from "spell/parser/spell"
 import { SpellExpression } from "spell/parser/spell/rules/expressions"
 import { Priority } from "spell/parser/spell/rules/rules.types"
+import { getWhereMethod, getWhereScope } from "spell/parser/spell/rules/lists/lists.shared"
+
+/** The built-in type of a place's collections. */
+const COLLECTION = "collection"
 
 /**
  * `every_collection_in` rule:  every collection a place offers, read at run time (epic `data-explorer` P2).
@@ -14,8 +18,11 @@ import { Priority } from "spell/parser/spell/rules/rules.types"
  * - The place is named in any file of the program, not only its own, before or after it:  it's found by its type,
  *   which every file sees, once the program's read.  Naming a type that's no place is an error.
  * - Compiles to `core.collectionsIn("family_cookbook")`, which waits, as a read does.
+ * - With a `where`, the ones that pass, each `it` (epic `data-explorer` P10, Q4):
+ *   `every collection in family cookbook where its name is "recipes"` =>
+ *   `core.filter(await core.collectionsIn("family_cookbook"), (collection) => collection.name === "recipes")`.
  */
-export class EveryCollectionIn extends SpellExpression<"place"> {
+export class EveryCollectionIn extends SpellExpression<"place|where?|body?"> {
   @proto static priority = Priority.mostSpecific
 
   parse(scope: P.Scope, tokens: P.Token[]): P.Match | undefined {
@@ -32,7 +39,7 @@ export class EveryCollectionIn extends SpellExpression<"place"> {
    * back with (Spanish's `collectiones`).
    */
   getDatatype(_match: P.MatchFor<this>): P.Datatype | undefined {
-    return P.listOf("collection")
+    return P.listOf(COLLECTION)
   }
 
   /**
@@ -61,11 +68,19 @@ export class EveryCollectionIn extends SpellExpression<"place"> {
     return `${match.groups.place.raw ?? match.groups.place.value}`.trim()
   }
 
+  /** Nested scope for the `where`:  each collection, as `it` (and `collection`). */
+  getNestedScopeForMatch(match: P.MatchFor<this>): P.MethodScope {
+    return getWhereScope(match, match, { datatype: P.listOf(COLLECTION) }, COLLECTION)
+  }
+
   getAST(match: P.MatchFor<this>): P.ASTCoreMethodInvocation {
     const name = EveryCollectionIn.placeNameOf(match) ?? EveryCollectionIn.wordsOf(match)
-    return new P.ASTCoreMethodInvocation(match, {
+    const collections = new P.ASTCoreMethodInvocation(match, {
       methodName: "collectionsIn",
       args: [new P.ASTStringLiteral(match, { value: JSON.stringify(name) })]
     })
+    if (!match.groups.where) return collections
+    const condition = getWhereMethod(match, match, this.getBody(match))
+    return new P.ASTCoreMethodInvocation(match, { methodName: "filter", args: [collections, condition] })
   }
 }

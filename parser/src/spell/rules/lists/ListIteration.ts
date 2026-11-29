@@ -17,6 +17,8 @@ import {
   type ItemVariableData
 } from "./lists.shared"
 import { type EachItemWhere } from "./EachItemWhere"
+import { ListFilter } from "./ListFilter"
+import { ListItemsIn } from "./ListItemsIn"
 
 /**
  * `list_iteration` rule:  generic `for each` list iteration:
@@ -167,6 +169,8 @@ export class ListIterationNamedForList extends SpellStatement<"list|body?"> {
     if (last && (match.end ?? 0) < last.start) return undefined
     const isList = /\s/.test(words) ? STARTS_A_LIST.test(words) : words !== P.singularize(words)
     if (!isList) return undefined
+    // `for every card in the deck`, its item singular:  `list_iteration`'s loop, its item named (epic `data-explorer` P10)
+    if (ListIterationNamedForList.namesOneItem(list)) return undefined
     if (!this.getBody(match)) this.getNestedScopeForMatch(match)
     return match
   }
@@ -204,6 +208,13 @@ export class ListIterationNamedForList extends SpellStatement<"list|body?"> {
       methodName: "map",
       args: [loopedList(match, P.matchAST(list)), method]
     })
+  }
+
+  /** Is `list` a list's items named by one, `every card in the deck` (`list_items_in`, `list_filter`)? */
+  private static namesOneItem(list: P.Match): boolean {
+    if (!list.is(ListItemsIn) && !list.is(ListFilter)) return false
+    const word = `${(list.groups as { arg?: P.Match }).arg?.value ?? ""}`
+    return word !== "" && P.singularize(word) === word && P.pluralize(word) !== word
   }
 
   /** What the item's called -- see the class.  The list's last word is its noun:  `its films`, `las películas`. */

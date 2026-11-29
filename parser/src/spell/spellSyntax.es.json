@@ -2646,7 +2646,7 @@
           "ruleNames": [],
           "internal": true,
           "file": "src/spell/rules/properties/MemberReadExpression.ts",
-          "line": 11,
+          "line": 14,
           "purpose": "Base for rules which READ a member off an object or `it`, e.g. `the short rank of the card`, `its suit`.",
           "syntaxes": [],
           "aliases": ["expression"]
@@ -2826,7 +2826,7 @@
           "ruleNames": ["its_property"],
           "internal": false,
           "file": "src/spell/rules/properties/ItsProperty.ts",
-          "line": 13,
+          "line": 16,
           "purpose": "`its {property}` -- possessive shorthand.",
           "syntaxes": [
             {
@@ -4136,7 +4136,7 @@
           "ruleNames": ["range_count_expression"],
           "internal": false,
           "file": "src/spell/rules/lists/RangeCountExpression.ts",
-          "line": 17,
+          "line": 18,
           "purpose": "Alternative form of range expression.",
           "syntaxes": [
             {
@@ -4158,11 +4158,37 @@
           "aliases": ["expression"]
         },
         {
+          "className": "RangeCountWhere",
+          "ruleNames": ["range_count_where"],
+          "internal": false,
+          "file": "src/spell/rules/lists/RangeCountWhere.ts",
+          "line": 26,
+          "purpose": "The first (last ...) few items of a list that pass a test (epic `data-explorer` P10, Q4).",
+          "syntaxes": [
+            {
+              "syntax": "(los|las)? {ordinal} {number} {arg:plural_identifier} (en|de|del) {list:expression} (where:donde|que) {inline_expression}?",
+              "example": "los primeros 2 items en my-list donde su id > 1",
+              "outputs": {
+                "js": {
+                  "code": "core.rangeStartingAt(core.filter(myList, (item) => item.id > 1), 0, 2)"
+                },
+                "ts": {
+                  "code": "core.rangeStartingAt(core.filter(myList, (item) => item.id > 1), 0, 2)"
+                },
+                "py": {
+                  "code": "core.range_starting_at(core.filter(my_list, lambda item: item.id > 1), 0, 2)"
+                }
+              }
+            }
+          ],
+          "aliases": ["expression"]
+        },
+        {
           "className": "ListFilter",
           "ruleNames": ["list_filter"],
           "internal": false,
           "file": "src/spell/rules/lists/ListFilter.ts",
-          "line": 27,
+          "line": 30,
           "purpose": "List filter, e.g. `words in \"a word list\" where word starts with \"a\"`.",
           "syntaxes": [
             {
@@ -4179,6 +4205,21 @@
                   "code": "core.filter(core.values_of(\"a word list\"), _each_1)"
                 }
               }
+            },
+            {
+              "syntax": "(cada|todo|toda) {arg:singular_identifier} en {list:expression} (where:donde|que) {inline_expression}?",
+              "example": "cada item en my-list donde su id > 1",
+              "outputs": {
+                "js": {
+                  "code": "core.filter(myList, (item) => item.id > 1)"
+                },
+                "ts": {
+                  "code": "core.filter(myList, (item) => item.id > 1)"
+                },
+                "py": {
+                  "code": "core.filter(my_list, lambda item: item.id > 1)"
+                }
+              }
             }
           ],
           "aliases": ["expression"]
@@ -4188,7 +4229,7 @@
           "ruleNames": ["list_items_in"],
           "internal": false,
           "file": "src/spell/rules/lists/ListItemsIn.ts",
-          "line": 26,
+          "line": 27,
           "purpose": "A list's items, by their word -- `the cards in the discard pile`, `cards in the columns` (epic `language` I152).",
           "syntaxes": [
             {
@@ -4203,6 +4244,21 @@
                 },
                 "py": {
                   "code": "core.merge_lists(core.every_thing(Columna))"
+                }
+              }
+            },
+            {
+              "syntax": "(cada|todo|toda) {arg:singular_identifier} en {list:operand}",
+              "example": "cada item en my-list",
+              "outputs": {
+                "js": {
+                  "code": "myList"
+                },
+                "ts": {
+                  "code": "myList"
+                },
+                "py": {
+                  "code": "my_list"
                 }
               }
             }
@@ -4309,7 +4365,7 @@
           "ruleNames": ["list_iteration"],
           "internal": false,
           "file": "src/spell/rules/lists/ListIteration.ts",
-          "line": 43,
+          "line": 45,
           "purpose": "Generic `for each` list iteration: e.g. `for each card in deck:`, `for item, index in my-list:`.",
           "syntaxes": [
             {
@@ -4350,7 +4406,7 @@
           "ruleNames": ["list_iteration_where"],
           "internal": false,
           "file": "src/spell/rules/lists/ListIteration.ts",
-          "line": 135,
+          "line": 137,
           "purpose": "A loop over the items which meet a condition (epic `language` T133), e.g. `for each card in the deck which is not in the stock`, `for each card in the deck where it is face up`.",
           "syntaxes": [
             {
@@ -4376,7 +4432,7 @@
           "ruleNames": ["list_iteration_named_for_list"],
           "internal": false,
           "file": "src/spell/rules/lists/ListIteration.ts",
-          "line": 148,
+          "line": 150,
           "purpose": "`for films`, `for every film where ...`, `for its films`: a loop with its item named for what's in the list -- `film`.",
           "syntaxes": [
             {
@@ -8618,7 +8674,7 @@
           "ruleNames": ["preference_for_each_property"],
           "internal": false,
           "file": "src/spell/rules/classes/PreferencePerCollection.ts",
-          "line": 104,
+          "line": 116,
           "purpose": "A preference per collection's body, `for each property in the collection`, the values it keeps for each property indented under it -- see `PreferencePerCollection`.",
           "syntaxes": [
             {
@@ -9357,7 +9413,7 @@
           "ruleNames": ["every_collection_in"],
           "internal": false,
           "file": "src/spell/rules/places/EveryCollectionIn.ts",
-          "line": 18,
+          "line": 25,
           "purpose": "Every collection a place offers, read at run time (epic `data-explorer` P2).",
           "syntaxes": [
             {
@@ -9372,6 +9428,21 @@
                 },
                 "py": {
                   "code": "await core.collections_in(\"recetario_familiar\")"
+                }
+              }
+            },
+            {
+              "syntax": "cada colección en {place:member_words} (where:donde|que) {inline_expression}?",
+              "example": "cada colección en recetario familiar donde su nombre es \"recetas\"",
+              "outputs": {
+                "js": {
+                  "code": "core.filter(await core.collectionsIn(\"recetario_familiar\"), (collection) => collection.name === \"recetas\")"
+                },
+                "ts": {
+                  "code": "core.filter(await core.collectionsIn(\"recetario_familiar\"), (collection) => collection.name === \"recetas\")"
+                },
+                "py": {
+                  "code": "core.filter(\n    await core.collections_in(\"recetario_familiar\"),\n    lambda collection: collection.name == \"recetas\",\n)"
                 }
               }
             }
@@ -9409,8 +9480,8 @@
           "ruleNames": ["every_property_where"],
           "internal": false,
           "file": "src/spell/rules/places/EveryPropertyWhere.ts",
-          "line": 30,
-          "purpose": "A collection's properties whose yes or no, said as a describing word, is yes (epic `data-explorer` P4, I5).",
+          "line": 35,
+          "purpose": "A collection's properties whose yes or no, said as a describing word, is yes (epic `data-explorer` P4, I5); with no word, every one of them.",
           "syntaxes": [
             {
               "syntax": "cada propiedad {word:identifier} en {collection:operand}",
@@ -9424,6 +9495,21 @@
                 },
                 "py": {
                   "code": "core.properties_where(colección, \"sortable\")"
+                }
+              }
+            },
+            {
+              "syntax": "cada propiedad en {collection:operand}",
+              "example": "cada propiedad en la colección",
+              "outputs": {
+                "js": {
+                  "code": "core.propertiesIn(colección)"
+                },
+                "ts": {
+                  "code": "core.propertiesIn(colección)"
+                },
+                "py": {
+                  "code": "core.properties_in(colección)"
                 }
               }
             }
@@ -11822,7 +11908,7 @@
           "ruleNames": ["jsxElement"],
           "internal": false,
           "file": "src/spell/rules/JSX/SpellJSX.ts",
-          "line": 145,
+          "line": 151,
           "purpose": "Match a JSX element (`<tag attr=.../>` or `<tag>...</tag>`) as an `expression`/`jsxChild`.",
           "syntaxes": [
             {

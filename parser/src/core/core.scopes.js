@@ -176,7 +176,7 @@
       description: "Several items in a row, as a new list of the same type -- the list itself doesn't change.\n- `card 1 to 3 of the deck`\n- `first 2 cards of the deck`, `top two cards of the deck` (its last two)\n- `cards in the deck starting with the ace`",
       rules: [
         { name: "range_between_expression", syntax: "{arg:variable} {start:expression} to {end:expression} (of|in|from) {list:operand}" },
-        { name: "range_count_expression", syntax: "{ordinal} {number} {arg:plural_identifier} (of|in|from) {list:operand}" },
+        { name: "range_count_expression", syntax: "the? {ordinal} {number} {arg:plural_identifier} (of|in|from) {list:operand}" },
         { name: "range_starting_with_expression", syntax: "{arg:plural_identifier} (in|of) {list:expression} starting with {thing:operand}" }
       ]
     },
@@ -184,7 +184,8 @@
       path: "type:List/method:items in (a list) where",
       description: "Items which pass a test, as a new list -- the list itself doesn't change.\n- e.g. `cards in the deck where the suit of the card is clubs`\n- `it` or the item's own word -- `the card` -- is each item in turn.",
       rules: [
-        { name: "list_filter", syntax: "the? {arg:plural_identifier} (in|of) {list:expression} (where:where|which|that|who) {inline_expression}?" }
+        { name: "list_filter", syntax: "the? {arg:plural_identifier} (in|of) {list:expression} (where:where|which|that|who) {inline_expression}?" },
+        { name: "list_filter", syntax: "every {arg:singular_identifier} in {list:expression} (where:where|which|that|who) {inline_expression}?" }
       ]
     },
     {
@@ -557,7 +558,8 @@
       detail: "what a place offers",
       description: "One collection a place offers at an address, `recipes live at \"/dishes\"`:  `every collection in family cookbook`'s items.\n- A page lists a place's collections, with none typed by hand, and reads the one it picks with\n  `the first 50 things in its collection`.\n- Read only:  the place's lines say it all.\n\n```spell\n<for collection in every collection in family cookbook>\n  <text>{its name}:  {the number of items in its properties} properties</text>\n</for>\n```",
       rules: [
-        { name: "every_collection_in", syntax: "every collection in {place:member_words}" }
+        { name: "every_collection_in", syntax: "every collection in {place:member_words}" },
+        { name: "every_collection_in", syntax: "every collection in {place:member_words} (where:where|which|that) {inline_expression}?" }
       ]
     },
     {

@@ -209,6 +209,15 @@ export function preferenceHolding(word: string, classes: readonly Function[]): P
   ) as PreferenceClass | undefined
 }
 
+/**
+ * The one preference per collection among `classes`:  `every property in the collection`'s (epic `data-explorer` P10).
+ * - `undefined` when there's none, or more than one.
+ */
+export function onlyPreference(classes: readonly Function[]): PreferenceClass | undefined {
+  const preferences = classes.filter((Class) => typeof (Class as Partial<PreferenceClass>).preference === "string")
+  return preferences.length === 1 ? (preferences[0] as PreferenceClass) : undefined
+}
+
 /** A value to ask a place about a filter or a search with:  what it would do with any text. */
 const SAMPLE = "x"
 

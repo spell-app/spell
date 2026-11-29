@@ -420,6 +420,23 @@ export const PARSER_MESSAGES = {
   /** `every x property in ...` where `x` is no yes or no a property has (epic `data-explorer` I5). */
   "property-describing-word-unknown":
     '"{word}" isn\'t a yes or no a property has:  declare it under a preference per collection, e.g. its "{word}" is yes or no, with default yes',
+  /** `every sortable property in ...` where a preference per collection keeps `sortable` too (epic `data-explorer` P10, Q7). */
+  "property-describing-word-both":
+    '"{word}" is both a property\'s own yes or no and one the "{preference}" preference keeps, so it can\'t say which:  give the preference\'s another name',
+  /** `every property in the collection` with two preferences per collection, each keeping its own (epic `data-explorer` P10, Q5). */
+  "every-property-which-preference":
+    "\"every property in the collection\" can't tell which preference per collection's values to hold:  {preferences};  name one's yes or no, e.g. every visible property in the collection",
+  /** `prop's visible`, a value a preference per collection keeps, read on a plain property (epic `data-explorer` P10, Q5). */
+  "kept-per-collection-on-property":
+    'A collection\'s plain properties don\'t hold "{word}":  the "{preference}" preference keeps it, so read them from "every property in the collection", e.g. <for prop in every property in the collection>',
+  /** `its shown` in a loop whose item has none, the action's thing has one (epic `data-explorer` P10, Q3). */
+  "its-in-loop-item-lacks": '"its" here is the {item}\'s, and a {item} has no "{name}":  {thing}\'s is "{theName}"',
+  /** `<data-explorer "Recipes API">` above the view's own line, which declares a title (epic `data-explorer` P10, Q2b). */
+  "view-title-declared-later":
+    '<{tag} "{word}">:  its view has a title, but it\'s declared further down, so this read "{word}" as its id:  say {title}="{word}", or declare the view first',
+  /** `<data-explorer "recipes"/>`, a titled view's quoted word naming the drawing thing's own (epic `data-explorer` P10, Q2b). */
+  "view-title-names-a-thing":
+    '<{tag} "{word}"> takes "{word}" as its title, since it has one, not as the "{word}" this page has:  to draw that one, say id="{id}"',
   /** A dotted tag, `<UI.Form>`. */
   "not-an-element": "<{tag}> isn't an element:  write Spell UI's own tag, e.g. <ui-form>",
   /** A bare tag in a page's drawing that no pack has (epic `elemental-spell` P7). */

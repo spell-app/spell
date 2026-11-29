@@ -9,6 +9,7 @@ import {
   itemsToFilterAST,
   itemsAcrossDatatype,
   itemsAcrossOf,
+  refuseIfNamesNoItems,
   type ItemsAcross
 } from "./lists.shared"
 
@@ -20,6 +21,8 @@ import {
  * - Or `which`, `that`, `who`, the item its subject (epic `language` T133):
  *   `the cards in the deck which are face up` ~== `... where it is face up` -- see `SpellStatement.withWhichSubject()`.
  * - `Priority.specific` -- preferred over lower-priority expression rules when tokens are ambiguous.
+ * - Or `every`, its word singular, as a type's are read (epic `data-explorer` P10, Q4):
+ *   `every card in the deck where it is face up`.
  * - Compiles to `core.filter(list, (item) => { ... })`.
  * - Of lists of lists, their items together (epic `language` T130):
  *   `the cards in the foundations where ...` filters every foundation's cards -- see `itemsAcrossDatatype()`.
@@ -29,10 +32,15 @@ export class ListFilter extends SpellExpression<"arg|list|where|body?", { across
   /** `cards in the deck where ...`:  items -- see `SpellExpression.saysItems`. */
   @proto static saysItems = true
 
-  /** Notes `across`, when its body didn't:  `the cards in the foundations where`, with no condition yet. */
+  /**
+   * Notes `across`, when its body didn't:  `the cards in the foundations where`, with no condition yet.
+   * - A word naming another type than the list's items is refused, saying what it holds (epic `data-explorer` P10, Q4).
+   */
   parse(scope: P.Scope, tokens: P.Token[]): P.Match | undefined {
     const match = super.parse(scope, tokens) as P.MatchFor<this> | undefined
-    if (match && !match.data.across) match.data.across = itemsAcrossOf(scope, match.groups.arg, match.groups.list)
+    if (!match) return undefined
+    if (!match.data.across) match.data.across = itemsAcrossOf(scope, match.groups.arg, match.groups.list)
+    refuseIfNamesNoItems(match, match.groups.arg, match.groups.list)
     return match
   }
 

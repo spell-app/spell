@@ -659,6 +659,41 @@ function schemaTypesIn(
 /** `schemaTypesIn()`'s, once for each description's collections. */
 const SCHEMA_TYPES = new WeakMap<object, ReadonlySet<string>>()
 
+/**
+ * What it named apart from Spell's own built-ins a program may also name a type after (`P.PROJECT_NAMEABLE_TYPES`), in
+ * words for people:  `"property" is Spell's own word, so what a device's "properties" holds is written as
+ * "device property"`
+ * (epic `data-explorer` P10, Q6).
+ * - A collection's type, and a type inside a row:  each named once, as `typesInside()` names them.
+ */
+export function spellsOwnNamesAvoided({ about, collections }: PlaceDescription): string[] {
+  const shown = Object.entries(collections).filter(([, collection]) => !collection.leftOut)
+  const own = new Set(shown.map(([, { type }]) => type))
+  const said: string[] = []
+  const seen = new Set<string>()
+  const avoided = (plain: string, chosen: string, what: string) => {
+    if (P.PROJECT_NAMEABLE_TYPES.has(plain) && chosen !== plain) {
+      said.push(`"${plain}" is Spell's own word, so ${what} written as "${chosen}".`)
+    }
+  }
+  const add = (owner: string, fields: Readonly<Record<string, FieldDescription>>) => {
+    for (const field of Object.values(fields)) {
+      const { inside, leftOut } = field
+      if (!inside || leftOut) continue
+      const words = insideTypeFor(field, owner, own, collections)
+      if (seen.has(words)) continue
+      seen.add(words)
+      avoided(typeInside(field.words), words, `what ${articled(owner)}'s "${field.words}" holds is`)
+      add(words, inside)
+    }
+  }
+  for (const [name, collection] of shown) {
+    avoided(oneNamedBy(wordsFor(name)), collection.type, `${about.name}'s "${wordsFor(name)}" collection is`)
+    add(collection.type, collection.fields)
+  }
+  return said
+}
+
 /** Can a type inside a row be called `words`:  no more words than a type's name holds, nor anyone's already? */
 function isFreeTypeName(words: string, own: ReadonlySet<string>): boolean {
   return words.split(" ").length <= SpellType.MAX_NAME_WORDS && !own.has(words) && !isSpellsOwnType(words)

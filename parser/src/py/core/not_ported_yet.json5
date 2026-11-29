@@ -15,7 +15,7 @@
     },
     {
       "why": "A preference per collection, and a collection's properties whose yes or no is yes (epic data-explorer P4, I5):  Python keeps no preferences yet",
-      "names": ["propertiesWhere"]
+      "names": ["propertiesWhere", "propertiesIn"]
     },
     {
       "why": "A sort whose key waits:  every key answered, then sorted;  Python's keys never wait",

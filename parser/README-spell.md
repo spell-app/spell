@@ -128,6 +128,8 @@ Compile both, and `diff` finds the same JavaScript, member for member, but for t
   - The rule of thumb:  `the X` is the thing you're in, `its X` is whatever `it` is now.
   - A local, argument or loop variable of that name comes first.
   - It's always the thing the action runs on:  in a loop, `its X` is the item's, and `the X` still the action's thing's.
+    - `its X` in a loop whose item has no `X`, when the action's thing has one, is an error saying so:
+      `"its" here is the row's, and a row has no "shown":  the recipe table's is "the shown"`.
   - A bare `stock` never reads a property.
   - `set the score to 1` writes the property, unless a local has that name;
     `set score to 1` makes a local.
@@ -238,11 +240,17 @@ a "card" is a draggable two sided view, aka "playing card"
   - `every visible property in the collection` is the properties whose `visible` is yes, a yes or no as a describing
     word;  each reads as its property does (`its name`, `the row's (prop) property`), and `set prop's visible to no`
     keeps it.  A yes or no every property has reads the same way:  `every sortable property in the collection`.
+    A word that's both, a property's own and one a preference keeps, is an error naming both.
+  - `every property in the collection` is every one, the hidden ones too, each holding its kept values:  a Columns
+    panel ticks `prop's visible` for each.  With no preference per collection, a collection's plain properties;  with
+    two, an error saying which describing word picks one.
+  - A kept value read on a plain property (`the collection's properties`' items) is an error saying to read them from
+    `every property in the collection`:  a plain property holds none.
   - `, for each tab` keeps them for this browser tab only;  `its` may come first, `its "visible properties" is ...`.
   - Its type is named for it, made singular (`visible property`), made from `property`:  `to hide (column as a
     visible property)`.
   - Spanish:  `"propiedades visibles" es una preferencia por colección`, `para cada propiedad de la colección`,
-    `cada propiedad visible en la colección`.
+    `cada propiedad visible en la colección`, `cada propiedad en la colección`.
 - Spanish, the same lines its own way:  `una "carta" es una vista reversible arrastrable`, `, alias "carta"`,
   `, empezando en -1`, `, por defecto abajo`, `para "repartir las cartas" con título "Repartir", icono "carta", atajo "meta+N"`.
 
@@ -567,6 +575,8 @@ Its first line is how you call it, with each blank's type in brackets:
 | `the number of items in my-list where its id > 1` | `core.itemCountOf(core.filter(myList, (item) => item.id > 1))` |
 | `return tasks in its tasks where it is active` | `return core.filter(this.tasks, (task) => task.isActive)` |
 | `every task where it is active` | `core.filter(core.everyThing(Task), (task) => task.isActive)` |
+| `every task in its tasks where it is active` | `core.filter(this.tasks, (task) => task.isActive)` |
+| `the first 3 tasks in its tasks where it is active` | `core.rangeStartingAt(core.filter(this.tasks, (task) => task.isActive), 0, 3)` |
 | `every task, sorted by its title` | `core.sortedBy(core.everyThing(Task), (item) => item.title)` |
 | `every message, sorted by its sent, newest first` | `core.sortedBy(core.everyThing(Message), (item) => core.descending(item.sent))` |
 | `move card to tableau` | `core.move(card, tableau)` |
@@ -575,6 +585,9 @@ Its first line is how you call it, with each blank's type in brackets:
 - Positions count from 1, as people count:
   the compiler turns them into the target's own ([README-core](README-core.md#positions-count-from-1)).
 - A project whose project file says `"listsStartAt": 0` counts from 0 instead:  the frozen `lists-from-zero`.
+- `every` and `the first N` read a list's items as they read a type's, after `in`, with or without a `where`:
+  `every task in its tasks`, `the first 6 properties in mains`.  The word names what the list holds:
+  `every recipe in its tasks` is an error saying it holds tasks.  `every collection in family cookbook where ...` too.
 - `a card belongs to one pile` makes piles exclusive:  adding a card to one takes it out of the last.
 
 ### Numbers with units
@@ -688,6 +701,10 @@ export class Tableau extends Pile {
     `if it is face up`, then markup, `otherwise`, then other markup.
   - Several such lines draw all of them, in order;  so does a loop, one each time round:
     `<ui-text>Scores</ui-text>`, then `for score in its scores` with `<ui-text>{the score}</ui-text>` under it.
+- A view's tag names the thing it draws by its quoted word, its id:  `<tableau "T1"/>` ~== `<tableau id="T1"/>`.
+  - A view whose type declares a title, `its "title" is text`, takes its quoted word as that instead:
+    `<data-explorer "Recipes API"/>` ~== `<data-explorer title="Recipes API"/>`.  A word naming a thing the page has
+    too is warned about;  the view declared further down is an error saying to write `title="..."`.
 - A view can have SLOTS, named drawings it places:
   - `it has slots "front" and "back"` names them;  `to draw its front:` draws one, `drawFront()`
     (Spanish:  `tiene las ranuras "frente" y "dorso"`)

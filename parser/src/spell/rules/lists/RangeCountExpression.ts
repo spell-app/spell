@@ -2,6 +2,7 @@ import { proto } from "spell/util"
 import { P } from "spell/parser/parser"
 // Import directly to avoid circular import
 import { SpellExpression } from "spell/parser/spell/rules/expressions"
+import { startOf } from "./lists.shared"
 
 /**
  * `range_count_expression` rule:  alternative form of range expression.
@@ -18,6 +19,18 @@ export class RangeCountExpression extends SpellExpression<"ordinal|number|arg|li
   /** Items -- see `SpellExpression.saysItems`. */
   @proto static saysItems = true
 
+  /**
+   * Not of one thing known to be no list, nor of a collection:  `the first 6 properties in the collection's properties`
+   * is of `(the collection's properties)`, as `list_items_in`'s are (epic `data-explorer` P10, Q4).
+   */
+  parse(scope: P.Scope, tokens: P.Token[]): P.Match | undefined {
+    const match = super.parse(scope, tokens) as P.MatchFor<this> | undefined
+    if (!match) return undefined
+    const listType = scope.getType(match.groups.list.datatype)
+    if (listType && !listType.isA("list") && (listType.isA("thing") || listType.isA("collection"))) return undefined
+    return match
+  }
+
   /** Some of the list's items:  the list's type. */
   getDatatype(match: P.MatchFor<this>): P.Datatype | undefined {
     return match.groups.list.datatype
@@ -29,17 +42,4 @@ export class RangeCountExpression extends SpellExpression<"ordinal|number|arg|li
       args: [P.matchAST(list), startOf(P.matchAST(ordinal), P.matchAST(number)), P.matchAST(number)]
     })
   }
-}
-
-/**
- * Where a range of `count` items said with `ordinal` starts:
- * - counting from the front (`first 2`, `bottom 2`):  the ordinal itself
- * - counting from the end:  `count - 1` before it, so the range ends there (`last 2` => `-2`)
- * - a count spell can't know while compiling:  the ordinal as is
- */
-function startOf(ordinal: P.ASTExpression, count: P.ASTExpression): P.ASTExpression {
-  if (!(ordinal instanceof P.ASTOrdinalLiteral) || ordinal.value >= 0) return ordinal
-  if (!(count instanceof P.ASTNumericLiteral)) return ordinal
-  const value = ordinal.value - (count.value - 1)
-  return new P.ASTOrdinalLiteral(ordinal.match, { value, raw: String(value) })
 }

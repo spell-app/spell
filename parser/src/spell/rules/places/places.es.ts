@@ -1943,6 +1943,23 @@ placesEs.addRule(EveryCollectionIn, {
     }
   ]
 })
+placesEs.addRule(EveryCollectionIn, {
+  syntax: "cada colección en {place:member_words} (where:donde|que) {inline_expression}?",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.compile('recetario familiar es un servidor web en "https://api.example.com/v1"', "block")
+      },
+      tests: [
+        [
+          'cada colección en recetario familiar donde su nombre es "recetas"',
+          'core.filter(await core.collectionsIn("recetario_familiar"), (collection) => collection.name === "recetas")'
+        ]
+      ]
+    }
+  ]
+})
 
 placesEs.addRule(EveryThingIn, {
   syntax: "cada cosa en {collection:operand}",
@@ -1966,6 +1983,20 @@ placesEs.addRule(EveryPropertyWhere, {
         scope.variables?.add({ name: "colección", datatype: "collection" })
       },
       tests: [["cada propiedad ordenable en la colección", 'core.propertiesWhere(colección, "sortable")']]
+    }
+  ]
+})
+
+// every property, the hidden ones too, each with its kept values (epic `data-explorer` P10, Q5)
+placesEs.addRule(EveryPropertyWhere, {
+  syntax: "cada propiedad en {collection:operand}",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add({ name: "colección", datatype: "collection" })
+      },
+      tests: [["cada propiedad en la colección", "core.propertiesIn(colección)"]]
     }
   ]
 })

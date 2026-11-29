@@ -21,6 +21,7 @@ import {
  * - Only `in`:  `the cards of the deck` is the deck's `cards`, a property.
  * - Not of one thing known to be no list:  `cards in the card's pile` is `cards in (the card's pile)`;
  *   nor of a collection, which is no list either:  `the properties in the collection's properties`.
+ * - Or `every`, its word singular, as a type's are read:  `every card in the deck` (epic `data-explorer` P10, Q4).
  * - With a `where`, it's `list_filter`'s:  `cards in the columns where it is face up`.
  */
 export class ListItemsIn extends SpellExpression<"arg|list", { across?: ItemsAcross }> {

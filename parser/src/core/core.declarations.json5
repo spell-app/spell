@@ -4553,6 +4553,21 @@
     },
     {
       "kind": "method",
+      "name": "propertiesIn",
+      "of": "core",
+      "module": "saved",
+      "params": [
+        {
+          "name": "collection"
+        },
+        {
+          "name": "Class"
+        }
+      ],
+      "description": "Every one of `collection`'s properties, the hidden ones too, each with its kept values:  what `every property in the collection` compiles to, `core.propertiesIn(this.collection, VisibleProperty)` (epic `data-explorer` P10, Q5)."
+    },
+    {
+      "kind": "method",
       "name": "collectionType",
       "of": "core",
       "module": "saved",

@@ -64,6 +64,12 @@ const DRAWN_BASE_TYPES = ["View", "ViewableList"]
 /** What a view's quoted word is, `<tableau "T1"/>`:  the id of the thing it draws -- see `attributesOf()`. */
 const VIEW_ID_ATTRIBUTE = "id"
 /**
+ * A view's title, as its type declares it:  `its "title" is text` (epic `data-explorer` P10, Q2b).  A view declaring
+ * one takes its quoted word as it, `<data-explorer "Recipes API">`, not as an id -- see `titleOf()`.
+ * - Spanish's, `su "título" es texto`:  a member's name is its file's language's word.
+ */
+const VIEW_TITLE_MEMBERS = ["title", "título"]
+/**
  * The tags a quoted word NAMES (epic `language` P61):  `<modal "you won">` is the modal `show "you won"` shows.
  * - Its words joined by `-` are its id, `you-won`, as a view's are;  `title`, the attribute it also fills, as written.
  * - Only what comes and goes (Owen, 2026-11-17:  "Don't need it on everything"):  a modal, a menu, a popup.
@@ -289,6 +295,7 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
     // a view declared where it's drawn (Q52):  `<column "C1"/>` ~== `"C1" is a new column`
     const view = SpellJSX.viewDeclaredBy(scope, match, element)
     if (view) match.data.declares = SpellJSX.saysHidden(match) ? { ...view, hidden: true } : view
+    SpellJSX.warnIfTitleNamesAThing(scope, match, element)
     SpellJSX.warnAboutListedValues(scope, match, element)
     SpellJSX.refuseFormOfReadOnlyPlace(scope, match)
     // a dotted tag, `<UI.Form>`:  the writer writes the error where the element would be, this reports it
@@ -314,6 +321,9 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
    * - After its other attributes, so each of those keeps its place (`warnAboutListedValues()`).
    * - On a tag a quoted word names (`NAMED_TAGS`, epic `language` P61), its id too, and its title:
    *   `<modal "you won">` ~== `<modal id="you-won" heading="you won">`, unless it says its own `heading`.
+   * - On a view whose type declares a title, `its "title" is text`, its title instead (epic `data-explorer` P10, Q2b):
+   *   `<data-explorer "Recipes API"/>` ~== `<data-explorer title="Recipes API"/>`;  `id="..."` still names one.
+   *   A view declared further down is still a stub here:  its quoted word is its id, as before.
    * - On any other tag the word means nothing:  `noteUnreadable()` says so.
    */
   private static attributesOf(
@@ -330,6 +340,12 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
     )
     if (!quotedWord || !(view || laterView || named !== undefined)) return attributes
     const { start, value, raw } = quotedWord.record
+    // a view with a title:  its title, unless it says its own (epic `data-explorer` P10, Q2b)
+    const title = SpellJSX.titleOf(view)
+    if (title) {
+      if (element.attributes?.some((attribute) => attribute.name === title)) return attributes
+      return [...(attributes ?? []), new P.JSXAttributeToken({ name: title, start, value, raw })]
+    }
     // one word, as the member it names takes it:  `"discard pile"` => `"discard-pile"` (`QuotedMember.idOf()`)
     const word = value instanceof P.TextToken ? oneWordText(value) : value
     const id = new P.JSXAttributeToken({ name: VIEW_ID_ATTRIBUTE, start, value: word, raw })
@@ -338,6 +354,32 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
       return [...(attributes ?? []), id]
     }
     return [...(attributes ?? []), id, new P.JSXAttributeToken({ name: named, start, value, raw })]
+  }
+
+  /** The member `view` declares as its title, text:  `title`;  `undefined` for none, or no view (Q2b). */
+  private static titleOf(view: P.TypeScope | undefined): string | undefined {
+    return VIEW_TITLE_MEMBERS.find((name) => {
+      const member = view?.getMember(name)
+      return member instanceof P.ScopeVariable && member.datatype === "text"
+    })
+  }
+
+  /**
+   * SIDE EFFECT:  warns when a titled view's quoted word names something the drawing thing has too:
+   * `<data-explorer "recipes"/>` in a page with `recipes`, which before meant that one (Q2b).
+   */
+  private static warnIfTitleNamesAThing(scope: P.Scope, match: P.MatchFor<SpellJSX>, element: P.JSXElementToken): void {
+    const title = SpellJSX.titleOf(match.data.view)
+    const owner = SpellJSX.drawingThingOf(scope)
+    if (!title || !owner || !element.quotedWord) return
+    const name = textOf(element.quotedWord.value)
+    if (!owner.getMember(QuotedMember.nameOf(name))) return
+    const message = SP.Language.of(scope).parserMessage("view-title-names-a-thing", {
+      word: name,
+      tag: element.tagName,
+      id: QuotedMember.idOf(name)
+    })
+    SP.SpellWarnings.note(match, message)
   }
 
   ////////////////
@@ -499,6 +541,8 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
     const view = match.data.view ?? match.data.laterView?.type
     const owner = SpellJSX.drawingThingOf(scope)
     if (!view || !owner || !element.quotedWord) return undefined
+    // a view with a title takes its quoted word as that (Q2b)
+    if (SpellJSX.titleOf(match.data.view)) return undefined
     const name = textOf(element.quotedWord.value)
     if (!name || owner.getMember(QuotedMember.nameOf(name))) return undefined
     return { owner: owner.name, name, view: view.name }
@@ -644,9 +688,18 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
       text,
       tag: element.tagName
     })
-    // a type declared further down:  its quoted word is unreadable only if its line doesn't make it a view
+    // a type declared further down:  its quoted word is unreadable only if its line doesn't make it a view;  and read as
+    // its id while it was a stub, so a view with a title is refused, saying to write `title="..."` (epic
+    // `data-explorer` P10, Q2b)
     if (laterView && !element.unreadable) {
-      return SP.SpellWarnings.refuseIf(match, message, () => !SpellJSX.isLaterView(laterView.type))
+      const title = () => SpellJSX.titleOf(laterView.type)
+      const said = () => {
+        const titled = title()
+        if (!titled) return message
+        const params = { tag: element.tagName, word: text, title: titled }
+        return SP.Language.of(scope).parserMessage("view-title-declared-later", params)
+      }
+      return SP.SpellWarnings.refuseIf(match, said, () => !SpellJSX.isLaterView(laterView.type) || !!title())
     }
     const { data } = match as P.Match<P.MatchGroups, { error?: P.Match }>
     // an attribute it skipped:  that much broken, not the whole tag and all it holds (epic `language` I145)
