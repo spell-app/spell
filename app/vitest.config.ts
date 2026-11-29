@@ -4,6 +4,7 @@ import { playwright } from "vite-plus/test/browser-playwright"
 import { browserMode } from "spell/toolchain/browserMode"
 import { standardDecorators } from "spell/toolchain/decorators"
 import { packageVersion } from "spell/toolchain/packageVersion"
+import { UNSIGNED_GIT } from "spell/toolchain/unsignedGit"
 import { appConfig } from "./app/vite.shared.ts"
 
 /**
@@ -69,6 +70,8 @@ export default defineConfig({
     globalSetup: ["tests/realSpaceCheck.ts", "tests/browserBundleCheck.ts"],
     // every language loaded, for the node projects:  a browser loads Spanish on first use (epic `solid-2-final` P11)
     setupFiles: [ALL_LANGUAGES],
+    // no test's git commit is signed
+    env: UNSIGNED_GIT,
     projects: [
       {
         extends: true,
@@ -96,7 +99,8 @@ function appProjects(): TestProjectConfiguration[] {
         dir: APP_TESTS,
         environment: "node",
         exclude: [...configDefaults.exclude, ...BROWSER_TESTS, ...INTEGRATION_TESTS],
-        setupFiles: [ALL_LANGUAGES]
+        setupFiles: [ALL_LANGUAGES],
+        env: UNSIGNED_GIT
       }
     },
     {
@@ -108,7 +112,8 @@ function appProjects(): TestProjectConfiguration[] {
         environment: "node",
         include: INTEGRATION_TESTS,
         fileParallelism: false,
-        setupFiles: [ALL_LANGUAGES]
+        setupFiles: [ALL_LANGUAGES],
+        env: UNSIGNED_GIT
       }
     },
     {
