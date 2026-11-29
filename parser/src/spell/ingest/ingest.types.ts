@@ -575,7 +575,7 @@ export type FieldDescription = {
   /**
    * Its `inside` came as a map by a code, each key a thing's `code` (epic `data` P35):
    * REST Countries' `"currencies": { "EUR": { "name": "Euro" } }`, `"languages": { "fra": "French" }` (its `name`).
-   * - The core reads it so, where a list of things with a `code` is declared:  `rowsOfMapByCode()`.
+   * - The core reads it so, where a list of things with a `code` is declared:  `rowsOfMapByKey()`.
    */
   isByCode?: boolean
   /**

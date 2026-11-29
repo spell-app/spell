@@ -355,24 +355,33 @@ function rowsOfListsSideBySide(value: unknown): unknown {
   )
 }
 
-/** The field a map by code's key goes in, in each thing it makes:  `rowsOfMapByCode()`. */
-const MAP_CODE_FIELD = "code"
+/**
+ * The fields a map by name's key can go in, in each thing it makes, the first its type declares:  `rowsOfMapByKey()`.
+ * - `code`:  REST Countries' `"EUR"` (epic `data` P35)
+ * - `key`:  a name that repeats from thing to thing, as a part's sockets' names do, which an `id` can't hold:  an id
+ *   names one thing in the whole program
+ */
+const MAP_KEY_FIELDS = ["code", "key"] as const
 
 /**
- * `value`, a map by a code, as the list of things it makes, each its code and what it holds (epic `data` P35):
+ * `value`, a map by name, as the list of things it makes, each its key and what it holds (epic `data` P35):
  * REST Countries' `"currencies": { "EUR": { "name": "Euro", "symbol": "€" } }`,
  * read by `its "currencies" is a list of currencies`, is a currency whose `code` is `EUR`.
- * - Only where a list of things with a `code` is declared:  `schema` is the things'.
+ * - Only where a list of things with a `code` or a `key` is declared:  `schema` is the things'.
+ *   - Its key goes in the one the type declares (`MAP_KEY_FIELDS`), `code` if it declares both.
  * - A plain value goes in the one other field the type declares:
  *   `"languages": { "fra": "French" }` is a language whose `code` is `fra`, and its `name` `French`.
+ * - At any depth:  each thing it makes is read by the same steps, so a map by name inside one is a list too.
  * - Anything but a plain object as it is.
  */
-function rowsOfMapByCode(value: unknown, schema: ReturnType<typeof schemaOf>): unknown {
-  if (!isPlainObject(value) || !schema.info(MAP_CODE_FIELD)) return value
-  const others = [...schema.declared.keys()].filter((field) => field !== MAP_CODE_FIELD)
-  return Object.entries(value as Record<string, unknown>).map(([code, held]) => {
-    if (isPlainObject(held)) return { [MAP_CODE_FIELD]: code, ...(held as object) }
-    return others.length === 1 ? { [MAP_CODE_FIELD]: code, [others[0]!]: held } : { [MAP_CODE_FIELD]: code }
+function rowsOfMapByKey(value: unknown, schema: ReturnType<typeof schemaOf>): unknown {
+  if (!isPlainObject(value)) return value
+  const keyField = MAP_KEY_FIELDS.find((field) => schema.info(field))
+  if (!keyField) return value
+  const others = [...schema.declared.keys()].filter((field) => field !== keyField)
+  return Object.entries(value as Record<string, unknown>).map(([key, held]) => {
+    if (isPlainObject(held)) return { [keyField]: key, ...(held as object) }
+    return others.length === 1 ? { [keyField]: key, [others[0]!]: held } : { [keyField]: key }
   })
 }
 
@@ -1261,7 +1270,7 @@ export class PlaceThings extends Loader implements PlaceThingMaker {
   /**
    * `sent`, read as the list `info` declares, when it is one:
    * - lists side by side, as the things they make (`rowsOfListsSideBySide()`)
-   * - a map by a code, as its things, each with its code (`rowsOfMapByCode()`)
+   * - a map by name, as its things, each with its key in its `code` or `key` (`rowsOfMapByKey()`)
    * - anything else as it is
    */
   private listedAs(info: { itemType?: unknown } | undefined, sent: unknown): unknown {
@@ -1269,7 +1278,7 @@ export class PlaceThings extends Loader implements PlaceThingMaker {
     const listed = rowsOfListsSideBySide(sent)
     if (listed !== sent) return listed
     const Class = typeof info.itemType === "string" ? this.classNamed(info.itemType) : undefined
-    return Class ? rowsOfMapByCode(sent, schemaOf(Class)) : sent
+    return Class ? rowsOfMapByKey(sent, schemaOf(Class)) : sent
   }
 
   /** Is `type` a type held inside a row, one no place holds:  its plain objects are made as things of it. */
