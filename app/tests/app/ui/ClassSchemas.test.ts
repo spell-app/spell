@@ -79,3 +79,21 @@ describe("ClassSchemas.fromClass():  a built-in template's values in its program
     expect(ClassSchemas.fromClass(Carta).attributes[0]!.valueLabels).toBeUndefined()
   })
 })
+
+describe("ClassSchemas.choiceFor() (epic `editor` I392)", () => {
+  class Card extends Observable {}
+  declareProp(Card, "rank", { oneOf: ["ace", 2, 3, 4, 5, 6, 7, 8, 9, 10, "jack", "queen", "king"] })
+  declareProp(Card, "name", { type: "text" })
+
+  it("takes a form's choice back as the list holds it:  a number as a number, a word as a word", () => {
+    expect(ClassSchemas.choiceFor(Card, "rank", "7")).toBe(7)
+    expect(ClassSchemas.choiceFor(Card, "rank", "ace")).toBe("ace")
+  })
+
+  it("leaves what the list doesn't hold, a property with no list, and a value that isn't text, as they are", () => {
+    expect(ClassSchemas.choiceFor(Card, "rank", "11")).toBe("11")
+    expect(ClassSchemas.choiceFor(Card, "name", "7")).toBe("7")
+    expect(ClassSchemas.choiceFor(Card, "rank", 7)).toBe(7)
+    expect(ClassSchemas.choiceFor(Card, "missing", "7")).toBe("7")
+  })
+})

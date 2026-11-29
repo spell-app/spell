@@ -293,7 +293,7 @@ describe.skipIf(!SERVING)("the side bar writes the source", () => {
       await page.waitForTimeout(800)
       expect(await page.locator(".InspectorScope").count()).toBe(0)
       expect(await page.locator(".InspectorTrail").innerText()).toContain("Solitaire")
-      // its code is ONE Code card, as a column's is, with Add Event and Add Action (I186):  no tests, no Tests card
+      // its code is ONE Code card, as a column's is, with Add Event and Add Action (I186):  no tests, no Tests band (I389)
       const cards = await page
         .locator(".InspectorCard")
         .evaluateAll((all) => all.map((one) => (one as HTMLElement).dataset.panel))
@@ -302,6 +302,7 @@ describe.skipIf(!SERVING)("the side bar writes the source", () => {
       expect(await code.innerText()).toMatch(/when\s+creating/i)
       expect(await code.locator(".InspectorAddEvent").count()).toBe(1)
       expect(await code.locator(".InspectorAddAction").count()).toBe(1)
+      expect(await code.locator(".InspectorTests").count()).toBe(0)
       expect(await page.locator(".InspectorColumn").innerText()).not.toMatch(/All Solitaires/i)
       // a change it can't keep still says why, in words that name no "all"
       await change(page, "score", 7)

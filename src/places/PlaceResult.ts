@@ -13,10 +13,18 @@ import {
 } from "./places.types"
 
 /** Everything a result can say about its rows. */
-export const ResultStatuses = ["still waiting", "complete", "from an earlier visit", "couldn't update"] as const
+export const ResultStatuses = [
+  "still waiting",
+  "still arriving",
+  "complete",
+  "from an earlier visit",
+  "couldn't update"
+] as const
 /**
  * What a result knows about its rows:
  * - `"still waiting"`:  the place hasn't answered
+ * - `"still arriving"`:  an answer heard as it comes has begun, and more is coming (`AnswerAsItComes`;  epic `data`
+ *   P66, Q134);  a list's read never says it
  * - `"complete"`:  these are the place's answer
  * - `"from an earlier visit"`:  these were kept from last time, and may be out of date
  * - `"couldn't update"`:  these are from before a read that failed;  `loadError` says why

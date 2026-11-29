@@ -1035,7 +1035,8 @@ export class EditorStore extends Observable {
 
   /**
    * Run the program's tests, as `spell test` does (`testApp()`), on a copy of the runtime of their own:
-   * the program the editor ran last, afresh, so the running app keeps its game (epic `editor` P23, the Tests card).
+   * the program the editor ran last, afresh, so the running app keeps its game
+   * (epic `editor` P23;  the Code card's Tests band since I389).
    * - Answers how each went;  `undefined` when nothing has run yet.
    * - In dev, the copy is the runtime with a query of its own, so its modules are its own (`runtimeCopyInDev()`).
    * - NEVER throws:  a copy that won't load answers its error as the run's `problem`.
@@ -1346,14 +1347,14 @@ export class EditorStore extends Observable {
   /**
    * Make a project of the person's own from starter program `starter`, with no question asked, and show it.
    * - Not one of their apps until they change it, and gone if they leave it untouched (`leaveProject()`).
-   * - Its code shown, Blank's closed (`codeClosed`):  never what a thrown-away project at the same address had
-   *   (epic `mockup` T50, J217)
+   * - Its code closed, as every project opens (epic `editor` I387;  the cards but Blank opened theirs, epic `mockup`
+   *   T50, until then):  never what a thrown-away project at the same address had (J217)
    */
-  async startFrom(starter: SPACES.StarterProgram, { codeClosed = false } = {}): Promise<void> {
+  async startFrom(starter: SPACES.StarterProgram): Promise<void> {
     try {
       const project = await SPACES.SpellProjectRoot.projects.createFrom(starter, { untouched: !isStaticBuild })
-      // a fresh start's own choice, never what a thrown-away project at the same address had (J217)
-      await editor.showCodeOf(project.path, !codeClosed)
+      // a fresh start's own, never what a thrown-away project at the same address had (J217)
+      await editor.showCodeOf(project.path, false)
       editor.showEditor(project.path)
       editor.showKept()
     } catch (error) {

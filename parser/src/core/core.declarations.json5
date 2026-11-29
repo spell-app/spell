@@ -4336,6 +4336,18 @@
     },
     {
       "kind": "method",
+      "name": "isStillArriving",
+      "of": "core",
+      "module": "waiting",
+      "params": [
+        {
+          "name": "read"
+        }
+      ],
+      "description": "Is what `read` reads being fetched again, after it has already shown?  What `if the matches are still arriving` compiles to (epic `solid-2-final` P35, Q40)."
+    },
+    {
+      "kind": "method",
       "name": "answerOf",
       "of": "core",
       "module": "waiting",
@@ -5056,6 +5068,96 @@
       "of": "core",
       "module": "tours",
       "description": "Show the step before, in the tour showing:  what `go back a step` compiles to."
+    },
+    {
+      "property": "screen",
+      "of": "core",
+      "module": "browser",
+      "description": "The window and what's on it, readable anywhere:  `the window width` is `core.screen.width` -- see `screen.ts`."
+    },
+    {
+      "property": "clock",
+      "of": "core",
+      "module": "browser",
+      "description": "The clock drawings keep time by:  `now`, drawn, stays right -- see `clock.ts`."
+    },
+    {
+      "property": "device",
+      "of": "core",
+      "module": "browser",
+      "description": "The device, readable anywhere:  `the device is offline` is `core.device.offline` -- see `device.ts`."
+    },
+    {
+      "kind": "method",
+      "name": "listenToBrowser",
+      "of": "core",
+      "module": "browser",
+      "params": [
+        {
+          "name": "window"
+        },
+        {
+          "name": "options"
+        }
+      ],
+      "description": "Keep the program's live values up to date from `window`:  the screen, the clock, the device, the mouse and keys."
+    },
+    {
+      "kind": "method",
+      "name": "whenIdle",
+      "of": "core",
+      "module": "browser",
+      "params": [
+        {
+          "name": "seconds"
+        },
+        {
+          "name": "run"
+        }
+      ],
+      "description": "Run `run` once the person has touched nothing for `seconds`, while the program runs: `when the app is idle for 5 minutes:`."
+    },
+    {
+      "kind": "method",
+      "name": "copyToClipboard",
+      "of": "core",
+      "module": "browser",
+      "waits": true,
+      "params": [
+        {
+          "name": "value"
+        }
+      ],
+      "description": "Put `value` on the clipboard, as text:  `copy its link to the clipboard`."
+    },
+    {
+      "kind": "method",
+      "name": "share",
+      "of": "core",
+      "module": "browser",
+      "waits": true,
+      "params": [
+        {
+          "name": "value"
+        },
+        {
+          "name": "title"
+        }
+      ],
+      "description": "Open the device's own Share menu with `value`, a link or text, titled `title`: `share the recipe's link titled \"Soup\"`."
+    },
+    {
+      "kind": "method",
+      "name": "sendSystemNotification",
+      "of": "core",
+      "module": "browser",
+      "waits": true,
+      "params": [
+        {
+          "name": "message"
+        }
+      ],
+      "description": "Show `message` as the system's own notification, seen even when the program's tab is hidden: `send a system notification \"Timer done\"`."
     },
     {
       "type": "Thing",

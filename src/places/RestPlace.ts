@@ -7,6 +7,7 @@ import {
   MovedVersions,
   PlaceError,
   ROW_ASKED_AS,
+  type AnswerShape,
   type ApplyAnswer,
   type FieldAbility,
   type ListAnswer,
@@ -395,6 +396,29 @@ export class RestPlace extends WebPlace implements Place {
     const url = IS_ADDRESS.test(at) ? at : `${this.url}${at}`
     const response = await this.answerTo({ url, urlData: urlData as never, method, data: data as never }, context)
     return jsonIn(response)
+  }
+
+  /**
+   * Ask the operation `name` with `input` once, and hear its answer as it comes (epic `data` P66):  a model's, word by
+   * word.
+   * - Its operation says the shape of its answer (`RestOperation.answersAsItComes`), and its method, `POST` unless it
+   *   says another;  `input` goes as its body, as it is, and fills its braces.
+   * - A question isn't a write:  a read-only place asks it too.
+   * - throws `TypeError` for an operation it wasn't told of, or one whose answer doesn't come piece by piece;
+   *   as `WebPlace.piecesAnswering()` for the rest
+   */
+  askAsItComes(name: string, input: unknown, context: PlaceContext): AsyncGenerator<string> {
+    const operation = this.operations[name]
+    const shape = typeof operation === "object" ? operation.answersAsItComes : undefined
+    if (!shape) {
+      const fix =
+        operation === undefined ? "name it in `operations`" : "say the shape its answer comes in, `answersAsItComes`"
+      throw new TypeError(`RestPlace.askAsItComes():  "${name}" isn't an answer that comes as it's made;  ${fix}`)
+    }
+    const { at, method = "POST" } = operation as RestOperation
+    const url = IS_ADDRESS.test(at) ? at : `${this.url}${at}`
+    const urlData = isOneRow(input) ? input : {}
+    return this.piecesAnswering({ url, urlData: urlData as never, method, data: input as never }, shape, context)
   }
 
   /**
@@ -1237,6 +1261,11 @@ export type RestOperation = {
   at: string
   /** Its method:  `POST` when left out. */
   method?: ApiMethod
+  /**
+   * Its answer comes as it's made, piece by piece, in this shape:  a model's (epic `data` P66).
+   * - Asked with `askAsItComes()`, never `call()`.
+   */
+  answersAsItComes?: AnswerShape
 }
 
 /** How one collection maps onto the server. */

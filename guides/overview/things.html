@@ -39,6 +39,8 @@
         <section class="spell-things" tabindex="-1">
           <p class="lede">
             Everything in a Spell program is a kind of thing, declared in one line: <code>a card is a thing</code>.
+          </p>
+          <p>
             Spell turns each kind into a JavaScript class, so that line becomes <code>class Card extends Thing</code>.
             Spell gives you ten kinds to start from.
           </p>
@@ -166,16 +168,16 @@ it has a settings dialog</code></pre>
             </ui-card>
           </ui-cards>
 
-          <p>
-            You build your own kinds on these, and on each other. A pile is
-            <code>a "pile" is a viewable list of cards</code>. A stock pile is a pile that stacks its cards,
-            <code>a "stock pile" is a pile with layout "stacked"</code>.
-          </p>
-          <p>
-            A word before the kind gives it an ability:
-            <code>a "card" is a draggable two sided view</code>. The four abilities are <code>draggable</code>,
-            <code>clickable</code>, <code>selectable</code> and <code>droppable</code>.
-          </p>
+          <p>You build your own kinds on these, and on each other:</p>
+          <ul>
+            <li>a pile, <code>a "pile" is a viewable list of cards</code></li>
+            <li>
+              a stock pile, a pile that stacks its cards:
+              <code>a "stock pile" is a pile with layout "stacked"</code>
+            </li>
+          </ul>
+          <p>A word before the kind gives it an ability: <code>a "card" is a draggable two sided view</code>.</p>
+          <p>There are four abilities: draggable, clickable, selectable and droppable.</p>
           <p>🌱 Not yet: a kind builds on one other kind only, so there's no mixing two together.</p>
 
           <ui-table celled padding="compact" appearance="striped">
@@ -248,8 +250,11 @@ it has a settings dialog</code></pre>
             </li>
             <li>
               Spell turns a property's choices into a kind of their own. A card's suits give you three names:
-              <code>card suit</code>, <code>card suits</code> (the list of them) and
-              <code>a random card suit</code> (picks one).
+              <ul>
+                <li><code>card suit</code>, the kind</li>
+                <li><code>card suits</code>, the list of them</li>
+                <li><code>a random card suit</code>, which picks one</li>
+              </ul>
             </li>
             <li>
               Once you declare a kind, you can use its name anywhere in the project, even above the line that declares
@@ -283,15 +288,23 @@ it has a settings dialog</code></pre>
           <ui-icon slot="icon" name="book"></ui-icon>
           <ul>
             <li>
-              <a href="/guides/spell-language/spell-language.html">The Spell language guide</a>: every line Spell
-              understands, with examples.
+              <a
+                href="/guides/spell-language/spell-language.html"
+                target="src-guides-spell-language-spell-language-html"
+                >The Spell language guide</a
+              >: every line Spell understands, with examples.
             </li>
             <li>
-              <a href="/parser/README-spell.md">What the language can say</a>: the same lines beside the JavaScript they
-              become.
+              <a href="/parser/README-spell.md" target="src-parser-readme-spell-md">What the language can say</a>: the
+              same lines beside the JavaScript they become.
             </li>
-            <li><a href="/guides/data/data.html">Data</a>: places, caching, and saving.</li>
-            <li><a href="overview.html">What Spell Can Do</a>: the whole of Spell on one page.</li>
+            <li>
+              <a href="/guides/data/data.html" target="src-guides-data-data-html">Data</a>: places, caching, and saving.
+            </li>
+            <li>
+              <a href="overview.html" target="src-guides-overview-overview-html">What Spell Can Do</a>: the whole of
+              Spell on one page.
+            </li>
           </ul>
         </ui-section>
 

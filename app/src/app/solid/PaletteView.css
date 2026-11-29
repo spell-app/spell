@@ -69,14 +69,17 @@
 /*
  * The add bar's SUB-PANELS:  a group's (`<RailFlyout>`), the whole add panel (`<PlusPanel>`) and a starred part's
  * (`<FavoriteButton>`), epic `editor` T173, T174, T183.
- * - Each slides out of the bar from behind its edge, left to right:  it moves in as far as it's cut at the bar's edge,
- *   so its left edge never moves (`translate` and `clip-path` together, in one ease);  back the same way as it goes.
+ * - Each slides out of the bar from behind its edge:  it moves in as far as it's cut at the bar's edge,
+ *   so its edge on the bar never moves (`translate` and `clip-path` together, in one ease);  back the same way as it goes.
+ *   - down the side, left to right, out of the bar's right edge;  under the top bar, downward, out of its bottom edge
+ *     (T190):  each place's own `--PaletteFlyout-` values, below
  * - It wears the top bar's menus' look (I367, Owen:  "This sidebar and menu should have the same color/appearance as
  *   the spell menubar"):  their fill, edge, shadow, corners and blur, `BarMenuPopup`'s (`MenuBar.css`);  no arrow.
  * - Its header row has the add panel's topic band fill (`--PaletteRail-head-fill`, `Palette.css`);  its button is lit
  *   while it's out, with nothing joining the two (I367:  "Menu doesn't need the caret pointing to the sidebar").
- * - One opening where another was (`RailPanels`) glides there from it, up or down, as if the bar moved:  `.gliding`;
- *   its height grows or shrinks with it (I365);  the one it replaces goes at once (`.switching`).
+ * - One opening where another was (`RAIL_LOOKS`) glides there from it, as if the bar moved:  `.gliding`;
+ *   up or down at the side, sideways under the top bar;  its size grows or shrinks with it (I365);
+ *   the one it replaces goes at once (`.switching`).
  * - Reduced motion:  none of that moves.
  * - Restyled through its `popup` part, outside it:  a page's `::part()` rules beat the popup's own sheet.
  */
@@ -84,16 +87,35 @@
   /* how far the panel's shadow reaches past its sides, kept by its cut */
   --PaletteRail-shadow-room: 48px;
 }
-/* ... its shadow on its left too:  the `+` panel's is cut, as it touches the bar (I369) */
+/* ... down the side:  out of the bar's right edge, its button 4px in from it, so its margin starts it at the edge;
+   its shadow on its left too:  the `+` panel's is cut, as it touches the bar (I369) */
 ui-popup.PaletteFlyout {
   --PaletteFlyout-cut-left: 0px;
+  --PaletteFlyout-margin: 0 0 0 4px;
+  --PaletteFlyout-in: -100% 0;
+  --PaletteFlyout-in-cut: inset(0 0 0 100%);
+  --PaletteFlyout-out-cut: inset(
+    calc(var(--PaletteRail-shadow-room) * -1) calc(var(--PaletteRail-shadow-room) * -1)
+      calc(var(--PaletteRail-shadow-room) * -1) var(--PaletteFlyout-cut-left)
+  );
+  --PaletteFlyout-glide-from: 0 var(--PaletteFlyout-glide, 0px);
+}
+/* ... under the top bar:  out of its bottom edge, its button the bar's height, so no margin;  its shadow on every side */
+.PaletteRailPlace.top ui-popup.PaletteFlyout {
+  --PaletteFlyout-margin: 0;
+  --PaletteFlyout-in: 0 -100%;
+  --PaletteFlyout-in-cut: inset(100% 0 0 0);
+  --PaletteFlyout-out-cut: inset(
+    0 calc(var(--PaletteRail-shadow-room) * -1) calc(var(--PaletteRail-shadow-room) * -1)
+      calc(var(--PaletteRail-shadow-room) * -1)
+  );
+  --PaletteFlyout-glide-from: var(--PaletteFlyout-glide, 0px) 0;
 }
 ui-popup.BarMenuPopup.PaletteFlyout::part(popup) {
-  /* at the bar's edge, its top its button's:  no gap for an arrow */
+  /* at the bar's edge, its corner its button's:  no gap for an arrow */
   /* part of the bar (I373, Owen:  "square corners on the left side and no border"):  touching its edge, no border, its
-     left corners square, its shadow cut on that side;  the top bar's menus' fill and shadow kept (I367) */
-  /* its button 4px in from the bar's edge:  so it starts at the edge */
-  margin: 0 0 0 4px;
+     corners on the bar square, its shadow cut on that side;  the top bar's menus' fill and shadow kept (I367) */
+  margin: var(--PaletteFlyout-margin);
   border: 0;
   border-start-start-radius: 0;
   border-end-start-radius: 0;
@@ -101,13 +123,16 @@ ui-popup.BarMenuPopup.PaletteFlyout::part(popup) {
   opacity: 1;
   transform: none;
   translate: 0 0;
-  clip-path: inset(
-    calc(var(--PaletteRail-shadow-room) * -1) calc(var(--PaletteRail-shadow-room) * -1)
-      calc(var(--PaletteRail-shadow-room) * -1) var(--PaletteFlyout-cut-left)
-  );
+  clip-path: var(--PaletteFlyout-out-cut);
   transition:
     translate var(--ui-duration-normal, 200ms) var(--ui-ease-out, ease-out),
     clip-path var(--ui-duration-normal, 200ms) var(--ui-ease-out, ease-out);
+}
+/* ... under the top bar, its top corners the square ones */
+.PaletteRailPlace.top ui-popup.BarMenuPopup.PaletteFlyout::part(popup) {
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+  border-end-start-radius: var(--ui-popup-radius, var(--ui-radius-md, 8px));
 }
 /* ... no arrow */
 ui-popup.BarMenuPopup.PaletteFlyout::part(popup)::before {
@@ -115,23 +140,20 @@ ui-popup.BarMenuPopup.PaletteFlyout::part(popup)::before {
 }
 /* ... behind the bar while it's in */
 ui-popup.BarMenuPopup.PaletteFlyout:not(:popover-open)::part(popup) {
-  translate: -100% 0;
-  clip-path: inset(0 0 0 100%);
+  translate: var(--PaletteFlyout-in);
+  clip-path: var(--PaletteFlyout-in-cut);
 }
 @starting-style {
   ui-popup.BarMenuPopup.PaletteFlyout:popover-open::part(popup) {
-    translate: -100% 0;
-    clip-path: inset(0 0 0 100%);
+    translate: var(--PaletteFlyout-in);
+    clip-path: var(--PaletteFlyout-in-cut);
   }
 }
-/* ... opening where another was:  from there, up or down */
+/* ... opening where another was:  from there, up or down at the side, sideways under the top bar */
 @starting-style {
   ui-popup.BarMenuPopup.PaletteFlyout.gliding:popover-open::part(popup) {
-    translate: 0 var(--PaletteFlyout-glide, 0px);
-    clip-path: inset(
-      calc(var(--PaletteRail-shadow-room) * -1) calc(var(--PaletteRail-shadow-room) * -1)
-        calc(var(--PaletteRail-shadow-room) * -1) var(--PaletteFlyout-cut-left)
-    );
+    translate: var(--PaletteFlyout-glide-from);
+    clip-path: var(--PaletteFlyout-out-cut);
   }
 }
 /* ... going as another opens:  at once */
@@ -148,7 +170,9 @@ ui-popup.BarMenuPopup.PaletteFlyout.switching::part(popup) {
 }
 
 /* the add bar itself:  the top bar's fill and blur, over the page, as a panel's bar and the code's file tabs are
-   (I367;  `--spell-menu-bar-fill`, `-filter`, `spell.css`), not a panel's glass */
+   (I367;  `--spell-menu-bar-fill`, `-filter`, `spell.css`), not a panel's glass;  under the top bar, the two bars
+   one colour (I251, Owen:  "The visible parts of this should have the same background as the menubar") */
+.PaletteRailPlace.top::before,
 .PaletteRailPlace > .SplitPane.PaletteRail::before,
 :root[data-spell-theme] .PaletteRailPlace > .SplitPane.PaletteRail::before {
   content: "";
@@ -214,6 +238,19 @@ ui-popup.PalettePlus {
   & .PaletteGroups {
     padding: 4px 12px;
   }
+}
+/* ... under the top bar (T190):  from under the add bar's row to 8px above the window's bottom, and inside the window's
+   width, 8px from each side, centred under the add bar's row */
+.PaletteRailPlace.top .PalettePlus .PaletteBody {
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 88px);
+}
+/* ... centred under the whole row, wider than it:  its top corners round;  it never glides from another panel
+   (`plusOpening`):  a start past the window's edge put it at the row's left for good, as the browser keeps the place
+   it falls back to */
+.PaletteRailPlace.top ui-popup.BarMenuPopup.PalettePlus::part(popup) {
+  border-start-start-radius: var(--ui-popup-radius, var(--ui-radius-md, 8px));
+  border-start-end-radius: var(--ui-popup-radius, var(--ui-radius-md, 8px));
 }
 
 /* the `+`, a button now (T174):  lit under the mouse, as the bar's other buttons are */

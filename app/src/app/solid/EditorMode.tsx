@@ -63,32 +63,38 @@ const MODE_LOOKS: Record<Mode, { icon: string; text: AppTextKey }> = {
 
 /****************
  * ### `CodeShown`
- * Does Edit show the code, for a project?  Yes, unless it was started blank, or closed here (epic `editor`, Q17).
- * - Someone who has never seen code starts with the app, the palette and the Inspector.
- * - View › Code, or the bar's button, shows or hides it;  Show in Code shows it.
- * - Remembered per project, in the browser.
+ * Does Edit show the code, for a project?  Not until it's opened for that project (epic `editor` I387, Owen:
+ * "Don't show them by default when opening a project").
+ * - A project opens with the app alone:  the top bar's code icon, View › Code and Show in Code open its code.
+ * - The file tabs' ✕, the icon again or View › Code closes it.
+ * - Remembered per project, in the browser:  the projects whose code is OPEN (`codeOpen`).
+ *   - Until I387 it kept the ones closed (`codeClosed`), so every project opened with its code:  forgotten.
+ * - A project made from a start card opens with its code closed too, whatever a project thrown away at its address
+ *   had (`editor.startFrom()`).
  ****************/
 export class CodeShown {
-  /** Is the code closed for project `path` (reactive)? */
+  /** Is the code closed for project `path` (reactive)?  No project:  nothing to close. */
   static isClosed(path: string | undefined): boolean {
-    return !!path && closedProjects().includes(path)
+    return !!path && !openProjects().includes(path)
   }
 
   /** Show it or close it, for project `path`;  remember which. */
   static set(path: string | undefined, shown: boolean): void {
     if (!path || CodeShown.isClosed(path) !== shown) return
-    const others = closedProjects().filter((each) => each !== path)
-    const closed = shown ? others : [...others, path]
-    setClosedProjects(closed)
-    editorPrefs.set(CLOSED_PREF, closed)
+    const others = openProjects().filter((each) => each !== path)
+    const open = shown ? [...others, path] : others
+    setOpenProjects(open)
+    editorPrefs.set(OPEN_PREF, open)
   }
 }
 
-/** The preference that remembers the projects whose code is closed. */
-const CLOSED_PREF = "codeClosed"
-editorPrefs.declare(CLOSED_PREF, { default: [] })
-const [closedProjects, setClosedProjects] = createSignal<string[]>(
-  (editorPrefs.get(CLOSED_PREF) as string[] | undefined) ?? []
+/** The preference that remembers the projects whose code is open (epic `editor` I387). */
+const OPEN_PREF = "codeOpen"
+editorPrefs.declare(OPEN_PREF, { default: [] })
+// the projects whose code was CLOSED, before I387:  every other one opened with its code
+editorPrefs.forget("codeClosed")
+const [openProjects, setOpenProjects] = createSignal<string[]>(
+  (editorPrefs.get(OPEN_PREF) as string[] | undefined) ?? []
 )
 
 /****************
@@ -138,31 +144,36 @@ export function toggleCode() {
  * Run | Edit | Design | Site in the top bar, as the theme's segmented tabs:  the one showing is chosen;
  * Design only for a project with something to design (`Design.canShow`, epic `editor` P37);
  * Site only for a project that declares a site (`EditorMode.hasSite`);
- * then, in Edit and Design, Inspect app (`inspect`), the code's icon, which shows the code or closes it,
- * the compiled code's (`compiled`), then Anatomy (`anatomy`)
- * (Owen:  "it should be part of the run|edit group";  T76:  "add a 'compiled code' button between `</>` and the
- * inspector";  2026-11-24, T168:  "button order should be:  inspect, spell code, JS, anatomy").
- * - No Add a View here since epic `editor` T167:  ⌥⌘V or View › Add a View… opens the add panel, beside the add bar in
- *   Edit (`<PlusPanel>`, T175).
+ * then, in Edit and Design, the editor's tools, in two groups 20px apart (epic `editor` P51, Owen, 2026-11-28):
+ *   - the Inspector's button (`inspector`, T188:  "in the place of the inspect button now"), the code's icon, which shows
+ *     the code or closes it, the compiled code's (`compiled`), then Anatomy (`anatomy`)
+ *   - then Inspect app (`inspect`, T189:  "to the right of the anatomy view with 20px space between them"), and the
+ *     add bar's `+` (`addBar`, T190:  "to the right of where the inspect button will go")
+ *   - before P51:  Inspect app first (T168:  "button order should be:  inspect, spell code, JS, anatomy"), no Inspector
+ *     button (T83) and no `+` (T167)
+ * - ⌥⌘V or View › Add a View… opens the add panel, out of the add bar's `+` (`<PlusPanel>`, T175).
  * - The draft's pill is the bar's own part now, after Help (`<PublishDraft>`, T107).
- * - The modes are a tab list, the icons a menu of their own beside it (epic `solid-2-final` P29):
+ * - The modes are a tab list, the icons menus of their own beside it (epic `solid-2-final` P29):
  *   a screen reader hears the modes as tabs, and each icon as a button, on or off.
  *   - None of the icons is ever chosen:  each one's `pressed` says whether it's on (`aria-pressed` on its button).
  * - `current`:  the mode the page is in, e.g. `"run"` on the run page.
- * - `compiled`:  the compiled code's item (`<CompiledCodeButton>`), handed in as `inspect` is.
- * - `inspect`:  Inspect app's item (`<InspectAppButton item>`), handed in so this file needs nothing of the Inspector's.
- * - `anatomy`:  Anatomy's item (`<AnatomyButton>`), handed in as `inspect` is.
+ * - `inspector`, `compiled`, `anatomy`, `inspect`, `addBar`:  each tool's item, handed in, so this file needs nothing
+ *   of theirs (`<InspectorButton>`, `<CompiledCodeButton>`, `<AnatomyButton>`, `<InspectAppButton item>`,
+ *   `<AddBarButton>`).
  * - Header segmented menus (`appearance="segmented link header"`), inside the bar's own:
  *   the modes' thumb slides to the mode chosen, the same look as every header's tabs.
+ * - Its spacing is the top bar's one rule (`chrome.css`):  the two groups of tools `--spell-bar-tools-gap` apart.
  * - Not on a phone, which only runs (`chrome.css`).
  * - Glides to its new place across the bar as its icons come and go (Run <-> Edit),
  *   or as the draft's pill comes and goes on the left (`BarGlide`, epic `editor` T184).
  ****************/
 export function ModeButtons(props: {
   current: Mode
+  inspector?: JSX.Element
   compiled?: JSX.Element
-  inspect?: JSX.Element
   anatomy?: JSX.Element
+  inspect?: JSX.Element
+  addBar?: JSX.Element
 }): JSX.Element {
   let group: HTMLElement | undefined
   onSettled(() => {
@@ -189,7 +200,7 @@ export function ModeButtons(props: {
           // a toggle is pressed, never chosen:  its click turns it on or off, as `pressed` says
           ref={on("ui-choosing", (event) => event.preventDefault())}
         >
-          {props.inspect}
+          {props.inspector}
           <ui-item
             icon="code"
             appearance="circular"
@@ -201,6 +212,15 @@ export function ModeButtons(props: {
           />
           {props.compiled}
           {props.anatomy}
+        </ui-menu>
+        <ui-menu
+          appearance="segmented link header"
+          class={["ModeTools", "AddTools"]}
+          aria-label={appTexts.text("addTools")}
+          ref={on("ui-choosing", (event) => event.preventDefault())}
+        >
+          {props.inspect}
+          {props.addBar}
         </ui-menu>
       </Show>
     </ui-item>

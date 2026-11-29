@@ -193,6 +193,7 @@ function pieceOpenedBy(name: string | undefined): { ahead: (element: Element) =>
       return Inspector.views
     case "showAnatomy":
       return AppAnatomy.views
+    case "showAddBar":
     case "showAddPanel":
       return Palette.views
     default:
@@ -408,10 +409,10 @@ function ThemeItems(): JSX.Element {
  *   Undo and Redo (their titles the step), the selection's part actions, View's Inspector cards.
  * - File:  New Spell File, New CSS File, ─, Save, Discard Changes, AutoSave, ─, Duplicate File.
  * - Edit:  the code editor's Undo, Redo, ─, the selection's part actions, ─, Find, ─, Code Editor Settings….
- * - View:  Run, Edit, Site (a site's editor, epic `mockup` P4), ─, Code, Compiled Code, Inspector, Anatomy (epic `editor`
- *   P34), Program Panel, ─,
- *   Line Numbers, Soft Wrap (Code Editor Settings…' Wrap long lines;  epic `editor` T100);  each ticked while on.
- * - Run:  Compile and Run, Restart, ─, Inspect App, Stop Inspecting, ─, Clear Console.
+ * - View:  Run, Edit, Site (a site's editor, epic `mockup` P4), ─, what the top bar shows, in its order, with its icons
+ *   (epic `editor` I388):  Inspector, Code, Compiled Code, Anatomy (P34), Add Bar (T190), ─, Add a View…, ─,
+ *   Program Panel, ─, Line Numbers, Soft Wrap (Code Editor Settings…' Wrap long lines;  T100);  each ticked while on.
+ * - Run:  Compile and Run, Restart, Preview (T191), ─, Inspect App, Stop Inspecting, ─, Clear Console.
  * - Help (Owen's order, epic `editor` I375):  the editor's tours and Tours… (`<TourMenuItems>`, epic `editor` P40), ─,
  *   Keyboard Shortcuts (P36), All Icons (T158), ─, Spell Servers… (T185:  a dot saying whether this machine's servers
  *   are all up, the server keeper's Servers page in a dialog;  only where a keeper runs);  the editor's own, not the
@@ -442,9 +443,12 @@ export function AppBarMenus(props: { mode: Mode }): JSX.Element {
     running: props.mode === "run",
     codeIsShowing: EditorMode.isEditing(props.mode) && !CodeShown.isClosed(editor.project?.path),
     compiledCodeIsShowing: EditorMode.isEditing(props.mode) && !!CodeOutputShown.target,
-    programPanelShowing: EditorMode.isEditing(props.mode) && ProgramPanelShown.isShowing,
+    // it shows under the code, so not while the code's closed (epic `editor` I387)
+    programPanelShowing:
+      EditorMode.isEditing(props.mode) && ProgramPanelShown.isShowing && !CodeShown.isClosed(editor.project?.path),
     inspectorOpen: Inspector.isOpen,
     anatomyShowing: AppAnatomy.isShowing,
+    addBarShowing: EditorMode.isEditing(props.mode) && Palette.isBarShown,
     lineNumbersShowing: LineNumbers.isShowing,
     softWrapping: CodeSettings.choices.wrapLines,
     inspecting: Inspector.isInspecting,
@@ -549,15 +553,32 @@ function barMenuId(name: string): string {
   return `${name[0]!.toUpperCase()}${name.slice(1).replace(/Menu$/, "")}BarMenu`
 }
 
-/** Show the code editor's settings, in Edit:  from Run, the editor page first. */
+/**
+ * Show the code editor's settings, in Edit:  from Run, the editor page first.
+ * - They show over the code:  its code closed, it opens (a project opens with it closed, epic `editor` I387).
+ */
 function showCodeSettings() {
   EditorMode.show("edit")
+  CodeShown.set(editor.project?.path, true)
   if (!CodeSettings.isShowing) CodeSettings.toggleShowing()
 }
 
-/** View › Program Panel:  shown under the code in Edit, or hidden;  from Run, Edit with it showing. */
-function toggleProgramPanel(mode: Mode) {
+/** View › Add Bar:  show the add bar or hide it;  from Run, Edit with it showing (epic `editor` T190). */
+function toggleAddBar(mode: Mode) {
   if (mode === "run") {
+    Palette.showBar(true)
+    EditorMode.show("edit")
+  } else Palette.toggleBar()
+}
+
+/**
+ * View › Program Panel:  shown under the code in Edit, or hidden;  from Run, Edit with it showing.
+ * - It shows under the code:  the code closed, it opens with it (a project opens with it closed, epic `editor` I387).
+ */
+function toggleProgramPanel(mode: Mode) {
+  const path = editor.project?.path
+  if (mode === "run" || CodeShown.isClosed(path)) {
+    CodeShown.set(path, true)
     ProgramPanelShown.set(true)
     EditorMode.show("edit")
   } else ProgramPanelShown.toggle()
@@ -673,6 +694,7 @@ function handOverActions(spell: EditorSpell) {
     showProgramPanel: () => toggleProgramPanel(app.running ? "run" : "edit"),
     showInspector: () => Inspector.showOrHide(),
     showAnatomy: () => AppAnatomy.toggle(),
+    showAddBar: () => toggleAddBar(app.running ? "run" : "edit"),
     showAddPanel: () => EDITOR_HOTKEYS.addView.run(),
     preview: () => EDITOR_HOTKEYS.preview.run(),
     showLineNumbers: () => LineNumbers.toggle(),

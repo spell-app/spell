@@ -964,6 +964,20 @@ export class SpellElement<Thing extends object = object> extends E.UIComponent<t
    *     `ui-uploading`, heard as `uploading` all the same (`bridgedEventNames()`;  epic `language` I168).
    * - NOT for a program running elsewhere (Python's core has no `send()` yet):  its page hears them as before.
    */
+  /**
+   * The program's live values start as soon as one of its things is drawn, and the screen knows which element draws
+   * our thing:  so `its visible width` measures it, and `- when it comes on screen:` reaches it (epic `solid-2-final`
+   * P35, the core's `screen.ts`).
+   */
+  @E.onChange("isConnected", "currentThing")
+  protected watchOnScreen(isConnected: boolean, thing: Thing | undefined) {
+    if (!isConnected) return undefined
+    this.noteInput()
+    const core = this.entry?.core
+    if (!core?.screen || !thing || core.remote) return undefined
+    return core.screen.watch(thing, this.domElement)
+  }
+
   @E.whileConnected
   protected carryElementEvents() {
     const { domElement } = this
@@ -1338,9 +1352,17 @@ export class SpellElement<Thing extends object = object> extends E.UIComponent<t
     const { core } = this.entry ?? {}
     if (!core?.input || LISTENING_CORES.has(core)) return
     LISTENING_CORES.add(core)
-    core.input.listen(window, { isMac: IS_MAC })
+    // the window, the clock and the device too (epic `solid-2-final` P35):  a runtime from before has only the input
+    const appRoot = () => (core as { appRoot?: Element }).appRoot
+    if (core.listenToBrowser) core.listenToBrowser(window, { isMac: IS_MAC, root: appRoot })
+    else core.input.listen(window, { isMac: IS_MAC })
     if (event instanceof KeyboardEvent || event instanceof MouseEvent) core.input.set({ shiftKey: event.shiftKey })
     core.input.onStillDown = (thing) => void core.send?.(thing, "mouse-still-down")?.catch(() => {})
+    // `- when it comes on screen:`, sent as a thing's drawing scrolls into view, or out of it
+    if (core.screen) core.screen.onScreenChange = (thing, type) => void core.send?.(thing, type)?.catch(() => {})
+    // `the focused thing`:  the thing whose element has the focus
+    window.addEventListener("focusin", () => core.input.focusOn?.(SpellElement.focusedThing()), { capture: true })
+    window.addEventListener("focusout", () => queueMicrotask(() => core.input.focusOn?.(SpellElement.focusedThing())))
     window.addEventListener("keydown", (key) => {
       const focused = SpellElement.focusedThing()
       // an action's shortcut takes the key first (epic `elemental-spell` P10, Q35 B)

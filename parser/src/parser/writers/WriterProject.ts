@@ -397,7 +397,7 @@ export class WriterProject {
     const nameOf = (node: P.ASTNode) => (node instanceof P.ASTPropertyExpression ? node.property.value : undefined)
     const reads = (node: unknown, handled: boolean): boolean => {
       if (Array.isArray(node)) return node.some((each) => reads(each, handled))
-      if (!(node instanceof P.ASTNode) || isOwnFunction(node)) return false
+      if (!(node instanceof P.ASTNode) || isOwnFunction(node) || isStillArrivingCall(node)) return false
       if (this.readsWaitingValue(node)) {
         const isHeld = held.has(nameOf(node) ?? "")
         if (!handled && !unhandled && !isHeld && this.canFail(node)) unhandled = node
@@ -408,7 +408,7 @@ export class WriterProject {
     }
     const visit = (node: unknown, handled: boolean): void => {
       if (Array.isArray(node)) return node.forEach((each) => visit(each, handled))
-      if (!(node instanceof P.ASTNode) || isOwnFunction(node)) return
+      if (!(node instanceof P.ASTNode) || isOwnFunction(node) || isStillArrivingCall(node)) return
       // held whole:  no element round it to say what shows if it fails, so nothing to tell
       if (this.readsWaitingValue(node)) {
         this.heldDrawings.add(definition)
@@ -516,7 +516,14 @@ export class WriterProject {
   protected drawnFunctionsOf(node: P.ASTNode): P.ASTMethodDefinition[] {
     if (!isCoreCall(node)) return []
     const { methodName, args } = node as P.ASTScopedMethodInvocation
-    const given = methodName === DRAW_IF ? (args.args ?? []) : DRAWN_LOOPS.has(methodName) ? [args.args?.[1]] : []
+    const given =
+      methodName === DRAW_IF
+        ? (args.args ?? [])
+        : DRAWN_LOOPS.has(methodName)
+          ? [args.args?.[1]]
+          : methodName === IS_STILL_ARRIVING
+            ? [args.args?.[0]]
+            : []
     const functions = given
       .map((arg) => arg && unwrapped(arg))
       .filter((arg): arg is P.ASTMethodDefinition => arg instanceof P.ASTMethodDefinition)
@@ -1235,6 +1242,17 @@ function failingCoreCallsSet(): Set<string> {
 
 /** `core`'s call that draws an if-chain inside markup, handed each condition and branch as a function. */
 const DRAW_IF = "drawIf"
+
+/**
+ * `core.isStillArriving(() => read)`, `if the matches are still arriving` (epic `solid-2-final` P35):  its read is the drawing's,
+ * never waited for, and it waits for nothing itself, so a drawing asking it shows at once, never held for a first load.
+ */
+const IS_STILL_ARRIVING = "isStillArriving"
+
+/** Is `node` a call of `core.isStillArriving()`? */
+function isStillArrivingCall(node: P.ASTNode): boolean {
+  return isCoreCall(node) && (node as P.ASTMethodInvocation).methodName === IS_STILL_ARRIVING
+}
 
 /**
  * The fields declaring line `ast` declares that follow an address (`P.ASTReactiveProperty`'s `linksTo`), by name:

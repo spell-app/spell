@@ -34,8 +34,8 @@
       "names": ["readFile"]
     },
     {
-      "why": "A value, or a part of a page, that waits:  Python sends its page with its values (answer_of(), answer_now()), so it has no \"…\" or spinner to show (epic language P12, old-console-redo T35)",
-      "names": ["waitedValue", "waitedValueKeyFor", "whileWaiting", "drawLooking"]
+      "why": "A value, or a part of a page, that waits:  Python sends its page with its values (answer_of(), answer_now()), so it has no \"…\" or spinner to show, nor a value still arriving (epic language P12, old-console-redo T35;  solid-2-final P35)",
+      "names": ["waitedValue", "waitedValueKeyFor", "whileWaiting", "drawLooking", "isStillArriving"]
     },
     {
       "why": "choose's dialog on a page (epic language P66):  Python's choose() names its rows itself, and asks its page for this",
@@ -124,6 +124,19 @@
     {
       "why": "The mouse and keys (epic elemental-spell P9):  a Python program's page sends them to its things",
       "names": ["input"]
+    },
+    {
+      "why": "The browser's live values and abilities (epic solid-2-final P35):  the window, the clock, the device, copying, sharing and system notifications are a page's;  a Python program's page has them",
+      "names": [
+        "screen",
+        "clock",
+        "device",
+        "listenToBrowser",
+        "whenIdle",
+        "copyToClipboard",
+        "share",
+        "sendSystemNotification"
+      ]
     },
     {
       "why": "A page's drag handlers (epic outline-spell P28):  the page calls them;  a Python program's page sends them to its things, as `start_while()` and `end_while()`",

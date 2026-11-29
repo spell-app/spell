@@ -5,8 +5,8 @@ import { CodeEditor, EDITOR, SERVING } from "./runningEditor"
 
 /**
  * The editor's columns in Edit:  the app takes every change of size (epic `editor` I32).
- * - The app first, the Inspector after it, the code at the far right (epic `editor` T151, Owen's B;  the code on the left
- *   from 2026-11-06 until then).
+ * - The code on the left, then the app, the Inspector at the far right (Owen, 2026-11-28, epic `editor` I387;  the code at
+ *   the far right from T151 until then).
  * - Dragging the code's bar sizes the code, and the app takes the difference:  the Inspector keeps its width.
  * - Real mouse drags, on Solitaire with the Inspector open.
  * - NOTHING is remembered:  the preference routes are answered here, so Owen's sizes stay as they are.
@@ -19,7 +19,7 @@ describe.skipIf(!SERVING)("the editor's columns", { timeout: 180_000 }, () => {
   let browser: Browser
   let page: Page
 
-  /** The widths of the app, the Inspector and the code, whole px. */
+  /** The widths of the code, the app and the Inspector, whole px. */
   async function widths(): Promise<number[]> {
     return page.evaluate(() => {
       const columns = document.querySelector("ui-split-panel.EditorColumns")!
@@ -56,7 +56,8 @@ describe.skipIf(!SERVING)("the editor's columns", { timeout: 180_000 }, () => {
     await page.goto(`${EDITOR}edit/@spell/examples/Solitaire`, { timeout: 60_000 })
     await new CodeEditor(page).shown()
     await page.waitForTimeout(2000)
-    await page.locator(".InspectAppButton [part~=item]").first().click()
+    // the Inspector open, by its own button (T188)
+    await page.locator(".InspectorToggle [part~=item]").first().click()
     await page.waitForFunction(
       () => document.querySelectorAll("ui-split-panel.EditorColumns > :not([hidden])").length === 3
     )
@@ -68,22 +69,22 @@ describe.skipIf(!SERVING)("the editor's columns", { timeout: 180_000 }, () => {
   })
 
   test("dragging the code's bar sizes the code;  the app takes the difference, the Inspector keeps its width", async () => {
-    const [app, inspector, code] = await widths()
-    // the code's bar, between the Inspector and the code:  leftward widens the code
-    await drag(1, -100)
-    const [appNarrower, inspectorAfter, codeWider] = await widths()
+    const [code, app, inspector] = await widths()
+    // the code's bar, between the code and the app:  rightward widens the code
+    await drag(0, 100)
+    const [codeWider, appNarrower, inspectorAfter] = await widths()
     expect(codeWider).toBe(code + 100)
     expect(inspectorAfter).toBe(inspector)
     expect(appNarrower).toBe(app - 100)
-    await drag(1, 100)
-    expect(await widths()).toEqual([app, inspector, code])
+    await drag(0, -100)
+    expect(await widths()).toEqual([code, app, inspector])
   })
 
   test("the window narrowing is the app's alone", async () => {
-    const [app, inspector, code] = await widths()
+    const [code, app, inspector] = await widths()
     await page.setViewportSize({ width: 1340, height: 800 })
     await page.waitForTimeout(400)
-    const [appNarrower, inspectorAfter, codeAfter] = await widths()
+    const [codeAfter, appNarrower, inspectorAfter] = await widths()
     expect([codeAfter, inspectorAfter]).toEqual([code, inspector])
     expect(appNarrower).toBe(app - 100)
   })

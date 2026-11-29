@@ -35,6 +35,17 @@ const SETTLE_MS = 2500
 /** How long the mouse rests on an add bar button before its menu shows:  the page's hover delay, and some (T162). */
 const HOVER_OPENS_MS = 1500
 
+/**
+ * Solitaire's code open in `page`, as the tests on it were laid out:  a project opens with it closed (epic `editor`
+ * I387), and its board then fills the wider app, its cards reaching the pane's corner.
+ */
+async function withSolitairesCode(page: Page): Promise<void> {
+  await page.addInitScript((project) => {
+    const open = JSON.parse(localStorage.getItem("spellEditor:codeOpen") ?? "[]") as string[]
+    if (!open.includes(project)) localStorage.setItem("spellEditor:codeOpen", JSON.stringify([...open, project]))
+  }, "@spell/examples/Solitaire")
+}
+
 /** A part as it's drawn. */
 type Drawn = { tag: string; x: number; y: number; width: number; height: number }
 
@@ -341,7 +352,9 @@ describe.skipIf(!SERVING)("adding and moving parts", { timeout: 180_000 }, () =>
     const line = (await new CodeEditor(page).caret()).lineNumber
     expect(line).toBeGreaterThan(1)
 
-    await page.mouse.click(card!.x, card!.y, { button: "right" })
+    // the code opened, on the left (a project opens with it closed, epic `editor` I387):  the card moved with the app
+    const [moved] = await drawn("ui-card")
+    await page.mouse.click(moved!.x, moved!.y, { button: "right" })
     await page.waitForTimeout(500)
     // a card holds parts of its own, so Inspect Other Views is below:  Inspect Card inspects the card (Q37)
     await page
@@ -800,6 +813,7 @@ describe.skipIf(!SERVING)("adding and moving parts", { timeout: 180_000 }, () =>
 
   test("Inspect Card inspects the card;  Inspect Other Views lists the parts seen under the mouse, which rings and selects (P31, Q37, T160)", async () => {
     const other = await context.newPage()
+    await withSolitairesCode(other)
     await other.goto(`${EDITOR}edit/@spell/examples/Solitaire`, { timeout: 60_000 })
     await other.waitForSelector(".InspectAppButton", { state: "attached", timeout: 60_000 })
     await other.waitForTimeout(7000)
@@ -934,6 +948,7 @@ describe.skipIf(!SERVING)("adding and moving parts", { timeout: 180_000 }, () =>
 
   test("in Edit, the game's own right-click menu is under App Menu, between thick lines, below the editor's (T120, T160)", async () => {
     const other = await context.newPage()
+    await withSolitairesCode(other)
     await other.goto(`${EDITOR}edit/@spell/examples/Solitaire`, { timeout: 60_000 })
     await other.waitForSelector(".InspectAppButton", { state: "attached", timeout: 60_000 })
     await other.waitForTimeout(7000)
@@ -1027,66 +1042,81 @@ describe.skipIf(!SERVING)("adding and moving parts", { timeout: 180_000 }, () =>
     await other.close()
   })
 
-  test("a project's code closes, and stays closed;  Show in Code opens it", async () => {
+  test("the top bar's code icon opens a project's code, and closes it (I387:  a project opens with it closed)", async () => {
     const code = page.locator(".InputEditor .cm-editor")
-    expect(await code.count()).toBe(1)
-    await page.locator(".ModeTools .CodeToggle [part~=item]").first().click()
+    const toggle = page.locator(".ModeTools .CodeToggle [part~=item]").first()
+    if (!(await code.count())) {
+      await toggle.click()
+      await page.waitForSelector(".InputEditor .cm-editor", { timeout: 30_000 })
+    }
+    await toggle.click()
     await page.waitForTimeout(800)
     expect(await code.count()).toBe(0)
-    await page.locator(".ModeTools .CodeToggle [part~=item]").first().click()
+    await toggle.click()
     await page.waitForSelector(".InputEditor .cm-editor", { timeout: 30_000 })
   })
 
-  test("the add bar runs down the left edge in Edit, the app then the code across;  its groups open beside it, its stars stay, its + opens everything (T151, T152, T173, T174, T183, I365, I367, I369, I373)", async () => {
+  test("the add bar under the top bar in Edit, the code then the app across;  its groups open under it, its stars stay, its + opens everything;  down the app's side as Code Editor Settings… says (T151, T152, T173, T174, T183, T190, I365, I367, I369, I373, I387)", async () => {
     const popupShows = () =>
       page.evaluate((panel) => !!document.querySelector<HTMLElement & { visible?: boolean }>(panel)?.visible, ADD_PANEL)
 
-    // the bar's Edit tab, then 16px to its icons (Inspect app, the code, the compiled code, Anatomy), 1px apart
-    // (I250, C5;  Anatomy, P34;  T168's order);  no "+ Add a View" since T167:  ⌥⌘V opens the add panel
+    // the bar's last tab, then 16px to its tools (I250, C5), in two groups (P51, Owen's order):  the Inspector's button
+    // (T188), the code, the compiled code and Anatomy, 1px apart;  then Inspect app (T189) and the add bar's + (T190),
+    // their menu after Anatomy's by the bar's tools gap, 20px less the room a circle keeps round a 1em glyph (`chrome.css`);
+    // no "+ Add a View" since T167:  ⌥⌘V opens the add panel
     const modeBar = await page.evaluate(() => {
       const drawn = (selector: string) =>
         document.querySelector(selector)!.shadowRoot!.querySelector("[part~=item]")!.getBoundingClientRect()
       const tabs = [...document.querySelectorAll("ui-menu.ModeTabs > ui-item:not([appearance~=circular])")]
-      const edit = tabs.at(-1)!.shadowRoot!.querySelector("[part~=item]")!.getBoundingClientRect()
-      const [inspect, code, compiled, anatomy] = [
-        ".InspectAppButton",
+      const lastTab = tabs.at(-1)!.shadowRoot!.querySelector("[part~=item]")!.getBoundingClientRect()
+      const [inspector, code, compiled, anatomy, inspect, plus] = [
+        ".InspectorToggle",
         ".CodeToggle",
         ".CompiledCodeToggle",
-        ".AnatomyButton"
+        ".AnatomyButton",
+        ".InspectAppButton",
+        ".AddBarToggle"
       ].map((name) => drawn(`ui-menu.ModeTools ${name}`))
+      const em = Number.parseFloat(getComputedStyle(document.querySelector("ui-menu.ModeTools")!).fontSize)
       return {
         gaps: [
-          inspect.left - edit.right,
-          code.left - inspect.right,
+          inspector.left - lastTab.right,
+          code.left - inspector.right,
           compiled.left - code.right,
-          anatomy.left - compiled.right
+          anatomy.left - compiled.right,
+          plus.left - inspect.right
         ].map(Math.round),
+        toolsGap: Math.round(inspect.left - anatomy.right + em),
         addButtons: document.querySelectorAll(".AddPartButton").length
       }
     })
-    expect(modeBar).toEqual({ gaps: [16, 1, 1, 1], addButtons: 0 })
+    expect(modeBar).toEqual({ gaps: [16, 1, 1, 1, 1], toolsGap: 20, addButtons: 0 })
 
     expect(await popupShows()).toBe(false)
 
-    // the add bar, the app, then the code at the far right (T151, Owen's B)
+    // the add bar, a row under the top bar, centred, as it was before T151 (T190);  the code, then the app (I387)
     await page.waitForSelector(".PaletteRail ui-item.PaletteRailButton", { timeout: 60_000, state: "attached" })
     await page.waitForTimeout(1000)
     const across = () =>
       page.evaluate(() => {
         const left = (selector: string) => document.querySelector(selector)?.getBoundingClientRect().left ?? -1
-        const rail = document.querySelector(".PaletteRail")!.getBoundingClientRect()
+        const rail = document.querySelector(".PaletteRailPlace")!.getBoundingClientRect()
+        const bar = document.querySelector(".EditorBarPlace ui-app-menu")!.shadowRoot!.querySelector("[part~=menu]")!
         const buttons = [...document.querySelectorAll<HTMLElement>(".PaletteRail ui-item.PaletteRailButton")]
         return {
-          order: [left(".PaletteRail"), left(".AppPane"), left(".InputEditor")].every(
+          order: [left(".InputEditor"), left(".AppPane")].every(
             (at, index, all) => at >= 0 && (index === 0 || at > all[index - 1]!)
           ),
-          railWidth: Math.round(rail.width),
+          railHeight: Math.round(rail.height),
+          // under the top bar, centred, only as wide as what it holds
+          underTheBar: Math.round(rail.top) === Math.round(bar.getBoundingClientRect().bottom),
+          centred: Math.abs(rail.left - (innerWidth - rail.right)) <= 1,
           // each button a 32px square, its icon centred in it
           squares: buttons.every((button) => {
             const box = (button.shadowRoot?.querySelector("[part~=item]") ?? button).getBoundingClientRect()
             return Math.round(box.width) === 32 && Math.round(box.height) === 32
           }),
-          centred: buttons.every((button) => {
+          iconsCentred: buttons.every((button) => {
             const box = (button.shadowRoot?.querySelector("[part~=item]") ?? button).getBoundingClientRect()
             const icon = button.shadowRoot?.querySelector("ui-icon, [part~=icon]")?.getBoundingClientRect()
             if (!icon) return true
@@ -1099,31 +1129,28 @@ describe.skipIf(!SERVING)("adding and moving parts", { timeout: 180_000 }, () =>
           names: buttons.map((button) => button.getAttribute("aria-label") ?? ""),
           // no tooltips:  a group's menu, opening as the mouse rests, names it (T162)
           tooltips: buttons.some((button) => button.hasAttribute("data-tooltip")),
-          // a + atop, saying what it's for;  the buttons 4px apart (T162)
+          // a + first, saying what it's for;  the buttons 4px apart (T162)
           plus: !!document.querySelector(".PaletteRail .PaletteRailAdd ui-icon[name=plus]"),
           touching: (() => {
-            const top = (button: Element) =>
-              button.shadowRoot!.querySelector("[part~=item]")!.getBoundingClientRect().top
+            const at = (button: Element) =>
+              button.shadowRoot!.querySelector("[part~=item]")!.getBoundingClientRect().left
             return (
-              Math.min(...buttons.slice(1).map((button, index) => Math.round(top(button) - top(buttons[index]!)))) ===
-              36
+              Math.min(...buttons.slice(1).map((button, index) => Math.round(at(button) - at(buttons[index]!)))) === 36
             )
-          })(),
-          // docked to the window's left edge:  no room on its left, its left corners square (T162)
-          docked:
-            rail.left === 0 && getComputedStyle(document.querySelector(".PaletteRail")!).borderTopLeftRadius === "0px"
+          })()
         }
       })
     const laidOut = await across()
     expect(laidOut).toMatchObject({
       order: true,
-      railWidth: 40,
-      squares: true,
+      railHeight: 32,
+      underTheBar: true,
       centred: true,
+      squares: true,
+      iconsCentred: true,
       tooltips: false,
       plus: true,
-      touching: true,
-      docked: true
+      touching: true
     })
     // every row in it lined up (the kit's alignment check)
     expect(Alignment.report(await Alignment.scanPage(page, { within: ".PaletteRailPlace" }))).toEqual([])
@@ -1197,7 +1224,7 @@ describe.skipIf(!SERVING)("adding and moving parts", { timeout: 180_000 }, () =>
     await page.waitForTimeout(400)
     expect(await page.locator(".PaletteRail ui-item.PaletteFavorite").count()).toBe(0)
 
-    // the `+` opens the whole add panel beside the bar as the mouse rests on it, in columns, the cursor in its search
+    // the `+` opens the whole add panel under the bar as the mouse rests on it, in columns, the cursor in its search
     // (T174);  its search looks through every part, the panel growing thinner as fewer topics match (I369);
     // choosing one closes it (I176) and picks it up to place with the next click in the app, as the group menus do (I369)
     await page.locator(".PaletteRail .PaletteRailAdd").hover()
@@ -1223,9 +1250,9 @@ describe.skipIf(!SERVING)("adding and moving parts", { timeout: 180_000 }, () =>
     await page.keyboard.press("Escape")
     await page.waitForTimeout(400)
 
-    // ... a click opens it at once;  while it's out, pointing at a group's button opens that one at once, gliding there
-    // from the `+`, as one sub-panel (T173), its height with it (I365):  the button lit with its panel's header's fill
-    // (I367), the panel at the bar's edge, its top the button's
+    // ... a click opens it at once;  while it's out, pointing at a group's button opens that one at once, as one
+    // sub-panel (T173):  the button lit with its panel's header's fill (I367), the panel at the bar's bottom edge,
+    // its left the button's (T190)
     await page.locator(".PaletteRail .PaletteRailAdd").click()
     await page.waitForTimeout(400)
     expect(await everything.evaluate((panel) => (panel as HTMLElement & { visible?: boolean }).visible)).toBe(true)
@@ -1244,11 +1271,11 @@ describe.skipIf(!SERVING)("adding and moving parts", { timeout: 180_000 }, () =>
         ).length,
         lit: button.classList.contains("open"),
         oneFill: getComputedStyle(item).backgroundColor === getComputedStyle(head).backgroundColor,
-        atEdge: Math.round(panel.left) === Math.round(rail.right),
-        sameTop: Math.round(panel.top) === Math.round(item.getBoundingClientRect().top)
+        atEdge: Math.round(panel.top) === Math.round(rail.bottom),
+        sameLeft: Math.round(panel.left) === Math.round(item.getBoundingClientRect().left)
       }
     })
-    expect(joined).toEqual({ open: 1, lit: true, oneFill: true, atEdge: true, sameTop: true })
+    expect(joined).toEqual({ open: 1, lit: true, oneFill: true, atEdge: true, sameLeft: true })
     await page.keyboard.press("Escape")
     await page.waitForTimeout(600)
     expect(await flyoutsOpen()).toBe(0)
@@ -1276,6 +1303,67 @@ describe.skipIf(!SERVING)("adding and moving parts", { timeout: 180_000 }, () =>
     await page.waitForFunction(`!document.querySelector(".PaletteRailPlace")`, undefined, { timeout: 10_000 })
     await page.evaluate(`window.editor.showEditor()`)
     await page.waitForSelector(".PaletteRailPlace", { timeout: 30_000 })
+
+    // the top bar's + hides it, and shows it again, pressed while it shows;  View › Add Bar ticks the same (T190)
+    const addBarToggle = page.locator(".ModeTools .AddBarToggle")
+    expect(await addBarToggle.getAttribute("pressed")).toBe("true")
+    await addBarToggle.locator("[part~=item]").click()
+    await page.waitForFunction(`!document.querySelector(".PaletteRailPlace")`, undefined, { timeout: 10_000 })
+    expect(await addBarToggle.getAttribute("pressed")).toBe("false")
+    // ... hidden, View › Add a View… (and ⌥⌘V) shows it, and its + panel
+    await openAddPanel(page)
+    expect(await page.locator(".PaletteRailPlace").count()).toBe(1)
+    expect(
+      await page.evaluate(
+        () => document.querySelector<HTMLElement & { visible?: boolean }>("ui-popup.PalettePlus")?.visible
+      )
+    ).toBe(true)
+    expect(await addBarToggle.getAttribute("pressed")).toBe("true")
+    await page.keyboard.press("Escape")
+    await page.waitForTimeout(400)
+
+    // down the side, as Code Editor Settings… says:  at the app's left edge, after the code (T190);  its panels to its right
+    await page.evaluate(() => localStorage.setItem("spellEditor:addBarPlace", JSON.stringify("side")))
+    await page.reload()
+    await page.waitForSelector(".PaletteRailPlace.side ui-item.PaletteRailButton", {
+      timeout: 60_000,
+      state: "attached"
+    })
+    await page.waitForTimeout(1000)
+    const side = await page.evaluate(() => {
+      const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect()
+      const rail = box(".PaletteRailPlace.side")
+      const app = box(".AppPane")
+      const code = document.querySelector(".InputEditor")?.getBoundingClientRect()
+      return {
+        width: Math.round(rail.width),
+        besideTheApp: rail.right < app.left && app.left - rail.right <= 16,
+        afterTheCode: !code || rail.left > code.right,
+        notUnderTheBar: !document.querySelector(".PaletteRailPlace.top")
+      }
+    })
+    expect(side).toEqual({ width: 40, besideTheApp: true, afterTheCode: true, notUnderTheBar: true })
+    await page.locator('.PaletteRail ui-item.PaletteRailButton[aria-label="Layout"] [part~=item]').click()
+    await page.waitForTimeout(600)
+    const sideJoined = await page.evaluate(() => {
+      const item = document
+        .querySelector('.PaletteRail ui-item.PaletteRailButton[aria-label="Layout"]')!
+        .shadowRoot!.querySelector("[part~=item]")!
+        .getBoundingClientRect()
+      const popup = document.querySelector('ui-popup.PaletteFlyout[aria-label="Layout"]')!
+      const panel = popup.shadowRoot!.querySelector("[part~=popup]")!.getBoundingClientRect()
+      const rail = document.querySelector(".PaletteRail")!.getBoundingClientRect()
+      return {
+        atEdge: Math.round(panel.left) === Math.round(rail.right),
+        sameTop: Math.round(panel.top) === Math.round(item.top)
+      }
+    })
+    expect(sideJoined).toEqual({ atEdge: true, sameTop: true })
+    await page.keyboard.press("Escape")
+    await page.evaluate(() => localStorage.removeItem("spellEditor:addBarPlace"))
+    await page.reload()
+    await page.waitForSelector(".PaletteRailPlace.top", { timeout: 60_000, state: "attached" })
+    await page.waitForTimeout(1500)
   })
 
   test("the palette shows every part, with no scrolling, and closes once one is chosen (I174, I176, I180, I185, T175)", async () => {

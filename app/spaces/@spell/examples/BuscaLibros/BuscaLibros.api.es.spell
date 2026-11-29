@@ -1,0 +1,21 @@
+## Open Library:  libros, encontrados por su título
+// Un servidor que lleva otra gente, y lo que guarda.  Lo que se dibuja con ello está en BuscaLibros.es.spell.
+// No tiene una lista de todos los libros, solo una búsqueda:  un programa la usa, `cada libro donde su título incluye ...`.
+// Sus portadas son imágenes en otro servidor, covers.openlibrary.org, cada dirección hecha con el número de portada del libro.
+
+biblioteca abierta es un servidor web en "https://openlibrary.org"
+	su identificador está en "key"
+	sus filas están en "docs"
+	se revisa cada 30 segundos
+	escribe los nombres como "author_key"
+	busca títulos con "q"
+	los libros se buscan en "/search.json"
+	la "portada" de un libro es una imagen en "https://covers.openlibrary.org/b/id/{id}-M.jpg"
+
+un "libro" es una cosa
+	vive en biblioteca abierta
+	su "título" es texto, guardado como "title"
+	sus "autores" es una lista de texto, guardada como "author_name"
+	su "año" es un número, guardado como "first_publish_year"
+	su "portada" es texto, guardada como "cover_i"
+		-- la dirección de una imagen

@@ -1,0 +1,19 @@
+{
+  "spellVersion": "0.9.0",
+  "languages": [
+    "es"
+  ],
+  "provides": [
+    "ValorVivos"
+  ],
+  "statements": [
+    {
+      "type": "ValorVivos",
+      "superType": "App",
+      "defined": "/ValoresVivos.es.spell:279-1370"
+    }
+  ],
+  "codeLines": [
+    10
+  ]
+}

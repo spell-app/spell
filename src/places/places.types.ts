@@ -479,6 +479,29 @@ export type PlaceContext = {
   keepalive?: boolean
 }
 
+/** Every shape of answer a place hears as it comes (`Place.askAsItComes()`):  a model's, or a plain server's. */
+export const AnswerShapes = ["anthropic", "openai", "text lines"] as const
+/**
+ * The shape of an answer heard as it comes (epic `data` P66, Q133):
+ * - `"anthropic"`:  Anthropic's Messages API, streamed
+ * - `"openai"`:  OpenAI's Chat Completions or Responses, streamed
+ * - `"text lines"`:  a plain server's bare text, line by line
+ */
+export type AnswerShape = (typeof AnswerShapes)[number]
+
+/**
+ * A value still arriving, piece by piece (epic `data` P66):  what a change holding it waits on before it's saved
+ * (`PendingChanges.setField()`'s `arriving`).  `AnswerAsItComes` is one.
+ */
+export type ArrivingValue = {
+  /** Is more still to come? */
+  readonly isStillArriving: boolean
+  /** What's arrived so far. */
+  readonly contents: unknown
+  /** Settles once nothing more will come:  `"complete"`, or `"broke off"` with what came kept.  NEVER rejects. */
+  readonly arrived: Promise<"complete" | "broke off">
+}
+
 /** `PlaceContext`, plus which fields the answer needs. */
 export type SelectingContext = Prettify<
   PlaceContext & {
@@ -949,6 +972,14 @@ export type Place = {
    * - `collection`:  what `input` is a row of, so it can be sent in the server's own names.
    */
   call?(name: string, input: unknown, context: SelectingContext, collection?: string): Promise<unknown>
+  /**
+   * Ask the operation it calls `name` with `input`, once, and hear its answer AS IT COMES:  each piece of its text as
+   * it arrives, a model's word by word (epic `data` P66;  `AnswerAsItComes` reads it).
+   * - Never asked again after a break:  a model can't carry on from where it stood.
+   * - `signal` aborting it ends the request.
+   * - throws `BrokenAnswerError` for an answer that stops before its end;  `PlaceError` for one that means something
+   */
+  askAsItComes?(name: string, input: unknown, context: PlaceContext): AsyncIterable<string>
   /**
    * What the operation `name` would change, worked out here before the place has answered:  a room's named action.
    * - `undefined`:  this page can't tell, so nothing shows until the answer.
@@ -1525,6 +1556,14 @@ export class TooSoonError extends Error {
   }
 }
 TooSoonError.prototype.name = "TooSoonError"
+
+/**
+ * Thrown when an answer heard as it comes stops before its end (epic `data` P66):  its service said it failed part
+ * way, or its body ended before its last message.
+ * - What arrived before it is kept, by whoever was reading (`AnswerAsItComes`):  `"couldn't update"`.
+ */
+export class BrokenAnswerError extends Error {}
+BrokenAnswerError.prototype.name = "BrokenAnswerError"
 
 /**
  * The store a sample's records are kept in on this device (`SamplePlace`):  `spell-samples:<program>/<place>`.
