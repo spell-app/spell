@@ -268,7 +268,7 @@ export class EpicThread extends E.UIComponent<typeof epicThreadVocabulary> {
         <Show when={this.hasPen}>
           <ui-button
             class={[TOOL, "edit"]}
-            appearance="circular basic"
+            appearance="basic"
             size="mini"
             icon="edit"
             data-tooltip={this.translationForKey("editTitle")}
@@ -279,7 +279,7 @@ export class EpicThread extends E.UIComponent<typeof epicThreadVocabulary> {
         <Show when={this.hasTrash}>
           <ui-button
             class={[TOOL, "delete"]}
-            appearance="circular basic"
+            appearance="basic"
             size="mini"
             icon="trash can"
             data-tooltip={this.translationForKey("deleteTitle")}

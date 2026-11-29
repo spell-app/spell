@@ -21,7 +21,7 @@ import { FIELD_SELECTOR, type FieldApply } from "./UIForm.types"
  *   - a write sets the property on all of them
  * - Object => control:  one Solid effect per control, reading `scope[name]`.
  *   - So it follows whatever Solid can:  signals, Spell UI's reactive members,
- *     spell's objects (their page bridges spell cells into Solid)
+ *     spell's objects (their page bridges trackers into Solid)
  *   - a checkbox / toggle shows `!!value` (`selected`)
  *   - a radio is chosen while `value` is its own value
  *   - anything else shows `value` (`""` for nullish)

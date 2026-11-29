@@ -20,7 +20,8 @@ const FOLLOWED_READS = new Set([
   "savedThingsSortedBy",
   "savedThingsMatching",
   "savedCount",
-  "savedThingWithId"
+  "savedThingWithId",
+  "savedThingsWithIds"
 ])
 
 /** The type a getter's literal value says, by its rule, as its language's message writes it:  `a number` ... */

@@ -1,6 +1,6 @@
 # Solid 2 -- rules for agents
 
-Read this BEFORE writing or reviewing Solid code, JSX, `core` rendering, `spell/util` reactivity (spell cells),
+Read this BEFORE writing or reviewing Solid code, JSX, `core` rendering, `spell/util` reactivity (trackers),
 or anything touching Spell UI (`spell/ui`).
 - Distilled from two guides in the epic repo (`spell.epics`):
   `guides/solid/solid-2.html` (the why) and `guides/solid/cheatsheet.html` (the API).
@@ -13,7 +13,7 @@ or anything touching Spell UI (`spell/ui`).
 ## Status
 
 - The app is ON Solid 2 (migration built 2026-10-02, branch `solid-migration`):  the editor app, `<spell-viewer>`,
-  `<spell-editor>` and the VS Code runner draw with Solid on Spell UI (`spell/ui`);  spell state is spell cells;
+  `<spell-editor>` and the VS Code runner draw with Solid on Spell UI (`spell/ui`);  spell state is trackers;
   `easy-state` is GONE.
   - How it's built now, and why:  `guides/solid-migration.html`.  The record (phases, decisions, log):
     `epics/solid-migration/`.
@@ -83,28 +83,103 @@ count() // 1
 
 ## Spell's decisions
 
-- Spell state is NOT Solid signals:  spell needs read-after-write, Solid 2 can't give it (measured, `solid-2.html` §2).
-- **Spell cells** -- BUILT (P11), ONE reactive engine for spell and (later) Spell UI:  `spell/util/reactive`
-  (`src/util/reactive/`:  `cells.ts`, `Cell`, `Derived`, `Reaction`, `Schema`, `extend.ts`, `bridges.ts`,
-  `decorators.ts`;  moved from `src/util/spell/` by `output-targets` P10, Q20).  `Observable` and `@thing`
-  stay in `spell/util/spell`.  Prototypes kept in `solid/experiments/` (`spell-cells.core.ts`, `spell-cells.ts`,
-  `decorators.ts`), pinned by `util`'s `reactive/cells.test.ts` and `app`'s `cellsBridge.browser.test.tsx`:
+- Spell's VALUES are NOT in Solid signals:  spell needs read-after-write, Solid 2 can't give it (measured,
+  `solid-2.html` §2).  Each value has a TRACKER, and each tracker holds a Solid signal with no value in it
+  (epic `solid-2-final` P25, option B).
+- **Trackers** -- BUILT (P11;  on Solid signals since `solid-2-final` P25), ONE reactive engine for spell and
+  Spell UI (since `solid-2-final` P26):  `spell/util/reactive` (`src/util/reactive/`:  `trackers.ts`, `Tracker`, `Derived`, `Reaction`, `Schema`,
+  `extend.ts`, `decorators.ts`;  moved from `src/util/spell/` by `output-targets` P10, Q20;  "spell cells" until P25).
+  `Observable` and `@thing` stay in `spell/util/spell`.  Prototypes kept in `solid/experiments/`
+  (`spell-cells.core.ts`, `spell-cells.ts`, `decorators.ts`), pinned by `util`'s `reactive/trackers.test.ts`, `app`'s
+  `trackersOnSolid.browser.test.tsx`, and the timing tests (core's `trackerTiming.test.ts`, the app's
+  `trackerTiming.browser.test.tsx`):
   - no lodash and no Solid in it (a test pins it), so any package can import it, file by file
-  - Spell UI still keeps its own reactive members (`Reactive.ts`):  moving them onto spell cells has four costs to
-    check first (`output-targets` C12).  Until then a derived value sees only its own side's members (C11)
-  - each instance keeps its values in a `Map` record, the ONLY truth, read and written synchronously
-  - a small synchronous core tracks deps and memoizes derived values
-  - one `enableExternalSource` bridge makes Solid computations re-run when cells change:  `bridgeSolid()` in
-    `spell/util`, INSTALLED BY THE HOST (`app`'s `src/solid/cellsBridge.ts`, imported by the editor, the runner,
-    `<spell-viewer>`, `<spell-editor>` and `tracked()`) -- `util` / `core` never import Solid, so `spell-runtime.js` holds
-    none
-  - ONE cells context per page, on `globalThis` (`Symbol.for("spell:cells")`):  `spell/util` (the kit's) and every
-    `spell-runtime.js` copy share the "who's reading" slot, the pending checks and the host's flush, so the one
-    bridge sees every runtime's Things.  Bridged once per Solid (remembered there)
+  - Spell UI's reactive members (`Reactive.ts`) are trackers too (epic `solid-2-final` P26):  a component's
+    `@derived` sees a program's Thing change, and a program's `@derived` a component's member.  `spell/element` hands
+    the trackers its Solid as it loads (`useSolid()`), so a page with only Spell UI on it has them
+  - each instance keeps its values in a `Map` record, the ONLY truth (the one copy of each value), read and written
+    synchronously:  a read right after a write sees it, in a drawing too
+  - each tracker holds a value-less Solid signal, made on its first read inside a Solid computation
+    (`equals: false`, `ownedWrite: true`, as Spell UI's `Notifier`):  `track()` reads it, `changed()` sets it.
+    Solid follows it natively:  NO bridge, no `enableExternalSource`, so a Solid computation that reads no tracker
+    pays nothing
+  - plain readers (`observe()`, a derived value, `sourcesReadBy()`) keep the trackers' own list of readers
+  - a derived value keeps the push-pull cutoff, and tells its Solid readers through a signal of its own after its
+    microtask check, only if its value moved (`Derived.tell()`)
+  - the HOST hands its Solid in, once:  `useSolid({ createSignal, getObserver, flush, action })` in `spell/util`
+    (`app`'s `src/app/solid/trackersOnSolid.ts`, imported by the editor, the runner, `<spell-viewer>`, `<spell-editor>`
+    and `memoOf()`;  the CLI runner's `runProject.ts`) -- `util` / `core` never import Solid, so `spell-runtime.js`
+    holds none
+  - ONE trackers context per page, on `globalThis` (`Symbol.for("spell:trackers")`, shape version 4):  `spell/util`
+    (the kit's) and every `spell-runtime.js` copy share the "who's reading" slot, the pending checks, the page's Solid
+    and the guard's state, so every runtime's trackers use the page's one Solid
+  - THE GUARD (engine-b.md's "lean + refuse"):  Solid 2 runs a computation again when it writes a signal it read,
+    so a drawing writing `count + 1` would run forever
+    - lean:  a guarded drawing reads the signals of what it read only once it's done (`guardedDrawing()`), so its
+      own writes never wake it;  its code runs once, as with the bridge.  Wrapped where program code is drawn:
+      core's `h()` (every live value, `spell/parser/core/liveValues`, which the core's own classes draw with too),
+      `drawThing()` / `@drawn`, the editor's `memoOf()`, a view element's attributes (`SpellElement`)
+    - refuse:  any computation's SECOND write to one tracker before things settle (a microtask, `flushTrackers()`)
+      is skipped, with a dev warning naming the property;  checked BEFORE `noteSetting()` / `noteItems()`, so undo,
+      places and `when it changes` never hear a write that didn't happen.  It stops two drawings feeding each other
+      (which the bridge looped on)
+    - a list's own changes never follow what they read to work out the next items (`List.writeItems()`):
+      a computation filling a NEW list as it runs (`core.map()`) would wake itself, and make another list, forever
+      - nor do core's helpers that add to or remove from one, reading where the change goes (`placingChange()`:
+        `append()`, `addBefore()` ...):  the Deck's `the shorthand of each card`, read by a bare memo, froze the
+        editor's Inspector that way (epic `editor` I393)
+    - an UNWRAPPED computation that writes what it read (the TypeScript target's JSX, plain Solid code reading
+      program getters) runs twice, the backstop skipping the second write
+    - the compiler warns as a drawing changes a property:  "A drawing shows things, it doesn't change them" (the
+      `drawing-writes` warning;  0 of the 157 example, guide and test files say one)
   - compiled output keeps its `getProp` / `setProp` accessor pairs;  derived getters may call `derive()`
-  - values are NOT made reactive themselves:  no proxies, `===` holds everywhere.  A list or plain object a prop holds
-    changed IN PLACE notifies nobody -- set the prop to a new one (spell's `List` copies on write)
-  - plain code follows cells with `observe(fn)`.  (`view()`, the React bridge, is gone with React.)
+  - NESTED JSON a program's thing holds is reactive (epic `solid-2-final` P28, TLDR 6):  a plain object or array a
+    prop holds reads through a proxy on trackers (`Nested.ts`, `spell/util/reactive`), so `rows[3].done = true` tells
+    only what read row 3's `done`
+    - one proxy per raw object, made on the prop's first read (`getProp()`):  `===` holds, the same proxy every read;
+      a nested object gets its own as it's read
+    - the record keeps the RAW JSON:  a write unwraps a proxy (`rawOf()`), so `structuredClone()`, places and JSON
+      see plain data
+    - a write in place tells its owner, the thing and prop holding it (core's `noteNestedSetting()`):  undo keeps
+      each key's value before, a place writes the field whole, `when it changes` hears the prop
+    - only for a class that says so (`nestedIsReactiveIn()`):  core's `Thing` and `List`.  Any other reactive class
+      (the editor's store, Spell UI's members) keeps its values as they are:  changed in place, they tell nobody
+    - never wrapped:  a frozen object, a class instance (a Thing, a `List`, a `Date`, a `Map`), what Spell's own
+      code marks raw (`markRaw()`:  a place's rows, reactive field by field already)
+    - spell's `List`s are Things, never proxied:  they copy on write, as before
+    - its cost, measured (the epic's `research/nested-scripts/`):  a loop over 10,000 rows' fields takes about 1 ms
+      through proxies, against under 0.1 ms plain;  changing one row tells one reader, not 10,000
+  - plain code follows trackers with `observe(fn)`.  (`view()`, the React bridge, is gone with React.)
+- **Spell's actions run inside Solid's** (epic `solid-2-final` P27, TLDR 4 and 5):  an action that waits compiles to
+  STEPS, a generator with a `yield` for each wait (`core.steps()`;  `Steps`, in `spell/util/reactive`).
+  - Where a person's action enters the program (core's `ActionQueue`), its steps run inside Solid's `action()` from
+    their first wait on (`Steps.held()`):  the screen shows what it changes together, when it ends.
+    Measured on 2.0.4, with the trackers:  the program read 1, 1, 1;  the screen went `000` straight to `111`.
+  - What it changes before its first wait shows at once:  the Solid action starts when that wait answers,
+    because a Solid action takes in every write of the moment it starts in.
+  - Asking the person something (a dialog, `show "you won"`) ends the Solid action first (`showNow()`), and the next
+    starts when the answer comes:  a dialog is never held behind the action that waits for it, and an action
+    waiting for good holds nothing open.  A program started afresh lets every held action go (`Steps.releaseAll()`).
+  - A `pause` does the same (`core.pauseFor()`, epic `solid-2-final` J100):  the screen shows what the action
+    changed before it, so Solitaire's deal shows card by card.  Only a wait for data (a place, a fetch) stays held.
+  - Solid's dev build warns `SILENT_HOLD` of an action that held the screen 200 ms with nothing showing it:  each held
+    action sets a guess, `actionRunning()` (`createOptimistic`), true until it ends, which a page can show as busy.
+  - The program reads its own writes at once all the way:  each value's record, not Solid, is the truth.
+  - A Solid reader re-run mid-action for another reason (a theme change) reads what the action changed as it was
+    (`heldBefore()`):  `dark 100`, never a half-dealt `dark 110`.
+  - `yield`, never `await`, inside an action's steps:  code after an `await` runs outside Solid's transaction
+    (Solid's own docs), so its writes would show at once.
+  - `flush()` inside an action throws `FLUSH_IN_ACTION`:  `core.flush()` / `flushTrackers()` leave Solid alone during a
+    held run's turn.
+  - Calling an action inside an owned scope throws `ACTION_CALLED_IN_OWNED_SCOPE`:  the held run starts a microtask
+    later, outside any.
+  - Not while a debugging build steps through an action (`core._stepper.isStepping`):  each line's change shows.
+- **A page reveals in order** (epic `solid-2-final` P33):  a Spell page's drawing is inside `<Reveal>`, so its
+  sections appear top-down as their places answer.
+  - Measured on 2.0.4:  a `<Reveal>`'s slots are the `<Loading>`s made directly inside it;
+    an `<Errored>` between them, or a `<Loading>` around them, hides the ones inside from it.
+  - So core's reads put their `<Loading>` outside their `<Errored>`.
+  - A move inside a held action glides once the screen shows it:  app's `Glides` waits while `isScreenHeld()`.
 - **Updates only on differences**, at three levels:
   - `setProp` ignores `===` writes:  nobody is notified
   - a memoized derived value bumps its version only when its value really changes (clean / check / dirty push-pull),
@@ -119,7 +194,7 @@ count() // 1
 - **Keys in creation order:**  `keys()` lists own props in first-set order.
   - an overwrite keeps the position;  a delete (or setting `undefined`) removes the key;  re-setting appends it
   - the record MUST be a `Map`:  a plain object hoists integer-like keys (`"2"`, `"10"`) to the front
-  - `keys()` tracks a per-instance `keys` cell, changed only when the key SET changes
+  - `keys()` tracks a per-instance `keys` tracker, changed only when the key SET changes
 - **Property types** live in a per-class schema (`schemaOf(Class)`, `Class.schema`):
   - declared by the parser (explicit specifier, or the default literal's type) -- declared types win.  Compiled:
     `static { this.declareProp('suit', { oneOf: Card.Suits }) }` in the class, `Card.declareProp(...)` outside it;
@@ -127,8 +202,7 @@ count() // 1
   - undeclared props:  observed per class, WIDENED on mismatch (`number | text`) with a dev warning, never thrown
   - `nothing` never counts;  Thing-typed props compare with `instanceof`, not by class name
 - **Accessors for Things, a `Proxy` only for class-less data** (nested plain objects, JSON a program holds).
-  Accessors BUILT;  the Proxy (planned, never started):  today nothing is proxied (see "values are NOT made
-  reactive" above):
+  Both BUILT:  the Proxy since epic `solid-2-final` P28 ("NESTED JSON" above).  Why not a Proxy for Things too:
   - a Proxy that takes EVERY prop and wraps FIRST (P2) fixes the hazards:  `create()` and registration see the proxy,
     field initializers become defaults, `#private` is simply banned in Thing subclasses
   - what's left is cost, on every access:  ~2.5x reads and method calls, ~3.5x derived reads, ~6x construction
@@ -162,13 +236,14 @@ count() // 1
   - where a decorator goes on its line:  SEE WWOD §12 › "A decorator starts its line"
 - The editor store is a decorated class (`EditorStore` in `app`'s `editor.ts`, BUILT):  `editor.x = y` call sites
   didn't change.  Solid 2 has NO mutable store.
-- `core.flush()` / `flushCells()` (`spell/util`) = run pending derived checks, then the host's Solid `flush()`.  BUILT.
+- `core.flush()` / `flushTrackers()` (`spell/util`) = run pending derived checks, then the host's Solid `flush()`.  BUILT.
   - spell state:  tests and imperative code call `core.flush()`, NEVER Solid's bare `flush()`, which skips the
     derived checks
   - plain Solid signals and stores:  Solid's `flush()`
-- `tracked(read)` (`app`'s `spell-app/app/solid`) = a Solid memo over a read of spell state (boxed, `equals: false`).  A plain
-  read in JSX is reactive too (the bridge);  `tracked()` shares one read among readers.  Re-reads on Solid's schedule:
-  never mid-write, so program code is safe to run in it (`deferred` is gone).
+- `memoOf(read)` (`app`'s `spell-app/app/solid`;  `tracked()` until epic `solid-2-final` P25) = a Solid memo over a
+  read of spell state (boxed, `equals: false`, guarded).  A plain read in JSX is reactive too (each tracker's signal);
+  `memoOf()` shares one read among readers.  Re-reads on Solid's schedule:  never mid-write, so program code is safe
+  to run in it (`deferred` is gone).
 - Compiled JAVASCRIPT imports ONLY `@spell/core`, never Solid:  `h` included, which core exports (the page's one
   `@solidjs/h`).  It draws with `h()` directly (BUILT, `output-targets` P20, `core`'s `drawing.ts`;  before it,
   `core.element()`, gone since P22):
@@ -197,13 +272,13 @@ count() // 1
   others.  The runners can't run it yet;  the core contract does.
 - One Solid per page, shared with Spell UI (whose `UI` runtime is already one per page, on `globalThis`):
   - within a bundle:  Solid + Spell UI live in the shared files, NEVER `spell-runtime.js`.  Each `<spell-viewer>`
-    keeps its OWN `core`, all share ONE Solid.  `enableExternalSource` is registered once per Solid, by
-    `bridgeSolid()` from the host (`app`'s `cellsBridge.ts`)
+    keeps its OWN `core`, all share ONE Solid, handed to the trackers once by the host (`useSolid()`, `app`'s
+    `trackersOnSolid.ts`)
   - `spell-runtime.js` gets Solid, `@solidjs/web` and `@solidjs/h` from `spell-solid.js` (`sharedFiles()`), which
     also holds Spell UI's element core since `<spell-viewer>` became a Spell UI component;  it never loads
     `spell-ui.js` (`app`'s build tests pin both)
   - `spell run` and the core contract run Solid's BROWSER builds under node, on a linkedom page (`cli`'s
-    `hooks.mjs`), with the cells bridged there too
+    `hooks.mjs`), the trackers handed its Solid there too (`runProject.ts`)
   - across our bundles:  element / runner / editor builds import ONE shared Solid (and `ui`), not a Solid each:  SEE
     `app/AGENTS.md` "Overview".  Any other Solid / `ui` specifier (`solid-js/store`, `spell/ui/runtime`) is a
     build ERROR:  add it to `WHAT_BUILDS_SHARE` (`vite.shared.ts`) AND to what `vite.solid.config.ts` exports
@@ -228,7 +303,7 @@ class Card extends Thing {
 }
 
 class Todos extends Thing {
-  // memoized:  pure (reads only cells) AND worth it (iterates a list)
+  // memoized:  pure (reads only trackers) AND worth it (iterates a list)
   get incomplete() {
     return this.derive("incomplete", function () {
       let count = 0
@@ -338,7 +413,8 @@ draw() {
 - Optimistic values (`createOptimistic`, `createOptimisticStore`), since 2.0.4:  a guess NEVER becomes the real value.
   - it always goes back when its action settles;  the real value comes from the source the action refreshes
   - an optimistic write outside an action does nothing
-  - Spell writes none today (grepped, 2026-11-26)
+  - Spell writes none today (grepped, 2026-11-26):  its held actions write plain trackers, which stay what the action
+    wrote when it ends, worked, failed or canceled
 - New since rc.13, for when you need them:
   - `createDeferred(fn)` (rc.16):  an async memo that may lag, never lead;
     after its first answer, readers keep the old one until the new one lands, and `isPending` reports it
@@ -429,10 +505,14 @@ const Active = dynamic(() => (editing() ? Editor : Viewer))
   `import type {} from "spell/ui/jsx"` once in the program.
   - A tag of your own:  augment `"@solidjs/web/types/jsx.js"`, NOT `"@solidjs/web"` (which only re-exports `JSX`).
 - Spell UI controllers keep their state in REACTIVE MEMBERS, not bare signals
-  (the element framework's `Reactive.ts`, `spell/element`;  P14):  a record per instance plus a notifier signal per
-  member ("N" in `solid-2.html` §2), and `@derived` as a self-tracking cache over the record
-  (spell cells' idea, "X", without `enableExternalSource`).  So `this.x = v;  this.x` is fresh with no `flush()`;
-  Solid listeners re-run on the notifier, staged as usual.
+  (the element framework's `Reactive.ts`, `spell/element`;  P14):  a record per instance, a TRACKER per member, and
+  `@derived` as the trackers' `Derived` (one engine with spell's since epic `solid-2-final` P26).
+  So `this.x = v;  this.x` is fresh with no `flush()`;  Solid listeners re-run on each tracker's signal, staged as usual.
+  - a member's write tells Solid at once, inside a render too;  the trackers' guard skips a computation's second
+    write to one member before things settle
+  - a Solid listener of a `@derived` hears of a change a microtask later (its check):  tests and imperative code
+    flush with `flushTrackers()` (`E.flushTrackers()`), never Solid's bare `flush()`
+  - `E.Cell`, a Solid signal in a box, is gone (P26):  an `@E.state` member instead
   Rules:  `ui/AGENTS.md` "Solid authoring".
 - Spell UI specifics (its events:  SEE `ui/AGENTS.md` "UI rules"):
   - never write a bare string attribute in JSX (`<ui-toast icon>` requests `true.js`):  write `icon=""`
@@ -501,9 +581,10 @@ h(Picker, { onPick: () => go() }) // WRONG:  becomes a getter, passes go()'s res
   - one mistake in steps that may warn of others:  `await SolidDiagnostics.expectNone(steps, { only: [code] })`
   - re-run budgets:  `await SolidDiagnostics.expectRerunBudget(steps, max)` (a `<ui-input>` keystroke, a Solitaire move)
   - never read `OBSERVE.diagnostics` in a test yourself
-- Reactive semantics this repo depends on are pinned as vitest cases:  `util`'s `src/reactive/cells.test.ts` and
-  `decorators.test.ts` (cells, no Solid), `app`'s `src/solid/cellsBridge.browser.test.tsx` (Solid's client build:
-  staging, holds, the bridge), `core`'s `drawing.test.ts` and `app`'s `src/runner/runner.browser.test.tsx` (compiled
+- Reactive semantics this repo depends on are pinned as vitest cases:  `util`'s `reactive/trackers.test.ts` and
+  `decorators.test.ts` (trackers, no Solid), `app`'s `solid/trackersOnSolid.browser.test.tsx` (Solid's client build:
+  staging, holds, trackers' signals), the timing tests (`trackerTiming`, core's and the app's:  what programs see,
+  step by step, and engine-b's ten loop checks;  `spell/test-helpers/InOrder` plays clicks and answers in a set order), `core`'s `drawing.test.ts` and `app`'s `src/runner/runner.browser.test.tsx` (compiled
   spell drawing:  live values, the error boundary, `<For>` keeping nodes).  The `solid/experiments/*` scripts stay, to
   re-measure.
 
@@ -557,6 +638,6 @@ expect(button.textContent).toBe("Clicks: 1")
 - `PRIMITIVE_IN_EFFECT_CALLBACK` thrown from a `connectedCallback()` or a prop read:
   SEE "Effects" above (rc.17).
 - Nothing updates after an error:  the scheduler halted -- find the first thrown error, not the last symptom.
-- A value reads stale right after a write:  that's staging -- use a cell, or `flush()` in tests.
+- A value reads stale right after a write:  that's staging -- use a tracker, or `flush()` in tests.
 - A write is invisible even after `flush()`:  it's entangled with a held async write in the same batch.
 - A reader of a derived value didn't update in a test:  derived checks run on a microtask -- `core.flush()`.

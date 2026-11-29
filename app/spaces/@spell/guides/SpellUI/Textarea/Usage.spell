@@ -88,12 +88,13 @@
 		<header level="4" id="framework-solid">Solid 2</>
 		<markdown>
 			```jsx
-			// events and rich data are plain props:  `on-<event>={...}`, `options={...}`
+			// Solid's own way:  `prop:` for rich data, a `ref` for events, as for any custom element;
+			// Spell UI's elements also take them as plain props:  `options={...}`, `on-<event>={...}`
 			<ui-textarea
 			  name="bio"
 			  rows="4"
 			  value={bio()}
-			  on-ui-typed={(e) => setBio(e.detail.value)}
+			  ref={(textarea) => textarea.addEventListener("ui-typed", (e) => setBio(e.detail.value))}
 			/>
 			```
 		</>

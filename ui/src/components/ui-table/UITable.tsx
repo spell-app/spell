@@ -1,5 +1,5 @@
 // oxlint-disable-next-line spell-ui/no-solid-effect -- the class mirror's RENDER effect:  a throw must reach the error boundary
-import { For, Show, createRenderEffect } from "solid-js"
+import { For, Show, createProjection, createRenderEffect } from "solid-js"
 import { Portal, isServer, type JSX } from "@solidjs/web"
 
 import { MOST_KEPT, drawnInWindow } from "spell/element/drawnWindow"
@@ -475,20 +475,7 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
               </tr>
             ))}
           >
-            {this.bodyRows((row, position) => (
-              <tr aria-rowindex={this.isLong ? position() + 2 : undefined}>
-                <For each={this.dataColumns}>
-                  {(column, columnIndex) => this.editableCell({ row, rowIndex: position, column, columnIndex })}
-                </For>
-              </tr>
-            ))}
-            <tr class={NEW_ROW} aria-label={this.translationForKey("new-row")}>
-              <For each={this.dataColumns}>
-                {(column, columnIndex) =>
-                  this.editableCell({ row: undefined, rowIndex: () => this.sortedRows.length, column, columnIndex })
-                }
-              </For>
-            </tr>
+            {this.editableBody()}
           </Show>
         </tbody>
       </>
@@ -928,23 +915,59 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
     return position ? { row: position(), column: cell.cellIndex } : undefined
   }
 
+  /** An editable table's body rows, then its empty last row, each cell reading its own mark (`cellMarks()`). */
+  private editableBody(): JSX.Element {
+    const marks = this.cellMarks()
+    return (
+      <>
+        {this.bodyRows((row, position) => (
+          <tr aria-rowindex={this.isLong ? position() + 2 : undefined}>
+            <For each={this.dataColumns}>
+              {(column, columnIndex) => this.editableCell({ row, rowIndex: position, column, columnIndex, marks })}
+            </For>
+          </tr>
+        ))}
+        <tr class={NEW_ROW} aria-label={this.translationForKey("new-row")}>
+          <For each={this.dataColumns}>
+            {(column, columnIndex) =>
+              this.editableCell({ row: undefined, rowIndex: () => this.sortedRows.length, column, columnIndex, marks })
+            }
+          </For>
+        </tr>
+      </>
+    )
+  }
+
+  /**
+   * Which cell holds the tab stop, the cursor or the editor, by its place (`cellKey()`):
+   * ONE check per move, not one per cell (epic `solid-2-final` P30).
+   * - A Solid projection:  a cell reads its own place's mark, so a move runs again only the two cells it changed;
+   *   reading `cursor` in every cell ran every drawn cell again.
+   * - Before any cursor, the first cell holds the tab stop.
+   */
+  private cellMarks(): CellMarks {
+    return createProjection<CellMarks>((draft) => {
+      const cursor = this.cursor
+      const key = cursor ? cellKey(cursor.row, cursor.column) : cellKey(0, 0)
+      const mark: CellMark = !cursor ? "tab stop" : this.editing === undefined ? "cursor" : "editing"
+      for (const old of Object.keys(draft)) if (old !== key) delete draft[old]
+      if (draft[key] !== mark) draft[key] = mark
+    }, {})
+  }
+
   /**
    * One cell of an editable table:  its value shown, or its editor while it's edited.
    * - In the tab order only while it's the cursor (the first cell, before there is one).
    */
-  private editableCell({ row, rowIndex, column, columnIndex }: EditableCell): JSX.Element {
+  private editableCell({ row, rowIndex, column, columnIndex, marks }: EditableCell): JSX.Element {
     const type = () => this.columnTypes[columnIndex()] ?? "text"
-    const isCursor = () => {
-      const cursor = this.cursor
-      return cursor
-        ? cursor.row === rowIndex() && cursor.column === columnIndex()
-        : rowIndex() === 0 && columnIndex() === 0
-    }
-    const isEditing = () => isCursor() && this.editing !== undefined
+    const mark = () => marks[cellKey(rowIndex(), columnIndex())]
+    const isCursor = () => mark() !== undefined
+    const isEditing = () => mark() === "editing"
     const value = () => TableEditing.valueIn(row, column)
     return (
       <td
-        class={[TableGrammar.cell(column) || undefined, { [CURSOR]: isCursor() && !!this.cursor }]}
+        class={[TableGrammar.cell(column) || undefined, { [CURSOR]: isCursor() && mark() !== "tab stop" }]}
         tabindex={isCursor() ? 0 : -1}
         aria-readonly={column.readOnly ? "true" : undefined}
       >
@@ -1419,6 +1442,19 @@ type EditableCell = {
   column: UIT.TableColumn
   /** its place */
   columnIndex: () => number
+  /** which cell holds the tab stop, the cursor or the editor (`UITable.cellMarks()`) */
+  marks: CellMarks
+}
+
+/** What a cell is, when it's more than a cell:  the tab stop before any cursor, the cursor, or the cell edited. */
+type CellMark = "tab stop" | "cursor" | "editing"
+
+/** The marked cell's mark, by its place (`cellKey()`);  every other cell has none. */
+type CellMarks = Record<string, CellMark>
+
+/** A cell's key in `CellMarks`:  its row and column, as shown. */
+function cellKey(row: number, column: number): string {
+  return `${row}:${column}`
 }
 
 /** The arrow keys' moves. */

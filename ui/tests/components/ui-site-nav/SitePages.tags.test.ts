@@ -26,6 +26,37 @@ describe("SitePages.groupedByTag()", () => {
   })
 })
 
+describe("SitePages.tagOrder()", () => {
+  test("an order every page agrees with, the first named first where they say nothing", () => {
+    const pages = [
+      { title: "Accordion", tags: ["Containers", "Navigation", "Modules"] },
+      { title: "Button", tags: ["Basic", "Layout", "Forms", "Buttons", "Elements"] },
+      { title: "Container", tags: ["Basic", "Layout", "Containers", "Elements"] },
+      { title: "Menu", tags: ["Navigation", "Menus", "Buttons"] }
+    ]
+    expect(SitePages.tagOrder(pages)).toEqual([
+      "Basic",
+      "Layout",
+      "Containers",
+      "Navigation",
+      "Modules",
+      "Forms",
+      "Menus",
+      "Buttons",
+      "Elements"
+    ])
+  })
+
+  test("pages that disagree:  the rest as first named", () => {
+    expect(
+      SitePages.tagOrder([
+        { title: "A", tags: ["x", "y"] },
+        { title: "B", tags: ["y", "x", "z"] }
+      ])
+    ).toEqual(["x", "y", "z"])
+  })
+})
+
 describe("new SearchIndex({ pages })", () => {
   const index = new SearchIndex({ pages: PAGES })
 
@@ -36,5 +67,20 @@ describe("new SearchIndex({ pages })", () => {
 
   test("a search for a title finds it", () => {
     expect(index.search("input")[0]!.hits[0]!.entry).toMatchObject({ kind: "page", title: "Input", context: "Forms" })
+  })
+})
+
+describe("SitePages.tagOrder({ known })", () => {
+  test("tags whose order is known come first, in it, blind to case;  the rest after", () => {
+    const pages = [
+      { title: "A", tags: ["Data display", "Zebra"] },
+      { title: "B", tags: ["Controls", "Basic"] }
+    ]
+    expect(SitePages.tagOrder(pages, { known: ["basic", "controls", "data display"] })).toEqual([
+      "Basic",
+      "Controls",
+      "Data display",
+      "Zebra"
+    ])
   })
 })

@@ -47,8 +47,8 @@ const RESTORING_FIELD = "data-spell-restoring-field"
  *   its clock, timers, storage and note-box check come in through `SendCountdownOptions`, so tests run it on fake
  *   timers
  * - Position in the import graph:  `spell/util`'s timing and persist files, its peers `review.types` and
- *   `PageStore`.  NEVER imports Solid, Spell UI or the `spell-epic` barrel:  the elements follow it through
- *   `subscribe()`.
+ *   `PageStore`.  NEVER imports Solid, Spell UI or the `spell-epic` barrel:  the elements follow its `version`
+ *   (a tracker, `PageStore`).
  ****************/
 export class SendCountdown extends PageStore {
   constructor(private readonly options: SendCountdownOptions = {}) {

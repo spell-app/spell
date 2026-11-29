@@ -236,6 +236,18 @@ The coherence agent reads it too, and flags a second word for the same idea (epi
 - **Score:**  `(?i)\bdata pages?\b`
 - **Decided:**  epic `data` Q104 (Owen, 2026-11-18, the reference pages page's Q7:  A).
 
+### picture to come
+
+- **Say:**  picture to come, for a picture a page will have but hasn't drawn yet:  a dashed card,
+  `<ui-card appearance="dashed" class="spell-picture-to-come">`, its heading 🌱 and the picture's title, its
+  description one line saying what it will show (the guide template's "A picture to come").
+  - Drawn later, the picture takes the card's place, and its caption keeps the title.
+  - Drawn in Mermaid (epic `docs` Q8, Owen, 2026-11-27:  "Back to Mermaid"), on the page (epic `docs` T4):
+    a `<ui-mermaid-diagram>` reading its source, `<name>.mmd`, from the guide's `pictures/` folder.
+- **Not:**  placeholder:  `<ui-placeholder>` is the grey shimmer of content still loading, and "placeholder" is an
+  input's hint text.
+- **Decided:**  epic `docs` Q4 (Owen, 2026-11-26:  A, a captioned box saying what it will show).
+
 ### runbook
 
 - **Say:**  runbook, for a file of steps that `spell runbook start` walks a person through in the terminal:
@@ -361,6 +373,20 @@ The `@spell` space's built-in projects, and the tests that read them (epic `cont
 - **Decided:**  Owen, 2026-10-29, epic `content` Q7 (B:  keep `spell content`;  "the shared content repo is the
   epic repo from now on");  "change spell.epics folder to epic folder not content folder" (epic `epic-engine` r48);
   built in epic `epic-engine` P56.
+
+## Reactive state
+
+### tracker
+
+- **Say:**  tracker, for the reactive slot under a value:  one per property of a thing, one per key set
+  (`Tracker`, `trackersOf()`, `flushTrackers()`, `spell/util/reactive`).
+  - It holds no value:  the value stays in its thing's record.  A tracker knows who read it, and tells them it changed:
+    `tracker.track()` where it's read, `tracker.changed()` after a real change.
+- **Not:**  cell, spell cell.
+  - "cell" stays for a table's cell and a notebook's cell.
+- **Score:**  `\b(Cell|cellsOf|flushCells|untrackCells|isTrackingCells|cellsContext)\b` · in `src/util/reactive/`
+- **Decided:**  Owen, 2026-11-20, epic `solid-2-final` Q7;  its P25 made the renames.
+  - `E.Cell` in `spell/element`, a Solid signal in a box, is another thing:  P26 folds it away.
 
 ## Running
 

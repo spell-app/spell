@@ -1,6 +1,6 @@
 import { DatabasePlace } from "spell/util/persist/DatabasePlace"
 
-/** What one place keeps on a device, unless its line says otherwise:  `- keep a copy on this device`, 50 MB. */
+/** What one place keeps on a device, unless its line says otherwise:  `- keep a copy on each device`, 50 MB. */
 export const DEVICE_COPY_MAX_SIZE = 50_000_000
 
 /** The database copies are kept in:  its own, so clearing preferences leaves them, and the other way round. */
@@ -28,7 +28,7 @@ const NO_STORE = /(?:^|,)\s*no-store\b/i
  * ### `DeviceCopy`
  * A copy, on this device, of every answer one place gives to a read (epic `data` P36):
  * its lists, its pages, the things its links reach.
- * - Only for a place whose line says so:  `- keep a copy on this device`, `- keep a copy on this device, up to 20 MB`.
+ * - Only for a place whose line says so:  `- keep a copy on each device`, `- keep a copy on each device, up to 20 MB`.
  *   Without it, nothing is kept, and every visit reads the server.
  * - Each copy is FRESH until the place's next check time (`freshFor()`):  `check it once a day at 5am`, `every 5 minutes`.
  *   - A server's longer `Cache-Control: max-age` wins;  its `no-store` keeps nothing.
@@ -56,6 +56,8 @@ export class DeviceCopy {
   private readonly now: () => number
   /** Who's at this page, for a place where it matters:  their copies are theirs. */
   private readonly person: (() => string | undefined) | undefined
+  /** The scope its copies were kept under before, moved here as it first opens:  `DeviceCopyProps.movedFrom`. */
+  private readonly movedFrom: string | undefined
   /** What's kept, by address:  read from `index` once. */
   private notes = new Map<string, CopyNote>()
   /** Reads `index`:  once. */
@@ -75,9 +77,11 @@ export class DeviceCopy {
     freshFor = () => 0,
     store = DeviceCopy.database,
     now = Date.now,
-    person
+    person,
+    movedFrom
   }: DeviceCopyProps) {
     this.scope = scope
+    this.movedFrom = movedFrom === scope ? undefined : movedFrom
     this.maxSize = maxSize
     this.freshFor = freshFor
     this.store = store
@@ -288,11 +292,36 @@ export class DeviceCopy {
     return [...this.notes].sort(([, a], [, b]) => a.lastRead - b.lastRead)
   }
 
-  /** Read `index`, once. */
+  /** Read `index`, once;  first, what was kept under `movedFrom`, moved here. */
   private open(): Promise<void> {
-    return (this.opening ??= this.safely(() => this.store.load(this.scope, INDEX_KEY)).then((index) => {
-      if (index && typeof index === "object") this.notes = new Map(Object.entries(index as Record<string, CopyNote>))
-    }))
+    return (this.opening ??= this.moveKept()
+      .then(() => this.safely(() => this.store.load(this.scope, INDEX_KEY)))
+      .then((index) => {
+        if (index && typeof index === "object") this.notes = new Map(Object.entries(index as Record<string, CopyNote>))
+      }))
+  }
+
+  /**
+   * SIDE EFFECT:  every copy kept under `movedFrom`, and its index, moved to `scope`, when that keeps none yet.
+   * - NEVER throws:  what can't be moved is read from the server again, as a copy that's gone is.
+   */
+  private async moveKept(): Promise<void> {
+    const from = this.movedFrom
+    if (from === undefined) return
+    try {
+      const index = await this.store.load(from, INDEX_KEY)
+      if (!index || typeof index !== "object") return
+      if (!(await this.store.load(this.scope, INDEX_KEY))) {
+        for (const address of Object.keys(index)) {
+          const kept = await this.store.load(from, COPY_KEY + address)
+          if (kept !== undefined) await this.store.saveOrThrow(this.scope, COPY_KEY + address, kept)
+        }
+        await this.store.saveOrThrow(this.scope, INDEX_KEY, index)
+      }
+      await this.store.removeUnder(from, "")
+    } catch (ignored) {
+      console.error(`DeviceCopy:  couldn't move what was kept for "${from}";  it's read from the server again`, ignored)
+    }
   }
 
   /** SIDE EFFECT:  `index` is written as it is now, after what's being written. */
@@ -334,6 +363,11 @@ export type DeviceCopyProps = {
   now?: () => number
   /** Who's at this page, for a place with a key or a sign-in:  each copy is theirs alone (`forgetPerson()`). */
   person?: () => string | undefined
+  /**
+   * The scope its copies were kept under before, `@owen/star-wars:star_wars`:  moved to `scope` as it first opens, once,
+   * when `scope` keeps nothing yet (epic `language` J310:  a place's name came to carry its project).
+   */
+  movedFrom?: string
 }
 
 /**

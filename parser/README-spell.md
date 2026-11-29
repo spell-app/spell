@@ -384,9 +384,17 @@ Its first line is how you call it, with each blank's type in brackets:
 | Spell | JavaScript |
 | --- | --- |
 | `to start the game` | `export function startTheGame() {}` |
-| `to move (a card) to (a pile)` | `async moveToPile(pile) { ... }`, a method of the card |
-| `for card in the deck`, then `move it to the stock` | `for (const card of deck) { await card.moveToPile(stock) }`, when moving waits |
-| `move the card to the stock` | `await card.moveToPile(stock)`, inside an action, when moving waits |
+| `to move (a card) to (a pile)` | `moveToPile(pile) { ... }`, a method of the card |
+| `for card in the deck`, then `move it to the stock` | `for (const card of deck) { yield card.moveToPile(stock) }`, when moving waits |
+| `move the card to the stock` | `yield card.moveToPile(stock)`, inside an action, when moving waits |
+
+- An action that waits runs as steps, a generator, each wait a `yield`:
+  `moveToPile(pile) { return core.steps(this, function* moveToPile() { ... }) }`.
+  - What it changes before its first wait shows at once;
+    the rest reaches the screen together when it ends, so a board never shows half loaded.
+  - Except at a `pause`:  the screen catches up there, so a deal that pauses between cards shows each card as it's
+    dealt.
+  - Outside an action (the program's top level, a waiting value, a test) a wait is `await`.
 
 - An action's last line is its value, when that line is a value, as in Ruby and Rust:
   it gives it back with no `return`, in JavaScript, TypeScript and Python alike.
@@ -565,6 +573,47 @@ Its first line is how you call it, with each blank's type in brackets:
     - A menu filled from a list, `each running`, has an item per thing in it, titled with its title (else its name),
       which runs the action with that thing.
 
+### Calling your own TypeScript or Python:  `call native`
+
+When Spell has no words for something, write it as a plain function in a code file beside your Spell,
+and call it from an action with `call native`:
+
+```spell
+use copyText, shout from clipboard.ts
+
+to copy (text as text) to the clipboard
+	call native copyText with text
+
+to shout (text as text)
+	call native shout with text
+```
+
+```ts
+// clipboard.ts, beside it
+export async function copyText(text: string): Promise<void> { ... }
+export function shout(text: string): string { return text.toUpperCase() }
+```
+
+- Add the code file to the project file's `imports` list, beside its Spell files:
+  `{ path: "/clipboard.ts", active: true }`.
+- Write one code file per language, the same name before the dot:
+  - JavaScript and TypeScript:  `clipboard.ts` or `clipboard.js`
+  - Python:  `clipboard.py`, its names in Python's style (`copy_text`)
+- A `use` line at the top of the Spell file names the file each function comes from.
+  `use all from clipboard.ts` takes every function in it.
+- With no `use` line, Spell searches the listed code files from first to last, and takes the first match.
+- A function that gives back a promise, or a Python `async def`, is waited for.
+- Spell stops before running, with an error that says how to fix it, when it finds:
+  - a name no listed code file exports
+  - a target with no file for it (a Python build with no `clipboard.py`)
+  - `call native` outside an action's steps
+  - a code file marked `only: "browser"` (one only a browser can run), when the program is built for Python
+- **Its edge:**  the function is yours, so Spell can't check what it does;  it's checked only for its name.
+- The working example is the Clipboard test project, run in both languages by [its tests](tests/spell/natives/NativeCode.test.ts):
+  - its Spell file, [Clipboard.spell](tests/spell/natives/clipboard/Clipboard.spell)
+  - its code files, [clipboard.ts](tests/spell/natives/clipboard/clipboard.ts) and [clipboard.py](tests/spell/natives/clipboard/clipboard.py)
+- How it's read:  [`NativeCode`](src/spell/NativeCode.ts).
+
 ### Lists count from 1, and `where`
 
 | Spell | JavaScript |
@@ -691,6 +740,7 @@ export class Tableau extends Pile {
 - `draw each card in the deck` draws each in turn:  `core.drawItems(deck)`.
 - A view drawing one element sits in the layout around it as if that element were written there:
   `<space width="50%" />` in a view, in a row, is half the row.
+  - An `<if>` / `<otherwise>` adds no box of its own, so the same holds through one.
   - A view that keeps a box of its own (it draws several elements, or can be dragged or selected) shares a row it's in:
     it grows to the room the rest of the row leaves, so `width="50%"` inside it is half of that room.
 - A thing has ONE drawing, its `to draw it`:  a card face down checks its own direction there,
@@ -799,7 +849,30 @@ A thing hears an event when its handler says so, and sends one with `send`:
   - `the mouse is down` (the left button), `the right button`, `the center button`, `the mouse is still down`
     (held a second, barely moving)
   - `space is down`, `the escape key is down`, `the up arrow is down` ...
-  - `the thing under the mouse`
+  - `the thing under the mouse`;  `the focused thing`, the one being typed in;  `the selected text`
+  - `the mouse x`, `the mouse y`, `the mouse location`:  in the program's own pixels, from its top left, whatever the
+    page's zoom
+- The browser's other live values read the same way, and a drawing that shows one keeps itself up to date
+  (epic `solid-2-final` P35;  the core's `screen`, `clock` and `device`):
+  - the window:  `the window width`, `the window height` (the page's own area, without the browser's bars),
+    `the screen is small` (or `medium`, `large`:  Spell UI's sizes), `the window is scrolled down`,
+    `the app is full screen`
+  - the person's settings:  `dark mode is on`, `light mode is on`, `reduce motion is on`
+  - `the browser tab is hidden`, and `when the browser tab is hidden:` as it happens
+  - a thing's drawing:  `its visible width`, `its visible height`;  in its outline, `- when it comes on screen:`,
+    `- when it goes off screen:`
+  - the device:  `the device is online` (or `offline`), `the device is a phone` (or `a tablet`, `a computer`),
+    `the current location` (the browser asks the person the first time), `the battery level`, `the network is slow`
+    (the last two only in Chrome and Edge)
+  - the clock:  `now`, `the time`, `the date` and `as a duration` keep themselves right where they're drawn,
+    redrawing as often as what they show changes:  `{now as a short time}` each minute, `{now as a long time}` each
+    second, "5 minutes ago" as it becomes 6
+  - `when the app is idle for 5 minutes:`, any duration:  once each time the person touches nothing that long
+  - A program's own variable or property of the same words wins, with a warning (S131).
+- The browser does a few things for a program, as the person clicks or presses a key:
+  `go full screen`, `exit full screen`, `copy its link to the clipboard`, `share its link titled "Soup"` (the device's
+  own Share menu, or a copy where there's none), `send a system notification "Timer done"` (the system's own, seen
+  even when the tab is hidden;  `notify` shows one inside the program).
 - `trigger` and `fire` stay what they were:  to every listener, no chain, nothing to cancel.
   - The app and each page hear it too, by their own handler:  a page's `<on fizz>` hears `trigger fizz`,
     with no `on fizz:` at a file's top (FizzBuzz's explainer).
@@ -1064,8 +1137,19 @@ galaxy guide is a site at "owen@spell/galaxy"
     one of Spell UI's colours, or any CSS colour.
   - Or a picture, a file of the project:  `its icon is "static/icon.png"`.
   - On a site's line too:  `galaxy guide is a site with icon "rocket"`.
+  - Spanish:  `su icono es "rocket"`, `su color del icono es "green"`.
   - The run page and the editor's Run show it, and their own icon again when it stops;
     `<spell-viewer>` and VS Code leave their tab alone.
+- A site's page says what its browser tab, a search and a shared link show of it, in three words under it:
+  - `its page title is "Galaxy Guide"`:  the tab's title, and a search result's
+  - `its page summary is "Every film, every planet"`:  the line or two a search or a shared link shows under it
+  - `its page picture is "snapshots/galaxy.jpg"`:  the picture a shared link shows, a file of the project
+  - Under the site, they're every page's;  under a page, its own, which win, and may read its things:
+    `its page title is its film's title`.
+  - A page with no title of its own is called by its name in the navigation, then the site's, `Film · Galaxy Guide`.
+  - On a site's line too:  `galaxy guide is a site with page title "Galaxy Guide"`.
+  - Spanish:  `su título de página es`, `su resumen de página es`, `su imagen de página es`.
+  - A site written out (`spell site write`) and a page that's the site's own show them in its head.
 - A site can be its titles and addresses alone, `Galaxy.site.spell`, each page a file of its own:
 
 ```spell
@@ -1627,9 +1711,23 @@ recipe box is an app
   - `every hour` works too.
   - Or `check it once a day at 5am`, which reads again when 5am comes round on the person's clock;
     `at 5am UTC` goes by the server's.
-- Keeping what it reads, so a visit before then asks the server nothing:  `keep a copy on this device`, or `..., up to 20 MB`.
+- Hearing a server that tells of its changes as they happen, instead of asking again:
+  `it announces changes at "/api/recipes/changes"`.
+  - Under the server, each message is a change that names its list and its thing.
+  - One step in, under one list's `live at` line, each message is one new thing of that list:
+    Wikipedia's edits, `it announces changes at "https://stream.wikimedia.org/v2/stream/recentchange"`.
+  - How it tells (events, lines, a socket, a long poll) is its answer's own.
+    After the wifi drops it comes back by itself, from where it stood, and says once that it's away.
+- Keeping what it reads, so a visit before then asks the server nothing:  `keep a copy on each device`, or `..., up to 20 MB`.
   - Only a place that says so:  what's kept is fresh until its next check, then shown at once while it's read again.
   - Past its limit (50 MB unless it says), what was read least recently goes;  `reload the films` asks the server whatever's kept.
+  - Each browser that runs the program keeps its own:  nothing is sent between devices.
+  - The old words, `keep a copy on this device`, still work, with a warning;  `spell lint --fix` writes the new ones.
+- How long it holds what it read once nothing reads or draws it:  `hold what it read for 5 minutes after nothing uses it`.
+  - Then it lets it go, and reads it again if asked;  writes waiting to go and a copy on the device are never let go.
+  - Without the line, the project file's `"holdReadsFor"` (in seconds), else 5 minutes.
+- How long what it read is used as it is, with no request, when something reads it again:  `it is fresh for 30 seconds`.
+  - Without the line, it asks again at once;  `check it every` stays the timer while a list is on screen.
 - Reading:  `every recipe`, `all recipes`.
   - `recipes where it is quick`, `recipes, sorted by title`
   - `load the recipes`
@@ -1685,6 +1783,24 @@ recipe box is an app
   `if that fails:` with lines under it draws them instead, `the error` there the failure's words:
   `<failed><text>{the error}</text></failed>`.
   - In an action, `if that fails:` runs under the line above it:  `set found to every recipe`, then `if that fails:`.
+- A new answer on its way, the old one still showing:  `if the matches are still arriving`
+  (Spanish's `si las coincidencias todavía están llegando`, or `... están llegando todavía`).
+  - The same words as a read's first load, `still waiting`.
+  - True only while a value that has already shown is read again:  a new search, `reload the recipes`.
+  - A first load is never still arriving:  that's the `<loading>`, or `while waiting`.
+  - Only what's read from a place, and what's worked out from it, can be;  a place's own check every 30 seconds doesn't count.
+  - So a small mark beside the old matches says a new answer is coming:
+    `<if the matches are still arriving><text size="small" color="grey">Asking again…</text></if>`.
+  - A type with its own property `still arriving` reads that instead, with a warning (S130).
+- A model's answer, word by word:  `its "answer" is what the model says about the question, as it comes`
+  (Spanish's `su "respuesta" es lo que el modelo dice sobre la pregunta, a medida que llega`).
+  - Its value is the text that's come so far:  empty until the first words, longer with each piece.
+    A check on it sees what's come so far.
+  - `if the answer is still arriving` from the moment it's asked until its last word.
+  - Asked again as the question changes;  an empty question asks nothing.
+  - Set into something saved, it's saved once the whole answer is in, never a part.
+  - `the model` is a place, and its operation `say` is what's asked:  a place can't say yet in Spell that its answer
+    comes as it's made, nor in which shape (a question waiting on Owen, epic `solid-2-final`).
 - When a place is read:  a page reads only what it draws, as it draws it.  Spell never reads ahead.
   - Lists one drawing asks for at once go in one request, where the place can take several.
   - A collection every page needs at once can say so, a line under its place:  `tags are read on startup`
@@ -1715,6 +1831,11 @@ recipe box is an app
   - A loop over a read goes round a copy, so removing each one as it goes reaches every match.
 - A new thing with its fields:  `a new card with suit hearts, rank queen`;  `with the suit` takes the suit in reach.
 - A type with no place stays in memory.
+- A place is known by its project as well as its name:  `@spell/examples/StarWars#star_wars`.
+  - So two libraries that each have a `store` both work in one program, whichever is imported first.
+  - People still see the name alone:  the sign-in bar, the editor's Inspector.
+  - The catch:  places of projects with no address (a test's) go by the name alone, so two of one name there
+    are a compile error, naming both projects.
 - Python saves to five kinds of place:  a database on this device, a data folder, a sheet, an Excel file
   and an atmosphere account.  A Python project with any other kind of place doesn't compile, and says why.
 

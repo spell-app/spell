@@ -100,6 +100,36 @@ export function idOfRow(row: PlaceRow, idField: string | undefined): string | un
   return id === undefined || id === null ? undefined : `${id as string | number}`
 }
 
+/**
+ * The id a row was ASKED for by, when it isn't the row's own:  a thing found at its own address by a name, Open
+ * Library's author at `/authors/{name}.json` for `OL1A`, whose own id is its `key`, `/authors/OL1A`.
+ * - `getMany()` notes it on each row it read one at a time (`RestPlace`), so `PlaceBatch` hands the row to its asker.
+ * - Weak:  nothing is kept for a row nobody holds, and the row's own fields are untouched.
+ */
+export const ROW_ASKED_AS = new WeakMap<PlaceRow, string>()
+
+////////////////
+// ## A place's id
+////////////////
+
+/** Between a place's project and its name, in its id:  `@test/store-b#store`. */
+export const PLACE_ID_MARK = "#"
+
+/**
+ * The id a running program knows a place by:  its project, then its name, `@test/store-b#store` (epic `language` J310).
+ * - So two projects' places of one name both work in one program, each its own.
+ * - A place in a project with no address (a test's):  its name alone, `store`.
+ * - What a person sees is its name alone:  `placeNameOf()`.
+ */
+export function placeIdFor(project: string | undefined, name: string): string {
+  return project ? `${project}${PLACE_ID_MARK}${name}` : name
+}
+
+/** A place's name alone, as people know it, from its id:  `@test/store-b#store` => `store`. */
+export function placeNameOf(id: string): string {
+  return id.slice(id.lastIndexOf(PLACE_ID_MARK) + 1)
+}
+
 ////////////////
 // ## What a place can do
 ////////////////
@@ -196,6 +226,12 @@ export type PlaceCapabilities = {
   select: FieldAbility
   /** How it pages through a list. */
   page: PageKind
+  /**
+   * Are its pages one request, read as it arrives:  a CSV file's (`SheetPlace`, epic `data` P61)?
+   * - So reading every page costs no more requests than one:  counting them (`core.savedCount()`) reads them all.
+   * - Left out:  each page is a request of its own.
+   */
+  pagesInOneRequest?: boolean
   /** The kinds of write it ever takes.  Per thing and per field:  `Place.canWrite()`. */
   write: "none" | readonly WriteKind[]
   /**
@@ -441,6 +477,29 @@ export type PlaceContext = {
   identity?: string
   /** The page is going away:  the request has to outlive it, as `fetch`'s `keepalive` does. */
   keepalive?: boolean
+}
+
+/** Every shape of answer a place hears as it comes (`Place.askAsItComes()`):  a model's, or a plain server's. */
+export const AnswerShapes = ["anthropic", "openai", "text lines"] as const
+/**
+ * The shape of an answer heard as it comes (epic `data` P66, Q133):
+ * - `"anthropic"`:  Anthropic's Messages API, streamed
+ * - `"openai"`:  OpenAI's Chat Completions or Responses, streamed
+ * - `"text lines"`:  a plain server's bare text, line by line
+ */
+export type AnswerShape = (typeof AnswerShapes)[number]
+
+/**
+ * A value still arriving, piece by piece (epic `data` P66):  what a change holding it waits on before it's saved
+ * (`PendingChanges.setField()`'s `arriving`).  `AnswerAsItComes` is one.
+ */
+export type ArrivingValue = {
+  /** Is more still to come? */
+  readonly isStillArriving: boolean
+  /** What's arrived so far. */
+  readonly contents: unknown
+  /** Settles once nothing more will come:  `"complete"`, or `"broke off"` with what came kept.  NEVER rejects. */
+  readonly arrived: Promise<"complete" | "broke off">
 }
 
 /** `PlaceContext`, plus which fields the answer needs. */
@@ -914,6 +973,14 @@ export type Place = {
    */
   call?(name: string, input: unknown, context: SelectingContext, collection?: string): Promise<unknown>
   /**
+   * Ask the operation it calls `name` with `input`, once, and hear its answer AS IT COMES:  each piece of its text as
+   * it arrives, a model's word by word (epic `data` P66;  `AnswerAsItComes` reads it).
+   * - Never asked again after a break:  a model can't carry on from where it stood.
+   * - `signal` aborting it ends the request.
+   * - throws `BrokenAnswerError` for an answer that stops before its end;  `PlaceError` for one that means something
+   */
+  askAsItComes?(name: string, input: unknown, context: PlaceContext): AsyncIterable<string>
+  /**
    * What the operation `name` would change, worked out here before the place has answered:  a room's named action.
    * - `undefined`:  this page can't tell, so nothing shows until the answer.
    * - `showing`:  puts what's pending on top of rows it reads.
@@ -938,6 +1005,11 @@ export type Place = {
   rowKnown?(collection: string, id: string): PlaceRow | undefined
   /** Hear each time the connection comes back:  what's waiting can go now.  Returns what stops it. */
   onBack?(listener: () => void): () => void
+  /**
+   * Hear each time the connection it tells its changes on breaks (epic `data` P63):  what's shown may be out of date
+   * until it's back (`onBack()`).  Returns what stops it.
+   */
+  onAway?(listener: () => void): () => void
   /** Who this place knows the person at this page as:  a place that has people says (epic `data` P13). */
   currentPerson?(): PersonHere
   /** Everyone here now, this page included, in the order they came:  one for each page. */
@@ -1486,7 +1558,27 @@ export class TooSoonError extends Error {
 TooSoonError.prototype.name = "TooSoonError"
 
 /**
+ * Thrown when an answer heard as it comes stops before its end (epic `data` P66):  its service said it failed part
+ * way, or its body ended before its last message.
+ * - What arrived before it is kept, by whoever was reading (`AnswerAsItComes`):  `"couldn't update"`.
+ */
+export class BrokenAnswerError extends Error {}
+BrokenAnswerError.prototype.name = "BrokenAnswerError"
+
+/**
  * The store a sample's records are kept in on this device (`SamplePlace`):  `spell-samples:<program>/<place>`.
  * - The site editor's Data tab reads and writes the same (epic `mockup` P14, T22).
  */
 export const SAMPLE_STORE = "spell-samples"
+
+/** The store a draft of a saved thing is kept in on this device (the parser's core, `PlaceDraft`):  `spell-place-drafts:<program>/<place>/<type>#<id>`. */
+export const DRAFT_STORE = "spell-place-drafts"
+
+/** The store the browser's copy of what's not sent yet is kept in (`PendingChanges`):  `spell-pending-changes:<program>/<place>`. */
+export const PENDING_STORE = "spell-pending-changes"
+
+/**
+ * Every store this device keeps a place's things in, under the place's id:  what `Places.moveKept()` moves.
+ * - Not samples':  `useSample()` moves its own, so a built app, which never loads samples, names none of them.
+ */
+export const STORES_BY_PLACE = [PENDING_STORE, DRAFT_STORE] as const

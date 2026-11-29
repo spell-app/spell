@@ -1,14 +1,13 @@
 import { afterEach, describe, expect, test } from "vite-plus/test"
 import { flush } from "solid-js"
 import { render } from "@solidjs/web"
-import h from "@solidjs/h"
 
-import "spell/app/app/solid/cellsBridge"
-import { core, List, Thing } from "spell/parser/core"
+import "spell/app/app/solid/trackersOnSolid"
+import { core, h, List, Thing } from "spell/parser/core"
 
 /**
  * A list written in braces in a drawing, `{its author name}` (epic `data` I57):  in a real browser, as it's Solid's insert that failed.
- * - Written as the compiler writes it:  `h("ui-meta", () => core.listShown(this.authorName))`.
+ * - Written as the compiler writes it:  `h("ui-meta", () => core.listShown(this.authorName))`, core's `h`.
  */
 
 let box: HTMLElement

@@ -60,6 +60,8 @@ First public version:  Fomantic UI 2.9.4's vocabulary as `ui-*` custom elements 
 - Container scrolling height per breakpoint:  `--ui-container-scrolling-height-{tablet,computer,widescreen}`.
 - Works from any framework or plain HTML;  checked with vanilla, React 19, Vue 3, Solid 2 and Solid 1.9 hosts
   (`yarn smoke`), server-rendered to Declarative Shadow DOM, and hot-reloaded in Vite.
+- Installs into any Solid 2 app:  `solid-js` and `@solidjs/web` are peers at `^2.0.4`, so the app's own Solid is the
+  one it uses;  MIT, with Fomantic UI's notice, in its `LICENSE`.
 
 ### Known limits
 

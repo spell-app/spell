@@ -50,6 +50,8 @@ spell editor is an app
 		// The Inspector shows
 	its "anatomy showing" is yes or no
 		// Anatomy pulls the running app apart into layers, in 3D
+	its "add bar showing" is yes or no
+		// The add bar shows in Edit:  the top bar's + hides it, and shows it again
 	its "line numbers showing" is yes or no
 		// The code shows its line numbers
 	its "soft wrapping" is yes or no
@@ -126,28 +128,28 @@ spell editor is an app
 	to "code settings" with title "Code Editor Settings…", icon "sliders horizontal"
 
 	group "Viewing"
-	to "run mode" with title "Run", icon "eye"
+	// Each with the top bar's icon for it, where the bar has one (epic `editor` I388, Owen:  "The app bar icons are better")
+	to "run mode" with title "Run", icon "play"
 		selected when its running is yes
-	to "edit mode" with title "Edit", icon "pencil alternate"
+	to "edit mode" with title "Edit", icon "pencil"
 		selected when its running is no
 	to "site view" with title "Site", icon "sitemap"
 		enabled when its site ready is yes
+	to "show inspector" with title "Inspector", icon "fa7-free:table-columns"
+		selected when its inspector open is yes
 	to "show code" with title "Code", icon "code"
 		selected when its code is showing is yes
-	to "show compiled code" with title "Compiled Code", icon "file code outline"
+	to "show compiled code" with title "Compiled Code", icon "js"
 		selected when its compiled code is showing is yes
-	to "show program panel" with title "Program Panel", icon "terminal"
-		selected when its program panel showing is yes
-	to "show inspector" with title "Inspector", icon "info circle"
-		selected when its inspector open is yes
 	to "show anatomy" with title "Anatomy", icon "layer group"
 		shortcut alt+meta+A
 		selected when its anatomy showing is yes
+	to "show add bar" with title "Add Bar", icon "plus"
+		selected when its add bar showing is yes
 	to "show add panel" with title "Add a View…", icon "plus"
 		shortcut alt+meta+V
-	to "preview" with icon "expand"
-		// The app alone, full screen, with nothing of the editor round it:  the same key comes back
-		shortcut alt+meta+Enter
+	to "show program panel" with title "Program Panel", icon "terminal"
+		selected when its program panel showing is yes
 	to "show line numbers" with title "Line Numbers", icon "list ol"
 		selected when its line numbers showing is yes
 	to "soft wrap" with title "Soft Wrap", icon "level down alternate"
@@ -157,6 +159,9 @@ spell editor is an app
 	to "compile and run" with icon "play"
 		shortcut meta+Enter
 	to "restart" with icon "redo alternate"
+	to "preview" with icon "expand"
+		// The app alone, full screen, with nothing of the editor round it:  the same key comes back (epic `editor` T191:  in Run, not View)
+		shortcut alt+meta+Enter
 	to "inspect app" with icon "crosshairs"
 		disabled when its inspecting is yes
 	to "stop inspecting" with icon "stop circle outline"
@@ -183,7 +188,7 @@ spell editor is an app
 		its "draft" is an editor part
 			// Draft, Publish and Discard, one pill, after Help, while you have drafts of the project
 		its "mode buttons" is an editor part
-			// Run and Edit, then in Edit Inspect app, the code's icon, the compiled code's, Anatomy and Add
+			// Run and Edit, then in Edit the Inspector's button, the code's icon, the compiled code's and Anatomy, then 20px on, Inspect app and the add bar's +
 		its "tools" is an editor part
 			// Restart and the theme
 		its "you" is an editor part
@@ -213,8 +218,8 @@ spell editor is an app
 			</app-menu>
 
 	an "editor layout" is a view
-		// The editor's panes:  the running app first, the Inspector after it while it's open, then the code at the far right, the Program panel under it (Owen's B, epic `editor` T151).
-		// The add bar runs down the left edge before them, in Edit:  the editor's own (`<PaletteRail>`).
+		// The editor's panes:  the code on the left, the Program panel under it, then the running app, and the Inspector at the far right while it's open (Owen, 2026-11-28, epic `editor` I387;  the code at the far right from T151 until then).
+		// The add bar is the editor's own (`<PaletteRail>`):  under the top bar, or down the app's left edge, as Code Editor Settings… says (T190).
 		// What's in each is still the editor's own, `SpellEditor` in `SpellEditor.tsx`:  each is an editor part here, which draws itself.
 		// The app takes every change of size (`grows`, its place across):  dragging the code's bar sizes the code, the app gives or takes the room, and the Inspector keeps its width.
 		// The code's column shows while the code or the compiled code does;  it stays where it is when it isn't showing, hidden:  so nothing moves or redraws as the others come and go, and the running app keeps running.
@@ -231,18 +236,18 @@ spell editor is an app
 		its "code rows" is text
 			// The sizes of the code and the Program panel
 		its "grows" is text
-			// The app's place across, which takes every change of size:  first
+			// The app's place across, which takes every change of size:  2 after the code, first without it
 		its "mode" is one of edit or run
 			it "is (mode)"
 
 		to draw it
 			<split-panel class="EditorColumns" columns={its columns} grows={its grows} resizable>
-				{draw its app}
-				{draw its inspector}
 				<split-panel class="EditorCode" rows={its code rows} resizable hidden={it is run}>
 					{draw its code}
 					{draw its program panel}
 				</split-panel>
+				{draw its app}
+				{draw its inspector}
 			</split-panel>
 
 	a "file" is a thing
@@ -460,21 +465,22 @@ spell editor is an app
 			</menu>
 
 	a "view menu" is a bar menu
-		// View:  Run or Edit, then Preview, the app alone, then Add a View…, which opens the add panel, then what shows, each ticked while it does
+		// View:  Run, Edit or Site, then what the top bar shows, in its order, each ticked while it shows, then Add a View…, which opens the add panel, then the rest of what shows (epic `editor` I388)
 		its title is "View"
 		to draw it
 			<menu direction="vertical" size="small" class="BarMenuItems" icon-column ticks>
 				<action "run mode"/>
 				<action "edit mode"/>
 				<action "site view"/>
-				<action "preview"/>
+				<divider/>
+				<action "show inspector"/>
+				<action "show code"/>
+				<action "show compiled code"/>
+				<action "show anatomy"/>
+				<action "show add bar"/>
 				<divider/>
 				<action "show add panel"/>
 				<divider/>
-				<action "show code"/>
-				<action "show compiled code"/>
-				<action "show inspector"/>
-				<action "show anatomy"/>
 				<action "show program panel"/>
 				<divider/>
 				<action "show line numbers"/>
@@ -482,12 +488,13 @@ spell editor is an app
 			</menu>
 
 	a "run menu" is a bar menu
-		// Run:  the program, and what it printed
+		// Run:  the program, Preview, the app alone (epic `editor` T191), and what it printed
 		its title is "Run"
 		to draw it
 			<menu direction="vertical" size="small" class="BarMenuItems" icon-column>
 				<action "compile and run"/>
 				<action "restart"/>
+				<action "preview"/>
 				<divider/>
 				<action "inspect app"/>
 				<action "stop inspecting"/>

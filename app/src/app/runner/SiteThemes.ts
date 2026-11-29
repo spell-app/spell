@@ -7,7 +7,8 @@ import { fetchJSON, fetchText } from "./fetchFresh"
 /****************
  * ### `SiteThemes`
  * The theme a running site wears, `galaxy guide is a site with theme "mockup"`, as its host gives it
- * (`SiteHost.themeTokens()`):  the editor's Run (`RunSite`) and a page's `<spell-viewer>` (`SpellAppRunner`).
+ * (`SiteHost.themeTokens()`):  the editor's Run (`RunSite`), a page's `<spell-viewer>` (`SpellAppRunner`),
+ * and VS Code's Run Project panel (`VSCodeRunner`), which reads the project's theme files through the extension.
  * - The PROJECT's own first, `<name>.theme.json5` in the running program's folder, beside its Spell, or in a project
  *   it imports;  else one of Spell UI's own (`UI.themes`).
  *   - So a project's `matrix.theme.json5` wins over Spell UI's Matrix, for its site.
@@ -39,12 +40,15 @@ export class SiteThemes {
    * - NOT the theme's rules on Spell UI's class words (Mockup's uneven corners):  those go on the whole page or
    *   nowhere, and the page around the site isn't the site's.
    * - `projectFolder`:  the running program's folder (`/spaces/@spell/examples/Harbor`), where a theme of its own is.
+   * - `readFile`:  for a host with no page server, VS Code's Run Project panel (`VSCodeRunner`):
+   *   the text of the project's file `fileName` (`shop.theme.json5`), beside its Spell, `undefined` when it has none.
+   *   - Used instead of fetching from `projectFolder`, which it then needn't have;  a project it imports isn't looked in.
    * - Rejects on a theme in neither place, naming both;  on a project theme file that won't read, or has a mistake.
    */
-  static async tokens(name: string, projectFolder: string | undefined): Promise<string> {
+  static async tokens(name: string, projectFolder: string | undefined, readFile?: ReadThemeFile): Promise<string> {
     const { UI } = await import("spell/ui/core")
-    const [themes] = await Promise.all([SiteThemes.themesFor(projectFolder), UI.load()])
-    const sheetName = await SiteThemes.sheetFor(name, { projectFolder, themes })
+    const [themes] = await Promise.all([readFile ? undefined : SiteThemes.themesFor(projectFolder), UI.load()])
+    const sheetName = await SiteThemes.sheetFor(name, { projectFolder, themes, readFile })
     const [scoped, sheet] = await Promise.all([
       UI.themes.scopedTokens(sheetName, SITE_SCOPE),
       UI.themes.load(sheetName)
@@ -120,21 +124,29 @@ export class SiteThemes {
     if (seen.includes(name)) {
       throw new TypeError(`SiteThemes:  theme \`${name}\` extends itself, through ${[...seen, name].join(" > ")}`)
     }
-    const { projectFolder, themes } = looking
+    const { projectFolder, themes, readFile } = looking
     const fileName = `${name}.theme.json5`
-    const guess = projectFolder && !themes ? `${projectFolder}/${fileName}` : undefined
+    const guess = projectFolder && !themes && !readFile ? `${projectFolder}/${fileName}` : undefined
     const listed = themes && Object.hasOwn(themes, name) ? themes[name] : undefined
-    const text = listed ? await fetchText(listed) : guess ? await SiteThemes.fileText(guess) : undefined
-    if (projectFolder && text !== undefined) {
+    const text = readFile
+      ? await readFile(fileName)
+      : listed
+        ? await fetchText(listed)
+        : guess
+          ? await SiteThemes.fileText(guess)
+          : undefined
+    if ((projectFolder || readFile) && text !== undefined) {
       const data = (await readJSON5(text, fileName)) as ThemeData
       return SiteThemes.defineFromProject(name, data, looking, seen)
     }
     if (UI.themes.isBuiltIn(name)) return name
-    const inProject = guess
-      ? `the project has no \`${guess}\``
-      : projectFolder
-        ? `neither the project nor a project it imports has \`${fileName}\``
-        : "there's no project folder to look in"
+    const inProject = readFile
+      ? `the project has no \`${fileName}\``
+      : guess
+        ? `the project has no \`${guess}\``
+        : projectFolder
+          ? `neither the project nor a project it imports has \`${fileName}\``
+          : "there's no project folder to look in"
     throw new TypeError(
       `SiteThemes:  no theme \`${name}\`:  ${inProject}, ` +
         `and Spell UI has none of that name (${UI.themes.own.join(", ")});  ` +
@@ -227,8 +239,15 @@ type ThemeFiles = Record<string, string>
 /**
  * Where `SiteThemes.sheetFor()` looks:  the running program's folder, and the theme files its server lists
  * (`themesFor()`);  `themes` `undefined`:  its server listed none.
+ * - `readFile`:  a host's own reading of the project's files, instead of either (`tokens()`).
  */
-type Looking = { projectFolder: string | undefined; themes: ThemeFiles | undefined }
+type Looking = { projectFolder: string | undefined; themes: ThemeFiles | undefined; readFile?: ReadThemeFile }
+
+/**
+ * A host's reading of the running project's file `fileName` (`shop.theme.json5`), beside its Spell:
+ * its text, `undefined` when there's none;  rejects on a file it can't read.
+ */
+export type ReadThemeFile = (fileName: string) => Promise<string | undefined>
 
 /** What a project theme named like one of Spell UI's is called in `UI.themes`, after its name (`sheetName()`). */
 const PROJECT_SUFFIX = "@project"

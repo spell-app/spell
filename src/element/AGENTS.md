@@ -42,12 +42,27 @@ then [ui's AGENTS.md](../../ui/AGENTS.md), "Solid authoring":  how an element is
 - What's in it, imported as `spell/element`, namespace `E`:
   - [UIComponent](UIComponent.tsx), the COMPONENT base:  one instance per element, its `render()` returns JSX
   - [DOMElement](DOMElement.ts), the DOM element base:  attributes, properties, the upgrade, shown or hidden
+    - `referTo(target)`:  a page's `<label for>` and ARIA references reach an element inside its shadow root (a form
+      control's `<input>`), through the platform's Reference Target where the browser has it (`hasReferenceTarget`:
+      Chromium 153;  not Firefox 155 or Safari 26.6);  elsewhere nothing (epic `solid-2-final` P40)
+  - [ElementRegistry](ElementRegistry.ts):  the custom element registry this copy defines its tags in, the page's own
+    unless a host hands it another (`use()`, `scoped()`), so two programs or two Spell versions can share a page
+    (scoped registries:  Chromium 153 and Safari 26.6;  not Firefox 155;  epic `solid-2-final` P40)
+    - our elements' shadow roots take their element's registry (`shadowInitFor()`)
+    - NOTE: what Solid's JSX draws inside them is cloned through the page's registry (`document.importNode()`):
+      only markup parsed in a scoped shadow root (`innerHTML`, a slot's light DOM) upgrades from the scoped one
+      (pinned in its test)
+  - [AppContext](AppContext.ts):  the value an app hands the elements inside a root (`<ui-root appContext>`), followed:
+    a component reading `appContext` runs again when the app hands another, and an app's store follows its own keys
+    (epic `solid-2-final` P30)
   - [ElementDefinition](ElementDefinition.ts):  a vocabulary => the DOM element's attributes, events, slots
   - [Reactive](Reactive.ts):  the decorators of an element's reactive members:
     - `@state`, `@controlled`, `@derived`
     - `@cssState`, `@aria`
     - `@onChange`, `@whileConnected`, `@watches`, `@on`, `@untracked`
-  - [Cell](Cell.ts), [SlotContent](SlotContent.ts)
+    - each member is a tracker of `spell/util/reactive`, the engine Spell's programs run on too (epic `solid-2-final`
+      P26);  `flushTrackers()`, re-exported, settles them
+  - [SlotContent](SlotContent.ts)
   - [Disclosure](Disclosure.ts):  one open / closed state for anything that shows and hides a box (a fold, a section,
     a popover, an overlay):  a guarded request with `ui-opening` / `ui-closing`, then `ui-opened` / `ui-closed`,
     `aria-expanded`, find-in-page opening it (epic `coherence` P8)
@@ -83,7 +98,7 @@ then [ui's AGENTS.md](../../ui/AGENTS.md), "Solid authoring":  how an element is
       - a long `<ui-table>`'s data rows (Spell UI's `UITable`:  its own windowing until epic `solid-2-final` P17)
     - the parser's core's until an epic moved it here, so Spell UI could use it too
     - Spell's own parts are handed in:
-      - its `Cell`, to say the count changed (`changes`)
+      - its `Tracker`, to say the count changed (`changes`)
       - `scroll to the top` (`isGoingToTheTop`)
   - [SkeletonText](SkeletonText.ts):  a vocabulary's skeleton, written as one line of text, parsed in node
     - NOT in the barrel:  reached by path, `spell/element/SkeletonText`
@@ -184,6 +199,10 @@ As WWOD §4, plus:
   - `spell/util/class`, `decorators`, `dom`, `string`, `util.types`
   - and, loaded only when first used, `spell/util/Dragging` and `spell/util/persist/PrefStore`:
     `MoveAndResize`'s drag and what it remembers (epic `mockup` P14)
+  - and the trackers, file by file (epic `solid-2-final` P26):  `spell/util/reactive/trackers`, `Tracker`, `Derived`
+    (`AppContext` too, since P30)
+    - generic, like the rest:  no lodash, no Solid of its own, nothing spell-specific
+    - so each reactive member is a tracker, the same engine as a Spell program's values
   - NEVER Spell UI, or any other package:  every set's elements are written on it, Spell UI's included.
   - The barrel re-exports those util files,
     so a component file reads them through `E` too (`@E.proto`).

@@ -81,7 +81,7 @@ export class EpicCommentPane extends E.UIComponent<typeof epicCommentPaneVocabul
           <Show when={this.deletable}>
             <ui-button
               class={TOOL}
-              appearance="circular basic"
+              appearance="basic"
               size="mini"
               icon="trash can"
               data-tooltip={this.translationForKey("deleteTitle")}
@@ -91,7 +91,7 @@ export class EpicCommentPane extends E.UIComponent<typeof epicCommentPaneVocabul
           </Show>
           <ui-button
             class={TOOL}
-            appearance="circular basic"
+            appearance="basic"
             size="mini"
             icon="xmark"
             data-tooltip={this.translationForKey("closeTitle")}

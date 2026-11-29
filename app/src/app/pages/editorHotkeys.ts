@@ -103,14 +103,16 @@ export const EDITOR_HOTKEYS = {
     group: "editing",
     name: "shortcutShowIcons"
   },
-  // the add panel (epic `editor` T167):  in Edit, beside the add bar, as its `+` opens it (T175);  ⌥⌘V, "view", which no
-  // browser takes (Paste and Match Style is ⌥⇧⌘V);  in Run, it switches to Edit first, landing on the `+` panel once
-  // the add bar shows;  in the code too, as the panel adds beside what's selected
+  // the add panel (epic `editor` T167):  in Edit, out of the add bar's `+`, as a click on it opens it (T175);  ⌥⌘V, "view",
+  // which no browser takes (Paste and Match Style is ⌥⇧⌘V);  in Run, it switches to Edit first, landing on the `+` panel
+  // once the add bar shows;  the add bar hidden, it shows it first (T190);  in the code too, as the panel adds beside
+  // what's selected
   addView: {
     shortcut: "alt+mod+V",
     run: () => {
       if (!isRunningNow()) return void Palette.showPanel()
       EditorMode.show("edit")
+      Palette.showBar(true)
       Palette.openOnArrival()
     },
     inFields: true,

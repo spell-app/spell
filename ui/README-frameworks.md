@@ -20,12 +20,12 @@ Your framework sets its attributes and properties and listens to its events, as 
 
 Find your row, then your section:
 
-| Framework | Pass `options` | Hear `ui-change` | Checked by |
+| Framework | Pass `options` | Hear `ui-changed` | Checked by |
 | --- | --- | --- | --- |
-| [plain JavaScript](#plain-javascript--nothing-to-configure) | `dropdown.options = OPTIONS` | `addEventListener("ui-change", fn)` | ✓ [`vanilla.html`](src/tools/frameworks/vanilla.html) |
+| [plain JavaScript](#plain-javascript--nothing-to-configure) | `dropdown.options = OPTIONS` | `addEventListener("ui-changed", fn)` | ✓ [`vanilla.html`](src/tools/frameworks/vanilla.html) |
 | [React 19](#react-19--define-the-tags-before-react-renders) | `options={OPTIONS}` | `onui-change={fn}` | ✓ [`react.html`](src/tools/frameworks/react.html) |
-| [Vue 3](#vue-3--tell-the-compiler-the-tags-arent-vues) | `:options="options"` | `@ui-change="fn"` | ✓ [`vue.html`](src/tools/frameworks/vue.html) |
-| [Solid 2](#solid-2--one-solid-on-the-page-and-plain-props) | `options={options}` | `on-ui-change={fn}` | ✓ [`solid.html`](src/tools/frameworks/solid.html) |
+| [Vue 3](#vue-3--tell-the-compiler-the-tags-arent-vues) | `:options="options"` | `@ui-changed="fn"` | ✓ [`vue.html`](src/tools/frameworks/vue.html) |
+| [Solid 2](#solid-2--solids-own-way-first-one-solid-on-the-page) | `prop:options={options}`, or `options={options}` | a `ref`'s listener, or `on-ui-changed={fn}` | ✓ [`solid.html`](src/tools/frameworks/solid.html), the plain props |
 | [Svelte, Angular, Preact](#svelte-angular-and-preact--should-work-standard-contract) | -- | -- | no page yet |
 
 Every page passes the same three fruit, `OPTIONS` from [`check.js`](src/tools/frameworks/check.js):
@@ -47,7 +47,7 @@ The first three are the DOM's own, so a framework that can drive a `<video>` alr
 2. **Rich data is a property,** a real accessor on the element:  a dropdown's `options`, a table's `rows`.
    - That's what a framework checks to choose a property over an attribute:  `"options" in el`.
    - First paint never needs one:  a server render drops them.
-3. **Events are `ui-*` `CustomEvent`s** (`ui-change`, `ui-open`, `ui-close`), and they bubble out of the shadow root.
+3. **Events are `ui-*` `CustomEvent`s** (`ui-changed`, `ui-opening`, `ui-closing`), and they bubble out of the shadow root.
    - `detail` holds the new state, `{ value }` or `{ open }`, and the `originalEvent` that caused it.
    - A plain click is the native `click`.
      A listener outside sees `event.target` as the `<ui-dropdown>` itself, never a node inside it.
@@ -70,8 +70,8 @@ sequenceDiagram
   App->>El: options (a property), value "b", open
   El-->>Person: shows Banana, menu open
   Person->>El: picks Apple
-  El->>App: ui-change, detail.value = "a"
-  El->>App: ui-close, detail.open = false
+  El->>App: ui-changed, detail.value = "a"
+  El->>App: ui-closing, detail.open = false
   App->>El: value "a", open false
   El-->>Person: shows Apple, menu closed
 ```
@@ -81,12 +81,12 @@ _The round trip every recipe below runs:  your state drives the element, and its
 ### Who decides the value:  the element, unless you overrule it
 
 A controlled `<input>` in React snaps back unless your state changes.
-A Spell UI element doesn't wait for you:  it sends `ui-change`, then applies the pick itself.
+A Spell UI element doesn't wait for you:  it sends `ui-changed`, then applies the pick itself.
 So what you do while the event runs is what decides:
 
-- Cancel one that can be cancelled (`ui-open`, `ui-close`) with `event.preventDefault()`:
+- Cancel one that can be cancelled (`ui-opening`, `ui-closing`) with `event.preventDefault()`:
   nothing changes, and the menu stays as it was.
-- Set the property while you handle one that can't (`ui-change`), and your write wins:
+- Set the property while you handle one that can't (`ui-changed`), and your write wins:
   `event.target.value = "b"` there, and it shows Banana again.
 - Ignore the event, and the element keeps what the person picked, whether your state followed or not.
 
@@ -107,7 +107,7 @@ which sets the property and the listener before the element is defined, to prove
   const dropdown = document.querySelector("ui-dropdown")
   const output = document.querySelector("#value")
   dropdown.options = OPTIONS // a property, before the tag is even defined
-  dropdown.addEventListener("ui-change", (event) => (output.textContent = event.detail.value))
+  dropdown.addEventListener("ui-changed", (event) => (output.textContent = event.detail.value))
   document.querySelector("#open").addEventListener("click", () => (dropdown.open = true))
   await import("spell/ui") // defined last, on purpose:  the element keeps `options`
 </script>
@@ -158,7 +158,7 @@ function App() {
 ## Vue 3:  tell the compiler the tags aren't Vue's
 
 ✓ Checked by [`vue.html`](src/tools/frameworks/vue.html), on Vue 3.5.44 from unpkg.
-Vue binds `:options` as a property when the element has one, and `@ui-change` listens as on any element.
+Vue binds `:options` as a property when the element has one, and `@ui-changed` listens as on any element.
 
 ```js
 import "spell/ui"
@@ -176,9 +176,9 @@ app.mount("#root")
   :options="options"
   :value="value"
   :open="open"
-  @ui-change="value = $event.detail.value"
-  @ui-open="open = true"
-  @ui-close="open = false"
+  @ui-changed="value = $event.detail.value"
+  @ui-opening="open = true"
+  @ui-closing="open = false"
 ></ui-dropdown>
 ```
 
@@ -190,12 +190,40 @@ app.mount("#root")
 - **One quirk, already handled:**  where Vue can't find a property, it may write the attribute `open="false"`.
   Spell UI reads `"false"` as false, so it does the right thing anyway.
 
-## Solid 2:  one Solid on the page, and plain props
+## Solid 2:  Solid's own way first, one Solid on the page
 
-✓ Checked by [`solid.html`](src/tools/frameworks/solid.html), a compiled Solid 2 app,
-[`app.tsx`](src/tools/frameworks/solid/app.tsx), on Solid 2.0.4:  the components' own copy.
-Every prop is a plain one, the same name as in HTML:
-- an event is `on-` and the event's own name, `on-ui-change={fn}`
+Spell UI's elements take what Solid gives any custom element:
+data through `prop:`, which sets the element's property, and events through a `ref`, which listens.
+
+```tsx
+import { createSignal } from "solid-js"
+import { render } from "@solidjs/web"
+import "spell-ui/ui-dropdown"
+
+const [value, setValue] = createSignal("b")
+
+render(
+  () => (
+    <ui-dropdown
+      selection
+      placeholder="Fruit"
+      prop:options={options}
+      value={value()}
+      ref={(dropdown) => dropdown.addEventListener("ui-changed", (event) => setValue(String(event.detail.value)))}
+    />
+  ),
+  root
+)
+```
+
+- `prop:options={options}`:  the array itself, as the element's `options` property, as for any custom element.
+- The `ref`'s element knows its tag's events (`spell/ui/jsx`, below), so `event.detail` is typed.
+- Primitives stay attributes:  `value={value()}`, `selection`.
+
+Spell UI's own elements also take `options={arr}` and `on-ui-changed={fn}` as plain props.
+✓ Checked that way by [`solid.html`](src/tools/frameworks/solid.html), a compiled Solid 2 app,
+[`app.tsx`](src/tools/frameworks/solid/app.tsx), on Solid 2.0.4:
+- an event is `on-` and the event's own name, `on-ui-changed={fn}`
 - data is the property's name, `options={options}`, and arrives as the array itself, not as text
 
 ```tsx
@@ -215,9 +243,9 @@ render(
         options={options}
         value={value()}
         open={open()}
-        on-ui-change={(event) => setValue(String(event.detail.value))}
-        on-ui-open={() => setOpen(true)}
-        on-ui-close={() => setOpen(false)}
+        on-ui-changed={(event) => setValue(String(event.detail.value))}
+        on-ui-opening={() => setOpen(true)}
+        on-ui-closing={() => setOpen(false)}
       />
     </ui-root>
   ),
@@ -235,12 +263,14 @@ render(
     A tag it doesn't know (another library's), given a function or object before it's defined, gets text, as in
     plain Solid.
   - Text for an attribute stays an attribute, as ever.
-- Not `onUIChange`:  Solid lowercases a camelCase handler's name, so it would listen for `uichange`.
-- Neither namespace:  Solid 2 has no `on:` (a compile error since rc.17), and `prop:` is no longer needed.
-- **The catch:**  your app must run the SAME Solid as Spell UI, `solid-js` and `@solidjs/web` 2.0.4.
-  Two copies of Solid on one page break silently:
-  two registries, two owners ([the element framework](https://github.com/spell-app/spell/blob/main/README/element.md)).
+- Not `onUIChanged`:  Solid lowercases a camelCase handler's name, so it would listen for `uichanged`.
+- No `on:`:  Solid 2 dropped it (a compile error since rc.17).
+- **One Solid per page:**  install Spell UI beside your app's own Solid, never a second copy.
+  - `spell-ui` asks for `solid-js` and `@solidjs/web` `^2.0.4` as peers, so npm gives it your app's.
+  - Two copies of Solid on one page break silently:
+    two registries, two owners ([the element framework](https://github.com/spell-app/spell/blob/main/README/element.md)).
   - In Vite, that's `resolve.dedupe`:  `["solid-js", "@solidjs/web"]`, as every Spell build sets it.
+  - `spell publish` checks it, in a scratch Solid 2.0.4 app of its own:  no peer warning, one Solid in the built page.
 - Solid's context stops at the element:  each element draws in a Solid root of its own,
   so your providers don't reach inside.
   - Hand app data to the root instead, as an object:  `<ui-root appContext={value}>`, as above.
@@ -269,7 +299,7 @@ the host app and the components share one Solid.
 beside the components' vendored Solid 2:  two runtimes on one page.
 It passes, as compatibility, not as the recommended setup.
 
-- Solid 1.9 still has `on:`, so it listens with `on:ui-change`.
+- Solid 1.9 still has `on:`, so it listens with `on:ui-changed`.
   It passes data with `prop:options`.
 - Its context can't reach the components:  a 1.9 context can't be provided to Solid 2 components,
   and the check reports `null (as expected)`.
@@ -310,13 +340,13 @@ import type {} from "spell/ui/jsx"
 - HTML's global attributes (`class`, `id`, `slot`, `onClick`, `aria-*` ...) stay allowed.
 - A name with a dash in it (`data-*`) is never checked:  TypeScript lets any through.
 - Flags:  `fluid`, `fluid={true}` or `fluid=""`;  `fluid={false}` removes it.
-- Rich data is a plain prop:  `options={[...]}`.
-  It reaches the element whole, as its property (Solid's "How", above).
+- Rich data:  `prop:options={[...]}`, as for any custom element, or Spell UI's plain prop, `options={[...]}`.
+  Either way it reaches the element whole, as its property (Solid's "How", above).
 - So are the few properties no attribute stands for:
   - `appContext` on `<ui-root>`:  your app's value, which every component inside reads
   - `content` on the elements that show a file (`<ui-code>`, `<ui-markdown>`, `<ui-include>`):  the text shown
-- Each attribute and property is typed as `prop:<name>` too, struck through in your editor (`@deprecated`):
-  only compiled Spell still writes `prop:`.  Write the plain name.
+- Each attribute and property is typed as `prop:<name>` too, the way Solid sets any custom element's property.
+  - Your editor strikes it through today (`@deprecated`), from when Spell UI's plain names were the advice.
 - It augments `@solidjs/web/types/jsx.js`, not `@solidjs/web`, which only re-exports `JSX`.
 - Other frameworks' JSX (React's, Preact's):  no types yet;  declare the tags in your own program.
 
@@ -325,13 +355,15 @@ import type {} from "spell/ui/jsx"
 Every event a tag sends is typed, its `detail` too, from the same vocabularies:
 
 ```tsx
-<ui-input on-ui-change={(event) => setName(event.detail.value)} />
+<ui-input ref={(input) => input.addEventListener("ui-changed", (event) => setName(event.detail.value))} />
+<ui-input on-ui-changed={(event) => setName(event.detail.value)} />
 
 const button = document.querySelector("ui-button")!
 button.addEventListener("ui-toggle", (event) => setActive(event.detail.active))
 ```
 
-- In JSX:  `on-` plus the event's name, `on-ui-change`, one per event the tag sends.
+- In JSX:  a `ref`'s element knows its tag's events, as `querySelector()`'s does (below).
+- Or Spell UI's plain prop:  `on-` plus the event's name, `on-ui-changed`, one per event the tag sends.
   - Solid hands your function to the element, which listens for that event (Solid's "How", above).
   - A misspelt `on-ui-chnage` isn't an error (it has a dash);  the app's VS Code extension warns on it.
 - In plain DOM code:  `querySelector("ui-button")` gives a `<ui-button>` that knows its own events,
@@ -339,7 +371,7 @@ button.addEventListener("ui-toggle", (event) => setActive(event.detail.active))
   - Its `addEventListener()` types each one's `event.detail`.
   - Only its events:  for its other members (`value`, `open()` ...), cast to its class.
 - On any other element, or the document, every `ui-*` name completes, but its `detail` is `unknown`.
-  - The same name is many tags' (`ui-change` is 18 of Spell UI's, and other sets' too), each with its own `detail`.
+  - The same name is many tags' (`ui-changed` is 18 of Spell UI's, and other sets' too), each with its own `detail`.
   - Narrow it yourself, or listen on the tag.
 - Each tag's own events, by name:  `UIInputEventMap` ..., exported by `spell/ui/jsx`.
 
@@ -355,6 +387,7 @@ npm install spell-ui@next solid-js@2.0.4 @solidjs/web@2.0.4
 import "spell-ui" // every family;  or one, "spell-ui/ui-dropdown"
 ```
 
+- Your app's own Solid, any 2.x from 2.0.4:  `spell-ui`'s peers are `^2.0.4`, so it shares that one copy.
 - `@next` until Spell's first release (planned for December 1, 2026);  from then on, plain `spell-ui`.
 - The same app can map the names from a CDN instead, with no install:
   [the front page's thirty seconds](README.md#thirty-seconds-three-ways) has the map.
@@ -424,7 +457,7 @@ PASS /src/tools/demo/fallback.html (every form control, working + failed)
   - `perf.html`:  a 1000-option search dropdown, on the production build.
     On the last run, opening it put all 1000 rows on the page in 22 ms of script and DOM work,
     and each keystroke of `united sta` took 5 ms or less of the same.
-  - `compat-solid-1.9.html`:  the Solid 1.9 app, [above](#solid-2--one-solid-on-the-page-and-plain-props).
+  - `compat-solid-1.9.html`:  the Solid 1.9 app, [above](#solid-2--solids-own-way-first-one-solid-on-the-page).
   - `translate.html`:  a page in Spanish (`<html lang="es">`).
     Its root loads the Spanish names, then each tag's family as it meets it (`<es-boton>`, `<es-tarjeta>`).
     - Spanish attributes and values, and the dropdown's own event, `es-cambio`

@@ -26,6 +26,10 @@
       "names": ["addActionHook", "addServerFailureStep", "passTheError", "errorIs", "savedThingOrMissing"]
     },
     {
+      "why": "Many saved things by their ids, asked all at once (epic data P54):  a place that takes many ids is asked once;  Python's saved_thing_with_id() asks for one at a time",
+      "names": ["savedThingsWithIds"]
+    },
+    {
       "why": "A site's pages by address (epic mockup P2):  a site runs in the browser's Run first;  Python's pages come later",
       "names": ["siteHost", "showSitePart", "closeSitePart", "siteAddressOf", "SiteBase", "savedIdOf", "projectFolder", "addressOfFile"]
     },
@@ -42,8 +46,8 @@
       "names": ["readFile"]
     },
     {
-      "why": "A value, or a part of a page, that waits:  Python sends its page with its values (answer_of(), answer_now()), so it has no \"…\" or spinner to show (epic language P12, old-console-redo T35)",
-      "names": ["waitedValue", "waitedValueKeyFor", "whileWaiting", "drawLooking", "drawnValue"]
+      "why": "A value, or a part of a page, that waits:  Python sends its page with its values (answer_of(), answer_now()), so it has no \"…\" or spinner to show, nor a value still arriving, nor an answer drawn as it comes (epic language P12, old-console-redo T35;  solid-2-final P35, Q39)",
+      "names": ["waitedValue", "waitedValueKeyFor", "whileWaiting", "drawLooking", "drawnValue", "isStillArriving", "answerAsItComes"]
     },
     {
       "why": "choose's dialog on a page (epic language P66):  Python's choose() names its rows itself, and asks its page for this",
@@ -78,6 +82,10 @@
     {
       "why": "What people may do to a thing on the page, drag, click, select, drop on it (epic debut P27):  a page's, not yet Python's",
       "names": ["isAble"]
+    },
+    {
+      "why": "An action that waits run as steps, its writes reaching the screen together (epic solid-2-final P27):  Python's page draws from mirrored state, its actions stay async",
+      "names": ["steps", "waitFor"]
     },
     {
       "why": "Pauses and events (P11):  Python's runtime hasn't needed these",
@@ -130,6 +138,19 @@
     {
       "why": "The mouse and keys (epic elemental-spell P9):  a Python program's page sends them to its things",
       "names": ["input"]
+    },
+    {
+      "why": "The browser's live values and abilities (epic solid-2-final P35):  the window, the clock, the device, copying, sharing and system notifications are a page's;  a Python program's page has them",
+      "names": [
+        "screen",
+        "clock",
+        "device",
+        "listenToBrowser",
+        "whenIdle",
+        "copyToClipboard",
+        "share",
+        "sendSystemNotification"
+      ]
     },
     {
       "why": "A page's drag handlers (epic outline-spell P28):  the page calls them;  a Python program's page sends them to its things, as `start_while()` and `end_while()`",

@@ -217,6 +217,7 @@ export const mediaMethods = defineCoreModule({
    *   click (Safari, phones) lets it.
    * - Playing it again while it plays starts it over.
    * - Its speed, volume, muting and looping are what `options` say, else normal:  each play says them afresh.
+   *   - A sound's normal volume is `SOUND_VOLUME`, half of full;  a video's is full, its own controls set it.
    * - A video plays where the page draws it, else in a new window;  `options.where` says so outright.
    * - The promise ends once it ends, or is stopped:  `play ... and wait` awaits it.  It never fails.
    * - Nothing to play:  nothing, and the promise ends at once.
@@ -229,7 +230,7 @@ export const mediaMethods = defineCoreModule({
     const media = mediaFor(target)
     const player = media?.player
     if (!media || !player) return Promise.resolve()
-    const { speed = 1, from = 0, volume = 1, muted = false, loop = false, where } = options
+    const { speed = 1, from = 0, volume = defaultVolumeOf(media), muted = false, loop = false, where } = options
     if (player.playbackRate !== undefined || speed !== 1) player.playbackRate = speed
     if (player.volume !== undefined || volume !== 1) player.volume = Math.min(1, Math.max(0, volume))
     if (player.muted !== undefined || muted) player.muted = muted
@@ -344,6 +345,18 @@ export type MediaTarget = SpellMedia | string | undefined | null
 
 /** Each named sound and video, by kind and name (`namedKey()`). */
 const NAMED = new Map<string, SpellMedia>()
+
+/**
+ * How loud a sound plays when its `play` says nothing:  half of full (epic `docs` C2).
+ * - At full volume the built-in sounds were too loud.
+ * - `at 100% volume` still plays one at full;  `quietly` is quieter still (`QUIET_VOLUME`, spell's `MediaVolume`).
+ */
+const SOUND_VOLUME = 0.5
+
+/** `media`'s volume when its `play` says none:  `SOUND_VOLUME` for a sound, full for a video. */
+function defaultVolumeOf(media: SpellMedia): number {
+  return media.kind === "sound" ? SOUND_VOLUME : 1
+}
 
 /** Each one played by its file's address, by that address. */
 const BY_ADDRESS = new Map<string, SpellMedia>()

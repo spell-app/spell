@@ -5,6 +5,10 @@
  * - `FolderFiles`:  a space's files on its folder, each its bytes and one record naming it (epic `atmosphere` P15).
  * - `FilePlace`:  one file as a place.
  * - `PlaceServer`:  any place over HTTP, on the kit's router, behind `Guard`;  `PlaceKeys`, what it holds.
+ * - `PlaceWatches`:  pages watching lists of a place that tells, on each page's one live socket, told only that a list
+ *   changed (epic `data` P60).
+ * - `SharedAnswers`:  one answer shared by everyone asking the same within a window:  Airtable's reads, an
+ *   authenticated place's `GET`s.
  * - `AuthenticatedPlaces`:  every project's authenticated places read for its pages, the secret added here and never
  *   sent back;  each secret that isn't set said as the page server starts (`placeRoutes.ts`).
  * - `PlaceSessions`:  the sessions kept after signing in to a place in a browser (epic `mockup` P12).
@@ -32,6 +36,8 @@ export * from "./FilePlace"
 export * from "./PlaceKeys"
 export * from "./PlaceSessions"
 export * from "./PlaceServer"
+export * from "./PlaceWatches"
+export * from "./SharedAnswers"
 export * from "./AuthenticatedPlaces"
 export * from "./DirectReads"
 export * from "./Referee"

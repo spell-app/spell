@@ -525,12 +525,11 @@ export type FieldDescription = {
   /** The collection it links to, by address. */
   linksTo?: string
   /**
-   * The collection whose things' ids it holds, as a read found them:  Open Library's book's `author_key`, some row of
-   * which is an author it read by that name (epic `data` P29).
-   * - It stays a property of its own, and a link loaded by it is written beside it (epic `data-explorer` P7):
-   *   `its "author key" is a list of text`, `its "authors" is a list of authors, loaded by author key`.
+   * The thing its id loads, written as a worked-out field of its own beside it (epic `data` P54, Owen's pick):
+   * `owner id` holds `owner_id`, and `its "owner" is the user whose id is its owner id`.
+   * - `words`:  the worked-out field's, its name less ` id` or ` key`;  `collection`:  the collection it's of.
    */
-  idOf?: string
+  loads?: { words: string; collection: string }
   /**
    * Each link it holds comes with its name, PokéAPI's `{ "name": "hp", "url": "https://..." }` (epic `data` I47).
    * - Linking to no collection asked for, it's held whole as the place's name type, `a poke api name`, never read:

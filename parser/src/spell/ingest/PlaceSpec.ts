@@ -421,7 +421,7 @@ export class PlaceSpec {
       if (!(name in askedBy) || name in fields) continue
       fields[name] = this.fieldOf(name, param.schema ?? {}, `${path}?${name}`, false, 0, new Set())
     }
-    return withSpellsOwnWordsApart(fields, 0)
+    return fields
   }
 
   /**
@@ -630,11 +630,19 @@ export class PlaceSpec {
         if (item.delete) operations.delete = this.operationFor("DELETE", under(other), item.delete, other)
         continue
       }
+      // an action taking one more input in its address, by the word before it:  `/{id}/move/{queue}` is `move`,
+      // its `queue` written under it (epic `data` I114)
+      // - NOT a list's things under it, `/{site_id}/racks/{rack_id}`:  there's a list to read at `/{site_id}/racks`
+      const listUnder = () =>
+        Object.entries(paths).some(
+          ([each, at]) => at?.get && each.replace(/\/$/, "") === other.replace(/\/?\{[^{}/]+\}\/?$/, "")
+        )
+      const takesInput = rest.length === 3 && HAS_BRACE.test(rest[2]!) && !HAS_BRACE.test(rest[1]!) && !listUnder()
       // deeper:  an action on something inside a thing, `/{job_id}/steps/{step_id}/retry`, is that thing's
       // (`actionsDeeper()`)
-      if (rest.length > 2) continue
+      if (rest.length > 2 && !takesInput) continue
       // an action route under a thing by id, by its last word:  `/{id}/enqueue/`, NOT a list under it (a `GET`)
-      if (rest.length !== 2) continue
+      if (rest.length !== 2 && !takesInput) continue
       const verb = wordsFor(rest[1]!)
       for (const method of WRITE_METHODS) {
         const operation = item[method]
@@ -690,7 +698,7 @@ export class PlaceSpec {
     for (const [name, field] of Object.entries(this.propertiesOf(schema))) {
       fields[name] = this.fieldOf(name, field, `${at}/properties/${name}`, required.has(name), depth, seen)
     }
-    return withSpellsOwnWordsApart(fields, depth)
+    return fields
   }
 
   /** One field:  see `fieldsOf()`. */
@@ -894,20 +902,6 @@ function kindOfSchema(_schema: Schema | undefined): FieldKind | undefined {
     if (item === "number") return "list of numbers"
   }
   return undefined
-}
-
-/**
- * `fields`, renamed where Spell has the word already, as a look at rows does (`PlaceShape.fieldsOf()`):
- * every thing has a type, so a `type` is its `kind`;  inside another, an `id` is a `number` it has.
- */
-function withSpellsOwnWordsApart(
-  fields: Record<string, FieldDescription>,
-  depth: number
-): Record<string, FieldDescription> {
-  const taken = (words: string) => Object.values(fields).some((field) => field.words === words)
-  if (depth && fields.id && !taken("number")) fields.id.words = "number"
-  if (fields.type && !taken("kind")) fields.type.words = "kind"
-  return fields
 }
 
 /**

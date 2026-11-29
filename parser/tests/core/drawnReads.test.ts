@@ -1,9 +1,9 @@
 import { parseHTML } from "linkedom"
-import { enableExternalSource, flush } from "solid-js"
+import { flush, createSignal, getObserver } from "solid-js"
 import { render } from "@solidjs/web"
 import { afterAll, beforeAll, describe, expect, test, vi } from "vite-plus/test"
 
-import { bridgeSolid } from "spell/util"
+import { useSolid } from "spell/util"
 import { core } from "spell/parser/core"
 import { registerTestComponentPack, runSpellFiles } from "spell/parser/spell/test"
 
@@ -30,12 +30,21 @@ an "owner" is a thing
 /** At most this many reads asked of `core`:  more is the loop, which is stopped. */
 const MOST_READS = 20
 
-/** Waits for promises, timers and the page's staged writes. */
-async function settled(): Promise<void> {
-  for (let turns = 0; turns < 10; turns++) {
+/**
+ * Waits for promises, timers and the page's staged writes:  once the server's been `asked`, until `element`'s text has
+ * stayed the same for 10 turns, 3 seconds at most.
+ * - Not a fixed number of turns:  in a full run the places folder's first import can take longer than that.
+ */
+async function settled(element: Element, asked: readonly string[]): Promise<void> {
+  let text = ""
+  let still = 0
+  for (let turns = 0; turns < 300 && still < 10; turns++) {
     await new Promise((resolve) => setTimeout(resolve, 10))
     core.flush()
     flush()
+    const now = element.textContent ?? ""
+    still = now === text && asked.length ? still + 1 : 0
+    text = now
   }
 }
 
@@ -47,7 +56,7 @@ beforeAll(() => {
   for (const name of ["window", "document", "Node", "Element", "HTMLElement", "Event", "CustomEvent"]) {
     vi.stubGlobal(name, page[name as keyof typeof page])
   }
-  bridgeSolid({ enableExternalSource, flush })
+  useSolid({ createSignal, getObserver, flush })
 })
 
 afterAll(() => void vi.unstubAllGlobals())
@@ -80,7 +89,7 @@ async function drawn(drawing: string): Promise<{ text: string; isLooping: boolea
   page.document.body.appendChild(element)
   const dispose = render(() => core.drawThing(screen) as never, element)
   try {
-    await settled()
+    await settled(element, asked)
     return { text: element.textContent?.replace(/\s+/g, " ").trim() ?? "", isLooping: reads > MOST_READS, asked }
   } finally {
     dispose()

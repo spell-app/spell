@@ -1,0 +1,17 @@
+%%{init: {"flowchart": {"wrappingWidth": 420}}}%%
+flowchart TB
+  space["@spell<br/>a space:  an org's"]
+  group["@spell/examples<br/>a group:  the only part looked up"]
+  mine["owen@spell<br/>a group:  a person's own"]
+  project["…/Solitaire<br/>a project:  one part, no dot"]
+  file["…/Solitaire.spell<br/>a file:  it has a dot"]
+  folder["…/assets/<br/>a folder:  it ends in a slash"]
+  hello["…/hello<br/>a project of your own"]
+  space --> group
+  space --> mine
+  group --> project
+  project --> file
+  project --> folder
+  mine --> hello
+  %% shapes only:  the colours are the page's (<ui-mermaid-diagram>, its spell theme)
+  classDef default rx:8px,ry:8px

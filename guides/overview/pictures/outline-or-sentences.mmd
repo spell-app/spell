@@ -1,0 +1,9 @@
+%%{init: {"flowchart": {"wrappingWidth": 420}}}%%
+flowchart TB
+  outline["As an outline<br/>a #quot;card#quot; is a view<br/>its #quot;suit#quot; is one of …<br/>its #quot;color#quot; is …<br/>it #quot;is a face card#quot; if …<br/>it #quot;is a (rank)#quot;"]
+  sentences["As sentences<br/>a card is a thing<br/>cards have a suit as one of …<br/>the color of a card is …<br/>a card #quot;is a face card#quot; if …<br/>a card #quot;is a (rank)#quot; for its ranks"]
+  card["the same class, member for member<br/>static Suits, and a suit declared as one of them<br/>get color(), worked out each time it's read<br/>get isAFaceCard(), a yes-or-no question<br/>isARank(rank), a phrase with a blank to fill"]
+  outline -- "extends View" --> card
+  sentences -- "a plain Thing" --> card
+  %% shapes only:  the colours are the page's (<ui-mermaid-diagram>, its spell theme)
+  classDef default rx:8px,ry:8px

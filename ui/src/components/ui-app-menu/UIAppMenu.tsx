@@ -46,6 +46,12 @@ export class UIAppMenu extends UIMenu {
     return BAR_CLASS
   }
 
+  /** Its landmark's name:  the menu's, else "App menu" (epic `solid-2-final` P29). */
+  protected get landmarkLabel(): string | undefined {
+    // its own text:  TypeScript knows only the menu's (`vocabulary`, above)
+    return super.landmarkLabel ?? this.translationForKey(BAR_TEXT as E.TextKey<typeof menuVocabulary>)
+  }
+
   /** Its three sections, each a box around its slot;  the middle, the menu's default slot. */
   protected boxContent(): JSX.Element {
     return (
@@ -74,6 +80,9 @@ export class UIAppMenu extends UIMenu {
 
 /** The menu's class word for its window bar (`UIMenu.css`, "Bar"). */
 const BAR_CLASS = "header"
+
+/** Its text naming the bar, with no name of the page's (`UIAppMenu.en.ts`). */
+const BAR_TEXT = "bar"
 
 /** The start section (and its box's class word, part and slot). */
 const START = "start"

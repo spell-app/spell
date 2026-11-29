@@ -37,8 +37,13 @@ export async function addAppIconsPageWide(): Promise<void> {
   void SpellUI.icons.use("fomantic")
 }
 
-/** Import `spell-ui` (defining every tag) and start its runtime. */
+/**
+ * Import `spell-ui` (defining every tag) and start its runtime.
+ * - The editor's own icons first, a small chunk of their own (`appIcons.ts`):
+ *   they register as the runtime starts, so its elements fetch none of them one by one (epic `solid-2-final` J48).
+ */
 async function loadUI() {
+  void import("./appIcons").catch((error: unknown) => console.error("the editor's icons:  couldn't load them", error))
   const { UI: SpellUI } = await import("spell/ui")
   await SpellUI.load()
 }

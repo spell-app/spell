@@ -4,9 +4,9 @@ import type { DesignBit } from "./Design"
 import type { OwnView } from "./Palette"
 
 /**
- * The drawings of a view, read from its file's text for Design's picker (epic `editor` P37, J237):
+ * The drawings of a view, read from its file's text for Design's toolbar's pills (epic `editor` P37, J237, P52):
  * each `to draw ...` line of its type's block, in the file's own language.
- * - Read from the text, as the site's parts are (`SiteEdits`), so the picker follows each keystroke, before a parse.
+ * - Read from the text, as the site's parts are (`SiteEdits`), so the pills follow each keystroke, before a parse.
  * - The words are the language's own, never a list of our own:
  *   - its type's line:  the language's `kindDeclaration` (`a "card" is a ...`, `una "carta" es una ...`)
  *   - a method's line:  its `methodLine` (`to ...`, `para ...`)

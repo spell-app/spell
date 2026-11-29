@@ -306,7 +306,7 @@ describe("spell place ingest --spec, of a FastAPI 3.1 description", () => {
     expect(spell).toMatch(/^\tsearches are searched at "\/api\/search"$/m)
     // a nested model's required fields
     expect(spell).toMatch(
-      /^an "owner" is a thing\n\tits "number" is a required number, stored as "id"\n\tits "email" is required text$/m
+      /^an "owner" is a thing\n\tits "id" is a required number\n\tits "email" is required text$/m
     )
     // a list paging its own way, one step in under its line (epic `data` P56)
     expect(spell).toMatch(

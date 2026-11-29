@@ -24,7 +24,13 @@
  * - Above the app, in `core.domRoot()`.  With no page, as under `spell run`:  nothing.
  * - Imports `spell/places` as a TYPE only.
  */
-import type { AtProtoRefusal, Place, PlaceSignIn, SignInStatus } from "spell/places/places.types"
+import {
+  placeNameOf,
+  type AtProtoRefusal,
+  type Place,
+  type PlaceSignIn,
+  type SignInStatus
+} from "spell/places/places.types"
 
 import type { CoreMessageKey } from "./core.types"
 import { core } from "./core"
@@ -98,7 +104,8 @@ export function showSignIn(name: string, place: Place): void {
   SHOWN.add(signIn)
   try {
     const showing = programSignIns()
-    const shown: ShownSignIn = { name: name.replace(/_/g, " "), place, draw: () => undefined }
+    // its name alone, as people know it:  `store`, not its id `@test/store-b#store`
+    const shown: ShownSignIn = { name: placeNameOf(name).replace(/_/g, " "), place, draw: () => undefined }
     if (showing.menu && !showing.menu.shown) putInMenu(showing.menu, shown)
     else putOnBar(showing, shown)
     signIn.onChange(() => shown.draw())

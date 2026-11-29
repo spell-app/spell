@@ -62,7 +62,7 @@ describe("every collection in a place", () => {
     })
     const page = files["/Page.spell"]!
     expect(page.errors).toEqual([])
-    expect(page.compiled).toContain(`await core.collectionsIn("family_cookbook")`)
+    expect(page.compiled).toContain(`yield core.collectionsIn("family_cookbook")`)
     expect(page.compiled).toContain(`collection.name`)
     expect(page.compiled).toContain(`collection.properties`)
     expect(page.compiled).toContain(`collection.namedSorts`)
@@ -140,7 +140,7 @@ describe("every collection in a place", () => {
     })
     const page = files["/Pagina.es.spell"]!
     expect(page.errors).toEqual([])
-    expect(page.compiled).toContain(`await core.collectionsIn("recetario_familiar")`)
+    expect(page.compiled).toContain(`yield core.collectionsIn("recetario_familiar")`)
     expect(page.compiled).toContain(`.properties`)
   })
 
@@ -156,7 +156,7 @@ describe("every collection in a place", () => {
     })
     const page = files["/Page.spell"]!
     expect(page.errors).toEqual([])
-    expect(page.compiled).toContain(`await core.collectionsIn("family_cookbook")`)
+    expect(page.compiled).toContain(`yield core.collectionsIn("family_cookbook")`)
     // its type is known text:  read as the built-in member it is
     expect(page.compiled).toContain(`collection.type.toLocaleUpperCase()`)
   })

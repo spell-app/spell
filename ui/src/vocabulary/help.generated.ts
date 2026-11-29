@@ -40,6 +40,8 @@ export const HELP_TABLE: Readonly<
       appearance: "The look: `link` -- list / menu: interactive without a `link`, a `<button>` with the link hover.",
       disabled: "Can't be chosen or followed.",
       selected: "Chosen: the dropdown's value, the list's / menu's current item (`aria-current`).",
+      pressed:
+        'Menu: a toggle beside the options, never the chosen one (the editor\'s Code beside Run | Edit): `"true"` or `"false"`, its button says whether it\'s on (`aria-pressed`); on, it\'s filled and pressed in.',
       padding: "Menu: `none`, no padding; `none-x` / `none-y` drop only the left and right, or top and bottom.",
       kind: "An item, a group `header` (dropdown, menu), or a `divider`: a line between two groups (dropdown, menu, toolbar; upright in a row).",
       closable:
@@ -983,6 +985,8 @@ export const HELP_TABLE: Readonly<
       appearance: "The look: `link` -- list / menu: interactive without a `link`, a `<button>` with the link hover.",
       disabled: "Can't be chosen or followed.",
       selected: "Chosen: the dropdown's value, the list's / menu's current item (`aria-current`).",
+      pressed:
+        'Menu: a toggle beside the options, never the chosen one (the editor\'s Code beside Run | Edit): `"true"` or `"false"`, its button says whether it\'s on (`aria-pressed`); on, it\'s filled and pressed in.',
       padding: "Menu: `none`, no padding; `none-x` / `none-y` drop only the left and right, or top and bottom.",
       kind: "An item, a group `header` (dropdown, menu), or a `divider`: a line between two groups (dropdown, menu, toolbar; upright in a row).",
       closable:
@@ -1321,6 +1325,8 @@ export const HELP_TABLE: Readonly<
       open: 'Open; `open="false"` closes it, so only the title shows.',
       "fold-icon":
         "Where each band's open / close chevron sits: `end`, at the far end of the band after any actions (the panel's default), or `start`, before the title.",
+      "badge-place":
+        "Where the badge sits: `end`, at the far end of the title bar, before the actions (the default), or `start`, right after the title, so a wide bar keeps the two together; the actions stay at the end.",
       sticky:
         "The title bar sticks while the section is on screen; a sticky section inside another sticks just below its title.",
       offset: "With `sticky`: pixels between the top edge and a TOP-LEVEL section's stuck title (e.g.",
@@ -1513,6 +1519,8 @@ export const HELP_TABLE: Readonly<
       open: 'Open; `open="false"` closes it, so only the title shows.',
       "fold-icon":
         "With `collapsible`: where the open / close chevron sits: `start`, before the title (the default), or `end`, at the far end of the title bar, after the badge and actions (a click on it closes and opens too).",
+      "badge-place":
+        "Where the badge sits: `end`, at the far end of the title bar, before the actions (the default), or `start`, right after the title, so a wide bar keeps the two together; the actions stay at the end.",
       sticky:
         "The title bar sticks while the section is on screen; a sticky section inside another sticks just below its title.",
       offset: "With `sticky`: pixels between the top edge and a TOP-LEVEL section's stuck title (e.g.",
@@ -1554,6 +1562,8 @@ export const HELP_TABLE: Readonly<
       open: 'Open; `open="false"` closes it, so only the title shows.',
       "fold-icon":
         "With `collapsible`: where the open / close chevron sits: `start`, before the title (the default), or `end`, at the far end of the title bar, after the badge and actions (a click on it closes and opens too).",
+      "badge-place":
+        "Where the badge sits: `end`, at the far end of the title bar, before the actions (the default), or `start`, right after the title, so a wide bar keeps the two together; the actions stay at the end.",
       sticky:
         "The title bar sticks while the section is on screen; a sticky section inside another sticks just below its title.",
       offset: "With `sticky`: pixels between the top edge and a TOP-LEVEL section's stuck title (e.g.",
@@ -1763,6 +1773,8 @@ export const HELP_TABLE: Readonly<
       open: 'Open; `open="false"` closes it, so only the title shows.',
       "fold-icon":
         "With `collapsible`: where the open / close chevron sits: `start`, before the title (the default), or `end`, at the far end of the title bar, after the badge and actions (a click on it closes and opens too).",
+      "badge-place":
+        "Where the badge sits: `end`, at the far end of the title bar, before the actions (the default), or `start`, right after the title, so a wide bar keeps the two together; the actions stay at the end.",
       sticky:
         "The title bar sticks while the section is on screen; a sticky section inside another sticks just below its title.",
       offset: "With `sticky`: pixels between the top edge and a TOP-LEVEL section's stuck title (e.g.",
@@ -1933,7 +1945,9 @@ export const HELP_TABLE: Readonly<
       groups: "How a group (`band` `group`) looks.",
       collapsed:
         "Only the icons, in one column: each row's title its tooltip, a page with no icon its title's first letter, a group with no icon a thin line, and a heading (`groups=\"headings\"`) a gap.",
-      remember: "Keep which pages are open for each person, under this name, across reloads and visits."
+      view: "How the pages that carry `tags` are listed: `name`, as the site lists them, or `group`, under a band per tag (a page with two tags is under both).",
+      remember:
+        "Keep which pages are open, and the view picked, for each person, under this name, across reloads and visits."
     }
   },
   "ui-site-nav-button": {
@@ -1953,6 +1967,8 @@ export const HELP_TABLE: Readonly<
       appearance: "The look: `link` -- list / menu: interactive without a `link`, a `<button>` with the link hover.",
       disabled: "Can't be chosen or followed.",
       selected: "Chosen: the dropdown's value, the list's / menu's current item (`aria-current`).",
+      pressed:
+        'Menu: a toggle beside the options, never the chosen one (the editor\'s Code beside Run | Edit): `"true"` or `"false"`, its button says whether it\'s on (`aria-pressed`); on, it\'s filled and pressed in.',
       padding: "Menu: `none`, no padding; `none-x` / `none-y` drop only the left and right, or top and bottom.",
       kind: "An item, a group `header` (dropdown, menu), or a `divider`: a line between two groups (dropdown, menu, toolbar; upright in a row).",
       closable:

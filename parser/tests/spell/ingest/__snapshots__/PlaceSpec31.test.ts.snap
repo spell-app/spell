@@ -98,12 +98,12 @@ a "step" is a thing
 	its "seconds" is a number
 
 an "owner" is a thing
-	its "number" is a required number, stored as "id"
+	its "id" is a required number
 	its "email" is required text
 	its "team" is text
 
 a "jobs archive step" is a thing
-	its "number" is a required number, stored as "id"
+	its "id" is a required number
 	its "name" is required text
 	its "seconds" is a number
 "

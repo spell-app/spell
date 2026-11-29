@@ -405,6 +405,13 @@ export abstract class Rule<
    * - Our `test()` still says whether we could match here at all, e.g. only in a type's outline body.
    */
   @proto static zeroWidth?: boolean = false
+  /**
+   * Is our match remembered by place while a statement parses, so a `{subrule}` naming us gets a copy of it back
+   *   rather than parsing us again (`P.ParseMemo`)?
+   * - `false` for a rule whose caller CHANGES the lists in its match's `data` as it reads them, e.g. spell's
+   *   `method_signature`:  two callers would change one list twice.
+   */
+  @proto static memoized?: boolean = true
   /** What our matches ARE, in spell's words, e.g. `text` -- see `getDatatype()`. */
   static datatype?: P.Datatype
   /** Description. */
@@ -484,6 +491,8 @@ export abstract class Rule<
   declare highlightAs: P.HighlightKind | undefined
   /** Do our matches take no tokens?  See `static zeroWidth`. */
   declare zeroWidth: boolean
+  /** Is our match remembered by place?  See `static memoized`. */
+  declare memoized: boolean
   /** Name another project can rebuild our `specialize()`d rules by -- see `static importableAs`. */
   declare importableAs: string | undefined
 

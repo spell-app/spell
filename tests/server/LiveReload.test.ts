@@ -85,6 +85,30 @@ describe("LiveReload", () => {
     await web.close()
   })
 
+  // epic `data` P60:  the places' watches ride the same socket
+  it("hands what a page sends to whoever hears its event, and answers that page alone", async () => {
+    mkdirSync(join(temp, "hear"), { recursive: true })
+    const web = new SRV.WebServer({ root: join(temp, "hear"), mounts: [], live: true })
+    const { port } = await web.listen({ port: 0 })
+    web.live!.hear("ping", (data, page) => page.send("pong", data))
+    const open = async () => {
+      const socket = new WebSocket(`ws://127.0.0.1:${port}${SRV.LIVE_EVENTS}`)
+      const events: string[] = []
+      socket.addEventListener("message", ({ data }) => events.push(String(data)))
+      await new Promise((done) => socket.addEventListener("open", done))
+      return { socket, events }
+    }
+    const [asking, other] = [await open(), await open()]
+    asking.socket.send("not json")
+    asking.socket.send(JSON.stringify({ event: "nobody hears this", data: 1 }))
+    asking.socket.send(JSON.stringify({ event: "ping", data: { n: 2 } }))
+    await vi.waitFor(() => expect(asking.events).toContain(JSON.stringify({ event: "pong", data: { n: 2 } })))
+    expect(other.events.some((text) => text.includes("pong"))).toBe(false)
+    asking.socket.close()
+    other.socket.close()
+    await web.close()
+  })
+
   // epic `epic-engine` P40:  the page that shows it patches itself without fetching it
   it("sends a page's change WITH the page, as `pages` renders it;  anything else alone", async () => {
     mkdirSync(join(temp, "push"), { recursive: true })

@@ -1,25 +1,18 @@
 /*
- * Design, in the app pane (`Design.tsx`, epic `editor` P37):
- * its picker down the left, the bit picked drawn large beside it;  the app hidden behind them,
- * or, for a site's page, the app itself beside the picker.
+ * Design, in the app pane (`DesignView.tsx`, epic `editor` P37, P52):
+ * its toolbar across the top, the bit picked drawn large under it;  the app hidden behind them,
+ * or, for a site's page, the app itself under the toolbar.
  */
-
-/* the picker beside the canvas, or beside the app for a page */
-.AppPane > .AppPaneBody:has(> .DesignStage) {
-  flex-direction: row;
-}
-.AppPane > .AppPaneBody:has(> .DesignStage) > .AppPaneProgram {
-  flex: 1 1 auto;
-  min-width: 0;
-}
 
 /* the app keeps running, out of sight, while a view's bit shows */
 .AppPane > .AppPaneBody:has(> .DesignStage:not(.page)) > .AppPaneProgram {
   display: none;
 }
 
+/* the toolbar, then what's drawn;  a site's page:  the toolbar alone, the app under it */
 .DesignStage {
   display: flex;
+  flex-direction: column;
   flex: 1 1 auto;
   min-width: 0;
   min-height: 0;
@@ -28,60 +21,86 @@
   flex: 0 0 auto;
 }
 
-/* the picker, then the sizes, down the left */
-.DesignSide {
-  flex: 0 0 192px;
-  width: 192px;
-  min-width: 192px;
+/*
+ * the toolbar:  a pane's bar, the code's file tabs' own look (`FileTabs.css`, `.DesignBar` there);
+ * left to right the views' tabs, the open view's pills, One | Gallery and Add Sample, then the size at the right
+ */
+.DesignBar {
+  flex: 0 0 auto;
+}
+.DesignBarRow {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 12px;
-  padding: 12px 0 12px 12px;
-  box-sizing: border-box;
-  overflow: auto;
+  min-width: 0;
 }
-.DesignPicker {
-  width: auto;
+/*
+ * the tabs take what room they need, and give it up first, down to a tab or so:  then they scroll, as the file tabs do;
+ * only then the drawings' pills shorten their words, then turn into a dropdown (their `shrinkable`)
+ */
+.DesignTabs {
+  flex: 0 1000 auto;
+  min-width: 80px;
+}
+/*
+ * the buttons keep their size;  the pills' box is their own (`::part(menu)`:  their hosts are `display: contents`),
+ * with no menu's own space round it, so they line up with the tabs
+ */
+.DesignAddSample,
+.DesignSizeButton {
+  flex: none;
+}
+/* the buttons as tall as the pills, on the 4px grid:  a small compact button is 25.6px */
+.DesignAddSample::part(button),
+.DesignSizeButton::part(button) {
+  min-height: 28px;
+}
+.DesignBits::part(menu),
+.DesignShowing::part(menu) {
   margin: 0;
 }
-.DesignSizes {
-  display: flex;
-  flex-direction: column;
+/* ... the drawings' turned into a dropdown keeps the room for its chosen pill's words:  `Front`, `Back` whole */
+.DesignBits::part(menu) {
+  flex: 0 1 auto;
+  min-width: 120px;
+}
+/* ... One | Gallery, two short words, always pills */
+.DesignShowing::part(menu) {
+  flex: none;
+}
+/*
+ * narrow, beside the code and the Inspector (`NARROW_BAR`):  closer together,
+ * the size's icon alone, and Add Sample's (`<DesignToolbar>` leaves out its words)
+ */
+.DesignBar.narrow .DesignBarRow {
   gap: 8px;
-  margin-top: auto;
-  padding-right: 12px;
 }
-.DesignSizesHeading {
-  font-weight: bold;
-  font-size: var(--ui-font-size-small, 13px);
+.DesignBar.narrow .DesignSizeWords {
+  display: none;
 }
-.DesignSizeMenu {
+/* the size, at the bar's right end */
+.DesignSizeButton {
+  margin-inline-start: auto;
+}
+.DesignSizeCaret {
+  margin-inline-start: 4px;
+}
+
+/* the size's menu:  hung under its button, no arrow;  the width field at its foot */
+ui-popup.DesignSizePopup::part(popup)::before {
+  content: none;
+}
+.DesignSizePopup .DesignSizeMenu {
   width: auto;
   margin: 0;
+}
+.DesignWidthField {
+  display: block;
+  margin-top: 8px;
 }
 .DesignWidthField input {
   text-align: right;
   font-variant-numeric: tabular-nums;
-}
-
-/* the bar over the drawing, then the drawing */
-.DesignMain {
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
-.DesignBar {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px 0;
-}
-/* the One / Gallery switch:  none of a menu's own space under it, so it lines up with Save Sample */
-.DesignShowing::part(menu) {
-  margin: 0;
 }
 
 .DesignCanvas {

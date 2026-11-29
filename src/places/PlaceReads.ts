@@ -1,5 +1,7 @@
 import { LoadOnce } from "spell/util/LoadOnce"
+import { PerfTracks } from "spell/util/PerfTracks"
 
+import { HOLD_AFTER_UNUSED, HoldTimers } from "./holding"
 import { PlaceBatch } from "./PlaceBatch"
 import type { PlaceResult } from "./PlaceResult"
 import { PlaceQuery, type PlaceQueryProps } from "./PlaceQuery"
@@ -12,8 +14,10 @@ import type { ListAnswer, ListQuery, PlaceRow } from "./places.types"
  * - Each read has its own abort controller:
  *   - a reader leaving ends only its own wait
  *   - the LAST reader leaving aborts the request, if it's still under way
- * - A read that finished and has no readers left is RELEASED:  its rows are kept, about ten reads' worth,
- *   so coming back shows them at once, `"from an earlier visit"`.
+ * - A read that finished and has no readers left is RELEASED:  its rows are kept, about ten reads' worth, until its
+ *   place's hold passes (`holdFor`, 5 minutes unless it says;  epic `data` P59), so coming back shows them at once,
+ *   `"from an earlier visit"`.  Then they're let go:  the next reader asks again.
+ *   - Ten at most as well:  a long list read page by page releases each page as it's read, and they'd all stay.
  * - The answer per read is `LoadOnce`'s:  in flight or done, every reader the same promise;  a failure is forgotten.
  * - `newestWins` (`PlaceResultProps`):  a newer read by that name aborts the older.
  * - Knows nothing of how a query is done (`PlaceQuery`), or of the cache:  each reader keeps its own rows.
@@ -24,9 +28,16 @@ export class PlaceReads {
   /** How far the saves have got, as a read is asked:  `Places.saveMark`. */
   private readonly saveMark: () => number
 
-  constructor({ saveMark = () => 0 }: PlaceReadsProps = {}) {
+  /** How long, in ms, a released read of a place is kept:  `Places.holdFor()`. */
+  private readonly holdFor: (placeName: string) => number
+
+  constructor({ saveMark = () => 0, holdFor = () => HOLD_AFTER_UNUSED }: PlaceReadsProps = {}) {
     this.saveMark = saveMark
+    this.holdFor = holdFor
   }
+
+  /** Lets go of each released read once its place's hold has passed. */
+  private readonly holds = new HoldTimers<string>((asked) => this.released.delete(asked))
 
   /** Joins different lists asked in the same moment into one request, if the place can. */
   private readonly batch = new PlaceBatch()
@@ -56,7 +67,7 @@ export class PlaceReads {
 
     const { isFresh, signal, ...query } = ask
     const asked = textOfAsk(query)
-    this.released.delete(asked)
+    this.forgetKept(asked)
     let read = this.reads.get(asked)
     if (!read) this.reads.set(asked, (read = { asked, placeName: ask.placeName, readers: new Set() }))
     read.readers.add(reader)
@@ -87,7 +98,7 @@ export class PlaceReads {
     if (newestWins !== undefined && this.newest.get(newestWins) === reader) this.newest.delete(newestWins)
   }
 
-  /** What's kept of the released read of this collection and query, if any:  now the last to be dropped. */
+  /** What's kept of the released read of this collection and query, if any:  now the last to be dropped by count. */
   releasedFor({ placeName, collection, query = {} }: ReadNamed): ReleasedRead | undefined {
     const asked = textOfAsk({ placeName, collection, query })
     const kept = this.released.get(asked)
@@ -108,14 +119,14 @@ export class PlaceReads {
       this.answers.forget(read.asked)
     }
     for (const [asked, kept] of [...this.released]) {
-      if (kept.placeName === placeName) this.released.delete(asked)
+      if (kept.placeName === placeName) this.forgetKept(asked)
     }
   }
 
   /** Forget what's kept of `placeName`'s released reads that `isOutOfDate` says no longer stand:  their next reader asks again. */
   forgetReleased(placeName: string, isOutOfDate: (kept: ReleasedRead) => boolean): void {
     for (const [asked, kept] of [...this.released]) {
-      if (kept.placeName === placeName && isOutOfDate(kept)) this.released.delete(asked)
+      if (kept.placeName === placeName && isOutOfDate(kept)) this.forgetKept(asked)
     }
   }
 
@@ -134,17 +145,21 @@ export class PlaceReads {
     const controller = new AbortController()
     read.controller = controller
     read.askedAt = this.saveMark()
+    // a span on the Performance panel's `Places` track, in a dev build (`PerfTracks`)
+    const span = PerfTracks.start("Places", `read ${query.placeName} ${query.collection}`)
     const answer = placeQuery.answer(controller.signal)
     const onSettled = () => {
       if (read.controller === controller) read.controller = undefined
     }
     answer.then(
-      ({ rows: _rows, ...rest }) => {
+      ({ rows, ...rest }) => {
         onSettled()
+        span({ rows: rows.length })
         read.answer = rest
       },
       // A failure isn't kept:  the next reader starts again, as `LoadOnce` has forgotten it too
-      () => {
+      (error: unknown) => {
+        span({ failed: controller.signal.aborted ? "left" : String(error) })
         onSettled()
         if (this.reads.get(read.asked) === read) this.reads.delete(read.asked)
       }
@@ -169,14 +184,23 @@ export class PlaceReads {
     if (!wasUnderWay) this.keepReleased(read)
   }
 
-  /** Keep what `read` found, dropping the oldest past `RELEASED_KEPT`. */
+  /** Keep what `read` found, until its place's hold passes, dropping the oldest past `RELEASED_KEPT`. */
   private keepReleased({ asked, placeName, rows, answer, askedAt = this.saveMark() }: SharedRead): void {
     if (!rows || !answer) return
     this.released.set(asked, { placeName, rows, answer, askedAt })
+    this.holds.hold(placeName, asked, this.holdFor(placeName))
     for (const oldest of this.released.keys()) {
       if (this.released.size <= RELEASED_KEPT) break
-      this.released.delete(oldest)
+      this.forgetKept(oldest)
     }
+  }
+
+  /** Stop keeping the released read `asked`, if it's kept. */
+  private forgetKept(asked: string): void {
+    const kept = this.released.get(asked)
+    if (!kept) return
+    this.released.delete(asked)
+    this.holds.use(kept.placeName, asked)
   }
 
   /** `reader` is the newest by its `newestWins` name:  an older one stops waiting, and keeps the rows it has. */
@@ -223,6 +247,8 @@ export type ReleasedRead = {
 export type PlaceReadsProps = {
   /** How far the saves have got now:  `Places.saveMark`.  Left out:  no saves are known. */
   saveMark?: () => number
+  /** How long, in ms, a released read of the place called `placeName` is kept.  Left out:  `HOLD_AFTER_UNUSED`. */
+  holdFor?: (placeName: string) => number
 }
 
 /** What a reader asks of `PlaceReads.answerFor()`. */
@@ -243,7 +269,7 @@ type ReadNamed = {
   query?: ListQuery
 }
 
-/** About how many released reads to keep. */
+/** About how many released reads to keep, whatever their hold. */
 const RELEASED_KEPT = 10
 
 /**

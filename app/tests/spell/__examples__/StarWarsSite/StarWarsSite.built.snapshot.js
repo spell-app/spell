@@ -15,7 +15,7 @@ export class Review extends Thing {
   set words(value) { this.setProp("words", value) }
 
   static savedIn = {
-    place: "galaxy_reviews",
+    place: "@spell/examples/StarWarsSite#galaxy_reviews",
     collection: "reviews",
     times: ["created", "modified"]
   }
@@ -30,7 +30,7 @@ export class Review extends Thing {
 }
 
 export class GalaxyReview extends Place {}
-export const galaxyReviews = core.place(new GalaxyReview(), { name: "galaxy_reviews", kind: "database on this device" })
+export const galaxyReviews = core.place(new GalaxyReview(), { name: "@spell/examples/StarWarsSite#galaxy_reviews", kind: "database on this device" })
 
 // -----------
 export class PageTop extends View {
@@ -62,7 +62,7 @@ export class PersonFact extends View {
   set person(value) { this.setProp("person", value) }
 
   draw() {
-    return h("ui-table", { appearance: "definition", celled: true, unstackable: true },
+    return () => core.drawLooking("", () => h("ui-table", { appearance: "definition", celled: true, unstackable: true },
       h("ui-row",
         h("ui-cell", "Born"),
         h("ui-cell", () => core.whileWaiting(() => this.person?.birthYear))
@@ -85,7 +85,7 @@ export class PersonFact extends View {
           ), "ui-link")
         )
       )
-    )
+    ), true, { failed: (error) => ["?"] })
   }
 }
 
@@ -99,7 +99,7 @@ export class PersonSidebar extends View {
   static drawsWaiting = true
   draw() {
     return [
-      h("ui-header", { size: "medium" }, () => core.whileWaiting(() => this.person?.name)),
+      () => core.drawLooking("", () => h("ui-header", { size: "medium" }, () => core.whileWaiting(() => this.person?.name)), true, { failed: (error) => ["Someone"] }),
       core.drawThing(new PersonFact({ person: this.person })),
       h("ui-link", { class: "whole-page", link: () => core.siteAddressOf("person page", this.person) },
         "Their whole page"
@@ -159,16 +159,18 @@ export class ReviewDialog extends View {
   get draft() { return this.getProp("draft") }
   set draft(value) { this.setProp("draft", value) }
 
-  async saveTheReview() {
-    this.draft.filmTitle = (await core.answerOf(this, "film"))?.title
-    core.saveThing(this.draft)
-    this.draft = new Review({ stars: 5 })
-    core.closeSitePart("review dialog")
+  saveTheReview() {
+    return core.steps(this, function* saveTheReview() {
+      this.draft.filmTitle = (yield core.answerOf(this, "film"))?.title
+      core.saveThing(this.draft)
+      this.draft = new Review({ stars: 5 })
+      core.closeSitePart("review dialog")
+    })
   }
 
   draw() {
     return [
-      h("ui-header", { size: "medium" }, "Review ", () => core.whileWaiting(() => this.film?.title)),
+      () => core.drawLooking("", () => h("ui-header", { size: "medium" }, "Review ", () => core.whileWaiting(() => this.film?.title)), true, { failed: (error) => ["this film"] }),
       h("ui-form", { "prop:value": () => this.draft },
         h("ui-field", { label: "Stars" },
           h("ui-input", { class: "stars", name: "stars", type: "number", min: "1", max: "5" })
@@ -181,7 +183,7 @@ export class ReviewDialog extends View {
         class: "save-review",
         color: "primary",
         disabled: () => this.draft.words === "",
-        onClick: core.pressed(this, async () => await this.saveTheReview()),
+        onClick: core.pressed(this, () => core.steps(this, function* () { yield this.saveTheReview() })),
         style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
       }, "Save the review")
     ]
@@ -218,7 +220,15 @@ export class FilmPage extends Page {
   get film() { return core.linked(this, "film", Film) }
   set film(value) { this.setProp("film", value) }
 
-  static { this.declareProp("reviews", { readsFrom: ["galaxy_reviews"] }) }
+  get pageTitle() {
+    return this.film?.title
+  }
+
+  get pageSummary() {
+    return this.film?.openingCrawl
+  }
+
+  static { this.declareProp("reviews", { readsFrom: ["@spell/examples/StarWarsSite#galaxy_reviews"] }) }
   get reviews() { return core.waitedValue(this, "reviews", async () => {
     const title = (await core.answerOf(this, "film"))?.title
     return await core.savedThings(Review, { filter: { filmTitle: title }, sort: [{ field: "created", descending: true }] })
@@ -259,7 +269,7 @@ export class FilmPage extends Page {
           class: "add-review",
           color: "primary",
           icon: "pencil",
-          onClick: core.pressed(this, async () => core.showSitePart("review dialog", await core.answerOf(this, "film"))),
+          onClick: core.pressed(this, () => core.steps(this, function* () { return core.showSitePart("review dialog", yield core.answerOf(this, "film")) })),
           style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
         }, "Add a review")
       ),
@@ -654,6 +664,18 @@ export class GalaxyGuide extends Site {
   static notFoundPage = { name: "not found page" }
   static errorPage = { name: "error page" }
   static mainLayout = "MainLayout"
+
+  get pageTitle() {
+    return "Galaxy Guide"
+  }
+
+  get pageSummary() {
+    return "Every Star Wars film, person, planet and ship, a page each"
+  }
+
+  get pagePicture() {
+    return "__thumbnail.png"
+  }
 }
 export const galaxyGuide = new GalaxyGuide()
 // -----------

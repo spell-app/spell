@@ -72,7 +72,7 @@ export class Receta extends Thing {
   }
 
   static savedIn = {
-    place: "recetario_familiar",
+    place: "@spell/examples/CajaDeRecetas#recetario_familiar",
     collection: "recetas",
     times: ["created", "modified"]
   }
@@ -100,7 +100,7 @@ core.describeAction(Receta, "editar", { title: "Editarla", cantBeUndone: "keeps 
  */
 export class RecetarioFamiliar extends Place {}
 export const recetarioFamiliar = core.place(new RecetarioFamiliar(), {
-  name: "recetario_familiar",
+  name: "@spell/examples/CajaDeRecetas#recetario_familiar",
   kind: "database on this device",
   unclearNumbers: ","
 })
@@ -218,28 +218,30 @@ export class CajaDeRecetas extends App {
   set editando(value) { this.setProp("editando", value) }
 
   /** Si todavía no hay nada guardado, unas cuantas para empezar */
-  async create() {
-    if (core.itemCountOf(await core.savedThings(Receta)) === 0) {
-      core.saveThing(new Receta({
-        título: "Sopa de tomate",
-        porciones: 4,
-        notas: "Asa los tomates primero."
-      }))
-      core.saveThing(new Receta({
-        título: "Dal",
-        porciones: 6,
-        notas: "Agrega las especias al final."
-      }))
-      core.saveThing(new Receta({
-        título: "Pizza Margarita",
-        porciones: 2,
-        notas: "El horno bien caliente."
-      }))
-    }
+  create() {
+    return core.steps(this, function* create() {
+      if (core.itemCountOf(yield core.savedThings(Receta)) === 0) {
+        core.saveThing(new Receta({
+          título: "Sopa de tomate",
+          porciones: 4,
+          notas: "Asa los tomates primero."
+        }))
+        core.saveThing(new Receta({
+          título: "Dal",
+          porciones: 6,
+          notas: "Agrega las especias al final."
+        }))
+        core.saveThing(new Receta({
+          título: "Pizza Margarita",
+          porciones: 2,
+          notas: "El horno bien caliente."
+        }))
+      }
+    })
   }
 
   /** Las más nuevas primero, por cuándo se guardó cada una */
-  static { this.declareProp("coincidencias", { declaredAt: { path: "/CajaDeRecetas.es.spell", start: 3675, end: 3870 }, readsFrom: ["recetario_familiar"] }) }
+  static { this.declareProp("coincidencias", { declaredAt: { path: "/CajaDeRecetas.es.spell", start: 3675, end: 3870 }, readsFrom: ["@spell/examples/CajaDeRecetas#recetario_familiar"] }) }
   get coincidencias() { return core.waitedValue(this, "coincidencias", async () => {
     return core.sortedBy(core.filter(await core.savedThings(Receta, {}, "looks through"), (receta) => core.includes(receta.título, this.búsqueda)), (item) => core.descending(item.creado))
   }, () => [this.búsqueda]) }

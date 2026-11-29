@@ -1,11 +1,11 @@
 import { parseHTML } from "linkedom"
-import { enableExternalSource, flush } from "solid-js"
+import { flush, createSignal, getObserver } from "solid-js"
 import { render } from "@solidjs/web"
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vite-plus/test"
 
-import { bridgeSolid, PrefStore } from "spell/util"
+import { useSolid, PrefStore } from "spell/util"
 import { core, Page, PageLayout, Site, Thing, View, h } from "spell/parser/core"
-import type { SiteHost } from "spell/parser/core/core.types"
+import type { SiteHead, SiteHost } from "spell/parser/core/core.types"
 import type { Drawing } from "spell/parser/core/drawing"
 
 /**
@@ -431,7 +431,7 @@ describe("a running site", () => {
     for (const name of ["window", "document", "Node", "Element", "HTMLElement", "Event", "CustomEvent"]) {
       vi.stubGlobal(name, page[name as keyof typeof page])
     }
-    bridgeSolid({ enableExternalSource, flush })
+    useSolid({ createSignal, getObserver, flush })
   })
 
   beforeEach(() => {
@@ -623,6 +623,80 @@ describe("a running site", () => {
     expect(await shown()).toBe("A New Hope")
   })
 
+  test("tells its host what each page shown says of itself (`SiteHead`):  its own, its line's, the site's", async () => {
+    const heads: SiteHead[] = []
+    core.siteHost = { address: () => "/films", go: () => {}, listen: () => {}, showHead: (head) => heads.push(head) }
+    drawSite()
+    await site.showAddress("/films")
+    // no head said:  the page's name in the navigation
+    expect(heads.at(-1)).toEqual({ title: "Films" })
+    GalaxyGuide.head = { title: "Galaxy Guide", description: "Every film", picture: "galaxy.png" }
+    try {
+      core.projectFolder = "/spaces/@spell/examples/Galaxy"
+      await site.showAddress("/broken")
+      // the site's head, its picture a file of the project
+      expect(heads.at(-1)).toEqual({
+        title: "Galaxy Guide",
+        description: "Every film",
+        picture: "/spaces/@spell/examples/Galaxy/galaxy.png"
+      })
+      // a page's own, from its thing:  its title wins, the site's words stay
+      Object.defineProperty(FilmPage.prototype, "head", {
+        configurable: true,
+        get(this: FilmPage) {
+          return { title: this.film?.title }
+        }
+      })
+      await site.showAddress("/films/a-new-hope")
+      expect(heads.at(-1)).toMatchObject({ title: "A New Hope", description: "Every film" })
+      await site.showAddress("/films")
+      expect(heads.at(-1)?.title).toBe("Films · Galaxy Guide")
+    } finally {
+      GalaxyGuide.head = undefined
+      core.projectFolder = undefined
+      delete (FilmPage.prototype as { head?: unknown }).head
+    }
+  })
+
+  test("its head in Spell's words (Q37):  `its page title is ...`, the page's over the site's, followed as they change", async () => {
+    const heads: SiteHead[] = []
+    core.siteHost = { address: () => "/films", go: () => {}, listen: () => {}, showHead: (head) => heads.push(head) }
+    const said = (Type: object, words: Record<string, (this: FilmPage) => unknown>) => {
+      for (const [name, get] of Object.entries(words))
+        Object.defineProperty((Type as { prototype: object }).prototype, name, { configurable: true, get })
+    }
+    // what `its page title is "Galaxy Guide"`, `its page summary is ...` and `its page picture is ...` compile to
+    said(GalaxyGuide, {
+      pageTitle: () => "Galaxy Guide",
+      pageSummary: () => "Every film",
+      pagePicture: () => "galaxy.png"
+    })
+    // `its page title is its film's title`, on the film page
+    said(FilmPage, {
+      pageTitle(this: FilmPage) {
+        return this.film?.title
+      }
+    })
+    try {
+      drawSite()
+      await site.showAddress("/films")
+      expect(heads.at(-1)).toMatchObject({ title: "Films · Galaxy Guide", description: "Every film" })
+      await site.showAddress("/films/a-new-hope")
+      expect(heads.at(-1)).toMatchObject({ title: "A New Hope", description: "Every film" })
+      // its film's title changes:  so does its head
+      hope.title = "Star Wars"
+      core.flush()
+      await Promise.resolve()
+      expect(heads.at(-1)?.title).toBe("Star Wars")
+    } finally {
+      hope.title = "A New Hope"
+      for (const name of ["pageTitle", "pageSummary", "pagePicture"]) {
+        delete (GalaxyGuide.prototype as unknown as Record<string, unknown>)[name]
+        delete (FilmPage.prototype as unknown as Record<string, unknown>)[name]
+      }
+    }
+  })
+
   test("starts at its host's address, and follows it back and forward", async () => {
     let follow: ((address: string) => void) | undefined
     core.siteHost = { address: () => "/films", go: () => {}, listen: (showAddress) => (follow = showAddress) }
@@ -784,6 +858,43 @@ describe("a running site", () => {
     Object.defineProperty(click, "button", { value: 0 })
     link.dispatchEvent(click)
     expect(await shown()).toContain("A New Hope")
+  })
+
+  test("a link to one of its pages, reached for, loads that page ahead:  its code through the host, its film read once (P32)", async () => {
+    const ahead: string[] = []
+    core.siteHost = { address: () => "/films", go: () => {}, listen: () => {}, loadAhead: (page) => ahead.push(page) }
+    drawSite()
+    await site.showAddress("/films")
+    const link = page.document.createElement("a")
+    link.setAttribute("href", "/films/a-new-hope")
+    element.querySelector(".spell-site")!.appendChild(link)
+    // focus starts it at once (a resting pointer waits for the page's hover delay:  `AddressRoutes`' own tests)
+    link.dispatchEvent(new page.Event("focusin", { bubbles: true }))
+    expect(ahead).toEqual(["FilmPage"])
+    const readsAhead = (site as unknown as { readsAhead: { keys(): Iterable<string> } }).readsAhead
+    expect([...readsAhead.keys()]).toHaveLength(1)
+    // shown:  the film read ahead, then forgotten, so the next showing reads it again
+    await site.showAddress("/films/a-new-hope")
+    expect(await shown()).toBe("A New Hope")
+    expect([...readsAhead.keys()]).toEqual([])
+    // a link out of the site, or to no page, loads nothing
+    site.loadAhead("https://example.com/films/1")
+    site.loadAhead("/nowhere")
+    expect(ahead).toEqual(["FilmPage"])
+  })
+
+  test("a click with a modifier key, or on a link that downloads, is the browser's (P32)", async () => {
+    drawSite()
+    await site.showAddress("/films")
+    const link = page.document.createElement("a")
+    link.setAttribute("href", "/films/a-new-hope")
+    element.querySelector(".spell-site")!.appendChild(link)
+    const click = new page.Event("click", { bubbles: true, cancelable: true }) as Event & { button?: number }
+    Object.defineProperty(click, "button", { value: 0 })
+    Object.defineProperty(click, "altKey", { value: true })
+    link.dispatchEvent(click)
+    expect(click.defaultPrevented).toBe(false)
+    expect(site.currentAddress).toBe("/films")
   })
 
   describe("with page layouts (T39)", () => {

@@ -69,20 +69,28 @@ export class BarPanels {
    * The mouse is on `button`:  open its `panel` at once if another is out, or just went (`reopensWithinMs`).
    * - Returns whether it did:  otherwise the panel opens as it usually would (once the mouse rests, or on a click).
    */
-  pointedAt(panel: BarPanel, button: HTMLElement): boolean {
+  pointedAt(panel: BarPanel, button: HTMLElement, way: OpeningWay = "glides"): boolean {
     if (this.shown?.panel === panel || !this.last) return false
-    this.open(panel, button)
+    this.open(panel, button, way)
     return true
   }
 
-  /** Open `panel`, out of `button`, at once:  gliding from the panel out (or just gone), else sliding out. */
-  open(panel: BarPanel, button: HTMLElement): void {
+  /**
+   * Open `panel`, out of `button`, at once:  gliding from the panel out (or just gone), else sliding out.
+   * - `way`:  `"opens"`, a panel placed apart from its button (the top add bar's `+` panel, centred under the bar):
+   *   the one out goes as it opens, and it neither glides from it nor takes its size (epic `editor` T190).
+   */
+  open(panel: BarPanel, button: HTMLElement, way: OpeningWay = "glides"): void {
     if (this.shown?.panel === panel) return
     const last = this.last
     this.gone = undefined
     if (last && last.panel !== panel) {
       last.panel.classList.add(SWITCHING)
       this.leaving = last.panel
+      if (way === "opens") {
+        panel.visible = true
+        return
+      }
       // from the last one's place:  as far from its button as this one will be from its own
       const glide = startOf(last.button, this.options.along) - startOf(button, this.options.along)
       panel.style.setProperty(this.options.glideToken, `${Math.round(glide)}px`)
@@ -148,6 +156,9 @@ export class BarPanels {
     return this.shown ?? (gone && performance.now() - gone.at < this.options.reopensWithinMs ? gone : undefined)
   }
 }
+
+/** How a panel comes out while another is out:  `glides` from it, or just `opens`, the other going (`BarPanels.open()`). */
+export type OpeningWay = "glides" | "opens"
 
 /** How a bar's panels move:  `new BarPanels(options)`. */
 export type BarPanelsOptions = {

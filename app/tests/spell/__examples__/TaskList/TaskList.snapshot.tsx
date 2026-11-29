@@ -27,12 +27,12 @@ export class Task extends View {
   @prop({ type: "number", declaredAt: { path: "/Task.spell", start: 420, end: 549 } })
   accessor order!: number
 
-  static { this.declareProp("isDone", { declaredAt: { path: "/Task.spell", start: 551, end: 582 }, readsFrom: ["my_tasks"] }) }
+  static { this.declareProp("isDone", { declaredAt: { path: "/Task.spell", start: 551, end: 582 }, readsFrom: ["@spell/examples/TaskList#my_tasks"] }) }
   get isDone() {
     return this.done
   }
 
-  static { this.declareProp("isActive", { declaredAt: { path: "/Task.spell", start: 584, end: 616 }, readsFrom: ["my_tasks"] }) }
+  static { this.declareProp("isActive", { declaredAt: { path: "/Task.spell", start: 584, end: 616 }, readsFrom: ["@spell/examples/TaskList#my_tasks"] }) }
   get isActive() {
     return !this.isDone
   }
@@ -71,7 +71,7 @@ export class Task extends View {
   }
 
   static savedIn = {
-    place: "my_tasks",
+    place: "@spell/examples/TaskList#my_tasks",
     collection: "tasks",
     times: ["created", "modified"]
   }
@@ -210,7 +210,7 @@ core.heading("Task List:  where the tasks are kept")
  * Change the first line to keep them somewhere else, and nothing else changes.
  */
 export class MyTask extends Place {}
-export const myTasks = core.place(new MyTask(), { name: "my_tasks", kind: "database on this device" })
+export const myTasks = core.place(new MyTask(), { name: "@spell/examples/TaskList#my_tasks", kind: "database on this device" })
 // -----------
 core.heading("Task List")
 ///////////////
@@ -239,7 +239,7 @@ export class TaskList extends App {
   @prop({ type: "text" })
   accessor draft!: string
 
-  static { this.declareProp("activeCount", { declaredAt: { path: "/TaskList.spell", start: 575, end: 654 }, readsFrom: ["my_tasks"] }) }
+  static { this.declareProp("activeCount", { declaredAt: { path: "/TaskList.spell", start: 575, end: 654 }, readsFrom: ["@spell/examples/TaskList#my_tasks"] }) }
   @derived get activeCount() {
     return this.checklist.filter((task) => task.isActive).length
   }
@@ -250,15 +250,17 @@ export class TaskList extends App {
   }
 
   /** The first time, with none kept yet, a few to start with */
-  async fillTheChecklist() {
-    core.clear(this.checklist)
-    core.map(core.sortedBy(await core.savedThings(Task), (item: Task) => item.order), (task: Task) => this.checklist.append(task))
-    if (!this.checklist.isEmpty) return
-    this.addTheTaskTitle("Add a task above")
-    this.addTheTaskTitle("Tick it off when it's done")
-    this.addTheTaskTitle("Drag a task by its handle to move it")
-    this.addTheTaskTitle("Delete one with its button")
-    this.checklist.firstItem!.done = true
+  fillTheChecklist(): PromiseLike<void> {
+    return core.steps(this, function* fillTheChecklist() {
+      core.clear(this.checklist)
+      core.map(core.sortedBy((yield* core.waitFor(core.savedThings(Task))), (item: Task) => item.order), (task: Task) => this.checklist.append(task))
+      if (!this.checklist.isEmpty) return
+      this.addTheTaskTitle("Add a task above")
+      this.addTheTaskTitle("Tick it off when it's done")
+      this.addTheTaskTitle("Drag a task by its handle to move it")
+      this.addTheTaskTitle("Delete one with its button")
+      this.checklist.firstItem!.done = true
+    })
   }
 
   /** A new task at the end of the list, kept on this device */

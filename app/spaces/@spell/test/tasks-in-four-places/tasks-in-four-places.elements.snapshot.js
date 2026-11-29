@@ -130,7 +130,7 @@ export class BrowserTask extends Task {
   }
 
   static savedIn = {
-    place: "browser_storage",
+    place: "@spell/test/tasks-in-four-places#browser_storage",
     collection: "browser_tasks",
     times: ["created", "modified"]
   }
@@ -147,7 +147,7 @@ export class BrowserTask extends Task {
 }
 
 export class BrowserKeeper extends TaskKeeper {
-  static { this.declareProp("keptTasks", { declaredAt: { path: "/TaskList.browser.api.spell", start: 392, end: 430 }, readsFrom: ["browser_storage"] }) }
+  static { this.declareProp("keptTasks", { declaredAt: { path: "/TaskList.browser.api.spell", start: 392, end: 430 }, readsFrom: ["@spell/test/tasks-in-four-places#browser_storage"] }) }
   get keptTasks() { return core.waitedValue(this, "keptTasks", async (how) => {
     return await core.savedThings(BrowserTask, {}, how)
   }) }
@@ -182,7 +182,7 @@ export class ServerTask extends Task {
   }
 
   static savedIn = {
-    place: "task_files",
+    place: "@spell/test/tasks-in-four-places#task_files",
     collection: "server_tasks",
     times: ["created", "modified"]
   }
@@ -199,7 +199,7 @@ export class ServerTask extends Task {
 }
 
 export class ServerKeeper extends TaskKeeper {
-  static { this.declareProp("keptTasks", { declaredAt: { path: "/TaskList.server.api.spell", start: 528, end: 565 }, readsFrom: ["task_files"] }) }
+  static { this.declareProp("keptTasks", { declaredAt: { path: "/TaskList.server.api.spell", start: 528, end: 565 }, readsFrom: ["@spell/test/tasks-in-four-places#task_files"] }) }
   get keptTasks() { return core.waitedValue(this, "keptTasks", async (how) => {
     return await core.savedThings(ServerTask, {}, how)
   }) }
@@ -235,7 +235,7 @@ export class SheetTask extends Task {
   }
 
   static savedIn = {
-    place: "task_sheet",
+    place: "@spell/test/tasks-in-four-places#task_sheet",
     collection: "sheet_tasks",
     times: ["created", "modified"]
   }
@@ -252,7 +252,7 @@ export class SheetTask extends Task {
 }
 
 export class SheetKeeper extends TaskKeeper {
-  static { this.declareProp("keptTasks", { declaredAt: { path: "/TaskList.csv.api.spell", start: 679, end: 715 }, readsFrom: ["task_sheet"] }) }
+  static { this.declareProp("keptTasks", { declaredAt: { path: "/TaskList.csv.api.spell", start: 679, end: 715 }, readsFrom: ["@spell/test/tasks-in-four-places#task_sheet"] }) }
   get keptTasks() { return core.waitedValue(this, "keptTasks", async (how) => {
     return await core.savedThings(SheetTask, {}, how)
   }) }
@@ -295,7 +295,7 @@ export class SkyTask extends Task {
   set owner(value) { this.setProp("owner", value) }
 
   static savedIn = {
-    place: "task_sky",
+    place: "@spell/test/tasks-in-four-places#task_sky",
     collection: "sky_tasks",
     times: ["created", "modified"]
   }
@@ -313,7 +313,7 @@ export class SkyTask extends Task {
 
 export class SkyKeeper extends TaskKeeper {
   /** only your own:  everyone's tasks are in their own accounts */
-  static { this.declareProp("keptTasks", { declaredAt: { path: "/TaskList.atmosphere.api.spell", start: 621, end: 683 }, readsFrom: ["task_sky"] }) }
+  static { this.declareProp("keptTasks", { declaredAt: { path: "/TaskList.atmosphere.api.spell", start: 621, end: 683 }, readsFrom: ["@spell/test/tasks-in-four-places#task_sky"] }) }
   get keptTasks() { return core.waitedValue(this, "keptTasks", async (how) => {
     return await core.savedThings(SkyTask, { filter: { owner: core.currentPerson().id } }, how)
   }) }
@@ -441,24 +441,28 @@ export class TaskList extends App {
   get keeper() { return this.getProp("keeper") }
   set keeper(value) { this.setProp("keeper", value) }
 
-  async onStorageChange(event) {
-    if (this.storage === "server") this.keeper = new ServerKeeper()
-    else if (this.storage === "csv") this.keeper = new SheetKeeper()
-    else if (this.storage === "atmosphere") this.keeper = new SkyKeeper()
-    else this.keeper = new BrowserKeeper()
-    await this.fillTheChecklist()
+  onStorageChange(event) {
+    return core.steps(this, function* onStorageChange() {
+      if (this.storage === "server") this.keeper = new ServerKeeper()
+      else if (this.storage === "csv") this.keeper = new SheetKeeper()
+      else if (this.storage === "atmosphere") this.keeper = new SkyKeeper()
+      else this.keeper = new BrowserKeeper()
+      yield this.fillTheChecklist()
+    })
   }
 
   /** The keeper's tasks, in the list;  a keeper with none starts with a few */
-  async fillTheChecklist() {
-    core.clear(this.checklist)
-    core.map(core.sortedBy(await core.answerOf(this.keeper, "keptTasks"), (item) => item.order), (task) => this.checklist.append(task))
-    if (!this.checklist.isEmpty) return
-    this.addTheStartingTaskTitleWithPriorityLevel("Write the Task List example", "high")
-    this.addTheStartingTaskTitleWithPriorityLevel("Teach it to draw", "normal")
-    this.addTheStartingTaskTitleWithPriorityLevel("Select some tasks, then edit them together", "normal")
-    this.addTheStartingTaskTitleWithPriorityLevel("Drag tasks to reorder them", "low")
-    this.checklist.firstItem.done = true
+  fillTheChecklist() {
+    return core.steps(this, function* fillTheChecklist() {
+      core.clear(this.checklist)
+      core.map(core.sortedBy(yield core.answerOf(this.keeper, "keptTasks"), (item) => item.order), (task) => this.checklist.append(task))
+      if (!this.checklist.isEmpty) return
+      this.addTheStartingTaskTitleWithPriorityLevel("Write the Task List example", "high")
+      this.addTheStartingTaskTitleWithPriorityLevel("Teach it to draw", "normal")
+      this.addTheStartingTaskTitleWithPriorityLevel("Select some tasks, then edit them together", "normal")
+      this.addTheStartingTaskTitleWithPriorityLevel("Drag tasks to reorder them", "low")
+      this.checklist.firstItem.done = true
+    })
   }
 
   /** A new task list keeps its tasks in this browser, and shows every one */

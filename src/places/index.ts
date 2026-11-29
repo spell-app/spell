@@ -2,7 +2,10 @@
  * Barrel for `spell/places`:  where data lives (epic `data`).
  * - A PLACE is Spell's word for a back-end:  `Place`, in `places.types`.
  * - `Places` names them, and `PlaceCache` holds ONE row per type and id.
- * - `PlaceResult` is one reader's read of one place, on `Loadable`.
+ * - `deviceLimits()`:  how much of what's read a page keeps, and for how long, on this device;  `HoldTimers` lets go of
+ *   what nothing used for that long (epic `data` P59).
+ * - `PlaceResult` is one reader's read of one place, on `Loadable`;  `AnswerAsItComes`, a question's answer as it comes,
+ *   a text that grows piece by piece (epic `data` P66).
  * - `PlaceReads` shares one request between readers, and aborts it when the last one leaves.
  * - `PlaceQuery` does what a place can't, up to a ceiling.
  * - `PlaceBatch` joins lists asked in the same moment into one request, where the place allows it, and ids into one `getMany()`.
@@ -40,12 +43,14 @@ export * from "./places.types"
 export * from "./refs"
 export * from "./people"
 
+export * from "./holding"
 export * from "./PlaceCache"
 export * from "./PlaceBatch"
 export { pagesOf, pagesOfList, ReadCeiling, type Page, type PageReader, type PagesOfOptions } from "./pagesOf"
 export * from "./PlaceQuery"
 export * from "./PlaceReads"
 export * from "./PlaceResult"
+export * from "./AnswerAsItComes"
 export * from "./Places"
 export * from "./SaveQueue"
 export * from "./TabCopies"

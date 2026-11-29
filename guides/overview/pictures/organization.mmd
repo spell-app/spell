@@ -1,0 +1,19 @@
+%%{init: {"flowchart": {"wrappingWidth": 420}}}%%
+flowchart LR
+  org["An org, @rs<br/>one command sets it up"]
+  board["The Board<br/>the org's Org Managers"]
+  admins["The Admins<br/>keep every role, once"]
+  team["Events Team<br/>a team, with its Managers"]
+  member["Ana, a member<br/>a space of her own,<br/>ana@rs"]
+  adminSpace["@rs/__admin<br/>the roles, kept here"]
+  shared["events_team@rs<br/>shared:<br/>the whole org reads"]
+  private["events_team@rs/__private<br/>private:<br/>its Managers only"]
+  org --> board
+  org --> admins
+  org --> team
+  org --> member
+  admins --> adminSpace
+  team --> shared
+  team --> private
+  %% shapes only:  the colours are the page's (<ui-mermaid-diagram>, its spell theme)
+  classDef default rx:8px,ry:8px

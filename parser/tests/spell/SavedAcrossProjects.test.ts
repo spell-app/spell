@@ -78,7 +78,7 @@ describe("an imported saved type reads and writes the place", () => {
   it("every recipe reads the place, not what's in memory", () => {
     const { compiled, errors } = importerOf(declarations, PROGRAM)
     expect(errors).toEqual([])
-    expect(compiled).toContain("await core.savedThings(Recipe)")
+    expect(compiled).toContain("yield core.savedThings(Recipe)")
     expect(compiled).toContain("core.saveThing(")
     expect(compiled).not.toContain("everyThing")
   })

@@ -8,14 +8,14 @@
  * - TODO: collections for `words`, `lines`, etc?
  */
 import { textOrder } from "spell/util/string"
-import { Cell, schemaOf } from "spell/util/reactive"
+import { Steps, Tracker, schemaOf } from "spell/util/reactive"
 import { core } from "./core"
 // Import directly, never through the barrel:
 // `spell/parser/core/model` loads this file, and must not load drawing (Solid)
 import { assert } from "./assert"
 import { List } from "./classes/List"
-import { defineCoreModule } from "./core.types"
-import { isSomething, type CollectionOf } from "./collection-core"
+import { defineCoreModule, waitsAsSteps } from "./core.types"
+import { isSomething, placingChange, type CollectionOf } from "./collection-core"
 
 /** A valid `{ start, end }` range of indexes, as `Array.slice()` takes them:  from `start` up to, not including, `end`. */
 export type Range = {
@@ -122,7 +122,7 @@ export type ShownSearch = PageSearch & { readonly onPage?: readonly string[] }
 const SEARCHED_ON_PAGE = new WeakMap<PageSearch, { keys: readonly string[]; shown: ShownSearch }>()
 
 /** Changes when a search's `SEARCHED_ON_PAGE` does:  a table showing it draws its boxes again. */
-const searchedOnPageChanged = new Cell()
+const searchedOnPageChanged = new Tracker()
 
 /**
  * SIDE EFFECT:  the read of `search` just made matched `keys` on this page, the rest at its place
@@ -338,9 +338,12 @@ export const collectionOtherMethods = defineCoreModule({
     core.addAtPosition(collection, 0, ...things)
   },
 
-  /** Add `things` to end of `collection`.  Array only. */
+  /**
+   * Add `things` to end of `collection`.  Array only.
+   * - Its length, read to find the end, isn't followed:  see `placingChange()`.
+   */
   append(collection?: unknown, ...things: unknown[]): void {
-    core.addAtPosition(collection, core.itemCountOf(collection), ...things)
+    placingChange(() => core.addAtPosition(collection, core.itemCountOf(collection), ...things))
   },
 
   /**
@@ -350,9 +353,11 @@ export const collectionOtherMethods = defineCoreModule({
    *   `List.addBefore()` calls it.
    */
   addBefore(collection?: unknown, item?: unknown, ...things: unknown[]): void {
-    if (!assert.isArrayLike(collection, "core.addBefore(collection)")) return
-    const position = core.positionOf(collection, item) as number | undefined
-    core.addAtPosition(collection, position ?? 0, ...things)
+    placingChange(() => {
+      if (!assert.isArrayLike(collection, "core.addBefore(collection)")) return
+      const position = core.positionOf(collection, item) as number | undefined
+      core.addAtPosition(collection, position ?? 0, ...things)
+    })
   },
 
   /**
@@ -362,10 +367,12 @@ export const collectionOtherMethods = defineCoreModule({
    *   `List.addAfter()` calls it.
    */
   addAfter(collection?: unknown, item?: unknown, ...things: unknown[]): void {
-    if (!assert.isArrayLike(collection, "core.addAfter(collection)")) return
-    const position = core.positionOf(collection, item) as number | undefined
-    if (position === undefined) core.append(collection, ...things)
-    else core.addAtPosition(collection, position + 1, ...things)
+    placingChange(() => {
+      if (!assert.isArrayLike(collection, "core.addAfter(collection)")) return
+      const position = core.positionOf(collection, item) as number | undefined
+      if (position === undefined) core.append(collection, ...things)
+      else core.addAtPosition(collection, position + 1, ...things)
+    })
   },
 
   /**
@@ -431,14 +438,16 @@ export const collectionOtherMethods = defineCoreModule({
    * - Compiles from `remove items 2 to 4 of my-list` -- see `rules/lists/ListRemoveRange.ts`.
    */
   removeRangeBetween(collection?: unknown, start?: number | null, end?: number | null): void {
-    if (!assert.isArrayLike(collection, "core.removeRangeBetween(collection)")) return
-    const range = core._validateRangeBetween(start, end, core.itemCountOf(collection))
-    if (!range) return
-    if (typeof (collection as { removeItem?: unknown }).removeItem === "function") {
-      for (let index = range.end - 1; index >= range.start; index--) core.removeItemAt(collection, index)
-      return
-    }
-    Array.prototype.splice.call(collection, range.start, range.end - range.start)
+    placingChange(() => {
+      if (!assert.isArrayLike(collection, "core.removeRangeBetween(collection)")) return
+      const range = core._validateRangeBetween(start, end, core.itemCountOf(collection))
+      if (!range) return
+      if (typeof (collection as { removeItem?: unknown }).removeItem === "function") {
+        for (let index = range.end - 1; index >= range.start; index--) core.removeItemAt(collection, index)
+        return
+      }
+      Array.prototype.splice.call(collection, range.start, range.end - range.start)
+    })
   },
 
   /**
@@ -497,25 +506,29 @@ export const collectionOtherMethods = defineCoreModule({
   },
 
   /**
-   * Execute `method` for each item of map, `await`ing method's completion.
+   * Execute `method` for each item of map, waiting for each to end before the next.
    * - The entire thing will finish when all waiting is done.
    * - Results are ignored.
    * - `method` gets `(value, position, collection)`, as `forEach()`.
+   * - Steps (`core.steps()`), so an action's loop that waits runs as part of the action,
+   *   its changes held with the action's (epic `solid-2-final` P27).
    */
-  async forEachSequential<T = unknown>(
+  forEachSequential<T = unknown>(
     collection?: CollectionOf<T>,
     method?: CollectionIterationCallback<NoInfer<T>>
-  ): Promise<void> {
-    if (!assert.isDefined(collection, "core.forEachSequential(collection)")) return
-    if (!method) return
-    const iterator = core.getIteratorFor(collection)
-    let result = iterator.next()
-    while (!result.done) {
-      const [value, position, coll] = result.value
-      core.RUNTIME?.actions.throwIfCanceled()
-      await method(value, position, coll)
-      result = iterator.next()
-    }
+  ): Steps<void> {
+    return Steps.of(undefined, function* inTurn() {
+      if (!assert.isDefined(collection, "core.forEachSequential(collection)")) return
+      if (!method) return
+      const iterator = core.getIteratorFor(collection)
+      let result = iterator.next()
+      while (!result.done) {
+        const [value, position, coll] = result.value
+        core.RUNTIME?.actions.throwIfCanceled()
+        yield method(value, position, coll)
+        result = iterator.next()
+      }
+    })
   },
 
   /**
@@ -748,7 +761,7 @@ export const collectionOtherMethods = defineCoreModule({
     if (!isPageSearch(search)) return undefined
     SEARCH_HOMES.set(search, { owner, property })
     // which of its texts were matched on this page (`noteSearchedOnPage()`):  the same texts, their boxes marked
-    searchedOnPageChanged.read()
+    searchedOnPageChanged.track()
     const shown = SEARCHED_ON_PAGE.get(search)?.shown
     if (!shown?.onPage?.length) return search
     SEARCH_HOMES.set(shown, { owner, property })
@@ -923,11 +936,11 @@ export const collectionOtherMethods = defineCoreModule({
    */
   remove(collection?: unknown, ...things: unknown[]): void {
     if (!assert.isDefined(collection, "core.remove(collection)")) return
-    things.forEach((thing) => {
-      let position = core.positionOf(collection, thing)
-      while (position !== undefined) {
-        core.removeItemAt(collection, position)
-        position = core.positionOf(collection, thing)
+    placingChange(() => {
+      for (const thing of things) {
+        for (let at = core.positionOf(collection, thing); at !== undefined; at = core.positionOf(collection, thing)) {
+          core.removeItemAt(collection, at)
+        }
       }
     })
   },
@@ -1074,6 +1087,7 @@ export const collectionOtherMethods = defineCoreModule({
     return values.reduce((largest, next) => (next > largest ? next : largest), values[0])
   }
 })
+waitsAsSteps(collectionOtherMethods.forEachSequential)
 Object.assign(core, collectionOtherMethods)
 
 /**

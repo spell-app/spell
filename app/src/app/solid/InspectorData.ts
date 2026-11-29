@@ -1,7 +1,7 @@
-import { Cell } from "spell/util/reactive"
+import { Tracker } from "spell/util/reactive"
 import type { Places, SavedOrigin, ValueOrigin, WorkedOutOrigin } from "spell/places/Places"
 import type { SampleStart } from "spell/places/SamplePlace"
-import type { WhyNotWritable } from "spell/places/places.types"
+import { placeNameOf, type WhyNotWritable } from "spell/places/places.types"
 import type { PlaceEdit, PlaceThings } from "spell/parser/core/places"
 import type { PropertyOrigin } from "spell/ui/components/ui-property-editor/UIPropertyEditor.types"
 import { editor, runtimeCore } from "spell/app/app/editor"
@@ -229,7 +229,7 @@ export class InspectorData {
    * - Reactive:  a reader follows samples going in and out.
    */
   static get samplesInUse(): string[] {
-    InspectorData.swapped.read()
+    InspectorData.swapped.track()
     const places = InspectorData.placesNow()?.places
     if (!places) return []
     return [...InspectorData.sampled].filter((name) => places.placeFor(name)?.describe().isSample)
@@ -239,7 +239,7 @@ export class InspectorData {
   private static readonly sampled = new Set<string>()
 
   /** Changes as a sample goes in or out. */
-  private static readonly swapped = new Cell()
+  private static readonly swapped = new Tracker()
 
   /** The program's places whose swaps it follows:  a new run's are new. */
   private static readonly followed = new WeakSet<Places>()
@@ -257,7 +257,8 @@ export class InspectorData {
 
   /** A place's or collection's name as the program writes it:  `family_cookbook` => `family cookbook`. */
   static placeWords(name: string): string {
-    return name.replaceAll("_", " ").trim()
+    // a place's id carries its project (`@owen/films#star_wars`, epic `language` J310):  people see its name alone
+    return placeNameOf(name).replaceAll("_", " ").trim()
   }
 
   /** Several names as one phrase, in the page's language:  `star wars and wikipedia`. */

@@ -30,7 +30,7 @@ export class Receta extends View {
   }
 
   static savedIn = {
-    place: "recetario_familiar",
+    place: "@spell/test/recetario#recetario_familiar",
     collection: "recetas",
     times: ["created", "modified"]
   }
@@ -49,7 +49,7 @@ export class Receta extends View {
 /** La línea que cambia otro servidor:  tests/spell/recipeBox.test.ts solo cambia esta, para cada uno que prueba */
 export class RecetarioFamiliar extends Place {}
 export const recetarioFamiliar = core.place(new RecetarioFamiliar(), {
-  name: "recetario_familiar",
+  name: "@spell/test/recetario#recetario_familiar",
   kind: "in memory database",
   unclearNumbers: ","
 })
@@ -69,7 +69,7 @@ export class CajaDeRecetas extends App {
   get borrador() { return this.getProp("borrador") }
   set borrador(value) { this.setProp("borrador", value) }
 
-  static { this.declareProp("coincidencias", { declaredAt: { path: "/CajaDeRecetas.es.spell", start: 709, end: 818 }, readsFrom: ["recetario_familiar"] }) }
+  static { this.declareProp("coincidencias", { declaredAt: { path: "/CajaDeRecetas.es.spell", start: 709, end: 818 }, readsFrom: ["@spell/test/recetario#recetario_familiar"] }) }
   get coincidencias() { return core.waitedValue(this, "coincidencias", async () => {
     return core.sortedBy(core.filter(await core.savedThings(Receta, {}, "looks through"), (receta) => core.includes(receta.título, this.búsqueda)), (item) => item.título)
   }, () => [this.búsqueda]) }

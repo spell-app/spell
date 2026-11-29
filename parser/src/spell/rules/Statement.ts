@@ -237,13 +237,16 @@ export class SpellStatement<
    *   - Except one a type may declare again (`declarable`), with its own datatype or none (epic `spanish` P15):
    *     `a pile has a name as text` is fine, `a pile has a name as number` isn't.
    *   - `datatype`:  what the statement says it holds, if it says.
+   *   - `givesWay`:  a member that gives way to a field of its name (`SP.BuiltInMember.givesWay`, every thing's
+   *     `id`) isn't refused:  the statement's field takes a name of its own (`DefinePropertyHas`;  epic `data` P54).
    * - A lookup:  call it WHILE PARSING, e.g. from `DefinePropertyHas.parse()`.
    */
   static refuseBuiltInType(
     match: P.Match,
     type: P.Match,
     property: P.Match | undefined,
-    datatype?: P.Datatype
+    datatype?: P.Datatype,
+    { givesWay = false }: { givesWay?: boolean } = {}
   ): P.Match {
     const ofPropertyKind = SpellStatement.refusePropertyKind(match, type)
     if (ofPropertyKind !== match) return ofPropertyKind
@@ -258,6 +261,7 @@ export class SpellStatement<
     const builtIn = property ? SP.builtInStoredMember(typeScope, `${property.value}`) : undefined
     if (!builtIn) return match
     const { member, on } = builtIn
+    if (givesWay && member.givesWay) return match
     if (!member.declarable) {
       return SpellStatement.refuse(match, language.parserMessage("cant-add-built-in-member", params))
     }

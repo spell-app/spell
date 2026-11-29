@@ -1,0 +1,19 @@
+%%{init: {"flowchart": {"wrappingWidth": 420}}}%%
+flowchart TB
+  print["print …<br/>the statement:<br/>print, then what to print"]
+  expr["a yes-or-no test<br/>the first card of the deck is face up"]
+  lhs["the first card of …<br/>a position in a list"]
+  suffix["is face up<br/>the card's own words, from<br/>a card #quot;is face up#quot; if …"]
+  ordinal["first<br/>which one"]
+  card["card<br/>what kind"]
+  deck["the deck<br/>a known variable"]
+  js["core.console.log(<br/>core.getItemAt(deck, 0)?.isFaceUp)"]
+  print --> expr
+  print -. "compiles to" .-> js
+  expr --> lhs
+  expr --> suffix
+  lhs --> ordinal
+  lhs --> card
+  lhs --> deck
+  %% shapes only:  the colours are the page's (<ui-mermaid-diagram>, its spell theme)
+  classDef default rx:8px,ry:8px

@@ -21,6 +21,8 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
     "Encanto no sabe qué campo nombra esto, así que {what} se lee entero:  nombra el campo con palabras si puedes",
   "read-whole-element-reads-it": "Encanto no ve qué lee de ello este elemento, así que {what} se lee entero",
   "read-whole-library-reads-it": "Encanto no ve qué lee esta biblioteca, así que {what} se lee entero",
+  "drawing-writes":
+    'Un dibujo muestra cosas, no las cambia:  pasa "poner {theProperty} ..." a una acción, o a "cuando {property} cambia"',
   "files-not-in-python":
     "Tu proyecto también está preparado para convertirse en un programa de Python, que funciona fuera de una página web.  Esa versión no puede recibir archivos de tu computadora, así que esta línea no hace nada allí.  No necesitas cambiar nada.",
   "own-file-type":
@@ -247,6 +249,13 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
     "Bajo una propiedad van solo sus reglas y sus frases:  esta línea funciona igual, pero escríbela después de la propiedad, no debajo",
   "named-twice": 'Hay más de una cosa de tipo {type} llamada "{name}":  esto encuentra la primera que se creó',
   "position-not-a-kind": '"{text}":  {aKind} no es uno de unos valores fijos;  di en qué lista, "... en ..."',
+  "failure-not-handled":
+    'Esto muestra algo leído de un lugar.\nSi esa lectura falla, aquí solo se ve un pequeño "⚠".\nPara decir qué mostrar en su lugar, pon un <fallo> en el elemento que lo rodea, p. ej. <fallo>No se pudo cargar.</fallo>',
+  "field-hides-still-arriving":
+    '{AType} tiene su propia propiedad "{word}", así que esta línea mira esa propiedad.\nNo mira si todavía se está cargando información nueva.\nPara mirar eso, ponle otro nombre a la propiedad, como "moviéndose".',
+  "field-hides-live-word":
+    '{AType} tiene su propio "{word}", así que esta línea lee ese.\nNo lee el "{word}" del propio navegador.\nPara leer el del navegador, ponle otro nombre al tuyo, como "mi {word}".',
+  "live-word-own-program": "Este programa",
   "example-text": "texto",
   "example-number": "un número",
   "example-yes-or-no": "sí o no",

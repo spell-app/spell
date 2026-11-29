@@ -13,7 +13,7 @@ export class Note extends Thing {
 
 export class DeviceNote extends Note {
   static savedIn = {
-    place: "this_device",
+    place: "@spell/test/kept-in-places#this_device",
     collection: "device_notes",
     times: ["created", "modified"], select: [] }
 
@@ -30,7 +30,7 @@ export class DeviceNote extends Note {
 
 export class FolderNote extends Note {
   static savedIn = {
-    place: "note_folder",
+    place: "@spell/test/kept-in-places#note_folder",
     collection: "folder_notes",
     times: ["created", "modified"], select: [] }
 
@@ -47,7 +47,7 @@ export class FolderNote extends Note {
 
 export class SheetNote extends Note {
   static savedIn = {
-    place: "note_sheet",
+    place: "@spell/test/kept-in-places#note_sheet",
     collection: "sheet_notes",
     times: ["created", "modified"], select: [] }
 
@@ -111,10 +111,12 @@ export class NoteKeeper extends App {
   }
 
   /** how many each place keeps now */
-  async countTheNotes() {
-    this.deviceCount = core.itemCountOf(await core.savedThings(DeviceNote))
-    this.folderCount = core.itemCountOf(await core.savedThings(FolderNote))
-    this.sheetCount = core.itemCountOf(await core.savedThings(SheetNote))
+  countTheNotes() {
+    return core.steps(this, function* countTheNotes() {
+      this.deviceCount = core.itemCountOf(yield core.savedThings(DeviceNote))
+      this.folderCount = core.itemCountOf(yield core.savedThings(FolderNote))
+      this.sheetCount = core.itemCountOf(yield core.savedThings(SheetNote))
+    })
   }
 
   draw() {

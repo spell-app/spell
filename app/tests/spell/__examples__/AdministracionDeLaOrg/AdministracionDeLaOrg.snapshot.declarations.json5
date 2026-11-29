@@ -336,6 +336,7 @@
       "superType": "Place",
       "place": {
         "name": "roles_de_la_org",
+        "project": "@spell/library/AdministracionDeLaOrg",
         "kind": "data folder",
         "at": "/api/places/spaces/@rs/__admin/roles",
         "details": {

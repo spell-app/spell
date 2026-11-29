@@ -9,6 +9,7 @@ import "spell/parser/parser"
 import { editor } from "spell/app/app/editor"
 import { AppTexts } from "spell/app/app/ui/AppTexts"
 import { PageLoading } from "spell/app/app/solid/PageLoading"
+import { NotebookDocs } from "spell/app/app/solid/notebook/NotebookDocs"
 import {
   BackToSite,
   EditorTheme,
@@ -30,8 +31,10 @@ import { reloadOutOfSight } from "spell/app/app/reloadOutOfSight"
 import { keepEditorOnReload } from "spell/app/app/editorTab"
 import { stepsOnLoadingScreen } from "spell/app/app/solid/loadingSteps"
 
-// Solid follows spell cells:  BEFORE anything renders
-import "spell/app/app/solid/cellsBridge"
+// Solid follows trackers:  BEFORE anything renders
+import "spell/app/app/solid/trackersOnSolid"
+// Solid's Performance panel tracks beside Spell's own, in a dev build (epic `solid-2-final` P41)
+import "spell/app/app/solid/solidTracks"
 // the page's own copy of spell's grammar loads on first use (a Spell Console line ...):  the worker holds the
 // editor's (epic `solid-2-final` P20)
 import "spell/parser/spell/grammarOnFirstUse"
@@ -82,6 +85,9 @@ void editor.loadRuntime()
 
 // The editor's icon names are Fomantic's, page-wide too:  its dialogs open on `<body>`, outside `index.html`'s `<ui-root>`.
 void addAppIconsPageWide()
+
+// A program run here may draw Spell UI's docs elements (the Spell UI site's API tables, its search):  each loads on sight.
+NotebookDocs.onSight()
 
 // The editor's look:  the theme and light / dark picked last, Fruity at first (`EditorTheme`).
 void EditorTheme.restore()

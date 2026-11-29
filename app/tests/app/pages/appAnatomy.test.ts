@@ -45,10 +45,12 @@ describe.skipIf(!SERVING)("Anatomy, over Solitaire", { timeout: 180_000 }, () =>
   beforeAll(async () => {
     browser = await chromium.launch()
     page = await browser.newPage({ viewport: { width: 1600, height: 1000 } })
-    // Debug:  the Program panel under the code, and the Inspector open
+    // Debug:  the code open, the Program panel under it, and the Inspector open (a project opens with its code closed,
+    // epic `editor` I387)
     await page.addInitScript(() => {
       localStorage.setItem("spellEditor:programPanel", "true")
       localStorage.setItem("spellEditor:inspector", "true")
+      localStorage.setItem("spellEditor:codeOpen", JSON.stringify(["@spell/examples/Solitaire"]))
     })
     page.on("console", (message) => {
       if (/warn|error/.test(message.type()) && /Anatomy|\[[A-Z_]{8,}\]/.test(message.text()))
@@ -144,7 +146,7 @@ describe.skipIf(!SERVING)("Anatomy, over Solitaire", { timeout: 180_000 }, () =>
 
   test("each view is a floor over the view holding it, tagged with its type;  a click selects;  off puts it back", async () => {
     const before = await stylesNow()
-    // the add bar, down the left edge in Edit (epic `editor` T151)
+    // the add bar, under the top bar in Edit (epic `editor` T190;  down the left edge from T151 until then)
     await page.waitForSelector(".PaletteRailPlace")
     await page.locator(".AnatomyButton [part~=item]").first().click()
     // the add bar hidden while Anatomy shows (I263)
@@ -292,10 +294,13 @@ describe.skipIf(!SERVING)("Anatomy, over Solitaire", { timeout: 180_000 }, () =>
     await page.waitForTimeout(800)
     expect(await selectedTag()).toBe("solitaire-card-image")
 
-    // Play:  a click goes to the game, so it never picks the foundation, as Inspect would now (T117)
+    // Play:  a click goes to the game, so it never picks the foundation, as Inspect would now (T117);
+    // where the foundation is what's drawn on top, so the game's click lands on it, an empty pile, and changes nothing
+    // (where the stock pile's floor is over it, the click deals a card)
     await page.locator(".AnatomyClicks ui-item[value=play] [part~=item]").click()
     await page.waitForTimeout(300)
-    await page.mouse.click(foundation.x, foundation.y)
+    const onTop = await spotIn("solitaire-foundation")
+    await page.mouse.click(onTop.x, onTop.y)
     await page.waitForTimeout(800)
     expect(await selectedTag()).not.toBe("solitaire-foundation")
     await page.locator(".AnatomyClicks ui-item[value=inspect] [part~=item]").click()
@@ -334,7 +339,7 @@ describe.skipIf(!SERVING)("Anatomy, over Solitaire", { timeout: 180_000 }, () =>
     await page.waitForTimeout(800)
     expect(await stylesNow()).toEqual(before)
     // and the add bar back, without its first arrival again (I263)
-    expect(await page.locator(".PaletteRailPlace").getAttribute("class")).toBe("PaletteRailPlace")
+    expect(await page.locator(".PaletteRailPlace").getAttribute("class")).toBe("PaletteRailPlace top")
     expect(warnings).toEqual([])
   })
 

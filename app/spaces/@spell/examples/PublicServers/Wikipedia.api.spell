@@ -1,0 +1,20 @@
+## Wikipedia:  the edits people make to it, as they happen
+// A server other people run, and what it holds.  What's drawn from it is in Wikipedia.spell.
+// Written by hand, not by `spell place ingest`:  its list of recent changes is read once, then Wikimedia's stream
+// tells of each new one as it's made, one message an edit, from every Wikimedia wiki at once.
+// It takes no key, and no writes.
+
+wikipedia is a web server at "https://en.wikipedia.org/w/api.php"
+	it is read only
+	its id is "rcid"
+	its rows are the "recentchanges" of its "query"
+	recent changes live at "?action=query&list=recentchanges&rcprop=ids|title|user|timestamp|comment&format=json&formatversion=2&origin=*"
+		it announces changes at "https://stream.wikimedia.org/v2/stream/recentchange"
+
+a "recent change" is a thing
+	it lives in wikipedia
+	its "title" is text
+	its "user" is text
+	its "comment" is text
+	its "wiki" is text
+		-- which wiki it was made on:  `enwiki` is English Wikipedia

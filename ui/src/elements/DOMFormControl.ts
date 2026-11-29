@@ -38,9 +38,27 @@ export class DOMFormControl<C extends F.FormComponent<any> = F.FormComponent<any
     return this.internals.willValidate
   }
 
-  /** `<label>`s pointing at this element. */
-  get labels(): NodeList {
-    return this.internals.labels
+  /**
+   * `<label>`s pointing at this element, in document order:  a `<label for>` its id, or one wrapping it.
+   * - The platform's `internals.labels`, plus the labels it leaves out:
+   *   - where the browser has Reference Target (`E.DOMElement.referTo()`), a label names the inner control instead,
+   *     and Chromium's `internals.labels` is empty
+   *   - Firefox leaves `internals.labels` stale when a label's `for` changes
+   * - Each checked against `label.control`, which still answers this element.
+   */
+  get labels(): HTMLLabelElement[] {
+    const found = new Set(this.internals.labels as NodeListOf<HTMLLabelElement>)
+    if (this.isConnected) {
+      const wrapping = this.parentElement?.closest("label")
+      if (wrapping) found.add(wrapping)
+      if (this.id) {
+        const root = this.getRootNode() as Document | ShadowRoot
+        for (const label of root.querySelectorAll<HTMLLabelElement>(`label[for="${CSS.escape(this.id)}"]`)) {
+          found.add(label)
+        }
+      }
+    }
+    return [...found].filter((label) => label.control === this).sort(E.byDocumentOrder)
   }
 
   /**

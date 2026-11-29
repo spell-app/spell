@@ -1,5 +1,5 @@
 import { isEqual } from "lodash-es"
-import { Observable, batch } from "./Observable"
+import { Observable } from "./Observable"
 
 /**
  * Abstract class for a loadable / possibly saveable resource.
@@ -22,29 +22,27 @@ export abstract class Loadable<ContentType, SaveResult = unknown> extends Observ
    * or if loading one thing provided data for something else.
    */
   set contents(contents: ContentType | undefined) {
-    batch(() => {
-      this.stopInflightLoadOrSave()
-      this.setProp("contents", contents)
-      if (contents !== undefined) {
-        this.updateLoadState({
-          isLoaded: true,
-          lastLoaded: Date.now(),
-          loadError: undefined
-        })
-      } else {
-        this.updateLoadState({
-          isLoaded: false,
-          lastLoaded: undefined,
-          loadError: undefined
-        })
-      }
-      this.onContentsUpdated()
-    })
+    this.stopInflightLoadOrSave()
+    this.setProp("contents", contents)
+    if (contents !== undefined) {
+      this.updateLoadState({
+        isLoaded: true,
+        lastLoaded: Date.now(),
+        loadError: undefined
+      })
+    } else {
+      this.updateLoadState({
+        isLoaded: false,
+        lastLoaded: undefined,
+        loadError: undefined
+      })
+    }
+    this.onContentsUpdated()
   }
 
   /**
    * Our `contents` were just updated -- recalculate any dependent variables, etc.
-   * Happens inside the `batch()` where contents / load props are set.
+   * Happens right after contents / load props are set.
    */
   onContentsUpdated() {}
 
@@ -104,13 +102,11 @@ export abstract class Loadable<ContentType, SaveResult = unknown> extends Observ
   }
   /**
    * Merge `props` into `loadState`, one `setState()` call per key.
-   * - SIDE EFFECT: wraps writes in `batch()` so observers only re-render once.
+   * - A reader runs again once for all of them, on Solid's schedule:  no `batch()` needed.
    */
   protected updateLoadState(props: Partial<LoadState<ContentType, SaveResult>>) {
     if (!props) return
-    batch(() => {
-      Object.entries(props).forEach(([key, value]) => this.setState(`loadState.${key}`, value))
-    })
+    Object.entries(props).forEach(([key, value]) => this.setState(`loadState.${key}`, value))
   }
 
   ////////////////
@@ -181,13 +177,11 @@ export abstract class Loadable<ContentType, SaveResult = unknown> extends Observ
     const onSuccess = async (contents: ContentType) => {
       // Only update if the same `loader` is active
       if (this.loadState.loader === loader) {
-        batch(() => {
-          // Finished:  so setting `contents` below, which stops what's in flight, aborts nothing
-          this.updateLoadState({ abortController: undefined })
-          this.contents = contents
-          // remember params used to load for caching
-          this.updateLoadState({ loadParams })
-        })
+        // Finished:  so setting `contents` below, which stops what's in flight, aborts nothing
+        this.updateLoadState({ abortController: undefined })
+        this.contents = contents
+        // remember params used to load for caching
+        this.updateLoadState({ loadParams })
       }
       return this.contents
     }
@@ -195,17 +189,15 @@ export abstract class Loadable<ContentType, SaveResult = unknown> extends Observ
     const onError = async (loadError: Error) => {
       // Only update if the same `loader` is active
       if (loader === this.loadState.loader) {
-        batch(() => {
-          this.updateLoadState({ abortController: undefined })
-          if (this.keepsContentsOnFailedLoad && this.contents !== undefined) {
-            this.stopInflightLoadOrSave()
-            // not cached:  the next `load()` tries again
-            this.updateLoadState({ lastLoaded: undefined })
-          } else {
-            this.contents = undefined
-          }
-          this.updateLoadState({ loadError })
-        })
+        this.updateLoadState({ abortController: undefined })
+        if (this.keepsContentsOnFailedLoad && this.contents !== undefined) {
+          this.stopInflightLoadOrSave()
+          // not cached:  the next `load()` tries again
+          this.updateLoadState({ lastLoaded: undefined })
+        } else {
+          this.contents = undefined
+        }
+        this.updateLoadState({ loadError })
       }
       if (this.loadState.loadError) throw this.loadState.loadError
       return this.contents
@@ -229,20 +221,16 @@ export abstract class Loadable<ContentType, SaveResult = unknown> extends Observ
    * - If you don't, we'll re-use the last `loadParams`.
    */
   reload(loadParams: any = this.loadState.loadParams) {
-    return batch(() => {
-      this.updateLoadState({ lastLoaded: undefined })
-      return this.load(loadParams)
-    })
+    this.updateLoadState({ lastLoaded: undefined })
+    return this.load(loadParams)
   }
 
   /** Manual unload. */
   unload() {
-    batch(() => {
-      this.stopInflightLoadOrSave()
-      // `contents` is a prop, so `resetState()` wouldn't reach it
-      this.setProp("contents", undefined)
-      this.resetState("loadState")
-    })
+    this.stopInflightLoadOrSave()
+    // `contents` is a prop, so `resetState()` wouldn't reach it
+    this.setProp("contents", undefined)
+    this.resetState("loadState")
     return this
   }
 
@@ -321,15 +309,13 @@ export abstract class Loadable<ContentType, SaveResult = unknown> extends Observ
    * Does not clean up other load state variables.
    */
   stopInflightLoadOrSave() {
-    batch(() => {
-      if (this.loadState.cancelInFlightAction) this.loadState.cancelInFlightAction()
-      this.loadState.abortController?.abort()
-      this.updateLoadState({
-        loader: undefined,
-        saver: undefined,
-        cancelInFlightAction: undefined,
-        abortController: undefined
-      })
+    if (this.loadState.cancelInFlightAction) this.loadState.cancelInFlightAction()
+    this.loadState.abortController?.abort()
+    this.updateLoadState({
+      loader: undefined,
+      saver: undefined,
+      cancelInFlightAction: undefined,
+      abortController: undefined
     })
     return this
   }

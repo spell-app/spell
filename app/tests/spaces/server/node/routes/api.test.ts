@@ -444,6 +444,21 @@ describe("drafts, Publish and versions", () => {
     expect((await request("GET", `${FILES}d.spell`)).text).toBe("two")
   })
 
+  it("a new file only your draft has is in your index, never in the project file, until its Publish (epic `editor` I391)", async () => {
+    const before = readFixture("user/Proj/__project.json5")
+    const reply = await request(
+      "POST",
+      "/api/projects/create/file",
+      json({ projectId: PROJECT, filePath: "/Card.samples.spell", contents: "samples" }),
+      "application/json"
+    )
+    expect(reply.json().imports.map((item: any) => item.path)).toContain("/Card.samples.spell")
+    expect(readFixture("user/Proj/__project.json5")).toBe(before)
+    await request("POST", "/api/projects/publish", json({ projectId: PROJECT }), "application/json")
+    await request("GET", `/api/projects/index/${PLACE}`)
+    expect(readFixture("user/Proj/__project.json5")).toContain('"/Card.samples.spell"')
+  })
+
   it("the private folders are never served, nor written by a save", async () => {
     await request("POST", `${SAVE}p.spell`, "secret", "text/plain")
     const now = new Date()

@@ -81,10 +81,10 @@ import {
   TOOLBAR_TOOLS,
   type EpicPageVocabulary,
   type HeaderMarks,
-  type PageSignals,
   type PhaseLine,
   type StepLabel
 } from "./EpicPage.types"
+import { PageSignals } from "./PageSignals"
 
 import collapseAllCSS from "spell/epic/components/epic-item/CollapseAll.css?inline"
 import chipsCSS from "spell/epic/components/epic-section/StateChips.css?inline"
@@ -311,7 +311,7 @@ export class EpicPage extends E.UIComponent<EpicPageVocabulary> {
 
   /** The phases below, read again on every layout change:  each numbered by its place (P15:  never by its id). */
   readonly phases = createMemo((): PhaseLine[] => {
-    this.signals.layout.get()
+    void this.signals.layout
     return Array.from(this.domElement.querySelectorAll("epic-phase"), (phase) => ({
       id: phase.id,
       label: PhaseIds.labelOf(phase),
@@ -358,7 +358,7 @@ export class EpicPage extends E.UIComponent<EpicPageVocabulary> {
    * - a paragraph per blank line, `<br>`s as line breaks
    */
   readonly prompt = createMemo(() => {
-    this.signals.layout.get()
+    void this.signals.layout
     const quote = this.domElement.querySelector(PROMPT)
     if (!quote) return ""
     const paragraphs = quote.querySelectorAll("p")
@@ -378,7 +378,7 @@ export class EpicPage extends E.UIComponent<EpicPageVocabulary> {
    * - running:  a session listening to the page's review (`ReviewClient.listening`);  else the `updated` date decides
    */
   readonly state = createMemo((): EpicState | undefined => {
-    this.signals.layout.get()
+    void this.signals.layout
     // a saga has no phases;  a page still being agreed says its stage instead (P29)
     if (this.isSaga || PageStages.isPlanning(this.pageStage)) return undefined
     const phases = this.phases()
@@ -405,7 +405,7 @@ export class EpicPage extends E.UIComponent<EpicPageVocabulary> {
    * - `undefined` while none waits, or the page isn't reviewed;  accepting is per phase, on its row
    */
   readonly plansWaiting = createMemo((): { asks: "waiting" | "taken"; tip: string } | undefined => {
-    this.signals.layout.get()
+    void this.signals.layout
     const client = this.review.client
     if (!this.review.reviewing() || !client || PageStages.isPlanning(this.pageStage)) return undefined
     const waiting = Array.from(this.domElement.querySelectorAll(PLANS_WAITING))
@@ -425,7 +425,7 @@ export class EpicPage extends E.UIComponent<EpicPageVocabulary> {
    *   (Owen, 2026-10-10:  the state's own mark beside it only repeated it)
    */
   readonly step = createMemo((): StepLabel | undefined => {
-    this.signals.layout.get()
+    void this.signals.layout
     // still being agreed (epic `epic-engine` P29):  the stage, not a phase that may not show yet
     const stage = this.pageStage
     if (PageStages.isPlanning(stage)) {
@@ -561,7 +561,7 @@ export class EpicPage extends E.UIComponent<EpicPageVocabulary> {
    *   a marked item leaves its state's count
    */
   readonly filterChips = createMemo((): (StateFilterEntry & { mixed: boolean })[] => {
-    this.signals.layout.get()
+    void this.signals.layout
     void this.filterTick
     if (isServer) return []
     const hosts = this.filterHosts()
@@ -609,7 +609,7 @@ export class EpicPage extends E.UIComponent<EpicPageVocabulary> {
    * - a string, so an unchanged one stops there (the memo's `===`), and the bump it causes ends
    */
   readonly markedCounts = createMemo((): string => {
-    this.signals.layout.get()
+    void this.signals.layout
     void this.filterTick
     if (isServer) return ""
     // each section's chip counts too:  an item being worked on moves from red to blue (I147)
@@ -677,7 +677,7 @@ export class EpicPage extends E.UIComponent<EpicPageVocabulary> {
     this.isLayoutQueued = true
     E.afterSolidUpdate(() => {
       this.isLayoutQueued = false
-      this.signals.layout.set(this.signals.layout.get() + 1)
+      this.signals.layout++
     })
   }
 
@@ -1445,8 +1445,16 @@ export class EpicPage extends E.UIComponent<EpicPageVocabulary> {
   /** The page's countdown:  the gear chooses its Auto Send;  none in a server render. */
   readonly countdown = isServer ? undefined : SendCountdown.forPage()
 
-  /** Auto Send as chosen, a copy of the countdown's (`followCountdown()`):  the gear's row and ticks read it. */
-  @E.state accessor autoSend: AutoSend = this.countdown?.choice ?? "2m"
+  /**
+   * Auto Send as chosen, the countdown's (another page, or this page's gear):  the gear's row and ticks read it.
+   * - Follows the countdown's `version`, a tracker;  DERIVED, so a tick of the countdown that leaves the choice as it
+   *   was redraws nothing
+   */
+  @E.derived
+  get autoSend(): AutoSend {
+    void this.countdown?.version
+    return this.countdown?.choice ?? "2m"
+  }
 
   /** The gear's sub-menu open:  `autoSend`, `theme`, or none. */
   @E.state accessor subMenu: GearSub | undefined = undefined
@@ -1462,15 +1470,6 @@ export class EpicPage extends E.UIComponent<EpicPageVocabulary> {
     void this.themeMenuReady
     const theme = this.themeMenu?.component?.chosenTheme ?? (isServer ? undefined : UI.themes?.current)
     return theme ? UIT.ThemeNames.titleOf(theme) : ""
-  }
-
-  /** While connected:  follow the countdown's choice (another page, or this page's gear);  returns the undo. */
-  @E.whileConnected
-  protected followCountdown() {
-    const countdown = this.countdown
-    if (!countdown) return undefined
-    this.autoSend = countdown.choice
-    return countdown.subscribe(() => (this.autoSend = countdown.choice))
   }
 
   /** The theme sub-menu drawn:  keep it, and hear when its component is ready. */
@@ -1703,7 +1702,7 @@ export class EpicPage extends E.UIComponent<EpicPageVocabulary> {
    */
   private pageStyle(): Record<string, string> {
     const style: Record<string, string> = {
-      [STACK_PROPERTY]: `${this.signals.top.get()}px`,
+      [STACK_PROPERTY]: `${this.signals.top}px`,
       [HEAD_PROPERTY]: `${this.headHeight}px`
     }
     return style
@@ -1840,7 +1839,7 @@ export class EpicPage extends E.UIComponent<EpicPageVocabulary> {
     const bar = this.bar?.getBoundingClientRect().height ?? 0
     const top = Math.round((Number.isNaN(site) ? 0 : site) + head + bar)
     if (this.headHeight !== head) this.headHeight = head
-    if (this.signals.top.get() !== top) this.signals.top.set(top)
+    this.signals.top = top
   }
 
   /** A phase's step label:  `P4`, its name in the tooltip, a link to it. */
@@ -1860,7 +1859,7 @@ export class EpicPage extends E.UIComponent<EpicPageVocabulary> {
   static signalsOf(page: Element): PageSignals {
     let signals = EpicPage.pageSignals.get(page)
     if (!signals) {
-      signals = { top: new E.Cell(0), layout: new E.Cell(0), linked: new E.Cell<Element | null>(null) }
+      signals = new PageSignals()
       EpicPage.pageSignals.set(page, signals)
     }
     return signals

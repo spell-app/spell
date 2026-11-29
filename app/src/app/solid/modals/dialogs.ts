@@ -45,15 +45,18 @@ export async function confirm(props: string | ConfirmModalProps): Promise<boolea
 
 /**
  * One input field;  resolves its text on OK, `undefined` on Cancel / Escape or when it's empty.
- * - `type` / `inputProps` (which `UI.modals.prompt()` can't take) are set on its input:  see `fitInput()`.
+ * - `type` / `inputProps` go to its input;  OK waits while the input is invalid (e.g. below `min`).
  */
 export async function prompt(props: string | PromptModalProps): Promise<string | undefined> {
   const field = asProps(props)
-  const options = { ...modalOptions(field), value: field.defaultValue }
+  const options = {
+    ...modalOptions(field),
+    value: field.defaultValue,
+    inputType: field.type,
+    inputAttributes: field.inputProps
+  }
   await uiReady
-  const answer = SpellUI.modals.prompt(options)
-  if (field.type || field.inputProps) fitInput(field)
-  const value = await answer
+  const value = await SpellUI.modals.prompt(options)
   return value || undefined
 }
 
@@ -97,32 +100,4 @@ function modalOptions(props: string | ConfirmModalProps): ModalOptions {
     okColor: danger ? "negative" : undefined,
     closable
   }
-}
-
-/**
- * Give the input of the `UI.modals.prompt()` dialog just opened `field.type` and `field.inputProps`, and keep OK
- * from closing it while the input is invalid (e.g. below `min`).
- * - HACK: `UI.modals.prompt()` takes no input type or attributes, so this reaches into the dialog it built:  its
- *   `ModalDialogs` appends the `<ui-modal>` to `<body>` SYNCHRONOUSLY, so it's `<body>`'s last child right after
- *   the call, and its markup (`<ui-content>` > `<label>` > `<input>`) is light DOM.  TODO: input options on
- *   `ModalOptions` in `spell-ui`, then drop this.
- * - Enter in the field clicks OK, so it's gated too.
- */
-function fitInput(field: PromptModalProps) {
-  const modal = document.body.lastElementChild
-  const input = modal?.localName === "ui-modal" ? modal.querySelector("input") : null
-  if (!modal || !input) {
-    console.warn("editor.prompt():  can't find the dialog's input", field)
-    return
-  }
-  if (field.type) input.type = field.type
-  for (const [name, value] of Object.entries(field.inputProps ?? {})) {
-    if (value === false || value === null || value === undefined) input.removeAttribute(name)
-    else input.setAttribute(name, value === true ? "" : String(value))
-  }
-  modal.addEventListener("ui-approving", (event) => {
-    if (input.checkValidity()) return
-    event.preventDefault()
-    input.reportValidity()
-  })
 }

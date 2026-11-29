@@ -52,6 +52,20 @@ describe("pollWhileVisible()", () => {
     expect(look).toHaveBeenCalledTimes(1)
   })
 
+  test("back before its time came:  no look then, only at its time (epic `data` P59)", async () => {
+    pageIs("visible")
+    const look = vi.fn()
+    const stop = pollWhileVisible(60, look)
+    await vi.advanceTimersByTimeAsync(10_000)
+    pageIs("hidden")
+    await vi.advanceTimersByTimeAsync(20_000)
+    pageIs("visible")
+    expect(look).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(30_000)
+    expect(look).toHaveBeenCalledTimes(1)
+    stop()
+  })
+
   test("a look still waiting skips the next:  a slow server never piles them up", async () => {
     pageIs("visible")
     let finish = () => {}

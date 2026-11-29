@@ -101,14 +101,17 @@ export const dateMethods = defineCoreModule({
   },
   /** A date's hour, 0 to 23, whatever clock the person reads:  `the hour of now`. */
   hourOf<T>(date: T): DateOr<T, number> {
+    core.clock?.tickIfLive(date, "minute")
     return (isDate(date) ? date.getHours() : date) as DateOr<T, number>
   },
   /** A date's minute, 0 to 59:  `the minute of now`. */
   minuteOf<T>(date: T): DateOr<T, number> {
+    core.clock?.tickIfLive(date, "minute")
     return (isDate(date) ? date.getMinutes() : date) as DateOr<T, number>
   },
   /** A date's second, 0 to 59:  `the second of now`. */
   secondOf<T>(date: T): DateOr<T, number> {
+    core.clock?.tickIfLive(date, "second")
     return (isDate(date) ? date.getSeconds() : date) as DateOr<T, number>
   },
   /** A date's week of the year, ISO's way, the same for everyone:  `the week of now`, 1 to 53. */
@@ -237,6 +240,8 @@ export const dateMethods = defineCoreModule({
   timeFromNow<T>(date: T, style: DurationStyle = "normal", unit?: string | string[]): DateOr<T, string> {
     if (!isDate(date)) return date as DateOr<T, string>
     const seconds = (date.getTime() - Date.now()) / 1000
+    // "5 minutes ago" keeps counting where it's drawn (epic `solid-2-final` P35, Q41)
+    core.clock?.tick(core.clock.momentForAge(seconds))
     const units = typeof unit === "string" ? [unit] : unit
     if (units?.length === 1 && !(units[0]! in CALENDAR_MONTHS))
       return relativeIn(seconds, units[0]!) as DateOr<T, string>
@@ -341,6 +346,8 @@ export const dateMethods = defineCoreModule({
   },
   /** Is `date` `offset` days from today:  `is today` (0), `is tomorrow` (1), `is yesterday` (-1). */
   isDaysFromToday(date: unknown, offset: number): boolean {
+    // today changes at midnight:  a drawing asking runs again then
+    core.clock?.tick("day")
     return isDate(date) && daysBetween(startOf(new Date()), startOf(date)) === offset
   },
   /** How many days until `date`, counting midnights:  11 PM to 1 AM is 1 -- `the days until its due`. */

@@ -1,4 +1,4 @@
-import { core, Thing, List, App, Place, h } from "@spell/core"
+import { core, Thing, List, App, Page, Place, h } from "@spell/core"
 
 core.heading("GitHub:  a repository's issues, the people who wrote it, anyone by their login, and a search of people and repositories")
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -190,9 +190,9 @@ export class Issue extends Thing {
   }
 
   static savedIn = {
-    place: "github",
+    place: "@spell/examples/PublicServers#github",
     collection: "issues",
-    times: ["created", "modified"], select: ["htmlUrl", "number", "title", "state", "comments", "createdAt", "body", "pullRequest"] }
+    times: ["created", "modified"], select: ["htmlUrl", "number", "title", "user", "state", "comments", "createdAt", "body", "pullRequest"] }
 
   // - it lives in github
   static { this.declareProp("created", { type: "date", declaredAt: { path: "/GitHub.api.spell", start: 1717, end: 1735 } }) }
@@ -305,30 +305,30 @@ export class Contributor extends Thing {
   get receivedEventsUrl() { return this.getProp("receivedEventsUrl") }
   set receivedEventsUrl(value) { this.setProp("receivedEventsUrl", value) }
 
-  // - its "kind" is text, stored as "type"
-  static { this.declareProp("kind", { type: "text", storedAs: "type", declaredAt: { path: "/GitHub.api.spell", start: 3396, end: 3432 } }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  // - its "type" is text
+  static { this.declareProp("type", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3396, end: 3414 } }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 
   // - its "user view type" is text
-  static { this.declareProp("userViewType", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3434, end: 3462 } }) }
+  static { this.declareProp("userViewType", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3416, end: 3444 } }) }
   get userViewType() { return this.getProp("userViewType") }
   set userViewType(value) { this.setProp("userViewType", value) }
 
   // - its "site admin" is yes or no
-  static { this.declareProp("siteAdmin", { type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 3464, end: 3493 } }) }
+  static { this.declareProp("siteAdmin", { type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 3446, end: 3475 } }) }
   get siteAdmin() { return this.getProp("siteAdmin") }
   set siteAdmin(value) { this.setProp("siteAdmin", value) }
 
   // - its "contributions" is a number
-  static { this.declareProp("contributions", { type: "number", declaredAt: { path: "/GitHub.api.spell", start: 3495, end: 3526 } }) }
+  static { this.declareProp("contributions", { type: "number", declaredAt: { path: "/GitHub.api.spell", start: 3477, end: 3508 } }) }
   get contributions() { return this.getProp("contributions") }
   set contributions(value) { this.setProp("contributions", value) }
 
   static savedIn = {
-    place: "github",
+    place: "@spell/examples/PublicServers#github",
     collection: "contributors",
-    times: ["created", "modified"], select: ["login", "avatarUrl", "htmlUrl", "kind"] }
+    times: ["created", "modified"], select: ["login", "avatarUrl", "htmlUrl", "type"] }
 
   // - it lives in github
   static { this.declareProp("created", { type: "date", declaredAt: { path: "/GitHub.api.spell", start: 2782, end: 2800 } }) }
@@ -343,204 +343,208 @@ export class Contributor extends Thing {
 
 export class User extends Thing {
   // - its "login" is text
-  static { this.declareProp("login", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3569, end: 3588 } }) }
+  static { this.declareProp("login", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3551, end: 3570 } }) }
   get login() { return this.getProp("login") }
   set login(value) { this.setProp("login", value) }
 
-  // - its "number" is a number, stored as "id"
-  static { this.declareProp("number", { type: "number", storedAs: "id", declaredAt: { path: "/GitHub.api.spell", start: 3590, end: 3630 } }) }
-  get number() { return this.getProp("number") }
-  set number(value) { this.setProp("number", value) }
+  // - its "id" is a number
+  static { this.declareProp("idField", { type: "number", storedAs: "id", declaredAt: { path: "/GitHub.api.spell", start: 3572, end: 3592 } }) }
+  get idField() { return this.getProp("idField") }
+  set idField(value) { this.setProp("idField", value) }
 
   // - its "node id" is text
-  static { this.declareProp("nodeId", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3632, end: 3653 } }) }
+  static { this.declareProp("nodeId", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3594, end: 3615 } }) }
   get nodeId() { return this.getProp("nodeId") }
   set nodeId(value) { this.setProp("nodeId", value) }
 
   /** an address */
   // - its "avatar url" is text
   //   -- an address
-  static { this.declareProp("avatarUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3655, end: 3695 } }) }
+  static { this.declareProp("avatarUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3617, end: 3657 } }) }
   get avatarUrl() { return this.getProp("avatarUrl") }
   set avatarUrl(value) { this.setProp("avatarUrl", value) }
 
   // - its "gravatar id" is text
-  static { this.declareProp("gravatarId", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3697, end: 3722 } }) }
+  static { this.declareProp("gravatarId", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3659, end: 3684 } }) }
   get gravatarId() { return this.getProp("gravatarId") }
   set gravatarId(value) { this.setProp("gravatarId", value) }
 
   /** an address */
   // - its "url" is text
   //   -- an address
-  static { this.declareProp("url", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3724, end: 3757 } }) }
+  static { this.declareProp("url", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3686, end: 3719 } }) }
   get url() { return this.getProp("url") }
   set url(value) { this.setProp("url", value) }
 
   /** an address */
   // - its "html url" is text
   //   -- an address
-  static { this.declareProp("htmlUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3759, end: 3797 } }) }
+  static { this.declareProp("htmlUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3721, end: 3759 } }) }
   get htmlUrl() { return this.getProp("htmlUrl") }
   set htmlUrl(value) { this.setProp("htmlUrl", value) }
 
   /** an address */
   // - its "followers url" is text
   //   -- an address
-  static { this.declareProp("followersUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3799, end: 3842 } }) }
+  static { this.declareProp("followersUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3761, end: 3804 } }) }
   get followersUrl() { return this.getProp("followersUrl") }
   set followersUrl(value) { this.setProp("followersUrl", value) }
 
   /** an address */
   // - its "following url" is text
   //   -- an address
-  static { this.declareProp("followingUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3844, end: 3887 } }) }
+  static { this.declareProp("followingUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3806, end: 3849 } }) }
   get followingUrl() { return this.getProp("followingUrl") }
   set followingUrl(value) { this.setProp("followingUrl", value) }
 
   /** an address */
   // - its "gists url" is text
   //   -- an address
-  static { this.declareProp("gistsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3889, end: 3928 } }) }
+  static { this.declareProp("gistsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3851, end: 3890 } }) }
   get gistsUrl() { return this.getProp("gistsUrl") }
   set gistsUrl(value) { this.setProp("gistsUrl", value) }
 
   /** an address */
   // - its "starred url" is text
   //   -- an address
-  static { this.declareProp("starredUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3930, end: 3971 } }) }
+  static { this.declareProp("starredUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3892, end: 3933 } }) }
   get starredUrl() { return this.getProp("starredUrl") }
   set starredUrl(value) { this.setProp("starredUrl", value) }
 
   /** an address */
   // - its "subscriptions url" is text
   //   -- an address
-  static { this.declareProp("subscriptionsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3973, end: 4020 } }) }
+  static { this.declareProp("subscriptionsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3935, end: 3982 } }) }
   get subscriptionsUrl() { return this.getProp("subscriptionsUrl") }
   set subscriptionsUrl(value) { this.setProp("subscriptionsUrl", value) }
 
   /** an address */
   // - its "organizations url" is text
   //   -- an address
-  static { this.declareProp("organizationsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4022, end: 4069 } }) }
+  static { this.declareProp("organizationsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3984, end: 4031 } }) }
   get organizationsUrl() { return this.getProp("organizationsUrl") }
   set organizationsUrl(value) { this.setProp("organizationsUrl", value) }
 
   /** an address */
   // - its "repos url" is text
   //   -- an address
-  static { this.declareProp("reposUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4071, end: 4110 } }) }
+  static { this.declareProp("reposUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4033, end: 4072 } }) }
   get reposUrl() { return this.getProp("reposUrl") }
   set reposUrl(value) { this.setProp("reposUrl", value) }
 
   /** an address */
   // - its "events url" is text
   //   -- an address
-  static { this.declareProp("eventsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4112, end: 4152 } }) }
+  static { this.declareProp("eventsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4074, end: 4114 } }) }
   get eventsUrl() { return this.getProp("eventsUrl") }
   set eventsUrl(value) { this.setProp("eventsUrl", value) }
 
   /** an address */
   // - its "received events url" is text
   //   -- an address
-  static { this.declareProp("receivedEventsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4154, end: 4203 } }) }
+  static { this.declareProp("receivedEventsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4116, end: 4165 } }) }
   get receivedEventsUrl() { return this.getProp("receivedEventsUrl") }
   set receivedEventsUrl(value) { this.setProp("receivedEventsUrl", value) }
 
-  // - its "kind" is text, stored as "type"
-  static { this.declareProp("kind", { type: "text", storedAs: "type", declaredAt: { path: "/GitHub.api.spell", start: 4205, end: 4241 } }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  // - its "type" is text
+  static { this.declareProp("type", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4167, end: 4185 } }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 
   // - its "user view type" is text
-  static { this.declareProp("userViewType", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4243, end: 4271 } }) }
+  static { this.declareProp("userViewType", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4187, end: 4215 } }) }
   get userViewType() { return this.getProp("userViewType") }
   set userViewType(value) { this.setProp("userViewType", value) }
 
   // - its "site admin" is yes or no
-  static { this.declareProp("siteAdmin", { type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 4273, end: 4302 } }) }
+  static { this.declareProp("siteAdmin", { type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 4217, end: 4246 } }) }
   get siteAdmin() { return this.getProp("siteAdmin") }
   set siteAdmin(value) { this.setProp("siteAdmin", value) }
 
   // - its "name" is text
-  static { this.declareProp("name", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4304, end: 4322 } }) }
+  static { this.declareProp("name", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4248, end: 4266 } }) }
   get name() { return this.getProp("name") }
   set name(value) { this.setProp("name", value) }
 
   // - its "company" is text
-  static { this.declareProp("company", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4324, end: 4345 } }) }
+  static { this.declareProp("company", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4268, end: 4289 } }) }
   get company() { return this.getProp("company") }
   set company(value) { this.setProp("company", value) }
 
   /** an address */
   // - its "blog" is text
   //   -- an address
-  static { this.declareProp("blog", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4347, end: 4381 } }) }
+  static { this.declareProp("blog", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4291, end: 4325 } }) }
   get blog() { return this.getProp("blog") }
   set blog(value) { this.setProp("blog", value) }
 
   // - its "location" is text
-  static { this.declareProp("location", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4383, end: 4405 } }) }
+  static { this.declareProp("location", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4327, end: 4349 } }) }
   get location() { return this.getProp("location") }
   set location(value) { this.setProp("location", value) }
 
   // - its "email" is text
-  static { this.declareProp("email", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4407, end: 4426 } }) }
+  static { this.declareProp("email", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4351, end: 4370 } }) }
   get email() { return this.getProp("email") }
   set email(value) { this.setProp("email", value) }
 
   // - its "twitter username" is text
-  static { this.declareProp("twitterUsername", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4428, end: 4458 } }) }
+  static { this.declareProp("twitterUsername", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4372, end: 4402 } }) }
   get twitterUsername() { return this.getProp("twitterUsername") }
   set twitterUsername(value) { this.setProp("twitterUsername", value) }
 
   // - its "public repos" is a number
-  static { this.declareProp("publicRepos", { type: "number", declaredAt: { path: "/GitHub.api.spell", start: 4460, end: 4490 } }) }
+  static { this.declareProp("publicRepos", { type: "number", declaredAt: { path: "/GitHub.api.spell", start: 4404, end: 4434 } }) }
   get publicRepos() { return this.getProp("publicRepos") }
   set publicRepos(value) { this.setProp("publicRepos", value) }
 
   // - its "public gists" is a number
-  static { this.declareProp("publicGists", { type: "number", declaredAt: { path: "/GitHub.api.spell", start: 4492, end: 4522 } }) }
+  static { this.declareProp("publicGists", { type: "number", declaredAt: { path: "/GitHub.api.spell", start: 4436, end: 4466 } }) }
   get publicGists() { return this.getProp("publicGists") }
   set publicGists(value) { this.setProp("publicGists", value) }
 
   // - its "followers" is a number
-  static { this.declareProp("followers", { type: "number", declaredAt: { path: "/GitHub.api.spell", start: 4524, end: 4551 } }) }
+  static { this.declareProp("followers", { type: "number", declaredAt: { path: "/GitHub.api.spell", start: 4468, end: 4495 } }) }
   get followers() { return this.getProp("followers") }
   set followers(value) { this.setProp("followers", value) }
 
   // - its "following" is a number
-  static { this.declareProp("following", { type: "number", declaredAt: { path: "/GitHub.api.spell", start: 4553, end: 4580 } }) }
+  static { this.declareProp("following", { type: "number", declaredAt: { path: "/GitHub.api.spell", start: 4497, end: 4524 } }) }
   get following() { return this.getProp("following") }
   set following(value) { this.setProp("following", value) }
 
   // - its "created at" is a date
-  static { this.declareProp("createdAt", { type: "date", declaredAt: { path: "/GitHub.api.spell", start: 4582, end: 4608 } }) }
+  static { this.declareProp("createdAt", { type: "date", declaredAt: { path: "/GitHub.api.spell", start: 4526, end: 4552 } }) }
   get createdAt() { return this.getProp("createdAt") }
   set createdAt(value) { this.setProp("createdAt", value) }
 
   // - its "updated at" is a date
-  static { this.declareProp("updatedAt", { type: "date", declaredAt: { path: "/GitHub.api.spell", start: 4610, end: 4636 } }) }
+  static { this.declareProp("updatedAt", { type: "date", declaredAt: { path: "/GitHub.api.spell", start: 4554, end: 4580 } }) }
   get updatedAt() { return this.getProp("updatedAt") }
   set updatedAt(value) { this.setProp("updatedAt", value) }
 
   // - its "bio" is text
-  static { this.declareProp("bio", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4638, end: 4655 } }) }
+  static { this.declareProp("bio", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4582, end: 4599 } }) }
   get bio() { return this.getProp("bio") }
   set bio(value) { this.setProp("bio", value) }
 
   /** Their own page, in the GitHub tab */
-  async lookAtUser() {
-    publicServers.github.showing = this
+  lookAtUser() {
+    return core.steps(this, function* lookAtUser() {
+      publicServers.github.showing = this
+    })
   }
 
   /** Put their page away again, with its Back button */
-  async lookAwayFromUser() {
-    publicServers.github.showing = undefined
+  lookAwayFromUser() {
+    return core.steps(this, function* lookAwayFromUser() {
+      publicServers.github.showing = undefined
+    })
   }
 
   draw() {
     return h("ui-card", {
-      onClick: core.pressed(this, async () => await this.lookAtUser()),
+      onClick: core.pressed(this, () => core.steps(this, function* () { yield this.lookAtUser() })),
       style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
     },
       h("ui-content",
@@ -554,7 +558,7 @@ export class User extends Thing {
                 h("ui-icon", { name: "github" })
               )
             ),
-            h("ui-meta", () => this.kind)
+            h("ui-meta", () => this.type)
           )
         )
       )
@@ -569,7 +573,7 @@ export class User extends Thing {
           appearance: "basic",
           "aria-label": "Back",
           title: "Back",
-          onClick: core.pressed(this, async () => await this.lookAwayFromUser()),
+          onClick: core.pressed(this, () => core.steps(this, function* () { yield this.lookAwayFromUser() })),
           style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
         }),
         h("ui-header", { size: "large" },
@@ -583,7 +587,7 @@ export class User extends Thing {
       h("ui-stack", { direction: "horizontal", wrap: true, align: "start", spacing: "md" },
         h("ui-image", { src: () => this.avatarUrl, alt: "", size: "small", appearance: "rounded" }),
         h("ui-stack", { spacing: "sm" },
-          h("ui-text", { color: "grey" }, () => this.login, " · ", () => this.kind),
+          h("ui-text", { color: "grey" }, () => this.login, " · ", () => this.type),
           () => core.drawIf(() => this.bio, () => [h("ui-text", () => this.bio)]),
           () => core.drawIf(() => this.createdAt, () => [
             h("ui-text", { size: "small", color: "grey" },
@@ -608,17 +612,17 @@ export class User extends Thing {
   }
 
   static savedIn = {
-    place: "github",
+    place: "@spell/examples/PublicServers#github",
     collection: "users",
-    times: ["created", "modified"], select: ["login", "number", "avatarUrl", "htmlUrl", "kind", "name", "email", "publicRepos", "followers", "createdAt", "bio"] }
+    times: ["created", "modified"], select: ["login", "avatarUrl", "htmlUrl", "type", "name", "email", "publicRepos", "followers", "createdAt", "bio"] }
 
   // - it lives in github
-  static { this.declareProp("created", { type: "date", declaredAt: { path: "/GitHub.api.spell", start: 3549, end: 3567 } }) }
+  static { this.declareProp("created", { type: "date", declaredAt: { path: "/GitHub.api.spell", start: 3531, end: 3549 } }) }
   get created() { return this.getProp("created") }
   set created(value) { this.setProp("created", value) }
 
   // - it lives in github
-  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/GitHub.api.spell", start: 3549, end: 3567 } }) }
+  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/GitHub.api.spell", start: 3531, end: 3549 } }) }
   get modified() { return this.getProp("modified") }
   set modified(value) { this.setProp("modified", value) }
 }
@@ -631,10 +635,10 @@ export class IssueUser extends Thing {
   get login() { return this.getProp("login") }
   set login(value) { this.setProp("login", value) }
 
-  // - its "number" is a number, stored as "id"
-  static { this.declareProp("number", { type: "number", storedAs: "id" }) }
-  get number() { return this.getProp("number") }
-  set number(value) { this.setProp("number", value) }
+  // - its "id" is a number
+  static { this.declareProp("idField", { type: "number", storedAs: "id" }) }
+  get idField() { return this.getProp("idField") }
+  set idField(value) { this.setProp("idField", value) }
 
   // - its "node id" is text
   static { this.declareProp("nodeId", { type: "text" }) }
@@ -730,10 +734,10 @@ export class IssueUser extends Thing {
   get receivedEventsUrl() { return this.getProp("receivedEventsUrl") }
   set receivedEventsUrl(value) { this.setProp("receivedEventsUrl", value) }
 
-  // - its "kind" is text, stored as "type"
-  static { this.declareProp("kind", { type: "text", storedAs: "type" }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  // - its "type" is text
+  static { this.declareProp("type", { type: "text" }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 
   // - its "user view type" is text
   static { this.declareProp("userViewType", { type: "text" }) }
@@ -747,10 +751,10 @@ export class IssueUser extends Thing {
 }
 
 export class Label extends Thing {
-  // - its "number" is a number, stored as "id"
-  static { this.declareProp("number", { type: "number", storedAs: "id" }) }
-  get number() { return this.getProp("number") }
-  set number(value) { this.setProp("number", value) }
+  // - its "id" is a number
+  static { this.declareProp("idField", { type: "number", storedAs: "id" }) }
+  get idField() { return this.getProp("idField") }
+  set idField(value) { this.setProp("idField", value) }
 
   // - its "node id" is text
   static { this.declareProp("nodeId", { type: "text" }) }
@@ -869,10 +873,10 @@ export class Reaction extends Thing {
 }
 
 export class PerformedViaGithubApp extends Thing {
-  // - its "number" is a number, stored as "id"
-  static { this.declareProp("number", { type: "number", storedAs: "id" }) }
-  get number() { return this.getProp("number") }
-  set number(value) { this.setProp("number", value) }
+  // - its "id" is a number
+  static { this.declareProp("idField", { type: "number", storedAs: "id" }) }
+  get idField() { return this.getProp("idField") }
+  set idField(value) { this.setProp("idField", value) }
 
   // - its "client id" is text
   static { this.declareProp("clientId", { type: "text" }) }
@@ -945,10 +949,10 @@ export class Owner extends Thing {
   get login() { return this.getProp("login") }
   set login(value) { this.setProp("login", value) }
 
-  // - its "number" is a number, stored as "id"
-  static { this.declareProp("number", { type: "number", storedAs: "id" }) }
-  get number() { return this.getProp("number") }
-  set number(value) { this.setProp("number", value) }
+  // - its "id" is a number
+  static { this.declareProp("idField", { type: "number", storedAs: "id" }) }
+  get idField() { return this.getProp("idField") }
+  set idField(value) { this.setProp("idField", value) }
 
   // - its "node id" is text
   static { this.declareProp("nodeId", { type: "text" }) }
@@ -1044,10 +1048,10 @@ export class Owner extends Thing {
   get receivedEventsUrl() { return this.getProp("receivedEventsUrl") }
   set receivedEventsUrl(value) { this.setProp("receivedEventsUrl", value) }
 
-  // - its "kind" is text, stored as "type"
-  static { this.declareProp("kind", { type: "text", storedAs: "type" }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  // - its "type" is text
+  static { this.declareProp("type", { type: "text" }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 
   // - its "user view type" is text
   static { this.declareProp("userViewType", { type: "text" }) }
@@ -1164,487 +1168,487 @@ export class PullRequest extends Thing {
 
 export class Repository extends Thing {
   // - its "node id" is text
-  static { this.declareProp("nodeId", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 7996, end: 8017 } }) }
+  static { this.declareProp("nodeId", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 7824, end: 7845 } }) }
   get nodeId() { return this.getProp("nodeId") }
   set nodeId(value) { this.setProp("nodeId", value) }
 
   // - its "name" is text
-  static { this.declareProp("name", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8019, end: 8037 } }) }
+  static { this.declareProp("name", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 7847, end: 7865 } }) }
   get name() { return this.getProp("name") }
   set name(value) { this.setProp("name", value) }
 
   // - its "full name" is text
-  static { this.declareProp("fullName", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8039, end: 8062 } }) }
+  static { this.declareProp("fullName", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 7867, end: 7890 } }) }
   get fullName() { return this.getProp("fullName") }
   set fullName(value) { this.setProp("fullName", value) }
 
   // - its "private" is yes or no
-  static { this.declareProp("private", { type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 8064, end: 8090 } }) }
+  static { this.declareProp("private", { type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 7892, end: 7918 } }) }
   get private() { return this.getProp("private") }
   set private(value) { this.setProp("private", value) }
 
   // - its "owner" is an owner
-  static { this.declareProp("owner", { type: "Owner", declaredAt: { path: "/GitHub.api.spell", start: 8092, end: 8115 } }) }
+  static { this.declareProp("owner", { type: "Owner", declaredAt: { path: "/GitHub.api.spell", start: 7920, end: 7943 } }) }
   get owner() { return this.getProp("owner") }
   set owner(value) { this.setProp("owner", value) }
 
   /** an address */
   // - its "html url" is text
   //   -- an address
-  static { this.declareProp("htmlUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8117, end: 8155 } }) }
+  static { this.declareProp("htmlUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 7945, end: 7983 } }) }
   get htmlUrl() { return this.getProp("htmlUrl") }
   set htmlUrl(value) { this.setProp("htmlUrl", value) }
 
   // - its "description" is text
-  static { this.declareProp("description", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8157, end: 8182 } }) }
+  static { this.declareProp("description", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 7985, end: 8010 } }) }
   get description() { return this.getProp("description") }
   set description(value) { this.setProp("description", value) }
 
   // - its "fork" is yes or no
-  static { this.declareProp("fork", { type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 8184, end: 8207 } }) }
+  static { this.declareProp("fork", { type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 8012, end: 8035 } }) }
   get fork() { return this.getProp("fork") }
   set fork(value) { this.setProp("fork", value) }
 
   /** an address */
   // - its "url" is text
   //   -- an address
-  static { this.declareProp("url", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8209, end: 8242 } }) }
+  static { this.declareProp("url", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8037, end: 8070 } }) }
   get url() { return this.getProp("url") }
   set url(value) { this.setProp("url", value) }
 
   /** an address */
   // - its "forks url" is text
   //   -- an address
-  static { this.declareProp("forksUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8244, end: 8283 } }) }
+  static { this.declareProp("forksUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8072, end: 8111 } }) }
   get forksUrl() { return this.getProp("forksUrl") }
   set forksUrl(value) { this.setProp("forksUrl", value) }
 
   /** an address */
   // - its "keys url" is text
   //   -- an address
-  static { this.declareProp("keysUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8285, end: 8323 } }) }
+  static { this.declareProp("keysUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8113, end: 8151 } }) }
   get keysUrl() { return this.getProp("keysUrl") }
   set keysUrl(value) { this.setProp("keysUrl", value) }
 
   /** an address */
   // - its "collaborators url" is text
   //   -- an address
-  static { this.declareProp("collaboratorsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8325, end: 8372 } }) }
+  static { this.declareProp("collaboratorsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8153, end: 8200 } }) }
   get collaboratorsUrl() { return this.getProp("collaboratorsUrl") }
   set collaboratorsUrl(value) { this.setProp("collaboratorsUrl", value) }
 
   /** an address */
   // - its "teams url" is text
   //   -- an address
-  static { this.declareProp("teamsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8374, end: 8413 } }) }
+  static { this.declareProp("teamsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8202, end: 8241 } }) }
   get teamsUrl() { return this.getProp("teamsUrl") }
   set teamsUrl(value) { this.setProp("teamsUrl", value) }
 
   /** an address */
   // - its "hooks url" is text
   //   -- an address
-  static { this.declareProp("hooksUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8415, end: 8454 } }) }
+  static { this.declareProp("hooksUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8243, end: 8282 } }) }
   get hooksUrl() { return this.getProp("hooksUrl") }
   set hooksUrl(value) { this.setProp("hooksUrl", value) }
 
   /** an address */
   // - its "issue events url" is text
   //   -- an address
-  static { this.declareProp("issueEventsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8456, end: 8502 } }) }
+  static { this.declareProp("issueEventsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8284, end: 8330 } }) }
   get issueEventsUrl() { return this.getProp("issueEventsUrl") }
   set issueEventsUrl(value) { this.setProp("issueEventsUrl", value) }
 
   /** an address */
   // - its "events url" is text
   //   -- an address
-  static { this.declareProp("eventsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8504, end: 8544 } }) }
+  static { this.declareProp("eventsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8332, end: 8372 } }) }
   get eventsUrl() { return this.getProp("eventsUrl") }
   set eventsUrl(value) { this.setProp("eventsUrl", value) }
 
   /** an address */
   // - its "assignees url" is text
   //   -- an address
-  static { this.declareProp("assigneesUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8546, end: 8589 } }) }
+  static { this.declareProp("assigneesUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8374, end: 8417 } }) }
   get assigneesUrl() { return this.getProp("assigneesUrl") }
   set assigneesUrl(value) { this.setProp("assigneesUrl", value) }
 
   /** an address */
   // - its "branches url" is text
   //   -- an address
-  static { this.declareProp("branchesUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8591, end: 8633 } }) }
+  static { this.declareProp("branchesUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8419, end: 8461 } }) }
   get branchesUrl() { return this.getProp("branchesUrl") }
   set branchesUrl(value) { this.setProp("branchesUrl", value) }
 
   /** an address */
   // - its "tags url" is text
   //   -- an address
-  static { this.declareProp("tagsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8635, end: 8673 } }) }
+  static { this.declareProp("tagsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8463, end: 8501 } }) }
   get tagsUrl() { return this.getProp("tagsUrl") }
   set tagsUrl(value) { this.setProp("tagsUrl", value) }
 
   /** an address */
   // - its "blobs url" is text
   //   -- an address
-  static { this.declareProp("blobsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8675, end: 8714 } }) }
+  static { this.declareProp("blobsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8503, end: 8542 } }) }
   get blobsUrl() { return this.getProp("blobsUrl") }
   set blobsUrl(value) { this.setProp("blobsUrl", value) }
 
   /** an address */
   // - its "git tags url" is text
   //   -- an address
-  static { this.declareProp("gitTagsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8716, end: 8758 } }) }
+  static { this.declareProp("gitTagsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8544, end: 8586 } }) }
   get gitTagsUrl() { return this.getProp("gitTagsUrl") }
   set gitTagsUrl(value) { this.setProp("gitTagsUrl", value) }
 
   /** an address */
   // - its "git refs url" is text
   //   -- an address
-  static { this.declareProp("gitRefsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8760, end: 8802 } }) }
+  static { this.declareProp("gitRefsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8588, end: 8630 } }) }
   get gitRefsUrl() { return this.getProp("gitRefsUrl") }
   set gitRefsUrl(value) { this.setProp("gitRefsUrl", value) }
 
   /** an address */
   // - its "trees url" is text
   //   -- an address
-  static { this.declareProp("treesUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8804, end: 8843 } }) }
+  static { this.declareProp("treesUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8632, end: 8671 } }) }
   get treesUrl() { return this.getProp("treesUrl") }
   set treesUrl(value) { this.setProp("treesUrl", value) }
 
   /** an address */
   // - its "statuses url" is text
   //   -- an address
-  static { this.declareProp("statusesUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8845, end: 8887 } }) }
+  static { this.declareProp("statusesUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8673, end: 8715 } }) }
   get statusesUrl() { return this.getProp("statusesUrl") }
   set statusesUrl(value) { this.setProp("statusesUrl", value) }
 
   /** an address */
   // - its "languages url" is text
   //   -- an address
-  static { this.declareProp("languagesUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8889, end: 8932 } }) }
+  static { this.declareProp("languagesUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8717, end: 8760 } }) }
   get languagesUrl() { return this.getProp("languagesUrl") }
   set languagesUrl(value) { this.setProp("languagesUrl", value) }
 
   /** an address */
   // - its "stargazers url" is text
   //   -- an address
-  static { this.declareProp("stargazersUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8934, end: 8978 } }) }
+  static { this.declareProp("stargazersUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8762, end: 8806 } }) }
   get stargazersUrl() { return this.getProp("stargazersUrl") }
   set stargazersUrl(value) { this.setProp("stargazersUrl", value) }
 
   /** an address */
   // - its "contributors url" is text
   //   -- an address
-  static { this.declareProp("contributorsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8980, end: 9026 } }) }
+  static { this.declareProp("contributorsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8808, end: 8854 } }) }
   get contributorsUrl() { return this.getProp("contributorsUrl") }
   set contributorsUrl(value) { this.setProp("contributorsUrl", value) }
 
   /** an address */
   // - its "subscribers url" is text
   //   -- an address
-  static { this.declareProp("subscribersUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9028, end: 9073 } }) }
+  static { this.declareProp("subscribersUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8856, end: 8901 } }) }
   get subscribersUrl() { return this.getProp("subscribersUrl") }
   set subscribersUrl(value) { this.setProp("subscribersUrl", value) }
 
   /** an address */
   // - its "subscription url" is text
   //   -- an address
-  static { this.declareProp("subscriptionUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9075, end: 9121 } }) }
+  static { this.declareProp("subscriptionUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8903, end: 8949 } }) }
   get subscriptionUrl() { return this.getProp("subscriptionUrl") }
   set subscriptionUrl(value) { this.setProp("subscriptionUrl", value) }
 
   /** an address */
   // - its "commits url" is text
   //   -- an address
-  static { this.declareProp("commitsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9123, end: 9164 } }) }
+  static { this.declareProp("commitsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8951, end: 8992 } }) }
   get commitsUrl() { return this.getProp("commitsUrl") }
   set commitsUrl(value) { this.setProp("commitsUrl", value) }
 
   /** an address */
   // - its "git commits url" is text
   //   -- an address
-  static { this.declareProp("gitCommitsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9166, end: 9211 } }) }
+  static { this.declareProp("gitCommitsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8994, end: 9039 } }) }
   get gitCommitsUrl() { return this.getProp("gitCommitsUrl") }
   set gitCommitsUrl(value) { this.setProp("gitCommitsUrl", value) }
 
   /** an address */
   // - its "comments url" is text
   //   -- an address
-  static { this.declareProp("commentsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9213, end: 9255 } }) }
+  static { this.declareProp("commentsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9041, end: 9083 } }) }
   get commentsUrl() { return this.getProp("commentsUrl") }
   set commentsUrl(value) { this.setProp("commentsUrl", value) }
 
   /** an address */
   // - its "issue comment url" is text
   //   -- an address
-  static { this.declareProp("issueCommentUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9257, end: 9304 } }) }
+  static { this.declareProp("issueCommentUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9085, end: 9132 } }) }
   get issueCommentUrl() { return this.getProp("issueCommentUrl") }
   set issueCommentUrl(value) { this.setProp("issueCommentUrl", value) }
 
   /** an address */
   // - its "contents url" is text
   //   -- an address
-  static { this.declareProp("contentsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9306, end: 9348 } }) }
+  static { this.declareProp("contentsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9134, end: 9176 } }) }
   get contentsUrl() { return this.getProp("contentsUrl") }
   set contentsUrl(value) { this.setProp("contentsUrl", value) }
 
   /** an address */
   // - its "compare url" is text
   //   -- an address
-  static { this.declareProp("compareUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9350, end: 9391 } }) }
+  static { this.declareProp("compareUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9178, end: 9219 } }) }
   get compareUrl() { return this.getProp("compareUrl") }
   set compareUrl(value) { this.setProp("compareUrl", value) }
 
   /** an address */
   // - its "merges url" is text
   //   -- an address
-  static { this.declareProp("mergesUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9393, end: 9433 } }) }
+  static { this.declareProp("mergesUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9221, end: 9261 } }) }
   get mergesUrl() { return this.getProp("mergesUrl") }
   set mergesUrl(value) { this.setProp("mergesUrl", value) }
 
   /** an address */
   // - its "archive url" is text
   //   -- an address
-  static { this.declareProp("archiveUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9435, end: 9476 } }) }
+  static { this.declareProp("archiveUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9263, end: 9304 } }) }
   get archiveUrl() { return this.getProp("archiveUrl") }
   set archiveUrl(value) { this.setProp("archiveUrl", value) }
 
   /** an address */
   // - its "downloads url" is text
   //   -- an address
-  static { this.declareProp("downloadsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9478, end: 9521 } }) }
+  static { this.declareProp("downloadsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9306, end: 9349 } }) }
   get downloadsUrl() { return this.getProp("downloadsUrl") }
   set downloadsUrl(value) { this.setProp("downloadsUrl", value) }
 
   /** an address */
   // - its "issues url" is text
   //   -- an address
-  static { this.declareProp("issuesUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9523, end: 9563 } }) }
+  static { this.declareProp("issuesUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9351, end: 9391 } }) }
   get issuesUrl() { return this.getProp("issuesUrl") }
   set issuesUrl(value) { this.setProp("issuesUrl", value) }
 
   /** an address */
   // - its "pulls url" is text
   //   -- an address
-  static { this.declareProp("pullsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9565, end: 9604 } }) }
+  static { this.declareProp("pullsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9393, end: 9432 } }) }
   get pullsUrl() { return this.getProp("pullsUrl") }
   set pullsUrl(value) { this.setProp("pullsUrl", value) }
 
   /** an address */
   // - its "milestones url" is text
   //   -- an address
-  static { this.declareProp("milestonesUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9606, end: 9650 } }) }
+  static { this.declareProp("milestonesUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9434, end: 9478 } }) }
   get milestonesUrl() { return this.getProp("milestonesUrl") }
   set milestonesUrl(value) { this.setProp("milestonesUrl", value) }
 
   /** an address */
   // - its "notifications url" is text
   //   -- an address
-  static { this.declareProp("notificationsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9652, end: 9699 } }) }
+  static { this.declareProp("notificationsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9480, end: 9527 } }) }
   get notificationsUrl() { return this.getProp("notificationsUrl") }
   set notificationsUrl(value) { this.setProp("notificationsUrl", value) }
 
   /** an address */
   // - its "labels url" is text
   //   -- an address
-  static { this.declareProp("labelsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9701, end: 9741 } }) }
+  static { this.declareProp("labelsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9529, end: 9569 } }) }
   get labelsUrl() { return this.getProp("labelsUrl") }
   set labelsUrl(value) { this.setProp("labelsUrl", value) }
 
   /** an address */
   // - its "releases url" is text
   //   -- an address
-  static { this.declareProp("releasesUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9743, end: 9785 } }) }
+  static { this.declareProp("releasesUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9571, end: 9613 } }) }
   get releasesUrl() { return this.getProp("releasesUrl") }
   set releasesUrl(value) { this.setProp("releasesUrl", value) }
 
   /** an address */
   // - its "deployments url" is text
   //   -- an address
-  static { this.declareProp("deploymentsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9787, end: 9832 } }) }
+  static { this.declareProp("deploymentsUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9615, end: 9660 } }) }
   get deploymentsUrl() { return this.getProp("deploymentsUrl") }
   set deploymentsUrl(value) { this.setProp("deploymentsUrl", value) }
 
   // - its "created at" is a date
-  static { this.declareProp("createdAt", { type: "date", declaredAt: { path: "/GitHub.api.spell", start: 9834, end: 9860 } }) }
+  static { this.declareProp("createdAt", { type: "date", declaredAt: { path: "/GitHub.api.spell", start: 9662, end: 9688 } }) }
   get createdAt() { return this.getProp("createdAt") }
   set createdAt(value) { this.setProp("createdAt", value) }
 
   // - its "updated at" is a date
-  static { this.declareProp("updatedAt", { type: "date", declaredAt: { path: "/GitHub.api.spell", start: 9862, end: 9888 } }) }
+  static { this.declareProp("updatedAt", { type: "date", declaredAt: { path: "/GitHub.api.spell", start: 9690, end: 9716 } }) }
   get updatedAt() { return this.getProp("updatedAt") }
   set updatedAt(value) { this.setProp("updatedAt", value) }
 
   // - its "pushed at" is a date
-  static { this.declareProp("pushedAt", { type: "date", declaredAt: { path: "/GitHub.api.spell", start: 9890, end: 9915 } }) }
+  static { this.declareProp("pushedAt", { type: "date", declaredAt: { path: "/GitHub.api.spell", start: 9718, end: 9743 } }) }
   get pushedAt() { return this.getProp("pushedAt") }
   set pushedAt(value) { this.setProp("pushedAt", value) }
 
   // - its "git url" is text
-  static { this.declareProp("gitUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9917, end: 9938 } }) }
+  static { this.declareProp("gitUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9745, end: 9766 } }) }
   get gitUrl() { return this.getProp("gitUrl") }
   set gitUrl(value) { this.setProp("gitUrl", value) }
 
   // - its "ssh url" is text
-  static { this.declareProp("sshUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9940, end: 9961 } }) }
+  static { this.declareProp("sshUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9768, end: 9789 } }) }
   get sshUrl() { return this.getProp("sshUrl") }
   set sshUrl(value) { this.setProp("sshUrl", value) }
 
   /** an address */
   // - its "clone url" is text
   //   -- an address
-  static { this.declareProp("cloneUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9963, end: 10002 } }) }
+  static { this.declareProp("cloneUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9791, end: 9830 } }) }
   get cloneUrl() { return this.getProp("cloneUrl") }
   set cloneUrl(value) { this.setProp("cloneUrl", value) }
 
   /** an address */
   // - its "svn url" is text
   //   -- an address
-  static { this.declareProp("svnUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 10004, end: 10041 } }) }
+  static { this.declareProp("svnUrl", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9832, end: 9869 } }) }
   get svnUrl() { return this.getProp("svnUrl") }
   set svnUrl(value) { this.setProp("svnUrl", value) }
 
   // - its "homepage" is text
-  static { this.declareProp("homepage", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 10043, end: 10065 } }) }
+  static { this.declareProp("homepage", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9871, end: 9893 } }) }
   get homepage() { return this.getProp("homepage") }
   set homepage(value) { this.setProp("homepage", value) }
 
   // - its "size" is a number
-  static { this.declareProp("size", { type: "number", declaredAt: { path: "/GitHub.api.spell", start: 10067, end: 10089 } }) }
+  static { this.declareProp("size", { type: "number", declaredAt: { path: "/GitHub.api.spell", start: 9895, end: 9917 } }) }
   get size() { return this.getProp("size") }
   set size(value) { this.setProp("size", value) }
 
   // - its "stargazers count" is a number
-  static { this.declareProp("stargazersCount", { type: "number", declaredAt: { path: "/GitHub.api.spell", start: 10091, end: 10125 } }) }
+  static { this.declareProp("stargazersCount", { type: "number", declaredAt: { path: "/GitHub.api.spell", start: 9919, end: 9953 } }) }
   get stargazersCount() { return this.getProp("stargazersCount") }
   set stargazersCount(value) { this.setProp("stargazersCount", value) }
 
   // - its "watchers count" is a number
-  static { this.declareProp("watchersCount", { type: "number", declaredAt: { path: "/GitHub.api.spell", start: 10127, end: 10159 } }) }
+  static { this.declareProp("watchersCount", { type: "number", declaredAt: { path: "/GitHub.api.spell", start: 9955, end: 9987 } }) }
   get watchersCount() { return this.getProp("watchersCount") }
   set watchersCount(value) { this.setProp("watchersCount", value) }
 
   // - its "language" is text
-  static { this.declareProp("language", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 10161, end: 10183 } }) }
+  static { this.declareProp("language", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9989, end: 10011 } }) }
   get language() { return this.getProp("language") }
   set language(value) { this.setProp("language", value) }
 
   // - its "issues" is yes or no, stored as "has_issues"
-  static { this.declareProp("issues", { type: "choice", storedAs: "has_issues", declaredAt: { path: "/GitHub.api.spell", start: 10185, end: 10234 } }) }
+  static { this.declareProp("issues", { type: "choice", storedAs: "has_issues", declaredAt: { path: "/GitHub.api.spell", start: 10013, end: 10062 } }) }
   get issues() { return this.getProp("issues") }
   set issues(value) { this.setProp("issues", value) }
 
   // - its "projects" is yes or no, stored as "has_projects"
-  static { this.declareProp("projects", { type: "choice", storedAs: "has_projects", declaredAt: { path: "/GitHub.api.spell", start: 10236, end: 10289 } }) }
+  static { this.declareProp("projects", { type: "choice", storedAs: "has_projects", declaredAt: { path: "/GitHub.api.spell", start: 10064, end: 10117 } }) }
   get projects() { return this.getProp("projects") }
   set projects(value) { this.setProp("projects", value) }
 
   // - its "downloads" is yes or no, stored as "has_downloads"
-  static { this.declareProp("downloads", { type: "choice", storedAs: "has_downloads", declaredAt: { path: "/GitHub.api.spell", start: 10291, end: 10346 } }) }
+  static { this.declareProp("downloads", { type: "choice", storedAs: "has_downloads", declaredAt: { path: "/GitHub.api.spell", start: 10119, end: 10174 } }) }
   get downloads() { return this.getProp("downloads") }
   set downloads(value) { this.setProp("downloads", value) }
 
   // - its "wiki" is yes or no, stored as "has_wiki"
-  static { this.declareProp("wiki", { type: "choice", storedAs: "has_wiki", declaredAt: { path: "/GitHub.api.spell", start: 10348, end: 10393 } }) }
+  static { this.declareProp("wiki", { type: "choice", storedAs: "has_wiki", declaredAt: { path: "/GitHub.api.spell", start: 10176, end: 10221 } }) }
   get wiki() { return this.getProp("wiki") }
   set wiki(value) { this.setProp("wiki", value) }
 
   // - its "pages" is yes or no, stored as "has_pages"
-  static { this.declareProp("pages", { type: "choice", storedAs: "has_pages", declaredAt: { path: "/GitHub.api.spell", start: 10395, end: 10442 } }) }
+  static { this.declareProp("pages", { type: "choice", storedAs: "has_pages", declaredAt: { path: "/GitHub.api.spell", start: 10223, end: 10270 } }) }
   get pages() { return this.getProp("pages") }
   set pages(value) { this.setProp("pages", value) }
 
   // - its "discussions" is yes or no, stored as "has_discussions"
-  static { this.declareProp("discussions", { type: "choice", storedAs: "has_discussions", declaredAt: { path: "/GitHub.api.spell", start: 10444, end: 10503 } }) }
+  static { this.declareProp("discussions", { type: "choice", storedAs: "has_discussions", declaredAt: { path: "/GitHub.api.spell", start: 10272, end: 10331 } }) }
   get discussions() { return this.getProp("discussions") }
   set discussions(value) { this.setProp("discussions", value) }
 
   // - its "forks count" is a number
-  static { this.declareProp("forksCount", { type: "number", declaredAt: { path: "/GitHub.api.spell", start: 10505, end: 10534 } }) }
+  static { this.declareProp("forksCount", { type: "number", declaredAt: { path: "/GitHub.api.spell", start: 10333, end: 10362 } }) }
   get forksCount() { return this.getProp("forksCount") }
   set forksCount(value) { this.setProp("forksCount", value) }
 
   // - its "archived" is yes or no
-  static { this.declareProp("archived", { type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 10536, end: 10563 } }) }
+  static { this.declareProp("archived", { type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 10364, end: 10391 } }) }
   get archived() { return this.getProp("archived") }
   set archived(value) { this.setProp("archived", value) }
 
   // - its "disabled" is yes or no
-  static { this.declareProp("disabled", { type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 10565, end: 10592 } }) }
+  static { this.declareProp("disabled", { type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 10393, end: 10420 } }) }
   get disabled() { return this.getProp("disabled") }
   set disabled(value) { this.setProp("disabled", value) }
 
   // - its "open issues count" is a number
-  static { this.declareProp("openIssuesCount", { type: "number", declaredAt: { path: "/GitHub.api.spell", start: 10594, end: 10629 } }) }
+  static { this.declareProp("openIssuesCount", { type: "number", declaredAt: { path: "/GitHub.api.spell", start: 10422, end: 10457 } }) }
   get openIssuesCount() { return this.getProp("openIssuesCount") }
   set openIssuesCount(value) { this.setProp("openIssuesCount", value) }
 
   // - its "license" is a license
-  static { this.declareProp("license", { type: "License", declaredAt: { path: "/GitHub.api.spell", start: 10631, end: 10657 } }) }
+  static { this.declareProp("license", { type: "License", declaredAt: { path: "/GitHub.api.spell", start: 10459, end: 10485 } }) }
   get license() { return this.getProp("license") }
   set license(value) { this.setProp("license", value) }
 
   // - its "allow forking" is yes or no
-  static { this.declareProp("allowForking", { type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 10659, end: 10691 } }) }
+  static { this.declareProp("allowForking", { type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 10487, end: 10519 } }) }
   get allowForking() { return this.getProp("allowForking") }
   set allowForking(value) { this.setProp("allowForking", value) }
 
   // - its "template" is yes or no, stored as "is_template"
-  static { this.declareProp("template", { type: "choice", storedAs: "is_template", declaredAt: { path: "/GitHub.api.spell", start: 10693, end: 10745 } }) }
+  static { this.declareProp("template", { type: "choice", storedAs: "is_template", declaredAt: { path: "/GitHub.api.spell", start: 10521, end: 10573 } }) }
   get template() { return this.getProp("template") }
   set template(value) { this.setProp("template", value) }
 
   // - its "web commit signoff required" is yes or no
-  static { this.declareProp("webCommitSignoffRequired", { type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 10747, end: 10793 } }) }
+  static { this.declareProp("webCommitSignoffRequired", { type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 10575, end: 10621 } }) }
   get webCommitSignoffRequired() { return this.getProp("webCommitSignoffRequired") }
   set webCommitSignoffRequired(value) { this.setProp("webCommitSignoffRequired", value) }
 
   // - its "pull requests" is yes or no, stored as "has_pull_requests"
-  static { this.declareProp("pullRequests", { type: "choice", storedAs: "has_pull_requests", declaredAt: { path: "/GitHub.api.spell", start: 10795, end: 10858 } }) }
+  static { this.declareProp("pullRequests", { type: "choice", storedAs: "has_pull_requests", declaredAt: { path: "/GitHub.api.spell", start: 10623, end: 10686 } }) }
   get pullRequests() { return this.getProp("pullRequests") }
   set pullRequests(value) { this.setProp("pullRequests", value) }
 
   // - its "pull request creation policy" is text
-  static { this.declareProp("pullRequestCreationPolicy", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 10860, end: 10902 } }) }
+  static { this.declareProp("pullRequestCreationPolicy", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 10688, end: 10730 } }) }
   get pullRequestCreationPolicy() { return this.getProp("pullRequestCreationPolicy") }
   set pullRequestCreationPolicy(value) { this.setProp("pullRequestCreationPolicy", value) }
 
   // - its "topics" is a list of users
-  static { this.declareProp("topics", { itemType: "User", init: () => new List({ instanceType: "User" }), declaredAt: { path: "/GitHub.api.spell", start: 10904, end: 10935 } }) }
+  static { this.declareProp("topics", { itemType: "User", init: () => new List({ instanceType: "User" }), declaredAt: { path: "/GitHub.api.spell", start: 10732, end: 10763 } }) }
   get topics() { return core.linked(this, "topics", User) }
   set topics(value) { this.setProp("topics", value) }
 
   // - its "visibility" is text
-  static { this.declareProp("visibility", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 10937, end: 10961 } }) }
+  static { this.declareProp("visibility", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 10765, end: 10789 } }) }
   get visibility() { return this.getProp("visibility") }
   set visibility(value) { this.setProp("visibility", value) }
 
   // - its "forks" is a number
-  static { this.declareProp("forks", { type: "number", declaredAt: { path: "/GitHub.api.spell", start: 10963, end: 10986 } }) }
+  static { this.declareProp("forks", { type: "number", declaredAt: { path: "/GitHub.api.spell", start: 10791, end: 10814 } }) }
   get forks() { return this.getProp("forks") }
   set forks(value) { this.setProp("forks", value) }
 
   // - its "open issues" is a number
-  static { this.declareProp("openIssues", { type: "number", declaredAt: { path: "/GitHub.api.spell", start: 10988, end: 11017 } }) }
+  static { this.declareProp("openIssues", { type: "number", declaredAt: { path: "/GitHub.api.spell", start: 10816, end: 10845 } }) }
   get openIssues() { return this.getProp("openIssues") }
   set openIssues(value) { this.setProp("openIssues", value) }
 
   // - its "watchers" is a number
-  static { this.declareProp("watchers", { type: "number", declaredAt: { path: "/GitHub.api.spell", start: 11019, end: 11045 } }) }
+  static { this.declareProp("watchers", { type: "number", declaredAt: { path: "/GitHub.api.spell", start: 10847, end: 10873 } }) }
   get watchers() { return this.getProp("watchers") }
   set watchers(value) { this.setProp("watchers", value) }
 
   // - its "default branch" is text
-  static { this.declareProp("defaultBranch", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 11047, end: 11075 } }) }
+  static { this.declareProp("defaultBranch", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 10875, end: 10903 } }) }
   get defaultBranch() { return this.getProp("defaultBranch") }
   set defaultBranch(value) { this.setProp("defaultBranch", value) }
 
   // - its "permissions" is a permission
-  static { this.declareProp("permissions", { type: "Permission", declaredAt: { path: "/GitHub.api.spell", start: 11077, end: 11110 } }) }
+  static { this.declareProp("permissions", { type: "Permission", declaredAt: { path: "/GitHub.api.spell", start: 10905, end: 10938 } }) }
   get permissions() { return this.getProp("permissions") }
   set permissions(value) { this.setProp("permissions", value) }
 
   // - its "score" is a number
-  static { this.declareProp("score", { type: "number", declaredAt: { path: "/GitHub.api.spell", start: 11112, end: 11135 } }) }
+  static { this.declareProp("score", { type: "number", declaredAt: { path: "/GitHub.api.spell", start: 10940, end: 10963 } }) }
   get score() { return this.getProp("score") }
   set score(value) { this.setProp("score", value) }
 
@@ -1669,17 +1673,17 @@ export class Repository extends Thing {
   }
 
   static savedIn = {
-    place: "github",
+    place: "@spell/examples/PublicServers#github",
     collection: "repositories",
-    times: ["created", "modified"], select: ["name", "fullName", "htmlUrl", "description", "createdAt", "stargazersCount", "language"] }
+    times: ["created", "modified"], select: ["name", "fullName", "htmlUrl", "description", "createdAt", "stargazersCount", "language", "wiki"] }
 
   // - it lives in github
-  static { this.declareProp("created", { type: "date", declaredAt: { path: "/GitHub.api.spell", start: 7976, end: 7994 } }) }
+  static { this.declareProp("created", { type: "date", declaredAt: { path: "/GitHub.api.spell", start: 7804, end: 7822 } }) }
   get created() { return this.getProp("created") }
   set created(value) { this.setProp("created", value) }
 
   // - it lives in github
-  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/GitHub.api.spell", start: 7976, end: 7994 } }) }
+  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/GitHub.api.spell", start: 7804, end: 7822 } }) }
   get modified() { return this.getProp("modified") }
   set modified(value) { this.setProp("modified", value) }
 }
@@ -1690,10 +1694,10 @@ export class Assignee extends Thing {
   get login() { return this.getProp("login") }
   set login(value) { this.setProp("login", value) }
 
-  // - its "number" is a number, stored as "id"
-  static { this.declareProp("number", { type: "number", storedAs: "id" }) }
-  get number() { return this.getProp("number") }
-  set number(value) { this.setProp("number", value) }
+  // - its "id" is a number
+  static { this.declareProp("idField", { type: "number", storedAs: "id" }) }
+  get idField() { return this.getProp("idField") }
+  set idField(value) { this.setProp("idField", value) }
 
   // - its "node id" is text
   static { this.declareProp("nodeId", { type: "text" }) }
@@ -1789,10 +1793,10 @@ export class Assignee extends Thing {
   get receivedEventsUrl() { return this.getProp("receivedEventsUrl") }
   set receivedEventsUrl(value) { this.setProp("receivedEventsUrl", value) }
 
-  // - its "kind" is text, stored as "type"
-  static { this.declareProp("kind", { type: "text", storedAs: "type" }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  // - its "type" is text
+  static { this.declareProp("type", { type: "text" }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 
   // - its "user view type" is text
   static { this.declareProp("userViewType", { type: "text" }) }
@@ -1836,7 +1840,7 @@ export class License extends Thing {
 
 export class Github extends Place {}
 export const github = core.place(new Github(), {
-  name: "github",
+  name: "@spell/examples/PublicServers#github",
   kind: "web server",
   at: "https://api.github.com",
   keyNamed: "GITHUB_TOKEN",
@@ -1895,9 +1899,11 @@ export class GithubPage extends Thing {
     this.search = "solid"
   }
 
-  async tryWords(words) {
-    this.showing = undefined
-    this.search = words
+  tryWords(words) {
+    return core.steps(this, function* tryWords() {
+      this.showing = undefined
+      this.search = words
+    })
   }
 
   draw() {
@@ -1917,23 +1923,23 @@ export class GithubPage extends Thing {
           h("ui-toolbar", { appearance: "secondary", size: "small", "aria-label": "Try a search" },
             h("ui-text", { slot: "title", size: "small", color: "grey" }, "Try"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("ryansolid")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("ryansolid") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "ryansolid"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("solidjs")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("solidjs") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "solidjs"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("vite")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("vite") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "vite"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("torvalds")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("torvalds") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "torvalds"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("spreadsheet")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("spreadsheet") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "spreadsheet")
           )
@@ -2042,138 +2048,152 @@ core.heading("Open Library:  books by what they're called, who wrote them, and t
 // its cover is a picture on another server, covers.openlibrary.org, its address built from the book's cover id.
 
 export class Book extends Thing {
-  // - its "authors" is a list of authors, stored as "author_key"
-  static { this.declareProp("authors", { itemType: "Author", storedAs: "author_key", init: () => new List({ instanceType: "Author" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 1594, end: 1652 } }) }
-  get authors() { return core.linked(this, "authors", Author) }
-  set authors(value) { this.setProp("authors", value) }
+  // - its "author keys" is a list of text, stored as "author_key"
+  static { this.declareProp("authorKeys", { itemType: "text", storedAs: "author_key", init: () => new List({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 1594, end: 1653 } }) }
+  get authorKeys() { return this.getProp("authorKeys") }
+  set authorKeys(value) { this.setProp("authorKeys", value) }
+
+  static { this.declareProp("authors", { declaredAt: { path: "/OpenLibrary.api.spell", start: 1655, end: 1714 }, readsFrom: ["@spell/examples/PublicServers#open_library"] }) }
+  get authors() { return core.waitedValue(this, "authors", async () => {
+    return await core.savedThingsWithIds(Author, this.authorKeys)
+  }, () => [this.authorKeys]) }
 
   // - its "author name" is a list of text
-  static { this.declareProp("authorName", { itemType: "text", init: () => new List({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 1654, end: 1689 } }) }
+  static { this.declareProp("authorName", { itemType: "text", init: () => new List({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 1716, end: 1751 } }) }
   get authorName() { return this.getProp("authorName") }
   set authorName(value) { this.setProp("authorName", value) }
 
-  // - its "cover edition" is an edition, stored as "cover_edition_key"
-  static { this.declareProp("coverEdition", { type: "Edition", storedAs: "cover_edition_key", link: true, declaredAt: { path: "/OpenLibrary.api.spell", start: 1691, end: 1755 } }) }
-  get coverEdition() { return core.linked(this, "coverEdition", Edition) }
-  set coverEdition(value) { this.setProp("coverEdition", value) }
+  // - its "cover edition key" is text
+  static { this.declareProp("coverEditionKey", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 1753, end: 1784 } }) }
+  get coverEditionKey() { return this.getProp("coverEditionKey") }
+  set coverEditionKey(value) { this.setProp("coverEditionKey", value) }
+
+  static { this.declareProp("coverEdition", { declaredAt: { path: "/OpenLibrary.api.spell", start: 1786, end: 1854 }, readsFrom: ["@spell/examples/PublicServers#open_library"] }) }
+  get coverEdition() { return core.waitedValue(this, "coverEdition", async () => {
+    return await core.savedThingWithId(Edition, this.coverEditionKey)
+  }, () => [this.coverEditionKey]) }
 
   // - its "cover height" is a number
-  static { this.declareProp("coverHeight", { type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 1757, end: 1787 } }) }
+  static { this.declareProp("coverHeight", { type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 1856, end: 1886 } }) }
   get coverHeight() { return this.getProp("coverHeight") }
   set coverHeight(value) { this.setProp("coverHeight", value) }
 
   /** a picture's address */
   // - its "cover i" is text
   //   -- a picture's address
-  static { this.declareProp("coverI", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 1789, end: 1835 } }) }
+  static { this.declareProp("coverI", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 1888, end: 1934 } }) }
   get coverI() { return this.getProp("coverI") }
   set coverI(value) { this.setProp("coverI", value) }
 
   // - its "cover width" is a number
-  static { this.declareProp("coverWidth", { type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 1837, end: 1866 } }) }
+  static { this.declareProp("coverWidth", { type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 1936, end: 1965 } }) }
   get coverWidth() { return this.getProp("coverWidth") }
   set coverWidth(value) { this.setProp("coverWidth", value) }
 
   // - its "ebook access" is text
-  static { this.declareProp("ebookAccess", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 1868, end: 1894 } }) }
+  static { this.declareProp("ebookAccess", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 1967, end: 1993 } }) }
   get ebookAccess() { return this.getProp("ebookAccess") }
   set ebookAccess(value) { this.setProp("ebookAccess", value) }
 
   // - its "edition count" is a number
-  static { this.declareProp("editionCount", { type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 1896, end: 1927 } }) }
+  static { this.declareProp("editionCount", { type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 1995, end: 2026 } }) }
   get editionCount() { return this.getProp("editionCount") }
   set editionCount(value) { this.setProp("editionCount", value) }
 
   // - its "first publish year" is a number
-  static { this.declareProp("firstPublishYear", { type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 1929, end: 1965 } }) }
+  static { this.declareProp("firstPublishYear", { type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 2028, end: 2064 } }) }
   get firstPublishYear() { return this.getProp("firstPublishYear") }
   set firstPublishYear(value) { this.setProp("firstPublishYear", value) }
 
   // - its "fulltext" is yes or no, stored as "has_fulltext"
-  static { this.declareProp("fulltext", { type: "choice", storedAs: "has_fulltext", declaredAt: { path: "/OpenLibrary.api.spell", start: 1967, end: 2020 } }) }
+  static { this.declareProp("fulltext", { type: "choice", storedAs: "has_fulltext", declaredAt: { path: "/OpenLibrary.api.spell", start: 2066, end: 2119 } }) }
   get fulltext() { return this.getProp("fulltext") }
   set fulltext(value) { this.setProp("fulltext", value) }
 
   // - its "ia" is a list of text
-  static { this.declareProp("ia", { itemType: "text", init: () => new List({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2022, end: 2048 } }) }
+  static { this.declareProp("ia", { itemType: "text", init: () => new List({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2121, end: 2147 } }) }
   get ia() { return this.getProp("ia") }
   set ia(value) { this.setProp("ia", value) }
 
   // - its "ia collection" is a list of text
-  static { this.declareProp("iaCollection", { itemType: "text", init: () => new List({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2050, end: 2087 } }) }
+  static { this.declareProp("iaCollection", { itemType: "text", init: () => new List({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2149, end: 2186 } }) }
   get iaCollection() { return this.getProp("iaCollection") }
   set iaCollection(value) { this.setProp("iaCollection", value) }
 
   // - its "language" is a list of text
-  static { this.declareProp("language", { itemType: "text", init: () => new List({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2089, end: 2121 } }) }
+  static { this.declareProp("language", { itemType: "text", init: () => new List({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2188, end: 2220 } }) }
   get language() { return this.getProp("language") }
   set language(value) { this.setProp("language", value) }
 
   // - its "lending edition s" is text
-  static { this.declareProp("lendingEditionS", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2123, end: 2154 } }) }
+  static { this.declareProp("lendingEditionS", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2222, end: 2253 } }) }
   get lendingEditionS() { return this.getProp("lendingEditionS") }
   set lendingEditionS(value) { this.setProp("lendingEditionS", value) }
 
   // - its "lending identifier s" is text
-  static { this.declareProp("lendingIdentifierS", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2156, end: 2190 } }) }
+  static { this.declareProp("lendingIdentifierS", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2255, end: 2289 } }) }
   get lendingIdentifierS() { return this.getProp("lendingIdentifierS") }
   set lendingIdentifierS(value) { this.setProp("lendingIdentifierS", value) }
 
   // - its "public scan b" is yes or no
-  static { this.declareProp("publicScanB", { type: "choice", declaredAt: { path: "/OpenLibrary.api.spell", start: 2192, end: 2224 } }) }
+  static { this.declareProp("publicScanB", { type: "choice", declaredAt: { path: "/OpenLibrary.api.spell", start: 2291, end: 2323 } }) }
   get publicScanB() { return this.getProp("publicScanB") }
   set publicScanB(value) { this.setProp("publicScanB", value) }
 
   // - its "editions" is a list of editions
-  static { this.declareProp("editions", { itemType: "Edition", init: () => new List({ instanceType: "Edition" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2226, end: 2262 } }) }
+  static { this.declareProp("editions", { itemType: "Edition", init: () => new List({ instanceType: "Edition" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2325, end: 2361 } }) }
   get editions() { return core.linked(this, "editions", Edition) }
   set editions(value) { this.setProp("editions", value) }
 
   // - its "series key" is a list of text
-  static { this.declareProp("seriesKey", { itemType: "text", init: () => new List({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2264, end: 2298 } }) }
+  static { this.declareProp("seriesKey", { itemType: "text", init: () => new List({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2363, end: 2397 } }) }
   get seriesKey() { return this.getProp("seriesKey") }
   set seriesKey(value) { this.setProp("seriesKey", value) }
 
   // - its "series name" is a list of text
-  static { this.declareProp("seriesName", { itemType: "text", init: () => new List({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2300, end: 2335 } }) }
+  static { this.declareProp("seriesName", { itemType: "text", init: () => new List({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2399, end: 2434 } }) }
   get seriesName() { return this.getProp("seriesName") }
   set seriesName(value) { this.setProp("seriesName", value) }
 
   // - its "series position" is a list of text
-  static { this.declareProp("seriesPosition", { itemType: "text", init: () => new List({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2337, end: 2376 } }) }
+  static { this.declareProp("seriesPosition", { itemType: "text", init: () => new List({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2436, end: 2475 } }) }
   get seriesPosition() { return this.getProp("seriesPosition") }
   set seriesPosition(value) { this.setProp("seriesPosition", value) }
 
   // - its "title" is text
-  static { this.declareProp("title", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2378, end: 2397 } }) }
+  static { this.declareProp("title", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2477, end: 2496 } }) }
   get title() { return this.getProp("title") }
   set title(value) { this.setProp("title", value) }
 
   // - its "subtitle" is text
-  static { this.declareProp("subtitle", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2399, end: 2421 } }) }
+  static { this.declareProp("subtitle", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2498, end: 2520 } }) }
   get subtitle() { return this.getProp("subtitle") }
   set subtitle(value) { this.setProp("subtitle", value) }
 
   /** Who wrote it first:  read from Open Library's record of them, by their id */
-  static { this.declareProp("writer", { declaredAt: { path: "/OpenLibrary.spell", start: 1946, end: 1991 }, readsFrom: ["open_library"] }) }
+  static { this.declareProp("writer", { declaredAt: { path: "/OpenLibrary.spell", start: 1946, end: 1991 }, readsFrom: ["@spell/examples/PublicServers#open_library"] }) }
   get writer() {
     return core.getItemAt(this.authors, 0)
   }
 
   /** Its own page, on the library's tab */
-  async open() {
-    publicServers.library.showing = this
+  open() {
+    return core.steps(this, function* open() {
+      publicServers.library.showing = this
+    })
   }
 
   /** Back to what the search found */
-  async close() {
-    publicServers.library.showing = undefined
+  close() {
+    return core.steps(this, function* close() {
+      publicServers.library.showing = undefined
+    })
   }
 
   draw() {
     return h("ui-card", {
       class: "book",
-      onClick: core.pressed(this, async () => await this.open()),
+      onClick: core.pressed(this, () => core.steps(this, function* () { yield this.open() })),
       style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
     },
       h("ui-image", { src: () => this.coverI, alt: "", "aspect-ratio": "2:3", crop: true }),
@@ -2192,7 +2212,7 @@ export class Book extends Thing {
           appearance: "basic",
           "aria-label": "Back",
           title: "Back",
-          onClick: core.pressed(this, async () => await this.close()),
+          onClick: core.pressed(this, () => core.steps(this, function* () { yield this.close() })),
           style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
         }),
         h("ui-header", { size: "large" }, () => this.title)
@@ -2231,9 +2251,9 @@ export class Book extends Thing {
   }) }
 
   static savedIn = {
-    place: "open_library",
+    place: "@spell/examples/PublicServers#open_library",
     collection: "books",
-    times: ["created", "modified"], select: ["authors", "authorName", "coverI", "editionCount", "firstPublishYear", "language", "editions", "title"] }
+    times: ["created", "modified"], select: ["authorKeys", "authorName", "coverEditionKey", "coverI", "editionCount", "firstPublishYear", "language", "editions", "title"] }
 
   // - it lives in open library
   static { this.declareProp("created", { type: "date", declaredAt: { path: "/OpenLibrary.api.spell", start: 1568, end: 1592 } }) }
@@ -2250,87 +2270,87 @@ core.describeAction(Book, "close", { title: "Close It", undoneAs: "Close It" })
 
 export class Author extends Thing {
   // - its "links" is a list of links
-  static { this.declareProp("links", { itemType: "Link", init: () => new List({ instanceType: "Link" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2473, end: 2503 } }) }
+  static { this.declareProp("links", { itemType: "Link", init: () => new List({ instanceType: "Link" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2572, end: 2602 } }) }
   get links() { return this.getProp("links") }
   set links(value) { this.setProp("links", value) }
 
-  // - its "kind" is a kind, stored as "type"
-  static { this.declareProp("kind", { type: "Kind", storedAs: "type", declaredAt: { path: "/OpenLibrary.api.spell", start: 2505, end: 2543 } }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  // - its "type" is a type
+  static { this.declareProp("type", { type: "Type", declaredAt: { path: "/OpenLibrary.api.spell", start: 2604, end: 2624 } }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 
   // - its "key" is text
-  static { this.declareProp("key", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2545, end: 2562 } }) }
+  static { this.declareProp("key", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2626, end: 2643 } }) }
   get key() { return this.getProp("key") }
   set key(value) { this.setProp("key", value) }
 
   // - its "name" is text
-  static { this.declareProp("name", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2564, end: 2582 } }) }
+  static { this.declareProp("name", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2645, end: 2663 } }) }
   get name() { return this.getProp("name") }
   set name(value) { this.setProp("name", value) }
 
   // - its "source records" is a list of text
-  static { this.declareProp("sourceRecords", { itemType: "text", init: () => new List({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2584, end: 2622 } }) }
+  static { this.declareProp("sourceRecords", { itemType: "text", init: () => new List({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2665, end: 2703 } }) }
   get sourceRecords() { return this.getProp("sourceRecords") }
   set sourceRecords(value) { this.setProp("sourceRecords", value) }
 
   // - its "birth date" is text
-  static { this.declareProp("birthDate", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2624, end: 2648 } }) }
+  static { this.declareProp("birthDate", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2705, end: 2729 } }) }
   get birthDate() { return this.getProp("birthDate") }
   set birthDate(value) { this.setProp("birthDate", value) }
 
   // - its "bio" is text
-  static { this.declareProp("bio", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2650, end: 2667 } }) }
+  static { this.declareProp("bio", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2731, end: 2748 } }) }
   get bio() { return this.getProp("bio") }
   set bio(value) { this.setProp("bio", value) }
 
   // - its "title" is text
-  static { this.declareProp("title", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2669, end: 2688 } }) }
+  static { this.declareProp("title", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2750, end: 2769 } }) }
   get title() { return this.getProp("title") }
   set title(value) { this.setProp("title", value) }
 
   // - its "alternate names" is a list of text
-  static { this.declareProp("alternateNames", { itemType: "text", init: () => new List({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2690, end: 2729 } }) }
+  static { this.declareProp("alternateNames", { itemType: "text", init: () => new List({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2771, end: 2810 } }) }
   get alternateNames() { return this.getProp("alternateNames") }
   set alternateNames(value) { this.setProp("alternateNames", value) }
 
   // - its "remote ids" is a remote id
-  static { this.declareProp("remoteIds", { type: "RemoteId", declaredAt: { path: "/OpenLibrary.api.spell", start: 2731, end: 2762 } }) }
+  static { this.declareProp("remoteIds", { type: "RemoteId", declaredAt: { path: "/OpenLibrary.api.spell", start: 2812, end: 2843 } }) }
   get remoteIds() { return this.getProp("remoteIds") }
   set remoteIds(value) { this.setProp("remoteIds", value) }
 
   // - its "photos" is a list of numbers
-  static { this.declareProp("photos", { itemType: "number", init: () => new List({ instanceType: "number" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2764, end: 2797 } }) }
+  static { this.declareProp("photos", { itemType: "number", init: () => new List({ instanceType: "number" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2845, end: 2878 } }) }
   get photos() { return this.getProp("photos") }
   set photos(value) { this.setProp("photos", value) }
 
   // - its "death date" is text
-  static { this.declareProp("deathDate", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2799, end: 2823 } }) }
+  static { this.declareProp("deathDate", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2880, end: 2904 } }) }
   get deathDate() { return this.getProp("deathDate") }
   set deathDate(value) { this.setProp("deathDate", value) }
 
   // - its "personal name" is text
-  static { this.declareProp("personalName", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2825, end: 2852 } }) }
+  static { this.declareProp("personalName", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2906, end: 2933 } }) }
   get personalName() { return this.getProp("personalName") }
   set personalName(value) { this.setProp("personalName", value) }
 
   // - its "latest revision" is a number
-  static { this.declareProp("latestRevision", { type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 2854, end: 2887 } }) }
+  static { this.declareProp("latestRevision", { type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 2935, end: 2968 } }) }
   get latestRevision() { return this.getProp("latestRevision") }
   set latestRevision(value) { this.setProp("latestRevision", value) }
 
   // - its "revision" is a number
-  static { this.declareProp("revision", { type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 2889, end: 2915 } }) }
+  static { this.declareProp("revision", { type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 2970, end: 2996 } }) }
   get revision() { return this.getProp("revision") }
   set revision(value) { this.setProp("revision", value) }
 
   // - its "created" is a created
-  static { this.declareProp("created", { type: "Created", declaredAt: { path: "/OpenLibrary.api.spell", start: 2917, end: 2943 } }) }
+  static { this.declareProp("created", { type: "Created", declaredAt: { path: "/OpenLibrary.api.spell", start: 2998, end: 3024 } }) }
   get created() { return this.getProp("created") }
   set created(value) { this.setProp("created", value) }
 
   // - its "last modified" is a last modified
-  static { this.declareProp("lastModified", { type: "LastModified", declaredAt: { path: "/OpenLibrary.api.spell", start: 2945, end: 2983 } }) }
+  static { this.declareProp("lastModified", { type: "LastModified", declaredAt: { path: "/OpenLibrary.api.spell", start: 3026, end: 3064 } }) }
   get lastModified() { return this.getProp("lastModified") }
   set lastModified(value) { this.setProp("lastModified", value) }
 
@@ -2345,104 +2365,104 @@ export class Author extends Thing {
   }
 
   static savedIn = {
-    place: "open_library",
+    place: "@spell/examples/PublicServers#open_library",
     collection: "authors",
-    times: ["modified"], select: ["kind", "name", "birthDate", "bio", "title"] }
+    times: ["modified"], select: ["type", "name", "birthDate", "bio", "title"] }
 
   // - it lives in open library
-  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/OpenLibrary.api.spell", start: 2447, end: 2471 } }) }
+  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/OpenLibrary.api.spell", start: 2546, end: 2570 } }) }
   get modified() { return this.getProp("modified") }
   set modified(value) { this.setProp("modified", value) }
 }
 
 export class Edition extends Thing {
-  // - its "kind" is a kind, stored as "type"
-  static { this.declareProp("kind", { type: "Kind", storedAs: "type", declaredAt: { path: "/OpenLibrary.api.spell", start: 3036, end: 3074 } }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  // - its "type" is a type
+  static { this.declareProp("type", { type: "Type", declaredAt: { path: "/OpenLibrary.api.spell", start: 3117, end: 3137 } }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 
   // - its "title" is text
-  static { this.declareProp("title", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 3076, end: 3095 } }) }
+  static { this.declareProp("title", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 3139, end: 3158 } }) }
   get title() { return this.getProp("title") }
   set title(value) { this.setProp("title", value) }
 
   // - its "authors" is a list of edition authors
-  static { this.declareProp("authors", { itemType: "EditionAuthor", init: () => new List({ instanceType: "EditionAuthor" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3097, end: 3139 } }) }
+  static { this.declareProp("authors", { itemType: "EditionAuthor", init: () => new List({ instanceType: "EditionAuthor" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3160, end: 3202 } }) }
   get authors() { return this.getProp("authors") }
   set authors(value) { this.setProp("authors", value) }
 
   // - its "publish date" is text
-  static { this.declareProp("publishDate", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 3141, end: 3167 } }) }
+  static { this.declareProp("publishDate", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 3204, end: 3230 } }) }
   get publishDate() { return this.getProp("publishDate") }
   set publishDate(value) { this.setProp("publishDate", value) }
 
   // - its "source records" is a list of text
-  static { this.declareProp("sourceRecords", { itemType: "text", init: () => new List({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3169, end: 3207 } }) }
+  static { this.declareProp("sourceRecords", { itemType: "text", init: () => new List({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3232, end: 3270 } }) }
   get sourceRecords() { return this.getProp("sourceRecords") }
   set sourceRecords(value) { this.setProp("sourceRecords", value) }
 
   // - its "number of pages" is a number
-  static { this.declareProp("numberOfPages", { type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 3209, end: 3242 } }) }
+  static { this.declareProp("numberOfPages", { type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 3272, end: 3305 } }) }
   get numberOfPages() { return this.getProp("numberOfPages") }
   set numberOfPages(value) { this.setProp("numberOfPages", value) }
 
   // - its "publishers" is a list of text
-  static { this.declareProp("publishers", { itemType: "text", init: () => new List({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3244, end: 3278 } }) }
+  static { this.declareProp("publishers", { itemType: "text", init: () => new List({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3307, end: 3341 } }) }
   get publishers() { return this.getProp("publishers") }
   set publishers(value) { this.setProp("publishers", value) }
 
   // - its "physical format" is text
-  static { this.declareProp("physicalFormat", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 3280, end: 3309 } }) }
+  static { this.declareProp("physicalFormat", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 3343, end: 3372 } }) }
   get physicalFormat() { return this.getProp("physicalFormat") }
   set physicalFormat(value) { this.setProp("physicalFormat", value) }
 
   // - its "notes" is a note
-  static { this.declareProp("notes", { type: "Note", declaredAt: { path: "/OpenLibrary.api.spell", start: 3311, end: 3332 } }) }
+  static { this.declareProp("notes", { type: "Note", declaredAt: { path: "/OpenLibrary.api.spell", start: 3374, end: 3395 } }) }
   get notes() { return this.getProp("notes") }
   set notes(value) { this.setProp("notes", value) }
 
   // - its "full title" is text
-  static { this.declareProp("fullTitle", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 3334, end: 3358 } }) }
+  static { this.declareProp("fullTitle", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 3397, end: 3421 } }) }
   get fullTitle() { return this.getProp("fullTitle") }
   set fullTitle(value) { this.setProp("fullTitle", value) }
 
   // - its "covers" is a list of numbers
-  static { this.declareProp("covers", { itemType: "number", init: () => new List({ instanceType: "number" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3360, end: 3393 } }) }
+  static { this.declareProp("covers", { itemType: "number", init: () => new List({ instanceType: "number" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3423, end: 3456 } }) }
   get covers() { return this.getProp("covers") }
   set covers(value) { this.setProp("covers", value) }
 
   // - its "works" is a list of works
-  static { this.declareProp("works", { itemType: "Work", init: () => new List({ instanceType: "Work" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3395, end: 3425 } }) }
+  static { this.declareProp("works", { itemType: "Work", init: () => new List({ instanceType: "Work" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3458, end: 3488 } }) }
   get works() { return this.getProp("works") }
   set works(value) { this.setProp("works", value) }
 
   // - its "key" is text
-  static { this.declareProp("key", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 3427, end: 3444 } }) }
+  static { this.declareProp("key", { type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 3490, end: 3507 } }) }
   get key() { return this.getProp("key") }
   set key(value) { this.setProp("key", value) }
 
   // - its "local id" is a list of text
-  static { this.declareProp("localId", { itemType: "text", init: () => new List({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3446, end: 3478 } }) }
+  static { this.declareProp("localId", { itemType: "text", init: () => new List({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3509, end: 3541 } }) }
   get localId() { return this.getProp("localId") }
   set localId(value) { this.setProp("localId", value) }
 
   // - its "latest revision" is a number
-  static { this.declareProp("latestRevision", { type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 3480, end: 3513 } }) }
+  static { this.declareProp("latestRevision", { type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 3543, end: 3576 } }) }
   get latestRevision() { return this.getProp("latestRevision") }
   set latestRevision(value) { this.setProp("latestRevision", value) }
 
   // - its "revision" is a number
-  static { this.declareProp("revision", { type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 3515, end: 3541 } }) }
+  static { this.declareProp("revision", { type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 3578, end: 3604 } }) }
   get revision() { return this.getProp("revision") }
   set revision(value) { this.setProp("revision", value) }
 
   // - its "created" is a created
-  static { this.declareProp("created", { type: "Created", declaredAt: { path: "/OpenLibrary.api.spell", start: 3543, end: 3569 } }) }
+  static { this.declareProp("created", { type: "Created", declaredAt: { path: "/OpenLibrary.api.spell", start: 3606, end: 3632 } }) }
   get created() { return this.getProp("created") }
   set created(value) { this.setProp("created", value) }
 
   // - its "last modified" is a last modified
-  static { this.declareProp("lastModified", { type: "LastModified", declaredAt: { path: "/OpenLibrary.api.spell", start: 3571, end: 3609 } }) }
+  static { this.declareProp("lastModified", { type: "LastModified", declaredAt: { path: "/OpenLibrary.api.spell", start: 3634, end: 3672 } }) }
   get lastModified() { return this.getProp("lastModified") }
   set lastModified(value) { this.setProp("lastModified", value) }
 
@@ -2456,12 +2476,12 @@ export class Edition extends Thing {
   }
 
   static savedIn = {
-    place: "open_library",
+    place: "@spell/examples/PublicServers#open_library",
     collection: "editions",
-    times: ["modified"], select: ["kind", "title", "authors", "publishDate", "publishers"] }
+    times: ["modified"], select: ["type", "title", "authors", "publishDate", "publishers"] }
 
   // - it lives in open library
-  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/OpenLibrary.api.spell", start: 3010, end: 3034 } }) }
+  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/OpenLibrary.api.spell", start: 3091, end: 3115 } }) }
   get modified() { return this.getProp("modified") }
   set modified(value) { this.setProp("modified", value) }
 }
@@ -2479,13 +2499,13 @@ export class Link extends Thing {
   get url() { return this.getProp("url") }
   set url(value) { this.setProp("url", value) }
 
-  // - its "kind" is a kind, stored as "type"
-  static { this.declareProp("kind", { type: "Kind", storedAs: "type" }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  // - its "type" is a type
+  static { this.declareProp("type", { type: "Type" }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 }
 
-export class Kind extends Thing {
+export class Type extends Thing {
   // - its "key" is text
   static { this.declareProp("key", { type: "text" }) }
   get key() { return this.getProp("key") }
@@ -2575,10 +2595,10 @@ export class RemoteId extends Thing {
 }
 
 export class Created extends Thing {
-  // - its "kind" is text, stored as "type"
-  static { this.declareProp("kind", { type: "text", storedAs: "type" }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  // - its "type" is text
+  static { this.declareProp("type", { type: "text" }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 
   // - its "value" is a date
   static { this.declareProp("value", { type: "date" }) }
@@ -2587,10 +2607,10 @@ export class Created extends Thing {
 }
 
 export class LastModified extends Thing {
-  // - its "kind" is text, stored as "type"
-  static { this.declareProp("kind", { type: "text", storedAs: "type" }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  // - its "type" is text
+  static { this.declareProp("type", { type: "text" }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 
   // - its "value" is a date
   static { this.declareProp("value", { type: "date" }) }
@@ -2606,10 +2626,10 @@ export class EditionAuthor extends Thing {
 }
 
 export class Note extends Thing {
-  // - its "kind" is text, stored as "type"
-  static { this.declareProp("kind", { type: "text", storedAs: "type" }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  // - its "type" is text
+  static { this.declareProp("type", { type: "text" }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 
   // - its "value" is text
   static { this.declareProp("value", { type: "text" }) }
@@ -2626,7 +2646,7 @@ export class Work extends Thing {
 
 export class OpenLibrary extends Place {}
 export const openLibrary = core.place(new OpenLibrary(), {
-  name: "open_library",
+  name: "@spell/examples/PublicServers#open_library",
   kind: "web server",
   at: "https://openlibrary.org",
   idColumn: "key",
@@ -2672,7 +2692,7 @@ export class OpenLibraryPage extends Thing {
   }
 
   /** What the search finds:  Open Library looks, by the title, and gives back the first hundred */
-  static { this.declareProp("found", { declaredAt: { path: "/OpenLibrary.spell", start: 543, end: 604 }, readsFrom: ["open_library"] }) }
+  static { this.declareProp("found", { declaredAt: { path: "/OpenLibrary.spell", start: 543, end: 604 }, readsFrom: ["@spell/examples/PublicServers#open_library"] }) }
   get found() { return core.waitedValue(this, "found", async () => {
     return core.filter(await core.savedThings(Book, { search: { title: this.search } }, "looks through"), (book) => core.includes(book.title, this.search))
   }, () => [this.search]) }
@@ -2775,7 +2795,7 @@ export class Post extends Thing {
   }
 
   static savedIn = {
-    place: "jsonplaceholder",
+    place: "@spell/examples/PublicServers#jsonplaceholder",
     collection: "posts",
     times: ["created", "modified"], select: ["userId", "title", "body", "comments"] }
 
@@ -2821,7 +2841,7 @@ export class Comment extends Thing {
   }
 
   static savedIn = {
-    place: "jsonplaceholder",
+    place: "@spell/examples/PublicServers#jsonplaceholder",
     collection: "comments",
     times: ["created", "modified"], select: ["name", "email", "body"] }
 
@@ -2883,7 +2903,7 @@ export class JsonplaceholderUser extends Thing {
   set todos(value) { this.setProp("todos", value) }
 
   static savedIn = {
-    place: "jsonplaceholder",
+    place: "@spell/examples/PublicServers#jsonplaceholder",
     collection: "jsonplaceholder_users",
     times: ["created", "modified"], select: ["name", "email", "posts", "todos"] }
 
@@ -2932,7 +2952,7 @@ export class Todo extends Thing {
   }
 
   static savedIn = {
-    place: "jsonplaceholder",
+    place: "@spell/examples/PublicServers#jsonplaceholder",
     collection: "todos",
     times: ["created", "modified"]
   }
@@ -3006,7 +3026,7 @@ export class Company extends Thing {
 
 export class Jsonplaceholder extends Place {}
 export const jsonplaceholder = core.place(new Jsonplaceholder(), {
-  name: "jsonplaceholder",
+  name: "@spell/examples/PublicServers#jsonplaceholder",
   kind: "web server",
   at: "https://jsonplaceholder.typicode.com",
   checkedEvery: 30,
@@ -3037,20 +3057,22 @@ export class JsonplaceholderPage extends Thing {
   set newTodo(value) { this.setProp("newTodo", value) }
 
   /** Whose todos and posts these are:  the first person it has */
-  static { this.declareProp("person", { declaredAt: { path: "/JSONPlaceholder.spell", start: 525, end: 579 }, readsFrom: ["jsonplaceholder"] }) }
+  static { this.declareProp("person", { declaredAt: { path: "/JSONPlaceholder.spell", start: 525, end: 579 }, readsFrom: ["@spell/examples/PublicServers#jsonplaceholder"] }) }
   get person() { return core.waitedValue(this, "person", async () => {
     return await core.savedThingWithId(JsonplaceholderUser, 1)
   }) }
 
   /** Theirs, from every todo */
-  static { this.declareProp("todos", { declaredAt: { path: "/JSONPlaceholder.spell", start: 644, end: 692 }, readsFrom: ["jsonplaceholder"] }) }
+  static { this.declareProp("todos", { declaredAt: { path: "/JSONPlaceholder.spell", start: 644, end: 692 }, readsFrom: ["@spell/examples/PublicServers#jsonplaceholder"] }) }
   get todos() { return core.waitedValue(this, "todos", async (how) => {
     return await core.savedThings(Todo, { filter: { userId: 1 } }, how)
   }) }
 
-  async addTheNewTodo() {
-    core.saveThing(await core.answerOf(this, "newTodo"))
-    this.newTodo = new Todo({ userId: 1 })
+  addTheNewTodo() {
+    return core.steps(this, function* addTheNewTodo() {
+      core.saveThing(yield core.answerOf(this, "newTodo"))
+      this.newTodo = new Todo({ userId: 1 })
+    })
   }
 
   draw() {
@@ -3078,7 +3100,7 @@ export class JsonplaceholderPage extends Thing {
   }
 
   drawChecklist() {
-    return h("ui-stack", { spacing: "sm", part: "checklist" },
+    return () => core.drawLooking("", () => h("ui-stack", { spacing: "sm", part: "checklist" },
       () => core.drawWaiting(() => h("ui-form", { "prop:value": () => this.newTodo },
         h("ui-input", {
           name: "title",
@@ -3091,13 +3113,13 @@ export class JsonplaceholderPage extends Thing {
             slot: "action",
             color: "primary",
             disabled: () => this.newTodo.title === "",
-            onClick: core.pressed(this, async () => await this.addTheNewTodo()),
+            onClick: core.pressed(this, () => core.steps(this, function* () { yield this.addTheNewTodo() })),
             style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
           }, "Add"), "ui-button")
         )
       ), "ui-form"),
       () => this.drawTodoList()
-    )
+    ), true, { failed: (error) => ["JSONPlaceholder can't be reached just now."] })
   }
 
   drawTodoList() {
@@ -3208,7 +3230,7 @@ export class Forecast extends Thing {
   }
 
   static savedIn = {
-    place: "open_meteo",
+    place: "@spell/examples/PublicServers#open_meteo",
     collection: "forecasts",
     times: ["created", "modified"], select: ["latitude", "longitude", "timezone", "hours"] }
 
@@ -3247,7 +3269,7 @@ export class Hour extends Thing {
 
 export class OpenMeteo extends Place {}
 export const openMeteo = core.place(new OpenMeteo(), {
-  name: "open_meteo",
+  name: "@spell/examples/PublicServers#open_meteo",
   kind: "web server",
   at: "https://api.open-meteo.com",
   checkedEvery: 30,
@@ -3301,13 +3323,13 @@ export class OpenMeteoPage extends Thing {
   }
 
   /** The city's, from Open-Meteo:  asked for by where it is, with no list of them all */
-  static { this.declareProp("forecasts", { declaredAt: { path: "/OpenMeteo.spell", start: 945, end: 1072 }, readsFrom: ["open_meteo"] }) }
+  static { this.declareProp("forecasts", { declaredAt: { path: "/OpenMeteo.spell", start: 945, end: 1072 }, readsFrom: ["@spell/examples/PublicServers#open_meteo"] }) }
   get forecasts() { return core.waitedValue(this, "forecasts", async (how) => {
     return await core.savedThings(Forecast, { filter: { latitude: this.city?.latitude, longitude: this.city?.longitude } }, how)
   }, () => [this.city]) }
 
   /** Its one forecast:  Open-Meteo answers with one, for the nearest place it has */
-  static { this.declareProp("forecast", { declaredAt: { path: "/OpenMeteo.spell", start: 1160, end: 1209 }, readsFrom: ["open_meteo"] }) }
+  static { this.declareProp("forecast", { declaredAt: { path: "/OpenMeteo.spell", start: 1160, end: 1209 }, readsFrom: ["@spell/examples/PublicServers#open_meteo"] }) }
   get forecast() {
     return core.getItemAt(this.forecasts, 0)
   }
@@ -3734,7 +3756,7 @@ export class Artwork extends Thing {
   }
 
   static savedIn = {
-    place: "met_museum",
+    place: "@spell/examples/PublicServers#met_museum",
     collection: "artworks",
     times: ["created", "modified"], select: ["primaryImageSmall", "department", "title", "artistDisplayName", "objectDate", "medium", "dimensions", "creditLine", "city", "state", "region", "objectUrl"] }
 
@@ -3847,7 +3869,7 @@ export class Tag extends Thing {
 
 export class MetMuseum extends Place {}
 export const metMuseum = core.place(new MetMuseum(), {
-  name: "met_museum",
+  name: "@spell/examples/PublicServers#met_museum",
   kind: "web server",
   at: "https://collectionapi.metmuseum.org/public/collection",
   idColumn: "objectID",
@@ -3886,13 +3908,15 @@ export class MetMuseumPage extends Thing {
   }
 
   /** What the Met finds for the search, looking at all of each artwork:  ids only, each read as it's drawn */
-  static { this.declareProp("found", { declaredAt: { path: "/MetMuseum.spell", start: 538, end: 586 }, readsFrom: ["met_museum"] }) }
+  static { this.declareProp("found", { declaredAt: { path: "/MetMuseum.spell", start: 538, end: 586 }, readsFrom: ["@spell/examples/PublicServers#met_museum"] }) }
   get found() { return core.waitedValue(this, "found", async (how) => {
     return await core.savedThings(Artwork, { search: { "*": this.search } }, how)
   }, () => [this.search]) }
 
-  async tryWords(words) {
-    this.search = words
+  tryWords(words) {
+    return core.steps(this, function* tryWords() {
+      this.search = words
+    })
   }
 
   draw() {
@@ -3912,27 +3936,27 @@ export class MetMuseumPage extends Thing {
           h("ui-toolbar", { appearance: "secondary", size: "small", "aria-label": "Try a search" },
             h("ui-text", { slot: "title", size: "small", color: "grey" }, "Try"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("sunflowers")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("sunflowers") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "Sunflowers"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("van gogh")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("van gogh") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "Van Gogh"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("armor")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("armor") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "Armor"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("egypt")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("egypt") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "Egypt"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("cats")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("cats") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "Cats"),
             h("ui-item", {
-              onClick: core.pressed(this, async () => await this.tryWords("hokusai")),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.tryWords("hokusai") })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "Hokusai")
           )
@@ -4099,7 +4123,7 @@ export class Country extends Thing {
   set demonyms(value) { this.setProp("demonyms", value) }
 
   static savedIn = {
-    place: "rest_countries",
+    place: "@spell/examples/PublicServers#rest_countries",
     collection: "countries",
     times: ["created", "modified"], select: ["name", "currencies", "capital", "region", "languages", "translations", "flag"] }
 
@@ -4258,7 +4282,7 @@ export class Fra extends Thing {
 
 export class RestCountry extends Place {}
 export const restCountries = core.place(new RestCountry(), {
-  name: "rest_countries",
+  name: "@spell/examples/PublicServers#rest_countries",
   kind: "web server",
   at: "https://cdn.jsdelivr.net/gh/mledoze/countries@5.1.0",
   checkedEvery: 30,
@@ -4294,7 +4318,7 @@ export class RestCountriesPage extends Thing {
   }
 
   /** The region's, looked through here:  REST Countries sends every one at once */
-  static { this.declareProp("countries", { declaredAt: { path: "/RestCountries.spell", start: 719, end: 826 }, readsFrom: ["rest_countries"] }) }
+  static { this.declareProp("countries", { declaredAt: { path: "/RestCountries.spell", start: 719, end: 826 }, readsFrom: ["@spell/examples/PublicServers#rest_countries"] }) }
   get countries() { return core.waitedValue(this, "countries", async () => {
     return core.sortedBy(core.filter(await core.savedThings(Country, {}, "looks through"), (country) => country.region === this.region), (item) => item.name?.common)
   }, () => [this.region]) }
@@ -4404,13 +4428,122 @@ core.heading("A language")
 // Its name in English, keyed by its code:  `French`, `fra`.
 
 // -----------
+core.heading("Wikipedia:  the edits people make to it, as they happen")
+/////////////////////////////////////////////////////////////
+// ## Wikipedia:  the edits people make to it, as they happen
+/////////////////////////////////////////////////////////////
+// A server other people run, and what it holds.  What's drawn from it is in Wikipedia.spell.
+// Written by hand, not by `spell place ingest`:  its list of recent changes is read once, then Wikimedia's stream
+// tells of each new one as it's made, one message an edit, from every Wikimedia wiki at once.
+// It takes no key, and no writes.
+
+export class RecentChange extends Thing {
+  // - its "title" is text
+  static { this.declareProp("title", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 819, end: 838 } }) }
+  get title() { return this.getProp("title") }
+  set title(value) { this.setProp("title", value) }
+
+  // - its "user" is text
+  static { this.declareProp("user", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 840, end: 858 } }) }
+  get user() { return this.getProp("user") }
+  set user(value) { this.setProp("user", value) }
+
+  // - its "comment" is text
+  static { this.declareProp("comment", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 860, end: 881 } }) }
+  get comment() { return this.getProp("comment") }
+  set comment(value) { this.setProp("comment", value) }
+
+  /** which wiki it was made on:  `enwiki` is English Wikipedia */
+  // - its "wiki" is text
+  //   -- which wiki it was made on: `enwiki` is English Wikipedia
+  static { this.declareProp("wiki", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 883, end: 964 } }) }
+  get wiki() { return this.getProp("wiki") }
+  set wiki(value) { this.setProp("wiki", value) }
+
+  static savedIn = {
+    place: "@spell/examples/PublicServers#wikipedia",
+    collection: "recent_changes",
+    times: ["created", "modified"], select: ["title", "user", "comment", "wiki"] }
+
+  // - it lives in wikipedia
+  static { this.declareProp("created", { type: "date", declaredAt: { path: "/Wikipedia.api.spell", start: 796, end: 817 } }) }
+  get created() { return this.getProp("created") }
+  set created(value) { this.setProp("created", value) }
+
+  // - it lives in wikipedia
+  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/Wikipedia.api.spell", start: 796, end: 817 } }) }
+  get modified() { return this.getProp("modified") }
+  set modified(value) { this.setProp("modified", value) }
+}
+
+export class Wikipedia extends Place {}
+export const wikipedia = core.place(new Wikipedia(), {
+  name: "@spell/examples/PublicServers#wikipedia",
+  kind: "web server",
+  at: "https://en.wikipedia.org/w/api.php",
+  readOnly: true,
+  idColumn: "rcid",
+  rowsIn: "query.recentchanges",
+  collections: { recentChanges: { at: "?action=query&list=recentchanges&rcprop=ids|title|user|timestamp|comment&format=json&formatversion=2&origin=*", announces: "https://stream.wikimedia.org/v2/stream/recentchange" } }
+})
+
+// -----------
+core.heading("Wikipedia")
+///////////////
+// ## Wikipedia
+///////////////
+// English Wikipedia as it's edited:  each edit shows the moment someone makes it, newest first.
+// Every thing it shows is in Wikipedia.api.spell.  Nothing here asks again:  Wikimedia's stream tells of each edit,
+// and carries on where it left off after the wifi drops.
+
+export class WikipediaPage extends Thing {
+  /** English Wikipedia's own:  the stream tells of every wiki's */
+  static { this.declareProp("edits", { declaredAt: { path: "/Wikipedia.spell", start: 316, end: 424 }, readsFrom: ["@spell/examples/PublicServers#wikipedia"] }) }
+  get edits() { return core.waitedValue(this, "edits", async () => {
+    return core.sortedBy(core.filter(await core.savedThings(RecentChange, {}, "looks through"), (recentchange) => recentchange.wiki === "enwiki"), (item) => core.descending(item.id))
+  }) }
+
+  draw() {
+    return h("ui-stack", { spacing: "xl" },
+      h("ui-stack", { spacing: "sm" },
+        h("ui-header", { size: "large" }, "Wikipedia, as it's edited"),
+        h("ui-text", { color: "grey" }, "Each edit shows here the moment someone makes it.")
+      ),
+      () => this.drawEditsTable(),
+      h("ui-text", { size: "small", paragraph: true },
+        "From ",
+        h("ui-link", { link: "https://wikitech.wikimedia.org/wiki/Event_Platform/EventStreams_HTTP_Service" },
+          "Wikimedia's stream of recent changes"
+        ),
+        ", heard live."
+      )
+    )
+  }
+
+  drawEditsTable() {
+    return core.drawRead(() => this.edits, (edit) => [
+      h("ui-cell", { "data-column": "Page", header: true }, () => edit.title),
+      h("ui-cell", { "data-column": "By" }, () => edit.user),
+      h("ui-cell", { "data-column": "What they said" }, () => edit.comment)
+    ], {
+      waiting: () => h("ui-loader", { visible: true, inline: true, text: true, part: "edits_table" },
+        "Listening to Wikipedia"
+      ),
+      failedSay: () => "Wikipedia can't be reached just now.",
+      items: () => h("ui-table", { appearance: "very-basic", padding: "compact", "vertical-align": "top", part: "edits_table" },
+        h("ui-row")
+      )
+    })
+  }
+}
+// -----------
 core.heading("Public Servers")
 ////////////////////
 // ## Public Servers
 ////////////////////
 // Servers other people run, each read through the Spell `spell place ingest` wrote for it, untouched:  each a page of its own, on a tab, in one centred column.
 // The tab chosen, and each page's search, are kept in the page's address (`?server=met&art=van+gogh`), so Back steps through them.
-// GitHub's is first, then Open Library's, then JSONPlaceholder's, which takes writes, then Open-Meteo's, the weather, then the Met Museum's artworks, then REST Countries', every country.
+// GitHub's is first, then Open Library's, then JSONPlaceholder's, which takes writes, then Open-Meteo's, the weather, then the Met Museum's artworks, then REST Countries', every country, then Wikipedia's edits, live.
 
 export class PublicServer extends App {
   static elementTag = core.defineElement(this, "test-project", "App")
@@ -4445,6 +4578,11 @@ export class PublicServer extends App {
   get atlas() { return this.getProp("atlas") }
   set atlas(value) { this.setProp("atlas", value) }
 
+  // "wiki" is a new wikipedia page
+  static { this.declareProp("wiki", { init: () => new WikipediaPage({ id: "wiki" }), early: true }) }
+  get wiki() { return this.getProp("wiki") }
+  set wiki(value) { this.setProp("wiki", value) }
+
   create() {
     this.tab = "github"
   }
@@ -4459,7 +4597,8 @@ export class PublicServer extends App {
             h("ui-tab", { label: "JSONPlaceholder", value: "jsonplaceholder" }),
             h("ui-tab", { label: "Open-Meteo", value: "weather" }),
             h("ui-tab", { label: "The Met", value: "met" }),
-            h("ui-tab", { label: "REST Countries", value: "countries" })
+            h("ui-tab", { label: "REST Countries", value: "countries" }),
+            h("ui-tab", { label: "Wikipedia", value: "wikipedia" })
           )
         ),
         () => this.drawServer()
@@ -4475,6 +4614,7 @@ export class PublicServer extends App {
     else if (this.tab === "weather") return core.drawThing(this.weather)
     else if (this.tab === "met") return core.drawThing(this.museum)
     else if (this.tab === "countries") return core.drawThing(this.atlas)
+    else if (this.tab === "wikipedia") return core.drawThing(this.wiki)
   }
 }
 export const publicServers = new PublicServer()

@@ -1,0 +1,13 @@
+%%{init: {"flowchart": {"wrappingWidth": 420}}}%%
+flowchart TB
+  docs["⎇ docs<br/>its own branch and tinted window"]
+  editor["⎇ editor<br/>its own branch and tinted window"]
+  main["The main checkout<br/>~/www/spell, branch main"]
+  epics["The epic repo<br/>every epic page, one copy"]
+  docs -. "merges into" .-> main
+  editor -. "merges into" .-> main
+  docs -- "a link to it" --> epics
+  editor -- "a link to it" --> epics
+  main == "holds it" ==> epics
+  %% shapes only:  the colours are the page's (<ui-mermaid-diagram>, its spell theme)
+  classDef default rx:8px,ry:8px

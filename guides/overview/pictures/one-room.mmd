@@ -1,0 +1,11 @@
+sequenceDiagram
+  participant ana as Ana's browser
+  participant room as The room<br/>its referee<br/>orders changes
+  participant bo as Bo's browser
+  Note over ana,bo: Both change one field, each shown at once on its own screen
+  ana->>room: title = Soup
+  bo->>room: title = Stew
+  Note over ana,bo: About half a second later
+  room->>ana: in order: Stew came last
+  room->>bo: in order: Stew came last
+  room-->>ana: notice: your change lost

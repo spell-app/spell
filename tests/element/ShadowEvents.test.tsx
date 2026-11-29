@@ -386,6 +386,17 @@ describe("ShadowEvents only the kinds a root uses", () => {
     expect(log).toEqual(["click"])
   })
 
+  test("a click from an element inside one whose root holds its listener still reaches the app around both (I74)", async () => {
+    const log: string[] = []
+    const inner = defineField(log)
+    // its root handles no click, so it holds Solid's listener:  a site's tabs inside its app menu
+    const wrapper = defineElement("wrapper", () => <Dynamic component={inner} />)
+    const host = solidApp(wrapper, log)
+    await ElementFixture.settle()
+    inside(inside(host, inner), "button").click()
+    expect(log).toEqual(["click", "app host host", "app section"])
+  })
+
   test("a handler drawn after the first render still fires, for a kind the root didn't use yet", async () => {
     const log: string[] = []
     const [isShown, setShown] = createSignal(false)

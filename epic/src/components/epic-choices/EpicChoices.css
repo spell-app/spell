@@ -521,9 +521,6 @@
       opacity: 1;
     }
   }
-  .tools ui-button {
-    --ui-button-basic-border-width: 0px;
-  }
 
   /* Owen's added option, and a change not applied yet:  its line under the card, Undo */
   .draft-line {

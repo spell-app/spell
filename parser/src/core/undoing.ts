@@ -38,7 +38,7 @@
  *   - A top-level action, which has no class, runs its body through `core.asAction()` (`acting.ts`, epic `language` J149).
  * - Python's core has the same history, `undoing.py`:  both play `undoing.expected.json5` (epic `language` P54).
  */
-import { CanceledError, isTrackingCells, schemaOf, UndoStack, type UndoRecord } from "spell/util"
+import { CanceledError, isTracking, schemaOf, UndoStack, type UndoRecord } from "spell/util"
 
 import { core, recordingChanges, type ChangesMade } from "./core"
 
@@ -127,6 +127,9 @@ const STEPS_KEPT = 100
  * - An `UndoStack` that records what the program's things and lists change, while an undoable action runs.
  * - `run()` runs an action as `declareAction()` declared it.
  * - `App` shows it to people:  `undo()`, `redo()`, `undoTitle` ...;  ⌘Z and ⇧⌘Z call it (`listenForUndoKeys()`).
+ * - TIME TRAVEL (epic `solid-2-final` P37):  the editor's debugger scrubs a running program back and forth along it,
+ *   `timeline` and `goTo()` (`UndoStack`'s), through this class's `undo()` and `redo()`:
+ *   so it won't move while an undoable action still runs, a step stopped in the debugger too.
  ****************/
 export class UndoHistory extends UndoStack {
   constructor() {
@@ -173,7 +176,7 @@ export class UndoHistory extends UndoStack {
    */
   run<T>(info: ActionInfo, act: () => T): T {
     // called while a reader runs (a drawing, a value worked out):  nobody's doing, so no step (epic `data-explorer` I9)
-    if (info.undoneAs !== undefined && isTrackingCells() && !this.isInTransaction)
+    if (info.undoneAs !== undefined && isTracking() && !this.isInTransaction)
       return this.run({ cantBeUndone: "keeps history" }, act)
     if (info.undoneAs !== undefined) return this.transaction(info.undoneAs, act)
     this.cantBeUndoneRunning++

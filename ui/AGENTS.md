@@ -60,7 +60,7 @@ with live elements to click.
   - EVERY set's elements are written on it
     (epic `people-and-orgs` P17;  it was Spell UI's own element core until then):
   - `DOMElement`, `UIComponent`, `ElementDefinition`, the reactive members' decorators, `ShadowEvents`,
-    `HotDefinitions`, `Cell`, the part, slot and owner contexts, the vocabulary's types
+    `HotDefinitions`, the part, slot and owner contexts, the vocabulary's types
   - It's `@solidjs/element` and `component-register`, folded in and fixed (epic `spell-element`, 2026-10-09).
     Each such file carries their MIT notice.
   - It never imports `ui`:
@@ -131,7 +131,7 @@ Two words for the two objects behind every tag (epic `wwod-spell-ui`, P15):
   - More:  [the icons doc](../spell.epics/guides/ui/notes/icons.md).
 - [`src/elements/`](src/elements/) (`E`):  Spell UI's own half of the element core,
   on `spell/element`'s half ([the kit's element AGENTS.md](../src/element/AGENTS.md)).
-  - the kit's element's:  `UIComponent`, `DOMElement`, `ElementDefinition`, `Reactive`, `Cell`, `SlotContent`,
+  - the kit's element's:  `UIComponent`, `DOMElement`, `ElementDefinition`, `Reactive`, `SlotContent`,
     `PartContext`, `OwnerContext`, `HotDefinitions`
   - library-neutral:  `ClassBuilder`, `Validator`, `MenuOptions`, `Shorthand`, `NativeFallback`
     (the `parent` attribute's `ParentLink` is the kit's `spell/element`'s since epic `coherence` P21)
@@ -881,13 +881,15 @@ SHARED STATES:  states every element takes, though its vocabulary never names th
 **Reactive members** (WWOD §12 › "Reactive members"):  decorators over ONE record per instance.
 - They're `spell/element`'s:  [`Reactive`](../src/element/Reactive.ts).
 - So `this.x` reads fresh right after `this.x = v` (no flush), and Solid follows the reads in JSX and effects.
+- Each member is a TRACKER, the one engine Spell's programs run on too (`spell/util/reactive`;  epic `solid-2-final`
+  P26):  a component's `@derived` sees a program's Thing change, and a program's sees a component's member.
 - The decorator says how the member works.
 
 #### `@E.state`, `@E.controlled`, attributes
 
 - `@E.state accessor isOpen = false`:  the element's own state.
-  - `{ equals }`, `{ ownedWrite }` when needed.
-  - Replaces a `Cell` field and its `.get()` / `.set()`.
+  - `{ equals }` when needed.
+  - Also for a lone value a class of its own holds (`<epic-page>`'s `PageSignals`):  `E.Cell` is gone (P26).
   - A value that CHANGES after it's made is `@E.state`, even where nothing reactive reads it yet.
     The decorator says the intent (`ThemePreference`'s in-memory theme and scheme, `RootSettings.generation`).
   - A value made once and kept:  `@E.lazy get x()`, or `@E.once` on a method (a loader's promise).
@@ -915,12 +917,14 @@ SHARED STATES:  states every element takes, though its vocabulary never names th
 
 - `get x()`:  a derived value, as a plain getter, fresh by construction.
 - `@E.derived get x()` only for real work:  loops, parsing, class strings, new DOM.
-  - A self-tracking cache, NOT a Solid memo:
+  - The trackers' `Derived`, NOT a Solid memo:
     a memo hears of a change through a staged signal, so it reads stale right after a write.
-  - It records the version of every record member it reads, and recomputes on read when one moved.
-  - It MUST read only record members:  `@state`, `@controlled`, attributes, other `@derived`.
-    - A `Cell`, a memo, `UI.browser` or a module global can't be seen changing outside Solid.
+  - It records the version of every tracker it reads;  a change marks it stale, and it recomputes on its next read.
+  - It MUST read only tracked values:  `@state`, `@controlled`, attributes, other `@derived`, a program's Things.
+    - A Solid signal or memo, `UI.browser` or a module global can't be seen changing outside Solid.
     - Move it into the record, or keep a plain getter.
+  - Its Solid readers hear of a change a microtask later, only if its value moved:
+    imperative code and tests flush with `E.flushTrackers()`, never Solid's bare `flush()`.
   - `@E.derived({ equals: E.isSameList })` keeps the old value while an equal one is computed
     (a filtered list keeps its identity).
 
@@ -1073,17 +1077,17 @@ Components, DOM element classes AND `UI<Name>.fallback.ts` import:
   - Then `E.UIComponent`, `@E.proto`, `UI.browser`, `UIT.FLUID`, `F.FormComponent` ("Types / Exports").
   - NEVER a bare shared name.
   - Measured (epic `wwod-spell-ui`, Q4):
-    - family chunks come out byte-for-byte the same:  Rolldown turns `E.Cell` back into a plain import
+    - family chunks come out byte-for-byte the same:  Rolldown turns `E.Warnings` back into a plain import
     - `core` pays ~0.8 kB gzipped for the `E` object
 - The element core (`src/elements/`) too, though `core.ts` / `forms.ts` re-export its own files.
   - The same two imports;  the `forms` files also `import { F } from "spell/ui/forms"`.
-  - Then `E.Cell`, `E.Warnings`, `E.flatParentFor()`.
-  - Never named imports from `./elements.types`, `./Cell`, `spell/ui/util`, `spell/ui/runtime` ...
+  - Then `E.Warnings`, `E.flatParentFor()`.
+  - Never named imports from `./elements.types`, `spell/ui/util`, `spell/ui/runtime` ...
   - EXCEPT what a module reads while it EVALUATES:  a direct import from its file,
     under `// Import directly to avoid circular import` (WWOD §4 › "Circular imports").
     - the base class in `extends`
     - a decorator (`@proto`)
-    - a static initializer (`static readonly generation = new Cell(0)`)
+    - a static initializer (`@state static accessor generation = 0`, `RootSettings`)
   - Instance fields, method bodies and types go through `E`.
   - `elements.types.ts` stays `import type` only (`import type { E }`).
   - The `forms` files are the exception's exception:  `extends E.UIComponent` / `@E.proto` are fine there.
@@ -1104,12 +1108,14 @@ Components, DOM element classes AND `UI<Name>.fallback.ts` import:
   - Write from event handlers, `onSettled`, promise callbacks, `@onChange` methods (an effect's APPLY),
     or the lifecycle methods.
   - Those that can run inside a Solid render (`onConnect`, the `onFormDisabled` replay)
-    defer with `E.afterSolidUpdate()`.
+    defer a plain Solid signal's write with `E.afterSolidUpdate()`;  a reactive member's is fine there.
   - Element PROPERTY writes are always legal.
-  - A reactive member's write never throws:  inside an owned scope, its notification waits a microtask.
+  - A reactive member's write never throws, and tells Solid at once, inside an owned scope too.
+    - The trackers' guard, as for programs:  a computation's SECOND write to one member before things settle is
+      skipped, with a dev warning (`refusesWrite()`), so two drawings can't feed each other forever.
   - A reactive member reads fresh right after a write.
-    A `Cell` still reads the OLD value until the flush:  keep the new value in a local.
-  - Tests `await ElementFixture.settle()` / `tick()` (which `flush()`) before checking the DOM.
+    A plain Solid signal still reads the OLD value until the flush:  keep the new value in a local.
+  - Tests `await ElementFixture.settle()` / `tick()` (which `E.flushTrackers()`) before checking the DOM.
     Never sleep.
 - **Running something later:**  through the timing helpers, never the platform's calls, so the code says WHEN.
   - They're the kit's util's ([`timing`](../src/util/timing.ts)), re-exported by `spell/ui/util` (and `spell/element`).
@@ -1347,7 +1353,7 @@ As WWOD §8, plus our self-namespaces:  one per lib entry, since each entry is i
 
 | Name | Is | What's in it |
 | --- | --- | --- |
-| `E` | `spell/ui/core` | the element core and the foundation:  `E.UIComponent`, `E.proto`, `E.Cell`, `E.Converters`;  `spell/element`'s `E` is the element half of it, the same objects |
+| `E` | `spell/ui/core` | the element core and the foundation:  `E.UIComponent`, `E.proto`, `E.flushTrackers`, `E.Converters`;  `spell/element`'s `E` is the element half of it, the same objects |
 | `F` | `spell/ui/forms` | what only form controls need:  `F.FormComponent`, `F.MenuOptions` |
 | `UI` | the runtime singleton, from `spell/ui/runtime` | an instance, read like an app singleton;  never through `E` |
 | `UIT` | `spell/ui/components/components.types` | the constants, types and `ToggleCommands` several families share:  `UIT.FLUID`, `UIT.Key.enter`, `UIT.ToggleCommands.action(...)`, `UIT.SelectValue` |

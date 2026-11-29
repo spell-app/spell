@@ -13,12 +13,15 @@ import {
 } from "spell/app/spaces/models/projectGroups"
 import { GROUP_PAGE_PROJECT } from "spell/app/spaces/models/spaceNames"
 import { AppTexts } from "spell/app/app/ui/AppTexts"
+import { NotebookDocs } from "spell/app/app/solid/notebook/NotebookDocs"
 import { RunPage } from "./RunPage"
 import { OpenedFile } from "./RunSiteHost"
 import { projectSource } from "spell/app/app/components/spell-viewer/projectSource"
 
-// Solid follows spell cells:  BEFORE anything renders
-import "spell/app/app/solid/cellsBridge"
+// Solid follows trackers:  BEFORE anything renders
+import "spell/app/app/solid/trackersOnSolid"
+// Solid's Performance panel tracks beside Spell's own, in a dev build (epic `solid-2-final` P41)
+import "spell/app/app/solid/solidTracks"
 // `<ui-root>`, which loads each Spell UI family the page draws as it appears:  never all of Spell UI
 import "spell/ui/components/ui-root"
 // a program's component packs (`<ui-components source>` in a page or its layout):  `SpellUI.registerPack()`, and the
@@ -47,6 +50,9 @@ PagePacks.share(() => import("spell/ui"))
 // a rebuilt pack swaps into the open page, only its changed families re-rendered, no reload (a project's own
 // elements saved:  the page server rebuilds its pack):  before any pack defines its tags
 PackHotSwap.install()
+
+// the project may draw Spell UI's docs elements (the Spell UI site's API tables, its search):  each loads on sight
+NotebookDocs.onSight()
 
 const root = document.getElementById("run-root")!
 const address = addressIn(location.pathname)

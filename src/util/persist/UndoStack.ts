@@ -1,4 +1,4 @@
-import { state, untrackCells } from "spell/util/reactive"
+import { state, untrackReads } from "spell/util/reactive"
 import type { UndoAction, UndoRecord, UndoStep } from "./persist.types"
 
 /****************
@@ -14,8 +14,8 @@ import type { UndoAction, UndoRecord, UndoStep } from "./persist.types"
  * - Undo and redo put the recorded changes back at once:  nothing is run again, nothing waited on,
  *   so an async action's redo is instant.
  * - While it undoes or redoes it records nothing (`isApplying`):  the changes it puts back aren't new steps.
- * - Live:  `canUndo`, `undoTitle` ... read spell cells, so a menu that reads them redraws by itself
- *   (`observe()`, or Solid through the cells bridge).
+ * - Live:  `canUndo`, `undoTitle` ... read trackers, so a menu that reads them redraws by itself
+ *   (`observe()`, or Solid through each tracker's signal).
  * - Generic, on util's reactive engine:
  *   a step's records say how to undo and redo themselves, and what they hold is the recorder's.
  *   Spell's runtime records the properties an action set;  an app may record its own.
@@ -63,6 +63,19 @@ export class UndoStack {
   /** The steps it can undo, oldest first. */
   get steps(): readonly UndoStep[] {
     return this.undoSteps
+  }
+
+  /**
+   * Every step, oldest first:  the ones done (`steps`), then the ones undone, the next to redo first.
+   * - TIME TRAVEL's line:  `position` says how far along it the app is now, and `goTo()` moves along it.
+   */
+  get timeline(): readonly UndoStep[] {
+    return [...this.undoSteps, ...[...this.redoSteps].reverse()]
+  }
+
+  /** How many of `timeline`'s steps are done now:  0 at the start, `timeline.length` with nothing to redo. */
+  get position(): number {
+    return this.undoSteps.length
   }
 
   /** Is it undoing or redoing now?  Then nothing records. */
@@ -167,6 +180,25 @@ export class UndoStack {
     return true
   }
 
+  /**
+   * TIME TRAVEL:  undo or redo a step at a time, until `position` steps of `timeline` are done.
+   * - e.g. `goTo(0)` puts the app back as it started;  `goTo(timeline.length)` brings every step back.
+   * - Each step is put back as `undo()` and `redo()` do:  nothing runs again, nothing's waited on.
+   * - False when a step won't go (a subclass refuses, e.g. while an action still runs):  it stops there.
+   * - throws `TypeError` for a position that isn't a whole number from 0 to `timeline.length`
+   */
+  goTo(position: number): boolean {
+    const length = this.undoSteps.length + this.redoSteps.length
+    if (!Number.isInteger(position) || position < 0 || position > length) {
+      throw new TypeError(
+        `UndoStack.goTo():  \`${position}\` isn't on the timeline;  give a whole number from 0 to ${length}`
+      )
+    }
+    while (this.position > position) if (!this.undo()) return false
+    while (this.position < position) if (!this.redo()) return false
+    return true
+  }
+
   ////////////////
   // ## For a recorder
   ////////////////
@@ -227,7 +259,7 @@ export class UndoStack {
    *   depend on the history, or the step it writes would run it again, and again (epic `data-explorer` I9).
    */
   private push(step: UndoStep): void {
-    untrackCells(() => this.pushing(step))
+    untrackReads(() => this.pushing(step))
   }
 
   private pushing(step: UndoStep): void {

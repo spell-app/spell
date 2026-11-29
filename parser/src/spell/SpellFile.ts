@@ -1,4 +1,4 @@
-import { TextFile, batch } from "spell/util"
+import { TextFile } from "spell/util"
 import { P } from "spell/parser/parser"
 import { SP } from "spell/parser/spell"
 
@@ -210,13 +210,11 @@ export class SpellFile extends TextFile {
     if (this.match) return this.match
     await this.load(undefined)
     this.resetCompiled()
-    batch(() => {
-      this.setState("inputLines", this.contents!.split("\n"))
-      this.setState("scope", this.getScope(parentScope))
-      const match = this.scope!.parse(this.parseText, "block")
-      this.setState("match", match)
-      this.logParseErrors()
-    })
+    this.setState("inputLines", this.contents!.split("\n"))
+    this.setState("scope", this.getScope(parentScope))
+    const match = this.scope!.parse(this.parseText, "block")
+    this.setState("match", match)
+    this.logParseErrors()
     return this.match
   }
 
@@ -233,12 +231,10 @@ export class SpellFile extends TextFile {
    * - SIDE EFFECT: clears `AST` / `compiled`, to rebuild from the new `match`.
    */
   setParsed(parse: P.IncrementalParse): void {
-    batch(() => {
-      this.setState("scope", parse.scope as P.FileScope)
-      this.setState("inputLines", this.contents?.split("\n"))
-      this.setState("match", parse.match)
-      this.resetState("AST", "compiled")
-    })
+    this.setState("scope", parse.scope as P.FileScope)
+    this.setState("inputLines", this.contents?.split("\n"))
+    this.setState("match", parse.match)
+    this.resetState("AST", "compiled")
   }
 
   /**
@@ -272,10 +268,8 @@ export class SpellFile extends TextFile {
    */
   async compile(parentScope?: P.Scope): Promise<string | undefined> {
     const match = await this.parse(parentScope)
-    batch(() => {
-      this.setState("AST", match?.AST)
-      this.resetState("compiled")
-    })
+    this.setState("AST", match?.AST)
+    this.resetState("compiled")
     return match?.AST instanceof P.ASTStatementGroup ? undefined : this.compiled
   }
 

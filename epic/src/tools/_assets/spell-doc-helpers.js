@@ -269,6 +269,48 @@ export function growField(field) {
 }
 
 /**
+ * Where something floating over `element` goes (the comment pane, the selection's bullhorn):
+ * inside the open MODAL dialog that shows `element`, else `fallback`.
+ * - a modal dialog is in the top layer, and everything outside it is inert:  a pane put outside it sits under it,
+ *   and takes no typing (epic `epic-engine` I508:  a "Show me" example's code, in its `<ui-modal>`)
+ * - a light-DOM `<dialog>` shown with `showModal()`:  the dialog itself
+ * - a dialog in a shadow root, showing `element` through a slot (`<ui-modal>`'s):  the slotted light-DOM element
+ *   holding `element` (its `<ui-content>`), so the page's own styles still reach what's put there
+ * - not in one, or `element` missing:  `fallback`
+ */
+export function modalHomeOf(element, fallback) {
+  if (!element || !inModal(element)) return fallback
+  let home = element
+  while (home.parentElement && inModal(home.parentElement) && home.localName !== "dialog") home = home.parentElement
+  return home
+}
+
+/**
+ * Show `element`, fixed on the screen, over the modal dialog it's in (`modalHomeOf()` put it there):
+ * in the TOP LAYER, as a popover opened after the dialog;  in none, as it was, with no popover.
+ * - why:  inside the dialog, its `position: fixed` is the dialog's, not the window's, whenever the dialog makes
+ *   a containing block (`<ui-modal>`'s glass is a `backdrop-filter`):  it landed offset, cut off by the dialog's edge,
+ *   and scrolled the dialog sideways
+ * - a popover inside the dialog is still one of its own:  not inert, it takes the focus and typing
+ * - again after every move:  moving it takes it out of the top layer
+ * - its CSS resets the browser's popover look (`[popover]`:  centred, a border, Canvas)
+ */
+export function showOverModal(element) {
+  if (!inModal(element)) return element.removeAttribute("popover")
+  if (!element.hasAttribute("popover")) element.setAttribute("popover", "manual")
+  if (!element.matches(":popover-open")) element.showPopover()
+}
+
+/** Whether `node` draws inside an open modal dialog:  its own ancestors, through slots and shadow roots. */
+function inModal(node) {
+  for (let at = node; at; ) {
+    if (at.localName === "dialog" && at.matches(":modal")) return true
+    at = at.assignedSlot ?? at.parentElement ?? at.parentNode?.host
+  }
+  return false
+}
+
+/**
  * A notice at the bottom of the window, in the page's ONE stack with an epic page's ("Sent 2 marks to Claude"):
  * `PageNotices` (Owen, 2026-10-29:  "Make the latter look like the former, but green, and put it in the same toast
  * stack";  Spell UI's `UI.toast()`, at the top, before).

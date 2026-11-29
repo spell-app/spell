@@ -105,6 +105,7 @@
       "superType": "Place",
       "place": {
         "name": "shopping_sheet",
+        "project": "@spell/examples/ShoppingList",
         "kind": "sheet",
         "at": "/api/places/spaces/@spell/examples/ShoppingList/__data/shopping.csv"
       },
@@ -291,9 +292,9 @@
     203,
     209,
     215,
-    264,
-    271,
-    276,
-    280
+    266,
+    273,
+    280,
+    284
   ]
 }

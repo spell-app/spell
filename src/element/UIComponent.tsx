@@ -158,7 +158,7 @@ export abstract class UIComponent<V extends E.ComponentVocabulary = E.ComponentV
     this.domElement = domElement
     this.elementDefinition = definition
     domElement.component = this
-    this.appContext = isServer ? null : UIComponent.appContextFor(domElement)
+    this.appContextRoot = isServer ? null : UIComponent.rootAround(domElement)
     this.internalState = { classInput: definition.classInput((name) => this.classValue(name as E.AttributeName<V>)) }
     this.isConnected = isServer || domElement.isConnected
     // the class's constant ARIA, on the server too:  short names (`live`) to `internals` properties (`ariaLive`)
@@ -252,7 +252,7 @@ export abstract class UIComponent<V extends E.ComponentVocabulary = E.ComponentV
    *   the element may be connected while the app's Solid is drawing, when state can't change yet.
    * - A part re-checks which element it belongs to (`PartContext`).
    * - It may run while Solid is drawing:
-   *   defer a state change (`E.afterSolidUpdate()`), or write an `ownedWrite` member.
+   *   a member's write is fine there (it tells Solid at once);  a plain Solid signal's waits (`E.afterSolidUpdate()`).
    */
   onConnect() {
     const { domElement } = this
@@ -738,20 +738,27 @@ export abstract class UIComponent<V extends E.ComponentVocabulary = E.ComponentV
    * the `appContext` property of the nearest root around this element (crossing shadow roots):
    * a `<ui-root>`, or any other root (`elementSetup.root`:  `<spell-viewer>`).
    * - `<ui-root appContext={value}>` in a Solid app, `root.appContext = value` anywhere else.
-   * - Read once, when this object is built.
+   * - FOLLOWED (epic `solid-2-final` P30):  read in JSX, a getter or an effect, it runs again when the app hands the
+   *   root another value;  an app's reactive value (a Solid store) follows its own keys too (`E.AppContext`)
+   * - The root is found once, when this object is built:  the nearest, so an empty one around it gives `null`.
    * - Why not a Solid context:  each element draws in a Solid root of its own, with no parent,
    *   so a Solid app's providers don't reach inside `ui-*` tags (epic `spell-element`, Q9).
    * - Spell UI's framework check uses it to prove an app's value reaches inside custom elements
    *   (`packages/ui/tools/frameworks/solid/identity.js`).
    */
-  readonly appContext: unknown
+  get appContext(): unknown {
+    return this.appContextRoot ? E.AppContext.of(this.appContextRoot) : null
+  }
 
-  /** The `appContext` of the nearest root around `domElement` (a translated tag too), else `null`. */
-  private static appContextFor(domElement: DOMElement): unknown {
+  /** The nearest root around this element, whose `appContext` it reads;  `null` outside any, and on a server. */
+  private readonly appContextRoot: Element | null
+
+  /** The nearest root around `domElement` (a translated tag too), else `null`. */
+  private static rootAround(domElement: DOMElement): Element | null {
     let node: Node | null = domElement.parentNode
     while (node) {
       const { localName } = node as Element
-      if (localName && UIComponent.isRootTag(localName)) return (node as AppContextHolder).appContext ?? null
+      if (localName && UIComponent.isRootTag(localName)) return node as Element
       // a shadow root (nodeType 11) continues at its host;  NEVER read `host` elsewhere (`<a>.host` is a URL part)
       node = node.parentNode ?? (node.nodeType === 11 ? (node as ShadowRoot).host : null)
     }
@@ -1565,6 +1572,7 @@ export abstract class UIComponent<V extends E.ComponentVocabulary = E.ComponentV
    * Make this component a custom element, under its vocabulary's tag or a translated one.
    * - `UIButton.define("es-boton", es)` registers `<es-boton primario color="rojo">`:
    *   its translated attribute, property and event names all reach the same component.
+   * - Defines it in this copy's registry, the page's own unless a host hands another (`ElementRegistry`).
    * - Does nothing for a tag already defined;  a tag a root defined EARLY is attached instead (`DOMElement.attach()`).
    * - Returns the element class.
    * - Returns `undefined` while the page's runtime hasn't installed its settings yet (`SpellSolid`):
@@ -1577,13 +1585,17 @@ export abstract class UIComponent<V extends E.ComponentVocabulary = E.ComponentV
     tag?: string,
     dictionary?: E.Dictionary
   ): CustomElementConstructor | undefined {
+    // in the registry current NOW (`ElementRegistry.use()`), though it may be defined later
+    const registry = E.ElementRegistry.current!
     if (!E.SpellSolid.isInstalled) {
-      E.SpellSolid.whenInstalled(() => void UIComponent.define.call(this, tag, dictionary))
+      E.SpellSolid.whenInstalled(
+        () => void E.ElementRegistry.use(registry, () => UIComponent.define.call(this, tag, dictionary))
+      )
       return undefined
     }
     UIComponent.completeVocabulary(this)
     const definition = new E.ElementDefinition(this.prototype.vocabulary, { tag, dictionary })
-    const existing = customElements.get(definition.tag)
+    const existing = registry.get(definition.tag)
     // defined early by a root, its family loading now:  attach it ("Defined early", `DOMElement`)
     const isEarly = DOMElement.isEarly(existing)
     if (existing && !isEarly) return existing
@@ -1603,7 +1615,7 @@ export abstract class UIComponent<V extends E.ComponentVocabulary = E.ComponentV
       return existing
     }
     const Class = DOMElement.subclassForTag(this.prototype.elementSetup.DOMElement, tagSetup)
-    customElements.define(definition.tag, Class)
+    registry.define(definition.tag, Class)
     return Class
   }
 
@@ -1709,9 +1721,6 @@ export abstract class UIComponent<V extends E.ComponentVocabulary = E.ComponentV
     return this.prototype.vocabulary
   }
 }
-
-/** An element holding an app's value for the `ui-*` elements inside it:  a root (`UIComponent.appContext`). */
-type AppContextHolder = Element & { appContext?: unknown }
 
 /** `<ui-root>`'s tag:  a root even before its family loads (`UIComponent.isRootTag()`). */
 const ROOT_TAG = "ui-root"

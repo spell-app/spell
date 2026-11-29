@@ -5,13 +5,13 @@
  * - Written back whole, every key.
  * - A plain `its "raw" is an object` holds the object as it is.
  */
-import { enableExternalSource, flush } from "solid-js"
+import { flush, createSignal, getObserver } from "solid-js"
 import { beforeAll, beforeEach, describe, expect, test, vi } from "vite-plus/test"
 
 import * as SC from "spell/parser/core"
 import { MemoryPlace, type PlaceChange, type PlaceContext } from "spell/places"
 import { parseSpellProject } from "spell/parser/spell/test"
-import { bridgeSolid } from "spell/util"
+import { useSolid } from "spell/util"
 
 const { core, Place } = SC
 
@@ -111,7 +111,7 @@ const ROWS = [
   { id: "2", name: "cool down", meta: { provenance: "hand", extra_key: true }, raw: { owner: "bo" } }
 ]
 
-beforeAll(() => bridgeSolid({ enableExternalSource, flush }))
+beforeAll(() => useSolid({ createSignal, getObserver, flush }))
 beforeEach(() => core.resetRuntime())
 
 describe("an object type", () => {

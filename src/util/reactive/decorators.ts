@@ -1,11 +1,11 @@
 /**
- * The shared reactive decorators -- standard (TC39 2023-11) decorators over the records of `extend.ts`, on spell cells:
+ * The shared reactive decorators -- standard (TC39 2023-11) decorators over the records of `extend.ts`, on trackers:
  * - `@prop(info) accessor x!: T` -- a reactive PROP:  public, listed by `keys()`, declared in its class's schema
  * - `@state accessor x = v` -- reactive STATE:  internal, never listed;  the initializer is its starting value
  * - `@derived get y()` -- a memoized derived value, with the equality cutoff
  * - `@state({ equals })` / `@derived({ equals })`:  an equal value is no change, e.g. a filtered list with the same items.
  * - ONE set for every reactive class:  hand-written spell (`Thing`s, `SP.*`, the editor) and, once Spell UI is on
- *   spell cells, Spell UI's components.  Same names and options as Spell UI's `Reactive.ts`, so moving one is a change
+ *   trackers, Spell UI's components.  Same names and options as Spell UI's `Reactive.ts`, so moving one is a change
  *   of import.
  * - Generic:  no lodash, no Solid, nothing spell-specific.  `spell/util/spell` adds spell's own (`@thing`).
  * - NOTE: lowered by esbuild via `vite.decorators.ts`;  a decorator MUST start its line.

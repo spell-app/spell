@@ -54,7 +54,7 @@ export class Film extends Thing {
   get planets(): List<Planet> { return core.linked(this, "planets", Planet) as List<Planet> }
   set planets(value: List<Planet>) { this.setProp("planets", value) }
 
-  static { this.declareProp("card", { declaredAt: { path: "/HowStarWarsWorks.spell", start: 6119, end: 6212 }, readsFrom: ["star_wars"] }) }
+  static { this.declareProp("card", { declaredAt: { path: "/HowStarWarsWorks.spell", start: 6119, end: 6212 }, readsFrom: ["@spell/guides/how-star-wars-works#star_wars"] }) }
   get card() {
     return new Card({
       label: this.title,
@@ -67,7 +67,7 @@ export class Film extends Thing {
     return core.drawThing(this.card)
   }
 
-  static { this.declareProp("facts", { declaredAt: { path: "/HowStarWarsWorks.spell", start: 6242, end: 6456 }, readsFrom: ["star_wars"] }) }
+  static { this.declareProp("facts", { declaredAt: { path: "/HowStarWarsWorks.spell", start: 6242, end: 6456 }, readsFrom: ["@spell/guides/how-star-wars-works#star_wars"] }) }
   get facts() {
     const known = new List<Fact>({ instanceType: "Fact" })
     known.append(new Fact({ label: "Directed by", value: this.director }))
@@ -88,7 +88,7 @@ export class Film extends Thing {
   // ## The types:  a field each, and a link is a type
   ////////////////////////////////////////////////////
   static savedIn = {
-    place: "star_wars",
+    place: "@spell/guides/how-star-wars-works#star_wars",
     collection: "films",
     times: ["created", "modified"], select: ["title", "episodeId", "director", "releaseDate", "characters", "planets"] }
 
@@ -128,7 +128,7 @@ export class Character extends Thing {
   get films(): List<Film> { return core.linked(this, "films", Film) as List<Film> }
   set films(value: List<Film>) { this.setProp("films", value) }
 
-  static { this.declareProp("card", { declaredAt: { path: "/HowStarWarsWorks.spell", start: 6793, end: 6882 }, readsFrom: ["star_wars"] }) }
+  static { this.declareProp("card", { declaredAt: { path: "/HowStarWarsWorks.spell", start: 6793, end: 6882 }, readsFrom: ["@spell/guides/how-star-wars-works#star_wars"] }) }
   get card() {
     return new Card({
       label: this.name,
@@ -141,7 +141,7 @@ export class Character extends Thing {
     return core.drawThing(this.card)
   }
 
-  static { this.declareProp("facts", { declaredAt: { path: "/HowStarWarsWorks.spell", start: 6912, end: 7117 }, readsFrom: ["star_wars"] }) }
+  static { this.declareProp("facts", { declaredAt: { path: "/HowStarWarsWorks.spell", start: 6912, end: 7117 }, readsFrom: ["@spell/guides/how-star-wars-works#star_wars"] }) }
   get facts() {
     const known = new List<Fact>({ instanceType: "Fact" })
     known.append(new Fact({ label: "Hair", value: this.hairColor }))
@@ -159,7 +159,7 @@ export class Character extends Thing {
   }) }
 
   static savedIn = {
-    place: "star_wars",
+    place: "@spell/guides/how-star-wars-works#star_wars",
     collection: "characters",
     times: ["created", "modified"], select: ["name", "birthYear", "hairColor", "eyeColor", "homeworld", "films"] }
 
@@ -195,7 +195,7 @@ export class Planet extends Thing {
   get films(): List<Film> { return core.linked(this, "films", Film) as List<Film> }
   set films(value: List<Film>) { this.setProp("films", value) }
 
-  static { this.declareProp("card", { declaredAt: { path: "/HowStarWarsWorks.spell", start: 7430, end: 7506 }, readsFrom: ["star_wars"] }) }
+  static { this.declareProp("card", { declaredAt: { path: "/HowStarWarsWorks.spell", start: 7430, end: 7506 }, readsFrom: ["@spell/guides/how-star-wars-works#star_wars"] }) }
   get card() {
     return new Card({
       label: this.name,
@@ -208,7 +208,7 @@ export class Planet extends Thing {
     return core.drawThing(this.card)
   }
 
-  static { this.declareProp("facts", { declaredAt: { path: "/HowStarWarsWorks.spell", start: 7536, end: 7740 }, readsFrom: ["star_wars"] }) }
+  static { this.declareProp("facts", { declaredAt: { path: "/HowStarWarsWorks.spell", start: 7536, end: 7740 }, readsFrom: ["@spell/guides/how-star-wars-works#star_wars"] }) }
   get facts() {
     const known = new List<Fact>({ instanceType: "Fact" })
     known.append(new Fact({ label: "Climate", value: this.climate }))
@@ -226,7 +226,7 @@ export class Planet extends Thing {
   }) }
 
   static savedIn = {
-    place: "star_wars",
+    place: "@spell/guides/how-star-wars-works#star_wars",
     collection: "planets",
     times: ["created", "modified"], select: ["name", "climate", "terrain", "residents", "films"] }
 
@@ -312,7 +312,7 @@ export class FactTable extends Thing {
   @prop({ itemType: "Fact", init: () => new List<Fact>({ instanceType: "Fact" }) })
   accessor facts!: List<Fact>
 
-  static { this.declareProp("shown", { declaredAt: { path: "/HowStarWarsWorks.spell", start: 5148, end: 5203 }, readsFrom: ["star_wars"] }) }
+  static { this.declareProp("shown", { declaredAt: { path: "/HowStarWarsWorks.spell", start: 5148, end: 5203 }, readsFrom: ["@spell/guides/how-star-wars-works#star_wars"] }) }
   @derived get shown() {
     return core.filter(this.facts, (fact: Fact) => fact.isKnown)
   }
@@ -353,11 +353,11 @@ export class Section extends Thing {
  * - "its id is its url":  each row's address is its id, and what another row links to it by
  * - "its rows are its results", "its next page is its next":  how its answers come, a page at a time
  * - "it writes names like hair_color":  so "birth year" here is "birth_year" there
- * - "keep a copy on this device":  a row asked for once is kept, until 5am, when it's asked for again
+ * - "keep a copy on each device":  a row asked for once is kept, until 5am, when it's asked for again
  */
 export class StarWar extends Place {}
 export const starWars = core.place(new StarWar(), {
-  name: "star_wars",
+  name: "@spell/guides/how-star-wars-works#star_wars",
   kind: "web server",
   at: "https://swapi.py4e.com/api",
   idColumn: "url",

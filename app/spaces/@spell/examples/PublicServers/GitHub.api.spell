@@ -91,7 +91,7 @@ a "contributor" is a thing
 		-- an address
 	its "received events url" is text
 		-- an address
-	its "kind" is text, stored as "type"
+	its "type" is text
 	its "user view type" is text
 	its "site admin" is yes or no
 	its "contributions" is a number
@@ -99,7 +99,7 @@ a "contributor" is a thing
 a "user" is a thing
 	it lives in github
 	its "login" is text
-	its "number" is a number, stored as "id"
+	its "id" is a number
 	its "node id" is text
 	its "avatar url" is text
 		-- an address
@@ -126,7 +126,7 @@ a "user" is a thing
 		-- an address
 	its "received events url" is text
 		-- an address
-	its "kind" is text, stored as "type"
+	its "type" is text
 	its "user view type" is text
 	its "site admin" is yes or no
 	its "name" is text
@@ -146,7 +146,7 @@ a "user" is a thing
 
 an "issue user" is a thing
 	its "login" is text
-	its "number" is a number, stored as "id"
+	its "id" is a number
 	its "node id" is text
 	its "avatar url" is text
 		-- an address
@@ -173,12 +173,12 @@ an "issue user" is a thing
 		-- an address
 	its "received events url" is text
 		-- an address
-	its "kind" is text, stored as "type"
+	its "type" is text
 	its "user view type" is text
 	its "site admin" is yes or no
 
 a "label" is a thing
-	its "number" is a number, stored as "id"
+	its "id" is a number
 	its "node id" is text
 	its "url" is text
 		-- an address
@@ -210,7 +210,7 @@ a "reaction" is a thing
 	its "eyes" is a number
 
 a "performed via github app" is a thing
-	its "number" is a number, stored as "id"
+	its "id" is a number
 	its "client id" is text
 	its "slug" is text
 	its "node id" is text
@@ -228,7 +228,7 @@ a "performed via github app" is a thing
 
 an "owner" is a thing
 	its "login" is text
-	its "number" is a number, stored as "id"
+	its "id" is a number
 	its "node id" is text
 	its "avatar url" is text
 		-- an address
@@ -255,7 +255,7 @@ an "owner" is a thing
 		-- an address
 	its "received events url" is text
 		-- an address
-	its "kind" is text, stored as "type"
+	its "type" is text
 	its "user view type" is text
 	its "site admin" is yes or no
 
@@ -411,7 +411,7 @@ a "repository" is a thing
 
 an "assignee" is a thing
 	its "login" is text
-	its "number" is a number, stored as "id"
+	its "id" is a number
 	its "node id" is text
 	its "avatar url" is text
 		-- an address
@@ -438,7 +438,7 @@ an "assignee" is a thing
 		-- an address
 	its "received events url" is text
 		-- an address
-	its "kind" is text, stored as "type"
+	its "type" is text
 	its "user view type" is text
 	its "site admin" is yes or no
 

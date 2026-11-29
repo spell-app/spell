@@ -332,8 +332,9 @@ The `epic/` folder holds TWO things (Q23 of epic `people-and-orgs`, 2026-10-13):
         `guideFileOf()` one guide's file
         - `epic guides list | move | prune | index | check` (`command/Guides.ts`, `ShippedGuides.ts`):  move a guide in
           on a branch (copied, its comments left behind), the epic folder's copy deleted once `main` tracks it
-          (`epic merge` runs `prune`), the shipped guides' list `guides.json5` from their metas, and the check that
-          each stands alone
+          (`epic merge` runs `prune`), the shipped guides' list `guides.json5` from their metas and the hand-kept topics
+          (`topics.json5`, the Guides page's order;  epic `docs` P4), and the check that each stands alone, its topic
+          among them
     - `ofSetUp()`, `isSetUp`:  the ONE "is this repo set up for epics?" check (epic `epic-friend` P6)
       - every hook and `WorktreeGuard` ask it, and do nothing in a repo `epic init` never set up
       - there, the worktree hook makes the plain worktree Claude Code would make by itself:
@@ -1200,12 +1201,12 @@ In `tools/`:
     - EVERY control it or the comments draw is a Spell UI component, never a raw `<button>` (epic `epic-engine` I26):
       - 2026-10-19:  "Why are we not using <ui-xxxx> or <epic-xxx> components for these pages?"
       - an icon button (the comments' `iconButton()`), its tooltip Spell UI's:
-        `<ui-button appearance="circular basic" size="mini" icon="..." data-tooltip aria-label>`
+        `<ui-button appearance="basic" size="mini" icon="..." data-tooltip aria-label>`, a bare icon:  no ring or fill
+        (epic `editor` J372)
       - its icon centred BY THE COMPONENT:  no hand-set icon size, offset or `place-items` on it
         - measured:  within 0.4px of the button's centre, at 1200 and 390px, light and dark
         - the raw `<button>`s it replaced sat 1.3-1.7px off
       - a look of its own through the component's tokens, never by rebuilding the button:
-        `--ui-button-basic-border-width: 0px` for the plain pen, trash and ×;
         `::part(button)` for Send's dashed ring
       - on an epic page, the `<epic-*>` element's own controls
       - the page's chrome too (epic `epic-engine` P3), never an HTML string or a `createElement("div")` tree
@@ -2621,6 +2622,12 @@ the epic page shown in both tabs).
     - Once saved and closed, the comment is a THREAD (below).
     - just under the selection (or the bullhorn clicked);  above it when there's no room below
     - the page never scrolls for it;  the person drags it by its header
+    - on a block inside an open MODAL dialog (a "Show me" example's `<ui-modal>`;  epic `epic-engine` I508):
+      in that dialog, as a popover over it in the top layer (`modalHomeOf()`, `showOverModal()`), and so is the
+      selection's floating bullhorn
+      - outside it, it sat under the dialog, which makes the rest of the page inert:  it took no typing
+      - a dialog's content is swapped for each thing it shows, so a comment there shows only while its own block
+        does (`findBlock()` never falls back to another block in a dialog);  else under the page header
     - ivory, 8px inside on every side, with no buttons below the text
     - Its header:  the first words of the selected text (else of the block;  no tooltip, epic `epic-engine` I370:
       Owen reads the page and types beside it;  it still drags the pane),

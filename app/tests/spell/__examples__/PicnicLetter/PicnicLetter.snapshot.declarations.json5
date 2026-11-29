@@ -83,6 +83,7 @@
       "superType": "Place",
       "place": {
         "name": "published_sheet",
+        "project": "@spell/examples/PicnicLetter",
         "kind": "data folder",
         "at": "/api/places/spaces/picnic@rs/sheet",
         "details": {
@@ -101,6 +102,7 @@
       "superType": "Place",
       "place": {
         "name": "my_inbox",
+        "project": "@spell/examples/PicnicLetter",
         "kind": "data folder",
         "at": "/api/places/spaces/@rs/__inbox",
         "details": {

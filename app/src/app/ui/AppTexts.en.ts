@@ -49,43 +49,46 @@ export const APP_TEXTS = {
   menuCode: "Code",
   emptyAppPrompt: "Drag something here from the + menu, or click one there to add it.",
   modes: "Run, edit or debug",
+  modeTools: "Editing tools",
+  // the top bar's second group of tools:  Inspect app and the add bar's `+` (epic `editor` T189, T190)
+  addTools: "Inspect and add",
   runMode: "Run",
   editMode: "Edit",
-  // Design mode, the top bar's fourth tab, and its picker (epic `editor` P37)
+  // Design mode, the top bar's fourth tab, and its toolbar (epic `editor` P37, P52)
   designMode: "Design",
   designTip: "Work on One Piece of Your App by Itself",
   designingTip: "You're working on one piece of your app by itself",
-  designPickerLabel: "What to design",
+  designBarLabel: "What to design, and how it shows",
   designDrawing: "Its drawing",
   designPropertyEditor: "Property editor",
-  designPages: "Pages",
+  designDrawingsLabel: "Its drawings",
   designViews: "Views",
-  designOtherViews: "Other views",
   designWaiting: "Starting your app…",
-  designNothing:
-    "This file has no pieces you can work on by themselves.\nPick one from the list on the left:  it opens here, on its own.",
+  designNothing: "This file has no pieces of your app to work on.\nPick one in the tabs above, and it opens here.",
   // Design's gallery of samples, and its sizes (epic `editor` P38)
   designSampleStart: "A new {view}",
   designOne: "One",
   designGallery: "Gallery",
   designShowingLabel: "Show one, or the gallery side by side",
-  designSaveSample: "Save Sample",
-  designSaveSampleTip: "Save how the selected one looks now, as a sample you can find again in the Gallery",
+  designAddSample: "Add Sample",
+  designAddSampleTip: "Keep the sample you picked, with your changes, as a new sample in the Gallery",
   designSampleNameAsk: "Give this sample a name, to find it in the Gallery.",
   designRenameSample: "Rename Sample…",
   designDeleteSample: "Delete Sample",
-  designSaveSampleStep: "Save Sample {name}",
+  designAddSampleStep: "Add Sample {name}",
   designRenameSampleStep: "Rename Sample {name}",
   designDeleteSampleStep: "Delete Sample {name}",
   designSamplesHeading: "{view} samples",
   designSamplesAbout: "What Design's gallery shows for a {view}:  each sample one made with its own settings.",
   designSizeLabel: "Size",
+  designSizeTip: "Pick the size to see it at",
   designSizeFit: "Fit",
   designSizePhone: "Phone",
   designSizeTablet: "Tablet",
   designSizeDesktop: "Desktop",
   designWidth: "Width",
   designWidthTip: "Type a width in pixels to see how it looks at that size",
+  designWidthPx: "{width} px",
   // the top bar's tooltips:  what a click does, in the state it's in (epic `editor` I230)
   runTip: "Run the App",
   stopEditingTip: "Stop Editing",
@@ -96,6 +99,13 @@ export const APP_TEXTS = {
   siteShownTip: "You're looking at the site's pages",
   showCodeTip: "Show Spell Code",
   hideCodeTip: "Hide Spell Code",
+  // the top bar's Inspector button (epic `editor` T188)
+  showInspectorTip: "Show the Inspector, to see and change what you pick",
+  hideInspectorTip: "Hide the Inspector",
+  // the top bar's `+`, and View › Add Bar (epic `editor` T190)
+  addBar: "Add Bar",
+  showAddBarTip: "Show the add bar, of parts to add to your app",
+  hideAddBarTip: "Hide the add bar",
   showCompiledTip: "Show Compiled {language}",
   hideCompiledTip: "Hide Compiled {language}",
   inspectTip: "Inspect the App:  click a part to select it",
@@ -213,6 +223,10 @@ export const APP_TEXTS = {
   codeWrapLines: "Wrap long lines",
   // upgrade a project written for an older Spell as it opens, with no notice first (epic `language` P68)
   codeUpgradeOnOpen: "Upgrade old Spell when a project opens",
+  // where the add bar goes in Edit (epic `editor` T190)
+  codeAddBar: "Where the add bar goes",
+  codeAddBarTop: "Under the top bar",
+  codeAddBarSide: "Down the side",
   codePopupDelay: "Delay before showing help",
   codePopupDelayShort: "Short:  0.4 seconds",
   codePopupDelayStandard: "Standard:  0.8 seconds",
@@ -349,12 +363,14 @@ export const APP_TEXTS = {
   tourDesignMenu: "Design Tour",
   tourDesignSummary: "Work on one part of your app, shown large.",
   tourDesign1: "This is Design.\nIt shows one part of your app on its own, large, so you can work on it.",
-  tourDesign2: "Pick what to design here.\nA part can have more than one drawing, like a card's front and back.",
-  tourDesign3: "One shows a single drawing.\nGallery shows all your saved samples side by side.",
-  tourDesign4:
-    "Click a part, then change it in the Inspector, on the right.\nThen press Save Sample to keep it in the Gallery.",
-  tourDesign5: "See it on a phone, a tablet or a desktop.\nOr type a width.",
-  tourDesign6: "That's it.\nYou can take this tour again from Help › Tours.",
+  tourDesign2:
+    "These are your app's views:  its screens and the pieces on them, like a card.\nPick one to work on it here.",
+  tourDesign3: "A view can have more than one drawing, like a card's front and back.\nPick which one to show here.",
+  tourDesign4: "One shows a single drawing.\nGallery shows samples side by side:  the same view, set up differently.",
+  tourDesign5:
+    "In the Gallery, click a sample.\nChange it in the Inspector, the panel on the right:  the sample changes as you do.\nThen press Add Sample to save it as a new sample beside the others.",
+  tourDesign6: "See it at a phone's, a tablet's or a desktop's size.\nOr type a width, in pixels.",
+  tourDesign7: "That's it.\nYou can take this tour again from Help › Tours.",
   // the Anatomy tour
   tourAnatomy: "Anatomy",
   tourAnatomyMenu: "Anatomy Tour",
@@ -873,19 +889,14 @@ export const APP_TEXTS = {
   "inspectorGroup.link": "Link",
   "inspectorGroup.behaviour": "Behaviour",
   "inspectorGroup.advanced": "Advanced",
-  inspectorNone: "none",
   // the Inspector's Code card:  a part's events, abilities and actions, each with its code (`<CodeCard>`)
   inspectorCode: "Code",
   inspectorCodeNone: "No code yet.\nAdd Event or Add Action to start.",
-  // a type's cards, while All Cards edits it (`TYPE_PANES`):  its events and abilities, its actions, its tests
-  inspectorEvents: "Events",
-  inspectorActions: "Actions",
+  // its Tests band, while All Cards edits a type or the app has tests (`<TestsBand>`):  run them, and how each went
   inspectorTests: "Tests",
-  // the Tests card:  run them, and how each went
   inspectorRunTests: "Run the tests",
   inspectorTestPassed: "Passed",
   inspectorTestFailed: "Failed",
-  inspectorTestsNone: "No tests yet.",
   // the theme editor's page (`<ThemeEditorPage>`), and the palette menu's way there
   editTheme: "Edit theme…",
   // the project menu's Theme ›, at its foot:  each opens in a new window
@@ -1100,6 +1111,7 @@ export const APP_TEXTS = {
 
   // find and replace
   cmFind: "Find",
+  cmCode: "Code",
   cmReplace: "Replace",
   cmNext: "next",
   cmPrevious: "previous",
@@ -1204,6 +1216,15 @@ export const APP_TEXTS = {
   debugNothing: "Nothing yet",
   // a value it can't show as text:  `{type}`, its kind
   debugValueOf: "a {type}",
+  // time travel (epic `solid-2-final` P37):  the app scrubbed back and forth along what it did, since debugging began;
+  // `{step}`, a step's number;  `{steps}`, how many;  `{title}`, what it did, as Undo names it
+  debugTimeTravel: "Go back and forth through what the app did",
+  debugStepBack: "Back:  undo what the app did last",
+  debugStepForward: "Forward:  do it again",
+  debugAtStart: "Start:  how the app looked before you began debugging",
+  debugAtStep: "Step {step} of {steps}:  {title}",
+  debugTimeTravelPaused:
+    "To go back, first press Continue.\nYou can't go back while the app is stopped at a line of code.",
   // the guides that ship with Spell (`<GuidesPage>`, epic `epic-engine` P79)
   guidesTitle: "Guides",
   guidesLede:
@@ -1216,6 +1237,8 @@ export const APP_TEXTS = {
   guidesMissing:
     "The guides couldn't be opened.\nThey come with Spell, so try closing and opening the app again.\nIf that doesn't help, install Spell again.",
   guidesInTheEditor: "Guides you open in the editor",
+  guidesNoneYet: "No guide for this yet",
+  guidesNoneYetLine: "Click to read what Spell can do for this topic, on the page that sums up everything Spell does.",
   guidesHomeLink: "All guides",
   ////////////////
   // ## Waits:  what each wait says while it lasts (epic `editor` T177-T180, from Q92;  Change This is the model)

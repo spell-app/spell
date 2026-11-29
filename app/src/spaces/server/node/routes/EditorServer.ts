@@ -18,6 +18,7 @@ import { setTimeout as sleep } from "node:timers/promises"
 import { stripVTControlCharacters } from "node:util"
 
 import { SRV } from "spell/server"
+import { PAGE_SERVER } from "spell/server/page/prune"
 import environment from "spell/app/spaces/server/node/environment"
 import { defaultSpellSpacesDir, orgGroupFolders, spellSpacesDir } from "spell/app/spaces/server/node/spellSpacesDir"
 import {
@@ -287,6 +288,10 @@ export class EditorServer {
    *   started its own beside it
    * - the main checkout's:  a vite of ANOTHER checkout (a worktree's) on 3000, main's port alone
    * - never one another spaces' page server on this kit runs (its record names it, its page server alive)
+   * - never one whose page server is alive (epic `epic-engine` I502):  a stray is one whose page server is gone
+   *   - why:  a page server run from a worktree whose `node_modules` linked to the main checkout ran main's code, so
+   *     its app folder was main's, and it stopped main's live editor, recorded in main's root, not the worktree's
+   *   - the records of the kit holding the app folder are read too (`editorsOfRecord()`), for the same reason
    * - NEVER throws
    */
   private async stopStrays(): Promise<void> {
@@ -294,6 +299,9 @@ export class EditorServer {
       const processes = SRV.Processes.table({ args: true })
       const editors = [...processes].filter(([, { command }]) => EDITOR_COMMAND.test(command)).map(([pid]) => pid)
       if (!editors.length) return
+      const pageServers = new Set(
+        [...processes].filter(([, { command }]) => PAGE_SERVER.test(command)).map(([pid]) => pid)
+      )
       const folders = SRV.Processes.folderOf(editors)
       const ports = SRV.Processes.portsOf(editors)
       const isMain = !SRV.checkoutOf(this.root)?.worktree
@@ -306,6 +314,7 @@ export class EditorServer {
         })),
         appDir: realPathOf(APP_DIR),
         keep: this.editorsOfRecord(),
+        pageServers,
         mainPort: isMain ? environment.vitePort : undefined
       })
       for (const pid of strays) {
@@ -317,23 +326,28 @@ export class EditorServer {
     }
   }
 
-  /** the vites a record in this kit names (ours, kept, and other spaces' page servers' while they run) */
+  /**
+   * the vites a record names (ours, kept, and other spaces' page servers' while they run):  in this kit, and in the
+   * kit holding the app folder, when that's another (`APP_KIT`:  this code linked in from another checkout, I502)
+   */
   private editorsOfRecord(): Set<number> {
     const pids = new Set<number>()
     for (const pid of [this.child?.pid, this.adoptedPid]) if (pid) pids.add(pid)
-    let names: string[] = []
-    try {
-      names = readdirSync(this.root).filter((name) => EDITOR_RECORD_NAME.test(name))
-    } catch {
-      return pids
-    }
-    for (const name of names) {
+    for (const kit of new Set([this.root, APP_KIT])) {
+      let names: string[] = []
       try {
-        const record = JSON.parse(readFileSync(join(this.root, name), "utf8")) as Partial<EditorRecord>
-        const isOurs = join(this.root, name) === this.recordFile
-        if (record.pid && (isOurs || !record.server || SRV.isProcessAlive(record.server))) pids.add(record.pid)
+        names = readdirSync(kit).filter((name) => EDITOR_RECORD_NAME.test(name))
       } catch {
-        // not a record
+        continue
+      }
+      for (const name of names) {
+        try {
+          const record = JSON.parse(readFileSync(join(kit, name), "utf8")) as Partial<EditorRecord>
+          const isOurs = join(kit, name) === this.recordFile
+          if (record.pid && (isOurs || !record.server || SRV.isProcessAlive(record.server))) pids.add(record.pid)
+        } catch {
+          // not a record
+        }
       }
     }
     return pids
@@ -646,6 +660,9 @@ const READY_LOOK_MS = 100
 /** The app's build folder, `app/`, where vite runs (its `vite.config.ts`), and its builds are:  `dist/`, `dist-element/` ... */
 export const APP_DIR = join(environment.packagesDir, "app")
 
+/** The kit holding `APP_DIR`, `<kit>/app/app`:  whose records name its editors (`EditorServer.editorsOfRecord()`). */
+const APP_KIT = realPathOf(join(APP_DIR, "..", ".."))
+
 /** The built editor, `yarn build`'s output (`app/dist/`):  what an npm install of `spell` serves (`serveBuilt()`). */
 const BUILT_EDITOR = join(APP_DIR, "dist")
 
@@ -698,23 +715,36 @@ const EDITOR_RECORD_NAME = /^\.spell-server\.editor(?:\..+)?\.json$/
  * - one in `appDir` that `keep` doesn't name, nor its parent:  a stray of this checkout
  * - with `mainPort` (the main checkout's):  one of another folder listening there, a worktree's on main's port
  * - one whose folder can't be told is left alone
+ * - NEVER a stray of `appDir` whose page server is alive (epic `epic-engine` I502):  its parent in `pageServers`
+ *   (the live page servers' pids), or its parent an editor that is (vite under `vp dev`);  main's port is still main's
  */
 export function editorsInTheWay({
   editors,
   appDir,
   keep,
+  pageServers = new Set(),
   mainPort
 }: {
   editors: { pid: number; parent?: number; folder?: string; port?: number }[]
   appDir: string
   keep: Set<number>
+  pageServers?: Set<number>
   mainPort?: number
 }): number[] {
+  const byPid = new Map(editors.map((editor) => [editor.pid, editor]))
+  const isServed = (editor: { parent?: number }, depth = 0): boolean => {
+    if (editor.parent === undefined || depth > 2) return false
+    if (pageServers.has(editor.parent)) return true
+    const parent = byPid.get(editor.parent)
+    return parent !== undefined && isServed(parent, depth + 1)
+  }
   const isKept = (editor: { pid: number; parent?: number }) =>
     keep.has(editor.pid) || (editor.parent !== undefined && keep.has(editor.parent))
+  // a stray of this app folder:  its page server gone;  one on main's port is moved off it whoever runs it
+  const isInTheWay = (editor: { pid: number; parent?: number; folder?: string; port?: number }) =>
+    (editor.folder === appDir && !isServed(editor)) || (mainPort !== undefined && editor.port === mainPort)
   return editors
-    .filter((editor) => editor.folder !== undefined && !isKept(editor))
-    .filter((editor) => editor.folder === appDir || (mainPort !== undefined && editor.port === mainPort))
+    .filter((editor) => editor.folder !== undefined && !isKept(editor) && isInTheWay(editor))
     .map((editor) => editor.pid)
 }
 

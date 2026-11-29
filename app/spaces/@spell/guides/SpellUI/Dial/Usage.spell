@@ -91,7 +91,14 @@
 		<header level="4" id="framework-solid">Solid 2</>
 		<markdown>
 			```jsx
-			<ui-dial name="volume" label="Volume" value={volume()} on-ui-moved={(event) => setVolume(event.detail.value)} />
+			// Solid's own way:  `prop:` for rich data, a `ref` for events, as for any custom element;
+			// Spell UI's elements also take them as plain props:  `options={...}`, `on-<event>={...}`
+			<ui-dial
+			  name="volume"
+			  label="Volume"
+			  value={volume()}
+			  ref={(dial) => dial.addEventListener("ui-moved", (event) => setVolume(event.detail.value))}
+			/>
 			```
 		</>
 	</>

@@ -7,7 +7,7 @@
  *   as a top-level side effect when its file first loads -- see `defineCoreModule()` in `core.types.ts`.
  *   - The modules:  `collection-core`, `collection-other`, `deprecated`, `paths`, `string`, `dates`, `messages`, `tests`,
  *     `console`, `runtime`, `things`, `json`, `carry`, `ui`, `media`, `files`, `drawing`, `elements`, `references`, `described`, `acting`, `waiting`,
- *     `timers`, `abilities`, `dimensions`, `sending`, `sites`, `tours`, `stepping` (its `_stepper`, outside the core contract),
+ *     `timers`, `asItComes`, `abilities`, `dimensions`, `sending`, `sites`, `tours`, `browser`, `stepping` (its `_stepper`, outside the core contract),
  *     plus `core` itself.
  * - NOTE: most of those modules are imported here ONLY for that side effect (bare `import "./x"`, no named import):
  *   importing this barrel (or anything that transitively imports `spell/parser/core`) is what triggers the assembly.
@@ -45,10 +45,14 @@ import "./acting"
 import "./waiting"
 import "./timers"
 import "./saved"
+// a place's answer drawn as it comes (epic `solid-2-final` P35, Q39)
+import "./asItComes"
 import "./abilities"
 import "./dimensions"
 import "./sites"
 import "./tours"
+// the screen, the clock, the device;  copying, sharing, system notifications (epic `solid-2-final` P35)
+import "./browser"
 // a debugging build's steps, `core._stepper`:  outside the core contract
 import "./stepping"
 import { send } from "./sending"

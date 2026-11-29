@@ -38,10 +38,10 @@ describe("every and the first N over a list's items (epic `data-explorer` P10, Q
       )
     )
     expect(errors).toEqual([])
-    const filter = `core.filter(await core.answerOf(this, "recipes"), (recipe) => recipe.cuisine === "thai")`
+    const filter = `core.filter(yield core.answerOf(this, "recipes"), (recipe) => recipe.cuisine === "thai")`
     expect(code).toContain(`const a = ${filter}`)
     expect(code).toContain(`const b = ${filter}`)
-    expect(code).toContain(`const c = await core.answerOf(this, "recipes")`)
+    expect(code).toContain(`const c = yield core.answerOf(this, "recipes")`)
   })
 
   test("`the first 5 recipes in its recipes where ...`, and `the first 6 properties in mains`", () => {
@@ -55,7 +55,7 @@ describe("every and the first N over a list's items (epic `data-explorer` P10, Q
     )
     expect(errors).toEqual([])
     expect(code).toContain(
-      `const a = core.rangeStartingAt(core.filter(await core.answerOf(this, "recipes"), (recipe) => recipe.cuisine === "thai"), 0, 5)`
+      `const a = core.rangeStartingAt(core.filter(yield core.answerOf(this, "recipes"), (recipe) => recipe.cuisine === "thai"), 0, 5)`
     )
     expect(code).toContain(`const b = core.rangeStartingAt(mains, 0, 6)`)
     expect(code).toContain(
@@ -69,7 +69,7 @@ describe("every and the first N over a list's items (epic `data-explorer` P10, Q
     )
     expect(errors).toEqual([])
     expect(code).toContain(
-      `core.filter(await core.collectionsIn("family_cookbook"), (collection) => collection.name === "recipes")`
+      `core.filter(yield core.collectionsIn("family_cookbook"), (collection) => collection.name === "recipes")`
     )
   })
 

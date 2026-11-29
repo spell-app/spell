@@ -1,0 +1,12 @@
+sequenceDiagram
+  participant you as You<br/>playing Solitaire
+  participant app as The running app<br/>a card<br/>on the table
+  participant inspector as The Inspector<br/>the far-right<br/>column
+  participant code as The code<br/>the program's text
+  you->>app: point:  the card is outlined
+  you->>app: click it
+  app->>inspector: its properties, events, actions
+  you->>inspector: direction = up
+  inspector-->>app: turns over at once
+  inspector-->>code: rewrites only those characters
+  Note over inspector,code: the file's tab shows its unsaved dot, and ⌘Z undoes it

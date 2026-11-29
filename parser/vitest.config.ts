@@ -2,6 +2,7 @@ import { defineConfig } from "vite-plus"
 
 import { standardDecorators } from "spell/toolchain/decorators"
 import { packageVersion } from "spell/toolchain/packageVersion"
+import { UNSIGNED_GIT } from "spell/toolchain/unsignedGit"
 
 /** Solid's packages:  core draws with them. */
 const SOLID = [/^solid-js/, /^@solidjs\//]
@@ -21,6 +22,8 @@ export default defineConfig({
   plugins: [standardDecorators(), packageVersion(import.meta.dirname)],
   test: {
     setupFiles: ["tests/parserTestSetup.ts"],
+    // no test's git commit is signed
+    env: UNSIGNED_GIT,
     projects: [
       { extends: true, test: { name: "parser", dir: "tests/parser" } },
       { extends: true, test: { name: "markdown", dir: "tests/markdown" } },

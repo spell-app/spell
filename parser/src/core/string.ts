@@ -62,15 +62,20 @@ export const stringMethods = defineCoreModule({
    */
   dateAs(date: unknown, style: string): unknown {
     if (!(date instanceof Date)) return date
+    // `now`, drawn:  it keeps itself right, as often as this style shows a change (epic `solid-2-final` P35, Q1 A)
+    core.clock?.tickIfLive(date, core.clock.momentForStyle(style))
     return (DATE_STYLES[style as DateStyle] ?? DATE_STYLES.plain)(date)
   },
 
   /**
    * This moment, as a date:  what spell's `now` compiles to.
    * - `the date` and `the time` say it as text:  `core.shortDate(core.now())`.
+   * - Live where it's drawn (epic `solid-2-final` P35, Q41):  saying it, its parts or how long ago a date was asks
+   *   the clock to run the drawing again as what it shows changes (`clock.ts`).
    */
   now(): Date {
-    return new Date()
+    const now = new Date()
+    return core.clock ? core.clock.noteLive(now) : now
   },
   /**
    * `left` and `right` joined into one text, `separator` between:  what `&` and `&&` compile to (HyperTalk's).

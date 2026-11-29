@@ -111,7 +111,10 @@ describe("SpellLanguageService", () => {
             range: { start: { line: lastLine, character: 0 }, end: { line: lastLine, character: 21 } },
             severity: DiagnosticSeverity.Warning,
             source: "spell",
-            message: `Say what "nickname" is, e.g. "a card has a nickname as text"`
+            message: `Say what "nickname" is, e.g. "a card has a nickname as text"`,
+            // its code, and the page with its fix, which the hover links (epic `solid-2-final` P34)
+            code: "S006",
+            codeDescription: { href: "http://localhost:4747/guides/warnings/warnings.html#s006" }
           }
         ])
       })

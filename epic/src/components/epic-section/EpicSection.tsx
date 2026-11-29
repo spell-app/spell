@@ -455,7 +455,7 @@ export class EpicSection extends EpicFold<EpicSectionVocabulary> {
    *   calls, which the page's `phases` stage hid then
    */
   get linkedHere(): Element | null {
-    const linked = this.pageLinked?.get() ?? null
+    const linked = this.pageSignals?.linked ?? null
     return linked && this.domElement.contains(linked) ? linked : null
   }
 
@@ -467,10 +467,10 @@ export class EpicSection extends EpicFold<EpicSectionVocabulary> {
    */
   @E.untracked
   showLinked(target: Element): boolean {
-    const linked = this.pageLinked
-    if (!linked) return false
+    const signals = this.pageSignals
+    if (!signals) return false
     const hidden = !!target.closest("[data-epic-filtered]") || PageStages.hides(target)
-    linked.set(target)
+    signals.linked = target
     return hidden
   }
 
@@ -1341,7 +1341,7 @@ export class EpicSection extends EpicFold<EpicSectionVocabulary> {
     const off = states ? [...absentOff, ...present.filter((state) => !states.includes(state))] : []
     this.turnedOff = off.length ? off : undefined
     // the reader filtered again:  a linked item here no longer stays in sight
-    if (this.linkedHere) this.pageLinked?.set(null)
+    if (this.linkedHere && this.pageSignals) this.pageSignals.linked = null
     this.send("epic-filter-changed", { states: states ? [...states] : undefined })
     const id = this.id
     if (!id) return

@@ -133,6 +133,21 @@ describe("production build", () => {
   })
 
   /**
+   * The editor's own icons are built in (epic `solid-2-final` J48):  one lazy chunk of SVGs, loaded beside Spell UI,
+   * not a request per icon;  the first screen holds none of it (`ON_FIRST_USE`, above).
+   */
+  test("the editor's icons:  one chunk, its SVGs filled in by the build", () => {
+    const assets = join(outDir, "assets")
+    const chunks = readdirSync(assets).filter(
+      (file) =>
+        file.endsWith(".js") && sources(join(assets, file)).some((source) => source.endsWith("/solid/appIcons.ts"))
+    )
+    expect(chunks).toHaveLength(1)
+    const code = readFileSync(join(assets, chunks[0]!), "utf8")
+    expect(code.split("<svg").length - 1).toBeGreaterThan(100)
+  })
+
+  /**
    * The editor page holds no grammar up front (epic `solid-2-final` P20):  the worker holds the editor's.
    * - The page's copy is ONE lazy chunk, loaded on first use (`SP.loadGrammar()`:  a Spell Console line, a project
    *   the worker can't load);  the worker's is its own build's.
@@ -348,7 +363,7 @@ const PER_COPY = /\/(parser\/src\/core|app\/src\/app\/runner)\//
 
 /** What the editor loads on first use, as it appears in a sourcemap's `sources`:  the views a `LazyPiece` loads, the CSS service. */
 const ON_FIRST_USE =
-  /\/app\/src\/app\/(solid\/(InspectorView|InspectorParts|PaletteView|AppAnatomyStack|DesignView|ChangeThisView|EditorToursView)\.tsx|solid\/modals\/\w+\.tsx|pages\/(ProjectChooser|ThemeEditorPage|SiteEditorPage|PlaceReference|GuidesPage|PaletteGroupsPage)\.tsx)$|\/node_modules\/vscode-css-languageservice\/|\/parser\/src\/spell\/(languages\/es\/|rules\/.*\.es\.ts$)|\/ui\/src\/components\/components\.es\.ts$/
+  /\/app\/src\/app\/(solid\/(InspectorView|InspectorParts|PaletteView|AppAnatomyStack|DesignView|ChangeThisView|EditorToursView)\.tsx|solid\/appIcons\.ts|solid\/modals\/\w+\.tsx|pages\/(ProjectChooser|ThemeEditorPage|SiteEditorPage|PlaceReference|GuidesPage|PaletteGroupsPage)\.tsx)$|\/node_modules\/vscode-css-languageservice\/|\/parser\/src\/spell\/(languages\/es\/|rules\/.*\.es\.ts$)|\/ui\/src\/components\/components\.es\.ts$/
 
 /**
  * What the run page never loads, as it appears in a sourcemap's `sources`:  the editor, CodeMirror, the Inspector,

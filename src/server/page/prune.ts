@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs"
+import { resolve } from "node:path"
 
 import { Processes } from "spell/server/Processes"
 
@@ -90,6 +91,37 @@ export function serverCheckoutOf({ command, cwd }: ServerProcess): string | unde
   if (root) return root
   const script = /(\/\S+?)\/(?:packages|node_modules)\//.exec(command)?.[1]
   return script ?? cwd
+}
+
+/**
+ * The STRAY page servers of the kit at `root`:  its own page servers (`serve --root <root>`, none with `--spaces`,
+ * which keeps a pid file of its own) that are neither the one its pid file names (`running`) nor the one on its
+ * port (`port`) (epic `epic-engine` I503).
+ * - a page server of the kit's own runs on one port only (4747 for a main checkout):  any other is no use to anyone,
+ *   and nothing finds it again once it stops answering
+ * - `running` and `port`:  the server that serves it now, so only once one does:  with none, a server coming up by
+ *   other means (a person's `spell server local`) could be taken for one
+ * - `starting`:  a start holds the pid file's start lock (`PidFile.startLock`) while its server comes up, not yet in the
+ *   pid file nor on its port:  then none is a stray
+ * - Pure:  the processes are handed in (`serverProcesses()`)
+ */
+export function strayPageServers(
+  processes: ServerProcess[],
+  { root, running, port, starting }: { root: string; running: number; port: number; starting: boolean }
+): ServerProcess[] {
+  if (starting) return []
+  const kit = resolve(root)
+  return processes.filter((server) => {
+    if (kindOf(server.command) !== "page") return false
+    const checkout = serverCheckoutOf(server)
+    return (
+      checkout !== undefined &&
+      resolve(checkout) === kit &&
+      !/\s--spaces\s/.test(server.command) &&
+      server.pid !== running &&
+      server.port !== port
+    )
+  })
 }
 
 /**

@@ -322,7 +322,7 @@ export class UIInput extends TextControl<Vocabulary> {
           <slot name={this.slotForName("action")} />
         </Show>
         <input
-          ref={(element) => (this.control = element)}
+          ref={(element) => this.drawnControl(element)}
           part={this.partForName("control")}
           type={this.isPercent ? "number" : (this.type ?? "text")}
           placeholder={this.placeholder}

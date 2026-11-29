@@ -4,8 +4,8 @@ import type { Duplex } from "node:stream"
 
 /**
  * The server's half of a websocket (RFC 6455):  accept one, send it text, ping it, and notice when it closes.
- * - Messages FROM the page are read only for whoever asks (`SocketListeners.onText`, a `Referee`);
- *   live reload doesn't, so what its pages send is dropped, as it always was.
+ * - Messages FROM the page are read only for whoever asks (`SocketListeners.onText`):  a `Referee`, and live reload,
+ *   which hands each on to whoever hears its event (`LiveReload.hear()`, the places' watches;  epic `data` P60).
  * - why not `EventSource`:  Chrome allows 6 HTTP/1.1 connections per host, and an event stream holds one for good
  *   - VS Code's windows share ONE network process, so 6 docs pages open anywhere took them all,
  *     and every other page on that server waited forever (its parts, its scripts)

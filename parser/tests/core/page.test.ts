@@ -5,6 +5,7 @@ import { parseHTML } from "linkedom"
 import { observe } from "spell/util"
 import {
   App,
+  connectPage,
   core,
   ViewableList,
   frameSummary,
@@ -309,5 +310,77 @@ describe("startPage():  the program's dialogs and toasts", () => {
   test("their frames, in the console:  the question, by its words and number;  the answer", () => {
     expect(frameSummary({ ui: "confirm", args: ["Deal again?"], asks: 3 })).toBe('confirm "Deal again?" (#3)')
     expect(frameSummary({ answer: 3, value: true })).toBe("answer #3:  true")
+  })
+})
+
+/** A socket the test opens, closes and speaks through, as the page's program would. */
+class FakeSocket extends EventTarget {
+  static made: FakeSocket[] = []
+  readyState = 0
+  sent: string[] = []
+  constructor(readonly url: URL) {
+    super()
+    FakeSocket.made.push(this)
+  }
+  send(text: string) {
+    this.sent.push(text)
+  }
+  close() {
+    this.readyState = 3
+    this.dispatchEvent(new Event("close"))
+  }
+  opens() {
+    this.readyState = 1
+    this.dispatchEvent(new Event("open"))
+  }
+  says(frame: unknown) {
+    this.dispatchEvent(new MessageEvent("message", { data: JSON.stringify(frame) }))
+  }
+}
+
+/** A Python page whose socket drops comes back (epic `data` P63, the Solid TLDR's #54). */
+describe("connectPage():  the socket comes back", () => {
+  test("dropped, it opens again, and starts from the whole state the program sends;  meanwhile nothing's sent", () => {
+    class Tray extends ViewableList {}
+    FakeSocket.made = []
+    vi.useFakeTimers()
+    vi.stubGlobal("WebSocket", FakeSocket)
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {})
+    const socket = connectPage({ modules: [{ Tray }], url: "ws://localhost/ws" })
+    try {
+      const trays = () => core.things.all().filter((thing) => thing instanceof Tray) as Tray[]
+      FakeSocket.made[0]!.opens()
+      FakeSocket.made[0]!.says({ tray: { $type: "Tray", $id: "1", name: "T1", $items: [] } })
+      const first = trays().at(-1)!
+      expect(first.name).toBe("T1")
+      FakeSocket.made[0]!.says([{ $type: "Tray", $id: "1", name: "T2" }])
+      expect(first.name).toBe("T2")
+      FakeSocket.made[0]!.close()
+      // away:  what the page sends goes nowhere, and the console says so
+      core.remote!.trigger("tray-click", {})
+      expect(FakeSocket.made[0]!.sent).toEqual([])
+      expect(errors.mock.calls.map(([line]) => line as string)).toEqual([
+        expect.stringContaining("the connection to the program closed"),
+        expect.stringContaining("went nowhere")
+      ])
+      vi.advanceTimersByTime(1000)
+      expect(FakeSocket.made).toHaveLength(2)
+      FakeSocket.made[1]!.opens()
+      // the program's whole state again, under the new page's own ids:  the page starts from it
+      FakeSocket.made[1]!.says({ tray: { $type: "Tray", $id: "7", name: "T2", $items: [] } })
+      const again = trays().at(-1)!
+      expect(again).not.toBe(first)
+      expect(again.name).toBe("T2")
+      FakeSocket.made[1]!.says([{ $type: "Tray", $id: "7", name: "T3" }])
+      expect(again.name).toBe("T3")
+      core.remote!.trigger("tray-click", {})
+      expect(FakeSocket.made[1]!.sent.map((text) => JSON.parse(text))).toEqual([{ trigger: "tray-click", details: {} }])
+    } finally {
+      socket.close()
+      core.remote = undefined
+      vi.useRealTimers()
+      vi.unstubAllGlobals()
+      vi.restoreAllMocks()
+    }
   })
 })

@@ -92,7 +92,7 @@ export class Character extends Thing {
   get edited() { return this.getProp("edited") }
   set edited(value) { this.setProp("edited", value) }
 
-  static { this.declareProp("card", { declaredAt: { path: "/StarWars.spell", start: 10589, end: 10678 }, readsFrom: ["star_wars"] }) }
+  static { this.declareProp("card", { declaredAt: { path: "/StarWars.spell", start: 10589, end: 10678 }, readsFrom: ["@spell/examples/StarWars#star_wars"] }) }
   get card() {
     return new Card({
       label: this.name,
@@ -101,13 +101,13 @@ export class Character extends Thing {
     })
   }
 
-  static { this.declareProp("page", { declaredAt: { path: "/StarWars.spell", start: 10680, end: 10728 }, readsFrom: ["wikipedia", "star_wars"] }) }
+  static { this.declareProp("page", { declaredAt: { path: "/StarWars.spell", start: 10680, end: 10728 }, readsFrom: ["@spell/examples/StarWars#wikipedia", "@spell/examples/StarWars#star_wars"] }) }
   get page() { return core.waitedValue(this, "page", async () => {
     return await core.savedThingWithId(WikiPage, this.name)
   }, () => [this.name]) }
 
   /** Their own picture on Wikipedia, or nothing */
-  static { this.declareProp("picture", { declaredAt: { path: "/StarWars.spell", start: 10730, end: 10905 }, readsFrom: ["wikipedia", "star_wars"] }) }
+  static { this.declareProp("picture", { declaredAt: { path: "/StarWars.spell", start: 10730, end: 10905 }, readsFrom: ["@spell/examples/StarWars#wikipedia", "@spell/examples/StarWars#star_wars"] }) }
   get picture() { return core.waitedValue(this, "picture", async () => {
     if ((await core.answerOf(this, "page")) && (await core.answerOf(this, "page"))?.fits && (await core.answerOf(this, "page"))?.thumbnail) return (await core.answerOf(this, "page"))?.thumbnail?.source
     return ""
@@ -117,7 +117,7 @@ export class Character extends Thing {
     return core.drawThing(this.card)
   }
 
-  static { this.declareProp("facts", { declaredAt: { path: "/StarWars.spell", start: 10937, end: 11350 }, readsFrom: ["star_wars"] }) }
+  static { this.declareProp("facts", { declaredAt: { path: "/StarWars.spell", start: 10937, end: 11350 }, readsFrom: ["@spell/examples/StarWars#star_wars"] }) }
   get facts() {
     const known = new List({ instanceType: "Fact" })
     known.append(new Fact({ label: "Height", value: `${core.measureShown(this.height, "Length", "centimeter")}` }))
@@ -147,7 +147,7 @@ export class Character extends Thing {
   }) }
 
   static savedIn = {
-    place: "star_wars",
+    place: "@spell/examples/StarWars#star_wars",
     collection: "characters",
     times: ["modified"], select: ["name", "height", "mass", "hairColor", "eyeColor", "birthYear", "homeworld", "films", "species", "vehicles", "starships"] }
 
@@ -223,7 +223,7 @@ export class Planet extends Thing {
   get edited() { return this.getProp("edited") }
   set edited(value) { this.setProp("edited", value) }
 
-  static { this.declareProp("card", { declaredAt: { path: "/StarWars.spell", start: 11940, end: 12051 }, readsFrom: ["star_wars"] }) }
+  static { this.declareProp("card", { declaredAt: { path: "/StarWars.spell", start: 11940, end: 12051 }, readsFrom: ["@spell/examples/StarWars#star_wars"] }) }
   get card() {
     return new Card({
       label: this.name,
@@ -235,7 +235,7 @@ export class Planet extends Thing {
   }
 
   /** What colour a world is, from its weather */
-  static { this.declareProp("hue", { declaredAt: { path: "/StarWars.spell", start: 12053, end: 12417 }, readsFrom: ["star_wars"] }) }
+  static { this.declareProp("hue", { declaredAt: { path: "/StarWars.spell", start: 12053, end: 12417 }, readsFrom: ["@spell/examples/StarWars#star_wars"] }) }
   get hue() {
     if (core.includes(this.climate, "frozen")) return 200
     if (core.includes(this.climate, "arid")) return 38
@@ -248,7 +248,7 @@ export class Planet extends Thing {
     return core.drawThing(this.card)
   }
 
-  static { this.declareProp("facts", { declaredAt: { path: "/StarWars.spell", start: 12449, end: 13014 }, readsFrom: ["star_wars"] }) }
+  static { this.declareProp("facts", { declaredAt: { path: "/StarWars.spell", start: 12449, end: 13014 }, readsFrom: ["@spell/examples/StarWars#star_wars"] }) }
   get facts() {
     const known = new List({ instanceType: "Fact" })
     known.append(new Fact({ label: "Climate", value: this.climate }))
@@ -276,7 +276,7 @@ export class Planet extends Thing {
   }) }
 
   static savedIn = {
-    place: "star_wars",
+    place: "@spell/examples/StarWars#star_wars",
     collection: "planets",
     times: ["modified"], select: ["name", "rotationPeriod", "orbitalPeriod", "diameter", "climate", "terrain", "population", "residents", "films"] }
 
@@ -352,7 +352,7 @@ export class Film extends Thing {
   get edited() { return this.getProp("edited") }
   set edited(value) { this.setProp("edited", value) }
 
-  static { this.declareProp("card", { declaredAt: { path: "/StarWars.spell", start: 9526, end: 9619 }, readsFrom: ["star_wars"] }) }
+  static { this.declareProp("card", { declaredAt: { path: "/StarWars.spell", start: 9526, end: 9619 }, readsFrom: ["@spell/examples/StarWars#star_wars"] }) }
   get card() {
     return new Card({
       label: this.title,
@@ -361,19 +361,23 @@ export class Film extends Thing {
     })
   }
 
-  async play() {
-    guide.playing = this
+  play() {
+    return core.steps(this, function* play() {
+      guide.playing = this
+    })
   }
 
-  async end() {
-    guide.playing = undefined
+  end() {
+    return core.steps(this, function* end() {
+      guide.playing = undefined
+    })
   }
 
   draw() {
     return core.drawThing(this.card)
   }
 
-  static { this.declareProp("facts", { declaredAt: { path: "/StarWars.spell", start: 9743, end: 10032 }, readsFrom: ["star_wars"] }) }
+  static { this.declareProp("facts", { declaredAt: { path: "/StarWars.spell", start: 9743, end: 10032 }, readsFrom: ["@spell/examples/StarWars#star_wars"] }) }
   get facts() {
     const known = new List({ instanceType: "Fact" })
     known.append(new Fact({ label: "Directed by", value: this.director }))
@@ -388,7 +392,7 @@ export class Film extends Thing {
       h("ui-button", {
         class: "play-opening",
         font: "all-caps",
-        onClick: core.pressed(this, async () => await this.play()),
+        onClick: core.pressed(this, () => core.steps(this, function* () { yield this.play() })),
         style: "cursor:var(--ui-control-cursor,pointer);user-select:none",
         part: "page"
       }, "Play the opening"),
@@ -426,14 +430,14 @@ export class Film extends Thing {
       ),
       h("ui-button", {
         class: "stop",
-        onClick: core.pressed(this, async () => await this.end()),
+        onClick: core.pressed(this, () => core.steps(this, function* () { yield this.end() })),
         style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
       }, "Stop")
     )
   }
 
   static savedIn = {
-    place: "star_wars",
+    place: "@spell/examples/StarWars#star_wars",
     collection: "films",
     times: ["modified"], select: ["title", "episodeId", "openingCrawl", "director", "producer", "releaseDate", "characters", "planets", "starships", "vehicles", "species"] }
 
@@ -516,7 +520,7 @@ export class Species extends Thing {
   get edited() { return this.getProp("edited") }
   set edited(value) { this.setProp("edited", value) }
 
-  static { this.declareProp("card", { declaredAt: { path: "/StarWars.spell", start: 15760, end: 15857 }, readsFrom: ["star_wars"] }) }
+  static { this.declareProp("card", { declaredAt: { path: "/StarWars.spell", start: 15760, end: 15857 }, readsFrom: ["@spell/examples/StarWars#star_wars"] }) }
   get card() {
     return new Card({
       label: this.name,
@@ -527,7 +531,7 @@ export class Species extends Thing {
   }
 
   /** Its first character's picture:  asking for everyone at once costs one read, and each link then asks nothing */
-  static { this.declareProp("picture", { declaredAt: { path: "/StarWars.spell", start: 15859, end: 16144 }, readsFrom: ["star_wars", "wikipedia"] }) }
+  static { this.declareProp("picture", { declaredAt: { path: "/StarWars.spell", start: 15859, end: 16144 }, readsFrom: ["@spell/examples/StarWars#star_wars", "@spell/examples/StarWars#wikipedia"] }) }
   get picture() { return core.waitedValue(this, "picture", async () => {
     const everyone = await core.savedThings(Character)
     let found = ""
@@ -541,7 +545,7 @@ export class Species extends Thing {
     return core.drawThing(this.card)
   }
 
-  static { this.declareProp("facts", { declaredAt: { path: "/StarWars.spell", start: 16175, end: 16392 }, readsFrom: ["star_wars"] }) }
+  static { this.declareProp("facts", { declaredAt: { path: "/StarWars.spell", start: 16175, end: 16392 }, readsFrom: ["@spell/examples/StarWars#star_wars"] }) }
   get facts() {
     const known = new List({ instanceType: "Fact" })
     known.append(new Fact({ label: "Language", value: this.language }))
@@ -565,7 +569,7 @@ export class Species extends Thing {
   }) }
 
   static savedIn = {
-    place: "star_wars",
+    place: "@spell/examples/StarWars#star_wars",
     collection: "species",
     times: ["modified"], select: ["name", "classification", "averageLifespan", "homeworld", "language", "people", "films"] }
 
@@ -651,7 +655,7 @@ export class Vehicle extends Thing {
   get edited() { return this.getProp("edited") }
   set edited(value) { this.setProp("edited", value) }
 
-  static { this.declareProp("card", { declaredAt: { path: "/StarWars.spell", start: 15088, end: 15170 }, readsFrom: ["star_wars"] }) }
+  static { this.declareProp("card", { declaredAt: { path: "/StarWars.spell", start: 15088, end: 15170 }, readsFrom: ["@spell/examples/StarWars#star_wars"] }) }
   get card() {
     return new Card({
       label: this.name,
@@ -687,7 +691,7 @@ export class Vehicle extends Thing {
   }) }
 
   static savedIn = {
-    place: "star_wars",
+    place: "@spell/examples/StarWars#star_wars",
     collection: "vehicles",
     times: ["modified"], select: ["name", "model", "manufacturer", "costInCredits", "length", "crew", "passengers", "vehicleClass", "pilots", "films"] }
 
@@ -783,7 +787,7 @@ export class Starship extends Thing {
   get edited() { return this.getProp("edited") }
   set edited(value) { this.setProp("edited", value) }
 
-  static { this.declareProp("card", { declaredAt: { path: "/StarWars.spell", start: 14500, end: 14583 }, readsFrom: ["star_wars"] }) }
+  static { this.declareProp("card", { declaredAt: { path: "/StarWars.spell", start: 14500, end: 14583 }, readsFrom: ["@spell/examples/StarWars#star_wars"] }) }
   get card() {
     return new Card({
       label: this.name,
@@ -819,7 +823,7 @@ export class Starship extends Thing {
   }) }
 
   static savedIn = {
-    place: "star_wars",
+    place: "@spell/examples/StarWars#star_wars",
     collection: "starships",
     times: ["modified"], select: ["name", "model", "manufacturer", "costInCredits", "length", "crew", "passengers", "starshipClass", "pilots", "films"] }
 
@@ -831,7 +835,7 @@ export class Starship extends Thing {
 
 export class StarWar extends Place {}
 export const starWars = core.place(new StarWar(), {
-  name: "star_wars",
+  name: "@spell/examples/StarWars#star_wars",
   kind: "web server",
   at: "https://swapi.py4e.com/api",
   idColumn: "url",
@@ -867,111 +871,111 @@ core.heading("Wikipedia:  a page each, by its name.  Not every name has one")
 // Its words belong to Wikipedia's writers.  They're asked for as it runs, never kept here, and the page says so.
 
 export class WikiPage extends Thing {
-  // - its "kind" is text, stored as "type"
-  static { this.declareProp("kind", { type: "text", storedAs: "type", declaredAt: { path: "/Wikipedia.api.spell", start: 1104, end: 1140 } }) }
-  get kind() { return this.getProp("kind") }
-  set kind(value) { this.setProp("kind", value) }
+  // - its "type" is text
+  static { this.declareProp("type", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1104, end: 1122 } }) }
+  get type() { return this.getProp("type") }
+  set type(value) { this.setProp("type", value) }
 
   // - its "displaytitle" is text
-  static { this.declareProp("displaytitle", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1142, end: 1168 } }) }
+  static { this.declareProp("displaytitle", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1124, end: 1150 } }) }
   get displaytitle() { return this.getProp("displaytitle") }
   set displaytitle(value) { this.setProp("displaytitle", value) }
 
   // - its "namespace" is a namespace
-  static { this.declareProp("namespace", { type: "Namespace", declaredAt: { path: "/Wikipedia.api.spell", start: 1170, end: 1200 } }) }
+  static { this.declareProp("namespace", { type: "Namespace", declaredAt: { path: "/Wikipedia.api.spell", start: 1152, end: 1182 } }) }
   get namespace() { return this.getProp("namespace") }
   set namespace(value) { this.setProp("namespace", value) }
 
   // - its "wikibase item" is text
-  static { this.declareProp("wikibaseItem", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1202, end: 1229 } }) }
+  static { this.declareProp("wikibaseItem", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1184, end: 1211 } }) }
   get wikibaseItem() { return this.getProp("wikibaseItem") }
   set wikibaseItem(value) { this.setProp("wikibaseItem", value) }
 
   // - its "titles" is a title
-  static { this.declareProp("titles", { type: "Title", declaredAt: { path: "/Wikipedia.api.spell", start: 1231, end: 1254 } }) }
+  static { this.declareProp("titles", { type: "Title", declaredAt: { path: "/Wikipedia.api.spell", start: 1213, end: 1236 } }) }
   get titles() { return this.getProp("titles") }
   set titles(value) { this.setProp("titles", value) }
 
   // - its "pageid" is a number
-  static { this.declareProp("pageid", { type: "number", declaredAt: { path: "/Wikipedia.api.spell", start: 1256, end: 1280 } }) }
+  static { this.declareProp("pageid", { type: "number", declaredAt: { path: "/Wikipedia.api.spell", start: 1238, end: 1262 } }) }
   get pageid() { return this.getProp("pageid") }
   set pageid(value) { this.setProp("pageid", value) }
 
   // - its "thumbnail" is a thumbnail
-  static { this.declareProp("thumbnail", { type: "Thumbnail", declaredAt: { path: "/Wikipedia.api.spell", start: 1282, end: 1312 } }) }
+  static { this.declareProp("thumbnail", { type: "Thumbnail", declaredAt: { path: "/Wikipedia.api.spell", start: 1264, end: 1294 } }) }
   get thumbnail() { return this.getProp("thumbnail") }
   set thumbnail(value) { this.setProp("thumbnail", value) }
 
   // - its "originalimage" is an originalimage
-  static { this.declareProp("originalimage", { type: "Originalimage", declaredAt: { path: "/Wikipedia.api.spell", start: 1314, end: 1353 } }) }
+  static { this.declareProp("originalimage", { type: "Originalimage", declaredAt: { path: "/Wikipedia.api.spell", start: 1296, end: 1335 } }) }
   get originalimage() { return this.getProp("originalimage") }
   set originalimage(value) { this.setProp("originalimage", value) }
 
   // - its "lang" is text
-  static { this.declareProp("lang", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1355, end: 1373 } }) }
+  static { this.declareProp("lang", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1337, end: 1355 } }) }
   get lang() { return this.getProp("lang") }
   set lang(value) { this.setProp("lang", value) }
 
   // - its "dir" is text
-  static { this.declareProp("dir", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1375, end: 1392 } }) }
+  static { this.declareProp("dir", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1357, end: 1374 } }) }
   get dir() { return this.getProp("dir") }
   set dir(value) { this.setProp("dir", value) }
 
   // - its "revision" is a number
-  static { this.declareProp("revision", { type: "number", declaredAt: { path: "/Wikipedia.api.spell", start: 1394, end: 1420 } }) }
+  static { this.declareProp("revision", { type: "number", declaredAt: { path: "/Wikipedia.api.spell", start: 1376, end: 1402 } }) }
   get revision() { return this.getProp("revision") }
   set revision(value) { this.setProp("revision", value) }
 
   // - its "tid" is text
-  static { this.declareProp("tid", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1422, end: 1439 } }) }
+  static { this.declareProp("tid", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1404, end: 1421 } }) }
   get tid() { return this.getProp("tid") }
   set tid(value) { this.setProp("tid", value) }
 
   // - its "timestamp" is a date
-  static { this.declareProp("timestamp", { type: "date", declaredAt: { path: "/Wikipedia.api.spell", start: 1441, end: 1466 } }) }
+  static { this.declareProp("timestamp", { type: "date", declaredAt: { path: "/Wikipedia.api.spell", start: 1423, end: 1448 } }) }
   get timestamp() { return this.getProp("timestamp") }
   set timestamp(value) { this.setProp("timestamp", value) }
 
   // - its "about" is text, stored as "description"
-  static { this.declareProp("about", { type: "text", storedAs: "description", declaredAt: { path: "/Wikipedia.api.spell", start: 1468, end: 1512 } }) }
+  static { this.declareProp("about", { type: "text", storedAs: "description", declaredAt: { path: "/Wikipedia.api.spell", start: 1450, end: 1494 } }) }
   get about() { return this.getProp("about") }
   set about(value) { this.setProp("about", value) }
 
   // - its "description source" is text
-  static { this.declareProp("descriptionSource", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1514, end: 1546 } }) }
+  static { this.declareProp("descriptionSource", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1496, end: 1528 } }) }
   get descriptionSource() { return this.getProp("descriptionSource") }
   set descriptionSource(value) { this.setProp("descriptionSource", value) }
 
   // - its "content urls" is a content url
-  static { this.declareProp("contentUrls", { type: "ContentUrl", declaredAt: { path: "/Wikipedia.api.spell", start: 1548, end: 1583 } }) }
+  static { this.declareProp("contentUrls", { type: "ContentUrl", declaredAt: { path: "/Wikipedia.api.spell", start: 1530, end: 1565 } }) }
   get contentUrls() { return this.getProp("contentUrls") }
   set contentUrls(value) { this.setProp("contentUrls", value) }
 
   // - its "summary" is text, stored as "extract"
-  static { this.declareProp("summary", { type: "text", storedAs: "extract", declaredAt: { path: "/Wikipedia.api.spell", start: 1585, end: 1627 } }) }
+  static { this.declareProp("summary", { type: "text", storedAs: "extract", declaredAt: { path: "/Wikipedia.api.spell", start: 1567, end: 1609 } }) }
   get summary() { return this.getProp("summary") }
   set summary(value) { this.setProp("summary", value) }
 
   // - its "extract html" is text
-  static { this.declareProp("extractHtml", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1629, end: 1655 } }) }
+  static { this.declareProp("extractHtml", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1611, end: 1637 } }) }
   get extractHtml() { return this.getProp("extractHtml") }
   set extractHtml(value) { this.setProp("extractHtml", value) }
 
   // - its "title" is text
-  static { this.declareProp("title", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1657, end: 1676 } }) }
+  static { this.declareProp("title", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1639, end: 1658 } }) }
   get title() { return this.getProp("title") }
   set title(value) { this.setProp("title", value) }
 
-  static { this.declareProp("fits", { declaredAt: { path: "/StarWars.spell", start: 7601, end: 7766 }, readsFrom: ["wikipedia"] }) }
+  static { this.declareProp("fits", { declaredAt: { path: "/StarWars.spell", start: 7601, end: 7766 }, readsFrom: ["@spell/examples/StarWars#wikipedia"] }) }
   get fits() {
     if (core.includes(this.title, "List of")) return false
     return core.includes(this.about, "star wars") || core.includes(this.about, "fictional") || core.includes(this.about, " film ")
   }
 
   static savedIn = {
-    place: "wikipedia",
+    place: "@spell/examples/StarWars#wikipedia",
     collection: "wiki_pages",
-    times: ["created", "modified"], select: ["kind", "thumbnail", "about", "contentUrls", "summary", "title"] }
+    times: ["created", "modified"], select: ["thumbnail", "about", "contentUrls", "summary", "title"] }
 
   // - it lives in wikipedia
   static { this.declareProp("created", { type: "date", declaredAt: { path: "/Wikipedia.api.spell", start: 1081, end: 1102 } }) }
@@ -985,10 +989,10 @@ export class WikiPage extends Thing {
 }
 
 export class Namespace extends Thing {
-  // - its "number" is a number, stored as "id"
-  static { this.declareProp("number", { type: "number", storedAs: "id" }) }
-  get number() { return this.getProp("number") }
-  set number(value) { this.setProp("number", value) }
+  // - its "id" is a number
+  static { this.declareProp("idField", { type: "number", storedAs: "id" }) }
+  get idField() { return this.getProp("idField") }
+  set idField(value) { this.setProp("idField", value) }
 
   // - its "text" is text
   static { this.declareProp("text", { type: "text" }) }
@@ -1125,7 +1129,7 @@ export class Mobile extends Thing {
 
 export class Wikipedia extends Place {}
 export const wikipedia = core.place(new Wikipedia(), {
-  name: "wikipedia",
+  name: "@spell/examples/StarWars#wikipedia",
   kind: "web server",
   at: "https://en.wikipedia.org/api/rest_v1",
   idColumn: "title",
@@ -1223,7 +1227,7 @@ export class WikiNote extends Thing {
   get name() { return this.getProp("name") }
   set name(value) { this.setProp("name", value) }
 
-  static { this.declareProp("page", { declaredAt: { path: "/StarWars.spell", start: 7809, end: 7857 }, readsFrom: ["wikipedia"] }) }
+  static { this.declareProp("page", { declaredAt: { path: "/StarWars.spell", start: 7809, end: 7857 }, readsFrom: ["@spell/examples/StarWars#wikipedia"] }) }
   get page() { return core.waitedValue(this, "page", async () => {
     return await core.savedThingWithId(WikiPage, this.name)
   }, () => [this.name]) }
@@ -1280,7 +1284,7 @@ export class FactTable extends Thing {
   get facts() { return this.getProp("facts") }
   set facts(value) { this.setProp("facts", value) }
 
-  static { this.declareProp("shown", { declaredAt: { path: "/StarWars.spell", start: 8867, end: 8922 }, readsFrom: ["star_wars"] }) }
+  static { this.declareProp("shown", { declaredAt: { path: "/StarWars.spell", start: 8867, end: 8922 }, readsFrom: ["@spell/examples/StarWars#star_wars"] }) }
   get shown() {
     return core.filter(this.facts, (fact) => fact.isKnown)
   }
@@ -1407,7 +1411,7 @@ export class Guide extends App {
   set jumping(value) { this.setProp("jumping", value) }
 
   /** Whatever's found:  the film, character, planet, ship or anything else with that in its name */
-  static { this.declareProp("found", { declaredAt: { path: "/StarWars.spell", start: 596, end: 1376 }, readsFrom: ["star_wars"] }) }
+  static { this.declareProp("found", { declaredAt: { path: "/StarWars.spell", start: 596, end: 1376 }, readsFrom: ["@spell/examples/StarWars#star_wars"] }) }
   get found() { return core.waitedValue(this, "found", async () => {
     const matches = new List({ instanceType: "Thing" })
     core.map(core.filter(await core.savedThings(Film, { search: { title: this.search } }, "looks through"), (film) => core.includes(film.title, this.search)), (film) => matches.append(film))
@@ -1437,17 +1441,21 @@ export class Guide extends App {
     core.scrollToTop()
   }
 
-  async playTheOpening() {
-    this.playing = await core.savedThingAt(Film, 1)
+  playTheOpening() {
+    return core.steps(this, function* playTheOpening() {
+      this.playing = yield core.savedThingAt(Film, 1)
+    })
   }
 
   /** A jump to light speed, and wherever it lands */
-  async punch() {
-    this.jumping = true
-    const landing = core.randomItemOf(await core.savedThings(Character))
-    await core.pauseFor(2600, "msec")
-    landing?.open()
-    this.jumping = false
+  punch() {
+    return core.steps(this, function* punch() {
+      this.jumping = true
+      const landing = core.randomItemOf(yield core.savedThings(Character))
+      yield core.pauseFor(2600, "msec")
+      landing?.open()
+      this.jumping = false
+    })
   }
 
   static drawsWaiting = true
@@ -1471,7 +1479,7 @@ export class Guide extends App {
           class: "punch",
           color: "primary",
           font: "all-caps",
-          onClick: core.pressed(this, async () => await this.punch()),
+          onClick: core.pressed(this, () => core.steps(this, function* () { yield this.punch() })),
           title: "Jump to light speed, and land on someone",
           style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
         }, "Punch it")
@@ -1541,7 +1549,7 @@ export class Guide extends App {
             class: "play-opening",
             size: "massive",
             font: "all-caps",
-            onClick: core.pressed(this, async () => await this.playTheOpening()),
+            onClick: core.pressed(this, () => core.steps(this, function* () { yield this.playTheOpening() })),
             style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
           }, "Play the opening")
         ),
@@ -1716,7 +1724,7 @@ export class Portrait extends Thing {
   get species() { return core.linked(this, "species", Species) }
   set species(value) { this.setProp("species", value) }
 
-  static { this.declareProp("page", { declaredAt: { path: "/StarWarsPortrait.spell", start: 410, end: 458 }, readsFrom: ["wikipedia"] }) }
+  static { this.declareProp("page", { declaredAt: { path: "/StarWarsPortrait.spell", start: 410, end: 458 }, readsFrom: ["@spell/examples/StarWars#wikipedia"] }) }
   get page() { return core.waitedValue(this, "page", async () => {
     return await core.savedThingWithId(WikiPage, this.name)
   }, () => [this.name]) }
@@ -1725,7 +1733,7 @@ export class Portrait extends Thing {
     return core.getItemAt(this.name, 0)
   }
 
-  static { this.declareProp("picture", { declaredAt: { path: "/StarWarsPortrait.spell", start: 507, end: 682 }, readsFrom: ["wikipedia", "star_wars"] }) }
+  static { this.declareProp("picture", { declaredAt: { path: "/StarWarsPortrait.spell", start: 507, end: 682 }, readsFrom: ["@spell/examples/StarWars#wikipedia", "@spell/examples/StarWars#star_wars"] }) }
   get picture() { return core.waitedValue(this, "picture", async () => {
     if ((await core.answerOf(this, "page")) && (await core.answerOf(this, "page"))?.fits && (await core.answerOf(this, "page"))?.thumbnail) return (await core.answerOf(this, "page"))?.thumbnail?.source
     if (await core.answerOf(this, "species")) return await core.answerOf((await core.answerOf(this, "species")), "picture")

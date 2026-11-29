@@ -1,4 +1,4 @@
-import { For, Loading, Show, createEffect, createMemo, createSignal, untrack } from "solid-js"
+import { For, Loading, Show, createEffect, createMemo, createProjection, createSignal, untrack } from "solid-js"
 import type { JSX } from "@solidjs/web"
 
 import { flatParentFor, scrollIntoSight, scrollingBoxFor, withArticle } from "spell/util"
@@ -12,7 +12,7 @@ import {
   isThing,
   itemsOf,
   partKeysFor,
-  type InspectorCardId,
+  type InspectorPanel,
   type PartRow,
   type SlicePlace
 } from "./Inspector"
@@ -39,7 +39,7 @@ import "./CodeCard.css"
  ****************/
 export function InspectorCard(props: {
   /** Which card. */
-  panel: InspectorCardId
+  panel: InspectorPanel
   /** Folded, and can't be unfolded:  no chevron, no body. */
   locked?: boolean
   /** What a screen reader calls it. */
@@ -250,6 +250,18 @@ function PartsTree(props: { rows: readonly PartRow[]; nodes: readonly PartNode[]
     },
     { equals: (a, b) => a.element === b.element }
   )
+  // which rows show as selected, and which one comes into view:  ONE check per selection, not one per row
+  // (epic `solid-2-final` P30):  a row reads its own part's mark, so a selection runs again only the rows it changed
+  const marks = createProjection<RowMarks>((draft) => {
+    const next: RowMarks = {}
+    const parts = Inspector.allSelected
+    const selected = parts.length > 1 ? parts.map((part) => part.element) : [Inspector.inspected?.element]
+    for (const element of selected) if (element) next[rowKeyFor(element)] = SELECTED_ROW
+    const shown = revealing().element
+    if (shown) next[rowKeyFor(shown)] = SELECTED_ROW | REVEALED_ROW
+    for (const key of Object.keys(draft)) if (!(key in next)) delete draft[key]
+    for (const [key, mark] of Object.entries(next)) if (draft[key] !== mark) draft[key] = mark
+  }, {})
   createEffect(revealing, ({ element }) => {
     // once this update's done:  folds written while a selection settles redrew the app's pane (I18)
     if (element) queueMicrotask(() => openRowsAround(props.nodes, element))
@@ -279,7 +291,7 @@ function PartsTree(props: { rows: readonly PartRow[]; nodes: readonly PartNode[]
         ref={treeChoosesRows}
       >
         <For each={props.nodes} keyed={(node) => node.element}>
-          {(node) => <PartItem node={node()} shown={shown} revealing={revealing} hiddenIn={hiddenIn} />}
+          {(node) => <PartItem node={node()} shown={shown} revealing={revealing} marks={marks} hiddenIn={hiddenIn} />}
         </For>
         <For each={hiddenIn(undefined)}>{(thing) => <HiddenItem thing={thing} hiddenIn={hiddenIn} />}</For>
       </ui-tree>
@@ -388,10 +400,13 @@ function PartItem(props: {
   node: PartNode
   shown: () => Element[]
   revealing: () => Revealing
+  /** Which rows show as selected, and which comes into view, by part (`rowKeyFor()`):  each row reads its own. */
+  marks: RowMarks
   /** What's held but not drawn, by its holder:  this part's thing's go first among its rows. */
   hiddenIn: (holder: object | undefined) => object[]
 }): JSX.Element {
   const words = () => Inspector.rowWordsFor(props.node.element)
+  const mark = () => props.marks[rowKeyFor(props.node.element)] ?? 0
   const hidden = () => {
     const thing = SpellElement.thingOf(props.node.element)
     return thing ? props.hiddenIn(thing) : []
@@ -410,6 +425,8 @@ function PartItem(props: {
   // a row opened or closed by hand never scrolls the tree (I27)
   createEffect(
     () => {
+      // only the row coming into view reads what's revealing:  every other row stays put as a selection changes
+      if (!(mark() & REVEALED_ROW)) return false
       const wanted = props.revealing()
       return wanted.element === props.node.element && revealed() !== wanted && { wanted, folds: rowOpenings() }
     },
@@ -424,7 +441,7 @@ function PartItem(props: {
       which={words().which}
       title={words().tag}
       // selected, or what's selected is drawn inside it with no row of its own (a card's picture:  I206)
-      selected={Inspector.isSelected(props.node.element) || props.revealing().element === props.node.element}
+      selected={!!(mark() & SELECTED_ROW)}
       open={isRowOpen(props.node) ? "" : undefined}
       ref={(element: Element) => {
         row = element
@@ -447,7 +464,13 @@ function PartItem(props: {
       </For>
       <For each={props.node.children} keyed={(child) => child.element}>
         {(child) => (
-          <PartItem node={child()} shown={props.shown} revealing={props.revealing} hiddenIn={props.hiddenIn} />
+          <PartItem
+            node={child()}
+            shown={props.shown}
+            revealing={props.revealing}
+            marks={props.marks}
+            hiddenIn={props.hiddenIn}
+          />
         )}
       </For>
       <For each={emptySlots().filter((part) => !PartSlots.isAtTop(part))}>
@@ -633,6 +656,28 @@ type TreeRow = Pick<PartNode, "key" | "startsOpen">
 /** Counts the changes to `rowOpenings()`, so the tree reads them again. */
 const [rowsChanged, setRowsChanged] = createSignal(0)
 
+/** The rows' marks, by part (`rowKeyFor()`):  `SELECTED_ROW`, `REVEALED_ROW` together;  a row with none isn't there. */
+type RowMarks = Record<string, number>
+
+/** A row's mark:  it shows as selected. */
+const SELECTED_ROW = 1
+
+/** A row's mark:  it's the one coming into view (shown as selected too). */
+const REVEALED_ROW = 2
+
+/** Each part's key in `RowMarks`:  a projection's keys are text. */
+const rowKeys = new WeakMap<Element, string>()
+
+/** How many parts have a key:  the next one's. */
+let rowKeysMade = 0
+
+/** `element`'s key in `RowMarks`, made the first time it's asked for. */
+function rowKeyFor(element: Element): string {
+  let key = rowKeys.get(element)
+  if (!key) rowKeys.set(element, (key = String(rowKeysMade++)))
+  return key
+}
+
 /** A part whose row should come into view, one per selection:  `<PartsTree>`'s `revealing`. */
 type Revealing = {
   /** the part;  `undefined`:  none */
@@ -697,6 +742,9 @@ const ROWS_OPEN_PREF = "inspector:rowsOpen"
  *   - its own `when creating ...`, as written, a bolt too:  a hook, never an action to run
  * - A Spell UI element's:  what it handles (`Inspector.eventsOf()`), `on click`, with the code it was written with.
  * - Then a thing's actions (`InspectorActions.of()`), each its signature (`<ActionSignature>`) and its code.
+ * - Then, while All Cards edits its type or it's the app (`withTests`), its type's tests:  a band of their own, its ▶
+ *   running them (`<TestsBand>`;  epic `editor` I389, a Tests card of its own from P23).
+ *   - A type's events and actions are what the card shows for one thing anyway:  its type's, wherever they're written.
  * - Each one's code is the code editor on its lines of the file (`<CodeSlice>`):  typing there is typing in the file.
  * - Each drawn as the code pane draws the same block (`CodeCard.css`, epic `editor` T98):  its head a band in its part of
  *   speech's colour, what was typed a white pill on it, its code on the paper under it, a rail down its left.
@@ -721,6 +769,8 @@ export function CodeCard(props: {
   element: Element
   /** The thing selected (or the trail leads to):  its actions. */
   thing?: object
+  /** Its type's tests too, under its actions:  while All Cards edits it, or it's the app (`Inspector.typeEdited`). */
+  withTests?: boolean
 }): JSX.Element {
   // the element itself, told only when it's another:  what's inspected is worked out again as each key is typed, a new
   // object around the same element, and the rows read again then took a place from the last compile against the text
@@ -747,6 +797,12 @@ export function CodeCard(props: {
     return core && props.thing && isThing(props.thing)
       ? InspectorActions.of(props.thing, core, editor.programWords)
       : []
+  })
+  const tests = createMemo((): TypeTest[] => {
+    // read again as each run ends, as the actions are:  where each is matches the text then
+    void editor.programRuns
+    const thing = props.withTests ? props.thing : undefined
+    return thing && isThing(thing) ? untrack(() => Inspector.testsOf(thing)) : []
   })
   // a thing's own type;  a Spell UI element's, the view drawing it (I197)
   const actionHome = () => (props.thing && isThing(props.thing) ? props.thing : Inspector.actionHomeOf(props.element))
@@ -801,7 +857,7 @@ export function CodeCard(props: {
       }
     >
       <Show
-        when={rows().length || actions().length}
+        when={rows().length || actions().length || tests().length}
         fallback={<p class="InspectorTip">{appTexts.text("inspectorCodeNone")}</p>}
       >
         {/* another part's rows are its own:  each reads where its code is once, as it's drawn */}
@@ -818,6 +874,9 @@ export function CodeCard(props: {
               {(action) => <ActionCode thing={thing} action={action()} />}
             </For>
           )}
+        </Show>
+        <Show when={tests().length}>
+          <TestsBand tests={tests()} />
         </Show>
       </Show>
     </InspectorCard>
@@ -986,90 +1045,20 @@ function letters(text: string): string {
   return text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "")
 }
 
-/****************
- * ### `<TypeEventsCard>`
- * A type's events and abilities, while All Cards edits it (epic `editor` P23;  Owen:  "Separate out events, actions and
- * tests in the sidebar for all cards"):  a card of its own, under what's selected, resized as the others are.
- * - Each as the Code card shows a part's (`<EventCode>`):  its words, then its code, the file's own lines.
- * - Every one its type declares, wherever it's written (`Inspector.eventsOfType()`):
- *   a type's members can be written in another file's `a card:`.
- ****************/
-export function TypeEventsCard(props: { thing: object }): JSX.Element {
-  const rows = createMemo((): EventRow[] => {
-    void Inspector.justAdded
-    return untrack(() => Inspector.eventsOfType(props.thing).map((row) => ({ ...row, key: row.words })))
-  })
-  return (
-    <InspectorCard
-      panel="events"
-      class="InspectorTypeCard"
-      label={appTexts.text("inspectorEvents")}
-      bar={<span slot="title">{appTexts.text("inspectorEvents")}</span>}
-    >
-      <Show when={rows().length} fallback={<p class="InspectorTip">{appTexts.text("inspectorNone")}</p>}>
-        <For each={rows()} keyed={(row) => `${row.kind}|${row.key}`}>
-          {(row) => <TypeEventCode thing={props.thing} row={row()} />}
-        </For>
-      </Show>
-    </InspectorCard>
-  )
-}
-
-/** One of a type's events or abilities, as `<EventCode>` draws a part's:  its icon and words, then its code. */
-function TypeEventCode(props: { thing: object; row: EventRow }): JSX.Element {
-  // read once, as it's drawn:  its editor follows its lines from then on
-  const place = untrack(() => Inspector.placeOfTypeEvent(props.thing, props.row))
-  return (
-    <section class={["InspectorEvent", props.row.kind]}>
-      <h3>
-        <ui-icon name={props.row.kind === "event" ? EVENT_ICON : ABILITY_ICON} />
-        {props.row.words}
-      </h3>
-      <Show when={place || props.row.code}>
-        <WrittenCode place={place} code={props.row.code} />
-      </Show>
-    </section>
-  )
-}
+/** One of a type's tests, as `Inspector.testsOf()` finds it:  its words, its compiled name, where its code is. */
+type TypeTest = ReturnType<typeof Inspector.testsOf>[number]
 
 /****************
- * ### `<TypeActionsCard>`
- * A type's actions, while All Cards edits it:  each its signature (`<ActionSignature>`) and its code, as the Code
- * card shows a part's, on a card of its own.
+ * ### `<TestsBand>`
+ * A type's tests, last in its Code card while All Cards edits it, or the app's (epic `editor` I389;
+ * a Tests card of its own from P23, Owen:  "tests should show up in the sidebar for all cards"):
+ * a band, Tests, its ▶ at its right end, then each test (`<TestCode>`), its words and its code.
+ * - ▶ runs the program's tests, as `spell test` does, on a copy of the runtime of their own (`editor.runTests()`):
+ *   the running app keeps its game.
+ * - Each test then shows how it went.
+ * - Shown only while the type has tests (J379):  there's no Add Test, so an empty band would only say there are none.
  ****************/
-export function TypeActionsCard(props: { thing: object }): JSX.Element {
-  const actions = createMemo(() => {
-    // read again as each run ends, as the Code card's are
-    void editor.programRuns
-    const core = runtimeCore()
-    return core ? InspectorActions.of(props.thing, core, editor.programWords) : []
-  })
-  return (
-    <InspectorCard
-      panel="actions"
-      class="InspectorTypeCard"
-      label={appTexts.text("inspectorActions")}
-      bar={<span slot="title">{appTexts.text("inspectorActions")}</span>}
-    >
-      <Show when={actions().length} fallback={<p class="InspectorTip">{appTexts.text("inspectorNone")}</p>}>
-        <For each={actions()} keyed={(action) => action.name}>
-          {(action) => <ActionCode thing={props.thing} action={action()} />}
-        </For>
-      </Show>
-    </InspectorCard>
-  )
-}
-
-/****************
- * ### `<TypeTestsCard>`
- * A type's tests (`<test "card setup">`), while All Cards edits it (Owen:  "tests should show up in the sidebar for
- * all cards"):  each its words and its code, the file's own lines (`Inspector.testsOf()`).
- * - The card's ▶ runs the program's tests, as `spell test` does, on a copy of the runtime of their own
- *   (`editor.runTests()`):  the running app keeps its game.
- * - Each test then shows how it went, its checks' messages its tooltip.
- ****************/
-export function TypeTestsCard(props: { thing: object }): JSX.Element {
-  const tests = createMemo(() => Inspector.testsOf(props.thing))
+function TestsBand(props: { tests: readonly TypeTest[] }): JSX.Element {
   const [results, setResults] = createSignal<TestResult[]>()
   const [isRunning, setRunning] = createSignal(false)
   const run = async () => {
@@ -1084,67 +1073,76 @@ export function TypeTestsCard(props: { thing: object }): JSX.Element {
   }
   // a result is named for its function, `testCardSetup`:  the test's compiled name (`test_card_setup`), in any language;
   // else its words, `card setup`, with `test` (a plain-Spell head, `to test card setup`, has its own `test`)
-  const resultOf = (test: { words: string; output?: string }) =>
+  const resultOf = (test: TypeTest) =>
     results()?.find(
       (result) =>
         (!!test.output && !!result.method && letters(result.method) === letters(test.output)) ||
         [result.method, result.name].some((name) => name && letters(name) === letters(`test ${test.words}`))
     )
   return (
-    <InspectorCard
-      panel="tests"
-      class="InspectorTypeCard"
-      label={appTexts.text("inspectorTests")}
-      bar={<span slot="title">{appTexts.text("inspectorTests")}</span>}
-      actions={
-        <Show when={tests().length}>
-          <ui-icon
-            slot="right"
-            name={isRunning() ? "spinner" : "play"}
-            link=""
-            class="InspectorRunTests"
-            label={appTexts.text("inspectorRunTests")}
-            title={appTexts.text("inspectorRunTests")}
-            onClick={() => void run()}
-          />
-        </Show>
-      }
-    >
-      <Show when={tests().length} fallback={<p class="InspectorTip">{appTexts.text("inspectorTestsNone")}</p>}>
-        <For each={tests()} keyed={(test) => test.words}>
-          {(test) => {
-            const result = () => resultOf(test())
-            return (
-              <section class="InspectorEvent test">
-                <h3
-                  title={
-                    result()
-                      ?.checks.filter((check) => !check.passed)
-                      .map((check) => check.message)
-                      .join("\n") || undefined
-                  }
-                >
-                  <ui-icon
-                    name={!result() ? "flask" : result()!.passed ? "check circle" : "times circle"}
-                    class={["InspectorTestResult", { passed: result()?.passed, failed: result() && !result()!.passed }]}
-                    label={
-                      result()
-                        ? appTexts.text(result()!.passed ? "inspectorTestPassed" : "inspectorTestFailed")
-                        : undefined
-                    }
-                  />
-                  {test().words}
-                </h3>
-                <WrittenCode place={test().place} code="" />
-              </section>
-            )
-          }}
-        </For>
-      </Show>
-    </InspectorCard>
+    <ui-section class="InspectorEvent InspectorTests bubbly test" level="3">
+      <span slot="label" class="InspectorEventWords">
+        <ui-icon name={TEST_ICON} />
+        <span>{appTexts.text("inspectorTests")}</span>
+      </span>
+      <ui-button
+        slot="actions"
+        size="mini"
+        appearance="link"
+        icon={ACTION_ICON}
+        class={["InspectorActionButton", "InspectorRunTests"]}
+        title={appTexts.text("inspectorRunTests")}
+        aria-label={appTexts.text("inspectorRunTests")}
+        disabled={isRunning() ? "" : undefined}
+        loading={isRunning() ? "" : undefined}
+        // on its band:  a click runs them, never folds the band
+        onClick={(event: MouseEvent) => {
+          event.stopPropagation()
+          void run()
+        }}
+      />
+      <For each={props.tests} keyed={(test) => test.words}>
+        {(test) => <TestCode test={test()} result={resultOf(test())} />}
+      </For>
+    </ui-section>
   )
 }
 
+/**
+ * One of a type's tests, in its Code card's Tests band:  its icon and words (`to test card setup`), then its code,
+ * the file's own lines.
+ * - Its icon a flask until the tests run, then a tick or a cross;  a failed test's checks' messages its band's tooltip.
+ */
+function TestCode(props: { test: TypeTest; result: TestResult | undefined }): JSX.Element {
+  const failures = () =>
+    props.result?.checks
+      .filter((check) => !check.passed)
+      .map((check) => check.message)
+      .join("\n") || undefined
+  return (
+    <ui-section class="InspectorEvent bubbly test" level="4">
+      <span slot="label" class="InspectorEventWords" title={failures()}>
+        <ui-icon
+          name={!props.result ? TEST_ICON : props.result.passed ? "check circle" : "times circle"}
+          class={[
+            "InspectorTestResult",
+            { passed: props.result?.passed, failed: props.result && !props.result.passed }
+          ]}
+          label={
+            props.result
+              ? appTexts.text(props.result.passed ? "inspectorTestPassed" : "inspectorTestFailed")
+              : undefined
+          }
+        />
+        <BandWords words={props.test.words} />
+      </span>
+      <Show when={props.test.place}>{(place) => <WrittenCode place={place()} code="" />}</Show>
+    </ui-section>
+  )
+}
+
+/** A test's icon, in the Code card, until the tests run:  a flask. */
+const TEST_ICON = "flask"
 /** An event's icon, in the Code card:  a bolt. */
 const EVENT_ICON = "bolt"
 /** An ability's icon, in the Code card:  a hand. */

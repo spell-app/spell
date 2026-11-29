@@ -16,7 +16,15 @@ Only what's local is below;  a section named like a WWOD rule extends it.
   - It was spell-app's `cli/` until epic `repo-split` P13 (decisions Q33, Q42).
   - [README/cli.md](../../README/cli.md), "How a command is built", says how it works, and how to add a command.
 - What's in it:
-  - [the `spell` bin](../../bin/spell.mjs) -- starts it:  `tsx` with the kit's node settings, then [main.ts](main.ts)
+  - [the `spell` bin](../../bin/spell.mjs) -- starts it:  the PREBUILT command line when it's current, else `tsx` with
+    the kit's node settings, then [main.ts](main.ts)
+  - [CliBuild.ts](CliBuild.ts) -- `CliBuild`, the prebuilt `spell` (epic `solid-2-final` P39):  every file the command
+    line reaches, compiled on its own into `node_modules/.cache/spell-cli/`, its imports pointing at the others' built
+    files;  built by `yarn install` (`spell cli build`) and in the background whenever one of them changed
+    - stale or missing:  that start runs the source through `tsx`, as before;  `SPELL_SOURCE=1` always does
+    - while it runs, the bin's module hooks send a module imported by its path (a command list, a route) to its built
+      copy, and compile one the build didn't reach as it loads:  one copy of each
+    - plain node runs it (types stripped), so the bin starts it before anything is loaded
   - [main.ts](main.ts) -- the process entry:  every folder's commands, then the command line.
     NOT in the barrel:  importing it runs the command line.
   - [program.ts](program.ts) -- `spellProgram()`, `addRepoCommands()` (the clash rule), `addHelp()`
@@ -71,7 +79,7 @@ Only what's local is below;  a section named like a WWOD rule extends it.
 - The kit's own commands:  [commands.ts](commands.ts) is their list, [commands/](commands/) their work.
 
   ```
-  server  bundle  commands  wwod  local  deps  names  readme  map  coherence  runbook  publish  epic  pony  (help is the program's own)
+  server  bundle  commands  wwod  local  deps  names  readme  map  coherence  runbook  publish  epic  cli  pony  (help is the program's own)
   ```
 
 - `spell publish`'s work is a folder of its own, [publish/](publish/) (`spell/cli/publish`), with its own barrel:
@@ -103,9 +111,9 @@ Only what's local is below;  a section named like a WWOD rule extends it.
 - The barrel MUST stay lean:  node built-ins, commander and chalk.
   - Every folder's command list imports it, and `spell help` loads them all.
   - So it never exports a command's work:  [commands.ts](commands.ts) imports each one's file when it runs.
-- Every folder's commands run in ONE process,
+- Every folder's commands run in ONE process, prebuilt (`CliBuild`) or
   under `tsx` with the kit's node settings ([tsconfig.node.json](../../tsconfig.node.json)):
-  `tsx` takes one tsconfig for every file.
+  `tsx` takes one tsconfig for every file, and the build compiles as it does.
   - So its settings are what every folder's commands need:  `jsx: react-jsx` for the app's Ink screens,
     `target: ES2020` so the parser's standard decorators are lowered.
   - The bin hands `tsx` [tsconfig.tsx.json](../../tsconfig.tsx.json), which extends them over EVERY folder's files:

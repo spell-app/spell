@@ -1,5 +1,6 @@
 import {
   idOfRow,
+  ROW_ASKED_AS,
   type ListAnswer,
   type ListAsk,
   type ListQuery,
@@ -68,7 +69,8 @@ export class PlaceBatch {
     try {
       const rows = await place.getMany!(collection, ids, { ...(context.select && { select: context.select }), signal })
       const { idOf } = place.describe()
-      const byId = new Map(rows.map((row) => [`${idOfRow(row, idOf)}`, row]))
+      // by its own id, or the id it was read at its own address by, a name it's found by (`ROW_ASKED_AS`)
+      const byId = new Map(rows.flatMap((row) => [[`${idOfRow(row, idOf)}`, row] as const, ...askedAs(row)]))
       for (const { ids: own, resolve } of asks)
         resolve(
           own.flatMap((id): PlaceRow[] => {
@@ -174,4 +176,10 @@ function signalWhileAnyWaits(asks: readonly Waiting[]): AbortSignal {
     )
   }
   return controller.signal
+}
+
+/** `row` under the id it was asked for at its own address, if that isn't its own:  see `ROW_ASKED_AS`. */
+function askedAs(row: PlaceRow): Array<readonly [string, PlaceRow]> {
+  const asked = ROW_ASKED_AS.get(row)
+  return asked === undefined ? [] : [[asked, row] as const]
 }

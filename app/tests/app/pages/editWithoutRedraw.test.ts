@@ -341,7 +341,7 @@ describe.skipIf(!SERVING)("editing without redrawing", { timeout: 240_000 }, () 
     await counting.goto(`${EDITOR}edit/@spell/examples/Counter`, { timeout: 60_000 })
     await new CodeEditor(counting).shown()
     await counting.waitForTimeout(3000)
-    if ((await counting.locator(".InspectAppButton").first().getAttribute("aria-pressed")) !== "true") {
+    if ((await counting.locator(".InspectAppButton").first().getAttribute("pressed")) !== "true") {
       await counting.locator(".InspectAppButton [part~=item]").first().click()
       await counting.waitForTimeout(400)
     }

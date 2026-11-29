@@ -3,6 +3,7 @@ import type { Extension } from "@codemirror/state"
 import { type EditorView, hoverTooltip, type Tooltip, ViewPlugin } from "@codemirror/view"
 
 import { CodeMirrorPopups } from "./CodeMirrorPopups"
+import type { CodedDiagnostic } from "./LspToCodeMirror"
 
 /****************
  * ### `CodeMirrorHovers`
@@ -15,6 +16,7 @@ import { CodeMirrorPopups } from "./CodeMirrorPopups"
  * - errors, warnings and notes under the mouse:  each its own row, once the mouse rests `hoverDelay()`
  *   - a problem with a fix in one click has its button on its row, "Fix it" (`Diagnostic.actions`, set by
  *     `FileStates`;  Owen's C3, epic `language` P68):  a Spell UI button, pressed, makes the fix and the popup goes
+ *   - a problem with a code has it at its row's end (epic `solid-2-final` P34):  a link to the page with its fix
  *   - in EVERY hover mode:  where the hover shows them alone (`CodeEditorFeatures.showsErrorsAlone()`) or in its own
  *     hover with the info, CodeMirror's hovers show together in one popup, the errors a section of it
  *   - so the rule needs no asking here:  the info's section comes and goes by it, the errors' stays
@@ -147,6 +149,8 @@ function errorsAt(view: EditorView, pos: number, side: -1 | 1): Tooltip | null {
         const row = document.createElement("div")
         row.className = `cmb-error-row is-${diagnostic.severity}`
         row.textContent = diagnostic.message
+        const { code, codeHref } = diagnostic as CodedDiagnostic
+        if (code && codeHref) row.append(" ", codeLink(code, codeHref))
         if (diagnostic.actions?.length) {
           const actions = document.createElement("div")
           actions.className = "cmb-error-actions"
@@ -158,6 +162,19 @@ function errorsAt(view: EditorView, pos: number, side: -1 | 1): Tooltip | null {
       return { dom }
     }
   }
+}
+
+/**
+ * A problem's code as a link to the page that says how to fix it, at its row's end:  a small Spell UI label,
+ * `S014`, opening its page in a new tab.
+ */
+function codeLink(code: string, href: string): HTMLElement {
+  const label = document.createElement("ui-label")
+  label.setAttribute("size", "mini")
+  label.setAttribute("link", href)
+  label.setAttribute("target", "_blank")
+  label.textContent = code
+  return label
 }
 
 /**

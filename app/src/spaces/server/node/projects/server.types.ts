@@ -103,6 +103,11 @@ export type ProjectFileJSON = {
    * - Ordinal words don't follow it:  `the first card` is the first either way.
    */
   listsStartAt?: 0 | 1
+  /**
+   * How long each of its places holds what it read once nothing uses it, in seconds (epic `data` P59, Q120):
+   * a place's own `hold what it read for ...` line wins;  none, the core's 5 minutes.
+   */
+  holdReadsFor?: number
   /** Files it compiles, in order -- and other projects it imports. */
   imports: ImportEntryJSON[]
   /**
@@ -193,8 +198,8 @@ export type ManifestJSON = Record<string, ManifestEntryJSON>
  * - And for other project-file routes that return the updated index.
  * - `manifest` -- current on-disk manifest:  NOT persisted, always freshly computed from file system.
  * - `imports` -- import list, synced with `manifest` and persisted back to the project file when it changes.
- * - `title` / `version` / `exports` / `targets` / `spellVersion` / `listsStartAt` / `development` / `places` /
- *   `componentPack` -- straight from the project file (`ProjectFileJSON`).
+ * - `title` / `version` / `exports` / `targets` / `spellVersion` / `listsStartAt` / `holdReadsFor` / `development` /
+ *   `places` / `componentPack` -- straight from the project file (`ProjectFileJSON`).
  * - `buildFolder` -- where its compiled output goes, inside the checkout's `build/`:  `project-utils.buildFolderInBuild()`.
  * - `namesLanguages` -- the languages it has a names dictionary in, beside its project file (`Solitaire.es.names.json5`);
  *   left out when none:  see `SP.ProjectManifestJSON5`.
@@ -208,6 +213,7 @@ export type ProjectIndexJSON = {
   targets?: string[]
   spellVersion?: string
   listsStartAt?: 0 | 1
+  holdReadsFor?: number
   development?: ProjectDevelopmentJSON
   buildFolder?: string
   namesLanguages?: string[]

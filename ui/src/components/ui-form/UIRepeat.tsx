@@ -1,6 +1,7 @@
 import type { JSX } from "@solidjs/web"
 
-import { E } from "spell/ui/core"
+import { cssSecondsFor } from "spell/ui/util"
+import { E, UI } from "spell/ui/core"
 import { repeatVocabulary } from "./UIRepeat.en"
 import { FormBinding } from "./FormBinding"
 
@@ -28,6 +29,8 @@ import formCSS from "./UIForm.css?inline"
  *     controls to it, and a `<ui-repeat>` inside reads its list from it
  *   - kept by IDENTITY:  an item added, removed or moved adds, removes or moves only its row's nodes
  *     (with `moveBefore()` where the browser has it, so a moved row keeps focus)
+ *   - the list put in another order:  each moved row SLIDES from where it was to its new place, the "FLIP" way
+ *     (`slideFrom()`, epic `solid-2-final` P33);  none when the person asked for less motion
  *   - NO wrapper element per row:  the form's rows of fields drop their bottom margin by `:last-child`,
  *     which a wrapper would make true of every row
  *   - ids in the template repeat in every row:  label controls by `aria-label`, or by wrapping them
@@ -148,13 +151,51 @@ export class UIRepeat extends E.UIComponent<typeof repeatVocabulary> {
     return row
   }
 
-  /** Put `nodes` in this order as the children, moving only what's out of place. */
+  /**
+   * Put `nodes` in this order as the children, moving only what's out of place.
+   * - The rows already here put in another order slide to their new places (`slideFrom()`).
+   */
   private place(nodes: readonly ChildNode[]) {
     const { domElement } = this
+    const wereAt = this.isReordering(nodes) ? UIRepeat.whereRowsAre(nodes) : undefined
     let next = domElement.firstChild
     for (const node of nodes) {
       if (node === next) next = node.nextSibling
       else UIRepeat.move(domElement, node, next)
+    }
+    if (wereAt) this.slideFrom(wereAt)
+  }
+
+  /**
+   * Will `place()` move a row that's already here?  A list put in another order, not one that only grew or shrank.
+   * - Walks as `place()` does, moving nothing.
+   */
+  private isReordering(nodes: readonly ChildNode[]): boolean {
+    let next = this.domElement.firstChild
+    for (const node of nodes) {
+      if (node === next) next = node.nextSibling
+      else if (node.parentNode === this.domElement) return true
+    }
+    return false
+  }
+
+  /**
+   * Each moved row's elements slide from where they were (`wereAt`) to where they are now.
+   * - How long:  Spell UI's `--ui-duration-normal`, easing out.
+   * - None when the person asked for less motion, or the element isn't on the page.
+   */
+  private slideFrom(wereAt: Map<Element, DOMRect>) {
+    if (UI.browser.isReducedMotion || !this.domElement.isConnected) return
+    const seconds = cssSecondsFor(this.domElement, "--ui-duration-normal") ?? SLIDE_SECONDS
+    for (const [element, was] of wereAt) {
+      const now = element.getBoundingClientRect()
+      const dx = was.left - now.left
+      const dy = was.top - now.top
+      if (!dx && !dy) continue
+      element.animate([{ translate: `${dx}px ${dy}px` }, { translate: "0 0" }], {
+        duration: seconds * 1000,
+        easing: SLIDE_EASING
+      })
     }
   }
 
@@ -162,6 +203,22 @@ export class UIRepeat extends E.UIComponent<typeof repeatVocabulary> {
   // ## Pure helpers
   // STATIC, every one:  it reads only its arguments, so it needs no instance.
   ////////////////
+
+  /**
+   * Where each element of `nodes` already on the page is now:  what `slideFrom()` slides from.
+   * - An element that takes no room of its own (`display: contents`, a row of fields) is measured by its children:
+   *   they're what slide.
+   */
+  private static whereRowsAre(nodes: readonly ChildNode[]): Map<Element, DOMRect> {
+    const wereAt = new Map<Element, DOMRect>()
+    const measure = (element: Element, depth: number) => {
+      const at = element.getBoundingClientRect()
+      if (at.width || at.height) wereAt.set(element, at)
+      else if (depth < BOXLESS_DEPTH) for (const child of element.children) measure(child, depth + 1)
+    }
+    for (const node of nodes) if (node instanceof Element && node.isConnected) measure(node, 0)
+    return wereAt
+  }
 
   /** Something to repeat over:  iterable, but not a string. */
   private static isIterable(value: unknown): value is Iterable<unknown> {
@@ -189,6 +246,15 @@ type Row = {
   /** Its top-level nodes, in order. */
   nodes: ChildNode[]
 }
+
+/** How long a row slides to its new place, in seconds, where `--ui-duration-normal` isn't set:  its value. */
+const SLIDE_SECONDS = 0.2
+
+/** How far down a row taking no room of its own `whereRowsAre()` looks for what does. */
+const BOXLESS_DEPTH = 3
+
+/** How a row slides:  Spell UI's `--ui-ease-out`. */
+const SLIDE_EASING = "cubic-bezier(0, 0, 0.2, 1)"
 
 /** `Element.moveBefore()`, which not every browser (or TypeScript's DOM types) has yet. */
 type MovingParent = {
