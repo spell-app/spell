@@ -148,6 +148,8 @@ Only what's local is below;  a section named like a WWOD rule extends it.
   - A read of a place that only draws:  `core.savedThings(Recipe, {}, "as drawn")`, its later pages read as they're needed.
     - A property holding one, drawn:  `core.drawnValue(this, "rows", () => this.rows)`, its getter told how
       (`core.waitedValue(this, "rows", async (how) => ...)`);  read anywhere else, whole.
+    - Sorted by a sort a page holds (`core.savedThingsSortedBy()`):  held by what draws it after the wait for the places
+      too, so its pages keep coming;  a sort its place can't do sorts the rows read so far (`readAsDrawn()`).
 - A view's own element, e.g. `<solitaire-card>`:
   - [elements.ts](elements.ts) names its tag.
   - The page makes the element, through `core.elementDefiner`:
