@@ -4,6 +4,7 @@ import { SP } from "spell/parser/spell"
 import { SpellExpression } from "spell/parser/spell/rules/expressions"
 import { Priority } from "spell/parser/spell/rules/rules.types"
 import { getWhereMethod, getWhereScope } from "spell/parser/spell/rules/lists/lists.shared"
+import { placeIdOf } from "spell/parser/spell/rules/places/places.shared"
 
 /** The built-in type of a place's collections. */
 const COLLECTION = "collection"
@@ -17,7 +18,9 @@ const COLLECTION = "collection"
  *   (the built-in `collection` and `property` types).
  * - The place is named in any file of the program, not only its own, before or after it:  it's found by its type,
  *   which every file sees, once the program's read.  Naming a type that's no place is an error.
- * - Compiles to `core.collectionsIn("family_cookbook")`, which waits, as a read does.
+ * - Compiles to `core.collectionsIn("family_cookbook")`, which waits, as a read does:  the place's id, as `core.place()`
+ *   knows it (`placeIdOf()`, epic `language` J310), so a place of a project with an address is
+ *   `core.collectionsIn("@acme/cookbook#family_cookbook")`.
  * - With a `where`, the ones that pass, each `it` (epic `data-explorer` P10, Q4):
  *   `every collection in family cookbook where its name is "recipes"` =>
  *   `core.filter(await core.collectionsIn("family_cookbook"), (collection) => collection.name === "recipes")`.
@@ -58,9 +61,13 @@ export class EveryCollectionIn extends SpellExpression<"place|where?|body?"> {
     return match.scope.getType(SP.typeName(`${match.groups.place.value}`))
   }
 
-  /** The place's name, as `core.place()` knows it:  `family_cookbook`;  `undefined` for a type that's no place. */
-  static placeNameOf(match: P.MatchFor<EveryCollectionIn>): string | undefined {
-    return EveryCollectionIn.typeOf(match)?.placeName
+  /**
+   * The place's id, as `core.place()` knows it:  `family_cookbook`, or `@acme/cookbook#family_cookbook` in a project
+   * with an address (`placeIdOf()`);  `undefined` for a type that's no place.
+   */
+  static placeIdOf(match: P.MatchFor<EveryCollectionIn>): string | undefined {
+    const type = EveryCollectionIn.typeOf(match)
+    return type?.placeName === undefined ? undefined : placeIdOf(type)
   }
 
   /** The place's words, as written:  `family cookbook`. */
@@ -74,7 +81,7 @@ export class EveryCollectionIn extends SpellExpression<"place|where?|body?"> {
   }
 
   getAST(match: P.MatchFor<this>): P.ASTCoreMethodInvocation {
-    const name = EveryCollectionIn.placeNameOf(match) ?? EveryCollectionIn.wordsOf(match)
+    const name = EveryCollectionIn.placeIdOf(match) ?? EveryCollectionIn.wordsOf(match)
     const collections = new P.ASTCoreMethodInvocation(match, {
       methodName: "collectionsIn",
       args: [new P.ASTStringLiteral(match, { value: JSON.stringify(name) })]
