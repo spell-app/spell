@@ -468,6 +468,9 @@ export const drawingMethods = defineCoreModule({
    *   as a link, `<ui-link>`, as a table's link column draws it;  NO job is read, so a table of 500 rows asks for none.
    *   - What reads INTO the job (`the title of its job`, a hover card's facts) still reads it:  only showing doesn't.
    *   - A list of ids:  each one's link, with commas.
+   * - Any other link, read:  waits and fails as a read in a drawing does (`whileWaiting()`):  a failure is the nearest
+   *   `<failed>`'s, else a "⚠" with why in its tooltip, not the drawing around it failing (a thing living under the
+   *   row, `a film's studio lives at "..."`, its server answering 404).
    * - Any other:  its value, read as any read of it is (`propertyNamed()`;  a getter of a thing's too).
    */
   propertyShown(owner: unknown, name: unknown): Drawing {
@@ -478,6 +481,10 @@ export const drawingMethods = defineCoreModule({
     const key = isThing ? declaredFieldNamed(owner.constructor, words) : undefined
     const info = key === undefined ? undefined : schemaOf(owner.constructor).info(key)
     if (info?.link && info.loadedBy) return linkedIdsShown(getProp(owner, info.loadedBy))
+    // any other link (one it holds the address of, or one living under it, `a post's comments live at "..."`) is
+    // read here, so it may wait, and fail:  drawn as any read that waits is, its failure the nearest `<failed>`'s,
+    // else a "⚠", never the whole drawing around it
+    if (info?.link) return core.whileWaiting(() => core.valueShown(core.propertyNamed(owner, words)))
     const value =
       isThing && key === undefined && words in owner
         ? (owner as unknown as Record<string, unknown>)[words]
