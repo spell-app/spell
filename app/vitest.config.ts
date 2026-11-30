@@ -46,7 +46,7 @@ const APP_TESTS = "tests/app"
  * less its plain unit tests, which need no editor and stay in `app:node`.
  * - The usual `yarn test` leaves these out:  they take about 15 minutes;  `yarn test:integration` runs them.
  */
-const INTEGRATION_TESTS = ["pages/!(PageStories|RunSite|SiteBoard|SiteEdits|testProject).test.ts"]
+const INTEGRATION_TESTS = ["pages/!(PageStories|RunSite|SiteBoard|SiteEdits|SitePageFields|testProject).test.ts"]
 
 /** Every language loaded, before each node test file:  `tests/allLanguages.ts`. */
 const ALL_LANGUAGES = "tests/allLanguages.ts"

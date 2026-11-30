@@ -60,6 +60,37 @@ export class SitePageFields {
       .join("\n")
   }
 
+  /**
+   * The pane's form for a part of `kind`, from `layout`, the file's fields (`of()`):
+   * - `names`:  the fields it has:  a page's every one the file lays out, anything else only its name
+   * - `markup`:  the file's tags for them but State, which the header draws (`stateMarkup`, its label beside it)
+   * - `layout` `undefined`, the file missing or broken:  the form as it was before the file, a page's six fields with
+   *   no markup of the file's, and `byLabel`:  each field called by its label in the form's schema and value
+   */
+  static formFor(layout: SitePageLayout | undefined, kind: string): SitePageForm {
+    const isPage = kind === "page"
+    const names: SitePageFieldName[] = !isPage
+      ? ["name"]
+      : (layout?.fields.map(({ name }) => name) ?? [...SITE_PAGE_FIELDS])
+    if (!layout) return { names, byLabel: true, markup: "", stateMarkup: "" }
+    return {
+      names,
+      byLabel: false,
+      markup: SitePageFields.markupOf(
+        layout,
+        names.filter((name) => name !== "state")
+      ),
+      stateMarkup: isPage
+        ? SitePageFields.markupOf(layout, ["state"]).replace(/^<ui-property\b/, "<ui-property inline")
+        : ""
+    }
+  }
+
+  /** How many columns the pane's form takes at `width`, its content's (Q21):  one, two from `TWO_COLUMNS_FROM` on. */
+  static columnsFor(width: number): 1 | 2 {
+    return width >= TWO_COLUMNS_FROM ? 2 : 1
+  }
+
   /** The editor's name in the file, in `language`:  `site page`, `página del sitio`. */
   static editorNameFor(language: string): string {
     return language === "es" ? "página del sitio" : SITE_PAGE_EDITOR
@@ -82,8 +113,26 @@ export type SitePageLayout = {
   leftOut: string[]
 }
 
+/** The pane's form for a part (`SitePageFields.formFor()`). */
+export type SitePageForm = {
+  /** Its fields, in order. */
+  names: SitePageFieldName[]
+  /** Its fields called by their labels, as before the file:  the file is missing or broken. */
+  byLabel: boolean
+  /** The file's tags for its fields but State;  `""` with no file. */
+  markup: string
+  /** State's tag, for the header, its label beside its select;  `""` with no file, or for anything but a page. */
+  stateMarkup: string
+}
+
 /** One field of the pane:  its name, and its `<ui-property>` tag as written. */
 export type SitePageField = { name: SitePageFieldName; tag: string }
+
+/**
+ * How wide the pane's content must be before its form goes to two columns (Q21):  one at its usual 320px, two once
+ * it's dragged about half as wide again.
+ */
+export const TWO_COLUMNS_FROM = 440
 
 /** The pane's editor's name in the English file. */
 const SITE_PAGE_EDITOR = "site page"

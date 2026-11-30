@@ -13,7 +13,7 @@ la etiqueta de cada campo, su clase (`as`), sus valores (`options`) y su texto (
 	<ui-property name="name" label="Nombre"
 		description="Cómo llama Spell a la página:  el resto del código la nombra así.  Renombrarla renombra sus usos." />
 	<ui-property name="title" label="Título"
-		description="Lo que dicen el enlace, la pestaña y la tarjeta de la página." />
+		description="El nombre de la página tal como la gente lo ve:  en los enlaces a ella, en su pestaña del navegador y en su tarjeta aquí." />
 	<ui-property name="address" label="Dirección"
 		description="Dónde está la página en el sitio, /peliculas/:pelicula.  Una palabra tras dos puntos se rellena desde la dirección." />
 	<ui-property name="parameters" label="Parámetros" readonly
