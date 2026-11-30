@@ -1214,7 +1214,7 @@ export const HELP_TABLE: Readonly<
       inverted: "The dark scheme; a coloured one keeps its hue in the text.",
       "attach-to": "Joined edge to edge with the segment or form below (`both`, `top`); `bottom` joins the one above.",
       align: "Aligns its text `center` or `right`.",
-      icon: "Icon name, shown large beside the content; the root gets the `icon` class.",
+      icon: "Icon name, shown beside the content's first line, sized to the text; the root gets the `icon` class.",
       heading: "Shorthand for a header above the content; a slotted `<ui-header>` is the rich version.",
       dismissible: "Shows a close button; clicking it dispatches `ui-closing`, then hides the message (`ui-closed`)."
     }

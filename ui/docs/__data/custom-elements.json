@@ -26023,7 +26023,7 @@
             },
             {
               "name": "icon",
-              "description": "Icon name, shown large beside the content;  the root gets the `icon` class.",
+              "description": "Icon name, shown beside the content's first line, sized to the text;  the root gets the `icon` class.",
               "type": {
                 "text": "string"
               },
@@ -26206,7 +26206,7 @@
             },
             {
               "name": "icon",
-              "description": "Icon, instead of the `icon` attribute;  shown large beside the content."
+              "description": "Icon, instead of the `icon` attribute;  shown beside the content's first line, sized to the text."
             }
           ],
           "cssParts": [
@@ -26369,7 +26369,8 @@
             },
             {
               "name": "--ui-message-icon-size",
-              "default": "3em"
+              "default": "1.25em",
+              "description": "An icon message's icon: sized to the text, a marker beside the words, not Fomantic's 3em picture (a 3em icon stood 2.5 times its title's height, and its middle made the words look 3.5px low)."
             },
             {
               "name": "--ui-message-icon-opacity",
@@ -26381,8 +26382,8 @@
             },
             {
               "name": "--ui-message-icon-align",
-              "default": "center",
-              "description": "where an icon message's icon sits beside its content: `center`, or `start` (top) / `end` (an `align-self`)"
+              "default": "start",
+              "description": "where an icon message's icon sits beside its content (an `align-self`): `start`, centred on the content's FIRST line (the header's, when there is one); or `center`, on the whole content, Fomantic's look (with `--ui-message-icon-size: 3em`); or `end`"
             },
             {
               "name": "--ui-message-close-top",

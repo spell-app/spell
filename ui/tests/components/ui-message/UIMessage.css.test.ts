@@ -108,7 +108,7 @@ describe("UIMessage.css examples", () => {
     expect(getComputedStyle(list, "::before").content).toBe('"•"')
   })
 
-  it("lays an icon message out as a row, the icon large beside the content", () => {
+  it("lays an icon message out as a row, the icon text-sized beside the content's first line", () => {
     Sheets.adopt([...foundationCSS, messageCSS])
     const root = Sheets.render(EXAMPLES["./examples/types.html"]!)
     const message = root.querySelector<HTMLElement>(".ui.icon.message")!
@@ -116,9 +116,14 @@ describe("UIMessage.css examples", () => {
     expect(style.display).toBe("flex")
     expect(style.getPropertyValue("--_ui-message-layout").trim()).toBe("icon")
     const icon = message.querySelector<HTMLElement>(":scope > .icon")!
-    expect(parseFloat(getComputedStyle(icon).fontSize)).toBeCloseTo(3 * parseFloat(style.fontSize), 0)
+    const fontSize = parseFloat(style.fontSize)
+    const glyph = icon.querySelector("svg")!.getBoundingClientRect()
+    expect(glyph.height).toBeCloseTo(1.25 * fontSize, 0)
     expect(getComputedStyle(icon).opacity).toBe("0.8")
     const content = message.querySelector<HTMLElement>(":scope > .content")!
+    // its middle on the header's line's middle, not the whole content's
+    const header = content.querySelector(".header")!.getBoundingClientRect()
+    expect(Math.abs(glyph.top + glyph.height / 2 - (header.top + header.height / 2))).toBeLessThan(1)
     expect(content.getBoundingClientRect().left).toBeGreaterThan(icon.getBoundingClientRect().right)
     expect(getComputedStyle(content).flexGrow).toBe("1")
   })
