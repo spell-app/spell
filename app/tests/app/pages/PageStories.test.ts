@@ -175,4 +175,48 @@ describe("PageStories", () => {
   test("a page this file doesn't declare:  its stories are written where it is", () => {
     expect(() => PageStories.withStories(PAGES, "planet page", [])).toThrow(TypeError)
   })
+
+  describe("grouped by user, as the site editor's list draws them (epic `system-page` P6)", () => {
+    const story = (text: string) => PageStories.newStory(text)
+    const crawl = story("see a film's opening crawl")
+    const cast = story("As a fan, I want to see who's in a film")
+    const order = story("As a teacher, I want to show the films in order")
+    const again = story("as a Fan, I want to see a film's planets")
+    const LIST = [crawl, cast, order, again]
+    const headings = (grouped: boolean) => PageStories.groupsOf(LIST, grouped).map(({ heading }) => heading)
+
+    test("ungrouped:  one group of them all, as written", () => {
+      expect(PageStories.groupsOf(LIST, false)).toEqual([{ heading: "", stories: LIST }])
+    })
+
+    test("a group per user, in the order each first comes, the same however capitalized;  Other stories last", () => {
+      expect(headings(true)).toEqual(["As a fan", "As a teacher", ""])
+      const [fans, teachers, others] = PageStories.groupsOf(LIST, true)
+      expect(fans!.stories).toEqual([cast, again])
+      expect(teachers!.stories).toEqual([order])
+      expect(others!.stories).toEqual([crawl])
+      // none for anyone:  no Other stories group either
+      expect(PageStories.groupsOf([cast, order], true).map(({ heading }) => heading)).toEqual([
+        "As a fan",
+        "As a teacher"
+      ])
+    })
+
+    test("a story moved stays in its group:  the group's places in the whole list stay its own", () => {
+      const fans = PageStories.groupsOf(LIST, true)[0]!.stories
+      expect(PageStories.movedWithin(LIST, again, 0, fans)).toEqual([crawl, again, order, cast])
+      // ungrouped, anywhere in the list
+      expect(PageStories.movedWithin(LIST, crawl, 2, LIST)).toEqual([cast, order, crawl, again])
+      // where it is already, out of its group's range, or not in it:  no move
+      expect(PageStories.movedWithin(LIST, again, 1, fans)).toBeUndefined()
+      expect(PageStories.movedWithin(LIST, again, 2, fans)).toBeUndefined()
+      expect(PageStories.movedWithin(LIST, crawl, 0, fans)).toBeUndefined()
+    })
+
+    test("Add a story in a group starts with its user;  under the list, empty", () => {
+      expect(PageStories.newIn("As a fan")).toEqual({ text: "As a fan, ", done: false })
+      expect(PageStories.whoOf(PageStories.newIn("As a fan").text)?.key).toBe("fan")
+      expect(PageStories.newIn("")).toEqual({ text: "", done: false })
+    })
+  })
 })

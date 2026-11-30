@@ -13,7 +13,7 @@ each field's label, its kind (`as`), its values (`options`) and its (i) text (`d
 	<ui-property name="name" label="Name"
 		description="What Spell calls the page:  other code names it by this.  Renaming it renames its uses." />
 	<ui-property name="title" label="Title"
-		description="What the page's link, tab and card say." />
+		description="The page's name as people see it:  on links to it, on its browser tab, and on its card here." />
 	<ui-property name="address" label="Address"
 		description="Where the page is on the site, /films/:film.  A word after a colon is filled from the address." />
 	<ui-property name="parameters" label="Parameters" readonly

@@ -20,6 +20,53 @@ import { SiteEdits } from "./SiteEdits"
  ****************/
 export class PageStories {
   /**
+   * `stories` in groups, as the site editor's list draws them:  ungrouped, one group of them all;
+   * grouped, one per user their words say they're for (`whoOf()`), in the order each first comes, the same however
+   * capitalized, `heading` its lead as first written (`As a fan`);  those with none last, `heading` `""`.
+   */
+  static groupsOf(stories: readonly PageStory[], grouped: boolean): StoryGroup[] {
+    if (!grouped) return [{ heading: "", stories: [...stories] }]
+    const byUser = new Map<string, StoryGroup>()
+    const others: PageStory[] = []
+    for (const story of stories) {
+      const user = PageStories.whoOf(PageStories.partsOf(story.text).words)
+      if (!user) {
+        others.push(story)
+        continue
+      }
+      const group = byUser.get(user.key) ?? { heading: user.heading, stories: [] }
+      group.stories.push(story)
+      byUser.set(user.key, group)
+    }
+    return [...byUser.values(), ...(others.length ? [{ heading: "", stories: others }] : [])]
+  }
+
+  /**
+   * `stories` with `story` moved to place `at` among `among`, the stories of its group (all of them, ungrouped):
+   * the group's places in the whole list stay its own, its stories filling them in their new order, so a story never
+   * leaves its group;  `undefined` when it doesn't move (already there, out of the group's range, not in it).
+   */
+  static movedWithin(
+    stories: readonly PageStory[],
+    story: PageStory,
+    at: number,
+    among: readonly PageStory[]
+  ): PageStory[] | undefined {
+    const from = among.indexOf(story)
+    if (from < 0 || at === from || at < 0 || at >= among.length) return undefined
+    const order = [...among]
+    order.splice(from, 1)
+    order.splice(at, 0, story)
+    const next = order.values()
+    return stories.map((each) => (among.includes(each) ? next.next().value! : each))
+  }
+
+  /** A new story for the group headed `heading`:  starting with its user's lead, `As a fan, `;  `""`:  empty. */
+  static newIn(heading: string): PageStory {
+    return PageStories.newStory(heading ? `${heading}, ` : "")
+  }
+
+  /**
    * Page `name`'s stories, as `text` has them;  `[]` for none written yet.
    * - `undefined` when `text` doesn't declare the page:  another file's, or another project's (a notebook a site
    *   imports), whose stories are written there.
@@ -198,6 +245,9 @@ export type StoryParts = {
   /** What's under its `----`:  `- done when:  ...`;  `""` for none. */
   details: string
 }
+
+/** Stories under one heading (`PageStories.groupsOf()`):  a user's, or `""`, the rest. */
+export type StoryGroup = { heading: string; stories: PageStory[] }
 
 /** Who a story is for, from its words (`PageStories.whoOf()`). */
 export type StoryUser = {

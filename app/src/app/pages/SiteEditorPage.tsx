@@ -20,7 +20,7 @@ import { SiteData } from "./SiteData"
 import { SiteEdits, type SitePart } from "./SiteEdits"
 import type { ProjectIndex } from "./SitePlaces"
 import { SiteGroupPage, SitesHomePage } from "./SiteGroupPage"
-import { SITE_PAGE_FIELDS, SitePageFields, type SitePageFieldName, type SitePageLayout } from "./SitePageFields"
+import { SitePageFields, type SitePageFieldName, type SitePageLayout } from "./SitePageFields"
 import { SiteWrites } from "./SiteWrites"
 import { EditorToolbar } from "./SpellEditor"
 
@@ -92,7 +92,7 @@ export function SiteEditorPage() {
   const pickedPart = createMemo(() => all().find((part) => part.name === picked()))
   // the pane's width, so its form goes to two columns once it's dragged wider (epic `system-page` P6, Q21)
   const [paneWidth, setPaneWidth] = createSignal(0)
-  const formColumns = () => (paneWidth() >= TWO_COLUMNS_FROM ? 2 : 1)
+  const formColumns = () => SitePageFields.columnsFor(paneWidth())
   const watching = new ResizeObserver(([entry]) => setPaneWidth(entry?.contentRect.width ?? 0))
   onCleanup(() => watching.disconnect())
   const measured = (pane: HTMLElement) => watching.observe(pane)
@@ -249,12 +249,6 @@ export function SiteEditorPage() {
  */
 const SITE_COLUMNS = { id: "siteEditor-boardAndForm", sizes: "*,320px" }
 
-/**
- * How wide the pane's content must be before its form goes to two columns (Q21):  one at its usual 320px, two once
- * it's dragged about half as wide again.
- */
-const TWO_COLUMNS_FROM = 440
-
 /** The narrowest a dragged panel may get. */
 const MIN_PANEL_SIZE = "180px"
 
@@ -342,15 +336,12 @@ function SitePartForm(props: { part: SitePart; onRenamed: (name: string) => void
     parameters: appTexts.text("siteFieldParameters")
   })
   const layout = createMemo(() => SitePartForm.layout(appTexts.lang))
-  const isPage = () => props.part.kind === "page"
   const isGroup = () => props.part.kind === "group"
-  /** The fields this part has:  a page's every one the file lays out (all six without it), anything else its name. */
-  const names = (): SitePageFieldName[] => {
-    if (!isPage()) return ["name"]
-    return layout()?.fields.map(({ name }) => name) ?? [...SITE_PAGE_FIELDS]
-  }
+  /** Its fields and their markup:  the file's, or, with none, the form as before it (`SitePageFields.formFor()`). */
+  const form = createMemo(() => SitePageFields.formFor(layout(), props.part.kind))
+  const names = () => form().names
   /** What a field is called in the form's schema and value:  its name, or, with no file, its label (as before). */
-  const key = (name: SitePageFieldName) => (layout() ? name : labels()[name])
+  const key = (name: SitePageFieldName) => (form().byLabel ? labels()[name] : name)
   /** What the name field shows:  a group's own words, not what it's known by. */
   const shownName = () => (isGroup() ? (props.part.title ?? "") : props.part.name)
   const states = () => ["", ...(layout()?.values.state ?? PAGE_STATES.slice(1))]
@@ -373,21 +364,9 @@ function SitePartForm(props: { part: SitePart; onRenamed: (name: string) => void
     [key("parameters")]: { kind: "worked out", readonly: true }
   })
   /** The form's markup:  the file's fields but State, which the header draws;  `""` with no file. */
-  const formMarkup = () => {
-    const found = layout()
-    return found
-      ? SitePageFields.markupOf(
-          found,
-          names().filter((name) => name !== "state")
-        )
-      : ""
-  }
+  const formMarkup = () => form().markup
   /** State's field, for the header:  its label beside its select. */
-  const stateMarkup = () => {
-    const found = layout()
-    if (!found || !isPage()) return ""
-    return SitePageFields.markupOf(found, ["state"]).replace(/^<ui-property\b/, "<ui-property inline")
-  }
+  const stateMarkup = () => form().stateMarkup
   const typed = new Map<string, unknown>()
   const commit = () => {
     if (!typed.size) return
@@ -512,9 +491,10 @@ function parametersOf(address: string | undefined): string {
 /****************
  * ### `<SitePageStories>`
  * A page's STORIES, under its form (epic `mockup` P6, Q12):  what it must let people do, kept with the page for good.
- * - Each a row:  a thumb to drag it by (or move it with the arrow keys), its box to tick it off, its words' field,
- *   then a thin rule and its details' field (epic `system-page` P6), each growing with its text;
- *   and a button to delete it, which asks first unless Option is held.
+ * - Each a row:  a thumb to drag it by (or move it with the arrow keys), its box to tick it off, ONE field of its
+ *   words, then a thin rule and its details (epic `system-page` P6), each a `<ui-textarea>` growing with its text;
+ *   and a button to delete it, which asks first unless Option is held.  The thumb, box and button sit on the middle
+ *   of its first line;  their tips are Spell UI's (`data-tooltip`).
  *   - The rule and the details show when it has details, or while you're in that story.
  *   - Written back as its words, a line `----`, then its details (`PageStories.joined()`).
  * - GROUP BY USER, a switch in its heading, remembered as the panes' widths are (`editorPrefs`):
@@ -535,7 +515,7 @@ function SitePageStories(props: { name: string }) {
     editorPrefs.set(GROUP_STORIES_PREF, on)
     setGrouped(on)
   }
-  const groups = createMemo(() => SitePageStories.groupsOf(stories() ?? [], grouped()))
+  const groups = createMemo(() => PageStories.groupsOf(stories() ?? [], grouped()))
   const write = (next: PageStory[]) => SiteWrites.changeStories(props.name, next)
   const changed = (story: PageStory, change: Partial<PageStory>) =>
     write((stories() ?? []).map((each) => (each === story ? { ...each, ...change } : each)))
@@ -548,15 +528,8 @@ function SitePageStories(props: { name: string }) {
     changed(story, { text: PageStories.joined(PageStories.partsOf(story.text).words, typed) })
   /** `story` moved to place `at` among `among`, the stories of its group (all of them, ungrouped). */
   const movedTo = (story: PageStory, at: number, among: readonly PageStory[]) => {
-    const list = stories() ?? []
-    const from = among.indexOf(story)
-    if (from < 0 || at === from || at < 0 || at >= among.length) return
-    const order = [...among]
-    order.splice(from, 1)
-    order.splice(at, 0, story)
-    // the group's places in the whole list stay its own:  its stories fill them in their new order
-    const next = order.values()
-    write(list.map((each) => (among.includes(each) ? next.next().value! : each)))
+    const next = PageStories.movedWithin(stories() ?? [], story, at, among)
+    if (next) write(next)
   }
   /** Arrow up or down on a thumb moves its story, and the focus with it:  rows stay put, their stories change. */
   const movedByKey = (event: KeyboardEvent, story: PageStory, among: readonly PageStory[]) => {
@@ -566,6 +539,7 @@ function SitePageStories(props: { name: string }) {
     const at = among.indexOf(story) + by
     movedTo(story, at, among)
     const rows = (event.currentTarget as HTMLElement).closest("ol")!.children
+    // the row's thumb, a `<ui-button>`, hands the focus to its own button
     rows[at]?.querySelector<HTMLElement>(".thumb")?.focus()
   }
   const removed = async (story: PageStory, event: MouseEvent) => {
@@ -607,48 +581,64 @@ function SitePageStories(props: { name: string }) {
                           const parts = () => PageStories.partsOf(story().text)
                           return (
                             <li class={{ done: !!story().done, "has-details": !!parts().details }}>
-                              <button
-                                type="button"
+                              <ui-button
                                 class="thumb"
+                                size="mini"
+                                appearance="basic"
+                                icon="grip vertical"
                                 aria-label={appTexts.text("siteStoryMove")}
-                                title={appTexts.text("siteStoryMove")}
-                                onPointerDown={(event) => {
+                                data-tooltip={appTexts.text("siteStoryMove")}
+                                onPointerDown={(event: PointerEvent) => {
                                   const moving = story()
                                   const among = each().stories
                                   startStoryMove(event, (at) => movedTo(moving, at, among))
                                 }}
-                                onKeyDown={(event) => movedByKey(event, story(), each().stories)}
-                              >
-                                <ui-icon name="grip vertical" />
-                              </button>
-                              <input
-                                type="checkbox"
-                                checked={!!story().done}
+                                onKeyDown={(event: KeyboardEvent) => movedByKey(event, story(), each().stories)}
+                              />
+                              <ui-checkbox
+                                class="tick"
+                                padding="none"
+                                selected={!!story().done}
                                 aria-label={appTexts.text("siteStoryDone")}
-                                onChange={(event) => changed(story(), { done: event.currentTarget.checked })}
+                                ref={on<{ selected: boolean }>("ui-changed", (event) => {
+                                  event.stopPropagation()
+                                  changed(story(), { done: event.detail.selected })
+                                })}
                               />
                               <div class="story">
                                 <div class="words">
                                   <Show when={user()}>
-                                    <span class="lead" title={user()!.heading}>
+                                    <span class="lead" data-tooltip={user()!.heading}>
                                       …
                                     </span>
                                   </Show>
-                                  <textarea
+                                  <ui-textarea
                                     class="text"
+                                    grow=""
+                                    appearance="transparent"
                                     value={user()?.rest ?? parts().words}
                                     placeholder={appTexts.text(user() ? "siteNewStoryGrouped" : "siteNewStory")}
                                     aria-label={appTexts.text("siteStoryWords")}
-                                    onChange={(event) => wordsTyped(story(), event.currentTarget.value.trim(), user())}
+                                    ref={on<{ value: string }>("ui-changed", (event) => {
+                                      event.stopPropagation()
+                                      wordsTyped(story(), event.detail.value.trim(), user())
+                                    })}
                                   />
                                 </div>
                                 <div class="details">
                                   <hr />
-                                  <textarea
+                                  <ui-textarea
+                                    class="more"
+                                    grow=""
+                                    rows="2"
+                                    appearance="transparent"
                                     value={parts().details}
                                     placeholder={appTexts.text("siteStoryDetails")}
                                     aria-label={appTexts.text("siteStoryDetails")}
-                                    onChange={(event) => detailsTyped(story(), event.currentTarget.value.trim())}
+                                    ref={on<{ value: string }>("ui-changed", (event) => {
+                                      event.stopPropagation()
+                                      detailsTyped(story(), event.detail.value.trim())
+                                    })}
                                   />
                                 </div>
                               </div>
@@ -658,7 +648,7 @@ function SitePageStories(props: { name: string }) {
                                   appearance="basic"
                                   icon="trash alternate outline"
                                   aria-label={appTexts.text("siteStoryRemove")}
-                                  title={appTexts.text("siteStoryRemove")}
+                                  data-tooltip={appTexts.text("siteStoryRemove")}
                                   onClick={(event: MouseEvent) =>
                                     void removed(story(), event).catch((error) => editor.showError(error))
                                   }
@@ -675,7 +665,7 @@ function SitePageStories(props: { name: string }) {
                           size="small"
                           appearance="basic"
                           icon="plus"
-                          onClick={() => added(PageStories.newStory(`${each().heading}, `))}
+                          onClick={() => added(PageStories.newIn(each().heading))}
                         >
                           {appTexts.text("siteAddStory")}
                         </ui-button>
@@ -686,7 +676,7 @@ function SitePageStories(props: { name: string }) {
               </For>
             </Show>
             <div class="add">
-              <ui-button size="small" appearance="basic" icon="plus" onClick={() => added(PageStories.newStory(""))}>
+              <ui-button size="small" appearance="basic" icon="plus" onClick={() => added(PageStories.newIn(""))}>
                 {appTexts.text("siteAddStory")}
               </ui-button>
             </div>
@@ -696,31 +686,6 @@ function SitePageStories(props: { name: string }) {
     </section>
   )
 }
-
-/**
- * `stories` in groups, as the list draws them:  ungrouped, one group of them all;
- * grouped, one per user their words say they're for, in the order each first comes, `heading` its lead as first
- * written (`As a fan`);  those with none last, `heading` `""`.
- */
-SitePageStories.groupsOf = (stories: readonly PageStory[], grouped: boolean): StoryGroup[] => {
-  if (!grouped) return [{ heading: "", stories: [...stories] }]
-  const byUser = new Map<string, StoryGroup>()
-  const others: PageStory[] = []
-  for (const story of stories) {
-    const user = PageStories.whoOf(PageStories.partsOf(story.text).words)
-    if (!user) {
-      others.push(story)
-      continue
-    }
-    const group = byUser.get(user.key) ?? { heading: user.heading, stories: [] }
-    group.stories.push(story)
-    byUser.set(user.key, group)
-  }
-  return [...byUser.values(), ...(others.length ? [{ heading: "", stories: others }] : [])]
-}
-
-/** Stories under one heading:  a user's, or `""`, the rest. */
-type StoryGroup = { heading: string; stories: PageStory[] }
 
 /** The editor's preference that remembers whether the stories are grouped by user. */
 const GROUP_STORIES_PREF = "siteEditor-groupStoriesByUser"
