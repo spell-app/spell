@@ -60,8 +60,8 @@ async function settled(): Promise<void> {
   }
 }
 
-/** The page made, and what the server was asked. */
-function run() {
+/** The page made, and what the server was asked;  `projectPath`, the project it's in, so its place goes by an id. */
+function run(projectPath?: string) {
   const asked: string[] = []
   vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
     const url = new URL(`${input instanceof Request ? input.url : input}`)
@@ -74,7 +74,8 @@ function run() {
     { path: "/Place.spell", contents: PLACE },
     { path: "/Page.spell", contents: PAGE }
   ]
-  const { page } = runSpellFiles(files, { registered: true })("page") as { page: Record<string, unknown> }
+  const options = { registered: true, ...(projectPath !== undefined && { projectPath }) }
+  const { page } = runSpellFiles(files, options)("page") as { page: Record<string, unknown> }
   return { page, asked }
 }
 
@@ -135,6 +136,21 @@ describe("every collection in a place", () => {
     const rows = (await core.answerOf(page, "rows")) as { title: string }[]
     expect(core.valuesOf(rows).map((row) => (row as { title: string }).title)).toEqual(["Pad thai", "Lasagne"])
     // a server with no paging lines gives its own page:  the first 2 of it are kept
+    expect(asked).toEqual(["/v1/dishes"])
+  })
+
+  test("a place in a project, known by its id (`@test/cookbook#family_cookbook`):  found by its name alone", async () => {
+    const { page, asked } = run("@test/cookbook")
+    const collections = await core.collectionsIn("family_cookbook")
+    // what people see is its name, never its project
+    expect(collections.map(({ name, place }) => ({ name, place }))).toEqual([
+      { name: "recipes", place: "family cookbook" },
+      { name: "cooks", place: "family cookbook" }
+    ])
+    // each one's type is known:  a read of it reads that collection
+    page.collection = collections[0]
+    const rows = (await core.answerOf(page, "rows")) as { title: string }[]
+    expect(core.valuesOf(rows).map((row) => (row as { title: string }).title)).toEqual(["Pad thai", "Lasagne"])
     expect(asked).toEqual(["/v1/dishes"])
   })
 

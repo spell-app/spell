@@ -10,7 +10,7 @@
  * - Plain frozen values:  a page reads them, nothing writes them.
  */
 import { schemaOf } from "spell/util"
-import type { FieldAbility, ListQuery, Place as PlaceBehind } from "spell/places/places.types"
+import { placeNameOf, type FieldAbility, type ListQuery, type Place as PlaceBehind } from "spell/places/places.types"
 
 import { core, declaredClassNamed } from "./core"
 import type { PlaceDetails } from "./placeKinds"
@@ -68,7 +68,7 @@ export const COLLECTION_CLASSES = new WeakMap<PlaceCollection, Function>()
 const KNOWN = new Map<string, { classes: readonly Function[]; collections: readonly PlaceCollection[] }>()
 
 /**
- * The collections of the place called `name`, whose lines say `details`, from `classes`, every class the program has
+ * The collections of the place known as `name`, its id (`@acme/cookbook#family_cookbook`), whose lines say `details`, from `classes`, every class the program has
  * (`core.collectionsIn()`).
  * - In the order its lines name them, then any other a type is saved in.
  * - A collection two types are saved in is the first's.
@@ -140,7 +140,8 @@ function collectionFor(
   }
   const made: PlaceCollection = {
     name: wordsOf(collection),
-    place: wordsOf(placeName),
+    // its name alone, as people say it:  never its project (`@acme/cookbook#family_cookbook`)
+    place: wordsOf(placeNameOf(placeName)),
     type: wordsOf(Class.name),
     properties: Object.freeze(properties),
     namedSorts: Object.freeze(sortOrders.map((order) => wordsOf(order.name)))

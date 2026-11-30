@@ -1043,10 +1043,11 @@ class ProgramPlaces {
    */
   async collectionsOf(name: string): Promise<readonly PlaceCollection[]> {
     await this.load()
-    const declared = this.declared.get(name)
+    const id = this.idFor(name)
+    const declared = this.declared.get(id)
     if (!declared) throw new TypeError(`core.collectionsIn():  nothing goes by the name "${name}"`)
     const classes = [...this.classes.values(), ...(declaredClasses() as SavedClass[])]
-    return collectionsOfPlace(name, declared.details, classes, (Class) => {
+    return collectionsOfPlace(id, declared.details, classes, (Class) => {
       const { collection, behind } = this.makePlace(Class as SavedClass)
       return { collection, behind, canDoAll: this.folder!.canDoAll }
     })
