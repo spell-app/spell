@@ -52,7 +52,7 @@ export type AnswerFormOptions = ServerLinkOptions & {
  * ### `AnswerForm`
  * A DETAILS PAGE's answer, as its elements hold it (epic `epic-workflow` P12):
  * what Owen picked and wrote, what was sent, and the sending.
- * - One per page (`forPage()`), a `PageStore` the elements follow (`subscribe()`).
+ * - One per page (`forPage()`), a `PageStore` the elements follow (its `version`, a tracker).
  * - The elements that hold part of the answer register while connected (`add()`):
  *   - each question, `<epic-ask>`:  its picks, "Provide more details"
  *   - each box, `<epic-text-box>`:  Other, a comment (on a section, on an option), the page's notes
@@ -95,7 +95,7 @@ export type AnswerFormOptions = ServerLinkOptions & {
  * - Node-safe at import:  no `window` / `document` touched until `forPage()` or `watch()`;
  *   `fetch` and the storage come in through `AnswerFormOptions`, so tests stub them.
  * - Position in the import graph:  `spell/epic/review` (the link), `spell/epic/dates`, its peers.
- *   NEVER imports Solid or Spell UI:  the elements bridge its changes (`subscribe()`) into their own state.
+ *   NEVER imports Solid or Spell UI:  the elements follow its `version` (a tracker, `PageStore`).
  ****************/
 export class AnswerForm extends PageStore {
   /** The answer as last sent (or read back on load);  `undefined` before the first send. */

@@ -21,7 +21,7 @@ export class Review extends Thing {
   accessor words!: string
 
   static savedIn = {
-    place: "galaxy_reviews",
+    place: "@spell/examples/StarWarsSite#galaxy_reviews",
     collection: "reviews",
     times: ["created", "modified"]
   }
@@ -40,7 +40,7 @@ export class Review extends Thing {
  * Kept in this browser:  change the next line to keep them somewhere else, and nothing else changes.
  */
 export class GalaxyReview extends Place {}
-export const galaxyReviews = core.place(new GalaxyReview(), { name: "galaxy_reviews", kind: "database on this device" })
+export const galaxyReviews = core.place(new GalaxyReview(), { name: "@spell/examples/StarWarsSite#galaxy_reviews", kind: "database on this device" })
 
 // -----------
 // The whole Star Wars example as a site (epic `mockup` P1), and its click-through mockup (P8):  each of its
@@ -243,17 +243,19 @@ export class ReviewDialog extends View {
   @prop({ init: () => new Review({ stars: 5 }), early: true })
   accessor draft!: Review
 
-  async saveTheReview() {
-    this.draft.filmTitle = (await core.answerOf(this, "film"))?.title!
-    core.saveThing(this.draft)
-    this.draft = new Review({ stars: 5 })
-    core.closeSitePart("review dialog")
+  saveTheReview(): PromiseLike<void> {
+    return core.steps(this, function* saveTheReview() {
+      this.draft.filmTitle = (yield* core.waitFor(core.answerOf(this, "film")))?.title!
+      core.saveThing(this.draft)
+      this.draft = new Review({ stars: 5 })
+      core.closeSitePart("review dialog")
+    })
   }
 
   @drawn draw() {
     return (
       <>
-        <ui-header size="medium">Review {core.whileWaiting(() => this.film?.title)}</ui-header>
+        {core.drawLooking("", () => <ui-header size="medium">Review {core.whileWaiting(() => this.film?.title)}</ui-header>, true, { failed: (error) => <>this film</> })}
         <ui-form prop:value={this.draft}>
           <ui-field label="Stars">
             <ui-input class="stars" name="stars" type="number" min="1" max="5" />
@@ -262,7 +264,7 @@ export class ReviewDialog extends View {
             <ui-textarea class="words" name="words" rows="4" />
           </ui-field>
         </ui-form>
-        <ui-button class="save-review" color="primary" disabled={this.draft.words === ""} onClick={core.pressed(this, async () => await this.saveTheReview())} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+        <ui-button class="save-review" color="primary" disabled={this.draft.words === ""} onClick={core.pressed(this, () => core.steps(this, function* () { yield* core.waitFor(this.saveTheReview()) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
           Save the review
         </ui-button>
       </>
@@ -291,7 +293,7 @@ core.useElement(ReviewDialog, ReviewDialogElement)
 export class FilmsPage extends Page {
   static elementTag = core.defineElement(this, "test-project")
 
-  static stories = "<story \"S1\" done>see every film, in the order they came out</story>\n<story \"S2\">\n\tAs a fan, I want to sort the films by when they're set, so that I can watch them in story order\n\n\n\t- done when:  a switch flips the list between release and story order\n</story>\n<story \"S3\" done>open a film's page from its row</story>"
+  static stories = "<story \"S1\" done>see every film, in the order they came out</story>\n<story \"S2\">\n\tAs a fan, I want to sort the films by when they're set, so that I can watch them in story order\n\t----\n\t- done when:  a switch flips the list between release and story order\n</story>\n<story \"S3\" done>open a film's page from its row</story>"
 
   @drawn draw() {
     return [
@@ -325,7 +327,7 @@ export const filmsPage = new FilmsPage()
 export class FilmPage extends Page {
   static elementTag = core.defineElement(this, "test-project")
 
-  static stories = "<story \"S1\" done>read the film's opening crawl</story>\n<story \"S2\" done>\n\tAs a fan, I want to see who's in a film, so that I can find their other films\n\n\n\t- done when:  its people are listed, each a link to their page\n</story>\n<story \"S3\" done>see the planets, starships and vehicles it shows</story>\n<story \"S4\" done>\n\tAs a fan, I want to say what I thought of a film, so that I remember it\n\n\n\t- done when:  \"Add a review\" asks for stars and words, and the film's page lists the reviews\n</story>"
+  static stories = "<story \"S1\" done>read the film's opening crawl</story>\n<story \"S2\" done>\n\tAs a fan, I want to see who's in a film, so that I can find their other films\n\t----\n\t- done when:  its people are listed, each a link to their page\n</story>\n<story \"S3\" done>see the planets, starships and vehicles it shows</story>\n<story \"S4\" done>\n\tAs a fan, I want to say what I thought of a film, so that I remember it\n\t----\n\t- done when:  \"Add a review\" asks for stars and words, and the film's page lists the reviews\n</story>"
 
   /** The film the address names:  /films/:film */
   // - its "film" is a film
@@ -333,8 +335,16 @@ export class FilmPage extends Page {
   get film(): Film { return core.linked(this, "film", Film) as Film }
   set film(value: Film) { this.setProp("film", value) }
 
+  get pageTitle(): string {
+    return this.film?.title
+  }
+
+  get pageSummary(): string {
+    return this.film?.openingCrawl
+  }
+
   /** What's been said of it, on this device */
-  static { this.declareProp("reviews", { declaredAt: { path: "/StarWarsSite.spell", start: 2622, end: 2803 }, readsFrom: ["galaxy_reviews"] }) }
+  static { this.declareProp("reviews", { declaredAt: { path: "/StarWarsSite.spell", start: 2722, end: 2903 }, readsFrom: ["@spell/examples/StarWarsSite#galaxy_reviews"] }) }
   get reviews() { return core.waitedValue(this, "reviews", async () => {
     const title = (await core.answerOf(this, "film"))?.title
     return await core.savedThings(Review, { filter: { filmTitle: title }, sort: [{ field: "created", descending: true }] })
@@ -367,7 +377,7 @@ export class FilmPage extends Page {
       core.drawRead(() => this.film?.vehicles, (vehicle: Vehicle) => <ui-link link={core.siteAddressOf("vehicle page", vehicle)}>{vehicle.name}</ui-link>, { waiting: () => <ui-loader visible={true} inline={true} text={true}>{"Following the links"}</ui-loader>, items: () => <ui-stack direction="horizontal" wrap={true} spacing="xs" /> }),
       <ui-stack direction="horizontal" align="center" justify="between">
         <ui-header size="small">Reviews</ui-header>
-        <ui-button class="add-review" color="primary" icon="pencil" onClick={core.pressed(this, async () => core.showSitePart("review dialog", (await core.answerOf(this, "film"))!))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+        <ui-button class="add-review" color="primary" icon="pencil" onClick={core.pressed(this, () => core.steps(this, function* () { return core.showSitePart("review dialog", (yield* core.waitFor(core.answerOf(this, "film")))!) }))} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
           Add a review
         </ui-button>
       </ui-stack>,
@@ -436,7 +446,7 @@ export const peoplePage = new PeoplePage()
 export class PersonPage extends Page {
   static elementTag = core.defineElement(this, "test-project")
 
-  static stories = "<story \"S1\" done>see a person's height, birth year and home planet</story>\n<story \"S2\" done>\n\tAs a fan, I want to see every film a person is in, so that I can follow their story\n\n\n\t- done when:  their films are listed in release order, each a link\n</story>"
+  static stories = "<story \"S1\" done>see a person's height, birth year and home planet</story>\n<story \"S2\" done>\n\tAs a fan, I want to see every film a person is in, so that I can follow their story\n\t----\n\t- done when:  their films are listed in release order, each a link\n</story>"
 
   /** The person the address names:  /people/:person */
   // - its "person" is a character
@@ -719,7 +729,7 @@ export const vehiclePage = new VehiclePage()
 export class StarshipsPage extends Page {
   static elementTag = core.defineElement(this, "test-project")
 
-  static stories = "<story \"S1\" done>see every starship, with its class and hyperdrive rating</story>\n<story \"S2\">\n\tAs a pilot, I want to compare two starships side by side, so that I can pick the faster one\n\n\n\t- done when:  picking two starships shows their numbers in two columns\n</story>"
+  static stories = "<story \"S1\" done>see every starship, with its class and hyperdrive rating</story>\n<story \"S2\">\n\tAs a pilot, I want to compare two starships side by side, so that I can pick the faster one\n\t----\n\t- done when:  picking two starships shows their numbers in two columns\n</story>"
 
   @drawn draw() {
     return [
@@ -804,7 +814,7 @@ core.heading("Every review, edited like a spreadsheet")
 export class ReviewsPage extends Page {
   static elementTag = core.defineElement(this, "test-project")
 
-  static stories = "<story \"S1\" done>see every review written on this device, in one table</story>\n<story \"S2\" done>\n\tAs a fan, I want to fix a review's stars or words in place, so that I don't have to write it again\n\n\n\t- done when:  a cell edits as a spreadsheet's does, and Enter keeps it\n</story>\n<story \"S3\" done>add or remove a review right in the table</story>\n<story \"S4\" done>paste a block of reviews copied from a spreadsheet</story>"
+  static stories = "<story \"S1\" done>see every review written on this device, in one table</story>\n<story \"S2\" done>\n\tAs a fan, I want to fix a review's stars or words in place, so that I don't have to write it again\n\t----\n\t- done when:  a cell edits as a spreadsheet's does, and Enter keeps it\n</story>\n<story \"S3\" done>add or remove a review right in the table</story>\n<story \"S4\" done>paste a block of reviews copied from a spreadsheet</story>"
 
   static drawsWaiting = true
   @drawn draw() {
@@ -931,6 +941,18 @@ export class GalaxyGuide extends Site {
   static notFoundPage = { name: "not found page" }
   static errorPage = { name: "error page" }
   static mainLayout = "MainLayout"
+
+  get pageTitle(): string {
+    return "Galaxy Guide"
+  }
+
+  get pageSummary(): string {
+    return "Every Star Wars film, person, planet and ship, a page each"
+  }
+
+  get pagePicture(): string {
+    return "__thumbnail.png"
+  }
 }
 
 /**

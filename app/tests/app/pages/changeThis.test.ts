@@ -30,7 +30,7 @@ describe.skipIf(!SERVING)("change this", { timeout: 240_000 }, () => {
 
   /** Select the button:  Inspect app on first, since a plain click on a part stops inspecting (P11). */
   async function selectButton(): Promise<void> {
-    if ((await page.locator(".InspectAppButton").first().getAttribute("aria-pressed")) !== "true") {
+    if ((await page.locator(".InspectAppButton").first().getAttribute("pressed")) !== "true") {
       await page.locator(".InspectAppButton [part~=item]").first().click()
       await page.waitForTimeout(400)
     }

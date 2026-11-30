@@ -64,7 +64,7 @@ describe("a read of a place, right in a drawing", () => {
   test("a handler's read is the handler's own:  it waits when it's called", () => {
     const { code } = compiled(`<button onClick={set its films to every review}>Go</button>`)
     expect(code).not.toContain("waitedValue")
-    expect(code).toContain("await core.savedThings(Review)")
+    expect(code).toContain("yield core.savedThings(Review)")
   })
 
   test("TypeScript's the same", () => {

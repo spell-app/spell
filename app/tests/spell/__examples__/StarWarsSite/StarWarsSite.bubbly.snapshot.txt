@@ -48,8 +48,7 @@
 |     <⟨story⟩ «"S1"» done>see every film, in the order they came out</⟨story⟩>
 |     <⟨story⟩ «"S2"»>
 |       As a fan, I want to sort the films by when they're set, so that I can watch them in story order
-
-
+|       ----
 |       - done when:  a switch flips the list between release and story order
 |     </⟨story⟩>
 |     <⟨story⟩ «"S3"» done>open a film's page from its row</⟨story⟩>
@@ -72,21 +71,23 @@
 |     <⟨story⟩ «"S1"» done>read the film's opening crawl</⟨story⟩>
 |     <⟨story⟩ «"S2"» done>
 |       As a fan, I want to see who's in a film, so that I can find their other films
-
-
+|       ----
 |       - done when:  its people are listed, each a link to their page
 |     </⟨story⟩>
 |     <⟨story⟩ «"S3"» done>see the planets, starships and vehicles it shows</⟨story⟩>
 |     <⟨story⟩ «"S4"» done>
 |       As a fan, I want to say what I thought of a film, so that I remember it
-
-
+|       ----
 |       - done when:  "Add a review" asks for stars and words, and the film's page lists the reviews
 |     </⟨story⟩>
 |   </⟨stories⟩>
 |   [property define_property_has L1]
 |   | its «"film"» is a **film**
 |   |   ⟦// The film the address names:  /films/:film⟧
+|   [property property_value_getter L1]
+|   | its **page title** is its **film's title**
+|   [property property_value_getter L1]
+|   | its **page summary** is its **film's opening crawl**
 |   [property property_value_getter L1]
 |   | its «"reviews"» is
 |   |   ⟦// What's been said of it, on this device⟧
@@ -166,8 +167,7 @@
 |     <⟨story⟩ «"S1"» done>see a person's height, birth year and home planet</⟨story⟩>
 |     <⟨story⟩ «"S2"» done>
 |       As a fan, I want to see every film a person is in, so that I can follow their story
-
-
+|       ----
 |       - done when:  their films are listed in release order, each a link
 |     </⟨story⟩>
 |   </⟨stories⟩>
@@ -196,6 +196,7 @@
 |   |     <⟨row⟩><⟨cell⟩>Born</⟨cell⟩><⟨cell⟩>{its **person's birth year**}</⟨cell⟩></⟨row⟩>    code({its person's birth year})
 |   |     <⟨row⟩><⟨cell⟩>Height</⟨cell⟩><⟨cell⟩>{its **person's height**}</⟨cell⟩></⟨row⟩>    code({its person's height})
 |   |     <⟨row⟩><⟨cell⟩>Gender</⟨cell⟩><⟨cell⟩>{its **person's gender**}</⟨cell⟩></⟨row⟩>    code({its person's gender})
+|   |     <⟨failed⟩>?</⟨failed⟩>
 |   |     <⟨row⟩><⟨cell⟩>Home</⟨cell⟩><⟨cell⟩><⟨link⟩ link={the address of the **planet page** for (its **person's homeworld**)}>{its **person's homeworld's name**}</⟨link⟩></⟨cell⟩></⟨row⟩>    code({the address of the planet page for (its person's homeworld)}) code({its person's homeworld's name})
 |   |   </⟨table⟩>
 
@@ -206,7 +207,7 @@
 |   |   ⟦// Whoever it's showing⟧
 |   [action to_do_something L1]
 |   | to **draw** it
-|   |   <⟨header⟩ size=«"medium"»>{its **person's name**}</⟨header⟩>    code({its person's name})
+|   |   <⟨header⟩ size=«"medium"»>{its **person's name**}<⟨failed⟩>Someone</⟨failed⟩></⟨header⟩>    code({its person's name})
 |   |   draw (**a new person facts** with **person** = its **person**)    ‾value(a new person facts with person = its person)
 |   |   <⟨link⟩ class=«"whole-page"» link={the address of the **person page** for its **person**}>Their whole page</⟨link⟩>    code({the address of the person page for its person})
 
@@ -353,8 +354,7 @@
 |     <⟨story⟩ «"S1"» done>see every starship, with its class and hyperdrive rating</⟨story⟩>
 |     <⟨story⟩ «"S2"»>
 |       As a pilot, I want to compare two starships side by side, so that I can pick the faster one
-
-
+|       ----
 |       - done when:  picking two starships shows their numbers in two columns
 |     </⟨story⟩>
 |   </⟨stories⟩>
@@ -399,8 +399,7 @@
 |     <⟨story⟩ «"S1"» done>see every review written on this device, in one table</⟨story⟩>
 |     <⟨story⟩ «"S2"» done>
 |       As a fan, I want to fix a review's stars or words in place, so that I don't have to write it again
-
-
+|       ----
 |       - done when:  a cell edits as a spreadsheet's does, and Enter keeps it
 |     </⟨story⟩>
 |     <⟨story⟩ «"S3"» done>add or remove a review right in the table</⟨story⟩>
@@ -455,7 +454,7 @@
 |   |   close the **review dialog**
 |   [action to_do_something L1]
 |   | to **draw** it
-|   |   <⟨header⟩ size=«"medium"»>Review {its **film's title**}</⟨header⟩>    code({its film's title})
+|   |   <⟨header⟩ size=«"medium"»>Review {its **film's title**}<⟨failed⟩>this film</⟨failed⟩></⟨header⟩>    code({its film's title})
 |   |   <⟨form⟩ value={its **draft**}>    code({its draft})
 |   |     <⟨field⟩ label=«"Stars"»>
 |   |       <⟨input⟩ class=«"stars"» name=«"stars"» type=«"number"» min=«"1"» max=«"5"»/>
@@ -472,6 +471,12 @@
 [thing create_site L0]
 | «galaxy guide» is a **site** with **theme** «"mockup"»
 |   ⟦// The Star Wars guide:  its pages, dialogs and sidebars, hand-drawn in the Mockup theme while it's a mockup⟧
+|   [property property_value_getter L1]
+|   | its **page title** is «"Galaxy Guide"»
+|   [property property_value_getter L1]
+|   | its **page summary** is «"Every Star Wars film, person, planet and ship, a page each"»
+|   [property property_value_getter L1]
+|   | its **page picture** is «"__thumbnail.png"»
 |   [property site_page L1]
 |   | it has a **films page** at «"/films"», named «"Films"», icon «"film"»
 |   |   [property site_page L2]

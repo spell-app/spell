@@ -26,11 +26,87 @@ import { SP } from "spell/parser/spell"
  */
 const ID_DOCSTRING = md(
   "What names it among the others of its kind, e.g. `the id of the person`.",
-  "- Every thing and list has one:  nobody declares it, and a type can't declare its own.",
+  "- Every thing and list has one:  nobody declares it.",
   "- Made up the first time it's read, e.g. `person-k3x9q2mf`, unless you set it first:",
   '  `a new person with id = "owen"`, or `set the id of the person to "owen"`.',
-  "- Saving uses it:  a thing saved in its own file is referred to by it."
+  "- Saving uses it:  a thing saved in its own file is referred to by it.",
+  '- A type whose data has an `id` of its own may declare it, `its "id" is a number`:',
+  "  `its id` is then that, and `its spell id` this one (epic `data` P54)."
 )
+
+/** Docs of `spell id`:  always Spell's own `id`, whatever a type declares. */
+const SPELL_ID_DOCSTRING = md(
+  "Spell's own id for it, e.g. `the spell id of the cable`:  the same as `id`,",
+  "unless its type declares an `id` of its own.",
+  '- A place\'s rows may hold an `id` of their own, `its "id" is a number`:  `its id` reads that, `its spell id` this.',
+  "- Saving refers to it by this one."
+)
+
+/** Docs of `type`:  the name of a thing's type, unless its type declares a field `type` of its own. */
+const TYPE_DOCSTRING = md(
+  "The name of its type, e.g. `Card` for a card.",
+  '- A type whose data has a `type` of its own may declare it, `its "type" is text`:',
+  "  `its type` is then that, and `its spell type` this (epic `data` P54)."
+)
+
+/** Docs of `spell type`:  always Spell's own name for a thing's type, whatever its type declares. */
+const SPELL_TYPE_DOCSTRING = md(
+  "Spell's own name for its type, e.g. `Cable`:  the same as `type`, unless its type declares a `type` of its own.",
+  '- A cable\'s `its "type" is one of cat5 or cat6` is its own data:  `its type` reads that, `its spell type` this.'
+)
+
+/**
+ * What every thing and every list has, to tell Spell's own `id` and `type` from a field of the same name (epic `data`
+ * P54):  `spell id`, `type` and `spell type`.
+ */
+const SPELL_OWN_MEMBERS: SP.BuiltInMember[] = [
+  { words: "spell id", kind: "property", datatype: "text", stored: true, output: "id", docstring: SPELL_ID_DOCSTRING },
+  { words: "type", kind: "property", datatype: "text", readAs: "{it}.spellType", docstring: TYPE_DOCSTRING },
+  { words: "spell type", kind: "property", datatype: "text", readAs: "{it}.spellType", docstring: SPELL_TYPE_DOCSTRING }
+]
+
+/**
+ * What a site's page says of itself in its head (epic `solid-2-final` Q37):  `page title`, `page summary`,
+ * `page picture`.
+ * - The same three on a site (every page's) and on a page (its own, which wins:  `SiteBase.headOf()`).
+ * - `whose`:  which one's they are, for their docs.
+ */
+function pageHeadMembers(whose: "a site" | "a page"): SP.BuiltInMember[] {
+  const own =
+    whose === "a site"
+      ? "- On a site it's every page's, unless the page says its own."
+      : "- On a page it's its own, over its site's;  it may read the page's things, `its film's title`."
+  const member = (words: string, ...docstring: string[]): SP.BuiltInMember => ({
+    words,
+    kind: "property",
+    datatype: "text",
+    stored: true,
+    declarable: true,
+    docstring: md(...docstring)
+  })
+  return [
+    member(
+      "page title",
+      "The title its browser tab shows, and a search result or a shared link:  `A New Hope`.",
+      own,
+      "- None:  the page's name in the navigation, then the site's, `Film · Galaxy Guide`.",
+      '- Say it in its body:  `its page title is "Galaxy Guide"`.'
+    ),
+    member(
+      "page summary",
+      "A line or two a search result or a shared link shows under its title:  `Every film, every planet`.",
+      own,
+      '- Say it in its body:  `its page summary is "Every film, every planet"`.'
+    ),
+    member(
+      "page picture",
+      "The picture a shared link shows:  a file of its project, `snapshots/galaxy.jpg`, or an address of its own.",
+      own,
+      "- None:  a site written out (`spell site write`) takes a picture of the page itself.",
+      '- Say it in its body:  `its page picture is "snapshots/galaxy.jpg"`.'
+    )
+  ]
+}
 
 /**
  * Spell's built-in types, in the order the Type Explorer lists them -- see `SP.BuiltInType`.
@@ -67,8 +143,10 @@ export const BUILT_IN_TYPE_TABLE: SP.BuiltInType[] = [
         kind: "property",
         datatype: "text",
         stored: true,
+        givesWay: true,
         docstring: ID_DOCSTRING
       },
+      ...SPELL_OWN_MEMBERS,
       {
         words: "(a thing) belongs to one (list)",
         kind: "method",
@@ -123,8 +201,10 @@ export const BUILT_IN_TYPE_TABLE: SP.BuiltInType[] = [
         kind: "property",
         datatype: "text",
         stored: true,
+        givesWay: true,
         docstring: ID_DOCSTRING
       },
+      ...SPELL_OWN_MEMBERS,
       {
         words: "name",
         kind: "property",
@@ -407,7 +487,8 @@ export const BUILT_IN_TYPE_TABLE: SP.BuiltInType[] = [
           "The colour its tab's icon is drawn in, when its `icon` is an icon's name:  `green`, `red` ...",
           '- Say it in its body:  `its icon color is "green"`.'
         )
-      }
+      },
+      ...pageHeadMembers("a site")
     ]
   },
   {
@@ -472,7 +553,8 @@ export const BUILT_IN_TYPE_TABLE: SP.BuiltInType[] = [
           "- On a locked page every edit is a try-out:  the editor saves it for nobody, its own author included.",
           '- Say it on its line, `"guide" is a locked page`, or in its body, `it is locked` or `its lock is locked`.'
         )
-      }
+      },
+      ...pageHeadMembers("a page")
     ]
   },
   {
@@ -944,7 +1026,7 @@ export function loadBuiltInTypes(
       const local = words.builtInMembers?.[member.words]
       if (member.stored) {
         const { datatype, docstring } = member
-        const output = builtInMemberName(member.words)
+        const output = member.output ?? builtInMemberName(member.words)
         for (const said of local ?? [member.words]) {
           const name = builtInMemberName(said)
           // compiled by its own name:  Spanish's `nombre` reads and sets `.name`

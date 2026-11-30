@@ -34,7 +34,8 @@ describe("the Spell Servers page:  how each server stands, its log, the page its
       const was = up
       up = false
       return was
-    }
+    },
+    endStrays: async () => []
   }
   const info = (): SRV.RunningServer => ({
     pid: 1,

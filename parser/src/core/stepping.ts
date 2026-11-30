@@ -7,12 +7,16 @@
  *   ```js
  *   const frame$ = core._stepper.frame("/Pile.spell", 21, this, () => ({ "pile": pile }))
  *   try {
- *     if (frame$.at(25, () => ({ "points": points }))) await frame$.held()
+ *     if (frame$.at(25, () => ({ "points": points }))) yield frame$.held()
  *     ...
  *   } finally {
  *     frame$.done()
  *   }
  *   ```
+ *
+ *   - Inside the function's steps (`core.steps()`), as the running build's:  Stop is the queue's exact cancel,
+ *     which ends it at the line it's held on, its `finally` (and `done()`) running.
+ *   - While a frame is open (`isStepping`), a person's action isn't held:  each line's change shows as it's stepped.
  *
  * - So a program stopped on a line is only WAITING:  the page around it, the editor, goes on.
  *   People's next actions wait their turn behind it, as behind any action that waits (`ActionQueue`).
@@ -38,6 +42,8 @@ export type StepperListener = (stepper: Stepper) => void
 export class DebugFrame {
   /** The line it's on now, from 0:  the line it's declared on until its first line runs. */
   line: number
+  /** Has its function ended (`done()`)? */
+  isDone = false
   /** Reads the values its lines have set so far, by spell's names. */
   private readValues: (() => Record<string, unknown>) | undefined
 
@@ -96,6 +102,8 @@ export class DebugFrame {
 
   /** Its function has ended, however it ended:  what a debugging build's function says last. */
   done(): void {
+    if (!this.isDone) this.stepper.openFrames--
+    this.isDone = true
     this.stepper.ended(this)
   }
 }
@@ -124,9 +132,20 @@ export class Stepper {
   private current: DebugFrame | undefined
   /** Is a turn's end coming, which forgets `current`?  See `noteCurrent()`. */
   private forgetting = false
+  /** How many frames are open:  functions of a debugging build that haven't ended. */
+  openFrames = 0
+
+  /**
+   * Is a debugging build's function running:  a frame open?
+   * - Then a person's action isn't held (`ActionQueue`):  what each line does shows as it's stepped through.
+   */
+  get isStepping(): boolean {
+    return this.openFrames > 0
+  }
 
   /** A frame for a function starting:  what a debugging build's function says first. */
   frame(path: string, declaredAt: number, thing: unknown, inputs?: () => Record<string, unknown>): DebugFrame {
+    this.openFrames++
     const frame = new DebugFrame(this, path, declaredAt, thing, inputs, this.current)
     this.noteCurrent(frame)
     return frame
@@ -193,6 +212,7 @@ export class Stepper {
    * for a program started afresh (`core.resetRuntime()`), whose old actions must not run on into the new one.
    */
   forgetHeld(): void {
+    this.openFrames = 0
     this.mode = "run"
     this.from = undefined
     this.current = undefined
@@ -223,9 +243,16 @@ export class Stepper {
 
   /**
    * `frame`'s function has ended:  what's called next is called from the one that called it.
+   * - Ended while it was held (its action canceled, Stop):  it's no longer stopped.
    * - Stepping over or out of it, its caller's next line stops;  with no caller, the program runs on.
    */
   ended(frame: DebugFrame): void {
+    // held, and ended there:  its action was canceled (Stop), so it's no longer stopped
+    const at = this.held.findIndex((each) => each.frame === frame)
+    if (at >= 0) {
+      this.held.splice(at, 1)
+      this.tell()
+    }
     if (this.current === frame) this.current = frame.caller
     if (this.mode === "run" || !this.from || !this.from.isWithin(frame)) return
     if (this.mode === "into") return

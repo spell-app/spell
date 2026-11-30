@@ -50,14 +50,14 @@ export const words = {
       reposUrl: "repos url",
       eventsUrl: "events url",
       receivedEventsUrl: "received events url",
-      kind: "kind",
+      type: "type",
       userViewType: "user view type",
       siteAdmin: "site admin",
       contributions: "contributions"
     },
     User: {
       login: "login",
-      number: "number",
+      id: "id",
       nodeId: "node id",
       avatarUrl: "avatar url",
       gravatarId: "gravatar id",
@@ -72,7 +72,7 @@ export const words = {
       reposUrl: "repos url",
       eventsUrl: "events url",
       receivedEventsUrl: "received events url",
-      kind: "kind",
+      type: "type",
       userViewType: "user view type",
       siteAdmin: "site admin",
       name: "name",
@@ -94,7 +94,7 @@ export const words = {
     },
     IssueUser: {
       login: "login",
-      number: "number",
+      id: "id",
       nodeId: "node id",
       avatarUrl: "avatar url",
       gravatarId: "gravatar id",
@@ -109,12 +109,12 @@ export const words = {
       reposUrl: "repos url",
       eventsUrl: "events url",
       receivedEventsUrl: "received events url",
-      kind: "kind",
+      type: "type",
       userViewType: "user view type",
       siteAdmin: "site admin"
     },
     Label: {
-      number: "number",
+      id: "id",
       nodeId: "node id",
       url: "url",
       name: "name",
@@ -144,7 +144,7 @@ export const words = {
       eyes: "eyes"
     },
     PerformedViaGithubApp: {
-      number: "number",
+      id: "id",
       clientId: "client id",
       slug: "slug",
       nodeId: "node id",
@@ -160,7 +160,7 @@ export const words = {
     },
     Owner: {
       login: "login",
-      number: "number",
+      id: "id",
       nodeId: "node id",
       avatarUrl: "avatar url",
       gravatarId: "gravatar id",
@@ -175,7 +175,7 @@ export const words = {
       reposUrl: "repos url",
       eventsUrl: "events url",
       receivedEventsUrl: "received events url",
-      kind: "kind",
+      type: "type",
       userViewType: "user view type",
       siteAdmin: "site admin"
     },
@@ -287,7 +287,7 @@ export const words = {
     },
     Assignee: {
       login: "login",
-      number: "number",
+      id: "id",
       nodeId: "node id",
       avatarUrl: "avatar url",
       gravatarId: "gravatar id",
@@ -302,7 +302,7 @@ export const words = {
       reposUrl: "repos url",
       eventsUrl: "events url",
       receivedEventsUrl: "received events url",
-      kind: "kind",
+      type: "type",
       userViewType: "user view type",
       siteAdmin: "site admin"
     },
@@ -320,8 +320,10 @@ export const words = {
       draw: "draw it"
     },
     Book: {
+      authorKeys: "author keys",
       authors: "authors",
       authorName: "author name",
+      coverEditionKey: "cover edition key",
       coverEdition: "cover edition",
       coverHeight: "cover height",
       coverI: "cover i",
@@ -349,7 +351,7 @@ export const words = {
     },
     Author: {
       links: "links",
-      kind: "kind",
+      type: "type",
       key: "key",
       name: "name",
       sourceRecords: "source records",
@@ -366,7 +368,7 @@ export const words = {
       lastModified: "last modified"
     },
     Edition: {
-      kind: "kind",
+      type: "type",
       title: "title",
       authors: "authors",
       publishDate: "publish date",
@@ -388,9 +390,9 @@ export const words = {
     Link: {
       title: "title",
       url: "url",
-      kind: "kind"
+      type: "type"
     },
-    Kind: {
+    Type: {
       key: "key"
     },
     RemoteId: {
@@ -412,18 +414,18 @@ export const words = {
       opacSbn: "opac sbn"
     },
     Created: {
-      kind: "kind",
+      type: "type",
       value: "value"
     },
     LastModified: {
-      kind: "kind",
+      type: "type",
       value: "value"
     },
     EditionAuthor: {
       key: "key"
     },
     Note: {
-      kind: "kind",
+      type: "type",
       value: "value"
     },
     Work: {
@@ -683,6 +685,16 @@ export const words = {
       pickRegionRegion: "pick region (region as text)",
       draw: "draw it"
     },
+    RecentChange: {
+      title: "title",
+      user: "user",
+      comment: "comment",
+      wiki: "wiki"
+    },
+    WikipediaPage: {
+      edits: "edits",
+      draw: "draw it"
+    },
     PublicServer: {
       tab: "tab",
       github: "github",
@@ -690,6 +702,7 @@ export const words = {
       weather: "weather",
       museum: "museum",
       atlas: "atlas",
+      wiki: "wiki",
       draw: "draw it"
     }
   }

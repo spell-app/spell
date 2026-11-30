@@ -83,7 +83,7 @@ describe("send", () => {
       "\t\tsend closing",
       '\t\tset its state to "closed"'
     ])
-    expect(compiled).toContain('if ((await send(this, "closing", {}, this)).canceled) return')
+    expect(compiled).toContain('if ((yield send(this, "closing", {}, this)).canceled) return')
     const run = runSpell([
       'a "door" is a thing where:',
       '\t- its "state" is text',
@@ -134,7 +134,7 @@ describe("send", () => {
     ])
     expect(files[0]!.errors).toEqual([])
     expect(`${files[0]!.compiled}`).toContain("event.cancel()")
-    expect(`${files[0]!.compiled}`).toContain('if ((await send(this, "cerrando", {}, this)).canceled) return')
+    expect(`${files[0]!.compiled}`).toContain('if ((yield send(this, "cerrando", {}, this)).canceled) return')
   })
 })
 

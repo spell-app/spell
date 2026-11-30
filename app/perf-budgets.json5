@@ -14,7 +14,8 @@
       budget: 400,
       // Smaller Built Code (epic solid-2-final P11):  854 => 741 KB, Spanish, the dialogs and the pages on first use
       // Editor Page Without Its Own Language (P20):  720 => 527 KB, spell's grammar and the language service on first use
-      ceiling: 538,
+      // Solid Stores And Selection (P30):  542 => 550 KB, Solid's own store code, which `createProjection` brings (J124)
+      ceiling: 550,
       build: "editor",
       entries: ["index.html"],
       only: "\\.js$"
@@ -23,8 +24,8 @@
       id: "editor-first-all",
       name: "The editor's first screen, everything",
       budget: 500,
-      // P11:  872 => 754 KB;  P20:  734 => 541 KB
-      ceiling: 552,
+      // P11:  872 => 754 KB;  P20:  734 => 541 KB;  P30:  556 => 564 KB, Solid's store code (J124)
+      ceiling: 564,
       build: "editor",
       entries: ["index.html"]
     },
@@ -40,7 +41,8 @@
       name: "A cloud app:  <spell-viewer> and its runtime",
       budget: 150,
       // P11:  309 => 307 KB (lodash-es)
-      ceiling: 313,
+      // J79:  317 KB, Solid 2.0.4's own code (311 KB before), raised as Owen chose
+      ceiling: 323,
       build: "element",
       entries: ["spell-viewer.js", "spell-solid.js", "spell-runtime.js"],
       only: "\\.js$"
@@ -49,7 +51,8 @@
       id: "run-page-first",
       name: "The run page's first load, a project running alone",
       budget: 150,
-      ceiling: 176,
+      // P30:  179 => 187 KB, Solid's store code, which `createProjection` brings (J124)
+      ceiling: 187,
       build: "editor",
       entries: ["run.html"]
     },
@@ -69,7 +72,8 @@
       id: "ui-site-page",
       name: "A Spell UI site page",
       budget: 200,
-      ceiling: 191,
+      // J79:  193 KB, Solid 2.0.4's own code (188 KB before), raised as Owen chose
+      ceiling: 197,
       folder: "ui/site/_assets",
       entries: ["site.js", "site.css"]
     },
@@ -77,7 +81,8 @@
       id: "editor-lazy-piece",
       name: "Any lazy piece of the editor",
       budget: 150,
-      ceiling: 351,
+      // J79:  354 KB, the language worker, Solid 2.0.4's own code (350 KB before), raised by the size rule
+      ceiling: 361,
       build: "editor",
       entries: ["index.html"],
       only: "\\.js$",

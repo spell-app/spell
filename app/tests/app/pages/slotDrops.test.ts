@@ -65,7 +65,7 @@ describe.skipIf(!SERVING)("dropping into an empty slot", { timeout: 180_000 }, (
 
   /** Select the button, inspecting:  a drag starts on what's selected. */
   async function selectButton(): Promise<{ x: number; y: number }> {
-    if ((await page.locator(".InspectAppButton").first().getAttribute("aria-pressed")) !== "true") {
+    if ((await page.locator(".InspectAppButton").first().getAttribute("pressed")) !== "true") {
       await page.locator(".InspectAppButton [part~=item]").first().click()
     }
     // Inspect app's help box would cover the app's top

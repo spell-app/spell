@@ -1,0 +1,17 @@
+%%{init: {"flowchart": {"wrappingWidth": 420}}}%%
+flowchart LR
+  ui["Spell UI<br/>97 families, 150 tags"]
+  elements["Elements · 18<br/>button, icon, input, label, segment"]
+  collections["Collections · 9<br/>form, menu, table, toolbar"]
+  views["Views · 11<br/>card, feed, graph, tree diagram"]
+  modules["Modules · 27<br/>calendar, dropdown, modal, popup"]
+  parts["Content parts · 1<br/>header, meta, description …"]
+  own["Spell UI's own · 31<br/>code, markdown, page, stack, theme menu"]
+  ui --> elements
+  ui --> collections
+  ui --> views
+  ui --> modules
+  ui --> parts
+  ui --> own
+  %% shapes only:  the colours are the page's (<ui-mermaid-diagram>, its spell theme)
+  classDef default rx:8px,ry:8px

@@ -87,7 +87,12 @@ Only what's local is below;  a section named like a WWOD rule extends it.
       - `isLiveChannelOpen()` says whether its socket is open:
         for a page that polls slowly only while it isn't.
     - [webSocket.ts](webSocket.ts) -- the server's half of one (node built-ins):  accept, send, ping;  and read what a page sends
-      (`onText`, for a `Referee`), which live reload doesn't ask for, so its pages stay as they were.
+      (`onText`, for a `Referee` and for live reload)
+    - WHAT A PAGE SENDS on its live socket (epic `data` P60):  `{ event, data }`, handed to whoever `hear()`s that event,
+      with the page's socket (`LiveSocket`) to answer it alone;  an event nobody hears is dropped
+      - the page's side:  `SPELL_SERVER.sendLive(event, data)`, `false` while the socket's closed;  each opening fires
+        `spell-server:live-open`, so a page asks again for what it asked of the last socket
+      - who hears:  the places' watches (`PlaceWatches`, below), `place-watch` and `place-stop`
     - NEVER an `EventSource`, or any other request held open:
       each takes one of Chrome's 6 connections per host, and every VS Code window shares them.
     - A PAGE's change comes WITH the page, as a navigation gets it (`StaticHandler.render()`), and its `ETag`
@@ -381,6 +386,9 @@ Only what's local is below;  a section named like a WWOD rule extends it.
   - [serveRoutes.ts](serveRoutes.ts) -- `serveRoutes()`, `folderRoute()`:  a small loopback server for a command's
     page (spell-app's `spell run`), each path answered with text, a file, or 404 (epic `coherence` P25)
   - [untilInterrupted.ts](untilInterrupted.ts) -- run until `Ctrl-C`
+    - `{ exit: true }`, the page server's:  once stopped, the PROCESS ends, whatever a route module left open (8s at
+      most for the stop;  epic `epic-engine` I503:  the app's `DiskStorage` watcher kept stopped page servers alive
+      with no port, fifteen of main's, when whoever stopped them gave up before its `SIGKILL`)
   - `CommandRun`, in [runs/](runs/CommandRun.ts) -- a command asking Owen on a page (epic `epic-engine` P23):
     its rows in the epic folder's `pages/runs/<id>/`, waiting for his Send, his answers read back
     - its files' shapes:  [runs.types.ts](runs/runs.types.ts), the contract with spell-epic's page and routes
@@ -423,6 +431,9 @@ Only what's local is below;  a section named like a WWOD rule extends it.
       page in its Servers tab (below)
     - not in `SRV`:  it imports the page server, which imports the barrel
     - its holds, `~/.spell/server-keeper-holds.json`:  servers stopped by hand, and hands off
+    - STRAYS (epic `epic-engine` I503):  each look that keeps main's page server up ends every OTHER page server of
+      that checkout (`PageServer.endStrays()`, `strayPageServers()` in `page/prune.ts`):  found by process, as no pid
+      file or port finds them;  none while a start holds the start lock, nor one serving a project's `--spaces`
     - THE SPELL SERVERS PAGE (epic `editor` P49):  `GET /servers/` on the keeper's own port, so it answers while every
       page server is down ([servers.html](keeper/servers.html), [servers.js](keeper/servers.js));  a compact card per
       server, three a row (epic `editor` I374):  its name, Restart or Start, its state;  what it's for, how long it's been
@@ -789,9 +800,14 @@ Only what's local is below;  a section named like a WWOD rule extends it.
         one kept, the one that lasts longer is sent
       - each place's token's state at `/api/places/tokens` (`TOKENS_ROUTE`, `tokens()`), host-checked only, never a
         token:  `ok`, `expiring`, `expired`, `renew-failed`, `missing`, its minutes left and a `fix` line
+      - SHARED READS (epic `data` P60, Q2 A):  a `GET`'s 200 is shared for 30 seconds (`SHARED_ANSWER_SECONDS`) by
+        everyone asking the same of the same place with the same secret, so 100 pages checking one list are one request
+        to its server each time;  a write through it forgets that place's
       - SAVED ANSWERS (a deployment's `fixtures`, `spell/places/SavedAnswers`):  a `GET` its server won't answer (none,
         a 5xx, a 401 or 403, a secret not set or run out) answered from its saved file, marked `SAVED_ANSWER_HEADER`;
         an `offline` deployment (or path) reads them alone, and refuses a write
+      - a write's answer that comes as it's made (Server-Sent Events, lines, plain text) goes back AS IT COMES, each
+        whole line scrubbed, never read whole first:  a model's answer word by word (epic `data` P66)
       - read only when its lines or its deployment say so:  a write refused, a graphql server's mutation too
       - a secret that isn't set:  refused in words naming it and the place, `PAGE_SERVER_ANSWER_HEADER` on the answer,
         which the page says;  and said as the server starts (`sayMissing()`), never a value
@@ -810,6 +826,17 @@ Only what's local is below;  a section named like a WWOD rule extends it.
       - THROWAWAY:  kept in memory;  `spell space org host start` runs one on this machine with two accounts
       - an app password's session is a random token, good while it runs
       - it shares `SpaceCredential`'s byte helpers, so only the trial on Bluesky's alpha proves those
+    - `PlaceWatches`:  pages watching lists of a place that tells by itself (a folder, a file), on each page's ONE live
+      socket, live reload's (epic `data` P60, Q1 A, Q18 A);  `placeRoutes.ts` makes it (`PlaceWatches.for()`)
+      - the server only ANNOUNCES (`place-changed`, the watch's id):  each page then asks what changed, as itself, so
+        nobody hears of rows they can't read
+      - a watch is the place's own `watch()`, opened as whoever's signed in on that socket (`PlaceServer`'s `signIn`), for
+        as long as a page watches;  every `PlaceServer` routed behind the same guard is reached (`PlaceWatches.served()`)
+      - a place that only polls (a sheet, Airtable) isn't watched:  its lists don't say `tells`, and the page asks again on
+        its timer;  no server timer (epic `data` J108)
+      - behind this run's token in the message, or a device signed in;  a socket closing ends its watches
+    - `SharedAnswers`:  one answer shared by everyone asking the same within a window (epic `data` P60, Q2 A):
+      `AirtablePlace`'s reads, `AuthenticatedPlaces`' `GET`s;  a failure isn't shared, and `forget()` follows a write
     - `RateQueue`:  requests under a service's named limit, in order, waiting as a 429 says, or as `RateLimit.waitAfterHitSeconds` says
     - It imports the kit's places by file (`spell/places/places.types` ...), and nothing in `spell/server` imports it.
   - `spell/server/signIn` -- signing in to a Spell account by email, a link and a code (epic `atmosphere` P3)
@@ -1033,6 +1060,12 @@ The steps between a page's content and its file on disk, for every tool that wri
   Never `fetch`, which resolves `..` before sending.
   - `spell/server/test/RecipeFile`:  that box as a CSV file, on `CsvPlace`;  `spell/server/test/recipeDemo`:  the demo's two sources, a CSV file
     and a folder, each with several ways in.
+- `spell/server/test/modelServer`:  `ModelServer`, a fake model answering word by word (epic `data` P66), in
+  Anthropic's, OpenAI's two and bare text's shapes;  a test drives it with `say()`, `finish()`, `fail()`, `drop()`.
+- `spell/server/test/streamingServers`:  `StreamingServer`, a fake service that tells of its changes every way one
+  does (epic `data` P63), for the change streams' tests:
+  Server-Sent Events, lines that keep coming, a long poll, a socket, GraphQL subscriptions;
+  a test drives it with `tell()`, `dropConnections()`, `forgetBefore()` (a 410), `failNext()` and `slowBody`.
 
 ## Types / Exports
 

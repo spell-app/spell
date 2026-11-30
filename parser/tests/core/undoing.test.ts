@@ -235,6 +235,56 @@ describe("undoable actions", () => {
 })
 
 ////////////////
+// ## Time travel
+////////////////
+
+describe("time travel:  the game scrubbed back and forth on its history (`UndoStack.goTo()`)", () => {
+  /** Where every card is, and which way up, and the moves:  the game as people see it. */
+  const table = () => ({
+    stock: game.stock.items.map((card) => card.rank),
+    waste: game.waste.items.map((card) => card.rank),
+    faceUp: cards.map((card) => card.faceUp),
+    moves: game.moves
+  })
+
+  test("back to the start, then each step forward, every card where it was at that step;  nothing runs again", async () => {
+    const history = core.RUNTIME.history
+    const seen = [table()]
+    await game.deal(1)
+    seen.push(table())
+    cards[0].turnOver()
+    seen.push(table())
+    await game.deal(2)
+    seen.push(table())
+    expect(history.timeline.map((step) => step.title)).toEqual(["Deal", "Turn Card", "Deal"])
+
+    expect(history.goTo(0)).toBe(true)
+    expect(table()).toEqual(seen[0])
+    for (let at = 1; at <= 3; at++) {
+      expect(history.goTo(at)).toBe(true)
+      expect(table()).toEqual(seen[at])
+    }
+    expect(history.goTo(1)).toBe(true)
+    expect(table()).toEqual(seen[1])
+    // the cards still belong to the piles they're drawn in
+    expect(
+      cards.every((card) => Pile.ownerOf(card) === (game.stock.items.includes(card) ? game.stock : game.waste))
+    ).toBe(true)
+    expect(Game.deals).toBe(2)
+    expect(history.timeline).toHaveLength(3)
+  })
+
+  test("it won't move while an action still runs:  it stops where it is", async () => {
+    const history = core.RUNTIME.history
+    cards[0].turnOver()
+    const dealing = game.deal(1)
+    expect(history.goTo(0)).toBe(false)
+    expect(history.position).toBe(1)
+    await dealing
+  })
+})
+
+////////////////
 // ## The moves both cores play
 ////////////////
 

@@ -225,6 +225,8 @@ _No second render, no diff:  a write goes straight to the node that shows it._
   once `pick()` sets `this.sort = "date"`, a read of `this.sort` on the very next line gives `"date"`,
   with no waiting for a flush, and Solid still redraws what read it.
   - A Solid memo would hand back the old value there, so `@E.derived` is a cache of its own, not a memo.
+  - Members run on the same engine as a Spell program's values:
+    a component's `@E.derived` that reads a program's Thing works itself out again when the Thing changes.
 - 1,000 `<ui-button>`s put in a page at once are all built, rendered and ready in about 80 ms:
   the median of nine runs, after a warm-up, in Spell UI's
   [button benchmark](https://github.com/spell-app/spell/blob/main/ui/tests/components/ui-button/UIButton.perf.test.tsx).
@@ -585,7 +587,7 @@ test("a small `Question` label over its text;  the text is its own light childre
 _From [EpicQuestion.test.tsx](https://github.com/spell-app/spell/blob/main/epic/tests/components/epic-question/EpicQuestion.test.tsx):
 `QUESTION` is the markup above, `part()` finds a shadow part by name._
 
-`ElementFixture.render()` waits for every element's `ready`, then runs Solid's `flush()`,
+`ElementFixture.render()` waits for every element's `ready`, then flushes (`flushTrackers()`:  derived values, then Solid),
 so the test asserts on the drawn element, not after a guessed number of ticks.
 `expectAccessible()` runs axe through the shadow roots, and fails with a list of what to fix.
 The cost is a real browser to run them in:
@@ -772,7 +774,7 @@ so the runtime hands its settings over as it loads (`SpellSolid.install(settings
 | [DOMElement.ts](../src/element/DOMElement.ts) | the DOM element base |
 | [ElementDefinition.ts](../src/element/ElementDefinition.ts) | a vocabulary turned into a tag's attributes, events and slots |
 | [Reactive.ts](../src/element/Reactive.ts) | the reactive members' decorators |
-| [Cell.ts](../src/element/Cell.ts), [SlotContent.ts](../src/element/SlotContent.ts) | a reactive cell;  slotted content |
+| [SlotContent.ts](../src/element/SlotContent.ts) | slotted content |
 | [Disclosure.ts](../src/element/Disclosure.ts) | one open / closed state for anything that shows and hides a box:  its request and events, `aria-expanded`, find-in-page |
 | [OwnControls.ts](../src/element/OwnControls.ts) | did a click land on a control inside an element (a button, a link, a field), not on the element itself? |
 | [followAsLink.ts](../src/element/followAsLink.ts) | follow a link from code as a click on an `<a>` would be:  a running site shows the page itself;  an element's `link` goes this way |

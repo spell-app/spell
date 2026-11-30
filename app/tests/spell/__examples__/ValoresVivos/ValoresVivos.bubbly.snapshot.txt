@@ -1,0 +1,41 @@
+==== /ValoresVivos.es.spell
+⟪# Valores vivos⟫
+⟦// Lo que sabe el navegador, al día por sí solo:  ni temporizador ni oyente del programa.⟧
+⟦// Cada línea de abajo se redibuja solo cuando cambia lo que muestra:  cambia el tamaño de la ventana, mueve el ratón,⟧
+⟦// pon tu ordenador en modo oscuro, o apaga su wifi.⟧
+
+[thing create_one_of_a_kind L0]
+| «valores vivos» es una **aplicación**
+|   [action draw_it L1]
+|   | para **dibujar** eso
+|   |   <⟨contenedor⟩ ancho=«"32em"»>
+|   |     <⟨segmento⟩ relleno=«"lg"»>
+|   |       <⟨encabezado⟩ tamano=«"grande"»>Valores vivos</⟨encabezado⟩>
+|   |       <⟨pila⟩ espaciado=«"sm"»>
+|   |         <⟨texto⟩ class=«"window"»>La ventana mide {el ancho de la ventana} por {el alto de la ventana} píxeles.</⟨texto⟩>    code({el ancho de la ventana}) code({el alto de la ventana})
+|   |         <⟨texto⟩ class=«"screen"»>
+|   |           <⟨si⟩ la pantalla es pequeña>
+|   |             Es del tamaño de un teléfono.
+|   |           <⟨de⟩ lo contrario>
+|   |             Es más grande que un teléfono.
+|   |           </⟨si⟩>
+|   |         </⟨texto⟩>
+|   |         <⟨texto⟩ class=«"mode"»>
+|   |           <⟨si⟩ el modo oscuro está activado>
+|   |             Tu ordenador está en modo oscuro.
+|   |           <⟨de⟩ lo contrario>
+|   |             Tu ordenador está en modo claro.
+|   |           </⟨si⟩>
+|   |         </⟨texto⟩>
+|   |         <⟨texto⟩ class=«"mouse"»>El ratón está en {la x del ratón}, {la y del ratón}.</⟨texto⟩>    code({la x del ratón}) code({la y del ratón})
+|   |         <⟨texto⟩ class=«"clock"»>Son las {ahora como una hora larga}</⟨texto⟩>    code({ahora como una hora larga})
+|   |         <⟨texto⟩ class=«"online"»>
+|   |           <⟨si⟩ el dispositivo está sin conexión>
+|   |             Este dispositivo no tiene conexión.
+|   |           <⟨de⟩ lo contrario>
+|   |             Este dispositivo tiene conexión.
+|   |           </⟨si⟩>
+|   |         </⟨texto⟩>
+|   |       </⟨pila⟩>
+|   |     </⟨segmento⟩>
+|   |   </⟨contenedor⟩>

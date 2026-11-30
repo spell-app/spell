@@ -9,7 +9,7 @@
       content="How a Spell program reads and saves data that lives somewhere else, a server, a folder, a sheet, a room, Airtable, the cloud or this device, in the same words for every one."
     />
     <meta name="spell-audience" content="makers" />
-    <meta name="spell-topic" content="Data and Sites" />
+    <meta name="spell-topic" content="Data" />
     <meta name="spell-start-here" content="3" />
     <meta name="spell-saga" content="spell-language" />
     <link rel="stylesheet" href="/_epic/assets/spell-doc.css" />
@@ -77,7 +77,7 @@
               hand edits: PokéAPI for PokéSpell, and six more in the Public Servers example.
             </li>
             <li>
-              <b>A copy on this device, when asked.</b> <code>keep a copy on this device</code> makes a reload before
+              <b>A copy on each device, when asked.</b> <code>keep a copy on each device</code> makes a reload before
               the next check send no request at all: Star Wars' second load sends 0, its first 6.
             </li>
           </ul>
@@ -500,8 +500,8 @@ a "recipe" is a thing
                 </td>
                 <td>
                   one step in under its list's line: the field and the value go as two questions,
-                  <code>every job where its status is "open"</code> sends <code>?field=status&amp;value=open</code>.
-                  One field at a time; the rest of a <code>where</code> is checked on the Spell server
+                  <code>every job where its status is "open"</code> sends <code>?field=status&amp;value=open</code>. One
+                  field at a time; the rest of a <code>where</code> is checked on the Spell server
                 </td>
               </tr>
               <tr>
@@ -527,8 +527,8 @@ a "recipe" is a thing
                   <code>- oldest first with "order" as "asc"</code>
                 </td>
                 <td>
-                  says which way round in a question of its own: <code>?sort=created_at&amp;order=desc</code>. A way round
-                  no line names is sorted by Spell, over what it read
+                  says which way round in a question of its own: <code>?sort=created_at&amp;order=desc</code>. A way
+                  round no line names is sorted by Spell, over what it read
                 </td>
               </tr>
               <tr>
@@ -538,11 +538,12 @@ a "recipe" is a thing
                   <code>- "completion" as "recency", by end time</code>
                 </td>
                 <td>
-                  names the sorts a list's server has values of its own for: <code>sorted by completion, newest first</code>
-                  sends <code>?order_by=recency</code>. Each runs newest first only; the other way round, Spell sorts what it
-                  read by its field. A sort's field is its value's (<code>"created_at"</code> is <code>created at</code>)
-                  unless <code>, by</code> says another; a name wins over a field of the same name. Beside
-                  <code>jobs can be sorted by any field, with "sort"</code>, the names go in its question
+                  names the sorts a list's server has values of its own for:
+                  <code>sorted by completion, newest first</code> sends <code>?order_by=recency</code>. Each runs newest
+                  first only; the other way round, Spell sorts what it read by its field. A sort's field is its value's
+                  (<code>"created_at"</code> is <code>created at</code>) unless <code>, by</code> says another; a name
+                  wins over a field of the same name. Beside <code>jobs can be sorted by any field, with "sort"</code>,
+                  the names go in its question
                 </td>
               </tr>
               <tr>
@@ -615,8 +616,8 @@ a "recipe" is a thing
                 <td>names its pace; the program and the ingest keep to it</td>
               </tr>
               <tr>
-                <td><code>keep a copy on this device</code>, <code>..., up to 20 MB</code></td>
-                <td>is worth keeping in this browser between visits (<a href="#7-device">A copy on this device</a>)</td>
+                <td><code>keep a copy on each device</code>, <code>..., up to 20 MB</code></td>
+                <td>is worth keeping in this browser between visits (<a href="#7-device">A copy on each device</a>)</td>
               </tr>
             </tbody>
           </table>
@@ -742,22 +743,22 @@ a "recipe" is a thing
               A sort a page holds, and a table that sets it:
               <ul>
                 <li>
-                  <code>its "order" is a sort:  completion, newest first</code> (Spanish
-                  <code>su "orden" es un orden:  finalización, de más reciente a más antiguo</code>): a sort name or a
+                  <code>its "order" is a sort: completion, newest first</code> (Spanish
+                  <code>su "orden" es un orden: finalización, de más reciente a más antiguo</code>): a sort name or a
                   field, and a direction, which leaves out to oldest first.
                 </li>
                 <li>
                   <code>its "rows" is the first 50 measurements sorted by the order</code> (Spanish
-                  <code>... ordenadas según el orden</code>) follows it: a new sort reads again. A sort the server can do
-                  that way round goes to it, <code>?order_by=recency&amp;limit=50</code>; one it can't is done in the
+                  <code>... ordenadas según el orden</code>) follows it: a new sort reads again. A sort the server can
+                  do that way round goes to it, <code>?order_by=recency&amp;limit=50</code>; one it can't is done in the
                   page, over the 50 it read, with no more read.
                 </li>
                 <li>
                   <code>&lt;table sortable sort="the order"&gt;</code> shows it, and each header
                   <code>&lt;cell sort="completion"&gt;</code> names the sort its column asks for; a header with no
                   <code>sort</code> doesn't sort. Its first click starts the way round the server can do, if it can only
-                  one way (a named sort runs newest first); the next flips it.
-                  <code>sort</code> is the same word in every language, <code>&lt;celda sort="finalización"&gt;</code>.
+                  one way (a named sort runs newest first); the next flips it. <code>sort</code> is the same word in
+                  every language, <code>&lt;celda sort="finalización"&gt;</code>.
                 </li>
               </ul>
             </li>
@@ -1065,6 +1066,31 @@ a "cookbook page" is a view
                 </li>
               </ul>
             </li>
+            <li>
+              A new answer on its way, the old one still showing:
+              <code>if the matches are still arriving</code> (Spanish
+              <code>si las coincidencias todavía están llegando</code>).
+              <ul>
+                <li>True only while a value that has already shown is read again: a new search, a reload.</li>
+                <li>A first load is never still arriving: that's the <code>&lt;loading&gt;</code>.</li>
+                <li>
+                  Only what's read from a place, and what's worked out from it, can be. A place's own check every few
+                  seconds doesn't count.
+                </li>
+              </ul>
+            </li>
+            <li>
+              A model's answer, word by word:
+              <code>its "answer" is what the model says about the question, as it comes</code> (Spanish
+              <code>a medida que llega</code>).
+              <ul>
+                <li>
+                  Empty until the first words, then longer with each piece; a check on it sees what's come so far.
+                </li>
+                <li><code>if the answer is still arriving</code> until its last word.</li>
+                <li>Saved into something, it's saved once the whole answer is in, never a part.</li>
+              </ul>
+            </li>
             <li>A long list draws what fits, and more as you scroll, reading the place's next page.</li>
             <li>The compiler gathers what a page reads, and a place is asked only for those fields.</li>
             <li>
@@ -1132,7 +1158,8 @@ a "cookbook page" is a view
                 <li>
                   <code>every job where ...</code> with a part the server can't take is an error (in the editor and
                   <code>spell lint</code>), naming that part, <code>The server doesn't support this filter: ...</code>,
-                  and the ways out: another filter, <code>, filtered here</code>, or <code>the first 20 jobs where ...</code>.
+                  and the ways out: another filter, <code>, filtered here</code>, or
+                  <code>the first 20 jobs where ...</code>.
                 </li>
                 <li>
                   To filter on the Spell server on purpose (the server matches ids exactly, or the list is small), end
@@ -1140,10 +1167,11 @@ a "cookbook page" is a view
                   <code>where</code> goes to the server, every row is fetched, and it's no error.
                 </li>
                 <li>
-                  A sort goes to a list that sorts by that field, or has a name for that order. A sort it can't do is
-                  an error, <code>The server doesn't support this sort: ...</code>, unless the read ends
-                  <code>, sorted here</code> (Spanish <code>, ordenado aquí</code>): then every row is fetched and sorted
-                  on the Spell server. A sort a page holds (<code>sorted by the order</code>) isn't checked: one the server can't do is done over what was read, <code>the first 50</code> sorting those 50.
+                  A sort goes to a list that sorts by that field, or has a name for that order. A sort it can't do is an
+                  error, <code>The server doesn't support this sort: ...</code>, unless the read ends
+                  <code>, sorted here</code> (Spanish <code>, ordenado aquí</code>): then every row is fetched and
+                  sorted on the Spell server. A sort a page holds (<code>sorted by the order</code>) isn't checked: one
+                  the server can't do is done over what was read, <code>the first 50</code> sorting those 50.
                 </li>
                 <li>
                   Text sorts one way everywhere: the page, a place that can't sort, saved answers and the ingest,
@@ -1152,10 +1180,10 @@ a "cookbook page" is a view
                 <li>
                   <code>the number of jobs where its status is "open"</code>, when the list filters by all of it, asks
                   for one row and reads the server's own count (a <code>total</code> beside its rows, or a count
-                  header). A server that counts only its pages: its last page is read, for an exact count. A paged
-                  list that doesn't count at all isn't read page after page: one page is, and counted when it's the
-                  whole list; else there's no value (a tile shows its "—"). A list that doesn't page (a file, a list
-                  kept whole) is read and counted, as is a <code>where</code> left to the Spell server.
+                  header). A server that counts only its pages: its last page is read, for an exact count. A paged list
+                  that doesn't count at all isn't read page after page: one page is, and counted when it's the whole
+                  list; else there's no value (a tile shows its "—"). A list that doesn't page (a file, a list kept
+                  whole) is read and counted, as is a <code>where</code> left to the Spell server.
                   <code>the number of jobs, roughly</code> (Spanish <code>el número de trabajos, más o menos</code>)
                   takes a server's estimate, pages × page size, rather than reading its last page for an exact count.
                 </li>
@@ -1271,6 +1299,11 @@ a "cookbook page" is a view
               <code>to move a job to (queue as text) is at "/api/jobs/{id}/move/{queue}"</code>.
             </li>
             <li>
+              Or its inputs go on lines under it, one each, <code>its "queue" is text</code>, and a call gives them by
+              name: <code>move the job with queue = "night"</code>. What fills no brace is sent beside the job. The
+              read-in writes these lines from a description.
+            </li>
+            <li>
               <code>before completing a job</code> runs first, and <code>cancel</code> there sends nothing.
               <code>while completing a job</code> sets what shows while the server works, put back when it answers.
               <code>after completing a job</code> runs once it has.
@@ -1335,6 +1368,17 @@ a "cookbook page" is a view
             </li>
             <li>Only a name that really differs says so: <code>its "title" is text, stored as "dish_name"</code>.</li>
             <li>
+              A server's own <code>type</code> or <code>id</code> keeps its name: <code>its "type" is text</code>.
+              <ul>
+                <li><code>its type</code> then reads it, and <code>its spell type</code> Spell's own.</li>
+                <li>The same for <code>id</code>: <code>its spell id</code> is what Spell saves it by.</li>
+              </ul>
+            </li>
+            <li>
+              One id of another thing keeps its name, and a line beside it loads the thing:
+              <code>its "owner" is the user whose id is its owner id</code>.
+            </li>
+            <li>
               A number read as text is a number: <code>"172"</code>, <code>"1,200"</code>.
               <ul>
                 <li>And <code>"1,5"</code>, <code>"1.200,5"</code>.</li>
@@ -1347,11 +1391,11 @@ a "cookbook page" is a view
             </li>
             <li>A number or date the server didn't send is nothing, not 0.</li>
             <li>
-              A yes or no the server sent as <code>null</code>, or didn't send, is no. When <code>null</code> means
-              "not decided yet", say <code>its "passed" is yes, no or nothing</code> (Spanish
-              <code>sí, no o nada</code>): then it's nothing, <code>its passed is no</code> is only a real no, and
-              <code>its passed is nothing</code> is the rest. The ingest writes it for a yes or no its description
-              says can be null.
+              A yes or no the server sent as <code>null</code>, or didn't send, is no. When <code>null</code> means "not
+              decided yet", say <code>its "passed" is yes, no or nothing</code> (Spanish <code>sí, no o nada</code>):
+              then it's nothing, <code>its passed is no</code> is only a real no, and
+              <code>its passed is nothing</code> is the rest. The ingest writes it for a yes or no its description says
+              can be null.
             </li>
             <li>
               A date shows the way its text says: <code>{its created as a date and time}</code> is
@@ -1360,11 +1404,11 @@ a "cookbook page" is a view
           </ul>
         </ui-section>
 
-        <ui-section id="7-device" label="8. A copy on this device" sticky collapsible dividing open="false">
+        <ui-section id="7-device" label="8. A copy on each device" sticky collapsible dividing open="false">
           <!-- prettier-ignore -->
           <ui-code language="spell" collapsed>poke api is a web server at "https://pokeapi.co/api/v2"
 	check it once a day
-	keep a copy on this device</ui-code>
+	keep a copy on each device</ui-code>
           <ul>
             <li>
               A place that says so keeps what it reads in the browser's database: its rows, its pages, the things its
@@ -1376,7 +1420,7 @@ a "cookbook page" is a view
             </li>
             <li>A server's longer <code>max-age</code> wins; <code>no-store</code> keeps nothing.</li>
             <li>
-              50 MB a place, unless the line says (<code>keep a copy on this device, up to 20 MB</code>): what was read
+              50 MB a place, unless the line says (<code>keep a copy on each device, up to 20 MB</code>): what was read
               least recently goes first, and a full database discards the same way, then tries again.
             </li>
             <li>
@@ -1384,8 +1428,14 @@ a "cookbook page" is a view
               place with a key keeps each person's copies apart, forgotten when they sign out.
             </li>
             <li>
-              Spanish: <code>guarda una copia en este dispositivo</code>, <code>hasta 20 MB</code>. Star Wars and
+              Spanish: <code>guarda una copia en cada dispositivo</code>, <code>hasta 20 MB</code>. Star Wars and
               PokéSpell keep one; the ingest never writes the line.
+            </li>
+            <li>
+              Each browser that runs the program keeps its own copy: nothing is sent between your devices. The old
+              words, <code>keep a copy on this device</code>, still work, with a warning, and
+              <code>spell lint --fix</code>
+              writes the new ones.
             </li>
           </ul>
         </ui-section>
@@ -1501,6 +1551,12 @@ a "cookbook page" is a view
                 <li>What works now, kind by kind: the table in <a href="#2-where">Saying where</a>.</li>
               </ul>
             </li>
+            <li>
+              A place is known by its project as well as its name, so two libraries that each have a
+              <code>store</code> both work in one program; people still see the name alone. Places of projects with no
+              address (a test's) go by the name alone, so two of one name there are a compile error, naming both
+              projects.
+            </li>
             <li>A Google Sheet's own locale.</li>
             <li>
               Spell UI's Spanish attribute names are ASCII: <code>tamano</code>, not <code>tamaño</code>, though a tag
@@ -1577,7 +1633,7 @@ a "cookbook page" is a view
 
         <footer class="spell-doc-footer">
           <ui-divider></ui-divider>
-          <p class="meta">Updated 2026-11-21.</p>
+          <p class="meta">Updated 2026-11-27.</p>
         </footer>
       </main>
     </div>

@@ -3,9 +3,10 @@
  * (Spell UI's, the epics', the app's, the brand's, a space's).
  * - `UIComponent`, the COMPONENT base:  one instance per element, its `render()` returns JSX
  * - `DOMElement`, the DOM element base
+ * - `AppContext`:  the value an app hands the elements inside a root, followed as it changes
  * - `ElementDefinition`:  a vocabulary => the DOM element's attributes
  * - `Reactive`:  the decorators of an element's reactive members (`@state`, `@controlled`, `@derived` ...)
- * - `Cell`, `SlotContent`
+ * - `SlotContent`
  * - `Disclosure`:  one open / closed state, its events, `aria-expanded` and find-in-page, for anything that shows
  *   and hides a box
  * - `OwnControls`:  did a click land on a control inside an element (a button, a link, a field), not on the element?
@@ -14,6 +15,8 @@
  * - `PartContext` and `OwnerContext`:  the generic content parts, and the elements they belong to
  * - `SpellSolid`:  the settings a set's runtime hands it as it loads (Spell UI's, as `spell/ui/core` loads)
  * - the vocabulary's types (`ComponentVocabulary` ...)
+ * - `flushTrackers()`, from the trackers under every reactive member (`spell/util/reactive`):  pending derived checks,
+ *   then Solid's `flush()`;  what tests and imperative code call, never Solid's bare `flush()`
  * - `spell/util/timing`:  when to run something (`afterSolidUpdate()`, `after()`, `waitUntil()` ...), re-exported
  * - `spell/util`'s GENERIC helpers, as `spell/ui/util` has them (`@proto`, `@lazy`, `camelCase()` ...):
  *   a component file reads them through `E` too (`@E.proto`)
@@ -37,18 +40,20 @@ export * from "spell/util/dom"
 export * from "spell/util/string"
 export * from "spell/util/timing"
 export * from "spell/util/util.types"
+export { flushTrackers } from "spell/util/reactive/trackers"
 
 export * from "./vocabulary.types"
 export * from "./elements.types"
 export * from "./SpellSolid"
 
 export * from "./Reactive"
-export * from "./Cell"
 export * from "./ElementDefinition"
 export * from "./DOMElement"
+export * from "./ElementRegistry"
 export * from "./OwnerContext"
 export * from "./PartContext"
 export * from "./UIComponent"
+export * from "./AppContext"
 export * from "./SlotContent"
 export * from "./Disclosure"
 export * from "./OwnControls"

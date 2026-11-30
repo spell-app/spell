@@ -537,6 +537,14 @@ export type ModalOptions = {
   okColor?: string
   /** `prompt()` only:  initial input value */
   value?: string
+  /** `prompt()` only:  the input's `type`, e.g. `"number"`;  default `"text"` */
+  inputType?: string
+  /**
+   * `prompt()` only:  more attributes for its input (`min`, `max`, `step`, `placeholder` ...)
+   * - `true` sets an empty attribute;  `false`, `null` and `undefined` leave it off
+   * - OK (and Enter) won't close the dialog while the input is invalid, e.g. below its `min`
+   */
+  inputAttributes?: Record<string, string | number | boolean | null | undefined>
   /**
    * a close ✕ in its corner, which answers as Cancel and Escape do;  default on (Owen, epic `mockup` P24:
    * "by default ALL dialogs should have the close x");  `false` for a dialog that must be answered

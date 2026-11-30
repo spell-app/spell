@@ -17,10 +17,6 @@
     --_epic-pane-ivory: var(--spell-rail-bg, var(--ui-brown-background, light-dark(#f7efe2, #2c2152)));
     --_epic-pane-ivory-ink: var(--spell-rail-ink, var(--ui-brown-text, light-dark(#534323, #eaddc4)));
     --_epic-pane-rule: var(--spell-rail-rule, color-mix(in srgb, var(--_epic-pane-ivory-ink) 22%, transparent));
-    --_epic-pane-hover: var(
-      --spell-rail-hover,
-      color-mix(in srgb, var(--_epic-pane-ivory-ink) 9%, var(--_epic-pane-ivory))
-    );
     --_epic-pane-muted: var(--spell-muted, var(--ui-text-muted, GrayText));
     position: fixed;
     z-index: 1000;
@@ -28,6 +24,17 @@
     box-sizing: border-box;
     width: min(380px, calc(100vw - 16px));
     outline: none;
+  }
+  /* over a modal dialog, in the top layer (`showOverModal()`, epic `epic-engine` I508):  none of the browser's popover
+     look (centred, a border, Canvas), only the placing above */
+  :host([popover]) {
+    inset: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    overflow: visible;
   }
   :host(:not(:state(placed))) {
     opacity: 0;
@@ -72,10 +79,8 @@
   .floppy > * {
     pointer-events: none;
   }
-  /* the trash and ×:  no ring, a tint under the pointer (Owen, 2026-10-10:  "no round border like everything else") */
+  /* the trash and ×:  bare icons (`<ui-button appearance="basic">`), Spell UI's own look:  no ring or fill (epic `editor` J372) */
   .tool {
-    --ui-button-basic-border-width: 0px;
-    --ui-button-basic-background-hover: var(--_epic-pane-hover);
     flex: none;
   }
 }

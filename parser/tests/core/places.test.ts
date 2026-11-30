@@ -1,7 +1,7 @@
-import { createMemo, createRoot, createSignal, enableExternalSource, flush, onCleanup } from "solid-js"
+import { createMemo, createRoot, createSignal, flush, onCleanup, getObserver } from "solid-js"
 import { beforeAll, beforeEach, describe, expect, onTestFinished, test, vi } from "vite-plus/test"
 
-import { bridgeSolid, getProp, keysOf, observe } from "spell/util"
+import { useSolid, getProp, keysOf, observe } from "spell/util"
 import { CalendarSettings } from "spell/util/measures/CalendarSettings"
 import { MemoryStorage } from "spell/util/persist/MemoryStorage"
 import {
@@ -519,7 +519,7 @@ describe("a read inside a memo, on the repo's Solid", () => {
   }
 
   beforeAll(() => {
-    bridgeSolid({ enableExternalSource, flush })
+    useSolid({ createSignal, getObserver, flush })
   })
 
   test("its input changing aborts the read, and starts the newest", async () => {

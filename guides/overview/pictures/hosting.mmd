@@ -1,0 +1,22 @@
+%%{init: {"flowchart": {"wrappingWidth": 420}}}%%
+flowchart TB
+  subgraph mac ["Your Mac, today"]
+    you["You<br/>a browser on this Mac"]
+    editor["The editor · :3000<br/>type Spell, watch it run"]
+    pages["The page server · :4747<br/>docs, epic pages,<br/>the editor's data"]
+    cloud["The cloud server · :4646<br/>sign-in and data folders"]
+    keeper["The server keeper · :4949<br/>keeps them all up"]
+  end
+  host["🌱 A public host<br/>spell.app, real mail · coming"]
+  you == "localhost" ==> editor
+  you == "localhost" ==> pages
+  editor -- "your projects" --> pages
+  editor -- "a program's data" --> cloud
+  pages ~~~ keeper
+  keeper -. "restarts" .-> pages
+  keeper -. "restarts" .-> editor
+  cloud -. "later" .-> host
+  %% shapes only:  the colours are the page's (<ui-mermaid-diagram>, its spell theme)
+  classDef default rx:8px,ry:8px
+  classDef coming stroke-dasharray:5 4,rx:8px,ry:8px
+  class host coming

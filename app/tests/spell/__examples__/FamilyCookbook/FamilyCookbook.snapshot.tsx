@@ -41,7 +41,7 @@ export class Recipe extends Thing {
   }
 
   static savedIn = {
-    place: "family_cookbook",
+    place: "@spell/examples/FamilyCookbook#family_cookbook",
     collection: "recipes",
     times: ["created", "modified"]
   }
@@ -62,7 +62,7 @@ export class Recipe extends Thing {
  */
 export class FamilyCookbook extends Place {}
 export const familyCookbook = core.place(new FamilyCookbook(), {
-  name: "family_cookbook",
+  name: "@spell/examples/FamilyCookbook#family_cookbook",
   kind: "the cloud",
   at: "/api/places/spaces/personal/family-cookbook",
   checkedEvery: 5
@@ -99,7 +99,7 @@ export class Cookbook extends App {
   accessor newRecipe!: Recipe
 
   /** Newest first, by when each was saved */
-  static { this.declareProp("matches", { declaredAt: { path: "/FamilyCookbook.spell", start: 1172, end: 1325 }, readsFrom: ["family_cookbook"] }) }
+  static { this.declareProp("matches", { declaredAt: { path: "/FamilyCookbook.spell", start: 1172, end: 1325 }, readsFrom: ["@spell/examples/FamilyCookbook#family_cookbook"] }) }
   get matches() { return core.waitedValue(this, "matches", async () => {
     return core.sortedBy(core.filter(await core.savedThings(Recipe, {}, "looks through"), (recipe: Recipe) => core.includes(recipe.title, this.search)), (item: Recipe) => core.descending(item.created))
   }, () => [this.search]) }

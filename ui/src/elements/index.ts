@@ -8,7 +8,7 @@
  *   - `DOMElement` / `DOMFormControl` (DOM element bases), `UIComponent` (the component base), `FormComponent`
  *   - `Reactive` (its reactive members' decorators)
  *   - `ElementDefinition` (vocabulary => attribute names and conversions)
- *   - `Cell`, `SlotContent`, `IconGlyph`, `CloseButton`, `ClearButton`, `FieldShortcut`, `ControlLabels`
+ *   - `SlotContent`, `IconGlyph`, `CloseButton`, `ClearButton`, `FieldShortcut`, `ControlLabels`
  *   - `AddressParameter` (a value kept in the page's address)
  *   - `PartContext` + `PartComponent` (owner context)
  *   - `RootSettings` (what a `<ui-root>` sets for its subtree)

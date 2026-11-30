@@ -350,13 +350,14 @@ a "task list" is a view:
 		<header level="4" id="framework-solid">Solid 2</>
 		<markdown>
 			```jsx
-			// events and rich data are plain props:  `on-<event>={...}`, `options={...}`
+			// Solid's own way:  `prop:` for rich data, a `ref` for events, as for any custom element;
+			// Spell UI's elements also take them as plain props:  `options={...}`, `on-<event>={...}`
 			<ui-form
-			  rules={rules}
-			  on-ui-saving={(event) => {
+			  prop:rules={rules}
+			  ref={(form) => form.addEventListener("ui-saving", (event) => {
 			    event.preventDefault()
 			    save(event.detail.values)
-			  }}
+			  })}
 			>
 			  <form>...</form>
 			</ui-form>

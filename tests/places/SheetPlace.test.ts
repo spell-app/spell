@@ -177,6 +177,113 @@ describe("SheetPlace.list()", () => {
   })
 })
 
+/** `lines` rows of a CSV file, `r-0` on, under its column names. */
+const linesOf = (lines: number, from = 0) =>
+  Array.from({ length: lines }, (_, index) => `r-${from + index},Recipe ${from + index}\n`).join("")
+
+/** A web server sending a CSV file in two parts, the second only once `sendTheRest()` is called;  and a place on it. */
+async function sentInParts(first: string, rest: string) {
+  const file = { reads: 0 }
+  let sendTheRest = () => {}
+  const restSent = new Promise<void>((done) => (sendTheRest = done))
+  const http = createServer((_request, reply) => {
+    file.reads++
+    reply.writeHead(200, { "Content-Type": "text/csv" })
+    reply.write(first)
+    void restSent.then(() => reply.end(rest))
+  })
+  await new Promise<void>((done) => http.listen(0, "127.0.0.1", done))
+  servers.push(
+    () =>
+      new Promise((done) => {
+        sendTheRest()
+        http.closeAllConnections()
+        http.close(() => done())
+      })
+  )
+  const { port } = http.address() as { port: number }
+  const place = new SheetPlace({ url: `http://127.0.0.1:${port}/recipes.csv`, collection: "recipes", idColumn: "id" })
+  return { file, place, places: new Places().add("box", place), sendTheRest }
+}
+
+describe("SheetPlace, a CSV file's pages as it arrives (epic `data` P61)", () => {
+  test("its first page comes before the file has all arrived;  the next carries on the same download", async () => {
+    const { file, place, sendTheRest } = await sentInParts(`id,title\n${linesOf(550)}`, linesOf(100, 550))
+    const first = await place.list("recipes", {}, {})
+    expect(first.rows).toHaveLength(500)
+    expect(first.rows[0]).toEqual({ id: "r-0", title: "Recipe 0" })
+    expect(first.nextPage).toBe("500")
+    sendTheRest()
+    const second = await place.list("recipes", { page: { at: first.nextPage! } }, {})
+    expect(second.rows.map(({ id }) => id)).toEqual(Array.from({ length: 150 }, (_, index) => `r-${500 + index}`))
+    expect(second.nextPage).toBeUndefined()
+    expect(file.reads).toBe(1)
+  })
+
+  test("a read of a page through the engine gets its first page and where the next is;  its size is the reader's", async () => {
+    const { places } = await served({ idColumn: "id" }, `id,title\n${linesOf(1200)}`)
+    const read = places.read({ placeName: "box", collection: "recipes" })
+    expect(await read.load()).toHaveLength(500)
+    expect(read.nextPage).toBe("500")
+    const sized = places.read({ placeName: "box", collection: "recipes", query: { page: { size: 25 } } })
+    expect(await sized.load()).toHaveLength(25)
+    expect(sized.nextPage).toBe("25")
+  })
+
+  test("every page in turn:  every row once, in order, in ONE request", async () => {
+    const { file, place } = await served({ idColumn: "id" }, `id,title\n${linesOf(1200)}`)
+    const ids: unknown[] = []
+    let at: string | undefined
+    do {
+      const answer = await place.list("recipes", at === undefined ? {} : { page: { at } }, {})
+      ids.push(...answer.rows.map(({ id }) => id))
+      at = answer.nextPage
+    } while (at !== undefined)
+    expect(ids).toEqual(Array.from({ length: 1200 }, (_, index) => `r-${index}`))
+    expect(file.reads).toBe(1)
+  })
+
+  test("a page asked for out of turn reads the file again, and skips to it", async () => {
+    const { file, place } = await served({ idColumn: "id" }, `id,title\n${linesOf(1200)}`)
+    const answer = await place.list("recipes", { page: { at: "700", size: 10 } }, {})
+    expect(answer.rows.map(({ id }) => id)).toEqual(Array.from({ length: 10 }, (_, index) => `r-${700 + index}`))
+    expect(answer.nextPage).toBe("710")
+    expect(file.reads).toBe(1)
+    await expect(place.list("recipes", { page: { at: "not a line" } }, {})).rejects.toThrow(TypeError)
+  })
+
+  test("a repeated id on a later page is still left out, and that page says so", async () => {
+    const { place } = await served({ idColumn: "id" }, `id,title\n${linesOf(600)}r-3,again\n`)
+    const first = await place.list("recipes", {}, {})
+    const last = await place.list("recipes", { page: { at: first.nextPage! } }, {})
+    expect(last.rows).toHaveLength(100)
+    expect(last.notes).toEqual([`"recipes":  row 602 has an id a row above already has, so left out`])
+  })
+
+  test("a filter and a sort still see every row:  the engine reads every page", async () => {
+    const { places, file } = await served(
+      { idColumn: "id", numbers: ["n"] },
+      `id,n\n${linesOf(1200).replaceAll(",Recipe ", ",")}`
+    )
+    const found = places.read({ placeName: "box", collection: "recipes", query: { filter: { id: "r-1100" } } })
+    expect(await found.load()).toEqual([{ id: "r-1100", n: 1100 }])
+    const sorted = places.read({
+      placeName: "box",
+      collection: "recipes",
+      query: { sort: [{ field: "n", descending: true }], page: { size: 1 } }
+    })
+    expect(await sorted.load()).toEqual([{ id: "r-1199", n: 1199 }])
+    expect(file.reads).toBe(2)
+  })
+
+  test("it says it pages by position, all in one request;  a workbook reads whole", async () => {
+    const { place } = await served()
+    expect(place.describe()).toMatchObject({ page: "offset", pagesInOneRequest: true })
+    expect(new SheetPlace({ url: "/r.xlsx", collection: "recipes" }).describe()).toMatchObject({ page: "none" })
+    expect(new SheetPlace({ url: "/r.xlsx", collection: "recipes" }).describe().pagesInOneRequest).toBeUndefined()
+  })
+})
+
 describe("SheetPlace, read only", () => {
   test("it says so, whole place and each kind of write, and takes no change", async () => {
     const { place, places } = await served({ idColumn: "id" })

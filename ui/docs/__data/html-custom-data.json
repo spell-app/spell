@@ -599,6 +599,21 @@
           }
         },
         {
+          "name": "pressed",
+          "description": {
+            "kind": "markdown",
+            "value": "Menu:  a toggle beside the options, never the chosen one (the editor's Code beside Run | Edit):  `\"true\"` or `\"false\"`, its button says whether it's on (`aria-pressed`);  on, it's filled and pressed in.  Write it here, never `aria-pressed` on the item:  an item's own element has no role for a screen reader to read that on.\n\nTakes:  `true` · `false`"
+          },
+          "values": [
+            {
+              "name": "true"
+            },
+            {
+              "name": "false"
+            }
+          ]
+        },
+        {
           "name": "padding",
           "description": {
             "kind": "markdown",
@@ -27331,6 +27346,21 @@
           }
         },
         {
+          "name": "pressed",
+          "description": {
+            "kind": "markdown",
+            "value": "Menu:  a toggle beside the options, never the chosen one (the editor's Code beside Run | Edit):  `\"true\"` or `\"false\"`, its button says whether it's on (`aria-pressed`);  on, it's filled and pressed in.  Write it here, never `aria-pressed` on the item:  an item's own element has no role for a screen reader to read that on.\n\nTakes:  `true` · `false`"
+          },
+          "values": [
+            {
+              "name": "true"
+            },
+            {
+              "name": "false"
+            }
+          ]
+        },
+        {
           "name": "padding",
           "description": {
             "kind": "markdown",
@@ -36507,6 +36537,21 @@
           ]
         },
         {
+          "name": "badge-place",
+          "description": {
+            "kind": "markdown",
+            "value": "Where the badge sits:  `end`, at the far end of the title bar, before the actions (the default), or `start`, right after the title, so a wide bar keeps the two together;  the actions stay at the end.\n\nTakes:  `start` · `end`"
+          },
+          "values": [
+            {
+              "name": "start"
+            },
+            {
+              "name": "end"
+            }
+          ]
+        },
+        {
           "name": "sticky",
           "description": {
             "kind": "markdown",
@@ -40892,6 +40937,21 @@
           ]
         },
         {
+          "name": "badge-place",
+          "description": {
+            "kind": "markdown",
+            "value": "Where the badge sits:  `end`, at the far end of the title bar, before the actions (the default), or `start`, right after the title, so a wide bar keeps the two together;  the actions stay at the end.\n\nTakes:  `start` · `end`"
+          },
+          "values": [
+            {
+              "name": "start"
+            },
+            {
+              "name": "end"
+            }
+          ]
+        },
+        {
           "name": "sticky",
           "description": {
             "kind": "markdown",
@@ -41569,6 +41629,21 @@
           "description": {
             "kind": "markdown",
             "value": "With `collapsible`:  where the open / close chevron sits:  `start`, before the title (the default), or `end`, at the far end of the title bar, after the badge and actions (a click on it closes and opens too).\n\nTakes:  `start` · `end`"
+          },
+          "values": [
+            {
+              "name": "start"
+            },
+            {
+              "name": "end"
+            }
+          ]
+        },
+        {
+          "name": "badge-place",
+          "description": {
+            "kind": "markdown",
+            "value": "Where the badge sits:  `end`, at the far end of the title bar, before the actions (the default), or `start`, right after the title, so a wide bar keeps the two together;  the actions stay at the end.\n\nTakes:  `start` · `end`"
           },
           "values": [
             {
@@ -47264,6 +47339,21 @@
           ]
         },
         {
+          "name": "badge-place",
+          "description": {
+            "kind": "markdown",
+            "value": "Where the badge sits:  `end`, at the far end of the title bar, before the actions (the default), or `start`, right after the title, so a wide bar keeps the two together;  the actions stay at the end.\n\nTakes:  `start` · `end`"
+          },
+          "values": [
+            {
+              "name": "start"
+            },
+            {
+              "name": "end"
+            }
+          ]
+        },
+        {
           "name": "sticky",
           "description": {
             "kind": "markdown",
@@ -52067,7 +52157,7 @@
       "name": "ui-site-nav",
       "description": {
         "kind": "markdown",
-        "value": "A site nav lists a site's pages as a tree, the page shown marked;  a click goes to a page.\n\nAlso known as:  site navigation, side navigation, sidebar menu, nav menu, site map, page tree.\n\n**Slots:**  `start`, `end`, `collapsed-start`, `collapsed-end`\n\n**Events:**  `ui-navigating`, `ui-opening`, `ui-closing`, `ui-starred`"
+        "value": "A site nav lists a site's pages as a tree, the page shown marked;  a click goes to a page.\n\nAlso known as:  site navigation, side navigation, sidebar menu, nav menu, site map, page tree.\n\n**Slots:**  `start`, `end`, `collapsed-start`, `collapsed-end`\n\n**Events:**  `ui-navigating`, `ui-opening`, `ui-closing`, `ui-changed`, `ui-starred`"
       },
       "attributes": [
         {
@@ -52119,10 +52209,25 @@
           }
         },
         {
+          "name": "view",
+          "description": {
+            "kind": "markdown",
+            "value": "How the pages that carry `tags` are listed:  `name`, as the site lists them, or `group`, under a band per tag (a page with two tags is under both).  The switch at its top sets it (`ui-changed`), shown only while two or more of its top pages carry tags;  set in markup, it wins.  None:  the person's last pick (with `remember`), else `group`.\n\nTakes:  `name` · `group`"
+          },
+          "values": [
+            {
+              "name": "name"
+            },
+            {
+              "name": "group"
+            }
+          ]
+        },
+        {
           "name": "remember",
           "description": {
             "kind": "markdown",
-            "value": "Keep which pages are open for each person, under this name, across reloads and visits.  None:  only for as long as the page is open.\n\nTakes:  text"
+            "value": "Keep which pages are open, and the view picked, for each person, under this name, across reloads and visits.  None:  only for as long as the page is open.\n\nTakes:  text"
           }
         },
         {
@@ -52621,6 +52726,21 @@
             "kind": "markdown",
             "value": "Chosen:  the dropdown's value, the list's / menu's current item (`aria-current`).  Alias:  `active`.  NOTE: Fomantic's word for it is `active`;  its `selected` means highlighted.\n\nTakes:  flag (present / absent)"
           }
+        },
+        {
+          "name": "pressed",
+          "description": {
+            "kind": "markdown",
+            "value": "Menu:  a toggle beside the options, never the chosen one (the editor's Code beside Run | Edit):  `\"true\"` or `\"false\"`, its button says whether it's on (`aria-pressed`);  on, it's filled and pressed in.  Write it here, never `aria-pressed` on the item:  an item's own element has no role for a screen reader to read that on.\n\nTakes:  `true` · `false`"
+          },
+          "values": [
+            {
+              "name": "true"
+            },
+            {
+              "name": "false"
+            }
+          ]
         },
         {
           "name": "padding",

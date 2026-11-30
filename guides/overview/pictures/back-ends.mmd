@@ -1,0 +1,30 @@
+%%{init: {"flowchart": {"wrappingWidth": 420}}}%%
+flowchart TB
+  places["it lives in …<br/>the line that names a place"]
+  subgraph works ["Works<br/>in tests, demos or real servers"]
+    direction TB
+    rest["a web server<br/>REST; seven public<br/>servers read"]
+    folder["a data folder, a file<br/>JSON, behind<br/>the place server"]
+    sheet["a sheet, an excel file<br/>CSV and .xlsx"]
+    room["a room<br/>everyone's changes<br/>in one order"]
+    cloud["saved in the cloud<br/>on this machine's<br/>cloud server"]
+    device["this device, in memory<br/>the browser;<br/>gone on reload"]
+  end
+  subgraph partly ["Partly<br/>not tried on real data yet"]
+    direction TB
+    graphql["a graphql server<br/>the demo's own<br/>server only"]
+    gsheet["a google sheet<br/>a stand-in;<br/>writes need a key"]
+    airtable["an airtable<br/>a stand-in Airtable"]
+    atproto["an atmosphere account<br/>tests pass;<br/>no real account yet"]
+  end
+  subgraph words ["Words only<br/>compiles, can't reach it yet"]
+    direction TB
+    atspaces["an atmosphere space<br/>until AT Protocol's<br/>Spaces leave trial"]
+  end
+  rest ~~~ folder ~~~ sheet ~~~ room ~~~ cloud ~~~ device
+  graphql ~~~ gsheet ~~~ airtable ~~~ atproto
+  places --> works
+  places --> partly
+  places --> words
+  %% shapes only:  the colours are the page's (<ui-mermaid-diagram>, its spell theme)
+  classDef default rx:8px,ry:8px

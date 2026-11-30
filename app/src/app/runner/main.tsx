@@ -15,7 +15,7 @@ import type { FromRunnerMessage } from "spell/app/app/runner"
 // NOT through the `spell/app/app/runner` barrel:  it holds `runCompiled()`, whose `core` would come along -- see above
 import { VSCodeRunner } from "./VSCodeRunner"
 
-import "spell/app/app/solid/cellsBridge"
+import "spell/app/app/solid/trackersOnSolid"
 import "spell/app/app/solid/loadUI"
 
 /** VS Code's handle to post to the extension -- callable ONCE per webview. */

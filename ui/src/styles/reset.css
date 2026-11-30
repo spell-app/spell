@@ -103,6 +103,35 @@
   }
 
   /*
+   * Forced colours (Windows High Contrast;  epic `solid-2-final` P29):  the browser paints every text, fill and border
+   * in the person's few system colours, and drops box shadows and background images.
+   * - So a ring or a mark drawn as a shadow or a fill vanishes:  these draw it again as an outline, in `Highlight`.
+   * - `!important` in this, the FIRST layer, as reduced motion's below:  it beats a family's own
+   *   `outline: none` (a ring drawn as a shadow), whatever its layer.
+   * - The focus ring:  every focused box's, the page's colours or not.
+   * - What's chosen or on, which a thumb, a fill or a shadow marked:  a chosen option or tab, a current link, a pressed
+   *   toggle, a ticked row, a selected row of a list or tree.
+   */
+  @media (forced-colors: active) {
+    :host :where(:focus-visible) {
+      outline: var(--ui-focus-width, 2px) solid Highlight !important;
+      outline-offset: var(--ui-focus-offset, 2px) !important;
+    }
+    :host
+      :where(
+        .active.item,
+        .active.button,
+        [aria-selected="true"],
+        [aria-current]:not([aria-current="false"]),
+        [aria-pressed="true"],
+        [aria-checked="true"]
+      ):not(:focus-visible) {
+      outline: 2px solid Highlight !important;
+      outline-offset: -2px !important;
+    }
+  }
+
+  /*
    * Reduced motion:  collapse every animation and transition to (almost) nothing.
    * - `!important` on purpose:  important declarations in the FIRST layer beat every later layer,
    *   so no component or utility can re-enable motion the user asked to reduce.

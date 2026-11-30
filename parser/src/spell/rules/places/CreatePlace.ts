@@ -7,7 +7,8 @@ import {
   SPACE_ROOMS_PREFIX,
   airtableBaseIn,
   authenticatedPlaceAddress,
-  isPlaceServerAddress
+  isPlaceServerAddress,
+  placeIdFor
 } from "spell/places/places.types"
 import { P } from "spell/parser/parser"
 import { SP } from "spell/parser/spell"
@@ -295,7 +296,10 @@ export class CreatePlace extends TypeDeclaration<
     SP.SpellWarnings.noteIf(match, message, () => details().keyGoes !== undefined && details().keyNamed === undefined)
   }
 
-  /** SIDE EFFECT:  a plain web server can't announce what changed:  say so, unless a line under it says how often to ask. */
+  /**
+   * SIDE EFFECT:  a plain web server can't announce what changed:  say so, unless a line under it says how often to ask,
+   * or where it tells of its changes (`AnnouncesChanges`).
+   */
   private warnIfItCantSay(match: P.MatchFor<this>): void {
     const { placeKind, picked } = match.data
     // a file a person picks says what changed:  it watches the file (epic `editor` P41)
@@ -305,7 +309,11 @@ export class CreatePlace extends TypeDeclaration<
     if (abilities?.checkedEveryByDefault !== undefined) return
     const language = SP.Language.of(match.scope)
     const message = language.parserMessage("place-cant-announce", { kind: language.placeKindWord(placeKind) })
-    SP.SpellWarnings.noteIf(match, message, () => CreatePlace.detailsOf(match).checkedEvery === undefined)
+    SP.SpellWarnings.noteIf(match, message, () => {
+      const { checkedEvery, announces, collections = {} } = CreatePlace.detailsOf(match)
+      const isAnnounced = announces !== undefined || Object.values(collections).some((each) => each.announces)
+      return checkedEvery === undefined && !isAnnounced
+    })
   }
 
   /**
@@ -385,7 +393,15 @@ export class CreatePlace extends TypeDeclaration<
     const type = match.scope.getType(words)
     const { placeKind, folderAt } = match.data
     const placeName = CreatePlace.placeNameOf(match)
-    type?.declarePlace({ placeName, ...(placeKind && { placeKind }), ...(folderAt && { placeAt: folderAt }) }, match)
+    // the project it's in:  with its name, the place's id as the program runs (epic `language` J310)
+    const placeProject = (match.data.projectAt ??= projectAddressOf(match.scope))
+    const place = {
+      placeName,
+      ...(placeKind && { placeKind }),
+      ...(folderAt && { placeAt: folderAt }),
+      ...(placeProject && { placeProject })
+    }
+    type?.declarePlace(place, match)
     match.scope.variables?.add({
       name: placeName,
       datatype: type?.name ?? words,
@@ -394,9 +410,18 @@ export class CreatePlace extends TypeDeclaration<
     })
   }
 
-  /** The place's name, as `core.place()` knows it, and its variable's:  `family_cookbook`. */
+  /** The place's name, as its line says it, and its variable's:  `family_cookbook`. */
   static placeNameOf(match: P.Match): string {
     return snakeCase(`${(match.groups.type as P.Match).raw}`.trim())
+  }
+
+  /**
+   * The place's id, as `core.place()` knows it:  its project and its name, `@acme/cookbook#family_cookbook`
+   * (epic `language` J310);  its name alone in a project with no address.
+   * - So two projects' places of one name both work in one program.
+   */
+  static placeIdOf(match: P.MatchFor<CreatePlace>): string {
+    return placeIdFor(match.data.projectAt, CreatePlace.placeNameOf(match))
   }
 
   /**
@@ -508,11 +533,12 @@ export class CreatePlace extends TypeDeclaration<
     const details = CreatePlace.detailsOf(match)
     const servedAt = CreatePlace.servedAtFor(match, details)
     return {
-      name: CreatePlace.placeNameOf(match),
+      name: CreatePlace.placeIdOf(match),
       ...(placeKind && { kind: placeKind }),
       ...(picked && { picked }),
       ...((address || folderAt) && { at: folderAt ?? textIn(address) }),
       ...checkedByDefault(placeKind),
+      ...holdByDefault(match.scope),
       ...details,
       ...(servedAt && { servedAt }),
       ...unclearNumbersOf(match.scope)
@@ -574,6 +600,15 @@ function projectAddressOf(scope: P.Scope): string | undefined {
 }
 
 /**
+ * How long a place holds what it read once nothing uses it, when its project file says (`holdReadsFor`, epic `data` P59).
+ * - What its line says wins (`HeldFor`).
+ */
+function holdByDefault(scope: P.Scope): { holdFor?: number } {
+  const holdFor = SP.SpellProject.holdReadsForIn(scope)
+  return holdFor === undefined ? {} : { holdFor }
+}
+
+/**
  * How often a place is asked what changed, for a kind with a default of its own (the cloud).
  * - What its line says wins.
  */
@@ -620,6 +655,7 @@ function mergeDetail(
       operations,
       paging,
       isOne,
+      announces,
       filters,
       filteredWith,
       sorts,
@@ -644,6 +680,7 @@ function mergeDetail(
     if (operations) held.operations = operations
     if (paging) held.paging = { ...held.paging, ...paging }
     if (isOne) held.isOne = true
+    if (announces !== undefined) held.announces = announces
   }
 }
 

@@ -42,10 +42,11 @@ export type CsvLines = {
  * - Every value is text:  what a column means is its reader's to say (`SheetTable`).
  * - A small copy of "A new syntax" in the coherence catalog, on purpose:  util sits under the parser, so it can't reach
  *   its tokenizer, and this is the one format it needs.
+ * - `linesBefore`:  how many lines of the file came before `csv`, so an error names the file's own line.
  * - throws `SyntaxError` for a quoted field that never closes, as in a file half saved
  */
-export function parseCsv(csv: string): string[][] {
-  return csvLinesIn(csv)
+export function parseCsv(csv: string, linesBefore = 0): string[][] {
+  return csvLinesIn(csv, linesBefore)
     .lines.filter(isCsvRow)
     .map(({ cells }) => cells.map(({ value }) => value))
 }
@@ -58,16 +59,17 @@ export function isCsvRow({ cells }: CsvLine): boolean {
 /**
  * The lines of a CSV file, keeping what `parseCsv()` throws away:  how each field was written, each line's end, the blank lines.
  * - What lets a save change one line and leave the rest alone (`CsvFile`).
+ * - `linesBefore`:  as `parseCsv()`'s.
  * - throws `SyntaxError` for a quoted field that never closes, as in a file half saved
  */
-export function csvLinesIn(csv: string): CsvLines {
+export function csvLinesIn(csv: string, linesBefore = 0): CsvLines {
   const byteOrderMark = csv.startsWith(BYTE_ORDER_MARK) ? BYTE_ORDER_MARK : ""
   const lines: CsvLine[] = []
   let cells: CsvCell[] = []
   let at = byteOrderMark.length
   if (at >= csv.length) return { byteOrderMark, lines }
   for (;;) {
-    const { value, end } = csv[at] === '"' ? quotedField(csv, at, lines.length + 1) : plainField(csv, at)
+    const { value, end } = csv[at] === '"' ? quotedField(csv, at, linesBefore + lines.length + 1) : plainField(csv, at)
     cells.push({ value, raw: csv.slice(at, end) })
     if (csv[end] === ",") {
       at = end + 1
@@ -80,6 +82,74 @@ export function csvLinesIn(csv: string): CsvLines {
     if (at >= csv.length) return { byteOrderMark, lines }
   }
 }
+
+/**
+ * A CSV file's rows as its text arrives, a piece at a time:  each batch the rows of the whole lines that came, as
+ * `parseCsv()` reads them (epic `data` P61).
+ * - A line is read only once it's whole:  a line end inside quotes, or a piece ending inside a line, waits for the rest.
+ * - So the rows of a big file's first lines are there long before its last arrive.
+ * - What's left when the text ends is read as the file's last line.
+ * - throws `SyntaxError` for a quoted field that never closes, as `parseCsv()` does;  what `texts` throws
+ */
+export async function* csvRowsAsTheyArrive(texts: AsyncIterable<string>): AsyncGenerator<string[][], void> {
+  let waiting = ""
+  let linesBefore = 0
+  for await (const text of texts) {
+    waiting += text
+    const end = wholeLinesEnd(waiting)
+    if (!end) continue
+    const { lines } = csvLinesIn(waiting.slice(0, end), linesBefore)
+    waiting = waiting.slice(end)
+    linesBefore += lines.length
+    const rows = lines.filter(isCsvRow).map(({ cells }) => cells.map(({ value }) => value))
+    if (rows.length) yield rows
+  }
+  const rows = parseCsv(waiting, linesBefore)
+  if (rows.length) yield rows
+}
+
+/**
+ * Where the whole lines at the start of `csv` end:  just after the last line end outside quotes, `0` for none.
+ * - Read as `csvLinesIn()` reads:  a `"` opens quotes only at a field's start.
+ * - A piece ending in a `\r`, or in a quote that may be half of a `""`, can't tell yet:  that line waits.
+ */
+function wholeLinesEnd(csv: string): number {
+  const special = /[",\r\n]/g
+  let end = 0
+  let at = 0
+  for (;;) {
+    special.lastIndex = at
+    const found = special.exec(csv)
+    if (!found) return end
+    const { index } = found
+    const char = csv[index]
+    if (char === '"') {
+      // a quote inside a plain field is just a quote
+      if (index > 0 && !FIELD_STARTS_AFTER.includes(csv[index - 1]!)) {
+        at = index + 1
+        continue
+      }
+      let from = index + 1
+      for (;;) {
+        const close = csv.indexOf('"', from)
+        if (close < 0 || close + 1 >= csv.length) return end
+        if (csv[close + 1] !== '"') {
+          at = close + 1
+          break
+        }
+        from = close + 2
+      }
+    } else if (char === ",") at = index + 1
+    else if (char === "\n") end = at = index + 1
+    else /* if (char === "\r") */ {
+      if (index + 1 >= csv.length) return end
+      end = at = csv[index + 1] === "\n" ? index + 2 : index + 1
+    }
+  }
+}
+
+/** What a field can start after:  a comma, a line end, or the byte order mark a file starts with. */
+const FIELD_STARTS_AFTER = [",", "\r", "\n", BYTE_ORDER_MARK]
 
 /** `value`, as a CSV file holds it:  in quotes if it needs them, or if `quoted`. */
 export function csvCellFor(value: string, quoted = false): string {

@@ -65,7 +65,7 @@ Inside a framework's page is another matter:  Spell UI's `<ui-dropdown>` has bee
 | --- | --- | --- |
 | `<spell-viewer>` | runs a project, with an optional toolbar and a debug pane below it:  the Type Explorer, the Thing Explorer and the console;  a root of its own, so the page needs nothing around it | `project` or `src`:  what to run;  `editor`:  a `<spell-editor>` to take programs from;  `toolbar`;  `debug`:  the pane's first tab |
 | `<spell-editor>` | CodeMirror with tabs, editing a project on the page server;  it compiles as it opens, two seconds after typing stops and on Cmd+Enter, and hands what it compiled to its apps | `project`;  `file`:  the one to show first;  `app`:  a selector for the apps it feeds |
-| `<spell-code>` | Spell UI's `<ui-code>`, drawing Spell in the bubbly look from Spell's own parser:  each declaration on a band, what was typed in pills;  once it loads, every `<ui-code language="spell">` on the page is drawn so too | `language`:  `spell` unless it says otherwise;  `line-numbers` or `wrap`:  coloured lines instead |
+| `<spell-code>` | Spell UI's `<ui-code>`, drawing Spell in the bubbly look from Spell's own parser:  each declaration on a band, what was typed in pills;  once it loads, every `<ui-code language="spell">` on the page is drawn so too | `language`:  `spell` unless it says otherwise;  `line-numbers` or `wrap`:  coloured lines instead;  `appearance="plain"`:  no frame of its own, inside a box that has one |
 | `<spell-markdown>` | Spell UI's `<ui-markdown>`, drawn by spell-parser's own markdown engine, its Spell blocks coloured | `editable`:  Write and Preview tabs |
 
 Put them on a page either way:
@@ -546,7 +546,7 @@ app/src/app/solid/FileTabs.tsx                              the tabs:  which fil
 
 ### The Inspector:  look inside the running app
 
-The sliders button in the app's header opens the Inspector, a column at the window's far right.
+The Inspector's button, first of the top bar's icons, opens the Inspector, a column at the window's far right.
 Point at the app and a part of it is outlined;  click, and its properties are there to change.
 - A drawn Spell thing, a card in Solitaire:  its type's properties, in bands named by its file's groups,
   in the file's order (rank, suit, names, drawing), then those it inherits (two sided view).
@@ -613,11 +613,16 @@ Point at the app and a part of it is outlined;  click, and its properties are th
 
 ### Adding and moving what's on the page
 
-The `+` in the top bar, right after the crosshairs, opens a palette of what can be added:
-click adds it beside what's selected, drag places it.
+The add bar, in Edit, offers what can be added:  a button per group of parts, each opening its parts beside it.
+Click one, then click in the app where it goes;  or drag it there.
+- It sits under the top bar, centred, a row as wide as what it holds;
+  Edit › Code Editor Settings…' "Where the add bar goes" puts it down the side instead, at the app's left edge.
+- The `+` at the right of the top bar shows it or hides it, wherever it is, and so does View › Add Bar:
+  remembered for every project, showing until you hide it.
+- Its own `+`, the first button, opens every part at once, in columns by topic, with a search;
+  ⌥⌘V and View › Add a View… open the same, showing the bar first if it's hidden.
 - What it offers is every component whose vocabulary has a `snippet`, the tag it writes, with its Spanish in its dictionary.
-- The pin in its header keeps it open, remembered:  a second row of the top bar, in the bar's own colour,
-  its topics' names centred, its search and ✕ at the right.
+  A star on a part puts it at the bar's start.
 
 Dragging a selected part, or a row of the Views tree, moves it.
 A line shows where it would land between its neighbours, or a ring round what it would go in:
@@ -659,14 +664,14 @@ spell app changes done c3 "the button says Pressed now"
 
 ### Themes, and their code colours
 
-The palette button at the top bar's right picks light, dark or auto, and one of Spell's four themes:
-the same menu, and the same themes, as on Spell's docs pages.
-Each one dresses the whole editor:
+The palette button at the top bar's right picks light, dark or auto, and one of Spell's ten themes,
+the same menu and the same themes as on Spell's docs pages.
+Each dresses the whole editor;  four of them:
 
 | Theme | What it looks like |
 | --- | --- |
-| Fruity, the default | frosted panels over a soft pastel wallpaper, as macOS draws them |
-| Glass | the same frosted panels, on a plain page |
+| Glass, the default | frosted panels that blur what's behind them, as macOS draws them, on a plain page |
+| Fruity | the same frosted panels, over a soft pastel wallpaper |
 | Merlot | flat panels on hairlines, edge to edge, in wine reds;  a warm gold in dark |
 | Spell | white cards with soft shadows on Spell's pale page |
 
@@ -711,6 +716,31 @@ Click a line of the code, a line of compiled code, a row of the Views tree or a 
 
 `P.SourceMapLines` reads the one map back, and `editor.followed` holds the place in focus.
 
+### Stepping through a program
+
+Click in the code's left margin to set a breakpoint on a line, as in VS Code,
+and the program pauses when it reaches that line.
+To get there, the editor runs your program again in a version that can pause on any line,
+and keeps the game you're playing.
+
+- While it's paused, a bar above the code has Continue (F5), Step Over (F10), Step Into (F11), Step Out (⇧F11)
+  and Stop Debugging.
+  These keys are the debugger's only while your program is paused;  at other times they keep their usual meaning.
+- Beside the code, a panel shows what the paused action is working with.
+  In Solitaire, moving a card onto a pile:
+  - the thing it acts on, and its properties:  the pile, and its cards
+  - what it was handed:  the card being moved
+  - the values its lines have set so far
+  - the actions that called it, this one first;  click one to see its line and values
+- The paused line is highlighted, in whichever file it's in, and scrolled into view.
+- Only the paused action stops.
+  The editor stays usable, and a click in your program is handled once you go on.
+- Stop Debugging runs the normal version again, the game still where it was, the breakpoints kept for next time.
+- **Its edge:**  only the editor runs the pausing version.
+  The program you save and the project's tests never pause.
+- The code:  [Debugging.ts](src/app/Debugging.ts) runs a debugging session, [Debugger.tsx](src/app/solid/Debugger.tsx)
+  draws the bar and the panel, and Spell's runtime pauses at each line.
+
 ### Run, Edit and Design:  the app, and the Program panel
 
 The top bar's Run | Edit | Design | Site tabs pick how much of the editor shows:
@@ -718,20 +748,31 @@ The top bar's Run | Edit | Design | Site tabs pick how much of the editor shows:
 | Mode | What shows |
 | --- | --- |
 | Run | the app alone, the whole window:  the same page without its code column, `/run/<address>` |
-| Edit | the code on the left, the app to its right;  the Program panel under the code, while it shows |
-| Design | the code on the left, then one bit of a view drawn large on its own, picked from a list:  a drawing (`to draw its front`), its property editor, or a site's page;  `/design/<address>` |
+| Edit | the code on the left, once it's opened for the project, the app to its right, the Inspector at the far right;  the Program panel under the code, while it shows |
+| Design | the code on the left, once it's opened, then one bit of a view drawn large on its own, picked in a toolbar across the top:  a drawing (`to draw its front`), its property editor, or a site's page;  `/design/<address>` |
 | Site | a site's pages, as a board of cards, and the picked page's form;  only for a site, `/site/<project>` |
 
 - Design (epic `editor` P37, [Design.tsx](src/app/solid/Design.tsx)) shows for a project with a view or a site.
-  - It opens on the drawing the code's cursor is in, else the bit last picked for the file.
+  - One toolbar across the top of the app's pane, left to right (epic `editor` P52,
+    [DesignView.tsx](src/app/solid/DesignView.tsx)'s `<DesignToolbar>`), the code's file tabs' own look:
+    - the project's views as tabs, the open one chosen;  every view of a file a tab of its own (`Card.spell`'s card
+      and card image);  then a site's pages, a line between;  a click opens that one's file here
+    - the open view's drawings as pills (Front, Back), then its property editor
+    - One | Gallery, pills of their own;  then Add Sample, while the Gallery shows
+    - at the right, the size, in a menu
+    - Too many tabs for the row:  they scroll, as the file tabs do;  then the pills shorten, then become dropdowns.
+  - It opens on the drawing the code's cursor is in, else the view and the bit last picked for the file.
   - What it draws takes the palette's drops, moves, cut, copy and paste, written into the view's file or its
     property editor's (`Card.editor.spell`).
+    - Each is your draft, kept by AutoSave, as Edit's changes are;  a new samples file too, which the project file
+      names only once it's published.
   - A page picked shows in the app itself, the site going to it;  Site's page form has Design too.
   - Its Gallery (epic `editor` P38) draws a view's samples side by side:  the ones saved in `Card.samples.spell`,
     beside `Card.spell`, else ones made from its choices (each suit, face up and down).
-    Save Sample names the selected one and writes it there, one step Undo takes back.
-  - Its sizes, under the list:  Fit, Phone, Tablet, Desktop (Spell UI's `<ui-device>`, with its own Rotate), or a
-    width you type;  a site's page takes the size as the app's width.
+    Add Sample names a new one and writes it there:  the selected one's settings, else a new one's;
+    one step Undo takes back.
+  - Its sizes, in the size menu:  Fit, Phone, Tablet, Desktop (Spell UI's `<ui-device>`, with its own Rotate), or a
+    width you type at its foot;  a site's page takes the size as the app's width.
 
 - Run is a page of its own, with its own address.
 - A phone only runs:  no Edit, for now.
@@ -768,16 +809,20 @@ The top bar, left to right ([MenuBar.tsx](src/app/solid/MenuBar.tsx)):
 - File · Edit · View · Run · Help, each item showing its key
   - File:  New Spell File (⌥⌘N:  ⌘N is the browser's New Window), New CSS File, ─, Save, AutoSave, ─,
     Duplicate File, Revert Changes to the file
-- Run | Edit | Design | Site, in the middle, then in Edit and Design the code's `</>`, the compiled code's button (its language's icon),
-  Inspect app's crosshairs and the `+` that adds a part
+- Run | Edit | Design | Site, in the middle, then in Edit and Design two groups of icons, 20px apart:
+  - the Inspector's button (a side bar's columns), which shows or hides it, the code's `</>`, the compiled code's
+    button (its language's icon) and Anatomy's layers
+  - Inspect app's crosshairs, and the `+` that shows or hides the add bar
+  - each is pressed while what it shows is showing;  View lists the same, in the same order, with the same icons
 - at the right, one group of icons:  Restart, the theme menu, a palette, and you, as an avatar
-  - no Inspector button:  View › Inspector shows or hides it
 
 Every project group has ONE icon, the same in its menus and the landing page's cards:
 a folder for your projects, a lightbulb for examples, an open book for guides,
 a puzzle piece for libraries, a flask for tests ([projectGroups.ts](src/spaces/models/projectGroups.ts)).
 
 The code column:
+- on the left, but closed when a project opens:  the top bar's `</>`, View › Code or Show in Code opens it,
+  and the editor remembers it's open for that project;  every other project opens with it closed, a new one too
 - every file of the project as a tab, a dot on one not saved, on the top bar's colour;  the code under them on white
   (near-black in dark);  too many, ‹ › scroll them, however narrow
   - a file icon and ▾ at the bar's right list every file, while some aren't in view:  scrolled out of the row, or,
@@ -925,6 +970,12 @@ For a project that is a site, View › Site opens its own page, `/site/<project>
 - **Pages:**  a tree of the site's pages, dialogs and sidebars (drag a row to move it), a board of cards
   (double-click opens the page's own file in Edit, making it first if there's none, with Back to the site there),
   and the picked page's form:  its name, title, address, live link, parameters and stories.
+- **The form's pane:**  a header bar, `Page films page`, with the page's State at its right end;  its fields, each with
+  an (i), as [SitePage.editor.spell](spaces/@spell/editor/spell-editor/SitePage.editor.spell) lays them out
+  (a property editors file of the editor's own Spell:  change it and save, and the page reloads with it).
+  One column at the pane's usual width, two once it's dragged wider.
+- **Stories:**  each its words, a thin rule, then its details, written `----` between them in the page's file;
+  "Group by user" heads them by who they're for, `As a fan`, each then reading `… I want to …`.
 - The pencil in a card's corner does what a double-click does, in the same window;
   a page's `live=` link, the real page it stands for, is in its form.
 - A site can be its routing alone, `Galaxy.site.spell`:  titles and addresses, `<group>` lines heading the board's

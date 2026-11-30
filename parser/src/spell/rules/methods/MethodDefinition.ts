@@ -637,7 +637,8 @@ export class MethodDefinition<
   /** If `signature.props` return `DestructuredAssignment` to pull those props into scope. */
   getPropsAssignment(match: P.MatchFor<this>): P.ASTDestructuredAssignment | undefined {
     const { props } = this.getSignature(match)!
-    if (!props) return undefined
+    // none named:  a server's action's inputs, given whole (`OperationAt.processSignature()`)
+    if (!props?.length) return undefined
     return new P.ASTDestructuredAssignment(match, {
       // `props` argument will be the last thing in args
       thing: new P.ASTVariableExpression(match, { name: "props" }),

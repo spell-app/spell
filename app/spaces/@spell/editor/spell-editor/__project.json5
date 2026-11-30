@@ -1,5 +1,9 @@
 {
   "title": "Spell editor",
   "description": "The editor itself, in Spell:  its top bar, its panes, its file tabs and its menus, views of one app (epic `editor` P29)",
-  "imports": [{ "path": "/SpellEditor.spell", "active": true }]
+  "imports": [
+    { "path": "/SpellEditor.spell", "active": true },
+    { "path": "/SitePage.editor.spell", "active": true },
+    { "path": "/SitePage.editor.es.spell", "active": true }
+  ]
 }

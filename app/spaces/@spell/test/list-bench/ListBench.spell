@@ -1,0 +1,32 @@
+# List bench
+// The same list as Spell views, for the benchmark beside plain Solid components:  each row a view of its own.
+// `spell perf run --page bench` presses its buttons and times each, until the page has drawn it.
+
+a "row" is a view
+	its "label" is text
+	to draw it
+		<text>{its label}</text>
+
+a "table" is a viewable list of rows
+	to draw it
+		<stack spacing="none">
+			<children />
+		</stack>
+
+list bench is an app
+	"rows" is a new table
+	to make rows
+		for each number from 1 to 1000
+			add a new row with label = ("row " + the number) to the rows
+	to change every tenth row
+		for row, place in the rows
+			if place divided by 10 is an integer: set the label of row to (the label of row + " !!!")
+	to clear the list
+		clear the rows
+	to draw it
+		<stack>
+			<button class="bench-make" onClick={make rows}>Make 1,000 rows</button>
+			<button class="bench-change" onClick={change every tenth row}>Change every 10th row</button>
+			<button class="bench-clear" onClick={clear the list}>Clear</button>
+			{draw the rows}
+		</stack>

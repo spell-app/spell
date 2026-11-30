@@ -13129,6 +13129,13 @@
       }
     },
     {
+      "name": "::part(views)",
+      "description": {
+        "kind": "markdown",
+        "value": "Part of:\n\n- `<ui-site-nav>`:  The box at its top around the switch between by name and by group."
+      }
+    },
+    {
       "name": "::part(visibility)",
       "description": {
         "kind": "markdown",
@@ -13205,6 +13212,13 @@
       "description": {
         "kind": "markdown",
         "value": "Custom state of:\n\n- `<ui-table>`:  Set while `attach-to` is `top`:  the host keeps only its top margin."
+      }
+    },
+    {
+      "name": ":state(badge-at-start)",
+      "description": {
+        "kind": "markdown",
+        "value": "Custom state of:\n\n- `<ui-panel>`:  With `badge-place=\"start\"`:  the badge right after the title.\n- `<ui-property-editor>`:  With `badge-place=\"start\"`:  the badge right after the title.\n- `<ui-property-group>`:  With `badge-place=\"start\"`:  the badge right after the title.\n- `<ui-section>`:  With `badge-place=\"start\"`:  the badge right after the title."
       }
     },
     {
@@ -14244,6 +14258,13 @@
       }
     },
     {
+      "name": ":state(pressed)",
+      "description": {
+        "kind": "markdown",
+        "value": "Custom state of:\n\n- `<ui-action>`:  A toggle that's on (`pressed`).\n- `<ui-item>`:  A toggle that's on (`pressed`).\n- `<ui-site-nav-button>`:  A toggle that's on (`pressed`)."
+      }
+    },
+    {
       "name": ":state(pushable)",
       "description": {
         "kind": "markdown",
@@ -14402,6 +14423,13 @@
       "description": {
         "kind": "markdown",
         "value": "Custom state of:\n\n- `<ui-audio>`:  No `controls`:  nothing shows."
+      }
+    },
+    {
+      "name": ":state(sortable)",
+      "description": {
+        "kind": "markdown",
+        "value": "Custom state of:\n\n- `<ui-site-nav>`:  Two or more of its top pages carry tags:  the switch between its views shows."
       }
     },
     {

@@ -104,7 +104,7 @@ export class ModalDialogs implements E.ModalProvider {
     if (options.title) modal.setAttribute(UIT.HEADING, options.title)
     else modal.setAttribute("aria-label", options.message)
     const content = this.document.createElement(ModalDialogs.tagFor(UIT.CONTENT))
-    const field = input === undefined ? undefined : this.input(input)
+    const field = input === undefined ? undefined : this.input(input, options)
     content.append(field ? this.label(options.message, field, message) : (message ?? this.paragraph(options)))
     if (rows) content.append(rows.element)
     const actions = this.document.createElement(ModalDialogs.tagFor(ACTIONS))
@@ -124,7 +124,15 @@ export class ModalDialogs implements E.ModalProvider {
     else modal.visible = true
     return new Promise<T>((resolve) => {
       let isApproved = false
-      modal.addEventListener(APPROVE_EVENT, () => (isApproved = true))
+      modal.addEventListener(APPROVE_EVENT, (event) => {
+        // an invalid input (below its `min` ...) keeps the dialog open, and says why
+        if (field && !field.checkValidity()) {
+          event.preventDefault()
+          field.reportValidity()
+          return
+        }
+        isApproved = true
+      })
       modal.addEventListener(
         HIDE_EVENT,
         () => {
@@ -201,10 +209,14 @@ export class ModalDialogs implements E.ModalProvider {
     })
   }
 
-  /** `prompt()`'s text input, focused when the dialog opens. */
-  private input(value: string): HTMLInputElement {
+  /** `prompt()`'s input, focused when the dialog opens:  text, unless `inputType` says otherwise. */
+  private input(value: string, { inputType, inputAttributes }: E.ModalOptions): HTMLInputElement {
     const input = this.document.createElement("input")
-    input.type = "text"
+    input.type = inputType ?? "text"
+    for (const [name, setting] of Object.entries(inputAttributes ?? {})) {
+      if (setting === false || setting === null || setting === undefined) continue
+      input.setAttribute(name, setting === true ? "" : String(setting))
+    }
     input.value = value
     input.autofocus = true
     return input

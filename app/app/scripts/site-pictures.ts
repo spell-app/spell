@@ -30,6 +30,12 @@ const EDITOR = (
 /** The project the pictures show. */
 const PROJECT = "edit/@spell/examples/Solitaire"
 
+/**
+ * Its code open, in every picture:  a project opens without it (epic `editor` I387), and many pictures show it.
+ * - The editor's list of the projects whose code is open, as its preference holds it.
+ */
+const CODE_OPEN = { codeOpen: JSON.stringify(["@spell/examples/Solitaire"]) }
+
 /** The window the pictures are taken in. */
 const WINDOW = { width: 1280, height: 800 }
 
@@ -148,7 +154,7 @@ try {
   for (const picture of PICTURES) {
     if (only.size && !only.has(picture.name)) continue
     const page = await browser.newPage({ viewport: WINDOW })
-    if (picture.prefs) await page.addInitScript(setPrefs, picture.prefs)
+    await page.addInitScript(setPrefs, { ...CODE_OPEN, ...picture.prefs })
     await page.goto(new URL(picture.page, EDITOR).href, { waitUntil: "networkidle" })
     await page.waitForTimeout(3000)
     await picture.prepare?.(page)

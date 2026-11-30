@@ -1,9 +1,9 @@
 import { parseHTML } from "linkedom"
-import { enableExternalSource, flush } from "solid-js"
+import { flush, createSignal, getObserver } from "solid-js"
 import { render } from "@solidjs/web"
 import { afterEach, beforeAll, describe, expect, test } from "vite-plus/test"
 
-import { bridgeSolid } from "spell/util"
+import { useSolid } from "spell/util"
 import { core, Thing, prop, h } from "spell/parser/core"
 import type { Drawing } from "spell/parser/core/drawing"
 import { SkeletonText } from "spell/element/SkeletonText"
@@ -127,7 +127,7 @@ let dispose: (() => void) | undefined
 beforeAll(() => {
   const { document, window } = parseHTML("<!doctype html><html><body></body></html>")
   Object.assign(globalThis, { document, window, Node: window.Node, Element: window.Element })
-  bridgeSolid({ enableExternalSource, flush })
+  useSolid({ createSignal, getObserver, flush })
 })
 
 afterEach(() => {
@@ -337,6 +337,30 @@ describe("an element's `<loading>` and `<failed>`", () => {
     await game.work.fail(new Error("gone"))
     expect(container.querySelector("ui-segment > b")?.textContent).toBe("No totals:  gone")
     expect(container.querySelector("ui-segment")?.getAttribute("error")).toBe("gone")
+  })
+})
+
+/** A value that waits, `{the total}`, in a div with a `<failed>`, as compiled javascript writes it (epic `solid-2-final` P34). */
+class ValueInFailedGame extends Game {
+  override draw(): Drawing {
+    return h("div", () =>
+      core.drawLooking(
+        "",
+        () => h("p", () => core.whileWaiting(() => this.total as unknown as Drawing)) as unknown as Drawing,
+        false,
+        { failed: (error) => h("b", "No total:  ", error) as unknown as Drawing }
+      )
+    ) as unknown as Drawing
+  }
+}
+
+describe("a value that fails inside an element with a `<failed>`", () => {
+  test('its `<failed>` shows, not the "⚠"', async () => {
+    const game = new ValueInFailedGame()
+    draw(game)
+    await game.work.fail(new Error("gone"))
+    expect(container.querySelector("b")?.textContent).toBe("No total:  gone")
+    expect(container.querySelector(".spell-draw-error")).toBeNull()
   })
 })
 

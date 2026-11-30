@@ -7,11 +7,19 @@
 """
 
 from spell_quart.page import ASSETS_URL, assets_folder, built_folder, fresh, page_html, send_built
-from spell_quart.sessions import VISITOR_COOKIE, SpellSessions, Visit, remember_visitor, visitor_of
+from spell_quart.sessions import (
+    VISITOR_COOKIE,
+    VISITOR_HOLD_SECONDS,
+    SpellSessions,
+    Visit,
+    remember_visitor,
+    visitor_of,
+)
 
 __all__ = [
     "ASSETS_URL",
     "VISITOR_COOKIE",
+    "VISITOR_HOLD_SECONDS",
     "SpellSessions",
     "Visit",
     "assets_folder",

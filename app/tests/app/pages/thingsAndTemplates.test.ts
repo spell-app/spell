@@ -212,7 +212,7 @@ describe.skipIf(!SERVING)("Things and Templates, rethought", { timeout: 180_000 
     await page.keyboard.press("Escape")
   })
 
-  test("All Cards edits the type:  its values as pills, its worked-out fields' Spell, its events, actions and tests as cards (I26)", async () => {
+  test("All Cards edits the type:  its values as pills, its worked-out fields' Spell, its events, actions and tests its one Code card (I26, I389)", async () => {
     // a pile starts closed (I119):  open the first column, so its cards have rows
     await page
       .locator('[data-panel="views"] ui-tree-item[label^="Column"]')
@@ -230,7 +230,17 @@ describe.skipIf(!SERVING)("Things and Templates, rethought", { timeout: 180_000 
     const cards = await page
       .locator(".InspectorCard")
       .evaluateAll((all) => all.map((one) => (one as HTMLElement).dataset.panel))
-    expect(cards).toEqual(["properties", "events", "actions", "tests", "views"])
+    // one Code card, as a column's and the app's:  no Events, Actions or Tests card (I389)
+    expect(cards).toEqual(["properties", "code", "views"])
+    // its events, then its actions, then its tests' band
+    const kinds = await page
+      .locator('[data-panel="code"] ui-section.InspectorEvent')
+      .evaluateAll((all) =>
+        all.map((row) => ["ability", "event", "action", "test"].find((kind) => row.classList.contains(kind)))
+      )
+    expect(kinds.indexOf("action")).toBeGreaterThan(kinds.lastIndexOf("event"))
+    expect(kinds.indexOf("test")).toBeGreaterThan(kinds.lastIndexOf("action"))
+    expect(await page.locator('[data-panel="code"] :is(.InspectorAddEvent, .InspectorAddAction)').count()).toBe(2)
     // the rank's values, as its one-of writes them:  `2 ... 10` is one
     const rank = page.locator(".InspectorTypeChoices[name=rank] ui-dropdown")
     expect(await rank.evaluate((dropdown) => (dropdown as HTMLElement & { value: string[] }).value)).toEqual([
@@ -243,7 +253,7 @@ describe.skipIf(!SERVING)("Things and Templates, rethought", { timeout: 180_000 
     expect((await page.locator(".InspectorTypeSpell[name=value]").innerText()).replace(/\s+/g, " ")).toContain(
       "the position of its rank"
     )
-    expect(await page.locator('[data-panel="actions"]').innerText()).toContain("the points for")
+    expect(await page.locator('[data-panel="code"]').innerText()).toContain("the points for")
     // a pill taken away is taken out of the one-of, as one step
     const rankLine = () =>
       page.evaluate(() =>
@@ -266,10 +276,10 @@ describe.skipIf(!SERVING)("Things and Templates, rethought", { timeout: 180_000 
     await page.keyboard.press("ControlOrMeta+z")
     await page.waitForTimeout(600)
     expect(await rankLine()).toMatch(/its "rank" is one of ace, 2 \.\.\. 10, jack, queen(,| or) king\s*$/)
-    // the tests run on a copy of their own, and say how they went
-    await page.locator(".InspectorRunTests").click({ force: true })
+    // the tests run on a copy of their own, from the ▶ on their band, and say how they went
+    await page.locator('[data-panel="code"] .InspectorTests .InspectorRunTests').click({ force: true })
     await expect
-      .poll(() => page.locator('[data-panel="tests"] .InspectorTestResult').first().getAttribute("name"), {
+      .poll(() => page.locator('[data-panel="code"] .InspectorTestResult').first().getAttribute("name"), {
         timeout: 20_000
       })
       .toBe("check circle")

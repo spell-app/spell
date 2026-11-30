@@ -4,7 +4,7 @@ import { P } from "spell/parser/parser"
 import { SP } from "spell/parser/spell"
 import { editor } from "spell/app/app/editor"
 import { appTexts } from "spell/app/app/ui/AppTexts"
-import { ErrorBoundary, MenuHeader, PanelMenu, Submenu, tracked } from "spell/app/app/solid"
+import { ErrorBoundary, MenuHeader, PanelMenu, Submenu, memoOf } from "spell/app/app/solid"
 import { LazyCodeMirror } from "./LazyCodeMirror"
 
 import "./TreeViewer.css"
@@ -12,13 +12,13 @@ import "./TreeViewer.css"
 /****************
  * ### `<TreeRoot>`
  * Root element to show the `<TreeViewer/>` in `SpellEditor`:  the spell tree of the line the cursor is on.
- * - Follows the file, its text and `editor.selection` through `tracked()`.
+ * - Follows the file, its text and `editor.selection` through `memoOf()`.
  * - Asks the language service for the tree (`spell/lineTree`), the language worker where it parses:
  *   it never reads the page's parse (epic `solid-2-final` T36).
  *   - An effect and a signal, never an async memo:  that would hold the cursor's other writes till the answer.
  ****************/
 export function TreeRoot(props: TreeRootProps) {
-  const asked = tracked(() => {
+  const asked = memoOf(() => {
     const { file, selection } = editor
     const line = selection?.head?.line
     if (!(file instanceof SP.SpellFile) || typeof line !== "number") return undefined

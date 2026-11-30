@@ -22,11 +22,12 @@ import { CLI } from "spell/app/cli"
  *   (Solitario) deals and draws too (epic `spanish` P21:  it was `cartas`, the cards alone, before).
  * - Every `esperar que ...` of every test must pass;  a failing one is listed, as it printed.
  */
-describe("test projects in other languages pass their own tests", () => {
+// side by side:  each waits on the child process that runs its project (epic `solid-2-final` P39)
+describe.concurrent("test projects in other languages pass their own tests", () => {
   for (const name of fixtureProjectNames().filter((name) => fixtureLanguages(name).some((lang) => lang !== "en"))) {
     test(
       name,
-      async () => {
+      async ({ expect }) => {
         expect(await failedChecks(name)).toEqual([])
       },
       60_000

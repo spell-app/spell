@@ -1,4 +1,4 @@
-import { untrackCells } from "spell/util/reactive"
+import { untrackReads } from "spell/util/reactive"
 import { Loadable } from "spell/util/spell/Loadable"
 
 import type { Places } from "./Places"
@@ -13,10 +13,18 @@ import {
 } from "./places.types"
 
 /** Everything a result can say about its rows. */
-export const ResultStatuses = ["still waiting", "complete", "from an earlier visit", "couldn't update"] as const
+export const ResultStatuses = [
+  "still waiting",
+  "still arriving",
+  "complete",
+  "from an earlier visit",
+  "couldn't update"
+] as const
 /**
  * What a result knows about its rows:
  * - `"still waiting"`:  the place hasn't answered
+ * - `"still arriving"`:  an answer heard as it comes has begun, and more is coming (`AnswerAsItComes`;  epic `data`
+ *   P66, Q134);  a list's read never says it
  * - `"complete"`:  these are the place's answer
  * - `"from an earlier visit"`:  these were kept from last time, and may be out of date
  * - `"couldn't update"`:  these are from before a read that failed;  `loadError` says why
@@ -212,7 +220,7 @@ export class PlaceResult extends Loadable<PlaceRow[]> {
    * As `Loadable.load()`, following nothing:  a read made inside a memo mustn't re-run it as its own state changes.
    */
   load(query?: ListQuery) {
-    return untrackCells(() => super.load(query))
+    return untrackReads(() => super.load(query))
   }
 
   /**
@@ -222,7 +230,7 @@ export class PlaceResult extends Loadable<PlaceRow[]> {
   reload(query: ListQuery | undefined = this.loadState.loadParams) {
     this.wantsFreshAnswer = true
     try {
-      return untrackCells(() => super.reload(query))
+      return untrackReads(() => super.reload(query))
     } finally {
       this.wantsFreshAnswer = false
     }

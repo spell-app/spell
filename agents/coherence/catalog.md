@@ -689,11 +689,12 @@ The surfaces:  what people and agents USE, not code (sweep 2, Owen, 2026-10-26:
 ### A page's store the elements follow
 
 - **It is:**  `PageStore` (`epic/src/review/PageStore.ts`;  epic `coherence` P22):  plain code holding what a
-  page's form or client knows, its `version` and `subscribe()`, `changed()` telling every element that follows it;
+  page's form or client knows, its `version` (a tracker, since epic `solid-2-final` P30) and `subscribe()`, `changed()`
+  telling every element that follows it;
   one per page and class (`onePerPage()`, a test's own handed over with `adopt()`)
   - on it:  `ReviewClient`, `AgentsClient`, `SendCountdown`, `AnswerForm`, `ChoicesForm`, `RunForm`
-  - an element follows one with two lines:  `@E.state accessor version`, then
-    `store.subscribe(() => (this.version = store.version))`
+  - an element follows one with a getter that reads its `version`:  `get version() { return this.form?.version ?? 0 }`;
+    `subscribe()` is for plain code that acts on each change (a save, a mark)
 - **Use it when:**  a page's elements follow one object's changes:  a form, a client of the page server.
 - **Flag:**  `listeners = new Set<\(\) => void>\(\)|static adopt\(`
 - **Score:**  `listeners = new Set<\(\) => void>\(\)|static adopt\(` · in `epic/src/`
@@ -824,6 +825,30 @@ A press held still, about half a second:  `ui-long-press` on what was pressed, t
   - Beside it:  `LoadOnce.abortable()`, one caller's wait ending early while the shared load runs on
     (`Sources`, `PlaceReads`)
 
+### One answer for everyone asking within a window
+
+- **It is:**  `SharedAnswers` (`spell/server/places`, `src/server/places/SharedAnswers.ts`;  epic `data` P60):
+  `answer(question, group, ask)`, the same answer to everyone asking the same within `seconds`;  a failure isn't
+  shared;  `forget(group)` after a write
+- **Use it when:**  a server asks a service the same thing for many pages:  a list checked every so often.
+- **Copies:**  `--`:  `AirtablePlace`'s reads (lifted out of it), `AuthenticatedPlaces`' `GET`s
+  - Beside it:  `LoadOnce` (above), once for good;  `PlaceReads` in a page, readers of one list sharing one request
+
+### A page's address, its links, what loads ahead of them
+
+- **It is:**  `AddressRoutes` (`spell/util/AddressRoutes`, `src/util/AddressRoutes.ts`;  epic `solid-2-final` P32):
+  `match(address)` (the first route whose pattern, `spell/util/addressPattern`'s, matches);  `linkClicked(event)`, the
+  ONE test of a click a client router may take over;  `aheadOfLinks(start)`, a link's load ahead on `LoadOnce.ahead()`;
+  and beside it `SiteNavigation` (`spell/util/SiteNavigation`, epic `solid-2-final` P40), the ONE way a router owns
+  the browser's history:  the Navigation API where the browser has it, the History API elsewhere
+- **Use it when:**  anything on a page follows its own links, matches an address to a page, or loads a page's code or
+  data as the pointer rests on a link.
+- **Flag:**  `event\.metaKey \|\| event\.ctrlKey|composedPath\(\)\.find\(.*HTMLAnchorElement`
+- **Copies:**  `--` since epic `solid-2-final` P32:  a running site's pages (`SiteBase`), the Spell UI site's HTML router
+  (`SiteRouter`), the editor's guides and notebook links, a built site's pages fetched ahead (`LazyPages`)
+  - Fine:  the editor's page routes, on Solid Router (`@solidjs/router`), the engine of a Solid app that owns the
+    browser's history;  the page server's `Router`, on the same address grammar
+
 ### Polling while the page is visible
 
 - **It is:**  `pollWhileVisible(seconds, fn)` (`src/util/polling.ts`):  on `every()`, skipped while the page is hidden,
@@ -832,17 +857,40 @@ A press held still, about half a second:  `ui-long-press` on what was pressed, t
 - **Flag:**  `visibilityState` inside an `every(` or a `setInterval(`
 - **Copies:**  `--` since epic `data` P4;  the editor's watch of the open file uses it (`editor.watchOpenFile()`, once the
   notebook page's own, epic `notebook` P3);  the epic pages' use `ServerLink.watch()` (above)
+  - Not asked again at all:  a place that pushes, once it's answered (a room;  a folder our server watches for the page on
+    its live socket, `PlaceWatches` and `RemotePlace.watch()`, epic `data` P60, I149)
 
 ### A websocket that comes back
 
 - **It is:**  `ReconnectingSocket` (`spell/util/ReconnectingSocket`, epic `data` P8):  opens, and tries again as it closes, 1s then
   doubling to 10s;  `send()` says whether it went
+  - on `Reconnecting` beside it (epic `data` P63):  ANY connection that comes back, from an opener it's handed,
+    waiting by `backoffFor()`
 - **Use it when:**  a page keeps a socket open to anything.
 - **Flag:**  `new WebSocket\(`
 - **Score:**  `new WebSocket\(` · in `src/`, `ui/src/`, `epic/src/`, `app/src/` · home `src/util/ReconnectingSocket.ts` · not `src/server/liveClient.ts`
-- **Copies:**  `--`:  `ThemePreference` on it since P8
+- **Copies:**  `--`:  `ThemePreference` on it since P8;  a Python program's page (`connectPage()`) since P63
 - **Fine:**  `src/server/liveClient.ts`, served to pages as one function's text:  it imports nothing.
-  `parser/src/core/page.ts` (`connectPage()`) opens once:  a program's page has no reconnect yet.
+  A page's places watch lists on that same socket, live reload's (`SPELL_SERVER.sendLive()`, `RemotePlace`'s
+  `pageLiveChannel()`;  epic `data` P60, Q18 A):  no second socket.
+
+### A list that keeps coming
+
+- **It is:**  `ChangeStream` (`spell/places/streamReaders`, epic `data` P63):  a service that tells of its changes,
+  heard live, on `Reconnecting`:  Server-Sent Events read with `fetch`, lines that keep coming (NDJSON), a websocket,
+  a long poll, which one its answer's own;  carrying on from where it stood after a break;  ONE stream to an address
+  (`ChangeStream.listen()`);  a `ChangeMapping` turns its messages into a place's changes
+  - and ONE answer heard as it comes (epic `data` P66):  `messagesIn()` reads one answer's messages, the same readers
+    with no coming back;  `piecesOf()` picks its text out with an `AnswerMapping` (Anthropic's, OpenAI's, bare text),
+    for `Place.askAsItComes()` and `AnswerAsItComes`
+- **Use it when:**  a place hears a service's changes as they happen:  a web server's (`RestPlace`'s `announces`);
+  or a model's answer, word by word (`RestOperation.answersAsItComes`).
+- **Flag:**  `new EventSource\(`, `text/event-stream` read by hand, a `getReader\(` loop splitting lines outside it
+- **Copies:**  `--`
+- **Fine:**  `GraphPlace`'s subscriptions:  `graphql-transport-ws`, its own protocol, straight on `ReconnectingSocket`;
+  `AtProtoPlace`'s Jetstream, the same;  the page server's live reload, which never holds a request open;
+  `AuthenticatedPlaces`' pass-through of an answer as it comes (`passBackAsItComes()`):  it reads no messages, only
+  passes the bytes on, each whole line scrubbed of its secret
 
 ### Everyone's changes, in one order
 
@@ -872,7 +920,7 @@ A press held still, about half a second:  `ui-long-press` on what was pressed, t
 
 ### What a value was worked out from
 
-- **It is:**  `sourcesReadBy()` (`spell/util/reactive`), with `cellsOf()` to say whose a cell is;  epic `data` P9
+- **It is:**  `sourcesReadBy()` (`spell/util/reactive`), with `trackersOf()` to say whose a tracker is;  epic `data` P9
 - **Use it when:**  asking what a value depends on, once.  To react to it:  `observe()`, or a `Derived`.
 - **Copies:**  `--`
 
@@ -885,12 +933,12 @@ A press held still, about half a second:  `ui-long-press` on what was pressed, t
 
 ### How long to wait before asking again
 
-- **It is:**  `retryAfter(response, mostMs)` and `backoffFor(attempt, { jitterMs, mostMs })` (`spell/util/retrying`,
-  `src/util/retrying.ts`;  lifted from `claudeRunners` by epic `data` P7)
+- **It is:**  `retryAfter(response, mostMs)` and `backoffFor(attempt, { firstMs, jitterMs, mostMs })` (`spell/util/retrying`,
+  `src/util/retrying.ts`;  lifted from `claudeRunners` by epic `data` P7);  `Reconnecting` waits by it too (P63)
 - **Use it when:**  a server said "not now":  they only work out the wait, and waiting is the caller's.
 - **Flag:**  `retry-after`, `2 \*\* \(?attempt`
 - **Score:**  `get\("retry-after"\)` · home `src/util/retrying.ts`
-- **Copies:**  `--`
+- **Copies:**  `--`:  `ReconnectingSocket`'s own doubling wait moved onto it in epic `data` P63
 
 ### Keeping to a service's request limit
 

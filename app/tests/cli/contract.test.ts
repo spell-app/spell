@@ -42,6 +42,8 @@ import { CLI } from "spell/app/cli"
  * - Only STDOUT is compared:  the program's own output, as data.
  *   A dump of a thing (`print the card`) goes to stderr, as do warnings (epic `python-target`, Q17):
  *   how a thing looks dumped is each target's own business.
+ * - A time to the second (a live clock's, `{now as a long time}`) is printed as `h:mm:ss`:  the targets run a moment
+ *   apart, and the snapshot on another day (`withoutClockTimes()`).
  * - Changed on purpose:  `spell content check --bless`, then read the diff.
  */
 const TARGET_FILES: Record<string, string> = { "js/solid": ".mjs", "ts/solid": ".tsx", py: ".py" }
@@ -72,7 +74,7 @@ async function printed(name: string, target: string, code = compiledFixture(name
       offline: true
     })
     expect(exitCode, `${name} on ${target} exited ${exitCode}:\n${output}`).toBe(CLI.EXIT.OK)
-    return stdout
+    return withoutClockTimes(stdout)
   } finally {
     rmSync(folder, { recursive: true, force: true })
   }
@@ -122,20 +124,28 @@ function snapshotOf(name: string): string {
   return resolve(import.meta.dirname, `__snapshots__/contract/${folder}${bareNameOf(name)}.out.txt`)
 }
 
+/** `printed`, each time of day to the second as `h:mm:ss`:  a live clock's, which no two runs share. */
+function withoutClockTimes(printed: string): string {
+  return printed.replace(/\b\d{1,2}:\d{2}:\d{2}(\s?([AP]M|[ap]\.\s?m\.))?/g, "h:mm:ss")
+}
+
 /** Every target that runs a program:  all but a library (`ts/lib`), which keeps only the classes. */
 const RUNNING_TARGETS = Object.values(SP.TARGETS)
   .filter((target) => target.can.run !== false)
   .map((target) => target.name)
 
-describe("the core contract:  every target prints the same", () => {
-  test("every target has a file extension to run from", () => {
+// side by side (`describe.concurrent`, Vitest's 5 at once):  each waits on the child processes that run a fixture,
+// so the machine's cores run several (epic `solid-2-final` P39);  each takes its `expect` from its context,
+// as a file snapshot needs side by side
+describe.concurrent("the core contract:  every target prints the same", () => {
+  test("every target has a file extension to run from", ({ expect }) => {
     expect([...RUNNING_TARGETS].sort()).toEqual(Object.keys(TARGET_FILES).sort())
   })
 
   for (const name of fixtureProjectNames()) {
     test(
       name,
-      async () => {
+      async ({ expect }) => {
         // Python only where its writer writes the fixture so far -- see `PYTHON_FIXTURES`
         const targets = RUNNING_TARGETS.filter((target) => !target.startsWith("py") || PYTHON_FIXTURES.has(name))
         const [js, ...others] = await Promise.all(targets.map((target) => printed(name, target)))

@@ -27,7 +27,7 @@
  *   `new Tableau({ id: "T1" })`, found as `Tableau#T1`, drawn by `<tableau "T1"/>` (Owen, 2026-11-12).
  */
 
-import { peekProp, untrackCells } from "spell/util"
+import { peekProp, untrackReads } from "spell/util"
 
 import { programThings, core } from "./core"
 import { defineCoreModule } from "./core.types"
@@ -207,7 +207,7 @@ export const referencesMethods = defineCoreModule({
     if (!name) return undefined
     const kept = ELEMENT_IDS.get(thing)
     if (kept?.name === name) return kept.id
-    const earlier = untrackCells(() => earlierNamed(thing, name))
+    const earlier = untrackReads(() => earlierNamed(thing, name))
     const id = earlier ? `${name}-${earlier + 1}` : name
     ELEMENT_IDS.set(thing, { name, id })
     return id

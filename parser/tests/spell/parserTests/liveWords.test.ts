@@ -219,12 +219,12 @@ describe("an action at a place's address (Q17's C)", () => {
     expect(errors).toEqual([])
     expect(warnings).toEqual([])
     expect(js).toContain('operations: { publish: "/recipes/publish", refresh: "/recipes/refresh" }')
-    expect(js).toContain('return await core.callPlace("family_cookbook", "publish", this)')
-    expect(js).toContain(
-      'export async function refresh() {\n  return core.asAction({ cantBeUndone: "keeps history" }, async () => await core.callPlace("family_cookbook", "refresh"))'
-    )
-    expect(js).toContain("await (new Recipe()).publish()")
-    expect(js).toContain("await refresh()")
+    // each takes its inputs by name, `with ...` (epic `data` I113):  none given, it sends nothing more
+    expect(js).toMatch(/return yield core\.callPlace\(\s*"family_cookbook",\s*"publish",\s*this,\s*props\s*\)/)
+    expect(js).toContain("export function refresh(props = {}) {")
+    expect(js).toMatch(/core\.callPlace\(\s*"family_cookbook",\s*"refresh",\s*undefined,\s*props\s*\)/)
+    expect(js).toContain("yield (new Recipe()).publish()")
+    expect(js).toContain("return yield refresh()")
   })
 
   it("is known above its line too", () => {
@@ -247,8 +247,8 @@ describe("an action at a place's address (Q17's C)", () => {
     )
     expect(errors).toEqual([])
     expect(warnings).toEqual([])
-    expect(js).toContain('return await core.callPlace("recetario_familiar", "publicar", this)')
-    expect(js).toContain('core.callPlace("recetario_familiar", "recargar")')
+    expect(js).toMatch(/return yield core\.callPlace\(\s*"recetario_familiar",\s*"publicar",\s*this,\s*props\s*\)/)
+    expect(js).toMatch(/core\.callPlace\(\s*"recetario_familiar",\s*"recargar",\s*undefined,\s*props\s*\)/)
   })
 
   it("only there:  anywhere else it warns, and does nothing", () => {

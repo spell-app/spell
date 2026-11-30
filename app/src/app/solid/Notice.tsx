@@ -3,7 +3,7 @@ import type { JSX } from "@solidjs/web"
 
 import { editor } from "spell/app/app/editor"
 import { appTexts } from "spell/app/app/ui/AppTexts"
-import { FLOATING_MESSAGE_STYLE, on, tracked } from "spell/app/app/solid"
+import { FLOATING_MESSAGE_STYLE, on, memoOf } from "spell/app/app/solid"
 
 import "./Notice.css"
 
@@ -23,7 +23,7 @@ import "./Notice.css"
  * - SEE:  its page in App UI's guide, `/components/app/notice`.
  ****************/
 export function Notice(props: NoticeProps) {
-  const notice = tracked(() => editor.notice)
+  const notice = memoOf(() => editor.notice)
 
   createEffect(
     () => [notice(), props.autoHide ?? true] as const,
@@ -70,7 +70,7 @@ export function Notice(props: NoticeProps) {
  * - Never hides by itself:  it waits for an answer.
  ****************/
 export function UpgradeNotice() {
-  const project = tracked(() => (editor.upgradeOffered === editor.project ? editor.upgradeOffered : undefined))
+  const project = memoOf(() => (editor.upgradeOffered === editor.project ? editor.upgradeOffered : undefined))
   const lines = () => appTexts.text("upgradeNotice").split("\n")
   return (
     <Show when={project()}>
@@ -114,7 +114,7 @@ export function UpgradeNotice() {
  * - Its look:  `Notice.css`.
  ****************/
 export function RestartNeeded() {
-  const reason = tracked(() => (editor.isRestartNoticeDismissed ? undefined : editor.restartNeededBecause))
+  const reason = memoOf(() => (editor.isRestartNoticeDismissed ? undefined : editor.restartNeededBecause))
   return (
     <Show when={reason()}>
       {(why) => (
@@ -153,7 +153,7 @@ export function RestartNeeded() {
  * - Gone once another project shows.
  ****************/
 export function BackToSite() {
-  const site = tracked(() =>
+  const site = memoOf(() =>
     editor.projectPage === "editor" && editor.cameFromSite === editor.project?.path ? editor.cameFromSite : undefined
   )
   return (

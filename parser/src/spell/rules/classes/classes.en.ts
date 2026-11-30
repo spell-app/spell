@@ -457,7 +457,7 @@ const PAGE_LAYOUT = "(, in the {layout:type_words}|, (no_layout:no layout))? (, 
 
 classes.addRule(CreateOneOfAKind, {
   roles: { band: "thing", type: "declaration", ability: "name", superType: "name" },
-  syntax: `{type:type_words} is (a|an) ${ABILITIES} {superType:type} (, aka {aka:quoted_type})? ${PAGE_LAYOUT} {with_nested_statements}?`,
+  syntax: `{type:type_words} is (a|an) ${ABILITIES} {superType:type} (with {defaults:object_literal_properties})? (, aka {aka:quoted_type})? ${PAGE_LAYOUT} {with_nested_statements}?`,
   tests: [
     {
       compileAs: "statement",
@@ -1699,17 +1699,128 @@ classes.addRule(DefinePropertyHas, {
       ]
     },
     {
-      title: "every thing has an `id`, built in:  no type declares its own (epic `people-and-orgs`, Q9)",
+      title:
+        "every thing has an `id`, built in;  a type whose data has one of its own keeps it apart, `spell id` still Spell's (epic `data` P54)",
       compileAs: "block",
       beforeEach(scope: P.Scope) {
         scope.compile(["a person is a thing", "a club is a list of people"].join("\n"), "block")
       },
       tests: [
         {
-          input: "a person has an id as text",
-          js: '/* PARSE ERROR: Can\'t add "id" to Person:  every thing has one, built in */'
+          input: ["a person has a type as text", "person = a new person", "print the type of the person"],
+          js: [
+            "// a person has a type as text",
+            'Person.declareProp("type", { type: "text" })',
+            'Object.defineProperty(Person.prototype, "type", {',
+            '  get() { return this.getProp("type") },',
+            '  set(value) { this.setProp("type", value) },',
+            "  configurable: true",
+            "})",
+            "export const person = new Person()",
+            "core.console.log(person.type)"
+          ],
+          ts: [
+            "export interface Person { type: string }",
+            "// a person has a type as text",
+            'Person.declareProp("type", { type: "text" })',
+            'Object.defineProperty(Person.prototype, "type", {',
+            '  get(this: Person): string { return this.getProp("type") as string },',
+            '  set(this: Person, value: string) { this.setProp("type", value) },',
+            "  configurable: true",
+            "})",
+            "export const person = new Person()",
+            "core.console.log(person.type)"
+          ]
         },
-        { input: "a club has an id", js: '/* PARSE ERROR: Can\'t add "id" to Club:  every thing has one, built in */' },
+        {
+          input: ["person = a new person", "print the type of the person"],
+          js: ["export const person = new Person()", "core.console.log(person.spellType)"]
+        },
+        {
+          input: ["person = a new person", "print the spell type of the person", "print the spell id of the person"],
+          js: [
+            "export const person = new Person()",
+            "core.console.log(person.spellType)",
+            "core.console.log(person.id)"
+          ]
+        },
+        {
+          input: [
+            "a person has an id as a number",
+            "person = a new person",
+            "print the id of the person",
+            "print the spell id of the person"
+          ],
+          js: [
+            "// a person has an id as a number",
+            'Person.declareProp("idField", { type: "number", storedAs: "id" })',
+            'Object.defineProperty(Person.prototype, "idField", {',
+            '  get() { return this.getProp("idField") },',
+            '  set(value) { this.setProp("idField", value) },',
+            "  configurable: true",
+            "})",
+            "export const person = new Person()",
+            "core.console.log(person.idField)",
+            "core.console.log(person.id)"
+          ],
+          ts: [
+            "export interface Person { idField: number }",
+            "// a person has an id as a number",
+            'Person.declareProp("idField", { type: "number", storedAs: "id" })',
+            'Object.defineProperty(Person.prototype, "idField", {',
+            '  get(this: Person): number { return this.getProp("idField") as number },',
+            '  set(this: Person, value: number) { this.setProp("idField", value) },',
+            "  configurable: true",
+            "})",
+            "export const person = new Person()",
+            "core.console.log(person.idField)",
+            "core.console.log(person.id)"
+          ]
+        },
+        {
+          input: "a person has an id as text",
+          js: [
+            "// a person has an id as text",
+            'Person.declareProp("idField", { type: "text", storedAs: "id" })',
+            'Object.defineProperty(Person.prototype, "idField", {',
+            '  get() { return this.getProp("idField") },',
+            '  set(value) { this.setProp("idField", value) },',
+            "  configurable: true",
+            "})"
+          ],
+          ts: [
+            "export interface Person { idField: string }",
+            "// a person has an id as text",
+            'Person.declareProp("idField", { type: "text", storedAs: "id" })',
+            'Object.defineProperty(Person.prototype, "idField", {',
+            '  get(this: Person): string { return this.getProp("idField") as string },',
+            '  set(this: Person, value: string) { this.setProp("idField", value) },',
+            "  configurable: true",
+            "})"
+          ]
+        },
+        {
+          input: "a club has an id",
+          js: [
+            "// a club has an id",
+            'Club.declareProp("idField", { storedAs: "id" })',
+            'Object.defineProperty(Club.prototype, "idField", {',
+            '  get() { return this.getProp("idField") },',
+            '  set(value) { this.setProp("idField", value) },',
+            "  configurable: true",
+            "})"
+          ],
+          ts: [
+            "export interface Club { idField: any /* spell: type unknown */ }",
+            "// a club has an id",
+            'Club.declareProp("idField", { storedAs: "id" })',
+            'Object.defineProperty(Club.prototype, "idField", {',
+            '  get(this: Club): any /* spell: type unknown */ { return this.getProp("idField") },',
+            '  set(this: Club, value: any /* spell: type unknown */) { this.setProp("idField", value) },',
+            "  configurable: true",
+            "})"
+          ]
+        },
         {
           input: ["person = a new person", "print the id of the person"],
           js: ["export const person = new Person()", "core.console.log(person.id)"]
@@ -2404,11 +2515,11 @@ classes.addRule(PropertyValueGetter, {
 
 // in an outline body:  `- its "color" is the color of its suit` -- tests in `parserTests/outline.test.ts`
 classes.addRule(PropertyValueGetter, {
-  syntax: "{type:subject_its} {property:quoted_member} is :? {expression_body}?"
+  syntax: "{type:subject_its} {property:quoted_member} (is|are) :? {expression_body}?"
 })
 
 classes.addRule(PropertyValueGetter, {
-  syntax: "{type:subject_its} {property:member_words} is :? {expression_body}?"
+  syntax: "{type:subject_its} {property:member_words} (is|are) :? {expression_body}?"
 })
 
 // ... and with the subject left out (P8):  `- "color" is the color of its suit`

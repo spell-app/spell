@@ -1,0 +1,21 @@
+%%{init: {"flowchart": {"wrappingWidth": 420}}}%%
+flowchart TB
+  subgraph lives ["Where it lives"]
+    place["The place<br/>a server, a sheet, the cloud"]
+  end
+  subgraph device ["On this device"]
+    copy["Device copy<br/>only when asked, up to 50 MB"]
+    cache["The cache<br/>one row per id"]
+    pending["Unsent changes<br/>kept on the device"]
+  end
+  subgraph screen ["On screen"]
+    page["The page<br/>what you see"]
+  end
+  place == "rows" ==> cache
+  cache -. "what was read" .-> copy
+  copy -. "on reload" .-> cache
+  cache == "shown" ==> page
+  pending == "shown at once" ==> page
+  pending -- "sent" --> place
+  %% shapes only:  the colours are the page's (<ui-mermaid-diagram>, its spell theme)
+  classDef default rx:8px,ry:8px

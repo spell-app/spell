@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vite-plus/test"
+import { describe, expect, test, vi } from "vite-plus/test"
 
 import { MemoryPlace, Places, type ListQuery, type Place, type PlaceResultProps } from "spell/places"
 
@@ -263,6 +263,39 @@ describe("PlaceReads, coming back", () => {
     await readAndLeave(places, place, { filter: { index: 10 } })
     expect(places.read(recipes({ query: { filter: { index: 0 } } })).status).toBe("from an earlier visit")
     expect(places.read(recipes({ query: { filter: { index: 1 } } })).status).toBe("still waiting")
+  })
+
+  test("kept until its place's hold passes, then let go:  the next reader asks again (epic `data` P59)", async () => {
+    vi.useFakeTimers()
+    try {
+      const place = new HeldPlace()
+      const places = placesWith(place)
+      places.holdReadsFor(() => 60_000)
+      for (let index = 0; index < 3; index++) await readAndLeave(places, place, { filter: { index } })
+      await vi.advanceTimersByTimeAsync(59_000)
+      expect(places.read(recipes({ query: { filter: { index: 2 } } })).status).toBe("from an earlier visit")
+      await vi.advanceTimersByTimeAsync(2000)
+      expect(places.read(recipes({ query: { filter: { index: 2 } } })).status).toBe("still waiting")
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  test("a reader coming back in time finds it there, and asks nothing", async () => {
+    vi.useFakeTimers()
+    try {
+      const place = new HeldPlace()
+      const places = placesWith(place)
+      places.holdReadsFor(() => 60_000)
+      await readAndLeave(places, place, { filter: { index: 0 } })
+      await vi.advanceTimersByTimeAsync(50_000)
+      const back = places.read(recipes({ query: { filter: { index: 0 } } }))
+      expect(back.status).toBe("from an earlier visit")
+      await back.load()
+      expect(place.asks).toHaveLength(1)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   test("swap() drops what was kept from the old place, and nobody new shares its answers", async () => {

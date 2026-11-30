@@ -11,6 +11,7 @@
  *   - ONE base, ONE key, called `AIRTABLE_KEY`:  a program naming another is told so.  More takes a `PlaceServer` of your own.
  * - Its secrets:  the environment the page server started with, else the ones typed in once (`SRV.Secrets`).
  * - As the page server starts, each secret a place needs that isn't set is said, one line each, never a value.
+ * - Pages watch the lists of a place that tells by itself on their one live socket (`PlaceWatches`, epic `data` P60).
  * - Each place's token that renews itself is renewed while it runs (`keepRenewing()`), and how every place's token is
  *   is at `/api/places/tokens` (`TOKENS_ROUTE`).
  * - Local only, as `Guard` is:  a hosted server is The Cloud's question.
@@ -20,6 +21,7 @@ import { SRV } from "spell/server"
 import type { RouteContext, RouteModule } from "spell/server/page"
 
 import { AuthenticatedPlaces } from "./AuthenticatedPlaces"
+import { PlaceWatches } from "./PlaceWatches"
 
 /** The name of the key it holds. */
 export const AIRTABLE_KEY = "AIRTABLE_KEY"
@@ -62,6 +64,8 @@ const placeRoutes: RouteModule = {
     // the environment, else the secrets typed in once (`spell runbook`)
     const secrets = new SRV.Secrets().withEnvironment()
     const places = AuthenticatedPlaces.for(context).addSource(airtableSource(secrets))
+    // pages watch lists of a place that tells on their live socket:  every place server behind this guard's
+    PlaceWatches.for(context)
     await serveAirtableBase(context, secrets)
     // after every route module's setup:  the app's hands in its projects
     context.onListening(() => places.sayMissing())

@@ -246,7 +246,7 @@ function starWars(freshFor: number) {
   return { time, store, copy, place: placeWith(copy), nextVisit: () => placeWith(made()) }
 }
 
-describe("WebPlace with a copy on this device", () => {
+describe("WebPlace keeping a copy on each device", () => {
   test("no copy:  every read asks the server", async () => {
     const server = swapi([{ title: "A New Hope" }])
     const place = new RestPlace({ url: "https://swapi.test/api", collections: { films: { rowsAt: "results" } } })
@@ -321,5 +321,28 @@ describe("WebPlace with a copy on this device", () => {
     await place.apply([{ kind: "insert", collection: "films", fields: { title: "Rogue One" }, changeId: "c1" }], {})
     await copy.settled()
     expect(copy.addresses).toHaveLength(0)
+  })
+})
+
+describe("DeviceCopy, a place's name now carrying its project (epic `language` J310)", () => {
+  test("what was kept under the old scope moves to the new one as it first opens, once", async () => {
+    const store = new MemoryCopies()
+    const before = new DeviceCopy({ scope: "test:films", store })
+    await before.keep("/films", answer("[1]"))
+    await before.settled()
+    const after = new DeviceCopy({ scope: "test:@test/store-b#films", store, movedFrom: "test:films" })
+    expect((await after.read("/films"))?.body).toBe("[1]")
+    expect([...store.values.keys()].some((key) => key.startsWith("test:films\n"))).toBe(false)
+  })
+
+  test("a new scope that keeps copies already keeps its own", async () => {
+    const store = new MemoryCopies()
+    const old = new DeviceCopy({ scope: "test:films", store })
+    await old.keep("/films", answer("[old]"))
+    const kept = new DeviceCopy({ scope: "test:@test/store-b#films", store })
+    await kept.keep("/films", answer("[new]"))
+    await Promise.all([old.settled(), kept.settled()])
+    const after = new DeviceCopy({ scope: "test:@test/store-b#films", store, movedFrom: "test:films" })
+    expect((await after.read("/films"))?.body).toBe("[new]")
   })
 })

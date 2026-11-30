@@ -7,10 +7,10 @@
  *   signed in.  Drawn into a fake page (linkedom).
  */
 import { parseHTML } from "linkedom"
-import { enableExternalSource, flush } from "solid-js"
+import { flush, createSignal, getObserver } from "solid-js"
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vite-plus/test"
 
-import { bridgeSolid } from "spell/util"
+import { useSolid } from "spell/util"
 import { core, Place, Thing } from "spell/parser/core"
 
 /** How long to let the places folder load, and what's asked be answered. */
@@ -29,7 +29,7 @@ describe("a place's sign-in bar", () => {
     }
     // nobody's signed in, as the server says
     vi.stubGlobal("fetch", async () => new Response("{}", { headers: { "Content-Type": "application/json" } }))
-    bridgeSolid({ enableExternalSource, flush })
+    useSolid({ createSignal, getObserver, flush })
   })
 
   afterAll(() => vi.unstubAllGlobals())
@@ -63,7 +63,7 @@ describe("signing back in as the program starts (epic `solid-2-final` P13)", () 
       asked.push(new URL(String(url instanceof Request ? url.url : url), "http://localhost").host)
       return new Response("{}", { headers: { "Content-Type": "application/json" } })
     })
-    bridgeSolid({ enableExternalSource, flush })
+    useSolid({ createSignal, getObserver, flush })
   })
 
   afterAll(() => vi.unstubAllGlobals())

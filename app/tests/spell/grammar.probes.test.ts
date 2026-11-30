@@ -312,12 +312,14 @@ describe("grammar probes", () => {
 
   test("T6  the retired `wait for`:  a statement waits for everything, an expression for an operand, each an old form's warning (epic language P68)", () => {
     expect(probe("to check: wait for x is 1", "to check again: if wait for x is 1: print 1")).toMatchInlineSnapshot(`
-      "export async function check() {
-        return core.asAction({ undoneAs: "Check" }, async () => await (x === 1))
+      "export function check() {
+        return core.asAction({ undoneAs: "Check" }, function* () {
+          return yield x === 1
+        })
       }
-      export async function checkAgain() {
-        return core.asAction({ undoneAs: "Check Again" }, async () => {
-          if (await x === 1) core.console.log(1)
+      export function checkAgain() {
+        return core.asAction({ undoneAs: "Check Again" }, function* () {
+          if ((yield x) === 1) core.console.log(1)
         })
       }"
     `)

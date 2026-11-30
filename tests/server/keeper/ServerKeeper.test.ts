@@ -61,6 +61,23 @@ describe("ServerKeeper:  every project's servers kept up (epic `epic-engine` P82
     expect(rowOf(kept, "kit/page server")).toMatchObject({ why: "restarted on main's new code" })
   })
 
+  it("strays (I503):  each look that keeps main's page server up ends its OTHER page servers, beside the running one", async () => {
+    servers.running.add(main)
+    servers.strays = [{ pid: 4991 }, { pid: 11173 }]
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {})
+    const kept = keeper()
+    await kept.look()
+    expect(servers.strayLooks).toEqual([{ checkout: main, pid: 1, port: 4747 }])
+    expect(errors).toHaveBeenCalledWith(
+      `server keeper:  ended 2 stray page servers of ${main} (pid 4991, 11173), beside pid 1 on port 4747`
+    )
+    errors.mockRestore()
+    // held stopped by hand:  no server serves it, so nothing is taken for a stray
+    await kept.act("stop", main)
+    await kept.look()
+    expect(servers.strayLooks).toHaveLength(1)
+  })
+
   it("a stop by hand is HELD:  the keeper leaves it stopped until Start", async () => {
     servers.running.add(main)
     const kept = keeper()
@@ -402,6 +419,10 @@ class FakeServers {
   lastRequest = new Map<string, string>()
   ensured: string[] = []
   stops: { checkout: string; restart: boolean }[] = []
+  /** each look for strays:  the checkout, and the server it was told serves it */
+  strayLooks: { checkout: string; pid: number; port: number }[] = []
+  /** the strays the next look finds, and ends */
+  strays: { pid: number }[] = []
 
   /** the server of `checkout`, as `PidFile.status()` gives it */
   private info(checkout: string): SRV.RunningServer {
@@ -428,6 +449,10 @@ class FakeServers {
     stop: async (checkout, options) => {
       this.stops.push({ checkout, restart: Boolean(options?.restart) })
       return this.running.delete(checkout)
+    },
+    endStrays: async (checkout, running) => {
+      this.strayLooks.push({ checkout, pid: running.pid, port: running.port })
+      return this.strays.splice(0)
     }
   }
 }

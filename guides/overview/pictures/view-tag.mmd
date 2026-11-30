@@ -1,0 +1,21 @@
+%%{init: {"flowchart": {"wrappingWidth": 420}}}%%
+flowchart TB
+  subgraph write ["You write"]
+    line["a #quot;card#quot; is a view<br/>in an app named Solitaire"]
+    draw["to draw it<br/>markup lines, #lt;text#gt;, #lt;stack#gt;"]
+  end
+  subgraph compile ["Spell compiles"]
+    cls["class Card extends View<br/>an ordinary class"]
+    define["core.defineElement<br/>the app's name, then the template's"]
+  end
+  subgraph page ["The page holds"]
+    tag["#lt;solitaire-card#gt;<br/>one element per card"]
+    drawn["Drawn, styled, caught<br/>its own styles and its own error net"]
+  end
+  line --> draw
+  draw -- "compile" --> cls
+  cls --> define
+  define -- "a web component" --> tag
+  tag --> drawn
+  %% shapes only:  the colours are the page's (<ui-mermaid-diagram>, its spell theme)
+  classDef default rx:8px,ry:8px

@@ -51,8 +51,10 @@ export class EpicRun extends E.UIComponent<typeof epicRunVocabulary> {
   /** The page's form, for its run, once connected;  none in a server render, or with no `run`. */
   @E.state accessor form: RunForm | undefined = undefined
 
-  /** The form's `version`, as last heard:  every getter below reads it, so the page redraws on each change. */
-  @E.state accessor version = 0
+  /** The form's `version`, a tracker read:  every getter below reads it, so the page redraws on each change. */
+  get version(): number {
+    return this.form?.version ?? 0
+  }
 
   /** The page's clock, for a running pass's time:  set every second while one runs (`tickWhileRunning()`). */
   @E.state accessor now = Date.now()
@@ -176,14 +178,9 @@ export class EpicRun extends E.UIComponent<typeof epicRunVocabulary> {
     if (isServer || !runId) return undefined
     const form = RunForm.forPage(runId)
     this.form = form
-    this.version = form.version
-    const unsubscribe = form.subscribe(() => (this.version = form.version))
     const unwatch = form.watch(window)
     void form.load()
-    return () => {
-      unwatch()
-      unsubscribe()
-    }
+    return unwatch
   }
 
   ////////////////

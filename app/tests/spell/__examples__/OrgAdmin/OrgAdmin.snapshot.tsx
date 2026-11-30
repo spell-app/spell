@@ -17,7 +17,7 @@ export class OrgProfile extends Thing {
   accessor space!: string
 
   static savedIn = {
-    place: "admin_roles",
+    place: "@spell/library/OrgAdmin#admin_roles",
     collection: "org_profiles",
     times: ["created", "modified"], select: ["name", "space"] }
 
@@ -48,7 +48,7 @@ export class Member extends Thing {
   accessor roleName!: string
 
   static savedIn = {
-    place: "admin_roles",
+    place: "@spell/library/OrgAdmin#admin_roles",
     collection: "members",
     times: ["created", "modified"]
   }
@@ -72,7 +72,7 @@ export class Team extends Thing {
   accessor space!: string
 
   static savedIn = {
-    place: "admin_roles",
+    place: "@spell/library/OrgAdmin#admin_roles",
     collection: "teams",
     times: ["created", "modified"]
   }
@@ -100,7 +100,7 @@ export class Project extends Thing {
   accessor space!: string
 
   static savedIn = {
-    place: "admin_roles",
+    place: "@spell/library/OrgAdmin#admin_roles",
     collection: "projects",
     times: ["created", "modified"]
   }
@@ -124,7 +124,7 @@ export class OrgRole extends Thing {
   accessor manages!: string
 
   static savedIn = {
-    place: "admin_roles",
+    place: "@spell/library/OrgAdmin#admin_roles",
     collection: "org_roles",
     times: ["created", "modified"], select: ["name", "manages"] }
 
@@ -171,7 +171,7 @@ export class Term extends Thing {
   accessor ends!: string
 
   static savedIn = {
-    place: "admin_roles",
+    place: "@spell/library/OrgAdmin#admin_roles",
     collection: "terms",
     times: ["created", "modified"]
   }
@@ -195,7 +195,7 @@ export class ApprovedApp extends Thing {
   accessor version!: string
 
   static savedIn = {
-    place: "admin_roles",
+    place: "@spell/library/OrgAdmin#admin_roles",
     collection: "approved_apps",
     times: ["created", "modified"]
   }
@@ -224,7 +224,7 @@ export class Designer extends Thing {
   accessor personName!: string
 
   static savedIn = {
-    place: "admin_roles",
+    place: "@spell/library/OrgAdmin#admin_roles",
     collection: "designers",
     times: ["created", "modified"]
   }
@@ -253,7 +253,7 @@ export class Stage extends Thing {
   accessor movedBy!: string
 
   static savedIn = {
-    place: "admin_roles",
+    place: "@spell/library/OrgAdmin#admin_roles",
     collection: "stages",
     times: ["created", "modified"]
   }
@@ -289,7 +289,7 @@ export class RoleChange extends Thing {
   accessor why!: string
 
   static savedIn = {
-    place: "admin_roles",
+    place: "@spell/library/OrgAdmin#admin_roles",
     collection: "role_changes",
     times: ["created", "modified"], select: ["at", "who", "did", "what", "why"] }
 
@@ -310,7 +310,7 @@ export class RoleChange extends Thing {
  */
 export class AdminRole extends Place {}
 export const adminRoles = core.place(new AdminRole(), {
-  name: "admin_roles",
+  name: "@spell/library/OrgAdmin#admin_roles",
   kind: "data folder",
   at: "/api/places/spaces/@rs/__admin/roles",
   checkedEvery: 30,

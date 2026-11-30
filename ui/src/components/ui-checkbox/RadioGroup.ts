@@ -27,10 +27,10 @@ export class RadioGroup {
 
   /**
    * Bumped on every join / leave:  tracked reads of the members go through it.
-   * - `ownedWrite`:  a member joins from its constructor and its lifecycle methods (`onConnect()` ...),
-   *   which may run inside a Solid render.
+   * - A member joins from its constructor and its lifecycle methods (`onConnect()` ...), which may run inside a
+   *   Solid render:  every member's write tells Solid at once there too.
    */
-  @E.state({ ownedWrite: true }) private accessor version = 0
+  @E.state private accessor version = 0
 
   /**
    * Members right now -- read LIVE, not from a published copy.

@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process"
+import { execFileSync, spawnSync } from "node:child_process"
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
@@ -30,6 +30,12 @@ import type { PackedPackage, PublishCheck } from "spell/cli/publish"
  *      `class DOMElement`
  *   3. `npx spell help` runs, and the command the lean install couldn't;  and `npx epic --help`, the plugin's own
  *      guides (`guidesMissing()`) and the epic checks above, when `spell-epic` is among them
+ * - And a SOLID APP, when `spell-ui` is among them (epic `solid-2-final` P24):  someone else's Solid 2 app, with its
+ *   OWN Solid (`SOLID_APP_VERSION`), not the kit's, installing the packed `spell-ui`:
+ *   1. npm says nothing of peers:  `spell-ui`'s Solid range takes the app's Solid
+ *   2. ONE `solid-js` and ONE `@solidjs/web` installed, the app's
+ *   3. a page Vite builds draws a `<ui-button>` with Solid's own `render()`, in headless Chromium,
+ *      and the built page holds ONE Solid:  each Solid package's modules from one folder
  * - Both are held to `DependencyCheck`'s rules (epic `epic-engine` P67):  what someone outside gets, deprecated or
  *   audited, which the lockfile can't show.  The publish fails on what isn't on the known-open list.
  * - Third-party packages come from the npm registry:  it needs the network.
@@ -45,6 +51,9 @@ export class ScratchInstall {
   /** The project the steps are working in now. */
   private project: string
 
+  /** What the last `npm install` wrote to its error stream:  its warnings, at `--loglevel=warn`. */
+  private lastWarnings = ""
+
   /** What the audits of the installs so far found. */
   private readonly findings: DependencyFinding[] = []
 
@@ -55,12 +64,14 @@ export class ScratchInstall {
 
   /** Install, then run the checks;  every result, passed or failed.  NEVER throws. */
   async run(): Promise<PublishCheck[]> {
-    const checks = [...(await this.lean()), ...(await this.whole())]
+    const checks = [...(await this.lean()), ...(await this.whole()), ...(await this.solidApp())]
     if (checks.every((check) => check.ok))
       checks.push(
         this.step("the dependencies:  nothing deprecated, no unlisted critical or high", () => this.dependencies())
       )
-    if (checks.every((check) => check.ok)) rmSync(this.dir, { recursive: true, force: true })
+    // retried:  the scratch epic server, just stopped, can still be writing its log (ENOTEMPTY)
+    if (checks.every((check) => check.ok))
+      rmSync(this.dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
     else checks.push({ check: "scratch project kept, to look into", ok: true, detail: this.dir })
     return checks
   }
@@ -112,6 +123,39 @@ export class ScratchInstall {
     return checks
   }
 
+  /**
+   * Someone else's Solid 2 app, on its own Solid, installing the packed `spell-ui` alone;  none when it isn't packed.
+   * - Built with the whole install's Vite:  the app itself installs only Solid and `spell-ui`.
+   */
+  private async solidApp(): Promise<PublishCheck[]> {
+    const ui = this.packed.filter((pkg) => pkg.name === SPELL_UI)
+    if (!ui.length) return []
+    const vite = join(this.dir, "whole", "node_modules", ".bin", "vp")
+    const solid = { "solid-js": SOLID_APP_VERSION, "@solidjs/web": SOLID_APP_VERSION }
+    let warnings = ""
+    const install = this.step(
+      `solid app:  npm install of spell-ui beside the app's own Solid ${SOLID_APP_VERSION}`,
+      () => {
+        const installed = this.install("solid-app", ui, solid, { loglevel: "warn" })
+        warnings = this.lastWarnings
+        return installed
+      }
+    )
+    if (!install.ok) return [install]
+    return [
+      install,
+      this.step("solid app:  npm warns of no peer", () => {
+        const peerWarnings = warnings.split("\n").filter((line) => /peer|ERESOLVE/i.test(line))
+        if (peerWarnings.length) throw new Error(peerWarnings.slice(0, 5).join(";  "))
+        return warnings.trim() ? `other warnings:  ${warnings.trim().split("\n").length} lines` : "no warnings"
+      }),
+      this.step("solid app:  one solid-js and one @solidjs/web installed, the app's", () => this.oneSolidInstalled()),
+      await this.asyncStep("solid app:  a Vite page draws <ui-button> with Solid's render(), on one Solid", () =>
+        this.solidPage(vite)
+      )
+    ]
+  }
+
   ////////////////
   // ## The steps
   ////////////////
@@ -120,7 +164,12 @@ export class ScratchInstall {
    * `npm install` `packages` and `addOns` in a new project `name`, which becomes the one the steps work in;
    * each packed name pinned to its file.
    */
-  private install(name: string, packages: PackedPackage[], addOns: Record<string, string> = {}): string {
+  private install(
+    name: string,
+    packages: PackedPackage[],
+    addOns: Record<string, string> = {},
+    { loglevel = "error" }: { loglevel?: "error" | "warn" } = {}
+  ): string {
     this.project = join(this.dir, name)
     mkdirSync(this.project, { recursive: true })
     const dependencies = { ...addOns, ...Object.fromEntries(packages.map((pkg) => [pkg.name, `file:${pkg.tgz}`])) }
@@ -132,7 +181,16 @@ export class ScratchInstall {
       dependencies,
       overrides
     })
-    this.exec("npm", ["install", "--no-audit", "--no-fund", "--loglevel=error"], { timeout: 600_000 })
+    const run = spawnSync("npm", ["install", "--no-audit", "--no-fund", `--loglevel=${loglevel}`], {
+      cwd: this.project,
+      encoding: "utf8",
+      timeout: 600_000,
+      maxBuffer: 1 << 26,
+      env: { ...process.env, EPIC_CHECKOUT: undefined, npm_config_update_notifier: "false" }
+    })
+    this.lastWarnings = run.stderr ?? ""
+    if (run.status !== 0)
+      throw new Error(`npm install:  ${(run.stderr || run.stdout || String(run.error)).trim().slice(-1500)}`)
     return `${packages.length} packed, ${Object.keys(addOns).length} add-ons, in ${this.project}`
   }
 
@@ -354,6 +412,76 @@ export class ScratchInstall {
     }
   }
 
+  /** Every `solid-js` and `@solidjs/web` the Solid app installed:  exactly one each, at `SOLID_APP_VERSION`. */
+  private oneSolidInstalled(): string {
+    const found = readdirSync(join(this.project, "node_modules"), { recursive: true, encoding: "utf8" })
+      .filter((path) => /(^|\/)(solid-js|@solidjs\/web)\/package\.json$/.test(path))
+      .map((path) => {
+        const { name, version } = JSON.parse(readFileSync(join(this.project, "node_modules", path), "utf8")) as {
+          name: string
+          version: string
+        }
+        return { name, version, path }
+      })
+      .filter((pkg) => pkg.name === "solid-js" || pkg.name === "@solidjs/web")
+    const problems = ["solid-js", "@solidjs/web"].flatMap((name) => {
+      const copies = found.filter((pkg) => pkg.name === name)
+      if (copies.length !== 1)
+        return [`${name}:  ${copies.length} copies (${copies.map((pkg) => pkg.path).join(", ")})`]
+      if (copies[0]!.version !== SOLID_APP_VERSION) return [`${name}:  ${copies[0]!.version}, not the app's`]
+      return []
+    })
+    if (problems.length) throw new Error(problems.join(";  "))
+    return `solid-js and @solidjs/web ${SOLID_APP_VERSION}, one copy each`
+  }
+
+  /**
+   * The Solid app's page:  Solid's own `render()` draws a `<ui-button>` from `spell-ui/ui-button`, built by `vite`
+   * (unminified), served and opened in headless Chromium.
+   * - ONE Solid in the built page:  each Solid package's modules all come from one folder, by the path Vite writes
+   *   above each module of an unminified build (`// ../node_modules/solid-js/dist/solid.js`)
+   */
+  private async solidPage(vite: string): Promise<string> {
+    const page = join(this.project, "page")
+    mkdirSync(page, { recursive: true })
+    writeFileSync(join(page, "index.html"), SOLID_PAGE_HTML)
+    writeFileSync(join(page, "main.js"), SOLID_PAGE_SCRIPT)
+    this.exec(vite, ["build", "page", "--outDir", "../page-dist", "--emptyOutDir", "--minify", "false"], {
+      timeout: 300_000
+    })
+    const built = join(this.project, "page-dist")
+    const scripts = readdirSync(built, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile() && entry.name.endsWith(".js"))
+      .map((entry) => readFileSync(join(entry.parentPath, entry.name), "utf8"))
+    const solidCopies = solidFolders(scripts)
+    const twice = Object.entries(solidCopies).filter(([, folders]) => folders.size !== 1)
+    if (twice.length)
+      throw new Error(
+        twice.map(([name, folders]) => `${name} from ${[...folders].join(", ") || "nowhere"}`).join(";  ")
+      )
+    const server = new SRV.WebServer({ mounts: [{ prefix: "/", dir: built }] })
+    const { url } = await server.listen({ port: 0 })
+    try {
+      return await BrowserPage.with(async (browser) => {
+        const errors: string[] = []
+        const tab = await BrowserPage.open(browser, `${url}/`, {
+          onProblem: (text: string) => errors.push(text),
+          consoleTypes: [],
+          settle: false
+        })
+        await tab.waitForFunction(() => (window as unknown as { scratchResult?: unknown }).scratchResult, null, {
+          timeout: 20_000
+        })
+        const result = await tab.evaluate(() => (window as unknown as { scratchResult: ScratchResult }).scratchResult)
+        if (errors.length) throw new Error(`page errors:  ${errors.join(";  ")}`)
+        if (!result.defined || !result.drawn) throw new Error(JSON.stringify(result))
+        return `<ui-button> drawn by the app's render(), ${result.drawn};  one ${Object.keys(solidCopies).join(", one ")}`
+      })
+    } finally {
+      await server.close()
+    }
+  }
+
   ////////////////
   // ## Helpers
   ////////////////
@@ -423,6 +551,33 @@ function guidePages(folder: string): string[] {
 
 const SPELL = "spell"
 
+/** The Solid components package, Spell UI on its own:  the Solid app installs it alone. */
+const SPELL_UI = "spell-ui"
+
+/**
+ * The Solid the scratch Solid app installs of its own:  the kit's floor (`"peerRanges"`, `^2.0.4`), as an app on
+ * Solid 2.0 would.  Raise it with the range.
+ */
+const SOLID_APP_VERSION = "2.0.4"
+
+/** The Solid packages a page must hold one copy of. */
+const SOLID_PACKAGES = ["solid-js", "@solidjs/web", "@solidjs/signals"]
+
+/**
+ * The folder each Solid package's modules came from, in built scripts, by the path Vite writes above each module of
+ * an unminified build:  `// ../node_modules/solid-js/dist/solid.js` => `solid-js`:  `../node_modules/solid-js`.
+ * - A package the page doesn't use has none.
+ */
+export function solidFolders(scripts: string[]): Record<string, Set<string>> {
+  const folders = Object.fromEntries(SOLID_PACKAGES.map((name) => [name, new Set<string>()]))
+  for (const script of scripts) {
+    for (const [, folder, name] of script.matchAll(/^\/\/ (\S*node_modules\/((?:@solidjs\/)?[\w.-]+))\/\S+$/gm)) {
+      folders[name!]?.add(folder!)
+    }
+  }
+  return folders
+}
+
 /**
  * The most the lean install may hold, as `du` and npm's own lockfile count it.
  * - 140 MB since 0.8.10:  the built editor ships in it (about 20 MB, epic `repo-split` P26),
@@ -477,6 +632,48 @@ try {
   report({
     defined: true,
     oneBase: customElements.get("ui-button").prototype instanceof E.DOMElement,
+    drawn: button.shadowRoot ? button.shadowRoot.innerHTML.length + " characters in its shadow root" : ""
+  })
+} catch (error) {
+  report({ defined: false, oneBase: false, drawn: "", error: String(error) })
+}
+`
+
+/** The Solid app's page:  a place for its drawing, and its script. */
+const SOLID_PAGE_HTML = `<!doctype html>
+<html>
+  <head><meta charset="utf-8" /><title>spell-ui in a Solid app</title></head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
+`
+
+/**
+ * The Solid app's script:  its OWN Solid's `render()` draws a `<ui-button>` from `spell-ui/ui-button`, its label a
+ * signal, then whether the button is defined and drew something in its shadow root.
+ * - Plain JavaScript, no JSX:  the app needs no Solid compiler to build.
+ */
+const SOLID_PAGE_SCRIPT = `import { createSignal } from "solid-js"
+import { render } from "@solidjs/web"
+import "spell-ui/ui-button"
+
+const report = (result) => (window.scratchResult = result)
+const [label] = createSignal("Hello from Solid")
+try {
+  render(() => {
+    const button = document.createElement("ui-button")
+    button.id = "button"
+    button.textContent = label()
+    return button
+  }, document.getElementById("app"))
+  await customElements.whenDefined("ui-button")
+  const button = document.getElementById("button")
+  await button.ready
+  report({
+    defined: true,
+    oneBase: true,
     drawn: button.shadowRoot ? button.shadowRoot.innerHTML.length + " characters in its shadow root" : ""
   })
 } catch (error) {

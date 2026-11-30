@@ -76,7 +76,7 @@ describe("PageLoading", () => {
   })
 })
 
-/** A stand-in for `editor.opening`:  a cell, so the loading screen follows it. */
+/** A stand-in for `editor.opening`:  reactive, so the loading screen follows it. */
 class Opening extends Observable {
   @prop()
   accessor step: OpeningStep | undefined

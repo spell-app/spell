@@ -16,7 +16,7 @@ import { PartEdits } from "./PartEdits"
  *   dropped, into your draft, as any drag in Edit does (`PartEdits.startDrag()`).
  * - Any pointer:  a mouse, a pen or a finger.
  * - Never while inspecting (a click there selects), nor in Run, nor on the editor's own boxes there (`EDITOR_OWN`,
- *   Design's picker):  their clicks stay theirs.
+ *   Design's toolbar):  their clicks stay theirs.
  * - Its own file, so `PartEdits` (whose drag it starts) needn't know about long presses.
  * - SIDE EFFECT:  `watch()` adds the editor's owner to the page's detector, once.
  ****************/

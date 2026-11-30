@@ -21,7 +21,7 @@ import {
  * ### `ChoicesForm`
  * A CHOICE page's boxes, as its elements hold them (epic `epic-workflow` P12):
  * what Owen typed over Claude's recommendations, the draft that keeps it, and "Do it".
- * - One per page (`forPage()`), a `PageStore` the elements follow (`subscribe()`).
+ * - One per page (`forPage()`), a `PageStore` the elements follow (its `version`, a tracker).
  * - Each row, `<epic-choice-row>`, registers while connected (`add()`);
  *   `<epic-choices-bar>` holds the feedback and "Do it", and draws where things stand.
  * - Keeps a DRAFT of what's typed, so nothing typed lives only in the open page

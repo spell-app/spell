@@ -108,14 +108,15 @@
 		<header level="4" id="framework-solid">Solid 2</>
 		<markdown>
 			```jsx
-			// events and rich data are plain props:  `on-<event>={...}`, `options={...}`
+			// Solid's own way:  `prop:` for rich data, a `ref` for events, as for any custom element;
+			// Spell UI's elements also take them as plain props:  `options={...}`, `on-<event>={...}`
 			<For each={sizes}>
 			  {(size) => (
 			    <ui-radio
 			      name="size"
 			      value={size()}
 			      selected={chosen() === size()}
-			      on-ui-changed={() => setChosen(size())}
+			      ref={(radio) => radio.addEventListener("ui-changed", () => setChosen(size()))}
 			    >
 			      {size()}
 			    </ui-radio>

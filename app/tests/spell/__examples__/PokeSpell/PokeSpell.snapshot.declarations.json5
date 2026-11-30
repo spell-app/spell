@@ -57,140 +57,141 @@
         "placeType": "PokeApi",
         "collection": "pokemon"
       },
-      "defined": "/PokeSpell.api.spell:1204-2026"
+      "defined": "/PokeSpell.api.spell:1204-2006"
     },
     {
-      "property": "number",
+      "property": "id",
+      "output": "idField",
       "of": "Pokemon",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:1250-1290"
+      "defined": "/PokeSpell.api.spell:1250-1270"
     },
     {
       "property": "name",
       "of": "Pokemon",
       "datatype": "text",
-      "defined": "/PokeSpell.api.spell:1292-1310"
+      "defined": "/PokeSpell.api.spell:1272-1290"
     },
     {
       "property": "base_experience",
       "asWritten": "base experience",
       "of": "Pokemon",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:1312-1345"
+      "defined": "/PokeSpell.api.spell:1292-1325"
     },
     {
       "property": "height",
       "of": "Pokemon",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:1347-1371"
+      "defined": "/PokeSpell.api.spell:1327-1351"
     },
     {
       "property": "default",
       "of": "Pokemon",
       "datatype": "choice",
-      "defined": "/PokeSpell.api.spell:1373-1423"
+      "defined": "/PokeSpell.api.spell:1353-1403"
     },
     {
       "property": "order",
       "of": "Pokemon",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:1425-1448"
+      "defined": "/PokeSpell.api.spell:1405-1428"
     },
     {
       "property": "weight",
       "of": "Pokemon",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:1450-1474"
+      "defined": "/PokeSpell.api.spell:1430-1454"
     },
     {
       "property": "abilities",
       "of": "Pokemon",
       "datatype": "list of pokemon-abilities",
-      "defined": "/PokeSpell.api.spell:1476-1522"
+      "defined": "/PokeSpell.api.spell:1456-1502"
     },
     {
       "property": "past_abilities",
       "asWritten": "past abilities",
       "of": "Pokemon",
       "datatype": "list of past-abilities",
-      "defined": "/PokeSpell.api.spell:1524-1572"
+      "defined": "/PokeSpell.api.spell:1504-1552"
     },
     {
       "property": "forms",
       "of": "Pokemon",
       "datatype": "list of poke-api-names",
-      "defined": "/PokeSpell.api.spell:1574-1613"
+      "defined": "/PokeSpell.api.spell:1554-1593"
     },
     {
       "property": "game_indices",
       "asWritten": "game indices",
       "of": "Pokemon",
       "datatype": "list of game-indices",
-      "defined": "/PokeSpell.api.spell:1615-1659"
+      "defined": "/PokeSpell.api.spell:1595-1639"
     },
     {
       "property": "held_items",
       "asWritten": "held items",
       "of": "Pokemon",
       "datatype": "list of texts",
-      "defined": "/PokeSpell.api.spell:1661-1695"
+      "defined": "/PokeSpell.api.spell:1641-1675"
     },
     {
       "property": "location_area_encounters",
       "asWritten": "location area encounters",
       "of": "Pokemon",
       "datatype": "text",
-      "defined": "/PokeSpell.api.spell:1697-1751"
+      "defined": "/PokeSpell.api.spell:1677-1731"
     },
     {
       "property": "moves",
       "of": "Pokemon",
       "datatype": "list of pokemon-moves",
-      "defined": "/PokeSpell.api.spell:1753-1791"
+      "defined": "/PokeSpell.api.spell:1733-1771"
     },
     {
       "property": "species",
       "of": "Pokemon",
       "datatype": "PokemonSpecies",
-      "defined": "/PokeSpell.api.spell:1793-1827"
+      "defined": "/PokeSpell.api.spell:1773-1807"
     },
     {
       "property": "sprites",
       "of": "Pokemon",
       "datatype": "Sprite",
-      "defined": "/PokeSpell.api.spell:1829-1854"
+      "defined": "/PokeSpell.api.spell:1809-1834"
     },
     {
       "property": "cries",
       "of": "Pokemon",
       "datatype": "Cry",
-      "defined": "/PokeSpell.api.spell:1856-1876"
+      "defined": "/PokeSpell.api.spell:1836-1856"
     },
     {
       "property": "stats",
       "of": "Pokemon",
       "datatype": "list of stats",
-      "defined": "/PokeSpell.api.spell:1878-1908"
+      "defined": "/PokeSpell.api.spell:1858-1888"
     },
     {
       "property": "past_stats",
       "asWritten": "past stats",
       "of": "Pokemon",
       "datatype": "list of past-stats",
-      "defined": "/PokeSpell.api.spell:1910-1950"
+      "defined": "/PokeSpell.api.spell:1890-1930"
     },
     {
       "property": "types",
       "of": "Pokemon",
       "datatype": "list of pokemon-types",
-      "defined": "/PokeSpell.api.spell:1952-1990"
+      "defined": "/PokeSpell.api.spell:1932-1970"
     },
     {
       "property": "past_types",
       "asWritten": "past types",
       "of": "Pokemon",
       "datatype": "list of texts",
-      "defined": "/PokeSpell.api.spell:1992-2026"
+      "defined": "/PokeSpell.api.spell:1972-2006"
     },
     {
       "property": "picture",
@@ -209,19 +210,19 @@
       "asWritten": "number tag",
       "of": "Pokemon",
       "datatype": "text",
-      "defined": "/Pokemon.spell:421-675"
+      "defined": "/Pokemon.spell:421-647"
     },
     {
       "property": "evolutions",
       "of": "Pokemon",
       "datatype": "Chain",
-      "defined": "/Pokemon.spell:677-816"
+      "defined": "/Pokemon.spell:649-788"
     },
     {
       "property": "loved",
       "of": "Pokemon",
       "datatype": "choice",
-      "defined": "/Pokemon.spell:818-950"
+      "defined": "/Pokemon.spell:790-928"
     },
     {
       "syntax": "open {thisArg:expression}",
@@ -236,7 +237,7 @@
       "name": "open it",
       "returns": "nothing",
       "waits": true,
-      "defined": "/Pokemon.spell:953-1363"
+      "defined": "/Pokemon.spell:931-1341"
     },
     {
       "syntax": "hear {thisArg:expression}",
@@ -250,7 +251,7 @@
       "kind": "method",
       "name": "hear it",
       "returns": "nothing",
-      "defined": "/Pokemon.spell:1366-1477"
+      "defined": "/Pokemon.spell:1344-1455"
     },
     {
       "syntax": "love {thisArg:expression}",
@@ -265,7 +266,7 @@
       "name": "love it",
       "returns": "nothing",
       "waits": true,
-      "defined": "/Pokemon.spell:1480-1767"
+      "defined": "/Pokemon.spell:1458-1751"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -278,7 +279,7 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/Pokemon.spell:1770-2120"
+      "defined": "/Pokemon.spell:1754-2100"
     },
     {
       "type": "PokemonSpecies",
@@ -288,189 +289,190 @@
         "placeType": "PokeApi",
         "collection": "pokemon_species"
       },
-      "defined": "/PokeSpell.api.spell:2028-3196"
+      "defined": "/PokeSpell.api.spell:2008-3156"
     },
     {
-      "property": "number",
+      "property": "id",
+      "output": "idField",
       "of": "PokemonSpecies",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:2082-2122"
+      "defined": "/PokeSpell.api.spell:2062-2082"
     },
     {
       "property": "name",
       "of": "PokemonSpecies",
       "datatype": "text",
-      "defined": "/PokeSpell.api.spell:2124-2142"
+      "defined": "/PokeSpell.api.spell:2084-2102"
     },
     {
       "property": "order",
       "of": "PokemonSpecies",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:2144-2167"
+      "defined": "/PokeSpell.api.spell:2104-2127"
     },
     {
       "property": "gender_rate",
       "asWritten": "gender rate",
       "of": "PokemonSpecies",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:2169-2198"
+      "defined": "/PokeSpell.api.spell:2129-2158"
     },
     {
       "property": "capture_rate",
       "asWritten": "capture rate",
       "of": "PokemonSpecies",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:2200-2230"
+      "defined": "/PokeSpell.api.spell:2160-2190"
     },
     {
       "property": "base_happiness",
       "asWritten": "base happiness",
       "of": "PokemonSpecies",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:2232-2264"
+      "defined": "/PokeSpell.api.spell:2192-2224"
     },
     {
       "property": "baby",
       "of": "PokemonSpecies",
       "datatype": "choice",
-      "defined": "/PokeSpell.api.spell:2266-2310"
+      "defined": "/PokeSpell.api.spell:2226-2270"
     },
     {
       "property": "legendary",
       "of": "PokemonSpecies",
       "datatype": "choice",
-      "defined": "/PokeSpell.api.spell:2312-2366"
+      "defined": "/PokeSpell.api.spell:2272-2326"
     },
     {
       "property": "mythical",
       "of": "PokemonSpecies",
       "datatype": "choice",
-      "defined": "/PokeSpell.api.spell:2368-2420"
+      "defined": "/PokeSpell.api.spell:2328-2380"
     },
     {
       "property": "hatch_counter",
       "asWritten": "hatch counter",
       "of": "PokemonSpecies",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:2422-2453"
+      "defined": "/PokeSpell.api.spell:2382-2413"
     },
     {
       "property": "gender_differences",
       "asWritten": "gender differences",
       "of": "PokemonSpecies",
       "datatype": "choice",
-      "defined": "/PokeSpell.api.spell:2455-2528"
+      "defined": "/PokeSpell.api.spell:2415-2488"
     },
     {
       "property": "forms_switchable",
       "asWritten": "forms switchable",
       "of": "PokemonSpecies",
       "datatype": "choice",
-      "defined": "/PokeSpell.api.spell:2530-2565"
+      "defined": "/PokeSpell.api.spell:2490-2525"
     },
     {
       "property": "growth_rate",
       "asWritten": "growth rate",
       "of": "PokemonSpecies",
       "datatype": "PokeApiName",
-      "defined": "/PokeSpell.api.spell:2567-2603"
+      "defined": "/PokeSpell.api.spell:2527-2563"
     },
     {
       "property": "pokedex_numbers",
       "asWritten": "pokedex numbers",
       "of": "PokemonSpecies",
       "datatype": "list of pokedex-numbers",
-      "defined": "/PokeSpell.api.spell:2605-2655"
+      "defined": "/PokeSpell.api.spell:2565-2615"
     },
     {
       "property": "egg_groups",
       "asWritten": "egg groups",
       "of": "PokemonSpecies",
       "datatype": "list of poke-api-names",
-      "defined": "/PokeSpell.api.spell:2657-2701"
+      "defined": "/PokeSpell.api.spell:2617-2661"
     },
     {
       "property": "color",
       "of": "PokemonSpecies",
       "datatype": "PokeApiName",
-      "defined": "/PokeSpell.api.spell:2703-2733"
+      "defined": "/PokeSpell.api.spell:2663-2693"
     },
     {
       "property": "shape",
       "of": "PokemonSpecies",
       "datatype": "PokeApiName",
-      "defined": "/PokeSpell.api.spell:2735-2765"
+      "defined": "/PokeSpell.api.spell:2695-2725"
     },
     {
       "property": "evolves_from_species",
       "asWritten": "evolves from species",
       "of": "PokemonSpecies",
       "datatype": "PokemonSpecies",
-      "defined": "/PokeSpell.api.spell:2767-2814"
+      "defined": "/PokeSpell.api.spell:2727-2774"
     },
     {
       "property": "evolution_chain",
       "asWritten": "evolution chain",
       "of": "PokemonSpecies",
       "datatype": "EvolutionChain",
-      "defined": "/PokeSpell.api.spell:2816-2859"
+      "defined": "/PokeSpell.api.spell:2776-2819"
     },
     {
       "property": "habitat",
       "of": "PokemonSpecies",
       "datatype": "PokeApiName",
-      "defined": "/PokeSpell.api.spell:2861-2893"
+      "defined": "/PokeSpell.api.spell:2821-2853"
     },
     {
       "property": "generation",
       "of": "PokemonSpecies",
       "datatype": "Generation",
-      "defined": "/PokeSpell.api.spell:2895-2927"
+      "defined": "/PokeSpell.api.spell:2855-2887"
     },
     {
       "property": "names",
       "of": "PokemonSpecies",
       "datatype": "list of names",
-      "defined": "/PokeSpell.api.spell:2929-2959"
+      "defined": "/PokeSpell.api.spell:2889-2919"
     },
     {
       "property": "pal_park_encounters",
       "asWritten": "pal park encounters",
       "of": "PokemonSpecies",
       "datatype": "list of pal-park-encounters",
-      "defined": "/PokeSpell.api.spell:2961-3019"
+      "defined": "/PokeSpell.api.spell:2921-2979"
     },
     {
       "property": "form_descriptions",
       "asWritten": "form descriptions",
       "of": "PokemonSpecies",
       "datatype": "list of texts",
-      "defined": "/PokeSpell.api.spell:3021-3062"
+      "defined": "/PokeSpell.api.spell:2981-3022"
     },
     {
       "property": "flavor_text_entries",
       "asWritten": "flavor text entries",
       "of": "PokemonSpecies",
       "datatype": "list of flavor-text-entries",
-      "defined": "/PokeSpell.api.spell:3064-3122"
+      "defined": "/PokeSpell.api.spell:3024-3082"
     },
     {
       "property": "genera",
       "of": "PokemonSpecies",
       "datatype": "list of genera",
-      "defined": "/PokeSpell.api.spell:3124-3156"
+      "defined": "/PokeSpell.api.spell:3084-3116"
     },
     {
       "property": "varieties",
       "of": "PokemonSpecies",
       "datatype": "list of varieties",
-      "defined": "/PokeSpell.api.spell:3158-3196"
+      "defined": "/PokeSpell.api.spell:3118-3156"
     },
     {
       "property": "pokemon",
       "of": "PokemonSpecies",
       "datatype": "Pokemon",
-      "defined": "/Pokemon.spell:7422-7545"
+      "defined": "/Pokemon.spell:7442-7565"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -483,7 +485,7 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/Pokemon.spell:7547-7593"
+      "defined": "/Pokemon.spell:7567-7613"
     },
     {
       "type": "Type",
@@ -493,71 +495,72 @@
         "placeType": "PokeApi",
         "collection": "types"
       },
-      "defined": "/PokeSpell.api.spell:3198-3622"
+      "defined": "/PokeSpell.api.spell:3158-3562"
     },
     {
-      "property": "number",
+      "property": "id",
+      "output": "idField",
       "of": "Type",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:3241-3281"
+      "defined": "/PokeSpell.api.spell:3201-3221"
     },
     {
       "property": "name",
       "of": "Type",
       "datatype": "text",
-      "defined": "/PokeSpell.api.spell:3283-3301"
+      "defined": "/PokeSpell.api.spell:3223-3241"
     },
     {
       "property": "damage_relations",
       "asWritten": "damage relations",
       "of": "Type",
       "datatype": "DamageRelation",
-      "defined": "/PokeSpell.api.spell:3303-3346"
+      "defined": "/PokeSpell.api.spell:3243-3286"
     },
     {
       "property": "past_damage_relations",
       "asWritten": "past damage relations",
       "of": "Type",
       "datatype": "list of texts",
-      "defined": "/PokeSpell.api.spell:3348-3393"
+      "defined": "/PokeSpell.api.spell:3288-3333"
     },
     {
       "property": "game_indices",
       "asWritten": "game indices",
       "of": "Type",
       "datatype": "list of game-indices",
-      "defined": "/PokeSpell.api.spell:3395-3439"
+      "defined": "/PokeSpell.api.spell:3335-3379"
     },
     {
       "property": "generation",
       "of": "Type",
       "datatype": "Generation",
-      "defined": "/PokeSpell.api.spell:3441-3473"
+      "defined": "/PokeSpell.api.spell:3381-3413"
     },
     {
       "property": "move_damage_class",
       "asWritten": "move damage class",
       "of": "Type",
       "datatype": "PokeApiName",
-      "defined": "/PokeSpell.api.spell:3475-3517"
+      "defined": "/PokeSpell.api.spell:3415-3457"
     },
     {
       "property": "names",
       "of": "Type",
       "datatype": "list of names",
-      "defined": "/PokeSpell.api.spell:3519-3549"
+      "defined": "/PokeSpell.api.spell:3459-3489"
     },
     {
       "property": "pokemon",
       "of": "Type",
       "datatype": "list of type-pokemon",
-      "defined": "/PokeSpell.api.spell:3551-3590"
+      "defined": "/PokeSpell.api.spell:3491-3530"
     },
     {
       "property": "moves",
       "of": "Type",
       "datatype": "list of moves",
-      "defined": "/PokeSpell.api.spell:3592-3622"
+      "defined": "/PokeSpell.api.spell:3532-3562"
     },
     {
       "syntax": "{operator:is_or_is_not} real",
@@ -567,13 +570,13 @@
       "kind": "method",
       "name": "\"is real\"",
       "returns": "choice",
-      "defined": "/Pokemon.spell:5124-5285"
+      "defined": "/Pokemon.spell:5100-5261"
     },
     {
       "property": "colour",
       "of": "Type",
       "datatype": "text",
-      "defined": "/Pokemon.spell:5288-5981"
+      "defined": "/Pokemon.spell:5264-5957"
     },
     {
       "syntax": "pick {thisArg:expression}",
@@ -588,7 +591,7 @@
       "name": "pick it",
       "returns": "nothing",
       "waits": true,
-      "defined": "/Pokemon.spell:5984-6107"
+      "defined": "/Pokemon.spell:5960-6083"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -601,7 +604,7 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/Pokemon.spell:6110-6294"
+      "defined": "/Pokemon.spell:6086-6270"
     },
     {
       "type": "Ability",
@@ -611,65 +614,66 @@
         "placeType": "PokeApi",
         "collection": "abilities"
       },
-      "defined": "/PokeSpell.api.spell:3624-4061"
+      "defined": "/PokeSpell.api.spell:3564-3981"
     },
     {
-      "property": "number",
+      "property": "id",
+      "output": "idField",
       "of": "Ability",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:3671-3711"
+      "defined": "/PokeSpell.api.spell:3611-3631"
     },
     {
       "property": "name",
       "of": "Ability",
       "datatype": "text",
-      "defined": "/PokeSpell.api.spell:3713-3731"
+      "defined": "/PokeSpell.api.spell:3633-3651"
     },
     {
       "property": "main_series",
       "asWritten": "main series",
       "of": "Ability",
       "datatype": "choice",
-      "defined": "/PokeSpell.api.spell:3733-3791"
+      "defined": "/PokeSpell.api.spell:3653-3711"
     },
     {
       "property": "generation",
       "of": "Ability",
       "datatype": "Generation",
-      "defined": "/PokeSpell.api.spell:3793-3825"
+      "defined": "/PokeSpell.api.spell:3713-3745"
     },
     {
       "property": "names",
       "of": "Ability",
       "datatype": "list of names",
-      "defined": "/PokeSpell.api.spell:3827-3857"
+      "defined": "/PokeSpell.api.spell:3747-3777"
     },
     {
       "property": "effect_entries",
       "asWritten": "effect entries",
       "of": "Ability",
       "datatype": "list of effect-entries",
-      "defined": "/PokeSpell.api.spell:3859-3907"
+      "defined": "/PokeSpell.api.spell:3779-3827"
     },
     {
       "property": "effect_changes",
       "asWritten": "effect changes",
       "of": "Ability",
       "datatype": "list of effect-changes",
-      "defined": "/PokeSpell.api.spell:3909-3957"
+      "defined": "/PokeSpell.api.spell:3829-3877"
     },
     {
       "property": "flavor_text_entries",
       "asWritten": "flavor text entries",
       "of": "Ability",
       "datatype": "list of flavor-text-entries",
-      "defined": "/PokeSpell.api.spell:3959-4017"
+      "defined": "/PokeSpell.api.spell:3879-3937"
     },
     {
       "property": "pokemon",
       "of": "Ability",
       "datatype": "list of ability-pokemon",
-      "defined": "/PokeSpell.api.spell:4019-4061"
+      "defined": "/PokeSpell.api.spell:3939-3981"
     },
     {
       "type": "Move",
@@ -679,156 +683,157 @@
         "placeType": "PokeApi",
         "collection": "moves"
       },
-      "defined": "/PokeSpell.api.spell:4063-4950"
+      "defined": "/PokeSpell.api.spell:3983-4832"
     },
     {
-      "property": "number",
+      "property": "id",
+      "output": "idField",
       "of": "Move",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:4106-4146"
+      "defined": "/PokeSpell.api.spell:4026-4046"
     },
     {
       "property": "name",
       "of": "Move",
       "datatype": "text",
-      "defined": "/PokeSpell.api.spell:4148-4166"
+      "defined": "/PokeSpell.api.spell:4048-4066"
     },
     {
       "property": "accuracy",
       "of": "Move",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:4168-4194"
+      "defined": "/PokeSpell.api.spell:4068-4094"
     },
     {
       "property": "pp",
       "of": "Move",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:4196-4216"
+      "defined": "/PokeSpell.api.spell:4096-4116"
     },
     {
       "property": "priority",
       "of": "Move",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:4218-4244"
+      "defined": "/PokeSpell.api.spell:4118-4144"
     },
     {
       "property": "power",
       "of": "Move",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:4246-4269"
+      "defined": "/PokeSpell.api.spell:4146-4169"
     },
     {
       "property": "contest_combos",
       "asWritten": "contest combos",
       "of": "Move",
       "datatype": "ContestCombo",
-      "defined": "/PokeSpell.api.spell:4271-4310"
+      "defined": "/PokeSpell.api.spell:4171-4210"
     },
     {
       "property": "contest_type",
       "asWritten": "contest type",
       "of": "Move",
       "datatype": "PokeApiName",
-      "defined": "/PokeSpell.api.spell:4312-4349"
+      "defined": "/PokeSpell.api.spell:4212-4249"
     },
     {
       "property": "contest_effect",
       "asWritten": "contest effect",
       "of": "Move",
       "datatype": "PokeApiName",
-      "defined": "/PokeSpell.api.spell:4351-4390"
+      "defined": "/PokeSpell.api.spell:4251-4290"
     },
     {
       "property": "damage_class",
       "asWritten": "damage class",
       "of": "Move",
       "datatype": "PokeApiName",
-      "defined": "/PokeSpell.api.spell:4392-4429"
+      "defined": "/PokeSpell.api.spell:4292-4329"
     },
     {
       "property": "effect_entries",
       "asWritten": "effect entries",
       "of": "Move",
       "datatype": "list of effect-entries",
-      "defined": "/PokeSpell.api.spell:4431-4479"
+      "defined": "/PokeSpell.api.spell:4331-4379"
     },
     {
       "property": "effect_changes",
       "asWritten": "effect changes",
       "of": "Move",
       "datatype": "list of texts",
-      "defined": "/PokeSpell.api.spell:4481-4519"
+      "defined": "/PokeSpell.api.spell:4381-4419"
     },
     {
       "property": "generation",
       "of": "Move",
       "datatype": "Generation",
-      "defined": "/PokeSpell.api.spell:4521-4553"
+      "defined": "/PokeSpell.api.spell:4421-4453"
     },
     {
       "property": "meta",
       "of": "Move",
       "datatype": "Meta",
-      "defined": "/PokeSpell.api.spell:4555-4575"
+      "defined": "/PokeSpell.api.spell:4455-4475"
     },
     {
       "property": "names",
       "of": "Move",
       "datatype": "list of names",
-      "defined": "/PokeSpell.api.spell:4577-4607"
+      "defined": "/PokeSpell.api.spell:4477-4507"
     },
     {
       "property": "past_values",
       "asWritten": "past values",
       "of": "Move",
       "datatype": "list of past-values",
-      "defined": "/PokeSpell.api.spell:4609-4651"
+      "defined": "/PokeSpell.api.spell:4509-4551"
     },
     {
       "property": "stat_changes",
       "asWritten": "stat changes",
       "of": "Move",
       "datatype": "list of texts",
-      "defined": "/PokeSpell.api.spell:4653-4689"
+      "defined": "/PokeSpell.api.spell:4553-4589"
     },
     {
       "property": "super_contest_effect",
       "asWritten": "super contest effect",
       "of": "Move",
       "datatype": "PokeApiName",
-      "defined": "/PokeSpell.api.spell:4691-4736"
+      "defined": "/PokeSpell.api.spell:4591-4636"
     },
     {
       "property": "target",
       "of": "Move",
       "datatype": "PokeApiName",
-      "defined": "/PokeSpell.api.spell:4738-4769"
+      "defined": "/PokeSpell.api.spell:4638-4669"
     },
     {
-      "property": "kind",
+      "property": "type",
       "of": "Move",
       "datatype": "Type",
-      "defined": "/PokeSpell.api.spell:4771-4809"
+      "defined": "/PokeSpell.api.spell:4671-4691"
     },
     {
       "property": "machines",
       "of": "Move",
       "datatype": "list of texts",
-      "defined": "/PokeSpell.api.spell:4811-4843"
+      "defined": "/PokeSpell.api.spell:4693-4725"
     },
     {
       "property": "flavor_text_entries",
       "asWritten": "flavor text entries",
       "of": "Move",
       "datatype": "list of flavor-text-entries",
-      "defined": "/PokeSpell.api.spell:4845-4903"
+      "defined": "/PokeSpell.api.spell:4727-4785"
     },
     {
       "property": "learned_by_pokemon",
       "asWritten": "learned by pokemon",
       "of": "Move",
       "datatype": "list of pokemon",
-      "defined": "/PokeSpell.api.spell:4905-4950"
+      "defined": "/PokeSpell.api.spell:4787-4832"
     },
     {
       "type": "EvolutionChain",
@@ -838,19 +843,20 @@
         "placeType": "PokeApi",
         "collection": "evolution_chains"
       },
-      "defined": "/PokeSpell.api.spell:4952-5071"
+      "defined": "/PokeSpell.api.spell:4834-4933"
     },
     {
-      "property": "number",
+      "property": "id",
+      "output": "idField",
       "of": "EvolutionChain",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:5007-5047"
+      "defined": "/PokeSpell.api.spell:4889-4909"
     },
     {
       "property": "chain",
       "of": "EvolutionChain",
       "datatype": "Chain",
-      "defined": "/PokeSpell.api.spell:5049-5071"
+      "defined": "/PokeSpell.api.spell:4911-4933"
     },
     {
       "type": "Generation",
@@ -860,423 +866,424 @@
         "placeType": "PokeApi",
         "collection": "generations"
       },
-      "defined": "/PokeSpell.api.spell:5073-5453"
+      "defined": "/PokeSpell.api.spell:4935-5295"
     },
     {
-      "property": "number",
+      "property": "id",
+      "output": "idField",
       "of": "Generation",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:5122-5162"
+      "defined": "/PokeSpell.api.spell:4984-5004"
     },
     {
       "property": "name",
       "of": "Generation",
       "datatype": "text",
-      "defined": "/PokeSpell.api.spell:5164-5182"
+      "defined": "/PokeSpell.api.spell:5006-5024"
     },
     {
       "property": "abilities",
       "of": "Generation",
       "datatype": "list of texts",
-      "defined": "/PokeSpell.api.spell:5184-5217"
+      "defined": "/PokeSpell.api.spell:5026-5059"
     },
     {
       "property": "main_region",
       "asWritten": "main region",
       "of": "Generation",
       "datatype": "PokeApiName",
-      "defined": "/PokeSpell.api.spell:5219-5255"
+      "defined": "/PokeSpell.api.spell:5061-5097"
     },
     {
       "property": "moves",
       "of": "Generation",
       "datatype": "list of moves",
-      "defined": "/PokeSpell.api.spell:5257-5287"
+      "defined": "/PokeSpell.api.spell:5099-5129"
     },
     {
       "property": "names",
       "of": "Generation",
       "datatype": "list of names",
-      "defined": "/PokeSpell.api.spell:5289-5319"
+      "defined": "/PokeSpell.api.spell:5131-5161"
     },
     {
       "property": "pokemon_species",
       "asWritten": "pokemon species",
       "of": "Generation",
       "datatype": "list of pokemon-species",
-      "defined": "/PokeSpell.api.spell:5321-5371"
+      "defined": "/PokeSpell.api.spell:5163-5213"
     },
     {
       "property": "types",
       "of": "Generation",
       "datatype": "list of types",
-      "defined": "/PokeSpell.api.spell:5373-5403"
+      "defined": "/PokeSpell.api.spell:5215-5245"
     },
     {
       "property": "version_groups",
       "asWritten": "version groups",
       "of": "Generation",
       "datatype": "list of poke-api-names",
-      "defined": "/PokeSpell.api.spell:5405-5453"
+      "defined": "/PokeSpell.api.spell:5247-5295"
     },
     {
       "type": "PokemonAbility",
       "superType": "Thing",
-      "defined": "/PokeSpell.api.spell:5455-5588"
+      "defined": "/PokeSpell.api.spell:5297-5430"
     },
     {
       "property": "hidden",
       "of": "PokemonAbility",
       "datatype": "choice",
-      "defined": "/PokeSpell.api.spell:5487-5535"
+      "defined": "/PokeSpell.api.spell:5329-5377"
     },
     {
       "property": "slot",
       "of": "PokemonAbility",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:5537-5559"
+      "defined": "/PokeSpell.api.spell:5379-5401"
     },
     {
       "property": "ability",
       "of": "PokemonAbility",
       "datatype": "Ability",
-      "defined": "/PokeSpell.api.spell:5561-5588"
+      "defined": "/PokeSpell.api.spell:5403-5430"
     },
     {
       "type": "PastAbility",
       "superType": "Thing",
-      "defined": "/PokeSpell.api.spell:5590-5704"
+      "defined": "/PokeSpell.api.spell:5432-5546"
     },
     {
       "property": "generation",
       "of": "PastAbility",
       "datatype": "Generation",
-      "defined": "/PokeSpell.api.spell:5619-5651"
+      "defined": "/PokeSpell.api.spell:5461-5493"
     },
     {
       "property": "abilities",
       "of": "PastAbility",
       "datatype": "list of past-ability-abilities",
-      "defined": "/PokeSpell.api.spell:5653-5704"
+      "defined": "/PokeSpell.api.spell:5495-5546"
     },
     {
       "type": "PastAbilityAbility",
       "superType": "Thing",
-      "defined": "/PokeSpell.api.spell:5706-5815"
+      "defined": "/PokeSpell.api.spell:5548-5657"
     },
     {
       "property": "hidden",
       "of": "PastAbilityAbility",
       "datatype": "choice",
-      "defined": "/PokeSpell.api.spell:5743-5791"
+      "defined": "/PokeSpell.api.spell:5585-5633"
     },
     {
       "property": "slot",
       "of": "PastAbilityAbility",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:5793-5815"
+      "defined": "/PokeSpell.api.spell:5635-5657"
     },
     {
       "type": "GameIndex",
       "superType": "Thing",
-      "defined": "/PokeSpell.api.spell:5817-5906"
+      "defined": "/PokeSpell.api.spell:5659-5748"
     },
     {
       "property": "game_index",
       "asWritten": "game index",
       "of": "GameIndex",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:5844-5872"
+      "defined": "/PokeSpell.api.spell:5686-5714"
     },
     {
       "property": "version",
       "of": "GameIndex",
       "datatype": "PokeApiName",
-      "defined": "/PokeSpell.api.spell:5874-5906"
+      "defined": "/PokeSpell.api.spell:5716-5748"
     },
     {
       "type": "PokemonMove",
       "superType": "Thing",
-      "defined": "/PokeSpell.api.spell:5908-6021"
+      "defined": "/PokeSpell.api.spell:5750-5863"
     },
     {
       "property": "move",
       "of": "PokemonMove",
       "datatype": "Move",
-      "defined": "/PokeSpell.api.spell:5937-5957"
+      "defined": "/PokeSpell.api.spell:5779-5799"
     },
     {
       "property": "version_group_details",
       "asWritten": "version group details",
       "of": "PokemonMove",
       "datatype": "list of version-group-details",
-      "defined": "/PokeSpell.api.spell:5959-6021"
+      "defined": "/PokeSpell.api.spell:5801-5863"
     },
     {
       "type": "VersionGroupDetail",
       "superType": "Thing",
-      "defined": "/PokeSpell.api.spell:6023-6203"
+      "defined": "/PokeSpell.api.spell:5865-6045"
     },
     {
       "property": "level_learned_at",
       "asWritten": "level learned at",
       "of": "VersionGroupDetail",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:6060-6094"
+      "defined": "/PokeSpell.api.spell:5902-5936"
     },
     {
       "property": "version_group",
       "asWritten": "version group",
       "of": "VersionGroupDetail",
       "datatype": "PokeApiName",
-      "defined": "/PokeSpell.api.spell:6096-6134"
+      "defined": "/PokeSpell.api.spell:5938-5976"
     },
     {
       "property": "move_learn_method",
       "asWritten": "move learn method",
       "of": "VersionGroupDetail",
       "datatype": "PokeApiName",
-      "defined": "/PokeSpell.api.spell:6136-6178"
+      "defined": "/PokeSpell.api.spell:5978-6020"
     },
     {
       "property": "order",
       "of": "VersionGroupDetail",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:6180-6203"
+      "defined": "/PokeSpell.api.spell:6022-6045"
     },
     {
       "type": "Sprite",
       "superType": "Thing",
-      "defined": "/PokeSpell.api.spell:6205-6425"
+      "defined": "/PokeSpell.api.spell:6047-6267"
     },
     {
       "property": "other",
       "of": "Sprite",
       "datatype": "Other",
-      "defined": "/PokeSpell.api.spell:6228-6251"
+      "defined": "/PokeSpell.api.spell:6070-6093"
     },
     {
       "property": "back_shiny",
       "asWritten": "back shiny",
       "of": "Sprite",
       "datatype": "text",
-      "defined": "/PokeSpell.api.spell:6253-6293"
+      "defined": "/PokeSpell.api.spell:6095-6135"
     },
     {
       "property": "front_shiny",
       "asWritten": "front shiny",
       "of": "Sprite",
       "datatype": "text",
-      "defined": "/PokeSpell.api.spell:6295-6336"
+      "defined": "/PokeSpell.api.spell:6137-6178"
     },
     {
       "property": "back_default",
       "asWritten": "back default",
       "of": "Sprite",
       "datatype": "text",
-      "defined": "/PokeSpell.api.spell:6338-6380"
+      "defined": "/PokeSpell.api.spell:6180-6222"
     },
     {
       "property": "front_default",
       "asWritten": "front default",
       "of": "Sprite",
       "datatype": "text",
-      "defined": "/PokeSpell.api.spell:6382-6425"
+      "defined": "/PokeSpell.api.spell:6224-6267"
     },
     {
       "type": "Other",
       "superType": "Thing",
-      "defined": "/PokeSpell.api.spell:6427-6583"
+      "defined": "/PokeSpell.api.spell:6269-6425"
     },
     {
       "property": "home",
       "of": "Other",
       "datatype": "Home",
-      "defined": "/PokeSpell.api.spell:6450-6470"
+      "defined": "/PokeSpell.api.spell:6292-6312"
     },
     {
       "property": "showdown",
       "of": "Other",
       "datatype": "Showdown",
-      "defined": "/PokeSpell.api.spell:6472-6500"
+      "defined": "/PokeSpell.api.spell:6314-6342"
     },
     {
       "property": "dream_world",
       "asWritten": "dream world",
       "of": "Other",
       "datatype": "DreamWorld",
-      "defined": "/PokeSpell.api.spell:6502-6536"
+      "defined": "/PokeSpell.api.spell:6344-6378"
     },
     {
       "property": "official_artwork",
       "asWritten": "official artwork",
       "of": "Other",
       "datatype": "OfficialArtwork",
-      "defined": "/PokeSpell.api.spell:6538-6583"
+      "defined": "/PokeSpell.api.spell:6380-6425"
     },
     {
       "type": "Home",
       "superType": "Thing",
-      "defined": "/PokeSpell.api.spell:6585-6692"
+      "defined": "/PokeSpell.api.spell:6427-6534"
     },
     {
       "property": "front_shiny",
       "asWritten": "front shiny",
       "of": "Home",
       "datatype": "text",
-      "defined": "/PokeSpell.api.spell:6606-6647"
+      "defined": "/PokeSpell.api.spell:6448-6489"
     },
     {
       "property": "front_default",
       "asWritten": "front default",
       "of": "Home",
       "datatype": "text",
-      "defined": "/PokeSpell.api.spell:6649-6692"
+      "defined": "/PokeSpell.api.spell:6491-6534"
     },
     {
       "type": "Showdown",
       "superType": "Thing",
-      "defined": "/PokeSpell.api.spell:6694-6891"
+      "defined": "/PokeSpell.api.spell:6536-6733"
     },
     {
       "property": "back_shiny",
       "asWritten": "back shiny",
       "of": "Showdown",
       "datatype": "text",
-      "defined": "/PokeSpell.api.spell:6719-6759"
+      "defined": "/PokeSpell.api.spell:6561-6601"
     },
     {
       "property": "front_shiny",
       "asWritten": "front shiny",
       "of": "Showdown",
       "datatype": "text",
-      "defined": "/PokeSpell.api.spell:6761-6802"
+      "defined": "/PokeSpell.api.spell:6603-6644"
     },
     {
       "property": "back_default",
       "asWritten": "back default",
       "of": "Showdown",
       "datatype": "text",
-      "defined": "/PokeSpell.api.spell:6804-6846"
+      "defined": "/PokeSpell.api.spell:6646-6688"
     },
     {
       "property": "front_default",
       "asWritten": "front default",
       "of": "Showdown",
       "datatype": "text",
-      "defined": "/PokeSpell.api.spell:6848-6891"
+      "defined": "/PokeSpell.api.spell:6690-6733"
     },
     {
       "type": "DreamWorld",
       "superType": "Thing",
-      "defined": "/PokeSpell.api.spell:6893-6964"
+      "defined": "/PokeSpell.api.spell:6735-6806"
     },
     {
       "property": "front_default",
       "asWritten": "front default",
       "of": "DreamWorld",
       "datatype": "text",
-      "defined": "/PokeSpell.api.spell:6921-6964"
+      "defined": "/PokeSpell.api.spell:6763-6806"
     },
     {
       "type": "OfficialArtwork",
       "superType": "Thing",
-      "defined": "/PokeSpell.api.spell:6966-7086"
+      "defined": "/PokeSpell.api.spell:6808-6928"
     },
     {
       "property": "front_shiny",
       "asWritten": "front shiny",
       "of": "OfficialArtwork",
       "datatype": "text",
-      "defined": "/PokeSpell.api.spell:7000-7041"
+      "defined": "/PokeSpell.api.spell:6842-6883"
     },
     {
       "property": "front_default",
       "asWritten": "front default",
       "of": "OfficialArtwork",
       "datatype": "text",
-      "defined": "/PokeSpell.api.spell:7043-7086"
+      "defined": "/PokeSpell.api.spell:6885-6928"
     },
     {
       "type": "Cry",
       "superType": "Thing",
-      "defined": "/PokeSpell.api.spell:7088-7182"
+      "defined": "/PokeSpell.api.spell:6930-7024"
     },
     {
       "property": "latest",
       "of": "Cry",
       "datatype": "text",
-      "defined": "/PokeSpell.api.spell:7108-7144"
+      "defined": "/PokeSpell.api.spell:6950-6986"
     },
     {
       "property": "legacy",
       "of": "Cry",
       "datatype": "text",
-      "defined": "/PokeSpell.api.spell:7146-7182"
+      "defined": "/PokeSpell.api.spell:6988-7024"
     },
     {
       "type": "Stat",
       "superType": "Thing",
-      "defined": "/PokeSpell.api.spell:7184-7289"
+      "defined": "/PokeSpell.api.spell:7026-7131"
     },
     {
       "property": "base_stat",
       "asWritten": "base stat",
       "of": "Stat",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:7205-7232"
+      "defined": "/PokeSpell.api.spell:7047-7074"
     },
     {
       "property": "effort",
       "of": "Stat",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:7234-7258"
+      "defined": "/PokeSpell.api.spell:7076-7100"
     },
     {
       "property": "stat",
       "of": "Stat",
       "datatype": "PokeApiName",
-      "defined": "/PokeSpell.api.spell:7260-7289"
+      "defined": "/PokeSpell.api.spell:7102-7131"
     },
     {
       "property": "word",
       "of": "Stat",
       "datatype": "text",
-      "defined": "/Pokemon.spell:4701-5068"
+      "defined": "/Pokemon.spell:4677-5044"
     },
     {
       "type": "PastStat",
       "superType": "Thing",
-      "defined": "/PokeSpell.api.spell:7291-7381"
+      "defined": "/PokeSpell.api.spell:7133-7223"
     },
     {
       "property": "generation",
       "of": "PastStat",
       "datatype": "Generation",
-      "defined": "/PokeSpell.api.spell:7317-7349"
+      "defined": "/PokeSpell.api.spell:7159-7191"
     },
     {
       "property": "stats",
       "of": "PastStat",
       "datatype": "list of stats",
-      "defined": "/PokeSpell.api.spell:7351-7381"
+      "defined": "/PokeSpell.api.spell:7193-7223"
     },
     {
       "type": "PokemonType",
       "superType": "Thing",
-      "defined": "/PokeSpell.api.spell:7383-7474"
+      "defined": "/PokeSpell.api.spell:7225-7298"
     },
     {
       "property": "slot",
       "of": "PokemonType",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:7412-7434"
+      "defined": "/PokeSpell.api.spell:7254-7276"
     },
     {
-      "property": "kind",
+      "property": "type",
       "of": "PokemonType",
       "datatype": "Type",
-      "defined": "/PokeSpell.api.spell:7436-7474"
+      "defined": "/PokeSpell.api.spell:7278-7298"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -1289,188 +1296,188 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/Pokemon.spell:6365-6479"
+      "defined": "/Pokemon.spell:6341-6455"
     },
     {
       "type": "PokedexNumber",
       "superType": "Thing",
-      "defined": "/PokeSpell.api.spell:7476-7571"
+      "defined": "/PokeSpell.api.spell:7300-7395"
     },
     {
       "property": "entry_number",
       "asWritten": "entry number",
       "of": "PokedexNumber",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:7507-7537"
+      "defined": "/PokeSpell.api.spell:7331-7361"
     },
     {
       "property": "pokedex",
       "of": "PokedexNumber",
       "datatype": "PokeApiName",
-      "defined": "/PokeSpell.api.spell:7539-7571"
+      "defined": "/PokeSpell.api.spell:7363-7395"
     },
     {
       "type": "Name",
       "superType": "Thing",
-      "defined": "/PokeSpell.api.spell:7573-7647"
+      "defined": "/PokeSpell.api.spell:7397-7471"
     },
     {
       "property": "name",
       "of": "Name",
       "datatype": "text",
-      "defined": "/PokeSpell.api.spell:7594-7612"
+      "defined": "/PokeSpell.api.spell:7418-7436"
     },
     {
       "property": "language",
       "of": "Name",
       "datatype": "PokeApiName",
-      "defined": "/PokeSpell.api.spell:7614-7647"
+      "defined": "/PokeSpell.api.spell:7438-7471"
     },
     {
       "type": "PalParkEncounter",
       "superType": "Thing",
-      "defined": "/PokeSpell.api.spell:7649-7767"
+      "defined": "/PokeSpell.api.spell:7473-7591"
     },
     {
       "property": "base_score",
       "asWritten": "base score",
       "of": "PalParkEncounter",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:7684-7712"
+      "defined": "/PokeSpell.api.spell:7508-7536"
     },
     {
       "property": "rate",
       "of": "PalParkEncounter",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:7714-7736"
+      "defined": "/PokeSpell.api.spell:7538-7560"
     },
     {
       "property": "area",
       "of": "PalParkEncounter",
       "datatype": "PokeApiName",
-      "defined": "/PokeSpell.api.spell:7738-7767"
+      "defined": "/PokeSpell.api.spell:7562-7591"
     },
     {
       "type": "FlavorTextEntry",
       "superType": "Thing",
-      "defined": "/PokeSpell.api.spell:7769-7897"
+      "defined": "/PokeSpell.api.spell:7593-7721"
     },
     {
       "property": "flavor_text",
       "asWritten": "flavor text",
       "of": "FlavorTextEntry",
       "datatype": "text",
-      "defined": "/PokeSpell.api.spell:7803-7828"
+      "defined": "/PokeSpell.api.spell:7627-7652"
     },
     {
       "property": "language",
       "of": "FlavorTextEntry",
       "datatype": "PokeApiName",
-      "defined": "/PokeSpell.api.spell:7830-7863"
+      "defined": "/PokeSpell.api.spell:7654-7687"
     },
     {
       "property": "version",
       "of": "FlavorTextEntry",
       "datatype": "PokeApiName",
-      "defined": "/PokeSpell.api.spell:7865-7897"
+      "defined": "/PokeSpell.api.spell:7689-7721"
     },
     {
       "type": "Genus",
       "superType": "Thing",
-      "defined": "/PokeSpell.api.spell:7899-7975"
+      "defined": "/PokeSpell.api.spell:7723-7799"
     },
     {
       "property": "genus",
       "of": "Genus",
       "datatype": "text",
-      "defined": "/PokeSpell.api.spell:7921-7940"
+      "defined": "/PokeSpell.api.spell:7745-7764"
     },
     {
       "property": "language",
       "of": "Genus",
       "datatype": "PokeApiName",
-      "defined": "/PokeSpell.api.spell:7942-7975"
+      "defined": "/PokeSpell.api.spell:7766-7799"
     },
     {
       "type": "Variety",
       "superType": "Thing",
-      "defined": "/PokeSpell.api.spell:7977-8079"
+      "defined": "/PokeSpell.api.spell:7801-7903"
     },
     {
       "property": "default",
       "of": "Variety",
       "datatype": "choice",
-      "defined": "/PokeSpell.api.spell:8001-8051"
+      "defined": "/PokeSpell.api.spell:7825-7875"
     },
     {
       "property": "pokemon",
       "of": "Variety",
       "datatype": "Pokemon",
-      "defined": "/PokeSpell.api.spell:8053-8079"
+      "defined": "/PokeSpell.api.spell:7877-7903"
     },
     {
       "type": "DamageRelation",
       "superType": "Thing",
-      "defined": "/PokeSpell.api.spell:8081-8363"
+      "defined": "/PokeSpell.api.spell:7905-8187"
     },
     {
       "property": "no_damage_to",
       "asWritten": "no damage to",
       "of": "DamageRelation",
       "datatype": "list of types",
-      "defined": "/PokeSpell.api.spell:8113-8150"
+      "defined": "/PokeSpell.api.spell:7937-7974"
     },
     {
       "property": "half_damage_to",
       "asWritten": "half damage to",
       "of": "DamageRelation",
       "datatype": "list of types",
-      "defined": "/PokeSpell.api.spell:8152-8191"
+      "defined": "/PokeSpell.api.spell:7976-8015"
     },
     {
       "property": "double_damage_to",
       "asWritten": "double damage to",
       "of": "DamageRelation",
       "datatype": "list of types",
-      "defined": "/PokeSpell.api.spell:8193-8234"
+      "defined": "/PokeSpell.api.spell:8017-8058"
     },
     {
       "property": "no_damage_from",
       "asWritten": "no damage from",
       "of": "DamageRelation",
       "datatype": "list of types",
-      "defined": "/PokeSpell.api.spell:8236-8275"
+      "defined": "/PokeSpell.api.spell:8060-8099"
     },
     {
       "property": "half_damage_from",
       "asWritten": "half damage from",
       "of": "DamageRelation",
       "datatype": "list of types",
-      "defined": "/PokeSpell.api.spell:8277-8318"
+      "defined": "/PokeSpell.api.spell:8101-8142"
     },
     {
       "property": "double_damage_from",
       "asWritten": "double damage from",
       "of": "DamageRelation",
       "datatype": "list of types",
-      "defined": "/PokeSpell.api.spell:8320-8363"
+      "defined": "/PokeSpell.api.spell:8144-8187"
     },
     {
       "type": "TypePokemon",
       "superType": "Thing",
-      "defined": "/PokeSpell.api.spell:8365-8444"
+      "defined": "/PokeSpell.api.spell:8189-8268"
     },
     {
       "property": "slot",
       "of": "TypePokemon",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:8394-8416"
+      "defined": "/PokeSpell.api.spell:8218-8240"
     },
     {
       "property": "pokemon",
       "of": "TypePokemon",
       "datatype": "Pokemon",
-      "defined": "/PokeSpell.api.spell:8418-8444"
+      "defined": "/PokeSpell.api.spell:8242-8268"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -1483,227 +1490,227 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/Pokemon.spell:6523-6552"
+      "defined": "/Pokemon.spell:6499-6528"
     },
     {
       "type": "EffectEntry",
       "superType": "Thing",
-      "defined": "/PokeSpell.api.spell:8446-8559"
+      "defined": "/PokeSpell.api.spell:8270-8383"
     },
     {
       "property": "effect",
       "of": "EffectEntry",
       "datatype": "text",
-      "defined": "/PokeSpell.api.spell:8476-8496"
+      "defined": "/PokeSpell.api.spell:8300-8320"
     },
     {
       "property": "short_effect",
       "asWritten": "short effect",
       "of": "EffectEntry",
       "datatype": "text",
-      "defined": "/PokeSpell.api.spell:8498-8524"
+      "defined": "/PokeSpell.api.spell:8322-8348"
     },
     {
       "property": "language",
       "of": "EffectEntry",
       "datatype": "PokeApiName",
-      "defined": "/PokeSpell.api.spell:8526-8559"
+      "defined": "/PokeSpell.api.spell:8350-8383"
     },
     {
       "type": "EffectChange",
       "superType": "Thing",
-      "defined": "/PokeSpell.api.spell:8561-8680"
+      "defined": "/PokeSpell.api.spell:8385-8504"
     },
     {
       "property": "version_group",
       "asWritten": "version group",
       "of": "EffectChange",
       "datatype": "PokeApiName",
-      "defined": "/PokeSpell.api.spell:8592-8630"
+      "defined": "/PokeSpell.api.spell:8416-8454"
     },
     {
       "property": "effect_entries",
       "asWritten": "effect entries",
       "of": "EffectChange",
       "datatype": "list of effect-entries",
-      "defined": "/PokeSpell.api.spell:8632-8680"
+      "defined": "/PokeSpell.api.spell:8456-8504"
     },
     {
       "type": "AbilityPokemon",
       "superType": "Thing",
-      "defined": "/PokeSpell.api.spell:8682-8815"
+      "defined": "/PokeSpell.api.spell:8506-8639"
     },
     {
       "property": "hidden",
       "of": "AbilityPokemon",
       "datatype": "choice",
-      "defined": "/PokeSpell.api.spell:8715-8763"
+      "defined": "/PokeSpell.api.spell:8539-8587"
     },
     {
       "property": "slot",
       "of": "AbilityPokemon",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:8765-8787"
+      "defined": "/PokeSpell.api.spell:8589-8611"
     },
     {
       "property": "pokemon",
       "of": "AbilityPokemon",
       "datatype": "Pokemon",
-      "defined": "/PokeSpell.api.spell:8789-8815"
+      "defined": "/PokeSpell.api.spell:8613-8639"
     },
     {
       "type": "ContestCombo",
       "superType": "Thing",
-      "defined": "/PokeSpell.api.spell:8817-8895"
+      "defined": "/PokeSpell.api.spell:8641-8719"
     },
     {
       "property": "normal",
       "of": "ContestCombo",
       "datatype": "Normal",
-      "defined": "/PokeSpell.api.spell:8847-8871"
+      "defined": "/PokeSpell.api.spell:8671-8695"
     },
     {
       "property": "super",
       "of": "ContestCombo",
       "datatype": "Super",
-      "defined": "/PokeSpell.api.spell:8873-8895"
+      "defined": "/PokeSpell.api.spell:8697-8719"
     },
     {
       "type": "Normal",
       "superType": "Thing",
-      "defined": "/PokeSpell.api.spell:8897-8991"
+      "defined": "/PokeSpell.api.spell:8721-8815"
     },
     {
       "property": "use_before",
       "asWritten": "use before",
       "of": "Normal",
       "datatype": "list of moves",
-      "defined": "/PokeSpell.api.spell:8920-8955"
+      "defined": "/PokeSpell.api.spell:8744-8779"
     },
     {
       "property": "use_after",
       "asWritten": "use after",
       "of": "Normal",
       "datatype": "list of moves",
-      "defined": "/PokeSpell.api.spell:8957-8991"
+      "defined": "/PokeSpell.api.spell:8781-8815"
     },
     {
       "type": "Super",
       "superType": "Thing",
-      "defined": "/PokeSpell.api.spell:8993-9013"
+      "defined": "/PokeSpell.api.spell:8817-8837"
     },
     {
       "type": "Meta",
       "superType": "Thing",
-      "defined": "/PokeSpell.api.spell:9015-9282"
+      "defined": "/PokeSpell.api.spell:8839-9106"
     },
     {
       "property": "ailment",
       "of": "Meta",
       "datatype": "PokeApiName",
-      "defined": "/PokeSpell.api.spell:9036-9068"
+      "defined": "/PokeSpell.api.spell:8860-8892"
     },
     {
       "property": "category",
       "of": "Meta",
       "datatype": "PokeApiName",
-      "defined": "/PokeSpell.api.spell:9070-9103"
+      "defined": "/PokeSpell.api.spell:8894-8927"
     },
     {
       "property": "drain",
       "of": "Meta",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:9105-9128"
+      "defined": "/PokeSpell.api.spell:8929-8952"
     },
     {
       "property": "healing",
       "of": "Meta",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:9130-9155"
+      "defined": "/PokeSpell.api.spell:8954-8979"
     },
     {
       "property": "crit_rate",
       "asWritten": "crit rate",
       "of": "Meta",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:9157-9184"
+      "defined": "/PokeSpell.api.spell:8981-9008"
     },
     {
       "property": "ailment_chance",
       "asWritten": "ailment chance",
       "of": "Meta",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:9186-9218"
+      "defined": "/PokeSpell.api.spell:9010-9042"
     },
     {
       "property": "flinch_chance",
       "asWritten": "flinch chance",
       "of": "Meta",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:9220-9251"
+      "defined": "/PokeSpell.api.spell:9044-9075"
     },
     {
       "property": "stat_chance",
       "asWritten": "stat chance",
       "of": "Meta",
       "datatype": "number",
-      "defined": "/PokeSpell.api.spell:9253-9282"
+      "defined": "/PokeSpell.api.spell:9077-9106"
     },
     {
       "type": "PastValue",
       "superType": "Thing",
-      "defined": "/PokeSpell.api.spell:9284-9429"
+      "defined": "/PokeSpell.api.spell:9108-9235"
     },
     {
       "property": "effect_entries",
       "asWritten": "effect entries",
       "of": "PastValue",
       "datatype": "list of texts",
-      "defined": "/PokeSpell.api.spell:9311-9349"
+      "defined": "/PokeSpell.api.spell:9135-9173"
     },
     {
-      "property": "kind",
+      "property": "type",
       "of": "PastValue",
       "datatype": "Type",
-      "defined": "/PokeSpell.api.spell:9351-9389"
+      "defined": "/PokeSpell.api.spell:9175-9195"
     },
     {
       "property": "version_group",
       "asWritten": "version group",
       "of": "PastValue",
       "datatype": "PokeApiName",
-      "defined": "/PokeSpell.api.spell:9391-9429"
+      "defined": "/PokeSpell.api.spell:9197-9235"
     },
     {
       "type": "Chain",
       "superType": "Thing",
-      "defined": "/PokeSpell.api.spell:9431-9614"
+      "defined": "/PokeSpell.api.spell:9237-9420"
     },
     {
       "property": "baby",
       "of": "Chain",
       "datatype": "choice",
-      "defined": "/PokeSpell.api.spell:9453-9497"
+      "defined": "/PokeSpell.api.spell:9259-9303"
     },
     {
       "property": "species",
       "of": "Chain",
       "datatype": "PokemonSpecies",
-      "defined": "/PokeSpell.api.spell:9499-9533"
+      "defined": "/PokeSpell.api.spell:9305-9339"
     },
     {
       "property": "evolution_details",
       "asWritten": "evolution details",
       "of": "Chain",
       "datatype": "list of texts",
-      "defined": "/PokeSpell.api.spell:9535-9576"
+      "defined": "/PokeSpell.api.spell:9341-9382"
     },
     {
       "property": "evolves_to",
       "asWritten": "evolves to",
       "of": "Chain",
       "datatype": "list of chains",
-      "defined": "/PokeSpell.api.spell:9578-9614"
+      "defined": "/PokeSpell.api.spell:9384-9420"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -1716,30 +1723,31 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/Pokemon.spell:6916-7275"
+      "defined": "/Pokemon.spell:6892-7295"
     },
     {
       "type": "PokeApiName",
       "superType": "Thing",
-      "defined": "/PokeSpell.api.spell:9616-9754"
+      "defined": "/PokeSpell.api.spell:9422-9560"
     },
     {
       "property": "name",
       "of": "PokeApiName",
       "datatype": "text",
-      "defined": "/PokeSpell.api.spell:9646-9664"
+      "defined": "/PokeSpell.api.spell:9452-9470"
     },
     {
       "property": "address",
       "of": "PokeApiName",
       "datatype": "text",
-      "defined": "/PokeSpell.api.spell:9666-9754"
+      "defined": "/PokeSpell.api.spell:9472-9560"
     },
     {
       "type": "PokeApi",
       "superType": "Place",
       "place": {
         "name": "poke_api",
+        "project": "@spell/examples/PokeSpell",
         "kind": "web server",
         "details": {
           "checkedEvery": 86400,
@@ -1796,7 +1804,7 @@
       "property": "pokemon",
       "of": "Favourite",
       "datatype": "Pokemon",
-      "defined": "/Pokemon.spell:7675-7727"
+      "defined": "/Pokemon.spell:7695-7747"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -1809,13 +1817,14 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/Pokemon.spell:7729-7758"
+      "defined": "/Pokemon.spell:7749-7778"
     },
     {
       "type": "MyFavourite",
       "superType": "Place",
       "place": {
         "name": "my_favourites",
+        "project": "@spell/examples/PokeSpell",
         "kind": "database on this device"
       },
       "defined": "/Favourites.api.spell:214-252"
@@ -1823,7 +1832,7 @@
     {
       "type": "Guess",
       "superType": "Thing",
-      "defined": "/WhosThat.spell:204-1976"
+      "defined": "/WhosThat.spell:204-2018"
     },
     {
       "property": "hiding",
@@ -2053,262 +2062,262 @@
     145,
     151,
     158,
-    173,
-    178,
-    185,
-    345,
-    346,
-    351,
-    356,
-    361,
-    366,
-    371,
-    376,
-    381,
-    386,
-    391,
-    396,
-    401,
-    406,
-    411,
-    416,
-    421,
-    426,
-    431,
-    436,
-    441,
-    446,
-    451,
-    456,
-    461,
-    466,
-    471,
-    476,
-    482,
-    487,
-    508,
-    509,
-    514,
-    519,
-    524,
-    529,
-    534,
-    539,
-    544,
-    549,
-    554,
-    560,
-    566,
-    583,
-    589,
-    617,
-    618,
+    175,
+    180,
+    189,
+    349,
+    350,
+    355,
+    360,
+    365,
+    370,
+    375,
+    380,
+    385,
+    390,
+    395,
+    400,
+    405,
+    410,
+    415,
+    420,
+    425,
+    430,
+    435,
+    440,
+    445,
+    450,
+    455,
+    460,
+    465,
+    470,
+    475,
+    480,
+    486,
+    491,
+    512,
+    513,
+    518,
+    523,
+    528,
+    533,
+    538,
+    543,
+    548,
+    553,
+    558,
+    564,
+    570,
+    587,
+    595,
     623,
-    628,
-    633,
-    638,
-    643,
-    648,
-    653,
-    658,
-    679,
-    680,
+    624,
+    629,
+    634,
+    639,
+    644,
+    649,
+    654,
+    659,
+    664,
     685,
-    690,
-    695,
-    700,
-    705,
-    710,
-    715,
-    720,
-    725,
-    730,
-    735,
-    740,
-    745,
-    750,
-    755,
-    760,
-    765,
-    770,
-    775,
-    780,
-    785,
-    790,
-    811,
-    812,
+    686,
+    691,
+    696,
+    701,
+    706,
+    711,
+    716,
+    721,
+    726,
+    731,
+    736,
+    741,
+    746,
+    751,
+    756,
+    761,
+    766,
+    771,
+    776,
+    781,
+    786,
+    791,
+    796,
     817,
-    838,
-    839,
+    818,
+    823,
     844,
-    849,
-    854,
-    859,
-    864,
-    869,
-    874,
-    879,
-    900,
-    901,
+    845,
+    850,
+    855,
+    860,
+    865,
+    870,
+    875,
+    880,
+    885,
     906,
-    911,
+    907,
+    912,
     917,
-    918,
     923,
+    924,
     929,
-    930,
     935,
+    936,
     941,
-    942,
     947,
+    948,
     953,
-    954,
     959,
+    960,
     965,
-    966,
     971,
-    976,
-    981,
+    972,
+    977,
+    982,
     987,
-    988,
+    993,
     994,
-    1001,
-    1008,
-    1015,
-    1022,
-    1023,
+    1000,
+    1007,
+    1014,
+    1021,
     1028,
-    1033,
-    1038,
+    1029,
+    1034,
+    1039,
     1044,
-    1046,
-    1053,
-    1060,
-    1062,
-    1069,
-    1076,
-    1083,
-    1090,
-    1092,
-    1099,
-    1101,
-    1108,
-    1115,
-    1117,
-    1124,
-    1131,
-    1132,
+    1050,
+    1052,
+    1059,
+    1066,
+    1068,
+    1075,
+    1082,
+    1089,
+    1096,
+    1098,
+    1105,
+    1107,
+    1114,
+    1121,
+    1123,
+    1130,
     1137,
-    1142,
+    1138,
+    1143,
     1148,
-    1159,
-    1160,
+    1154,
     1165,
+    1166,
     1171,
-    1172,
     1177,
+    1178,
     1183,
-    1191,
-    1192,
+    1189,
     1197,
+    1198,
     1203,
-    1204,
     1209,
+    1210,
     1215,
-    1216,
     1221,
-    1226,
+    1222,
+    1227,
     1232,
-    1233,
     1238,
-    1243,
+    1239,
+    1244,
     1249,
-    1250,
     1255,
+    1256,
     1261,
-    1262,
     1267,
+    1268,
     1273,
-    1274,
     1279,
-    1284,
-    1289,
-    1294,
-    1299,
+    1280,
+    1285,
+    1290,
+    1295,
+    1300,
     1305,
-    1306,
     1311,
+    1312,
     1317,
     1323,
-    1324,
     1329,
-    1334,
+    1330,
+    1335,
     1340,
-    1341,
     1346,
+    1347,
     1352,
-    1353,
     1358,
-    1363,
+    1359,
+    1364,
     1369,
-    1370,
     1375,
+    1376,
     1381,
-    1382,
     1387,
+    1388,
     1393,
-    1395,
-    1396,
+    1399,
     1401,
-    1406,
-    1411,
-    1416,
-    1421,
-    1426,
-    1431,
+    1402,
+    1407,
+    1412,
+    1417,
+    1422,
+    1427,
+    1432,
     1437,
-    1438,
     1443,
-    1448,
+    1444,
+    1449,
     1454,
-    1455,
     1460,
-    1465,
-    1470,
-    1475,
-    1493,
-    1494,
+    1461,
+    1466,
+    1471,
+    1476,
+    1481,
+    1499,
     1500,
-    1507,
-    1537,
-    1538,
+    1506,
+    1513,
+    1543,
     1544,
     1550,
-    1555,
-    1581,
-    1616,
-    1617,
+    1556,
+    1561,
+    1587,
     1622,
-    1627,
-    1632,
-    1636,
-    1641,
+    1623,
+    1628,
+    1633,
+    1638,
+    1642,
     1647,
-    1654,
-    1729,
-    1733,
-    1736,
+    1653,
+    1662,
+    1737,
     1741,
-    1746,
-    1751,
-    1756,
-    1761,
-    1766,
-    1771,
+    1744,
+    1749,
+    1754,
+    1759,
+    1764,
+    1769,
+    1774,
     1779,
-    1790,
-    1794,
-    1800,
-    1806
+    1789,
+    1802,
+    1808,
+    1814,
+    1820
   ]
 }

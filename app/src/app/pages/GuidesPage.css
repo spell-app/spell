@@ -43,3 +43,55 @@
 #GuidesPage .GuideBody pre {
   overflow-x: auto;
 }
+
+/*
+ * One guide, as its own page has it (`<GuideBody>`):  a box for its page (with its `<body>`'s classes), its column and
+ * its `<main>`, so the guide's own sheet (`overview.css`) finds what it styles.
+ * - the column as wide as the guide asks (`--spell-measure`, the docs site's;  880px by default)
+ * - the docs site's words for the app theme's colours, which a guide's own sheet reads
+ * - its pictures fit the column;  a card grid as the docs site lays one out, its cards at least `--spell-card-min`
+ */
+#GuidesPage .GuidesColumn:has(> .GuidePage) {
+  max-width: none;
+}
+
+#GuidesPage .GuidePage {
+  --spell-muted: var(--ui-muted-text-color, GrayText);
+  --spell-doc-accent: var(--ui-link, LinkText);
+  --spell-heading-ink: inherit;
+  --spell-column-inset: 0px;
+}
+
+#GuidesPage .GuideColumn {
+  max-width: var(--spell-measure, 880px);
+  margin: 0 auto;
+}
+
+#GuidesPage .GuideBody figure {
+  margin: 16px 0;
+  text-align: center;
+}
+
+#GuidesPage .GuideBody figure img {
+  max-width: 100%;
+  height: auto;
+}
+
+#GuidesPage .GuideBody figcaption {
+  margin-top: 8px;
+  color: var(--ui-muted-text-color, inherit);
+  font-size: 0.9em;
+}
+
+#GuidesPage .GuideBody ui-cards:not([columns])::part(group) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--spell-card-min, 370px), 100%), 1fr));
+  gap: 14px;
+  margin: 0;
+}
+
+#GuidesPage .GuideBody ui-cards:not([columns]) > ui-card::part(card) {
+  width: auto;
+  min-width: 0;
+  margin: 0;
+}

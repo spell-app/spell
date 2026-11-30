@@ -18,7 +18,7 @@ export class OrgProfile extends Thing {
   set space(value) { this.setProp("space", value) }
 
   static savedIn = {
-    place: "admin_roles",
+    place: "@spell/library/OrgAdmin#admin_roles",
     collection: "org_profiles",
     times: ["created", "modified"], select: ["name", "space"] }
 
@@ -55,7 +55,7 @@ export class Member extends Thing {
   set roleName(value) { this.setProp("roleName", value) }
 
   static savedIn = {
-    place: "admin_roles",
+    place: "@spell/library/OrgAdmin#admin_roles",
     collection: "members",
     times: ["created", "modified"]
   }
@@ -83,7 +83,7 @@ export class Team extends Thing {
   set space(value) { this.setProp("space", value) }
 
   static savedIn = {
-    place: "admin_roles",
+    place: "@spell/library/OrgAdmin#admin_roles",
     collection: "teams",
     times: ["created", "modified"]
   }
@@ -116,7 +116,7 @@ export class Project extends Thing {
   set space(value) { this.setProp("space", value) }
 
   static savedIn = {
-    place: "admin_roles",
+    place: "@spell/library/OrgAdmin#admin_roles",
     collection: "projects",
     times: ["created", "modified"]
   }
@@ -144,7 +144,7 @@ export class OrgRole extends Thing {
   set manages(value) { this.setProp("manages", value) }
 
   static savedIn = {
-    place: "admin_roles",
+    place: "@spell/library/OrgAdmin#admin_roles",
     collection: "org_roles",
     times: ["created", "modified"], select: ["name", "manages"] }
 
@@ -201,7 +201,7 @@ export class Term extends Thing {
   set ends(value) { this.setProp("ends", value) }
 
   static savedIn = {
-    place: "admin_roles",
+    place: "@spell/library/OrgAdmin#admin_roles",
     collection: "terms",
     times: ["created", "modified"]
   }
@@ -229,7 +229,7 @@ export class ApprovedApp extends Thing {
   set version(value) { this.setProp("version", value) }
 
   static savedIn = {
-    place: "admin_roles",
+    place: "@spell/library/OrgAdmin#admin_roles",
     collection: "approved_apps",
     times: ["created", "modified"]
   }
@@ -263,7 +263,7 @@ export class Designer extends Thing {
   set personName(value) { this.setProp("personName", value) }
 
   static savedIn = {
-    place: "admin_roles",
+    place: "@spell/library/OrgAdmin#admin_roles",
     collection: "designers",
     times: ["created", "modified"]
   }
@@ -297,7 +297,7 @@ export class Stage extends Thing {
   set movedBy(value) { this.setProp("movedBy", value) }
 
   static savedIn = {
-    place: "admin_roles",
+    place: "@spell/library/OrgAdmin#admin_roles",
     collection: "stages",
     times: ["created", "modified"]
   }
@@ -340,7 +340,7 @@ export class RoleChange extends Thing {
   set why(value) { this.setProp("why", value) }
 
   static savedIn = {
-    place: "admin_roles",
+    place: "@spell/library/OrgAdmin#admin_roles",
     collection: "role_changes",
     times: ["created", "modified"], select: ["at", "who", "did", "what", "why"] }
 
@@ -363,7 +363,7 @@ export class RoleChange extends Thing {
  */
 export class AdminRole extends Place {}
 export const adminRoles = core.place(new AdminRole(), {
-  name: "admin_roles",
+  name: "@spell/library/OrgAdmin#admin_roles",
   kind: "data folder",
   at: "/api/places/spaces/@rs/__admin/roles",
   checkedEvery: 30,

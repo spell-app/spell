@@ -1,0 +1,11 @@
+{
+  "title": "List bench",
+  "description": "The same list as Spell views, for the benchmark beside plain Solid components (epic solid-2-final P39):  1,000 rows made, every 10th one changed, then cleared",
+  "imports": [
+    {
+      "path": "/ListBench.spell",
+      "active": true
+    }
+  ],
+  "spellVersion": "0.9.0"
+}

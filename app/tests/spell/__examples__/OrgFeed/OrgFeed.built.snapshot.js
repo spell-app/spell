@@ -21,19 +21,19 @@ export class Post extends Thing {
   get space() { return this.getProp("space") }
   set space(value) { this.setProp("space", value) }
 
-  static { this.declareProp("weight", { readsFrom: ["my_feed"] }) }
+  static { this.declareProp("weight", { readsFrom: ["@spell/library/OrgFeed#my_feed"] }) }
   get weight() {
     if (this.by === "ana@rs" && this.topic === "art") return 2
     if (this.by === "ana@rs" && this.topic === "politics") return 0
     return 1
   }
 
-  static { this.declareProp("isAFavourite", { readsFrom: ["my_feed"] }) }
+  static { this.declareProp("isAFavourite", { readsFrom: ["@spell/library/OrgFeed#my_feed"] }) }
   get isAFavourite() {
     return this.weight === 2
   }
 
-  static { this.declareProp("isOrdinary", { readsFrom: ["my_feed"] }) }
+  static { this.declareProp("isOrdinary", { readsFrom: ["@spell/library/OrgFeed#my_feed"] }) }
   get isOrdinary() {
     return this.weight === 1
   }
@@ -52,7 +52,7 @@ export class Post extends Thing {
   }
 
   static savedIn = {
-    place: "my_feed",
+    place: "@spell/library/OrgFeed#my_feed",
     collection: "posts",
     times: ["created", "modified"], select: ["text", "topic", "posted", "by", "space"] }
 
@@ -67,7 +67,7 @@ export class Post extends Thing {
 
 export class MyFeed extends Place {}
 export const myFeed = core.place(new MyFeed(), {
-  name: "my_feed",
+  name: "@spell/library/OrgFeed#my_feed",
   kind: "data folder",
   at: "/api/places/spaces/@rs/__feed",
   checkedEvery: 30,

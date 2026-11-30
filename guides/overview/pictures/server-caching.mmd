@@ -1,0 +1,14 @@
+%%{init: {"flowchart": {"wrappingWidth": 420}}}%%
+flowchart TB
+  pages["Many pages<br/>all watching the same data"]
+  today["Spell's server, today<br/>passes each request through"]
+  planned["🌱 Spell's server, planned<br/>one request, shared · coming"]
+  api["The outside service<br/>a REST API"]
+  pages -- "a request each" --> today
+  today == "a request each:<br/>ten pages, ten requests" ==> api
+  pages -. "a request each" .-> planned
+  planned -. "one request" .-> api
+  %% shapes only:  the colours are the page's (<ui-mermaid-diagram>, its spell theme)
+  classDef default rx:8px,ry:8px
+  classDef coming stroke-dasharray:5 4,rx:8px,ry:8px
+  class planned coming

@@ -346,6 +346,17 @@ export const SHARED_DEFAULTS: Readonly<Record<string, string>> = { [H_PACKAGE]: 
 /** Virtual module `sharedFiles()` resolves `H_PACKAGE` to:  `spell-solid-shared.js`'s `h`, as a default export. */
 const SHARED_H = "\0spell-shared-h"
 
+/**
+ * Spell UI's runtime loader, by its own file's name:  the editor's icons import it so (`appIcons.ts`, epic
+ * `solid-2-final` J48), to keep the `spell/ui/core` barrel out of their small chunk.
+ * - A build that shares takes it from `spell-solid-shared.js`, whose core exports it as `loadUI`:
+ *   a copy of its own would load a second runtime, not the page's (epic `solid-2-final` I77).
+ */
+const RUNTIME_LOAD = "spell/ui/runtime/load"
+
+/** Virtual module `sharedFiles()` resolves `RUNTIME_LOAD` to:  the shared core's `loadUI` and `UI`, by that file's names. */
+const SHARED_RUNTIME_LOAD = "\0spell-shared-runtime-load"
+
 /** Any other import from Solid's or `ui`'s packages:  `sharedFiles()` refuses it, as the shared files may lack it. */
 const SOLID_FAMILY = /^(solid-js|@solidjs\/[^/]+|spell\/ui|spell\/element)(\/|$)/
 
@@ -383,6 +394,7 @@ export function sharedFiles(options: SharedFilesOptions = {}): Plugin {
     enforce: "pre",
     resolveId(source) {
       if (source === H_PACKAGE) return SHARED_H
+      if (source === RUNTIME_LOAD) return SHARED_RUNTIME_LOAD
       if (source.startsWith(SHARED_ID)) return { id: source, external: true }
       const file = sharedFileFor(source, options)
       if (file === "bundled") return null
@@ -392,8 +404,12 @@ export function sharedFiles(options: SharedFilesOptions = {}): Plugin {
       }
       return null
     },
-    // `@solidjs/h` has only a DEFAULT export, which `spell-solid-shared.js` re-exports as `h`
-    load: (id) => (id === SHARED_H ? `export { h as default } from "${SHARED_ID}${SHARED_SOLID.shared}"` : null),
+    // `@solidjs/h` has only a DEFAULT export, which `spell-solid-shared.js` re-exports as `h`;  the runtime loader by its core names
+    load(id) {
+      if (id === SHARED_H) return `export { h as default } from "${SHARED_ID}${SHARED_SOLID.shared}"`
+      if (id === SHARED_RUNTIME_LOAD) return `export { loadUI as load, UI } from "${SHARED_ID}${SHARED_SOLID.shared}"`
+      return null
+    },
     outputOptions(outputOptions) {
       return {
         ...outputOptions,
@@ -470,6 +486,12 @@ function isEditorSpell(file: string): boolean {
   return /\.spell(?:ml)?$/.test(file) && file.includes(LAYOUT_FOLDER)
 }
 
+/**
+ * A property editors file's name, `SitePage.editor.spell`, `SitePage.editor.es.spell`:  as `SP.isPropertyEditorsName()`
+ * reads it, written again here, so no config loads the parser.
+ */
+const PROPERTY_EDITORS_FILE = /\.editors?(?:\.[a-z]{2}(?:-[A-Za-z]{2,4})?)?\.spell$/
+
 /** Where the editor's own Spell keeps its last good compile:  the app's `build/`, never committed, one file per project. */
 const LAST_GOOD_FOLDER = "app/build/editor-pieces"
 
@@ -477,6 +499,8 @@ const LAST_GOOD_FOLDER = "app/build/editor-pieces"
  * A `.spell` file of the editor's own Spell (the group `@spell/editor`;  one project since epic `editor` P29,
  * `spell-editor`), imported, is its project's compiled javascript, as text (`layoutSpell.ts`).
  * - Its folder is a project of its own:  this runs `spell compile <folder> --stdout`.
+ * - A PROPERTY EDITORS file there, `SitePage.editor.spell`, is imported as its own text, never compiled
+ *   (epic `system-page` P6):  the site editor's pane draws its fields from it.  A change reloads the page, as below.
  * - Compiled in a process of its own, as the preview build compiles, so no config loads the parser.
  * - Text, not a module:  it can only run on a copy of the runtime, which isn't in this bundle.
  * - Each good compile is kept (`LAST_GOOD_FOLDER`), so a broken edit can't lock you out of the editor (epic `editor` P22):
@@ -504,6 +528,8 @@ function compiledSpell(): Plugin {
       const file = id.split("?")[0]!
       if (!isEditorSpell(file)) return null
       this.addWatchFile(file)
+      // a property editors file, `SitePage.editor.spell`:  never compiled, its text as written (epic `system-page` P6)
+      if (PROPERTY_EDITORS_FILE.test(file)) return `export default ${JSON.stringify(readFileSync(file, "utf8"))}`
       const bin = path.join(TOP_REPO, "bin/spell.mjs")
       const { status, stdout, stderr } = spawnSync(process.execPath, [bin, "compile", path.dirname(file), "--stdout"], {
         encoding: "utf8"

@@ -186,6 +186,25 @@ describe("exclusive lists", () => {
     }
   })
 
+  test("the page hears of a list put in another order, to slide its cards:  never of one only growing (P33)", () => {
+    const [ace, two, three] = cards(3)
+    const deck = new Deck({})
+    const heard: Card[][] = []
+    core.beforeMove = (things) => heard.push([...(things as Card[])])
+    try {
+      core.append(deck, ace, two)
+      core.append(deck, three)
+      expect(heard).toEqual([])
+      deck.items = [three, ace, two]
+      expect(heard).toEqual([[three, ace, two]])
+      // still in order, one gone:  the rest close up by themselves
+      deck.items = [three, two]
+      expect(heard).toHaveLength(1)
+    } finally {
+      core.beforeMove = undefined
+    }
+  })
+
   test("a card can be in the deck AND one pile -- a deck is outside the family", () => {
     const [card] = cards(1)
     const deck = new Deck({})

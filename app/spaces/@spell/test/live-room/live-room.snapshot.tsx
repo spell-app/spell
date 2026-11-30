@@ -21,7 +21,7 @@ export class Recipe extends View {
   }
 
   static savedIn = {
-    place: "family_cookbook",
+    place: "@spell/test/live-room#family_cookbook",
     collection: "recipes",
     times: ["created", "modified"]
   }
@@ -57,7 +57,7 @@ core.useElement(Recipe, RecipeElement)
 /** A recipe box two people share:  who's here, and what the other one changed (epic data P13) */
 export class FamilyCookbook extends Place {}
 export const familyCookbook = core.place(new FamilyCookbook(), {
-  name: "family_cookbook",
+  name: "@spell/test/live-room#family_cookbook",
   kind: "room",
   at: "/api/rooms/recipes"
 })

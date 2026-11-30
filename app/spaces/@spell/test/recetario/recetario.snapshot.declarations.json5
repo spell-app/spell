@@ -52,6 +52,7 @@
       "superType": "Place",
       "place": {
         "name": "recetario_familiar",
+        "project": "@spell/test/recetario",
         "kind": "in memory database"
       },
       "defined": "/CajaDeRecetas.es.spell:112-162"

@@ -93,6 +93,13 @@ export class JSWriter extends ProgramWriter {
   /** While writing a loop's body:  a bare `return` in it is `continue` -- see `loop()`. */
   protected returnContinues = false
   /**
+   * While writing the body of a function written as STEPS (`core.steps()`, epic `solid-2-final` P27):
+   * each wait is `(yield x)`, not `await x` -- see `waited()`.
+   */
+  protected inSteps = false
+  /** While writing a person's press, `core.pressed(...)`:  its own function, if it waits, is steps too. */
+  protected inPressed = false
+  /**
    * The finished module (`writeModule()`), its `@spell/core` import naming only the spell classes it uses
    * (`withUsedCoreClasses()`):  last, so what a writer adds at the end still counts.
    */
@@ -168,7 +175,8 @@ export class JSWriter extends ProgramWriter {
   /** `items` written and joined by `delimiter`;  a missing item writes as `""`;  no items:  `""`. */
   list(items: Array<P.ASTNode | null | undefined> | undefined, delimiter = jsText.SPACED_COMMA): string {
     if (!items || !items.length) return ""
-    return items.map((item) => (item ? String(this.write(item)) : "")).join(delimiter)
+    // an item that's a wait needs no parentheses of its own:  `core.answered(yield card.play())`
+    return items.map((item) => (item ? jsText.withoutWaitParens(String(this.write(item))) : "")).join(delimiter)
   }
 
   /**
@@ -318,7 +326,7 @@ export class JSWriter extends ProgramWriter {
 
   /** `object`'s member `name`, which waits, read in a function that waits. */
   protected answerOf(_node: P.ASTPropertyExpression, object: string, name: string): string {
-    return `await core.answerOf(${object}, ${this.quoted(name)})`
+    return this.waited(`core.answerOf(${object}, ${this.quoted(name)})`)
   }
 
   /** What `node`'s property is read off with:  `?.` off what may be nothing, never when it's being set. */
@@ -340,7 +348,57 @@ export class JSWriter extends ProgramWriter {
 
   /** `await x`:  what the program said to wait for.  Anything else that waits, its call says:  see `writesAwait()`. */
   ASTAwaitExpression(node: P.ASTAwaitExpression): string {
-    return `await ${this.tight(node.expression)}`
+    return this.inSteps ? this.waited(this.bare(node.expression)) : `await ${this.tight(node.expression)}`
+  }
+
+  /**
+   * `text`, something to wait for, waited for:  `await text`;  in a function written as steps, `(yield text)`.
+   * - `yield` binds more loosely than anything, so it's in parentheses wherever it's a value;
+   *   a line that's only a wait drops them (`jsText.withoutWaitParens()`).
+   */
+  protected waited(text: string): string {
+    return this.inSteps ? `(yield ${text})` : `await ${text}`
+  }
+
+  /** Is `method`, a function that waits, written as steps (`core.steps()`)?  Every one but a getter's value. */
+  protected writesAsSteps(method: P.ASTMethodDefinition): boolean {
+    return method.isAsync && !this.project.waitedGetters.has(method)
+  }
+
+  /** What `write()` gives, written inside a function that's steps or not, as `asSteps` says. */
+  protected inFunction<T>(asSteps: boolean, write: () => T): T {
+    const outer = this.inSteps
+    this.inSteps = asSteps
+    try {
+      return write()
+    } finally {
+      this.inSteps = outer
+    }
+  }
+
+  /**
+   * A function's steps, as its body:  `{ return core.steps(this, function* name() {...}) }`.
+   * - `name`:  the generator's, so a stack trace still says it;  `""` for none.
+   * - Its `this` is the function's, handed in.
+   */
+  protected stepsBlock(method: P.ASTMethodDefinition, name: string): string {
+    const body = this.inFunction(true, () => String(this.write(method.body)))
+    return jsText.Block({ wrap: true, children: `return ${this.stepsOf(name, body)}` })
+  }
+
+  /** `core.steps(this, function* name() body)`:  `body` the generator's, written already. */
+  protected stepsOf(name: string, body: string): string {
+    return `core.steps(this, function* ${name ? `${name}` : ""}${this.stepsParams()} ${body})`
+  }
+
+  /** What a method written as steps says it gives back:  nothing in javascript;  a typed target's type. */
+  protected stepsReturnType(_method: P.ASTMethodDefinition, _thisType?: string): string {
+    return ""
+  }
+
+  /** The steps' generator's parameters:  none in javascript;  a typed target types its `this`. */
+  protected stepsParams(): string {
+    return "()"
   }
 
   /**
@@ -546,8 +604,10 @@ export class JSWriter extends ProgramWriter {
   /** `node`, in parentheses unless it binds at least as tightly as `.` -- e.g. before `.` or after `!`. */
   tight(node: P.ASTExpression): string {
     const inner = unwrapped(node)
-    if (!this.bindsTightly(inner)) return `(${this.write(inner)})`
     const text = String(this.write(inner))
+    // a wait in steps is in its own parentheses already:  `(yield send(this, "closing")).canceled`
+    if (text.startsWith("(yield") && jsText.withoutWaitParens(text) !== text) return text
+    if (!this.bindsTightly(inner)) return `(${text})`
     if (text.startsWith("await ")) return `(${text})`
     // a `core` helper said with an operator:  `x !== undefined`, `x instanceof Tableau`, `!x`
     return isCoreCall(inner) && LOOSE_CORE_CALL.test(topLevelOf(text)) ? `(${text})` : text
@@ -568,7 +628,8 @@ export class JSWriter extends ProgramWriter {
 
   /** `name(args)`, by our name:  `playFromTheStockPile()`. */
   ASTMethodInvocation(node: P.ASTMethodInvocation): string {
-    return `${this.writesAwait(node) ? "await " : ""}${this.nameOf(node.methodName)}${this.argsOf(node)}`
+    const written = `${this.nameOf(node.methodName)}${this.argsOf(node)}`
+    return this.writesAwait(node) ? this.waited(written) : written
   }
 
   /**
@@ -577,7 +638,8 @@ export class JSWriter extends ProgramWriter {
    */
   ASTNativeCall(node: P.ASTNativeCall): string {
     const waits = this.project.hasFoundWaiting ? this.project.awaited.has(node) : !!node.waitsIn.js
-    return `${waits ? "await " : ""}${node.methodName}${this.argsOf(node)}`
+    const written = `${node.methodName}${this.argsOf(node)}`
+    return waits ? this.waited(written) : written
   }
 
   /** A call's `(args)`, for a method or function of the program's own. */
@@ -601,7 +663,7 @@ export class JSWriter extends ProgramWriter {
     const drawn = this.drawnRead(node)
     if (drawn) return this.write(drawn)
     const written = this.call(node)
-    return waits ? `await ${written}` : written
+    return waits ? this.waited(written) : written
   }
 
   /**
@@ -614,7 +676,7 @@ export class JSWriter extends ProgramWriter {
     if (loop) return loop
     const methodName = WAITING_TWINS[node.methodName] ?? "forEachSequential"
     const args = node.args.args ?? []
-    return `await ${this.call(new P.ASTCoreMethodInvocation(node.match, { methodName, args }))}`
+    return this.waited(this.call(new P.ASTCoreMethodInvocation(node.match, { methodName, args })))
   }
 
   /**
@@ -623,7 +685,7 @@ export class JSWriter extends ProgramWriter {
    */
   protected namedAnswerOf(node: P.ASTScopedMethodInvocation): string {
     const args = node.args.args ?? []
-    return `await ${this.call(new P.ASTCoreMethodInvocation(node.match, { methodName: "answerNamed", args }))}`
+    return this.waited(this.call(new P.ASTCoreMethodInvocation(node.match, { methodName: "answerNamed", args })))
   }
 
   /** `ASTScopedMethodInvocation()`'s call, before any `await`. */
@@ -715,7 +777,8 @@ export class JSWriter extends ProgramWriter {
       if (name === "upperCase") return `${text}toLocaleUpperCase()`
       if (name === "lowerCase") return `${text}toLocaleLowerCase()`
     }
-    if (name === "upperCase") return `\`\${${this.bare(first)} ?? ${this.quoted("")}}\`.toLocaleUpperCase()`
+    // `tight()`:  javascript refuses `a || b ?? ""`, so an `or` it can't tell is text goes in parentheses
+    if (name === "upperCase") return `\`\${${this.tight(first)} ?? ${this.quoted("")}}\`.toLocaleUpperCase()`
     if (
       (name === "includes" || name === "includesExactly") &&
       rest.length === 1 &&
@@ -978,10 +1041,11 @@ export class JSWriter extends ProgramWriter {
   /** `ASTMethodDefinition()`'s work, for one that isn't inline. */
   private methodDefinition(node: P.ASTMethodDefinition): string {
     if (node.action) return this.actionDefinition(node, node.action)
-    const async = node.isAsync ? "async " : ""
+    const asSteps = this.writesAsSteps(node)
+    const async = node.isAsync && !asSteps ? "async " : ""
     const args = this.params(node)
-    const body = this.write(node.body)
     const methodName = this.methodNameOf(node)
+    const body = asSteps ? this.stepsBlock(node, methodName ?? "") : this.inFunction(false, () => this.write(node.body))
     if (node.asProperty) {
       if (!methodName) console.warn("MethodDef: property missing methodName", node)
       return `${async}${methodName}${args} ${body}`
@@ -1007,8 +1071,11 @@ export class JSWriter extends ProgramWriter {
    */
   private actionDefinition(node: P.ASTMethodDefinition, action: P.ASTActionUndo): string {
     const params = this.params(node)
-    const async = node.isAsync ? "async " : ""
-    const act = `${async}() => ${this.actionBody(node)}`
+    const asSteps = this.writesAsSteps(node)
+    const async = node.isAsync && !asSteps ? "async " : ""
+    const act = asSteps
+      ? `function* ${this.stepsParams()} ${this.inFunction(true, () => String(this.write(node.body)))}`
+      : `${async}() => ${this.inFunction(false, () => this.actionBody(node))}`
     const info = Object.entries(action).map(([key, value]) => `${key}: ${value === true ? "true" : this.quoted(value)}`)
     const run = `core.asAction({ ${info.join(", ")} }, ${act})`
     const export_ = node.exported ? "export " : ""
@@ -1040,9 +1107,17 @@ export class JSWriter extends ProgramWriter {
     try {
       const statements = (method.body.statements ?? []).filter((it) => !(it instanceof P.ASTBlankLine))
       const payload = this.payloadType(method, statements)
+      // inside steps, or a person's press:  steps too.  Anywhere else (a drawing's read) as the core asks:  `async`
+      const asSteps = this.writesAsSteps(method) && (this.inSteps || this.inPressed)
+      this.inPressed = false
       const body = this.inBlock(() => {
         this.noteParams(method)
-        return this.arrowBody(method, statements)
+        if (asSteps)
+          return this.stepsOf(
+            "",
+            this.inFunction(true, () => this.stepsArrowBody(method, statements))
+          )
+        return this.inFunction(false, () => this.arrowBody(method, statements))
       })
       const args = [...(method.args ?? [])]
       // by its written name:  a parameter that steps aside is `position_`
@@ -1050,7 +1125,7 @@ export class JSWriter extends ProgramWriter {
       const params = args.map((arg, index) =>
         index === 0 && payload ? `${this.variableName(arg)}: ${payload}` : this.arrowParam(arg)
       )
-      return `${method.isAsync ? "async " : ""}(${params.join(", ")}) => ${body}`
+      return `${method.isAsync && !asSteps ? "async " : ""}(${params.join(", ")}) => ${body}`
     } finally {
       this.returnContinues = previous
     }
@@ -1081,6 +1156,18 @@ export class JSWriter extends ProgramWriter {
     return String(this.write(method.body))
   }
 
+  /** An arrow's steps' body:  on one line when it's one simple line, `{ yield this.deal() }`;  else its block. */
+  protected stepsArrowBody(method: P.ASTMethodDefinition, statements: P.ASTNode[]): string {
+    const [only] = statements
+    // a debugging build's steps go in its block
+    if (statements.length === 1 && isSimpleStatement(only!) && !this.debugSteps?.frameOf(method)) {
+      this.statements.add(only!)
+      const text = jsText.withoutWaitParens(String(this.write(only!)))
+      if (!text.includes(jsText.NEWLINE)) return `{ ${text} }`
+    }
+    return String(this.write(method.body))
+  }
+
   /**
    * The type of an arrow's first parameter, when its body takes it apart first, e.g. an event's payload:
    * javascript has none -- see `TSWriter`.
@@ -1101,9 +1188,14 @@ export class JSWriter extends ProgramWriter {
    */
   methodNamed(method: P.ASTMethodDefinition, name: string, thisType?: string): string {
     if (this.project.waitedGetters.has(method)) return this.waitedGetter(method, name, thisType)
-    const async = method.isAsync ? "async " : ""
     const error = method.error ? ` ${this.write(method.error)}` : ""
-    return `${async}${name}${this.params(method, thisType)} ${this.write(method.body)}${error}`
+    if (this.writesAsSteps(method)) {
+      const stepsName = /^(?:static )?([A-Za-z_$][\w$]*)$/.exec(name)?.[1] ?? ""
+      const returned = this.stepsReturnType(method, thisType)
+      return `${name}${this.params(method, thisType)}${returned} ${this.stepsBlock(method, stepsName)}${error}`
+    }
+    const async = method.isAsync ? "async " : ""
+    return `${async}${name}${this.params(method, thisType)} ${this.inFunction(false, () => this.write(method.body))}${error}`
   }
 
   /**
@@ -1117,7 +1209,7 @@ export class JSWriter extends ProgramWriter {
     const key = this.nameOf(this.project.waitedGetters.get(method)!)
     const reads = this.project.ownReadsOf(method).map((read) => this.write(read))
     const follows = reads.length ? `, () => [${reads.join(", ")}]` : ""
-    const compute = `async (${this.toldHow(method) ? HOW : ""}) => ${this.write(this.toldHow(method) ?? method.body)}`
+    const compute = `async (${this.toldHow(method) ? HOW : ""}) => ${this.inFunction(false, () => this.write(this.toldHow(method) ?? method.body))}`
     const value = `core.waitedValue(this, ${this.quoted(key)}, ${compute}${follows})`
     return `${name}${this.params(method, thisType)} ${jsText.Block({ children: `return ${value}` })}`
   }
@@ -1171,9 +1263,11 @@ export class JSWriter extends ProgramWriter {
 
   /** `method` as an anonymous `function (args) {...}` -- NOT an arrow, so `this` is whatever it's called on. */
   anonymousFunction(method: P.ASTMethodDefinition, thisType?: string): string {
-    const async = method.isAsync ? "async " : ""
     const error = method.error ? ` ${this.write(method.error)}` : ""
-    return `${async}function ${this.params(method, thisType)} ${this.write(method.body)}${error}`
+    if (this.writesAsSteps(method))
+      return `function ${this.params(method, thisType)} ${this.stepsBlock(method, "")}${error}`
+    const async = method.isAsync ? "async " : ""
+    return `${async}function ${this.params(method, thisType)} ${this.inFunction(false, () => this.write(method.body))}${error}`
   }
 
   /**
@@ -1311,7 +1405,7 @@ export class JSWriter extends ProgramWriter {
           const line = frame && this.debugLineOf(statement)
           const step = line !== undefined && line !== stepLine ? this.debugStepBefore(statement, frame!) : ""
           if (step) stepLine = line
-          const written = String(this.write(statement))
+          const written = jsText.withoutWaitParens(String(this.write(statement)))
           // a step that waits, in a `create()` that can't:  see `WriterProject.heldSteps`
           const code = this.project.heldSteps.has(statement) ? `core.holdWhile(() => ${written})` : written
           if (step) return `${step}${jsText.NEWLINE}${jsText.statement(code)}`
@@ -1354,7 +1448,7 @@ export class JSWriter extends ProgramWriter {
     }
     const frameName = P.DebugSteps.FRAME
     const read = values.size ? `, () => (${this.debugValues(values)})` : ""
-    return `if (${frameName}.at(${line}${read})) await ${frameName}.held()`
+    return `if (${frameName}.at(${line}${read})) ${this.inSteps ? "yield" : "await"} ${frameName}.held()`
   }
 
   /** The line a debugging build steps on before `statement`, from 0:  none, it isn't one to step on. */
@@ -1396,8 +1490,10 @@ export class JSWriter extends ProgramWriter {
   /** `thing = value`;  a new variable, `const thing = value` -- see `declarator()`. */
   ASTAssignmentStatement(node: P.ASTAssignmentStatement): string {
     this.noteLocal(node)
-    if (!node.isNewVariable) return `${this.setting(node.thing)} = ${this.bare(node.value)}`
-    return `${this.declarator(node)} = ${this.bare(node.value)}`
+    // a wait set straight to it needs no parentheses:  `const card = yield core.choose(...)`
+    const value = jsText.withoutWaitParens(this.bare(node.value))
+    if (!node.isNewVariable) return `${this.setting(node.thing)} = ${value}`
+    return `${this.declarator(node)} = ${value}`
   }
 
   /**
@@ -1467,9 +1563,9 @@ export class JSWriter extends ProgramWriter {
     // calling a method that gives nothing:  just the call, as at a body's last line (I47)
     if (this.givesNothing(node.value)) {
       this.statements.add(node.value)
-      return `${this.bare(node.value)}${this.returnAfter(node)}`
+      return `${jsText.withoutWaitParens(this.bare(node.value))}${this.returnAfter(node)}`
     }
-    return `return ${this.bare(node.value)}`
+    return `return ${jsText.withoutWaitParens(this.bare(node.value))}`
   }
 
   ////////////////
@@ -1893,7 +1989,7 @@ export class JSWriter extends ProgramWriter {
     const statements = (block.statements ?? []).filter((it) => !(it instanceof P.ASTBlankLine))
     const [only] = statements
     if (statements.length === 1 && isSimpleStatement(only!)) {
-      const text = String(this.write(only!))
+      const text = jsText.withoutWaitParens(String(this.write(only!)))
       if (!text.includes(jsText.NEWLINE)) return text
     }
     return this.write(block)
@@ -2066,7 +2162,18 @@ export class JSWriter extends ProgramWriter {
    */
   protected pressedHandler(key: string, value: P.ASTNode | undefined): string | undefined {
     if (!PRESS_ATTRIBUTES.test(key) || !(value instanceof P.ASTMethodDefinition)) return undefined
-    return `core.pressed(this, ${this.write(value)})`
+    return `core.pressed(this, ${this.pressedArrow(value)})`
+  }
+
+  /** `method`, a person's press, as its arrow:  steps, if it waits, so its action is held (`ActionQueue`). */
+  protected pressedArrow(method: P.ASTMethodDefinition): string {
+    const outer = this.inPressed
+    this.inPressed = true
+    try {
+      return String(this.write(method))
+    } finally {
+      this.inPressed = outer
+    }
   }
 
   /**

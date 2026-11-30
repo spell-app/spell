@@ -6,6 +6,7 @@ import type { E } from "spell/element"
 
 // Import directly:  this file loads before the barrel's values are there (it holds only types for `E`)
 import { Reactive } from "./Reactive"
+import { ElementRegistry } from "./ElementRegistry"
 import { RichAttributes } from "./RichAttributes"
 import { SpellSolid } from "./SpellSolid"
 // Import directly:  this file loads before the barrel's values are there (it holds only types for `E`)
@@ -40,6 +41,8 @@ const HTMLElementOrShim = (globalThis.HTMLElement ?? class {}) as typeof HTMLEle
  *   - DOM API:  `attachInternals()`, kept as `internals` (custom states, ARIA defaults, forms)
  *   - DOM API:  `attachShadow()`, the shadow root the component draws into (`renderRoot`)
  *   - DOM API:  `static formAssociated` and the four form callbacks, on form controls
+ *   - DOM API:  `shadowRoot.referenceTarget`, where the browser has it:
+ *     a page's `<label for>` reaching an element inside (`referTo()`)
  * - Ours:
  *   - `attributeValues`:  each attribute's normalized value, from its text or a property write
  *   - a property per attribute (`button.size = "large"`), and writing it back to the attribute ("reflection")
@@ -613,8 +616,44 @@ export class DOMElement<C extends E.UIComponent<any> = E.UIComponent<any>> exten
       connectedState.serverDrawing = DOMElement.serverDrawingIn(existing)
       return (connectedState.root = existing)
     }
-    return (connectedState.root = this.attachShadow(this.tagSetup.shadowRootInit))
+    // its shadow root's elements come from its own registry:  a scoped one's tags draw inside it (`ElementRegistry`)
+    const init = ElementRegistry.shadowInitFor(this, this.tagSetup.shadowRootInit)
+    return (connectedState.root = this.attachShadow(init))
   }
+
+  /**
+   * Make what the page says of this element reach `target`, an element in its shadow root:
+   * a `<label for>` naming the element labels `target`, an `aria-describedby` describes it, a click on the label
+   * reaches it ...
+   * - A form control's inner `<input>`:  `<label for="email">` + `<ui-input id="email">` names the `<input>` itself,
+   *   and a click on the label focuses it, or ticks a checkbox's.
+   * - The platform's Reference Target (DOM API `shadowRoot.referenceTarget`), where the browser has it
+   *   (`DOMElement.hasReferenceTarget`;  Chromium, from 2026).
+   *   - Elsewhere it does nothing:  the component names its inner control itself
+   *     (Spell UI's `ControlLabels` hands it the label's text as `aria-label`), as before.
+   * - `target` is given an id when it has none (`control`);  `undefined` lets go.
+   * - Call it as the target is drawn, from its `ref`:  the reference follows the element drawn last.
+   * - NEVER throws.
+   */
+  referTo(target: Element | undefined): void {
+    if (!DOMElement.hasReferenceTarget) return
+    const root = this.renderRoot as ShadowRootWithReference
+    if (!target) {
+      root.referenceTarget = null
+      return
+    }
+    if (!target.id) target.id = REFERENCE_ID
+    root.referenceTarget = target.id
+  }
+
+  /**
+   * Does this browser have Reference Target (`referTo()`):  a page's `<label for>` and ARIA references reaching an
+   * element inside a shadow root?
+   * - Chromium 153 does;  Firefox 155 and Safari 26.6 don't yet (measured with the installed Playwright, 2026-11-27).
+   * - `false` in node, with no `ShadowRoot`:  a server render.
+   */
+  static readonly hasReferenceTarget: boolean =
+    typeof ShadowRoot !== "undefined" && "referenceTarget" in ShadowRoot.prototype
 
   /**
    * What the server drew in the shadow root, before the first render took it;  `undefined` when it drew nothing.
@@ -905,7 +944,8 @@ export class DOMElement<C extends E.UIComponent<any> = E.UIComponent<any>> exten
    * - Nothing when `tag` is defined already;  returns the class otherwise.
    */
   static defineEarly(tag: string, early: EarlyTag): DOMElementClass | undefined {
-    if (customElements.get(tag)) return undefined
+    const registry = ElementRegistry.current!
+    if (registry.get(tag)) return undefined
     const name = className(tag)
     const Class = { [name]: class extends DOMElement {} }[name] as unknown as DOMElementClass
     let resolve = () => {}
@@ -913,7 +953,7 @@ export class DOMElement<C extends E.UIComponent<any> = E.UIComponent<any>> exten
     EARLY.set(Class, { ...early, tag, pending: new Set(), isAttached: false, attached, resolve })
     Object.defineProperty(Class, "formAssociated", { value: early.isAFormControl })
     Object.defineProperty(Class, "observedAttributes", { value: [...early.attributes] })
-    customElements.define(tag, Class)
+    registry.define(tag, Class)
     return Class
   }
 
@@ -973,13 +1013,13 @@ export class DOMElement<C extends E.UIComponent<any> = E.UIComponent<any>> exten
 
   /** Has `tag`'s family loaded:  defined, and not early only? */
   static isAttached(tag: string): boolean {
-    const Class = customElements.get(tag)
+    const Class = ElementRegistry.current?.get(tag)
     return !!Class && !DOMElement.isEarly(Class)
   }
 
   /** Resolves once `tag`'s family has loaded:  `customElements.whenDefined()`, waiting out an early definition. */
   static async whenAttached(tag: string): Promise<void> {
-    const Class = await customElements.whenDefined(tag)
+    const Class = await ElementRegistry.current!.whenDefined(tag)
     await EARLY.get(Class as DOMElementClass)?.attached
   }
 
@@ -1138,6 +1178,15 @@ const EARLY = new WeakMap<DOMElementClass, EarlyState>()
 
 /** The attributes the platform observes, per tag class, as it defined it (`observedByPlatform()`). */
 const PLATFORM_OBSERVED = new WeakMap<DOMElementClass, string[]>()
+
+/** The id `referTo()` gives a target with none:  ids are the shadow root's own, so one name serves every element. */
+const REFERENCE_ID = "control"
+
+/**
+ * A shadow root with the platform's Reference Target (`referTo()`):  TypeScript's DOM types don't have it yet.
+ * - `null`:  none;  page references stop at the element itself.
+ */
+type ShadowRootWithReference = ShadowRoot & { referenceTarget: string | null }
 
 /** Each element's watcher of the attributes the platform doesn't observe (`watchAttributes()`). */
 const ATTRIBUTE_WATCHERS = new WeakMap<DOMElement, MutationObserver>()

@@ -76,10 +76,76 @@
     margin: -12px -14px -14px -14px;
   }
 
+  /* the pane's header (epic `system-page` P6):  the board's bar, its words a size down, the page's State at its end */
+  h2 {
+    margin: 0;
+    overflow: hidden;
+    font-family: var(--ui-font-family-heading);
+    font-weight: var(--ui-font-weight-bold);
+    font-size: 16px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .SitePartHeader {
+    min-height: 44px;
+    box-sizing: border-box;
+  }
+  /*
+   * the header's State:  "none" in the text's colour, as the fields' values are, never the faded look of a disabled
+   * one;  a width of its own (`auto` is none:  the editor's form grid gives it no width of its content), its select
+   * filling what its label leaves, so it ends at the bar's padding, in line with the fields' right edge
+   */
+  .SitePartState {
+    flex: none;
+    width: 11em;
+    --ui-select-placeholder-color: var(--ui-text-color);
+  }
+  .SitePartState ui-property > ui-select {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  /*
+   * the pane's form (P6):  two to a row once the pane says `columns="2"` (Q21), every field one column, no width on
+   * any;  each (i) faintly in sight, where the compact look shows it only while its field is pointed at
+   */
+  :is(.SitePartForm, .SitePartState) .InspectorOwnEditor {
+    display: contents;
+  }
+  .SitePartForm.wide ui-property::part(field) {
+    grid-column: span 1;
+  }
+  /* the header's State:  its label beside its select, on the bar's one line */
+  .SitePartState ui-property::part(field) {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+  }
+  .SitePartState ui-property::part(row) {
+    flex: none;
+    margin: 0;
+  }
+  .SitePartState ui-property::part(control) {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  :is(.SitePartForm, .SitePartState) ui-property::part(info) {
+    opacity: 0.35;
+  }
+  :is(.SitePartForm, .SitePartState) ui-property:is(:hover, :focus-within)::part(info) {
+    opacity: 1;
+  }
+
   .actions {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+  }
+  /* the part's own buttons, set off from the stories' Add a story above them, so it isn't read as one of them */
+  > .SplitPane > aside > .actions {
+    margin-top: 8px;
   }
   .quiet {
     margin: 0;
@@ -88,34 +154,75 @@
 
   /* a page's stories, under its form (P6):  a row each, its box, its words and details, its buttons */
   .SitePageStories {
+    /* a story's text:  the form's fields' size, its line and padding, which the row's thumb, box and buttons match */
+    --_story-font-size: 13px;
+    --_story-line-height: 18px;
+    --_story-padding-block: 4px;
+    --_story-padding-inline: 6px;
     display: flex;
     flex-direction: column;
     gap: 8px;
     padding-top: 12px;
     border-top: 1px solid var(--spell-pane-border-color);
 
+    /* its heading, with the Group by user switch at its end */
+    .heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
     h3 {
       margin: 0;
       font-size: 14px;
       font-weight: var(--ui-font-weight-bold);
     }
+    .heading ui-checkbox {
+      font-size: 12px;
+      color: var(--ui-text-muted);
+    }
+    /* a user's stories, grouped:  their heading, the user's lead as written */
+    .group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .group + .group {
+      margin-top: 6px;
+    }
+    h4 {
+      margin: 0;
+      font-size: 12px;
+      font-weight: var(--ui-font-weight-bold);
+      color: var(--ui-text-muted);
+    }
+    /* a story's details nearer its own words than the next story */
     ol {
       margin: 0;
       padding: 0;
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 10px;
     }
+    /*
+     * a row:  its thumb, box and buttons each as tall as the story's first line and its padding (`1lh`:  the row has
+     * the fields' size and line, set here), so each sits on that line's middle (`--_story-*`, below)
+     */
     li {
       display: grid;
       position: relative;
       grid-template-columns: auto auto 1fr auto;
       align-items: start;
       gap: 6px;
+      font-size: var(--_story-font-size);
+      line-height: var(--_story-line-height);
     }
-    li > input[type="checkbox"] {
-      margin-top: 7px;
+    li > :is(.thumb, .tick, .actions) {
+      box-sizing: border-box;
+      height: calc(1lh + 2 * var(--_story-padding-block) + 2px);
+      display: flex;
+      align-items: center;
     }
     li[data-being-moved] {
       opacity: 0.45;
@@ -130,40 +237,84 @@
       pointer-events: none;
     }
     li[data-drop="before"]::after {
-      top: -4px;
+      top: -7px;
     }
     li[data-drop="after"]::after {
-      bottom: -4px;
+      bottom: -7px;
     }
     .thumb {
-      margin-top: 5px;
-      padding: 2px;
-      border: 0;
-      border-radius: var(--ui-radius-s, 4px);
-      font-size: 12px;
       color: var(--ui-text-muted);
-      background: none;
-      cursor: grab;
       touch-action: none;
     }
+    .thumb::part(button) {
+      cursor: grab;
+    }
 
-    textarea {
-      field-sizing: content;
-      resize: none;
-      /* two rows at least:  `rows` does nothing to a field that sizes to its content */
-      box-sizing: border-box;
-      min-height: calc(2lh + 10px);
-      width: 100%;
-      padding: 4px 6px;
-      font: inherit;
-      color: inherit;
+    /*
+     * a story:  ONE field, as the form's inputs look (their edge, fill, corners and focus edge), its words, then a thin
+     * rule and its details, shown when it has some or while you're in it;  each a `<ui-textarea>` with no box of its
+     * own, its padding and line set here so the row's thumb, box and buttons line up with its first line
+     */
+    .story {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      border: 1px solid var(--ui-input-border-color, var(--ui-border-color));
+      border-radius: var(--ui-input-radius, var(--ui-radius));
       background: var(--ui-input-background, var(--ui-surface));
-      border: 1px solid var(--spell-pane-border-color);
-      border-radius: var(--ui-radius-s, 4px);
+      transition: border-color var(--ui-duration-fast) var(--ui-ease);
+    }
+    .story:hover:not(:focus-within) {
+      border-color: var(--ui-input-border-color-hover, var(--ui-border-color-selected));
+    }
+    .story:focus-within {
+      border-color: var(--ui-input-border-color-focus, var(--ui-focus-border));
+    }
+    .words {
+      display: flex;
+      align-items: start;
+    }
+    /* grouped:  the user's lead, said by its heading, as "…", inside the field, on its first line */
+    .lead {
+      padding: var(--_story-padding-block) 0 var(--_story-padding-block) var(--_story-padding-inline);
+      color: var(--ui-text-muted);
+    }
+    .lead + ui-textarea::part(control) {
+      padding-inline-start: 4px;
+    }
+    .details {
+      display: none;
+      flex-direction: column;
+    }
+    li:is(.has-details, :focus-within) .details {
+      display: flex;
+    }
+    /* the rule between its words and details, inset inside the field */
+    hr {
+      margin: 0 var(--_story-padding-inline);
+      border: 0;
+      border-top: 1px solid var(--ui-input-border-color, var(--ui-border-color));
+    }
+
+    ui-textarea {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+    }
+    /* one line at least for its words, two for its details, growing with the text */
+    ui-textarea::part(control) {
+      min-block-size: calc(var(--_story-rows, 1) * 1lh + 2 * var(--_story-padding-block));
+      padding: var(--_story-padding-block) var(--_story-padding-inline);
+      border: 0;
+      font-size: var(--_story-font-size);
+      line-height: var(--_story-line-height);
+    }
+    .details ui-textarea {
+      --_story-rows: 2;
     }
 
     /* a story done:  its words struck, quiet */
-    li.done textarea.text {
+    li.done ui-textarea.text::part(control) {
       text-decoration: line-through;
       color: var(--ui-text-muted);
     }

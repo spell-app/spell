@@ -1,0 +1,13 @@
+%%{init: {"flowchart": {"wrappingWidth": 420}}}%%
+flowchart TB
+  browser["The editor<br/>in your browser, no server"]
+  vscode["VS Code<br/>the language server"]
+  cli["The command line<br/>spell lint, format, describe"]
+  service["SpellLanguageService<br/>one method per request"]
+  parse["The parse<br/>the compiler's own"]
+  browser -- "called in the page" --> service
+  vscode -- "over the protocol" --> service
+  cli -- "called directly" --> service
+  service == "reads" ==> parse
+  %% shapes only:  the colours are the page's (<ui-mermaid-diagram>, its spell theme)
+  classDef default rx:8px,ry:8px

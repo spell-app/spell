@@ -309,6 +309,13 @@ export type ProjectManifestJSON5 = {
   /** Where its lists start counting, from its project file:  `1` (the default) or `0` -- see `P.WriterOptions`. */
   listsStartAt?: 0 | 1
   /**
+   * How long each of its places holds what it read once nothing uses it, in seconds, from its project file:
+   * `"holdReadsFor": 600` (epic `data` P59, Q120).
+   * - A place's own line wins:  `hold what it read for 5 minutes after nothing uses it`.
+   * - Compiled into each place's details as `holdFor` (`SpellProject.holdReadsForIn()`);  none:  the core's 5 minutes.
+   */
+  holdReadsFor?: number
+  /**
    * Where the server puts what compiling builds, e.g. `Solitaire.spell.py`, inside the checkout's `build/`.
    * - e.g. `spaces/@spell/examples/solitaire`, for a project in spell-app's built-ins (epic `people-and-orgs` J33)
    * - Not there:  beside its source.
@@ -638,6 +645,8 @@ export type SpellWarning = {
   message: string
   /** What it's about:  editors show it under this match's text, e.g. `(digit)` in a method's signature. */
   at: P.Match
+  /** Its code, e.g. `S014`, whose page says how to fix it -- see `SP.WarningCodes`;  none for a message that has none. */
+  code?: string
 }
 
 // ## Built-in types
@@ -711,6 +720,18 @@ export type BuiltInMember = {
    * - Pinned to a real property of the runtime class by `builtinTypes.test.ts`.
    */
   stored?: true
+  /**
+   * The name a `stored` member compiles to, when it isn't its words':  `spell id` reads and sets `{it}.id`, as `id`
+   * does (epic `data` P54).
+   */
+  output?: string
+  /**
+   * A `stored` member a type may declare a field of the same name for anyway, its data's own:  a place's `"id": 25`
+   * (epic `data` P54, Owen:  "the collection thing wins").
+   * - The field compiles to a name of its own, its name and `field` (`idField`), `stored as` its name;  `its id` reads it.
+   * - `spell id` still reads the member:  see `SP.BUILT_IN_TYPE_TABLE`'s `spell` members.
+   */
+  givesWay?: true
   /**
    * A `stored` member a type may still declare, with the member's own datatype or none, e.g. a list's `name`:
    * `a pile has a name as text` is fine, `a pile has a name as number` is refused.
@@ -818,8 +839,13 @@ export type SpellDeclarationsData = {
 
 /** A place, as a project's declarations say it -- see `SpellDeclaration.place`. */
 export type DeclaredPlace = {
-  /** Its name, as `core.place()` knows it:  `family_cookbook`. */
+  /** Its name, as its line says it:  `family_cookbook`. */
   name: string
+  /**
+   * The project it's declared in, when that has an address:  `@acme/cookbook` (epic `language` J310).
+   * - With `name`, its id as the running program knows it:  `@acme/cookbook#family_cookbook`.
+   */
+  project?: string
   /** Its kind, in `core.place()`'s words:  `web server`.  None for a kind a library added. */
   kind?: string
   /** Where a project data folder's things are:  see `P.TypeScope.placeAt`. */

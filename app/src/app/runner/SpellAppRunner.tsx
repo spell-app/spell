@@ -679,7 +679,7 @@ async function runProgram(
       ...(source.packUrl &&
         pageLoadPack() && { loadPack: (module: string) => pageLoadPack()!(module, source.packUrl!(module)) })
     })
-    if (lazy && !error) stopFetchingAhead.set(appRoot, lazy.fetchAheadIn(appRoot))
+    if (lazy && !error) stopFetchingAhead.set(appRoot, lazy.fetchAheadAtIdle())
     return { error, hasApp: copy.runtime.appIsMounted(), compiled }
   } catch (problem) {
     return { error: messageOf(problem), hasApp: false, compiled }

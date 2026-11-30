@@ -41,7 +41,7 @@ export class Recipe extends Thing {
   }
 
   static savedIn = {
-    place: "cookbook_file",
+    place: "@spell/examples/RecipeFile#cookbook_file",
     collection: "recipes",
     times: ["created", "modified"]
   }
@@ -57,7 +57,7 @@ export class Recipe extends Thing {
 
 export class CookbookFile extends Place {}
 export const cookbookFile = core.place(new CookbookFile(), {
-  name: "cookbook_file",
+  name: "@spell/examples/RecipeFile#cookbook_file",
   kind: "file",
   picked: true
 })
@@ -74,12 +74,16 @@ export class Cookbook extends App {
   get newRecipe() { return this.getProp("newRecipe") }
   set newRecipe(value) { this.setProp("newRecipe", value) }
 
-  async openAFile() {
-    await core.pickFileFor("cookbook_file")
+  openAFile() {
+    return core.steps(this, function* openAFile() {
+      yield core.pickFileFor("@spell/examples/RecipeFile#cookbook_file")
+    })
   }
 
-  async saveTheFile() {
-    await core.savePickedFile("cookbook_file")
+  saveTheFile() {
+    return core.steps(this, function* saveTheFile() {
+      yield core.savePickedFile("@spell/examples/RecipeFile#cookbook_file")
+    })
   }
 
   addTheNewRecipe() {

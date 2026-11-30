@@ -8,6 +8,7 @@
  * - Relative `url(...)`s are made absolute:  an adopted sheet resolves them against the PAGE, not its file.
  */
 import { $fetch } from "spell/util"
+import { SheetTexts } from "spell/util/SheetTexts"
 
 /**
  * Stylesheets for a shadow root:  CSS `files` of `assets` -- where they are, and Lato.
@@ -51,6 +52,8 @@ async function buildSheets(assets: string, names: string[]): Promise<CSSStyleShe
     const sheet = new CSSStyleSheet()
     // NOTE: `@import`s are dropped -- a Google Fonts one included, as we bring our own Lato
     sheet.replaceSync(rules)
+    // for a page drawn on the server, which links its text:  its rules read back lose some
+    SheetTexts.remember(sheet, rules)
     return sheet
   })
 }

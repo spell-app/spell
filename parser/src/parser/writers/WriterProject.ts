@@ -179,6 +179,19 @@ export class WriterProject {
   readonly drawnFunctions = new WeakSet<P.ASTMethodDefinition>()
   /** Has `findWaiting()` run?  With none, e.g. `JSWriter.instance` writing one node, only `core`'s own calls wait. */
   hasFoundWaiting = false
+  /**
+   * What to tell the person writing the program, found as what waits is:  `P.WriterOptions.noteForAuthor` hears each.
+   * - A drawing's value read from a place with nothing for when that fails (epic `solid-2-final` P34):
+   *   see `noteUnhandledFailure()`.
+   */
+  readonly notes: P.ReadNote[] = []
+  /**
+   * Names of the functions and values that can FAIL:  each reads a place, however far off -- see `noteFailing()`.
+   * - Not one that only pauses, or asks the person something:  that waits, but never fails.
+   */
+  protected readonly failingNames = new Set<string>()
+  /** Names of the program's own functions and values:  a waiting one that isn't, a library's or a place's field, can fail. */
+  protected readonly ownNames = new Set<string>()
 
   /**
    * SIDE EFFECT:  notes which functions in `files` wait, for every target, and sets each `method.waiting`:
@@ -321,6 +334,7 @@ export class WriterProject {
         (how.readsThroughSolid && readWaits(node))
     )
     if (how.readsThroughSolid) {
+      this.noteFailing(named, callWaits)
       forEachNode(files, (node) => {
         if (node instanceof P.ASTPropertyDefinition && node.method && DRAWING_NAME.test(node.property.value)) {
           this.noteDrawing(node)
@@ -378,6 +392,9 @@ export class WriterProject {
   readsWaitingValue(node: P.ASTNode): boolean {
     // a read of a place in a drawing, as `there are no recipes` compiles to
     if (isCoreCall(node) && (node as P.ASTMethodInvocation).methodName === "waitedValue") return true
+    // a property a drawing shows, `{its pick}` of a thing's type:  `core.propertyShown(this, "pick")` reads it
+    const shown = shownPropertyOf(node)
+    if (shown !== undefined) return this.waitingValues.has(shown)
     if (!(node instanceof P.ASTPropertyExpression) || unwrapped(node.object) instanceof P.ASTTypeExpression)
       return false
     return this.waitingValues.has(node.property.value)
@@ -404,44 +421,124 @@ export class WriterProject {
    */
   protected noteDrawing(definition: P.ASTPropertyDefinition): void {
     const isOwnFunction = (node: P.ASTNode) => node instanceof P.ASTMethodDefinition && !this.drawnFunctions.has(node)
-    const reads = (node: unknown): boolean => {
-      if (Array.isArray(node)) return node.some(reads)
-      if (!(node instanceof P.ASTNode) || isOwnFunction(node)) return false
-      if (this.readsWaitingValue(node)) return true
-      return Object.entries(node).some(([key, value]) => key !== "match" && reads(value))
+    // the first read here that can fail with nothing for when it does:  what the person is told of
+    let unhandled: P.ASTNode | undefined
+    // the values the whole drawing waits for (`heldDrawings`):  read again inside it, they've answered by then
+    const held = new Set<string>()
+    const nameOf = (node: P.ASTNode) =>
+      node instanceof P.ASTPropertyExpression ? node.property.value : shownPropertyOf(node)
+    const reads = (node: unknown, handled: boolean): boolean => {
+      if (Array.isArray(node)) return node.some((each) => reads(each, handled))
+      if (!(node instanceof P.ASTNode) || isOwnFunction(node) || isStillArrivingCall(node)) return false
+      if (this.readsWaitingValue(node)) {
+        const isHeld = held.has(nameOf(node) ?? "")
+        if (!handled && !unhandled && !isHeld && this.canFail(node)) unhandled = node
+        return true
+      }
+      const inside = handled || handlesFailure(node)
+      return Object.entries(node).some(([key, value]) => key !== "match" && reads(value, inside))
     }
-    const visit = (node: unknown): void => {
-      if (Array.isArray(node)) return node.forEach(visit)
-      if (!(node instanceof P.ASTNode) || isOwnFunction(node)) return
+    const visit = (node: unknown, handled: boolean): void => {
+      if (Array.isArray(node)) return node.forEach((each) => visit(each, handled))
+      if (!(node instanceof P.ASTNode) || isOwnFunction(node) || isStillArrivingCall(node)) return
+      // held whole:  no element round it to say what shows if it fails, so nothing to tell
       if (this.readsWaitingValue(node)) {
         this.heldDrawings.add(definition)
+        const name = nameOf(node)
+        if (name) held.add(name)
         return
       }
+      const inside = handled || handlesFailure(node)
       if (!(node instanceof P.ASTJSXElement)) {
-        for (const [key, value] of Object.entries(node)) if (key !== "match") visit(value)
+        for (const [key, value] of Object.entries(node)) if (key !== "match") visit(value, inside)
         return
       }
-      visit(node.attrs)
-      visitChildren(node)
+      visit(node.attrs, inside)
+      visitChildren(node, inside)
     }
-    const visitChildren = (node: P.ASTJSXElement): void => {
+    const visitChildren = (node: P.ASTJSXElement, handled: boolean): void => {
       for (const child of node.childValues) {
         const chain = child instanceof P.ASTJSXLiveValue ? ifChainOf(child.expression) : undefined
+        const inside = handled || handlesFailure(child)
         if (chain && child instanceof P.ASTJSXLiveValue) {
-          if (chain.conditions.some(reads)) this.ifsThatWait.add(child).add(child.expression)
-          for (const branch of chain.branches) {
-            if (branch instanceof P.ASTJSXElement) visitChildren(branch)
-            else visit(branch)
+          if (chain.conditions.some((condition) => reads(condition, inside))) {
+            this.ifsThatWait.add(child).add(child.expression)
           }
-        } else if (child instanceof P.ASTJSXLiveValue && reads(child.expression)) {
+          for (const branch of chain.branches) {
+            if (branch instanceof P.ASTJSXElement) visitChildren(branch, inside || handlesFailure(branch))
+            else visit(branch, inside)
+          }
+        } else if (child instanceof P.ASTJSXLiveValue && reads(child.expression, inside)) {
           this.spotsThatWait.add(child).add(child.expression)
-        } else if (child instanceof P.ASTJSXElement && reads(child.attrs)) {
+        } else if (child instanceof P.ASTJSXElement && reads(child.attrs, inside)) {
           this.elementsThatWait.add(child)
-          visitChildren(child)
-        } else visit(child)
+          visitChildren(child, inside)
+        } else visit(child, inside)
       }
     }
-    visit(definition.method!.body)
+    visit(definition.method!.body, false)
+    if (unhandled) this.noteUnhandledFailure(unhandled)
+  }
+
+  /**
+   * SIDE EFFECT:  tells the person that a drawing shows `read`, which reads a place, with nothing for when that fails:
+   * a "⚠" is all that would show (epic `solid-2-final` P34, the warning `failure-not-handled`).
+   * - Once a drawing, at its first such read:  one `<failed>` round them usually settles them all.
+   * - Only a read with a spot of its own inside an element (`spotsThatWait`, `elementsThatWait`, `ifsThatWait`):
+   *   one that holds the whole drawing (`heldDrawings`) has no element round it to say what shows instead,
+   *   and what it read has answered by the time the rest draws:  `if its forecast`, then `{its forecast's timezone}`.
+   * - A warning, never a refusal:  the drawing compiles as it is.
+   * - `<failed>` in an element round it, or a list's `if that fails:` (its `<failed>`, `failed="..."`), settles it.
+   */
+  protected noteUnhandledFailure(read: P.ASTNode): void {
+    if (read.match) this.notes.push({ match: read.match, kind: "failure not handled" })
+  }
+
+  /**
+   * Can `node`, a read of a value that waits (`readsWaitingValue()`), fail?
+   * - A read of a place in a drawing, `core.waitedValue(...)`:  yes.
+   * - A value of the program's own:  if it reads a place, however far off (`failingNames`).
+   * - Any other, a library's or a field that follows an address:  yes, as Spell can't see inside it.
+   */
+  protected canFail(node: P.ASTNode): boolean {
+    const name = node instanceof P.ASTPropertyExpression ? node.property.value : shownPropertyOf(node)
+    if (name === undefined) return true
+    return this.failingNames.has(name) || !this.ownNames.has(name)
+  }
+
+  /**
+   * SIDE EFFECT:  notes which of the program's functions and values can fail (`failingNames`):
+   * each that reads a place, calls one that does, or reads such a value, until nothing changes.
+   * - `named`:  every function, by its name, as `findWaiting()` found them.
+   * - `callWaits`:  does a call wait?  A call of a function that waits but isn't the program's (a library's) can fail.
+   */
+  protected noteFailing(
+    named: Map<P.ASTMethodDefinition, string | undefined>,
+    callWaits: (node: P.ASTNode) => boolean
+  ): void {
+    for (const name of named.values()) if (name) this.ownNames.add(name)
+    const failing = new Set<P.ASTMethodDefinition>()
+    const fails = (node: P.ASTNode): boolean => {
+      if (node instanceof P.ASTNativeCall) return callWaits(node)
+      if (isCoreCall(node)) return failingCoreCallsSet().has((node as P.ASTMethodInvocation).methodName)
+      if (node instanceof P.ASTMethodInvocation) {
+        const { methodName } = node
+        return this.failingNames.has(methodName) || (!this.ownNames.has(methodName) && callWaits(node))
+      }
+      return this.readsWaitingValue(node) && this.canFail(node)
+    }
+    let changed = true
+    while (changed) {
+      changed = false
+      for (const [method, name] of named) {
+        const waits = this.waitingMethods.has(method) || (!!name && this.waitingValues.has(name))
+        if (failing.has(method) || !waits) continue
+        if (!this.callsWaiting(method, fails, (callback) => failing.has(callback))) continue
+        failing.add(method)
+        if (name) this.failingNames.add(name)
+        changed = true
+      }
+    }
   }
 
   /**
@@ -456,7 +553,9 @@ export class WriterProject {
         ? (args.args ?? [])
         : DRAWN_LOOPS.has(methodName)
           ? [args.args?.[1], ...drawnRidersOf(args.args?.[2])]
-          : []
+          : methodName === IS_STILL_ARRIVING
+            ? [args.args?.[0]]
+            : []
     const functions = given
       .map((arg) => arg && unwrapped(arg))
       .filter((arg): arg is P.ASTMethodDefinition => arg instanceof P.ASTMethodDefinition)
@@ -531,7 +630,11 @@ export class WriterProject {
   }
 
   /** Does `method`'s own body call a function that waits?  Not counting a function inside it, which is its own. */
-  protected callsWaiting(method: P.ASTMethodDefinition, callWaits: (node: P.ASTNode) => boolean): boolean {
+  protected callsWaiting(
+    method: P.ASTMethodDefinition,
+    callWaits: (node: P.ASTNode) => boolean,
+    isWaiting = (callback: P.ASTMethodDefinition) => this.waitingMethods.has(callback)
+  ): boolean {
     let found = false
     const visit = (node: unknown) => {
       if (found || node === undefined) return
@@ -540,7 +643,6 @@ export class WriterProject {
       // a function inside it is its own, e.g. a click's handler:  it waits when it's called, not now
       if (node instanceof P.ASTMethodDefinition && node !== method) return
       // ...but a loop runs its function right there, and a `where` its condition
-      const isWaiting = (callback: P.ASTMethodDefinition) => this.waitingMethods.has(callback)
       if (callWaits(node) || this.functionWaits(node, isWaiting) || this.togetherWaits(node, isWaiting)) {
         found = true
         return
@@ -1169,8 +1271,36 @@ function drawnRidersOf(riders: P.ASTNode | undefined): P.ASTNode[] {
   )
 }
 
+/** `core`'s calls that wait, but never fail:  its pause, and its questions to the person. */
+const NEVER_FAILING_WAITS = new Set(["pauseFor", "alert", "warn", "confirm", "prompt", "choose", "chooseColor"])
+
+/**
+ * `core`'s calls that wait and can FAIL:  each reads or writes a place (`P.CORE_CALLS_THAT_WAIT`, but its pause and its
+ * questions to the person, `NEVER_FAILING_WAITS`), and a drawing's read of a place, `waitedValue` -- see
+ * `WriterProject.noteFailing()`.
+ */
+let failingCoreCalls: Set<string> | undefined
+/** Made on first use:  `P` isn't whole while this file loads (a circular import). */
+function failingCoreCallsSet(): Set<string> {
+  return (failingCoreCalls ??= new Set([
+    ...[...P.CORE_CALLS_THAT_WAIT].filter((name) => !NEVER_FAILING_WAITS.has(name)),
+    "waitedValue"
+  ]))
+}
+
 /** `core`'s call that draws an if-chain inside markup, handed each condition and branch as a function. */
 const DRAW_IF = "drawIf"
+
+/**
+ * `core.isStillArriving(() => read)`, `if the matches are still arriving` (epic `solid-2-final` P35):  its read is the drawing's,
+ * never waited for, and it waits for nothing itself, so a drawing asking it shows at once, never held for a first load.
+ */
+const IS_STILL_ARRIVING = "isStillArriving"
+
+/** Is `node` a call of `core.isStillArriving()`? */
+function isStillArrivingCall(node: P.ASTNode): boolean {
+  return isCoreCall(node) && (node as P.ASTMethodInvocation).methodName === IS_STILL_ARRIVING
+}
 
 /**
  * The fields declaring line `ast` declares that follow an address (`P.ASTReactiveProperty`'s `linksTo`), by name:
@@ -1203,6 +1333,37 @@ const DRAWN_FUNCTION_NAME = "drawEach"
 
 /** What `row's (prop) property` compiles to, a call of `core`'s (`readsNamedProperty()`). */
 export const PROPERTY_NAMED = "propertyNamed"
+
+/**
+ * The property `node` shows, when it's `core.propertyShown(owner, "name")` with its name written out
+ * (`SpellJSXExpression.shownAST()`, `{its job}` of a thing's type):  `"name"`;  else `undefined`.
+ */
+function shownPropertyOf(node: P.ASTNode): string | undefined {
+  if (!isCoreCall(node) || (node as P.ASTMethodInvocation).methodName !== "propertyShown") return undefined
+  const name = (node as P.ASTMethodInvocation).args.args?.[1]
+  return name instanceof P.ASTStringLiteral ? name.value : undefined
+}
+
+/**
+ * Does `node` say what shows when what's read inside it fails?
+ * - An element with a `<failed>` inside it (`ASTJSXElement.looking`).
+ * - A list's read with an `if that fails:`, or `if that fails say "..."` (its `<failed>`, `failed="..."`):
+ *   `core.drawRead(..., { failed })`.
+ */
+function handlesFailure(node: P.ASTNode): boolean {
+  if (node instanceof P.ASTJSXElement) return !!node.looking?.failed
+  if (!isCoreCall(node) || (node as P.ASTScopedMethodInvocation).methodName !== "drawRead") return false
+  const riders = (node as P.ASTScopedMethodInvocation).args.args?.[2]
+  return (
+    riders instanceof P.ASTObjectLiteral &&
+    riders.properties.some(
+      (rider) => rider instanceof P.ASTObjectLiteralProperty && FAILURE_RIDERS.has(rider.property.value)
+    )
+  )
+}
+
+/** A list's riders that say what shows when its read fails:  `if that fails:`, `if that fails say "..."`. */
+const FAILURE_RIDERS = new Set(["failed", "failedSay"])
 
 /**
  * `expression`'s if-chain, if it's one (`core.drawIf(() => c1, () => [...], ...)`):  its conditions' and its

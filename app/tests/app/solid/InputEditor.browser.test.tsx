@@ -28,7 +28,7 @@ import { LazyCodeMirror } from "spell/app/app/solid/LazyCodeMirror"
 /**
  * The Solid source editors on real CodeMirror, in the browser:
  * `<InputEditor>` (lazy `<FileEditor>`, its error fallback), `<FileTabs>` and its `trackProjectFiles()`.
- * - Files are FAKES, as spell cells (`reactiveObject()`):
+ * - Files are FAKES, as trackers (`reactiveObject()`):
  *   a `.js` file (no parse) with just what `FileStates` and `editor` read.
  * - Why:  a real `SpellProject` loads from the API server, which tests don't have.
  */
@@ -243,12 +243,14 @@ describe("<FileTabs>", () => {
     const panel = host.querySelector(".FileTabs > :not(ui-menu)")!.shadowRoot!.querySelector("ui-panel")!
     const hide = panel.shadowRoot!.querySelector<HTMLElement>("[part~=close]")!
     expect(hide.getAttribute("aria-label")).toBe("Hide the code")
+    // a project opens with its code closed (epic `editor` I387):  opened, as the top bar's code icon does
+    expect(CodeShown.isClosed(file.project.path)).toBe(true)
+    CodeShown.set(file.project.path, true)
+    flush()
     expect(CodeShown.isClosed(file.project.path)).toBe(false)
     hide.click()
     flush()
     expect(CodeShown.isClosed(file.project.path)).toBe(true)
-    CodeShown.set(file.project.path, true)
-    flush()
   })
 
   describe("more files than the bar's 8:  a tab's ✕ closes it, the file still in the list (T77)", () => {
@@ -451,8 +453,8 @@ function forgetChoices() {
 }
 
 /**
- * A fake file of a fake loaded project, as spell cells (`reactiveObject()`), with the other file `two.js`.
- * - Each import's `file` is a cell too:  `one.js` is this one when `path` names it, else a fake of its own.
+ * A fake file of a fake loaded project, as trackers (`reactiveObject()`), with the other file `two.js`.
+ * - Each import's `file` is reactive too:  `one.js` is this one when `path` names it, else a fake of its own.
  * - `more`:  that many more files after them, `file3.js` ...
  */
 function fakeFile(path: string, contents: string, more = 0): FakeFile {

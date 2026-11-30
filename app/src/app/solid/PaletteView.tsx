@@ -7,8 +7,9 @@ import type { ComponentDefinition } from "spell/ui/components/ComponentDefinitio
 import { editor } from "spell/app/app/editor"
 import { appTexts } from "spell/app/app/ui/AppTexts"
 import { hoverDelay } from "spell/app/app/ui/codePopups"
-import { BarPanels, type BarPanel } from "./BarPanels"
+import { BarPanels, type BarPanel, type OpeningWay } from "./BarPanels"
 import { barTooltip } from "./chrome"
+import type { AddBarPlace } from "./CodeSettings"
 import { Inspector } from "./Inspector"
 import { on } from "./on"
 import { PartEdits } from "./PartEdits"
@@ -38,51 +39,83 @@ import "./PaletteView.css"
 
 /****************
  * ### `<PaletteRail>`
- * The add bar down the editor's left edge, in Edit (epic `editor` T151):  a button per group of what can be added.
- * - Top to bottom:  a `+`, opening the whole add panel (`<PlusPanel>`, T174), then the parts you've starred (T152),
+ * The add bar, in Edit (epic `editor` T151):  a button per group of what can be added.
+ * - `place`, as Code Editor Settings… says (`CodeSettings.addBarPlace`, epic `editor` T190):
+ *   - `top`:  a row under the top bar, centred, only as wide as what it holds, its corners round, as the bar kept open
+ *     looked before T151;  each button's panel opens under it
+ *   - `side`:  a column down the app's left edge, beside the app whether the code shows or not;
+ *     each button's panel opens to its right
+ * - In order:  a `+`, opening the whole add panel (`<PlusPanel>`, T174), then the parts you've starred (T152),
  *   then App views (This page), then every group, as the palette's table orders them;
  *   a divider wherever the table puts one under a group (`dividerAfter`, set on the palette groups page, `/palette`).
  * - A group's button, its icon alone, its name the tooltip, opens its parts beside the bar (`<RailFlyout>`)
  *   once the mouse rests on it (T162):  a search over them at its top, then each by name, a family's parts inside
  *   its main one.  A click on one picks it up, to put in the app with the next
  *   click (`PartPlacing`, T153);  a drag places it;  its star stars it.
- * - What a button opens slides out of the bar, from behind it:  a SUB-PANEL (`RailPanels`, T173), in the top bar's
+ * - What a button opens slides out of the bar, from behind it:  a SUB-PANEL (`RAIL_LOOKS`, T173), in the top bar's
  *   menus' look, the button lit while it's out (I367);  the bar itself wears the top bar's fill and blur.
- *   - While one is out, pointing at another button opens its panel at once, gliding there from the last.
+ *   - While one is out, pointing at another button opens its panel at once, gliding there from the last:
+ *     sideways under the top bar, up or down at the side.
  * - A starred part's button picks it up the same way;  a drag places it;  a right click takes its star away.
  * - Marked as the rail (`RAIL_MARK`), its flyouts too:  a press on it is its own while a part is picked up.
  * - Slides in the first time it shows on a page, under a top bar already drawn (epic `editor` I255);  never again,
  *   switching modes or pages:  it stays where it was.
- * - Drawn on a blank app just made, or by ⌥⌘V in Run (`Palette.openOnArrival()`), it opens its `+` panel.
- * - Spell UI's own:  a vertical icon `<ui-menu>`, its buttons `<ui-item>`s, its flyouts `<ui-popup>`s.
+ * - Drawn on a blank app just made, or by ⌥⌘V in Run or with the bar hidden (`Palette.openOnArrival()`),
+ *   it opens its `+` panel.
+ * - A landmark of its own, "Add to the app" (`role="region"`):  under the top bar it's outside the page's `<main>`.
+ * - Spell UI's own:  an icon `<ui-menu>`, its buttons `<ui-item>`s, its flyouts `<ui-popup>`s.
+ *   - Its buttons are buttons (`appearance="link"`;  epic `solid-2-final` P29):  each a Tab stop a screen reader
+ *     names;  plain, they were boxes no key reached, named where nothing reads a name.
+ *   - Not a menubar (`interactive`):  a menubar may hold only its items, and each button's flyout is beside it,
+ *     and says `aria-haspopup`.
  ****************/
-export function PaletteRail(): JSX.Element {
+export function PaletteRail(props: { place: AddBarPlace }): JSX.Element {
   const isArriving = Palette.takeRailArrival()
   const thisGroup = () => appTexts.text(Palette.isPageShown ? "thisPage" : "paletteAppViews")
+  const look = (): RailLook => RAIL_LOOKS[props.place]
   onSettled(() => {
     Palette.load()
     // a blank app just made:  the add panel shows what it can hold
     if (Palette.takeOpenOnArrival()) void Palette.showPanel()
   })
   return (
-    <div class={["PaletteRailPlace", { arriving: isArriving }]} {...{ [RAIL_MARK]: "" }}>
-      <div class="SplitPane PaletteRail" data-tour="add-bar">
+    <div
+      id={props.place === "top" ? TOP_ROW_ID : undefined}
+      class={["PaletteRailPlace", props.place, { arriving: isArriving }]}
+      // a landmark of its own:  under the top bar, it's outside the page's main one (`<main>`), which holds the panes
+      role="region"
+      aria-label={appTexts.text("addPart")}
+      {...{ [RAIL_MARK]: "" }}
+    >
+      <div class={["PaletteRail", { SplitPane: props.place === "side" }]} data-tour="add-bar">
         <div class="PaletteRailColumn">
-          <PlusPanel />
-          <ui-menu direction="vertical" icon appearance="text" aria-label={appTexts.text("addPart")}>
+          <PlusPanel look={look()} />
+          <ui-menu
+            direction={props.place === "side" ? "vertical" : undefined}
+            icon=""
+            appearance="text link"
+            aria-label={appTexts.text("addPart")}
+          >
             <Show when={Palette.favorites.length}>
-              <For each={Palette.favorites}>{(definition) => <FavoriteButton definition={definition} />}</For>
+              <For each={Palette.favorites}>
+                {(definition) => <FavoriteButton definition={definition} look={look()} />}
+              </For>
               <ui-item kind="divider" />
             </Show>
             <Show when={ownViewsFor(editor.file).length || Palette.isPageShown}>
-              <RailFlyout id={THIS_FLYOUT_ID} name={thisGroup()} icon={OWN_VIEW_ICON}>
+              <RailFlyout id={THIS_FLYOUT_ID} name={thisGroup()} icon={OWN_VIEW_ICON} look={look()}>
                 {(words) => <ThisGroupRows words={words} />}
               </RailFlyout>
             </Show>
             <For each={offered()}>
               {(group) => (
                 <>
-                  <RailFlyout id={flyoutId(group)} name={upperFirst(groupName(group))} icon={group.icon ?? GROUP_ICON}>
+                  <RailFlyout
+                    id={flyoutId(group)}
+                    name={upperFirst(groupName(group))}
+                    icon={group.icon ?? GROUP_ICON}
+                    look={look()}
+                  >
                     {(words) => <PartRows parts={group.parts} words={words} picksUp />}
                   </RailFlyout>
                   <Show when={group.dividerAfter}>
@@ -98,11 +131,31 @@ export function PaletteRail(): JSX.Element {
   )
 }
 
+/** How the add bar's panels come out of it, in each of its places:  where they open, and what glides them. */
+type RailLook = {
+  /** where each panel opens, beside its button (`<ui-popup position>`) */
+  position: "bottom left" | "right top"
+  /**
+   * where the `+`'s whole add panel opens, as wide as the palette's columns:  under the top bar, centred under the whole
+   * row (`plusAnchor`), so it stays in the window;  at the side, beside the `+`
+   */
+  plusPosition: "bottom center" | "right top"
+  /** the id of what the `+`'s panel opens beside:  the `+` itself, or under the top bar, the whole row */
+  plusAnchor: string
+  /** how the `+`'s panel comes out while another is out:  apart from the `+`, it doesn't glide from it */
+  plusOpening: OpeningWay
+  /** the bar's panels, as one */
+  panels: BarPanels
+}
+
 /** The start of each add bar button's id, which its flyout points at. */
 const FLYOUT_ID = "PaletteFlyout-"
 
 /** The `+`'s id in the add bar, which the whole add panel points at. */
 const PLUS_ID = `${FLYOUT_ID}plus`
+
+/** The add bar's row under the top bar:  what the `+`'s panel is centred under there (T190). */
+const TOP_ROW_ID = "PaletteRailRow"
 
 /** App views' (This page's) id in the add bar. */
 const THIS_FLYOUT_ID = `${FLYOUT_ID}this`
@@ -118,7 +171,7 @@ function flyoutId(group: PaletteGroup): string {
  * - The button:  its icon alone, `name` its name for a screen reader;  no tooltip:  its menu, opening, names it (T162).
  * - The panel opens as the mouse rests on the button, after the page's hover delay (`--ui-hover-delay`;  T162),
  *   or as the button gets the focus;  it stays open while the mouse is over it.
- *   - At once while another is out:  it glides there from the last (`RailPanels`, T173).
+ *   - At once while another is out:  it glides there from the last (`RAIL_LOOKS`, T173).
  * - A click on the button opens it at once, with no wait (T170, Owen:  "Click opens it too").
  * - The panel:  `name` atop, a search button beside it (T162), then `rows`, handed the words typed (lowercase);
  *   - the search button slides the field open over the name, "Search <group>" (`<ui-search collapsed>`);
@@ -131,6 +184,7 @@ function RailFlyout(props: {
   id: string
   name: string
   icon: string
+  look: RailLook
   children: (words: () => string) => JSX.Element
 }): JSX.Element {
   const [filter, setFilter] = createSignal("")
@@ -147,19 +201,19 @@ function RailFlyout(props: {
         aria-haspopup="menu"
         aria-label={props.name}
         ref={(item: HTMLElement) => (button = item)}
-        onPointerEnter={() => flyout && button && RailPanels.pointedAt(flyout, button)}
-        onClick={() => flyout && button && RailPanels.open(flyout, button)}
+        onPointerEnter={() => flyout && button && props.look.panels.pointedAt(flyout, button)}
+        onClick={() => flyout && button && props.look.panels.open(flyout, button)}
       />
       <ui-popup
         for={props.id}
         open-on="hover"
-        position="right top"
+        position={props.look.position}
         class={["BarMenuPopup", "PaletteFlyout"]}
         aria-label={props.name}
         ref={(popup: RailPanel) => {
           flyout = popup
           closesWithPalette(popup)
-          RailPanels.follow(popup, () => button, setOut)
+          props.look.panels.follow(popup, () => button, setOut)
         }}
         {...{ [RAIL_MARK]: "" }}
       >
@@ -194,7 +248,7 @@ function RailFlyout(props: {
  * "Hovering over or clicking the plus in the bar should show the full add panel as we had it before, with columns,
  * with the cursor in the search field").
  * - The panel is the add panel's menu, `<PaletteMenu>`:  every part, in columns by topic,
- *   sliding out of the bar as a group's does (`RailPanels`, T173);  its search has the cursor as it opens.
+ *   sliding out of the bar as a group's does (`RAIL_LOOKS`, T173);  its search has the cursor as it opens.
  * - The mouse resting on the `+` opens it, after the page's hover delay;  a click, at once;
  *   at once too while a group's panel is out.
  * - It stays open as the mouse leaves, so typing in its search never closes it:
@@ -204,14 +258,14 @@ function RailFlyout(props: {
  * - ⌥⌘V and View › Add a View… open it too (`Palette.showPanel()`, epic `editor` T175);
  *   with no add bar (Run, Design), the same menu in a dialog of its own (`<PalettePanel>`).
  */
-function PlusPanel(): JSX.Element {
+function PlusPanel(props: { look: RailLook }): JSX.Element {
   const [isOut, setOut] = createSignal(false)
   let panel: RailPanel | undefined
   let plus: HTMLElement | undefined
   /** The mouse resting on the `+`, before the panel opens. */
   let resting: CancelablePromise<unknown> | undefined
   // ⌥⌘V and View › Add a View… open it while it's here, as a click on the `+` does (T175)
-  onCleanup(Palette.offerPlus(() => panel && plus && RailPanels.open(panel, plus)))
+  onCleanup(Palette.offerPlus(() => panel && plus && props.look.panels.open(panel, plus, props.look.plusOpening)))
   // thinner or wider, shorter or taller, as its search changes what it shows:  it glides to its new size (I369)
   onSettled(() => {
     const body = panel?.querySelector(".PaletteBody")
@@ -221,7 +275,7 @@ function PlusPanel(): JSX.Element {
     const sizes = new ResizeObserver(() => {
       const { width, height } = body.getBoundingClientRect()
       const now = width && height ? { width, height } : undefined
-      if (last && now && isOut()) RailPanels.resize(box, last, now)
+      if (last && now && isOut()) props.look.panels.resize(box, last, now)
       last = now
     })
     sizes.observe(body)
@@ -240,30 +294,33 @@ function PlusPanel(): JSX.Element {
         onKeyDown={(event: KeyboardEvent) => {
           if (event.key !== "Enter" && event.key !== " ") return
           event.preventDefault()
-          if (panel && plus) RailPanels.open(panel, plus)
+          if (panel && plus) props.look.panels.open(panel, plus, props.look.plusOpening)
         }}
         onPointerEnter={() => {
-          if (!panel || !plus || RailPanels.pointedAt(panel, plus)) return
-          resting = after(hoverDelay(), () => panel && plus && RailPanels.open(panel, plus))
+          if (!panel || !plus || props.look.panels.pointedAt(panel, plus, props.look.plusOpening)) return
+          resting = after(
+            hoverDelay(),
+            () => panel && plus && props.look.panels.open(panel, plus, props.look.plusOpening)
+          )
         }}
         onPointerLeave={() => resting?.cancel()}
         onClick={() => {
           resting?.cancel()
-          if (panel && plus) RailPanels.open(panel, plus)
+          if (panel && plus) props.look.panels.open(panel, plus, props.look.plusOpening)
         }}
       >
         <ui-icon name="plus" />
       </div>
       <ui-popup
-        for={PLUS_ID}
+        for={props.look.plusAnchor}
         open-on="manual"
-        position="right top"
+        position={props.look.plusPosition}
         class={["BarMenuPopup", "PaletteFlyout", "PalettePlus"]}
         aria-label={appTexts.text("addPart")}
         ref={(popup: RailPanel) => {
           panel = popup
           closesWithPalette(popup)
-          RailPanels.follow(popup, () => plus, setOut)
+          props.look.panels.follow(popup, () => plus, setOut)
           // the cursor in its search as it opens
           popup.addEventListener("toggle", (event) => {
             if ((event as ToggleEvent).newState === "open") popup.querySelector<HTMLElement>(".PaletteSearch")?.focus()
@@ -282,30 +339,52 @@ type RailPanel = BarPanel
 
 /**
  * The add bar's sub-panels, as one (epic `editor` T173):  pointing at another button while one is out opens it at
- * once, gliding up or down from where the last one was (`gliding`, `--PaletteFlyout-glide`, `PaletteView.css`).
- * - The top bar's menus move the same way, sideways (`BarPanels`).
+ * once, gliding from where the last one was (`gliding`, `--PaletteFlyout-glide`, `PaletteView.css`).
+ * - Down the side, up or down;  under the top bar, sideways, as the top bar's menus move (`BarPanels`, T190).
+ * - One for each place:  a bar's panels never glide into the other's.
  */
-const RailPanels = new BarPanels({
-  along: "y",
-  glideToken: "--PaletteFlyout-glide",
-  grows: "height",
-  reopensWithinMs: 300,
-  // one motion:  a gliding menu's rows fade in with its box (I373)
-  fadesRows: true
-})
+const RAIL_LOOKS: Record<AddBarPlace, RailLook> = {
+  top: {
+    position: "bottom left",
+    plusPosition: "bottom center",
+    plusAnchor: TOP_ROW_ID,
+    plusOpening: "opens",
+    panels: new BarPanels({
+      along: "x",
+      glideToken: "--PaletteFlyout-glide",
+      grows: "size",
+      reopensWithinMs: 300,
+      // one motion:  a gliding menu's rows fade in with its box (I373)
+      fadesRows: true
+    })
+  },
+  side: {
+    position: "right top",
+    plusPosition: "right top",
+    plusAnchor: PLUS_ID,
+    plusOpening: "glides",
+    panels: new BarPanels({
+      along: "y",
+      glideToken: "--PaletteFlyout-glide",
+      grows: "height",
+      reopensWithinMs: 300,
+      fadesRows: true
+    })
+  }
+}
 
 /**
  * ### `<FavoriteButton>`
  * A starred part's button in the add bar (epic `editor` T152), and the small sub-panel it opens beside the bar:
  * "Add [its icon] Text" (T183, Owen:  "It should feel like part of the same animation as the menus coming up").
- * - The panel slides out as a group's menu does, in the same look, the button lit (`RailPanels`):
+ * - The panel slides out as a group's menu does, in the same look, the button lit (`RAIL_LOOKS`):
  *   once the mouse rests on the button, at once on a click, or while another panel is out, gliding there.
  * - A click on the panel picks the part up to place with the next click in the app (`PartPlacing`, T153),
  *   as a click on the button itself did before;  its words say so to a screen reader (`paletteFavoriteTip`).
  * - A drag from the button or the panel places it;  a right click on the button takes its star away.
  * - The button is lit while its part is picked up.
  */
-function FavoriteButton(props: { definition: ComponentDefinition }): JSX.Element {
+function FavoriteButton(props: { definition: ComponentDefinition; look: RailLook }): JSX.Element {
   // lit while it's the part picked up to place
   const [isPicked, setPicked] = createSignal(false)
   const [isOut, setOut] = createSignal(false)
@@ -326,8 +405,8 @@ function FavoriteButton(props: { definition: ComponentDefinition }): JSX.Element
           button = element
           startsDrag(element, props.definition)
         }}
-        onPointerEnter={() => panel && button && RailPanels.pointedAt(panel, button)}
-        onClick={() => panel && button && RailPanels.open(panel, button)}
+        onPointerEnter={() => panel && button && props.look.panels.pointedAt(panel, button)}
+        onClick={() => panel && button && props.look.panels.open(panel, button)}
         onContextMenu={(event: MouseEvent) => {
           event.preventDefault()
           Palette.toggleFavorite(props.definition)
@@ -336,13 +415,13 @@ function FavoriteButton(props: { definition: ComponentDefinition }): JSX.Element
       <ui-popup
         for={id()}
         open-on="hover"
-        position="right top"
+        position={props.look.position}
         class={["BarMenuPopup", "PaletteFlyout", "PaletteFavoritePanel"]}
         aria-label={props.definition.name}
         ref={(popup: RailPanel) => {
           panel = popup
           closesWithPalette(popup)
-          RailPanels.follow(popup, () => button, setOut)
+          props.look.panels.follow(popup, () => button, setOut)
         }}
         {...{ [RAIL_MARK]: "" }}
       >

@@ -166,7 +166,7 @@ export type CoherenceOptions = GlobalOptions & {
 }
 
 /**
- * `spell pony` flags.
+ * `spell pony` flags (Sparkle, Spell's pony).
  * - `gallop`:  her legs gallop (epic `property-editor` P8)
  */
 export type PonyOptions = GlobalOptions & {

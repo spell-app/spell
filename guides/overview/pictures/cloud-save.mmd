@@ -1,0 +1,13 @@
+%%{init: {"flowchart": {"wrappingWidth": 420}}}%%
+flowchart TB
+  program["The program, in the browser<br/>family cookbook is saved in the cloud"]
+  device["Kept in the browser<br/>all that happens signed out"]
+  cloud["Spell's cloud server<br/>signed-in people only<br/>on your machine for now"]
+  folder["__data/family-cookbook/<br/>in the person's own space:<br/>one readable file per thing"]
+  program == "a change" ==> device
+  device == "signed in:  within seconds" ==> cloud
+  cloud -- "written for its owner" --> folder
+  %% shapes only:  the colours are the page's (<ui-mermaid-diagram>, its spell theme)
+  classDef default rx:8px,ry:8px
+  classDef folder rx:4px,ry:4px
+  class folder folder

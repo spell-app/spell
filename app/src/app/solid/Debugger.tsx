@@ -7,6 +7,7 @@ import { debugging } from "spell/app/app/Debugging"
 import { appTexts, type AppTextKey } from "spell/app/app/ui/AppTexts"
 import { EDITOR_HOTKEYS } from "spell/app/app/pages/editorHotkeys"
 import { Inspector } from "./Inspector"
+import { on } from "./on"
 import { shownValue, type ShownValue } from "./ThingExplorer"
 
 import "./Debugger.css"
@@ -24,6 +25,8 @@ import "./Debugger.css"
  * - Follows the stopped line into whichever file it's in, lit (`CodeMirrorDebug.showStopped()`), scrolling to it.
  * - Hears the code's margin:  a breakpoint clicked there reaches `debugging.setBreakpoints()`, and the first starts
  *   debugging.
+ * - Under the bar, TIME TRAVEL (epic `solid-2-final` P37):  back, a slider and forward, along what the app did
+ *   since debugging began (`<TimeTravel>`).
  * - Draws `debugging` (`Debugging.ts`), which does the work.
  ****************/
 export function Debugger() {
@@ -84,6 +87,7 @@ export function Debugger() {
             />
           </span>
         </div>
+        <TimeTravel />
         <Show when={shown()}>
           {(at) => (
             <div class="DebuggerValues">
@@ -139,6 +143,69 @@ function StepButton(props: {
       disabled={debugging.stopped ? undefined : ""}
       onClick={() => props.run()}
     />
+  )
+}
+
+/****************
+ * ### `<TimeTravel>`
+ * Time travel (epic `solid-2-final` P37):  the running app scrubbed back and forth along what it did.
+ * - Back and Forward a step, and a slider along every step, from the start (0) to the newest.
+ * - Says where it is:  the step's number and its title, as Undo names it.
+ * - Shown once the app has done something since debugging began;  held still while it's paused on a line.
+ * - Each move is `debugging.goTo()`:  the app's undo history, nothing run again.
+ ****************/
+function TimeTravel() {
+  const line = createMemo(() => {
+    const history = debugging.history
+    return history ? { titles: history.timeline.map((step) => step.title), position: history.position } : undefined
+  })
+  const isHeld = () => !!debugging.stopped
+  const says = () => {
+    const at = line()
+    if (!at) return ""
+    if (isHeld()) return appTexts.text("debugTimeTravelPaused")
+    return at.position
+      ? appTexts.text("debugAtStep", {
+          step: at.position,
+          steps: at.titles.length,
+          title: at.titles[at.position - 1] ?? ""
+        })
+      : appTexts.text("debugAtStart")
+  }
+  return (
+    <Show when={line()?.titles.length}>
+      <div class="DebuggerTimeTravel" role="group" aria-label={appTexts.text("debugTimeTravel")}>
+        <ui-button
+          appearance="basic"
+          size="mini"
+          icon="step backward"
+          aria-label={appTexts.text("debugStepBack")}
+          title={appTexts.text("debugStepBack")}
+          disabled={isHeld() || !line()?.position ? "" : undefined}
+          onClick={() => debugging.stepBack()}
+        />
+        <ui-slider
+          size="mini"
+          min={0}
+          max={line()?.titles.length ?? 0}
+          step={1}
+          value={line()?.position ?? 0}
+          disabled={isHeld() ? "" : undefined}
+          aria-label={appTexts.text("debugTimeTravel")}
+          ref={on<{ value: number }>("ui-moved", (event) => debugging.goTo(event.detail.value))}
+        />
+        <ui-button
+          appearance="basic"
+          size="mini"
+          icon="step forward"
+          aria-label={appTexts.text("debugStepForward")}
+          title={appTexts.text("debugStepForward")}
+          disabled={isHeld() || line()?.position === line()?.titles.length ? "" : undefined}
+          onClick={() => debugging.stepForward()}
+        />
+        <span class="DebuggerTimeTravelSays">{says()}</span>
+      </div>
+    </Show>
   )
 }
 

@@ -5,6 +5,7 @@ import { playwright } from "vite-plus/test/browser-playwright"
 
 import { browserMode } from "spell/toolchain/browserMode"
 import { standardDecorators } from "spell/toolchain/decorators"
+import { UNSIGNED_GIT } from "spell/toolchain/unsignedGit"
 
 /**
  * Spell UI's own config, from the `spell-ui` workspace (spell-ui, a child repo of the top `spell` install, epic
@@ -70,6 +71,8 @@ const INTEGRATION_TESTS = [
   "command/MainMerge.test.ts",
   "command/OneRepo.test.ts",
   "tools/doc-links.test.js",
+  // two runs of the docs index tool (`index.js`), a node process each:  2-4 seconds even on an idle machine
+  "tools/index.test.js",
   "command/TurnEnd.test.ts",
   "command/MergeCommits.test.ts",
   "command/Turns.test.ts",
@@ -103,7 +106,9 @@ export function epicsProjects({
         include: ["**/*.test.{js,ts}"],
         exclude: ["**/node_modules/**", "components/**", "vscode/**", BROWSER_TOOL_TESTS, ...INTEGRATION_TESTS],
         // a scratch epic home, its person "Owen":  what the tools write never names whoever runs the tests
-        setupFiles: [EPIC_HOME_SETUP]
+        setupFiles: [EPIC_HOME_SETUP],
+        // the throwaway repos' commits are never signed:  no password manager asked
+        env: UNSIGNED_GIT
       }
     },
     {
@@ -115,6 +120,7 @@ export function epicsProjects({
         environment: "node",
         include: INTEGRATION_TESTS,
         setupFiles: [EPIC_HOME_SETUP],
+        env: UNSIGNED_GIT,
         // one file at a time:  they spawn real processes, and side by side they slowed each other past their limits
         fileParallelism: false,
         testTimeout: 30_000

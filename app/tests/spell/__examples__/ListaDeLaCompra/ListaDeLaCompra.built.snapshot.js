@@ -27,12 +27,12 @@ export class Artículo extends View {
   get receta() { return this.getProp("receta") }
   set receta(value) { this.setProp("receta", value) }
 
-  static { this.declareProp("seNecesita", { readsFrom: ["planilla"] }) }
+  static { this.declareProp("seNecesita", { readsFrom: ["@spell/examples/ListaDeLaCompra#planilla"] }) }
   get seNecesita() {
     return !this.comprado
   }
 
-  static { this.declareProp("porción", { readsFrom: ["planilla"] }) }
+  static { this.declareProp("porción", { readsFrom: ["@spell/examples/ListaDeLaCompra#planilla"] }) }
   get porción() {
     if (this.cantidad === undefined || this.cantidad === 0) return ""
     return core.joined(this.cantidad, this.unidad, " ")
@@ -55,7 +55,7 @@ export class Artículo extends View {
   }
 
   static savedIn = {
-    place: "planilla",
+    place: "@spell/examples/ListaDeLaCompra#planilla",
     collection: "artículos",
     times: ["created", "modified"]
   }
@@ -72,7 +72,7 @@ core.describeAction(Artículo, "sacar", { title: "Sacar", icon: "close", undoneA
 
 export class Planilla extends Place {}
 export const planilla = core.place(new Planilla(), {
-  name: "planilla",
+  name: "@spell/examples/ListaDeLaCompra#planilla",
   kind: "sheet",
   at: "/api/places/spaces/@spell/examples/ListaDeLaCompra/__data/shopping.csv",
   unclearNumbers: ","
@@ -117,7 +117,7 @@ export class Pasillo extends View {
 export class Recorrido extends View {
   static elementTag = core.defineElement(this, "test-project")
 
-  static { this.declareProp("pasillos", { readsFrom: ["planilla"] }) }
+  static { this.declareProp("pasillos", { readsFrom: ["@spell/examples/ListaDeLaCompra#planilla"] }) }
   get pasillos() { return core.waitedValue(this, "pasillos", async () => {
     const encontrados = new List({ instanceType: "Pasillo" })
     core.map(core.sortedBy(await core.savedThings(Artículo, { filter: { comprado: false } }), (item) => item.pasillo), (artículo) => {
@@ -131,7 +131,7 @@ export class Recorrido extends View {
     return encontrados
   }) }
 
-  static { this.declareProp("comprado", { readsFrom: ["planilla"] }) }
+  static { this.declareProp("comprado", { readsFrom: ["@spell/examples/ListaDeLaCompra#planilla"] }) }
   get comprado() { return core.waitedValue(this, "comprado", async (how) => {
     return await core.savedThings(Artículo, { filter: { comprado: true } }, how)
   }) }
@@ -157,51 +157,53 @@ export class ListaDeLaCompra extends App {
   get nuevoArtículo() { return this.getProp("nuevoArtículo") }
   set nuevoArtículo(value) { this.setProp("nuevoArtículo", value) }
 
-  async create() {
-    let guardados = undefined
-    try {
-      guardados = await core.savedThings(Artículo)
-    }
-    catch (error) {
-      return
-    }
-    if (core.isEmpty(guardados)) {
-      core.saveThing(new Artículo({
-        nombre: "leche",
-        pasillo: "Lácteos",
-        cantidad: 2,
-        unidad: "litros"
-      }))
-      core.saveThing(new Artículo({
-        nombre: "huevos",
-        pasillo: "Lácteos",
-        cantidad: 12
-      }))
-      core.saveThing(new Artículo({
-        nombre: "plátanos",
-        pasillo: "Frutas y verduras",
-        cantidad: 6
-      }))
-      core.saveThing(new Artículo({
-        nombre: "espinacas",
-        pasillo: "Frutas y verduras",
-        cantidad: 200,
-        unidad: "g"
-      }))
-      core.saveThing(new Artículo({
-        nombre: "pan",
-        pasillo: "Panadería",
-        cantidad: 1,
-        unidad: "barra"
-      }))
-      core.saveThing(new Artículo({
-        nombre: "café",
-        pasillo: "Bebidas",
-        cantidad: 250,
-        unidad: "g",
-        comprado: true
-      }))
-    }
+  create() {
+    return core.steps(this, function* create() {
+      let guardados = undefined
+      try {
+        guardados = yield core.savedThings(Artículo)
+      }
+      catch (error) {
+        return
+      }
+      if (core.isEmpty(guardados)) {
+        core.saveThing(new Artículo({
+          nombre: "leche",
+          pasillo: "Lácteos",
+          cantidad: 2,
+          unidad: "litros"
+        }))
+        core.saveThing(new Artículo({
+          nombre: "huevos",
+          pasillo: "Lácteos",
+          cantidad: 12
+        }))
+        core.saveThing(new Artículo({
+          nombre: "plátanos",
+          pasillo: "Frutas y verduras",
+          cantidad: 6
+        }))
+        core.saveThing(new Artículo({
+          nombre: "espinacas",
+          pasillo: "Frutas y verduras",
+          cantidad: 200,
+          unidad: "g"
+        }))
+        core.saveThing(new Artículo({
+          nombre: "pan",
+          pasillo: "Panadería",
+          cantidad: 1,
+          unidad: "barra"
+        }))
+        core.saveThing(new Artículo({
+          nombre: "café",
+          pasillo: "Bebidas",
+          cantidad: 250,
+          unidad: "g",
+          comprado: true
+        }))
+      }
+    })
   }
 
   agregarElArtículoNuevo() {
@@ -210,8 +212,10 @@ export class ListaDeLaCompra extends App {
     this.nuevoArtículo = new Artículo({ pasillo: this.nuevoArtículo.pasillo })
   }
 
-  async quitarLoComprado() {
-    await core.inOneGo(async () => core.map(await core.filterInTurn(await core.savedThings(Artículo, { filter: { comprado: true } }), async (artículo) => await core.answerOf(artículo, "comprado")), (artículo) => core.removeSaved(artículo)))
+  quitarLoComprado() {
+    return core.steps(this, function* quitarLoComprado() {
+      yield core.inOneGo(() => core.steps(this, function* () { return core.map((yield core.filterInTurn(yield core.savedThings(Artículo, { filter: { comprado: true } }), (artículo) => core.steps(this, function* () { return yield core.answerOf(artículo, "comprado") }))), (artículo) => core.removeSaved(artículo)) }))
+    })
   }
 
   imprimirLaLista() {

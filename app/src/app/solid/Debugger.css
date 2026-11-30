@@ -32,6 +32,22 @@
 .DebuggerSays {
   white-space: pre-line;
 }
+
+/* time travel, under the bar:  back, the slider, forward, then where it is */
+.DebuggerTimeTravel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.DebuggerTimeTravel ui-slider {
+  flex: 1 1 160px;
+  min-width: 120px;
+}
+.DebuggerTimeTravelSays {
+  flex: 1 1 200px;
+  white-space: pre-line;
+}
 .DebuggerButtons {
   display: flex;
   gap: 4px;

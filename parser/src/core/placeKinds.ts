@@ -59,6 +59,11 @@ export type PlaceDetails = {
       paging?: PagingDetails
       /** It's ONE thing at its address, not a list:  `the server status lives at "/api/status"`. */
       isOne?: boolean
+      /**
+       * Where this list alone tells of its changes, each message one new thing of it:
+       * `it announces changes at "..."`, one step in under its `live at` line (epic `data` P63, Q132).
+       */
+      announces?: string
     } & ListAsks
   >
   /** The NAME of the key it needs:  never the key. */
@@ -86,8 +91,28 @@ export type PlaceDetails = {
   keyGoes?: PlacesFolder.KeyGoes
   /** How often it's asked what changed, in seconds. */
   checkedEvery?: number
+  /**
+   * Where a web server tells of its changes as they happen, each message a change naming its list:
+   * `it announces changes at "..."` (epic `data` P63).  One list's own:  its collection's `announces`.
+   * - SEE:  `RestPlaceProps.announces`
+   */
+  announces?: { at: string }
   /** Once a day at this time, instead:  `check it once a day at 5am` (`pollWhileVisible()`'s `at`). */
   checkedAt?: ClockTime
+  /**
+   * How long it holds what it read in memory once nothing reads or draws it, in seconds:
+   * `hold what it read for 5 minutes after nothing uses it`, else the project's `holdReadsFor`.
+   * - Then it lets it go, and reads it again if asked;  writes waiting to go and a device copy are never let go.
+   * - Left out:  5 minutes.
+   */
+  holdFor?: number
+  /**
+   * For how long what it read is used as it is, with no request, when something reads it again, in seconds:
+   * `it is fresh for 30 seconds`.
+   * - `checkedEvery` stays the timer while a list is on screen.
+   * - Left out:  0, so it asks again at once.
+   */
+  freshFor?: number
   /** The field holding a row's version, on a web server that has one. */
   versionsIn?: string
   /** The field holding a row's id:  a sheet's or an airtable's column, or a web server's field, for every collection. */
@@ -179,7 +204,7 @@ export type PlaceDetails = {
   mostPerSecond?: number
   /**
    * What it reads is kept on this device (epic `data` P36):
-   * - `- keep a copy on this device`:  `true`
+   * - `- keep a copy on each device`:  `true`
    * - with a limit, its bytes:  `up to 20 MB` is `20000000`
    * - Left out:  nothing is kept.
    */
@@ -322,6 +347,7 @@ const KINDS: Record<string, (making: PlaceMaking, folder: typeof PlacesFolder) =
       ...(details.pageSize !== undefined && { pageSize: details.pageSize }),
       ...(details.mostPerSecond !== undefined && { mostPerSecond: details.mostPerSecond }),
       ...(details.manyAtOnceBy !== undefined && { manyAtOnceBy: details.manyAtOnceBy }),
+      ...announcementsOf(details),
       ...(deviceCopy && { deviceCopy }),
       ...(details.versionsIn !== undefined && { versions: { field: details.versionsIn } }),
       ...(details.operations && { operations: details.operations }),
@@ -653,6 +679,19 @@ function restCollections({ collections = {} }: PlaceDetails, collection: string,
       ]
     })
   )
+}
+
+/**
+ * Where a web server tells of its changes, as `RestPlace` takes it:  the place's own line, else one list's
+ * (each message one new thing of that list).  Neither:  nothing.
+ */
+function announcementsOf({
+  announces,
+  collections = {}
+}: PlaceDetails): Pick<PlacesFolder.RestPlaceProps, "announces"> {
+  if (announces) return { announces }
+  const announced = Object.entries(collections).find(([, each]) => each.announces !== undefined)
+  return announced ? { announces: { at: announced[1].announces!, list: announced[0] } } : {}
 }
 
 /** What `Class` says each of its fields is called where it's kept, when that's not its words:  `stored as "avg_ht"`. */

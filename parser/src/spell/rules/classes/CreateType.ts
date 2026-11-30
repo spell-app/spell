@@ -170,7 +170,11 @@ export class CreateType extends TypeDeclaration<
 
   /** `static keepsEveryKey = true`:  an object type's things keep every key they're given -- see `Thing.keepsEveryKey`. */
   private static keepsEveryKeyMember(match: P.Match, type: P.ASTTypeExpression): P.ASTClassMember {
-    return new P.ASTStaticDefinition(match, { type, name: "keepsEveryKey", value: new P.ASTBooleanLiteral(match, true) })
+    return new P.ASTStaticDefinition(match, {
+      type,
+      name: "keepsEveryKey",
+      value: new P.ASTBooleanLiteral(match, true)
+    })
   }
 
   /**

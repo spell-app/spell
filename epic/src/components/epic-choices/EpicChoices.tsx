@@ -183,10 +183,12 @@ export class EpicChoices extends E.UIComponent<typeof epicChoicesVocabulary> {
   ////////////////
 
   /** The page's review inbox (`ReviewClient.forPage()`), once connected;  never on the server. */
-  private review: ReviewClient | undefined
+  @E.state private accessor review: ReviewClient | undefined = undefined
 
-  /** The page's review inbox's `version` as last seen:  bumped on every change, so what reads the inbox follows it. */
-  @E.state accessor inboxVersion = 0
+  /** The page's review inbox's `version`, a tracker read:  bumped on every change, so what reads the inbox follows it. */
+  get inboxVersion(): number {
+    return this.review?.version ?? 0
+  }
 
   /** Which set it is, and what holds it (`setOf()`);  read as it connects.  `undefined`:  no review (an Original). */
   @E.state accessor cardSet: CardSet | undefined = undefined
@@ -201,8 +203,7 @@ export class EpicChoices extends E.UIComponent<typeof epicChoicesVocabulary> {
     if (this.isAnswering || !this.cardSet) return () => undefined
     const client = ReviewClient.forPage()
     this.review = client
-    this.inboxVersion = client.version
-    return client.subscribe(() => (this.inboxVersion = client.version))
+    return () => undefined
   }
 
   /** The page is reviewed, and this set takes changes:  open, not `closed`, not an Original's or an `<epic-ask>`'s. */
@@ -496,14 +497,14 @@ export class EpicChoices extends E.UIComponent<typeof epicChoicesVocabulary> {
   /**
    * A card's pencil and ✕, before its Choose pill:  shown on hover and focus (the sheet), while reviewed.
    * - `edit`, `remove`:  what each does
-   * - `<ui-button>`s, round and quiet:  their icons centred by the component
+   * - `<ui-button appearance="basic">`s, bare icons (epic `editor` J372):  their icons centred by the component
    */
   toolButtons(edit: () => void, remove: () => void, letter?: string): JSX.Element {
     const name = letter ?? this.translationForKey("newLetter")
     return (
       <span class={TOOLS}>
         <ui-button
-          appearance="circular basic"
+          appearance="basic"
           size="mini"
           icon="pen"
           aria-label={this.translationForKey("editTip", { letter: name })}
@@ -514,7 +515,7 @@ export class EpicChoices extends E.UIComponent<typeof epicChoicesVocabulary> {
           }}
         />
         <ui-button
-          appearance="circular basic"
+          appearance="basic"
           size="mini"
           icon="xmark"
           aria-label={this.translationForKey("removeTip", { letter: name })}

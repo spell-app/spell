@@ -56,8 +56,12 @@ editorPrefs.declare(OUTPUT_PREF, { oneOf: [NO_OUTPUT, ...(Object.keys(OUTPUT_TAR
 const OUTPUTS_PREF = "codeOutputs"
 editorPrefs.declare(OUTPUTS_PREF, { default: {} })
 
-/** What a project never shown or hidden here starts with:  what showed for every project before I366. */
-const startingTarget = editorPrefs.get<string>(OUTPUT_PREF) || NO_OUTPUT
+/**
+ * The language shown for every project before I366:  only which one the top bar's button names first now.
+ * - A project never shown or hidden here starts with none, whatever it says (epic `editor` I387):
+ *   it made every new project open with its JavaScript.
+ */
+const everyProjectsTarget = editorPrefs.get<string>(OUTPUT_PREF) || NO_OUTPUT
 
 const [projectTargets, setProjectTargets] = createSignal<Record<string, string>>(
   (editorPrefs.get(OUTPUTS_PREF) as Record<string, string> | undefined) ?? {}
@@ -74,7 +78,7 @@ export class CodeOutputShown {
   /** The target showing for the project open;  `undefined`:  none (reactive). */
   static get target(): OutputTarget | undefined {
     const path = editor.project?.path
-    const target = (path && projectTargets()[path]) || startingTarget
+    const target = (path && projectTargets()[path]) || NO_OUTPUT
     return target in OUTPUT_TARGETS ? (target as OutputTarget) : undefined
   }
 
@@ -100,7 +104,7 @@ export class CodeOutputShown {
 }
 
 /** The compiled code shown last, what View › Compiled Code shows again. */
-let lastShown: OutputTarget = startingTarget in OUTPUT_TARGETS ? (startingTarget as OutputTarget) : "js/solid"
+let lastShown: OutputTarget = everyProjectsTarget in OUTPUT_TARGETS ? (everyProjectsTarget as OutputTarget) : "js/solid"
 
 /****************
  * ### `<CompiledCodeButton>`
@@ -112,8 +116,8 @@ let lastShown: OutputTarget = startingTarget in OUTPUT_TARGETS ? (startingTarget
  *   its label names it, "Compiled JavaScript".
  * - A plain toggle, no menu (Owen:  "I can change it when the compiled code is visible"):
  *   the compiled code's own tabs choose the language.
- * - `aria-pressed` while the compiled code shows, as the code's icon has it (`<ModeButtons>`).
- * - An item of the mode tabs' menu, handed to `<ModeButtons>` as `compiled`.
+ * - `pressed` while the compiled code shows, as the code's icon has it (`<ModeButtons>`).
+ * - An item of the mode toggles' menu, handed to `<ModeButtons>` as `compiled`.
  ****************/
 export function CompiledCodeButton(): JSX.Element {
   const look = () => lookOf(CodeOutputShown.shownOrNext)
@@ -128,7 +132,7 @@ export function CompiledCodeButton(): JSX.Element {
           language: appTexts.text(look().text)
         })
       )}
-      aria-pressed={CodeOutputShown.target ? "true" : "false"}
+      pressed={CodeOutputShown.target ? "true" : "false"}
       onClick={() => CodeOutputShown.toggle()}
     />
   )

@@ -29,7 +29,7 @@ export class Volunteer extends Thing {
   }
 
   static savedIn = {
-    place: "sign_up_sheet",
+    place: "@spell/examples/SignUpSheet#sign_up_sheet",
     collection: "volunteers",
     times: ["created", "modified"]
   }
@@ -75,7 +75,7 @@ export class Attendee extends Thing {
   }
 
   static savedIn = {
-    place: "sign_up_sheet",
+    place: "@spell/examples/SignUpSheet#sign_up_sheet",
     collection: "attendees",
     times: ["created", "modified"]
   }
@@ -123,7 +123,7 @@ export class Ticket extends Thing {
   }
 
   static savedIn = {
-    place: "sign_up_sheet",
+    place: "@spell/examples/SignUpSheet#sign_up_sheet",
     collection: "tickets",
     times: ["created", "modified"]
   }
@@ -167,7 +167,7 @@ export class Message extends Thing {
   }
 
   static savedIn = {
-    place: "my_inbox",
+    place: "@spell/examples/SignUpSheet#my_inbox",
     collection: "messages",
     times: ["created", "modified"]
   }
@@ -198,7 +198,7 @@ export class PublishedVolunteer extends Thing {
   }
 
   static savedIn = {
-    place: "published_sheet",
+    place: "@spell/examples/SignUpSheet#published_sheet",
     collection: "published_volunteers",
     times: ["created", "modified"], select: ["person", "shift"] }
 
@@ -213,7 +213,7 @@ export class PublishedVolunteer extends Thing {
 
 export class SignUpSheet extends Place {}
 export const signUpSheet = core.place(new SignUpSheet(), {
-  name: "sign_up_sheet",
+  name: "@spell/examples/SignUpSheet#sign_up_sheet",
   kind: "data folder",
   at: "/api/places/spaces/picnic@rs/__private/signups",
   sheet: {
@@ -228,7 +228,7 @@ export const signUpSheet = core.place(new SignUpSheet(), {
 
 export class PublishedSheet extends Place {}
 export const publishedSheet = core.place(new PublishedSheet(), {
-  name: "published_sheet",
+  name: "@spell/examples/SignUpSheet#published_sheet",
   kind: "data folder",
   at: "/api/places/spaces/picnic@rs/sheet",
   collections: { publishedVolunteers: { at: "volunteers" } },
@@ -242,7 +242,7 @@ export const publishedSheet = core.place(new PublishedSheet(), {
 
 export class MyInbox extends Place {}
 export const myInbox = core.place(new MyInbox(), {
-  name: "my_inbox",
+  name: "@spell/examples/SignUpSheet#my_inbox",
   kind: "data folder",
   at: "/api/places/spaces/@rs/__inbox",
   checkedEvery: 30
@@ -264,7 +264,7 @@ export class SignUpPage extends App {
   get newTicket() { return this.getProp("newTicket") }
   set newTicket(value) { this.setProp("newTicket", value) }
 
-  static { this.declareProp("counts", { readsFrom: ["my_inbox"] }) }
+  static { this.declareProp("counts", { readsFrom: ["@spell/examples/SignUpSheet#my_inbox"] }) }
   get counts() { return core.waitedValue(this, "counts", async (how) => {
     return await core.savedThings(Message, { filter: { thread: "invitations" } }, how)
   }) }
@@ -301,24 +301,28 @@ export class SignUpPage extends App {
     this.newTicket = new Ticket()
   }
 
-  async workOutTheInvitations() {
-    await core.forEachSequential(core.duplicateList(await core.savedThings(Attendee)), async (attendee) => {
-      const shifts = core.itemCountOf(await core.savedThings(Volunteer, { filter: { person: attendee.person } }))
-      attendee.invitations = shifts + 1
-      if (attendee.standing === "member") attendee.invitations = shifts + 2
+  workOutTheInvitations() {
+    return core.steps(this, function* workOutTheInvitations() {
+      yield core.forEachSequential(core.duplicateList(yield core.savedThings(Attendee)), (attendee) => core.steps(this, function* () {
+        const shifts = core.itemCountOf(yield core.savedThings(Volunteer, { filter: { person: attendee.person } }))
+        attendee.invitations = shifts + 1
+        if (attendee.standing === "member") attendee.invitations = shifts + 2
+      }))
     })
   }
 
-  async sendTheLetter() {
-    let everyone = ""
-    core.map(core.duplicateList(await core.savedThings(Attendee)), (attendee) => (everyone = everyone + attendee.person + ", "))
-    this.newLetter.recipients = everyone
-    this.newLetter.text = "Your letter for the picnic"
-    this.newLetter.page = "picnic@rs/PicnicLetter"
-    this.newLetter.title = "The Picnic:  your letter"
-    this.newLetter.line = "The day's details, your shifts, and your invitations"
-    core.saveThing(this.newLetter)
-    this.newLetter = new Message()
+  sendTheLetter() {
+    return core.steps(this, function* sendTheLetter() {
+      let everyone = ""
+      core.map(core.duplicateList(yield core.savedThings(Attendee)), (attendee) => (everyone = everyone + attendee.person + ", "))
+      this.newLetter.recipients = everyone
+      this.newLetter.text = "Your letter for the picnic"
+      this.newLetter.page = "picnic@rs/PicnicLetter"
+      this.newLetter.title = "The Picnic:  your letter"
+      this.newLetter.line = "The day's details, your shifts, and your invitations"
+      core.saveThing(this.newLetter)
+      this.newLetter = new Message()
+    })
   }
 
   addTheNewAttendee() {
@@ -411,13 +415,13 @@ export class SignUpPage extends App {
             h("ui-button", {
               class: "work-out",
               size: "small",
-              onClick: core.pressed(this, async () => await this.workOutTheInvitations()),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.workOutTheInvitations() })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "Work out the invitations"),
             h("ui-button", {
               class: "send-letter",
               size: "small",
-              onClick: core.pressed(this, async () => await this.sendTheLetter()),
+              onClick: core.pressed(this, () => core.steps(this, function* () { yield this.sendTheLetter() })),
               style: "cursor:var(--ui-control-cursor,pointer);user-select:none"
             }, "Send the letter")
           ),

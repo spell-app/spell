@@ -3,10 +3,10 @@
  * - `parseSpellProject()`'s projects are written here, as every test in this folder's are.
  * - The whole recipe box, on real servers in a real browser, is the app folder's:  its `tests/spell/recipeBox.test.ts`.
  */
-import { enableExternalSource, flush } from "solid-js"
+import { flush, createSignal, getObserver } from "solid-js"
 import { beforeAll, beforeEach, describe, expect, it } from "vite-plus/test"
 
-import { bridgeSolid } from "spell/util"
+import { useSolid } from "spell/util"
 import { core } from "spell/parser/core"
 import { SP } from "spell/parser/spell"
 import { parseSpellProject, runSpellFiles } from "spell/parser/spell/test"
@@ -173,7 +173,7 @@ describe("what compiles", () => {
   it("I46:  `remove recipes in every recipe where ...` removes each from the place, in one go;  read only, it won't compile", () => {
     const go = ["recipe box is an app:", "\t- to go:"]
     const removes =
-      'core.inOneGo(async () => core.map(core.filter(await core.savedThings(Recipe, { filter: { title: "x" } }), (recipe) => recipe.title === "x"), (recipe) => core.removeSaved(recipe)))'
+      'core.inOneGo(() => core.steps(this, function* () { return core.map(core.filter(yield core.savedThings(Recipe, { filter: { title: "x" } }), (recipe) => recipe.title === "x"), (recipe) => core.removeSaved(recipe)) }))'
     for (const line of [
       'remove recipes in every recipe where its title is "x"',
       'remove recipes from the recipes where its title is "x"',
@@ -329,7 +329,7 @@ set spelled to every recipe where its title is "Soup" or its title is "Toast"
 })
 
 describe("what runs, on a place in memory", () => {
-  beforeAll(() => bridgeSolid({ enableExternalSource, flush }))
+  beforeAll(() => useSolid({ createSignal, getObserver, flush }))
   beforeEach(() => core.resetRuntime())
 
   it("reads, adds, filters and sorts, and every reader follows", async () => {
@@ -459,7 +459,7 @@ una receta es una vista:
     const { errors, compiled: code } = inSpanish(CASA, ...action)
     expect(errors).toEqual([])
     expect(code).toContain(
-      'core.inOneGo(async () => core.map(core.filter(await core.savedThings(Receta, { filter: { título: "x" } }), (receta) => receta.título === "x"), (receta) => core.removeSaved(receta)))'
+      'core.inOneGo(() => core.steps(this, function* () { return core.map(core.filter(yield core.savedThings(Receta, { filter: { título: "x" } }), (receta) => receta.título === "x"), (receta) => core.removeSaved(receta)) }))'
     )
     const hoja = CASA.replace("una base de datos en memoria", 'una hoja en "recetas.csv"')
     expect(inSpanish(hoja, ...action).errors.length).toBeGreaterThan(0)

@@ -1,5 +1,5 @@
 import { isServer } from "@solidjs/web"
-import { For, Show, createMemo, type Accessor } from "solid-js"
+import { For, Show, createMemo, createProjection, type Accessor } from "solid-js"
 
 import { Dragging } from "spell/util/Dragging"
 import { PrefStore } from "spell/util/persist/PrefStore"
@@ -2731,6 +2731,7 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
     const drawn = createMemo(rows)
     const setSize = createMemo(() => drawn().length)
     const keyItem = createMemo(() => this.keyItemIn(depth))
+    const marks = this.rowMarks(depth, keyItem)
     const through = createMemo(() => {
       const items = drawn()
       const key = keyItem()
@@ -2739,9 +2740,28 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
     })
     return drawnInWindow({
       items: drawn,
-      drawItem: (item, position) => this.itemRow(item, { depth, position, setSize, keyItem, list }),
+      drawItem: (item, position) => this.itemRow(item, { depth, position, setSize, marks, list }),
       through
     })
+  }
+
+  /**
+   * Which rows of column `depth` are picked, selected, or hold the tab stop, by id (`RowMark`s):
+   * ONE check per change, not one per row (epic `solid-2-final` P30).
+   * - A Solid projection:  a row reads its own id's marks, so a pick runs again only the two rows it changed;
+   *   reading `openPath` in every row ran every drawn row again (164 re-runs for a pick among 72 rows, measured).
+   * - `keyItem`:  the column's row with the tab stop, worked out once for every row
+   */
+  private rowMarks(depth: number, keyItem: () => TreeItemData | undefined): RowMarks {
+    return createProjection<RowMarks>((draft) => {
+      const marks: RowMarks = {}
+      const picked = this.openPath[depth]
+      if (picked !== undefined) marks[picked] = depth === this.selectedDepth ? SELECTED_ROW : PICKED_ROW
+      const key = depth === Math.max(0, this.selectedDepth) ? keyItem()?.id : undefined
+      if (key !== undefined) marks[key] = (marks[key] ?? 0) | KEY_ROW
+      for (const id of Object.keys(draft)) if (!(id in marks)) delete draft[id]
+      for (const [id, mark] of Object.entries(marks)) if (draft[id] !== mark) draft[id] = mark
+    }, {})
   }
 
   /**
@@ -2930,12 +2950,13 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
   /**
    * `item`'s row in column `depth`:  icon, label and which, count, chevron, each as `show` says.
    * - It says its place in the whole column (`position`, of `setSize`):  a long column draws only the rows near the view.
-   * - `keyItem`:  the column's row with the tab stop, worked out once for every row
+   * - `marks`:  which rows are picked, selected or hold the tab stop (`rowMarks()`):  a row reads its own alone
    */
-  private itemRow(item: TreeItemData, { depth, position, setSize, keyItem, list }: ItemRowPlace) {
+  private itemRow(item: TreeItemData, { depth, position, setSize, marks, list }: ItemRowPlace) {
     const header = () => this.groupsOf(list() ?? []).headerOf.get(item)
-    const isPicked = () => this.openPath[depth] === item.id
-    const isSelected = () => isPicked() && depth === this.selectedDepth
+    const mark = () => marks[item.id] ?? 0
+    const isPicked = () => (mark() & PICKED_ROW) !== 0
+    const isSelected = () => (mark() & SELECTED_ROW) === SELECTED_ROW
     // the pick kept in the filtered column, though it doesn't match:  dimmed, so it doesn't read as a match
     const isUnmatched = () =>
       !!this.filterText && depth === this.filteredColumn && !wordsOf(item).includes(this.filterText)
@@ -2950,7 +2971,7 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
         part={this.partForName("column-row")}
         role="treeitem"
         data-id={item.id}
-        tabindex={depth === Math.max(0, this.selectedDepth) && keyItem() === item ? "0" : "-1"}
+        tabindex={mark() & KEY_ROW ? "0" : "-1"}
         aria-level={depth + 1}
         aria-posinset={position() + 1}
         aria-setsize={setSize()}
@@ -3339,6 +3360,18 @@ const SHIFT_STEPS = 10
 const RESIZE_KEYS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1 }
 
 /** Where a column's row drawn from `items` is, for `itemRow()`:  each read once per change, for every row. */
+/** A column's rows' marks, by id:  `PICKED_ROW`, `SELECTED_ROW`, `KEY_ROW` together;  a row with none isn't there. */
+type RowMarks = Record<string, number>
+
+/** A row's mark:  its column's pick, on the path to what's selected. */
+const PICKED_ROW = 1
+
+/** A row's mark:  the pick that's selected (picked too). */
+const SELECTED_ROW = PICKED_ROW | 2
+
+/** A row's mark:  the column's row with the tab stop. */
+const KEY_ROW = 4
+
 type ItemRowPlace = {
   /** its column */
   depth: number
@@ -3346,8 +3379,8 @@ type ItemRowPlace = {
   position: () => number
   /** how many rows the column has */
   setSize: () => number
-  /** the column's row with the tab stop */
-  keyItem: () => TreeItemData | undefined
+  /** which of the column's rows are picked, selected or hold the tab stop, by id (`UITree.rowMarks()`) */
+  marks: RowMarks
   /** the column's whole list, headers and all */
   list: Accessor<readonly TreeItemData[] | undefined>
 }

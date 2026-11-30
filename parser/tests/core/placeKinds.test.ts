@@ -298,3 +298,18 @@ describe("placeBehind(), a line naming a sheet's column (epic `data` I36)", () =
     expect(behind("google sheet", "/api/places/recipes").lines).toEqual({ collections: fieldLines })
   })
 })
+
+describe("placeBehind(), a web server that tells of its changes (epic `data` P63)", () => {
+  test("its own line:  it's heard live, not asked again", () => {
+    expect(webServerWith({ announces: { at: "/changes" } }).describe().live).toBe("push")
+  })
+
+  test("one list's line:  heard live too", () => {
+    const behind = webServerWith({ collections: { recipes: { at: "/recipes", announces: "/recipes/changes" } } })
+    expect(behind.describe().live).toBe("push")
+  })
+
+  test("neither:  asked again", () => {
+    expect(webServerWith({}).describe().live).not.toBe("push")
+  })
+})

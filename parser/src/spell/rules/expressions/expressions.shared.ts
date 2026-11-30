@@ -57,12 +57,15 @@ export const SuffixLeft = {
   /** The operand the suffix being parsed follows, if known. */
   current: undefined as P.Match | undefined,
 
-  /** `parse()` with `left` as `current`, restoring what was there after. */
+  /**
+   * `parse()` with `left` as `current`, restoring what was there after.
+   * - What a suffix parses to depends on `left`:  so the parse memo keeps it apart, `P.ParseMemo.within()`.
+   */
   while<T>(left: P.Match | undefined, parse: () => T): T {
     const outer = SuffixLeft.current
     SuffixLeft.current = left
     try {
-      return parse()
+      return P.ParseMemo.within(left, parse)
     } finally {
       SuffixLeft.current = outer
     }
