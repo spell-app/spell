@@ -603,6 +603,16 @@ export function shout(text: string): string { return text.toUpperCase() }
   `use all from clipboard.ts` takes every function in it.
 - With no `use` line, Spell searches the listed code files from first to last, and takes the first match.
 - A function that gives back a promise, or a Python `async def`, is waited for.
+- A TypeScript or JavaScript code file may import other files by a relative path, beside it or in another project's
+  folder (`import { measure } from "../shapes/measure.ts"`):  wherever it runs in a browser (the editor, the run page,
+  a built site, VS Code), it's handed over bundled with them, its types taken out.
+  - A package it imports by name (`@spell/core`) stays an import, which the runner resolves.
+  - `spell run` runs it in node, where its imports resolve as they are;  a compile that writes it beside its program
+    writes it bundled.
+  - Python's code files import as Python does, from beside them.
+  - The working example is the Greeter test project, bundled by [its tests](tests/spell/natives/NativeBundle.test.ts):
+    [greeter.ts](tests/spell/natives/greeter/greeter.ts) imports its sibling and
+    [measure.ts](tests/spell/natives/measure/measure.ts), from another folder.
 - Spell stops before running, with an error that says how to fix it, when it finds:
   - a name no listed code file exports
   - a target with no file for it (a Python build with no `clipboard.py`)
