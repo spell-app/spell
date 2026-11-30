@@ -1291,6 +1291,8 @@ type PageDialog = {
   cancelText?: string
   /** read the message as Markdown where it has some:  always, for a Spell program's dialogs */
   markdown?: boolean
+  /** the element it opens in, wearing that element's theme:  the running site's frame (`dialogFor()`) */
+  within?: Element
 }
 
 /**
@@ -1298,10 +1300,13 @@ type PageDialog = {
  * passed one by one (`okText`, `cancelText`) or as `DialogOptions`.
  * - Its message is read as Markdown (epic `language` T145):  `alert "# You won!"` draws a heading, `**42**` bold.
  *   Spell UI draws it sanitized, and only where it has Markdown in it:  a plain message looks as it always did.
+ * - A program with a site:  it opens inside the site's frame (`SiteBase.dialogPlace`), so it wears the site's theme
+ *   (its font, colours and buttons), not the page's around it (the editor's, in Run).
  */
 function dialogFor(message: unknown, options: string | DialogOptions = {}, cancelText?: string): PageDialog {
   const words = typeof options === "string" ? { okText: options, cancelText } : options
-  return { ...words, message: String(message), markdown: true }
+  const within = (core.RUNTIME?.site as { dialogPlace?: Element } | undefined)?.dialogPlace
+  return { ...words, message: String(message), markdown: true, ...(within && { within }) }
 }
 
 /**

@@ -7,7 +7,11 @@ import { type Vocabulary } from "./UIModal.types"
  * ### `ModalDialogs`
  * The dialogs behind `UI.modals.confirm()` / `alert()` / `prompt()` (Fomantic's `$.modal('confirm', …)`),
  * and `choose()`'s pick from a list (its rows:  `ChoiceRows`):
- * a `<ui-modal>` built for the call, appended to `<body>`, shown (`visible`), and removed once hidden.
+ * a `<ui-modal>` built for the call, appended to `<body>` (or to `options.within`), shown (`visible`), and removed
+ * once hidden.
+ * - `within`:  an element that wears a theme of its own (a site's frame), so the dialog inherits its tokens:
+ *   its font, colours and buttons.  A `<dialog>` opened with `showModal()` is in the top layer wherever it is,
+ *   so it still covers the whole page.
  *
  * - Markup:  `<ui-modal size="tiny" closedby="closerequest" closable heading="title">` holding
  *   - a `<ui-content>`:  the message as a `<p>`, or for `prompt()` a `<label>` around it and an `<input>`
@@ -77,7 +81,7 @@ export class ModalDialogs implements E.ModalProvider {
 
   /**
    * Build, open and await one dialog;  `result()` turns "approved?" and the input's value into the answer.
-   * - SIDE EFFECT:  a `<ui-modal>` in `<body>` until it has hidden.
+   * - SIDE EFFECT:  a `<ui-modal>` in `<body>` (or `options.within`) until it has hidden.
    * - Throws when the parts or `<ui-button>` aren't registered (`tagFor()`).
    */
   private run<T>(options: E.ModalOptions, flags: DialogFlags, result: (isApproved: boolean, value: string) => T) {
@@ -119,7 +123,8 @@ export class ModalDialogs implements E.ModalProvider {
       if (event.key === UIT.Key.enter) approve.click()
     })
     const drawn = message && ModalDialogs.drawn(message)
-    this.document.body.append(modal)
+    const place = options.within?.isConnected ? options.within : this.document.body
+    place.append(modal)
     if (drawn) void drawn.then(() => (modal.visible = true))
     else modal.visible = true
     return new Promise<T>((resolve) => {

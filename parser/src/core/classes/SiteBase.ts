@@ -851,12 +851,25 @@ export class SiteBase extends App {
     )
   }
 
+  /**
+   * Where the program's own dialogs open (`alert`, `confirm`, `prompt`, `choose`:  core's `dialogFor()`):
+   * its frame, once drawn, so they wear its theme, as its pages do;  `undefined` before it's drawn or once it's gone.
+   * - Spell UI shows them over the whole page all the same (the top layer):  only the tokens they inherit change.
+   */
+  get dialogPlace(): Element | undefined {
+    return this.frame?.isConnected ? this.frame : undefined
+  }
+
+  /** Its frame, as last drawn (`drawFrame()`). */
+  private frame?: Element
+
   /** Its frame:  the page layouts drawn, and an open dialog or sidebar over them -- see `draw()`. */
   private drawFrame(): Drawing {
     return h(
       "div",
       {
         class: "spell-site-frame",
+        ref: (element: Element) => (this.frame = element),
         // its theme's tokens, inline:  inherited by every page, dialog and sidebar inside, and nothing outside
         style: () => {
           const tokens = this.getState<string>("themeTokens")

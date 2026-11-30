@@ -66,6 +66,21 @@ describe("core.alert() / warn() / confirm() / prompt():  the dialog the page's S
     expect(core.result()).toBe("cancel")
     expect(asked[0]).toEqual({ method: "prompt", options: { message: "Your **name**?", markdown: true, value: "Ann" } })
   })
+
+  test("a program with a site:  its dialogs open in the site's frame (`dialogPlace`), wearing its theme", async () => {
+    const asked = stubPageUI()
+    core.resetRuntime()
+    onTestFinished(() => void core.resetRuntime())
+    const frame = { tagName: "DIV" } as unknown as Element
+    core.RUNTIME.site = { dialogPlace: frame }
+    await core.alert("Yo!")
+    core.RUNTIME.site = { dialogPlace: undefined }
+    await core.alert("Again")
+    expect(asked).toEqual([
+      { method: "alert", options: { message: "Yo!", markdown: true, within: frame } },
+      { method: "alert", options: { message: "Again", markdown: true } }
+    ])
+  })
 })
 
 describe('core.showDrawn() / hideDrawn():  `show "you won"`, by its name (epic `language` P61)', () => {
