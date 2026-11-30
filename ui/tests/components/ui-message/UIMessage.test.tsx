@@ -181,19 +181,21 @@ describe("<ui-message> tokens from outside", () => {
     expect(getComputedStyle(inner).fontSize).toBe("30px")
   })
 
-  it("`--ui-message-icon-align` moves an icon message's icon:  centred by default, `start` at the top", async () => {
+  it("`--ui-message-icon-align` moves an icon message's icon:  on the first line by default, `center` on the content", async () => {
     const body = `<ui-header>Tip</ui-header><p>One</p><p>Two</p><p>Three</p>`
-    const { root } = await message(`<ui-message icon="envelope">${body}</ui-message>`)
+    const { root, host } = await message(`<ui-message icon="envelope">${body}</ui-message>`)
     const icon = root.querySelector<HTMLElement>("[part~=icon]")!
-    const content = root.querySelector<HTMLElement>("[part~=content]")!
-    expect(getComputedStyle(icon).alignSelf).toBe("center")
     const middle = (box: DOMRect) => box.top + box.height / 2
-    expect(middle(icon.getBoundingClientRect())).toBeCloseTo(middle(content.getBoundingClientRect()), 0)
-    const top = await message(`<ui-message icon="envelope" style="--ui-message-icon-align: start">${body}</ui-message>`)
-    const topIcon = top.root.querySelector<HTMLElement>("[part~=icon]")!
-    const topContent = top.root.querySelector<HTMLElement>("[part~=content]")!
-    expect(getComputedStyle(topIcon).alignSelf).toBe("start")
-    expect(topIcon.getBoundingClientRect().top).toBeCloseTo(topContent.getBoundingClientRect().top, 0)
+    expect(getComputedStyle(icon).alignSelf).toBe("start")
+    const header = host.querySelector("ui-header")!.shadowRoot!.querySelector("[part~=header]")!
+    expect(Math.abs(middle(icon.getBoundingClientRect()) - middle(header.getBoundingClientRect()))).toBeLessThan(1)
+    const centred = await message(
+      `<ui-message icon="envelope" style="--ui-message-icon-align: center">${body}</ui-message>`
+    )
+    const centredIcon = centred.root.querySelector<HTMLElement>("[part~=icon]")!
+    const centredContent = centred.root.querySelector<HTMLElement>("[part~=content]")!
+    expect(getComputedStyle(centredIcon).alignSelf).toBe("center")
+    expect(middle(centredIcon.getBoundingClientRect())).toBeCloseTo(middle(centredContent.getBoundingClientRect()), 0)
   })
 })
 

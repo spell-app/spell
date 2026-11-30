@@ -550,6 +550,12 @@ export type ModalOptions = {
    * "by default ALL dialogs should have the close x");  `false` for a dialog that must be answered
    */
   closable?: boolean
+  /**
+   * the element the dialog is put in, so it wears the theme there:  a site's frame, which wears the site's theme
+   * while the page around it wears another;  default `<body>` (and `<body>` when it isn't in the page)
+   * - it still shows over the whole page (the top layer):  only the tokens it inherits change
+   */
+  within?: Element
 }
 
 /**
