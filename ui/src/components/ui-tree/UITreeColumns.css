@@ -9,10 +9,18 @@
  *     the one a person dragged it to, else its `size`, else the token's width;  while they don't fit even with the
  *     narrow strips, the full columns share what's left (`UITree.fullColumnMostPx`).
  *   - The line after each column is a few px wide strip over its border (`.column-edge`):  dragging it sizes the column.
- * - `sticky-path`:  the path line (`UITree.css`'s `.path`) takes a line of its own above the box of columns.
+ * - `sticky-path`:  the path line (`UITree.css`'s `.path`) takes a line of its own above the box of columns, on what's
+ *   behind the tree, as the columns are (`--ui-tree-path-background` gives it one).
+ * - A row from markup lines its parts up on its words' FIRST line:  the words, a count and a badge on one baseline, the
+ *   icon and the chevron each centred in a box one line tall;  so a label of two lines (a name, a kind under it) keeps
+ *   its icon by its name.  What's slotted as its `label` wraps rather than being cut, as it can't take an ellipsis.
  * - Narrow columns (`UITree.narrowColumns`):  a column the tree draws narrow is a strip showing only its pick, the
- *   pick's icon and name sideways, in a pill the same height in every strip, under an empty title cell;  its width
- *   eases, but not while a line is dragged, nor with reduced motion.
+ *   pick's icon and name sideways, in a pill under an empty title cell;  its width eases, but not while a line is
+ *   dragged, nor with reduced motion.
+ *   - The pill is at least the same height in every strip, and as tall as its name needs, up to the column's height
+ *     (`UITree.narrowPillMostCSS()`), the rest cut with an ellipsis;  as wide as the strip, its icon and name centred.
+ *   - A row from markup with a `label` shows that, as plain words, in place of what's slotted as its label:  a view
+ *     of two lines, or one drawing more than its name, would be cut to nothing sideways.
  *   - Under the pointer or with the focus, it's drawn whole OVER the columns after it (`.peek`), keeping a strip's room.
  * - The box of columns snaps its sideways scroll to a column's start;  after the last column, the title band goes on
  *   to its end (`.column-filler`).
@@ -53,6 +61,7 @@
     position: static;
     flex: none;
     margin-block-end: 0;
+    background: var(--ui-tree-path-background, transparent);
     backdrop-filter: none;
   }
   /* the picks' colours:  the tree's own rows (from `items`) and every row from markup */
@@ -245,6 +254,29 @@
   :host(:state(in-columns):state(selected)) > .row .which,
   :host(:state(in-columns):state(selected)) > .row > .toggle {
     color: inherit;
+  }
+
+  /*
+   * its parts on its words' first line:  the words, a count, a badge on one baseline;  the icon and the chevron each
+   * centred in a box one line tall at the row's top;  a row of one line in the middle of the row's least height
+   */
+  :host(:state(in-columns)) > .row {
+    align-items: baseline;
+    padding-block: max(0px, (var(--_ui-tree-row-height) - 1lh) / 2);
+  }
+  /* two selectors, not one `:is()`:  that would give the chevron the slot's weight, over a strip's hiding it */
+  :host(:state(in-columns)) > .row > slot[name="icon"],
+  :host(:state(in-columns)) > .row > .toggle {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    height: 1lh;
+  }
+  /* what's slotted as its label wraps, rather than being cut with no ellipsis */
+  :host(:state(in-columns):not(:state(in-narrow))) ::slotted([slot="label"]) {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   /* the chevron, at the row's end, pointing to the next column;  no room kept for it on a row with none */
@@ -536,7 +568,7 @@
   :host(:state(columns):state(resizing)) {
     --_ui-tree-narrow-duration: 0s;
   }
-  /* a strip's pill:  one height in every strip, its name cut short with an ellipsis when it's longer */
+  /* a strip's pill:  at least one height in every strip, taller for a longer name, up to the column's height */
   :host(:state(columns)),
   :host(:state(in-columns)) {
     --_ui-tree-narrow-pill-height: 8em;
@@ -587,14 +619,18 @@
     padding-inline: 0;
     color: transparent;
   }
-  /* the pick:  its icon upright, its name down the strip, every strip's pill one height */
+  /* the pick:  its icon upright, its name down the strip, as wide as the strip, as tall as its name up to the room */
   .column.narrow > .column-row {
     display: flex;
     align-items: center;
     gap: var(--_ui-tree-gap);
     box-sizing: border-box;
-    height: var(--_ui-tree-narrow-pill-height);
-    margin-inline: 2px;
+    width: calc(100% - 4px);
+    height: auto;
+    min-height: var(--_ui-tree-narrow-pill-height);
+    max-height: var(--_ui-tree-narrow-pill-most, none);
+    /* left and right:  sideways, its own inline sides are its top and bottom */
+    margin: 0 2px;
     padding: 8px 0;
     writing-mode: vertical-rl;
     overflow: hidden;
@@ -615,15 +651,28 @@
   :host(:state(in-narrow):not(:state(open))) {
     display: none;
   }
+  /* as wide as the strip:  sideways, a row is as wide as what's in it, which could leave its name out of the strip */
   :host(:state(in-narrow)) > .row {
+    align-items: center;
     justify-content: start;
     box-sizing: border-box;
-    height: var(--_ui-tree-narrow-pill-height);
-    min-height: 0;
-    margin-inline: 2px;
+    width: calc(100% - 4px);
+    height: auto;
+    min-height: var(--_ui-tree-narrow-pill-height);
+    max-height: var(--_ui-tree-narrow-pill-most, none);
+    /* left and right:  sideways, its own inline sides are its top and bottom */
+    margin: 0 2px;
     padding: 8px 0;
     writing-mode: vertical-rl;
     overflow: hidden;
+  }
+  :host(:state(in-narrow)) > .row > slot[name="icon"] {
+    align-self: center;
+    height: auto;
+  }
+  /* its `label` as plain words (`.narrow-words`), in place of what's slotted as its label */
+  :host(:state(in-narrow)) > .row > .label:has(> .narrow-words) > slot {
+    display: none;
   }
   :host(:state(in-narrow)) > .row > .label,
   :host(:state(in-narrow)) > .row .words {

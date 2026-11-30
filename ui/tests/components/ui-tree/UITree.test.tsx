@@ -794,8 +794,8 @@ describe('<ui-tree appearance="columns">', () => {
   })
 
   it("a click on a name in the path line scrolls the box of columns to show that pick's column", async () => {
-    // no strips (`narrow-before="4"`):  four columns at their narrowest, 80px, overflow a 260px tree
-    const host = await deepColumns('sticky-path narrow-before="4"', 260)
+    // no strips (`narrow-before="4"`):  four columns at their narrowest, 200px, overflow a 600px tree (not a phone's)
+    const host = await deepColumns('sticky-path narrow-before="4" column-min-width="200"', 600)
     expect(pathWords(host)).toEqual(["Acme", "Menu", "photos", "loaf.jpg"])
     const box = host.shadowRoot!.querySelector<HTMLElement>(".columns")!
     expect(box.scrollWidth).toBeGreaterThan(box.clientWidth)
@@ -822,12 +822,107 @@ describe('<ui-tree appearance="columns">', () => {
   })
 
   it("`column-min-width`:  while even the strips don't make room, the full columns keep it, and scroll sideways", async () => {
-    const host = await deepColumns('column-min-width="200"', 300)
+    // 600px or wider:  not a phone's, so the last `narrow-before` (2) stay whole
+    const host = await deepColumns('column-min-width="320"', 640)
     expect(narrowColumns(host)).toEqual([0, 1])
-    expect([widthOf(host, 2), widthOf(host, 3)]).toEqual([200, 200])
+    expect([widthOf(host, 2), widthOf(host, 3)]).toEqual([320, 320])
     const box = host.shadowRoot!.querySelector<HTMLElement>(".columns")!
     expect(box.scrollWidth).toBeGreaterThan(box.clientWidth)
-    expect(edge(host, 2).getAttribute("aria-valuemin")).toBe("200")
+    expect(edge(host, 2).getAttribute("aria-valuemin")).toBe("320")
+  })
+
+  /** Every pick down to photos, which is selected, its rows open in the last column, in a tree `width` px wide. */
+  async function photosColumns(attributes = "", width = 300) {
+    const host = await columns(attributes)
+    host.style.width = `${width}px`
+    for (const label of ["Acme", "Menu", "photos"]) {
+      click(host, label)
+      await ElementFixture.settle()
+    }
+    await nextPaint()
+    return host
+  }
+
+  it("on a phone's width, while the full columns can't share the room at `column-min-width`, the selected row's narrows too", async () => {
+    // 2 strips and 2 columns of 200px overflow 300px:  photos' column narrows too, and the last shows whole
+    const host = await photosColumns('column-min-width="200"')
+    await vi.waitFor(() => expect(narrowColumns(host)).toEqual([0, 1, 2]))
+    expect(row(host, "photos").matches(":state(in-narrow)")).toBe(true)
+    const box = host.shadowRoot!.querySelector<HTMLElement>(".columns")!
+    expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth)
+    expect(widthOf(host, 3)).toBeGreaterThanOrEqual(200)
+  })
+
+  it("on a phone's width, columns that can share the room narrow no more than on a wide tree", async () => {
+    const host = await photosColumns()
+    await vi.waitFor(() => expect(narrowColumns(host)).toEqual([0, 1]))
+  })
+
+  it("a strip's pick shows its `label` as words, in place of what's slotted, as wide as the strip", async () => {
+    const host = await deepColumns()
+    const acme = row(host, "Acme")
+    acme.insertAdjacentHTML("afterbegin", '<span slot="label"><b>Acme</b><br>Client since 2019, a long line</span>')
+    await ElementFixture.settle()
+    expect(acme.matches(":state(in-narrow)")).toBe(true)
+    const line = acme.shadowRoot!.querySelector<HTMLElement>('[part~="row"]')!
+    expect(line.querySelector(".narrow-words")?.textContent).toBe("Acme")
+    expect(getComputedStyle(line.querySelector('slot[name="label"]')!).display).toBe("none")
+    const strip = columnBox(host, 0).getBoundingClientRect()
+    const pill = line.getBoundingClientRect()
+    expect(pill.width).toBeLessThan(strip.width)
+    // centred across the strip, less its border
+    expect(Math.abs(pill.left - strip.left - (strip.right - 1 - pill.right))).toBeLessThan(1)
+    // no taller than the column's room:  the box, less the room above and below the rows
+    expect(pill.height).toBeLessThanOrEqual(strip.height - 8)
+    // widened, it shows what's slotted again
+    columnBox(host, 0).dispatchEvent(new PointerEvent("pointerover", { bubbles: true, composed: true }))
+    await vi.waitFor(() => expect(line.querySelector(".narrow-words")).toBeNull())
+  })
+
+  it("a strip's pill grows to show a long name whole, up to the column's height", async () => {
+    const host = await deepColumns()
+    const acme = row(host, "Acme")
+    const line = acme.shadowRoot!.querySelector<HTMLElement>('[part~="row"]')!
+    const short = line.getBoundingClientRect().height
+    acme.setAttribute("label", "Acme Bakery and Pastry")
+    await ElementFixture.settle()
+    const words = line.querySelector<HTMLElement>(".words")!
+    expect(line.getBoundingClientRect().height).toBeGreaterThan(short)
+    expect(words.scrollHeight).toBeLessThanOrEqual(words.clientHeight)
+  })
+
+  it("lines a row's icon and chevron up with its words' first line, however many lines its label has", async () => {
+    const host = await columns()
+    const acme = row(host, "Acme")
+    acme.setAttribute("icon", "folder")
+    acme.insertAdjacentHTML("afterbegin", '<span slot="label"><span id="name">Acme</span><br>Client</span>')
+    await ElementFixture.settle()
+    const line = acme.shadowRoot!.querySelector<HTMLElement>('[part~="row"]')!
+    const middle = (box: DOMRect) => (box.top + box.bottom) / 2
+    const name = middle(acme.querySelector("#name")!.getBoundingClientRect())
+    const icon = middle(line.querySelector('slot[name="icon"]')!.getBoundingClientRect())
+    const chevron = middle(line.querySelector(".toggle")!.getBoundingClientRect())
+    expect(Math.abs(icon - name)).toBeLessThan(1)
+    expect(Math.abs(chevron - name)).toBeLessThan(1)
+    expect(line.getBoundingClientRect().height).toBeGreaterThan(30)
+  })
+
+  it("the path line's short name takes no more room than it draws, so its `›` has the same gap as the others", async () => {
+    const host = (await ElementFixture.render(
+      `<ui-tree appearance="columns" sticky-path label="Parts" style="height: 200px; width: 900px">
+        <ui-tree-item label="ab" open>
+          <ui-tree-item label="Longer name" open selected></ui-tree-item>
+        </ui-tree-item>
+      </ui-tree>`
+    )) as HTMLElement
+    await ElementFixture.settle()
+    const short = () =>
+      [...host.shadowRoot!.querySelectorAll<HTMLElement>('[part~="path-row"]')].find(
+        (name) => name.textContent === "ab"
+      )
+    await vi.waitFor(() => expect(short()?.style.minWidth).toMatch(/^min\(/))
+    const width = short()!.getBoundingClientRect().width
+    expect(width).toBeLessThan(parseFloat(getComputedStyle(short()!).fontSize) * 1.5 - 2)
   })
 
   it("`column-min-width` and `column-max-width` hold every column between them:  `size`, a drag, the keys", async () => {
@@ -1134,7 +1229,10 @@ describe('<ui-tree appearance="columns"> from a `<ui-json>` child', () => {
     expect(columnLabels(host)).toEqual([["Acme", "Books"]])
     host.path = ["acme"]
     await ElementFixture.settle()
-    expect(columnLabels(host)).toEqual([["Acme", "Books"], ["Menu", "Site"]])
+    expect(columnLabels(host)).toEqual([
+      ["Acme", "Books"],
+      ["Menu", "Site"]
+    ])
     expect(host.querySelector("ui-json")!.checkVisibility()).toBe(false)
   })
 

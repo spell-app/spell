@@ -30,7 +30,9 @@ import columnsCSS from "./UITreeColumns.css?inline"
  *   - The tree does the picking:  a click on its triangle is a click on the row.
  *   - Its parts are as the tree's `show` says:  its icon, `which`, how many rows it holds, the chevron.
  *   - Picked while `expandable` with no rows yet:  a spinner in its column, until they come.
- *   - In a column the tree draws narrow:  `:state(in-narrow)`, only the column's pick showing, its name sideways.
+ *   - In a column the tree draws narrow:  `:state(in-narrow)`, only the column's pick showing, its icon and name
+ *     sideways;  its `label` as plain words in place of what's slotted as its label (`.narrow-words`), which could be
+ *     cut to nothing sideways.
  *   - The tree's `filter` listing its matches elsewhere in the column of rows inside it:  after those rows, drawn by
  *     the tree (`UITree.matchList()`).
  * - Its tree's `appearance="nav"` (a site's side navigation) gives it the docs site's look:  `:state(nav)`, read as it
@@ -229,6 +231,7 @@ export class UITreeItem extends E.UIComponent<typeof treeItemVocabulary> {
           part={this.partForName("row")}
           style={{
             "--_ui-tree-depth": this.isInColumns ? 0 : this.indent,
+            "--_ui-tree-narrow-pill-most": this.isInNarrowColumn ? this.tree?.narrowPillMostCSS(this.depth) : undefined,
             "clip-path": this.isInColumns ? this.tree?.peekClipCSS(this.depth) : undefined
           }}
         >
@@ -249,6 +252,9 @@ export class UITreeItem extends E.UIComponent<typeof treeItemVocabulary> {
               <span class="words">{this.label}</span>
               <Show when={this.shows("which") && this.which}>{(which) => <span class="which">{which()}</span>}</Show>
             </slot>
+            <Show when={this.isInNarrowColumn && this.label}>
+              {(label) => <span class="words narrow-words">{label()}</span>}
+            </Show>
           </span>
           <Show when={this.count}>
             {(count) => (
