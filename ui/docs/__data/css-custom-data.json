@@ -6886,7 +6886,7 @@
       "name": "--ui-message-icon-size",
       "description": {
         "kind": "markdown",
-        "value": "`<ui-message>`'s token.  Default:  `3em`"
+        "value": "An icon message's icon: sized to the text, a marker beside the words, not Fomantic's 3em picture (a 3em icon stood 2.5 times its title's height, and its middle made the words look 3.5px low).\n\n`<ui-message>`'s token.  Default:  `1.25em`"
       }
     },
     {
@@ -6907,7 +6907,7 @@
       "name": "--ui-message-icon-align",
       "description": {
         "kind": "markdown",
-        "value": "where an icon message's icon sits beside its content: `center`, or `start` (top) / `end` (an `align-self`)\n\n`<ui-message>`'s token.  Default:  `center`"
+        "value": "where an icon message's icon sits beside its content (an `align-self`): `start`, centred on the content's FIRST line (the header's, when there is one); or `center`, on the whole content, Fomantic's look (with `--ui-message-icon-size: 3em`); or `end`\n\n`<ui-message>`'s token.  Default:  `start`"
       }
     },
     {
