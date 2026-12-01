@@ -85,7 +85,10 @@ export class DOMTreeElement extends E.DOMElement<UITree> {
  *     keeping the columns after it, and scrolls its column into view.
  *     The selected row's name is in bold;  outer names that would show fewer than about 3 letters fold into one `…`.
  *   - Narrow columns:  while the columns don't fit the tree's width, the first ones narrow to a strip with their pick's
- *     name, as few as it takes, never the last `narrow-before` (2) nor the selected row's.
+ *     icon and name, as few as it takes, never the last `narrow-before` (2) nor the selected row's.
+ *     On a tree under `SMALL_TREE_PX` (600px) wide, a phone's, while the full columns can't share the room even at
+ *     `column-min-width`, more narrow, the selected row's too, down to the last alone:  so the column it opened shows
+ *     whole rather than scrolled half out of view.
  *     The pointer or the focus on one draws it whole again, OVER the columns after it, which stay put.
  *     While even the strips don't make room, the full columns share what they leave (`fullColumnMostPx`).
  *   - The box scrolls sideways a column at a time (it snaps), and keeps the selected row's column in view.
@@ -240,7 +243,10 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
                     class={["path-row", { current: index() === current() }]}
                     part={this.partForName("path-row")}
                     title={row.label}
-                    style={{ "flex-shrink": index() === current() ? 0 : 100 ** (rows().length - 1 - index()) }}
+                    style={{
+                      "flex-shrink": index() === current() ? 0 : 100 ** (rows().length - 1 - index()),
+                      "min-width": index() === current() ? undefined : this.pathLeastCSS(index())
+                    }}
                     onClick={(event: MouseEvent) => onPick(row, index(), event)}
                   >
                     {row.label}
@@ -256,6 +262,18 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
 
   /** How many of the path line's outer names fold into one `…`:  measured as its names or the tree's width change. */
   @E.state accessor pathFolded = 0
+
+  /** Each of the path line's names' whole width, in px, by place:  measured with `pathFolded`. */
+  @E.state({ equals: E.isSameList }) private accessor pathWidths: readonly number[] = []
+
+  /**
+   * The narrowest the path line's name at `index` shrinks to, as CSS:  `PATH_LEAST_EM`, or its whole width when it's
+   * narrower, so a short name (`pdn`) takes no more room than it draws, and its `›` keeps the same gap as the others.
+   */
+  private pathLeastCSS(index: number): string | undefined {
+    const width = this.pathWidths[index]
+    return width === undefined ? undefined : `min(${PATH_LEAST_EM}em, ${Math.floor(width)}px)`
+  }
 
   /** The tree's width, in px, while it has a `sticky-path`:  the path line is measured again as it changes. */
   @E.state accessor treeWidthPx = 0
@@ -285,6 +303,7 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
   protected onPathLineChanged(pathKey: string) {
     if (!pathKey || isServer) {
       this.pathFolded = 0
+      this.pathWidths = []
       return undefined
     }
     return E.beforeNextPaint(() => this.measurePathFold(pathKey))
@@ -307,17 +326,16 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
     const em = parseFloat(style.fontSize) || DEFAULT_EM_PX
     const room =
       line.clientWidth - (parseFloat(style.paddingInlineStart) || 0) - (parseFloat(style.paddingInlineEnd) || 0)
-    this.pathFolded = foldedNamesFor(
-      labels.map((label, index) => widthOf(label, index === current ? boldFont : plainFont)),
-      {
-        current,
-        room,
-        separator: widthOf("›", plainFont) + 2 * (parseFloat(style.columnGap) || 0),
-        folded: widthOf(FOLDED_NAMES, plainFont),
-        least: PATH_LEAST_EM * em,
-        fewest: PATH_FEWEST_EM * em
-      }
-    )
+    const widths = labels.map((label, index) => widthOf(label, index === current ? boldFont : plainFont))
+    this.pathWidths = widths
+    this.pathFolded = foldedNamesFor(widths, {
+      current,
+      room,
+      separator: widthOf("›", plainFont) + 2 * (parseFloat(style.columnGap) || 0),
+      folded: widthOf(FOLDED_NAMES, plainFont),
+      least: PATH_LEAST_EM * em,
+      fewest: PATH_FEWEST_EM * em
+    })
   }
 
   /**
@@ -1746,8 +1764,23 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
   /** How wide the box of columns is, in px:  measured as it changes size, 0 until then. */
   @E.state accessor boxWidthPx = 0
 
+  /** How tall the box of columns is, in px:  measured with its width, 0 until then.  A strip's pill fits in it. */
+  @E.state accessor boxHeightPx = 0
+
   /** What a narrow column's width comes to, in px (`--ui-tree-narrow-width`):  measured as the columns draw. */
   @E.state accessor narrowWidthPx = 0
+
+  /**
+   * The tallest the pill of narrow column `index` is drawn, as CSS:  the box's height, less its title and the room
+   * above and below its rows (`NARROW_PILL_ROOM_PX`);  `undefined` until the box is measured.
+   * - The pill is as tall as its name needs, so it shows whole, up to this;  past it, its name ends in an ellipsis.
+   * - Rows from markup ask too (`UITreeItem`), each for its own column.
+   */
+  narrowPillMostCSS(index: number): string | undefined {
+    if (!this.boxHeightPx) return undefined
+    const title = this.titleForColumn(index) ? " - var(--_ui-tree-row-height) - 6px" : ""
+    return `calc(${this.boxHeightPx}px${title} - ${NARROW_PILL_ROOM_PX}px)`
+  }
 
   /** The column under the pointer, by level:  a narrow one widens over the columns after it while it's there. */
   @E.state accessor hoveredColumn: number | undefined = undefined
@@ -1759,6 +1792,9 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
    * The columns that take a narrow strip's room, by level:  while the columns don't fit the tree's width, the first
    * ones, as few as it takes, each a strip with its pick's name.
    * - Never the last `narrow-before` (2), nor the selected row's column.
+   *   - Under `SMALL_TREE_PX` wide (a phone's), while the full columns can't share the room even at
+   *     `column-min-width`, more narrow, from the first, the selected row's too, all but the last if it takes that:
+   *     so the column it opened shows whole, never two full columns scrolled half out of the box.
    * - The `detail` pane's room comes off the tree's width first (`columnsRoomPx`).
    * - A column a person sized, or `size` sizes, narrows too, and widens back to that size.
    * - The one under the pointer or with the focus too:  it widens OVER the columns after it (`peekColumn`), so they
@@ -1777,7 +1813,13 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
       narrow.push(index)
       total -= this.widthPxOf(index) - this.narrowWidthPx
     }
-    return narrow
+    // a phone's:  while the full columns can't share the room even at their least, more narrow, all but the last
+    if (this.boxWidthPx >= SMALL_TREE_PX) return narrow
+    const isOver = () => narrow.length * this.narrowWidthPx + (count - narrow.length) * this.columnLeastPx > room
+    for (let index = 0; index < count - 1 && isOver(); index++) {
+      if (!narrow.includes(index)) narrow.push(index)
+    }
+    return narrow.sort((a, b) => a - b)
   }
 
   /**
@@ -1867,6 +1909,7 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
     const observer = new ResizeObserver(([entry]) => {
       if (!entry) return
       this.boxWidthPx = Math.round(entry.contentRect.width)
+      this.boxHeightPx = Math.round(entry.contentRect.height)
       this.measureDefaultWidth()
     })
     // the box is drawn by the time the next paint comes
@@ -2660,6 +2703,7 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
         style={{
           width: this.columnWidthCSS(depth),
           "margin-inline-end": this.peekMarginCSS(depth),
+          "--_ui-tree-narrow-pill-most": this.isNarrowColumn(depth) ? this.narrowPillMostCSS(depth) : undefined,
           ...this.textTracksCSS(depth)
         }}
       >
@@ -3325,6 +3369,17 @@ const DEFAULT_WIDTH = "var(--_ui-tree-column-width)"
 
 /** A narrow column's width. */
 const NARROW_WIDTH = "var(--_ui-tree-narrow-width)"
+
+/** The room above and below a column's rows, in px:  its slot's padding, or its title's margin and its padding. */
+const NARROW_PILL_ROOM_PX = 8
+
+/**
+ * Under this width, in px, a tree in columns is a phone's:  rather than scroll, its columns narrow down to the last
+ * alone (`narrowColumns`).
+ * - Two full columns at their least (`column-min-width`, 12em say) and the strips before them overflow a phone, and
+ *   the box, scrolled to the last column, cut the one before it mid-word.
+ */
+const SMALL_TREE_PX = 600
 
 /** The tree's store, in this browser:  each tree's widths under `widths:<id>`, its path under `path:<id>`. */
 const STORE_NAME = "ui-tree"

@@ -198,8 +198,8 @@ a "work tree" is a view
 					</json>
 				</tree>
 				<list slot="description" bulleted>
-					<item>Each strip shows only its pick's name, as few strips as it takes.</item>
-					<item>The last two columns never narrow, nor the selected row's:  <text code>narrow-before</text> says how many at the end stay wide.</item>
+					<item>Each strip shows only its pick's icon and name, as few strips as it takes.</item>
+					<item>The last two columns never narrow, nor the selected row's:  <text code>narrow-before</text> says how many at the end stay wide.  On a phone, more narrow when two wide ones don't fit.</item>
 					<item>Point at a strip to see its column whole.</item>
 					<item>With <text code>sticky-path</text>, the line above the columns names each pick:  click one to pick it again, keeping the columns after it.</item>
 				</list>

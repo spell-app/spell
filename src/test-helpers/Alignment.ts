@@ -209,6 +209,9 @@ export function scanLines(options: AlignmentOptions = {}): AlignmentFinding[] {
       .filter((box) => !isEmpty(box))
   }
   const textBox = (text: Text): Box | undefined => union(textLines(text))
+  /** Is a box written sideways, its lines running down the page (`vertical-rl`, `vertical-lr`, `sideways-*`)? */
+  const isSideways = (css: CSSStyleDeclaration) => /^(vertical|sideways)/.test(css.writingMode)
+
   /** Each font's ascent, descent and capital height, in px, measured once. */
   const fontMetrics = new Map<string, { ascent: number; descent: number; capHeight: number }>()
   const metricsOf = (css: CSSStyleDeclaration) => {
@@ -256,9 +259,19 @@ export function scanLines(options: AlignmentOptions = {}): AlignmentFinding[] {
   const textInk = (text: Text): Box | undefined => {
     const parent = text.parentElement
     if (!parent) return undefined
+    const css = style(parent)
+    // sideways, each line's capitals face its right side:  from its baseline to their tops, across the page
+    if (isSideways(css)) {
+      const lines = textLines(text)
+      if (!lines.length) return undefined
+      const { ascent, descent, capHeight } = metricsOf(css)
+      const baselineOf = (line: Box) => line.right - (line.right - line.left - (ascent + descent)) / 2 - ascent
+      const [first, last] = [lines[0], lines[lines.length - 1]]
+      return { ...union(lines)!, left: baselineOf(last), right: baselineOf(first) + capHeight, isText: true }
+    }
     const lines = shownLines(textLines(text), parent)
     if (!lines.length) return undefined
-    const { ascent, descent, capHeight } = metricsOf(style(parent))
+    const { ascent, descent, capHeight } = metricsOf(css)
     const baselineOf = (line: Box) => line.top + (line.bottom - line.top - (ascent + descent)) / 2 + ascent
     const [first, last] = [lines[0], lines[lines.length - 1]]
     return { ...union(lines)!, top: baselineOf(first) - capHeight, bottom: baselineOf(last), isText: true }
@@ -365,11 +378,14 @@ export function scanLines(options: AlignmentOptions = {}): AlignmentFinding[] {
    *   a grid only when it centres them:  a grid left at the default is a layout, not a row
    * - a COLUMN:  a flex column centring them, a one-column grid centring them, or a RAIL (`isRail()`)
    * - never one that chose `flex-start`, `end` or `baseline`:  uneven on purpose
+   * - a flex box written sideways (`writing-mode: vertical-rl`, a tree's narrow strip) turned round:  its flex row runs
+   *   down the page, a column;  its flex column across it, a row
    */
   const axisOf = (element: Element, css: CSSStyleDeclaration): Axis | undefined => {
     const align = css.alignItems.replace(/^(safe|unsafe) /, "")
     if (/^(inline-)?flex$/.test(css.display)) {
-      if (css.flexDirection.startsWith("row")) return /^(center|normal|stretch)$/.test(align) ? "row" : undefined
+      if (css.flexDirection.startsWith("row") !== isSideways(css))
+        return /^(center|normal|stretch)$/.test(align) ? "row" : undefined
       if (align === "center") return "column"
     } else if (/^(inline-)?grid$/.test(css.display)) {
       const oneColumn =

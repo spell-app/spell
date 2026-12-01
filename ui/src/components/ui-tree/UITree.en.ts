@@ -148,8 +148,9 @@ export const treeVocabulary = {
       description:
         "`appearance=\"columns\"`:  how many columns at the end never narrow.  While the columns don't fit the tree's " +
         "width, the ones before those narrow, from the first, as few as it takes, each to a strip with its pick's " +
-        "name;  the pointer or the focus on one widens it again, and so does picking it from the path line.  The " +
-        "selected row's column never narrows."
+        "icon and name;  the pointer or the focus on one widens it again, and so does picking it from the path line.  " +
+        "The selected row's column never narrows.  On a tree under 600px wide (a phone's), while the full columns " +
+        "don't fit even at `column-min-width`, more narrow, the selected row's too, down to the last alone."
     },
     {
       name: "show",
