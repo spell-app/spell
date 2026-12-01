@@ -34,6 +34,7 @@ class Film extends Thing {
     this.declareProp("directorId", { type: "text" })
     this.declareProp("director", { type: "Director", link: true, inPlaces: false, loadedBy: "directorId" })
     this.declareProp("lead", { type: "Director" })
+    this.declareProp("studio", { type: "Director", link: true })
   }
   get title(): string {
     return this.getProp("title")
@@ -59,6 +60,10 @@ class Film extends Thing {
   }
   get lead(): Director {
     return this.getProp("lead")
+  }
+  /** A link read from its place, living under the film:  this one's place answers that it has none. */
+  get studio(): Director {
+    throw new Error("GET /films/f1/studio answered 404 Not Found")
   }
   set lead(value: Director) {
     this.setProp("lead", value)
@@ -135,5 +140,25 @@ describe("valueShown() and propertyShown()", () => {
     const film = new Film({ directorId: new List({ items: ["d1", "d2"] }) })
     expect(drawn(() => core.propertyShown(film, "director"))).toBe(`<ui-link>d1</ui-link>, <ui-link>d2</ui-link>`)
     expect(core.propertyShown(new Film(), "director")).toBe(undefined)
+  })
+
+  test("a link read from its place that fails:  a ⚠ with why, not the drawing around it", () => {
+    const film = new Film({ id: "f1", title: "Dune" })
+    vi.spyOn(core.console, "error").mockImplementation(() => {})
+    const html = drawn(() => h("span", {}, () => core.propertyShown(film, "studio")) as unknown as Drawing)
+    expect(html).toContain(`class="spell-draw-error"`)
+    expect(html).toContain(`title="GET /films/f1/studio answered 404 Not Found"`)
+  })
+
+  test("... inside an element with a <failed>:  what that says instead", () => {
+    const film = new Film({ id: "f1", title: "Dune" })
+    vi.spyOn(core.console, "error").mockImplementation(() => {})
+    const html = drawn(() =>
+      core.drawLooking("", () => h("span", {}, () => core.propertyShown(film, "studio")) as unknown as Drawing, true, {
+        failed: () => "none"
+      })
+    )
+    expect(html).not.toContain("spell-draw-error")
+    expect(html).toContain("none")
   })
 })

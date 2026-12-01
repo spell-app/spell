@@ -29558,7 +29558,7 @@ export interface UIMessageAttributes {
    */
   "prop:align"?: "center" | "right"
   /**
-   * Icon name, shown large beside the content;  the root gets the `icon` class.
+   * Icon name, shown beside the content's first line, sized to the text;  the root gets the `icon` class.
    * - takes:  icon name
    */
   icon?: string
@@ -59555,7 +59555,7 @@ export interface UITreeAttributes {
    */
   "prop:columnMaxWidth"?: string
   /**
-   * `appearance="columns"`:  how many columns at the end never narrow.  While the columns don't fit the tree's width, the ones before those narrow, from the first, as few as it takes, each to a strip with its pick's name;  the pointer or the focus on one widens it again, and so does picking it from the path line.  The selected row's column never narrows.
+   * `appearance="columns"`:  how many columns at the end never narrow.  While the columns don't fit the tree's width, the ones before those narrow, from the first, as few as it takes, each to a strip with its pick's icon and name;  the pointer or the focus on one widens it again, and so does picking it from the path line.  The selected row's column never narrows.  On a tree under 600px wide (a phone's), while the full columns don't fit even at `column-min-width`, more narrow, the selected row's too, down to the last alone.
    * - takes:  number
    * - default:  `2`
    */
@@ -63637,7 +63637,7 @@ declare module "@solidjs/web/types/jsx.js" {
        * - also known as:  alert, callout, notice, banner, info box, error message
        * - slots:
        *   - default:  Content:  text, `<p>`s, a `<ul>` list, `<ui-header>` / `<ui-content>` parts.
-       *   - `icon`:  Icon, instead of the `icon` attribute;  shown large beside the content.
+       *   - `icon`:  Icon, instead of the `icon` attribute;  shown beside the content's first line, sized to the text.
        * - events:  `ui-closing`, `ui-closed`
        */
       "ui-message": UIMessageJSXAttributes

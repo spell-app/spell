@@ -94,11 +94,19 @@
     --_ui-message-list-margin: var(--ui-message-list-margin, 0.5em);
     --_ui-message-list-indent: var(--ui-message-list-indent, 1em);
     --_ui-message-list-item-margin: var(--ui-message-list-item-margin, 0.3em);
-    --_ui-message-icon-size: var(--ui-message-icon-size, 3em);
+    /*
+     * An icon message's icon:  sized to the text, a marker beside the words, not Fomantic's 3em picture
+     * (a 3em icon stood 2.5 times its title's height, and its middle made the words look 3.5px low).
+     */
+    --_ui-message-icon-size: var(--ui-message-icon-size, 1.25em);
     --_ui-message-icon-opacity: var(--ui-message-icon-opacity, 0.8);
     --_ui-message-icon-distance: var(--ui-message-icon-distance, 0.6em);
-    /* where an icon message's icon sits beside its content:  `center`, or `start` (top) / `end` (an `align-self`) */
-    --_ui-message-icon-align: var(--ui-message-icon-align, center);
+    /*
+     * where an icon message's icon sits beside its content (an `align-self`):  `start`, centred on the content's
+     * FIRST line (the header's, when there is one);  or `center`, on the whole content, Fomantic's look
+     * (with `--ui-message-icon-size: 3em`);  or `end`
+     */
+    --_ui-message-icon-align: var(--ui-message-icon-align, start);
     --_ui-message-close-top: var(--ui-message-close-top, calc(1em - (var(--ui-line-height) - 1) * 0.5em));
     --_ui-message-close-right: var(--ui-message-close-right, 0.5em);
     --_ui-message-close-opacity: var(--ui-message-close-opacity, 0.7);
@@ -286,40 +294,60 @@
 *******************************/
 
 @layer ui.components.message.variations {
-  /* Icon:  a large icon beside the content, which takes the rest of the line. */
+  /* Icon:  a text-sized icon beside the content's first line;  the content takes the rest of the row. */
   .ui.icon.message {
     --_ui-message-layout: icon;
     display: flex;
     align-items: center;
     width: 100%;
   }
+  /*
+   * The icon box keeps the MESSAGE's font size, so its margins are in the words' ems;  the glyph inside is
+   * `--_ui-message-icon-size` tall.
+   * - Its middle on the first line's:  `--_message-first-line-middle`, from the content's top
+   *   (half a line of the words;  the header's line's middle when the header shorthand leads:  its line, less the
+   *   margin above it, which trims it to the heading line height).
+   *   - The same margin above and below:  `start` puts its middle there, and `center` stays centred
+   *     on the content.
+   */
   .ui.icon.message > .icon:not(.close),
   .ui.icon.message > .icons {
-    /* Owner side:  a slotted `<ui-icon>` fills the icon box. */
-    --_ui-icon-owner-size: 1em;
+    /* Owner side:  a slotted `<ui-icon>` is the glyph, the icon's size. */
+    --_ui-icon-owner-size: var(--_ui-message-icon-size);
     --_ui-icon-owner-margin: 0;
     --_ui-icon-owner-align: middle;
     --_ui-icon-owner-opacity: 1;
     --_ui-icon-owner-display: block;
+    --_message-first-line-middle: calc(var(--ui-line-height) * 0.5em);
     display: block;
     flex: 0 0 auto;
     align-self: var(--_ui-message-icon-align);
     width: auto;
+    margin-block: calc(var(--_message-first-line-middle) - var(--_ui-message-icon-size) * 0.5);
     margin-right: var(--_ui-message-icon-distance);
-    font-size: var(--_ui-message-icon-size);
     line-height: 1;
     vertical-align: middle;
     opacity: var(--_ui-message-icon-opacity);
   }
+  .ui.icon.message:has(> .content > .header:first-child) > .icon:not(.close) {
+    --_message-first-line-middle: calc(
+      var(--_ui-message-header-font-size) * (1 - var(--ui-line-height-heading) + var(--ui-line-height)) * 0.5
+    );
+  }
+  /* static markup's icon group:  its glyphs in ems of their own */
+  .ui.icon.message > .icons {
+    font-size: var(--_ui-message-icon-size);
+    margin-block: 0;
+  }
   .ui.icon.message > .icon:not(.close):last-child,
   .ui.icon.message > .icons:last-child {
-    margin: 0 0 0 var(--_ui-message-icon-distance);
+    margin-inline: var(--_ui-message-icon-distance) 0;
   }
   /* NOTE:  a descendant, not `> svg`:  the shorthand glyph is the FALLBACK of `<slot name="icon">`, a grandchild. */
   .ui.icon.message > .icon:not(.close) svg {
     display: block;
     width: auto;
-    height: 1em;
+    height: var(--_ui-message-icon-size);
     fill: currentColor;
   }
   .ui.icon.message > .content {

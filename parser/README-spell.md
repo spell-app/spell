@@ -1768,6 +1768,9 @@ recipe box is an app
     - In a table of things the two are one column, of kind `link`:  its cells show the id, as a link, reading nothing.
     - Only shown in a drawing, `{its author}`, `{the row's (prop) property}` or a cell's `value={...}`, the link is
       the same:  its id, drawn as a link, asking for nothing.  What reads into it (`the name of its author`) asks.
+    - Any other thing drawn that way, one living under the row (`a post's comments live at "..."`), is read:  it
+      waits and fails as any read in a drawing does, the nearest `<failed>` saying so, else a "⚠", never the drawing
+      around it.
     - Read in an action, `its author` or `the row's (prop) property`, it waits for the author, asked for then if
       nothing has read it yet.
     - `spell place ingest` writes one beside each id property it can match to a list:  a read found the id, a list's

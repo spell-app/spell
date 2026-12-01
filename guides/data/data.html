@@ -410,6 +410,11 @@ a "recipe" is a thing
               only one.
               <ul>
                 <li>
+                  <code>spell run</code> and the page server read the one <code>SPELL_DEPLOYMENT</code> names; with
+                  none, <code>prod</code> or <code>production</code> when the file lists it, saved answers and
+                  <code>offline</code> paths too; else each place as its line says.
+                </li>
+                <li>
                   A deployment's saved answers, for when its server can't be reached:
                   <code>{ at: "https://acme.test/api", fixtures: "saved/dev" }</code>, a folder under the project's.
                   <code>spell place verify --fixtures</code> writes them, one file an address, scrubbed of tokens, keys,
@@ -797,7 +802,8 @@ a "recipe" is a thing
                   Or every one of them, <code>every thing in its collection</code> (Spanish
                   <code>cada cosa en su colección</code>), read as <code>every recipe</code> is:  a table drawing it reads
                   its later pages as you scroll to them, held in a property (<code>its "rows" is ...</code>) too, and
-                  sorted or matching when its place does that itself. Read anywhere else, it's read whole.
+                  sorted by a sort a page holds (one its place can't do sorts the rows read so far), or matching when
+                  its place does that itself. Read anywhere else, it's read whole.
                 </li>
                 <li>
                   A program with a type of its own called <code>collection</code> or <code>property</code>
@@ -1166,7 +1172,8 @@ a "cookbook page" is a view
                   error, <code>The server doesn't support this sort: ...</code>, unless the read ends
                   <code>, sorted here</code> (Spanish <code>, ordenado aquí</code>): then every row is fetched and
                   sorted on the Spell server. A sort a page holds (<code>sorted by the order</code>) isn't checked: one
-                  the server can't do is done over what was read, <code>the first 50</code> sorting those 50.
+                  the server can't do is done over what was read, <code>the first 50</code> sorting those 50, and a
+                  table drawing <code>every</code> one sorting the pages it's read so far, more as you scroll.
                 </li>
                 <li>
                   Text sorts one way everywhere: the page, a place that can't sort, saved answers and the ingest,

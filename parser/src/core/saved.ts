@@ -788,11 +788,16 @@ class ProgramPlaces {
     })
   }
 
-  /** The read of `Class` for `query`:  one per type and query. */
-  readOf(Class: SavedClass, query: ListQuery): SavedRead {
-    const key = `${Class.name}\n${JSON.stringify(query)}`
+  /**
+   * The read of `Class` for `query`:  one per type and query.
+   * - `sortedHere`:  sorted here, by its things' fields, over the rows it's read so far:  its place isn't asked for the
+   *   sort, so its pages come as they're drawn (`core.savedThingsSortedBy()`, as drawn).  Another read from one without.
+   */
+  readOf(Class: SavedClass, query: ListQuery, sortedHere: readonly SortField[] = []): SavedRead {
+    const here = sortedHere.length ? `\nsorted here ${JSON.stringify(sortedHere)}` : ""
+    const key = `${Class.name}\n${JSON.stringify(query)}${here}`
     let read = this.reads.get(key)
-    if (!read) this.reads.set(key, (read = new SavedRead(this, Class, query, key)))
+    if (!read) this.reads.set(key, (read = new SavedRead(this, Class, query, key, sortedHere)))
     return read
   }
 
@@ -1043,10 +1048,11 @@ class ProgramPlaces {
    */
   async collectionsOf(name: string): Promise<readonly PlaceCollection[]> {
     await this.load()
-    const declared = this.declared.get(name)
+    const id = this.idFor(name)
+    const declared = this.declared.get(id)
     if (!declared) throw new TypeError(`core.collectionsIn():  nothing goes by the name "${name}"`)
     const classes = [...this.classes.values(), ...(declaredClasses() as SavedClass[])]
-    return collectionsOfPlace(name, declared.details, classes, (Class) => {
+    return collectionsOfPlace(id, declared.details, classes, (Class) => {
       const { collection, behind } = this.makePlace(Class as SavedClass)
       return { collection, behind, canDoAll: this.folder!.canDoAll }
     })
@@ -1526,6 +1532,19 @@ function wholeUnless(how: "looks through" | "as drawn" | undefined): "looks thro
   return how === "as drawn" ? undefined : how
 }
 
+/**
+ * `Class`'s things for `query`, read as drawn, sorted here by `sortedHere` over the rows read so far:  a sort a page holds
+ * that its place can't do (`core.savedThingsSortedBy()`).  Its first page, then the next as the end comes near the view;
+ * held by what's reading it, as `core.savedThings()` holds its read.  - throws what the read threw
+ */
+function readAsDrawn(Class: SavedClass, query: ListQuery, sortedHere: readonly SortField[]): Promise<List> {
+  const read = programPlaces().readOf(Class, withoutEmptySearch(query), sortedHere)
+  read.changes.track()
+  const answering = read.firstPage()
+  read.hold(answering)
+  return answering
+}
+
 /** What `core.savedThings()` reads until:  the first `first` things that pass `where`. */
 export type ReadUntil<T> = {
   /** How many it wants. */
@@ -1641,7 +1660,9 @@ class SavedRead {
     readonly Class: SavedClass,
     private readonly query: ListQuery,
     /** Its key among the program's reads:  `ProgramPlaces.readOf()`. */
-    readonly key: string
+    readonly key: string,
+    /** Sorted here, over the rows it's read, not by its place:  `ProgramPlaces.readOf()`'s `sortedHere`. */
+    private readonly sortedHere: readonly SortField[] = []
   ) {
     MORE_PAGES.set(this.list, this)
     const [shown, setShown] = createStore<{ ids: readonly string[] }>({ ids: [] })
@@ -1716,9 +1737,9 @@ class SavedRead {
     this.keepWithinLimit()
   }
 
-  /** Does what it holds stay in order as pages are added:  no sort, or one its place did? */
+  /** Does what it holds stay in order as pages are added:  no sort, or one its place did?  Never one done here. */
   private comesInOrderNow(): boolean {
-    return !this.query.sort?.length || !!this.result?.handled?.sort
+    return !this.sortedHere.length && (!this.query.sort?.length || !!this.result?.handled?.sort)
   }
 
   /** Is a read of it under way, or has it its answer, with someone holding it? */
@@ -2261,7 +2282,8 @@ class SavedRead {
    * what's drawn first, are let go, their ids kept.  NEVER throws.
    */
   private keepWithinLimit(): void {
-    if (this.isListWanted || !this.readsPagesWhenDrawn) return
+    // sorted here, its rows aren't in their pages' order:  a page let go couldn't come back where it was
+    if (this.isListWanted || !this.readsPagesWhenDrawn || this.sortedHere.length) return
     const most = this.program.mostRowsKept()
     let kept = this.heldPages.reduce((count, page) => count + (page.isKept ? page.ids.length : 0), 0)
     if (kept <= most) return
@@ -2479,10 +2501,11 @@ class SavedRead {
     this.fill(this.inOrder([...this.keptThingsInOrder(), thing]), { keepsPages: true })
   }
 
-  /** `things`, in the order the query asks for. */
+  /** `things`, in the order the query asks for, or the one it sorts here (`sortedHere`). */
   private inOrder(things: Thing[]): Thing[] {
-    const { sort = [], page } = this.query
-    if (!sort.length || this.result?.handled?.sort) return things.slice(0, page?.size)
+    const { page } = this.query
+    const sort = this.sortedHere.length ? this.sortedHere : this.result?.handled?.sort ? [] : (this.query.sort ?? [])
+    if (!sort.length) return things.slice(0, page?.size)
     const fieldOf = (thing: Thing, field: string) => (thing as unknown as PlaceRow)[field]
     return [...things]
       .sort((one, other) => {
@@ -2622,6 +2645,9 @@ export const savedMethods = defineCoreModule({
    *   else by the field `sort.by` names.
    * - One it can't do is done here, over what was read:  the first 50 of a read of the first 50 are sorted, no more
    *   are read.  A named sort is sorted by its own field (`by end time`).
+   *   - Drawn a page at a time (`"as drawn"`):  its pages as they come near the view, the rows read so far sorted here
+   *     (`readAsDrawn()`;  epic `data-explorer` I29).  Read for anything else:  every page, then sorted.
+   * - Whatever's reading it holds its read, after the wait for the places too:  a drawing's value keeps its pages coming.
    * - Followed as any read is;  a new sort is a new read, asked again (the getter's waited value follows `sort`).
    * - SIDE EFFECT:  `sort` remembers how a new one starts for these things (`SORT_WAYS`):  the way the place can.
    * - `query`, `how`, `until`:  `core.savedThings()`'s.
@@ -2635,15 +2661,24 @@ export const savedMethods = defineCoreModule({
     until?: ReadUntil<InstanceType<Class>>
   ): Promise<List<InstanceType<Class>>> {
     if (!isPageSort(sort)) return savedMethods.savedThings(Class, query, how, until)
+    // what's reading it, a drawing's value:  it holds the read, after the wait too, so its later pages can be read
+    const owner = getOwner()
     const program = programPlaces()
     await program.load()
     const saved = Class as unknown as SavedClass
     if (!SORT_WAYS.has(sort)) SORT_WAYS.set(sort, (by) => program.firstWayOf(saved, by))
     const { asked, field, takes } = program.sortOf(saved, sort)
-    if (asked && takes) return savedMethods.savedThings(Class, { ...query, sort: [asked] }, how, until)
-    // sorted here:  every page of it, never only the first one drawn
-    const list = await savedMethods.savedThings(Class, query, wholeUnless(how), until)
-    return core.sortedByValue(list, sort, field)
+    return runWithOwner(owner, async () => {
+      if (asked && takes) return savedMethods.savedThings(Class, { ...query, sort: [asked] }, how, until)
+      // drawn:  its pages as they're drawn, the rows read so far sorted here
+      if (how === "as drawn" && !until && field !== undefined) {
+        const sortedHere = [{ field, ...(sort.descending && { descending: true }) }]
+        return readAsDrawn(saved, query, sortedHere) as Promise<List<InstanceType<Class>>>
+      }
+      // read for anything else:  every page of it, sorted here
+      const list = await savedMethods.savedThings(Class, query, wholeUnless(how), until)
+      return core.sortedByValue(list, sort, field)
+    })
   },
 
   /**
@@ -2671,6 +2706,8 @@ export const savedMethods = defineCoreModule({
     if (!isPageSearch(search) || !Object.keys(search.texts).length) {
       return savedMethods.savedThingsSortedBy(sort, Class, query, how, until)
     }
+    // what's reading it, a drawing's value:  it holds the read, after the wait too (`savedThingsSortedBy()`)
+    const owner = getOwner()
     const program = programPlaces()
     await program.load()
     const { asked, rest } = program.searchOf(Class as unknown as SavedClass, search)
@@ -2682,12 +2719,8 @@ export const savedMethods = defineCoreModule({
     }
     // matched here:  every page of it, never only the first one drawn
     const matchedHere = Object.keys(rest.texts).length > 0
-    const list = await savedMethods.savedThingsSortedBy(
-      sort,
-      Class,
-      handed,
-      matchedHere ? wholeUnless(how) : how,
-      until
+    const list = await runWithOwner(owner, () =>
+      savedMethods.savedThingsSortedBy(sort, Class, handed, matchedHere ? wholeUnless(how) : how, until)
     )
     return core.matchingValue(list, rest)
   },

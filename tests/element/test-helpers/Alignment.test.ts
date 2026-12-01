@@ -146,6 +146,23 @@ describe("Alignment", () => {
     })
   })
 
+  /** A tree's narrow strip:  an icon over words running down it, in a painted strip 32px wide;  `style` on the icon. */
+  const strip = (style = "") =>
+    `<div id="strip" style="display: flex; align-items: center; gap: 4px; width: 32px; height: 120px; writing-mode: vertical-rl; background: #ddd">` +
+    `<span style="display: inline-block; width: 12px; height: 12px; background: #333; ${style}"></span><span>Words</span></div>`
+
+  test("a flex row written sideways is a column:  its icon and words centred across it pass", () => {
+    Fixture.render(strip())
+    expect(scanFixture()).toEqual([])
+  })
+
+  test("a flex row written sideways is a column:  an item left of its middle fails", () => {
+    Fixture.render(strip("margin-right: 8px"))
+    const findings = scanFixture()
+    expect(findings).toHaveLength(1)
+    expect(findings[0].message).toMatch(/span is drawn 4\.00px left of its column's middle/)
+  })
+
   test("report() says each kind of finding once, with a count", () => {
     const lineBox = { x: 0, y: 0, width: 10, height: 10 }
     const finding = {

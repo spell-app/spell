@@ -639,6 +639,25 @@ describe("UI.modals", () => {
     expect(await cancelled).toBeUndefined()
   })
 
+  it("alert():  `within` opens it inside that element, wearing its tokens;  out of the page, in the body", async () => {
+    const frame = document.createElement("div")
+    frame.style.setProperty("--ui-font-family", "Frame Serif, serif")
+    document.body.append(frame)
+    const done = UI.modals.alert({ message: "Saved", within: frame })
+    await expect.poll(() => frame.querySelector<Modal>(":scope > ui-modal")?.visible).toBe(true)
+    const host = frame.querySelector<Modal>(":scope > ui-modal")!
+    await ElementFixture.settle(host)
+    expect(getComputedStyle(host.querySelector("p")!).fontFamily).toContain("Frame Serif")
+    host.querySelector<HTMLElement>(".approve")!.click()
+    await done
+    expect(host.isConnected).toBe(false)
+    frame.remove()
+    const gone = UI.modals.alert({ message: "Saved", within: frame })
+    const inBody = await current()
+    inBody.querySelector<HTMLElement>(".approve")!.click()
+    await gone
+  })
+
   it("alert():  a title is the dialog's heading", async () => {
     const done = UI.modals.alert({ title: "Solitaire", message: "You won!", okText: "New game" })
     const host = await current()
