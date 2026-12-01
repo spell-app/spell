@@ -52,15 +52,12 @@
       "searchedFor": "dune",
       "fields": {
         "author_key": {
-          "words": "author keys",
+          "words": "author key",
           "type": "list of text",
           "example": [
             "OL79034A"
           ],
-          "loads": {
-            "words": "authors",
-            "collection": "authors"
-          }
+          "idOf": "authors"
         },
         "author_name": {
           "words": "author name",
@@ -73,10 +70,7 @@
           "words": "cover edition key",
           "type": "text",
           "example": "OL32848840M",
-          "loads": {
-            "words": "cover edition",
-            "collection": "editions"
-          }
+          "idOf": "editions"
         },
         "cover_height": {
           "words": "cover height",

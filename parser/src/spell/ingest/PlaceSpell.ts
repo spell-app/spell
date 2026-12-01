@@ -909,15 +909,6 @@ function typeLines(
     // a link loaded by the id it holds, beside it (epic `data-explorer` P7):  `its "job" is a job, loaded by job id`
     const link = idLinks.get(field)
     if (link) lines.push({ key: `link:${collection}:${field}`, text: idLinkLineFor(link, about, collections) })
-    // the thing its id loads, beside it:  `its "owner" is the user whose id is its owner id` (epic `data` P54)
-    const loaded = about.loads && collections[about.loads.collection]
-    if (about.loads && loaded) {
-      const isList = about.type === "list of text"
-      const text = isList
-        ? `its "${about.loads.words}" are the ${collectionWords(loaded)} whose ids are its ${about.words}`
-        : `its "${about.loads.words}" is the ${loaded.type} whose id is its ${about.words}`
-      lines.push({ key: `loads:${collection}:${field}`, text })
-    }
   }
   // each list it keeps under this one, read from there:  `its "comments" is a list of comments`;
   // or one thing:  `its "snapshot" is a snapshot`

@@ -320,7 +320,7 @@ export const words = {
       draw: "draw it"
     },
     Book: {
-      authorKeys: "author keys",
+      authorKey: "author key",
       authors: "authors",
       authorName: "author name",
       coverEditionKey: "cover edition key",

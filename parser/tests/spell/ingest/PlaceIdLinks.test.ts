@@ -137,15 +137,15 @@ describe("idLinksOf()", () => {
     expect(linksOf("measurements", onlyPublic).asset_id).toBeUndefined()
   })
 
-  test("an id a read found loads its thing itself (`loads`, epic `data` P54):  no link beside it", () => {
+  test("a read's own finding comes first, and a list of ids is a list of things", () => {
     const collections = {
       ...COLLECTIONS,
       authors: collection("author", "/authors/{name}.json", "key", {}, { samples: ["OL1A"] }),
       books: collection("book", "/search.json", "key", {
-        author_key: { words: "author keys", type: "list of text", loads: { words: "authors", collection: "authors" } }
+        author_key: { words: "author key", type: "list of text", idOf: "authors" }
       })
     }
-    expect(linksOf("books", collections)).toEqual({})
+    expect(linksOf("books", collections)).toEqual({ author_key: "authors => authors (list)" })
   })
 
   test("a link's words another field has already:  no link, and nothing renamed", () => {

@@ -5,15 +5,15 @@ import type { CollectionDescription, FieldDescription } from "./ingest.types"
  * The links loaded by an id a type's lines write, each beside the property holding the id (epic `data-explorer` P7):
  * `its "job id" is required text`, then `its "job" is a job, loaded by job id`.
  * - The id property stays as it is:  no line is removed or renamed, so nothing that reads it changes.
- * - None for an id a read found (`findIdLinks()`):  it loads its thing in a worked-out field instead (`loads`).
  * - Whose id a field holds, from the first hint that says:
- *   1. its name:  a collection's id is a field of that name, `job_id`, or the end of it, `origin_job_id`;
+ *   1. a read found it:  some row's value is the name a collection was read by (`idOf`, `findIdLinks()`)
+ *   2. its name:  a collection's id is a field of that name, `job_id`, or the end of it, `origin_job_id`;
  *      when several collections' ids have that name (a job session's and a traversal's are both `session_id`),
  *      the closest name wins (`closest()`)
  *      - but when the link's words are a collection's own type (`order item id`, an `order item`), that collection
  *        wins over the end of the name (`item_id`, an item's);  and when its id has another name (`line_id`), no
  *        link at all, rather than the wrong one (data-explorer I6)
- *   2. its description:  the collection a filter of that name takes its values from (`asksFrom`), unless that
+ *   3. its description:  the collection a filter of that name takes its values from (`asksFrom`), unless that
  *      collection's things hold a field of that name that isn't their id (the values are that field's, not ids)
  * - None for a reference whose kind changes row by row (`entity_kind` beside `entity_id`):  no one type to read.
  * - None where the link's words are taken by another field, or its id's words can't follow `loaded by`.
@@ -27,7 +27,7 @@ export function idLinksOf(
   const links = new Map<string, IdLink>()
   const taken = new Set(Object.values(collection.fields).map(({ words }) => words))
   for (const [field, about] of Object.entries(collection.fields)) {
-    if (!isWritten(field, about) || !ID_KINDS.has(about.type) || about.linksTo || about.loads || about.inside) continue
+    if (!isWritten(field, about) || !ID_KINDS.has(about.type) || about.linksTo || about.inside) continue
     if (about.wordsInQuotes || !PLAIN_WORDS.test(about.words) || isKindChanging(field, collection.fields)) continue
     const target = targetOf(field, about, collection, collections)
     if (target === undefined) continue
@@ -86,6 +86,8 @@ function targetOf(
   collection: CollectionDescription,
   collections: Readonly<Record<string, CollectionDescription>>
 ): string | undefined {
+  const isShown = (name: string | undefined) => name !== undefined && !!collections[name] && !collections[name].leftOut
+  if (isShown(about.idOf)) return about.idOf
   const one = about.type.startsWith("list of") ? field.replace(/s$/, "") : field
   // the link's words are a collection's own type:  that one, or none;  never another's id the name ends in
   const words = about.words.replace(ID_WORDS, "")

@@ -1467,14 +1467,13 @@ core.describeAction(GithubPage, "tryWords", { title: "Try Words", undoneAs: "Try
 
 // -----------
 export class Book extends Thing {
-  static { this.declareProp("authorKeys", { itemType: "text", storedAs: "author_key", init: () => new List({ instanceType: "text" }) }) }
-  get authorKeys() { return this.getProp("authorKeys") }
-  set authorKeys(value) { this.setProp("authorKeys", value) }
+  static { this.declareProp("authorKey", { itemType: "text", init: () => new List({ instanceType: "text" }) }) }
+  get authorKey() { return this.getProp("authorKey") }
+  set authorKey(value) { this.setProp("authorKey", value) }
 
-  static { this.declareProp("authors", { readsFrom: ["@spell/examples/PublicServers#open_library"] }) }
-  get authors() { return core.waitedValue(this, "authors", async () => {
-    return await core.savedThingsWithIds(Author, this.authorKeys)
-  }, () => [this.authorKeys]) }
+  static { this.declareProp("authors", { itemType: "Author", inPlaces: false, loadedBy: "authorKey", init: () => new List({ instanceType: "Author" }) }) }
+  get authors() { return core.linked(this, "authors", Author, "authorKey") }
+  set authors(value) { core.setLinkedId(this, "authorKey", value) }
 
   static { this.declareProp("authorName", { itemType: "text", init: () => new List({ instanceType: "text" }) }) }
   get authorName() { return this.getProp("authorName") }
@@ -1484,10 +1483,9 @@ export class Book extends Thing {
   get coverEditionKey() { return this.getProp("coverEditionKey") }
   set coverEditionKey(value) { this.setProp("coverEditionKey", value) }
 
-  static { this.declareProp("coverEdition", { readsFrom: ["@spell/examples/PublicServers#open_library"] }) }
-  get coverEdition() { return core.waitedValue(this, "coverEdition", async () => {
-    return await core.savedThingWithId(Edition, this.coverEditionKey)
-  }, () => [this.coverEditionKey]) }
+  static { this.declareProp("coverEdition", { type: "Edition", link: true, inPlaces: false, loadedBy: "coverEditionKey" }) }
+  get coverEdition() { return core.linked(this, "coverEdition", Edition, "coverEditionKey") }
+  set coverEdition(value) { core.setLinkedId(this, "coverEditionKey", value) }
 
   static { this.declareProp("coverHeight", { type: "number" }) }
   get coverHeight() { return this.getProp("coverHeight") }
@@ -1645,7 +1643,7 @@ export class Book extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#open_library",
     collection: "books",
-    times: ["created", "modified"], select: ["authorKeys", "authorName", "coverEditionKey", "coverI", "editionCount", "firstPublishYear", "language", "editions", "title"] }
+    times: ["created", "modified"], select: ["authors", "authorName", "coverI", "editionCount", "firstPublishYear", "language", "editions", "title"] }
 
   static { this.declareProp("created", { type: "date" }) }
   get created() { return this.getProp("created") }

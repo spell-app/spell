@@ -1753,105 +1753,105 @@ core.heading("Open Library:  books by what they're called, who wrote them, and t
 // its cover is a picture on another server, covers.openlibrary.org, its address built from the book's cover id.
 
 export class Book extends Thing {
-  // - its "author keys" is a list of text, stored as "author_key"
-  @prop({ itemType: "text", storedAs: "author_key", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 1594, end: 1653 } })
-  accessor authorKeys!: List<string>
+  // - its "author key" is a list of text
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 1594, end: 1628 } })
+  accessor authorKey!: List<string>
 
-  static { this.declareProp("authors", { declaredAt: { path: "/OpenLibrary.api.spell", start: 1655, end: 1714 }, readsFrom: ["@spell/examples/PublicServers#open_library"] }) }
-  get authors() { return core.waitedValue(this, "authors", async () => {
-    return await core.savedThingsWithIds(Author, this.authorKeys)
-  }, () => [this.authorKeys]) }
+  // - its "authors" is a list of authors, loaded by author key
+  static { this.declareProp("authors", { itemType: "Author", inPlaces: false, loadedBy: "authorKey", init: () => new List<Author>({ instanceType: "Author" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 1630, end: 1686 } }) }
+  get authors(): List<Author> { return core.linked(this, "authors", Author, "authorKey") as List<Author> }
+  set authors(value: List<Author>) { core.setLinkedId(this, "authorKey", value) }
 
   // - its "author name" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 1716, end: 1751 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 1688, end: 1723 } })
   accessor authorName!: List<string>
 
   // - its "cover edition key" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 1753, end: 1784 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 1725, end: 1756 } })
   accessor coverEditionKey!: string
 
-  static { this.declareProp("coverEdition", { declaredAt: { path: "/OpenLibrary.api.spell", start: 1786, end: 1854 }, readsFrom: ["@spell/examples/PublicServers#open_library"] }) }
-  get coverEdition() { return core.waitedValue(this, "coverEdition", async () => {
-    return await core.savedThingWithId(Edition, this.coverEditionKey)
-  }, () => [this.coverEditionKey]) }
+  // - its "cover edition" is an edition, loaded by cover edition key
+  static { this.declareProp("coverEdition", { type: "Edition", link: true, inPlaces: false, loadedBy: "coverEditionKey", declaredAt: { path: "/OpenLibrary.api.spell", start: 1758, end: 1820 } }) }
+  get coverEdition(): Edition { return core.linked(this, "coverEdition", Edition, "coverEditionKey") as Edition }
+  set coverEdition(value: Edition) { core.setLinkedId(this, "coverEditionKey", value) }
 
   // - its "cover height" is a number
-  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 1856, end: 1886 } })
+  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 1822, end: 1852 } })
   accessor coverHeight!: number
 
   /** a picture's address */
   // - its "cover i" is text
   //   -- a picture's address
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 1888, end: 1934 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 1854, end: 1900 } })
   accessor coverI!: string
 
   // - its "cover width" is a number
-  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 1936, end: 1965 } })
+  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 1902, end: 1931 } })
   accessor coverWidth!: number
 
   // - its "ebook access" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 1967, end: 1993 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 1933, end: 1959 } })
   accessor ebookAccess!: string
 
   // - its "edition count" is a number
-  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 1995, end: 2026 } })
+  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 1961, end: 1992 } })
   accessor editionCount!: number
 
   // - its "first publish year" is a number
-  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 2028, end: 2064 } })
+  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 1994, end: 2030 } })
   accessor firstPublishYear!: number
 
   // - its "fulltext" is yes or no, stored as "has_fulltext"
-  @prop({ type: "choice", storedAs: "has_fulltext", declaredAt: { path: "/OpenLibrary.api.spell", start: 2066, end: 2119 } })
+  @prop({ type: "choice", storedAs: "has_fulltext", declaredAt: { path: "/OpenLibrary.api.spell", start: 2032, end: 2085 } })
   accessor fulltext!: boolean
 
   // - its "ia" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2121, end: 2147 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2087, end: 2113 } })
   accessor ia!: List<string>
 
   // - its "ia collection" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2149, end: 2186 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2115, end: 2152 } })
   accessor iaCollection!: List<string>
 
   // - its "language" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2188, end: 2220 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2154, end: 2186 } })
   accessor language!: List<string>
 
   // - its "lending edition s" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2222, end: 2253 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2188, end: 2219 } })
   accessor lendingEditionS!: string
 
   // - its "lending identifier s" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2255, end: 2289 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2221, end: 2255 } })
   accessor lendingIdentifierS!: string
 
   // - its "public scan b" is yes or no
-  @prop({ type: "choice", declaredAt: { path: "/OpenLibrary.api.spell", start: 2291, end: 2323 } })
+  @prop({ type: "choice", declaredAt: { path: "/OpenLibrary.api.spell", start: 2257, end: 2289 } })
   accessor publicScanB!: boolean
 
   // - its "editions" is a list of editions
-  static { this.declareProp("editions", { itemType: "Edition", init: () => new List<Edition>({ instanceType: "Edition" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2325, end: 2361 } }) }
+  static { this.declareProp("editions", { itemType: "Edition", init: () => new List<Edition>({ instanceType: "Edition" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2291, end: 2327 } }) }
   get editions(): List<Edition> { return core.linked(this, "editions", Edition) as List<Edition> }
   set editions(value: List<Edition>) { this.setProp("editions", value) }
 
   // - its "series key" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2363, end: 2397 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2329, end: 2363 } })
   accessor seriesKey!: List<string>
 
   // - its "series name" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2399, end: 2434 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2365, end: 2400 } })
   accessor seriesName!: List<string>
 
   // - its "series position" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2436, end: 2475 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2402, end: 2441 } })
   accessor seriesPosition!: List<string>
 
   // - its "title" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2477, end: 2496 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2443, end: 2462 } })
   accessor title!: string
 
   // - its "subtitle" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2498, end: 2520 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2464, end: 2486 } })
   accessor subtitle!: string
 
   /** Who wrote it first:  read from Open Library's record of them, by their id */
@@ -1922,7 +1922,7 @@ export class Book extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#open_library",
     collection: "books",
-    times: ["created", "modified"], select: ["authorKeys", "authorName", "coverEditionKey", "coverI", "editionCount", "firstPublishYear", "language", "editions", "title"] }
+    times: ["created", "modified"], select: ["authors", "authorName", "coverI", "editionCount", "firstPublishYear", "language", "editions", "title"] }
 
   // - it lives in open library
   @prop({ type: "date", declaredAt: { path: "/OpenLibrary.api.spell", start: 1568, end: 1592 } })
@@ -1937,72 +1937,72 @@ core.describeAction(Book, "close", { title: "Close It", undoneAs: "Close It" })
 
 export class Author extends Thing {
   // - its "links" is a list of links
-  @prop({ itemType: "Link", init: () => new List<Link>({ instanceType: "Link" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2572, end: 2602 } })
+  @prop({ itemType: "Link", init: () => new List<Link>({ instanceType: "Link" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2538, end: 2568 } })
   accessor links!: List<Link>
 
   // - its "type" is a type
-  static { this.declareProp("type", { type: "Type", declaredAt: { path: "/OpenLibrary.api.spell", start: 2604, end: 2624 } }) }
+  static { this.declareProp("type", { type: "Type", declaredAt: { path: "/OpenLibrary.api.spell", start: 2570, end: 2590 } }) }
   get type(): Type { return this.getProp("type") as Type }
   set type(value: Type) { this.setProp("type", value) }
 
   // - its "key" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2626, end: 2643 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2592, end: 2609 } })
   accessor key!: string
 
   // - its "name" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2645, end: 2663 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2611, end: 2629 } })
   accessor name!: string
 
   // - its "source records" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2665, end: 2703 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2631, end: 2669 } })
   accessor sourceRecords!: List<string>
 
   // - its "birth date" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2705, end: 2729 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2671, end: 2695 } })
   accessor birthDate!: string
 
   // - its "bio" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2731, end: 2748 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2697, end: 2714 } })
   accessor bio!: string
 
   // - its "title" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2750, end: 2769 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2716, end: 2735 } })
   accessor title!: string
 
   // - its "alternate names" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2771, end: 2810 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2737, end: 2776 } })
   accessor alternateNames!: List<string>
 
   // - its "remote ids" is a remote id
-  @prop({ type: "RemoteId", declaredAt: { path: "/OpenLibrary.api.spell", start: 2812, end: 2843 } })
+  @prop({ type: "RemoteId", declaredAt: { path: "/OpenLibrary.api.spell", start: 2778, end: 2809 } })
   accessor remoteIds!: RemoteId
 
   // - its "photos" is a list of numbers
-  @prop({ itemType: "number", init: () => new List<number>({ instanceType: "number" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2845, end: 2878 } })
+  @prop({ itemType: "number", init: () => new List<number>({ instanceType: "number" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2811, end: 2844 } })
   accessor photos!: List<number>
 
   // - its "death date" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2880, end: 2904 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2846, end: 2870 } })
   accessor deathDate!: string
 
   // - its "personal name" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2906, end: 2933 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2872, end: 2899 } })
   accessor personalName!: string
 
   // - its "latest revision" is a number
-  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 2935, end: 2968 } })
+  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 2901, end: 2934 } })
   accessor latestRevision!: number
 
   // - its "revision" is a number
-  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 2970, end: 2996 } })
+  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 2936, end: 2962 } })
   accessor revision!: number
 
   // - its "created" is a created
-  @prop({ type: "Created", declaredAt: { path: "/OpenLibrary.api.spell", start: 2998, end: 3024 } })
+  @prop({ type: "Created", declaredAt: { path: "/OpenLibrary.api.spell", start: 2964, end: 2990 } })
   accessor created!: Created
 
   // - its "last modified" is a last modified
-  @prop({ type: "LastModified", declaredAt: { path: "/OpenLibrary.api.spell", start: 3026, end: 3064 } })
+  @prop({ type: "LastModified", declaredAt: { path: "/OpenLibrary.api.spell", start: 2992, end: 3030 } })
   accessor lastModified!: LastModified
 
   drawCard() {
@@ -2023,82 +2023,82 @@ export class Author extends Thing {
     times: ["modified"], select: ["type", "name", "birthDate", "bio", "title"] }
 
   // - it lives in open library
-  @prop({ type: "date", declaredAt: { path: "/OpenLibrary.api.spell", start: 2546, end: 2570 } })
+  @prop({ type: "date", declaredAt: { path: "/OpenLibrary.api.spell", start: 2512, end: 2536 } })
   accessor modified!: any /* spell: type unknown */
 }
 
 export class Edition extends Thing {
   // - its "type" is a type
-  static { this.declareProp("type", { type: "Type", declaredAt: { path: "/OpenLibrary.api.spell", start: 3117, end: 3137 } }) }
+  static { this.declareProp("type", { type: "Type", declaredAt: { path: "/OpenLibrary.api.spell", start: 3083, end: 3103 } }) }
   get type(): Type { return this.getProp("type") as Type }
   set type(value: Type) { this.setProp("type", value) }
 
   // - its "title" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 3139, end: 3158 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 3105, end: 3124 } })
   accessor title!: string
 
   // - its "authors" is a list of edition authors
-  @prop({ itemType: "EditionAuthor", init: () => new List<EditionAuthor>({ instanceType: "EditionAuthor" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3160, end: 3202 } })
+  @prop({ itemType: "EditionAuthor", init: () => new List<EditionAuthor>({ instanceType: "EditionAuthor" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3126, end: 3168 } })
   accessor authors!: List<EditionAuthor>
 
   // - its "publish date" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 3204, end: 3230 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 3170, end: 3196 } })
   accessor publishDate!: string
 
   // - its "source records" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3232, end: 3270 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3198, end: 3236 } })
   accessor sourceRecords!: List<string>
 
   // - its "number of pages" is a number
-  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 3272, end: 3305 } })
+  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 3238, end: 3271 } })
   accessor numberOfPages!: number
 
   // - its "publishers" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3307, end: 3341 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3273, end: 3307 } })
   accessor publishers!: List<string>
 
   // - its "physical format" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 3343, end: 3372 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 3309, end: 3338 } })
   accessor physicalFormat!: string
 
   // - its "notes" is a note
-  @prop({ type: "Note", declaredAt: { path: "/OpenLibrary.api.spell", start: 3374, end: 3395 } })
+  @prop({ type: "Note", declaredAt: { path: "/OpenLibrary.api.spell", start: 3340, end: 3361 } })
   accessor notes!: Note
 
   // - its "full title" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 3397, end: 3421 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 3363, end: 3387 } })
   accessor fullTitle!: string
 
   // - its "covers" is a list of numbers
-  @prop({ itemType: "number", init: () => new List<number>({ instanceType: "number" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3423, end: 3456 } })
+  @prop({ itemType: "number", init: () => new List<number>({ instanceType: "number" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3389, end: 3422 } })
   accessor covers!: List<number>
 
   // - its "works" is a list of works
-  @prop({ itemType: "Work", init: () => new List<Work>({ instanceType: "Work" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3458, end: 3488 } })
+  @prop({ itemType: "Work", init: () => new List<Work>({ instanceType: "Work" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3424, end: 3454 } })
   accessor works!: List<Work>
 
   // - its "key" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 3490, end: 3507 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 3456, end: 3473 } })
   accessor key!: string
 
   // - its "local id" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3509, end: 3541 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3475, end: 3507 } })
   accessor localId!: List<string>
 
   // - its "latest revision" is a number
-  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 3543, end: 3576 } })
+  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 3509, end: 3542 } })
   accessor latestRevision!: number
 
   // - its "revision" is a number
-  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 3578, end: 3604 } })
+  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 3544, end: 3570 } })
   accessor revision!: number
 
   // - its "created" is a created
-  @prop({ type: "Created", declaredAt: { path: "/OpenLibrary.api.spell", start: 3606, end: 3632 } })
+  @prop({ type: "Created", declaredAt: { path: "/OpenLibrary.api.spell", start: 3572, end: 3598 } })
   accessor created!: Created
 
   // - its "last modified" is a last modified
-  @prop({ type: "LastModified", declaredAt: { path: "/OpenLibrary.api.spell", start: 3634, end: 3672 } })
+  @prop({ type: "LastModified", declaredAt: { path: "/OpenLibrary.api.spell", start: 3600, end: 3638 } })
   accessor lastModified!: LastModified
 
   @drawn draw() {
@@ -2118,7 +2118,7 @@ export class Edition extends Thing {
     times: ["modified"], select: ["type", "title", "authors", "publishDate", "publishers"] }
 
   // - it lives in open library
-  @prop({ type: "date", declaredAt: { path: "/OpenLibrary.api.spell", start: 3091, end: 3115 } })
+  @prop({ type: "date", declaredAt: { path: "/OpenLibrary.api.spell", start: 3057, end: 3081 } })
   accessor modified!: any /* spell: type unknown */
 }
 
