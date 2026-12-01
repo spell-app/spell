@@ -1643,7 +1643,7 @@ export class Book extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#open_library",
     collection: "books",
-    times: ["created", "modified"], select: ["authors", "authorName", "coverI", "editionCount", "firstPublishYear", "language", "editions", "title"] }
+    times: ["created", "modified"], select: ["authorKey", "authorName", "coverI", "editionCount", "firstPublishYear", "language", "editions", "title"] }
 
   static { this.declareProp("created", { type: "date" }) }
   get created() { return this.getProp("created") }

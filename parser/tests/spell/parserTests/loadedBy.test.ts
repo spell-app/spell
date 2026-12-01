@@ -168,6 +168,35 @@ describe("a link loaded by an id", () => {
     expect(js).toContain(`core.propertyNamed(this.book, this.field)`)
   })
 
+  test("a place that gives only the fields asked for is asked for the id property, once, never for the link", async () => {
+    const asked = serve({
+      [`${HOST}/books?fields=authorKey%2Cid`]: [{ id: "B1", authorKey: "OL1A" }],
+      [`${HOST}/authors/OL1A`]: LE_GUIN
+    })
+    const lines = [
+      `library is a web server at "${HOST}":`,
+      `\t- it gives only the fields named in "fields"`,
+      `\t- books live at "/books"`,
+      `\t- authors live at "/authors"`,
+      `\t- an author's id is its "key"`,
+      `a "book" is a thing:`,
+      `\t- it lives in the library`,
+      `\t- its "author key" is text`,
+      `\t- its "author" is an author, loaded by author key`,
+      `\t- to name its author:`,
+      `\t\treturn the name of its author`,
+      `an "author" is a thing:`,
+      `\t- it lives in the library`,
+      `\t- its "name" is text`
+    ]
+    core.resetRuntime()
+    const Class = runSpell(lines)("Book").Book as new () => unknown
+    const [book] = (await core.savedThings(Class)).items as Book[]
+    expect(await book!.nameItsAuthor()).toBe("Ursula K. Le Guin")
+    // the select the compiler wrote names the id property:  no second read of every book for a field left out
+    expect(asked).toEqual([`${HOST}/books?fields=authorKey%2Cid`, `${HOST}/authors/OL1A`])
+  })
+
   test("an id the place doesn't hold is nothing", async () => {
     serve()
     const nobody = (await books())[3]!
