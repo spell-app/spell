@@ -2515,6 +2515,8 @@ export const HELP_TABLE: Readonly<
         '`appearance="columns"` with headers in `items` (`kind: "header"`): how a column shows the groups under them.',
       "sticky-path":
         "While the tree scrolls, one line pinned at its top names the open rows the first row in view is inside, `Solitaire › Grid › StockPile`, shortened from the left when it doesn't fit.",
+      "hide-root":
+        'Draw no row for the top row: the rows inside it are the top rows, the first column in `appearance="columns"`.',
       "sticky-detail":
         '`appearance="columns"` with a `detail` pane: the pane stays in view at the tree\'s end while the columns scroll sideways under it.'
     }

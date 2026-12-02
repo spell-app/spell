@@ -2030,6 +2030,7 @@ export const DEFAULTS_TABLE: Readonly<
     { name: "show", kind: "string", group: "appearance" },
     { name: "groups", kind: "valueOnly", group: "behaviour", values: ["open", "accordion"] },
     { name: "sticky-path", kind: "keyOnly", group: "behaviour" },
+    { name: "hide-root", kind: "keyOnly", group: "behaviour" },
     { name: "sticky-detail", kind: "keyOnly", group: "behaviour" }
   ],
   "ui-tree-diagram": [
