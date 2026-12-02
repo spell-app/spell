@@ -22,7 +22,7 @@ import { CodeEditor, EDITOR, KIT, SERVING } from "./runningEditor"
 /** The editor's own Spell, the file this test changes. */
 const BAR = path.join(KIT, "app/spaces/@spell/editor/spell-editor/SpellEditor.spell")
 
-/** Today's draft of it, as the server names one:  `__draft/SpellEditor.owen-2026-11-03.spell` (P24, Q24). */
+/** Today's draft of it, as the server names one:  `__draft/SpellEditor.owen@spell-2026-11-03.spell` (P24, Q24). */
 const BAR_DRAFTS = path.join(path.dirname(BAR), "__draft")
 
 describe.skipIf(!SERVING)("the editor in itself", { timeout: 180_000 }, () => {
@@ -71,7 +71,7 @@ describe.skipIf(!SERVING)("the editor in itself", { timeout: 180_000 }, () => {
       .join("-")
     mkdirSync(BAR_DRAFTS, { recursive: true })
     writeFileSync(
-      path.join(BAR_DRAFTS, `SpellEditor.owen-${day}.spell`),
+      path.join(BAR_DRAFTS, `SpellEditor.owen@spell-${day}.spell`),
       original.replace(`class="AppMenu tight EditorBar"`, `class="AppMenu tight EditorBar DraftProbe"`)
     )
     await page.goto(`${EDITOR}edit/@spell/editor/spell-editor`, { timeout: 60_000 })

@@ -184,7 +184,9 @@ Only what's local is below;  a section named like a WWOD rule extends it.
       - Renaming moves a file between folders;  a folder left empty by a rename or delete goes.
   - [ProjectDrafts.ts](server/node/projects/ProjectDrafts.ts):  a person's DRAFTS, Publish and a project's versions
     (epic `editor` P24, in atmosphere's shapes;  the wire's are `SPACES.DraftJSON` ..., in [drafts.ts](models/drafts.ts))
-    - A save of a project's own file is your draft, `__draft/<name>.<person>-<day><extensions>`;  its URL reads it.
+    - A save of a project's own file is your draft, `__draft/<name>.<address>-<day><extensions>`;  its URL reads it.
+      - ONE key finds your drafts, your whole address (`owen@spell`):  their record, files, kept drafts and build;
+        one named by a bare name before (`Deck.owen-<day>.spell`) is read as the address its record names.
       - Except a built-in's, in a checkout (`environment.editsBuiltins`, epic `mockup` P20):  written in place, so git
         sees it, your old draft of it dropped;  through the house-network site it stays a draft (`savesInPlace()`).
         - Never an example's or a guide's (`SPACES.isExampleProject()`, epic `mockup` T52):  opened as it is, your
@@ -192,7 +194,8 @@ Only what's local is below;  a section named like a WWOD rule extends it.
           drop them, or, a manager of `@spell`, publish them into the example.
         - Never one of the editor's own pieces (`SPACES.isEditorPieceProject()`, epic `editor` J73, I329):  the editor
           you're using reads the published file, so every edit to it is your draft, and only Publish changes it.
-      - While you have drafts, what the editor compiles is YOUR build, `__draft/__build.<you>/`, served to you alone.
+      - While you have drafts, what the editor compiles is YOUR build, `__draft/__build.<your address>/`, served to you
+        alone.
     - `POST /api/projects/keep-draft`:  your draft kept as a version of its own, never published (`keepDraft()`).
     - Publish writes the public files and zips the project into `versions/`;  neither folder is ever served.
     - PUBLISH BY ROLE (epic `atmosphere` P26, T47):

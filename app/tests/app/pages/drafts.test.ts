@@ -60,16 +60,17 @@ describe.skipIf(!SERVING)("drafts, Publish and versions", { timeout: 180_000 }, 
     await project?.remove()
   })
 
-  test("a save is your draft:  the public file stays, the private folder answers not found", async () => {
+  test("a save is your draft:  the public file stays, the private folder is never served", async () => {
     await edit('"words"', '"text"')
     expect(published()).toBe(FIRST)
-    const draft = drafts().find((name) => /^Note\.owen-\d{4}-\d{2}-\d{2}\.spell$/.test(name))
+    const draft = drafts().find((name) => /^Note\.owen@spell-\d{4}-\d{2}-\d{2}\.spell$/.test(name))
     expect(draft).toBeDefined()
     const status = await page.evaluate(
       async (url) => (await fetch(url)).status,
       `/spaces/${project.projectId}/__draft/${draft}`
     )
-    expect(status).toBe(404)
+    // a draft's name holds its address, which no file's URL may:  refused before it's looked for
+    expect(status).toBe(400)
     expect(await page.evaluate(() => (window as any).editor.canPublish)).toBe(true)
   })
 
