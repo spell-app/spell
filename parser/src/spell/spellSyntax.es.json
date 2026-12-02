@@ -10072,7 +10072,7 @@
           "ruleNames": ["every_collection_in"],
           "internal": false,
           "file": "src/spell/rules/places/EveryCollectionIn.ts",
-          "line": 25,
+          "line": 28,
           "purpose": "Every collection a place offers, read at run time (epic `data-explorer` P2).",
           "syntaxes": [
             {
