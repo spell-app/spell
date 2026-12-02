@@ -2200,9 +2200,20 @@ class SavedRead {
   /**
    * Its ids reach what draws it:  at once, or, inside a computation (where Solid refuses a write), just after.
    * - Always what it holds now, so a later write never loses to an earlier one.
+   * - Written into the store's list in place, each id only where it differs:  a list read again (every 30 seconds, as
+   *   a page refreshes) re-runs only what reads a place that moved, not every reader of the list (Solid's
+   *   IMMUTABLE_UPDATE_IN_STORE:  a fresh array for 20 ids of which 20 were the same).
    */
   private writeShown(): void {
-    const write = () => this.setShown((draft) => void (draft.ids = [...this.ids]))
+    const write = () =>
+      this.setShown((draft) => {
+        const ids = draft.ids as string[]
+        const now = this.ids
+        now.forEach((id, at) => {
+          if (ids[at] !== id) ids[at] = id
+        })
+        if (ids.length > now.length) ids.splice(now.length)
+      })
     if (getOwner()) queueMicrotask(write)
     else write()
   }

@@ -37,7 +37,11 @@ import { CLI } from "spell/app/cli"
  * - Each site is kept parsed:  a page is added to what it compiles (`SP.SpellProject.pagesInPlay`), so only its
  *   own file parses.
  * - Compiled as `spell compile` does, for a built site (`compiledFor: "built"`):  its imports first when they've never
- *   been compiled;  its scope pack written only when it's clean, and only once the answer's sent.
+ *   been compiled, or are out of date (`CLI.staleBecause()`, as `spell lint` and `spell compile --stale` do);  its
+ *   scope pack written only when it's clean, and only once the answer's sent.
+ *   - Out of date too:  an import's declarations from before a type was added to it (an app's API project) made
+ *     every use of that type here "Don't understand", and its reads were written with no care for nothing, so a page
+ *     drawn from it showed bare warning signs while it read.
  * - Ends by itself after `IDLE_MS` with no request.
  ****************/
 export class SitePagesCompiler {
@@ -147,7 +151,7 @@ export class SitePagesCompiler {
    */
   private async keep(projectId: string): Promise<KeptSite | undefined> {
     const project = new SP.SpellProject(projectId)
-    await this.session.compileImports(project)
+    await this.session.compileImports(project, undefined, { stale: true })
     await project.load(undefined)
     await Promise.all(project.spellFiles.map((file) => file.load(undefined)))
     if (!project.hasAlonePages) return undefined

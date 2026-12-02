@@ -29,6 +29,11 @@ import {
  * - The org:  the APP's setting, its `package.json`'s `"spell": { "org": "acme" }`;  left out, `spell`.
  * - The person:  remembered in the app's own folder, git-ignored, `.spell/me.json5`:  `{ person: "alice" }`
  *   (`ME_FILE`).
+ *   - A whole ADDRESS there names their org too, whatever the app's:  `{ person: "alice@acme" }` is `alice@acme` in
+ *     Spell's own checkout (`mePerson()`).  Their space is then `@acme/alice@/`, in the spaces folder serving `@acme`.
+ *   - The app's own org is still the APP's:  its groups in spell.spaces stay served (`servedOrgGroups()`), its home
+ *     page stays laid out as its (`localPerson.appOrg`), and in a source checkout this machine's person still sets
+ *     everyone's home layout (`HomeLayouts`).
  *   - No such file, in a source checkout (the kit):  `owen`, Owen's own, so his setup never asks.
  *   - No such file, from an npm install:  nobody yet;  the editor asks their name first (`POST /api/people/local`).
  * - The APP is the project the page server was started for:
@@ -65,10 +70,11 @@ let isNamed = false
 export function thisMachinesPerson(): typeof localPerson {
   if (isRead) return localPerson
   isRead = true
-  const org = appOrg()
-  const id = mePerson() ?? (isSourceCheckout ? KIT_PERSON : undefined)
+  const app = appOrg()
+  const me = mePerson()
+  const id = me?.id ?? (isSourceCheckout ? KIT_PERSON : undefined)
   isNamed = !!id
-  setLocalPerson({ id: id ?? "you", org })
+  setLocalPerson({ id: id ?? "you", org: me?.org ?? app, appOrg: app })
   servedOrgGroups()
   return localPerson
 }
@@ -76,7 +82,8 @@ export function thisMachinesPerson(): typeof localPerson {
 /**
  * EVERY org group this program serves, by address, found ONCE (epic `editor` P47, Q97 A):
  * the ONE answer the page server, the compile it starts and the `spell` command each read.
- * - spell.spaces:  this machine's person's org's (`orgGroupsIn()`), `@acme/tools` for `<spell.spaces>/@acme/tools/`
+ * - spell.spaces:  the app's org's and this machine's person's org's (`orgGroupsIn()`), `@acme/tools` for
+ *   `<spell.spaces>/@acme/tools/`;  the same org, as it is unless the me file names another (see the file's docs)
  * - each more spaces folder (`moreOrgGroups()`):  every org it serves, whatever this machine's person's org
  * - A program that guessed the app or the spaces folder its own way lost them, one program at a time:
  *   the compile, the language worker, the run page, `spell lint` by a project's folder (the analysis's table).
@@ -86,7 +93,9 @@ export function thisMachinesPerson(): typeof localPerson {
  */
 export function servedOrgGroups({ fresh = false }: { fresh?: boolean } = {}): string[] {
   if (served && !fresh) return served
-  served = [...new Set([...orgGroupsIn(spellSpacesDir, thisMachinesPerson().org), ...moreOrgGroups()])]
+  const { org, appOrg } = thisMachinesPerson()
+  const orgs = [...new Set([appOrg, org])]
+  served = [...new Set([...orgs.flatMap((each) => orgGroupsIn(spellSpacesDir, each)), ...moreOrgGroups()])]
   addOrgGroups(served)
   return served
 }
@@ -123,6 +132,7 @@ export function localPersonAnswer(): LocalPersonAnswer {
   return {
     ...(isNamed ? { id: person.id } : {}),
     org: person.org,
+    appOrg: person.appOrg,
     orgGroups: [...orgGroups],
     groupPages: groupPagesOf(orgGroups),
     people: peopleIn(spellSpacesDir, person.org),
@@ -133,15 +143,16 @@ export function localPersonAnswer(): LocalPersonAnswer {
 /**
  * Make `id` this machine's person:  written into the app's me file (`ME_FILE`), and set at once.
  * - `id` is made an id first (`personIdFor()`:  `Alice Smith` => `alice-smith`)
+ * - Their org stays as it was:  an org the me file named that isn't the app's is written again, `alice@acme`.
  * - throws a `TypeError` when nothing's left of it
  */
 export function nameThisMachinesPerson(id: string): typeof localPerson {
   const person = personIdFor(id)
   if (!person) throw new TypeError(`nameThisMachinesPerson():  "${id}" has no letters to make a name of`)
+  const { org, appOrg } = thisMachinesPerson()
   const file = join(appDir(), ME_FILE)
   mkdirSync(dirname(file), { recursive: true })
-  writeFileSync(file, meFileText(person))
-  thisMachinesPerson()
+  writeFileSync(file, meFileText(org === appOrg ? person : `${person}@${org}`))
   isNamed = true
   setLocalPerson({ id: person, org: localPerson.org })
   return localPerson
@@ -187,18 +198,28 @@ export function appOrg(dir = appDir()): string {
   }
 }
 
-/** The person the app's me file names, `alice`;  `undefined` with none, or one that won't read. */
-export function mePerson(dir = appDir()): string | undefined {
+/**
+ * The person the app's me file names:  `{ id: "alice" }`, or with a whole address, `alice@acme`, their org too,
+ * `{ id: "alice", org: "acme" }`;  `undefined` with none, or one that won't read.
+ * - Only an org's name after the `@` is an org:  an email's domain (`alice@acme.com`) is dropped, as it always was.
+ */
+export function mePerson(dir = appDir()): { id: string; org?: string } | undefined {
   const file = join(dir, ME_FILE)
   if (!existsSync(file)) return undefined
   try {
     const { person } = JSON5.parse(readFileSync(file, "utf8")) as { person?: unknown }
-    return typeof person === "string" && personIdFor(person) ? personIdFor(person) : undefined
+    const id = typeof person === "string" ? personIdFor(person) : ""
+    if (!id) return undefined
+    const org = ORG_NAME.exec(String(person).split("@")[1] ?? "")?.[0]
+    return org ? { id, org } : { id }
   } catch (error) {
     console.error(`${file} won't read, so nobody's named:`, error)
     return undefined
   }
 }
+
+/** An org's name, as an address has it after its `@`:  `acme`, `rs`, `events_team`'s org. */
+const ORG_NAME = /^[a-z][a-z0-9_]*$/
 
 ////////////////
 // ## The org's folder

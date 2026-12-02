@@ -1813,6 +1813,7 @@ export const ROOT_CATALOG: Readonly<Record<string, RootCatalogEntry>> = {
       "show",
       "groups",
       "sticky-path",
+      "hide-root",
       "sticky-detail"
     ]
   },

@@ -135,7 +135,7 @@ function readFixture(file: string): string | undefined {
 }
 
 /**
- * Your draft of `file` in the project (epic `editor` P24):  `__draft/<name>.owen-<day><extensions>`, or `undefined`.
+ * Your draft of `file` in the project (epic `editor` P24):  `__draft/<name>.owen@spell-<day><extensions>`, or `undefined`.
  * - A project's own file is saved as your draft, never its public file:  see `ProjectDrafts`.
  */
 function readDraft(file: string): string | undefined {
@@ -144,7 +144,9 @@ function readDraft(file: string): string | undefined {
   const dot = name.indexOf(".")
   const folder = fixturePath(["user/Proj/__draft", ...parts].join("/"))
   if (!fs.existsSync(folder)) return undefined
-  const mine = new RegExp(`^${name.slice(0, dot)}\\.owen-\\d{4}-\\d{2}-\\d{2}${name.slice(dot).replace(/\./g, "\\.")}$`)
+  const mine = new RegExp(
+    `^${name.slice(0, dot)}\\.owen@spell-\\d{4}-\\d{2}-\\d{2}${name.slice(dot).replace(/\./g, "\\.")}$`
+  )
   const found = fs.readdirSync(folder).find((each) => mine.test(each))
   return found === undefined ? undefined : fs.readFileSync(path.join(folder, found), "utf8")
 }
@@ -466,7 +468,8 @@ describe("drafts, Publish and versions", () => {
       .map((part) => String(part).padStart(2, "0"))
       .join("-")
     expect((await request("GET", `${FILES}__draft/__drafts.json5`)).status).toBe(404)
-    expect((await request("GET", `${FILES}__draft/p.owen-${day}.spell`)).status).toBe(404)
+    // a draft's name holds its address, which no file's URL may:  refused before it's looked for
+    expect((await request("GET", `${FILES}__draft/p.owen@spell-${day}.spell`)).status).toBe(400)
     expect((await request("GET", `${FILES}versions/x.zip`)).status).toBe(404)
     expect((await request("POST", `${SAVE}__draft/p.spell`, "x", "text/plain")).status).toBe(400)
   })
@@ -504,7 +507,7 @@ describe("drafts, Publish and versions", () => {
     expect(kept.status).toBe(200)
     const { name, draft } = kept.json()
     expect(draft).toBe(true)
-    expect(name).toMatch(/^Proj\.\d{4}-\d{2}-\d{2}-\d{6}(-\d+)?\.draft\.owen\.zip$/)
+    expect(name).toMatch(/^Proj\.\d{4}-\d{2}-\d{2}-\d{6}(-\d+)?\.draft\.owen@spell\.zip$/)
     // nothing public changed, and your draft is still your draft
     expect(readFixture("user/Proj/kd.spell")).toBe("published")
     expect(readDraft("kd.spell")).toBe("my draft")
@@ -580,7 +583,7 @@ describe("drafts, Publish and versions", () => {
       "application/json"
     )
     expect((await request("GET", `${files}Mine.spell.js`)).text).toBe("shared again")
-    expect(fs.existsSync(fixturePath("user/Mine/__draft/__build.owen"))).toBe(false)
+    expect(fs.existsSync(fixturePath("user/Mine/__draft/__build.owen@spell"))).toBe(false)
   })
 
   it("a published file changed since your draft began:  Publish says so (409), and publishes only when told to anyway", async () => {
@@ -991,7 +994,7 @@ describe("/api/changes:  a change asked for on what's selected, for a Claude ses
     expect(readDraft("Drafted.spell")).toBe("Score: 0")
     const asked = { ...ASKED, filePath: "/Drafted.spell" }
     const made = JSON.parse((await request("POST", "/api/changes", JSON.stringify(asked), "application/json")).text)
-    expect(made.diskPath).toMatch(/\/__draft\/Drafted\.owen-\d{4}-\d{2}-\d{2}\.spell$/)
+    expect(made.diskPath).toMatch(/\/__draft\/Drafted\.owen@spell-\d{4}-\d{2}-\d{2}\.spell$/)
     expect(fs.readFileSync(made.diskPath, "utf8")).toBe("Score: 0")
   })
 

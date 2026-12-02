@@ -52,7 +52,7 @@ export type HomeSection = (typeof HOME_SECTIONS)[number]
  * The home page's sections, in order (epic `repo-split` P28):  `order`'s list of them, then any it leaves out.
  * - The org groups' sections (`org`) ALWAYS first, right under the hero, whatever the saved order says
  *   (epic `editor` P47, Q97 A):  in Spell's own editor too, which shows an org from a more spaces folder.
- * - `inOrg`, in an app made for an org (its org isn't Spell's own, `localPerson.org`):
+ * - `inOrg`, in an app made for an org (its org isn't Spell's own, `localPerson.appOrg`):
  *   the person's own projects come next (`HOME_ORG_FIRST`), and the library isn't shown.
  *   (Owen, 2026-11-16:  "Your own projects and the org's projects AT THE TOP.  NOT Library there.")
  * - A name the list holds that isn't a section is skipped:  an old list never breaks the page.

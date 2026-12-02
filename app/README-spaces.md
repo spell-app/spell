@@ -110,6 +110,11 @@ Your own projects live in your own group, the editor's "Projects" list:  `alice@
 - The first time you start the editor from an install of Spell, it asks your name, the org on the field's right,
   starting from your git email;  your app's folder remembers it, in `.spell/me.json5`, never committed.
 - In a checkout of Spell itself, with no such file, it's `owen@spell`, and nothing asks.
+- A whole address in that file names your org too, whatever the app's:  `{ person: "alice@acme" }` makes you
+  `alice@acme` even in Spell's own checkout.  A bare name, `{ person: "alice" }`, takes the app's org.
+  - Your own projects are then in `@acme/alice@/`, in the spaces folder that serves `@acme`.
+  - The app is still the app's:  its org's groups stay listed, its home page keeps its layout, and in Spell's own
+    checkout your home page changes are still everyone's.
 - An org's own folders of projects in your spaces folder, `@acme/tools/`, are groups the home page lists too.
   - In an app with its org set, the home page shows your own projects and each of those groups first, above the rest;
     it leaves out the library.

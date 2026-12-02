@@ -8,6 +8,8 @@
  * - And the heading each was made under, as the program ran -- see `heading()`.
  * - And the program's classes, by name, e.g. for `core.fromJSON()` -- see `classNamed()`.
  */
+import { NotReadyError, getObserver } from "solid-js"
+
 import { Tracker } from "spell/util"
 
 import { core } from "./core"
@@ -384,11 +386,15 @@ export class ThingRegistry {
    * Property `name` of `thing`, as the explorer shows it -- its `value`, or the `error` reading it threw.
    * - Read `quietly()`:  a computed property may make things,
    *   e.g. a pile's `state` makes a new `Pile` in `core.map()`.
+   * - A value not read yet, inside a computation (an element's id, which follows its thing's name):  thrown on, so
+   *   the computation waits for it and runs again once it's there, as any read does;  caught, it'd keep the stand-in
+   *   and never run again (Solid's CAUGHT_REACTIVE_READ).  Outside one, it's an `error` as any other.
    */
   read(thing: ThingLike, name: string): { value: unknown } | { error: string } {
     try {
       return { value: this.quietly(() => (thing as unknown as Record<string, unknown>)[name]) }
     } catch (error) {
+      if (error instanceof NotReadyError && getObserver()) throw error
       return { error: error instanceof Error ? error.message : String(error) }
     }
   }

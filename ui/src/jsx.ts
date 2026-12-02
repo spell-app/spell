@@ -59596,6 +59596,16 @@ export interface UITreeAttributes {
    */
   "prop:stickyPath"?: boolean | ""
   /**
+   * Draw no row for the top row:  the rows inside it are the top rows, the first column in `appearance="columns"`.  For a tree whose one top row only holds the rest, a system's name over its parts, say.  It's always open, never picked, selected, focused or a step of `path` or the path line;  the rows inside it are one level less deep, and everything else works on them as on top rows.  With several top rows, the rows inside each, in order.  From `items`, the same:  the top items' `children`, run as they would be once picked.
+   * - takes:  flag (present / absent)
+   */
+  "hide-root"?: boolean | ""
+  /**
+   * `hide-root`, as the DOM element's property.
+   * @deprecated write `hide-root` -- `prop:` stays only for compiled spell
+   */
+  "prop:hideRoot"?: boolean | ""
+  /**
    * `appearance="columns"` with a `detail` pane:  the pane stays in view at the tree's end while the columns scroll sideways under it.
    * - takes:  flag (present / absent)
    */

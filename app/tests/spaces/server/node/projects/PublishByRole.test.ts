@@ -141,7 +141,7 @@ describe("Publish By Role", () => {
     writeFileSync(join(folderFor("@family/cookbook"), "Recipes.spell"), "Soup\n")
     await (await family).save("/Recipes.spell", "Soup and bread\n")
     expect(readdirSync(join(folderFor("@family/cookbook"), "__draft"))).toContainEqual(
-      expect.stringMatching(/^Recipes\.owen-\d{4}-\d{2}-\d{2}\.spell$/)
+      expect.stringMatching(/^Recipes\.owen@spell-\d{4}-\d{2}-\d{2}\.spell$/)
     )
   })
 })

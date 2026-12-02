@@ -14,6 +14,7 @@ export const treeEs = {
   attributes: {
     filter: "filtro",
     "sticky-path": "ruta-fija",
+    "hide-root": "ocultar-raiz",
     "column-titles": "titulos-de-columnas",
     path: "ruta",
     show: "mostrar",
