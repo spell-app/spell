@@ -16,6 +16,7 @@ import { AppTexts } from "spell/app/app/ui/AppTexts"
 import { NotebookDocs } from "spell/app/app/solid/notebook/NotebookDocs"
 import { RunPage } from "./RunPage"
 import { OpenedFile } from "./RunSiteHost"
+import { isPreviewTab } from "./previewTab"
 import { projectSource } from "spell/app/app/components/spell-viewer/projectSource"
 
 // Solid follows trackers:  BEFORE anything renders
@@ -44,6 +45,8 @@ import builtInsUrl from "spell/parser/core/core.scopes.js?url"
  *   group holds its own page;  epic `editor` P47, Q99):
  *   - a group that holds its own page, a project named `home`:  that project runs, the address kept
  *   - any other group, or an org (`/run/@acme`):  its page in the editor, `/@acme/org-spell`, never a file
+ * - A tab the editor's Preview opened (`?preview`, `isPreviewTab()`, epic `editor` I327):  the app alone, no bars;
+ *   asked first, so `?preview` is off the address before the site reads it.
  */
 AppTexts.namePageLanguage()
 PagePacks.share(() => import("spell/ui"))
@@ -54,6 +57,7 @@ PackHotSwap.install()
 // the project may draw Spell UI's docs elements (the Spell UI site's API tables, its search):  each loads on sight
 NotebookDocs.onSight()
 
+const isPreview = isPreviewTab()
 const root = document.getElementById("run-root")!
 const address = addressIn(location.pathname)
 void start()
@@ -88,6 +92,7 @@ async function start(): Promise<void> {
           opened={opened}
           runtimeUrl={runtimeUrl()}
           builtInsUrl={builtInsUrl}
+          preview={isPreview}
         />
       ),
       root

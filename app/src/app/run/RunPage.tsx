@@ -29,6 +29,8 @@ import "./RunPage.css"
  *   named by the file too, `/run/<project>/home.spell`, the address the editor's Run gives it (`opened`).
  * - It joins the page server's live channel (`joinLiveChannel()`), as the editor does, through the editor's server:
  *   the runner's waiting box hears each step of the project being made ready to run (epic `editor` P45).
+ * - `preview`:  the app alone, neither the slim bar nor the runner's toolbar (the editor's Preview, epic `editor` I327):
+ *   the app as it'll be built, its addresses in the browser's, to try its routing.
  * - NEVER imports the editor, the parser or `spell/parser/core`:  `build.test.ts` pins what `run.html` loads.
  ****************/
 export function RunPage(props: RunPageProps): JSX.Element {
@@ -40,25 +42,27 @@ export function RunPage(props: RunPageProps): JSX.Element {
   })
   return (
     <div class="RunPage">
-      <div class="RunBar">
-        <a class="RunHome" href="/" aria-label={appTexts.text("home")} data-tooltip={appTexts.text("home")}>
-          <i class="RunHat" />
-          <span>Spell</span>
-        </a>
-        <Show when={!isPhone()}>
-          <ui-menu appearance="segmented link header" tabs="" class="RunModes" aria-label={appTexts.text("modes")}>
-            <ui-item icon="play" selected data-tooltip={appTexts.text("runningTip")}>
-              {appTexts.text("runMode")}
-            </ui-item>
-            <ui-item icon="pencil" data-tooltip={appTexts.text("editTip")} onClick={() => location.assign(editUrl)}>
-              {appTexts.text("editMode")}
-            </ui-item>
-          </ui-menu>
-        </Show>
-      </div>
+      <Show when={!props.preview}>
+        <div class="RunBar">
+          <a class="RunHome" href="/" aria-label={appTexts.text("home")} data-tooltip={appTexts.text("home")}>
+            <i class="RunHat" />
+            <span>Spell</span>
+          </a>
+          <Show when={!isPhone()}>
+            <ui-menu appearance="segmented link header" tabs="" class="RunModes" aria-label={appTexts.text("modes")}>
+              <ui-item icon="play" selected data-tooltip={appTexts.text("runningTip")}>
+                {appTexts.text("runMode")}
+              </ui-item>
+              <ui-item icon="pencil" data-tooltip={appTexts.text("editTip")} onClick={() => location.assign(editUrl)}>
+                {appTexts.text("editMode")}
+              </ui-item>
+            </ui-menu>
+          </Show>
+        </div>
+      </Show>
       <SpellAppRunner
         source={projectSource(props.projectId)}
-        toolbar
+        toolbar={!props.preview}
         fluid={false}
         runtimeUrl={props.runtimeUrl}
         builtInsUrl={props.builtInsUrl}
@@ -83,6 +87,8 @@ export type RunPageProps = {
   runtimeUrl: string
   /** URL of the built-in types' scope pack, `core.scopes.js`, for the Type Explorer. */
   builtInsUrl: string
+  /** Show the app alone, no bars:  a tab the editor's Preview opened (`isPreviewTab()`). */
+  preview?: boolean
 }
 
 /**
