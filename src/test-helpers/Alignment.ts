@@ -27,11 +27,23 @@
  *   - a painted item also by its label:  a button among plain words is lined up when its label is on their line
  * - Compared to the nearest half pixel:  a screen draws no less, so a quarter pixel between a glyph and a circle
  *   is never seen
+ * - Rows lined up by FIRST LINES, the line a reader's eye runs along (epic I19, a project's System pages:  a name 3.6px
+ *   above its tree row's icon and chevron, a table's name 2.7px above its pill, a card's pill 3.3px below its heading):
+ *   - a flex row on a text baseline (`align-items: baseline`) or packed at its top (`flex-start`):  its words, and
+ *     what's about one line of them tall (an icon, a chevron, a pill);  a bigger block (an avatar) is put there
+ *   - a TABLE row's cells, by their words:  centred cells as a centred row's items, others as a baseline row's
+ *   - an item placed by itself (`align-self`):  held to its row when it's beside words and about one line tall
+ *   - words over two lines (a name over its path) beside a pill or an icon one line tall:  by the name's line
+ * - And inside painted items (the same pages:  a pill twice as tall as its words, day blocks shrunk to 1.3px):
+ *   - a PILL far taller than its words:  rounded, wider than tall, nothing to press, more than twice its line
+ *   - a RUN of three or more alike painted items squeezed under 2px wide
  * - Left alone:
- *   - rows laid out on a text baseline (`align-items: baseline`, plain inline text):  they're not centred rows
+ *   - plain inline text, and a baseline row's or a top-packed table row's words alone:  they line up by themselves;
+ *     words of different sizes on one baseline too
  *   - rows of big blocks, an item over 80px tall (a hero's words beside its picture):  rows of panels, not controls;
  *     columns of big blocks the same way, an item over 80px wide (a centred page's paragraphs)
- *   - hidden items, items taken out of the flow (`position: absolute`), items with an `align-self` of their own
+ *   - hidden items, items taken out of the flow (`position: absolute`);  in a column, items with an `align-self` of
+ *     their own
  *   - anything inside an element marked as meant:  `data-align="free: <the reason>"`, e.g. `free: raised badge`
  * - Its users:  the page checker (`check-spell.js`), the designer's screenshots (`designer-shots.js`),
  *   every editor test (`runningEditor.ts`), and any component test (`Alignment.scan()`, in its own page).
@@ -86,6 +98,11 @@ export interface AlignmentOptions {
 export interface AlignmentFinding {
   /** `"row"`:  the item is off up or down;  `"column"`:  off left or right */
   axis: AlignmentAxis
+  /**
+   * what's wrong:  `"off"`, drawn off its line's middle (`offset`);  `"tall"`, a pill far taller than its words
+   * (`offset`:  its height);  `"squeezed"`, a run of painted items squeezed to slivers (`offset`:  the widest's width)
+   */
+  kind: AlignmentKind
   /** the row or column, as a short path:  `ui-toolbar › div[part=row]` */
   line: string
   /** the item:  its tag, id, first class or part:  `ui-label.beta` */
@@ -103,6 +120,9 @@ export interface AlignmentFinding {
   /** where the row or column is drawn, in the page's coordinates (scrolled with it):  to picture it */
   lineBox: { x: number; y: number; width: number; height: number }
 }
+
+/** What's wrong with an item:  see `AlignmentFinding.kind`. */
+export type AlignmentKind = "off" | "tall" | "squeezed"
 
 /** Which way a line runs:  a row's items side by side, a column's stacked. */
 export type AlignmentAxis = "row" | "column"
@@ -144,6 +164,16 @@ export function scanLines(options: AlignmentOptions = {}): AlignmentFinding[] {
   const WIDEST_RAIL = 80
   const RAIL_SHAPE = 2
   /**
+   * How many of a row's lines of words an item may be tall and still be ABOUT ONE LINE tall:  an icon, a chevron, a
+   * pill beside the words, held to their first line;  not an avatar or a tile, which a row packs at its top on purpose.
+   */
+  const LINE_SIZED = 1.5
+  /** How many times its line of words a pill may be tall:  a status pill stretched to its row's height is more. */
+  const TALL_PILL = 2
+  /** How many alike painted items side by side make a run, and how narrow each is when it's squeezed to a sliver. */
+  const SQUEEZED_RUN = 3
+  const SQUEEZED_PX = 2
+  /**
    * `at` to the nearest half pixel:  a screen draws whole pixels (half ones on a 2x screen), so a quarter of a pixel
    * between an icon's glyph and a painted circle beside it is never seen, and isn't a finding.
    */
@@ -160,7 +190,33 @@ export function scanLines(options: AlignmentOptions = {}): AlignmentFinding[] {
    * - `inkMiddle`:  a painted item's words or icon inside its shape:  a button beside plain text is lined up when
    *   its label is on the text's line, though its shape is taller
    */
-  type Item = { node: Node; layout: Box; drawn: Box; middle: number; inkMiddle?: number }
+  type Item = {
+    node: Node
+    layout: Box
+    drawn: Box
+    middle: number
+    inkMiddle?: number
+    /** its first line of words, from capitals to baseline, and that line's full height;  none:  no words in it */
+    first?: FirstLine
+    /** the middle it's lined up by when a line goes by first lines:  an unpainted item of several lines, its first's */
+    firstMiddle: number
+    /** words over more than one line, nothing painted round them:  a name over its path */
+    multiLine?: boolean
+    /** placed across its row by itself (`align-self`):  held to the row only beside words, and about one line tall */
+    ownSelf?: boolean
+    /** paints a shape of its own */
+    painted?: boolean
+  }
+  /**
+   * How a row's items are lined up, to check them:
+   * - `centre`:  by their middles (a flex row centring them, or stretching them by default, a grid centring them)
+   * - `start`:  packed at its top (`align-items: flex-start`), or a table row whose cells aren't all centred
+   * - `baseline`:  on a text baseline (`align-items: baseline`)
+   * - the last two by each item's FIRST line:  the line a reader's eye runs along
+   */
+  type Mode = "centre" | "start" | "baseline"
+  /** An item's first line of words:  its capitals to its baseline, its line's full height, and if it's in a shape. */
+  type FirstLine = Box & { height: number; paint?: Element }
 
   const style = (element: Element) => getComputedStyle(element)
   const isFree = (element: Element) => /^\s*free\b/i.test(element.getAttribute(FREE) ?? "")
@@ -277,6 +333,44 @@ export function scanLines(options: AlignmentOptions = {}): AlignmentFinding[] {
     return { ...union(lines)!, top: baselineOf(first) - capHeight, bottom: baselineOf(last), isText: true }
   }
 
+  /**
+   * The first line of words inside `node`, in the order they're laid out:  from its capitals to its baseline, with
+   * that line's full height, and the shape inside `node` painted round them, if any (a pill in a cell);
+   * `undefined`:  no words, or words written sideways.
+   */
+  const firstLineOf = (node: Node, depth = 0, paint?: Element): FirstLine | undefined => {
+    if (node instanceof Text) {
+      const parent = node.parentElement
+      if (!parent) return undefined
+      const css = style(parent)
+      if (isSideways(css)) return undefined
+      const [line] = shownLines(textLines(node), parent)
+      if (!line) return undefined
+      const { ascent, descent, capHeight } = metricsOf(css)
+      const baseline = line.top + (line.bottom - line.top - (ascent + descent)) / 2 + ascent
+      return {
+        ...line,
+        top: baseline - capHeight,
+        bottom: baseline,
+        isText: true,
+        height: line.bottom - line.top,
+        paint
+      }
+    }
+    if (!(node instanceof Element) || depth >= DEEPEST) return undefined
+    const css = style(node)
+    if (css.display === "none" || css.visibility === "hidden" || /^(absolute|fixed)$/.test(css.position))
+      return undefined
+    // the item's own paint aside (a table cell's borders):  words inside a shape within it are a pill's;
+    // not inline code's tint, which runs on its line's baseline
+    const shape = paint ?? (depth > 0 && css.display !== "inline" && isPainted(css) ? node : undefined)
+    for (const child of flatChildren(node)) {
+      const line = firstLineOf(child, depth + 1, shape)
+      if (line) return line
+    }
+    return undefined
+  }
+
   /** What's laid out inside `element`:  its shadow root's nodes, else its own;  a slot's assigned nodes, else its own. */
   const flatChildren = (element: Element): Node[] => {
     if (element instanceof HTMLSlotElement) {
@@ -343,7 +437,12 @@ export function scanLines(options: AlignmentOptions = {}): AlignmentFinding[] {
     const add = (node: Node) => {
       if (node instanceof Text) {
         const [layout, drawn] = [textBox(node), textInk(node)]
-        if (layout && drawn) items.push({ node, layout, drawn, middle: toHalfPixel(middleOf(drawn, axis)) })
+        if (!layout || !drawn) return
+        const middle = toHalfPixel(middleOf(drawn, axis))
+        const first = axis === "row" ? firstLineOf(node) : undefined
+        const multiLine = !!first && drawn.bottom > first.bottom + first.height / 2
+        const firstMiddle = multiLine ? toHalfPixel(middleOf(first, axis)) : middle
+        items.push({ node, layout, drawn, middle, first, firstMiddle, multiLine })
         return
       }
       if (!(node instanceof Element)) return
@@ -351,20 +450,33 @@ export function scanLines(options: AlignmentOptions = {}): AlignmentFinding[] {
       if (css.display === "none" || isFree(node)) return
       if (css.display === "contents") return flatChildren(node).forEach(add)
       if (/^(absolute|fixed)$/.test(css.position) || css.visibility === "hidden") return
-      if (!/^(auto|center|normal|stretch)$/.test(css.alignSelf.replace(/^(safe|unsafe) /, ""))) return
+      // one placed across its row by itself:  held to it only beside words (`checkLine()`);  in a column, left alone
+      const ownSelf = !/^(auto|center|normal|stretch)$/.test(css.alignSelf.replace(/^(safe|unsafe) /, ""))
+      if (ownSelf && axis === "column") return
       // a column's item placed by itself across it (`justify-self` in a grid) is meant where it is
       if (axis === "column" && !/^(auto|center|normal|stretch)$/.test(css.justifySelf.replace(/^(safe|unsafe) /, "")))
         return
       const layout = boxOf(node)
-      const drawn = drawnBox(node)
+      // a table's cell:  its words, its borders the table's lines, not a shape of its own
+      const isCell = css.display === "table-cell"
+      const drawn = drawnBox(node, 0, isCell)
       if (isEmpty(layout) || !drawn || isEmpty(drawn)) return
       const ink = drawn.isText ? undefined : drawnBox(node, 0, true)
+      const middle = toHalfPixel(groupMiddle(node, css, axis) ?? middleOf(drawn, axis))
+      const painted = !isCell && isPainted(css)
+      const first = axis === "row" ? firstLineOf(node) : undefined
+      const multiLine = !!first && !painted && drawn.bottom > first.bottom + first.height / 2
       items.push({
         node,
         layout,
         drawn,
-        middle: toHalfPixel(groupMiddle(node, css, axis) ?? middleOf(drawn, axis)),
-        inkMiddle: ink ? toHalfPixel(middleOf(ink, axis)) : undefined
+        middle,
+        inkMiddle: ink ? toHalfPixel(middleOf(ink, axis)) : undefined,
+        first,
+        firstMiddle: multiLine ? toHalfPixel(middleOf(first!, axis)) : middle,
+        multiLine,
+        ownSelf: ownSelf || undefined,
+        painted
       })
     }
     flatChildren(line).forEach(add)
@@ -377,7 +489,8 @@ export function scanLines(options: AlignmentOptions = {}): AlignmentFinding[] {
    *   a row whose items should share a middle too (epic `editor` I327's stand-ins sat so);
    *   a grid only when it centres them:  a grid left at the default is a layout, not a row
    * - a COLUMN:  a flex column centring them, a one-column grid centring them, or a RAIL (`isRail()`)
-   * - never one that chose `flex-start`, `end` or `baseline`:  uneven on purpose
+   * - never one that chose `flex-start`, `end` or `baseline`:  not centred (the first and last are checked by first
+   *   lines, `firstLineModeOf()`)
    * - a flex box written sideways (`writing-mode: vertical-rl`, a tree's narrow strip) turned round:  its flex row runs
    *   down the page, a column;  its flex column across it, a row
    */
@@ -482,7 +595,11 @@ export function scanLines(options: AlignmentOptions = {}): AlignmentFinding[] {
    */
   const groupMiddle = (element: Element, css: CSSStyleDeclaration, axis: Axis): number | undefined => {
     if (axisOf(element, css) !== axis || isPainted(css)) return undefined
-    const [line] = linesOf(itemsOf(element, axis), css, axis)
+    const [line] = linesOf(
+      itemsOf(element, axis).filter((item) => !item.ownSelf),
+      css,
+      axis
+    )
     return line?.length
       ? agreedMiddle(
           line.map(({ middle }) => middle),
@@ -496,60 +613,230 @@ export function scanLines(options: AlignmentOptions = {}): AlignmentFinding[] {
    * - a row's:  the middle most of its items share, as nothing else says where they belong
    * - a painted column's:  its own middle line, which is seen:  a stack all to one side is off, though its items agree
    * - an unpainted column's:  the middle its items share, as a row's
+   * - a ROW's items by their first lines (`byFirstLines()`):  a row packed at its top or on a baseline, or one whose
+   *   words run over two lines beside items one line tall (a name over its path, a pill beside it)
    */
-  const checkLine = (element: Element, css: CSSStyleDeclaration, line: Item[], axis: Axis) => {
+  const checkLine = (element: Element, css: CSSStyleDeclaration, items: Item[], axis: Axis, mode: Mode = "centre") => {
+    const line = axis === "row" ? rowItems(items, mode) : items
+    if (!line) return
+    const byFirst = axis === "row" && byFirstLines(line, mode)
+    const at = (item: Item) => (byFirst ? item.firstMiddle : item.middle)
+    const inkAt = (item: Item) => (byFirst && item.multiLine ? undefined : item.inkMiddle)
+    const spanAcross = (item: Item) => {
+      const [start, end] = spanOf(byFirst && item.multiLine ? item.first! : item.drawn, axis)
+      return end - start
+    }
     // a painted column's middle line is seen, so one item can be off it;  anything else needs two to disagree
     const centre = axis === "column" && isPainted(css) ? middleOf(contentBoxOf(element, css), axis) : undefined
     if (line.length < (centre === undefined ? 2 : 1)) return
-    if (line.some(({ drawn }) => spanOf(drawn, axis)[1] - spanOf(drawn, axis)[0] > BIGGEST_ITEM)) return
+    if (line.some((item) => spanAcross(item) > BIGGEST_ITEM)) return
     const allowed = allowedFor(line)
-    const middle =
-      centre ??
-      agreedMiddle(
-        line.map(({ middle }) => middle),
-        allowed
-      )
+    const middle = centre ?? agreedMiddle(line.map(at), allowed)
     // the line's words and icons, painted shapes looked through:  where a reader's eye runs along it
     const inkAllowed = allowed + TEXT_SLACK
     const inkLine =
       centre ??
       agreedMiddle(
-        line.map(({ middle, inkMiddle }) => inkMiddle ?? middle),
+        line.map((item) => inkAt(item) ?? at(item)),
         inkAllowed
       )
     line.forEach((item) => {
-      const offset = item.middle - middle
+      const offset = at(item) - middle
       if (Math.abs(toHalfPixel(offset)) <= allowed) return
       // a button among plain words:  its label on their line is lined up
-      if (item.inkMiddle !== undefined && Math.abs(toHalfPixel(item.inkMiddle - inkLine)) <= inkAllowed) return
-      const rounded = Math.round(offset * 100) / 100
-      const [lineText, itemText, text] = [lineName(element), nameOf(item.node), textOf(item.node)]
-      const distance = `${Math.abs(rounded).toFixed(2)}px`
+      const ink = inkAt(item)
+      if (ink !== undefined && Math.abs(toHalfPixel(ink - inkLine)) <= inkAllowed) return
+      const distance = `${Math.abs(offset).toFixed(2)}px`
       const how =
         axis === "row"
-          ? `${distance} ${rounded > 0 ? "lower" : "higher"} than the rest of its row`
-          : `${distance} ${rounded > 0 ? "right" : "left"} of its column's middle`
-      const said = text ? ` "${text}"` : ""
-      const { top, bottom, left, right } = boxOf(element)
-      findings.push({
-        axis,
-        line: lineText,
-        item: itemText,
-        text,
-        offset: rounded,
-        message: `${lineText}:  ${itemText}${said} is drawn ${how}`,
-        lineBox: { x: left + scrollX, y: top + scrollY, width: right - left, height: bottom - top }
-      })
+          ? `${distance} ${offset > 0 ? "lower" : "higher"} than the rest of its row`
+          : `${distance} ${offset > 0 ? "right" : "left"} of its column's middle`
+      report(element, item.node, axis, offset, `is drawn ${how}`)
     })
   }
 
-  /** Visit `element` and everything laid out inside it, checking each centred row and column. */
+  /** Note a finding:  `node`, in the row or column `line`, `says` what's wrong with it;  `size`:  its offset, or size. */
+  const report = (line: Element, node: Node, axis: Axis, size: number, says: string, kind: AlignmentKind = "off") => {
+    const [lineText, itemText, text] = [lineName(line), nameOf(node), textOf(node)]
+    const said = text ? ` "${text}"` : ""
+    const { top, bottom, left, right } = boxOf(line)
+    findings.push({
+      axis,
+      kind,
+      line: lineText,
+      item: itemText,
+      text,
+      offset: Math.round(size * 100) / 100,
+      message: `${lineText}:  ${itemText}${said} ${says}`,
+      lineBox: { x: left + scrollX, y: top + scrollY, width: right - left, height: bottom - top }
+    })
+  }
+
+  /** Does `item` start with plain words:  its first line text, nothing painted round it (a pill's)? */
+  const isWords = (item: Item) => !!item.first && !item.painted && !isPillFirst(item)
+  /**
+   * Is `item`'s first line a pill's words, the pill all it draws across (a pill alone in its cell)?
+   * - Not a label at the start of a line of words (`built` before a sentence):  it runs on their baseline.
+   */
+  const isPillFirst = (item: Item) => {
+    const paint = item.first?.paint
+    if (!paint) return false
+    const { left, right } = boxOf(paint)
+    return left <= item.drawn.left + 1 && right >= item.drawn.right - 1
+  }
+
+  /** The tallest of `line`'s first lines of words, in px;  `0`:  no words in it. */
+  const lineHeightOf = (line: Item[]) => Math.max(0, ...line.map(({ first }) => first?.height ?? 0))
+  /** Is `item` about one line of the row's words tall:  no more than `LINE_SIZED` of their lines? */
+  const isLineSized = (item: Item, lineHeight: number) =>
+    lineHeight > 0 && item.drawn.bottom - item.drawn.top <= LINE_SIZED * lineHeight
+
+  /**
+   * The items of a ROW to check, in `mode`;  `undefined`:  none, it's left alone.
+   * - one placed by itself (`align-self`):  only beside words, and about one line tall (a tree row's icon and chevron)
+   * - packed at the top or on a baseline:  its words, and what's about one line tall beside them;  a bigger block
+   *   (an avatar beside a name and its email) is put at the top on purpose
+   * - on a baseline, words alone:  they line up by themselves, as meant (a table's cells of words packed at their tops);
+   *   and words of different sizes (their first lines' middles apart, their baselines together):  they share it
+   */
+  const rowItems = (items: Item[], mode: Mode): Item[] | undefined => {
+    const lineHeight = lineHeightOf(items)
+    let line = items.filter((item) => !item.ownSelf || isLineSized(item, lineHeight))
+    if (mode !== "centre") line = line.filter((item) => item.first || isLineSized(item, lineHeight))
+    if (mode === "baseline") {
+      const words = line.filter(isWords)
+      // words alone:  on one baseline by themselves (a table's cells packed at their tops, as meant)
+      if (words.length === line.length) return undefined
+      const spread = (at: number[]) => Math.max(...at) - Math.min(...at)
+      const allowed = allowedFor(line)
+      if (
+        words.length > 1 &&
+        spread(words.map((item) => item.firstMiddle)) > allowed &&
+        spread(words.map((item) => item.first!.bottom)) <= allowed
+      )
+        return undefined
+    }
+    return line
+  }
+
+  /**
+   * Is a row's `line` lined up by its items' first lines?
+   * - packed at its top, or on a baseline:  always
+   * - centred:  when words run over more than one line beside items all about one line tall, a pill or an icon among
+   *   them (a pill beside a name over its path:  the pill belongs on the name's line);  a tile or an avatar beside
+   *   them, or one line of words beside two (a table's cells), is centred on them all
+   */
+  const byFirstLines = (line: Item[], mode: Mode): boolean => {
+    if (mode !== "centre") return true
+    const lineHeight = lineHeightOf(line)
+    const single = line.filter((item) => !item.multiLine)
+    return (
+      single.length > 0 &&
+      single.length < line.length &&
+      single.every((item) => isLineSized(item, lineHeight)) &&
+      single.some((item) => !isWords(item))
+    )
+  }
+
+  /**
+   * How a row that isn't centred lines its items up, to check them by their first lines;  `undefined`:  it isn't one.
+   * - a flex row packed at its top (`flex-start`, `start`) or on a baseline
+   * - a TABLE row:  its cells, measured by their words (their borders are the table's lines), as a centred row's
+   *   items when every cell is centred (`vertical-align: middle`), else as a baseline row's, by their first lines
+   */
+  const firstLineModeOf = (element: Element, css: CSSStyleDeclaration): Mode | undefined => {
+    if (css.display === "table-row") {
+      const cells = [...element.children].filter((cell) => style(cell).display === "table-cell")
+      return cells.every((cell) => style(cell).verticalAlign === "middle") ? "centre" : "baseline"
+    }
+    if (!/^(inline-)?flex$/.test(css.display) || !css.flexDirection.startsWith("row") || isSideways(css))
+      return undefined
+    const align = css.alignItems.replace(/^(safe|unsafe) /, "")
+    if (/baseline$/.test(align)) return "baseline"
+    return /^(flex-start|start|self-start)$/.test(align) ? "start" : undefined
+  }
+
+  /** Is `element` something to press or follow:  a button, a link, a tab, a menu's item, or inside one? */
+  const isPressable = (element: Element): boolean => {
+    for (let at: Element | undefined = element, depth = 0; at && depth < 4; depth++) {
+      if (/^(button|a|input|select|summary|label)$/.test(at.localName)) return true
+      if (/button|link|tab|menu|option|check|switch|radio/.test(`${at.localName} ${at.getAttribute("role") ?? ""}`))
+        return true
+      const root = at.getRootNode()
+      at = at.parentElement ?? (root instanceof ShadowRoot ? root.host : undefined)
+    }
+    return false
+  }
+
+  /**
+   * A PILL drawn far taller than its words:  a painted, rounded shape, wider than tall, nothing to press, holding one
+   * line of words, more than `TALL_PILL` times that line's height (a status pill stretched to its row's height).
+   */
+  const checkPill = (element: Element, css: CSSStyleDeclaration) => {
+    if (!isPainted(css) || css.display === "contents" || isPressable(element)) return
+    const { top, bottom, left, right } = boxOf(element)
+    const [height, width] = [bottom - top, right - left]
+    if (height <= 0 || width <= height || parseFloat(css.borderTopLeftRadius) < height / 2 - 1) return
+    const first = firstLineOf(element)
+    const drawn = drawnBox(element, 0, true)
+    if (!first || !drawn || drawn.bottom > first.bottom + first.height / 2) return
+    if (height <= TALL_PILL * first.height) return
+    report(
+      element,
+      element,
+      "row",
+      height,
+      `is drawn ${height.toFixed(2)}px tall round words on a ${first.height.toFixed(2)}px line`,
+      "tall"
+    )
+  }
+
+  /**
+   * A RUN of painted items squeezed to a sliver:  `SQUEEZED_RUN` or more alike (the same tag and class) side by side,
+   * each under `SQUEEZED_PX` wide (30 day blocks a flex row shrank to 1.3px).
+   */
+  const checkSqueezed = (element: Element, css: CSSStyleDeclaration) => {
+    if (!/^(inline-)?(flex|grid)$/.test(css.display) || isSideways(css)) return
+    const runs = new Map<string, { first: Element; widths: number[] }>()
+    for (const child of flatChildren(element)) {
+      if (!(child instanceof Element) || isFree(child)) continue
+      const childCss = style(child)
+      if (childCss.display === "none" || !isPainted(childCss)) continue
+      const { top, bottom, left, right } = boxOf(child)
+      if (bottom - top <= 0) continue
+      const name = nameOf(child)
+      const run = runs.get(name) ?? { first: child, widths: [] }
+      run.widths.push(right - left)
+      runs.set(name, run)
+    }
+    for (const { first, widths } of runs.values()) {
+      if (widths.length < SQUEEZED_RUN || widths.some((width) => width >= SQUEEZED_PX)) continue
+      const widest = Math.max(...widths)
+      report(
+        element,
+        first,
+        "row",
+        widest,
+        `and ${widths.length - 1} like it are squeezed to ${widest.toFixed(2)}px wide`,
+        "squeezed"
+      )
+    }
+  }
+
+  /** Visit `element` and everything laid out inside it, checking each centred row and column, and rows by first lines. */
   const visit = (element: Element) => {
     if (isFree(element)) return
     const css = style(element)
     if (css.display === "none") return
     const axis = axisOf(element, css)
     if (axis) for (const line of linesOf(itemsOf(element, axis), css, axis)) checkLine(element, css, line, axis)
+    else {
+      const mode = firstLineModeOf(element, css)
+      if (mode)
+        for (const line of linesOf(itemsOf(element, "row"), css, "row")) checkLine(element, css, line, "row", mode)
+    }
+    checkPill(element, css)
+    checkSqueezed(element, css)
     for (const child of flatChildren(element)) if (child instanceof Element) visit(child)
   }
 

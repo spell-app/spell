@@ -163,10 +163,151 @@ describe("Alignment", () => {
     expect(findings[0].message).toMatch(/span is drawn 4\.00px left of its column's middle/)
   })
 
+  /**
+   * What it missed on a project's System pages (epic I19, 2026-12-02):  rows on a baseline or packed at their top, items
+   * placed by themselves, table rows, a name over a second line, a pill far taller than its words, day blocks squeezed.
+   */
+  describe("rows lined up by first lines", () => {
+    /** A 16px icon, its glyph the whole box. */
+    const icon = (style = "") =>
+      `<svg width="16" height="16" viewBox="0 0 16 16" style="flex: none; ${style}"><rect width="16" height="16" /></svg>`
+    /** Words in a 13px font, on an 18px line. */
+    const words = (text: string, style = "") => `<span style="font: 13px/18px sans-serif; ${style}">${text}</span>`
+
+    test("a tree row on a baseline, its icon and chevron placed by themselves:  its name above them fails", () => {
+      // the row is 28px tall:  its icons centred in it, its name on the baseline at its top
+      Fixture.render(
+        `<div id="row" style="display: flex; align-items: baseline; gap: 4px; height: 28px">` +
+          icon("align-self: center") +
+          words("Name") +
+          icon("align-self: center") +
+          `</div>`
+      )
+      const findings = scanFixture()
+      expect(findings.map(({ message }) => message)).toEqual([
+        expect.stringMatching(/div#row:  span "Name" is drawn \d\.\d\dpx higher than the rest of its row/)
+      ])
+    })
+
+    test("the same tree row with its name in the icons' middle passes", () => {
+      Fixture.render(
+        `<div style="display: flex; align-items: baseline; gap: 4px; height: 28px">` +
+          icon("align-self: center") +
+          words("Name", "align-self: center") +
+          icon("align-self: center") +
+          `</div>`
+      )
+      expect(scanFixture()).toEqual([])
+    })
+
+    /** A card's head packed at its top:  a heading and a pill, `pillStyle` on the pill. */
+    const head = (pillStyle: string) =>
+      `<div id="head" style="display: flex; align-items: flex-start; gap: 8px">` +
+      `<span style="font: bold 15px/20px sans-serif">Heading</span>` +
+      pill("live", `font: 11px/20px sans-serif; ${pillStyle}`) +
+      `</div>`
+
+    test("a head packed at its top:  a pill 3px below its heading's line fails", () => {
+      Fixture.render(head("margin-top: 3px"))
+      const findings = scanFixture()
+      expect(findings).toHaveLength(1)
+      expect(findings[0]).toMatchObject({ item: "span.pill" })
+      // the heading's words measured by its font's numbers:  within half a pixel
+      expect(Math.abs(findings[0].offset - 3)).toBeLessThanOrEqual(0.5)
+    })
+
+    test("the same head with its pill on its heading's line passes", () => {
+      Fixture.render(head(""))
+      expect(scanFixture()).toEqual([])
+    })
+
+    test("a row packed at its top with an avatar beside a name and its email passes:  the avatar is put there", () => {
+      Fixture.render(
+        `<div style="display: flex; align-items: flex-start; gap: 8px">` +
+          `<span style="width: 40px; height: 40px; border-radius: 50%; background: #ccc"></span>` +
+          `<span style="display: flex; flex-direction: column">${words("A name")}${words("a@b.c")}</span></div>`
+      )
+      expect(scanFixture()).toEqual([])
+    })
+
+    /** A table row of a name and a pill, `cellStyle` on the name's cell. */
+    const table = (cellStyle: string) =>
+      `<table style="border-collapse: collapse"><tr id="tr">` +
+      `<td style="font: 13px/18px sans-serif; ${cellStyle}">A name</td>` +
+      `<td>${pill("ready", "font: 11px/20px sans-serif")}</td></tr></table>`
+
+    test("a table row:  a name drawn 3px above the pill in the cell beside it fails", () => {
+      Fixture.render(table("padding-bottom: 6px"))
+      const findings = scanFixture()
+      expect(findings).toHaveLength(1)
+      expect(findings[0].line).toMatch(/tr#tr/)
+      expect(Math.abs(Math.abs(findings[0].offset) - 3)).toBeLessThanOrEqual(0.5)
+    })
+
+    test("the same table row lined up passes", () => {
+      Fixture.render(table(""))
+      expect(scanFixture()).toEqual([])
+    })
+
+    test("a name over its path:  a pill beside it is held to the name's line, not to both lines'", () => {
+      const twoLines = `<span style="display: flex; flex-direction: column">${words("A name")}${words("/its/path")}</span>`
+      Fixture.render(row(twoLines + pill("ready", "font: 11px/20px sans-serif"), "height: 48px"))
+      const findings = scanFixture()
+      expect(findings).toHaveLength(1)
+      expect(Math.abs(findings[0].offset)).toBeGreaterThan(4)
+    })
+
+    test("a centred row of one-line words beside a pill still passes", () => {
+      Fixture.render(row(words("A name") + pill("ready", "font: 11px/20px sans-serif")))
+      expect(scanFixture()).toEqual([])
+    })
+  })
+
+  describe("inside painted items", () => {
+    /** A rounded pill, `height` px tall, its words in an 11px font. */
+    const roundPill = (height: number) =>
+      `<span class="status" style="display: inline-flex; align-items: center; height: ${height}px; padding: 0 8px; border-radius: 999px; background: #ddd; font: 11px/14px sans-serif">ready</span>`
+
+    test("a pill more than twice as tall as its words fails, saying how tall", () => {
+      Fixture.render(`<div>${roundPill(40)}</div>`)
+      const findings = scanFixture()
+      expect(findings).toHaveLength(1)
+      expect(findings[0]).toMatchObject({ kind: "tall", item: "span.status", offset: 40 })
+      expect(findings[0].message).toMatch(/is drawn 40\.00px tall round words on a \d+\.\d\dpx line/)
+    })
+
+    test("a pill its words' height passes, and so does a round button as tall as the tall pill", () => {
+      Fixture.render(
+        `<div>${roundPill(20)}<button style="height: 40px; border-radius: 999px; padding: 0 16px; font: 11px/14px sans-serif">Go</button></div>`
+      )
+      expect(scanFixture()).toEqual([])
+    })
+
+    /** 30 day blocks 8px wide, in a flex row `width` wide. */
+    const days = (width: string) =>
+      `<div id="days" style="display: flex; gap: 1px; width: ${width}">` +
+      `<span class="day" style="width: 8px; height: 12px; background: #4a4"></span>`.repeat(30) +
+      `</div>`
+
+    test("30 day blocks squeezed to slivers fail, once for the run", () => {
+      Fixture.render(days("70px"))
+      const findings = scanFixture()
+      expect(findings).toHaveLength(1)
+      expect(findings[0]).toMatchObject({ kind: "squeezed", item: "span.day" })
+      expect(findings[0].message).toMatch(/and 29 like it are squeezed to 1\.\d+px wide/)
+    })
+
+    test("the same day blocks with room for them pass", () => {
+      Fixture.render(days("400px"))
+      expect(scanFixture()).toEqual([])
+    })
+  })
+
   test("report() says each kind of finding once, with a count", () => {
     const lineBox = { x: 0, y: 0, width: 10, height: 10 }
     const finding = {
       axis: "row" as const,
+      kind: "off" as const,
       line: "r",
       item: "i",
       text: "a",
