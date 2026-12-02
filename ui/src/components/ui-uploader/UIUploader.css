@@ -198,9 +198,16 @@
     grid-template-columns: minmax(0, 1fr) 64px minmax(120px, max-content);
   }
 
-  /* the button look's popup:  hidden while its button is scrolled out of view, so it never comes loose */
+  /* the button look's popup:  hidden while its button is scrolled out of view, so it never comes loose
+     (the CSS working group's name for it now, anchor-visible;  a browser that only knows the old anchors-visible,
+     which Chrome now says is deprecated, gets that) */
   ui-popup {
-    position-visibility: anchors-visible;
+    position-visibility: anchor-visible;
+  }
+  @supports not (position-visibility: anchor-visible) {
+    ui-popup {
+      position-visibility: anchors-visible;
+    }
   }
   .popup-rows {
     display: grid;
