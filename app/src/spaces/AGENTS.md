@@ -116,6 +116,9 @@ Only what's local is below;  a section named like a WWOD rule extends it.
         - the app:  the project the page server was started for (`appDir()`):  the kit in a checkout,
           the project `yarn` ran in from an install (acme-spell);  `SPELL_APP_DIR` sets it
       - the person:  the app's `.spell/me.json5`, git-ignored, `{ person: "alice" }`
+        - a whole address names their org too, over the app's:  `{ person: "alice@acme" }`;  the app's org still
+          decides its served groups in spell.spaces (with the person's), its home layout (`localPerson.appOrg`), and
+          that this machine's person sets the checkout's home defaults
         - none, in a source checkout:  `owen`, so Owen's kit is `owen@spell` with no question
         - none, from an install:  nobody yet;  the editor's first page asks their name (`<NamePage>`)
     - The browser reads it from `GET /api/people/local` before it draws anything, and sets it (`setLocalPerson()`).

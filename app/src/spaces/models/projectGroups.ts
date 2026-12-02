@@ -29,8 +29,16 @@ export const SPELL_ORG = "spell"
 export const localPerson = {
   /** their id in their org:  `owen` */
   id: import.meta.env?.MODE === "static" ? "you" : "owen",
-  /** their org:  `spell`, or the app's own (its `package.json`'s `"spell": { "org" }`) */
+  /**
+   * their org:  `spell`, or the app's own (its `package.json`'s `"spell": { "org" }`), or the one their me file's
+   * address names (`alice@acme`)
+   */
   org: SPELL_ORG,
+  /**
+   * the org of the APP they're in:  its own setting, else `spell`;  `org` too, unless their me file names another.
+   * - What the home page is laid out for:  an app made for an org, or Spell's own (`homeSections()`'s `inOrg`).
+   */
+  appOrg: SPELL_ORG,
   /** their address, and their space's:  `owen@spell` */
   get address(): string {
     return `${this.id}@${this.org}`
@@ -39,13 +47,15 @@ export const localPerson = {
 
 /**
  * Make `person` this machine's person:  their own projects' group, the first of `PROJECT_GROUPS`, moves to their space.
+ * - `appOrg`:  the app's org, when it's said;  left out, it stays as it was.
  * - SIDE EFFECT:  `SpellSetup` lists `alice@acme` in place of the old address.
  */
-export function setLocalPerson(person: { id: string; org: string }): void {
+export function setLocalPerson(person: { id: string; org: string; appOrg?: string }): void {
   const group = PROJECT_GROUPS[0]!
   const was = group.path
   localPerson.id = person.id
   localPerson.org = person.org
+  if (person.appOrg) localPerson.appOrg = person.appOrg
   if (was === localPerson.address) return
   group.path = localPerson.address as SP.ProjectRootPath
   group.space = localPerson.address
