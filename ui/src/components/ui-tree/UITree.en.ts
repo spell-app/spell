@@ -106,7 +106,8 @@ export const treeVocabulary = {
       description:
         "`appearance=\"columns\"`:  the ids of each column's pick, from the top (`string[]`;  a `<ui-tree-item>`'s id " +
         "is its `value`, else its `label`).  The last one's rows are the next column.  Set it to open a path, its " +
-        "last item selected;  read it as people pick."
+        "last item selected, each column scrolled to its pick;  read it as people pick.  Set, it takes any list (a " +
+        "Spell list too) or JSON text."
     },
     {
       name: "size",

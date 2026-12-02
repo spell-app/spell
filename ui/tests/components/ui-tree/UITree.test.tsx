@@ -667,6 +667,107 @@ describe('<ui-tree appearance="columns">', () => {
     expect(chain(host)).toEqual(["Books"])
   })
 
+  it("takes `path` as any list, as a Spell list is, a new one the same length as the last too (I20)", async () => {
+    /** A list as a Spell list is:  iterable, with a length, but no array methods. */
+    class Listed {
+      constructor(private readonly ids: string[]) {}
+      get length() {
+        return this.ids.length
+      }
+      *[Symbol.iterator]() {
+        yield* this.ids
+      }
+    }
+    const host = (await columns()) as HTMLElement & { path?: unknown }
+    host.path = new Listed(["Acme", "Menu"])
+    await ElementFixture.settle()
+    expect(chain(host)).toEqual(["Acme", "Menu"])
+    host.path = new Listed(["Acme", "Site"])
+    await ElementFixture.settle()
+    expect(chain(host)).toEqual(["Acme", "Site"])
+    expect(selected(host)).toEqual(["Site"])
+  })
+
+  it("takes `path` as JSON text, as markup writes it", async () => {
+    const host = await columns(`path='["Acme", "Menu"]'`)
+    expect(chain(host)).toEqual(["Acme", "Menu"])
+    expect(selected(host)).toEqual(["Menu"])
+  })
+
+  describe("its picks in view (I13)", () => {
+    /** `count` rows labelled `<name> 0` on, the one `<name> <inside>` holding `inner`. */
+    const many = (name: string, count: number, inside = -1, inner = "") =>
+      Array.from({ length: count }, (_, index) =>
+        index === inside
+          ? `<ui-tree-item label="${name} ${index}">${inner}</ui-tree-item>`
+          : `<ui-tree-item label="${name} ${index}"></ui-tree-item>`
+      ).join("")
+
+    /** A column tree 200px tall:  40 top rows, the 30th holding 40 more. */
+    async function longColumns(attributes = "") {
+      const host = (await ElementFixture.render(
+        `<ui-tree appearance="columns" ${attributes} label="Long" style="height: 200px; width: 900px">
+          ${many("Top", 40, 30, many("Inner", 40))}
+        </ui-tree>`
+      )) as HTMLElement & { path?: string[] }
+      await ElementFixture.settle()
+      await nextPaint()
+      return host
+    }
+
+    /** Is the row labelled `label` wholly inside what its column shows? */
+    function isInView(host: Element, label: string, column: Element): boolean {
+      const line = row(host, label).shadowRoot!.querySelector(".row")!.getBoundingClientRect()
+      const area = column.getBoundingClientRect()
+      return line.top >= area.top - 1 && line.bottom <= area.bottom + 1
+    }
+
+    const firstColumn = (host: Element) => host.shadowRoot!.querySelector(".column")!
+    const rowsOf = (host: Element, label: string) => row(host, label).shadowRoot!.querySelector(".rows")!
+
+    it("scrolls each column to its pick when the tree opens with a `path`", async () => {
+      const scrolled = window.scrollY
+      const focused = document.activeElement
+      const host = await longColumns(`path='["Top 30", "Inner 35"]'`)
+      expect(chain(host)).toEqual(["Top 30", "Inner 35"])
+      expect(firstColumn(host).scrollTop).toBeGreaterThan(0)
+      expect(isInView(host, "Top 30", firstColumn(host))).toBe(true)
+      expect(rowsOf(host, "Top 30").scrollTop).toBeGreaterThan(0)
+      expect(isInView(host, "Inner 35", rowsOf(host, "Top 30"))).toBe(true)
+      // the page neither scrolls nor moves its focus
+      expect(window.scrollY).toBe(scrolled)
+      expect(document.activeElement).toBe(focused)
+    })
+
+    it("scrolls to the new pick as `path` changes, and no further than shows it", async () => {
+      const host = await longColumns()
+      expect(firstColumn(host).scrollTop).toBe(0)
+      host.path = ["Top 30", "Inner 38"]
+      await ElementFixture.settle()
+      await nextPaint()
+      expect(isInView(host, "Top 30", firstColumn(host))).toBe(true)
+      expect(isInView(host, "Inner 38", rowsOf(host, "Top 30"))).toBe(true)
+      // a pick already in view leaves its column where it is
+      const top = firstColumn(host).scrollTop
+      host.path = ["Top 30", "Inner 2"]
+      await ElementFixture.settle()
+      await nextPaint()
+      expect(firstColumn(host).scrollTop).toBe(top)
+      expect(isInView(host, "Inner 2", rowsOf(host, "Top 30"))).toBe(true)
+    })
+
+    it("scrolls to a pick the rows' own `open` and `selected` make, as the tree opens", async () => {
+      const host = (await ElementFixture.render(
+        `<ui-tree appearance="columns" label="Long" style="height: 200px; width: 900px">
+          ${many("Top", 40).replace('label="Top 33">', 'label="Top 33" open selected>')}
+        </ui-tree>`
+      )) as HTMLElement
+      await ElementFixture.settle()
+      await nextPaint()
+      expect(isInView(host, "Top 33", firstColumn(host))).toBe(true)
+    })
+  })
+
   it("`filter` filters the last column on screen as it starts, and leaves the others alone", async () => {
     const host = await columns()
     click(host, "Acme")
@@ -2132,6 +2233,25 @@ describe('<ui-tree appearance="columns"> from `items`, a big column', () => {
     await expect.poll(() => dataRow(host, "row-30")).not.toBeNull()
     expect(dataRow(host, `row-${COUNT - 1}`)).toBeNull()
     expect(rowsIn(host)).toBeLessThan(200)
+  })
+
+  it("opens with its `path`'s pick in view, far down the column, the page not scrolled (I13)", async () => {
+    const scrolled = window.scrollY
+    const host = (await ElementFixture.render(
+      `<ui-tree appearance="columns" label="Big" style="height: 300px; width: 700px"></ui-tree>`
+    )) as TreeHost
+    host.path = ["row-300"]
+    host.items = bigColumn()
+    await ElementFixture.settle()
+    await nextPaint()
+    await nextPaint()
+    const column = host.shadowRoot!.querySelector<HTMLElement>('ul[data-depth="0"]')!
+    await expect.poll(() => dataRow(host, "row-300")).not.toBeNull()
+    const line = dataRow(host, "row-300")!.getBoundingClientRect()
+    const area = column.getBoundingClientRect()
+    expect(line.top).toBeGreaterThanOrEqual(area.top - 1)
+    expect(line.bottom).toBeLessThanOrEqual(area.bottom + 1)
+    expect(window.scrollY).toBe(scrolled)
   })
 
   it("each row says its place in the whole column, drawn or not", async () => {

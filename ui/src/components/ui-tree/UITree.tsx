@@ -92,6 +92,7 @@ export class DOMTreeElement extends E.DOMElement<UITree> {
  *     The pointer or the focus on one draws it whole again, OVER the columns after it, which stay put.
  *     While even the strips don't make room, the full columns share what they leave (`fullColumnMostPx`).
  *   - The box scrolls sideways a column at a time (it snaps), and keeps the selected row's column in view.
+ *     Each column scrolls up or down to its pick as the tree opens and as `path` changes, never the page nor the focus.
  *   - `show`:  which parts each row shows (`icon which count chevron`).
  *   - An `expandable` row picked before its rows come shows a spinner in its column (`<ui-loader>`).
  *   - Its rows can be DATA instead:  `items`, a `TreeItemData` list, drawn in its shadow root ("Columns from data").
@@ -535,12 +536,30 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
    * - From `items`, it's the one fact the columns are drawn from.
    * - From markup, the rows' `open` is:  a pick writes it here, and a page that sets it opens those rows.
    */
-  @E.controlled("path") accessor openPath: readonly string[] = []
+  get openPath(): readonly string[] {
+    const given = this.pathGiven
+    if (this.pathRead && this.pathRead.given === given) return this.pathRead.ids
+    const ids = pathIds(given)
+    this.pathRead = { given, ids }
+    return ids
+  }
+  set openPath(next: readonly string[]) {
+    this.pathGiven = next
+  }
+
+  /**
+   * `path` as it was set:  an array, JSON text (read as one by the attribute), or any other list, e.g. a Spell list.
+   * - Read through `openPath`, which turns a list that isn't an array into one (I20).
+   */
+  @E.controlled("path") accessor pathGiven: unknown = []
+
+  /** `path` as last read, and its ids:  a list that isn't an array reads as the same array till it's set again. */
+  private pathRead?: { given: unknown; ids: readonly string[] }
 
   /** From markup:  a page set `path`, so open its rows, and select the last, as a pick would, sending nothing. */
   @E.onChange("openPath", "isReady", "rowsVersion")
   protected onPathChanged(path: readonly string[]) {
-    if (!this.isColumns || this.hasItemData || !this.isReady || !this.isControlledByPage("openPath")) return
+    if (!this.isColumns || this.hasItemData || !this.isReady || !this.isControlledByPage("pathGiven")) return
     if (
       E.isSameList(
         path,
@@ -562,6 +581,8 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
     }
     for (const row of rows) row.disclosure.open()
     this.showNewestColumn()
+    // its rows may come after `path`:  each pick in view once they open (I13)
+    this.showRowPicks()
   }
 
   /** The open rows, outermost first, one a level:  each column's pick, the last one the newest. */
@@ -805,7 +826,7 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
       list = this.childrenOf(item)
     }
     if (!last) {
-      if (this.openPath.length && this.requestChange("openPath", [], () => true)) this.keepPath()
+      if (this.openPath.length && this.requestChange("pathGiven", [], () => true)) this.keepPath()
       return
     }
     if (pickedAt !== path.length - 1) this.pickItem(last, path.length - 1, click, { path })
@@ -1553,7 +1574,7 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
    * - A page setting `path` later still wins:  the kept one is only where it starts.
    */
   private openKeptPath(id: string) {
-    if (this.isControlledByPage("openPath") || this.openPath.length) return
+    if (this.isControlledByPage("pathGiven") || this.openPath.length) return
     if (!this.hasItemData && this.domElement.querySelector(MARKED_ROWS)) return
     const kept = UITree.store.get(`${PATH_KEY}${id}`)
     if (!Array.isArray(kept) || !kept.length || !kept.every((each) => typeof each === "string")) return
@@ -3095,7 +3116,7 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
     const path = wholePath ?? (keepsInside && isPicked ? this.openPath : [...this.openPath.slice(0, depth), item.id])
     const detailPath = path.slice(0, depth + 1)
     const announce = () => this.send("ui-selecting", { item, value: item.id, path: detailPath, originalEvent: event })
-    const isDone = E.isSameList(path, this.openPath) ? announce() : this.requestChange("openPath", path, announce)
+    const isDone = E.isSameList(path, this.openPath) ? announce() : this.requestChange("pathGiven", path, announce)
     if (!isDone) return
     this.wentBack = depth < this.openPath.length - 1 ? { depth, path: this.openPath } : undefined
     this.keepPath()
@@ -3173,22 +3194,66 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
     if (row && column) revealIn(column, row)
   }
 
-  /** `path` changed:  the selected row's column in view, its end too;  from `items`, each column's pick in view. */
+  /**
+   * `path` changed, or the tree is ready:  the selected row's column in view, its end too, and each column's pick in
+   * view in its column (I13), so a tree opened from a link shows its pick however far down its column it is.
+   * - Only the columns scroll:  never the page, and the focus stays where it is.
+   */
   @E.onChange("openPath", "isReady", { defer: true })
   protected onOpenPathChanged() {
     if (!this.isColumns || !this.isReady) return
     this.showColumn(this.selectedColumn)
     if (this.hasItemData) this.showPicks()
+    else this.showRowPicks()
+  }
+
+  /**
+   * From markup, as the tree opens:  its picks in view once its rows are here, though they come after it's ready;
+   * once, so rows coming later never scroll a column a person moved.
+   */
+  @E.onChange("isReady", "rowsVersion")
+  protected onRowsCameShowPicks() {
+    if (this.hasShownRowPicks || !this.isColumns || this.hasItemData || !this.isReady) return
+    if (!this.openChain.length) return
+    this.hasShownRowPicks = true
+    this.showColumn(this.selectedColumn)
+    this.showRowPicks()
+  }
+
+  /** From markup:  its picks were shown in view as it opened (`onRowsCameShowPicks()`). */
+  private hasShownRowPicks = false
+
+  /**
+   * From markup:  scroll each column to its pick, before the next paint.
+   * - Column 0 is the tree's own `.column`;  each deeper one the `.rows` of the pick before it.
+   */
+  private showRowPicks() {
+    if (isServer) return
+    E.beforeNextPaint(() => {
+      const chain = this.openChain
+      chain.forEach((row, depth) => {
+        const column =
+          depth === 0
+            ? this.domElement.renderRoot.querySelector<HTMLElement>(".column")
+            : chain[depth - 1]!.domElement.renderRoot.querySelector<HTMLElement>(".rows")
+        if (column) revealRowIn(column, rowBoxOf(row))
+      })
+    })
   }
 
   /** Scroll each column from `items` to its pick, before the next paint. */
-  private showPicks() {
+  private showPicks(frames = PICK_FRAMES) {
     if (isServer) return
     E.beforeNextPaint(() => {
+      let moved = false
       for (const column of this.domElement.renderRoot.querySelectorAll<HTMLElement>("ul.column")) {
         const pick = column.querySelector<HTMLElement>("li.selected, li.on-path")
+        const was = column.scrollTop
         if (pick) revealIn(column, pick)
+        moved ||= column.scrollTop !== was
       }
+      // a scroll draws a new window of rows, which can move the pick:  again, till it stays (I13)
+      if (moved && frames > 1) this.showPicks(frames - 1)
     })
   }
 }
@@ -3200,6 +3265,17 @@ export interface UITree extends E.AttributeValues<typeof treeVocabulary> {}
  * and the `detail` pane's.
  */
 type KeptWidths = { columns?: (number | null)[]; every?: number; detail?: number }
+
+/**
+ * `path` as it was set, as ids:  an array as it is (the same array, so an unchanged one reads unchanged);  any other
+ * list (a Spell list, a `Set`, anything iterable but text) as a new array;  anything else, none.
+ * - JSON text reaches here parsed:  the `json` attribute reads it.
+ */
+function pathIds(given: unknown): readonly string[] {
+  if (Array.isArray(given)) return given
+  if (given && typeof given === "object" && Symbol.iterator in given) return [...(given as Iterable<string>)]
+  return []
+}
 
 /** `widths` without the `undefined`s at its end:  the columns after them take what `size` says. */
 function trimmedWidths(widths: readonly (number | undefined)[]): (number | undefined)[] {
@@ -3358,6 +3434,23 @@ function revealIn(column: HTMLElement, row: HTMLElement) {
   else if (top + height + below > column.scrollTop + column.clientHeight)
     column.scrollTop = top + height + below - column.clientHeight
 }
+
+/**
+ * Scroll `column` the least that shows the row whose own line is `box` (on screen), up or down only, so the page itself
+ * never moves:  `revealIn()` for a row from markup, slotted, so measured on screen rather than by its offset.
+ * - Clear of the column's title, which sticks over its top.
+ */
+function revealRowIn(column: HTMLElement, box: DOMRect) {
+  const area = column.getBoundingClientRect()
+  const above = column.querySelector<HTMLElement>(":scope > .column-title")?.offsetHeight ?? 0
+  const top = box.top - (area.top + column.clientTop + above)
+  const bottom = box.bottom - (area.top + column.clientTop + column.clientHeight)
+  if (top < 0) column.scrollTop += top
+  else if (bottom > 0) column.scrollTop += Math.min(bottom, top)
+}
+
+/** The most frames `showPicks()` scrolls a column of `items` again in, as its window of rows is drawn again. */
+const PICK_FRAMES = 4
 
 /** What the path line's outer names fold into, when they'd show too little of themselves. */
 const FOLDED_NAMES = "…"
