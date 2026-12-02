@@ -107,6 +107,13 @@ export class DOMTreeElement extends E.DOMElement<UITree> {
  *     - `groups="accordion"`:  one group open a column (`openHeaderIn()`), kept by the column, its header's click
  *       (Enter, Space) opens another.
  *       Markup has no such row in columns (`band="group"` is `appearance="nav"`'s).
+ * - `hide-root`:  the top row draws no row, only the rows inside it, which are the top rows (in columns, the first
+ *   column):  a system's name over its parts, say.
+ *   - From markup, that row is `display: contents` (`UITreeItem.isHiddenRoot`), always open, and every walk over the
+ *     rows steps through it (`rowsIn()`):  never picked, selected, focused, nor a step of `path` or the path line;
+ *     the rows inside it are a level less deep (`UITreeItem.depth`).
+ *   - From `items`, the top items' `children`, run as a pick would (`topItems`);  with several top rows, each one's
+ *     rows in turn.
  * - `ui-settled`:  `ui-changed`'s detail again, once what's selected has stayed put for a moment (the arrow keys stopped).
  * - For subclasses (a `<netlist-columns>` built on it):
  *   - `rowClass(item)`:  class names for a row drawn from `items`, which the subclass's own sheet styles
@@ -396,14 +403,29 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
   // ## Rows
   ////////////////
 
-  /** The rows directly under `parent`. */
+  /** The rows directly under `parent`:  with `hide-root`, a hidden top row's rows in its place (`isHiddenRoot`). */
   private rowsIn(parent: Element): UITreeItem[] {
+    // one read of `hide-root`, not one a row:  a walk over every row tracks as few sources as it can
+    const hidesRows = parent === this.domElement && !!this.hideRoot
     const rows: UITreeItem[] = []
     for (const child of parent.children) {
       const { component } = child as E.DOMElement
-      if (component instanceof UITreeItem) rows.push(component)
+      if (!(component instanceof UITreeItem)) continue
+      if (hidesRows) rows.push(...this.rowsIn(child))
+      else rows.push(component)
     }
     return rows
+  }
+
+  /** Is `element` a hidden top row (`hide-root`, `UITreeItem.isHiddenRoot`)? */
+  private isHiddenRow(element: Element | null): boolean {
+    return !!element && element.parentElement === this.domElement && !!this.hideRoot
+  }
+
+  /** The element `row`'s column of rows hangs from:  its parent row's, or, for a top row, the tree. */
+  private rowsParentOf(row: UITreeItem): Element | null {
+    const parent = row.domElement.parentElement
+    return this.isHiddenRow(parent) ? this.domElement : parent
   }
 
   /** The rows on screen, in their order. */
@@ -574,14 +596,14 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
     const around: UITreeItem[] = []
     for (let at = row.domElement.parentElement; at && at !== this.domElement; at = at.parentElement) {
       const { component } = at as E.DOMElement
-      if (component instanceof UITreeItem) around.unshift(component)
+      if (component instanceof UITreeItem && !this.isHiddenRow(at)) around.unshift(component)
     }
     return around
   }
 
   /** The rows in the same column as `row`, on screen:  its parent's, or the top rows. */
   private rowsBeside(row: UITreeItem): UITreeItem[] {
-    const parent = row.domElement.parentElement
+    const parent = this.rowsParentOf(row)
     return parent ? this.rowsIn(parent).filter((each) => !each.isFilteredOut) : [row]
   }
 
@@ -894,7 +916,7 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
         if (row.isOpen && row.canOpen) return row.disclosure.close()
         const parent = row.domElement.parentElement as E.DOMElement | null
         const up = parent?.component
-        if (up instanceof UITreeItem) return this.focusRow(up) ?? true
+        if (up instanceof UITreeItem && !this.isHiddenRow(parent)) return this.focusRow(up) ?? true
         return false
       }
     }
@@ -928,7 +950,7 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
     const goOut = (event: KeyboardEvent) => pick(this.rowsAround(row).at(-1), event, true)
     const isRightToLeft = getComputedStyle(this.domElement).direction === "rtl"
     // the filtered column's last row:  down goes on into the matches elsewhere in the tree
-    const isLastFiltered = at === column.length - 1 && row.domElement.parentElement === this.filteredRowsParent
+    const isLastFiltered = at === column.length - 1 && this.rowsParentOf(row) === this.filteredRowsParent
     return {
       ArrowDown: (event) => (isLastFiltered && this.focusMatch(0)) || moveTo(at + 1, event),
       ArrowUp: (event) => moveTo(at - 1, event),
@@ -2029,11 +2051,7 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
     const top = Math.max(box?.getBoundingClientRect().top ?? 0, this.domElement.getBoundingClientRect().top)
     const first = this.rowsOnScreen.find((row) => rowBoxOf(row).bottom > top + this.pathHeight)
     if (!first) return []
-    const around: UITreeItem[] = []
-    for (let at = first.domElement.parentElement; at && at !== this.domElement; at = at.parentElement) {
-      const { component } = at as E.DOMElement
-      if (component instanceof UITreeItem) around.unshift(component)
-    }
+    const around = this.rowsAround(first)
     return around.length && rowBoxOf(around[0]!).top < top ? around : []
   }
 
@@ -2261,7 +2279,7 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
     let level: LookStep[] = [{ path: [], names: [] }]
     while (level.length && looked <= REACH_ROWS) {
       const lists = level.map((step) => {
-        if (!step.item) return this.topItems
+        if (!step.item) return this.topItemsNow()
         didRun ||= !this.childrenOfItem.has(step.item) && typeof step.item.children === "function"
         return this.childrenNow(step.item)
       })
@@ -2273,7 +2291,7 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
       }
       const next: LookStep[] = []
       for (const step of level) {
-        const known = step.item ? this.childrenOfItem.get(step.item) : this.topItems
+        const known = step.item ? this.childrenOfItem.get(step.item) : this.topItemsNow()
         const isFiltered = step.path.join("\n") === filtered
         for (const child of Array.isArray(known) ? rowsOnly(known) : []) {
           if (++looked > REACH_ROWS) break
@@ -2526,9 +2544,25 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
     return this.itemData !== undefined
   }
 
-  /** The top items. */
-  private get topItems(): readonly TreeItemData[] {
-    return this.itemData ?? []
+  /**
+   * The top items:  with `hide-root`, the rows of each top item's `children`, in order, headers dropped;
+   * `undefined` while one's promised list is on its way (the first column's spinner).
+   */
+  private get topItems(): readonly TreeItemData[] | undefined {
+    const items = this.itemData ?? []
+    if (!this.hideRoot) return items
+    const lists = rowsOnly(items).map((root) => this.childrenOf(root))
+    return lists.some((list) => !list) ? undefined : lists.flatMap((list) => list ?? [])
+  }
+
+  /** `topItems`, with no reactive read:  the promise of them while a hidden top item's list is on its way. */
+  private topItemsNow(): readonly TreeItemData[] | Promise<unknown> {
+    const items = this.itemData ?? []
+    if (!this.hideRoot) return items
+    const lists = rowsOnly(items).map((root) => this.childrenNow(root))
+    const waiting = lists.filter((list): list is Promise<unknown> => list instanceof Promise)
+    if (waiting.length) return Promise.all(waiting)
+    return lists.flatMap((list) => list as readonly TreeItemData[])
   }
 
   /** Each item's children once its `children` has run:  the list, or the promise of it. */

@@ -183,6 +183,17 @@ export const treeVocabulary = {
         "picked;  a click on one picks it again, keeping the columns after it, and scrolls its column into view."
     },
     {
+      name: "hide-root",
+      group: "behaviour",
+      kind: "keyOnly",
+      description:
+        'Draw no row for the top row:  the rows inside it are the top rows, the first column in `appearance="columns"`.  ' +
+        "For a tree whose one top row only holds the rest, a system's name over its parts, say.  It's always open, " +
+        "never picked, selected, focused or a step of `path` or the path line;  the rows inside it are one level less " +
+        "deep, and everything else works on them as on top rows.  With several top rows, the rows inside each, in " +
+        "order.  From `items`, the same:  the top items' `children`, run as they would be once picked."
+    },
+    {
       name: "sticky-detail",
       group: "behaviour",
       kind: "keyOnly",
