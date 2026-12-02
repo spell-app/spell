@@ -667,6 +667,33 @@ describe('<ui-tree appearance="columns">', () => {
     expect(chain(host)).toEqual(["Books"])
   })
 
+  it("takes `path` as any list, as a Spell list is, a new one the same length as the last too (I20)", async () => {
+    /** A list as a Spell list is:  iterable, with a length, but no array methods. */
+    class Listed {
+      constructor(private readonly ids: string[]) {}
+      get length() {
+        return this.ids.length
+      }
+      *[Symbol.iterator]() {
+        yield* this.ids
+      }
+    }
+    const host = (await columns()) as HTMLElement & { path?: unknown }
+    host.path = new Listed(["Acme", "Menu"])
+    await ElementFixture.settle()
+    expect(chain(host)).toEqual(["Acme", "Menu"])
+    host.path = new Listed(["Acme", "Site"])
+    await ElementFixture.settle()
+    expect(chain(host)).toEqual(["Acme", "Site"])
+    expect(selected(host)).toEqual(["Site"])
+  })
+
+  it("takes `path` as JSON text, as markup writes it", async () => {
+    const host = await columns(`path='["Acme", "Menu"]'`)
+    expect(chain(host)).toEqual(["Acme", "Menu"])
+    expect(selected(host)).toEqual(["Menu"])
+  })
+
   it("`filter` filters the last column on screen as it starts, and leaves the others alone", async () => {
     const host = await columns()
     click(host, "Acme")

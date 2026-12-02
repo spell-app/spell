@@ -535,12 +535,30 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
    * - From `items`, it's the one fact the columns are drawn from.
    * - From markup, the rows' `open` is:  a pick writes it here, and a page that sets it opens those rows.
    */
-  @E.controlled("path") accessor openPath: readonly string[] = []
+  get openPath(): readonly string[] {
+    const given = this.pathGiven
+    if (this.pathRead && this.pathRead.given === given) return this.pathRead.ids
+    const ids = pathIds(given)
+    this.pathRead = { given, ids }
+    return ids
+  }
+  set openPath(next: readonly string[]) {
+    this.pathGiven = next
+  }
+
+  /**
+   * `path` as it was set:  an array, JSON text (read as one by the attribute), or any other list, e.g. a Spell list.
+   * - Read through `openPath`, which turns a list that isn't an array into one (I20).
+   */
+  @E.controlled("path") accessor pathGiven: unknown = []
+
+  /** `path` as last read, and its ids:  a list that isn't an array reads as the same array till it's set again. */
+  private pathRead?: { given: unknown; ids: readonly string[] }
 
   /** From markup:  a page set `path`, so open its rows, and select the last, as a pick would, sending nothing. */
   @E.onChange("openPath", "isReady", "rowsVersion")
   protected onPathChanged(path: readonly string[]) {
-    if (!this.isColumns || this.hasItemData || !this.isReady || !this.isControlledByPage("openPath")) return
+    if (!this.isColumns || this.hasItemData || !this.isReady || !this.isControlledByPage("pathGiven")) return
     if (
       E.isSameList(
         path,
@@ -805,7 +823,7 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
       list = this.childrenOf(item)
     }
     if (!last) {
-      if (this.openPath.length && this.requestChange("openPath", [], () => true)) this.keepPath()
+      if (this.openPath.length && this.requestChange("pathGiven", [], () => true)) this.keepPath()
       return
     }
     if (pickedAt !== path.length - 1) this.pickItem(last, path.length - 1, click, { path })
@@ -1553,7 +1571,7 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
    * - A page setting `path` later still wins:  the kept one is only where it starts.
    */
   private openKeptPath(id: string) {
-    if (this.isControlledByPage("openPath") || this.openPath.length) return
+    if (this.isControlledByPage("pathGiven") || this.openPath.length) return
     if (!this.hasItemData && this.domElement.querySelector(MARKED_ROWS)) return
     const kept = UITree.store.get(`${PATH_KEY}${id}`)
     if (!Array.isArray(kept) || !kept.length || !kept.every((each) => typeof each === "string")) return
@@ -3095,7 +3113,7 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
     const path = wholePath ?? (keepsInside && isPicked ? this.openPath : [...this.openPath.slice(0, depth), item.id])
     const detailPath = path.slice(0, depth + 1)
     const announce = () => this.send("ui-selecting", { item, value: item.id, path: detailPath, originalEvent: event })
-    const isDone = E.isSameList(path, this.openPath) ? announce() : this.requestChange("openPath", path, announce)
+    const isDone = E.isSameList(path, this.openPath) ? announce() : this.requestChange("pathGiven", path, announce)
     if (!isDone) return
     this.wentBack = depth < this.openPath.length - 1 ? { depth, path: this.openPath } : undefined
     this.keepPath()
@@ -3200,6 +3218,17 @@ export interface UITree extends E.AttributeValues<typeof treeVocabulary> {}
  * and the `detail` pane's.
  */
 type KeptWidths = { columns?: (number | null)[]; every?: number; detail?: number }
+
+/**
+ * `path` as it was set, as ids:  an array as it is (the same array, so an unchanged one reads unchanged);  any other
+ * list (a Spell list, a `Set`, anything iterable but text) as a new array;  anything else, none.
+ * - JSON text reaches here parsed:  the `json` attribute reads it.
+ */
+function pathIds(given: unknown): readonly string[] {
+  if (Array.isArray(given)) return given
+  if (given && typeof given === "object" && Symbol.iterator in given) return [...(given as Iterable<string>)]
+  return []
+}
 
 /** `widths` without the `undefined`s at its end:  the columns after them take what `size` says. */
 function trimmedWidths(widths: readonly (number | undefined)[]): (number | undefined)[] {
