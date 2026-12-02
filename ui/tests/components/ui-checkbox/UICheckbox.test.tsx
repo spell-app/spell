@@ -3,7 +3,8 @@ import { userEvent } from "vite-plus/test/browser"
 
 import { E } from "spell/ui/core"
 import type { DOMFormControl } from "spell/ui/elements"
-import { expectAccessible } from "spell/test-helpers/A11y"
+import { A11y, expectAccessible } from "spell/test-helpers/A11y"
+import { UI } from "spell/ui/runtime"
 
 import { ElementFixture } from "spell/test-helpers/ElementFixture"
 import { SolidDiagnostics } from "spell/test-helpers/SolidDiagnostics"
@@ -552,6 +553,57 @@ describe("<ui-checkbox> tokens from outside", () => {
       `<ui-checkbox inverted style="--ui-checkbox-inverted-color: ${red}">A</ui-checkbox>`
     )
     expect(getComputedStyle(themed).color).toBe(red)
+  })
+})
+
+////////////////
+// ## A toggle that's off
+////////////////
+
+/** The themes a toggle is measured in:  the base, then each of Spell UI's own. */
+const THEMES = ["classic", ...(await UI.load()).themes.own]
+
+describe('<ui-checkbox appearance="toggle"> off, in every theme, light and dark (I6)', () => {
+  /** Its lane's edge, the first colour of the lane's `box-shadow`. */
+  const edgeOf = (shadow: string) => shadow.match(/^(?:oklch|rgba?|color|lab|lch|oklab)\([^)]*\)/)?.[0] ?? "transparent"
+
+  /** A toggle off and one on, on the page's background, under `scheme`;  each one's lane and handle as painted. */
+  async function toggles(scheme: string) {
+    const wrapper = await ElementFixture.render(
+      `<div class="${scheme}" style="background: var(--ui-background)">` +
+        `<ui-checkbox appearance="toggle">Off</ui-checkbox><ui-checkbox appearance="toggle" checked>On</ui-checkbox>` +
+        `</div>`
+    )
+    await ElementFixture.settle()
+    const page = getComputedStyle(wrapper).backgroundColor
+    const [off, on] = [...wrapper.querySelectorAll("ui-checkbox")].map((host) => {
+      const { label } = parts(host)
+      const lane = getComputedStyle(label, "::before")
+      const handle = getComputedStyle(label, "::after")
+      return {
+        lane: lane.backgroundColor,
+        edge: edgeOf(lane.boxShadow),
+        handle: handle.backgroundColor,
+        scale: handle.scale
+      }
+    })
+    return { page, off: off!, on: on! }
+  }
+
+  it.each(THEMES)("%s:  the lane's edge and the handle stand at 3:1 on the page;  off reads off", async (theme) => {
+    await UI.themes.apply(theme)
+    onTestFinished(() => UI.themes.apply(undefined))
+    for (const scheme of ["ui-light", "ui-dark"]) {
+      const { page, off, on } = await toggles(scheme)
+      expect(A11y.contrast(off.edge, [page, off.lane]), scheme).toBeGreaterThanOrEqual(3)
+      expect(A11y.contrast(off.handle, [page, off.lane]), scheme).toBeGreaterThanOrEqual(3)
+      // off:  a smaller handle in the edge's ink, no fill;  on:  the lane filled, its edge gone, the handle whole
+      expect(parseFloat(off.scale)).toBeLessThan(1)
+      expect(off.handle).toBe(off.edge)
+      expect(on.scale).toBe("1")
+      expect(on.edge).toBe("rgba(0, 0, 0, 0)")
+      expect(on.handle).not.toBe(off.handle)
+    }
   })
 })
 

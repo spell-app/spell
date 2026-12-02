@@ -63950,6 +63950,22 @@
           "type": "color"
         },
         {
+          "name": "--ui-checkbox-toggle-edge",
+          "default": "oklch(from var(--ui-ink) l c h / 0.6)",
+          "description": "Off, the lane is drawn, not filled: its edge, and a smaller handle in the same ink, at 3:1 or more on the page and its panels, light and dark, in every theme; on, the lane fills and the handle grows to the surface's own (epic `system-page` I6: the lane at 5% ink measured 1.1:1, and a dark scheme's ringed handle read as on).",
+          "type": "color"
+        },
+        {
+          "name": "--ui-checkbox-toggle-handle-off",
+          "default": "var(--ui-checkbox-toggle-edge)",
+          "type": "other"
+        },
+        {
+          "name": "--ui-checkbox-toggle-handle-off-scale",
+          "default": "0.625",
+          "type": "number"
+        },
+        {
           "name": "--ui-checkbox-toggle-lane-on-focus",
           "default": "var(--ui-primary-focus)",
           "type": "color"
