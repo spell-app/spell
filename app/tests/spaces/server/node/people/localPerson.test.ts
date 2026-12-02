@@ -65,9 +65,18 @@ describe("localPerson", () => {
   test("mePerson():  the app's me file, its comments allowed;  none, or one that won't read:  nobody", () => {
     const named = folderWith("named", { [ME_FILE]: '// who\n{ person: "alice" }\n' })
     const broken = folderWith("broken", { [ME_FILE]: "{ person: " })
-    expect(mePerson(named)).toBe("alice")
+    expect(mePerson(named)).toEqual({ id: "alice" })
     expect(mePerson(folderWith("nobody"))).toBeUndefined()
     expect(mePerson(broken)).toBeUndefined()
+  })
+
+  test("mePerson():  a whole address names the org too;  an email's domain isn't an org, and is dropped", () => {
+    const address = folderWith("address", { [ME_FILE]: '{ person: "alice@acme" }' })
+    const email = folderWith("email", { [ME_FILE]: '{ person: "alice@acme.com" }' })
+    const nameless = folderWith("nameless", { [ME_FILE]: '{ person: "@acme" }' })
+    expect(mePerson(address)).toEqual({ id: "alice", org: "acme" })
+    expect(mePerson(email)).toEqual({ id: "alice" })
+    expect(mePerson(nameless)).toBeUndefined()
   })
 
   test("orgGroupsIn():  an org's folders of projects, never a project, a person's space or one of spaces' own", () => {

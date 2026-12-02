@@ -5,6 +5,7 @@ import { SRV } from "spell/server"
 import { SPACES } from "spell/app/spaces"
 import environment from "spell/app/spaces/server/node/environment"
 import { isSourceCheckout } from "spell/app/spaces/server/node/spellSpacesDir"
+import { thisMachinesPerson } from "spell/app/spaces/server/node/people/localPerson"
 import { prefsPersonFor, spacePrefs } from "spell/app/spaces/server/node/prefs/prefsRoutes"
 import type { PrefPerson, SpacePrefs } from "spell/app/spaces/server/node/prefs/SpacePrefs"
 import { respondWithJSON } from "spell/app/spaces/server/node/projects/response-utils"
@@ -16,7 +17,8 @@ import { respondWithJSON } from "spell/app/spaces/server/node/projects/response-
  * - `POST`, body `SPACES.HomeLayoutChange`:  that change made, answered as `GET`.
  * - Whose a change is (`HomeLayouts.setsDefaults()`):
  *   - `@spell`'s people, in Spell's own checkout:  everyone's, the files `homeOrder.json` and `homeTexts.json` in
- *     spaces' models, committed like any other
+ *     spaces' models, committed like any other;  so is this machine's person's there, whatever their org (a me file
+ *     naming `owen@acme`, `localPerson.ts`)
  *   - anyone else, or anywhere else (an app that installs Spell):  their own, in their space's preferences,
  *     `__prefs/spell-home.json5`, laid over everyone's
  * - The house-network site refuses both at the editor's address (`LocalSiteServer`'s Caddy file):
@@ -45,7 +47,8 @@ function homeLayouts(): HomeLayouts {
   return (layouts ??= new HomeLayouts({
     defaultsFolder: resolve(environment.repoDir, "src", "spaces", "models"),
     prefs: spacePrefs(),
-    editsDefaults: isSourceCheckout
+    editsDefaults: isSourceCheckout,
+    machinePerson: thisMachinesPerson().address
   }))
 }
 
@@ -84,9 +87,13 @@ export class HomeLayouts {
     return this.answerFor(person)
   }
 
-  /** Does a change by `person` change everyone's?  `@spell`'s people, where the files are the checkout's. */
+  /**
+   * Does a change by `person` change everyone's?  `@spell`'s people, and this machine's person, where the files are
+   * the checkout's.
+   */
   setsDefaults(person: PrefPerson): boolean {
-    return this.options.editsDefaults && person.org === SPACES.SPELL_ORG
+    const isMachines = this.options.machinePerson !== undefined && addressOf(person) === this.options.machinePerson
+    return this.options.editsDefaults && (person.org === SPACES.SPELL_ORG || isMachines)
   }
 
   /** Everyone's layout, as its files have it now. */
@@ -127,6 +134,8 @@ export type HomeLayoutsOptions = {
   prefs: Pick<SpacePrefs, "load" | "save">
   /** may `@spell`'s people change everyone's?  Only in Spell's own checkout (`isSourceCheckout`). */
   editsDefaults: boolean
+  /** this machine's person, by address (`owen@acme`):  they change everyone's there too, whatever their org */
+  machinePerson?: string
 }
 
 /** Everyone's order, and everyone's words, in the defaults folder. */
