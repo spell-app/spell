@@ -17,6 +17,11 @@ describe("RunSite", () => {
     )
   })
 
+  test("a page whose last part has a dot is the site's address, not a file", () => {
+    const tail = "@spell/examples/StarWarsSite/parts/rack.unit7"
+    expect(RunSite.siteAddressIn(tail, "/run/@spell/examples/StarWarsSite/parts/rack.unit7")).toBe("/parts/rack.unit7")
+  })
+
   test("a project's or a file's address is the site's root", () => {
     expect(RunSite.siteAddressIn("@spell/examples/StarWarsSite", "/run/@spell/examples/StarWarsSite")).toBe("/")
     expect(
