@@ -92,6 +92,7 @@ export class DOMTreeElement extends E.DOMElement<UITree> {
  *     The pointer or the focus on one draws it whole again, OVER the columns after it, which stay put.
  *     While even the strips don't make room, the full columns share what they leave (`fullColumnMostPx`).
  *   - The box scrolls sideways a column at a time (it snaps), and keeps the selected row's column in view.
+ *     Each column scrolls up or down to its pick as the tree opens and as `path` changes, never the page nor the focus.
  *   - `show`:  which parts each row shows (`icon which count chevron`).
  *   - An `expandable` row picked before its rows come shows a spinner in its column (`<ui-loader>`).
  *   - Its rows can be DATA instead:  `items`, a `TreeItemData` list, drawn in its shadow root ("Columns from data").
@@ -580,6 +581,8 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
     }
     for (const row of rows) row.disclosure.open()
     this.showNewestColumn()
+    // its rows may come after `path`:  each pick in view once they open (I13)
+    this.showRowPicks()
   }
 
   /** The open rows, outermost first, one a level:  each column's pick, the last one the newest. */
@@ -3191,22 +3194,66 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
     if (row && column) revealIn(column, row)
   }
 
-  /** `path` changed:  the selected row's column in view, its end too;  from `items`, each column's pick in view. */
+  /**
+   * `path` changed, or the tree is ready:  the selected row's column in view, its end too, and each column's pick in
+   * view in its column (I13), so a tree opened from a link shows its pick however far down its column it is.
+   * - Only the columns scroll:  never the page, and the focus stays where it is.
+   */
   @E.onChange("openPath", "isReady", { defer: true })
   protected onOpenPathChanged() {
     if (!this.isColumns || !this.isReady) return
     this.showColumn(this.selectedColumn)
     if (this.hasItemData) this.showPicks()
+    else this.showRowPicks()
+  }
+
+  /**
+   * From markup, as the tree opens:  its picks in view once its rows are here, though they come after it's ready;
+   * once, so rows coming later never scroll a column a person moved.
+   */
+  @E.onChange("isReady", "rowsVersion")
+  protected onRowsCameShowPicks() {
+    if (this.hasShownRowPicks || !this.isColumns || this.hasItemData || !this.isReady) return
+    if (!this.openChain.length) return
+    this.hasShownRowPicks = true
+    this.showColumn(this.selectedColumn)
+    this.showRowPicks()
+  }
+
+  /** From markup:  its picks were shown in view as it opened (`onRowsCameShowPicks()`). */
+  private hasShownRowPicks = false
+
+  /**
+   * From markup:  scroll each column to its pick, before the next paint.
+   * - Column 0 is the tree's own `.column`;  each deeper one the `.rows` of the pick before it.
+   */
+  private showRowPicks() {
+    if (isServer) return
+    E.beforeNextPaint(() => {
+      const chain = this.openChain
+      chain.forEach((row, depth) => {
+        const column =
+          depth === 0
+            ? this.domElement.renderRoot.querySelector<HTMLElement>(".column")
+            : chain[depth - 1]!.domElement.renderRoot.querySelector<HTMLElement>(".rows")
+        if (column) revealRowIn(column, rowBoxOf(row))
+      })
+    })
   }
 
   /** Scroll each column from `items` to its pick, before the next paint. */
-  private showPicks() {
+  private showPicks(frames = PICK_FRAMES) {
     if (isServer) return
     E.beforeNextPaint(() => {
+      let moved = false
       for (const column of this.domElement.renderRoot.querySelectorAll<HTMLElement>("ul.column")) {
         const pick = column.querySelector<HTMLElement>("li.selected, li.on-path")
+        const was = column.scrollTop
         if (pick) revealIn(column, pick)
+        moved ||= column.scrollTop !== was
       }
+      // a scroll draws a new window of rows, which can move the pick:  again, till it stays (I13)
+      if (moved && frames > 1) this.showPicks(frames - 1)
     })
   }
 }
@@ -3387,6 +3434,23 @@ function revealIn(column: HTMLElement, row: HTMLElement) {
   else if (top + height + below > column.scrollTop + column.clientHeight)
     column.scrollTop = top + height + below - column.clientHeight
 }
+
+/**
+ * Scroll `column` the least that shows the row whose own line is `box` (on screen), up or down only, so the page itself
+ * never moves:  `revealIn()` for a row from markup, slotted, so measured on screen rather than by its offset.
+ * - Clear of the column's title, which sticks over its top.
+ */
+function revealRowIn(column: HTMLElement, box: DOMRect) {
+  const area = column.getBoundingClientRect()
+  const above = column.querySelector<HTMLElement>(":scope > .column-title")?.offsetHeight ?? 0
+  const top = box.top - (area.top + column.clientTop + above)
+  const bottom = box.bottom - (area.top + column.clientTop + column.clientHeight)
+  if (top < 0) column.scrollTop += top
+  else if (bottom > 0) column.scrollTop += Math.min(bottom, top)
+}
+
+/** The most frames `showPicks()` scrolls a column of `items` again in, as its window of rows is drawn again. */
+const PICK_FRAMES = 4
 
 /** What the path line's outer names fold into, when they'd show too little of themselves. */
 const FOLDED_NAMES = "…"
