@@ -165,3 +165,112 @@ describe("an <if> inside markup", () => {
     expect(code("/Card.spell", BARE)).toBe(code("/Card.spell", CODE_SPELL))
   })
 })
+
+/**
+ * AN IF-CHAIN INSIDE A BRANCH (a project's part pane, 2026-12-02):  `<if>` ... `</if>` `<otherwise>` ... right inside
+ * an `<otherwise>`, or indented under an `<if>`, is a chain of its own, its `<otherwise>` its own.
+ * - Read once as the outer chain's next branch:  "<otherwise> needs an "if" before it", and the closers after it lost.
+ * - An `<otherwise>` in line with the outer `<if>` is still the outer chain's.
+ */
+describe("an <if> chain inside a branch", () => {
+  /** A card drawing `<if> inner chain <otherwise> another` with `branch` lines around its inner chain. */
+  const card = (draw: string[]) => [
+    'a "card" is a view:',
+    '\tits "up" is yes or no',
+    '\tits "rank" is a number',
+    "\tto draw it:",
+    "\t\t<segment>",
+    ...draw.map((line) => `\t\t\t${line}`),
+    "\t\t</segment>",
+    "set card to a new card with rank = 5"
+  ]
+  /** As the part pane wrote it:  the inner chain right inside the outer `<otherwise>`, every branch closed. */
+  const IN_OTHERWISE = card([
+    "<if its up is yes>",
+    "\t<text>up</text>",
+    "</if>",
+    "<otherwise>",
+    "\t<if its rank is 1>",
+    "\t\t<text>ace</text>",
+    "\t</if>",
+    "\t<otherwise>",
+    "\t\t<text>other</text>",
+    "\t</otherwise>",
+    "\t<text>down</text>",
+    "</otherwise>"
+  ])
+  /** The inner chain under an `<if>`, its branches not closed but by `</>`:  their indents say whose they are. */
+  const IN_IF = card([
+    "<if its up is yes>",
+    "\t<if its rank is 1>",
+    "\t\t<text>ace</text>",
+    "\t<otherwise if its rank is 2>",
+    "\t\t<text>two</text>",
+    "\t<otherwise>",
+    "\t\t<text>other</text>",
+    "\t</>",
+    "<otherwise>",
+    "\t<text>down</text>",
+    "</>"
+  ])
+
+  let page: ReturnType<typeof parseHTML>
+  let element: HTMLElement
+  let dispose: (() => void) | undefined
+
+  beforeAll(() => {
+    registerTestComponentPack()
+    page = parseHTML("<!doctype html><html><head></head><body></body></html>")
+    for (const name of ["window", "document", "Node", "Element", "HTMLElement", "Event", "CustomEvent"]) {
+      vi.stubGlobal(name, page[name as keyof typeof page])
+    }
+    useSolid({ createSignal, getObserver, flush })
+  })
+
+  beforeEach(() => {
+    element = page.document.createElement("div")
+    page.document.body.appendChild(element)
+  })
+
+  afterEach(() => {
+    dispose?.()
+    dispose = undefined
+    element.remove()
+  })
+
+  /** `lines`' card, drawn:  it and what its segment's texts say, each time `look()` asks. */
+  function drawnCard(lines: string[]) {
+    const [file] = parseSpellProject([{ path: "/Card.spell", contents: lines.join("\n") }]).files
+    expect(file!.errors.map(String)).toEqual([])
+    const { card } = runSpellFiles([{ path: "/Card.spell", contents: lines.join("\n") }])("card") as {
+      card: { up: boolean; rank: number; draw(): Drawing }
+    }
+    dispose = render(() => card.draw(), element)
+    core.flush()
+    const look = () => {
+      core.flush()
+      return [...element.querySelectorAll("ui-text")].map((text) => text.textContent)
+    }
+    return { card, look }
+  }
+
+  test("right inside an <otherwise>:  its own chain, the outer one's branch around it", () => {
+    const { card, look } = drawnCard(IN_OTHERWISE)
+    expect(look()).toEqual(["other", "down"])
+    card.rank = 1
+    expect(look()).toEqual(["ace", "down"])
+    card.up = true
+    expect(look()).toEqual(["up"])
+  })
+
+  test("under an <if>:  an <otherwise> in line with the inner <if> is its, one in line with the outer <if> the outer's", () => {
+    const { card, look } = drawnCard(IN_IF)
+    expect(look()).toEqual(["down"])
+    card.up = true
+    expect(look()).toEqual(["other"])
+    card.rank = 2
+    expect(look()).toEqual(["two"])
+    card.rank = 1
+    expect(look()).toEqual(["ace"])
+  })
+})
