@@ -28,7 +28,8 @@ export function followRoute(
     ([tail, page, isDesigning]) => {
       let path: string
       try {
-        path = SP.SpellUrls.withoutPage(tail)
+        // in Run, only a Spell file names a file:  a site's page may have a dot in its last part (`.../rack.osm384`)
+        path = SP.SpellUrls.withoutPage(tail, { run: page === "runner" })
       } catch (error) {
         editor.showError(error)
         return

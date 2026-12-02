@@ -91,6 +91,17 @@ describe("SpellUrls", () => {
     expect(SP.SpellUrls.withoutPage("@nobody/x/y")).toBe("@nobody/x/y")
   })
 
+  test("in Run, only a Spell file names a file:  a site's page may have a dot in its last part", () => {
+    const run = { run: true }
+    expect(SP.SpellUrls.withoutPage("owen@spell/dashboard/parts/rack.osm384", run)).toBe("owen@spell/dashboard")
+    expect(SP.SpellUrls.withoutPage("owen@spell/dashboard/rules", run)).toBe("owen@spell/dashboard")
+    expect(SP.SpellUrls.withoutPage("owen@spell/dashboard/home.spell", run)).toBe("owen@spell/dashboard/home.spell")
+    expect(SP.SpellUrls.withoutPage("owen@spell/dashboard/assets/", run)).toBe("owen@spell/dashboard/assets/")
+    expect(SP.SpellUrls.withoutPage("owen@spell/dashboard", run)).toBe("owen@spell/dashboard")
+    // elsewhere, a dot still names a file:  the editor opens `logo.png`
+    expect(SP.SpellUrls.withoutPage("owen@spell/dashboard/logo.png")).toBe("owen@spell/dashboard/logo.png")
+  })
+
   test("an address's folder:  the built-ins, the test projects, or a space in spell-spaces", () => {
     expect(SP.SpellUrls.folderFor("@spell/examples/solitaire")).toEqual({
       base: "builtins",

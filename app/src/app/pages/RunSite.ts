@@ -278,7 +278,7 @@ export class RunSite implements SiteHost {
    */
   static siteAddressIn(tail: string, pathname: string): string {
     try {
-      if (SP.SpellUrls.withoutPage(tail) === tail) return "/"
+      if (SP.SpellUrls.withoutPage(tail, { run: true }) === tail) return "/"
       const { projectId, rest } = SP.SpellUrls.split(tail)
       const project = new SP.SpellLocation(projectId).runnerUrl
       // the URL as it is, when it's the route's:  the router may tell of a route before the URL shows it
