@@ -11,7 +11,7 @@
     },
     {
       "why": "A search a page holds, a read matching it, a table's boxes that set it, and a property read by a name held in a variable (epic data-explorer P3);  Python's pages and places come later",
-      "names": ["search", "matchingValue", "searchShown", "nextSearch", "savedThingsMatching", "propertyNamed"]
+      "names": ["search", "matchingValue", "searchShown", "nextSearch", "savedThingsMatching", "propertyNamed", "answerNamed"]
     },
     {
       "why": "A preference per collection, and a collection's properties whose yes or no is yes (epic data-explorer P4, I5):  Python keeps no preferences yet",
@@ -28,6 +28,10 @@
     {
       "why": "Many saved things by their ids, asked all at once (epic data P54):  a place that takes many ids is asked once;  Python's saved_thing_with_id() asks for one at a time",
       "names": ["savedThingsWithIds"]
+    },
+    {
+      "why": "A link loaded by the id property beside it, its id set by setting the link (epic data-explorer P7):  Python's saved things have no links loaded by an id yet",
+      "names": ["setLinkedId"]
     },
     {
       "why": "A site's pages by address (epic mockup P2):  a site runs in the browser's Run first;  Python's pages come later",
