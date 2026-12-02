@@ -1480,6 +1480,7 @@
     "axe-core": "4.13.0",
     "elkjs": "0.12.1",
     "solid-js": "2.0.4",
+    "tar": "8.1.0",
     "vite": "npm:@voidzero-dev/vite-plus-core@1.5.1",
     "vitest": "5.1.0"
   },
