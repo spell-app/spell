@@ -113,8 +113,8 @@ export class PyBaseWriter extends P.ProgramWriter {
   static FUTURE = "from __future__ import annotations\n"
 
   /**
-   * A `.css` file's part, `core.installStyles(undefined, \`...\`)`, as Python:
-   * `core.install_styles(None, """...""")`, its lines as they were (javascript's has them as `¬`).
+   * A `.css` file's part, `core.installStyles("@group/project/styles.css", \`...\`)`, as Python:
+   * `core.install_styles("@group/project/styles.css", """...""")`, its lines as they were (javascript's has them as `¬`).
    * - Anything else that comes as javascript code:  a comment saying so, as Python can't run it.
    */
   codePart(code: string): string {

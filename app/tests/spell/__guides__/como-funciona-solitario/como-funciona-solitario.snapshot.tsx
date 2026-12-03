@@ -234,7 +234,7 @@ core.heading("Pruébalo")
 // tienen sus propias reglas, escritas igual:  la de una columna es su "soltable cuando" allí.
 // Sus movimientos son acciones con un título, un icono y una tecla, dibujadas como su barra y su menú de clic derecho.
 // -----------
-core.installStyles(undefined, `/* File styles.css:  the column and the hand, each a row of cards that wraps.¬   - Each pile is an element of its own around its cards' elements, which no <es-*> tag lays out. */¬¬como-funciona-solitario-columna,¬como-funciona-solitario-pila {¬  display: flex;¬  flex-wrap: wrap;¬  gap: 0.5em;¬  min-height: 2.5em;¬}¬`)
+core.installStyles("@spell/guides/como-funciona-solitario/styles.css", `/* File styles.css:  the column and the hand, each a row of cards that wraps.¬   - Each pile is an element of its own around its cards' elements, which no <es-*> tag lays out. */¬¬como-funciona-solitario-columna,¬como-funciona-solitario-pila {¬  display: flex;¬  flex-wrap: wrap;¬  gap: 0.5em;¬  min-height: 2.5em;¬}¬`)
 // -----------
 if (!core.isCarryingOver) mesa.start()
 // -----------

@@ -111,7 +111,7 @@ describe("startChanged():  does a recompile change the program's start, so it ru
   const IMPORT = 'import { core, Thing, App } from "@spell/core"\n'
   const CARD = "export class Card extends Thing {}\nif (!core.isCarryingOver) testCardSetup()"
   const GAME = "export let game = new Game()\nresetTheGame()\nif (!core.isCarryingOver) game.start()"
-  const STYLES = "core.installStyles(undefined, `.board {}`)"
+  const STYLES = 'core.installStyles("@spell/test/boards/Board.css", `.board {}`)'
   /** A project of `files`, compiled:  the runtime's import first, a separator between each file's code. */
   const project = (...files: string[]) => IMPORT + files.join(SEPARATOR)
 

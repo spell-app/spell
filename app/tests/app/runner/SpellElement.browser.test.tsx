@@ -75,6 +75,33 @@ describe("SpellElement", () => {
     expect(getComputedStyle(inside).backgroundColor).toBe("rgb(4, 5, 6)")
   })
 
+  test("each `.css` file keeps its own sheet, named by its path:  installing one replaces only it", () => {
+    const page = "@group/console/page.css"
+    const explorer = "@group/explorer/explorer.css"
+    onTestFinished(() => {
+      for (const name of [page, explorer]) {
+        core.installStyles(name, "")
+        document.getElementById(`--spell-styles--${name}--`)?.remove()
+      }
+    })
+    const sheetText = () => [...core.projectSheet()!.cssRules].map((rule) => rule.cssText).join(" ")
+    const styleText = (name: string) => document.getElementById(`--spell-styles--${name}--`)?.textContent
+
+    core.installStyles(page, ".page-layout { color: red; }")
+    core.installStyles(explorer, ".tree-pane { color: blue; }")
+    expect(sheetText()).toContain(".page-layout")
+    expect(sheetText()).toContain(".tree-pane")
+    expect(styleText(page)).toBe(".page-layout { color: red; }")
+    expect(styleText(explorer)).toBe(".tree-pane { color: blue; }")
+
+    core.installStyles(page, ".page-layout { color: green; }")
+    expect(sheetText()).toContain("color: green")
+    expect(sheetText()).not.toContain("color: red")
+    expect(sheetText()).toContain(".tree-pane")
+    expect(styleText(page)).toBe(".page-layout { color: green; }")
+    expect(styleText(explorer)).toBe(".tree-pane { color: blue; }")
+  })
+
   test("a loop in a live value draws its items, and follows them (epic `language`, r2)", async () => {
     class Books extends View {
       get names() {

@@ -239,3 +239,22 @@ describe("a project's component pack", () => {
     expect(project.withPackImports("x\n")).toBe("x\n")
   })
 })
+
+// the bug of 2026-12-03:  every `.css` file compiled to `core.installStyles(undefined, ...)`, so one replaced the next
+describe("a project's `.css` files each install a sheet of their own, named by their full path", () => {
+  /** What `path`, a `.css` file holding `contents`, compiles to. */
+  async function compiledCSS(path: string, contents: string): Promise<string | undefined> {
+    const file = SP.SpellProject.getFileForPath(path) as SP.SpellCSSFile
+    file.contents = contents
+    return file.compile()
+  }
+
+  test("two files in one project:  two calls, each naming its own file", async () => {
+    expect(await compiledCSS("@spell/test/twoSheets/page.css", ".page {}")).toBe(
+      'core.installStyles("@spell/test/twoSheets/page.css", `.page {}`)'
+    )
+    expect(await compiledCSS("@spell/test/twoSheets/explorer.css", ".tree {}")).toBe(
+      'core.installStyles("@spell/test/twoSheets/explorer.css", `.tree {}`)'
+    )
+  })
+})

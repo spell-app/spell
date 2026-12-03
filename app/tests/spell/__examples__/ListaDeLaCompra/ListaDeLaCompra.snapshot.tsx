@@ -401,7 +401,7 @@ core.describeAction(ListaDeLaCompra, "agregarElArtículoNuevo", { title: "Agrega
 core.describeAction(ListaDeLaCompra, "quitarLoComprado", { title: "Quitar lo que ya tengo", icon: "check", undoneAs: "Quitar lo que ya tengo" })
 core.describeAction(ListaDeLaCompra, "imprimirLaLista", { title: "Imprimir", icon: "print", undoneAs: "Imprimir" })
 // -----------
-core.installStyles(undefined, `/* File styles.css:  what Spell UI's tags can't say yet. */¬¬/* got:  it fades */¬.got {¬  opacity: 0.6;¬}¬¬/* On paper (\`open printing\`):  only what's still to get, by aisle, each with its box to tick */¬@media print {¬  es-barra-herramientas,¬  .new-item,¬  .got,¬  .item es-boton {¬    display: none;¬  }¬}¬`)
+core.installStyles("@spell/examples/ListaDeLaCompra/styles.css", `/* File styles.css:  what Spell UI's tags can't say yet. */¬¬/* got:  it fades */¬.got {¬  opacity: 0.6;¬}¬¬/* On paper (\`open printing\`):  only what's still to get, by aisle, each with its box to tick */¬@media print {¬  es-barra-herramientas,¬  .new-item,¬  .got,¬  .item es-boton {¬    display: none;¬  }¬}¬`)
 // -----------
 if (!core.isCarryingOver) listaDeLaCompra.start()
 // -----------

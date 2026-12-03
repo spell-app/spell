@@ -6888,7 +6888,7 @@
           "ruleNames": ["css"],
           "internal": false,
           "file": "src/spell/rules/UI/CSSStyles.ts",
-          "line": 12,
+          "line": 13,
           "purpose": "Parse CSS from a `TextToken` WITHOUT quotes.",
           "syntaxes": [
             {
