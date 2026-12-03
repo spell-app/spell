@@ -1,6 +1,6 @@
 import type { ChildProcess } from "node:child_process"
 import { EventEmitter } from "node:events"
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, utimesSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { PassThrough } from "node:stream"
@@ -10,7 +10,12 @@ import { locationForDiskPath } from "spell/app/spaces/server/node/projects/disk-
 import { SP } from "spell/parser/spell"
 import type { BuildStep } from "spell/app/spaces/models/buildSteps"
 import { compilerVersion } from "spell/app/spaces/server/node/projects/compilerCode"
-import { SitePages, sourceHashOf, type FramePrint } from "spell/app/spaces/server/node/projects/SitePages"
+import {
+  SitePages,
+  sourceHashOf,
+  wholeBuildStaleBecause,
+  type FramePrint
+} from "spell/app/spaces/server/node/projects/SitePages"
 import { ProjectBuild } from "spell/app/spaces/server/node/routes/ProjectBuild"
 import * as projectUtils from "spell/app/spaces/server/node/projects/project-utils"
 
@@ -127,6 +132,85 @@ describe("ProjectBuild", () => {
     put(compiled.serverPath, "export {}\n")
     expect(await new ProjectBuild({ root, spawn }).untilBuilt(compiled)).toBe(true)
     expect(spawn).not.toHaveBeenCalled()
+  })
+
+  ////////////////
+  // ## A whole build older than its sources (I34)
+  ////////////////
+
+  describe("a whole build with its fingerprint:  compiled again once a source changed after it, as a merge does", () => {
+    const fingerprint = SP.SpellLocation.getFileLocation(projectId, `Built${projectUtils.FINGERPRINT_SUFFIX}`)
+    const source = join(projectFolder, "Built.spell")
+    /** a time, `seconds` from the build's */
+    const at = (seconds: number) => new Date(Date.UTC(2026, 0, 1) + seconds * 1000)
+
+    /** The build as `spell compile` leaves it:  its program and its fingerprint of the sources as they are now. */
+    function compileNow(): void {
+      put(compiled.serverPath, "export {}\n")
+      const print = {
+        compiler: compilerVersion(),
+        imports: {},
+        sources: {
+          [SP.PROJECT_FILE]: sourceHashOf(join(projectFolder, SP.PROJECT_FILE), "whole"),
+          "Built.spell": sourceHashOf(source, "whole")
+        }
+      }
+      put(fingerprint.serverPath, JSON.stringify(print))
+      utimesSync(compiled.serverPath, at(0), at(0))
+      utimesSync(join(projectFolder, SP.PROJECT_FILE), at(-10), at(-10))
+      utimesSync(source, at(-10), at(-10))
+    }
+
+    afterEach(() => {
+      rmSync(fingerprint.serverPath, { force: true })
+      put(source, 'print "built"\n')
+    })
+
+    test("its sources as they were:  served at once, compiling nothing", async () => {
+      const { spawn } = spawnStub()
+      compileNow()
+      expect(wholeBuildStaleBecause(projectId)).toBeUndefined()
+      expect(await new ProjectBuild({ root, spawn }).untilBuilt(compiled)).toBe(true)
+      expect(spawn).not.toHaveBeenCalled()
+    })
+
+    test("a source written on disk after it, with new text:  never served stale, its project compiled first", async () => {
+      const { spawn, children } = spawnStub()
+      compileNow()
+      put(source, 'print "merged"\n')
+      utimesSync(source, at(60), at(60))
+      expect(wholeBuildStaleBecause(projectId)).toBe("Built.spell changed since")
+      const build = new ProjectBuild({ root, spawn })
+      const waiting = build.untilBuilt(compiled)
+      await vi.waitFor(() => expect(spawn).toHaveBeenCalledOnce())
+      expect(spawn).toHaveBeenCalledWith(process.execPath, [build.cli, "compile", projectId], expect.anything())
+      compileNow()
+      children[0]!.exit(0)
+      expect(await waiting).toBe(true)
+      expect(wholeBuildStaleBecause(projectId)).toBeUndefined()
+    })
+
+    test("a source written after it with the same text (a checkout touching it):  still up to date", () => {
+      compileNow()
+      utimesSync(source, at(60), at(60))
+      expect(wholeBuildStaleBecause(projectId)).toBeUndefined()
+    })
+
+    test("a source changed BEFORE the program was written (the editor's Save, no new fingerprint):  up to date", () => {
+      compileNow()
+      put(source, 'print "saved in the editor"\n')
+      utimesSync(source, at(-5), at(-5))
+      expect(wholeBuildStaleBecause(projectId)).toBeUndefined()
+    })
+
+    test("a source gone, or no fingerprint to judge by", () => {
+      compileNow()
+      rmSync(source)
+      expect(wholeBuildStaleBecause(projectId)).toBe("Built.spell is gone since")
+      put(source, 'print "built"\n')
+      rmSync(fingerprint.serverPath)
+      expect(wholeBuildStaleBecause(projectId)).toBeUndefined()
+    })
   })
 
   test("a missing one:  compiles its project ONCE for every request waiting on it, then it's there", async () => {
@@ -471,6 +555,32 @@ describe("ProjectBuild", () => {
       // a project with no page file:  not a site
       expect(await build.siteFileFor(compiled, { lazy: true })).toBeUndefined()
       expect(spawn).not.toHaveBeenCalled()
+    })
+
+    test("a whole build older than a source written since (I34):  its frame instead, from the child", async () => {
+      const { spawn, children } = spawnStub()
+      const build = new ProjectBuild({ root, spawn, warmsSites: false })
+      const program = built(SP.COMPILED_JS_SUFFIX).serverPath
+      const print = built(projectUtils.FINGERPRINT_SUFFIX).serverPath
+      const home = join(siteFolder, "Home.spell")
+      put(program, "export {}\n")
+      const sources = { "Home.spell": sourceHashOf(home, "whole") }
+      put(print, JSON.stringify({ compiler: compilerVersion(), imports: {}, sources }))
+      const before = new Date(Date.now() - 60_000)
+      utimesSync(program, before, before)
+      try {
+        put(home, '"home" is a notebook page\n\t<header>Merged</>\n')
+        const served = build.siteFileFor(built(SP.COMPILED_JS_SUFFIX), { lazy: true })
+        await vi.waitFor(() => expect(spawn).toHaveBeenCalledOnce())
+        expect(await nextRequest(children[0]!)).toEqual({ projectId: siteId })
+        writeAsTheChild()
+        answer(children[0]!, { projectId: siteId }, "built")
+        expect(await served).toBe(pages.fileFor(`Site${SP.COMPILED_JS_SUFFIX}`))
+      } finally {
+        put(home, '"home" is a notebook page\n\t<header>Hi</>\n')
+        rmSync(program, { force: true })
+        rmSync(print, { force: true })
+      }
     })
   })
 
