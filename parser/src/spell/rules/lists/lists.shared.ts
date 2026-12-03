@@ -91,6 +91,9 @@ export function itemOfItemsAcross(
  * neither what `list` holds nor what its lists hold (epic `language` I152):
  * `the deck holds cards, not columns`.
  * - Only when SURE:  both kinds known, and neither is the other, nor a kind of it.
+ * - What it suggests is one word, the item's variable:  `cards in the deck`;  for a type of several words, its last
+ *   (Spanish:  its first), `nodes in its systems` for status nodes -- never the words run into one, `statusnodes`.
+ *   - That word another type's too (a `node` beside the `status node`):  any word that isn't a type's, it says.
  * - Asked when the errors are gathered:  a type declared below the line is a stub till then.
  */
 export function refuseIfNamesNoItems(match: P.Match, arg: P.Match, list: P.Match): void {
@@ -111,15 +114,45 @@ export function refuseIfNamesNoItems(match: P.Match, arg: P.Match, list: P.Match
     match,
     () => {
       const language = SP.Language.of(scope)
-      const itemWord = SP.SpellWarnings.exampleNoun(scope, itemTypeOf()!, "definite").split(/\s+/).slice(1).join(" ")
-      return language.parserMessage("not-items-in", {
-        list: list.inputText.trim(),
-        items: language.inflector.pluralize(itemWord),
-        named: `${arg.value}`
+      const itemType = itemTypeOf()!
+      const itemWord = SP.SpellWarnings.exampleNoun(scope, itemType, "definite").split(/\s+/).slice(1).join(" ")
+      const items = language.inflector.pluralize(itemWord)
+      const said = { list: list.inputText.trim(), items, named: `${arg.value}` }
+      const say = itemType.valueKind ? items : oneWordFor(scope, itemType)
+      if (say) return language.parserMessage("not-items-in", { ...said, say })
+      // no one word is free:  any word that isn't a type's names the item
+      const namedType = scope.getType(SP.typeName(named))!
+      return language.parserMessage("not-items-in-any-word", {
+        ...said,
+        aType: SP.SpellWarnings.exampleNoun(scope, namedType)
       })
     },
     namesNone
   )
+}
+
+/**
+ * The one word of type `name` that names its things, lower case:  `node` for `StatusNode`, `card` for `Card`.
+ * - A type's words read as a property kind's do (`SP.LanguageWords.propertyKindName`):  English's last, `status node`;
+ *   Spanish's first, `nodo de estado`.
+ */
+function headWordOf(language: SP.Language, name: string): string {
+  const words = name.split(/(?=\p{Lu})/u).filter((word) => !/^(?:de|del)$/i.test(word))
+  const headFirst = language.words.propertyKindName.startsWith("{property}")
+  return (headFirst ? words[0] : words.at(-1))!.toLowerCase()
+}
+
+/**
+ * The one plural word `refuseIfNamesNoItems()` suggests for `type`'s things:  `nodes` for `StatusNode` -- `undefined`
+ * for a property kind, or when that word names another type (it'd be refused too).
+ */
+function oneWordFor(scope: P.Scope, type: P.TypeScope): string | undefined {
+  if (type.valueKind) return undefined
+  const language = SP.Language.of(scope)
+  const head = headWordOf(language, type.name)
+  const named = scope.getType(SP.typeName(head))
+  if (named && named !== type && !type.isA(named)) return undefined
+  return language.inflector.pluralize(head)
 }
 
 /** What `itemsAcrossOf()` found:  the type a list holds, and the word a rule names its items by. */
