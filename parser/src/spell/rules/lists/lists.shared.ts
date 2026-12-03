@@ -91,6 +91,8 @@ export function itemOfItemsAcross(
  * neither what `list` holds nor what its lists hold (epic `language` I152):
  * `the deck holds cards, not columns`.
  * - Only when SURE:  both kinds known, and neither is the other, nor a kind of it.
+ * - Never the word for any item, `items` (`SP.LanguageWords.anyItemWord`):  `items in its report's systems` filters
+ *   them, though a project declares a type called `item`.
  * - Asked when the errors are gathered:  a type declared below the line is a stub till then.
  */
 export function refuseIfNamesNoItems(match: P.Match, arg: P.Match, list: P.Match): void {
@@ -101,6 +103,7 @@ export function refuseIfNamesNoItems(match: P.Match, arg: P.Match, list: P.Match
     return typeof item === "string" ? scope.getType(item) : undefined
   }
   const namesNone = () => {
+    if (named.toLowerCase() === SP.Language.of(scope).words.anyItemWord) return false
     const namedType = scope.getType(SP.typeName(named))
     const itemType = itemTypeOf()
     if (!namedType || !itemType || namedType.stub || itemType.stub) return false
@@ -111,12 +114,12 @@ export function refuseIfNamesNoItems(match: P.Match, arg: P.Match, list: P.Match
     match,
     () => {
       const language = SP.Language.of(scope)
-      const itemWord = SP.SpellWarnings.exampleNoun(scope, itemTypeOf()!, "definite").split(/\s+/).slice(1).join(" ")
-      return language.parserMessage("not-items-in", {
-        list: list.inputText.trim(),
-        items: language.inflector.pluralize(itemWord),
-        named: `${arg.value}`
-      })
+      const itemType = itemTypeOf()!
+      const itemWord = SP.SpellWarnings.exampleNoun(scope, itemType, "definite").split(/\s+/).slice(1).join(" ")
+      const items = language.inflector.pluralize(itemWord)
+      // a type of several words can't name them in one (`status node`):  the word for any item does
+      const say = /\p{Ll}\p{Lu}/u.test(itemType.name) ? language.inflector.pluralize(language.words.anyItemWord) : items
+      return language.parserMessage("not-items-in", { list: list.inputText.trim(), items, named: `${arg.value}`, say })
     },
     namesNone
   )

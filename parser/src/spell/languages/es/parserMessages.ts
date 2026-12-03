@@ -380,7 +380,7 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
   "not-an-item-it":
     'eso es {what} aquí, que no es {aItem}, y {list} guarda {items}:  di qué {item}, u "obtener" eso antes',
   "not-an-item": '"{thing}" es {what}, que no es {aItem}:  {list} guarda {items}',
-  "not-items-in": '{list} guarda {items}, no {named}:  di "{items} en {list}"',
+  "not-items-in": '{list} guarda {items}, no {named}:  di "{say} en {list}"',
   "can-do-yes-or-no":
     '"{call}" no responde sí o no, así que "puede" no puede preguntarlo:  termina la acción con "devolver sí" o "devolver no"',
   "item-of-each-asks-an-action":

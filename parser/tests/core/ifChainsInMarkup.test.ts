@@ -274,3 +274,101 @@ describe("an <if> chain inside a branch", () => {
     expect(look()).toEqual(["ace"])
   })
 })
+
+/**
+ * AN `<if>` STRAIGHT INSIDE A `<for>`, as an item's whole drawing (or one of its lines):  `core.drawIf()`, as inside
+ * markup, so the branch drawn follows its condition.
+ * - An item is drawn once:  a plain `if` there read its condition once, so an item whose condition first didn't
+ *   hold drew nothing for good (wrapped in a `<stack>`, it followed).
+ * - A `<for>` in an item's drawing is a read (`core.drawRead()`), its items made once:  as a status page's reports are.
+ */
+describe("an <if> straight inside a <for>", () => {
+  /** A shelf of rows, each row's films;  each film drawn only while it's `up`, `lines` its loop's body. */
+  const shelf = (body: string[]) => [
+    'a "film" is a thing:',
+    '\tits "up" is yes or no',
+    '\tits "title" is text',
+    'a "row" is a thing:',
+    '\tits "films" is a list of films',
+    'a "shelf" is a view:',
+    '\tits "rows" is a list of rows',
+    "\tto draw it:",
+    "\t\t<segment>",
+    "\t\t\t<for row in its rows>",
+    "\t\t\t\t<for film in row's films>",
+    ...body.map((line) => `\t\t\t\t\t${line}`),
+    "\t\t\t\t</for>",
+    "\t\t\t</for>",
+    "\t\t</segment>",
+    'set film to a new film with title = "Alien"',
+    "set row to a new row",
+    "add film to row's films",
+    "set shelf to a new shelf",
+    "add row to shelf's rows"
+  ]
+
+  let page: ReturnType<typeof parseHTML>
+  let element: HTMLElement
+  let dispose: (() => void) | undefined
+
+  beforeAll(() => {
+    registerTestComponentPack()
+    page = parseHTML("<!doctype html><html><head></head><body></body></html>")
+    for (const name of ["window", "document", "Node", "Element", "HTMLElement", "Event", "CustomEvent"]) {
+      vi.stubGlobal(name, page[name as keyof typeof page])
+    }
+    useSolid({ createSignal, getObserver, flush })
+  })
+
+  beforeEach(() => {
+    element = page.document.createElement("div")
+    page.document.body.appendChild(element)
+  })
+
+  afterEach(() => {
+    dispose?.()
+    dispose = undefined
+    element.remove()
+  })
+
+  /** `lines`' shelf, drawn:  its film, and what its texts say each time `look()` asks. */
+  function drawnShelf(lines: string[]) {
+    const [file] = parseSpellProject([{ path: "/Shelf.spell", contents: lines.join("\n") }]).files
+    expect(file!.errors.map(String)).toEqual([])
+    const { shelf, film } = runSpellFiles([{ path: "/Shelf.spell", contents: lines.join("\n") }])("shelf, film") as {
+      shelf: { draw(): Drawing }
+      film: { up: boolean }
+    }
+    dispose = render(() => shelf.draw(), element)
+    const look = () => {
+      core.flush()
+      return [...element.querySelectorAll("ui-text")].map((text) => text.textContent)
+    }
+    return { film, look }
+  }
+
+  test("alone:  the film shows once it's up, and goes when it isn't", () => {
+    const { film, look } = drawnShelf(shelf(["<if film's up is yes>", "\t<text>{film's title}</text>", "</if>"]))
+    expect(look()).toEqual([])
+    film.up = true
+    expect(look()).toEqual(["Alien"])
+    film.up = false
+    expect(look()).toEqual([])
+  })
+
+  test("beside other markup, and with an <otherwise>", () => {
+    const { film, look } = drawnShelf(
+      shelf([
+        "<if film's up is yes>",
+        "\t<text>{film's title}</text>",
+        "<otherwise>",
+        "\t<text>down</text>",
+        "</otherwise>",
+        "<text>after</text>"
+      ])
+    )
+    expect(look()).toEqual(["down", "after"])
+    film.up = true
+    expect(look()).toEqual(["Alien", "after"])
+  })
+})

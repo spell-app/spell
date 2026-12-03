@@ -160,6 +160,8 @@ export const englishWords: SP.LanguageWords = {
 
   /** The word between a list and what it holds:  `list of cards`. */
   listOfWord: "of",
+  /** The word for any list's items, whatever they are:  `items in its nodes where ...`, even beside a type called `item`. */
+  anyItemWord: "item",
   savedTimeWords: { created: "created", modified: "modified" },
   // a file or folder dragged in from the desktop, for a drag line (`drag_handler`, epic `language` P67)
   desktopFileWords: { file: "File", folder: "Folder" },

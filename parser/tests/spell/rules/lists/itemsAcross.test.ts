@@ -165,3 +165,46 @@ describe("a bare word after `and` / `or` in a filter carries its verb (epic `lan
     )
   })
 })
+
+/**
+ * `items`, the word for any list's items, beside a project's own type called `item`:  still any list's items.
+ * - Read as that type's name, `items in its report's systems where ...` was refused for a list of status nodes, the
+ *   hint saying `statusnodes in ...`, a type of two words run into one.
+ * - A type of several words is suggested as `items` too:  `status nodes in` isn't a filter's word.
+ */
+describe("`items` beside a type called `item`", () => {
+  const PROJECT = `an item is a thing
+	its "name" is text
+a "status node" is a thing
+	its "parent id" is text
+a board is a thing
+	its "nodes" is a list of status nodes
+	its "things" is a list of items
+	to "probe"
+`
+
+  test("items in a list of status nodes where ...:  the nodes, filtered", () => {
+    const { code, errors } = compiled(['set x to items in its nodes where its parent id is "a"'], { project: PROJECT })
+    expect(errors).toEqual([])
+    expect(code).toContain('const x = core.filter(this.nodes, (item) => item.parentId === "a")')
+  })
+
+  test("the number of items in ... where ...", () => {
+    const { code, errors } = compiled(['set x to the number of items in its nodes where its parent id is "a"'], {
+      project: PROJECT
+    })
+    expect(errors).toEqual([])
+    expect(code).toContain("this.nodes")
+  })
+
+  test("a list of the items themselves, as before", () => {
+    const { code, errors } = compiled(['set x to items in its things where its name is "a"'], { project: PROJECT })
+    expect(errors).toEqual([])
+    expect(code).toContain('const x = core.filter(this.things, (item) => item.name === "a")')
+  })
+
+  test("another type's word is refused, suggesting `items` for a type of several words", () => {
+    const { errors } = compiled(['set x to boards in its nodes where its parent id is "a"'], { project: PROJECT })
+    expect(errors).toEqual(['its nodes holds statusnodes, not boards:  say "items in its nodes"'])
+  })
+})
