@@ -508,6 +508,30 @@ describe("a running site", () => {
     expect(site.navShownBelow()).toEqual([])
   })
 
+  test("its breadcrumbs end with the page shown's own title, `its page title is ...`, followed as it changes", async () => {
+    // what `its page title is its film's title` compiles to
+    Object.defineProperty(FilmPage.prototype, "pageTitle", {
+      configurable: true,
+      get(this: FilmPage) {
+        return this.film?.title
+      }
+    })
+    try {
+      await site.showAddress("/films/a-new-hope")
+      expect(site.navShownBelow()).toEqual(["A New Hope"])
+      hope.title = "Star Wars"
+      core.flush()
+      await Promise.resolve()
+      expect(site.navShownBelow()).toEqual(["Star Wars"])
+    } finally {
+      hope.title = "A New Hope"
+      delete (FilmPage.prototype as unknown as Record<string, unknown>).pageTitle
+    }
+    // a page that says no title of its own:  its name in the site
+    await site.showAddress("/films/a-new-hope")
+    expect(site.navShownBelow()).toEqual(["film page"])
+  })
+
   test("lists a group of one page as that page alone, whatever its name, no group's header;  other groups as groups (I35, C2)", () => {
     expect(new Lobby().navPages()).toEqual([
       // its own icon, else its group's
