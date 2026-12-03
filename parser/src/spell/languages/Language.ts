@@ -568,11 +568,6 @@ export type LanguageWords = {
   placeKinds?: Readonly<Record<string, string>>
   /** The word between a list and what it holds:  `of` in `list of cards`, `de` in `lista de cartas`. */
   listOfWord: string
-  /**
-   * The word for any list's items, whatever they hold:  English's `item`, Spanish's `elemento`.
-   * - `items in its nodes where ...` filters its nodes, even in a project with a type called `item`.
-   */
-  anyItemWord: string
   /** What a saved type's two times are called in this language:  `creado`.  Its rows say `created` and `modified` in every one. */
   savedTimeWords: { created: string; modified: string }
   /**
