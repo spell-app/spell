@@ -113,6 +113,7 @@ import { SortDirection, SortsByAnyField } from "./SortsByAnyField"
 import { GivesFieldsNamedIn } from "./GivesFieldsNamedIn"
 import { GivesManyAtOnce } from "./GivesManyAtOnce"
 import { IsReadOnly } from "./IsReadOnly"
+import { NeverChanges } from "./NeverChanges"
 import { RowsIn } from "./RowsIn"
 import { ListsGiveOnly } from "./ListsGiveOnly"
 import { PageSizeIs } from "./PageSizeIs"
@@ -461,7 +462,7 @@ placesEs.addRule(ConfirmedJoin, {
 placesEs.addRule(CollectionAt, { syntax: `${THE} {collection:plural_type} están en {path:text} {nested_statements}?` })
 placesEs.addRule(CollectionAt, { syntax: `${THE} {collection:plural_type} se encuentran en {path:text}` })
 placesEs.addRule(OneThingAt, {
-  syntax: `(el|la) {type:singular_type} está en {path:text}`,
+  syntax: `(el|la) {type:singular_type} está en {path:text} {nested_statements}?`,
   tests: [
     {
       compileAs: "block",
@@ -667,6 +668,34 @@ placesEs.addRule(FreshFor, {
             '  kind: "web server",',
             '  at: "https://swapi.py4e.com/api",',
             "  freshFor: 30,",
+            '  unclearNumbers: ","',
+            "})"
+          ]
+        ]
+      ]
+    }
+  ]
+})
+placesEs.addRule(NeverChanges, {
+  syntax: "{type:subject_implied} nunca cambia",
+  tests: [
+    {
+      compileAs: "block",
+      beforeEach: addEstado,
+      tests: [
+        [
+          'acme es un servidor web en "https://acme.test"\n\t- el estado está en "/api/status"\n\t\t- nunca cambia',
+          [
+            "export class Acme extends Place {}",
+            "export const acme = core.place(new Acme(), {",
+            '  name: "acme",',
+            '  kind: "web server",',
+            '  at: "https://acme.test",',
+            "  collections: { estados: {",
+            '    at: "/api/status",',
+            "    isOne: true,",
+            "    neverChanges: true",
+            "  } },",
             '  unclearNumbers: ","',
             "})"
           ]
@@ -1147,7 +1176,7 @@ placesEs.addRule(IsReadOnly, {
   ]
 })
 placesEs.addRule(ListsUnder, {
-  syntax: `${THE} {property:member_words} de ${A} {owner:known_type} (están|está) en {path:text}`,
+  syntax: `${THE} {property:member_words} de ${A} {owner:known_type} (están|está) en {path:text} {nested_statements}?`,
   tests: [
     {
       compileAs: "block",
@@ -1195,7 +1224,7 @@ placesEs.addRule(ListsUnder, {
   ]
 })
 placesEs.addRule(ListsUnder, {
-  syntax: `${THE} {property:quoted_member} de ${A} {owner:known_type} (están|está) en {path:text}`
+  syntax: `${THE} {property:quoted_member} de ${A} {owner:known_type} (están|está) en {path:text} {nested_statements}?`
 })
 placesEs.addRule(ListsGiveOnly, {
   syntax: "{type:subject_its} listas solo dan {field:text} (y {more:text})? de cada uno"

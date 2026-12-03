@@ -1,3 +1,4 @@
+import { paceUnder } from "./CollectionAt"
 import { collectionNameFor } from "./places.shared"
 import { fieldNamed, PlaceDetail, textIn, type PlaceDetailValue } from "./PlaceDetail"
 import type { P } from "spell/parser/parser"
@@ -13,12 +14,19 @@ import type { P } from "spell/parser/parser"
  *   `- an order's receipt lives at "/orders/{id}/receipts/{current receipt id}"`.  `{id}` is its id.
  *   - A first brace naming no field of the thing is its id, as every line said before:  `"/posts/{postId}/comments"`.
  *   - A thing whose field holds no value has nothing there:  nothing is read.
+ * - How often it's read again, one step in under it, is its own (`ListPace`), kept apart in `listsUnderPace`:
+ *   `- a revision's file lives at "..."` with `- it never changes` under it.
  */
 export class ListsUnder extends PlaceDetail<"owner|property|path"> {
   detailOf(match: P.MatchFor<this>): PlaceDetailValue {
     const { owner, property, path } = match.groups
     const collection = collectionNameFor(`${owner.raw}`)
     const at = textIn(path).replace(/\{([^{}/]*)\}/g, (_brace, name: string) => `{${fieldNamed(name)}}`)
-    return { listsUnder: { [collection]: { [fieldNamed(textIn(property))]: at } } }
+    const field = fieldNamed(textIn(property))
+    const pace = paceUnder(this.getBody(match))
+    return {
+      listsUnder: { [collection]: { [field]: at } },
+      ...(pace && { listsUnderPace: { [collection]: { [field]: pace } } })
+    }
   }
 }

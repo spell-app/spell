@@ -22,6 +22,13 @@ import {
 import { core } from "./core"
 import { showPickedFileLines } from "./pickedFiles"
 
+/**
+ * How often ONE list is read again, said one step in under its line, for it alone:  `check it every 30 seconds`,
+ * `check it once a day at 5am`, `it is fresh for 10 minutes`, `it never changes`.
+ * - What it leaves out is the place's (`ProgramPlaces.paceOf()`).
+ */
+export type ListPace = Pick<PlaceDetails, "checkedEvery" | "checkedAt" | "freshFor" | "neverChanges">
+
 /** What a program's lines say about one place. */
 export type PlaceDetails = {
   /** The place's name, as written:  `family cookbook`. */
@@ -64,7 +71,8 @@ export type PlaceDetails = {
        * `it announces changes at "..."`, one step in under its `live at` line (epic `data` P63, Q132).
        */
       announces?: string
-    } & ListAsks
+    } & ListAsks &
+      ListPace
   >
   /** The NAME of the key it needs:  never the key. */
   keyNamed?: string
@@ -113,6 +121,11 @@ export type PlaceDetails = {
    * - Left out:  0, so it asks again at once.
    */
   freshFor?: number
+  /**
+   * What it read is never read again while the page is open:  never checked, always fresh (`it never changes`).
+   * - One list's own, one step in under its line:  its collection's, or `listsUnderPace`'s (`ListPace`).
+   */
+  neverChanges?: boolean
   /** The field holding a row's version, on a web server that has one. */
   versionsIn?: string
   /** The field holding a row's id:  a sheet's or an airtable's column, or a web server's field, for every collection. */
@@ -216,6 +229,11 @@ export type PlaceDetails = {
    * - Reading a post's comments reads that address, the post's id in its braces (`core.linked()`).
    */
   listsUnder?: Record<string, Record<string, string>>
+  /**
+   * How often each list under a thing is read again, its own line's (`ListPace`), as `listsUnder` has them:
+   * `{ revisions: { file: { neverChanges: true } } }`, `- it never changes` under `- a revision's file lives at "..."`.
+   */
+  listsUnderPace?: Record<string, Record<string, ListPace>>
   /** How a number its text can't settle reads, `1,200`:  the program's language's way, a comma in Spanish. */
   unclearNumbers?: "." | ","
   /**

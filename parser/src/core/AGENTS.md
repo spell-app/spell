@@ -468,6 +468,9 @@ Only what's local is below;  a section named like a WWOD rule extends it.
       weakly:  a thing something still holds stays the one).  Never what's read on startup, a thing with a change waiting
       to go out, or one with a draft open.
     - Back before then:  the same list, what it had showing, its place asked again;  within `it is fresh for ...`, not asked.
+    - ONE LIST'S OWN PACE (`ProgramPlaces.paceOf()`):  `check it every`, `it is fresh for` and `it never changes` one
+      step in under a list's line are that list's, before its place's;  a list under a thing finds its own by its
+      address (`notePaceUnder()`, from `core.linked()`).  `it never changes`:  never polled, always fresh.
     - A long list that only draws keeps this device's `mostRowsKept` rows' things, as pages:  a page nothing draws, farthest
       from what is, is let go, its ids kept, and read again as a row of it is drawn (`keepWithinLimit()`, `readAgain()`).
     - Told changes are taken once a frame, merged (`ProgramPlaces.applyChanges()`):  past `MOST_CHANGES_WAITING` different

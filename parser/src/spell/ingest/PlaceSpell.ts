@@ -1,7 +1,7 @@
 import { kindWordsOf, oneOfWords, verbBefore } from "spell/parser/core/schemaWords"
 import { P } from "spell/parser/parser"
 import { englishAgreement } from "spell/parser/spell/languages/en/agreement"
-import { checkEveryInWords } from "spell/parser/spell/rules/places/CheckedEvery"
+import { checkEveryInWords, durationInWords } from "spell/parser/spell/rules/places/CheckedEvery"
 import { fieldNamed } from "spell/parser/spell/rules/places/PlaceDetail"
 import { SpellType } from "spell/parser/spell/rules/types"
 import { nameStyleLike, ourNameFor } from "spell/places/FieldNames"
@@ -265,6 +265,7 @@ function allSpellPartsFor(
     if (description.isOne) {
       // ONE thing, not a list:  `the server status lives at "/api/status"`
       placeLines.push({ key: `at:${collection}`, text: `the ${description.type} lives at "${description.at}"` })
+      placeLines.push(...ownPaceLines(collection, description))
     } else if (!searchedThere) {
       // given only to its own search, its search's line says where:  `repositories are searched with "q" at "/search/repositories"`
       placeLines.push({
@@ -277,6 +278,8 @@ function allSpellPartsFor(
         // what it filters, sorts and searches by, one step in under its line too
         placeLines.push(...ownTakesLines(collection, description))
       }
+      // how often it's read again, when it isn't the place's way:  one step in under its line too
+      placeLines.push(...ownPaceLines(collection, description))
     }
     if (searchedApart && description.searchedBy) {
       const at = searchAddressOf(description)
@@ -312,6 +315,8 @@ function allSpellPartsFor(
         key: `under:${collection}:${list}`,
         text: `${articled(description.type)}'s ${what} at "${at}"`
       })
+      // how often it's read again, its own:  one step in under its line
+      placeLines.push(...ownPaceLines(`${collection}:${list}`, collections[list]!))
     }
   }
   // an action route under a thing, from its description:  `to sync a data source is at "/api/core/data-sources/{id}/sync/"`
@@ -451,6 +456,26 @@ function ownPagingLines(
     ...(pagesWith.most !== undefined
       ? [{ key: `size:${collection}`, text: `\tit gives up to ${pagesWith.most} at a time` }]
       : [])
+  ]
+}
+
+/**
+ * The lines one step in under a list's line saying how often it's read again, when it isn't the place's way:
+ * its description's own `checkEvery`, `freshFor` and `neverChanges`, written by a person.
+ * - `check it every 30 seconds`, `it is fresh for 10 minutes`, `it never changes`:  that list's alone (`ListPace`).
+ */
+function ownPaceLines(
+  collection: string,
+  { checkEvery, freshFor, neverChanges }: CollectionDescription
+): SpellLine[] {
+  if (neverChanges) return [{ key: `pace:${collection}:never`, text: `\tit never changes` }]
+  return [
+    ...(checkEvery === undefined
+      ? []
+      : [{ key: `pace:${collection}:check`, text: `\tcheck it ${checkEveryInWords(checkEvery)}` }]),
+    ...(freshFor === undefined
+      ? []
+      : [{ key: `pace:${collection}:fresh`, text: `\tit is fresh for ${durationInWords(freshFor)}` }])
   ]
 }
 

@@ -749,6 +749,22 @@ export type CollectionDescription = {
    */
   maxSize?: number
   /**
+   * How often a program reads it again, in seconds, when that isn't the place's (`about.checkEvery`):
+   * `check it every 30 seconds`, one step in under its line.
+   * - Written by a person, in the description:  every look again keeps it, as its other settings.
+   */
+  checkEvery?: number
+  /**
+   * For how long what it read is used as it is, in seconds:  `it is fresh for 10 minutes`, one step in under its line.
+   * - Written by a person, in the description:  every look again keeps it.
+   */
+  freshFor?: number
+  /**
+   * What it reads never changes, so it's read once a page:  `it never changes`, one step in under its line.
+   * - Written by a person, in the description:  every look again keeps it.
+   */
+  neverChanges?: boolean
+  /**
    * Whether it was tried, and how it went (epic `data` P49):  a read through the Spell, or `spell place verify`.
    * - It was `readThrough`, which an older description still says:  read as this (`descriptionFromDisk()`).
    */

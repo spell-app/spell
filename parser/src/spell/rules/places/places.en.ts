@@ -77,6 +77,7 @@ import { SortDirection, SortsByAnyField } from "./SortsByAnyField"
 import { GivesFieldsNamedIn } from "./GivesFieldsNamedIn"
 import { GivesManyAtOnce } from "./GivesManyAtOnce"
 import { IsReadOnly } from "./IsReadOnly"
+import { NeverChanges } from "./NeverChanges"
 import { WritesLike } from "./WritesLike"
 import { ReloadThings } from "./ReloadThings"
 import { RowsIn } from "./RowsIn"
@@ -522,7 +523,7 @@ places.addRule(ConfirmedJoin, { syntax: "confirmed {collection:identifier} join 
 places.addRule(CollectionAt, { syntax: "{collection:plural_type} live at {path:text} {nested_statements}?" })
 places.addRule(CollectionAt, { syntax: "{collection:plural_type} are found at {path:text}" })
 places.addRule(OneThingAt, {
-  syntax: "the {type:singular_type} lives at {path:text}",
+  syntax: "the {type:singular_type} lives at {path:text} {nested_statements}?",
   tests: [
     {
       compileAs: "block",
@@ -729,6 +730,33 @@ places.addRule(FreshFor, {
             '  kind: "web server",',
             '  at: "https://swapi.py4e.com/api",',
             "  freshFor: 30",
+            "})"
+          ]
+        ]
+      ]
+    }
+  ]
+})
+places.addRule(NeverChanges, {
+  syntax: "{type:subject_it} never changes",
+  tests: [
+    {
+      compileAs: "block",
+      beforeEach: addServerStatus,
+      tests: [
+        [
+          'acme is a web server at "https://acme.test"\n\t- the server status lives at "/api/status"\n\t\t- it never changes',
+          [
+            "export class Acme extends Place {}",
+            "export const acme = core.place(new Acme(), {",
+            '  name: "acme",',
+            '  kind: "web server",',
+            '  at: "https://acme.test",',
+            "  collections: { serverStatuses: {",
+            '    at: "/api/status",',
+            "    isOne: true,",
+            "    neverChanges: true",
+            "  } }",
             "})"
           ]
         ]
@@ -1201,7 +1229,7 @@ places.addRule(IsReadOnly, {
   ]
 })
 places.addRule(ListsUnder, {
-  syntax: "(a|an) {owner:known_type}'s {property:member_words} (live|lives) at {path:text}",
+  syntax: "(a|an) {owner:known_type}'s {property:member_words} (live|lives) at {path:text} {nested_statements}?",
   tests: [
     {
       compileAs: "block",
@@ -1267,7 +1295,7 @@ places.addRule(ListsUnder, {
   ]
 })
 places.addRule(ListsUnder, {
-  syntax: "(a|an) {owner:known_type}'s {property:quoted_member} (live|lives) at {path:text}"
+  syntax: "(a|an) {owner:known_type}'s {property:quoted_member} (live|lives) at {path:text} {nested_statements}?"
 })
 places.addRule(ListsGiveOnly, {
   syntax: "{type:subject_its} lists give only each one's {field:text} (and {more:text})?"
