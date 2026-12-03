@@ -56,6 +56,13 @@ const SAVED_INSTEAD = /^(401|403|5\d\d)$/
  */
 export const SHARED_ANSWER_SECONDS = 30
 
+/**
+ * How long a read waits for its place to start answering, in ms, before it gives up:  a place that never answers
+ * fails the read ("didn't answer"), so the page shows it couldn't read, not a skeleton for good.  Its body, once it
+ * starts, takes as long as it takes:  a big list comes slowly.
+ */
+export const READ_WAIT_MS = 30_000
+
 /** How often the tokens that renew themselves are looked at, so one renews while nobody reads. */
 const RENEW_CHECK_MS = 5 * 60_000
 
@@ -121,14 +128,18 @@ export class AuthenticatedPlaces {
   private readonly say: (line: string) => void
   /** Each read's answer, shared for a window by everyone asking it (`SharedAnswers`):  only a 200's. */
   private readonly shared: SharedAnswers<PassedAnswer>
+  /** How long a read waits for its place to start answering (`READ_WAIT_MS`). */
+  private readonly readWaitMs: number
 
   constructor({
     from = new SRV.Secrets().withEnvironment(),
     fetch = globalThis.fetch,
     kept = new SRV.Secrets(),
     say = (line) => console.log(`places:  ${line}`),
-    sharedSeconds = SHARED_ANSWER_SECONDS
+    sharedSeconds = SHARED_ANSWER_SECONDS,
+    readWaitMs = READ_WAIT_MS
   }: AuthenticatedPlacesProps = {}) {
+    this.readWaitMs = readWaitMs
     this.shared = new SharedAnswers({ seconds: sharedSeconds, isKept: ({ status }) => status === 200 })
     this.from = from
     this.fetch = fetch
@@ -343,6 +354,16 @@ export class AuthenticatedPlaces {
           headers,
           ...(body && body.length && { body: new Uint8Array(body) })
         })
+      // a read:  given up on when its place doesn't start answering in time, its body then read as it comes
+      const sendRead = () => {
+        const giveUp = new AbortController()
+        const timer = setTimeout(() => giveUp.abort(new ReadWaitError(this.readWaitMs)), this.readWaitMs)
+        return this.fetch(url, { method: request.method, headers, signal: giveUp.signal })
+          .catch((error: unknown) => {
+            throw giveUp.signal.aborted ? giveUp.signal.reason : error
+          })
+          .finally(() => clearTimeout(timer))
+      }
       // a write's answer that comes as it's made goes back as it comes (epic `data` P66);  the rest is read whole
       const sendWrite = async (): Promise<Response | PassedAnswer> => {
         const answer = await send()
@@ -351,7 +372,7 @@ export class AuthenticatedPlaces {
       // a read is shared, for everyone asking the same of the same place with the same secret (epic `data` P60, Q2 A)
       const question = [served, `${rest}${query}`, ...PASSED_ON.map((name) => headers.get(name) ?? ""), hashOf(secret)]
       const answer = await (
-        isGet ? this.shared.answer(question.join("\n"), served, () => send().then(passedOf)) : sendWrite()
+        isGet ? this.shared.answer(question.join("\n"), served, () => sendRead().then(passedOf)) : sendWrite()
       ).catch(async (error: unknown) => {
         const text = await saved()
         if (text !== undefined) return text
@@ -478,6 +499,16 @@ export type AuthenticatedPlacesProps = {
   say?: (line: string) => void
   /** How long a read's answer is shared, in seconds;  default `SHARED_ANSWER_SECONDS`. */
   sharedSeconds?: number
+  /** How long a read waits for its place to start answering, in ms;  default `READ_WAIT_MS`. */
+  readWaitMs?: number
+}
+
+/** A read its place didn't start answering in time:  its words say how long it waited. */
+class ReadWaitError extends Error {
+  constructor(ms: number) {
+    super(`waited ${Math.round(ms / 1000)}s`)
+    this.name = "ReadWaitError"
+  }
 }
 
 /** A place's answer, read whole, as it's passed back:  so one can be shared. */
