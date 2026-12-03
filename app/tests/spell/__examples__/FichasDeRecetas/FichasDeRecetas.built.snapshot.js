@@ -816,7 +816,7 @@ core.describeAction(FilaPaso, "subir", { title: "Subir", icon: "arrow up", undon
 core.describeAction(FilaPaso, "quitar", { title: "Quitar", icon: "trash alternate outline", undoneAs: "Quitar" })
 
 // -----------
-core.installStyles(undefined, `/* File styles.css:  what Spell UI's tags can't say yet. */¬¬/* the shopping list's ticked items:  they fade, as on Lista de la compra */¬.got {¬  opacity: 0.6;¬}¬`)
+core.installStyles("@spell/examples/FichasDeRecetas/styles.css", `/* File styles.css:  what Spell UI's tags can't say yet. */¬¬/* the shopping list's ticked items:  they fade, as on Lista de la compra */¬.got {¬  opacity: 0.6;¬}¬`)
 // -----------
 if (!core.isCarryingOver) fichas.start()
 // -----------

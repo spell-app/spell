@@ -360,7 +360,9 @@ export const uiMethods = defineCoreModule({
 
   /**
    * Create/initialize a `name`d stylesheet with specified `css` text.
-   * - If you call this a second time with same `name`, it'll replace the element with that `name`.
+   * - `name`:  the `.css` file's full path, e.g. `@group/project/styles.css` (see the `css` rule):  each file keeps
+   *   its own entry in `projectSheet()` and its own `<style>`, so a program's `.css` files all apply, from every project.
+   * - If you call this a second time with same `name`, it replaces only that one's CSS:  as a file is edited.
    * - Compiles from a bare (unquoted) CSS text literal, e.g. a spell `.css` file's contents.
    * - Newlines in `css` arrive escaped as `¬` (see the `css` rule, `rules/UI/CSSStyles.ts`),
    *   since they survived being embedded in a backtick template literal:

@@ -300,6 +300,6 @@ core.heading("An hour:  its time, its weather and its temperature")
 //## An hour:  its time, its weather and its temperature
 
 // -----------
-core.installStyles(undefined, `/* File styles.css:  what Spell UI's tags can't say yet.¬   - The hours to come are one row that scrolls sideways, each hour as wide as it needs. */¬.hours {¬  overflow-x: auto;¬}¬.hours > * {¬  flex: none;¬}¬`)
+core.installStyles("@spell/examples/Weather/styles.css", `/* File styles.css:  what Spell UI's tags can't say yet.¬   - The hours to come are one row that scrolls sideways, each hour as wide as it needs. */¬.hours {¬  overflow-x: auto;¬}¬.hours > * {¬  flex: none;¬}¬`)
 // -----------
 if (!core.isCarryingOver) weather.start()
