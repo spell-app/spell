@@ -1604,8 +1604,11 @@ const SITE_CSS = `
 .spell-site, .spell-site-alone { flex: 1 0 auto }
 .spell-site[hidden], .spell-site-alone[hidden] { display: none }
 .spell-site-slot, .spell-site-page { display: contents }
-/* a kept page's wrapper is no box:  a fluid layout's column for its page (\`::slotted(*)\`) reaches the page */
-:state(page-fluid) > .spell-site-page > * { flex: 1 1 0; min-block-size: 0; display: flex; flex-direction: column }
+/* a kept page's wrapper is no box:  a fluid layout's column for its page (\`::slotted(*)\`) reaches the page,
+   from nothing as there, or on a phone from what's in it (\`--_ui-fluid-basis\`, Spell UI's \`UIPageLayout.css\`) */
+:state(page-fluid) > .spell-site-page > * {
+  flex: 1 1 var(--_ui-fluid-basis, 0); min-block-size: 0; display: flex; flex-direction: column
+}
 /* a page whose whole drawing waits:  its spinner in the middle of the page's room (core's \`pageWaitingLoader()\`) */
 .spell-page-waiting { display: flex; align-items: center; justify-content: center; min-height: 50vh; height: 100% }
 `
