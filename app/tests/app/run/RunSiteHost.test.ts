@@ -75,3 +75,54 @@ describe("RunSiteHost opened at a file", () => {
     expect(new RunSiteHost(BASE, ROOT).address(SITE)).toBe("/racks/d16")
   })
 })
+
+describe("RunSiteHost opened at a file, in a preview (`siteAddress`)", () => {
+  /** A history that keeps what replaced the page's URL. */
+  function stubHistory(): string[] {
+    const replaced: string[] = []
+    vi.stubGlobal("history", {
+      state: null,
+      replaceState: (_state: unknown, _title: string, url: string) => replaced.push(url),
+      pushState: () => {
+        throw new Error("a preview's first address is no step in the history")
+      }
+    })
+    vi.stubGlobal("scrollTo", () => {})
+    return replaced
+  }
+
+  test("the page's URL shows the site's address of the file's page, replaced:  no step in the history", () => {
+    openAt(`${BASE}/racks.spell`)
+    const replaced = stubHistory()
+    const host = new RunSiteHost(BASE, ROOT, { path: "/racks.spell", pages: ["RackListScreen", "RackScreen"] }, {
+      siteAddress: true
+    })
+    expect(host.address(SITE)).toBe("/racks")
+    expect(replaced).toEqual([`${BASE}/racks`])
+  })
+
+  test("the site's `/`:  the base;  the URL's `?...` and `#...` kept", () => {
+    vi.stubGlobal("location", { pathname: `${BASE}/home.spell`, hash: "#news", search: "?q=1" })
+    const replaced = stubHistory()
+    const host = new RunSiteHost(BASE, ROOT, { path: "/home.spell", pages: ["HomeScreen"] }, { siteAddress: true })
+    expect(host.address(SITE)).toBe("/?q=1")
+    expect(replaced).toEqual([`${BASE}?q=1#news`])
+  })
+
+  test("a file declaring no page keeps its own address", () => {
+    openAt(`${BASE}/console.site.spell`)
+    const replaced = stubHistory()
+    const host = new RunSiteHost(BASE, ROOT, { path: "/console.site.spell", pages: [] }, { siteAddress: true })
+    expect(host.address(SITE)).toBe("/")
+    expect(replaced).toEqual([])
+  })
+
+  test("before the site starts, nothing is replaced;  without `siteAddress`, the file's address stays", () => {
+    openAt(`${BASE}/racks.spell`)
+    const replaced = stubHistory()
+    const opened = { path: "/racks.spell", pages: ["RackListScreen", "RackScreen"] }
+    expect(new RunSiteHost(BASE, ROOT, opened, { siteAddress: true }).address()).toBe("/")
+    expect(new RunSiteHost(BASE, ROOT, opened).address(SITE)).toBe("/racks")
+    expect(replaced).toEqual([])
+  })
+})
