@@ -752,7 +752,8 @@
     flex-direction: column;
   }
   :host(:state(fluid-height)) > .ui.grid {
-    flex: 1 1 0;
+    /* from nothing, or what's in it on a phone's plain page (`--_ui-fluid-basis`, `SharedHeights.css`) */
+    flex: 1 1 var(--_ui-fluid-basis, 0);
     min-height: 0;
     flex-flow: column nowrap;
   }
