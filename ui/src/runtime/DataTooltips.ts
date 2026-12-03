@@ -9,6 +9,7 @@ import type { Focus } from "./Focus"
  * - The markup stays as it was:  `<button data-tooltip="Add users" data-position="bottom left" data-inverted>`.
  * - `native.css` draws it with `::before` and `::after`, which can't enter the top layer.
  *   So `start()` marks the root (`STAND_DOWN`), those rules stand down, and ONE shared bubble shows instead.
+ *   - In a shadow root too:  the mark sets `--ui-tooltip-css-display: none`, which inherits into it.
  *   - A page with no script, or a browser with no popovers or anchor positioning, keeps the CSS tooltip.
  *   - `data-variation="visible"` also stays CSS:  it's always showing, and there's one bubble.
  * - The bubble and a box over the target live at the end of `<body>`:

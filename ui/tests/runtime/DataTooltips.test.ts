@@ -44,6 +44,20 @@ describe("DataTooltips", () => {
     expect(getComputedStyle(visible, "::after").display).not.toBe("none")
   })
 
+  it("stands the CSS tooltip down in a shadow root too, which the root's attribute can't reach", () => {
+    // a Spell view's shadow root, with the page's sheets in it (`Styles.adoptPageSheetsInto()`):  its CSS bubble
+    // showed at once, cut off by the frame around it, until the top-layer one came over it (epic `system-page` I24)
+    const root = Fixture.render(`<div></div>`).attachShadow({ mode: "open" })
+    root.adoptedStyleSheets = ["layers", "native"].map((name) => UI.styles.sheet(name)!)
+    root.innerHTML = `<button data-tooltip="Add users now">x</button>
+      <button data-tooltip="Always" data-variation="visible">y</button>`
+    const [button, visible] = root.querySelectorAll("button")
+    expect(getComputedStyle(button, "::after").content).not.toBe("none")
+    expect(getComputedStyle(button, "::after").display).toBe("none")
+    expect(getComputedStyle(button, "::before").display).toBe("none")
+    expect(getComputedStyle(visible, "::after").display).not.toBe("none")
+  })
+
   it("shows on hover, in the top layer, outside a frame that would clip it", async () => {
     const button = framed("")
     await userEvent.hover(button)
