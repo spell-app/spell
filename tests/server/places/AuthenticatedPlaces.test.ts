@@ -184,6 +184,31 @@ describe("a page's read, passed on", () => {
     expect(heard).toContain("[the key JOBS_TOKEN]")
   })
 
+  test("a read whose place never starts answering fails in its wait, not never;  the next read asks again", async () => {
+    let asked = 0
+    const silent = ((_input: RequestInfo | URL, init?: RequestInit) => {
+      asked++
+      // a place that never answers:  only giving up ends it
+      return new Promise<Response>((_resolve, reject) =>
+        init?.signal?.addEventListener("abort", () => reject(init.signal!.reason))
+      )
+    }) as typeof globalThis.fetch
+    const { read } = await pageServer(
+      [jobs("https://jobs.example")],
+      { JOBS_TOKEN: SECRET },
+      {
+        fetch: silent,
+        readWaitMs: 50
+      }
+    )
+    const answer = await read("@acme/jobs/jobs/jobs")
+    expect(answer.status).toBe(502)
+    expect(answer.text).toContain("didn't answer:  waited 0s")
+    expect(answer.text).not.toContain(SECRET)
+    expect((await read("@acme/jobs/jobs/jobs")).status).toBe(502)
+    expect(asked).toBe(2)
+  })
+
   test("a refusal isn't shared:  the next read asks again", async () => {
     const { url, asked } = await standIn()
     const { read } = await pageServer([jobs(url)], { JOBS_TOKEN: "wrong" })
