@@ -22,7 +22,8 @@ describe("compilePattern()", () => {
   })
 
   it("matches `*` to anything, in params 0", () => {
-    expect(SRV.compilePattern("*")("/a/b?")).toEqual({ "0": "/a/b?" })
+    // Matching reads only the path:  an address's `?...` part is left out (`compilePattern()`)
+    expect(SRV.compilePattern("*")("/a/b?x=1")).toEqual({ "0": "/a/b" })
     expect(SRV.compilePattern("/files/*")("/files/a/b")).toEqual({ "0": "a/b" })
     expect(SRV.compilePattern("/files/*")("/files")).toEqual({ "0": "" })
   })

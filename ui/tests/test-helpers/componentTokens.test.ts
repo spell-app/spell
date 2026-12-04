@@ -135,7 +135,10 @@ const EXCEPTIONS: Record<string, Record<string, string>> = {
   "ui-toolbar/UIToolbar.css": {
     "--ui-icon-width": "a header's actions are bare icons:  it sets the nested icons' box",
     "--ui-icon-distance": "the same",
-    "--ui-icon-link-opacity": "the same"
+    "--ui-icon-link-opacity": "the same",
+    "--ui-button-font-size":
+      "a segmented header's right slot sizes its buttons as the header's 13px pills, whatever the theme's font size",
+    "--ui-button-padding-block": "the same:  a button as tall as the pills"
   },
   "ui-site-nav/UISiteNav.css": {
     "--ui-button-toggle-background":
