@@ -10,6 +10,7 @@
     "FilmsPage",
     "FilmPage",
     "PeoplePage",
+    "PersonPage",
     "PlanetsPage",
     "PlanetPage",
     "SpeciesListPage",
@@ -21,8 +22,7 @@
     "ReviewsPage",
     "GalaxyGuide",
     "MainLayout",
-    "GalaxyReview",
-    "PersonPage"
+    "GalaxyReview"
   ],
   "statements": [
     {
