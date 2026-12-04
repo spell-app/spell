@@ -341,7 +341,7 @@ export interface UIAccordionAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -1151,7 +1151,7 @@ export interface UIActionsAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -1511,7 +1511,7 @@ export interface UIAdAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -2163,7 +2163,7 @@ export interface UIAppMenuAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -2534,7 +2534,7 @@ export interface UIAudioAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -3137,7 +3137,7 @@ export interface UIAvatarAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -3745,7 +3745,7 @@ export interface UIBreadcrumbsAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -4841,7 +4841,7 @@ export interface UIButtonsAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -5480,7 +5480,7 @@ export interface UICalendarAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -6523,7 +6523,7 @@ export interface UICardsAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -6705,6 +6705,16 @@ export interface UICellAttributes {
    */
   "prop:sort"?: string
   /**
+   * A header cell of a table with a `search`:  the property its column's box looks in, `title`.  The box, in the table's search row under the headings, holds the table's text for it, and typing in it asks for the next search (`ui-searching`).
+   * - takes:  text
+   */
+  search?: string
+  /**
+   * `search`, as the DOM element's property.
+   * @deprecated write `search` -- `prop:` stays only for compiled spell
+   */
+  "prop:search"?: string
+  /**
    * How many columns it covers;  default 1.  Cells never span rows.
    * - takes:  number
    */
@@ -6857,7 +6867,7 @@ export interface UICellAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -7344,7 +7354,7 @@ export interface UICheckboxAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -7742,7 +7752,7 @@ export interface UICodeAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -8133,7 +8143,7 @@ export interface UIColorChipAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -8775,7 +8785,7 @@ export interface UIColumnAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -9059,7 +9069,7 @@ export interface UICommentAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -9393,7 +9403,7 @@ export interface UICommentsAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -9687,7 +9697,7 @@ export interface UIComponentsAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -10135,7 +10145,7 @@ export interface UIContainerAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -10449,7 +10459,7 @@ export interface UIContentAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -10743,7 +10753,7 @@ export interface UIDateAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -11027,7 +11037,7 @@ export interface UIDescriptionAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -11672,7 +11682,7 @@ export interface UIDeviceAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -12027,7 +12037,7 @@ export interface UIDiagramAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -12343,7 +12353,7 @@ export interface UIDiagramNodeAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -12798,7 +12808,7 @@ export interface UIDialAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -13122,7 +13132,7 @@ export interface UIDimensionAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -13513,7 +13523,7 @@ export interface UIDimmerAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -13963,7 +13973,7 @@ export interface UIDividerAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -14709,7 +14719,7 @@ export interface UIDropdownAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -15135,7 +15145,7 @@ export interface UIEmbedAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -15490,7 +15500,7 @@ export interface UIEmojiAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -15848,7 +15858,7 @@ export interface UIFeedEventAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -16208,7 +16218,7 @@ export interface UIExampleAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -16514,7 +16524,7 @@ export interface UIExtraAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -16902,7 +16912,7 @@ export interface UIFeedAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -17352,7 +17362,7 @@ export interface UIFieldAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -17686,7 +17696,7 @@ export interface UIFieldsAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -17990,7 +18000,7 @@ export interface UIFlagAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -18448,7 +18458,7 @@ export interface UIFlyoutAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -18992,7 +19002,7 @@ export interface UIFormAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -19432,7 +19442,7 @@ export interface UIGraphAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -19956,7 +19966,7 @@ export interface UIGridAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -20842,7 +20852,7 @@ export interface UIIconAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -21176,7 +21186,7 @@ export interface UIIconBrowserAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -21574,7 +21584,7 @@ export interface UIIconPickerAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -21933,7 +21943,7 @@ export interface UIIconsAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -22765,7 +22775,7 @@ export interface UIImagesAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -23130,7 +23140,7 @@ export interface UIIncludeAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -23857,7 +23867,7 @@ export interface UIInputAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -24676,7 +24686,7 @@ export interface UIItemsAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -25087,7 +25097,7 @@ export interface UIJsonAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -25469,7 +25479,7 @@ export interface UIKeysAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -26411,7 +26421,7 @@ export interface UILabelsAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -26759,7 +26769,7 @@ export interface UILinkAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -27192,7 +27202,7 @@ export interface UIListAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -27615,7 +27625,7 @@ export interface UILoaderAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -28021,7 +28031,7 @@ export interface UIMarkdownAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -28746,7 +28756,7 @@ export interface UIMenuAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -29214,7 +29224,7 @@ export interface UIMermaidDiagramAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -29548,7 +29558,7 @@ export interface UIMessageAttributes {
    */
   "prop:align"?: "center" | "right"
   /**
-   * Icon name, shown large beside the content;  the root gets the `icon` class.
+   * Icon name, shown beside the content's first line, sized to the text;  the root gets the `icon` class.
    * - takes:  icon name
    */
   icon?: string
@@ -29700,7 +29710,7 @@ export interface UIMessageAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -29997,7 +30007,7 @@ export interface UIMetaAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -30440,7 +30450,7 @@ export interface UIModalAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -31017,7 +31027,7 @@ export interface UINagAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -31327,7 +31337,7 @@ export interface UIOrAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -31761,7 +31771,7 @@ export interface UIPageAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -32119,7 +32129,7 @@ export interface UIPageLayoutAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -32792,7 +32802,7 @@ export interface UIPanelAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -33134,7 +33144,7 @@ export interface UIPlaceholderAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -33428,7 +33438,7 @@ export interface UIPlaceholderHeaderAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -33734,7 +33744,7 @@ export interface UIPlaceholderImageAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -34028,7 +34038,7 @@ export interface UIPlaceholderLineAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -34312,7 +34322,7 @@ export interface UIPlaceholderParagraphAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -34864,7 +34874,7 @@ export interface UIPopupAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -35374,7 +35384,7 @@ export interface UIProgressAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -35885,7 +35895,7 @@ export interface UIPropertyAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -36808,7 +36818,7 @@ export interface UIPropertyEditorAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -37592,7 +37602,7 @@ export interface UIPropertyGroupAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -37916,7 +37926,7 @@ export interface UIPushableAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -38200,7 +38210,7 @@ export interface UIPusherAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -38504,7 +38514,7 @@ export interface UIQuoteAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -38971,7 +38981,7 @@ export interface UIRadioAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -39310,7 +39320,7 @@ export interface UIRailAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -39739,7 +39749,7 @@ export interface UIRatingAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -40049,7 +40059,7 @@ export interface UIRepeatAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -40413,7 +40423,7 @@ export interface UIRevealAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -40857,7 +40867,7 @@ export interface UIRootAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -41369,7 +41379,7 @@ export interface UIRowAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -42034,7 +42044,7 @@ export interface UISearchAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -42703,7 +42713,7 @@ export interface UISectionAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -43032,7 +43042,7 @@ export interface UISectionsAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -43459,7 +43469,7 @@ export interface UISegmentAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -43869,7 +43879,7 @@ export interface UISegmentsAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -44300,7 +44310,7 @@ export interface UISelectAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -44661,7 +44671,7 @@ export interface UIShapeAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -44950,7 +44960,7 @@ export interface UISideAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -45366,7 +45376,7 @@ export interface UISidebarAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -45747,7 +45757,7 @@ export interface UISidesAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -46067,7 +46077,7 @@ export interface UISiteBreadcrumbsAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -46372,7 +46382,7 @@ export interface UISiteLinksAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -46786,7 +46796,7 @@ export interface UISiteNavAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -47623,7 +47633,7 @@ export interface UISiteTabsAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -48177,7 +48187,7 @@ export interface UISliderAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -48531,7 +48541,7 @@ export interface UISpaceAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -48864,7 +48874,7 @@ export interface UISplitPanelAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -49217,7 +49227,7 @@ export interface UIStackAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -49645,7 +49655,7 @@ export interface UIStatisticAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -50033,7 +50043,7 @@ export interface UIStatisticsAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -50879,7 +50889,7 @@ export interface UIStepsAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -51209,7 +51219,7 @@ export interface UIStickyAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -51563,7 +51573,7 @@ export interface UISubmenuAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -51837,7 +51847,7 @@ export interface UISummaryAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -52230,7 +52240,7 @@ export interface UITabAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -52398,6 +52408,12 @@ export interface UITableEventMap {
    */
   "ui-editing": CustomEvent<UIT.TableEditDetail>
   /**
+   * `ui-searching`:  With a `search`:  a header's box was typed in;  `preventDefault()` keeps the current search (a Spell page cancels it and sets its own, which the table then shows).
+   * - `event.detail`:  `{ key: string, text: string, search: TableSearchValue, originalEvent?: Event }`
+   * - cancelable:  `preventDefault()` vetoes it
+   */
+  "ui-searching": CustomEvent<{ key: string; text: string; search: UIT.TableSearchValue; originalEvent?: Event }>
+  /**
    * `ui-sorting`:  A header was activated;  `preventDefault()` keeps the current sort (and skips data / `client-sort` reordering).
    * - `event.detail`:  `{ column: number, key?: string, direction: "ascending" | "descending", sort?: TableSortValue, originalEvent?: Event }`
    * - cancelable:  `preventDefault()` vetoes it
@@ -52498,7 +52514,7 @@ export interface UITableAttributes {
    */
   "prop:definition"?: boolean | ""
   /**
-   * `table-layout: fixed`;  overflowing cell text is cut with `…`.
+   * `table-layout: fixed`;  overflowing cell text is cut with `…`.  Rows and cells too:  never wider than its box, each column its cell's `width`, or an equal share of what's left, never narrower than its `min-width` (read from the header row);  text inside an element in a cell is cut too, and a stack's buttons, icons and tick boxes keep their size.  With `single-line`, each cell's text on one line.
    * - takes:  flag (present / absent)
    */
   fixed?: boolean | ""
@@ -52518,7 +52534,7 @@ export interface UITableAttributes {
    */
   "prop:inverted"?: boolean | ""
   /**
-   * Body rows highlight on hover.
+   * Body rows highlight on hover, and show the pointer.
    * - takes:  flag (present / absent)
    */
   selectable?: boolean | ""
@@ -52547,6 +52563,16 @@ export interface UITableAttributes {
    * @deprecated write `single-line` -- `prop:` stays only for compiled spell
    */
   "prop:singleLine"?: boolean | ""
+  /**
+   * How its header cells' letters look, the shared `font`'s words, several at once:  `header-font="typewriter all-caps 11"`.  Every header cell:  a native table's `th`s in its `thead`, a header row's `<ui-cell>`s.  The body keeps its own letters.  `highlight`, `subscript` and `superscript` draw nothing here.
+   * - takes:  text
+   */
+  "header-font"?: string
+  /**
+   * `header-font`, as the DOM element's property.
+   * @deprecated write `header-font` -- `prop:` stays only for compiled spell
+   */
+  "prop:headerFont"?: string
   /**
    * Header cells sort the table:  click / Enter / Space dispatches `ui-sorting`;  the sorted one gets `aria-sort`.  Opt a header out with `data-sortable="false"` (or Fomantic's `class="disabled"`).
    * - takes:  flag (present / absent)
@@ -52743,6 +52769,17 @@ export interface UITableAttributes {
    */
   "prop:sort"?: unknown
   /**
+   * The page's search it shows and sets, `{ texts }` (`TableSearchValue`), each text by a header's `search`:  each header with a `search` has a box in a row of its own under the headings, holding its text, so every box lines up.  Typing in one asks for the next (`ui-searching`, with `search`);  not cancelled, the table holds it.  The table never filters its own rows:  the page reads them again.  `onPage`, the `search`es matched on the page rather than by the rows' server:  their boxes are marked, quietly.
+   * - a JS property (rich data):  an object, array or function, given as it is
+   */
+  search?: unknown
+  /**
+   * The page's search it shows and sets, `{ texts }` (`TableSearchValue`), each text by a header's `search`:  each header with a `search` has a box in a row of its own under the headings, holding its text, so every box lines up.  Typing in one asks for the next (`ui-searching`, with `search`);  not cancelled, the table holds it.  The table never filters its own rows:  the page reads them again.  `onPage`, the `search`es matched on the page rather than by the rows' server:  their boxes are marked, quietly.
+   * - a JS property (rich data):  an object, array or function, given as it is
+   * @deprecated write `search` -- `prop:` stays only for compiled spell
+   */
+  "prop:search"?: unknown
+  /**
    * Slotted tables:  reorder the `tbody` rows by the sorted column's cell text on `ui-sorting` (numeric-aware).  Off, the app sorts its own rows.
    * - takes:  flag (present / absent)
    */
@@ -52753,12 +52790,12 @@ export interface UITableAttributes {
    */
   "prop:clientSort"?: boolean | ""
   /**
-   * Data mode:  `TableColumn[]` (`key`, `header`, `textAlign`, `sortable`, `width`;  for `editable`, `type`, `choices`, `readOnly`);  default the first row's keys (its `toJSON()`'s, for a row that has one).
+   * Data mode:  `TableColumn[]` (`key`, `header`, `textAlign`, `sortable`, `width`;  for `editable`, `type`, `choices`, `readOnly`;  a `link`'s `idKey`, the key holding its row's id, which its cells show as a link and sort by, never reading `key`);  default the first row's keys (its `toJSON()`'s, for a row that has one).
    * - a JS property (rich data):  an object, array or function, given as it is
    */
   columnDefs?: unknown
   /**
-   * Data mode:  `TableColumn[]` (`key`, `header`, `textAlign`, `sortable`, `width`;  for `editable`, `type`, `choices`, `readOnly`);  default the first row's keys (its `toJSON()`'s, for a row that has one).
+   * Data mode:  `TableColumn[]` (`key`, `header`, `textAlign`, `sortable`, `width`;  for `editable`, `type`, `choices`, `readOnly`;  a `link`'s `idKey`, the key holding its row's id, which its cells show as a link and sort by, never reading `key`);  default the first row's keys (its `toJSON()`'s, for a row that has one).
    * - a JS property (rich data):  an object, array or function, given as it is
    * @deprecated write `columnDefs` -- `prop:` stays only for compiled spell
    */
@@ -52907,7 +52944,7 @@ export interface UITableAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -53096,6 +53133,12 @@ export interface UITableAttributes {
    * - cancelable:  `preventDefault()` vetoes it
    */
   "on-ui-editing"?: (event: UITableEventMap["ui-editing"]) => void
+  /**
+   * `ui-searching`:  With a `search`:  a header's box was typed in;  `preventDefault()` keeps the current search (a Spell page cancels it and sets its own, which the table then shows).
+   * - `event.detail`:  `{ key: string, text: string, search: TableSearchValue, originalEvent?: Event }`
+   * - cancelable:  `preventDefault()` vetoes it
+   */
+  "on-ui-searching"?: (event: UITableEventMap["ui-searching"]) => void
   /**
    * `ui-sorting`:  A header was activated;  `preventDefault()` keeps the current sort (and skips data / `client-sort` reordering).
    * - `event.detail`:  `{ column: number, key?: string, direction: "ascending" | "descending", sort?: TableSortValue, originalEvent?: Event }`
@@ -53438,7 +53481,7 @@ export interface UITabsAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -53758,7 +53801,7 @@ export interface UITermAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -54054,7 +54097,7 @@ export interface UITermsAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -54582,7 +54625,7 @@ export interface UITextAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -55076,7 +55119,7 @@ export interface UITextareaAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -55428,7 +55471,7 @@ export interface UIThemeEditorAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -55805,7 +55848,7 @@ export interface UIThemeMenuAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -56125,7 +56168,7 @@ export interface UIThemeTokenAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -56914,7 +56957,7 @@ export interface UIToastAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -57291,7 +57334,7 @@ export interface UITocAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -58038,7 +58081,7 @@ export interface UIToolbarAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -58421,7 +58464,7 @@ export interface UITourAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -58777,7 +58820,7 @@ export interface UITourStepAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -59184,7 +59227,7 @@ export interface UITransitionAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -59471,12 +59514,12 @@ export interface UITreeAttributes {
    */
   "prop:items"?: unknown
   /**
-   * `appearance="columns"`:  the ids of each column's pick, from the top (`string[]`;  a `<ui-tree-item>`'s id is its `value`, else its `label`).  The last one's rows are the next column.  Set it to open a path, its last item selected;  read it as people pick.
+   * `appearance="columns"`:  the ids of each column's pick, from the top (`string[]`;  a `<ui-tree-item>`'s id is its `value`, else its `label`).  The last one's rows are the next column.  Set it to open a path, its last item selected, each column scrolled to its pick;  read it as people pick.  Set, it takes any list (a Spell list too) or JSON text.
    * - a JS property (rich data):  an object, array or function, given as it is
    */
   path?: unknown
   /**
-   * `appearance="columns"`:  the ids of each column's pick, from the top (`string[]`;  a `<ui-tree-item>`'s id is its `value`, else its `label`).  The last one's rows are the next column.  Set it to open a path, its last item selected;  read it as people pick.
+   * `appearance="columns"`:  the ids of each column's pick, from the top (`string[]`;  a `<ui-tree-item>`'s id is its `value`, else its `label`).  The last one's rows are the next column.  Set it to open a path, its last item selected, each column scrolled to its pick;  read it as people pick.  Set, it takes any list (a Spell list too) or JSON text.
    * - a JS property (rich data):  an object, array or function, given as it is
    * @deprecated write `path` -- `prop:` stays only for compiled spell
    */
@@ -59512,7 +59555,7 @@ export interface UITreeAttributes {
    */
   "prop:columnMaxWidth"?: string
   /**
-   * `appearance="columns"`:  how many columns at the end never narrow.  While the columns don't fit the tree's width, the ones before those narrow, from the first, as few as it takes, each to a strip with its pick's name;  the pointer or the focus on one widens it again, and so does picking it from the path line.  The selected row's column never narrows.
+   * `appearance="columns"`:  how many columns at the end never narrow.  While the columns don't fit the tree's width, the ones before those narrow, from the first, as few as it takes, each to a strip with its pick's icon and name;  the pointer or the focus on one widens it again, and so does picking it from the path line.  The selected row's column never narrows.  On a tree under 600px wide (a phone's), while the full columns don't fit even at `column-min-width`, more narrow, the selected row's too, down to the last alone.
    * - takes:  number
    * - default:  `2`
    */
@@ -59552,6 +59595,16 @@ export interface UITreeAttributes {
    * @deprecated write `sticky-path` -- `prop:` stays only for compiled spell
    */
   "prop:stickyPath"?: boolean | ""
+  /**
+   * Draw no row for the top row:  the rows inside it are the top rows, the first column in `appearance="columns"`.  For a tree whose one top row only holds the rest, a system's name over its parts, say.  It's always open, never picked, selected, focused or a step of `path` or the path line;  the rows inside it are one level less deep, and everything else works on them as on top rows.  With several top rows, the rows inside each, in order.  From `items`, the same:  the top items' `children`, run as they would be once picked.
+   * - takes:  flag (present / absent)
+   */
+  "hide-root"?: boolean | ""
+  /**
+   * `hide-root`, as the DOM element's property.
+   * @deprecated write `hide-root` -- `prop:` stays only for compiled spell
+   */
+  "prop:hideRoot"?: boolean | ""
   /**
    * `appearance="columns"` with a `detail` pane:  the pane stays in view at the tree's end while the columns scroll sideways under it.
    * - takes:  flag (present / absent)
@@ -59685,7 +59738,7 @@ export interface UITreeAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -60066,7 +60119,7 @@ export interface UITreeDiagramAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -60488,7 +60541,7 @@ export interface UITreeItemAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -60880,7 +60933,7 @@ export interface UITreeNodeAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -61392,7 +61445,7 @@ export interface UIUploaderAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -61751,7 +61804,7 @@ export interface UIValueAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -62135,7 +62188,7 @@ export interface UIVideoAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -62531,7 +62584,7 @@ export interface UIVisibilityAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -62918,7 +62971,7 @@ export interface UIZoomAttributes {
     | "coin"
     | "none"
   /**
-   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
    * - takes:  text
    */
   link?: string
@@ -63192,6 +63245,7 @@ declare module "@solidjs/web/types/jsx.js" {
        * - also known as:  table cell, td, th, header cell
        * - slots:
        *   - default:  The cell's content:  text, or any element.
+       *   - `head`:  In a list's table (a Spell `<for ... as="table">`):  drawn once, in its column's head, in place of the cell's name;  a select-all tick box.  A head holding a control doesn't sort.
        */
       "ui-cell": UICellJSXAttributes
       /**
@@ -63593,7 +63647,7 @@ declare module "@solidjs/web/types/jsx.js" {
        * - also known as:  alert, callout, notice, banner, info box, error message
        * - slots:
        *   - default:  Content:  text, `<p>`s, a `<ul>` list, `<ui-header>` / `<ui-content>` parts.
-       *   - `icon`:  Icon, instead of the `icon` attribute;  shown large beside the content.
+       *   - `icon`:  Icon, instead of the `icon` attribute;  shown beside the content's first line, sized to the text.
        * - events:  `ui-closing`, `ui-closed`
        */
       "ui-message": UIMessageJSXAttributes
@@ -64055,7 +64109,7 @@ declare module "@solidjs/web/types/jsx.js" {
        * - slots:
        *   - default:  One native `<table>`, or `<ui-row>`s of `<ui-cell>`s.
        *   - `caption`:  The rich version of `caption`:  links, emphasis, an icon.
-       * - events:  `ui-editing`, `ui-sorting`
+       * - events:  `ui-editing`, `ui-searching`, `ui-sorting`
        */
       "ui-table": UITableJSXAttributes
       /**
@@ -64316,6 +64370,7 @@ export interface UIEventMap {
   "ui-stuck": CustomEvent<unknown>
   "ui-unstuck": CustomEvent<unknown>
   "ui-editing": CustomEvent<unknown>
+  "ui-searching": CustomEvent<unknown>
   "ui-sorting": CustomEvent<unknown>
   "ui-send": CustomEvent<unknown>
   "ui-command": CustomEvent<unknown>

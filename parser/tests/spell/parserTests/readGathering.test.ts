@@ -115,6 +115,25 @@ start the box`
     expect(warnings.join()).toContain("the recipe is read whole")
   })
 
+  test("a link loaded by an id asks for the id property, never the link, which its place doesn't hold (data-explorer P7)", () => {
+    const types = `${TYPES}
+a book is a thing:
+	- it is saved in the family cookbook
+	- its "title" is text
+	- its "author key" is text
+	- its "author" is a tag, loaded by author key`
+    const box = `box is an app:
+	- to draw it:
+		for each book in every book
+			<ui-text>{the word of the book's author}</ui-text>
+start the box`
+    const { code } = compile(PLACE, types, box)
+    expect(code).toContain('collection: "books", times: ["created", "modified"], select: ["title", "authorKey"] }')
+    // the link only shown draws its id:  the id property, again
+    const shown = compile(PLACE, types, box.replace("{the word of the book's author}", "{the book's author}"))
+    expect(shown.code).toContain('collection: "books", times: ["created", "modified"], select: ["title", "authorKey"] }')
+  })
+
   test("a thing handed to an element reads the whole thing, with a note", () => {
     const { code, warnings } = compile(PLACE, TYPES, app("\t\t\t<ui-text thing={the recipe}/>"))
     expect(code).not.toContain('collection: "recipes", select')

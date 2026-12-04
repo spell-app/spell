@@ -211,8 +211,8 @@ export class AisleList extends View {
 
   /** In the trolley already */
   static { this.declareProp("got", { declaredAt: { path: "/AisleList.spell", start: 944, end: 988 }, readsFrom: ["@spell/examples/ShoppingList#shopping_sheet"] }) }
-  get got() { return core.waitedValue(this, "got", async () => {
-    return await core.savedThings(Item, { filter: { got: true } })
+  get got() { return core.waitedValue(this, "got", async (how) => {
+    return await core.savedThings(Item, { filter: { got: true } }, how)
   }) }
 
   @drawn draw() {
@@ -220,7 +220,7 @@ export class AisleList extends View {
       <ui-stack class="aisle-list">
         {core.drawRead(() => this.aisles, (aisle: Aisle) => core.drawThing(aisle), { none: () => <ui-text color="grey">Nothing left to get</ui-text>, failed: () => <ui-text color="grey">{"Can't reach the list just now:  it tries again soon"}</ui-text> })}
         <ui-stack class="got" spacing="xs">
-          {core.drawRead(() => this.got, (item: Item) => core.drawThing(item), { failed: () => {} })}
+          {core.drawRead(() => core.drawnValue(this, "got", () => this.got), (item: Item) => core.drawThing(item), { failed: () => {} })}
         </ui-stack>
       </ui-stack>
     )

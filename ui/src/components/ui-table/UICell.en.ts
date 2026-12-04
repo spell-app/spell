@@ -38,6 +38,15 @@ export const cellVocabulary = {
         "`name`.  With no `sort`, its column doesn't sort."
     },
     {
+      name: "search",
+      group: "behaviour",
+      kind: "string",
+      description:
+        "A header cell of a table with a `search`:  the property its column's box looks in, `title`.  The box, in the " +
+        "table's search row under the headings, holds the table's text for it, and typing in it asks for the next " +
+        "search (`ui-searching`)."
+    },
+    {
       name: "span",
       group: "layout",
       kind: "number",
@@ -59,7 +68,15 @@ export const cellVocabulary = {
     }
   ],
   events: [],
-  slots: [{ name: "", description: "The cell's content:  text, or any element." }],
+  slots: [
+    { name: "", description: "The cell's content:  text, or any element." },
+    {
+      name: "head",
+      description:
+        "In a list's table (a Spell `<for ... as=\"table\">`):  drawn once, in its column's head, in place of the " +
+        "cell's name;  a select-all tick box.  A head holding a control doesn't sort."
+    }
+  ],
   parts: [],
   states: [
     { name: "header", description: "Set while it's a header cell (`header`)." },

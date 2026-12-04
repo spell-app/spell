@@ -113,6 +113,34 @@ describe("KeeperLink.refusedStart():  main's servers refuse an agent's start (ep
     expect(link.refusedStart("page server", main, { env: AGENT, ppid: 4243, lineage: UNDER_AGENT })).toBeDefined()
   })
 
+  it("a page server for a project's spaces (epic `data-explorer` I2):  a project worktree's is the agent's own", () => {
+    const project = fakeMainCheckout(join(folder, "project"))
+    const explore = fakeWorktree(project, join(folder, "project.worktrees", "explore"))
+    // on main's kit, but a worktree's spaces:  let through
+    expect(
+      link.refusedStart("page server", main, {
+        spaces: join(explore, "spaces"),
+        env: AGENT,
+        ppid: 1,
+        lineage: UNDER_AGENT
+      })
+    ).toBeUndefined()
+    // a project MAIN checkout's spaces:  its person's shared server, still refused, naming no keeper command
+    const refused = link.refusedStart("page server", main, {
+      spaces: join(project, "spaces"),
+      env: AGENT,
+      ppid: 1,
+      lineage: UNDER_AGENT
+    })
+    expect(refused).toMatch(/^page server:  not started\..*project's, served by its shared server, and Claude Code ran/)
+    expect(refused).not.toContain("epic servers start")
+    expect(refused).toContain("--spaces <worktree>/spaces")
+    // the kit's own spaces (none handed):  main's, as before
+    expect(link.refusedStart("page server", main, { env: AGENT, ppid: 1, lineage: UNDER_AGENT })).toContain(
+      "epic servers start page-server"
+    )
+  })
+
   it("a PERSON's terminal carrying the mark it inherited (a VS Code window an agent opened):  let through", () => {
     const terminal: SRV.Lineage = [
       { pid: 900, command: "/bin/zsh" },

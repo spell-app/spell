@@ -188,6 +188,19 @@ describe("UndoStack, live", () => {
     stop()
   })
 
+  test("a step recorded while a reader runs doesn't make it read the history:  nothing runs it again", () => {
+    const history = new UndoStack()
+    let runs = 0
+    const stop = observe(() => {
+      runs++
+      change(history, { margin: 4 }, 8, "Change Margin")
+    })
+    change(history, { margin: 0 }, 1, "Other")
+    history.undo()
+    expect(runs).toBe(1)
+    stop()
+  })
+
   test("titles in another language, worded whole", () => {
     const history = new UndoStack({
       titleFor: (action, title) => (action === "undo" ? "Deshacer" : "Rehacer") + (title ? ` «${title}»` : "")

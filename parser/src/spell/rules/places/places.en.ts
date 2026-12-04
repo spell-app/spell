@@ -109,6 +109,10 @@ import { CallTheServer, WrapperAction } from "./WrapperAction"
 import { ThingWithId } from "./ThingWithId"
 import { ThingsWithIds } from "./ThingsWithIds"
 import { TotalOf } from "./TotalOf"
+import { EveryCollectionIn } from "./EveryCollectionIn"
+import { EveryPropertyWhere } from "./EveryPropertyWhere"
+import { FirstFewThingsIn } from "./FirstFewThingsIn"
+import { EveryThingIn } from "./EveryThingIn"
 import { AsItComes } from "./AsItComes"
 import { TryAgain } from "./TryAgain"
 import { VersionsIn } from "./VersionsIn"
@@ -2289,6 +2293,97 @@ places.addRule(
 )
 places.addRule(ThereAreThings, { syntax: `${THERE_ARE} (where:where|which|that|who) {inline_expression}?` })
 places.addRule(ThereAreThings, { syntax: THERE_ARE })
+places.addRule(EveryCollectionIn, {
+  syntax: "every collection in {place:member_words}",
+  tests: [
+    {
+      title: "a place's collections, from any file:  read at run time",
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.compile('family cookbook is a web server at "https://api.example.com/v1"', "block")
+      },
+      tests: [["every collection in family cookbook", 'await core.collectionsIn("family_cookbook")']]
+    }
+  ]
+})
+places.addRule(EveryCollectionIn, {
+  syntax: "every collection in {place:member_words} (where:where|which|that) {inline_expression}?",
+  tests: [
+    {
+      title: "the ones that pass a test (epic `data-explorer` P10, Q4)",
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.compile('family cookbook is a web server at "https://api.example.com/v1"', "block")
+      },
+      tests: [
+        [
+          'every collection in family cookbook where its name is "recipes"',
+          'core.filter(await core.collectionsIn("family_cookbook"), (collection) => collection.name === "recipes")'
+        ]
+      ]
+    }
+  ]
+})
+
+places.addRule(EveryThingIn, {
+  syntax: "every thing in {collection:operand}",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add({ name: "collection", datatype: "collection" })
+      },
+      tests: [["every thing in the collection", "await core.savedThings(core.collectionType(collection))"]]
+    }
+  ]
+})
+
+places.addRule(EveryPropertyWhere, {
+  syntax: "every {word:identifier} property in {collection:operand}",
+  tests: [
+    {
+      title: "a yes or no every property has, as a describing word",
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add({ name: "collection", datatype: "collection" })
+      },
+      tests: [["every sortable property in the collection", 'core.propertiesWhere(collection, "sortable")']]
+    }
+  ]
+})
+
+// every property, the hidden ones too, each with its kept values (epic `data-explorer` P10, Q5)
+places.addRule(EveryPropertyWhere, {
+  syntax: "every property in {collection:operand}",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add({ name: "collection", datatype: "collection" })
+      },
+      tests: [["every property in the collection", "core.propertiesIn(collection)"]]
+    }
+  ]
+})
+
+places.addRule(FirstFewThingsIn, {
+  syntax: "the first {number} things in {collection:operand}",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add({ name: "collection", datatype: "collection" })
+      },
+      tests: [
+        [
+          "the first 50 things in the collection",
+          "await core.savedThings(core.collectionType(collection), { page: { size: 50 } })"
+        ]
+      ]
+    }
+  ]
+})
+
 // A place's answer drawn as it comes, word by word (epic `solid-2-final` P35, Q39):  Owen's words
 places.addRule(AsItComes, {
   roles: { match: "value" },

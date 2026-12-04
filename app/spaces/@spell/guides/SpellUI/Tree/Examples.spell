@@ -120,6 +120,22 @@ a "work tree" is a view
 			</example>
 		</>
 
+		<section label="Hidden root" sticky="stack" collapsible dividing>
+			<example "Hidden root" description="With `hide-root`, the top row draws no row:  the rows inside it are the first column.  For a tree whose one top row only holds the rest, a system's name over its parts, say.">
+				<tree id="docs-tree-hide-root" hide-root appearance="columns" column-titles="Racks, Shelves" label="Studio" style="height: 12em">
+					<tree-item label="Studio">
+						<tree-item label="Rack A" icon="server">
+							<tree-item label="Mixer" icon="sliders horizontal"/>
+							<tree-item label="Recorder" icon="microphone"/>
+						</tree-item>
+						<tree-item label="Rack B" icon="server">
+							<tree-item label="Amplifier" icon="volume up"/>
+						</tree-item>
+					</tree-item>
+				</tree>
+			</example>
+		</>
+
 		<section label="Grouped columns" sticky="stack" collapsible dividing>
 			<example "Grouped columns" description="A column's rows can sit in groups, each under a header that stays in view.">
 				<tree id="docs-tree-columns-groups" appearance="columns" groups="accordion" column-titles="Rooms, Things" show="icon count chevron" label="House, in groups" style="height: 16em" path={["Kitchen"]}>
@@ -198,8 +214,8 @@ a "work tree" is a view
 					</json>
 				</tree>
 				<list slot="description" bulleted>
-					<item>Each strip shows only its pick's name, as few strips as it takes.</item>
-					<item>The last two columns never narrow, nor the selected row's:  <text code>narrow-before</text> says how many at the end stay wide.</item>
+					<item>Each strip shows only its pick's icon and name, as few strips as it takes.</item>
+					<item>The last two columns never narrow, nor the selected row's:  <text code>narrow-before</text> says how many at the end stay wide.  On a phone, more narrow when two wide ones don't fit.</item>
 					<item>Point at a strip to see its column whole.</item>
 					<item>With <text code>sticky-path</text>, the line above the columns names each pick:  click one to pick it again, keeping the columns after it.</item>
 				</list>

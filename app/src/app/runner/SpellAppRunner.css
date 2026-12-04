@@ -36,9 +36,13 @@
     height: auto;
   }
 
-  /* `<ui-menu>` is `display: contents`:  its box is `::part(menu)` */
+  /* `<ui-menu>` is `display: contents`:  its box is `::part(menu)`;  as wide as the pane, no wider:  an attached menu
+     is 2px wider than its box, to overlap the borders of a segment beside it with its -1px margins, and with no
+     margins here it ran 2px past the pane's end, the whole page scrolling sideways by 2px on a phone */
   & > .SpellAppToolbar::part(menu) {
     flex: 0 0 auto;
+    width: auto;
+    max-width: none;
     border-radius: 0;
     margin: 0;
   }

@@ -1,6 +1,6 @@
 import { SP } from "spell/parser/spell"
 import type { SiteHost, SiteParts, TabIcon } from "spell/parser/core/core.types"
-import { filledPattern, requiredParamsOf } from "spell/util/addressPattern"
+import { filledPattern, pathOfAddress, requiredParamsOf } from "spell/util/addressPattern"
 import { editor, type RunningSitePage } from "spell/app/app/editor"
 import { SiteThemes } from "spell/app/app/runner/SiteThemes"
 import { RunSiteHost } from "spell/app/app/run/RunSiteHost"
@@ -52,25 +52,33 @@ export class RunSite implements SiteHost {
     return this.here
   }
 
-  /** Go to `address`, as a page of the site does:  the URL follows, a step the back button takes back. */
-  go(address: string): void {
+  /**
+   * Go to `address`, as a page of the site does:  the URL follows, a step the back button takes back.
+   * - Its `?...` part too (epic `data-explorer` P4);  `replace`:  no step, the URL replaced (a search typed).
+   * - Its `#...` part, the dialog or sidebar open (epic `data-explorer` I20), goes in the URL, not in `here`:  the
+   *   route hears the address without it.
+   */
+  go(address: string, { replace = false }: { keepScroll?: boolean; replace?: boolean } = {}): void {
     if (address === this.here) return
-    this.here = address
+    this.here = address.replace(/#.*$/s, "")
     this.hereFile = undefined
     const url = this.urlFor(address)
-    if (url) navigate(url)
+    if (url) navigate(url, { replace })
   }
 
   /**
    * The editor's Run URL of the running site's `address`:  its page's file when it's alone in one, else the address.
    * - `/` => `/run/owen@spell/dashboard/home.spell`;  `/films/4` => `/run/@spell/examples/StarWarsSite/films/4`.
+   * - Its `?...` part kept, after either:  `/data?order=-created-at` => `/run/<project>/data?order=-created-at`.
    * - `undefined` with no project.
    */
   urlFor(address: string): string | undefined {
     const { project } = editor
     if (!project) return undefined
-    const file = this.fileAt(address)
-    return file ? new SP.SpellLocation(file.path).runnerUrl : RunSite.runUrlFor(project.path, address)
+    const path = pathOfAddress(address)
+    const query = address.slice(path.length)
+    const file = this.fileAt(path)
+    return `${file ? new SP.SpellLocation(file.path).runnerUrl : RunSite.runUrlFor(project.path, path)}${query}`
   }
 
   /**
@@ -119,7 +127,7 @@ export class RunSite implements SiteHost {
   private followUrl(): void {
     queueMicrotask(() => {
       if (editor.projectPage !== "runner" || !editor.isRunningSite || this.hereFile) return
-      const url = this.urlFor(this.here)
+      const url = this.urlFor(pathOfAddress(this.here))
       const { pathname, search, hash } = globalThis.location
       if (!url || url === pathname || url === safelyDecoded(pathname)) return
       navigate(`${url}${search}${hash}`, { replace: true })
@@ -144,12 +152,26 @@ export class RunSite implements SiteHost {
   /**
    * Call `showAddress` whenever the URL changes by itself:  each run hands over its site's.
    * - And open the dialog or sidebar its hash names, now and on Back and Forward (`openHash()`).
+   * - Back and Forward to the same page with another `?...` part (a sort clicked):  the route's address is the same,
+   *   so it's heard here (`hearSearch()`).
    */
   listen(showAddress: (address: string) => void): void {
     this.showAddress = showAddress
-    if (!this.hearsHash) globalThis.addEventListener?.("popstate", () => this.openHash())
+    if (!this.hearsHash)
+      globalThis.addEventListener?.("popstate", () => {
+        this.hearSearch()
+        this.openHash()
+      })
     this.hearsHash = true
     this.openHash()
+  }
+
+  /** The URL's `?...` part, after Back or Forward:  the page shown takes it, in Run (epic `data-explorer` P4). */
+  private hearSearch(): void {
+    const search = globalThis.location?.search
+    if (editor.projectPage !== "runner" || search === undefined) return
+    const path = pathOfAddress(this.here)
+    if (`${path}${search}` !== this.here) this.heard(`${path}${search}`)
   }
 
   /** The running site, once it asked for its address:  what opens the dialog or sidebar a hash names. */
@@ -256,7 +278,7 @@ export class RunSite implements SiteHost {
    */
   static siteAddressIn(tail: string, pathname: string): string {
     try {
-      if (SP.SpellUrls.withoutPage(tail) === tail) return "/"
+      if (SP.SpellUrls.withoutPage(tail, { run: true }) === tail) return "/"
       const { projectId, rest } = SP.SpellUrls.split(tail)
       const project = new SP.SpellLocation(projectId).runnerUrl
       // the URL as it is, when it's the route's:  the router may tell of a route before the URL shows it

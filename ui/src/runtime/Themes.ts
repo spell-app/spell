@@ -189,6 +189,11 @@ export class Themes {
    * - NOT the scheme or the control cursor (`PAGE_PROPERTIES`):  they stay the page's, inherited.
    *   - The foundation's `:root { color-scheme: light dark }`, re-declared on `scope`, made it follow the OS:
    *     on a page set to dark under a light OS, the Inspector's tree read dark grey on near-black (epic `debut` I80).
+   * - First, every `--ui-` token the page's theme sets, put back to `initial`
+   *   (`pageThemeTokens()`):  so `scope` reads none of the page theme's own, inherited, but the theme's default.
+   *   - Glass's app rule (`<ui-root app>`) sets `--ui-button-padding-block: 0px`, a token no other theme sets:
+   *     inherited, a site wearing Mockup in the editor drew every button with no padding above and below, its
+   *     outline through its words (epic `system-page` I12).
    * - Throws a `TypeError` on an unknown name, as `load()`.
    */
   async scopedTokens(name: string, scope: string): Promise<string> {
@@ -201,9 +206,38 @@ export class Themes {
       sheet.replaceSync(text)
       return sheet
     })
-    return [...foundation, ...parsed].map((sheet) => rootRulesOn(sheet.cssRules, scope)).join("\n")
+    // the base is re-declared whole below, from `classic`:  only the theme's own need putting back
+    const pageTokens = pageThemeTokens(this.styles.sheet(this.slots.theme))
+    const reset = pageTokens.length
+      ? `:root ${scope} { ${pageTokens.map((token) => `${token}: initial;`).join(" ")} }`
+      : ""
+    return [reset, ...[...foundation, ...parsed].map((sheet) => rootRulesOn(sheet.cssRules, scope))]
+      .filter(Boolean)
+      .join("\n")
   }
 }
+
+/**
+ * The `--ui-` tokens `sheet` (the page's theme) sets, on any rule, in any block:  what `Themes.scopedTokens()` puts
+ * back to `initial` on its scope first, sorted.
+ */
+function pageThemeTokens(sheet: CSSStyleSheet | undefined): string[] {
+  const tokens = new Set<string>()
+  const walk = (rules: CSSRuleList) => {
+    for (const rule of rules) {
+      if (rule instanceof CSSStyleRule) {
+        for (const property of rule.style) if (property.startsWith(UI_TOKEN)) tokens.add(property)
+      }
+      if ("cssRules" in rule) walk((rule as CSSGroupingRule).cssRules)
+    }
+  }
+  if (sheet) walk(sheet.cssRules)
+  for (const property of PAGE_PROPERTIES) tokens.delete(property)
+  return [...tokens].sort()
+}
+
+/** What a Spell UI token's name starts with. */
+const UI_TOKEN = "--ui-"
 
 /**
  * `rules`' `:root` rules, re-declared on `scope`, as CSS text:  see `Themes.scopedTokens()`.

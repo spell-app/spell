@@ -30,9 +30,13 @@ import columnsCSS from "./UITreeColumns.css?inline"
  *   - The tree does the picking:  a click on its triangle is a click on the row.
  *   - Its parts are as the tree's `show` says:  its icon, `which`, how many rows it holds, the chevron.
  *   - Picked while `expandable` with no rows yet:  a spinner in its column, until they come.
- *   - In a column the tree draws narrow:  `:state(in-narrow)`, only the column's pick showing, its name sideways.
+ *   - In a column the tree draws narrow:  `:state(in-narrow)`, only the column's pick showing, its icon and name
+ *     sideways;  its `label` as plain words in place of what's slotted as its label (`.narrow-words`), which could be
+ *     cut to nothing sideways.
  *   - The tree's `filter` listing its matches elsewhere in the column of rows inside it:  after those rows, drawn by
  *     the tree (`UITree.matchList()`).
+ * - Its tree's `hide-root`, as a top row:  no row, only the rows inside it (`isHiddenRoot`), which are a level less
+ *   deep (`depth`).
  * - Its tree's `appearance="nav"` (a site's side navigation) gives it the docs site's look:  `:state(nav)`, read as it
  *   connects too.  Then a `band` row is a heading over the rows inside it, and `count` / `badge` label its words.
  *   - `band="group"`:  a quiet label over its rows, with no arrow:  whatever holds the tree opens it.
@@ -56,14 +60,41 @@ export class UITreeItem extends E.UIComponent<typeof treeItemVocabulary> {
   readonly disclosure = new E.Disclosure({ component: this, member: "isOpen" })
 
   /**
-   * How many rows it's inside.
-   * - `onConnect()` writes it, as `indent`, `treeElement` and `isInNav`,
+   * How many rows it's inside, in the page.
+   * - `onConnect()` writes it, as `ownIndent`, `isUnderBand`, `treeElement` and `isInNav`,
    *   and the browser runs it wherever the row is put in a page, inside a Solid render too:  fine for a member.
    */
-  @E.state accessor depth = 0
+  @E.state accessor nesting = 0
 
-  /** How many rows it's inside that aren't `band`s:  how far in it's drawn, as a heading band adds no step. */
-  @E.state accessor indent = 0
+  /** How many rows it's inside that aren't `band`s, in the page. */
+  @E.state accessor ownIndent = 0
+
+  /** Its top row, the one it's inside or itself, is a `band`. */
+  @E.state accessor isTopBand = false
+
+  /**
+   * Its tree's `hide-root`, and it's a top row:  drawn as no row, only the rows inside it, which are the tree's top
+   * rows (`display: contents`).  Never picked, selected, focused, nor a step of a path.
+   */
+  @E.cssState("hidden-root")
+  get isHiddenRoot(): boolean {
+    return this.nesting === 0 && !!this.tree?.hideRoot
+  }
+
+  /** It's inside a hidden top row (`isHiddenRoot`):  one level less deep. */
+  private get isUnderHiddenRoot(): boolean {
+    return this.nesting > 0 && !!this.tree?.hideRoot
+  }
+
+  /** How many rows it's inside, as drawn:  a hidden top row (`hide-root`) isn't one.  -1 for that row itself. */
+  get depth(): number {
+    return this.nesting - (this.tree?.hideRoot ? 1 : 0)
+  }
+
+  /** How many rows it's inside that aren't `band`s, as drawn:  how far in it's drawn, as a heading band adds no step. */
+  get indent(): number {
+    return this.ownIndent - (this.isUnderHiddenRoot && !this.isTopBand ? 1 : 0)
+  }
 
   /** The `<ui-tree>` it's in, found as it connects. */
   @E.state accessor treeElement: E.DOMElement | undefined = undefined
@@ -206,22 +237,38 @@ export class UITreeItem extends E.UIComponent<typeof treeItemVocabulary> {
   /** The screen reader's `aria-expanded`. */
   @E.aria("expanded")
   get ariaOpen(): "true" | "false" | undefined {
+    if (this.isHiddenRoot) return undefined
     return this.canOpen ? (this.showsRows ? "true" : "false") : undefined
   }
 
   /** The screen reader's `aria-selected`. */
   @E.aria("selected")
   get ariaIsSelected(): "true" | "false" | undefined {
-    return this.group ? undefined : this.selected ? "true" : "false"
+    return this.group || this.isHiddenRoot ? undefined : this.selected ? "true" : "false"
+  }
+
+  /** The screen reader's role:  none for a hidden top row (`hide-root`), whose rows are the tree's top rows. */
+  @E.aria("role")
+  get ariaRole(): string | undefined {
+    return this.isHiddenRoot ? "none" : "treeitem"
   }
 
   /** The screen reader's `aria-level`:  1 for a top row. */
   @E.aria("level")
-  get ariaDepth(): string {
-    return String(this.depth + 1)
+  get ariaDepth(): string | undefined {
+    return this.isHiddenRoot ? undefined : String(this.depth + 1)
   }
 
   render() {
+    return (
+      <Show when={!this.isHiddenRoot} fallback={<slot />}>
+        {this.renderRow()}
+      </Show>
+    )
+  }
+
+  /** Its row, and the rows inside it while they show:  every row but a hidden top one. */
+  private renderRow() {
     return (
       <>
         <div
@@ -229,6 +276,7 @@ export class UITreeItem extends E.UIComponent<typeof treeItemVocabulary> {
           part={this.partForName("row")}
           style={{
             "--_ui-tree-depth": this.isInColumns ? 0 : this.indent,
+            "--_ui-tree-narrow-pill-most": this.isInNarrowColumn ? this.tree?.narrowPillMostCSS(this.depth) : undefined,
             "clip-path": this.isInColumns ? this.tree?.peekClipCSS(this.depth) : undefined
           }}
         >
@@ -249,6 +297,9 @@ export class UITreeItem extends E.UIComponent<typeof treeItemVocabulary> {
               <span class="words">{this.label}</span>
               <Show when={this.shows("which") && this.which}>{(which) => <span class="which">{which()}</span>}</Show>
             </slot>
+            <Show when={this.isInNarrowColumn && this.label}>
+              {(label) => <span class="words narrow-words">{label()}</span>}
+            </Show>
           </span>
           <Show when={this.count}>
             {(count) => (
@@ -334,13 +385,16 @@ export class UITreeItem extends E.UIComponent<typeof treeItemVocabulary> {
     super.onConnect()
     let depth = 0
     let indent = 0
+    let top: Element = this.domElement
     let at = this.domElement.parentElement
     for (; at && at.localName === this.domElement.localName; at = at.parentElement) {
       depth++
       if (!at.hasAttribute(BAND)) indent++
+      top = at
     }
-    this.depth = depth
-    this.indent = indent
+    this.nesting = depth
+    this.ownIndent = indent
+    this.isTopBand = top.hasAttribute(BAND)
     this.isInNav = at?.getAttribute("appearance") === NAV
     this.treeElement = at ? (at as E.DOMElement) : undefined
     // after this connect's render:  a write here could land inside the tree's own

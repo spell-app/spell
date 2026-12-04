@@ -191,22 +191,14 @@ export class DrawnLines {
 
   /**
    * `list`, when all that's done with it is draw it:  a plain read of a place says so, `core.savedThings(Recipe, {}, "as drawn")`,
-   * so its later pages wait until they're near the view.
+   * so its later pages wait until they're near the view -- sorted or matching too (`P.jsShapes.plainPlaceRead()`).
    * - Not a read that says how to look (`"looks through"`), or anything that goes on from the read.
+   * - A property holding such a read, `its rows`, is read as drawn when javascript is written:  `JSWriter.drawnRead()`.
    */
   private static readAsDrawn(list: P.ASTExpression): P.ASTExpression {
-    if (!(list instanceof P.ASTCoreMethodInvocation) || list.methodName !== "savedThings") return list
-    const { match, args } = list
-    const [type, query, how] = args?.args ?? []
-    if (how) return list
-    return new P.ASTCoreMethodInvocation(match, {
-      methodName: "savedThings",
-      args: [
-        type as P.ASTExpression,
-        (query as P.ASTExpression | undefined) ?? new P.ASTObjectLiteral(match, { properties: [] }),
-        new P.ASTStringLiteral(match, { value: JSON.stringify("as drawn") })
-      ]
-    })
+    const read = P.jsShapes.plainPlaceRead(list)
+    if (!read) return list
+    return P.jsShapes.readSaying(read, new P.ASTStringLiteral(list.match, { value: JSON.stringify("as drawn") }))
   }
 
   /** `core.drawRead(() => read, each, { riders })`. */

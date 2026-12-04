@@ -82,7 +82,16 @@ import type { PlaceSaved } from "spell/places/Places"
 
 // its live values guarded:  a write one makes to what it read never runs it again
 import { h } from "spell/parser/core/liveValues"
-import { SORT_WAYS, compareSortKeys, declaredFieldNamed, isPageSort, type PageSort } from "./collection-other"
+import {
+  SORT_WAYS,
+  compareSortKeys,
+  declaredFieldNamed,
+  isPageSearch,
+  noteSearchedOnPage,
+  isPageSort,
+  type PageSearch,
+  type PageSort
+} from "./collection-other"
 import { core, declaredClasses, declaredClassNamed, isWhileReading, whileReading } from "./core"
 import { defineCoreModule } from "./core.types"
 import { SPELL_WINDOW, nameTableColumns } from "./ui"
@@ -90,6 +99,15 @@ import type { Drawing } from "./drawing"
 import type { SkeletonSpec } from "spell/element/vocabulary.types"
 import { listenForDroppedFiles } from "./pickedFiles"
 import { knowCollection, limitOperations, placeBehind, type PlaceDetails } from "./placeKinds"
+import {
+  COLLECTION_CLASSES,
+  collectionsOfPlace,
+  preferenceHolding,
+  onlyPreference,
+  preferredPropertiesOf,
+  type PlaceCollection,
+  type PreferenceClass
+} from "./placeCollections"
 import { PlaceThings, addressOfLinked, heldBy, rememberLinkedList } from "./places"
 import type { PlaceDeployment } from "./runtime"
 import { readNumbersAs } from "./saving"
@@ -102,6 +120,7 @@ import {
   forgetWaitedValue,
   standInFor,
   waitingLoader,
+  waitingTableRows,
   waitingMethods
 } from "./waiting"
 // Import directly to avoid circular import
@@ -206,6 +225,37 @@ function addressIn(value: unknown): string | undefined {
   if (!value || Object.getPrototypeOf(value) !== Object.prototype) return undefined
   const { url } = value as { url?: unknown }
   return typeof url === "string" ? url : undefined
+}
+
+/**
+ * The ids an id property holds, as a link loaded by it follows them (epic `data-explorer` P7):
+ * a number as its text, as a place keeps ids;  a list of them as they are, each read by `addressIn()`.
+ */
+function idsIn(value: unknown): unknown {
+  if (typeof value === "number") return `${value}`
+  if (value instanceof List) return value.items.some((item) => typeof item === "number") ? listOfIds(value) : value
+  return value
+}
+
+/** `list`, its numbers as text:  a list of ids, kept by the list so it's the same while its items are. */
+function listOfIds(list: List): List {
+  const kept = ID_LISTS.get(list)
+  const items = list.items.map((item) => (typeof item === "number" ? `${item}` : item))
+  if (kept && kept.items.length === items.length && kept.items.every((item, at) => item === items[at])) return kept
+  const ids = core.newScratch(List) as List
+  untrackReads(() => whileReading(() => void (ids.items = items)))
+  ID_LISTS.set(list, ids)
+  return ids
+}
+
+/** Each list of numeric ids, as text:  see `listOfIds()`. */
+const ID_LISTS = new WeakMap<List, List>()
+
+/** What a link loaded by an id is while it's only shown:  the thing its id names if it's known, else nothing. */
+function knownLinked(program: ProgramPlaces, Class: SavedClass, held: unknown): unknown {
+  if (held instanceof List) return undefined
+  const address = addressIn(oneLinkIn(held))
+  return address === undefined ? undefined : (program.linkKnown(Class, address) ?? undefined)
 }
 
 /** The one link `value` holds, for a field that links to one thing:  the first, if a place gave it as a list. */
@@ -738,11 +788,16 @@ class ProgramPlaces {
     })
   }
 
-  /** The read of `Class` for `query`:  one per type and query. */
-  readOf(Class: SavedClass, query: ListQuery): SavedRead {
-    const key = `${Class.name}\n${JSON.stringify(query)}`
+  /**
+   * The read of `Class` for `query`:  one per type and query.
+   * - `sortedHere`:  sorted here, by its things' fields, over the rows it's read so far:  its place isn't asked for the
+   *   sort, so its pages come as they're drawn (`core.savedThingsSortedBy()`, as drawn).  Another read from one without.
+   */
+  readOf(Class: SavedClass, query: ListQuery, sortedHere: readonly SortField[] = []): SavedRead {
+    const here = sortedHere.length ? `\nsorted here ${JSON.stringify(sortedHere)}` : ""
+    const key = `${Class.name}\n${JSON.stringify(query)}${here}`
     let read = this.reads.get(key)
-    if (!read) this.reads.set(key, (read = new SavedRead(this, Class, query, key)))
+    if (!read) this.reads.set(key, (read = new SavedRead(this, Class, query, key, sortedHere)))
     return read
   }
 
@@ -983,6 +1038,55 @@ class ProgramPlaces {
       behind.describe().sort,
       sort.map(({ field }) => field)
     )
+  }
+
+  /**
+   * Every collection of the place called `name`, as a page lists them:  `every collection in family cookbook`
+   * (`core.collectionsIn()`, `collectionsOfPlace()`).
+   * - Each one's place is made, as a first read makes it, with no sign-in bar and nothing asked of it.
+   * - throws `TypeError` if the program declares no such place
+   */
+  async collectionsOf(name: string): Promise<readonly PlaceCollection[]> {
+    await this.load()
+    const id = this.idFor(name)
+    const declared = this.declared.get(id)
+    if (!declared) throw new TypeError(`core.collectionsIn():  nothing goes by the name "${name}"`)
+    const classes = [...this.classes.values(), ...(declaredClasses() as SavedClass[])]
+    return collectionsOfPlace(id, declared.details, classes, (Class) => {
+      const { collection, behind } = this.makePlace(Class as SavedClass)
+      return { collection, behind, canDoAll: this.folder!.canDoAll }
+    })
+  }
+
+  /**
+   * How a read of `Class` matching `search`, a search a page holds, is matched (`core.savedThingsMatching()`):
+   * - `asked`:  what its place is asked:  each text on a field it searches as a search, else on one it filters by as a
+   *   filter, by the field's name (`created at` => `createdAt`)
+   * - `rest`:  what's matched here, over what was read:  every other text, by its words as written
+   * - Call after `load()`.
+   */
+  searchOf(Class: SavedClass, search: PageSearch): { asked: Pick<ListQuery, "filter" | "search">; rest: PageSearch } {
+    const { collection, behind } = this.placeFor(Class)
+    const takes = (query: ListQuery, part: "filter" | "search", field: string) =>
+      behind.takes
+        ? !!behind.takes(collection, query)[part]
+        : this.folder!.canDoAll(behind.describe()[part] ?? "none", [field])
+    const filter: Record<string, unknown> = {}
+    const searched: Record<string, string> = {}
+    const rest: Record<string, string> = {}
+    for (const [words, text] of Object.entries(search.texts)) {
+      const field = declaredFieldNamed(Class, words)
+      if (field !== undefined && takes({ search: { [field]: text } }, "search", field)) searched[field] = text
+      else if (field !== undefined && takes({ filter: { [field]: text } }, "filter", field)) filter[field] = text
+      else rest[words] = text
+    }
+    return {
+      asked: {
+        ...(Object.keys(filter).length && { filter }),
+        ...(Object.keys(searched).length && { search: searched })
+      },
+      rest: core.search(rest)
+    }
   }
 
   /** Does `behind` sort `collection` by `asked` itself:  its list's own say (`Place.takes()`), else what it describes. */
@@ -1420,6 +1524,27 @@ function savedInOf(Class: SavedClass): SavedIn {
   return savedIn
 }
 
+/**
+ * `how`, for a read whose list is sorted or matched here, after it's read:  never `"as drawn"`, which reads only its
+ * first page until it's near the view -- what's done here would be done to that page alone (epic `data-explorer` I18).
+ */
+function wholeUnless(how: "looks through" | "as drawn" | undefined): "looks through" | undefined {
+  return how === "as drawn" ? undefined : how
+}
+
+/**
+ * `Class`'s things for `query`, read as drawn, sorted here by `sortedHere` over the rows read so far:  a sort a page holds
+ * that its place can't do (`core.savedThingsSortedBy()`).  Its first page, then the next as the end comes near the view;
+ * held by what's reading it, as `core.savedThings()` holds its read.  - throws what the read threw
+ */
+function readAsDrawn(Class: SavedClass, query: ListQuery, sortedHere: readonly SortField[]): Promise<List> {
+  const read = programPlaces().readOf(Class, withoutEmptySearch(query), sortedHere)
+  read.changes.track()
+  const answering = read.firstPage()
+  read.hold(answering)
+  return answering
+}
+
 /** What `core.savedThings()` reads until:  the first `first` things that pass `where`. */
 export type ReadUntil<T> = {
   /** How many it wants. */
@@ -1535,7 +1660,9 @@ class SavedRead {
     readonly Class: SavedClass,
     private readonly query: ListQuery,
     /** Its key among the program's reads:  `ProgramPlaces.readOf()`. */
-    readonly key: string
+    readonly key: string,
+    /** Sorted here, over the rows it's read, not by its place:  `ProgramPlaces.readOf()`'s `sortedHere`. */
+    private readonly sortedHere: readonly SortField[] = []
   ) {
     MORE_PAGES.set(this.list, this)
     const [shown, setShown] = createStore<{ ids: readonly string[] }>({ ids: [] })
@@ -1610,9 +1737,9 @@ class SavedRead {
     this.keepWithinLimit()
   }
 
-  /** Does what it holds stay in order as pages are added:  no sort, or one its place did? */
+  /** Does what it holds stay in order as pages are added:  no sort, or one its place did?  Never one done here. */
   private comesInOrderNow(): boolean {
-    return !this.query.sort?.length || !!this.result?.handled?.sort
+    return !this.sortedHere.length && (!this.query.sort?.length || !!this.result?.handled?.sort)
   }
 
   /** Is a read of it under way, or has it its answer, with someone holding it? */
@@ -2073,9 +2200,20 @@ class SavedRead {
   /**
    * Its ids reach what draws it:  at once, or, inside a computation (where Solid refuses a write), just after.
    * - Always what it holds now, so a later write never loses to an earlier one.
+   * - Written into the store's list in place, each id only where it differs:  a list read again (every 30 seconds, as
+   *   a page refreshes) re-runs only what reads a place that moved, not every reader of the list (Solid's
+   *   IMMUTABLE_UPDATE_IN_STORE:  a fresh array for 20 ids of which 20 were the same).
    */
   private writeShown(): void {
-    const write = () => this.setShown((draft) => void (draft.ids = [...this.ids]))
+    const write = () =>
+      this.setShown((draft) => {
+        const ids = draft.ids as string[]
+        const now = this.ids
+        now.forEach((id, at) => {
+          if (ids[at] !== id) ids[at] = id
+        })
+        if (ids.length > now.length) ids.splice(now.length)
+      })
     if (getOwner()) queueMicrotask(write)
     else write()
   }
@@ -2155,7 +2293,8 @@ class SavedRead {
    * what's drawn first, are let go, their ids kept.  NEVER throws.
    */
   private keepWithinLimit(): void {
-    if (this.isListWanted || !this.readsPagesWhenDrawn) return
+    // sorted here, its rows aren't in their pages' order:  a page let go couldn't come back where it was
+    if (this.isListWanted || !this.readsPagesWhenDrawn || this.sortedHere.length) return
     const most = this.program.mostRowsKept()
     let kept = this.heldPages.reduce((count, page) => count + (page.isKept ? page.ids.length : 0), 0)
     if (kept <= most) return
@@ -2373,10 +2512,11 @@ class SavedRead {
     this.fill(this.inOrder([...this.keptThingsInOrder(), thing]), { keepsPages: true })
   }
 
-  /** `things`, in the order the query asks for. */
+  /** `things`, in the order the query asks for, or the one it sorts here (`sortedHere`). */
   private inOrder(things: Thing[]): Thing[] {
-    const { sort = [], page } = this.query
-    if (!sort.length || this.result?.handled?.sort) return things.slice(0, page?.size)
+    const { page } = this.query
+    const sort = this.sortedHere.length ? this.sortedHere : this.result?.handled?.sort ? [] : (this.query.sort ?? [])
+    if (!sort.length) return things.slice(0, page?.size)
     const fieldOf = (thing: Thing, field: string) => (thing as unknown as PlaceRow)[field]
     return [...things]
       .sort((one, other) => {
@@ -2423,6 +2563,60 @@ export const savedMethods = defineCoreModule({
   },
 
   /**
+   * Every collection the place called `place` offers:  what `every collection in family cookbook` compiles to
+   * (`core.collectionsIn("family_cookbook")`), in any file of the program.
+   * - Each says its name, its type, its properties and its named sorts;  each property its kind, its link, and what the
+   *   place does with it itself:  `PlaceCollection`, `PlaceProperty`.
+   * - Waits, as a read does, though nothing is asked of the place:  its lines, and what it says it does, are enough.
+   * - The same list each time.
+   * - throws `TypeError` if the program declares no such place
+   */
+  async collectionsIn(place: string): Promise<readonly PlaceCollection[]> {
+    return programPlaces().collectionsOf(place)
+  },
+
+  /**
+   * `collection`'s properties whose yes or no `key` is yes:  what `every visible property in the collection` compiles
+   * to, `core.propertiesWhere(this.collection, "visible", VisibleProperty)` (epic `data-explorer` I5).
+   * - `Class`:  the preference per collection holding `key`, `"visible properties" is a preference per collection`;
+   *   its things, one per property, are what's answered (`preferredPropertiesOf()`), each read as its property is.
+   *   Left out:  the program's class holding it, found now;  else `key` is the property's own, `sortable`.
+   * - Read again as a value it reads changes:  `set prop's visible to no` takes that one out.
+   * - Nothing for no collection.
+   */
+  propertiesWhere(collection: PlaceCollection | undefined, key: string, Class?: PreferenceClass): readonly object[] {
+    if (!collection) return []
+    const holding = Class ?? preferenceHolding(key, declaredClasses())
+    const properties: readonly object[] = holding ? preferredPropertiesOf(holding, collection) : collection.properties
+    return properties.filter((property) => (property as Record<string, unknown>)[key] === true)
+  },
+
+  /**
+   * Every one of `collection`'s properties, the hidden ones too, each with its kept values:  what
+   * `every property in the collection` compiles to, `core.propertiesIn(this.collection, VisibleProperty)`
+   * (epic `data-explorer` P10, Q5).
+   * - `Class`:  the preference per collection whose things are answered, one per property, as `propertiesWhere()`'s;
+   *   left out, the program's one preference per collection, found now;  else its plain properties.
+   * - Nothing for no collection.
+   */
+  propertiesIn(collection: PlaceCollection | undefined, Class?: PreferenceClass): readonly object[] {
+    if (!collection) return []
+    const holding = Class ?? onlyPreference(declaredClasses())
+    return holding ? preferredPropertiesOf(holding, collection) : collection.properties
+  },
+
+  /**
+   * The type of `collection`'s things, one of `core.collectionsIn()`'s:  what a read of a collection picked at run time
+   * reads, `the first 50 things in its collection` (`core.savedThings(core.collectionType(this.collection), ...)`).
+   * - throws `TypeError` for anything else, nothing included:  a read of no collection has nothing to read
+   */
+  collectionType(collection: PlaceCollection | undefined): new () => Thing {
+    const Class = collection && COLLECTION_CLASSES.get(collection)
+    if (!Class) throw new TypeError("core.collectionType():  that's no collection of a place's")
+    return Class as new () => Thing
+  },
+
+  /**
    * Every thing of `Class`, as a list, from the place it's saved in:  what `every recipe` compiles to, for a saved type.
    * - Waits for the answer, as any read does:  a getter over it is a value that waits.
    * - The same list each time:  it follows the place.
@@ -2462,6 +2656,9 @@ export const savedMethods = defineCoreModule({
    *   else by the field `sort.by` names.
    * - One it can't do is done here, over what was read:  the first 50 of a read of the first 50 are sorted, no more
    *   are read.  A named sort is sorted by its own field (`by end time`).
+   *   - Drawn a page at a time (`"as drawn"`):  its pages as they come near the view, the rows read so far sorted here
+   *     (`readAsDrawn()`;  epic `data-explorer` I29).  Read for anything else:  every page, then sorted.
+   * - Whatever's reading it holds its read, after the wait for the places too:  a drawing's value keeps its pages coming.
    * - Followed as any read is;  a new sort is a new read, asked again (the getter's waited value follows `sort`).
    * - SIDE EFFECT:  `sort` remembers how a new one starts for these things (`SORT_WAYS`):  the way the place can.
    * - `query`, `how`, `until`:  `core.savedThings()`'s.
@@ -2475,14 +2672,68 @@ export const savedMethods = defineCoreModule({
     until?: ReadUntil<InstanceType<Class>>
   ): Promise<List<InstanceType<Class>>> {
     if (!isPageSort(sort)) return savedMethods.savedThings(Class, query, how, until)
+    // what's reading it, a drawing's value:  it holds the read, after the wait too, so its later pages can be read
+    const owner = getOwner()
     const program = programPlaces()
     await program.load()
     const saved = Class as unknown as SavedClass
     if (!SORT_WAYS.has(sort)) SORT_WAYS.set(sort, (by) => program.firstWayOf(saved, by))
     const { asked, field, takes } = program.sortOf(saved, sort)
-    if (asked && takes) return savedMethods.savedThings(Class, { ...query, sort: [asked] }, how, until)
-    const list = await savedMethods.savedThings(Class, query, how, until)
-    return core.sortedByValue(list, sort, field)
+    return runWithOwner(owner, async () => {
+      if (asked && takes) return savedMethods.savedThings(Class, { ...query, sort: [asked] }, how, until)
+      // drawn:  its pages as they're drawn, the rows read so far sorted here
+      if (how === "as drawn" && !until && field !== undefined) {
+        const sortedHere = [{ field, ...(sort.descending && { descending: true }) }]
+        return readAsDrawn(saved, query, sortedHere) as Promise<List<InstanceType<Class>>>
+      }
+      // read for anything else:  every page of it, sorted here
+      const list = await savedMethods.savedThings(Class, query, wholeUnless(how), until)
+      return core.sortedByValue(list, sort, field)
+    })
+  },
+
+  /**
+   * The things of `Class`, read from their place, matching `search`, a search a page holds, and in order of `sort`, a
+   * sort it holds, if any:  what `the first 50 things in its collection, sorted by the order, matching its searches`
+   * compiles to (`core.savedThingsMatching(this.searches, this.order, core.collectionType(...), ...)`;
+   * epic `data-explorer` P3).
+   * - Each box's text on a property its place searches goes to it as a search (`?q=sky`), on one it filters by as a
+   *   filter (`?cuisine=thai`):  as a read asks it (`Place.takes()`, else `describe()`).
+   * - The rest is matched here, over what was read, capitals aside (`core.matchingValue()`):  the first 50 of a read
+   *   of the first 50, no more read.  A property its type doesn't declare matches nothing.
+   *   - Noted, so a table showing the search marks those boxes (`noteSearchedOnPage()`, `core.searchShown()`).
+   * - Followed as any read is;  a new search is a new read, asked again.
+   * - `sort`:  as `core.savedThingsSortedBy()` does it;  `query`, `how`, `until`:  `core.savedThings()`'s.
+   * - throws what the read threw
+   */
+  async savedThingsMatching<Class extends new () => unknown>(
+    search: PageSearch | undefined,
+    sort: PageSort | undefined,
+    Class: Class,
+    query: ListQuery = {},
+    how?: "looks through" | "as drawn",
+    until?: ReadUntil<InstanceType<Class>>
+  ): Promise<List<InstanceType<Class>>> {
+    if (!isPageSearch(search) || !Object.keys(search.texts).length) {
+      return savedMethods.savedThingsSortedBy(sort, Class, query, how, until)
+    }
+    // what's reading it, a drawing's value:  it holds the read, after the wait too (`savedThingsSortedBy()`)
+    const owner = getOwner()
+    const program = programPlaces()
+    await program.load()
+    const { asked, rest } = program.searchOf(Class as unknown as SavedClass, search)
+    noteSearchedOnPage(search, Object.keys(rest.texts))
+    const handed: ListQuery = {
+      ...query,
+      ...(asked.filter && { filter: { ...query.filter, ...asked.filter } }),
+      ...(asked.search && { search: { ...query.search, ...asked.search } })
+    }
+    // matched here:  every page of it, never only the first one drawn
+    const matchedHere = Object.keys(rest.texts).length > 0
+    const list = await runWithOwner(owner, () =>
+      savedMethods.savedThingsSortedBy(sort, Class, handed, matchedHere ? wholeUnless(how) : how, until)
+    )
+    return core.matchingValue(list, rest)
   },
 
   /**
@@ -2610,15 +2861,24 @@ export const savedMethods = defineCoreModule({
    * - Waits as a value does:  in a drawing, the nearest "…" or `while waiting:`.  Once it's known, it answers at once.
    * - Each read of it holds what it follows, so a drawing leaving stops its requests.
    * - throws what the read threw, which an `if that fails:` catches
+   * - `loadedBy`:  a link loaded by an id (epic `data-explorer` P7), `its "job" is a job, loaded by job id`:
+   *   it holds nothing itself, and follows the id that property holds, a text or a number, or a list of them.
+   *   - Read the same way:  the first read of a job asks its place for it, by `{ ids }` (one `getMany()` for the ids
+   *     asked together), and every later read of that job, from any row, takes that answer.
+   *   - What's only being shown or read in gets the job if it's known already, else nothing:  never its id.
    */
-  linked(thing: unknown, name: string, Class: Function): unknown {
+  linked(thing: unknown, name: string, Class: Function, loadedBy?: string): unknown {
     const owner = thing as Thing
     const program = programPlaces()
     const saved = Class as SavedClass
-    const read = () => (owner as unknown as { getProp(field: string): unknown }).getProp(name)
+    const field = loadedBy ?? name
+    const read = () => {
+      const value = (owner as unknown as { getProp(field: string): unknown }).getProp(field)
+      return loadedBy === undefined ? value : idsIn(value)
+    }
     const held = read()
     // what's only being shown or read in isn't asking for it:  an element mirroring its thing, a row changing it
-    if (isOnlyShowing() || isWhileReading()) return held
+    if (isOnlyShowing() || isWhileReading()) return loadedBy === undefined ? held : knownLinked(program, saved, held)
     const addresses = (): string[] | undefined => {
       const now = read()
       if (!(now instanceof List)) return undefined
@@ -2626,7 +2886,7 @@ export const savedMethods = defineCoreModule({
     }
     // a list the place keeps under this thing, at an address of its own:  a post's comments;
     // or ONE thing there, the list's one row:  a system's snapshot
-    const under = program.addressUnder(owner, name)
+    const under = loadedBy === undefined ? program.addressUnder(owner, name) : undefined
     if (under !== undefined) {
       const info = schemaOf(owner.constructor as SavedClass).info(name)
       if (info && info.itemType === undefined)
@@ -2642,14 +2902,14 @@ export const savedMethods = defineCoreModule({
       if (!said.length) return held
       const known = said.map((address) => program.linkKnown(saved, address))
       if (known.every((one) => one !== undefined)) {
-        return untrackReads(() => program.linkedList(owner, name, said, known))
+        return untrackReads(() => program.linkedList(owner, field, said, known))
       }
       for (const address of said) program.holdLink(saved, address)
       return core.waitedValue(owner, name, async () => {
         const now = addresses() ?? []
         try {
           const things = await Promise.all(now.map((address) => program.follow(saved, address)))
-          return program.linkedList(owner, name, now, things)
+          return program.linkedList(owner, field, now, things)
         } catch (error) {
           if (isAbandoned(error)) forgetWaitedValue(owner, name)
           throw error
@@ -2671,6 +2931,20 @@ export const savedMethods = defineCoreModule({
         throw error
       }
     })
+  },
+
+  /**
+   * Set the id a link loaded by an id follows:  what setting `its job` compiles to, for
+   * `its "job" is a job, loaded by job id` (epic `data-explorer` P7).
+   * - A thing:  the id it's kept under in its place;  a text or a number:  that id;  nothing:  nothing.
+   * - A list of them:  a list of their ids.
+   */
+  setLinkedId(thing: unknown, loadedBy: string, value: unknown): void {
+    const program = programPlaces()
+    const idOf = (one: unknown) =>
+      one && typeof one === "object" ? (program.idOf(one) ?? (one as { id?: unknown }).id) : one
+    const ids = value instanceof List ? value.items.map(idOf) : Array.isArray(value) ? value.map(idOf) : idOf(value)
+    ;(thing as { setProp(field: string, value: unknown): void }).setProp(loadedBy, ids)
   },
 
   /** A rider with no read above it to go on:  nothing to do, and it says nothing. */
@@ -2954,6 +3228,8 @@ export const savedMethods = defineCoreModule({
    * - `read`:  the list, which may not have an answer yet.
    * - Waiting, with no rider:  the "…" every value that waits shows.
    * - Nothing in it, with no rider:  nothing.
+   *   - A list's table with a head (`<for ... as="table">`) keeps its head, with its search boxes, and what
+   *     `if there are none:` says goes under it (epic `data-explorer` I16).
    * - Failed, with no rider:  a message, and Try again:  never a blank page.
    * - So a drawing needs no `<Loading>` of its own.
    */
@@ -2989,7 +3265,7 @@ export const savedMethods = defineCoreModule({
       const paging = riders.paging?.()
       const atOnce = riders.pageSize?.() ?? MOST_AT_ONCE
       const around = elementOf(riders.items?.())
-      const row = around?.firstElementChild ?? undefined
+      const { head, row } = around ? tablePartsOf(around) : {}
       // its position read only when `drawEach` takes one (`rowAt()`)
       const drawThe = (item: Item, position: () => number) =>
         rowAt(position, drawEach.length > 1, (at) => {
@@ -3050,12 +3326,20 @@ export const savedMethods = defineCoreModule({
       // the pager comes AFTER what's around the items:  never one more card, or a row of the table
       const shown = paged ? ([inside, paged.pager] as unknown as JSX.Element) : inside
       const isEmpty = createMemo(() => !items().length)
-      return (() => (isEmpty() ? (riders.none?.() ?? null) : shown)) as unknown as Drawing
+      // a table with a head keeps it while it's empty, what it says under it (epic `data-explorer` I16):  its
+      // search boxes stay, so a search that matches nothing can be changed back
+      const whenEmpty = () => {
+        const none = riders.none?.() ?? null
+        return head && row ? ([shown, none] as unknown as JSX.Element) : none
+      }
+      return (() => (isEmpty() ? whenEmpty() : shown)) as unknown as Drawing
     }
-    const whileLoading =
+    const loader =
       riders.waiting ??
       (riders.waitingSay ? () => saidLoader(riders.waitingSay!()) : undefined) ??
       (drawEach ? () => waitingLoader() : undefined)
+    // a list's table:  its head at once, waiting rows under it
+    const whileLoading = loader && drawEach && riders.items ? () => waitingTable(riders) ?? loader() : loader
     const failedOrDrawn = () =>
       createComponent(Errored, {
         // Solid hands the error as an accessor:  read as it was, it said "function () { [native code] }"
@@ -3140,17 +3424,85 @@ function elementOf(drawing: unknown): Element | undefined {
   return value instanceof Element ? value : undefined
 }
 
-/** `drawing`, inside `element`:  what's around a list's items, or its section. */
+/**
+ * `drawing`, inside `element`:  what's around a list's items, or its section.
+ * - After what's in it already, which stays:  a table's head stays while its list is empty (epic `data-explorer` I16).
+ *   With no place to go (`undefined`), Solid emptied the whole element when the drawing turned to nothing.
+ */
 function drawnIn(element: Element, drawing: JSX.Element): JSX.Element {
-  insert(element, () => drawing)
+  insert(element, () => drawing, null)
   return element as unknown as JSX.Element
 }
 
-/** One item of a table:  its cells, in a copy of the row in `table`. */
+/**
+ * The head and item row of `table`, a list's table as its rider draws it (`<for ... as="table">`):
+ * - `head`:  its header row, drawn from its cells as they're written (`PageTwin`), marked `data-header-row`;
+ *   `header` set on it, so it's the table's header row
+ * - `row`:  the row each item's cells are drawn in, a copy each (`rowOf()`)
+ */
+function tablePartsOf(table: Element): { head?: Element; row?: Element } {
+  const children = [...table.children]
+  const head = children.find((child) => child.hasAttribute(HEADER_ROW))
+  head?.setAttribute("header", "")
+  return { head, row: children.find((child) => child !== head) }
+}
+
+/**
+ * What a list's table shows while it waits:  the table, its head, and waiting rows under it (`waitingTableRows()`).
+ * - As many as a page holds (`page-size`), at most `MOST_WAITING_ROWS`;  `WHOLE_WAITING_ROWS` for a list drawn whole.
+ * - `loading={no}`:  the head, nothing under it.  Its own `<loading>`:  in one row across the table.
+ * - `undefined`:  the items go in no table with a head of its own;  the loader shows as for any list.
+ */
+function waitingTable(riders: ReadRiders): Drawing | undefined {
+  const table = elementOf(riders.items?.())
+  if (!table) return undefined
+  const { head, row } = tablePartsOf(table)
+  if (!head || !row) return undefined
+  row.remove()
+  // its heads as drawn:  an inner loop's are made as the page runs, and may not be there yet (one column, then)
+  const heads = [...head.children].map((cell) => Math.max(1, Math.floor(Number(cell.getAttribute("span"))) || 1))
+  const spans = heads.length ? heads : [1]
+  if (riders.waiting) {
+    const own = riders.waiting()
+    if (own === null || own === undefined || (Array.isArray(own) && !own.length)) return table as unknown as Drawing
+    const cell = elementOf(h("ui-cell", { span: `${spans.reduce((sum, span) => sum + span, 0)}` }))!
+    const across = row.cloneNode(false) as Element
+    across.append(drawnIn(cell, own as JSX.Element) as unknown as Element)
+    table.append(across)
+    return table as unknown as Drawing
+  }
+  const count =
+    riders.paging?.() === "all" ? WHOLE_WAITING_ROWS : Math.min(riders.pageSize?.() ?? MOST_AT_ONCE, MOST_WAITING_ROWS)
+  table.append(...waitingTableRows(row, spans, count, riders.waitingSay?.()))
+  return table as unknown as Drawing
+}
+
+/** The most skeleton rows a list's table shows while it waits. */
+const MOST_WAITING_ROWS = 10
+
+/** The skeleton rows a list's table drawn whole shows while it waits. */
+const WHOLE_WAITING_ROWS = 5
+
+/**
+ * One item of a table:  its cells, in a copy of the row in `table`;  or the row it draws itself, `<row link={...}>`
+ * around its cells (`ownRowsOf()`), its attributes worked out for that item.
+ */
 function rowOf(row: Element, cells: Drawing): JSX.Element {
+  const drawing = made(cells)
+  const own = ownRowsOf(row, drawing)
+  if (own) return (own.length === 1 ? own[0] : own) as unknown as JSX.Element
   const drawn = row.cloneNode(false) as Element
-  insert(drawn, made(cells) as JSX.Element)
+  insert(drawn, drawing as JSX.Element)
   return drawn as unknown as JSX.Element
+}
+
+/**
+ * The rows an item of a table draws itself, if it does:  `drawing`, made, is a row like `row` (the same tag), its
+ * cells inside it.  `undefined`:  it's the cells alone.
+ * - One row an item, for now;  an item's several rows, sharing the columns, would be a list of them here.
+ */
+function ownRowsOf(row: Element, drawing: unknown): Element[] | undefined {
+  return drawing instanceof Element && drawing.localName === row.localName ? [drawing] : undefined
 }
 
 /**

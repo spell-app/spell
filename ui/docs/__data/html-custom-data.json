@@ -243,7 +243,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -1132,7 +1132,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -1570,7 +1570,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -2345,7 +2345,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -2721,7 +2721,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -3417,7 +3417,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -4153,7 +4153,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -5457,7 +5457,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -6102,7 +6102,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -7348,7 +7348,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -7537,7 +7537,7 @@
       "name": "ui-cell",
       "description": {
         "kind": "markdown",
-        "value": "A cell holds one value of a table row;  a header cell names its column or row.\n\nAlso known as:  table cell, td, th, header cell.\n\n**Slots:**  default"
+        "value": "A cell holds one value of a table row;  a header cell names its column or row.\n\nAlso known as:  table cell, td, th, header cell.\n\n**Slots:**  default, `head`"
       },
       "attributes": [
         {
@@ -7552,6 +7552,13 @@
           "description": {
             "kind": "markdown",
             "value": "A header cell of a table with a `sort`:  the sort name or field its column asks for, `completion`, `name`.  With no `sort`, its column doesn't sort.\n\nTakes:  text"
+          }
+        },
+        {
+          "name": "search",
+          "description": {
+            "kind": "markdown",
+            "value": "A header cell of a table with a `search`:  the property its column's box looks in, `title`.  The box, in the table's search row under the headings, holds the table's text for it, and typing in it asks for the next search (`ui-searching`).\n\nTakes:  text"
           }
         },
         {
@@ -7749,7 +7756,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -8299,7 +8306,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -8693,7 +8700,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -9087,7 +9094,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -9915,7 +9922,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -10256,7 +10263,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -10663,7 +10670,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -11011,7 +11018,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -11575,7 +11582,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -11962,7 +11969,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -12310,7 +12317,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -12651,7 +12658,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -13412,7 +13419,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -13774,7 +13781,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -14129,7 +14136,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -14633,7 +14640,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -14995,7 +15002,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -15435,7 +15442,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -15961,7 +15968,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -16730,7 +16737,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -17149,7 +17156,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -17551,7 +17558,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -17978,7 +17985,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -18361,7 +18368,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -18709,7 +18716,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -19183,7 +19190,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -19672,7 +19679,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -20091,7 +20098,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -20466,7 +20473,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -20952,7 +20959,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -21458,7 +21465,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -21842,7 +21849,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -22471,7 +22478,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -23594,7 +23601,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -23974,7 +23981,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -24397,7 +24404,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -24812,7 +24819,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -25860,7 +25867,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -26240,7 +26247,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -26990,7 +26997,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -27954,7 +27961,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -28348,7 +28355,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -28735,7 +28742,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -29878,7 +29885,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -30319,7 +30326,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -30826,7 +30833,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -31329,7 +31336,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -31768,7 +31775,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -32564,7 +32571,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -33060,7 +33067,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -33435,7 +33442,7 @@
           "name": "icon",
           "description": {
             "kind": "markdown",
-            "value": "Icon name, shown large beside the content;  the root gets the `icon` class.\n\nTakes:  icon name"
+            "value": "Icon name, shown beside the content's first line, sized to the text;  the root gets the `icon` class.\n\nTakes:  icon name"
           }
         },
         {
@@ -33601,7 +33608,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -33942,7 +33949,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -34417,7 +34424,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -34999,7 +35006,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -35347,7 +35354,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -35833,7 +35840,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -36232,7 +36239,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -36963,7 +36970,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -37311,7 +37318,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -37659,7 +37666,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -38014,7 +38021,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -38382,7 +38389,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -38723,7 +38730,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -39317,7 +39324,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -39908,7 +39915,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -40418,7 +40425,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -41271,7 +41278,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -42028,7 +42035,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -42362,7 +42369,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -42703,7 +42710,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -43058,7 +43065,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -43594,7 +43601,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -44014,7 +44021,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -44504,7 +44511,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -44852,7 +44859,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -45310,7 +45317,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -45803,7 +45810,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -46406,7 +46413,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -47041,7 +47048,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -47748,7 +47755,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -48089,7 +48096,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -48673,7 +48680,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -49149,7 +49156,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -49619,7 +49626,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -50030,7 +50037,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -50371,7 +50378,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -50856,7 +50863,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -51258,7 +51265,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -51613,7 +51620,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -51961,7 +51968,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -52372,7 +52379,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -53284,7 +53291,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -53865,7 +53872,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -54248,7 +54255,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -54617,7 +54624,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -55062,7 +55069,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -55564,7 +55571,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -56078,7 +56085,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -57110,7 +57117,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -57472,7 +57479,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -57855,7 +57862,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -58189,7 +58196,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -58616,7 +58623,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -58798,7 +58805,7 @@
       "name": "ui-table",
       "description": {
         "kind": "markdown",
-        "value": "A table displays a collection of data grouped into rows.\n\nAlso known as:  data table, data grid, grid, spreadsheet.\n\n**Slots:**  default, `caption`\n\n**Events:**  `ui-editing`, `ui-sorting`"
+        "value": "A table displays a collection of data grouped into rows.\n\nAlso known as:  data table, data grid, grid, spreadsheet.\n\n**Slots:**  default, `caption`\n\n**Events:**  `ui-editing`, `ui-searching`, `ui-sorting`"
       },
       "attributes": [
         {
@@ -58919,7 +58926,7 @@
           "name": "fixed",
           "description": {
             "kind": "markdown",
-            "value": "`table-layout: fixed`;  overflowing cell text is cut with `…`.\n\nTakes:  flag (present / absent)"
+            "value": "`table-layout: fixed`;  overflowing cell text is cut with `…`.  Rows and cells too:  never wider than its box, each column its cell's `width`, or an equal share of what's left, never narrower than its `min-width` (read from the header row);  text inside an element in a cell is cut too, and a stack's buttons, icons and tick boxes keep their size.  With `single-line`, each cell's text on one line.\n\nTakes:  flag (present / absent)"
           }
         },
         {
@@ -58933,7 +58940,7 @@
           "name": "selectable",
           "description": {
             "kind": "markdown",
-            "value": "Body rows highlight on hover.\n\nTakes:  flag (present / absent)"
+            "value": "Body rows highlight on hover, and show the pointer.\n\nTakes:  flag (present / absent)"
           }
         },
         {
@@ -58948,6 +58955,13 @@
           "description": {
             "kind": "markdown",
             "value": "No wrapping:  every cell's text stays on one line (`single line`).\n\nTakes:  flag (present / absent)"
+          }
+        },
+        {
+          "name": "header-font",
+          "description": {
+            "kind": "markdown",
+            "value": "How its header cells' letters look, the shared `font`'s words, several at once:  `header-font=\"typewriter all-caps 11\"`.  Every header cell:  a native table's `th`s in its `thead`, a header row's `<ui-cell>`s.  The body keeps its own letters.  `highlight`, `subscript` and `superscript` draw nothing here.\n\nTakes:  text"
           }
         },
         {
@@ -59395,7 +59409,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -60004,7 +60018,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -60359,7 +60373,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -60726,7 +60740,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -61307,7 +61321,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -61819,7 +61833,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -62167,7 +62181,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -62590,7 +62604,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -62931,7 +62945,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -63809,7 +63823,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -64211,7 +64225,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -65045,7 +65059,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -65432,7 +65446,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -65822,7 +65836,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -66265,7 +66279,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -66540,7 +66554,7 @@
           "name": "narrow-before",
           "description": {
             "kind": "markdown",
-            "value": "`appearance=\"columns\"`:  how many columns at the end never narrow.  While the columns don't fit the tree's width, the ones before those narrow, from the first, as few as it takes, each to a strip with its pick's name;  the pointer or the focus on one widens it again, and so does picking it from the path line.  The selected row's column never narrows.\n\nTakes:  number\nDefault:  `2`"
+            "value": "`appearance=\"columns\"`:  how many columns at the end never narrow.  While the columns don't fit the tree's width, the ones before those narrow, from the first, as few as it takes, each to a strip with its pick's icon and name;  the pointer or the focus on one widens it again, and so does picking it from the path line.  The selected row's column never narrows.  On a tree under 600px wide (a phone's), while the full columns don't fit even at `column-min-width`, more narrow, the selected row's too, down to the last alone.\n\nTakes:  number\nDefault:  `2`"
           }
         },
         {
@@ -66570,6 +66584,13 @@
           "description": {
             "kind": "markdown",
             "value": "While the tree scrolls, one line pinned at its top names the open rows the first row in view is inside, `Solitaire › Grid › StockPile`, shortened from the left when it doesn't fit.  A click on one scrolls to its row, selecting nothing.  It shows only while one of them is scrolled out of sight.  `appearance=\"columns\"`:  a line above the columns naming each column's pick, shown once something is picked;  a click on one picks it again, keeping the columns after it, and scrolls its column into view.\n\nTakes:  flag (present / absent)"
+          }
+        },
+        {
+          "name": "hide-root",
+          "description": {
+            "kind": "markdown",
+            "value": "Draw no row for the top row:  the rows inside it are the top rows, the first column in `appearance=\"columns\"`.  For a tree whose one top row only holds the rest, a system's name over its parts, say.  It's always open, never picked, selected, focused or a step of `path` or the path line;  the rows inside it are one level less deep, and everything else works on them as on top rows.  With several top rows, the rows inside each, in order.  From `items`, the same:  the top items' `children`, run as they would be once picked.\n\nTakes:  flag (present / absent)"
           }
         },
         {
@@ -66728,7 +66749,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -67112,7 +67133,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -67541,7 +67562,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -67977,7 +67998,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -68402,7 +68423,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -68750,7 +68771,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -69147,7 +69168,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -69528,7 +69549,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {
@@ -69911,7 +69932,7 @@
           "name": "link",
           "description": {
             "kind": "markdown",
-            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside.  Its old name was `href`.\n\nTakes:  text"
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
           }
         },
         {

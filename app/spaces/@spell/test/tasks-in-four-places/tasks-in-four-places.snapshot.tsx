@@ -90,6 +90,7 @@ export class Task extends View {
  */
 export class TaskElement extends SpellElement<Task> {
   @E.proto static vocabulary = SpellElement.vocabularyFor("test-project-task", "task", [
+    { name: "title", kind: "string", description: "Its title.", property: "title", reflect: false },
     { name: "notes", kind: "string", description: "Its notes." },
     { name: "priority", kind: "string", description: "Its priority." },
     { name: "done", kind: "boolean", description: "Its done." },
@@ -192,8 +193,8 @@ core.useElement(BrowserTask, BrowserTaskElement)
 
 export class BrowserKeeper extends TaskKeeper {
   static { this.declareProp("keptTasks", { declaredAt: { path: "/TaskList.browser.api.spell", start: 392, end: 430 }, readsFrom: ["@spell/test/tasks-in-four-places#browser_storage"] }) }
-  get keptTasks() { return core.waitedValue(this, "keptTasks", async () => {
-    return await core.savedThings(BrowserTask)
+  get keptTasks() { return core.waitedValue(this, "keptTasks", async (how) => {
+    return await core.savedThings(BrowserTask, {}, how)
   }) }
 
   keepANewTaskTitledTitle(title: string) {
@@ -261,8 +262,8 @@ core.useElement(ServerTask, ServerTaskElement)
 
 export class ServerKeeper extends TaskKeeper {
   static { this.declareProp("keptTasks", { declaredAt: { path: "/TaskList.server.api.spell", start: 528, end: 565 }, readsFrom: ["@spell/test/tasks-in-four-places#task_files"] }) }
-  get keptTasks() { return core.waitedValue(this, "keptTasks", async () => {
-    return await core.savedThings(ServerTask)
+  get keptTasks() { return core.waitedValue(this, "keptTasks", async (how) => {
+    return await core.savedThings(ServerTask, {}, how)
   }) }
 
   keepANewTaskTitledTitle(title: string) {
@@ -336,8 +337,8 @@ core.useElement(SheetTask, SheetTaskElement)
 
 export class SheetKeeper extends TaskKeeper {
   static { this.declareProp("keptTasks", { declaredAt: { path: "/TaskList.csv.api.spell", start: 679, end: 715 }, readsFrom: ["@spell/test/tasks-in-four-places#task_sheet"] }) }
-  get keptTasks() { return core.waitedValue(this, "keptTasks", async () => {
-    return await core.savedThings(SheetTask)
+  get keptTasks() { return core.waitedValue(this, "keptTasks", async (how) => {
+    return await core.savedThings(SheetTask, {}, how)
   }) }
 
   keepANewTaskTitledTitle(title: string) {
@@ -420,8 +421,8 @@ core.useElement(SkyTask, SkyTaskElement)
 export class SkyKeeper extends TaskKeeper {
   /** only your own:  everyone's tasks are in their own accounts */
   static { this.declareProp("keptTasks", { declaredAt: { path: "/TaskList.atmosphere.api.spell", start: 621, end: 683 }, readsFrom: ["@spell/test/tasks-in-four-places#task_sky"] }) }
-  get keptTasks() { return core.waitedValue(this, "keptTasks", async () => {
-    return await core.savedThings(SkyTask, { filter: { owner: core.currentPerson().id } })
+  get keptTasks() { return core.waitedValue(this, "keptTasks", async (how) => {
+    return await core.savedThings(SkyTask, { filter: { owner: core.currentPerson().id } }, how)
   }) }
 
   keepANewTaskTitledTitle(title: string) {

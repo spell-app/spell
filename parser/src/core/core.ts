@@ -520,13 +520,22 @@ export const coreMethods = defineCoreModule({
 
   /**
    * Special methods for `isOfType()`, for type names `typeOf()` never actually returns
-   * (`integer`, `letter`, `char`) -- checked instead of a plain `=== typeOf(thing)` comparison.
+   * (`integer`, `letter`, `char`, a place's `collection` and `property`) -- checked instead of a plain `=== typeOf(thing)` comparison.
    * - NOT `character`:  a project may name its own type that (epic `language` Q17), e.g. Star Wars's.
    */
   IS_OF_TYPE_SPECIALS: {
     integer: (thing: unknown): boolean => core.isAnInteger(thing),
     letter: (thing: unknown): boolean => core.typeOf(thing) === "text" && (thing as string).length === 1,
-    char: (thing: unknown): boolean => core.isOfType(thing, "letter")
+    char: (thing: unknown): boolean => core.isOfType(thing, "letter"),
+    // a place's collection, and one of its properties, as `core.collectionsIn()` makes them:  by their shape
+    collection: (thing: unknown): boolean => {
+      const { name, type, properties } = (thing ?? {}) as Record<string, unknown>
+      return typeof name === "string" && typeof type === "string" && Array.isArray(properties)
+    },
+    property: (thing: unknown): boolean => {
+      const { name, kind } = (thing ?? {}) as Record<string, unknown>
+      return typeof name === "string" && typeof kind === "string"
+    }
   } as IsOfTypeSpecials,
 
   /**

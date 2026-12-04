@@ -23,6 +23,7 @@
  *   the runner calls it from its keys and clicks, and Spell UI's `<ui-action>` draws what `menuOf()` gives.
  */
 import { CanceledError, Steps, initialCaps } from "spell/util"
+import { OwnControls } from "spell/element/OwnControls"
 
 import { core } from "./core"
 import { ActionQueue } from "./ActionQueue"
@@ -154,10 +155,18 @@ export const actingMethods = defineCoreModule({
    *   however often the drawing is drawn.
    * - Only a handler written `async` holds the queue:  `() => core.notify("Saved!")` hands back a toast's promise,
    *   which a click needn't wait for.
+   * - A click a control inside handled is that control's, as a browser's nested controls are (epic `data-explorer`
+   *   I21):  a row's or a cell's `onClick` doesn't run for a click on a link or a button in it, which ran first and
+   *   would be replaced, clicks running one after another.
+   *   - Handled:  its own `onClick` ran (`pressedEvents`), or it's a control the browser acts on (a link, a button, a
+   *     field:  `E.OwnControls`), inside the element and not its own drawing (a `<ui-button>`'s `<button>`).
    */
   pressed(thing: unknown, handler: (event: Event) => unknown): (event: Event) => void {
     const name = handler.toString()
-    return (event) => actingMethods.runPressed(thing, name, () => waitOf(handler, handler(event)))
+    return (event) => {
+      if (isInnerPress(event)) return
+      actingMethods.runPressed(thing, name, () => waitOf(handler, handler(event)))
+    }
   },
 
   /**
@@ -704,6 +713,23 @@ async function allEnded(waits: Iterable<unknown>): Promise<void> {
   const failed = ended.find((each) => each.status === "rejected")
   if (failed) throw (failed as PromiseRejectedResult).reason
 }
+
+/**
+ * Did a control inside the element `event` is heard on handle it (`core.pressed()`)?  Notes it's handled otherwise.
+ * - An event that isn't a DOM event (a test's, a remote program's) never is.
+ */
+function isInnerPress(event: Event): boolean {
+  if (typeof event?.composedPath !== "function") return false
+  if (pressedEvents.has(event)) return true
+  const element = event.currentTarget as Element | null
+  if (element?.matches && OwnControls.isClicked(event, { upTo: element, focusable: false, ownShadow: false }))
+    return true
+  pressedEvents.add(event)
+  return false
+}
+
+/** The clicks a drawing's `onClick` ran for (`core.pressed()`):  one an element inside handled isn't its container's too. */
+const pressedEvents = new WeakSet<Event>()
 
 /** Is `run` a generator function, `function* () {...}`? */
 function isGeneratorFunction(run: Function): run is () => Generator<unknown, unknown, unknown> {

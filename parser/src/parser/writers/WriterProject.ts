@@ -1,5 +1,5 @@
 import { P } from "spell/parser/parser"
-import { eventKey, isCoreCall, textValue, unwrapped } from "./jsShapes"
+import { eventKey, isCoreCall, placeReadOf, textValue, unwrapped } from "./jsShapes"
 
 /****************
  * ### `WriterProject`
@@ -153,6 +153,11 @@ export class WriterProject {
   readonly waitingValues = new Set<string>()
   /** The getters that wait, and their names by spell's name. */
   readonly waitedGetters = new Map<P.ASTMethodDefinition, string>()
+  /**
+   * Names of the getters that wait whose value is a read of a place, alone (`P.jsShapes.placeReadOf()`), by spell's
+   * name:  `rows`, for `its "rows" is every recipe`.  A drawing reads one a page at a time (`JSWriter.drawnRead()`).
+   */
+  readonly placeReadGetters = new Set<string>()
   /** A drawing's values that read what waits, with a spot of their own for a "…":  `Total: {the total}`. */
   readonly spotsThatWait = new WeakSet<P.ASTNode>()
   /**
@@ -206,6 +211,8 @@ export class WriterProject {
    *   - A plain getter over one:  on Solid (`readsThroughSolid`), "not yet" passes through it, so it stays plain;
    *     anywhere else it waits too.
    *   - A drawing never waits:  see `noteDrawing()`.
+   * - A read of a property by a name held in a variable, `row's (prop) property`, may be one that waits, a link:
+   *   an action (not a getter, a drawing or an inline function) waits for its answer (`readsNamedProperty()`).
    */
   findWaiting(
     files: P.ASTNode[][],
@@ -265,9 +272,13 @@ export class WriterProject {
       if (name && getters.has(method)) {
         this.waitedGetters.set(method, name)
         this.waitingValues.add(name)
+        if (placeReadOf(method)) this.placeReadGetters.add(name)
       }
     }
     const readWaits = (node: P.ASTNode) => this.readsWaitingValue(node)
+    // a property read by a name held in a variable may be one that waits, a link:  only running tells, so an action
+    // waits for its answer (epic `data-explorer` I24);  a getter, a drawing and an inline function read it as ever
+    const namedReadWaits = (node: P.ASTNode) => how.readsThroughSolid && this.readsNamedProperty(node)
     // a debugging build's:  every action and handler, so each can stop between its lines
     const actions = how.actionsWait ? actionNamesIn(files) : undefined
     const isAction = (method: P.ASTMethodDefinition, name: string | undefined) =>
@@ -291,10 +302,18 @@ export class WriterProject {
             this.waitingValues.add(name)
             changed = true
           }
+        } else if (
+          !getters.has(method) &&
+          !method.inline &&
+          !DRAWING_NAME.test(name ?? "") &&
+          this.callsWaiting(method, namedReadWaits)
+        ) {
+          mark(method, name)
+          changed = true
         }
       }
     }
-    const callOrReadWaits = (node: P.ASTNode) => callWaits(node) || readWaits(node)
+    const callOrReadWaits = (node: P.ASTNode) => callWaits(node) || readWaits(node) || namedReadWaits(node)
     for (const method of named.keys()) if (method.isAsync) this.noteAwaited(method.body, callOrReadWaits)
     for (const file of files) for (const statement of file) this.noteHeldSteps(statement, callWaits)
     // a `create()` that can't wait (javascript's):  its steps that wait are held as a top level's are,
@@ -373,9 +392,21 @@ export class WriterProject {
   readsWaitingValue(node: P.ASTNode): boolean {
     // a read of a place in a drawing, as `there are no recipes` compiles to
     if (isCoreCall(node) && (node as P.ASTMethodInvocation).methodName === "waitedValue") return true
+    // a property a drawing shows, `{its pick}` of a thing's type:  `core.propertyShown(this, "pick")` reads it
+    const shown = shownPropertyOf(node)
+    if (shown !== undefined) return this.waitingValues.has(shown)
     if (!(node instanceof P.ASTPropertyExpression) || unwrapped(node.object) instanceof P.ASTTypeExpression)
       return false
     return this.waitingValues.has(node.property.value)
+  }
+
+  /**
+   * Is `node` a read of a property by a name held in a variable, `row's (prop) property` (`core.propertyNamed()`)?
+   * - It may be a value that waits, a link:  only running tells.  In a function that waits it's read with its answer,
+   *   `await core.answerNamed(row, prop)` (epic `data-explorer` I24).
+   */
+  readsNamedProperty(node: P.ASTNode): boolean {
+    return isCoreCall(node) && (node as P.ASTMethodInvocation).methodName === PROPERTY_NAMED
   }
 
   /**
@@ -394,7 +425,8 @@ export class WriterProject {
     let unhandled: P.ASTNode | undefined
     // the values the whole drawing waits for (`heldDrawings`):  read again inside it, they've answered by then
     const held = new Set<string>()
-    const nameOf = (node: P.ASTNode) => (node instanceof P.ASTPropertyExpression ? node.property.value : undefined)
+    const nameOf = (node: P.ASTNode) =>
+      node instanceof P.ASTPropertyExpression ? node.property.value : shownPropertyOf(node)
     const reads = (node: unknown, handled: boolean): boolean => {
       if (Array.isArray(node)) return node.some((each) => reads(each, handled))
       if (!(node instanceof P.ASTNode) || isOwnFunction(node) || isStillArrivingCall(node)) return false
@@ -469,8 +501,8 @@ export class WriterProject {
    * - Any other, a library's or a field that follows an address:  yes, as Spell can't see inside it.
    */
   protected canFail(node: P.ASTNode): boolean {
-    if (!(node instanceof P.ASTPropertyExpression)) return true
-    const name = node.property.value
+    const name = node instanceof P.ASTPropertyExpression ? node.property.value : shownPropertyOf(node)
+    if (name === undefined) return true
     return this.failingNames.has(name) || !this.ownNames.has(name)
   }
 
@@ -520,7 +552,7 @@ export class WriterProject {
       methodName === DRAW_IF
         ? (args.args ?? [])
         : DRAWN_LOOPS.has(methodName)
-          ? [args.args?.[1]]
+          ? [args.args?.[1], ...drawnRidersOf(args.args?.[2])]
           : methodName === IS_STILL_ARRIVING
             ? [args.args?.[0]]
             : []
@@ -1223,6 +1255,22 @@ export type ProgramPlace = {
 /** `core`'s calls that draw a list, handed the function that draws each item. */
 const DRAWN_LOOPS = new Set(["drawEach", "drawRead"])
 
+/**
+ * A read's riders that draw (`core.drawRead()`'s `ReadRiders`):  what goes around its items (a table, its head
+ * reading the page's things), around it all, and what shows while it waits, when there are none, when it fails.
+ */
+const DRAWN_RIDERS = new Set(["items", "whole", "waiting", "none", "failed"])
+
+/** The functions of `riders`, a read's riders (an object literal), that draw:  `DRAWN_RIDERS`'. */
+function drawnRidersOf(riders: P.ASTNode | undefined): P.ASTNode[] {
+  if (!(riders instanceof P.ASTObjectLiteral)) return []
+  return riders.properties.flatMap((property) =>
+    property instanceof P.ASTObjectLiteralProperty && DRAWN_RIDERS.has(property.property.value) && property.value
+      ? [property.value]
+      : []
+  )
+}
+
 /** `core`'s calls that wait, but never fail:  its pause, its questions to the person, and a recording. */
 const NEVER_FAILING_WAITS = new Set([
   "pauseFor",
@@ -1291,6 +1339,19 @@ const linkedFields = new WeakMap<P.ASTNode, readonly string[]>()
 
 /** What `findWaiting()` calls a function a drawing draws with:  a name `DRAWING_NAME` knows, so it never waits. */
 const DRAWN_FUNCTION_NAME = "drawEach"
+
+/** What `row's (prop) property` compiles to, a call of `core`'s (`readsNamedProperty()`). */
+export const PROPERTY_NAMED = "propertyNamed"
+
+/**
+ * The property `node` shows, when it's `core.propertyShown(owner, "name")` with its name written out
+ * (`SpellJSXExpression.shownAST()`, `{its job}` of a thing's type):  `"name"`;  else `undefined`.
+ */
+function shownPropertyOf(node: P.ASTNode): string | undefined {
+  if (!isCoreCall(node) || (node as P.ASTMethodInvocation).methodName !== "propertyShown") return undefined
+  const name = (node as P.ASTMethodInvocation).args.args?.[1]
+  return name instanceof P.ASTStringLiteral ? name.value : undefined
+}
 
 /**
  * Does `node` say what shows when what's read inside it fails?

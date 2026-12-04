@@ -132,15 +132,15 @@ export class Recorrido extends View {
   }) }
 
   static { this.declareProp("comprado", { readsFrom: ["@spell/examples/ListaDeLaCompra#planilla"] }) }
-  get comprado() { return core.waitedValue(this, "comprado", async () => {
-    return await core.savedThings(Artículo, { filter: { comprado: true } })
+  get comprado() { return core.waitedValue(this, "comprado", async (how) => {
+    return await core.savedThings(Artículo, { filter: { comprado: true } }, how)
   }) }
 
   draw() {
     return h("es-pila", { class: "aisle-list" },
       () => core.drawRead(() => this.pasillos, (pasillo) => core.drawThing(pasillo), { none: () => h("es-texto", { color: "gris" }, "No falta nada por comprar"), failed: () => h("es-texto", { color: "gris" }, "Ahora no se puede leer la lista:  lo vuelve a intentar enseguida") }),
       h("es-pila", { class: "got", separacion: "xs" },
-        () => core.drawRead(() => this.comprado, (artículo) => core.drawThing(artículo), { failed: () => {} })
+        () => core.drawRead(() => core.drawnValue(this, "comprado", () => this.comprado), (artículo) => core.drawThing(artículo), { failed: () => {} })
       )
     )
   }

@@ -11,6 +11,7 @@
  *   and hides a box
  * - `OwnControls`:  did a click land on a control inside an element (a button, a link, a field), not on the element?
  * - `ParentLink`:  the `parent` attribute, an element joining the container with that id
+ * - `followAsLink()`:  follow a link from code as a click on an `<a>` would be, so a running site keeps it
  * - `PartContext` and `OwnerContext`:  the generic content parts, and the elements they belong to
  * - `SpellSolid`:  the settings a set's runtime hands it as it loads (Spell UI's, as `spell/ui/core` loads)
  * - the vocabulary's types (`ComponentVocabulary` ...)
@@ -58,6 +59,7 @@ export * from "./Disclosure"
 export * from "./OwnControls"
 export * from "./MoveAndResize"
 export * from "./ParentLink"
+export * from "./followAsLink"
 
 /**
  * The package namespace (WWOD §4):

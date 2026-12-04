@@ -2117,6 +2117,86 @@ describe("SpellElement", () => {
     })
   })
 
+  describe("a view's own title:  the page's title reaches it, never the browser's tooltip", () => {
+    /** A panel with a title, shown as its heading. */
+    class Panel extends View {
+      static elementTag = core.defineElement(this, "Titled")
+      get title() {
+        return this.getProp("title")
+      }
+      set title(value) {
+        this.setProp("title", value)
+      }
+      draw(): ReturnType<View["draw"]> {
+        return (h("h2", {}, () => `${this.title}`) as unknown as () => ReturnType<View["draw"]>)()
+      }
+    }
+    Panel.declareProp("title", { type: "text" })
+
+    /** A panel's element, as a page's script sees it. */
+    type PanelElement = HTMLElement & { component?: { currentThing?: Panel } }
+
+    /** Let the thing's and Solid's changes run. */
+    function settle() {
+      core.flush()
+      flush()
+    }
+
+    test("a script's el.title = ... is its thing's, with no tooltip;  reading it reads the thing's", async () => {
+      await Promise.resolve()
+      const root = document.createElement("div")
+      document.body.append(root)
+      onTestFinished(() => root.remove())
+      const panel = document.createElement("titled-panel") as PanelElement
+      panel.title = "Accounts"
+      root.append(panel)
+      await ElementFixture.settle(panel)
+      settle()
+      const thing = panel.component!.currentThing!
+      expect(thing.title).toBe("Accounts")
+      expect(panel.shadowRoot!.querySelector("h2")!.textContent).toBe("Accounts")
+      expect(panel.hasAttribute("title")).toBe(false)
+
+      // the thing's own title reads through the element's, and still writes no tooltip
+      thing.title = "Ledgers"
+      settle()
+      expect(panel.title).toBe("Ledgers")
+      expect(panel.hasAttribute("title")).toBe(false)
+      expect(panel.shadowRoot!.querySelector("h2")!.textContent).toBe("Ledgers")
+
+      panel.title = "Payments"
+      settle()
+      expect(thing.title).toBe("Payments")
+    })
+
+    test("a title=\"...\" attribute reaches its thing too:  a page's, or a drawing's (Solid writes it as one)", async () => {
+      const panel = await ElementFixture.render<PanelElement>('<titled-panel title="Accounts"></titled-panel>')
+      await ElementFixture.settle(panel)
+      settle()
+      expect(panel.component!.currentThing!.title).toBe("Accounts")
+      expect(panel.shadowRoot!.querySelector("h2")!.textContent).toBe("Accounts")
+    })
+
+    test("a view that declares no title keeps the browser's:  its tooltip", async () => {
+      /** A label:  its text, and no title. */
+      class Label extends View {
+        get text() {
+          return this.getProp("text")
+        }
+        set text(value) {
+          this.setProp("text", value)
+        }
+      }
+      Label.declareProp("text", { type: "text" })
+      core.defineElement(Label, "Titled")
+      await Promise.resolve()
+      const label = await ElementFixture.render<HTMLElement>('<titled-label text="Total"></titled-label>')
+      await ElementFixture.settle(label)
+      label.title = "The total"
+      expect(label.getAttribute("title")).toBe("The total")
+    })
+  })
+
   describe("thing references:  Type#name, Type#1, an attribute holding a thing (P18)", () => {
     /** A chip:  drawn as its label;  its home a stack, declared;  the stack holding it, worked out. */
     class Chip extends View {

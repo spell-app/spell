@@ -245,7 +245,7 @@
 |   |   |           <⟨stack⟩>
 |   |   |             <⟨buttons⟩ direction=«"vertical"» fluid basic>
 |   |   |               <⟨for⟩ recipe in every recipe>
-|   |   |                 <⟨button⟩ active={**recipe** is its **chosen**} onClick={pick **recipe**}>{**recipe's title**}</⟨button⟩>    code({recipe is its chosen}) code({pick recipe}) code({recipe's title})
+|   |   |                 <⟨button⟩ active={**recipe** is the **chosen**} onClick={pick **recipe**}>{**recipe's title**}</⟨button⟩>    code({recipe is the chosen}) code({pick recipe}) code({recipe's title})
 |   |   |               </⟨for⟩>
 |   |   |             </⟨buttons⟩>
 |   |   |             <⟨form⟩ value={it}>    code({it})

@@ -36,4 +36,15 @@ describe("a view's element names", () => {
     expect(viewAttributeFor("hidden", "choice")).toBeUndefined()
     expect(viewAttributeFor("thing")).toBeUndefined()
   })
+
+  test("a title is the view's own:  its property only, never the browser's tooltip attribute", () => {
+    expect(viewAttributeFor("title")).toEqual({
+      name: "title",
+      property: "title",
+      kind: "string",
+      description: "Its title.",
+      propertyOnly: true
+    })
+    expect(viewAttributeFor("rank")?.propertyOnly).toBeUndefined()
+  })
 })

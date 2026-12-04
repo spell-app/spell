@@ -1,5 +1,5 @@
 import type { SiteHead, SiteHost, SiteParts, TabIcon } from "spell/parser/core/core.types"
-import { requiredParamsOf, filledPattern } from "spell/util/addressPattern"
+import { requiredParamsOf, filledPattern, pathOfAddress } from "spell/util/addressPattern"
 import { SiteThemes } from "spell/app/app/runner/SiteThemes"
 import { fetchJSON } from "spell/app/app/runner/fetchFresh"
 import { SiteHeadTags } from "./SiteHeadTags"
@@ -89,16 +89,18 @@ export class RunSiteHost implements SiteHost {
   }
 
   /**
-   * The site's address the page's URL names:  what follows the base, `/` for none.
+   * The site's address the page's URL names:  what follows the base, `/` for none, and its `?...` part
+   * (epic `data-explorer` P4).
    * - A file's (`/home.spell`):  the address of the page it declares, alone, with no value to fill;  `/` for none.
    * - `site`:  the site asking, as it starts;  remembered, for Back and Forward to the file's address.
    */
   address(site?: SiteParts): string {
     if (site) this.site = site
-    const { pathname } = location
+    const { pathname, search } = location
     const rest = pathname.startsWith(this.base) ? pathname.slice(this.base.length) : ""
-    if (this.opened && safelyDecoded(rest) === this.opened.path) return this.addressOfFile(this.opened) ?? "/"
-    return rest.length > 1 ? rest : "/"
+    if (this.opened && safelyDecoded(rest) === this.opened.path)
+      return `${this.addressOfFile(this.opened) ?? "/"}${search}`
+    return `${rest.length > 1 ? rest : "/"}${search}`
   }
 
   /** The running site's address of the first page `file` declares with no value to fill:  `undefined` for none. */
@@ -112,11 +114,16 @@ export class RunSiteHost implements SiteHost {
    * Go to `address`:  a new entry in the page's history, unless it's there already;  the new page starts at its top,
    * as a page loaded does (a link's `#section` is landed on after, `landOn()`).
    * - `keepScroll`:  the same page, a tab of it picked:  it stays where it's scrolled to.
+   * - Its `?...` part, `/data?order=-created-at`, kept in the URL (epic `data-explorer` P4);  `replace`:  the URL
+   *   replaced, no step in the history (a search typed).
+   * - Its `#...` part too, the dialog or sidebar open (`/data/jobs#record/job/1042`, epic `data-explorer` I20).
    */
-  go(address: string, { keepScroll = false }: { keepScroll?: boolean } = {}): void {
-    const url = address === "/" ? this.base || "/" : `${this.base}${address}`
-    if (url === location.pathname && !location.hash) return
-    history.pushState(null, "", url)
+  go(address: string, { keepScroll = false, replace = false }: { keepScroll?: boolean; replace?: boolean } = {}): void {
+    const path = pathOfAddress(address)
+    const url = `${path === "/" ? this.base || "/" : `${this.base}${path}`}${address.slice(path.length)}`
+    if (url === `${location.pathname}${location.search}${location.hash}`) return
+    if (replace) history.replaceState(null, "", url)
+    else history.pushState(null, "", url)
     if (!keepScroll) scrollTo(0, 0)
   }
 

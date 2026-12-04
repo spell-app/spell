@@ -146,6 +146,10 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     so a list of the Met's artworks, read one by one, isn't read all at once (epic `mockup` T42).
   - Find and printing draw the rest first, up to 5,000.  Going back to the same list draws as many, and scrolls where it was.
   - A read of a place that only draws:  `core.savedThings(Recipe, {}, "as drawn")`, its later pages read as they're needed.
+    - A property holding one, drawn:  `core.drawnValue(this, "rows", () => this.rows)`, its getter told how
+      (`core.waitedValue(this, "rows", async (how) => ...)`);  read anywhere else, whole.
+    - Sorted by a sort a page holds (`core.savedThingsSortedBy()`):  held by what draws it after the wait for the places
+      too, so its pages keep coming;  a sort its place can't do sorts the rows read so far (`readAsDrawn()`).
 - A view's own element, e.g. `<solitaire-card>`:
   - [elements.ts](elements.ts) names its tag.
   - The page makes the element, through `core.elementDefiner`:
@@ -391,6 +395,12 @@ Only what's local is below;  a section named like a WWOD rule extends it.
   - In the barrel, with `places.ts`;  `spell/places` itself is a chunk loaded when a program first names a place,
     so a program with no place pays for `places.ts` and this, and no more.
     That folder knows nothing of `core`, so ONE chunk serves every runtime copy on a page (`loadRuntime()` makes `import.meta.url` true for a copy).
+  - [placeCollections.ts](placeCollections.ts):  a place's collections as a page lists them (epic `data-explorer` P2),
+    `core.collectionsIn()`, and a read of the one it picked, `core.collectionType()`.
+    - Made from what's there:  the place's lines, the classes saved in it, their declared properties
+      (`declaredPropertiesOf()`, the ONE walk the table's columns use too).
+    - What a place filters, searches and sorts by itself is asked of it as a read asks (`Place.takes()`, else
+      `describe()`):  the page and the read never disagree.  Nothing is asked of its server.
   - [placeKinds.ts](placeKinds.ts):  what's behind each kind of place spell knows, from what its lines say.
     - A PROGRAM'S OWN CSV FILE (epic `language` T65):  `task sheet is a sheet at "tasks.csv"`, a file's name alone.
       - The compiler turns it into the page server's address, `<project>/__data/tasks.csv` (`CreatePlace.csvAddressFor()`).
@@ -581,13 +591,30 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     so one that must be waited on (the page server's) answers every read at once after that.
 - The keys:
   - an app's prop, by its name:  `@owen/solitaire:theme`
+  - a page's, under its class's name:  `@owen/solitaire:RulesPage.theme`
   - any other thing's, under the id the program chose:  `@owen/solitaire:main.theme`
   - Worked out by `Thing.rememberedKeyFor()`, with `hasChosenId()`.
   - A made-up id is new each run:  such a thing's remembered prop isn't kept, and the console says so once.
 - Only text, numbers and choices are kept.
   - A kept value its prop no longer allows starts afresh, said once on the console.
 - Nothing called `core.remember()` (tests, `spell run`):  a remembered prop is a plain one.
-- The compiler writes no `remembered` yet:  its spell waits for epic `elemental-spell`.
+- A PREFERENCE compiles to it (epic `data-explorer` P4):  `its "theme" is a preference:  one of light or dark` =>
+  `remembered: true`.
+  - `, for each tab` => `remembered: "tab"`:  kept in a second store of the same name in the tab's storage
+    (`session`;  `core.remember()`'s `tabPlace`), kept across a reload, gone when the tab closes.
+  - A page's are kept under its class's name, `@owen/cookbook:CookbookPage.theme` (`Page.rememberedKeyFor()`):
+    a program has one of each page, with no id of its own.
+- A PREFERENCE PER COLLECTION's values are remembered props too (epic `data-explorer` I5):
+  `"visible properties" is a preference per collection` compiles to a class, `static preference = "visible properties"`,
+  its body's values declared `remembered`.
+  - Its things are the core's, one per property of each collection, made once a run (`preferredPropertiesOf()`,
+    `placeCollections.ts`):  each one's id is `visible properties/<place>/<collection>/<property>`, so its values are
+    kept as any thing's with a chosen id, `<id>.visible`.  Each reads as its property does (own getters).
+  - `core.propertiesWhere(collection, "visible", Class)`:  those whose yes or no is yes, `every visible property in
+    the collection`;  no class, the program's holding it, else the property's own (`sortable`).
+  - `core.propertiesIn(collection, Class)`:  every one, the hidden ones too, `every property in the collection`
+    (epic `data-explorer` P10, Q5);  no class, the program's one preference per collection, else its plain properties.
+  - A collection says its place (`PlaceCollection.place`) for the key.
 
 ## Undo and redo
 
@@ -632,6 +659,12 @@ Only what's local is below;  a section named like a WWOD rule extends it.
   (`listenForTableEdits()`, in [ui.ts](ui.ts);  epic `mockup` P9):  `core.mountApp()` starts it.
   - It cancels Spell UI's `ui-editing` for a table of things, so the table follows the things.
   - A list of a class's things names its table columns (`nameTableColumns()`):  a saved read's, `everyThing()`'s.
+    - A link loaded by an id is one column with its id property, of kind `link`, its `idKey` that property
+      (epic `data-explorer` P7):  the table shows the id, and never reads the link.
+    - A drawing that only shows such a link does the same (`core.propertyShown()`, in [drawing.ts](drawing.ts);
+      epic `data-explorer` I17):  `{its author}`, `{the row's (prop) property}`, a cell's `value={...}` draw its id
+      as a `<ui-link>`, and read no author.  Any value a drawing can't know the kind of goes through
+      `core.valueShown()`:  a date in words, a record by its name, so Solid is never handed a `Date` or a thing.
 - ⌘Z and ⇧⌘Z go through the page's Spell UI keyboard registry, while the app has the focus or nothing does.
   - `listenForUndoKeys()`, in [ui.ts](ui.ts), started by `core.mountApp()`.
   - A text field and a modal keep their own.
@@ -647,6 +680,10 @@ Only what's local is below;  a section named like a WWOD rule extends it.
       - Nor is one run inside an action that can't be undone, the opening included, however long it waits:
         Recipe Box's reads its place, then saves its recipes after the opening's over (epic `epic-engine` I325).
     - What another action calls joins that one's step, as above.
+    - One called while a reader runs (a drawing working out what to draw, a derived value), with no step open, is no
+      step:  as `can't be undone`, `"keeps history"` (`UndoHistory.run()`;  epic `data-explorer` I9).
+      - And recording a step reads the history untracked (`UndoStack.push()`):  else the reader came to depend on
+        the history, and the step it wrote ran it again, without end.
     - The program's whole opening can't be undone (epic `language` J180):  every runner imports it through
       `core.runOpening()` (`runCompiled()`, `runProject.ts`;  Python's `run_program()`, `core.run_opening()`),
       so an action its top level calls, not waiting, is no step either, and Undo isn't lit as it starts.

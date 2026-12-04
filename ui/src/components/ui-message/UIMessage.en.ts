@@ -87,7 +87,8 @@ export const messageVocabulary = {
       name: "icon",
       group: "content",
       kind: "icon",
-      description: "Icon name, shown large beside the content;  the root gets the `icon` class."
+      description:
+        "Icon name, shown beside the content's first line, sized to the text;  the root gets the `icon` class."
     },
     {
       name: "heading",
@@ -117,7 +118,10 @@ export const messageVocabulary = {
   ],
   slots: [
     { name: "", description: "Content:  text, `<p>`s, a `<ul>` list, `<ui-header>` / `<ui-content>` parts." },
-    { name: "icon", description: "Icon, instead of the `icon` attribute;  shown large beside the content." }
+    {
+      name: "icon",
+      description: "Icon, instead of the `icon` attribute;  shown beside the content's first line, sized to the text."
+    }
   ],
   parts: [
     { name: "message", description: "The message box." },

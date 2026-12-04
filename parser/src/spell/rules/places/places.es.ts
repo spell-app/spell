@@ -92,6 +92,10 @@ import { CallTheServer, WrapperAction } from "./WrapperAction"
 import { ThingWithId } from "./ThingWithId"
 import { ThingsWithIds } from "./ThingsWithIds"
 import { TotalOf } from "./TotalOf"
+import { EveryCollectionIn } from "./EveryCollectionIn"
+import { EveryPropertyWhere } from "./EveryPropertyWhere"
+import { FirstFewThingsIn } from "./FirstFewThingsIn"
+import { EveryThingIn } from "./EveryThingIn"
 import { AsItComes } from "./AsItComes"
 import { TryAgain } from "./TryAgain"
 import { VersionsIn } from "./VersionsIn"
@@ -2091,6 +2095,94 @@ placesEs.addRule(
 )
 placesEs.addRule(ThereAreThings, { syntax: `${THERE_ARE} (where:donde|que) {inline_expression}?` })
 placesEs.addRule(ThereAreThings, { syntax: THERE_ARE })
+placesEs.addRule(EveryCollectionIn, {
+  syntax: "cada colección en {place:member_words}",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.compile('recetario familiar es un servidor web en "https://api.example.com/v1"', "block")
+      },
+      tests: [["cada colección en recetario familiar", 'await core.collectionsIn("recetario_familiar")']]
+    }
+  ]
+})
+placesEs.addRule(EveryCollectionIn, {
+  syntax: "cada colección en {place:member_words} (where:donde|que) {inline_expression}?",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.compile('recetario familiar es un servidor web en "https://api.example.com/v1"', "block")
+      },
+      tests: [
+        [
+          'cada colección en recetario familiar donde su nombre es "recetas"',
+          'core.filter(await core.collectionsIn("recetario_familiar"), (collection) => collection.name === "recetas")'
+        ]
+      ]
+    }
+  ]
+})
+
+placesEs.addRule(EveryThingIn, {
+  syntax: "cada cosa en {collection:operand}",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add({ name: "colección", datatype: "collection" })
+      },
+      tests: [["cada cosa en la colección", "await core.savedThings(core.collectionType(colección))"]]
+    }
+  ]
+})
+
+placesEs.addRule(EveryPropertyWhere, {
+  syntax: "cada propiedad {word:identifier} en {collection:operand}",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add({ name: "colección", datatype: "collection" })
+      },
+      tests: [["cada propiedad ordenable en la colección", 'core.propertiesWhere(colección, "sortable")']]
+    }
+  ]
+})
+
+// every property, the hidden ones too, each with its kept values (epic `data-explorer` P10, Q5)
+placesEs.addRule(EveryPropertyWhere, {
+  syntax: "cada propiedad en {collection:operand}",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add({ name: "colección", datatype: "collection" })
+      },
+      tests: [["cada propiedad en la colección", "core.propertiesIn(colección)"]]
+    }
+  ]
+})
+
+placesEs.addRule(FirstFewThingsIn, {
+  syntax: "las primeras {number} cosas de {collection:operand}",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add({ name: "colección", datatype: "collection" })
+      },
+      tests: [
+        [
+          "las primeras 50 cosas de la colección",
+          "await core.savedThings(core.collectionType(colección), { page: { size: 50 } })"
+        ]
+      ]
+    }
+  ]
+})
+
 // La respuesta de un lugar, a medida que llega (epic `solid-2-final` P35, Q39)
 placesEs.addRule(AsItComes, {
   syntax: "lo que {place:expression} dice sobre {question:expression} , a medida que llega",

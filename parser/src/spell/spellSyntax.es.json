@@ -2695,7 +2695,7 @@
           "ruleNames": [],
           "internal": true,
           "file": "src/spell/rules/properties/MemberReadExpression.ts",
-          "line": 11,
+          "line": 14,
           "purpose": "Base for rules which READ a member off an object or `it`, e.g. `the short rank of the card`, `its suit`.",
           "syntaxes": [],
           "aliases": ["expression"]
@@ -2793,6 +2793,32 @@
           "aliases": ["expression"]
         },
         {
+          "className": "PropertyNamedRead",
+          "ruleNames": ["property_named_read"],
+          "internal": false,
+          "file": "src/spell/rules/properties/PropertyNamedRead.ts",
+          "line": 18,
+          "purpose": "A property read by a name held in a variable, not written in the line (epic `data-explorer` P3).",
+          "syntaxes": [
+            {
+              "syntax": "la propiedad \\( {name:expression} \\) de {expression:operand}",
+              "example": "la propiedad (prop) de la fila",
+              "outputs": {
+                "js": {
+                  "code": "core.propertyNamed(fila, prop)"
+                },
+                "ts": {
+                  "code": "core.propertyNamed(fila, prop)"
+                },
+                "py": {
+                  "code": "core.property_named(fila, prop)"
+                }
+              }
+            }
+          ],
+          "aliases": ["expression"]
+        },
+        {
           "className": "QuotedKeyRead",
           "ruleNames": ["quoted_key_read"],
           "internal": false,
@@ -2849,7 +2875,7 @@
           "ruleNames": ["its_property"],
           "internal": false,
           "file": "src/spell/rules/properties/ItsProperty.ts",
-          "line": 13,
+          "line": 16,
           "purpose": "`its {property}` -- possessive shorthand.",
           "syntaxes": [
             {
@@ -5000,7 +5026,7 @@
           "ruleNames": ["range_count_expression"],
           "internal": false,
           "file": "src/spell/rules/lists/RangeCountExpression.ts",
-          "line": 17,
+          "line": 18,
           "purpose": "Alternative form of range expression.",
           "syntaxes": [
             {
@@ -5022,11 +5048,37 @@
           "aliases": ["expression"]
         },
         {
+          "className": "RangeCountWhere",
+          "ruleNames": ["range_count_where"],
+          "internal": false,
+          "file": "src/spell/rules/lists/RangeCountWhere.ts",
+          "line": 26,
+          "purpose": "The first (last ...) few items of a list that pass a test (epic `data-explorer` P10, Q4).",
+          "syntaxes": [
+            {
+              "syntax": "(los|las)? {ordinal} {number} {arg:plural_identifier} (en|de|del) {list:expression} (where:donde|que) {inline_expression}?",
+              "example": "los primeros 2 items en my-list donde su id > 1",
+              "outputs": {
+                "js": {
+                  "code": "core.rangeStartingAt(core.filter(myList, (item) => item.id > 1), 0, 2)"
+                },
+                "ts": {
+                  "code": "core.rangeStartingAt(core.filter(myList, (item) => item.id > 1), 0, 2)"
+                },
+                "py": {
+                  "code": "core.range_starting_at(core.filter(my_list, lambda item: item.id > 1), 0, 2)"
+                }
+              }
+            }
+          ],
+          "aliases": ["expression"]
+        },
+        {
           "className": "ListFilter",
           "ruleNames": ["list_filter"],
           "internal": false,
           "file": "src/spell/rules/lists/ListFilter.ts",
-          "line": 27,
+          "line": 30,
           "purpose": "List filter, e.g. `words in \"a word list\" where word starts with \"a\"`.",
           "syntaxes": [
             {
@@ -5043,6 +5095,21 @@
                   "code": "core.filter(core.values_of(\"a word list\"), _each_1)"
                 }
               }
+            },
+            {
+              "syntax": "(cada|todo|toda) {arg:singular_identifier} en {list:expression} (where:donde|que) {inline_expression}?",
+              "example": "cada item en my-list donde su id > 1",
+              "outputs": {
+                "js": {
+                  "code": "core.filter(myList, (item) => item.id > 1)"
+                },
+                "ts": {
+                  "code": "core.filter(myList, (item) => item.id > 1)"
+                },
+                "py": {
+                  "code": "core.filter(my_list, lambda item: item.id > 1)"
+                }
+              }
             }
           ],
           "aliases": ["expression"]
@@ -5052,7 +5119,7 @@
           "ruleNames": ["list_items_in"],
           "internal": false,
           "file": "src/spell/rules/lists/ListItemsIn.ts",
-          "line": 25,
+          "line": 27,
           "purpose": "A list's items, by their word -- `the cards in the discard pile`, `cards in the columns` (epic `language` I152).",
           "syntaxes": [
             {
@@ -5067,6 +5134,21 @@
                 },
                 "py": {
                   "code": "core.merge_lists(core.every_thing(Columna))"
+                }
+              }
+            },
+            {
+              "syntax": "(cada|todo|toda) {arg:singular_identifier} en {list:operand}",
+              "example": "cada item en my-list",
+              "outputs": {
+                "js": {
+                  "code": "myList"
+                },
+                "ts": {
+                  "code": "myList"
+                },
+                "py": {
+                  "code": "my_list"
                 }
               }
             }
@@ -5173,7 +5255,7 @@
           "ruleNames": ["list_iteration"],
           "internal": false,
           "file": "src/spell/rules/lists/ListIteration.ts",
-          "line": 43,
+          "line": 45,
           "purpose": "Generic `for each` list iteration: e.g. `for each card in deck:`, `for item, index in my-list:`.",
           "syntaxes": [
             {
@@ -5214,7 +5296,7 @@
           "ruleNames": ["list_iteration_where"],
           "internal": false,
           "file": "src/spell/rules/lists/ListIteration.ts",
-          "line": 135,
+          "line": 137,
           "purpose": "A loop over the items which meet a condition (epic `language` T133), e.g. `for each card in the deck which is not in the stock`, `for each card in the deck where it is face up`.",
           "syntaxes": [
             {
@@ -5240,7 +5322,7 @@
           "ruleNames": ["list_iteration_named_for_list"],
           "internal": false,
           "file": "src/spell/rules/lists/ListIteration.ts",
-          "line": 148,
+          "line": 150,
           "purpose": "`for films`, `for every film where ...`, `for its films`: a loop with its item named for what's in the list -- `film`.",
           "syntaxes": [
             {
@@ -5450,7 +5532,7 @@
           "ruleNames": ["list_sorted_by"],
           "internal": false,
           "file": "src/spell/rules/lists/ListSortedBy.ts",
-          "line": 34,
+          "line": 35,
           "purpose": "A list in order of something about each item (epic `data` P10).",
           "syntaxes": [
             {
@@ -5470,6 +5552,32 @@
             },
             {
               "syntax": ",? (ordenado|ordenada|ordenados|ordenadas) (bySort:según|segun) {inline_expression}?"
+            }
+          ],
+          "aliases": ["expression_suffix"]
+        },
+        {
+          "className": "ListMatching",
+          "ruleNames": ["list_matching"],
+          "internal": false,
+          "file": "src/spell/rules/lists/ListMatching.ts",
+          "line": 25,
+          "purpose": "A list, only what matches a search a page holds (epic `data-explorer` P3).",
+          "syntaxes": [
+            {
+              "syntax": ", que (coincidan|coincida) con {search:operand}",
+              "example": "las cartas, que coincidan con la búsqueda",
+              "outputs": {
+                "js": {
+                  "code": "core.matchingValue(cartas, búsqueda)"
+                },
+                "ts": {
+                  "code": "core.matchingValue(cartas, búsqueda)"
+                },
+                "py": {
+                  "code": "core.matching_value(cartas, búsqueda)"
+                }
+              }
             }
           ],
           "aliases": ["expression_suffix"]
@@ -7834,7 +7942,7 @@
           "ruleNames": ["markdown_description"],
           "internal": false,
           "file": "src/spell/rules/classes/MarkdownDescription.ts",
-          "line": 49,
+          "line": 51,
           "purpose": "A type's description, as markdown, in its outline (epic `drawable-thing`, P14).",
           "syntaxes": [
             {
@@ -8365,11 +8473,11 @@
           "ruleNames": ["define_property_has"],
           "internal": false,
           "file": "src/spell/rules/classes/DefinePropertyHas.ts",
-          "line": 75,
+          "line": 81,
           "purpose": "Declares an instance property on `type`, optionally constrained/initialized by a `type_specifier`.",
           "syntaxes": [
             {
-              "syntax": "(un|una) {type:singular_type} tiene (un|una|unos|unas|una propiedad)? {property:member_words} {specifier:type_specifier}? ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?",
+              "syntax": "(un|una) {type:singular_type} tiene (un|una|unos|unas|una propiedad)? {property:member_words} {specifier:type_specifier}? ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?",
               "example": "un gestor-tareas tiene un nombre como texto",
               "outputs": {
                 "js": {
@@ -8384,7 +8492,7 @@
               }
             },
             {
-              "syntax": "(los|las)? {type:plural_type} tienen (un|una|unos|unas|una propiedad)? {property:member_words} {specifier:type_specifier}? ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?",
+              "syntax": "(los|las)? {type:plural_type} tienen (un|una|unos|unas|una propiedad)? {property:member_words} {specifier:type_specifier}? ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?",
               "example": "las cartas tienen una dirección como o bien up o down",
               "outputs": {
                 "js": {
@@ -8399,34 +8507,40 @@
               }
             },
             {
-              "syntax": "(un|una) {type:singular_type} tiene (un|una|unos|unas|una propiedad)? {property:quoted_member} {specifier:type_specifier}? ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
+              "syntax": "(un|una) {type:singular_type} tiene (un|una|unos|unas|una propiedad)? {property:quoted_member} {specifier:type_specifier}? ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
             },
             {
-              "syntax": "(los|las)? {type:plural_type} tienen (un|una|unos|unas|una propiedad)? {property:quoted_member} {specifier:type_specifier}? ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
+              "syntax": "(los|las)? {type:plural_type} tienen (un|una|unos|unas|una propiedad)? {property:quoted_member} {specifier:type_specifier}? ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
             },
             {
-              "syntax": "{type:subject_it} tiene (un|una|unos|unas|una propiedad)? {property:member_words} {specifier:type_specifier}? ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
+              "syntax": "{type:subject_it} tiene (un|una|unos|unas|una propiedad)? {property:member_words} {specifier:type_specifier}? ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
             },
             {
-              "syntax": "{type:subject_its} {property:quoted_member} (es|son) {specifier:outline_specifier} ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
+              "syntax": "{type:subject_its} {property:quoted_member} es una (preference:preferencia) (, se guarda en este dispositivo)? (each_tab:, para cada pestaña)? :? {specifier:outline_specifier} ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
             },
             {
-              "syntax": "{type:subject_its} {property:quoted_member} {specifier:type_specifier_enum} ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
+              "syntax": "{type:subject_implied} {property:quoted_member} es una (preference:preferencia) (, se guarda en este dispositivo)? (each_tab:, para cada pestaña)? :? {specifier:outline_specifier} ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
             },
             {
-              "syntax": "{type:subject_it} tiene (un|una|unos|unas|una propiedad)? {property:quoted_member} {specifier:type_specifier}? ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
+              "syntax": "{type:subject_its} {property:quoted_member} (es|son) {specifier:outline_specifier} ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
             },
             {
-              "syntax": "{type:subject_implied} tiene (un|una|unos|unas|una propiedad)? {property:member_words} {specifier:type_specifier}? ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
+              "syntax": "{type:subject_its} {property:quoted_member} {specifier:type_specifier_enum} ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
             },
             {
-              "syntax": "{type:subject_implied} {property:quoted_member} (es|son) {specifier:outline_specifier} ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
+              "syntax": "{type:subject_it} tiene (un|una|unos|unas|una propiedad)? {property:quoted_member} {specifier:type_specifier}? ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
             },
             {
-              "syntax": "{type:subject_implied} {property:body_member_words} (es|son) {specifier:outline_specifier} ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
+              "syntax": "{type:subject_implied} tiene (un|una|unos|unas|una propiedad)? {property:member_words} {specifier:type_specifier}? ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
             },
             {
-              "syntax": "{type:subject_its} {property:member_words} (es|son) {specifier:outline_specifier} ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
+              "syntax": "{type:subject_implied} {property:quoted_member} (es|son) {specifier:outline_specifier} ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
+            },
+            {
+              "syntax": "{type:subject_implied} {property:body_member_words} (es|son) {specifier:outline_specifier} ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
+            },
+            {
+              "syntax": "{type:subject_its} {property:member_words} (es|son) {specifier:outline_specifier} ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
             }
           ],
           "aliases": ["statement"]
@@ -8518,6 +8632,32 @@
                 },
                 "py": {
                   "code": "core.sort(\"finalización\", True)"
+                }
+              }
+            }
+          ],
+          "aliases": ["outline_specifier"]
+        },
+        {
+          "className": "OutlineSpecifierSearch",
+          "ruleNames": ["outline_specifier_search"],
+          "internal": false,
+          "file": "src/spell/rules/classes/OutlineSpecifierSearch.ts",
+          "line": 17,
+          "purpose": "A property that's a SEARCH, a page's text to look for, by property (epic `data-explorer` P3) -- `its \"searches\" is a search`; Spanish `su \"búsqueda\" es una búsqueda`.",
+          "syntaxes": [
+            {
+              "syntax": "una búsqueda",
+              "example": "una búsqueda",
+              "outputs": {
+                "js": {
+                  "code": "core.search()"
+                },
+                "ts": {
+                  "code": "core.search()"
+                },
+                "py": {
+                  "code": "core.search()"
                 }
               }
             }
@@ -8656,11 +8796,11 @@
           "ruleNames": ["outline_specifier_yes_or_no"],
           "internal": false,
           "file": "src/spell/rules/classes/OutlineSpecifierYesOrNo.ts",
-          "line": 5,
+          "line": 9,
           "purpose": "`yes or no` -- see `outline_specifier_enum`.",
           "syntaxes": [
             {
-              "syntax": "(o bien)? ((sí|si) o no|verdadero o falso)",
+              "syntax": "(o bien)? ((sí|si) o no|verdadero o falso) ((,)? por defecto {start:boolean})?",
               "example": "sí o no",
               "outputs": {
                 "js": {
@@ -8786,7 +8926,7 @@
           "ruleNames": ["property_value_getter"],
           "internal": false,
           "file": "src/spell/rules/classes/PropertyValueGetter.ts",
-          "line": 61,
+          "line": 62,
           "purpose": "`the value of a card is:` -- defines a property getter whose body is an inline EXPRESSION or nested block (`{expression_body}?`), with `its`/`it` mapped to `this` inside.",
           "syntaxes": [
             {
@@ -9401,6 +9541,34 @@
           "syntaxes": [
             {
               "syntax": "{type:subject_its} elementos se pueden reordenar (después de {seconds:number} (segundo|segundos)|{now:right_away})?"
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "PreferencePerCollection",
+          "ruleNames": ["preference_per_collection"],
+          "internal": false,
+          "file": "src/spell/rules/classes/PreferencePerCollection.ts",
+          "line": 31,
+          "purpose": "Values kept for the person for each property of each collection a page shows (epic `data-explorer` P4, I5): ```spell \"visible properties\" is a preference per collection, stored on this device for each property in the collection its \"visible\" is yes or no, with default yes ```",
+          "syntaxes": [
+            {
+              "syntax": "su? {type:quoted_type} es una preferencia por colección (, se guarda en este dispositivo)? (each_tab:, para cada pestaña)? {with_nested_statements}?"
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "PreferenceForEachProperty",
+          "ruleNames": ["preference_for_each_property"],
+          "internal": false,
+          "file": "src/spell/rules/classes/PreferencePerCollection.ts",
+          "line": 116,
+          "purpose": "A preference per collection's body, `for each property in the collection`, the values it keeps for each property indented under it -- see `PreferencePerCollection`.",
+          "syntaxes": [
+            {
+              "syntax": "para cada propiedad de la colección {with_nested_statements}?"
             }
           ],
           "aliases": ["statement"]
@@ -10162,6 +10330,140 @@
             },
             {
               "syntax": "(none:no)? hay {compare:there_are_how_many}? (one:un|una|uno)? {count:number}? ({type:known_type}|{list:member_words})"
+            }
+          ],
+          "aliases": ["expression"]
+        },
+        {
+          "className": "EveryCollectionIn",
+          "ruleNames": ["every_collection_in"],
+          "internal": false,
+          "file": "src/spell/rules/places/EveryCollectionIn.ts",
+          "line": 28,
+          "purpose": "Every collection a place offers, read at run time (epic `data-explorer` P2).",
+          "syntaxes": [
+            {
+              "syntax": "cada colección en {place:member_words}",
+              "example": "cada colección en recetario familiar",
+              "outputs": {
+                "js": {
+                  "code": "await core.collectionsIn(\"recetario_familiar\")"
+                },
+                "ts": {
+                  "code": "await core.collectionsIn(\"recetario_familiar\")"
+                },
+                "py": {
+                  "code": "await core.collections_in(\"recetario_familiar\")"
+                }
+              }
+            },
+            {
+              "syntax": "cada colección en {place:member_words} (where:donde|que) {inline_expression}?",
+              "example": "cada colección en recetario familiar donde su nombre es \"recetas\"",
+              "outputs": {
+                "js": {
+                  "code": "core.filter(await core.collectionsIn(\"recetario_familiar\"), (collection) => collection.name === \"recetas\")"
+                },
+                "ts": {
+                  "code": "core.filter(await core.collectionsIn(\"recetario_familiar\"), (collection) => collection.name === \"recetas\")"
+                },
+                "py": {
+                  "code": "core.filter(\n    await core.collections_in(\"recetario_familiar\"),\n    lambda collection: collection.name == \"recetas\",\n)"
+                }
+              }
+            }
+          ],
+          "aliases": ["expression"]
+        },
+        {
+          "className": "EveryThingIn",
+          "ruleNames": ["every_thing_in"],
+          "internal": false,
+          "file": "src/spell/rules/places/EveryThingIn.ts",
+          "line": 17,
+          "purpose": "Every thing of a collection picked at run time (epic `data-explorer` I11).",
+          "syntaxes": [
+            {
+              "syntax": "cada cosa en {collection:operand}",
+              "example": "cada cosa en la colección",
+              "outputs": {
+                "js": {
+                  "code": "await core.savedThings(core.collectionType(colección))"
+                },
+                "ts": {
+                  "code": "await core.savedThings(core.collectionType(colección))"
+                },
+                "py": {
+                  "code": "await core.saved_things(core.collection_type(colección))"
+                }
+              }
+            }
+          ],
+          "aliases": ["expression"]
+        },
+        {
+          "className": "EveryPropertyWhere",
+          "ruleNames": ["every_property_where"],
+          "internal": false,
+          "file": "src/spell/rules/places/EveryPropertyWhere.ts",
+          "line": 35,
+          "purpose": "A collection's properties whose yes or no, said as a describing word, is yes (epic `data-explorer` P4, I5); with no word, every one of them.",
+          "syntaxes": [
+            {
+              "syntax": "cada propiedad {word:identifier} en {collection:operand}",
+              "example": "cada propiedad ordenable en la colección",
+              "outputs": {
+                "js": {
+                  "code": "core.propertiesWhere(colección, \"sortable\")"
+                },
+                "ts": {
+                  "code": "core.propertiesWhere(colección, \"sortable\")"
+                },
+                "py": {
+                  "code": "core.properties_where(colección, \"sortable\")"
+                }
+              }
+            },
+            {
+              "syntax": "cada propiedad en {collection:operand}",
+              "example": "cada propiedad en la colección",
+              "outputs": {
+                "js": {
+                  "code": "core.propertiesIn(colección)"
+                },
+                "ts": {
+                  "code": "core.propertiesIn(colección)"
+                },
+                "py": {
+                  "code": "core.properties_in(colección)"
+                }
+              }
+            }
+          ],
+          "aliases": ["expression"]
+        },
+        {
+          "className": "FirstFewThingsIn",
+          "ruleNames": ["first_few_things_in"],
+          "internal": false,
+          "file": "src/spell/rules/places/FirstFewThingsIn.ts",
+          "line": 19,
+          "purpose": "The first few things of a collection picked at run time (epic `data-explorer` P2).",
+          "syntaxes": [
+            {
+              "syntax": "las primeras {number} cosas de {collection:operand}",
+              "example": "las primeras 50 cosas de la colección",
+              "outputs": {
+                "js": {
+                  "code": "await core.savedThings(core.collectionType(colección), { page: { size: 50 } })"
+                },
+                "ts": {
+                  "code": "await core.savedThings(core.collectionType(colección), { page: { size: 50 } })"
+                },
+                "py": {
+                  "code": "await core.saved_things(core.collection_type(colección), {\"page\": {\"size\": 50}})"
+                }
+              }
             }
           ],
           "aliases": ["expression"]
@@ -12480,7 +12782,7 @@
           "ruleNames": ["site_page"],
           "internal": false,
           "file": "src/spell/rules/sites/SitePage.ts",
-          "line": 53,
+          "line": 54,
           "purpose": "One of a site's pages, and its address (epic `mockup` P1).",
           "syntaxes": [
             {
@@ -12653,7 +12955,7 @@
           "ruleNames": ["jsxElement"],
           "internal": false,
           "file": "src/spell/rules/JSX/SpellJSX.ts",
-          "line": 135,
+          "line": 154,
           "purpose": "Match a JSX element (`<tag attr=.../>` or `<tag>...</tag>`) as an `expression`/`jsxChild`.",
           "syntaxes": [
             {

@@ -69,7 +69,8 @@ export class SpellType extends P.Pattern<never, TypeMatchData> {
     const match = super.parse(scope, tokens) as P.MatchFor<this> | undefined
     if (!match) return undefined
     // Pick up `type` scope based on canonical, singular type name
-    const scopeType = scope.types?.get(match.value) ?? this.inItsOwnLanguage(scope, match)
+    const scopeType =
+      SpellType.ownTypeIn(scope, match) ?? scope.types?.get(match.value) ?? this.inItsOwnLanguage(scope, match)
     // NOTE: `scopeType.name` is the class name
     //       `scopeType.instanceName` is the instance case name
     if (scopeType && SpellType.isShortName(scopeType, match.value))
@@ -160,6 +161,21 @@ export class SpellType extends P.Pattern<never, TypeMatchData> {
       }
       for (const item of match.matched) if (item instanceof P.Match) visit(item)
     }
+  }
+
+  /**
+   * The project's own type `match` names, where its word is also a built-in's a project may name its own after
+   * (`P.PROJECT_NAMEABLE_TYPES`):  `property` after `a "property" is a thing` (epic `data-explorer` I19).
+   * - SIDE EFFECT:  sets `match.value` to its name, `Property`, so it compiles as the project's class.
+   * - `undefined` for any other word, or when the project has no type of its own by it:  the built-in, then.
+   * - A lookup:  call it WHILE PARSING.
+   */
+  static ownTypeIn(scope: P.Scope, match: P.Match): P.TypeScope | undefined {
+    if (!P.PROJECT_NAMEABLE_TYPES.has(`${match.value}`)) return undefined
+    const own = scope.types?.get(P.ownTypeName(`${match.raw ?? match.value}`.replace(/\s+/g, "-"), `${match.value}`))
+    if (!own) return undefined
+    match.value = own.name
+    return own
   }
 
   /**

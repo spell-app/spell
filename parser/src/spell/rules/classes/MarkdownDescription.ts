@@ -43,7 +43,9 @@ const STORY_TAGS = /<(story|historia)\b[^>]*>[^]*?<\/\1>/g
  *   </stories>
  * ```
  *
- *   - One tag a story (epic `mockup` P17):  its words, then two blank lines and its description, if it has one.
+ *   - One tag a story (epic `mockup` P17):  its words, then a line `----` and its details, if it has some
+ *     (epic `system-page` P6;  two blank lines in place of the line, as before, read the same).  Kept as written:
+ *     the line reaches `static stories` untouched.
  *   - Spanish:  `<historia "H1" hecha>`.  Anything else in the block is refused, saying what to write.
  */
 export class MarkdownDescription extends P.TokenType<never, MarkdownDescriptionData> {

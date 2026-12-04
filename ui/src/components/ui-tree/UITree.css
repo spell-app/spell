@@ -47,8 +47,12 @@
   :host(:state(filtered-out)) {
     display: none;
   }
+  /* `hide-root`:  a hidden top row draws no box, only the rows inside it, which are the tree's top rows */
+  :host(:state(hidden-root)) {
+    display: contents;
+  }
   /* what isn't a row, between rows, makes no sense among matches;  what's in a named slot (`tools`, `detail`) stays */
-  :host(:state(filtering)) ::slotted(:not([label], [slot])) {
+  :host(:state(filtering)) ::slotted(:not([label], [slot], :state(hidden-root))) {
     display: none;
   }
   /* its data, a <ui-json> child (`JsonChild`):  read, never shown;  one in a named slot (`detail`) shows */

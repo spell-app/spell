@@ -160,6 +160,59 @@ class RackPage extends Page {
  * A site whose pages keep their tabs in their addresses:  its account's sections, its shelf's tab and view, a film's
  * page under the shelf listed before it, so it keeps `/shelf/films/<film>`.
  */
+/** A review, kept in a place:  the record a side bar is opened on (epic `data-explorer` J30). */
+class Review extends Thing {
+  static savedIn = { place: "reviews_place", collection: "reviews" }
+  static {
+    this.declareProp("verdict", { type: "text" })
+  }
+  get verdict() {
+    return this.getProp("verdict") as string
+  }
+  set verdict(value) {
+    this.setProp("verdict", value)
+  }
+}
+
+/** A review open in a side bar, with the collection it was read from:  a thing kept nowhere. */
+class OpenReview extends Thing {
+  static {
+    this.declareProp("record", { type: "Thing" })
+    this.declareProp("collection", { type: "collection" })
+  }
+  get record() {
+    return this.getProp("record") as Thing | undefined
+  }
+  set record(value) {
+    this.setProp("record", value)
+  }
+  get collection() {
+    return this.getProp("collection") as { name: string } | undefined
+  }
+  set collection(value) {
+    this.setProp("collection", value)
+  }
+}
+
+/** The side bar a row opens:  the record, and its collection's name. */
+class ReviewSidebar extends View {
+  static {
+    this.declareProp("open", { type: "OpenReview" })
+  }
+  get open() {
+    return this.getProp("open") as OpenReview | undefined
+  }
+  set open(value) {
+    this.setProp("open", value)
+  }
+  draw(): Drawing {
+    return h("p", null, () => {
+      const { record, collection } = this.open ?? {}
+      return `${(record as Review | undefined)?.verdict ?? "?"} in ${collection?.name ?? "?"}`
+    }) as unknown as Drawing
+  }
+}
+
 class Library extends Site {
   static pages = [
     { name: "account page", page: "AccountPage", address: "/account/:section?", title: "Account", params: ["section"] },
@@ -168,7 +221,65 @@ class Library extends Site {
     { name: "rack page", page: "RackPage", address: "/racks/:rack", params: ["rack"] }
   ]
   static dialogs = [{ name: "confirm order dialog", view: "SettingsDialog" }]
-  static sidebars = [{ name: "film sidebar", view: "FilmSidebar" }]
+  static sidebars = [
+    { name: "film sidebar", view: "FilmSidebar" },
+    { name: "review sidebar", view: "ReviewSidebar" }
+  ]
+}
+
+/**
+ * A page keeping its sort and searches in its address's `?...` part (epic `data-explorer` P4):  its collection a
+ * text parameter, its `order` a sort, its `searches` a search, as `its "searches" is a search` makes one.
+ */
+class LabPage extends Page {
+  static {
+    this.declareProp("collection", { type: "text" })
+    this.declareProp("order", {})
+    this.declareProp("searches", {})
+  }
+  get collection() {
+    return this.getProp("collection") as string | undefined
+  }
+  set collection(value) {
+    this.setProp("collection", value)
+  }
+  get order() {
+    return this.getProp("order") as { by: string; descending: boolean } | undefined
+  }
+  set order(value) {
+    this.setProp("order", value)
+  }
+  get searches() {
+    return this.getProp("searches") as { texts: Record<string, string> } | undefined
+  }
+  set searches(value) {
+    this.setProp("searches", value)
+  }
+  draw(): Drawing {
+    return h("h1", null, () => {
+      const order = this.order ? `${this.order.descending ? "-" : ""}${this.order.by}` : ""
+      const searched = Object.entries(this.searches?.texts ?? {}).map(([key, text]) => `${key}=${text}`)
+      return `Lab ${this.collection ?? ""} ${order} ${searched.join(" ")}`.trim()
+    }) as unknown as Drawing
+  }
+}
+
+/** A search, as `core.search()` makes one:  frozen, its texts by property. */
+function searchOf(texts: Record<string, string>): { texts: Record<string, string> } {
+  return Object.freeze({ texts: Object.freeze({ ...texts }) })
+}
+
+/** A site with a page whose sort and searches are in its address. */
+class LabSite extends Site {
+  static pages = [
+    {
+      name: "lab page",
+      page: "LabPage",
+      address: "/lab/:collection?{?order,searches}",
+      title: "Lab",
+      params: ["collection"]
+    }
+  ]
 }
 
 /** A page that wants its family as tabs (epic `mockup` T38):  `<site-tabs/>` above its header. */
@@ -1051,6 +1162,9 @@ describe("a running site", () => {
       core.things.addClass(Film)
       core.things.addClass(SettingsDialog)
       core.things.addClass(FilmSidebar)
+      core.things.addClass(Review)
+      core.things.addClass(OpenReview)
+      core.things.addClass(ReviewSidebar)
       new FilmPage()
       account = new AccountPage()
       // what its `when creating it` gives it:  its first tab
@@ -1177,6 +1291,160 @@ describe("a running site", () => {
       await shown()
       expect(element.querySelector("ui-modal")?.textContent).toBe("Settings")
       expect(await library.showPart("credits")).toBe(false)
+    })
+
+    test("a side bar's thing kept nowhere, holding a record:  the address names the record, and opens it again with its collection (data-explorer J30)", async () => {
+      const reviews = { name: "reviews", place: "reviews place", type: "review", properties: [], namedSorts: [] }
+      vi.spyOn(core, "collectionsIn").mockResolvedValue([reviews] as never)
+      vi.spyOn(core, "collectionType").mockImplementation(((collection: unknown) =>
+        collection === reviews ? Review : Film) as never)
+      const review = new Review({ id: "r7", verdict: "Two thumbs up" })
+      await library.showAddress("/shelf")
+      core.showSitePart("review sidebar", new OpenReview({ record: review, collection: reviews }))
+      // its own id is made up each run:  the record's type and id instead
+      expect(opened).toEqual(["review/review/r7"])
+      // a reload, or a copied address:  made again around the record, with its collection
+      await library.showPart("")
+      expect(await library.showPart("review/review/r7")).toBe(true)
+      await shown()
+      expect(element.querySelector("ui-flyout")?.textContent).toBe("Two thumbs up in reviews")
+      expect(core.collectionsIn).toHaveBeenCalledWith("reviews_place")
+    })
+
+    test("a side bar's address opened before the program's classes are known:  waits for them, then opens the record (data-explorer I22)", async () => {
+      const reviews = { name: "reviews", place: "reviews place", type: "review", properties: [], namedSorts: [] }
+      vi.spyOn(core, "collectionsIn").mockResolvedValue([reviews] as never)
+      vi.spyOn(core, "collectionType").mockImplementation(((collection: unknown) =>
+        collection === reviews ? Review : Film) as never)
+      // read by its id, as a fresh page reads it:  a thing nothing holds may be collected while the class is waited for
+      const review = new Review({ id: "r8", verdict: "Worth the wait" })
+      vi.spyOn(core, "savedThingWithId").mockResolvedValue(review as never)
+      await library.showAddress("/shelf")
+      // a fresh page:  the runner hands over the side bar's thing's class a moment after the hash is asked for
+      const classNamed = core.things.classNamed.bind(core.things)
+      let handedOver = false
+      vi.spyOn(core.things, "classNamed").mockImplementation((name: string) =>
+        name === "OpenReview" && !handedOver ? undefined : classNamed(name)
+      )
+      const opening = library.showPart("review/review/r8")
+      await new Promise((resolve) => setTimeout(resolve, 150))
+      handedOver = true
+      expect(await opening).toBe(true)
+      await shown()
+      expect(element.querySelector("ui-flyout")?.textContent).toBe("Worth the wait in reviews")
+    })
+
+    test("a tab set and a side bar opened in the same click:  the side bar stays, in the tab's new address, one step (data-explorer I20)", async () => {
+      const reviews = { name: "reviews", place: "reviews place", type: "review", properties: [], namedSorts: [] }
+      await library.showAddress("/shelf")
+      await shown()
+      shelf.tab = "magazines"
+      core.showSitePart(
+        "review sidebar",
+        new OpenReview({ record: new Review({ id: "r9", verdict: "Glossy" }), collection: reviews })
+      )
+      await shown()
+      // written with the tab's address, not a step of its own
+      expect(opened).toEqual([])
+      expect(went).toEqual([["/shelf/magazines#review/review/r9", { keepScroll: true }]])
+      expect(library.currentAddress).toBe("/shelf/magazines")
+      expect(element.querySelector("ui-flyout")?.textContent).toBe("Glossy in reviews")
+    })
+
+    test("a tab changed under a side bar open:  the side bar stays in the address (data-explorer I20)", async () => {
+      await library.showAddress("/shelf")
+      await shown()
+      core.showSitePart("film sidebar", hope)
+      expect(opened).toEqual(["film/a-new-hope"])
+      shelf.tab = "magazines"
+      await shown()
+      expect(went).toEqual([["/shelf/magazines#film/a-new-hope", { keepScroll: true }]])
+      expect(element.querySelector("ui-flyout")).not.toBeNull()
+    })
+
+    test("a side bar opened in the same click as a tab set back to where it was:  written by itself (data-explorer I20)", async () => {
+      await library.showAddress("/shelf")
+      await shown()
+      shelf.tab = "magazines"
+      shelf.tab = "books"
+      core.showSitePart("film sidebar", hope)
+      await shown()
+      expect(went).toEqual([])
+      expect(opened).toEqual(["film/a-new-hope"])
+    })
+  })
+
+  describe("a page's sort and searches in its address's `?...` part (epic `data-explorer` P4)", () => {
+    let lab: LabPage
+    let labSite: LabSite
+    let went: [string, unknown][]
+
+    beforeEach(() => {
+      core.resetRuntime()
+      lab = new LabPage()
+      lab.order = core.sort("created at")
+      lab.searches = searchOf({})
+      labSite = new LabSite()
+      went = []
+      core.siteHost = {
+        address: () => "/",
+        go: (address, how) => went.push([address, how]),
+        listen: () => {}
+      }
+      dispose = render(() => core.drawThing(labSite) as never, element)
+    })
+
+    test("its address's `?...` part sets them;  without it, each is at its starting value", async () => {
+      await labSite.showAddress("/lab/measurements?order=-created-at&name=sky&job-name=cal%202")
+      expect(await shown()).toBe("Lab measurements -created at name=sky job name=cal 2")
+      expect(lab.order).toEqual({ by: "created at", descending: true })
+      await labSite.showAddress("/lab/measurements")
+      expect(await shown()).toBe("Lab measurements created at")
+      expect(went).toEqual([])
+    })
+
+    test("a sort changed on the page:  written, a step in the history;  back at its start, left out", async () => {
+      await labSite.showAddress("/lab/measurements")
+      await shown()
+      const drawn = element.querySelector(".spell-site-page")
+      lab.order = core.sort("name", true)
+      expect(await shown()).toBe("Lab measurements -name")
+      expect(went).toEqual([["/lab/measurements?order=-name", { keepScroll: true }]])
+      expect(labSite.currentAddress).toBe("/lab/measurements?order=-name")
+      expect(element.querySelector(".spell-site-page")).toBe(drawn)
+      lab.order = core.sort("created at")
+      await shown()
+      expect(went.at(-1)).toEqual(["/lab/measurements", { keepScroll: true }])
+    })
+
+    test("a search typed:  each property a part of its own, the address replaced, not a step in the history", async () => {
+      await labSite.showAddress("/lab/measurements?order=-name")
+      await shown()
+      lab.searches = searchOf({ name: "sky", "job name": "cal" })
+      await shown()
+      expect(went).toEqual([
+        ["/lab/measurements?order=-name&name=sky&job-name=cal", { keepScroll: true, replace: true }]
+      ])
+    })
+
+    test("Back and Forward set them back, the page not drawn again, nothing written", async () => {
+      await labSite.showAddress("/lab/measurements?order=-name")
+      await shown()
+      const drawn = element.querySelector(".spell-site-page")
+      await labSite.showAddress("/lab/measurements?name=sky")
+      expect(await shown()).toBe("Lab measurements created at name=sky")
+      expect(element.querySelector(".spell-site-page")).toBe(drawn)
+      expect(went).toEqual([])
+    })
+
+    test("Spell UI's own parts (`?theme=`) are no search;  a search of one is left out of the address, said once", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+      await labSite.showAddress("/lab/jobs?theme=glass&scheme=dark")
+      expect(await shown()).toBe("Lab jobs created at")
+      lab.searches = searchOf({ theme: "dark", title: "x" })
+      await shown()
+      expect(went.at(-1)?.[0]).toBe("/lab/jobs?title=x")
+      expect(warn).toHaveBeenCalledTimes(1)
     })
   })
 

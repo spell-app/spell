@@ -247,8 +247,8 @@ export class Weather extends App {
 
   /** The city's, from Open-Meteo:  asked for by where it is;  it answers with one */
   static { this.declareProp("forecasts", { declaredAt: { path: "/Weather.spell", start: 929, end: 1056 }, readsFrom: ["@spell/examples/Weather#open_meteo"] }) }
-  get forecasts() { return core.waitedValue(this, "forecasts", async () => {
-    return await core.savedThings(Forecast, { filter: { latitude: this.city.latitude, longitude: this.city.longitude } })
+  get forecasts() { return core.waitedValue(this, "forecasts", async (how) => {
+    return await core.savedThings(Forecast, { filter: { latitude: this.city.latitude, longitude: this.city.longitude } }, how)
   }, () => [this.city]) }
 
   @drawn draw() {
@@ -260,7 +260,7 @@ export class Weather extends App {
               {core.drawEach(this.cities, (city: City) => <ui-item value={city.name}>{city.name}</ui-item>)}
             </ui-select>
           </ui-form>
-          {core.drawRead(() => this.forecasts, (forecast: Forecast) => core.drawThing(forecast), { waitingSay: () => "Asking Open-Meteo", failedSay: () => "Open-Meteo can't be reached just now." })}
+          {core.drawRead(() => core.drawnValue(this, "forecasts", () => this.forecasts), (forecast: Forecast) => core.drawThing(forecast), { waitingSay: () => "Asking Open-Meteo", failedSay: () => "Open-Meteo can't be reached just now." })}
           <ui-text size="small" color="grey">
             {"From "}
             <ui-link link="https://open-meteo.com">Open-Meteo</ui-link>

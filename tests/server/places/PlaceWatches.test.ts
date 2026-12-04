@@ -132,6 +132,21 @@ describe("PlaceWatches", () => {
     expect(watch).not.toHaveBeenCalled()
   })
 
+  test("a watch from a page with no token at all (the editor's) is refused as no token, not stale:  it says nothing", async () => {
+    const { box, watch } = recipeBox()
+    const { port } = await pageServer({ box })
+    const page = await livePage(port)
+    page.channel.send("place-watch", { id: "w1", url: "/api/places/box", collection: "recipes", token: "" })
+    await vi.waitFor(() =>
+      expect(page.heard.find(({ event }) => event === "place-watching")?.data).toEqual({
+        id: "w1",
+        tells: false,
+        why: "no token"
+      })
+    )
+    expect(watch).not.toHaveBeenCalled()
+  })
+
   test("a place no server serves is refused", async () => {
     const { port, token } = await pageServer({ box: recipeBox().box })
     const page = await livePage(port)

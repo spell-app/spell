@@ -646,6 +646,9 @@ The overview, for people:  [README-parser](../../README-parser.md) and [README-s
   - [builtinTypes.test.ts](../../tests/spell/builtinTypes.test.ts) reads each one off a sample value, so it must be real.
   - Then `yarn lsp:scopes --builtins`, in spell-app.
 - Adding a TYPE:  its name in `P.BUILT_IN_TYPES` first, then its entry.
+  - And in `P.PROJECT_NAMEABLE_TYPES`, so a project's own type of that name stays its own (epic `data-explorer` I19):
+    `a "property" is a thing` declares `Property`, and the project's `property` names it (`SpellType.ownTypeIn()`),
+    while the built-in, keyed by its lowercase name (`P.classCase()`), is what spell's own words reach.
 
 ## Dimensions:  `its "height" is a length in cm`
 
@@ -1733,6 +1736,29 @@ would.
       a loading state of its own (a button) still turns its `error` on (the shared error look).
     - Any other goes on what's around its items:  `<for films as="cards" columns="4" />`.
   - Its slots, `<loading>`, `<empty>`, `<failed>`:  `while waiting :`, `if there are none :`, `if that fails :`.
+  - A table, `as="table"`:  `show them in : <table><row data-header-row>...</row><row></row></table>`
+    (`PageTwin.tableHead()`).
+    - Its head, made from the body's `<cell>`s as written:  a heading cell each, its name, the cell's attributes a
+      head takes written as plain words (ONE list, `HEADING_TAKES`:  `align`, `sort`, `search`, `span`, the widths ...),
+      and `data-key` its name.
+    - Cells an inner `<for>` makes, their columns known only as the page runs:  the head holds a loop of its own over
+      the same list, a heading each, its attributes worked out for that loop's item (`sort={its name}`)
+      (`innerLoopAt()`);  one with no name is headed by what it sorts or searches by, `{its name}` (`namedBy()`).
+    - A cell's `value={...}`, with nothing inside it, is what it shows, drawn as `{...}` is (`SpellJSX.cellValueOf()`):
+      through `SpellJSXExpression.shownAST()`, so a date shows in words, and a property read by a name held in a
+      variable, or a property of a record's type, is `core.propertyShown()` (epic `data-explorer` I15, I17).
+    - Its riders that draw (`items`, `whole`, `waiting`, `none`, `failed`) are drawn functions, as the loop's own
+      (`WriterProject.drawnFunctionsOf()`):  a head reading a page's value that waits draws it, never `await`s.
+      So it's drawn with the table, at once, while the list waits (`core.drawRead()`'s `waitingTable()`).
+    - What a cell puts `slot="head"` (the language's word for Spell UI's `<ui-cell>` slot `head`, `PageForWords.headSlot`)
+      is its heading's content instead, without its `slot`, and left out of the cell each row draws.
+      Such a heading never sorts:  `data-sortable="false"`, and no `sort`.
+    - Then the row each item's cells go in, a copy each.
+    - Or the body's own `<row ...>` around its cells, its only tag:  each item draws that row, its attributes worked out
+      for the item (`link`, `onClick` ...), and the core takes it as the item's row (`ownRowsOf()`).
+      An inner `<for>` inside that row making cells is headed as one on a line of its own is, by a loop of its own in
+      the head (`innerLoopIn()`).
+      One beside other tags is an error on the `<for>`'s line (`page-for-table-row-alone`).
 - An `<html>` block (epic `elemental-spell` P16):  markup as written, the drawing's own lines.
   - `breakIntoIndentedBlocks()` takes its tag line out and puts its body's lines in its place (`unwrapCode()`).
   - Its closer stays, and compiles to nothing.
@@ -1871,6 +1897,10 @@ What a drawing's markup may say, a page's or a plain file's (epic `elemental-spe
     With a quoted word, such a type wins over a pack's component of its name:
     Solitario's `<columna "C1"/>` is its column, `<columna/>` the grid's.
   - Any language's tags alike:  it's the tag being a view that counts.
+  - EXCEPT a view whose type declares a title, `its "title" is text` (Spanish `su "título" es texto`):  its quoted word
+    is its title (epic `data-explorer` P10, Q2b), `<data-explorer "Recipes API">` ~== `title="Recipes API"`
+    (`SpellJSX.titleOf()`), and declares no member.  One naming a member of the drawing thing is warned about;  a view
+    declared further down, still a stub here, is refused, saying to write `title="..."`.
   - A member made new takes its name as its thing's `id` (`DefinePropertyHas.withMemberId()`):
     `"T1" is a new tableau` is `new Tableau({ id: "T1" })`, so the drawing names it with no `with name "T1"`.
     - Several words are joined by dashes, each as written (epic `language` T147):  `"discard pile" is a new discard pile`
@@ -2450,6 +2480,9 @@ one step.
   - A getter that waits is a value on Solid, `core.waitedValue()`, and each read of one, by name, follows it
     (`waitingValues`):
     - In a function that waits it's `await core.answerOf(thing, "total")`, the answer after any writes (`project.awaited`).
+    - A property read by a name held in a variable, `row's (prop) property`, may be one:  only running tells.  An action
+      (not a getter, a drawing or an inline function) waits for it, `await core.answerNamed(row, prop)`
+      (`readsNamedProperty()`;  epic `data-explorer` I24).
     - A plain getter over one stays plain on Solid, since "not yet" passes through it, and is never `@derived`, which
       would stay wrong for good.
       Python's and a library's wait too (`readsThroughSolid`).

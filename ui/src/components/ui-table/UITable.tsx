@@ -8,6 +8,7 @@ import { tableVocabulary } from "./UITable.en"
 import { TableClassMirror } from "./TableClassMirror"
 import { TableEditing } from "./TableEditing"
 import { ATTACH, TableGrammar } from "./TableGrammar"
+import { TableHeaderFont } from "./TableHeaderFont"
 import { TableRows } from "./TableRows"
 import { TableSort } from "./TableSort"
 
@@ -128,6 +129,7 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
       return content
     }
     this.domElement.addReleaseCallback(() => this.classMirror.detach())
+    this.domElement.addReleaseCallback(() => this.placeHead(undefined))
     // stays explicit, a RENDER effect:  the class mirror is the element's main DOM binding,
     // and a throw in its compute (the classes) must reach the element's error boundary --
     // a plain effect's error is only logged
@@ -150,12 +152,14 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
         <div
           ref={(box: HTMLDivElement) => (this.scroller = box)}
           class={[this.scrollerClasses, { [SIDEWAYS]: this.isTooWide }]}
-          style={this.isInRowsMode ? { [COLUMNS_TOKEN]: String(this.columnCount) } : undefined}
+          style={this.isInRowsMode ? this.gridColumns : undefined}
           part={this.partForName("scroller")}
           tabindex={this.isScrollRegion ? 0 : undefined}
           role={this.isScrollRegion ? "region" : undefined}
           aria-label={this.isScrollRegion ? this.regionLabel : undefined}
         >
+          <slot name={HEAD_SLOT} />
+          <Show when={this.searchColumns}>{this.searchRow()}</Show>
           <slot />
           {isServer ? <Show when={this.isInDataMode}>{this.staticTable()}</Show> : undefined}
         </div>
@@ -294,6 +298,17 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
     return TableRows.columnCount(this.domElement)
   }
 
+  /**
+   * The rows-mode grid's columns, on the scroller:  how many (`--_table-columns`);  and in a `fixed` table, each one's
+   * width (`--_table-tracks`, `TableRows.fixedColumns()`), so it's never wider than its box.
+   */
+  get gridColumns(): Record<string, string> {
+    void this.tableRevision
+    const columns = { [COLUMNS_TOKEN]: String(this.columnCount) }
+    const tracks = this.fixed ? TableRows.fixedColumns(this.domElement) : undefined
+    return tracks ? { ...columns, [TRACKS_TOKEN]: tracks } : columns
+  }
+
   /** ARIA:  `table` in rows mode (a native table is its own). */
   @E.aria("role")
   get ariaRole(): string | undefined {
@@ -304,6 +319,37 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
   @E.aria("label")
   get ariaName(): string | undefined {
     return this.isInRowsMode ? this.caption || undefined : undefined
+  }
+
+  ////////////////
+  // ## Header cells' letters
+  ////////////////
+
+  /**
+   * `header-font`'s words, canonical:  a translated tag's words as its shared `font` reads them
+   * (`<es-tabla letra-encabezado="negrita máquina">` => `bold typewriter`).
+   */
+  get headerFontWords(): string | undefined {
+    const words = this.headerFont
+    if (!words) return undefined
+    const tag = this.domElement.localName
+    const font = tag === this.vocabulary.tag ? undefined : UI.vocabulary.localize(tag, FONT)?.attribute
+    return (font && UI.vocabulary.canonicalize(tag, font, words)?.value) || words
+  }
+
+  /**
+   * `header-font` changed:  its header cells' custom properties on the DOM element (`TableHeaderFont`), which they
+   * inherit;  taken off again first.
+   * - SIDE EFFECT:  writes them in the element's `style`.
+   */
+  @E.onChange("headerFontWords", { writesDOMElement: true })
+  protected onHeaderFontChanged(words: string | undefined) {
+    const { style } = this.domElement
+    const tokens = TableHeaderFont.tokensOf(words)
+    for (const [name, value] of Object.entries(tokens)) style.setProperty(name, value)
+    return () => {
+      for (const name of Object.keys(tokens)) style.removeProperty(name)
+    }
   }
 
   ////////////////
@@ -374,7 +420,8 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
     const column = index === undefined ? undefined : this.dataColumns[index]
     if (!column || column.sortable === false) return rows
     const sign = this.effectiveSortDirection === "descending" ? -1 : 1
-    return [...rows].sort((a, b) => TableSort.compare(a[column.key], b[column.key], sign))
+    const valueIn = (row: UIT.TableRow) => TableEditing.valueIn(row, column)
+    return [...rows].sort((a, b) => TableSort.compare(valueIn(a), valueIn(b), sign))
   }
 
   /**
@@ -423,9 +470,7 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
             fallback={this.bodyRows((row, position) => (
               <tr aria-rowindex={this.isLong ? position() + 2 : undefined}>
                 <For each={this.dataColumns}>
-                  {(column) => (
-                    <td class={TableGrammar.cell(column) || undefined}>{TableSort.text(row[column.key])}</td>
-                  )}
+                  {(column) => <td class={TableGrammar.cell(column) || undefined}>{this.cellShown(row, column)}</td>}
                 </For>
               </tr>
             ))}
@@ -497,6 +542,16 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
   }
 
   /**
+   * What a cell of a table that isn't `editable` shows:  its value as text;  a `link` column's id (`idKey`) drawn as
+   * a link, a `<ui-link>` (epic `data-explorer` P7).
+   */
+  private cellShown(row: UIT.TableRow, column: UIT.TableColumn): JSX.Element {
+    const text = TableSort.text(TableEditing.valueIn(row, column))
+    if (column.type !== "link" || column.idKey === undefined || !text) return text
+    return <ui-link>{text}</ui-link>
+  }
+
+  /**
    * One data-mode header:  `th scope="col"`, a `<button>` inside while it can sort.
    * - `sort`:  its `aria-sort`, in a static server render only.
    */
@@ -509,7 +564,7 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
         aria-sort={sort()}
         class={TableGrammar.cell(column) || undefined}
         {...{
-          [UIT.TABLE_SORT_KEY]: column.key,
+          [UIT.TABLE_SORT_KEY]: column.idKey ?? column.key,
           [UIT.TABLE_SORT_OPT_OUT.attribute]: optOut ? UIT.TABLE_SORT_OPT_OUT.value : undefined
         }}
       >
@@ -612,6 +667,7 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
   /** A click on (or inside) a sortable header sorts by it;  on an editable cell, puts the cursor there. */
   @E.on("click")
   protected onClick(event: MouseEvent) {
+    if (UITable.isInSearchBox(event)) return
     const header = this.sortableHeader(event)
     if (header) this.requestSort(header, event)
     else this.clickedCell(event)
@@ -620,6 +676,7 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
   /** Enter / Space on a focusable header (not its button:  that one clicks);  an editable table's keys. */
   @E.on("keydown")
   protected onKeyDown(event: KeyboardEvent) {
+    if (UITable.isInSearchBox(event)) return
     if (this.isEditable && this.editingKey(event)) return
     if (event.key !== UIT.Key.enter && event.key !== UIT.Key.space) return
     const header = this.sortableHeader(event)
@@ -680,6 +737,137 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
     const column = TableSort.column(table, header)
     const detail: UIT.TableSortDetail = { column, key: by, direction, sort, originalEvent }
     this.requestChange("sort", sort, () => this.send("ui-sorting", detail))
+  }
+
+  ////////////////
+  // ## Searching
+  ////////////////
+
+  /**
+   * `search`:  the page's search, each header's box's text by its `search` (`TableSearchValue`);  set by the boxes
+   * unless the page holds it (epic `data-explorer` P3).
+   */
+  @E.controlled("search") accessor search: UIT.TableSearchValue | undefined = undefined
+
+  /**
+   * The head's leading header rows, top first:  the search row goes under the last of them.
+   * - Follows the rows and their `header` (`tableRevision`).
+   */
+  get headingRows(): readonly Element[] {
+    void this.tableRevision
+    const rows = this.rowElements
+    const first = rows.findIndex((row) => !TableRows.isHeaderRow(row))
+    return first === -1 ? rows : rows.slice(0, first)
+  }
+
+  /**
+   * The search row's cells, one per header cell of the last heading row:  the columns it covers, and its `search`
+   * (`undefined`:  an empty cell).
+   * - `undefined` while there's no search row:  not in rows mode, no `search` on the table, or no header with one.
+   */
+  get searchColumns(): readonly SearchColumn[] | undefined {
+    void this.tableRevision
+    const head = this.isInRowsMode && this.search !== undefined ? this.headingRows.at(-1) : undefined
+    if (!head) return undefined
+    const columns = TableRows.cells(head).map((cell) => ({ span: TableRows.span(cell), key: TableRows.searchOf(cell) }))
+    return columns.some((column) => column.key !== undefined) ? columns : undefined
+  }
+
+  /** A search row under the headings:  `:state(search-row)`. */
+  @E.cssState("search-row")
+  get hasSearchRow(): boolean {
+    return this.searchColumns !== undefined
+  }
+
+  /**
+   * The search row:  a row of the grid under the headings, a cell per heading, each holding its column's box (part
+   * `search`), so every box lines up whatever the headings' heights (epic `data-explorer` T7).
+   * - Its text is the table's for the column's `search`;  typing in it asks for the next search (`searchTyped()`).
+   * - Matched on this page, not by the rows' server (the search's `onPage`):  part `on-page` too, a dashed frame,
+   *   and its title says so (epic `data-explorer` I10).
+   * - In the shadow root, between the heading rows' slot and the rest's (`placeHead()`):  read and tabbed through in
+   *   the order it's seen in.
+   */
+  private searchRow(): JSX.Element {
+    const label = this.translationForKey("search")
+    const text = (key: string) => this.search?.texts?.[key] ?? ""
+    const isOnPage = (key: string) => !!this.search?.texts?.[key] && !!this.search.onPage?.includes(key)
+    const part = (key: string) =>
+      isOnPage(key) ? `${this.partForName("search")} ${this.partForName(ON_PAGE)}` : this.partForName("search")
+    return (
+      <div class={SEARCH_ROW} part={this.partForName("search-row")} role="row">
+        <For each={this.searchColumns ?? []} keyed={false}>
+          {(column) => (
+            <div class={SEARCH_CELL} role="cell" style={{ "grid-column": `span ${column().span}` }}>
+              <Show when={column().key}>
+                {(key) => (
+                  <input
+                    class={[SEARCH_BOX, { [ON_PAGE]: isOnPage(key()) }]}
+                    part={part(key())}
+                    type="search"
+                    placeholder={label}
+                    aria-label={label}
+                    title={isOnPage(key()) ? this.translationForKey("search-on-page") : undefined}
+                    value={text(key())}
+                    onInput={(event: Event) => this.searchTyped(key(), event)}
+                  />
+                )}
+              </Show>
+            </div>
+          )}
+        </For>
+      </div>
+    )
+  }
+
+  /** Rows this element put in the heading rows' slot (`slot`). */
+  private readonly rowsInHead = new Set<Element>()
+
+  /** The search row, or the heading rows, changed:  the heading rows go in their slot, above it, while it's drawn. */
+  @E.onChange("hasSearchRow", "headingRows")
+  protected onSearchRowChanged(hasSearchRow: boolean, rows: readonly Element[]) {
+    this.placeHead(hasSearchRow ? rows : undefined)
+  }
+
+  /**
+   * Put `rows` in the heading rows' slot, and take every other row this element put there out of it.
+   * - SIDE EFFECT:  writes the rows' `slot`;  `undefined` takes every one out (the DOM element released).
+   */
+  private placeHead(rows: readonly Element[] | undefined) {
+    const wanted = new Set(rows)
+    for (const row of this.rowsInHead) {
+      if (wanted.has(row)) continue
+      if (row.getAttribute("slot") === HEAD_SLOT) row.removeAttribute("slot")
+      this.rowsInHead.delete(row)
+    }
+    for (const row of wanted) {
+      if (row.getAttribute("slot") !== HEAD_SLOT) row.setAttribute("slot", HEAD_SLOT)
+      this.rowsInHead.add(row)
+    }
+  }
+
+  /**
+   * Typing in a column's box asks for the next search:  `ui-searching` first (cancelable, with the search it's about
+   * to hold), then `search`.
+   * - Nothing changes when the event is cancelled (a Spell page sets its own search), or a handler set `search`.
+   */
+  @E.untracked
+  private searchTyped(key: string, event: Event) {
+    const box = event.currentTarget as HTMLInputElement
+    if (this.search === undefined) return
+    const text = box.value
+    const texts = Object.fromEntries(
+      Object.entries({ ...this.search.texts, [key]: text }).filter(([, each]) => each.trim() !== "")
+    )
+    const search: UIT.TableSearchValue = { texts }
+    const detail: UIT.TableSearchDetail = { key, text, search, originalEvent: event }
+    this.requestChange("search", search, () => this.send("ui-searching", detail))
+  }
+
+  /** Did `event` happen in a column's box:  a click or a key there is the box's, never a sort. */
+  private static isInSearchBox(event: Event): boolean {
+    const origin = event.composedPath()[0] as Element | undefined
+    return origin?.localName === "input" && !!origin.classList?.contains(SEARCH_BOX)
   }
 
   ////////////////
@@ -776,7 +964,7 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
     const mark = () => marks[cellKey(rowIndex(), columnIndex())]
     const isCursor = () => mark() !== undefined
     const isEditing = () => mark() === "editing"
-    const value = () => row?.[column.key]
+    const value = () => TableEditing.valueIn(row, column)
     return (
       <td
         class={[TableGrammar.cell(column) || undefined, { [CURSOR]: isCursor() && mark() !== "tab stop" }]}
@@ -1205,11 +1393,20 @@ const SIDEWAYS = "sideways"
 /** The caption box's class. */
 const CAPTION = "caption"
 
+/** The shared `font`, whose words `header-font` takes, translated as it is. */
+const FONT = "font"
+
 /** The rows-mode grid's column count, on the scroller. */
 const COLUMNS_TOKEN = "--_table-columns"
 
-/** Rows-mode attributes that move columns or headers:  a row's `header` / `footer`, a cell's `span`. */
-const ROW_ATTRIBUTES = ["header", "footer", "span", "sort"]
+/** A `fixed` rows-mode grid's columns, each one's width, on the scroller. */
+const TRACKS_TOKEN = "--_table-tracks"
+
+/**
+ * Rows-mode attributes that move columns or headers:  a row's `header` / `footer`, a cell's `span`, widths, `sort` and
+ * `search`.
+ */
+const ROW_ATTRIBUTES = ["header", "footer", "span", "sort", "search", "width", "min-width"]
 
 /** A cell of an editable table, by its row (as shown;  `sortedRows.length` is the empty last row) and column. */
 type CellAt = {
@@ -1324,4 +1521,23 @@ export function lightRulesOf(css: string): string {
   const light = Array.from(sheet.cssRules, (rule) => rule.cssText).join("\n")
   lightRules.set(css, light)
   return light
+}
+
+/** The heading rows' slot, above the search row (`placeHead()`). */
+const HEAD_SLOT = "heading-rows"
+
+/** The search row's class, its cells' and their boxes'. */
+const SEARCH_ROW = "search-row"
+const SEARCH_CELL = "search-cell"
+const SEARCH_BOX = "search"
+
+/** A box's class, and its part beside `search`, while its text is matched on the page. */
+const ON_PAGE = "on-page"
+
+/** A cell of the search row:  the columns it covers, and the `search` its box looks in (none:  an empty cell). */
+type SearchColumn = {
+  /** columns it covers, its heading's `span` */
+  span: number
+  /** its heading's `search`, if any */
+  key: string | undefined
 }

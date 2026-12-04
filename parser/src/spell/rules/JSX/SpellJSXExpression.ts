@@ -37,12 +37,21 @@ export class SpellJSXExpression extends SpellJSXContent {
   }
   /** A read of a place, in a drawing, is a value it can read:  `{every review}` (`readableInDrawing()`). */
   getAST(match: P.MatchFor<this>) {
-    const { expression, error, loopItems } = match.data
-    const value = expression && readableInDrawing(expression, expression.AST as P.ASTExpression, loopItems)
+    const { expression, error } = match.data
+    const value = SpellJSXExpression.valueAST(match)
     return new P.ASTJSXExpression(match, {
       expression: value && SpellJSXExpression.shownAST(match, expression, value),
       error: error?.AST as P.ASTParseError | undefined
     })
+  }
+
+  /**
+   * What `match`, a `{...}`, reads, as a value:  not yet as a page shows it (`shownAST()`).
+   * - What an `<if ...>`'s condition is:  it's tested, never shown.
+   */
+  static valueAST(match: P.MatchFor<SpellJSXExpression>): P.ASTExpression | undefined {
+    const { expression, loopItems } = match.data
+    return expression && readableInDrawing(expression, expression.AST as P.ASTExpression, loopItems)
   }
 
   /**
@@ -51,8 +60,14 @@ export class SpellJSXExpression extends SpellJSXContent {
    * - a measure in the reader's units, `{its height}` => `5 ft 8 in` (epic `language` P24)
    * - each side of an inline if, `{its time if it is done otherwise ""}`, as it would be alone (epic `data` I96):
    *   the whole has no one datatype, so the date went through raw, and a table reading it broke
+   * - a property read by a name held in a variable, `{the row's (prop) property}`, whose kind only the run knows,
+   *   or a property of a thing's type, `{its job}`:  `core.propertyShown()` (epic `data-explorer` I15, I17) --
+   *   a date in words, a record by its name, and a link loaded by an id its id, drawn as a link, reading no job
+   * - Also a table cell's `value={...}` (`SpellJSX`):  what it shows is drawn as `{...}` is.
    */
-  private static shownAST(match: P.AnyMatch, expression: P.Match | undefined, value: P.ASTExpression): P.ASTExpression {
+  static shownAST(match: P.AnyMatch, expression: P.Match | undefined, value: P.ASTExpression): P.ASTExpression {
+    const shown = SpellJSXExpression.propertyShownAST(match, expression, value)
+    if (shown) return shown
     if (value instanceof P.ASTTernaryExpression) {
       const { condition, trueValue, falseValue } = value
       return new P.ASTTernaryExpression(value.match, {
@@ -66,4 +81,34 @@ export class SpellJSXExpression extends SpellJSXContent {
     }
     return SP.shownMeasureAST(expression, value)
   }
+
+  /**
+   * `value` as `core.propertyShown(owner, name)`, when it's a property read a drawing shows that way (`shownAST()`):
+   * `core.propertyNamed(row, prop)`, or a read of a property whose type is a record's (a thing, not a view);  else `undefined`.
+   */
+  private static propertyShownAST(
+    match: P.AnyMatch,
+    expression: P.Match | undefined,
+    written: P.ASTExpression
+  ): P.ASTExpression | undefined {
+    let value = written
+    while (value instanceof P.ASTParenthesizedExpression) value = value.expression
+    const shown = (args: P.ASTExpression[]) =>
+      new P.ASTCoreMethodInvocation(match, { methodName: "propertyShown", args })
+    if (value instanceof P.ASTCoreMethodInvocation && value.methodName === PROPERTY_NAMED)
+      return shown(value.args.args ?? [])
+    const datatype = expression?.datatype
+    if (!(value instanceof P.ASTPropertyExpression) || typeof datatype !== "string") return undefined
+    // a record's type:  a thing, not a view, which draws itself
+    const type = P.itemTypeOf(datatype) ? undefined : expression!.scope.getType(datatype)
+    if (!type?.isA(THING) || type.isA(VIEW)) return undefined
+    return shown([value.object, new P.ASTStringLiteral(match, { value: value.property.value, quote: '"' })])
+  }
 }
+
+/** The core method a property read by a name held in a variable compiles to (`PropertyNamedRead`). */
+const PROPERTY_NAMED = "propertyNamed"
+
+/** The built-in types a record's type is built on, and one that draws itself. */
+const THING = "thing"
+const VIEW = "view"

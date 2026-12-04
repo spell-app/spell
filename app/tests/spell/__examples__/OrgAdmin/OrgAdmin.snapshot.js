@@ -541,6 +541,12 @@ export class OrgAdmin extends App {
       ], {
         waitingSay: () => "Finding the org's people",
         items: () => h("ui-table", { appearance: "very-basic", selectable: true, unstackable: true, part: "people_section" },
+          h("ui-row", { "data-header-row": true },
+            h("ui-cell", { "data-key": "Name" }, "Name"),
+            h("ui-cell", { "data-key": "Address" }, "Address"),
+            h("ui-cell", { "data-key": "Role" }, "Role"),
+            h("ui-cell", { "data-key": "" })
+          ),
           h("ui-row")
         ),
         none: () => h("ui-text", { class: "none", color: "grey", part: "people_section" }, "Nobody yet."),
@@ -577,6 +583,10 @@ export class OrgAdmin extends App {
       ], {
         waitingSay: () => "Finding the teams",
         items: () => h("ui-table", { appearance: "very-basic", selectable: true, unstackable: true, part: "teams_section" },
+          h("ui-row", { "data-header-row": true },
+            h("ui-cell", { "data-key": "Name" }, "Name"),
+            h("ui-cell", { "data-key": "Space" }, "Space")
+          ),
           h("ui-row")
         ),
         none: () => h("ui-text", { class: "none", color: "grey", part: "teams_section" }, "No teams yet.")
@@ -605,6 +615,11 @@ export class OrgAdmin extends App {
       ], {
         waitingSay: () => "Finding the projects",
         items: () => h("ui-table", { appearance: "very-basic", selectable: true, unstackable: true, part: "teams_section" },
+          h("ui-row", { "data-header-row": true },
+            h("ui-cell", { "data-key": "Name" }, "Name"),
+            h("ui-cell", { "data-key": "Under" }, "Under"),
+            h("ui-cell", { "data-key": "Space" }, "Space")
+          ),
           h("ui-row")
         ),
         none: () => h("ui-text", { class: "none", color: "grey", part: "teams_section" }, "No projects yet.")
@@ -662,6 +677,14 @@ export class OrgAdmin extends App {
       ], {
         waitingSay: () => "Finding who manages what",
         items: () => h("ui-table", { appearance: "very-basic", selectable: true, unstackable: true, part: "roles_section" },
+          h("ui-row", { "data-header-row": true },
+            h("ui-cell", { "data-key": "Who" }, "Who"),
+            h("ui-cell", { "data-key": "Role" }, "Role"),
+            h("ui-cell", { "data-key": "Of" }, "Of"),
+            h("ui-cell", { "data-key": "Since" }, "Since"),
+            h("ui-cell", { "data-key": "Until" }, "Until"),
+            h("ui-cell", { "data-key": "" })
+          ),
           h("ui-row")
         ),
         none: () => h("ui-text", { class: "none", color: "grey", part: "roles_section" }, "Nobody's been named yet.")
@@ -713,6 +736,11 @@ export class OrgAdmin extends App {
       ], {
         waitingSay: () => "Finding who designs what",
         items: () => h("ui-table", { appearance: "very-basic", selectable: true, unstackable: true, part: "designers_section" },
+          h("ui-row", { "data-header-row": true },
+            h("ui-cell", { "data-key": "Who" }, "Who"),
+            h("ui-cell", { "data-key": "Designs" }, "Designs"),
+            h("ui-cell", { "data-key": "" })
+          ),
           h("ui-row")
         ),
         none: () => h("ui-text", { class: "none", color: "grey", part: "designers_section" },
@@ -757,6 +785,11 @@ export class OrgAdmin extends App {
       ], {
         waitingSay: () => "Finding the approved apps",
         items: () => h("ui-table", { appearance: "very-basic", selectable: true, unstackable: true, part: "apps_section" },
+          h("ui-row", { "data-header-row": true },
+            h("ui-cell", { "data-key": "App" }, "App"),
+            h("ui-cell", { "data-key": "Version" }, "Version"),
+            h("ui-cell", { "data-key": "" })
+          ),
           h("ui-row")
         ),
         none: () => h("ui-text", { class: "none", color: "grey", part: "apps_section" }, "No apps approved yet.")
@@ -804,6 +837,12 @@ export class OrgAdmin extends App {
           })
         )
       ], { waitingSay: () => "Finding the event stages", items: () => h("ui-table", { appearance: "very-basic", selectable: true, unstackable: true, part: "stages_section" },
+        h("ui-row", { "data-header-row": true },
+          h("ui-cell", { "data-key": "Stage" }, "Stage"),
+          h("ui-cell", { "data-key": "Moves to" }, "Moves to"),
+          h("ui-cell", { "data-key": "Moved by" }, "Moved by"),
+          h("ui-cell", { "data-key": "" })
+        ),
         h("ui-row")
       ) })
     )
@@ -820,7 +859,16 @@ export class OrgAdmin extends App {
         h("ui-cell", { "data-column": "Why" }, () => change.why)
       ], {
         waitingSay: () => "Reading the log",
-        items: () => h("ui-table", { appearance: "very-basic", unstackable: true, part: "log_section" }, h("ui-row")),
+        items: () => h("ui-table", { appearance: "very-basic", unstackable: true, part: "log_section" },
+          h("ui-row", { "data-header-row": true },
+            h("ui-cell", { "data-key": "When" }, "When"),
+            h("ui-cell", { "data-key": "Who" }, "Who"),
+            h("ui-cell", { "data-key": "Did" }, "Did"),
+            h("ui-cell", { "data-key": "What" }, "What"),
+            h("ui-cell", { "data-key": "Why" }, "Why")
+          ),
+          h("ui-row")
+        ),
         none: () => h("ui-text", { class: "none", color: "grey", part: "log_section" }, "Nothing's changed yet.")
       })
     )

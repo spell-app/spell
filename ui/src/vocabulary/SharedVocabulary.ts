@@ -188,7 +188,8 @@ const SHARED_ATTRIBUTES: readonly AttributeSpec[] = [
     description:
       "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  " +
       "A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click " +
-      "goes there, except on a control of its own inside.  Its old name was `href`."
+      "goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays " +
+      "in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`."
   },
   {
     name: "target",

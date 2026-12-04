@@ -1,0 +1,25 @@
+# El formulario del editor de sitios para una página
+Lo que muestra el panel a la derecha del editor de sitios para la página elegida en el tablero, en este orden:
+la etiqueta de cada campo, su clase (`as`), sus valores (`options`) y su texto (i) (`description`).
+- Cámbialo y guárdalo:  la página del editor de sitios se recarga con él.
+- Cada `name` es uno de los seis campos que el editor de sitios escribe en el archivo de un sitio:
+  `name`, `title`, `address`, `state`, `live`, `parameters`;  otro nombre se deja fuera, con un aviso.
+- Un campo que falta aquí falta en el panel;  `state` se dibuja a la derecha de la cabecera del panel.
+- Un diálogo, una barra lateral o una sección muestra solo su `name`.
+- Ningún campo lleva ancho:  el panel los pone en una columna, o en dos cuando se arrastra más ancho.
+- En inglés:  `SitePage.editor.spell`.
+
+<editor-de-propiedades "página del sitio">
+	<ui-property name="name" label="Nombre"
+		description="Cómo llama Spell a la página:  el resto del código la nombra así.  Renombrarla renombra sus usos." />
+	<ui-property name="title" label="Título"
+		description="El nombre de la página tal como la gente lo ve:  en los enlaces a ella, en su pestaña del navegador y en su tarjeta aquí." />
+	<ui-property name="address" label="Dirección"
+		description="Dónde está la página en el sitio, /peliculas/:pelicula.  Una palabra tras dos puntos se rellena desde la dirección." />
+	<ui-property name="parameters" label="Parámetros" readonly
+		description="Las palabras que rellena la dirección, sacadas de ella." />
+	<ui-property name="live" label="Página real"
+		description="La página real que esta representa, en el sitio en vivo." />
+	<ui-property name="state" label="Estado" as="select" options="old, new, mocked, built"
+		description="Hasta dónde ha llegado la página, como dice su línea en el sitio." />
+</editor-de-propiedades>

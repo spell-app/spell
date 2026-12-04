@@ -525,11 +525,13 @@ export type FieldDescription = {
   /** The collection it links to, by address. */
   linksTo?: string
   /**
-   * The thing its id loads, written as a worked-out field of its own beside it (epic `data` P54, Owen's pick):
-   * `owner id` holds `owner_id`, and `its "owner" is the user whose id is its owner id`.
-   * - `words`:  the worked-out field's, its name less ` id` or ` key`;  `collection`:  the collection it's of.
+   * The collection whose things' ids it holds, as a read found them:  Open Library's book's `author_key`, some row of
+   * which is an author it read by that name (epic `data` P29).
+   * - It stays a property of its own, and a link loaded by it is written beside it (epic `data-explorer` P7):
+   *   `its "author key" is a list of text`, `its "authors" is a list of authors, loaded by author key`.
+   * - The importer's one way to write an id link:  never `the author whose id is its ...` (epic `data` P54's `loads`).
    */
-  loads?: { words: string; collection: string }
+  idOf?: string
   /**
    * Each link it holds comes with its name, PokéAPI's `{ "name": "hp", "url": "https://..." }` (epic `data` I47).
    * - Linking to no collection asked for, it's held whole as the place's name type, `a poke api name`, never read:
@@ -574,7 +576,7 @@ export type FieldDescription = {
   /**
    * Its `inside` came as a map by a code, each key a thing's `code` (epic `data` P35):
    * REST Countries' `"currencies": { "EUR": { "name": "Euro" } }`, `"languages": { "fra": "French" }` (its `name`).
-   * - The core reads it so, where a list of things with a `code` is declared:  `rowsOfMapByCode()`.
+   * - The core reads it so, where a list of things with a `code` is declared:  `rowsOfMapByKey()`.
    */
   isByCode?: boolean
   /**

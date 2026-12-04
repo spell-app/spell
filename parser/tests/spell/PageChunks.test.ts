@@ -37,6 +37,21 @@ describe("SP.PageChunks.split():  a built site's pages, each a chunk of its own 
     expect(main).toContain("export class AddNoteDialog extends View")
   })
 
+  test("a page template and a page built on it, which the compiler puts together, stay in the main chunk (data-explorer I14)", () => {
+    const templated = [
+      `import { core, Page, Site, h } from "@spell/core"\n\nexport class FilmPage extends Page {}\n\nexport class Home extends FilmPage {}\nexport const home = new Home()`,
+      `export class Shelf extends FilmPage {}\nexport const shelf = new Shelf()`,
+      `export class Guide extends Site {\n  static pages = [{ page: "Home" }, { page: "Shelf" }]\n}\nexport const guide = new Guide()\nif (!core.isCarryingOver) guide.start()`
+    ].join("\n// -----------\n")
+    const { main, pages } = SP.PageChunks.split(templated)
+    // the template's file holds two pages:  cut as one, the site found neither Home nor the template
+    expect([...pages.keys()]).toEqual(["Shelf"])
+    expect(main).toContain("export class FilmPage extends Page")
+    expect(main).toContain("export class Home extends FilmPage")
+    // a page built on a template, alone in its file, is a page's chunk:  it reads the template from the main chunk
+    expect(pages.get("Shelf")).toContain("export class Shelf extends FilmPage")
+  })
+
   test("the main chunk keeps every line where it was, so its source map holds", () => {
     const { main } = SP.PageChunks.split(COMPILED)
     expect(main.split("\n")).toHaveLength(COMPILED.split("\n").length)

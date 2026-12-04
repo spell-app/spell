@@ -11,6 +11,7 @@ exports[`testing spell module properties > rule group specs > match snapshot -- 
   "possessive_property": "expression|possessive_mark|property",
   "possessive_quoted_key_read": "expression|possessive_mark|key",
   "property_expression": "property|each?|expression|arg?",
+  "property_named_read": "expression|possessive_mark|name",
   "quoted_key_read": "key|expression",
   "said_object_literal_property": "property|value",
   "the_object_literal_property": "property",

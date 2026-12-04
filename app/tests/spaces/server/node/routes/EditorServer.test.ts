@@ -192,6 +192,19 @@ describe("worktreeEditorPort():  3000 is the main checkout's editor's alone (epi
       expect(booked).toBe(await new SRV.PortBook(ports).portFor(worktree, "editor"))
       expect(await worktreeEditorPort(main, 3000)).toBe(3000)
       expect(await worktreeEditorPort(worktree, 3123)).toBe(3123)
+
+      // a page server on main's kit serving a project WORKTREE's spaces (epic `data-explorer` I2):  that worktree's port
+      const project = join(folder, "project")
+      const projectWorktree = join(folder, "project.worktrees", "explore")
+      mkdirSync(join(project, ".git", "worktrees", "explore"), { recursive: true })
+      writeFileSync(join(project, ".git", "worktrees", "explore", "commondir"), "../..\n")
+      mkdirSync(projectWorktree, { recursive: true })
+      writeFileSync(join(projectWorktree, ".git"), `gitdir: ${join(project, ".git", "worktrees", "explore")}\n`)
+      const projects = await worktreeEditorPort(main, 3000, join(projectWorktree, "spaces"))
+      expect(projects).not.toBe(3000)
+      expect(projects).toBe(await new SRV.PortBook(ports).portFor(projectWorktree, "editor"))
+      // a project MAIN checkout's spaces:  as before
+      expect(await worktreeEditorPort(main, 3000, join(project, "spaces"))).toBe(3000)
     } finally {
       vi.unstubAllEnvs()
       rmSync(folder, { recursive: true, force: true })

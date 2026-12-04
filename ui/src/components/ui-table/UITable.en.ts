@@ -56,10 +56,19 @@ export const tableVocabulary = {
       name: "fixed",
       group: "layout",
       kind: "keyOnly",
-      description: "`table-layout: fixed`;  overflowing cell text is cut with `…`."
+      description:
+        "`table-layout: fixed`;  overflowing cell text is cut with `…`.  Rows and cells too:  never wider than its " +
+        "box, each column its cell's `width`, or an equal share of what's left, never narrower than its `min-width` " +
+        "(read from the header row);  text inside an element in a cell is cut too, and a stack's buttons, icons and " +
+        "tick boxes keep their size.  With `single-line`, each cell's text on one line."
     },
     { name: "inverted", group: "appearance", kind: "keyOnly", description: "For dark backgrounds:  the dark scheme." },
-    { name: "selectable", group: "behaviour", kind: "keyOnly", description: "Body rows highlight on hover." },
+    {
+      name: "selectable",
+      group: "behaviour",
+      kind: "keyOnly",
+      description: "Body rows highlight on hover, and show the pointer."
+    },
     {
       name: "editable",
       group: "behaviour",
@@ -76,6 +85,16 @@ export const tableVocabulary = {
       group: "appearance",
       kind: "keyOnly",
       description: "No wrapping:  every cell's text stays on one line (`single line`)."
+    },
+    {
+      name: "header-font",
+      group: "appearance",
+      kind: "string",
+      description:
+        "How its header cells' letters look, the shared `font`'s words, several at once:  " +
+        '`header-font="typewriter all-caps 11"`.  Every header cell:  a native table\'s `th`s in its `thead`, a ' +
+        "header row's `<ui-cell>`s.  The body keeps its own letters.  `highlight`, `subscript` and `superscript` " +
+        "draw nothing here."
     },
     {
       name: "sortable",
@@ -228,6 +247,19 @@ export const tableVocabulary = {
         "header with no `sort` doesn't sort."
     },
     {
+      name: "search",
+      group: "behaviour",
+      kind: "json",
+      reflect: false,
+      description:
+        "The page's search it shows and sets, `{ texts }` (`TableSearchValue`), each text by a header's `search`:  " +
+        "each header with a `search` has a box in a row of its own under the headings, holding its text, so every " +
+        "box lines up.  Typing in one asks for the " +
+        "next (`ui-searching`, with `search`);  not cancelled, the table holds it.  The table never filters its own " +
+        "rows:  the page reads them again.  `onPage`, the `search`es matched on the page rather than by the rows' " +
+        "server:  their boxes are marked, quietly."
+    },
+    {
       name: "client-sort",
       group: "advanced",
       kind: "boolean",
@@ -242,7 +274,8 @@ export const tableVocabulary = {
       reflect: false,
       description:
         "Data mode:  `TableColumn[]` (`key`, `header`, `textAlign`, `sortable`, `width`;  for `editable`, `type`, " +
-        "`choices`, `readOnly`);  default the first row's keys (its `toJSON()`'s, for a row that has one)."
+        "`choices`, `readOnly`;  a `link`'s `idKey`, the key holding its row's id, which its cells show as a link " +
+        "and sort by, never reading `key`);  default the first row's keys (its `toJSON()`'s, for a row that has one)."
     },
     {
       name: "caption",
@@ -273,6 +306,14 @@ export const tableVocabulary = {
         "`preventDefault()` when the page writes them itself (a Spell program's things), and hands the table its rows."
     },
     {
+      name: "ui-searching",
+      detail: "{ key: string, text: string, search: TableSearchValue, originalEvent?: Event }",
+      cancelable: true,
+      description:
+        "With a `search`:  a header's box was typed in;  `preventDefault()` keeps the current search (a Spell page " +
+        "cancels it and sets its own, which the table then shows)."
+    },
+    {
       name: "ui-sorting",
       detail:
         '{ column: number, key?: string, direction: "ascending" | "descending", sort?: TableSortValue, originalEvent?: Event }',
@@ -296,6 +337,20 @@ export const tableVocabulary = {
       description:
         "Box around the slotted table;  scrolls (a focusable, named region) with `scrolling` / `overflowing`, " +
         "and sideways, its height uncapped, while a table that doesn't stack is wider than it."
+    },
+    {
+      name: "search-row",
+      description: "With a `search`:  the row under the headings holding their boxes, a cell per heading."
+    },
+    {
+      name: "search",
+      description: "A heading's box, in the search row:  Spell UI's field, small, filling its column."
+    },
+    {
+      name: "on-page",
+      description:
+        "The same box, while its text is matched on this page, over the rows read, not by their server " +
+        "(`search`, its `onPage`)."
     }
   ],
   states: [
@@ -311,6 +366,10 @@ export const tableVocabulary = {
       name: "attached",
       description: "Set while `attach-to` is set (any edge):  the host drops the outer margin it carries."
     },
+    {
+      name: "search-row",
+      description: "Set while it draws a search row under the headings (`search`, and a header with one)."
+    },
     { name: "attached-top", description: "Set while `attach-to` is `top`:  the host keeps only its top margin." },
     {
       name: "attached-bottom",
@@ -318,6 +377,12 @@ export const tableVocabulary = {
     }
   ],
   texts: [
+    { key: "search", text: "Search", description: "A heading's box, in the search row:  its name, and its hint." },
+    {
+      key: "search-on-page",
+      text: "Matched on this page, among the rows read",
+      description: "A box's title while its text is matched on the page, not by the rows' server."
+    },
     { key: "delete-row", text: "Delete row", description: "`editable`:  the button at a row's end that removes it." },
     {
       key: "new-row",

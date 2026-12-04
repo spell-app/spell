@@ -650,6 +650,33 @@ export type TableSortValue = {
   descending?: boolean
 }
 
+/**
+ * A `<ui-table>`'s `search`:  each header's box's text, by the header's `search`, the property it looks in.
+ * - The page's own:  a Spell page's search (`its "searches" is a search`), shown and set by the table's boxes.
+ * - An empty box is left out.
+ */
+export type TableSearchValue = {
+  /** each box's text, by its header's `search` */
+  texts: Readonly<Record<string, string>>
+  /**
+   * the `search`es whose text is matched on this page, over the rows read, not by the server they're read from:
+   * their boxes say so, quietly (a dashed frame, a title);  left out, none is
+   */
+  onPage?: readonly string[]
+}
+
+/** `detail` of the cancelable `ui-searching`, from a `<ui-table>` with a `search`, as a header's box is typed in. */
+export type TableSearchDetail = {
+  /** the header's `search`:  the property its box looks in */
+  key: string
+  /** what its box holds now */
+  text: string
+  /** the search it's ABOUT to hold, every box's text */
+  search: TableSearchValue
+  /** the box's `input` event */
+  originalEvent?: Event
+}
+
 /** One column of `<ui-table>`'s data mode (`columnDefs`). */
 export type TableColumn = {
   /** property of each row shown in this column */
@@ -669,6 +696,14 @@ export type TableColumn = {
   type?: TableCellType
   /** `choice` and `link`:  what a cell may hold, each with the words it shows;  a `link`'s values are rows. */
   choices?: readonly TableChoice[]
+  /**
+   * A `link`'s:  the property of each row holding the id of the row it links to, when `key` names a link that's
+   * fetched only when read (a Spell link loaded by an id, `its "job" is a job, loaded by job id`).
+   * - Its cells show that id, drawn as a link, and sort by it:  drawing or sorting the table never reads `key`,
+   *   so it asks for nothing.
+   * - Its header's sort key is it too:  a page that sorts its rows itself sorts by the id.
+   */
+  idKey?: string
   /** `editable` leaves its cells alone:  a worked-out value, an id. */
   readOnly?: boolean
 }

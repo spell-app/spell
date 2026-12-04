@@ -680,7 +680,7 @@ export class Ficha extends App {
             <es-columna ancho="5">
               <es-pila>
                 <es-botones direccion="vertical" fluido={true} basico={true}>
-                  {core.drawRead(async () => await core.savedThings(Receta, {}, "as drawn"), (receta: Receta) => <es-boton activo={receta === receta.elegida} onClick={core.pressed(this, () => receta.elegir())} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+                  {core.drawRead(async () => await core.savedThings(Receta, {}, "as drawn"), (receta: Receta) => <es-boton activo={receta === this.elegida} onClick={core.pressed(this, () => receta.elegir())} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
                     {receta.título}
                   </es-boton>)}
                 </es-botones>

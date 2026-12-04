@@ -2,8 +2,11 @@
  * A project's DRAFTS, PUBLISH and VERSIONS, on disk (epic `editor` P24, in atmosphere's shapes).
  * - Your edits go into your DRAFT, never the public file:  one per person per file, every save overwriting it.
  *   - In the project's private folder, `__draft/`, at its file's place, named for you and the day
- *     (Q22, Q24):  `Deck.spell`'s is `__draft/Deck.owen-2026-11-03.spell`;  someone signed in is named by their
- *     address, `__draft/Deck.ana@rs-2026-11-07.spell`.
+ *     (Q22, Q24):  by your ADDRESS, whoever you are, `Deck.spell`'s is `__draft/Deck.owen@spell-2026-11-03.spell`.
+ *   - ONE key finds your drafts, your address:  their record in `__draft/__drafts.json5`, their files, your kept
+ *     drafts and your build (`__build.owen@spell`).  So `owen@spell` never reads `owen@acme`'s draft.
+ *   - A draft named by a bare name, `Deck.owen-2026-11-03.spell` (this machine's person's, before), is read as the
+ *     address its record names (`oldTagOf()`), so nothing is lost;  your next save of it names it by your address.
  *   - A draft that's the same as the published file is no draft:  saving one deletes it.
  *   - Two people drafting one file each have their own;  publishing yours shows both when it changed since.
  * - WHERE the private folders are (epic `atmosphere` P26):
@@ -137,7 +140,7 @@ export class ProjectDrafts {
   // ## Drafts
   ////////////////
 
-  /** Your draft of `filePath`'s text, or `undefined` when you have none. */
+  /** Your draft of `filePath`'s text, or `undefined` when you have none:  never another address's. */
   async read(filePath: string): Promise<string | undefined> {
     const path = await this.draftPathOf(filePath)
     return path === undefined ? undefined : ((await fileUtils.loadTextFile(path, "OPTIONAL")) ?? undefined)
@@ -187,8 +190,10 @@ export class ProjectDrafts {
     if (!mine || !(filePath in mine)) return
     delete mine[filePath]
     if (!Object.keys(mine).length) {
+      // their old bare name, while the records still say whose it is
+      const oldTag = this.oldTagOf(records)
       delete records[this.person]
-      await this.dropYourBuild()
+      await this.dropYourBuild(oldTag)
     }
     await this.saveRecords(records)
   }
@@ -202,7 +207,7 @@ export class ProjectDrafts {
         if (text === undefined) return undefined
         const theirs = (await fileUtils.loadTextFile(this.publicPath(filePath), "OPTIONAL")) ?? ""
         const clashes = contentHash(theirs) !== record.startedFrom
-        return { filePath, person: this.nameTag, clashes, mine: text, theirs }
+        return { filePath, person: this.person, clashes, mine: text, theirs }
       })
     )
     return answers.filter((draft) => draft !== undefined)
@@ -225,7 +230,8 @@ export class ProjectDrafts {
   /*
    * YOUR BUILD (epic `mockup` P20, J86):  what the editor compiles from your drafts, never the project's shared build.
    * - While you have drafts, what spell builds (`Solitaire.spell.js`, its words, maps) is saved here, beside your
-   *   drafts:  `__draft/__build.<person>/`, private as every draft is.
+   *   drafts:  `__draft/__build.<address>/`, private as every draft is;  one by your old bare name
+   *   (`__build.owen`) is read while it's yours (`oldTagOf()`), until your next build.
    * - The file route serves it to you first;  everyone else gets the shared build, made from the published files.
    * - Your last draft published or discarded:  it goes, and you're back on the shared build.
    */
@@ -244,22 +250,23 @@ export class ProjectDrafts {
   /** Path on disk of built file `filePath` in your build, or `undefined` when your build has none. */
   async builtPathOf(filePath: string): Promise<string | undefined> {
     const path = this.yourBuildPath(filePath)
-    return (await fileUtils.pathExists(path)) ? path : undefined
+    if (await fileUtils.pathExists(path)) return path
+    const oldTag = this.oldTagOf(await this.records())
+    const old = oldTag === undefined ? undefined : this.yourBuildPath(filePath, oldTag)
+    return old !== undefined && (await fileUtils.pathExists(old)) ? old : undefined
   }
 
-  /** SIDE EFFECT:  your build is gone, if you had one. */
-  private async dropYourBuild(): Promise<void> {
-    const folder = this.privatePath(DRAFT_FOLDER, `${BUILD_FOLDER_PREFIX}${this.nameTag}`)
-    if (await fileUtils.pathExists(folder)) await fileUtils.deletePath(folder)
+  /** SIDE EFFECT:  your build is gone, if you had one;  and the one by your old bare name, `oldTag`. */
+  private async dropYourBuild(oldTag?: string): Promise<void> {
+    for (const tag of oldTag === undefined ? [this.person] : [this.person, oldTag]) {
+      const folder = this.privatePath(DRAFT_FOLDER, `${BUILD_FOLDER_PREFIX}${tag}`)
+      if (await fileUtils.pathExists(folder)) await fileUtils.deletePath(folder)
+    }
   }
 
-  /** Where built file `filePath` goes in your build. */
-  private yourBuildPath(filePath: string): string {
-    return this.privatePath(
-      DRAFT_FOLDER,
-      `${BUILD_FOLDER_PREFIX}${this.nameTag}`,
-      ...filePath.replace(/^\/+/, "").split("/")
-    )
+  /** Where built file `filePath` goes in your build:  by your address, or by `tag`, your old bare name. */
+  private yourBuildPath(filePath: string, tag = this.person): string {
+    return this.privatePath(DRAFT_FOLDER, `${BUILD_FOLDER_PREFIX}${tag}`, ...filePath.replace(/^\/+/, "").split("/"))
   }
 
   ////////////////
@@ -306,16 +313,22 @@ export class ProjectDrafts {
   // ## Versions
   ////////////////
 
-  /** The project's versions, and your kept drafts (`keepDraft()`), newest first. */
+  /**
+   * The project's versions, and your kept drafts (`keepDraft()`), newest first.
+   * - Your kept drafts by your address;  one kept by a bare name (`.draft.owen.zip`, before), this machine's person's
+   *   by their id, as it always was:  it names no address.
+   */
   async versions(): Promise<VersionJSON[]> {
     const folder = this.privatePath(VERSIONS_FOLDER)
     if (!(await fileUtils.pathExists(folder))) return []
     const names = await fileUtils.getFolderContents(folder, { namesOnly: true, pattern: /\.zip$/ })
+    const local = thisMachinesPerson()
+    const yours = this.person === local.address ? [this.person, local.id] : [this.person]
     const versions: VersionJSON[] = []
     for (const name of names) {
       const { at, draftOf } = versionNameParts(name.slice(this.projectName.length + 1))
       if (draftOf === undefined) versions.push({ name, at })
-      else if (draftOf === this.nameTag) versions.push({ name, at, draft: true })
+      else if (yours.includes(draftOf)) versions.push({ name, at, draft: true })
     }
     return versions.sort((one, other) => other.at.localeCompare(one.at))
   }
@@ -336,7 +349,7 @@ export class ProjectDrafts {
         .filter((filePath) => !mine.has(filePath))
         .map(async (filePath) => [filePath, await readFile(this.publicPath(filePath))] as const)
     )
-    const { name, at } = await this.newVersionName(`.${DRAFT_MARK}.${this.nameTag}`)
+    const { name, at } = await this.newVersionName(`.${DRAFT_MARK}.${this.person}`)
     await fileUtils.saveBinaryFile(this.privatePath(VERSIONS_FOLDER, name), zipped([...entries, ...mine]))
     return { name, at, draft: true }
   }
@@ -430,7 +443,7 @@ export class ProjectDrafts {
     return { name: this.versionName(at, mark), at }
   }
 
-  /** `Counter.2026-11-03-091502.zip`, or with `mark`, `Counter.2026-11-03-091502.draft.owen.zip` */
+  /** `Counter.2026-11-03-091502.zip`, or with `mark`, `Counter.2026-11-03-091502.draft.owen@spell.zip` */
   private versionName(at: string, mark: string): string {
     return `${this.projectName}.${at}${mark}.zip`
   }
@@ -472,10 +485,16 @@ export class ProjectDrafts {
     return fileUtils.joinPath(this.privateFolder, ...parts)
   }
 
-  /** How a draft's name says whose it is:  this machine's person by their id (`owen`), anyone else by address. */
-  private get nameTag(): string {
-    const local = thisMachinesPerson()
-    return this.person === local.address ? local.id : this.person
+  /**
+   * The BARE NAME your drafts were named by before they were named by address (`owen` for `owen@spell`), when the
+   * records say those are yours:  you have drafts here, and no other address of that name does.
+   * - So `Deck.owen-2026-11-03.spell` is read as the address its record names;  `undefined` when that isn't you, or
+   *   can't be told (`owen@spell` and `owen@acme` both have drafts here):  never read for the wrong address.
+   */
+  private oldTagOf(records: DraftRecords): string | undefined {
+    const id = this.person.split("@")[0]!
+    const named = Object.keys(records).filter((address) => address.split("@")[0] === id)
+    return named.length === 1 && named[0] === this.person ? id : undefined
   }
 
   /** Path on disk of `filePath`'s public file. */
@@ -483,22 +502,33 @@ export class ProjectDrafts {
     return this.projectPath(...filePath.replace(/^\/+/, "").split("/"))
   }
 
-  /** Where today's draft of `filePath` goes:  `__draft/<folder>/<name>.<person>-<day><extensions>` (Q24). */
+  /** Where today's draft of `filePath` goes:  `__draft/<folder>/<name>.<address>-<day><extensions>` (Q24). */
   private newDraftPath(filePath: string): string {
     const { folder, stem, extensions } = partsOf(filePath)
-    return this.privatePath(DRAFT_FOLDER, ...folder, `${stem}.${this.nameTag}-${dayStamp(new Date())}${extensions}`)
+    return this.privatePath(DRAFT_FOLDER, ...folder, `${stem}.${this.person}-${dayStamp(new Date())}${extensions}`)
   }
 
   /**
    * Path on disk of your draft of `filePath`, whichever day it was saved, or `undefined`.
+   * - Named by your address;  else by your old bare name, when your record of `filePath` says it's yours
+   *   (`oldTagOf()`).  Never a draft under another address.
    * - What a change asked for in the editor edits, when you have one (`POST /api/changes`, epic `editor` I152)
    */
   async draftPathOf(filePath: string): Promise<string | undefined> {
     const { folder, stem, extensions } = partsOf(filePath)
     const where = this.privatePath(DRAFT_FOLDER, ...folder)
     if (!(await fileUtils.pathExists(where))) return undefined
-    const mine = new RegExp(`^${escaped(stem)}\\.${escaped(this.nameTag)}-\\d{4}-\\d{2}-\\d{2}${escaped(extensions)}$`)
-    const name = (await fileUtils.getFolderContents(where, { namesOnly: true })).find((each) => mine.test(each))
+    const names = await fileUtils.getFolderContents(where, { namesOnly: true })
+    const named = (tag: string) => {
+      const pattern = new RegExp(`^${escaped(stem)}\\.${escaped(tag)}-\\d{4}-\\d{2}-\\d{2}${escaped(extensions)}$`)
+      return names.find((each) => pattern.test(each))
+    }
+    let name = named(this.person)
+    if (name === undefined) {
+      const records = await this.records()
+      const oldTag = records[this.person]?.[filePath] ? this.oldTagOf(records) : undefined
+      name = oldTag === undefined ? undefined : named(oldTag)
+    }
     return name === undefined ? undefined : fileUtils.joinPath(where, name)
   }
 
@@ -556,11 +586,11 @@ export type ProjectDraftsForProps = Omit<ProjectDraftsProps, "projectId" | "pers
 export const DRAFT_FOLDER = "__draft"
 /** Versions' private folder in a project. */
 export const VERSIONS_FOLDER = "versions"
-/** What marks a kept draft's file name in `versions/`, before its person:  `.draft.owen.zip` (`keepDraft()`). */
+/** What marks a kept draft's file name in `versions/`, before its person:  `.draft.owen@spell.zip` (`keepDraft()`). */
 const DRAFT_MARK = "draft"
 /** The versions kept for good, inside `versions/` (`keepForGood()`). */
 const KEPT_FILE = "__kept.json5"
-/** Your build's folder inside `__draft/`, before your name tag:  `__build.owen` (see "Your build"). */
+/** Your build's folder inside `__draft/`, before your address:  `__build.owen@spell` (see "Your build"). */
 const BUILD_FOLDER_PREFIX = "__build."
 /** What's drafted, by file, inside `__draft/`. */
 const RECORDS_FILE = "__drafts.json5"
@@ -582,7 +612,7 @@ function privateAddressOf(space: PairedSpace): string {
 
 /**
  * A version's file name after its project's:  `2026-11-03-091502.zip` => `{ at: "2026-11-03-091502" }`;
- * a kept draft's, `2026-11-03-091502.draft.owen.zip` => `{ at, draftOf: "owen" }`.
+ * a kept draft's, `2026-11-03-091502.draft.owen@spell.zip` => `{ at, draftOf: "owen@spell" }`.
  */
 function versionNameParts(rest: string): { at: string; draftOf?: string } {
   const bare = rest.slice(0, -".zip".length)

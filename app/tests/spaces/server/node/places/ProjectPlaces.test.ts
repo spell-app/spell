@@ -254,6 +254,35 @@ describe("an authenticated place, read by a page through the page server", () =>
     expect(jobs.map(({ title }) => title)).toEqual(["Saved plumber"])
   })
 
+  test("no SPELL_DEPLOYMENT:  production's, when the project file lists one;  else each place as its line says", () => {
+    const places = { board: { dev: { at: "https://dev.jobs.test" }, prod: { at: "https://jobs.test" } } }
+    expect(SP.SpellProject.deploymentToRun(places, undefined)).toBe("prod")
+    expect(SP.SpellProject.deploymentToRun({ board: { production: { at: "https://jobs.test" } } }, undefined)).toBe(
+      "production"
+    )
+    expect(SP.SpellProject.deploymentToRun(places, "dev")).toBe("dev")
+    expect(SP.SpellProject.deploymentToRun({ board: { dev: { at: "https://dev.jobs.test" } } }, undefined)).toBeUndefined()
+    expect(SP.SpellProject.deploymentToRun(undefined, undefined)).toBeUndefined()
+  })
+
+  test("no SPELL_DEPLOYMENT:  the page reads production's deployment, its offline paths from its saved answers", async () => {
+    const closed = createServer()
+    const port = await SRV.listenPreferred(closed)
+    await new Promise<void>((done) => closed.close(() => done()))
+    const at = `http://127.0.0.1:${port}`
+    const lines = program(at)
+    const deployments = {
+      board: { dev: { at, fixtures: "saved/dev" }, prod: { at, fixtures: "saved/prod", offline: ["/jobs"] } }
+    }
+    const { buildDir } = await pageServer(lines, { JOBS_TOKEN: SECRET }, deployments)
+    for (const env of ["dev", "prod"]) {
+      mkdirSync(join(buildDir, `saved/${env}`), { recursive: true })
+      writeFileSync(join(buildDir, `saved/${env}/jobs.json`), JSON.stringify([{ id: "j-1", title: `Saved on ${env}` }]))
+    }
+    const jobs = await jobsRead(lines)
+    expect(jobs.map(({ title }) => title)).toEqual(["Saved on prod"])
+  })
+
   test("a token that renews itself:  its line reaches the page server, which says how it is", async () => {
     const { url } = await standIn()
     const lines = [...program(url).slice(0, 2), `\tits token is renewed at "/auth/refresh"`, ...program(url).slice(2)]

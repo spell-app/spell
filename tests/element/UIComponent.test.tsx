@@ -285,6 +285,37 @@ describe("UIComponent shared words", () => {
     expect(follow).toHaveBeenCalledWith("help.html", "_blank")
   })
 
+  test("cmd-, ctrl- or shift-click goes to its `link` in a new tab", async () => {
+    const follow = vi.spyOn(UIComponent.prototype as unknown as LinkFollower, "followLink").mockImplementation(() => {})
+    onTestFinished(() => follow.mockRestore())
+    const element = await shown(`link="help.html" target="side"`)
+    for (const key of ["metaKey", "ctrlKey", "shiftKey"])
+      element.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true, [key]: true }))
+    element.click()
+    expect(follow.mock.calls).toEqual([
+      ["help.html", "_blank"],
+      ["help.html", "_blank"],
+      ["help.html", "_blank"],
+      ["help.html", "side"]
+    ])
+  })
+
+  test("its `link` is followed as a click on an `<a>`, which a running site takes;  once", async () => {
+    const element = await shown(`link="/racks/b16"`)
+    const seen: (string | null)[] = []
+    const listener = (event: MouseEvent) => {
+      const link = event.composedPath().find((node) => (node as Element).localName === "a") as Element | undefined
+      if (!link) return
+      seen.push(link.getAttribute("href"))
+      // as a site's frame does:  it shows the page itself
+      event.preventDefault()
+    }
+    document.addEventListener("click", listener)
+    onTestFinished(() => document.removeEventListener("click", listener))
+    element.click()
+    expect(seen).toEqual(["/racks/b16"])
+  })
+
   test("a click on a control of its own inside stays that control's", async () => {
     const follow = vi.spyOn(UIComponent.prototype as unknown as LinkFollower, "followLink").mockImplementation(() => {})
     onTestFinished(() => follow.mockRestore())

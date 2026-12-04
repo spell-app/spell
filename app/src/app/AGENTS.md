@@ -66,6 +66,9 @@ and in the app's build folder, `app/` at the app folder's root.
     - a phone opening `/edit/<project>` goes there before the editor downloads (`index.html`'s first script):
       a phone only runs
     - the static build keeps its Run in the editor:  a host sends `index.html` for every address
+    - the editor's Preview (Run › Preview, ⌥⌘Enter;  epic `editor` I327) opens it in a new tab with `?preview`:  the app
+      alone, no bar nor toolbar, the site's addresses in the URL;  `previewTab.ts` takes the query off and keeps the
+      tab a preview through its reloads
     - `build.test.ts` pins that it loads no editor, CodeMirror, Inspector, language service or parser
   - `spellEditor/`:  `<spell-editor>`'s pane (below)
   - `editor.ts`:  the editor's state and actions, ONE `editor` for the page

@@ -43,6 +43,7 @@ export class Recipe extends View {
  */
 export class RecipeElement extends SpellElement<Recipe> {
   @E.proto static vocabulary = SpellElement.vocabularyFor("test-project-recipe", "recipe", [
+    { name: "title", kind: "string", description: "Its title.", property: "title", reflect: false },
     { name: "created", kind: "json", description: "Its created." },
     { name: "modified", kind: "json", description: "Its modified." }
   ])

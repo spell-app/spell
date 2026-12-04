@@ -145,6 +145,7 @@ export class Recipe extends View {
  */
 export class RecipeElement extends SpellElement<Recipe> {
   @E.proto static vocabulary = SpellElement.vocabularyFor("test-project-recipe", "recipe", [
+    { name: "title", kind: "string", description: "Its title.", property: "title", reflect: false },
     { name: "serves", kind: "number", description: "Its serves." },
     { name: "picture", kind: "string", description: "Its picture." },
     { name: "ingredients", kind: "json", description: "Its ingredients." },
@@ -676,7 +677,7 @@ export class RecipeCard extends App {
             <ui-column width="5">
               <ui-stack>
                 <ui-buttons direction="vertical" fluid={true} basic={true}>
-                  {core.drawRead(async () => await core.savedThings(Recipe, {}, "as drawn"), (recipe: Recipe) => <ui-button active={recipe === recipe.chosen} onClick={core.pressed(this, () => recipe.pick())} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+                  {core.drawRead(async () => await core.savedThings(Recipe, {}, "as drawn"), (recipe: Recipe) => <ui-button active={recipe === this.chosen} onClick={core.pressed(this, () => recipe.pick())} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
                     {recipe.title}
                   </ui-button>)}
                 </ui-buttons>

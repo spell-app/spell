@@ -451,6 +451,12 @@ export class OrgAdmin extends App {
         </>, {
           waitingSay: () => "Finding the org's people",
           items: () => <ui-table appearance="very-basic" selectable={true} unstackable={true} part="people_section">
+            <ui-row data-header-row={true}>
+              <ui-cell data-key="Name">Name</ui-cell>
+              <ui-cell data-key="Address">Address</ui-cell>
+              <ui-cell data-key="Role">Role</ui-cell>
+              <ui-cell data-key="" />
+            </ui-row>
             <ui-row />
           </ui-table>,
           none: () => <ui-text class="none" color="grey" part="people_section">Nobody yet.</ui-text>,
@@ -479,6 +485,10 @@ export class OrgAdmin extends App {
         </>, {
           waitingSay: () => "Finding the teams",
           items: () => <ui-table appearance="very-basic" selectable={true} unstackable={true} part="teams_section">
+            <ui-row data-header-row={true}>
+              <ui-cell data-key="Name">Name</ui-cell>
+              <ui-cell data-key="Space">Space</ui-cell>
+            </ui-row>
             <ui-row />
           </ui-table>,
           none: () => <ui-text class="none" color="grey" part="teams_section">No teams yet.</ui-text>
@@ -504,6 +514,11 @@ export class OrgAdmin extends App {
         </>, {
           waitingSay: () => "Finding the projects",
           items: () => <ui-table appearance="very-basic" selectable={true} unstackable={true} part="teams_section">
+            <ui-row data-header-row={true}>
+              <ui-cell data-key="Name">Name</ui-cell>
+              <ui-cell data-key="Under">Under</ui-cell>
+              <ui-cell data-key="Space">Space</ui-cell>
+            </ui-row>
             <ui-row />
           </ui-table>,
           none: () => <ui-text class="none" color="grey" part="teams_section">No projects yet.</ui-text>
@@ -549,6 +564,14 @@ export class OrgAdmin extends App {
         </>, {
           waitingSay: () => "Finding who manages what",
           items: () => <ui-table appearance="very-basic" selectable={true} unstackable={true} part="roles_section">
+            <ui-row data-header-row={true}>
+              <ui-cell data-key="Who">Who</ui-cell>
+              <ui-cell data-key="Role">Role</ui-cell>
+              <ui-cell data-key="Of">Of</ui-cell>
+              <ui-cell data-key="Since">Since</ui-cell>
+              <ui-cell data-key="Until">Until</ui-cell>
+              <ui-cell data-key="" />
+            </ui-row>
             <ui-row />
           </ui-table>,
           none: () => <ui-text class="none" color="grey" part="roles_section">Nobody's been named yet.</ui-text>
@@ -590,6 +613,11 @@ export class OrgAdmin extends App {
         </>, {
           waitingSay: () => "Finding who designs what",
           items: () => <ui-table appearance="very-basic" selectable={true} unstackable={true} part="designers_section">
+            <ui-row data-header-row={true}>
+              <ui-cell data-key="Who">Who</ui-cell>
+              <ui-cell data-key="Designs">Designs</ui-cell>
+              <ui-cell data-key="" />
+            </ui-row>
             <ui-row />
           </ui-table>,
           none: () => <ui-text class="none" color="grey" part="designers_section">Only each space's Managers, so far.</ui-text>
@@ -620,6 +648,11 @@ export class OrgAdmin extends App {
         </>, {
           waitingSay: () => "Finding the approved apps",
           items: () => <ui-table appearance="very-basic" selectable={true} unstackable={true} part="apps_section">
+            <ui-row data-header-row={true}>
+              <ui-cell data-key="App">App</ui-cell>
+              <ui-cell data-key="Version">Version</ui-cell>
+              <ui-cell data-key="" />
+            </ui-row>
             <ui-row />
           </ui-table>,
           none: () => <ui-text class="none" color="grey" part="apps_section">No apps approved yet.</ui-text>
@@ -657,6 +690,12 @@ export class OrgAdmin extends App {
             <ui-button class="unstage" icon="close" size="mini" appearance="transparent" aria-label="Remove this stage" title="Remove this stage:  not while an event is in it, or another moves to it" onClick={core.pressed(this, () => core.removeSaved(stage))} style="cursor:var(--ui-control-cursor,pointer);user-select:none" />
           </ui-cell>
         </>, { waitingSay: () => "Finding the event stages", items: () => <ui-table appearance="very-basic" selectable={true} unstackable={true} part="stages_section">
+          <ui-row data-header-row={true}>
+            <ui-cell data-key="Stage">Stage</ui-cell>
+            <ui-cell data-key="Moves to">Moves to</ui-cell>
+            <ui-cell data-key="Moved by">Moved by</ui-cell>
+            <ui-cell data-key="" />
+          </ui-row>
           <ui-row />
         </ui-table> })}
       </ui-stack>
@@ -680,6 +719,13 @@ export class OrgAdmin extends App {
         </>, {
           waitingSay: () => "Reading the log",
           items: () => <ui-table appearance="very-basic" unstackable={true} part="log_section">
+            <ui-row data-header-row={true}>
+              <ui-cell data-key="When">When</ui-cell>
+              <ui-cell data-key="Who">Who</ui-cell>
+              <ui-cell data-key="Did">Did</ui-cell>
+              <ui-cell data-key="What">What</ui-cell>
+              <ui-cell data-key="Why">Why</ui-cell>
+            </ui-row>
             <ui-row />
           </ui-table>,
           none: () => <ui-text class="none" color="grey" part="log_section">Nothing's changed yet.</ui-text>

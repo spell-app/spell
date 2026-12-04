@@ -48,6 +48,30 @@ export class TableRows {
     return widest
   }
 
+  /**
+   * The rows-mode grid's columns in a `fixed` table, as `grid-template-columns`:  never wider than its box.
+   * - Each column is its cell's `width`, or an equal share of what's left (`1fr`), never narrower than its cell's
+   *   `min-width`:  `14em minmax(8em, 1fr) minmax(0, 1fr)`.
+   * - Read from its header row (a list's head, which carries its cells' widths), else its first row;  a cell that
+   *   covers several columns gives each an equal share.
+   * - `undefined` with no rows:  the plain grid's columns stand.
+   */
+  static fixedColumns(table: Element): string | undefined {
+    const rows = TableRows.rows(table)
+    const row = rows.find((each) => TableRows.isHeaderRow(each)) ?? rows[0]
+    if (!row) return undefined
+    const tracks: string[] = []
+    for (const cell of TableRows.cells(row)) {
+      const span = TableRows.span(cell)
+      const width = TableRows.length(cell, WIDTH)
+      const least = TableRows.length(cell, MIN_WIDTH) ?? "0"
+      if (width && span === 1) tracks.push(width)
+      else for (let column = 0; column < span; column++) tracks.push(`minmax(${least}, 1fr)`)
+    }
+    for (let column = tracks.length; column < TableRows.columnCount(table); column++) tracks.push(SHARE)
+    return tracks.join(" ")
+  }
+
   ////////////////
   // ## Its shape, for `TableSort`
   ////////////////
@@ -91,6 +115,15 @@ export class TableRows {
     return typeof value === "string" && value.trim() ? value.trim() : undefined
   }
 
+  /**
+   * The property a header cell's box looks in, its `search`:  `title`;  `undefined` with none (epic `data-explorer`
+   * P3).
+   */
+  static searchOf(cell: Element): string | undefined {
+    const value = TableRows.value(cell, SEARCH)
+    return typeof value === "string" && value.trim() ? value.trim() : undefined
+  }
+
   ////////////////
   // ## Reading the elements
   ////////////////
@@ -119,6 +152,12 @@ export class TableRows {
     return element.getAttribute(name) ?? undefined
   }
 
+  /** A length attribute of `element` (the shared `width`, `min-width`):  its CSS length as written, or `undefined`. */
+  private static length(element: Element, name: string): string | undefined {
+    const value = TableRows.value(element, name)
+    return typeof value === "string" && value.trim() ? value.trim() : undefined
+  }
+
   /** Is boolean attribute `name` of `element` on:  its value, or its text before the element upgrades (`""`, `"true"`)? */
   private static isOn(element: Element, name: string): boolean {
     const value = TableRows.value(element, name)
@@ -141,5 +180,15 @@ const FOOTER = "footer"
 /** A cell's `span`. */
 const SPAN = "span"
 
+/** A cell's shared `width` and `min-width`. */
+const WIDTH = "width"
+const MIN_WIDTH = "min-width"
+
+/** A column's equal share of what's left, in a `fixed` table. */
+const SHARE = "minmax(0, 1fr)"
+
 /** A header cell's `sort`:  what its column asks to be sorted by. */
 const SORT = "sort"
+
+/** A header cell's `search`:  the property the box under its heading looks in. */
+const SEARCH = "search"

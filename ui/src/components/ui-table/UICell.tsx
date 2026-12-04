@@ -18,6 +18,9 @@ import { TableRows } from "./TableRows"
  * - Its own layout (`span`, `align`, `vertical-align`) is a `:host` rule of its own (`hostLayout`),
  *   so the page's own `style` stays the author's.
  * - Which table it's in:  its OWNER (`PartContext`), climbing through its row (a part too).
+ * - A header cell's `search` names the property its column's box looks in, in a table with a `search`
+ *   (`TableSearchValue`;  epic `data-explorer` P3).  The TABLE draws the box, in a search row of its own under the
+ *   headings, so every box lines up (`UITable.searchRow()`, epic `data-explorer` T7):  the cell draws nothing for it.
  ****************/
 export class UICell extends E.UIComponent<typeof cellVocabulary> {
   @E.proto static vocabulary = cellVocabulary

@@ -672,7 +672,8 @@ export class SpellProject extends JSON5File<SP.ProjectManifestJSON5> {
   /**
    * Each place's deployment named `deployment`, from our project file's `places`, by the place's name as compiled code
    * names it:  `{ netbox: { at: "...", readOnly: true } }` (epic `data` P49).
-   * - `spell run` and the page server both pick this way, by `SP.DEPLOYMENT_VARIABLE`.
+   * - `spell run` and the page server both pick this way, by `SP.DEPLOYMENT_VARIABLE`, else production's
+   *   (`deploymentToRun()`).
    * - A place that lists no such deployment runs as its line says,
    *   as long as some other place lists it:  a place with one server needs no deployments.
    * - throws `SP.UnlistedDeploymentError` for a deployment no place in the project file has:
@@ -689,6 +690,19 @@ export class SpellProject extends JSON5File<SP.ProjectManifestJSON5> {
    */
   static deploymentAsRun<Deployed extends PlaceDeployment>(name: string, deployment: Deployed): Deployed {
     return deployment.readOnly === undefined && PRODUCTION.test(name) ? { ...deployment, readOnly: true } : deployment
+  }
+
+  /**
+   * The deployment a run reads its places on:  `named` (`--deployment`, `SPELL_DEPLOYMENT`);  else production's,
+   * `prod` or `production`, when the project's file lists one;  else none, each place as its line says.
+   * - `spell run` and the page server both ask here, so a page reads what a run does.
+   * - Production, not its lines:  a deployment's saved answers and `offline` paths are its own, which a line has none of.
+   */
+  static deploymentToRun(places: SP.ProjectManifestJSON5["places"], named: string | undefined): string | undefined {
+    if (named) return named
+    return Object.values(places ?? {})
+      .flatMap((deployments) => Object.keys(deployments))
+      .find((name) => PRODUCTION.test(name))
   }
 
   /**
