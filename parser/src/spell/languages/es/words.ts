@@ -244,6 +244,9 @@ export const spanishWords: SP.LanguageWords = {
     askedBy: "se pide por su {fields}",
     readOnStartup: "se lee al arrancar",
     pictureAt: 'su {property} es una imagen en "{path}"',
+    // el identificador de OTRO tipo, entre llaves:  `"/netlists/{identificador de netlist}/revisions"` (Q160)
+    othersId: "identificador de {type}",
+    listOf: 'sus "{property}" es una lista de {type}',
     its: "su",
     isWord: "es"
   },

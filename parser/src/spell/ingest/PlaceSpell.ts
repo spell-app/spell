@@ -316,6 +316,7 @@ function allSpellPartsFor(
   }
   // a list under each thing, at its own address:  its list's own type says where, its brace its owner's id
   // (`it is loaded from "/netlists/{netlist's id}/revisions"`, Q159), when the list has no address of its own;
+  // `partsInLanguageOf()` writes Spanish's brace, `{identificador de netlist}` (Q160);
   // else its owner's property line, `its "comments" is a list of comments, loaded from "/posts/{id}/comments"`
   const listsUnderAt = new Map<string, { at: string; pace: SpellLine[] }>()
   for (const [collection, description] of shown) {

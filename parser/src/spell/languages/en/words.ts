@@ -241,6 +241,8 @@ export const englishWords: SP.LanguageWords = {
     askedBy: "it is asked for by its {fields}",
     readOnStartup: "it is read on startup",
     pictureAt: 'its {property} is a picture at "{path}"',
+    othersId: "{type}'s id",
+    listOf: 'its "{property}" is a list of {type}',
     its: "its",
     isWord: "is"
   },

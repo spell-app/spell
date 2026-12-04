@@ -2,6 +2,7 @@ import { SP } from "spell/parser/spell"
 import { parseSpellProject } from "spell/parser/spell/test/parseSpellProject"
 import { TranslationNames } from "spell/parser/spell/translate/TranslationNames"
 import { Translator } from "spell/parser/spell/translate/Translator"
+import { PlaceDetail } from "spell/parser/spell/rules/places/PlaceDetail"
 
 import { IngestStopped } from "./ingest.types"
 import { spellTextOf, type SpellLine, type SpellParts, type TypeLines } from "./PlaceSpell"
@@ -50,7 +51,7 @@ export function partsInLanguageOf(file: string, parts: SpellParts): SpellParts {
   }
   const lines = translated.lines.filter((line) => line.trim()).map((line) => line.trim())
   let at = 0
-  const next = (english: string) => withQuotedAsWritten(lines[at++]!, english)
+  const next = (english: string) => withQuotedAsWritten(lines[at++]!, english, to)
   // a line's note is the line after it, `-- cada una una dirección`;
   // a line one step in under another, a collection's own paging (epic `data` P56), stays in
   const line = ({ key, text, note }: SpellLine): SpellLine => {
@@ -71,9 +72,16 @@ export function partsInLanguageOf(file: string, parts: SpellParts): SpellParts {
   return { header, placeLines, types }
 }
 
-/** `translated`, its quoted words as `english` has them:  a field's name is the server's, `name` not `nombre`. */
-function withQuotedAsWritten(translated: string, english: string): string {
+/**
+ * `translated`, its quoted words as `english` has them:  a field's name is the server's, `name` not `nombre`.
+ * - Except a brace naming another type's id, in the language's words (Q160):  `{netlist's id}` =>
+ *   `{identificador de netlist}`.
+ */
+function withQuotedAsWritten(translated: string, english: string, to: SP.Language): string {
+  const [englishId] = PlaceDetail.othersIdPatterns(SP.Language.default)
+  const inLanguage = (quoted: string) =>
+    quoted.replace(englishId!, (_brace, typeWords: string) => PlaceDetail.othersIdBrace(to, typeWords))
   const quoted = english.match(/"[^"]*"/g) ?? []
   let at = 0
-  return translated.replace(/"[^"]*"/g, (found) => quoted[at++] ?? found)
+  return translated.replace(/"[^"]*"/g, (found) => inLanguage(quoted[at++] ?? found))
 }

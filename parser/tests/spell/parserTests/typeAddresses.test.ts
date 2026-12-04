@@ -3,7 +3,8 @@
  * `it is loaded from "/posts"`, its settings, its id, the lists under each of its things, its actions.
  * - Each new line parsed and compiled into its place's description, the same as the old lines under the place said.
  * - The short form, and its refusal in a file with several places;  the old lines' refusal, and their fix-it.
- * - Spanish:  the same lines, in its words (not OK'd yet, listed for Owen).
+ * - Spanish:  the same lines, in its words (not OK'd yet, listed for Owen);  its brace naming another type's id,
+ *   `{identificador de netlist}` (Q160).
  */
 import { describe, expect, test } from "vite-plus/test"
 
@@ -19,9 +20,9 @@ function compiled(lines: string[], path = "/Work.api.spell") {
 }
 
 /** `lines` with every old form's fix made:  what `spell upgrade` and "Fix it" write. */
-function upgraded(lines: string[]): string {
+function upgraded(lines: string[], path = "/Work.api.spell"): string {
   const text = `${lines.join("\n")}\n`
-  const { match } = parseSpellProject([{ path: "/Work.api.spell", contents: text }]).files[0]!
+  const { match } = parseSpellProject([{ path, contents: text }]).files[0]!
   return SP.OldForms.upgraded(text, SP.OldForms.uses({ match, parseText: text } as never))
 }
 
@@ -300,6 +301,76 @@ describe("Spanish (not OK'd yet)", () => {
     expect(places).toContain('cerrar: "/jobs/{id}/close"')
     expect(places).toContain('renombrar: { at: "/jobs/{id}/name", method: "PATCH" }')
     expect(places).toMatch(/encargos: \{\s*at: "\/jobs",\s*fields: \{ id: "login" \},\s*oneAt: "\/jobs\/\{id\}"/)
+  })
+  test("a brace naming another type's id, `{identificador de netlist}`:  the same place as the one-line form (Q160)", () => {
+    const oneLine = compiled(
+      [
+        'trabajo es un servidor web en "https://work.test"',
+        'un "netlist" es una cosa',
+        '\tse carga desde "/netlists"',
+        '\tsus "revisiones" es una lista de revisiones de netlist, cargada desde "/netlists/{id}/revisions"',
+        "\t\tnunca cambia",
+        'una "revisión de netlist" es una cosa',
+        "\tvive en trabajo"
+      ],
+      "/Trabajo.api.es.spell"
+    )
+    const ownType = compiled(
+      [
+        'trabajo es un servidor web en "https://work.test"',
+        'una "revisión de netlist" es una cosa',
+        '\tse carga desde "/netlists/{identificador de netlist}/revisions"',
+        "\tnunca cambia",
+        'un "netlist" es una cosa',
+        '\tse carga desde "/netlists"',
+        '\tsus "revisiones" es una lista de revisiones de netlist'
+      ],
+      "/Trabajo.api.es.spell"
+    )
+    expect(oneLine.errors).toEqual([])
+    expect(ownType.errors).toEqual([])
+    expect(ownType.places).toContain('listsUnder: { netlistes: { revisiones: "/netlists/{id}/revisions" } }')
+    expect(ownType.places).toContain("listsUnderPace: { netlistes: { revisiones: { neverChanges: true } } }")
+    expect(SP_PLACES(ownType.file)).toEqual(SP_PLACES(oneLine.file))
+  })
+
+  test("a brace naming a type with no list of these is refused in Spanish, naming the line to add", () => {
+    const { errors } = compiled(
+      [
+        'trabajo es un servidor web en "https://work.test"',
+        'un "netlist" es una cosa',
+        '\tse carga desde "/netlists"',
+        'una "revisión de netlist" es una cosa',
+        '\tse carga desde "/netlists/{identificador de netlist}/revisions"'
+      ],
+      "/Trabajo.api.es.spell"
+    )
+    expect(errors.join("\n")).toContain('sus "revisiones de netlist" es una lista de revisiones de netlist')
+  })
+
+  test("its fix moves a list under each thing into its own type's block, with Spanish's brace (Q160)", () => {
+    const old = [
+      'trabajo es un servidor web en "https://work.test"',
+      '\tlas revisiones de un netlist están en "/netlists/{id}/revisions"',
+      'un "netlist" es una cosa',
+      "\tvive en trabajo",
+      '\tsus "revisiones" es una lista de revisiones de netlist',
+      'una "revisión de netlist" es una cosa',
+      "\tvive en trabajo"
+    ]
+    const text = upgraded(old, "/Trabajo.api.es.spell")
+    expect(text).toBe(
+      [
+        'trabajo es un servidor web en "https://work.test"',
+        'un "netlist" es una cosa',
+        "\tvive en trabajo",
+        '\tsus "revisiones" es una lista de revisiones de netlist',
+        'una "revisión de netlist" es una cosa',
+        '\tse carga desde "/netlists/{identificador de netlist}/revisions"',
+        ""
+      ].join("\n")
+    )
+    expect(compiled(text.split("\n"), "/Trabajo.api.es.spell").errors).toEqual([])
   })
 })
 

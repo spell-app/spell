@@ -340,6 +340,8 @@ describe("spell place ingest --spec, of a FastAPI 3.1 description", () => {
     )
     expect(spell).toMatch(/^un "jobs archive" es una cosa\n\tse carga desde "\/api\/jobs-archive"$/m)
     expect(spell).not.toMatch(/jobses/)
+    // a job's steps, a type of their own:  Spanish's brace for the job's id (Q160)
+    expect(spell).toMatch(/^\tse carga desde "\/api\/jobs\/\{identificador de job\}\/steps"$/m)
     // a list asked for by a question its rows leave out:  the field, and the line naming it
     expect(spell).toMatch(/^un "stack" es una cosa\n[^]*?\tsu "system" es texto$/m)
     expect(spell).toMatch(/^un "stack" es una cosa\n(?:\t[^\n]*\n)*?\tse pide por su system$/m)

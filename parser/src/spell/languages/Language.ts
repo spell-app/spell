@@ -979,6 +979,13 @@ export type TypeLineWords = {
   readOnStartup: string
   /** `its {property} is a picture at "{path}"` */
   pictureAt: string
+  /**
+   * `{type}'s id`, Spanish's `identificador de {type}`:  inside an address's brace, ANOTHER type's id (Q159, Q160),
+   * `"/netlists/{netlist's id}/revisions"`.
+   */
+  othersId: string
+  /** `its "{property}" is a list of {type}`:  the line a type adds to hold a list of another type's things. */
+  listOf: string
   /** `its`, before a property's name */
   its: string
   /** `is`, between a property's name and its type */

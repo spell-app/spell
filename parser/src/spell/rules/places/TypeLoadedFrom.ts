@@ -3,11 +3,8 @@ import { SP } from "spell/parser/spell"
 // Import directly to avoid circular import
 import { SpellStatement } from "spell/parser/spell/rules/Statement"
 import { SavedInPlace } from "./SavedInPlace"
-import { collectionOfType, fieldNamed, textIn, typeWordsOf, type PlaceDetailValue } from "./PlaceDetail"
+import { PlaceDetail, collectionOfType, fieldNamed, textIn, typeWordsOf, type PlaceDetailValue } from "./PlaceDetail"
 import { placesInFileOf } from "./places.shared"
-
-/** A brace naming ANOTHER type's id, `{netlist's id}` (Q159):  its type's words. */
-const OTHER_TYPES_ID = /\{([^{}/]+?)'s\s+id\}/
 
 /** The first brace in an address:  a thing's id, whatever it says (`{name}`, `{login}`), as `are found at` reads it. */
 const FIRST_BRACE = /\{[^{}/]*\}/
@@ -26,6 +23,8 @@ const FIRST_BRACE = /\{[^{}/]*\}/
  * - A brace naming ANOTHER type's id, `it is loaded from "/netlists/{netlist's id}/revisions"` (Q159):
  *   these are a list under each of that type's things.  That type's list property of them,
  *   `its "revisions" is a list of netlist revisions`, reads them there, the brace filled from its id.
+ *   - Spanish's brace:  `se carga desde "/netlists/{identificador de netlist}/revisions"` (Q160);
+ *     English's reads in every language (`PlaceDetail.othersIdPatterns()`).
  * - Its settings are lines of their own in the same block (`check it every 30 seconds`, `it filters by user-id`),
  *   gathered with it by its place (`CreatePlace.detailsOf()`).
  * - Compiles as `it lives in` does:  the type's `savedIn`.
@@ -71,7 +70,7 @@ export class TypeLoadedFrom extends SavedInPlace<"type|place?|path", TypeLoadedF
       return SpellStatement.refuse(match, message)
     }
     match.data.collection = collectionOfType(subject)
-    const under = OTHER_TYPES_ID.exec(textIn(path))
+    const under = othersIdIn(language, textIn(path))
     if (under) {
       const refused = this.findOwner(match, subject, under[1]!.trim())
       if (refused) return refused
@@ -95,7 +94,7 @@ export class TypeLoadedFrom extends SavedInPlace<"type|place?|path", TypeLoadedF
     // its plural in the file's own language, `stepes` in Spanish:  how the owner's list property names its type
     const ours = P.pluralize(typeWordsOf(subject))
     match.data.owner = { type: owner, subject, plural: ours }
-    const line = `its "${ours}" is a list of ${ours}`
+    const line = PlaceDetail.typeLine(match, "listOf", { property: ours, type: ours })
     const message = language.parserMessage("loaded-under-no-link", { owner: typeWordsOf(owner), line })
     // at its address, as the short form's own refusal is the line's
     SP.SpellWarnings.refuseIf(match, message, (holder) => !TypeLoadedFrom.underOf(holder), match.groups.path)
@@ -118,8 +117,9 @@ export class TypeLoadedFrom extends SavedInPlace<"type|place?|path", TypeLoadedF
     if (owner) {
       const under = TypeLoadedFrom.underOf(match)
       if (!under) return {}
-      const at = written
-        .replace(OTHER_TYPES_ID, "{id}")
+      const language = SP.Language.of(match.scope)
+      const at = PlaceDetail.othersIdPatterns(language)
+        .reduce((each, pattern) => each.replace(pattern, "{id}"), written)
         .replace(/\{([^{}/]*)\}/g, (_brace, name: string) => (name === "id" ? "{id}" : `{${fieldNamed(name)}}`))
       return { listsUnder: { [under.collection]: { [under.field]: at } } }
     }
@@ -163,4 +163,13 @@ function squashed(words: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9\p{L}]/gu, "")
     .replace(/s$/, "")
+}
+
+/** The brace in `address` naming ANOTHER type's id, in `language`'s words or English's:  its group 1, that type's. */
+function othersIdIn(language: SP.Language, address: string): RegExpExecArray | undefined {
+  for (const pattern of PlaceDetail.othersIdPatterns(language)) {
+    const found = pattern.exec(address)
+    if (found) return found
+  }
+  return undefined
 }

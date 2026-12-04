@@ -22,6 +22,7 @@
  */
 
 import { P } from "spell/parser/parser"
+import { SP } from "spell/parser/spell"
 
 /** An edit of a file's text:  `start` to `end` replaced by `newText`, offsets from 0. */
 export type TypeLineEdit = { start: number; end: number; newText: string }
@@ -45,12 +46,18 @@ export type TypeLineMove = {
   suffix?: string
   /**
    * A list under each thing whose things are a type of their own, saved in the same place (Q159):  the line that
-   * type's block takes, `it is loaded from "{path}"`, its first brace filled with the owner's id,
+   * type's block takes, `it is loaded from "{path}"`, and the brace naming the owner's id, `{netlist's id}`
+   * (Spanish's `{identificador de netlist}`, Q160), which takes its path's first brace:
    * `"/netlists/{netlist's id}/revisions"`;  the type is the one the owner's property line names.
    * - Taken only when its block is in the file, says it lives in the place, and has no address of its own there:
    *   else the owner's property line takes the address, as above.
    */
-  ownType?: { line: string; ownerWords: string }
+  ownType?: {
+    line: string
+    ownerId: string
+    /** The file's language (`en`, `es`):  how the property line's type words go singular. */
+    lang: string
+  }
 }
 
 /** A line's indent and the rest. */
@@ -93,11 +100,11 @@ export class TypeLineMoves {
     // a list under each thing, whose property line is in the block:  that line takes the address
     const propertyLine = move.property ? findPropertyLine(lines, header, move.property) : -1
     // a list under each thing whose things are a type of their own:  that type's block takes the address (Q159)
-    const own = propertyLine >= 0 && move.ownType ? ownTypeOf(lines, propertyLine) : undefined
+    const own = propertyLine >= 0 && move.ownType ? ownTypeOf(lines, propertyLine, move.ownType.lang) : undefined
     if (own && own.header !== header && hasNoAddress(lines, own.header, own.plural)) {
       const ownIndent = blockIndentOf(lines, own.header)
       const path = move.suffix?.match(/"([^"]*)"\s*$/)?.[1] ?? ""
-      const braced = path.replace(/\{[^{}/]*\}/, `{${move.ownType!.ownerWords}'s id}`)
+      const braced = path.replace(/\{[^{}/]*\}/, () => move.ownType!.ownerId)
       const line = move.ownType!.line.replace("{path}", braced)
       const written = [...notes.map((note) => ownIndent + note.trimStart()), ownIndent + line]
       return [removal, ...addressEdits(lines, own.header, [...written, ...relatives.map((each) => ownIndent + each)])]
@@ -239,14 +246,15 @@ function hasNoAddress(lines: TextLine[], header: number, plural: string): boolea
 }
 
 /**
- * The type the property line at `at` holds a list of, `its "revisions" is a list of netlist revisions`:  its block's
- * first line, and its words plural.  `undefined` for a list of plain values, or a type whose block isn't here.
+ * The type the property line at `at` holds a list of, `its "revisions" is a list of netlist revisions`, Spanish's
+ * `sus "revisiones" es una lista de revisiones de netlist`:  its block's first line, and its words plural.
+ * `undefined` for a list of plain values, or a type whose block isn't here.
+ * - `lang`:  the file's language, whose inflector makes its words singular (English's last word, Spanish's first).
  */
-function ownTypeOf(lines: TextLine[], at: number): { header: number; plural: string } | undefined {
-  const plural = /\bis an? list of ([^,"]+?)\s*(?:,|$)/i.exec(lines[at]!.text)?.[1]
+function ownTypeOf(lines: TextLine[], at: number, lang: string): { header: number; plural: string } | undefined {
+  const plural = /\b(?:is an? list of|es una lista de) ([^,"]+?)\s*(?:,|$)/iu.exec(lines[at]!.text)?.[1]
   if (!plural) return undefined
-  const words = plural.trim().split(/\s+/)
-  const singular = [...words.slice(0, -1), P.singularize(words.at(-1)!)].join(" ")
+  const singular = P.Inflector.using(SP.Language.for(lang).inflector, () => P.singularize(plural.trim()))
   const header = findHeader(lines, singular)
   return header < 0 ? undefined : { header, plural }
 }

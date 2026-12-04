@@ -12568,7 +12568,7 @@
           "ruleNames": ["type_loaded_from"],
           "internal": false,
           "file": "src/spell/rules/places/TypeLoadedFrom.ts",
-          "line": 33,
+          "line": 32,
           "purpose": "Where a type's things are read, in its own block (epic `data` P67, r11).",
           "syntaxes": [
             {

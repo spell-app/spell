@@ -1865,6 +1865,7 @@ recipe box is an app
     - when its things are a type of their own, that type says where, a brace naming the OTHER type's id:
       `it is loaded from "/posts/{post's id}/comments"`, and the post says only `its "comments" is a list of comments`.
       Spell's examples and the ingest write such lists this way.
+      In Spanish, the brace is `{identificador de post}`:  `se carga desde "/posts/{identificador de post}/comments"`.
   - answers only to a question, in the forecast's block:  `it is asked for by its latitude and longitude`;
     a read without both won't compile
   - its pace:  `it takes up to 80 requests a second`

@@ -309,12 +309,36 @@ export abstract class PlaceDetail<Groups extends string> extends SpellStatement<
 
   /**
    * The line the block of a list's own type takes, when a list under each thing of `owner` is a type of its own
-   * (Q159):  `it is loaded from "{path}"`, its path filled in by the move (`SP.TypeLineMoves`), and the owner's words.
-   * - `undefined` in another language than English, whose words for the brace aren't settled.
+   * (Q159):  `it is loaded from "{path}"`, its path filled in by the move (`SP.TypeLineMoves`), and the brace naming
+   * the owner's id, `{netlist's id}`, Spanish's `{identificador de netlist}` (Q160).
    */
   static ownTypeOf(match: P.Match, owner: P.TypeScope): TypeLineMove["ownType"] {
-    if (SP.Language.of(match.scope).lang !== "en") return undefined
-    return { line: PlaceDetail.loadedFromLine(match, "{path}"), ownerWords: typeWordsOf(owner) }
+    const language = SP.Language.of(match.scope)
+    const ownerId = PlaceDetail.othersIdBrace(language, typeWordsOf(owner))
+    return { line: PlaceDetail.loadedFromLine(match, "{path}"), ownerId, lang: language.lang }
+  }
+
+  /**
+   * The brace naming ANOTHER type's id in an address, in `language`'s words (Q159, Q160):
+   * `othersIdBrace(english, "netlist")` => `{netlist's id}`;  Spanish's `{identificador de netlist}`.
+   */
+  static othersIdBrace(language: SP.Language, typeWords: string): string {
+    const words = language.words.typeLines ?? SP.Language.default.words.typeLines!
+    return `{${words.othersId.replace("{type}", typeWords)}}`
+  }
+
+  /**
+   * The braces naming ANOTHER type's id that a file in `language` reads, its own words first:  each one's group 1 is
+   * that type's words.
+   * - Its own, `{identificador de netlist}`, and English's, `{netlist's id}`, which every language reads too.
+   */
+  static othersIdPatterns(language: SP.Language): RegExp[] {
+    const languages = [...new Set([language, SP.Language.default])]
+    return languages.map((each) => {
+      const words = (each.words.typeLines ?? SP.Language.default.words.typeLines!).othersId
+      const [before, after] = words.split("{type}").map(asPattern)
+      return new RegExp(`\\{${before}([^{}/]+?)${after}\\}`, "iu")
+    })
   }
 
   /**
@@ -513,4 +537,9 @@ export function fieldsOrEvery(fields: P.Match | undefined): "every field" | stri
 /** A property's name as its row calls it, from its words:  what compiled code names it. */
 export function fieldNamed(words: string): string {
   return P.JSWriter.instance.nameOf(snakeCase(words.trim()))
+}
+
+/** `words` as a pattern:  each run of spaces any run of them, everything else as itself. */
+function asPattern(words = ""): string {
+  return words.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+")
 }
