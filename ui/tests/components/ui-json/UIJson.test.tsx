@@ -123,6 +123,30 @@ describe("<ui-json> value", () => {
     expect(element.dirty).toBe(false)
   })
 
+  test("a value with its own `toJSON()` shows what that gives:  a thing's whole record, a date's text", async () => {
+    // as a Spell thing holds its properties:  out of its own fields, all of them in its JSON
+    class Record {
+      readonly jobId = "j1"
+      readonly #props = { status: "done", made: new Date("2026-01-02T03:04:05Z") }
+      toJSON() {
+        return { $type: "Record", jobId: this.jobId, ...this.#props }
+      }
+    }
+    const element = await json(`<ui-json depth="2"></ui-json>`)
+    element.value = { record: new Record() }
+    await ElementFixture.settle()
+    const text = element.shadowRoot!.querySelector("[part~=viewer]")!.textContent!
+    expect(text).toContain('"status"')
+    expect(text).toContain('"done"')
+    expect(text).toContain('"2026-01-02T03:04:05.000Z"')
+    expect(text).not.toContain("{}")
+    // closed, its one line shows the same JSON
+    element.value = new Record()
+    element.setAttribute("depth", "0")
+    await ElementFixture.settle()
+    expect(element.shadowRoot!.querySelector("[part~=preview]")!.textContent).toMatch(/^\{ "\$type": "Record", /)
+  })
+
   test("`item` shows a thing:  its `data`, else the thing itself;  an element without `data`, nothing", async () => {
     const element = await json(`<ui-json></ui-json>`)
     element.item = { id: "acme", data: { client: "Acme" } }

@@ -4,7 +4,13 @@ import { lookOfWords } from "spell/parser/core/looks"
 import { P } from "spell/parser/parser"
 import { SP } from "spell/parser/spell"
 // Through the folder:  read only when called, once the folder has loaded
-import { DrawIt, DrawnLines, OutlineSpecifierMedia, OutlineSpecifierSort } from "spell/parser/spell/rules/classes"
+import {
+  DrawIt,
+  DrawnLines,
+  OutlineSpecifierMedia,
+  OutlineSpecifierSearch,
+  OutlineSpecifierSort
+} from "spell/parser/spell/rules/classes"
 import { SpellConstant } from "spell/parser/spell/rules/constants"
 import { QuotedMember } from "spell/parser/spell/rules/properties"
 import { ParseError } from "spell/parser/spell/rules/ParseError"
@@ -33,11 +39,18 @@ import { ContextMenuBlock } from "./ContextMenuBlock"
 import { ExampleBlock } from "./ExampleBlock"
 import { MarkdownBlock } from "./MarkdownBlock"
 import { SpellJSXContent } from "./SpellJSXContent"
+import { SpellJSXExpression } from "./SpellJSXExpression"
 
 /** The table's tag:  `sort="the order"` shows and sets a sort a page holds. */
 const TABLE_TAG = "ui-table"
 /** The table's attribute naming the sort a page holds that it shows:  `sort`, in every language. */
 const PAGE_SORT_ATTRIBUTE = "sort"
+/** The table's attribute naming the search a page holds that it shows:  `search`, in every language. */
+const PAGE_SEARCH_ATTRIBUTE = "search"
+/** Spell UI's table cell. */
+const CELL_TAG = "ui-cell"
+/** A cell's attribute saying what it shows, Spell's own:  `value`, in every language. */
+const CELL_VALUE_ATTRIBUTE = "value"
 /** The tag of a form:  bound to a thing, its fields write to it. */
 const FORM_TAG = "ui-form"
 /** The attribute naming what a form is bound to. */
@@ -50,6 +63,12 @@ const MENU_DIVIDER = "divider"
 const DRAWN_BASE_TYPES = ["View", "ViewableList"]
 /** What a view's quoted word is, `<tableau "T1"/>`:  the id of the thing it draws -- see `attributesOf()`. */
 const VIEW_ID_ATTRIBUTE = "id"
+/**
+ * A view's title, as its type declares it:  `its "title" is text` (epic `data-explorer` P10, Q2b).  A view declaring
+ * one takes its quoted word as it, `<data-explorer "Recipes API">`, not as an id -- see `titleOf()`.
+ * - Spanish's, `su "título" es texto`:  a member's name is its file's language's word.
+ */
+const VIEW_TITLE_MEMBERS = ["title", "título"]
 /**
  * The tags a quoted word NAMES (epic `language` P61):  `<modal "you won">` is the modal `show "you won"` shows.
  * - Its words joined by `-` are its id, `you-won`, as a view's are;  `title`, the attribute it also fills, as written.
@@ -283,9 +302,12 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
     )
     // a table showing a sort a page holds, `<table sortable sort="the order">`:  a header click sets it
     match.data.pageSort = SpellJSX.pageSortOf(scope, match, element)
+    // and a search it holds, `search="its searches"`:  a box under each heading sets it (epic `data-explorer` P3)
+    match.data.pageSearch = SpellJSX.pageSearchOf(scope, match, element)
     // a view declared where it's drawn (Q52):  `<column "C1"/>` ~== `"C1" is a new column`
     const view = SpellJSX.viewDeclaredBy(scope, match, element)
     if (view) match.data.declares = SpellJSX.saysHidden(match) ? { ...view, hidden: true } : view
+    SpellJSX.warnIfTitleNamesAThing(scope, match, element)
     SpellJSX.warnAboutListedValues(scope, match, element)
     SpellJSX.refuseFormOfReadOnlyPlace(scope, match)
     // a dotted tag, `<UI.Form>`:  the writer writes the error where the element would be, this reports it
@@ -311,6 +333,9 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
    * - After its other attributes, so each of those keeps its place (`warnAboutListedValues()`).
    * - On a tag a quoted word names (`NAMED_TAGS`, epic `language` P61), its id too, and its title:
    *   `<modal "you won">` ~== `<modal id="you-won" heading="you won">`, unless it says its own `heading`.
+   * - On a view whose type declares a title, `its "title" is text`, its title instead (epic `data-explorer` P10, Q2b):
+   *   `<data-explorer "Recipes API"/>` ~== `<data-explorer title="Recipes API"/>`;  `id="..."` still names one.
+   *   A view declared further down is still a stub here:  its quoted word is its id, as before.
    * - On any other tag the word means nothing:  `noteUnreadable()` says so.
    */
   private static attributesOf(
@@ -327,6 +352,12 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
     )
     if (!quotedWord || !(view || laterView || named !== undefined)) return attributes
     const { start, value, raw } = quotedWord.record
+    // a view with a title:  its title, unless it says its own (epic `data-explorer` P10, Q2b)
+    const title = SpellJSX.titleOf(view)
+    if (title) {
+      if (element.attributes?.some((attribute) => attribute.name === title)) return attributes
+      return [...(attributes ?? []), new P.JSXAttributeToken({ name: title, start, value, raw })]
+    }
     // one word, as the member it names takes it:  `"discard pile"` => `"discard-pile"` (`QuotedMember.idOf()`)
     const word = value instanceof P.TextToken ? oneWordText(value) : value
     const id = new P.JSXAttributeToken({ name: VIEW_ID_ATTRIBUTE, start, value: word, raw })
@@ -335,6 +366,32 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
       return [...(attributes ?? []), id]
     }
     return [...(attributes ?? []), id, new P.JSXAttributeToken({ name: named, start, value, raw })]
+  }
+
+  /** The member `view` declares as its title, text:  `title`;  `undefined` for none, or no view (Q2b). */
+  private static titleOf(view: P.TypeScope | undefined): string | undefined {
+    return VIEW_TITLE_MEMBERS.find((name) => {
+      const member = view?.getMember(name)
+      return member instanceof P.ScopeVariable && member.datatype === "text"
+    })
+  }
+
+  /**
+   * SIDE EFFECT:  warns when a titled view's quoted word names something the drawing thing has too:
+   * `<data-explorer "recipes"/>` in a page with `recipes`, which before meant that one (Q2b).
+   */
+  private static warnIfTitleNamesAThing(scope: P.Scope, match: P.MatchFor<SpellJSX>, element: P.JSXElementToken): void {
+    const title = SpellJSX.titleOf(match.data.view)
+    const owner = SpellJSX.drawingThingOf(scope)
+    if (!title || !owner || !element.quotedWord) return
+    const name = textOf(element.quotedWord.value)
+    if (!owner.getMember(QuotedMember.nameOf(name))) return
+    const message = SP.Language.of(scope).parserMessage("view-title-names-a-thing", {
+      word: name,
+      tag: element.tagName,
+      id: QuotedMember.idOf(name)
+    })
+    SP.SpellWarnings.note(match, message)
   }
 
   ////////////////
@@ -355,26 +412,78 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
     match: P.MatchFor<SpellJSX>,
     element: P.JSXElementToken
   ): JSXMatchData["pageSort"] {
+    return SpellJSX.pageValueOf(scope, match, element, PAGE_SORT_ATTRIBUTE, "table-sort-not-a-sort", (value) =>
+      SpellJSX.isPageSort(value)
+    )
+  }
+
+  /**
+   * A table's `search="its searches"`, naming a search a page holds (`its "searches" is a search`;  epic
+   * `data-explorer` P3):  as `pageSortOf()` finds its sort.
+   * - The table shows it, a box under each heading whose cell says `search="title"`, and a box typed in sets it
+   *   (`listenForTableSearches()`).
+   * - Its name is `search` in every language, as `sort` is.
+   */
+  private static pageSearchOf(
+    scope: P.Scope,
+    match: P.MatchFor<SpellJSX>,
+    element: P.JSXElementToken
+  ): JSXMatchData["pageSearch"] {
+    return SpellJSX.pageValueOf(scope, match, element, PAGE_SEARCH_ATTRIBUTE, "table-search-not-a-search", (value) =>
+      SpellJSX.isPageSearch(value)
+    )
+  }
+
+  /**
+   * A table's `attribute`, naming a property of the page that it shows and sets:  `sort="the order"`,
+   * `search="its searches"`, quoted or in braces (`search={the searches}`).  `undefined` for any other tag, or no such
+   * attribute.
+   * - Refused, with the language's message `key`, as it compiles, when it reads no property `holds()` says is one.
+   */
+  private static pageValueOf(
+    scope: P.Scope,
+    match: P.MatchFor<SpellJSX>,
+    element: P.JSXElementToken,
+    attributeName: string,
+    key: SP.ParserMessageKey,
+    holds: (value: P.Match) => boolean
+  ): { index: number; value: P.Match } | undefined {
     if (SpellJSX.canonicalTagOf(scope, match.data.tagName) !== TABLE_TAG) return undefined
     const index = element.attributes?.findIndex(
-      (each) => each.name === PAGE_SORT_ATTRIBUTE && each.value instanceof P.TextToken
+      (each) => each.name === attributeName && SpellJSX.wordsOfValue(each) !== undefined
     )
     if (index === undefined || index < 0) return undefined
     const attribute = element.attributes![index]!
-    const words = (attribute.value as P.TextToken).innerText
+    const words = SpellJSX.wordsOfValue(attribute)!
     const value = scope.parse(words, "expression")
-    const message = SP.Language.of(scope).parserMessage("table-sort-not-a-sort", { words })
+    const message = SP.Language.of(scope).parserMessage(key, { words })
     if (!value || value.inputText.length !== words.length) {
       match.data.error ??= SP.spellParser.createParseError(scope, [attribute], message)
       return undefined
     }
-    SP.SpellWarnings.refuseIf(match, message, () => !SpellJSX.isPageSort(value))
+    SP.SpellWarnings.refuseIf(match, message, () => !holds(value))
     return { index, value }
+  }
+
+  /**
+   * The words an attribute's value says, quoted or in braces:  `sort="the order"`, `sort={the order}`;  `undefined`
+   * for any other value (none, or words already read).
+   */
+  private static wordsOfValue(attribute: P.JSXAttributeToken): string | undefined {
+    const { value } = attribute
+    if (value instanceof P.TextToken) return value.innerText
+    if (value instanceof P.JSXExpressionToken && typeof value.contents === "string") return value.contents.trim()
+    return undefined
   }
 
   /** Does `value` read a property holding a sort a page holds:  `the order`, `its order`? */
   private static isPageSort(value: P.Match): boolean {
     return OutlineSpecifierSort.holdsASort(value) && value.AST instanceof P.ASTPropertyExpression
+  }
+
+  /** Does `value` read a property holding a search a page holds:  `its searches`? */
+  private static isPageSearch(value: P.Match): boolean {
+    return OutlineSpecifierSearch.holdsASearch(value) && value.AST instanceof P.ASTPropertyExpression
   }
 
   /**
@@ -384,21 +493,45 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
    */
   private static withPageSort(
     match: P.MatchFor<SpellJSX>,
-    { index, value }: NonNullable<JSXMatchData["pageSort"]>,
+    shown: NonNullable<JSXMatchData["pageSort"]>,
     attrs: P.ASTJSXAttribute[] | undefined
   ): P.ASTJSXAttribute[] | undefined {
-    if (!SpellJSX.isPageSort(value)) return attrs
+    if (!SpellJSX.isPageSort(shown.value)) return attrs
+    return SpellJSX.withPageValue(match, shown, attrs, PAGE_SORT_ATTRIBUTE, "sortShown")
+  }
+
+  /**
+   * `attrs` with the table's `search` showing the search a page holds:
+   * `"prop:search": () => core.searchShown(this, "searches")`, which remembers where it lives for a box to set.
+   */
+  private static withPageSearch(
+    match: P.MatchFor<SpellJSX>,
+    shown: NonNullable<JSXMatchData["pageSearch"]>,
+    attrs: P.ASTJSXAttribute[] | undefined
+  ): P.ASTJSXAttribute[] | undefined {
+    if (!SpellJSX.isPageSearch(shown.value)) return attrs
+    return SpellJSX.withPageValue(match, shown, attrs, PAGE_SEARCH_ATTRIBUTE, "searchShown")
+  }
+
+  /** `attrs` with attribute `name`, at `index`, showing the page's property `value` reads, through `core[methodName]`. */
+  private static withPageValue(
+    match: P.MatchFor<SpellJSX>,
+    { index, value }: { index: number; value: P.Match },
+    attrs: P.ASTJSXAttribute[] | undefined,
+    name: string,
+    methodName: string
+  ): P.ASTJSXAttribute[] | undefined {
     const read = value.AST as P.ASTPropertyExpression
     const shown = new P.ASTCoreMethodInvocation(match, {
-      methodName: "sortShown",
+      methodName,
       args: [
         read.object as P.ASTExpression,
         // as compiled code names it:  `measurement order` is `measurementOrder`
         new P.ASTStringLiteral(match, { value: JSON.stringify(P.JSWriter.instance.nameOf(`${read.property.value}`)) })
       ]
     })
-    const sort = new P.ASTJSXAttribute(match, { name: PAGE_SORT_ATTRIBUTE, value: shown })
-    return attrs?.map((attr, at) => (at === index ? sort : attr))
+    const attribute = new P.ASTJSXAttribute(match, { name, value: shown })
+    return attrs?.map((attr, at) => (at === index ? attribute : attr))
   }
 
   ////////////////
@@ -420,6 +553,8 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
     const view = match.data.view ?? match.data.laterView?.type
     const owner = SpellJSX.drawingThingOf(scope)
     if (!view || !owner || !element.quotedWord) return undefined
+    // a view with a title takes its quoted word as that (Q2b)
+    if (SpellJSX.titleOf(match.data.view)) return undefined
     const name = textOf(element.quotedWord.value)
     if (!name || owner.getMember(QuotedMember.nameOf(name))) return undefined
     return { owner: owner.name, name, view: view.name }
@@ -589,9 +724,18 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
       text,
       tag: element.tagName
     })
-    // a type declared further down:  its quoted word is unreadable only if its line doesn't make it a view
+    // a type declared further down:  its quoted word is unreadable only if its line doesn't make it a view;  and read as
+    // its id while it was a stub, so a view with a title is refused, saying to write `title="..."` (epic
+    // `data-explorer` P10, Q2b)
     if (laterView && !element.unreadable) {
-      return SP.SpellWarnings.refuseIf(match, message, () => !SpellJSX.isLaterView(laterView.type))
+      const title = () => SpellJSX.titleOf(laterView.type)
+      const said = () => {
+        const titled = title()
+        if (!titled) return message
+        const params = { tag: element.tagName, word: text, title: titled }
+        return SP.Language.of(scope).parserMessage("view-title-declared-later", params)
+      }
+      return SP.SpellWarnings.refuseIf(match, said, () => !SpellJSX.isLaterView(laterView.type) || !!title())
     }
     const { data } = match as P.Match<P.MatchGroups, { error?: P.Match }>
     // an attribute it skipped:  that much broken, not the whole tag and all it holds (epic `language` I145)
@@ -678,6 +822,7 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
       laterView && view ? laterView.tag : (match.data.tagName ?? (match.matched[0] as P.JSXElementToken).tagName)
     let attrs = match.data.attributes?.map((attr) => P.asAST<P.ASTJSXAttribute>(attr?.AST))
     if (match.data.pageSort) attrs = SpellJSX.withPageSort(match, match.data.pageSort, attrs)
+    if (match.data.pageSearch) attrs = SpellJSX.withPageSearch(match, match.data.pageSearch, attrs)
     // a later type that's no view after all:  its quoted word, last, is no id (`noteUnreadable()` says so)
     if (laterView && !view && (match.matched[0] as P.JSXElementToken).quotedWord) attrs = attrs?.slice(0, -1)
     // a view this tag declares (Q52):  its attributes are the new thing's starting values, so the element has its id alone
@@ -693,7 +838,10 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
         rider: match.data.rider
       })
     }
-    const ridden = SpellJSX.ridersAmong(this.childASTs(match))
+    // a cell's `value={...}` is Spell's:  what it shows, drawn as `{...}` would be, when it holds nothing else
+    const cellValue = SpellJSX.cellValueOf(match, attrs)
+    if (cellValue) attrs = attrs?.filter((attr) => attr !== cellValue)
+    const ridden = SpellJSX.ridersAmong(cellValue ? [SpellJSX.drawnValue(match, cellValue)] : this.childASTs(match))
     const laidOut = match.data.dialogParts ? SpellJSX.dialogChildren(match) : ridden.children
     const children =
       match.data.shownIn !== undefined && readsIt(laidOut) ? SpellJSX.drawnShown(match, laidOut) : laidOut
@@ -711,6 +859,32 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
         }
       })
     })
+  }
+
+  /**
+   * A table cell's `value`, when it holds nothing else:  `<cell value={the row's (its name) property} />` shows that
+   * value, drawn as `<cell>{the row's (its name) property}</cell>` would be (epic `data-explorer` P3).
+   * - Spell's, as `loading` is:  never handed to Spell UI's cell, whose content is its children.
+   * - `value` in every language, as `sort` and `search` are.
+   * - A cell with children of its own keeps its `value` as an attribute:  its children are what it shows.
+   */
+  private static cellValueOf(
+    match: P.MatchFor<SpellJSX>,
+    attrs: (P.ASTJSXAttribute | undefined)[] | undefined
+  ): P.ASTJSXAttribute | undefined {
+    if (SpellJSX.canonicalTagOf(match.scope, match.data.tagName) !== CELL_TAG) return undefined
+    if (this.prototype.childASTs.call(match.rule, match).length) return undefined
+    return attrs?.find((attr) => attr?.name === CELL_VALUE_ATTRIBUTE)
+  }
+
+  /**
+   * `value`'s value, drawn as a child is:  `{...}`, shown as it shows (`SpellJSXExpression.shownAST()`):  a date in
+   * words, a record by its name, a link loaded by an id its id (epic `data-explorer` I15).
+   */
+  private static drawnValue(match: P.MatchFor<SpellJSX>, value: P.ASTJSXAttribute): P.ASTJSXExpression {
+    const expression = value.value as P.ASTExpression
+    const shown = SpellJSXExpression.shownAST(match, expression.match as P.Match | undefined, expression)
+    return new P.ASTJSXExpression(match, { expression: shown })
   }
 
   /**
@@ -1343,7 +1517,13 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
 
   /** Branch `branch`'s condition, its phrase's expression -- none for `<otherwise>`, or a phrase that didn't parse. */
   private static conditionOf(branch: P.MatchFor<SpellJSX>): P.ASTExpression | undefined {
-    const ast = branch.data.condition?.AST
+    const { condition } = branch.data
+    // tested, never shown:  its value as read, not as a page shows it (`SpellJSXExpression.shownAST()`)
+    const value = condition?.is(SpellJSXExpression)
+      ? SpellJSXExpression.valueAST(condition as P.MatchFor<SpellJSXExpression>)
+      : undefined
+    if (value) return value
+    const ast = condition?.AST
     return ast instanceof P.ASTJSXExpression ? ast.expression : undefined
   }
 

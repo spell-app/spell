@@ -22,7 +22,7 @@ import { SRV } from "spell/server"
 import { pageServerRoot } from "spell/server/page/settings"
 import environment from "spell/app/spaces/server/node/environment"
 import { P } from "spell/parser/parser"
-import { buildTsx } from "spell/parser/spell/node/buildTsx"
+import { buildTsx, codeFileBundledSync, importsByPath } from "spell/parser/spell/node/buildTsx"
 import { SP } from "spell/parser/spell"
 import { PY } from "spell/parser/py"
 import { LSP } from "spell/app/lsp"
@@ -149,6 +149,8 @@ export async function writeImports(
  * (epic `from-console` P10):  `clipboard.py` beside the program, so `from clipboard import copy_text` finds it.
  * - Those of the projects it imports too (`CLI.nativeFilesOf()`).
  * - Returns each one's text, by its file name.
+ * - A javascript or TypeScript one that imports another file by a relative path is written bundled with it, as the
+ *   page server serves it (`codeFileAsJavascript()`):  the files it imports aren't written beside it.
  * - `spell compile --target py` writes them into the build folder;  `spell run --target py`'s web app into its temp folder.
  */
 export function writeCodeFilesBeside(
@@ -160,7 +162,8 @@ export function writeCodeFilesBeside(
   for (const url of Object.values(CLI.nativeFilesOf(project, language))) {
     const source = fileURLToPath(url)
     const file = basename(source)
-    written[file] = readFileSync(source, "utf8")
+    const code = readFileSync(source, "utf8")
+    written[file] = language === "js" && importsByPath(code) ? codeFileBundledSync(code, source) : code
     writeFileSync(join(folder, file), written[file])
   }
   return written

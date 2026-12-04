@@ -8,6 +8,7 @@ import type { UIToolbar } from "spell/ui/components/ui-toolbar"
 import { UIMenu } from "spell/ui/components/ui-menu"
 
 import "spell/ui/components/ui-toolbar"
+import "spell/ui/components/ui-button"
 
 /** Element-markup examples, by path. */
 const EXAMPLES = import.meta.glob<string>("/src/components/ui-toolbar/examples/elements/*.html", {
@@ -282,6 +283,29 @@ describe("<ui-toolbar> bar slots", () => {
       await expect.poll(() => listButton(plain.host)).not.toBeNull()
       const plainBar = plain.host.shadowRoot!.querySelector("[part~=toolbar]")!.getBoundingClientRect()
       expect(listButton(plain.host)!.getBoundingClientRect().right).toBeLessThan(plainBar.right - 100)
+    })
+
+    it("`all-items-at-end` and a right slot, in a header:  side by side at the end, as tall as an item", async () => {
+      // a larger theme than the header's 13px:  a small button sized by it stood taller than the items
+      const right = `<ui-button slot="right" size="small" appearance="basic" icon="columns">Columns</ui-button>`
+      const attributes = `${LOOK} max-visible="2" all-items-at-end style="--ui-font-size: 18px"`
+      const { host } = await toolbar(800, items(5) + right, attributes)
+      await expect.poll(() => listButton(host)).not.toBeNull()
+      await ElementFixture.settle()
+      const box = (element: Element) => element.getBoundingClientRect()
+      const shadow = host.shadowRoot!
+      const slot = box(shadow.querySelector("[part~=right]")!)
+      const list = box(listButton(host)!)
+      // the right slot at the bar's end, the list button right before it:  not pushed apart, mid-row
+      expect(Math.round(box(shadow.querySelector("[part~=toolbar]")!).right)).toBe(Math.round(slot.right))
+      expect(slot.left - list.right).toBeLessThan(20)
+      // the selected item, the list button and the slot's button:  one top, one height
+      const item = box(host.querySelector("ui-item[selected]")!.shadowRoot!.querySelector("[part~=item]")!)
+      const button = box(host.querySelector("ui-button")!.shadowRoot!.querySelector("[part~=button]")!)
+      for (const each of [list, button]) {
+        expect(Math.abs(each.top - item.top)).toBeLessThan(1)
+        expect(Math.abs(each.height - item.height)).toBeLessThan(1)
+      }
     })
 
     it("every item in view:  no button;  some scrolled out of the row:  the button (epic `editor` T83)", async () => {

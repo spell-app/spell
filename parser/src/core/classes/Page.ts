@@ -48,6 +48,16 @@ export class Page extends View {
     notePageMade(this)
   }
 
+  /**
+   * A page's preferences are kept under its class's name (epic `data-explorer` P4):  `its "theme" is a preference` on
+   * the lab page is `LabPage.theme`, at `@owen/lab:LabPage.theme`.
+   * - A program has one of each page, made by its file, with no id of its own:  see `Thing.rememberedKeyFor()`.
+   * - A page given an id keeps them under it, as any thing does.
+   */
+  protected rememberedKeyFor(property: string): string | undefined {
+    return super.rememberedKeyFor(property) ?? `${this.constructor.name}.${property}`
+  }
+
   /** What its `lock` may be:  `unlocked` or `locked`. */
   static Locks = ["unlocked", "locked"] as const
 

@@ -1255,6 +1255,27 @@
       }
     },
     {
+      "name": "--ui-checkbox-toggle-edge",
+      "description": {
+        "kind": "markdown",
+        "value": "Off, the lane is drawn, not filled: its edge, and a smaller handle in the same ink, at 3:1 or more on the page and its panels, light and dark, in every theme; on, the lane fills and the handle grows to the surface's own (epic `system-page` I6: the lane at 5% ink measured 1.1:1, and a dark scheme's ringed handle read as on).\n\n`<ui-checkbox>`'s token.  Default:  `oklch(from var(--ui-ink) l c h / 0.6)`"
+      }
+    },
+    {
+      "name": "--ui-checkbox-toggle-handle-off",
+      "description": {
+        "kind": "markdown",
+        "value": "`<ui-checkbox>`'s token.  Default:  `var(--ui-checkbox-toggle-edge)`"
+      }
+    },
+    {
+      "name": "--ui-checkbox-toggle-handle-off-scale",
+      "description": {
+        "kind": "markdown",
+        "value": "`<ui-checkbox>`'s token.  Default:  `0.625`"
+      }
+    },
+    {
       "name": "--ui-checkbox-toggle-lane-on-focus",
       "description": {
         "kind": "markdown",
@@ -6886,7 +6907,7 @@
       "name": "--ui-message-icon-size",
       "description": {
         "kind": "markdown",
-        "value": "`<ui-message>`'s token.  Default:  `3em`"
+        "value": "An icon message's icon: sized to the text, a marker beside the words, not Fomantic's 3em picture (a 3em icon stood 2.5 times its title's height, and its middle made the words look 3.5px low).\n\n`<ui-message>`'s token.  Default:  `1.25em`"
       }
     },
     {
@@ -6907,7 +6928,7 @@
       "name": "--ui-message-icon-align",
       "description": {
         "kind": "markdown",
-        "value": "where an icon message's icon sits beside its content: `center`, or `start` (top) / `end` (an `align-self`)\n\n`<ui-message>`'s token.  Default:  `center`"
+        "value": "where an icon message's icon sits beside its content (an `align-self`): `start`, centred on the content's FIRST line (the header's, when there is one); or `center`, on the whole content, Fomantic's look (with `--ui-message-icon-size: 3em`); or `end`\n\n`<ui-message>`'s token.  Default:  `start`"
       }
     },
     {
@@ -12366,6 +12387,13 @@
       }
     },
     {
+      "name": "::part(on-page)",
+      "description": {
+        "kind": "markdown",
+        "value": "Part of:\n\n- `<ui-table>`:  The same box, while its text is matched on this page, over the rows read, not by their server (`search`, its `onPage`)."
+      }
+    },
+    {
       "name": "::part(opener)",
       "description": {
         "kind": "markdown",
@@ -12726,7 +12754,14 @@
       "name": "::part(search)",
       "description": {
         "kind": "markdown",
-        "value": "Part of:\n\n- `<ui-dropdown>`:  The search `<input>`.\n- `<ui-icon-browser>`:  The search box, a `<ui-input type=search>`.\n- `<ui-icon-picker>`:  The search box at the panel's top (`<input type=search>`), in a `ui left icon input`:  its magnifying glass at its start, the clear `x` at its end, as every search field's.\n- `<ui-search>`:  The root box (`ui search`):  where the `--ui-search-*` tokens are read."
+        "value": "Part of:\n\n- `<ui-dropdown>`:  The search `<input>`.\n- `<ui-icon-browser>`:  The search box, a `<ui-input type=search>`.\n- `<ui-icon-picker>`:  The search box at the panel's top (`<input type=search>`), in a `ui left icon input`:  its magnifying glass at its start, the clear `x` at its end, as every search field's.\n- `<ui-search>`:  The root box (`ui search`):  where the `--ui-search-*` tokens are read.\n- `<ui-table>`:  A heading's box, in the search row:  Spell UI's field, small, filling its column."
+      }
+    },
+    {
+      "name": "::part(search-row)",
+      "description": {
+        "kind": "markdown",
+        "value": "Part of:\n\n- `<ui-table>`:  With a `search`:  the row under the headings holding their boxes, a cell per heading."
       }
     },
     {
@@ -14339,6 +14374,13 @@
       "description": {
         "kind": "markdown",
         "value": "Custom state of:\n\n- `<ui-code>`:  `save()` is in progress.\n- `<ui-include>`:  `save()` is in progress.\n- `<ui-json>`:  `save()` is in progress.\n- `<ui-markdown>`:  `save()` is in progress.\n- `<ui-mermaid-diagram>`:  `save()` is in progress."
+      }
+    },
+    {
+      "name": ":state(search-row)",
+      "description": {
+        "kind": "markdown",
+        "value": "Custom state of:\n\n- `<ui-table>`:  Set while it draws a search row under the headings (`search`, and a header with one)."
       }
     },
     {

@@ -58,6 +58,15 @@ export const PARSER_MESSAGES = {
     '"{text}" wraps the server\'s own action, but never calls the server:  say "call the server" where the call goes',
   "after-names-no-action":
     '"{text}" runs after an action, but no action above it reads that way:  as in "after putting a card on a pile", for "to put a card on a pile"',
+  /**
+   * A link loaded by a property its type doesn't declare (epic `data-explorer` P7):
+   * `its "job" is a job, loaded by job id`, with no `its "job id" is text`.
+   */
+  "loaded-by-no-property":
+    '{AType} has no "{name}" to load its {property} by:  declare it on a line of its own, as in \'its "{name}" is text\'',
+  /** A link loaded by an id, to a type kept in no place:  there's nowhere to ask for it. */
+  "loaded-by-not-saved":
+    "{AType} isn't kept in a place, so its {property} can't be loaded by an id:  say where it lives, as in \"it lives in ...\"",
   /** Two types whose new things make each other, for good. */
   "made-from-each-other":
     '{circle}:  each makes the next as it\'s made, so none can ever be made.  Hold one with no "new", and make it in an action',
@@ -268,6 +277,12 @@ export const PARSER_MESSAGES = {
   /** A parameter in a page's address that the page has no property for:  `/films/:film` on a page with no film. */
   "site-param-not-on-page":
     'The {page} has nothing called {param} for ":{param}" to fill:  say what it is on the page, e.g. - it has a {param}',
+  /** A page's address keeps a part Spell UI's theme menu reads from every address (epic `data-explorer` P4). */
+  /** A page's address keeps a part in its `?...` the page has nothing for (epic `data-explorer` P4). */
+  "site-query-not-on-page":
+    'The {page} has nothing called {param} to keep in its address\'s "?...":  say what it is on the page, e.g. - its "{param}" is text',
+  "site-query-reserved":
+    'An address can\'t keep "{param}" in its "?...":  Spell\'s theme menu reads "?{param}=" from every address.  Name it another way',
   /** Two pages of a site at one address. */
   /** A page's own view or thing, whose name is another page of the project (epic `notebook` P10). */
   "page-part-names-a-page": '"{name}" is the name of the {page}, a page of this project:  call it something else',
@@ -419,9 +434,41 @@ export const PARSER_MESSAGES = {
   "inline-and-nested-body": "Got both inline statement and nested block",
   /** Spanish's `según` before a key that's no sort a page holds:  English never says it. */
   "sorted-by-not-a-sort": '"{words}" isn\'t a sort the page holds:  say "sorted by its ..." for a field',
+  /** `, matching ...` before something that's no search a page holds (`its "searches" is a search`;  epic `data-explorer` P3). */
+  "matching-not-a-search":
+    '"{words}" isn\'t a search the page holds:  declare it with its "searches" is a search, then say ..., matching its searches',
   /** A table's `sort="..."` that names no sort a page holds (`its "order" is a sort:  ...`). */
+  /** A table's `search="..."` that names no search a page holds (`its "searches" is a search`;  epic `data-explorer` P3). */
+  "table-search-not-a-search":
+    'A table\'s search="{words}" names the search its boxes show and set, a property of the page:  declare it with its "searches" is a search, then say search="its searches"',
   "table-sort-not-a-sort":
     'A table\'s sort="{words}" names the sort it shows and sets, a property of the page:  declare it with its "order" is a sort:  ..., then say sort="the order"',
+  /** `every collection in x` where `x` is no place the program declares (epic `data-explorer` P2). */
+  "collections-of-no-place":
+    '"{words}" isn\'t a place:  "every collection in ..." names one the program declares, e.g. every collection in family cookbook',
+  /** `for each property in the collection` anywhere but a preference per collection's body (epic `data-explorer` I5). */
+  "for-each-property-outside-preference":
+    '"for each property in the collection" goes under a preference per collection, e.g. "visible properties" is a preference per collection, then for each property in the collection indented under it',
+  /** `every x property in ...` where `x` is no yes or no a property has (epic `data-explorer` I5). */
+  "property-describing-word-unknown":
+    '"{word}" isn\'t a yes or no a property has:  declare it under a preference per collection, e.g. its "{word}" is yes or no, with default yes',
+  /** `every sortable property in ...` where a preference per collection keeps `sortable` too (epic `data-explorer` P10, Q7). */
+  "property-describing-word-both":
+    '"{word}" is both a property\'s own yes or no and one the "{preference}" preference keeps, so it can\'t say which:  give the preference\'s another name',
+  /** `every property in the collection` with two preferences per collection, each keeping its own (epic `data-explorer` P10, Q5). */
+  "every-property-which-preference":
+    "\"every property in the collection\" can't tell which preference per collection's values to hold:  {preferences};  name one's yes or no, e.g. every visible property in the collection",
+  /** `prop's visible`, a value a preference per collection keeps, read on a plain property (epic `data-explorer` P10, Q5). */
+  "kept-per-collection-on-property":
+    'A collection\'s plain properties don\'t hold "{word}":  the "{preference}" preference keeps it, so read them from "every property in the collection", e.g. <for prop in every property in the collection>',
+  /** `its shown` in a loop whose item has none, the action's thing has one (epic `data-explorer` P10, Q3). */
+  "its-in-loop-item-lacks": '"its" here is the {item}\'s, and a {item} has no "{name}":  {thing}\'s is "{theName}"',
+  /** `<data-explorer "Recipes API">` above the view's own line, which declares a title (epic `data-explorer` P10, Q2b). */
+  "view-title-declared-later":
+    '<{tag} "{word}">:  its view has a title, but it\'s declared further down, so this read "{word}" as its id:  say {title}="{word}", or declare the view first',
+  /** `<data-explorer "recipes"/>`, a titled view's quoted word naming the drawing thing's own (epic `data-explorer` P10, Q2b). */
+  "view-title-names-a-thing":
+    '<{tag} "{word}"> takes "{word}" as its title, since it has one, not as the "{word}" this page has:  to draw that one, say id="{id}"',
   /** A dotted tag, `<UI.Form>`. */
   "not-an-element": "<{tag}> isn't an element:  write Spell UI's own tag, e.g. <ui-form>",
   /** A bare tag in a page's drawing that no pack has (epic `elemental-spell` P7). */
@@ -555,8 +602,14 @@ export const PARSER_MESSAGES = {
     'it is {what} here, which isn\'t {aItem}, and {list} holds {items}:  say which {item}, or "get" it first',
   /** `add the stock to the discard pile`:  a thing the list can't hold, `{thing}` as written. */
   "not-an-item": '"{thing}" is {what}, which isn\'t {aItem}:  {list} holds {items}',
-  /** `the columns in the deck`:  a word naming none of the list's items, nor its lists' (epic `language` I152). */
-  "not-items-in": '{list} holds {items}, not {named}:  say "{items} in {list}"',
+  /**
+   * `the columns in the deck`:  a word naming none of the list's items, nor its lists' (epic `language` I152).
+   * - `{say}`:  one word to name them by, `cards`;  a type of several words' last, `nodes` for `status node`.
+   */
+  "not-items-in": '{list} holds {items}, not {named}:  say "{say} in {list}"',
+  /** The same, when no one word names them that isn't another type's:  any other word does, it names the item. */
+  "not-items-in-any-word":
+    "{list} holds {items}, not {named}:  name them by a word that isn't a type's, as \"{named} in\" names {aType}",
   /** `where it can play the card`, an action that gives back something else (epic `language` T146). */
   "can-do-yes-or-no":
     '"{call}" doesn\'t answer yes or no, so "can" can\'t ask it:  end the action with "return yes" or "return no"',
@@ -684,6 +737,7 @@ export const PARSER_MESSAGES = {
   "page-for-flag-first": 'Move "{flag}" after the attributes of {tag}:  written first, it reads as part of the list',
   "page-for-needs-as": '"{attribute}" on {tag} goes on what\'s around its items:  say which, with {as}="cards"',
   "page-for-table-needs-cells": '{tag} draws a row for each item:  name its columns, <cell "Name">{its name}</cell>',
+  "page-for-table-row-alone": "{row} is each item's row:  put every {cell} inside it, with nothing beside it",
   "page-missing-phrase": '{tag} needs words after its "{word}"',
   /** A line of a body indented less than the body's first line (Q7). */
   "page-indented-less": "This line is indented less than the rest of {tag}:  indent it one step more than {tag}",

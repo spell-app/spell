@@ -616,19 +616,15 @@ function linkBySchema(
   }
 }
 
-/** A field's name that says it holds another's id:  `author_key`, `cover_edition_key`, `owner_id`. */
-const ID_WORDS = / (?:keys?|ids?)$/
-
 /**
- * SIDE EFFECT:  each field of `collection` holding the id of a thing found by name, or a list of them, links to it:
+ * SIDE EFFECT:  each field of `collection` holding the id of a thing found by name, or a list of them, says whose:
  * Open Library's book's `author_key`, `["OL79034A"]`, the authors found at `/authors/{name}.json` (epic `data` P29).
  * - Known by the names that collection was read by:  some row here holds one of them.
- * - One id keeps its name, holding the id as the source wrote it, and loads the thing in a worked-out field of its own
- *   (epic `data` P54, Owen:  "keeping the 'owner id' now and then having a derived property for loading 'owner'"):
- *   `its "owner id" is text`, then `its "owner" is the user whose id is its owner id` (`loads`).
- * - A list of them the same, in the plural (Owen's words):  `its "author keys" is a list of text`, then
- *   `its "authors" are the authors whose ids are its author keys`, all asked at once.
- * - A name that doesn't say it's an id, or whose thing's words another field has, links to it, as before.
+ * - It keeps its words, and its line:  a link loaded by it is written beside it, named for what it links to
+ *   (`idLinksOf()`, epic `data-explorer` P7):  `author key`'s is the book's `authors`,
+ *   `its "authors" is a list of authors, loaded by author key`.
+ * - The ONE way the importer writes an id link, however it found the id:  never `the author whose id is its ...`
+ *   (epic `data` P54's `loads`), which stays Spell a person may write.
  */
 function findIdLinks(
   rows: ReadonlyArray<Record<string, unknown>>,
@@ -642,18 +638,7 @@ function findIdLinks(
     const target = named.find(
       ([, { samples, type }]) => type !== collection.type && samples!.some((one) => values.has(one))
     )
-    if (!target) continue
-    const base = field.words.replace(ID_WORDS, "")
-    const isTaken = (words: string) => Object.values(collection.fields).some((each) => each.words === words)
-    const isList = field.type === "list of text"
-    const loads = isList ? P.pluralize(base) : base
-    if (base !== field.words && !isTaken(loads)) {
-      // a list of ids is said in the plural:  `author key` holds `author keys`
-      if (isList) field.words = P.pluralize(field.words)
-      field.loads = { words: loads, collection: target[0] }
-      continue
-    }
-    field.linksTo = target[0]
+    if (target) field.idOf = target[0]
   }
 }
 
@@ -770,8 +755,12 @@ export function typeWordsFor(name: string, placeName: string): string {
 /**
  * Is this one of the types Spell has by itself, which a program can't declare:  `letter`, `date`, `view`?
  * - Its measures too (epic `data` I106):  `speed`, `length`, as `a "speed" is a thing` would add to Spell's Speed.
+ * - And the built-ins a program may name its own type after, `property` and `collection` (`P.PROJECT_NAMEABLE_TYPES`):
+ *   a program may, but the importer never does, so a program reading the place keeps Spell's (epic `data-explorer`
+ *   P10, Q6;  I23:  a place's own `property` hid Spell's from the page reading it).
  */
 export function isSpellsOwnType(words: string): boolean {
+  if (P.PROJECT_NAMEABLE_TYPES.has(words.trim().toLowerCase())) return true
   const name = `${SP.typeName(words)}`
   return /^\p{Ll}/u.test(name) || !!SP.SpellParser.rootScope.getType(name)
 }

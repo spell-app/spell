@@ -142,20 +142,36 @@
   /*
    * a header's row (`appearance="segmented header"`):  its items hug their words, its actions at the far end
    * - the actions as quiet as its caret, each with room to press:  `--ui-toolbar-header-action-gap`
+   * - its list button and the buttons in its right slot as tall as its items, on one line with them:  an item is
+   *   its 13px words and 0.42em above and below (`UIMenu.css`'s header), a 24px pill;  a button's size follows the
+   *   theme's font size instead, so in a larger theme a small button stood taller than the pills beside it
+   *   (epic `data-explorer` T8)
+   * - the right slot is pushed to the end by the bar's own rule (`.right`), so `all-items-at-end` still sets it
+   *   right beside the list button:  with its own `margin-inline-start: auto` here, the two shared the room left,
+   *   and the list button sat mid-row
    */
   .ui.toolbar > .ui.segmented.header.menu:not(.fluid-aligned) {
     --_ui-menu-item-flex: 0 0 auto;
     flex: 0 1 auto;
   }
+  .ui.toolbar:has(> .ui.segmented.header.menu) {
+    --_toolbar-header-font-size: var(--ui-menu-segmented-header-font-size, 13px);
+    --_toolbar-header-height: calc(var(--_toolbar-header-font-size) * 1.84);
+  }
   .ui.toolbar:has(> .ui.segmented.header.menu) > .right {
     --ui-icon-width: auto;
     --ui-icon-distance: 0;
     --ui-icon-link-opacity: 1;
+    /* a button's words the items' size, its height theirs (`1em` is the button's own, after its `size`) */
+    --ui-button-font-size: var(--_toolbar-header-font-size);
+    --ui-button-padding-block: calc((var(--_toolbar-header-height) - 1em) / 2);
     gap: var(--ui-toolbar-header-action-gap, 10px);
-    margin-inline-start: auto;
     padding-inline-start: 8px;
     color: var(--ui-text-muted);
-    font-size: var(--ui-menu-segmented-header-font-size, 13px);
+    font-size: var(--_toolbar-header-font-size);
+  }
+  .ui.toolbar:has(> .ui.segmented.header.menu) > .all-items {
+    height: var(--_toolbar-header-height);
   }
 
   /*

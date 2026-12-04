@@ -25,7 +25,9 @@ import {
   type WatchTarget,
   type WhyNotWritable,
   type WriteAnswer,
-  type WriteQuestion
+  type WriteQuestion,
+  NO_TOKEN_ANSWER,
+  STALE_TOKEN_ANSWER
 } from "./places.types"
 import { WebChunks } from "./WebChunks"
 import { jsonIn, pageToken, TOKEN_HEADER, WebPlace } from "./WebPlace"
@@ -363,9 +365,11 @@ export class RemotePlace extends WebPlace implements Place {
         const { tells, why } = (data ?? {}) as { tells?: boolean; why?: string }
         if (!list || tells) return
         // the server restarted:  this page takes its new token in a moment
-        if (why === "stale token" && list.retries++ < STALE_TOKEN_RETRIES)
+        if (why === STALE_TOKEN_ANSWER && list.retries++ < STALE_TOKEN_RETRIES)
           setTimeout(() => this.watched.get(list.collection) === list && this.askToWatch(channel, list), 1000)
-        else console.warn(`RemotePlace:  ${this.url} can't be watched (${why ?? "no reason given"})`)
+        // a page with no token (the editor's):  nothing wrong, it asks on its timer
+        else if (why !== NO_TOKEN_ANSWER)
+          console.warn(`RemotePlace:  ${this.url} can't be watched (${why ?? "no reason given"})`)
       }),
       // a new socket (the server restarted, or the network came back):  every watch again, and what changed meanwhile
       channel.on(LIVE_EVENTS.open, () => {

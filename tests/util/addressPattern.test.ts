@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { compilePattern, filledPattern, optionalParamsOf, paramsOf, requiredParamsOf } from "spell/util/addressPattern"
+import {
+  compilePattern,
+  filledPattern,
+  optionalParamsOf,
+  paramsOf,
+  pathOfAddress,
+  queryOf,
+  queryParamsOf,
+  requiredParamsOf
+} from "spell/util/addressPattern"
 
 describe("compilePattern()", () => {
   it("matches `:name` to one segment, decoded, any case, with or without a last `/`", () => {
@@ -84,5 +93,42 @@ describe("optionalParamsOf(), requiredParamsOf()", () => {
     expect(optionalParamsOf("/films/:film/:tab?/:view?")).toEqual(["tab", "view"])
     expect(requiredParamsOf("/films/:film/:tab?/:view?")).toEqual(["film"])
     expect(requiredParamsOf("/docs/:page*")).toEqual(["page"])
+  })
+})
+
+describe("an address's `?...` part, `{?order,searches}` (epic `data-explorer` P4)", () => {
+  const pattern = "/data/lab/:collection?{?order,searches}"
+
+  it("matches by the path alone:  an address's `?...` and `#...` never stop it", () => {
+    const match = compilePattern(pattern)
+    expect(match("/data/lab")).toEqual({})
+    expect(match("/data/lab/measurements?order=-created-at&name=sky#record/7")).toEqual({ collection: "measurements" })
+    expect(compilePattern("/films/:film")("/films/4?theme=dark")).toEqual({ film: "4" })
+  })
+
+  it("names its parts apart from the path's:  `paramsOf()` the path's, `queryParamsOf()` the `?...` part's", () => {
+    expect(paramsOf(pattern)).toEqual(["collection"])
+    expect(optionalParamsOf(pattern)).toEqual(["collection"])
+    expect(requiredParamsOf(pattern)).toEqual([])
+    expect(queryParamsOf(pattern)).toEqual(["order", "searches"])
+    expect(queryParamsOf("/films/:film")).toEqual([])
+  })
+
+  it("fills each part that has a value, in order;  a record's entries each a part;  none, no `?`", () => {
+    const searches = { name: "sky", "job-name": "cal 2" }
+    expect(filledPattern(pattern, { collection: "measurements", order: "-created-at", searches })).toBe(
+      "/data/lab/measurements?order=-created-at&name=sky&job-name=cal%202"
+    )
+    expect(filledPattern(pattern, { collection: "jobs", order: "", searches: {} })).toBe("/data/lab/jobs")
+    expect(filledPattern(pattern, { searches: { name: "a&b" } })).toBe("/data/lab?name=a%26b")
+  })
+
+  it("reads the `?...` part, each part decoded, in order, without its `#...`", () => {
+    expect(queryOf("/data/lab/measurements?order=-created-at&name=a%26b+c#record/7")).toEqual([
+      ["order", "-created-at"],
+      ["name", "a&b c"]
+    ])
+    expect(queryOf("/data/lab")).toEqual([])
+    expect(pathOfAddress("/data/lab?x=1#y")).toBe("/data/lab")
   })
 })

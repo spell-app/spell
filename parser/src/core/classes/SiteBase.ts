@@ -1,8 +1,10 @@
 import {
   For,
+  NotReadyError,
   createEffect,
   createMemo,
   createRoot,
+  getObserver,
   getOwner,
   onCleanup,
   runWithOwner,
@@ -19,13 +21,19 @@ import {
   filledPattern,
   optionalParamsOf,
   paramsOf,
+  queryOf,
+  queryParamsOf,
   requiredParamsOf,
-  type AddressParams
+  RESERVED_QUERY_PARTS,
+  type AddressParams,
+  type AddressValue
 } from "spell/util/addressPattern"
 
 // its live values guarded:  a write one makes to what it read never runs it again
 import { h } from "spell/parser/core/liveValues"
 import { core } from "spell/parser/core/core"
+import { addressPartOf, sameInAddress, valueFromAddress } from "spell/parser/core/addressParts"
+import { isPageSearch } from "spell/parser/core/collection-other"
 import type { SiteHead, SiteHost, SiteLinkEntry, SiteOverlayEntry, SitePageEntry } from "spell/parser/core/core.types"
 import { followsEditsOf, isElementThunk, type Drawing } from "spell/parser/core/drawing"
 import { drawnWithLook, pageWaitingLoader } from "spell/parser/core/waiting"
@@ -49,8 +57,14 @@ import { Thing } from "./Thing"
  *     starting value (`startingValues()`), `/settings/billing` with it `"billing"`.
  * - A TEXT parameter the page changes itself (tabs bound to its `section`) writes the page's address, a step in the
  *   history, the page not drawn again;  Back and Forward set it back the same way (`followParams()`, `sameDrawing()`).
+ * - What a page keeps in the address's `?...` part, `/data/:collection?{?order,searches}` (epic `data-explorer` P4):
+ *   followed as its text parameters are, each at its starting value left out (`addressParts.ts`, `queryValues()`).
+ *   - A sort, `?order=-created-at`, changed:  a step in the history;  a search typed, `?name=sky`:  the address
+ *     replaced, so Back doesn't step back letter by letter.
  * - The dialog or sidebar open is in the address's hash, `#confirm-order/1042` (`hashOf()`):  opening one writes
  *   it, closing it takes it out, and an address with it opens it (`showPart()`);  a hash naming none is a section.
+ *   - A thing kept in no place, holding a record that is, is kept by the record's type and id, `#record/job/1042`,
+ *     and made again around it (`heldInAddressOf()`, `heldFromAddress()`;  epic `data-explorer` J30).
  * - `/` with no page of its own shows its first page:  where Run starts.
  * - The page shown, its parameters filled in, then drawn inside the site, with an open dialog or sidebar over it.
  * - A link to one of its pages, rested on, focused or pressed, loads that page ahead (`loadAhead()`):  its code through
@@ -300,7 +314,7 @@ export class SiteBase extends App {
       return
     }
     const starting = this.startingValues(page, found.entry)
-    // the page shown, only its text parameters changed:  set, not drawn again
+    // the page shown, only its text parameters, or its `?...` part, changed:  set, not drawn again
     if (showing?.kind === "page" && showing.page === page && before !== undefined) {
       if (this.sameDrawing(showing, found.params, starting, address)) return
     }
@@ -308,6 +322,7 @@ export class SiteBase extends App {
     for (const param of optionalParamsOf(found.entry.address)) {
       if (!(param in found.params)) (page as unknown as Record<string, unknown>)[propertyFor(param)] = starting[param]
     }
+    this.setQueryValues(page, found.entry, address, starting)
     // its parameters' things are read first:  meanwhile its layout, a spinner in the page's room
     if (Object.keys(found.params).some((param) => !(propertyFor(param) in known)))
       this.showNow({ kind: "loading", page, entry: found.entry })
@@ -326,7 +341,8 @@ export class SiteBase extends App {
   }
 
   /**
-   * The values page `page`'s parameters that may be left out have before any address sets them, by parameter:
+   * The values page `page`'s parameters that may be left out, and its `?...` part's, have before any address sets them,
+   * by parameter:
    * what the page gives them as it's made (`when creating it`), else nothing.  What a parameter left out goes back to.
    * - Read the first time the page is shown, and kept.
    */
@@ -334,7 +350,7 @@ export class SiteBase extends App {
     let values = this.startingByPage.get(page)
     if (!values) {
       values = {}
-      for (const param of optionalParamsOf(entry.address))
+      for (const param of [...optionalParamsOf(entry.address), ...queryParamsOf(entry.address)])
         values[param] = (page as unknown as Record<string, unknown>)[propertyFor(param)]
       this.startingByPage.set(page, values)
     }
@@ -363,6 +379,7 @@ export class SiteBase extends App {
     const tabs = new Set(optionalParamsOf(entry.address))
     if (!changed.every((param) => tabs.has(param) && isTextParam(page, param))) return false
     for (const param of changed) record[propertyFor(param)] = param in params ? params[param] : starting[param]
+    this.setQueryValues(page, entry, address, starting)
     this.moveDrawing(showing.address, address)
     this.showNow({ ...showing, address })
     return true
@@ -386,15 +403,21 @@ export class SiteBase extends App {
     this.stopFollowing?.()
     this.stopFollowing = undefined
     const { page, entry } = showing
-    const params = paramsOf(entry.address).filter((param) => isTextParam(page, param))
+    const params = [
+      ...paramsOf(entry.address).filter((param) => isTextParam(page, param)),
+      ...queryParamsOf(entry.address)
+    ]
     if (!params.length) return
     const record = page as unknown as Record<string, unknown>
     const starting = this.startingValues(page, entry)
     const optional = new Set(optionalParamsOf(entry.address))
     let pending: ReturnType<typeof setTimeout> | undefined
     createRoot((dispose) => {
+      this.addressDue = () => this.paramsAddress(page, entry, params, starting, optional)?.address
       this.stopFollowing = () => {
         clearTimeout(pending)
+        this.addressDue = undefined
+        this.partWaiting = undefined
         dispose()
       }
       createEffect(
@@ -412,6 +435,10 @@ export class SiteBase extends App {
   /**
    * Write page `page`'s address as its text parameters `params` now are, `followParams()`'s:  through the host, a step
    * in the history, the drawing kept;  nothing when it's its address already, or another page is shown.
+   * - The dialog or sidebar open stays in it, its hash after the new address:  a tab changed under a side bar doesn't
+   *   take the side bar out of the address (epic `data-explorer` I20).
+   *   - One opened while the address was due (the same click set a tab and opened it) goes in with it:  ONE step in
+   *     the history (`partWaiting`, `openOverlay()`).
    */
   private writeParams(
     page: Page,
@@ -420,17 +447,57 @@ export class SiteBase extends App {
     starting: Record<string, unknown>,
     optional: Set<string>
   ): void {
+    const waiting = this.partWaiting
+    this.partWaiting = undefined
+    const open = this.getState<OpenOverlay>("overlay")
+    const due = this.paramsAddress(page, entry, params, starting, optional)
+    if (!due) {
+      // the address stays as it was:  the part opened meanwhile goes in by itself
+      if (waiting !== undefined && open?.hash === waiting) core.siteHost?.partOpened?.(waiting)
+      return
+    }
+    const { current, address, searchOnly } = due
+    this.moveDrawing(current.address, address)
+    this.setProp("currentAddress", address)
+    this.showNow({ ...current, address })
+    core.siteHost?.go(open ? `${address}#${open.hash}` : address, {
+      keepScroll: true,
+      ...(searchOnly && !waiting && { replace: true })
+    })
+  }
+
+  /**
+   * The address page `page`'s text parameters `params` name now, when it isn't the one it's shown at
+   * (`writeParams()`):  `undefined` when it is, or another page is shown.
+   * - `searchOnly`:  only a search typed changed it, so the address is replaced and Back doesn't step back letter by
+   *   letter.
+   */
+  private paramsAddress(
+    page: Page,
+    entry: SitePageEntry,
+    params: string[],
+    starting: Record<string, unknown>,
+    optional: Set<string>
+  ): { current: Extract<Showing, { kind: "page" }>; address: string; searchOnly: boolean } | undefined {
     const record = page as unknown as Record<string, unknown>
     const values = params.map((param) => record[propertyFor(param)])
     const current = this.getState<Showing>("showing")
     // another page shown since, or another site the program's now (a new run)
-    if (current?.kind !== "page" || current.page !== page || core.RUNTIME?.site !== this) return
+    if (current?.kind !== "page" || current.page !== page || core.RUNTIME?.site !== this) return undefined
     const shownAt = this.pageFor(current.address)?.params ?? {}
-    const differs = params.some((param, at) => (shownAt[param] ?? starting[param] ?? "") !== (values[at] ?? ""))
-    if (!differs) return
+    const query = new Set(queryParamsOf(entry.address))
+    const shownQuery = this.queryValues(page, entry, current.address, starting)
+    const changed = params.filter((param, at) =>
+      query.has(param)
+        ? !sameInAddress(shownQuery[param], values[at])
+        : (shownAt[param] ?? starting[param] ?? "") !== (values[at] ?? "")
+    )
+    if (!changed.length) return undefined
     // left out from the end while at its starting value
     const filled: Record<string, unknown> = { ...shownAt }
-    params.forEach((param, at) => (filled[param] = values[at]))
+    params.forEach((param, at) => {
+      filled[param] = query.has(param) ? this.queryPart(param, values[at], starting, entry) : values[at]
+    })
     const names = paramsOf(entry.address)
     for (let at = names.length - 1; at >= 0; at--) {
       const param = names[at]!
@@ -439,47 +506,133 @@ export class SiteBase extends App {
     }
     let address: string
     try {
-      address = filledPattern(entry.address, filled as Record<string, string | undefined>)
+      address = filledPattern(entry.address, filled as Record<string, AddressValue>)
     } catch {
-      return
+      return undefined
     }
-    if (address === current.address) return
-    this.moveDrawing(current.address, address)
-    this.setProp("currentAddress", address)
-    this.showNow({ ...current, address })
-    core.siteHost?.go(address, { keepScroll: true })
+    if (address === current.address) return undefined
+    const searchOnly = changed.every((param) => query.has(param) && isPageSearch(record[propertyFor(param)]))
+    return { current, address, searchOnly }
   }
+
+  /**
+   * The values page `page`'s `?...` part names at `address`, by parameter (`addressParts.ts`):
+   * `/data?order=-created-at&name=sky` => `{ order: <by created at, newest first>, searches: <name:  sky> }`.
+   * - One the address doesn't have:  its starting value.
+   * - A search takes every part no other parameter names, but Spell UI's own (`theme`, `scheme`).
+   */
+  private queryValues(
+    page: Page,
+    entry: SitePageEntry,
+    address: string,
+    starting: Record<string, unknown>
+  ): Record<string, unknown> {
+    const names = queryParamsOf(entry.address)
+    if (!names.length) return {}
+    const parts = queryOf(address)
+    const rest = parts.filter(([key]) => !names.includes(key) && !RESERVED_QUERY_PARTS.includes(key))
+    const values: Record<string, unknown> = {}
+    for (const name of names) {
+      const own = parts.filter(([key]) => key === name).at(-1)?.[1]
+      values[name] = valueFromAddress(starting[name], own, rest)
+    }
+    return values
+  }
+
+  /** SIDE EFFECT:  page `page`'s properties its `?...` part names set as `address` says (`queryValues()`). */
+  private setQueryValues(page: Page, entry: SitePageEntry, address: string, starting: Record<string, unknown>): void {
+    const record = page as unknown as Record<string, unknown>
+    for (const [name, value] of Object.entries(this.queryValues(page, entry, address, starting))) {
+      const property = propertyFor(name)
+      if (!sameInAddress(record[property], value)) record[property] = value
+    }
+  }
+
+  /**
+   * What parameter `name` of the `?...` part writes for `value` (`addressPartOf()`):  nothing at its starting value.
+   * - A search's part that another parameter, or Spell UI, names (`theme`, `order`) is left out, said once:  it would
+   *   be read back as that one.
+   */
+  private queryPart(
+    name: string,
+    value: unknown,
+    starting: Record<string, unknown>,
+    entry: SitePageEntry
+  ): AddressValue {
+    if (sameInAddress(value, starting[name])) return undefined
+    const part = addressPartOf(value)
+    if (!part || typeof part !== "object") return part
+    const taken = [...RESERVED_QUERY_PARTS, ...queryParamsOf(entry.address)]
+    const kept = Object.entries(part).filter(([key]) => {
+      if (!taken.includes(key)) return true
+      this.warnOnce(key, `A search of \`${key}\` isn't kept in the address:  \`${key}=\` is another part's`)
+      return false
+    })
+    return Object.fromEntries(kept)
+  }
+
+  /** Say `message` on the program's console, once per site for each `subject`. */
+  private warnOnce(subject: string, message: string): void {
+    if (this.warned.has(subject)) return
+    this.warned.add(subject)
+    core.console.warn(message)
+  }
+
+  /** What `warnOnce()` has said. */
+  private warned = new Set<string>()
 
   /** Lets go of what `followParams()` follows. */
   private stopFollowing?: () => void
 
+  /** The new address the page shown's text parameters name, not written yet (`followParams()`):  `undefined` for none. */
+  private addressDue?: () => string | undefined
+
+  /** The hash of the dialog or sidebar opened while the page's new address waited:  written with it (`writeParams()`). */
+  private partWaiting?: string
+
   /**
    * Show what page `showing`'s head says (`headOf()`) through the host (`SiteHost.showHead()`), as it shows, and
    * again each time it changes:  a title that's its film's shows once the film is read.
+   * - The title the page says of itself is followed too, for the breadcrumbs' last crumb (`navShownBelow()`),
+   *   with a host or without one.
    * - What it followed before is let go:  one page's head followed at a time.
-   * - A head that fails to read (a page's words that throw) shows nothing new, and says so on the console.
+   * - A head that fails to read (a page's words that throw) shows nothing new, and says so on the console;  one whose
+   *   words wait on a read shows once it's there, quietly.
    */
   private followHead(showing: Extract<Showing, { kind: "page" }>): void {
     this.stopFollowingHead?.()
     this.stopFollowingHead = undefined
     const host = core.siteHost
-    if (!host?.showHead) return
     const { entry, page } = showing
-    const read = (): SiteHead | undefined => {
+    const quiet = <T>(work: () => T): T | undefined => {
       try {
-        return this.headOf(entry, page)
+        return work()
       } catch (error) {
+        // a read still waiting:  inside a computation, thrown on, so it runs again once it's there (things.ts' `read()`)
+        if (error instanceof NotReadyError) {
+          if (getObserver()) throw error
+          return undefined
+        }
         console.error(`${this.constructor.name}:  page "${entry.name}"'s head couldn't be read`, error)
         return undefined
       }
     }
+    const read = (): SiteHead | undefined => quiet(() => this.headOf(entry, page))
     // shown at once, as the page shows:  a site written out or streamed reads it then
-    let shown = untrack(read)
-    if (shown) host.showHead(shown)
+    let shown = host?.showHead ? untrack(read) : undefined
+    if (shown) host?.showHead?.(shown)
+    this.setState("ownTitle", { page, title: untrack(() => quiet(() => spokenHeadOf(page).title)) } satisfies OwnTitle)
     runWithOwner(HEAD_OWNER, () =>
       createRoot((dispose) => {
         this.stopFollowingHead = dispose
         // the program's words:  a write they make to what they read never runs them again
+        createEffect(
+          guardedDrawing(() => quiet(() => spokenHeadOf(page).title)),
+          (title) => {
+            if (this.getState<OwnTitle>("ownTitle")?.title !== title) this.setState("ownTitle", { page, title })
+          }
+        )
+        if (!host?.showHead) return
         createEffect(guardedDrawing(read), (head) => {
           const now = this.getState<Showing>("showing")
           if (!head || sameHead(head, shown) || now?.kind !== "page" || now.page !== page) return
@@ -522,21 +675,41 @@ export class SiteBase extends App {
   /**
    * Open dialog or sidebar `entry`, its view's first property set to `thing`, if any.
    * - Its name goes in the address's hash, a step in the history (`SiteHost.partOpened()`, `hashOf()`):
-   *   `#confirm-order/1042`.  `fromAddress`:  the address named it already, so it isn't written again.
+   *   `#confirm-order/1042`.  `fromAddress`:  the hash the address named it by already, so it isn't written again.
+   *   - Opened while the page's new address waits to be written (`followParams()`):  written with it, one step
+   *     (`writeParams()`;  epic `data-explorer` I20).
    */
   openOverlay(
     kind: "dialog" | "sidebar",
     entry: SiteOverlayEntry,
     thing?: unknown,
-    { fromAddress = false }: { fromAddress?: boolean } = {}
+    { fromAddress }: { fromAddress?: string } = {}
   ): void {
     const view = this.overlayView(entry)
     if (view) {
       const property = thing === undefined ? undefined : firstPropertyOf(view.constructor, thing)
       if (property) (view as Record<string, unknown>)[property] = thing
     }
-    this.setState("overlay", { kind, entry, view } satisfies OpenOverlay)
-    if (!fromAddress) core.siteHost?.partOpened?.(hashOf(entry.name, idInAddressOf(thing)))
+    const held = fromAddress === undefined ? heldInAddressOf(thing) : undefined
+    const hash =
+      fromAddress ??
+      (held
+        ? `${hashOf(entry.name)}/${held.type}/${encodeURIComponent(String(held.id))}`
+        : hashOf(entry.name, idInAddressOf(thing)))
+    this.setState("overlay", { kind, entry, view, hash } satisfies OpenOverlay)
+    if (fromAddress !== undefined) return
+    // the page's new address is still to be written (a tab set in the same click):  the hash goes in with it (I20)
+    if (this.addressDue?.() === undefined) {
+      core.siteHost?.partOpened?.(hash)
+      return
+    }
+    this.partWaiting = hash
+    // a write that never comes (the tab set back before it):  written by itself
+    setTimeout(() => {
+      if (this.partWaiting !== hash) return
+      this.partWaiting = undefined
+      if (this.getState<OpenOverlay>("overlay")?.hash === hash) core.siteHost?.partOpened?.(hash)
+    }, PART_WAIT)
   }
 
   /** The view dialog or sidebar `entry` draws, made the first time it opens:  `undefined` for one with none. */
@@ -579,6 +752,8 @@ export class SiteBase extends App {
    * names is shown:  the host asks, as a page is opened at an address with a hash, and on Back and Forward.
    * - Its thing, from the id after its name, looked up as a page's parameter is (`valueFor()`), into its view's first
    *   property of a thing's type.
+   *   - A thing kept nowhere, holding one kept in a place (`heldInAddressOf()`):  made again around that one, read by
+   *     its type and id, `record/job/1042`, with its collection (`heldFromAddress()`;  epic `data-explorer` J30).
    * - `""`:  none is open;  the one open closes.
    * - Answers whether `hash` names one;  `false`:  it's a `#section` of the page, for the host to land on.
    * - NEVER throws:  a thing that can't be read opens nothing, said on the console.
@@ -601,14 +776,15 @@ export class SiteBase extends App {
       const view = this.overlayView(part.entry)
       const property = view && firstThingPropertyOf(view.constructor)
       try {
-        thing = view && property ? await valueFor(view, property, id) : id
+        const held = view && property ? await heldFromAddress(view, property, rest) : undefined
+        thing = held ?? (view && property ? await valueFor(view, property, id) : id)
       } catch (error) {
         console.warn(`SiteBase:  can't open ${part.entry.name} for "${id}"`, error)
         return true
       }
     }
     if (open?.entry === part.entry && thing === undefined) return true
-    this.openOverlay(part.kind, part.entry, thing, { fromAddress: true })
+    this.openOverlay(part.kind, part.entry, thing, { fromAddress: hash })
     return true
   }
 
@@ -679,7 +855,9 @@ export class SiteBase extends App {
    *   A page whose line says `, no layout` is drawn alone.
    *   A page whose line says `, filling the window` makes its layout the window's height (`shownFillsWindow`).
    * - Not `<ui-page>`:  that's a whole window's frame and root, and Run draws the site inside the editor's page.
-   * - A link on the page to one of its addresses goes there without leaving the page (`followLink()`).
+   * - A link on the page to one of its addresses goes there without leaving the page (`followLink()`);  so does a click
+   *   on any element with a `link` (a table's row, a card), which follows it as a click on an `<a>` would
+   *   (`E.followAsLink()`).  Cmd-, ctrl- or shift-click leaves it to the browser:  a new tab.
    * - What waits on its pages looks as its `loading` says:  `"skeleton"`, `"spinner"` (the default), `"none"`, or
    *   a spinner's words (`core.drawLooking()`).
    */
@@ -691,12 +869,25 @@ export class SiteBase extends App {
     )
   }
 
+  /**
+   * Where the program's own dialogs open (`alert`, `confirm`, `prompt`, `choose`:  core's `dialogFor()`):
+   * its frame, once drawn, so they wear its theme, as its pages do;  `undefined` before it's drawn or once it's gone.
+   * - Spell UI shows them over the whole page all the same (the top layer):  only the tokens they inherit change.
+   */
+  get dialogPlace(): Element | undefined {
+    return this.frame?.isConnected ? this.frame : undefined
+  }
+
+  /** Its frame, as last drawn (`drawFrame()`). */
+  private frame?: Element
+
   /** Its frame:  the page layouts drawn, and an open dialog or sidebar over them -- see `draw()`. */
   private drawFrame(): Drawing {
     return h(
       "div",
       {
         class: "spell-site-frame",
+        ref: (element: Element) => (this.frame = element),
         // its theme's tokens, inline:  inherited by every page, dialog and sidebar inside, and nothing outside
         style: () => {
           const tokens = this.getState<string>("themeTokens")
@@ -1094,12 +1285,19 @@ export class SiteBase extends App {
   /**
    * The titles of the pages shown below `navCurrent()`, which the navigation doesn't list, top first:  a film's page,
    * `["Film"]`, below Films.  `<ui-site-breadcrumbs>` ends its trail with them.
+   * - The page shown, last, by the title it says of itself (`its page title is its film's title`):  "A New Hope",
+   *   followed as it changes;  its name in the site while that title is read, or when it says none.
    */
   navShownBelow(): string[] {
     const path = this.shownPath()
     let listed = path.length
     while (listed > 0 && (needsValues(path[listed - 1]!) || path[listed - 1]!.unlisted)) listed--
-    return path.slice(listed).map((entry) => entry.title ?? entry.name)
+    const titles = path.slice(listed).map((entry) => entry.title ?? entry.name)
+    const showing = this.getState<Showing>("showing")
+    const own = this.getState<OwnTitle>("ownTitle")
+    if (titles.length && own?.title && showing?.kind === "page" && own.page === showing.page)
+      titles[titles.length - 1] = own.title
+    return titles
   }
 
   /** The page shown, and the pages above it, from the site's top:  none for the not found and error pages. */
@@ -1120,7 +1318,8 @@ export class SiteBase extends App {
 
   /**
    * A click on a link to one of its own addresses:  shown here, not loaded as a new page.
-   * - A link to download a file, or one with its own `target`, is left to the browser.
+   * - An element's `link` comes here too:  it's followed as a click on a hidden `<a>` (`E.followAsLink()`).
+   * - A link to download a file, one with its own `target`, or a click with cmd, ctrl or shift is left to the browser.
    * - An address may end in a `#section`:  the part before it picks the page, and the host lands on the section
    *   (`SiteHost.landOn()`) once that page is shown, as the docs site's links do.
    *   - Not before:  the page being left may have a section of the same id (Button's Usage and Examples both have
@@ -1405,8 +1604,11 @@ const SITE_CSS = `
 .spell-site, .spell-site-alone { flex: 1 0 auto }
 .spell-site[hidden], .spell-site-alone[hidden] { display: none }
 .spell-site-slot, .spell-site-page { display: contents }
-/* a kept page's wrapper is no box:  a fluid layout's column for its page (\`::slotted(*)\`) reaches the page */
-:state(page-fluid) > .spell-site-page > * { flex: 1 1 0; min-block-size: 0; display: flex; flex-direction: column }
+/* a kept page's wrapper is no box:  a fluid layout's column for its page (\`::slotted(*)\`) reaches the page,
+   from nothing as there, or on a phone from what's in it (\`--_ui-fluid-basis\`, Spell UI's \`UIPageLayout.css\`) */
+:state(page-fluid) > .spell-site-page > * {
+  flex: 1 1 var(--_ui-fluid-basis, 0); min-block-size: 0; display: flex; flex-direction: column
+}
 /* a page whose whole drawing waits:  its spinner in the middle of the page's room (core's \`pageWaitingLoader()\`) */
 .spell-page-waiting { display: flex; align-items: center; justify-content: center; min-height: 50vh; height: 100% }
 `
@@ -1538,6 +1740,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /** What a site shows:  a page, the not found page for an address, or the error page for a page that failed. */
+/** The title the page shown says of itself, `its page title is ...` (`followHead()`):  the breadcrumbs' last crumb. */
+type OwnTitle = { page: Page; title: string | undefined }
+
 type Showing =
   /** `address`:  the one it's shown at, its parameters' values in it */
   | { kind: "page"; page: Page; entry: SitePageEntry; address: string }
@@ -1553,7 +1758,8 @@ function isAPage(showing: Showing | undefined): showing is Extract<Showing, { ki
 }
 
 /** The dialog or sidebar open over the page, and the view it draws, if it has one. */
-type OpenOverlay = { kind: "dialog" | "sidebar"; entry: SiteOverlayEntry; view?: object }
+/** The dialog or sidebar open:  `hash`, what the address names it by, `confirm-order/1042` (`hashOf()`). */
+type OpenOverlay = { kind: "dialog" | "sidebar"; entry: SiteOverlayEntry; view?: object; hash: string }
 
 /**
  * `drawing` made now, if it's `h()`'s thunk:  a live part of the site's drawing that changes to nothing takes its
@@ -1614,6 +1820,92 @@ function idInAddressOf(value: unknown): string | number | undefined {
   return WEB_ADDRESS.test(id) ? lastPartOf(id) : id
 }
 
+/**
+ * What the address keeps of `value`, a thing kept nowhere (no place, so its id is made up each run) that holds a thing
+ * kept in a place:  that thing's type, in words with dashes, and its id, `job/1042` (epic `data-explorer` J30).
+ * - So a side bar opened for `a new open record with record = row, collection = the collection` opens again from a
+ *   copied address, or a reload:  `heldFromAddress()`.
+ * - The first of its declared properties holding such a thing;  `undefined` for a thing kept in a place, or one
+ *   holding none.
+ */
+function heldInAddressOf(value: unknown): { type: string; id: string | number } | undefined {
+  if (!(value instanceof Thing) || (value.constructor as { savedIn?: unknown }).savedIn) return undefined
+  for (const name of declaredOf(value.constructor)) {
+    const held = (value as unknown as Record<string, unknown>)[name]
+    if (!(held instanceof Thing) || !(held.constructor as { savedIn?: unknown }).savedIn) continue
+    const id = idInAddressOf(held)
+    if (id === undefined || id === "") continue
+    return { type: typeInAddressOf(held.constructor.name), id }
+  }
+  return undefined
+}
+
+/**
+ * The thing kept nowhere that `parts` name, the hash's parts after its name, `["job", "1042"]` (`heldInAddressOf()`),
+ * made again for `view`'s `property`:  a new one of that property's type, each of its properties that can hold the
+ * thing read from its place by that id holding it, and each that holds a collection the collection it's read from.
+ * - `undefined`:  the property's type is kept in a place (its things are named by their own id), or `parts` name no
+ *   type of the program's, or nothing has that id.
+ */
+async function heldFromAddress(view: object, property: string, parts: readonly string[]): Promise<object | undefined> {
+  if (parts.length < 2) return undefined
+  // its class, and the record's, are known once the program has run:  an address opened fresh asks before then (I22)
+  const Holder = (await classKnownAs(schemaOf(view.constructor).typeOf(property))) as (new () => object) | undefined
+  if (!Holder || (Holder as { savedIn?: unknown }).savedIn) return undefined
+  const Held = (await classKnownAs(classInAddress(safelyDecoded(parts[0]!)))) as
+    | (Function & { savedIn?: { place?: string } })
+    | undefined
+  if (!Held?.savedIn) return undefined
+  const id = safelyDecoded(parts.slice(1).join("/"))
+  const held = (await thingWithId(Held, id)) as object | undefined
+  if (!held) return undefined
+  const collections = Held.savedIn.place ? await core.collectionsIn(Held.savedIn.place).catch(() => []) : []
+  const collection = collections.find((each) => {
+    try {
+      return core.collectionType(each) === Held
+    } catch {
+      return false
+    }
+  })
+  const made = new Holder()
+  const schema = schemaOf(Holder)
+  for (const name of declaredOf(Holder)) {
+    const type = schema.typeOf(name)
+    const Class = type === THING_TYPE ? Thing : core.things.classNamed(type)
+    if (type === COLLECTION_TYPE) (made as Record<string, unknown>)[name] = collection
+    else if (Class && held instanceof Class) (made as Record<string, unknown>)[name] = held
+  }
+  return made
+}
+
+/** Every property `Class` declares, its superclasses' first. */
+function declaredOf(Class: Function): string[] {
+  const declared: string[] = []
+  for (let each: ReturnType<typeof schemaOf> | undefined = schemaOf(Class); each; each = each.parent)
+    declared.unshift(...each.declared.keys())
+  return declared
+}
+
+/** A class's name as an address says it:  `WikiPage` => `wiki-page`. */
+function typeInAddressOf(className: string): string {
+  return className.replace(/([\p{Ll}\p{N}])(\p{Lu})/gu, "$1-$2").toLowerCase()
+}
+
+/** The class an address's `wiki-page` names:  `WikiPage`. */
+function classInAddress(words: string): string {
+  return words
+    .split("-")
+    .filter(Boolean)
+    .map((word) => word[0]!.toUpperCase() + word.slice(1))
+    .join("")
+}
+
+/** The type a property holding one of a place's collections is declared with:  `its "collection" is a collection`. */
+const COLLECTION_TYPE = "collection"
+
+/** The type a property holding any thing is declared with:  `its "record" is a thing`. */
+const THING_TYPE = "Thing"
+
 /** An id that's a web address:  `https://...`. */
 const WEB_ADDRESS = /^[a-z][a-z0-9+.-]*:\/\//i
 
@@ -1638,15 +1930,30 @@ function isNamedBy(id: unknown, part: string): boolean {
 async function valueFor(page: object, property: string, id: string): Promise<unknown> {
   const type = schemaOf(page.constructor).typeOf(property)
   if (type === "number") return Number(id)
-  // a class's name is capitalised (`Film`), a built-in type's isn't (`text`):  only a class is waited for
-  // a type another project declares is known once the runner hands over that project's classes, which it does just
-  // after the program first runs:  a site opened at a film's address asks for the film before then (epic `mockup` P8)
-  const isAClass = /^[A-Z]/.test(type)
-  const Class = (core.things.classNamed(type) ??
-    (isAClass ? await waitUntil(() => core.things.classNamed(type), { timeout: CLASS_WAIT }) : undefined)) as
-    | (Function & { savedIn?: unknown })
-    | undefined
+  const Class = (await classKnownAs(type)) as (Function & { savedIn?: unknown }) | undefined
   if (!Class) return id
+  return thingWithId(Class, id)
+}
+
+/**
+ * The program's class named `type`, waited for (`CLASS_WAIT`) when it isn't known yet:  `undefined` for none.
+ * - A class's name is capitalised (`Film`), a built-in type's isn't (`text`):  only a class is waited for.
+ * - A type another project declares is known once the runner hands over that project's classes, which it does just
+ *   after the program first runs:  a site opened at a film's address asks for the film before then (epic `mockup` P8),
+ *   and one opened with a side bar's hash for its thing (epic `data-explorer` I22).
+ */
+async function classKnownAs(type: string): Promise<Function | undefined> {
+  const known = core.things.classNamed(type)
+  if (known || !/^[A-Z]/.test(type)) return known
+  return waitUntil(() => core.things.classNamed(type), { timeout: CLASS_WAIT })
+}
+
+/**
+ * `Class`'s thing with id `id`:  among the program's things, else read from the place it's saved in;  an id that's a
+ * web address matches by its last part (`idInAddressOf()`).
+ * - throws when the type's place says no
+ */
+async function thingWithId(Class: Function & { savedIn?: unknown }, id: string): Promise<unknown> {
   const known = core.things
     .all()
     .find((thing) => thing instanceof Class && isNamedBy(core.savedIdOf(thing) ?? (thing as { id?: unknown }).id, id))
@@ -1657,6 +1964,9 @@ async function valueFor(page: object, property: string, id: string): Promise<unk
   const { items } = await core.savedThings(Class as new () => unknown)
   return items.find((thing) => isNamedBy(core.savedIdOf(thing) ?? (thing as { id?: unknown }).id, id))
 }
+
+/** How long a dialog or sidebar opened as a page's address is due waits for it to be written, in ms (`openOverlay()`). */
+const PART_WAIT = 100
 
 /** How long a parameter's lookup waits for its type's class to be known, in seconds:  see `valueFor()`. */
 const CLASS_WAIT = 5

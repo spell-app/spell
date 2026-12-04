@@ -39,15 +39,25 @@ import {
 } from "solid-js"
 
 import { Tracker, initialCaps } from "spell/util"
-import { guardedDrawing, untrackReads } from "spell/util/reactive"
+import { getProp, guardedDrawing, schemaOf, untrackReads } from "spell/util/reactive"
 import { MOST_AT_ONCE, canDrawInWindows, drawnInWindow, rowAt } from "spell/element/drawnWindow"
 
 import { core } from "./core"
 import { defineCoreModule, type PartEdit, type SiteHost, type TabIcon } from "./core.types"
 import type { ContextMenuItem, MenuItem } from "./acting"
 import { List } from "./classes/List"
+import { Thing } from "./classes/Thing"
+import { declaredFieldNamed } from "./collection-other"
 import { ViewableList } from "./classes/ViewableList"
-import { SPELL_WINDOW, closeDialogOf, listenForTableEdits, listenForTableSorts, listenForUndoKeys, shownIn } from "./ui"
+import {
+  SPELL_WINDOW,
+  closeDialogOf,
+  listenForTableEdits,
+  listenForTableSearches,
+  listenForTableSorts,
+  listenForUndoKeys,
+  shownIn
+} from "./ui"
 import { pageWaitingLoader, standInFor, waitingLoader } from "./waiting"
 import { H_THUNK, guardedH, isElementThunk } from "./liveValues"
 
@@ -424,6 +434,65 @@ export const drawingMethods = defineCoreModule({
   },
 
   /**
+   * Any value, as a drawing shows it in braces, whatever it turns out to be as the page runs (epic `data-explorer` I15):
+   * what `{the row's (prop) property}` and a cell's `value={...}` show, whose kind only the run knows.
+   * - A date in words, as the program shows dates (`dateShown()`).
+   * - A thing that draws itself, drawn (`drawThing()`).
+   * - A record, a thing with no drawing of its own:  its name, else the id it's kept under in its place, else its id.
+   * - A list:  each item so, with commas;  one of things that draw themselves, as `listShown()` draws it.
+   * - Any other object:  its JSON.  Text, a number, nothing, a drawing:  as it is.
+   * - So Solid is never handed what it can't draw:  a `Date` or a record broke the whole row around it.
+   */
+  valueShown(value: unknown): Drawing {
+    if (value instanceof Date) return core.dateShown(value)
+    if (value instanceof List || Array.isArray(value)) {
+      const items: unknown[] = value instanceof List ? value.items : value
+      if (items.length && items.every(drawsItself)) return core.listShown(value)
+      return items.map((item) => textShown(core.valueShown(item))).join(", ")
+    }
+    if (!value || typeof value !== "object" || isNode(value)) return value as Drawing
+    if (drawsItself(value)) return core.drawThing(value)
+    if (value instanceof Thing) {
+      const name = (value as { name?: unknown }).name
+      if (typeof name === "string" || typeof name === "number") return `${name}`
+      return core.savedIdOf(value) ?? value.id
+    }
+    return JSON.stringify(value)
+  },
+
+  /**
+   * `owner`'s property `name`, as a drawing shows it (`valueShown()`):  what `{the row's (prop) property}`, a cell's
+   * `value={...}` reading it, and `{its job}` of a thing's type compile to (epic `data-explorer` I15, I17).
+   * - `name`:  its key, its words, or a place's property, as `core.propertyNamed()` takes it.
+   * - A link loaded by an id (`its "job" is a job, loaded by job id`, epic `data-explorer` P7):  the id it holds, drawn
+   *   as a link, `<ui-link>`, as a table's link column draws it;  NO job is read, so a table of 500 rows asks for none.
+   *   - What reads INTO the job (`the title of its job`, a hover card's facts) still reads it:  only showing doesn't.
+   *   - A list of ids:  each one's link, with commas.
+   * - Any other link, read:  waits and fails as a read in a drawing does (`whileWaiting()`):  a failure is the nearest
+   *   `<failed>`'s, else a "⚠" with why in its tooltip, not the drawing around it failing (a thing living under the
+   *   row, `a film's studio lives at "..."`, its server answering 404).
+   * - Any other:  its value, read as any read of it is (`propertyNamed()`;  a getter of a thing's too).
+   */
+  propertyShown(owner: unknown, name: unknown): Drawing {
+    if (!owner || typeof owner !== "object") return undefined
+    const words = typeof name === "string" ? name : (name as { name?: unknown } | undefined)?.name
+    if (typeof words !== "string") return undefined
+    const isThing = owner instanceof Thing
+    const key = isThing ? declaredFieldNamed(owner.constructor, words) : undefined
+    const info = key === undefined ? undefined : schemaOf(owner.constructor).info(key)
+    if (info?.link && info.loadedBy) return linkedIdsShown(getProp(owner, info.loadedBy))
+    // any other link (one it holds the address of, or one living under it, `a post's comments live at "..."`) is
+    // read here, so it may wait, and fail:  drawn as any read that waits is, its failure the nearest `<failed>`'s,
+    // else a "⚠", never the whole drawing around it
+    if (info?.link) return core.whileWaiting(() => core.valueShown(core.propertyNamed(owner, words)))
+    const value =
+      isThing && key === undefined && words in owner
+        ? (owner as unknown as Record<string, unknown>)[words]
+        : core.propertyNamed(owner, words)
+    return core.valueShown(value)
+  },
+
+  /**
    * Each item of `list`, drawn in its own error boundary -- `null` if `list` has no items to draw.
    * - Compiles from `draw each card in the deck` / `draw cards of the deck` -- see `rules/draw/DrawItems.ts`.
    *   And what a viewable list's element holds as its children -- see `drawThing()`.
@@ -514,6 +583,7 @@ export const drawingMethods = defineCoreModule({
    * - SIDE EFFECT:  ⌘Z and ⇧⌘Z undo and redo while it has the focus, until it's unmounted (`listenForUndoKeys()`).
    * - SIDE EFFECT:  a `<ui-table editable>` of its things writes them (`listenForTableEdits()`).
    * - SIDE EFFECT:  a `<ui-table sort="the order">`'s header click sets the page's sort (`listenForTableSorts()`).
+   * - SIDE EFFECT:  a `<ui-table search="its searches">`'s boxes set the page's search (`listenForTableSearches()`).
    * - SIDE EFFECT:  the run's host shows its icon as the tab's, and again as it changes, until it's unmounted
    *   (`showTabIcon()`, epic `editor` P50).
    */
@@ -527,6 +597,7 @@ export const drawingMethods = defineCoreModule({
     const stopUndoKeys = listenForUndoKeys(element)
     const stopTableEdits = listenForTableEdits(element)
     const stopTableSorts = listenForTableSorts(element)
+    const stopTableSearches = listenForTableSearches(element)
     const stopTabIcon = showTabIcon(app, core.siteHost)
     const mounted: MountedApp = {
       app,
@@ -535,6 +606,7 @@ export const drawingMethods = defineCoreModule({
         stopUndoKeys()
         stopTableEdits()
         stopTableSorts()
+        stopTableSearches()
         stopTabIcon()
         if ((element as AppElement).spellRoot === mounted) delete (element as AppElement).spellRoot
       }
@@ -1109,3 +1181,36 @@ function drawingFailed(thing: object, error: unknown): Drawing | null {
   const standIn = core.message("cant-draw", { type })
   return madeOnce(h("span.spell-draw-error", { title: message, role: "alert" }, standIn) as unknown as Drawing)
 }
+
+/** Is `value` a DOM node, a drawing already?  None outside a page. */
+function isNode(value: object): boolean {
+  return typeof Node !== "undefined" && value instanceof Node
+}
+
+/** Does `value` draw itself:  a thing with a drawing of its own (a view), or anything else with a `draw()`? */
+function drawsItself(value: unknown): boolean {
+  if (!value || typeof value !== "object") return false
+  if (value instanceof Thing) return value.draw !== Thing.prototype.draw || !!core.elementFor(value)
+  return typeof (value as Partial<CanDraw>).draw === "function"
+}
+
+/** A value `valueShown()` showed, as text in a list of them:  `""` for nothing, or a drawing. */
+function textShown(shown: Drawing): string {
+  return typeof shown === "string" || typeof shown === "number" ? `${shown}` : ""
+}
+
+/**
+ * The id or ids a link loaded by an id holds, each drawn as a link, as a table's link column draws its id
+ * (`<ui-link>`;  `propertyShown()`):  with commas between;  nothing for none.
+ */
+function linkedIdsShown(held: unknown): Drawing {
+  const ids = (held instanceof List ? held.items : Array.isArray(held) ? held : [held]).filter(
+    (id) => id !== undefined && id !== null && id !== ""
+  )
+  if (!ids.length) return undefined
+  const links = ids.map((id) => h(LINK_TAG, {}, `${id as string | number}`) as unknown as Drawing)
+  return links.length === 1 ? links[0] : links.flatMap((link, at) => (at ? [", ", link] : [link]))
+}
+
+/** Spell UI's link:  what a link loaded by an id shows its id as. */
+const LINK_TAG = "ui-link"

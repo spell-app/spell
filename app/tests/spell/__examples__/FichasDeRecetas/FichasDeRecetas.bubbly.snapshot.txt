@@ -245,7 +245,7 @@
 |   |   |           <⟨pila⟩>
 |   |   |             <⟨botones⟩ direccion=«"vertical"» fluido basico>
 |   |   |               <⟨para⟩ receta en cada receta>
-|   |   |                 <⟨boton⟩ activo={**receta** es su **elegida**} onClick={elegir **receta**}>{el **título** de **receta**}</⟨boton⟩>    code({receta es su elegida}) code({elegir receta}) code({el título de receta})
+|   |   |                 <⟨boton⟩ activo={**receta** es la **elegida**} onClick={elegir **receta**}>{el **título** de **receta**}</⟨boton⟩>    code({receta es la elegida}) code({elegir receta}) code({el título de receta})
 |   |   |               </⟨para⟩>
 |   |   |             </⟨botones⟩>
 |   |   |             <⟨formulario⟩ value={eso}>    code({eso})

@@ -128,6 +128,8 @@ Compile both, and `diff` finds the same JavaScript, member for member, but for t
   - The rule of thumb:  `the X` is the thing you're in, `its X` is whatever `it` is now.
   - A local, argument or loop variable of that name comes first.
   - It's always the thing the action runs on:  in a loop, `its X` is the item's, and `the X` still the action's thing's.
+    - `its X` in a loop whose item has no `X`, when the action's thing has one, is an error saying so:
+      `"its" here is the row's, and a row has no "shown":  the recipe table's is "the shown"`.
   - A bare `stock` never reads a property.
   - `set the score to 1` writes the property, unless a local has that name;
     `set score to 1` makes a local.
@@ -193,10 +195,62 @@ a "card" is a draggable two sided view, aka "playing card"
   - A `--` at the end of a drawing's line or a type's line stays:  `to draw its placeholder  -- a grey ace`.
 - The line that declares a thing can say more about it, after a comma:
   - a template's short name, `, aka "playing card"`
-  - a property's start, `, starting at -1`, and a list's first value, `, with default down`
+  - a property's start, `, starting at -1`, and a list's first value, `, with default down`;  a yes or no's,
+    `its "picked" is yes or no, with default yes`
   - an action's title, icon, shortcuts and undo, its name in quotes:  `to "deal the cards" with title "Deal", ...`
   - The lines that say the same under it still read.
 - A colon still reads where one is written:  `a game:`, `its "color" is one of red, black:`.
+- A PREFERENCE is a value kept for the person, from one visit to the next:  its kind after the colon, as a sort's is.
+
+  ```spell
+  a "cookbook page" is a page
+  	its "theme" is a preference:  one of light or dark, with default light
+  	its "servings" is a preference:  a number starting at 4
+  	its "draft" is a preference, for each tab:  text
+  ```
+
+  - Kept on this device unless the line says otherwise;  `, stored on this device` may say so, the words a place has.
+  - `, for each tab`:  this browser tab only, kept across a reload, gone when the tab closes, as
+    `scratch is stored on this device, for each tab` keeps a place's.
+  - Text, a number, yes or no, or a choice;  a choice it no longer has starts afresh.
+  - Kept under the project, then the page's class:  `@nana/cookbook:CookbookPage.theme`;  an app's by its name alone.
+  - Spanish:  `su "tema" es una preferencia:  uno de claro u oscuro`, `, se guarda en este dispositivo`,
+    `, para cada pestaña`.
+  - Spell UI's `remember="..."` attribute is something else:  where an element keeps its own layout (a toolbar's
+    tabs, a diagram's boxes), not a value the program reads.
+- A PREFERENCE PER COLLECTION keeps values for each property of each collection a page shows, a place's
+  (`every collection in family cookbook`):
+
+  ```spell
+  "visible properties" is a preference per collection, stored on this device
+  	for each property in the collection
+  		its "visible" is yes or no, with default yes
+
+  a "cookbook page" is a page
+  	its "collection" is a collection
+  	to draw it
+  		<for prop in every visible property in the collection>
+  			<text>{its name}</text>
+  		</for>
+  ```
+
+  - Its values are preferences, each kept for each property of each collection, under its place's name and its
+    collection's:  `@nana/cookbook:visible properties/family cookbook/recipes/title.visible`.  A column hidden in one
+    collection changes no other, nor another place's collection of the same name.
+  - `every visible property in the collection` is the properties whose `visible` is yes, a yes or no as a describing
+    word;  each reads as its property does (`its name`, `the row's (prop) property`), and `set prop's visible to no`
+    keeps it.  A yes or no every property has reads the same way:  `every sortable property in the collection`.
+    A word that's both, a property's own and one a preference keeps, is an error naming both.
+  - `every property in the collection` is every one, the hidden ones too, each holding its kept values:  a Columns
+    panel ticks `prop's visible` for each.  With no preference per collection, a collection's plain properties;  with
+    two, an error saying which describing word picks one.
+  - A kept value read on a plain property (`the collection's properties`' items) is an error saying to read them from
+    `every property in the collection`:  a plain property holds none.
+  - `, for each tab` keeps them for this browser tab only;  `its` may come first, `its "visible properties" is ...`.
+  - Its type is named for it, made singular (`visible property`), made from `property`:  `to hide (column as a
+    visible property)`.
+  - Spanish:  `"propiedades visibles" es una preferencia por colección`, `para cada propiedad de la colección`,
+    `cada propiedad visible en la colección`, `cada propiedad en la colección`.
 - Spanish, the same lines its own way:  `una "carta" es una vista reversible arrastrable`, `, alias "carta"`,
   `, empezando en -1`, `, por defecto abajo`, `para "repartir las cartas" con título "Repartir", icono "carta", atajo "meta+N"`.
 
@@ -435,6 +489,9 @@ Its first line is how you call it, with each blank's type in brackets:
 - What a person starts runs one at a time:  a click, a key, a menu item, a drop.
   - The same action again, on the same thing, is ignored, so a double click on Deal deals once.
   - Another action waits its turn, and only the latest waits:  three clicks during a deal run the third.
+  - A click a control inside handled is that control's alone, as a browser's nested controls are:  a row's or a cell's
+    `onClick` doesn't run for a click on a link or a button in it (its own `onClick`, or one the browser follows), so
+    the row's doesn't follow the link's and replace it.  A cell that's only focusable isn't a control.
   - What the program calls itself never waits in that line, so a deal can't wait for itself.
     Nor does a drag's move, a `while`, or what a drawing reads:  a click never waits behind a slow load.
   - One that fails says so on the program's console, and the next one runs.
@@ -546,6 +603,16 @@ export function shout(text: string): string { return text.toUpperCase() }
   `use all from clipboard.ts` takes every function in it.
 - With no `use` line, Spell searches the listed code files from first to last, and takes the first match.
 - A function that gives back a promise, or a Python `async def`, is waited for.
+- A TypeScript or JavaScript code file may import other files by a relative path, beside it or in another project's
+  folder (`import { measure } from "../shapes/measure.ts"`):  wherever it runs in a browser (the editor, the run page,
+  a built site, VS Code), it's handed over bundled with them, its types taken out.
+  - A package it imports by name (`@spell/core`) stays an import, which the runner resolves.
+  - `spell run` runs it in node, where its imports resolve as they are;  a compile that writes it beside its program
+    writes it bundled.
+  - Python's code files import as Python does, from beside them.
+  - The working example is the Greeter test project, bundled by [its tests](tests/spell/natives/NativeBundle.test.ts):
+    [greeter.ts](tests/spell/natives/greeter/greeter.ts) imports its sibling and
+    [measure.ts](tests/spell/natives/measure/measure.ts), from another folder.
 - Spell stops before running, with an error that says how to fix it, when it finds:
   - a name no listed code file exports
   - a target with no file for it (a Python build with no `clipboard.py`)
@@ -567,6 +634,8 @@ export function shout(text: string): string { return text.toUpperCase() }
 | `the number of items in my-list where its id > 1` | `core.itemCountOf(core.filter(myList, (item) => item.id > 1))` |
 | `return tasks in its tasks where it is active` | `return core.filter(this.tasks, (task) => task.isActive)` |
 | `every task where it is active` | `core.filter(core.everyThing(Task), (task) => task.isActive)` |
+| `every task in its tasks where it is active` | `core.filter(this.tasks, (task) => task.isActive)` |
+| `the first 3 tasks in its tasks where it is active` | `core.rangeStartingAt(core.filter(this.tasks, (task) => task.isActive), 0, 3)` |
 | `every task, sorted by its title` | `core.sortedBy(core.everyThing(Task), (item) => item.title)` |
 | `every message, sorted by its sent, newest first` | `core.sortedBy(core.everyThing(Message), (item) => core.descending(item.sent))` |
 | `move card to tableau` | `core.move(card, tableau)` |
@@ -575,6 +644,9 @@ export function shout(text: string): string { return text.toUpperCase() }
 - Positions count from 1, as people count:
   the compiler turns them into the target's own ([README-core](README-core.md#positions-count-from-1)).
 - A project whose project file says `"listsStartAt": 0` counts from 0 instead:  the frozen `lists-from-zero`.
+- `every` and `the first N` read a list's items as they read a type's, after `in`, with or without a `where`:
+  `every task in its tasks`, `the first 6 properties in mains`.  The word names what the list holds:
+  `every recipe in its tasks` is an error saying it holds tasks.  `every collection in family cookbook where ...` too.
 - `a card belongs to one pile` makes piles exclusive:  adding a card to one takes it out of the last.
 
 ### Numbers with units
@@ -689,6 +761,10 @@ export class Tableau extends Pile {
     `if it is face up`, then markup, `otherwise`, then other markup.
   - Several such lines draw all of them, in order;  so does a loop, one each time round:
     `<ui-text>Scores</ui-text>`, then `for score in its scores` with `<ui-text>{the score}</ui-text>` under it.
+- A view's tag names the thing it draws by its quoted word, its id:  `<tableau "T1"/>` ~== `<tableau id="T1"/>`.
+  - A view whose type declares a title, `its "title" is text`, takes its quoted word as that instead:
+    `<data-explorer "Recipes API"/>` ~== `<data-explorer title="Recipes API"/>`.  A word naming a thing the page has
+    too is warned about;  the view declared further down is an error saying to write `title="..."`.
 - A view can have SLOTS, named drawings it places:
   - `it has slots "front" and "back"` names them;  `to draw its front:` draws one, `drawFront()`
     (Spanish:  `tiene las ranuras "frente" y "dorso"`)
@@ -1066,8 +1142,19 @@ galaxy guide is a site at "owen@spell/galaxy"
   `section`, as any form control is, put the tab picked in `/settings/billing`.  The page isn't drawn again (its other
   tabs, scroll and typing stay), and Back and Forward pick the tab again.  A parameter naming a thing (`:film`) is
   left to `go to`.
+- What a page keeps in its address's `?...` part is named at the end, as the web writes it (URI Template's
+  `{?...}`):  `it has a recipes page at "/recipes/:course?{?order,searches}"`.
+  - Each is the page's own property:  a sort (`its "order" is a sort:  title`), a search (`its "searches" is a
+    search`), or text.
+  - A sort is its words with dashes, a `-` before it newest first:  `/recipes/desserts?order=-created-at`.  A search
+    is a part for each property searched:  `?order=-created-at&title=cake&cook=nana`.
+  - Followed as a text parameter is:  each at its starting value is left out, and the page isn't drawn again.  A
+    sort clicked is a step in the history;  a search typed replaces the address, so Back doesn't step back letter by
+    letter.  A copied address opens the page sorted and searched.
+  - `theme` and `scheme` are Spell UI's theme menu's, read from every address:  a page can't keep them.
 - Every site lists a not found page and an error page.
-- A `:name` the page has no property for, or two pages at one address, is refused at its line.
+- A `:name` the page has no property for, or two pages at one address, is refused at its line;  so is a `{?name}`
+  the page has no property for, or one named `theme` or `scheme`.
 - A site wears a theme, named on its line:  `galaxy guide is a site with theme "mockup"`.
   - The project's own, a `mockup.theme.json5` beside the site's Spell, else one of Spell UI's
     ([Spell UI's themes page](https://github.com/spell-app/spell/blob/main/ui/README-themes.md#6-a-projects-own-theme)).
@@ -1173,6 +1260,11 @@ with dashes, then the id of the thing it was opened for, if any.
 - Opening one writes it, a step in the history;  closing it (its buttons, the x, Escape) takes it out;  Back closes
   it, Forward opens it again.
 - Opening the address opens it, its thing looked up by its id as a page's parameter is.
+- A thing kept in no place, holding one that is (`show the record sidebar for (a new open record with record = row,
+  collection = the collection)`), is kept by that one's type and id:  `#record/job/1042`.  Opening the address makes a
+  new one around it again:  the record read by its id, and the collection it's read from in the property holding one.
+- A page's tab changed while one is open (or in the same click that opens it:  `set the page's collection to ...`,
+  then `show the record sidebar for ...`) keeps it open, its hash after the tab's new address, one step in the history.
 - A hash that names no dialog or sidebar is a `#section` of the page to land on, as before.
 
 A page says what it must let people do before it's laid out, first in its own declaration:
@@ -1183,15 +1275,18 @@ film page is a page
 		<story "S1" done>read the film's opening crawl</story>
 		<story "S2" done>
 			As a fan, I want to see who's in a film, so that I can find their other films
-
-
+			----
 			Done when its people are listed, each a link to their page
 		</story>
 	</stories>
 ```
 
 - Nothing draws the stories:  they're kept with the page for good.
-- A story is its words, then two blank lines and its description, if it has one;  `done` ticks it off.
+- A story is its words, then a line `----` and its details, if it has some;  `done` ticks it off.
+  - Two blank lines in place of the line, as stories were written before, read the same.
+  - Only the first `----` counts:  a later one is part of the details.
+- The site editor draws the line as a rule between a story's words and its details, and can group the stories by who
+  they're for, read from their words:  `As a fan, I want ...`.
 - In Spanish:  `<historias>` and `<historia "H1" hecha>`.
 - The example:  [Star Wars Site](https://github.com/spell-app/spell/blob/main/app/spaces/@spell/examples/StarWarsSite/StarWarsSite.spell).
 - **Not yet:**  Python runs no site, and a page has no state
@@ -1664,17 +1759,62 @@ recipe box is an app
   - Without the line, the project file's `"holdReadsFor"` (in seconds), else 5 minutes.
 - How long what it read is used as it is, with no request, when something reads it again:  `it is fresh for 30 seconds`.
   - Without the line, it asks again at once;  `check it every` stays the timer while a list is on screen.
+- What never changes is read once a page:  `it never changes`.  No timer asks it again, and a read of it again uses
+  what it read.
+  - It's still let go once nothing has used it for its hold (above), and read again when it's next shown.
+- One list's own pace:  `check it every ...`, `check it once a day ...`, `it is fresh for ...` and `it never changes`,
+  one step in under a list's line (`live at`, `the ... lives at`, `a post's comments live at`), count for that list
+  alone.  The place's own line stays every other list's.
+  ```
+  acme is a web server at "https://acme.test/api"
+  	check it every 5 minutes
+  	the server status lives at "/status"
+  		check it every 30 seconds
+  	a revision's file lives at "/revisions/{id}/content"
+  		it never changes
+  ```
+- How long a read waits for the server to start replying:  `wait up to 2 minutes for a reply`, or
+  `wait up to 2 minutes for a reply to start`, which means the same.
+  - Only the start of the reply is timed:  once it starts coming, a big list takes as long as it takes.
+  - Past it, the read fails, saying the server didn't answer.  Without the line, 30 seconds.
+  - Under the server, every read of it;  one step in under a list's line, that list's alone, as `check it every`.
+  - Reads only, for a server a page reads through Spell's page server (one with a secret):  writes aren't timed.
 - Reading:  `every recipe`, `all recipes`.
   - `recipes where it is quick`, `recipes, sorted by title`
   - `load the recipes`
   - A server that searches says so:  `it searches names with "search"`.
     Then `every recipe where its name includes the search` asks it, `?search=soup`, not every page;  the program still checks what comes back.
+  - A `where` goes to the server in the parts its list filters by, and a sort the list can do goes too.
+    - A part it can't take is an error, naming that part, unless the read ends `, filtered here`;
+      a sort it can't do, unless the read ends `, sorted here`.  Then every row is fetched, and the Spell server does it.
+    - `the first 20 recipes` asks for one page;  `the first 20 recipes where ...`, with a part left over, reads page by
+      page and stops at 20 that pass.
+    - `the number of recipes` asks for one row and reads the server's own total.
+      With `, roughly` after it, a server that counts only its pages gives its estimate, pages times page size.
   - What the program has by that name wins over the type's plural:  a list property or variable called `recipes`.
   - `the saved recipes` always means the place's, even beside a property of that name.
   - A filter says what a `where` would, shorter:  `every favourite with the same address and name "blah"`;
     a place gets it as its query too.
   - A field holding another thing may be nothing, and the X of nothing is nothing:
     `the name of its homeworld`, with no homeworld, is nothing, not a throw.
+  - A property holding only another thing's id keeps it, and a link beside it is loaded by it:
+    `its "author key" is a list of text`, then `its "authors" is a list of authors, loaded by author key`.
+    - `its author key` reads the id, asking for nothing;  reading `its authors` asks the authors' place for each,
+      only then, once per author, kept as the authors' own reads are.
+    - Setting the link sets its id property.  The id property must be on the same type, and what it links to kept in
+      a place:  Spell says so if not.
+    - In a table of things the two are one column, of kind `link`:  its cells show the id, as a link, reading nothing.
+    - Only shown in a drawing, `{its author}`, `{the row's (prop) property}` or a cell's `value={...}`, the link is
+      the same:  its id, drawn as a link, asking for nothing.  What reads into it (`the name of its author`) asks.
+    - Any other thing drawn that way, one living under the row (`a post's comments live at "..."`), is read:  it
+      waits and fails as any read in a drawing does, the nearest `<failed>` saying so, else a "⚠", never the drawing
+      around it.
+    - Read in an action, `its author` or `the row's (prop) property`, it waits for the author, asked for then if
+      nothing has read it yet.
+    - `spell place ingest` writes one beside each id property it can match to a list:  a read found the id, a list's
+      id has its name (the closest name wins when two do;  a list whose type is the field's words wins over one whose
+      id ends its name, `order_item_id` an order item's, and none at all when that list's id is named otherwise), or
+      its description says a filter's values come from that list.
 - What a real server is like, a line each under it, which the ingest writes when it finds it:
   - a secret it can't go without:  `it is authenticated with the secret "JOBS_TOKEN"`;
     a page reads it through Spell's page server, which adds the secret from its environment and never sends it back
@@ -1696,8 +1836,23 @@ recipe box is an app
   - answers only to a question:  `forecasts are asked for by their latitude and longitude`;
     a read without both won't compile
   - its pace:  `it takes up to 80 requests a second`
+  - what one list does for itself, one step in under its line, `recipes live at "/dishes"`:
+    - `it filters by cuisine and cook-id`, the fields it filters on, one dashed word each
+    - `it searches names with "search"`
+    - `it sorts with "order_by"`, then `recipes can be sorted by:` with one named sort a line under it:
+      ```text
+      recipes can be sorted by:
+      	- "creation" as "created_at"
+      	- "completion" as "recency", by end time
+      ```
+      `, by end time` says the field when the value doesn't name one.
+    - any field:  `recipes can be sorted by any field, with "sort"`, `recipes can be filtered by any field, with "field" and "value"`
   - Lists side by side (one of hours, one per measure) read as one thing per hour, and a map keyed by a code
     (`"EUR": { ... }`) as a list of things with a code:  neither needs a line.
+    - A map keyed by a name that repeats from thing to thing (each part's own `"front": { ... }` socket) reads the same
+      when its thing declares a `key` in place of a `code`:  `a "socket" is a thing` / `its "key" is text`.
+      Not an `id`:  an id names one thing in the whole program.
+    - At any depth:  a part's parts, and theirs, are lists too.
 - Asking how many:  `if there are no recipes`, `if there are less than 2 recipes where it is quick`, anywhere a condition reads.
   - Not the rider `if there are none:`, under a read in a drawing, which says no noun.
 - A failure's words alone, its Try again kept:  `if that fails say "Can't reach the cookbook."`;
@@ -1755,6 +1910,8 @@ recipe box is an app
   - A number written as text reads as one:  `"172"`, `"1,200"`.
     A field the server didn't send is nothing, not 0.
   - The server's word for none:  `its "servings" is a number or "unknown"`, quiet, and what saving nothing writes back.
+  - A yes or no the server sends as null is no, unless it says `its "passed" is yes, no or nothing`:
+    then null is nothing, and `its passed is no` only a real no.
   - Rarely needed, as the ingest writes them when it sees it:  `it writes numbers like "1.200,5"`, `it writes names like "cook_name"`.
 - The person using the program, who may not be whoever wrote it:  `they`, `them`.
   - Or `their name`, `the person`.

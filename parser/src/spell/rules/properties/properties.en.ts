@@ -29,6 +29,7 @@ import { Property } from "./Property"
 import { PropertyExpression } from "./PropertyExpression"
 import { QuotedMember } from "./QuotedMember"
 import { PossessiveQuotedKeyRead, QuotedKeyRead } from "./QuotedKeyRead"
+import { PropertyNamedRead } from "./PropertyNamedRead"
 
 properties.addRule(Property)
 
@@ -325,6 +326,26 @@ properties.addRule(TheOwnProperty, {
 
 properties.addRule(PossessiveMark, { roles: { match: "name" } })
 properties.addRule(PossessiveOwner)
+
+properties.addRule(PropertyNamedRead, {
+  syntax: "{expression:possessive_owner} {possessive_mark} \\( {name:expression} \\) property",
+  tests: [
+    {
+      title: "a property named by what the brackets hold:  a variable's text, or a place's property",
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add("row")
+        scope.variables?.add("prop")
+      },
+      tests: [
+        ["row's (prop) property", "core.propertyNamed(row, prop)"],
+        ["the row's (prop) property", "core.propertyNamed(row, prop)"],
+        ['the row\'s ("start time") property', 'core.propertyNamed(row, "start time")'],
+        ["the row's (prop) property's length", "core.propertyNamed(row, prop).length"]
+      ]
+    }
+  ]
+})
 
 properties.addRule(QuotedKeyRead, {
   syntax: "the {key:text} of {expression:operand}",

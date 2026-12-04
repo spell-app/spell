@@ -946,15 +946,15 @@
 | a «"book"» is a **thing**
 |   it lives in **open library**    ‾value(open library)
 |   [property define_property_has L1]
-|   | its «"author keys"» is a list of **text**, stored as «"author_key"»
-|   [property property_value_getter L1]
-|   | its «"authors"» are the **authors** whose ids are its **author keys**
+|   | its «"author key"» is a list of **text**
+|   [property define_property_has L1]
+|   | its «"authors"» is a list of **authors**, loaded by **author key**
 |   [property define_property_has L1]
 |   | its «"author name"» is a list of **text**
 |   [property define_property_has L1]
 |   | its «"cover edition key"» is **text**
-|   [property property_value_getter L1]
-|   | its «"cover edition"» is the **edition** whose id is its **cover edition key**
+|   [property define_property_has L1]
+|   | its «"cover edition"» is an **edition**, loaded by **cover edition key**
 |   [property define_property_has L1]
 |   | its «"cover height"» is a **number**
 |   [property define_property_has L1]

@@ -265,8 +265,8 @@ export class SignUpPage extends App {
   set newTicket(value) { this.setProp("newTicket", value) }
 
   static { this.declareProp("counts", { readsFrom: ["@spell/examples/SignUpSheet#my_inbox"] }) }
-  get counts() { return core.waitedValue(this, "counts", async () => {
-    return await core.savedThings(Message, { filter: { thread: "invitations" } })
+  get counts() { return core.waitedValue(this, "counts", async (how) => {
+    return await core.savedThings(Message, { filter: { thread: "invitations" } }, how)
   }) }
 
   static { this.declareProp("newLetter", { init: () => new Message(), early: true }) }
@@ -371,7 +371,7 @@ export class SignUpPage extends App {
         h("ui-segment", { class: "invitations" },
           h("ui-header", { size: "medium" }, "Your invitations"),
           h("ui-stack", { class: "counts", spacing: "sm" },
-            () => core.drawRead(() => this.counts, (message) => core.drawThing(message), { none: () => h("ui-text", { color: "grey" }, "You haven't asked for any yet."), failed: () => h("ui-text", { color: "grey" }, "Sign in to see your invitations.") })
+            () => core.drawRead(() => core.drawnValue(this, "counts", () => this.counts), (message) => core.drawThing(message), { none: () => h("ui-text", { color: "grey" }, "You haven't asked for any yet."), failed: () => h("ui-text", { color: "grey" }, "Sign in to see your invitations.") })
           ),
           h("ui-form", { "prop:value": () => this.newTicket },
             h("ui-input", {

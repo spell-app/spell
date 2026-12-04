@@ -474,6 +474,12 @@ export class AdministraciónDeLaOrg extends App {
         </>, {
           waitingSay: () => "Buscando a la gente de la org",
           items: () => <es-tabla appearance="very-basic" selectable={true} unstackable={true} part="sección_personas">
+            <es-fila data-header-row={true}>
+              <es-celda data-key="Nombre">Nombre</es-celda>
+              <es-celda data-key="Dirección">Dirección</es-celda>
+              <es-celda data-key="Rol">Rol</es-celda>
+              <es-celda data-key="" />
+            </es-fila>
             <es-fila />
           </es-tabla>,
           none: () => <ui-text class="none" color="grey" part="sección_personas">Nadie todavía.</ui-text>,
@@ -502,6 +508,10 @@ export class AdministraciónDeLaOrg extends App {
         </>, {
           waitingSay: () => "Buscando los equipos",
           items: () => <es-tabla appearance="very-basic" selectable={true} unstackable={true} part="sección_equipos">
+            <es-fila data-header-row={true}>
+              <es-celda data-key="Nombre">Nombre</es-celda>
+              <es-celda data-key="Espacio">Espacio</es-celda>
+            </es-fila>
             <es-fila />
           </es-tabla>,
           none: () => <ui-text class="none" color="grey" part="sección_equipos">Ningún equipo todavía.</ui-text>
@@ -527,6 +537,11 @@ export class AdministraciónDeLaOrg extends App {
         </>, {
           waitingSay: () => "Buscando los proyectos",
           items: () => <es-tabla appearance="very-basic" selectable={true} unstackable={true} part="sección_equipos">
+            <es-fila data-header-row={true}>
+              <es-celda data-key="Nombre">Nombre</es-celda>
+              <es-celda data-key="Bajo">Bajo</es-celda>
+              <es-celda data-key="Espacio">Espacio</es-celda>
+            </es-fila>
             <es-fila />
           </es-tabla>,
           none: () => <ui-text class="none" color="grey" part="sección_equipos">Ningún proyecto todavía.</ui-text>
@@ -572,6 +587,14 @@ export class AdministraciónDeLaOrg extends App {
         </>, {
           waitingSay: () => "Buscando quién dirige qué",
           items: () => <es-tabla appearance="very-basic" selectable={true} unstackable={true} part="sección_roles">
+            <es-fila data-header-row={true}>
+              <es-celda data-key="Quién">Quién</es-celda>
+              <es-celda data-key="Rol">Rol</es-celda>
+              <es-celda data-key="De">De</es-celda>
+              <es-celda data-key="Desde">Desde</es-celda>
+              <es-celda data-key="Hasta">Hasta</es-celda>
+              <es-celda data-key="" />
+            </es-fila>
             <es-fila />
           </es-tabla>,
           none: () => <ui-text class="none" color="grey" part="sección_roles">Nadie nombrado todavía.</ui-text>
@@ -613,6 +636,11 @@ export class AdministraciónDeLaOrg extends App {
         </>, {
           waitingSay: () => "Buscando quién diseña qué",
           items: () => <es-tabla appearance="very-basic" selectable={true} unstackable={true} part="sección_diseñadores">
+            <es-fila data-header-row={true}>
+              <es-celda data-key="Quién">Quién</es-celda>
+              <es-celda data-key="Diseña">Diseña</es-celda>
+              <es-celda data-key="" />
+            </es-fila>
             <es-fila />
           </es-tabla>,
           none: () => <ui-text class="none" color="grey" part="sección_diseñadores">
@@ -645,6 +673,11 @@ export class AdministraciónDeLaOrg extends App {
         </>, {
           waitingSay: () => "Buscando las aplicaciones aprobadas",
           items: () => <es-tabla appearance="very-basic" selectable={true} unstackable={true} part="sección_aplicaciones">
+            <es-fila data-header-row={true}>
+              <es-celda data-key="Aplicación">Aplicación</es-celda>
+              <es-celda data-key="Versión">Versión</es-celda>
+              <es-celda data-key="" />
+            </es-fila>
             <es-fila />
           </es-tabla>,
           none: () => <ui-text class="none" color="grey" part="sección_aplicaciones">Ninguna aplicación aprobada todavía.</ui-text>
@@ -682,6 +715,12 @@ export class AdministraciónDeLaOrg extends App {
             <ui-button class="unstage" icon="close" size="mini" appearance="transparent" aria-label="Quitar esta etapa" title="Quitar esta etapa:  no mientras haya un evento en ella, o otra lleve a ella" onClick={core.pressed(this, () => core.removeSaved(etapa))} style="cursor:var(--ui-control-cursor,pointer);user-select:none" />
           </es-celda>
         </>, { waitingSay: () => "Buscando las etapas de los eventos", items: () => <es-tabla appearance="very-basic" selectable={true} unstackable={true} part="sección_etapas">
+          <es-fila data-header-row={true}>
+            <es-celda data-key="Etapa">Etapa</es-celda>
+            <es-celda data-key="Lleva a">Lleva a</es-celda>
+            <es-celda data-key="La mueve">La mueve</es-celda>
+            <es-celda data-key="" />
+          </es-fila>
           <es-fila />
         </es-tabla> })}
       </ui-stack>
@@ -705,6 +744,13 @@ export class AdministraciónDeLaOrg extends App {
         </>, {
           waitingSay: () => "Leyendo el registro",
           items: () => <es-tabla appearance="very-basic" unstackable={true} part="sección_registro">
+            <es-fila data-header-row={true}>
+              <es-celda data-key="Cuándo">Cuándo</es-celda>
+              <es-celda data-key="Quién">Quién</es-celda>
+              <es-celda data-key="Hizo">Hizo</es-celda>
+              <es-celda data-key="Qué">Qué</es-celda>
+              <es-celda data-key="Por qué">Por qué</es-celda>
+            </es-fila>
             <es-fila />
           </es-tabla>,
           none: () => <ui-text class="none" color="grey" part="sección_registro">Nada ha cambiado todavía.</ui-text>
@@ -797,7 +843,7 @@ core.describeAction(AdministraciónDeLaOrg, "aprobarLaAprobaciónNueva", { title
 core.describeAction(AdministraciónDeLaOrg, "agregarElDiseñadorNuevo", { title: "Agregar el Diseñador Nuevo", undoneAs: "Agregar el Diseñador Nuevo" })
 core.describeAction(AdministraciónDeLaOrg, "agregarLaEtapaNueva", { title: "Agregar la Etapa Nueva", undoneAs: "Agregar la Etapa Nueva" })
 // -----------
-core.installStyles(undefined, `/* The page takes the theme's colours and type, light or dark, as its controls do. */¬.org-admin {¬  min-height: 100%;¬  color: CanvasText;¬  background: var(--ui-background);¬  font-family: var(--ui-font-family);¬}¬¬/* The section showing stands a little apart from the list of them. */¬.org-admin ui-tab {¬  margin-inline-start: 1rem;¬}¬¬/* The toolbar:  a rule below it, its title over the sections' labels. */¬.org-admin .top-bar {¬  padding-inline: 15px 0;¬  border-block-end: var(--ui-border-width, 1px) solid var(--ui-border-color);¬  margin-block-end: 0.75rem;¬  --ui-menu-item-padding: 0.5em 0.6em;¬}¬.org-admin .top-bar::part(menu) {¬  margin-block: 0;¬}¬.org-admin .top-bar::part(title) {¬  margin-inline-end: 12px;¬}¬¬/* Tables scroll inside themselves on a narrow page, rather than breaking a date in two. */¬.org-admin es-fila > es-celda {¬  color: CanvasText;¬  white-space: nowrap;¬  min-inline-size: max-content;¬}¬¬/* An add form:  its button keeps its size as the row wraps. */¬.org-admin .add .row > ui-button {¬  flex: none;¬}¬¬/* A row's take-away button stays quiet until the row is pointed at, or the button has the keyboard. */¬.org-admin es-tabla ui-button[icon="close"] {¬  opacity: 0;¬}¬.org-admin es-tabla es-fila:hover ui-button[icon="close"],¬.org-admin es-tabla ui-button[icon="close"]:focus-within {¬  opacity: 1;¬}¬¬/* A phone has nothing to point with. */¬@media (hover: none) {¬  .org-admin es-tabla ui-button[icon="close"] {¬    opacity: 1;¬  }¬}¬¬/* Too narrow for the sections to sit beside what they show:  they go above it. */¬@media (max-width: 640px) {¬  .org-admin ui-tab {¬    min-width: 100%;¬    margin-inline-start: 0;¬    margin-block-start: 0.75rem;¬  }¬}¬`)
+core.installStyles("@spell/library/AdministracionDeLaOrg/AdministracionDeLaOrg.css", `/* The page takes the theme's colours and type, light or dark, as its controls do. */¬.org-admin {¬  min-height: 100%;¬  color: CanvasText;¬  background: var(--ui-background);¬  font-family: var(--ui-font-family);¬}¬¬/* The section showing stands a little apart from the list of them. */¬.org-admin ui-tab {¬  margin-inline-start: 1rem;¬}¬¬/* The toolbar:  a rule below it, its title over the sections' labels. */¬.org-admin .top-bar {¬  padding-inline: 15px 0;¬  border-block-end: var(--ui-border-width, 1px) solid var(--ui-border-color);¬  margin-block-end: 0.75rem;¬  --ui-menu-item-padding: 0.5em 0.6em;¬}¬.org-admin .top-bar::part(menu) {¬  margin-block: 0;¬}¬.org-admin .top-bar::part(title) {¬  margin-inline-end: 12px;¬}¬¬/* Tables scroll inside themselves on a narrow page, rather than breaking a date in two. */¬.org-admin es-fila > es-celda {¬  color: CanvasText;¬  white-space: nowrap;¬  min-inline-size: max-content;¬}¬¬/* An add form:  its button keeps its size as the row wraps. */¬.org-admin .add .row > ui-button {¬  flex: none;¬}¬¬/* A row's take-away button stays quiet until the row is pointed at, or the button has the keyboard. */¬.org-admin es-tabla ui-button[icon="close"] {¬  opacity: 0;¬}¬.org-admin es-tabla es-fila:hover ui-button[icon="close"],¬.org-admin es-tabla ui-button[icon="close"]:focus-within {¬  opacity: 1;¬}¬¬/* A phone has nothing to point with. */¬@media (hover: none) {¬  .org-admin es-tabla ui-button[icon="close"] {¬    opacity: 1;¬  }¬}¬¬/* Too narrow for the sections to sit beside what they show:  they go above it. */¬@media (max-width: 640px) {¬  .org-admin ui-tab {¬    min-width: 100%;¬    margin-inline-start: 0;¬    margin-block-start: 0.75rem;¬  }¬}¬`)
 // -----------
 if (!core.isCarryingOver) administraciónDeLaOrg.start()
 

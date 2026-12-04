@@ -379,8 +379,8 @@ export class MetArtwork extends App {
   }
 
   static { this.declareProp("found", { readsFrom: ["@spell/examples/MetArtworks#met_museum"] }) }
-  get found() { return core.waitedValue(this, "found", async () => {
-    return await core.savedThings(Artwork, { search: { "*": this.search } })
+  get found() { return core.waitedValue(this, "found", async (how) => {
+    return await core.savedThings(Artwork, { search: { "*": this.search } }, how)
   }, () => [this.search]) }
 
   tryWords(words) {
@@ -431,7 +431,7 @@ export class MetArtwork extends App {
             )
           )
         ),
-        () => core.drawRead(() => this.found, (artwork) => core.drawThing(artwork), {
+        () => core.drawRead(() => core.drawnValue(this, "found", () => this.found), (artwork) => core.drawThing(artwork), {
           waitingSay: () => "Asking the Met",
           none: () => h("ui-text", "The Met has nothing for that."),
           failedSay: () => "The Met can't be reached just now.",

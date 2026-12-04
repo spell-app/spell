@@ -244,14 +244,19 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - `keeperHome()`:  the keeper's files' folder, `SPELL_KEEPER_HOME` else `~/.spell`
     - `PageServer.ensure()`, `stop()` and `restart()` ask it for a MAIN checkout;  `ensureHere()` and `stopHere()` are
       what the keeper runs
-    - `refusedStart(server, checkout)` (epic `epic-engine` P84):  why a main checkout's server mustn't start now:  an
-      agent's mark on the environment (`agentOf()`:  `CLAUDECODE`, `CODEX_THREAD_ID`, `SPELL_EPIC_AGENT`), no keeper's
-      mark (`SPELL_KEEPER_START`, `KEEPER_START_VARIABLE`), its parent not the keeper, not a worktree, not a test run,
-      and the agent's own process among its parents (`agentAbove()`:  `CLAUDE_PID`, a `claude` or `codex` program),
-      so a person's terminal that inherited the mark starts it;  `spell server local|start --force` sets the keeper's
-      mark, a person's way past it;
+    - `refusedStart(server, checkout, { spaces })` (epic `epic-engine` P84):  why a main checkout's server mustn't
+      start now:  an agent's mark on the environment (`agentOf()`:  `CLAUDECODE`, `CODEX_THREAD_ID`,
+      `SPELL_EPIC_AGENT`), no keeper's mark (`SPELL_KEEPER_START`, `KEEPER_START_VARIABLE`), its parent not the keeper,
+      not a worktree, not a test run, and the agent's own process among its parents (`agentAbove()`:  `CLAUDE_PID`, a
+      `claude` or `codex` program), so a person's terminal that inherited the mark starts it;
+      `spell server local|start --force` sets the keeper's mark, a person's way past it;
       the page server's `serve` / `local` asks it before it starts, the app's `vite.config.ts` as Vite starts in dev
       (but for a page server's own editor, which it hands its token:  `SPELL_SERVER_TOKEN`)
+      - a page server serving a project's `spaces` (`--spaces`, not the kit's own:  `PidFile.forPageServer().spaces`):
+        THEIR checkout decides, not the kit's (epic `data-explorer` I2).  A project worktree's spaces are the agent's
+        own server (its own record, never 4747:  `portFor()`;  its editor on its booked port, never 3000:
+        `worktreeEditorPort()`);  a project main checkout's are still refused.  Before, the kit's root, always main's,
+        decided, and an agent's server for a worktree's `spaces/` was refused as main's.
       - so `KeeperLink.ts` imports its peers WITH `.ts` (`./checkout.ts`, `./Heartbeat.ts`):  Vite loads the config's
         imports in plain `node`
     - this side names nothing of the keeper:  the server package imports no other
@@ -798,6 +803,9 @@ Only what's local is below;  a section named like a WWOD rule extends it.
       - SHARED READS (epic `data` P60, Q2 A):  a `GET`'s 200 is shared for 30 seconds (`SHARED_ANSWER_SECONDS`) by
         everyone asking the same of the same place with the same secret, so 100 pages checking one list are one request
         to its server each time;  a write through it forgets that place's
+      - a `GET` WAITS for its place to start answering as its lines say (`wait up to 2 minutes for a reply`, the
+        place's `readWait`, an address's own `readWaits`, `readWaitFor()`), else 30 seconds (`READ_WAIT_MS`);  then 502
+        "didn't answer".  Only the start is timed;  a write never is
       - SAVED ANSWERS (a deployment's `fixtures`, `spell/places/SavedAnswers`):  a `GET` its server won't answer (none,
         a 5xx, a 401 or 403, a secret not set or run out) answered from its saved file, marked `SAVED_ANSWER_HEADER`;
         an `offline` deployment (or path) reads them alone, and refuses a write

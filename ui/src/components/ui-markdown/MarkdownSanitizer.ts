@@ -37,7 +37,7 @@ export class MarkdownSanitizer {
         { cause: { kind: "render" } }
       )
     }
-    return DOMPurify.sanitize(html, {
+    const fragment = DOMPurify.sanitize(html, {
       RETURN_DOM_FRAGMENT: true,
       SANITIZE_DOM: false,
       ...(uiTags && {
@@ -48,6 +48,11 @@ export class MarkdownSanitizer {
         }
       })
     })
+    // DOMPurify 3.5 says a fragment can be null:  nothing it could hand back
+    if (!fragment) {
+      throw new SourceError("MarkdownSanitizer.sanitize():  DOMPurify gave back nothing", { cause: { kind: "render" } })
+    }
+    return fragment
   }
 }
 

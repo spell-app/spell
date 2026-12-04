@@ -300,6 +300,7 @@ export const HELP_TABLE: Readonly<
     attributes: {
       header: "A header cell: in a `header` row it names its column; in a body row, its row (the first cell, say).",
       sort: "A header cell of a table with a `sort`: the sort name or field its column asks for, `completion`, `name`.",
+      search: "A header cell of a table with a `search`: the property its column's box looks in, `title`.",
       span: "How many columns it covers; default 1.",
       align: "Aligns its text: `left`, `center`, `right` or `justified`.",
       "vertical-align": "Aligns its content to the `top`, `middle` or `bottom` of the row."
@@ -1213,7 +1214,7 @@ export const HELP_TABLE: Readonly<
       inverted: "The dark scheme; a coloured one keeps its hue in the text.",
       "attach-to": "Joined edge to edge with the segment or form below (`both`, `top`); `bottom` joins the one above.",
       align: "Aligns its text `center` or `right`.",
-      icon: "Icon name, shown large beside the content; the root gets the `icon` class.",
+      icon: "Icon name, shown beside the content's first line, sized to the text; the root gets the `icon` class.",
       heading: "Shorthand for a header above the content; a slotted `<ui-header>` is the rich version.",
       dismissible: "Shows a close button; clicking it dispatches `ui-closing`, then hides the message (`ui-closed`)."
     }
@@ -2182,9 +2183,11 @@ export const HELP_TABLE: Readonly<
       definition: "First column is a definition column; blank corner.",
       fixed: "`table-layout: fixed`; overflowing cell text is cut with `…`.",
       inverted: "For dark backgrounds: the dark scheme.",
-      selectable: "Body rows highlight on hover.",
+      selectable: "Body rows highlight on hover, and show the pointer.",
       editable: "Data mode: people edit the cells like a spreadsheet.",
       "single-line": "No wrapping: every cell's text stays on one line (`single line`).",
+      "header-font":
+        "How its header cells' letters look, the shared `font`'s words, several at once: `header-font=\"typewriter all-caps 11\"`.",
       sortable:
         "Header cells sort the table: click / Enter / Space dispatches `ui-sorting`; the sorted one gets `aria-sort`.",
       appearance:
@@ -2208,10 +2211,12 @@ export const HELP_TABLE: Readonly<
         "Index of the sorted column (0-based, counting `colspan`s); set by people's clicks unless the app controls it.",
       "sort-direction": "Direction of `sort-column`; a newly sorted column starts `ascending`.",
       sort: "The page's sort it shows and sets, `{ by, descending }` (`TableSortValue`): the header whose `sort` is its `by` is the sorted one, so `sort-column` and `sort-direction` follow it.",
+      search:
+        "The page's search it shows and sets, `{ texts }` (`TableSearchValue`), each text by a header's `search`: each header with a `search` has a box in a row of its own under the headings, holding its text, so every box lines up.",
       "client-sort":
         "Slotted tables: reorder the `tbody` rows by the sorted column's cell text on `ui-sorting` (numeric-aware).",
       "column-defs":
-        "Data mode: `TableColumn[]` (`key`, `header`, `textAlign`, `sortable`, `width`; for `editable`, `type`, `choices`, `readOnly`); default the first row's keys (its `toJSON()`'s, for a row that has one).",
+        "Data mode: `TableColumn[]` (`key`, `header`, `textAlign`, `sortable`, `width`; for `editable`, `type`, `choices`, `readOnly`; a `link`'s `idKey`, the key holding its row's id, which its cells show as a link and sort by, never reading `key`); default the first row's keys (its `toJSON()`'s, for a row that has one).",
       caption: "The table's title, drawn above it and naming it for screen readers.",
       rows: "Data mode: `Record<string, unknown>[]`, or any list of them (an iterable); with no slotted `<table>`, the element renders one (text only) into its light DOM."
     }
@@ -2510,6 +2515,8 @@ export const HELP_TABLE: Readonly<
         '`appearance="columns"` with headers in `items` (`kind: "header"`): how a column shows the groups under them.',
       "sticky-path":
         "While the tree scrolls, one line pinned at its top names the open rows the first row in view is inside, `Solitaire › Grid › StockPile`, shortened from the left when it doesn't fit.",
+      "hide-root":
+        'Draw no row for the top row: the rows inside it are the top rows, the first column in `appearance="columns"`.',
       "sticky-detail":
         '`appearance="columns"` with a `detail` pane: the pane stays in view at the tree\'s end while the columns scroll sideways under it.'
     }

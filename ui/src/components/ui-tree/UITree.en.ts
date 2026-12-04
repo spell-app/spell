@@ -106,7 +106,8 @@ export const treeVocabulary = {
       description:
         "`appearance=\"columns\"`:  the ids of each column's pick, from the top (`string[]`;  a `<ui-tree-item>`'s id " +
         "is its `value`, else its `label`).  The last one's rows are the next column.  Set it to open a path, its " +
-        "last item selected;  read it as people pick."
+        "last item selected, each column scrolled to its pick;  read it as people pick.  Set, it takes any list (a " +
+        "Spell list too) or JSON text."
     },
     {
       name: "size",
@@ -148,8 +149,9 @@ export const treeVocabulary = {
       description:
         "`appearance=\"columns\"`:  how many columns at the end never narrow.  While the columns don't fit the tree's " +
         "width, the ones before those narrow, from the first, as few as it takes, each to a strip with its pick's " +
-        "name;  the pointer or the focus on one widens it again, and so does picking it from the path line.  The " +
-        "selected row's column never narrows."
+        "icon and name;  the pointer or the focus on one widens it again, and so does picking it from the path line.  " +
+        "The selected row's column never narrows.  On a tree under 600px wide (a phone's), while the full columns " +
+        "don't fit even at `column-min-width`, more narrow, the selected row's too, down to the last alone."
     },
     {
       name: "show",
@@ -180,6 +182,17 @@ export const treeVocabulary = {
         "row, selecting nothing.  It shows only while one of them is scrolled out of sight.  " +
         '`appearance="columns"`:  a line above the columns naming each column\'s pick, shown once something is ' +
         "picked;  a click on one picks it again, keeping the columns after it, and scrolls its column into view."
+    },
+    {
+      name: "hide-root",
+      group: "behaviour",
+      kind: "keyOnly",
+      description:
+        'Draw no row for the top row:  the rows inside it are the top rows, the first column in `appearance="columns"`.  ' +
+        "For a tree whose one top row only holds the rest, a system's name over its parts, say.  It's always open, " +
+        "never picked, selected, focused or a step of `path` or the path line;  the rows inside it are one level less " +
+        "deep, and everything else works on them as on top rows.  With several top rows, the rows inside each, in " +
+        "order.  From `items`, the same:  the top items' `children`, run as they would be once picked."
     },
     {
       name: "sticky-detail",

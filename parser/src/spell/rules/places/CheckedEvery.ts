@@ -32,3 +32,14 @@ export function checkEveryInWords(seconds: number): string {
   if (count === 1) return unit === "day" ? "once a day" : `every ${unit}`
   return `every ${count} ${unit}s`
 }
+
+/**
+ * How long, as a person says it:  the largest whole unit, `10 minutes`, `1 day`, `30 seconds`.
+ * - What `spell place ingest` writes after `it is fresh for`.
+ */
+export function durationInWords(seconds: number): string {
+  const units = Object.entries(CHECK_UNIT_SECONDS).reverse()
+  const [unit, size] = units.find(([, size]) => seconds >= size && seconds % size === 0) ?? ["second", 1]
+  const count = seconds / size
+  return `${count} ${unit}${count === 1 ? "" : "s"}`
+}

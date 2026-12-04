@@ -23,6 +23,8 @@ import { OutlineSpecifierMeasure } from "./OutlineSpecifierMeasure"
 import { OutlineSpecifierPercent } from "./OutlineSpecifierPercent"
 import { OutlineSpecifierMedia } from "./OutlineSpecifierMedia"
 import { OutlineSpecifierSort, PageSortBy } from "./OutlineSpecifierSort"
+import { PreferenceForEachProperty, PreferencePerCollection } from "./PreferencePerCollection"
+import { OutlineSpecifierSearch } from "./OutlineSpecifierSearch"
 import { SORT_ORDER_WORDS } from "spell/parser/spell/rules/lists/sortOrderWords"
 import { CreateThing } from "./CreateThing"
 import { CreateType } from "./CreateType"
@@ -2086,6 +2088,28 @@ classes.addRule(DefinePropertyHas, {
   syntax: `{type:subject_it} has (a|an|a property)? {property:member_words} {specifier:type_specifier}? ${RULES}`
 })
 
+// a preference per collection:  values kept for each property of each collection (epic `data-explorer` I5) --
+// `"visible properties" is a preference per collection, stored on this device`, then under it
+// `for each property in the collection`, and under that the values, `its "visible" is yes or no, with default yes`
+classes.addRule(PreferencePerCollection, {
+  syntax: `its? {type:quoted_type} is a preference per collection (, stored on this device)? (each_tab:, for each tab)? {with_nested_statements}?`
+})
+
+classes.addRule(PreferenceForEachProperty, {
+  syntax: `for each property in the collection {with_nested_statements}?`
+})
+
+// a preference:  a value kept for the person, from one visit to the next (epic `data-explorer` P4) --
+// `- its "theme" is a preference:  one of light or dark, with default light`;  on this device unless it says, and
+// `, for each tab` for this browser tab only, the words a place has (`scratch is stored on this device, for each tab`)
+classes.addRule(DefinePropertyHas, {
+  syntax: `{type:subject_its} {property:quoted_member} is a (preference:preference) (, stored on this device)? (each_tab:, for each tab)? :? {specifier:outline_specifier} ${RULES}`
+})
+
+classes.addRule(DefinePropertyHas, {
+  syntax: `{type:subject_implied} {property:quoted_member} is a (preference:preference) (, stored on this device)? (each_tab:, for each tab)? :? {specifier:outline_specifier} ${RULES}`
+})
+
 classes.addRule(DefinePropertyHas, {
   syntax: `{type:subject_its} {property:quoted_member} is {specifier:outline_specifier} ${RULES}`
 })
@@ -2167,6 +2191,13 @@ classes.addRule(OutlineSpecifierSort, {
   ]
 })
 
+// a search a page holds, a text per property:  `its "searches" is a search` -- a read matching it follows it, and a
+// table's boxes write into it -- before `a {type}`, which would make `search` a type of its own (epic `data-explorer` P3)
+classes.addRule(OutlineSpecifierSearch, {
+  syntax: "a search",
+  tests: [{ tests: [["a search", "core.search()"]] }]
+})
+
 // a percent, kept as its fraction:  `its "tip" is a percent`, `<property "tip" type="percent">18%</>` (epic `language` P34)
 // -- before `a {type}`, which would make `percent` a type of its own
 classes.addRule(OutlineSpecifierPercent, {
@@ -2219,9 +2250,17 @@ classes.addRule(OutlineSpecifierDatatype, {
 // a property that measures something, in a unit:  `its "height" is a length in cm` (epic `language` P23)
 classes.addRule(OutlineSpecifierMeasure, { syntax: "(a|an) {datatype:singular_type} in {unit:unit_words}" })
 
+// ... and where it starts, as a choice's:  `yes or no, with default yes` (epic `data-explorer` P4)
 classes.addRule(OutlineSpecifierYesOrNo, {
-  syntax: "either? (yes or no|true or false)",
-  tests: [{ tests: [["yes or no", "choice"]] }]
+  syntax: "either? (yes or no|true or false) ((,)? with default {start:boolean})?",
+  tests: [
+    {
+      tests: [
+        ["yes or no", "choice"],
+        ["yes or no, with default yes", "choice"]
+      ]
+    }
+  ]
 })
 
 // a yes or no that can be nothing, as a server's `null`:  `its "passed" is yes, no or nothing`

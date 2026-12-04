@@ -325,7 +325,7 @@ core.describe_action(TaskList, "take_the_tour", {"title": "Tour", "icon": "map s
 # -----------
 
 
-core.install_styles(None, """/* File styles.css:  what Spell UI's tags can't say yet.
+core.install_styles("@spell/examples/TaskList/styles.css", """/* File styles.css:  what Spell UI's tags can't say yet.
    - Each task is an element of its own inside the list, <task-list-checklist>:  <task-list-task>.
    - Its title's field fills the row by itself:  it's \\`fluid\\`, in a row of a \\`<stack>\\`. */
 

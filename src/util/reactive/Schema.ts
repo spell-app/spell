@@ -235,10 +235,12 @@ export type PropInfo = {
   rules?: readonly PropRule[]
   /**
    * `true`:  the running app keeps its value for the next run, in the person's preferences (epic `prefs-and-undo` P8).
+   * - `"tab"`:  for this browser tab only, kept across a reload, gone when the tab closes (epic `data-explorer` P4).
    * - Spell's runtime reads and saves it (`spell/parser/core/remembered`):  nothing here does.
-   * - Compiled spell, once its syntax is settled:  `this.declareProp("theme", { oneOf: THEMES, remembered: true })`.
+   * - Compiled from a preference (epic `data-explorer` P4):  `its "theme" is a preference:  one of light or dark` =>
+   *   `this.declareProp("theme", { oneOf: Themes, remembered: true })`;  `, for each tab` => `remembered: "tab"`.
    */
-  remembered?: boolean
+  remembered?: boolean | "tab"
   /**
    * `false`:  left out of every undo step, e.g. a selection or a hover (epic `prefs-and-undo` P6, Q10).
    * - Spell's runtime reads it (`spell/parser/core/undoing`);  nothing here does.
@@ -274,6 +276,12 @@ export type PropInfo = {
   nothingAs?: readonly string[]
   /** It may hold the address of a thing of its `type` until something follows it:  `spell/parser/core`'s `core.linked()`. */
   link?: boolean
+  /**
+   * A link that holds nothing itself:  the property holding the id it's loaded by, `"jobId"` for
+   * `its "job" is a job, loaded by job id` (epic `data-explorer` P7).  `core.linked()` follows that id;
+   * a table's column of it shows the id (`nameTableColumns()`), so drawing one asks for nothing.
+   */
+  loadedBy?: string
   /**
    * Called when it's read and unset, with what it's read from:  a place's read may have left it out (`spell/parser/core/saved`).
    * - Only on that path:  a set value's read costs nothing.

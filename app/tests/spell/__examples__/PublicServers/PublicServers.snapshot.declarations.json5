@@ -2172,168 +2172,168 @@
         "placeType": "OpenLibrary",
         "collection": "books"
       },
-      "defined": "/OpenLibrary.api.spell:1547-2520"
+      "defined": "/OpenLibrary.api.spell:1547-2486"
     },
     {
-      "property": "author_keys",
-      "asWritten": "author keys",
+      "property": "author_key",
+      "asWritten": "author key",
       "of": "Book",
       "datatype": "list of texts",
-      "defined": "/OpenLibrary.api.spell:1594-1653"
+      "defined": "/OpenLibrary.api.spell:1594-1628"
     },
     {
       "property": "authors",
       "of": "Book",
       "datatype": "list of authors",
-      "defined": "/OpenLibrary.api.spell:1655-1714"
+      "defined": "/OpenLibrary.api.spell:1630-1686"
     },
     {
       "property": "author_name",
       "asWritten": "author name",
       "of": "Book",
       "datatype": "list of texts",
-      "defined": "/OpenLibrary.api.spell:1716-1751"
+      "defined": "/OpenLibrary.api.spell:1688-1723"
     },
     {
       "property": "cover_edition_key",
       "asWritten": "cover edition key",
       "of": "Book",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:1753-1784"
+      "defined": "/OpenLibrary.api.spell:1725-1756"
     },
     {
       "property": "cover_edition",
       "asWritten": "cover edition",
       "of": "Book",
       "datatype": "Edition",
-      "defined": "/OpenLibrary.api.spell:1786-1854"
+      "defined": "/OpenLibrary.api.spell:1758-1820"
     },
     {
       "property": "cover_height",
       "asWritten": "cover height",
       "of": "Book",
       "datatype": "number",
-      "defined": "/OpenLibrary.api.spell:1856-1886"
+      "defined": "/OpenLibrary.api.spell:1822-1852"
     },
     {
       "property": "cover_i",
       "asWritten": "cover i",
       "of": "Book",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:1888-1934"
+      "defined": "/OpenLibrary.api.spell:1854-1900"
     },
     {
       "property": "cover_width",
       "asWritten": "cover width",
       "of": "Book",
       "datatype": "number",
-      "defined": "/OpenLibrary.api.spell:1936-1965"
+      "defined": "/OpenLibrary.api.spell:1902-1931"
     },
     {
       "property": "ebook_access",
       "asWritten": "ebook access",
       "of": "Book",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:1967-1993"
+      "defined": "/OpenLibrary.api.spell:1933-1959"
     },
     {
       "property": "edition_count",
       "asWritten": "edition count",
       "of": "Book",
       "datatype": "number",
-      "defined": "/OpenLibrary.api.spell:1995-2026"
+      "defined": "/OpenLibrary.api.spell:1961-1992"
     },
     {
       "property": "first_publish_year",
       "asWritten": "first publish year",
       "of": "Book",
       "datatype": "number",
-      "defined": "/OpenLibrary.api.spell:2028-2064"
+      "defined": "/OpenLibrary.api.spell:1994-2030"
     },
     {
       "property": "fulltext",
       "of": "Book",
       "datatype": "choice",
-      "defined": "/OpenLibrary.api.spell:2066-2119"
+      "defined": "/OpenLibrary.api.spell:2032-2085"
     },
     {
       "property": "ia",
       "of": "Book",
       "datatype": "list of texts",
-      "defined": "/OpenLibrary.api.spell:2121-2147"
+      "defined": "/OpenLibrary.api.spell:2087-2113"
     },
     {
       "property": "ia_collection",
       "asWritten": "ia collection",
       "of": "Book",
       "datatype": "list of texts",
-      "defined": "/OpenLibrary.api.spell:2149-2186"
+      "defined": "/OpenLibrary.api.spell:2115-2152"
     },
     {
       "property": "language",
       "of": "Book",
       "datatype": "list of texts",
-      "defined": "/OpenLibrary.api.spell:2188-2220"
+      "defined": "/OpenLibrary.api.spell:2154-2186"
     },
     {
       "property": "lending_edition_s",
       "asWritten": "lending edition s",
       "of": "Book",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:2222-2253"
+      "defined": "/OpenLibrary.api.spell:2188-2219"
     },
     {
       "property": "lending_identifier_s",
       "asWritten": "lending identifier s",
       "of": "Book",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:2255-2289"
+      "defined": "/OpenLibrary.api.spell:2221-2255"
     },
     {
       "property": "public_scan_b",
       "asWritten": "public scan b",
       "of": "Book",
       "datatype": "choice",
-      "defined": "/OpenLibrary.api.spell:2291-2323"
+      "defined": "/OpenLibrary.api.spell:2257-2289"
     },
     {
       "property": "editions",
       "of": "Book",
       "datatype": "list of editions",
-      "defined": "/OpenLibrary.api.spell:2325-2361"
+      "defined": "/OpenLibrary.api.spell:2291-2327"
     },
     {
       "property": "series_key",
       "asWritten": "series key",
       "of": "Book",
       "datatype": "list of texts",
-      "defined": "/OpenLibrary.api.spell:2363-2397"
+      "defined": "/OpenLibrary.api.spell:2329-2363"
     },
     {
       "property": "series_name",
       "asWritten": "series name",
       "of": "Book",
       "datatype": "list of texts",
-      "defined": "/OpenLibrary.api.spell:2399-2434"
+      "defined": "/OpenLibrary.api.spell:2365-2400"
     },
     {
       "property": "series_position",
       "asWritten": "series position",
       "of": "Book",
       "datatype": "list of texts",
-      "defined": "/OpenLibrary.api.spell:2436-2475"
+      "defined": "/OpenLibrary.api.spell:2402-2441"
     },
     {
       "property": "title",
       "of": "Book",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:2477-2496"
+      "defined": "/OpenLibrary.api.spell:2443-2462"
     },
     {
       "property": "subtitle",
       "of": "Book",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:2498-2520"
+      "defined": "/OpenLibrary.api.spell:2464-2486"
     },
     {
       "property": "writer",
@@ -2392,111 +2392,111 @@
         "placeType": "OpenLibrary",
         "collection": "authors"
       },
-      "defined": "/OpenLibrary.api.spell:2522-3064"
+      "defined": "/OpenLibrary.api.spell:2488-3030"
     },
     {
       "property": "links",
       "of": "Author",
       "datatype": "list of links",
-      "defined": "/OpenLibrary.api.spell:2572-2602"
+      "defined": "/OpenLibrary.api.spell:2538-2568"
     },
     {
       "property": "type",
       "of": "Author",
       "datatype": "Type",
-      "defined": "/OpenLibrary.api.spell:2604-2624"
+      "defined": "/OpenLibrary.api.spell:2570-2590"
     },
     {
       "property": "key",
       "of": "Author",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:2626-2643"
+      "defined": "/OpenLibrary.api.spell:2592-2609"
     },
     {
       "property": "name",
       "of": "Author",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:2645-2663"
+      "defined": "/OpenLibrary.api.spell:2611-2629"
     },
     {
       "property": "source_records",
       "asWritten": "source records",
       "of": "Author",
       "datatype": "list of texts",
-      "defined": "/OpenLibrary.api.spell:2665-2703"
+      "defined": "/OpenLibrary.api.spell:2631-2669"
     },
     {
       "property": "birth_date",
       "asWritten": "birth date",
       "of": "Author",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:2705-2729"
+      "defined": "/OpenLibrary.api.spell:2671-2695"
     },
     {
       "property": "bio",
       "of": "Author",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:2731-2748"
+      "defined": "/OpenLibrary.api.spell:2697-2714"
     },
     {
       "property": "title",
       "of": "Author",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:2750-2769"
+      "defined": "/OpenLibrary.api.spell:2716-2735"
     },
     {
       "property": "alternate_names",
       "asWritten": "alternate names",
       "of": "Author",
       "datatype": "list of texts",
-      "defined": "/OpenLibrary.api.spell:2771-2810"
+      "defined": "/OpenLibrary.api.spell:2737-2776"
     },
     {
       "property": "remote_ids",
       "asWritten": "remote ids",
       "of": "Author",
       "datatype": "RemoteId",
-      "defined": "/OpenLibrary.api.spell:2812-2843"
+      "defined": "/OpenLibrary.api.spell:2778-2809"
     },
     {
       "property": "photos",
       "of": "Author",
       "datatype": "list of numbers",
-      "defined": "/OpenLibrary.api.spell:2845-2878"
+      "defined": "/OpenLibrary.api.spell:2811-2844"
     },
     {
       "property": "death_date",
       "asWritten": "death date",
       "of": "Author",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:2880-2904"
+      "defined": "/OpenLibrary.api.spell:2846-2870"
     },
     {
       "property": "personal_name",
       "asWritten": "personal name",
       "of": "Author",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:2906-2933"
+      "defined": "/OpenLibrary.api.spell:2872-2899"
     },
     {
       "property": "latest_revision",
       "asWritten": "latest revision",
       "of": "Author",
       "datatype": "number",
-      "defined": "/OpenLibrary.api.spell:2935-2968"
+      "defined": "/OpenLibrary.api.spell:2901-2934"
     },
     {
       "property": "revision",
       "of": "Author",
       "datatype": "number",
-      "defined": "/OpenLibrary.api.spell:2970-2996"
+      "defined": "/OpenLibrary.api.spell:2936-2962"
     },
     {
       "property": "last_modified",
       "asWritten": "last modified",
       "of": "Author",
       "datatype": "LastModified",
-      "defined": "/OpenLibrary.api.spell:3026-3064"
+      "defined": "/OpenLibrary.api.spell:2992-3030"
     },
     {
       "type": "Edition",
@@ -2506,117 +2506,117 @@
         "placeType": "OpenLibrary",
         "collection": "editions"
       },
-      "defined": "/OpenLibrary.api.spell:3066-3672"
+      "defined": "/OpenLibrary.api.spell:3032-3638"
     },
     {
       "property": "type",
       "of": "Edition",
       "datatype": "Type",
-      "defined": "/OpenLibrary.api.spell:3117-3137"
+      "defined": "/OpenLibrary.api.spell:3083-3103"
     },
     {
       "property": "title",
       "of": "Edition",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:3139-3158"
+      "defined": "/OpenLibrary.api.spell:3105-3124"
     },
     {
       "property": "authors",
       "of": "Edition",
       "datatype": "list of edition-authors",
-      "defined": "/OpenLibrary.api.spell:3160-3202"
+      "defined": "/OpenLibrary.api.spell:3126-3168"
     },
     {
       "property": "publish_date",
       "asWritten": "publish date",
       "of": "Edition",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:3204-3230"
+      "defined": "/OpenLibrary.api.spell:3170-3196"
     },
     {
       "property": "source_records",
       "asWritten": "source records",
       "of": "Edition",
       "datatype": "list of texts",
-      "defined": "/OpenLibrary.api.spell:3232-3270"
+      "defined": "/OpenLibrary.api.spell:3198-3236"
     },
     {
       "property": "number_of_pages",
       "asWritten": "number of pages",
       "of": "Edition",
       "datatype": "number",
-      "defined": "/OpenLibrary.api.spell:3272-3305"
+      "defined": "/OpenLibrary.api.spell:3238-3271"
     },
     {
       "property": "publishers",
       "of": "Edition",
       "datatype": "list of texts",
-      "defined": "/OpenLibrary.api.spell:3307-3341"
+      "defined": "/OpenLibrary.api.spell:3273-3307"
     },
     {
       "property": "physical_format",
       "asWritten": "physical format",
       "of": "Edition",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:3343-3372"
+      "defined": "/OpenLibrary.api.spell:3309-3338"
     },
     {
       "property": "notes",
       "of": "Edition",
       "datatype": "Note",
-      "defined": "/OpenLibrary.api.spell:3374-3395"
+      "defined": "/OpenLibrary.api.spell:3340-3361"
     },
     {
       "property": "full_title",
       "asWritten": "full title",
       "of": "Edition",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:3397-3421"
+      "defined": "/OpenLibrary.api.spell:3363-3387"
     },
     {
       "property": "covers",
       "of": "Edition",
       "datatype": "list of numbers",
-      "defined": "/OpenLibrary.api.spell:3423-3456"
+      "defined": "/OpenLibrary.api.spell:3389-3422"
     },
     {
       "property": "works",
       "of": "Edition",
       "datatype": "list of works",
-      "defined": "/OpenLibrary.api.spell:3458-3488"
+      "defined": "/OpenLibrary.api.spell:3424-3454"
     },
     {
       "property": "key",
       "of": "Edition",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:3490-3507"
+      "defined": "/OpenLibrary.api.spell:3456-3473"
     },
     {
       "property": "local_id",
       "asWritten": "local id",
       "of": "Edition",
       "datatype": "list of texts",
-      "defined": "/OpenLibrary.api.spell:3509-3541"
+      "defined": "/OpenLibrary.api.spell:3475-3507"
     },
     {
       "property": "latest_revision",
       "asWritten": "latest revision",
       "of": "Edition",
       "datatype": "number",
-      "defined": "/OpenLibrary.api.spell:3543-3576"
+      "defined": "/OpenLibrary.api.spell:3509-3542"
     },
     {
       "property": "revision",
       "of": "Edition",
       "datatype": "number",
-      "defined": "/OpenLibrary.api.spell:3578-3604"
+      "defined": "/OpenLibrary.api.spell:3544-3570"
     },
     {
       "property": "last_modified",
       "asWritten": "last modified",
       "of": "Edition",
       "datatype": "LastModified",
-      "defined": "/OpenLibrary.api.spell:3634-3672"
+      "defined": "/OpenLibrary.api.spell:3600-3638"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -2634,213 +2634,213 @@
     {
       "type": "Link",
       "superType": "Thing",
-      "defined": "/OpenLibrary.api.spell:3674-3771"
+      "defined": "/OpenLibrary.api.spell:3640-3737"
     },
     {
       "property": "title",
       "of": "Link",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:3695-3714"
+      "defined": "/OpenLibrary.api.spell:3661-3680"
     },
     {
       "property": "url",
       "of": "Link",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:3716-3749"
+      "defined": "/OpenLibrary.api.spell:3682-3715"
     },
     {
       "property": "type",
       "of": "Link",
       "datatype": "Type",
-      "defined": "/OpenLibrary.api.spell:3751-3771"
+      "defined": "/OpenLibrary.api.spell:3717-3737"
     },
     {
       "type": "Type",
       "superType": "Thing",
-      "defined": "/OpenLibrary.api.spell:3773-3811"
+      "defined": "/OpenLibrary.api.spell:3739-3777"
     },
     {
       "property": "key",
       "of": "Type",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:3794-3811"
+      "defined": "/OpenLibrary.api.spell:3760-3777"
     },
     {
       "type": "RemoteId",
       "superType": "Thing",
-      "defined": "/OpenLibrary.api.spell:3813-4247"
+      "defined": "/OpenLibrary.api.spell:3779-4213"
     },
     {
       "property": "viaf",
       "of": "RemoteId",
       "datatype": "number",
-      "defined": "/OpenLibrary.api.spell:3839-3861"
+      "defined": "/OpenLibrary.api.spell:3805-3827"
     },
     {
       "property": "wikidata",
       "of": "RemoteId",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:3863-3885"
+      "defined": "/OpenLibrary.api.spell:3829-3851"
     },
     {
       "property": "isni",
       "of": "RemoteId",
       "datatype": "number",
-      "defined": "/OpenLibrary.api.spell:3887-3909"
+      "defined": "/OpenLibrary.api.spell:3853-3875"
     },
     {
       "property": "amazon",
       "of": "RemoteId",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:3911-3931"
+      "defined": "/OpenLibrary.api.spell:3877-3897"
     },
     {
       "property": "bookbrainz",
       "of": "RemoteId",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:3933-3957"
+      "defined": "/OpenLibrary.api.spell:3899-3923"
     },
     {
       "property": "goodreads",
       "of": "RemoteId",
       "datatype": "number",
-      "defined": "/OpenLibrary.api.spell:3959-3986"
+      "defined": "/OpenLibrary.api.spell:3925-3952"
     },
     {
       "property": "gnd",
       "of": "RemoteId",
       "datatype": "number",
-      "defined": "/OpenLibrary.api.spell:3988-4009"
+      "defined": "/OpenLibrary.api.spell:3954-3975"
     },
     {
       "property": "imdb",
       "of": "RemoteId",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:4011-4029"
+      "defined": "/OpenLibrary.api.spell:3977-3995"
     },
     {
       "property": "lc_naf",
       "asWritten": "lc naf",
       "of": "RemoteId",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:4031-4051"
+      "defined": "/OpenLibrary.api.spell:3997-4017"
     },
     {
       "property": "librarything",
       "of": "RemoteId",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:4053-4079"
+      "defined": "/OpenLibrary.api.spell:4019-4045"
     },
     {
       "property": "musicbrainz",
       "of": "RemoteId",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:4081-4106"
+      "defined": "/OpenLibrary.api.spell:4047-4072"
     },
     {
       "property": "storygraph",
       "of": "RemoteId",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:4108-4132"
+      "defined": "/OpenLibrary.api.spell:4074-4098"
     },
     {
       "property": "inventaire",
       "of": "RemoteId",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:4134-4158"
+      "defined": "/OpenLibrary.api.spell:4100-4124"
     },
     {
       "property": "librivox",
       "of": "RemoteId",
       "datatype": "number",
-      "defined": "/OpenLibrary.api.spell:4160-4186"
+      "defined": "/OpenLibrary.api.spell:4126-4152"
     },
     {
       "property": "project_gutenberg",
       "asWritten": "project gutenberg",
       "of": "RemoteId",
       "datatype": "number",
-      "defined": "/OpenLibrary.api.spell:4188-4223"
+      "defined": "/OpenLibrary.api.spell:4154-4189"
     },
     {
       "property": "opac_sbn",
       "asWritten": "opac sbn",
       "of": "RemoteId",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:4225-4247"
+      "defined": "/OpenLibrary.api.spell:4191-4213"
     },
     {
       "type": "Created",
       "superType": "Thing",
-      "defined": "/OpenLibrary.api.spell:4249-4314"
+      "defined": "/OpenLibrary.api.spell:4215-4280"
     },
     {
       "property": "type",
       "of": "Created",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:4273-4291"
+      "defined": "/OpenLibrary.api.spell:4239-4257"
     },
     {
       "property": "value",
       "of": "Created",
       "datatype": "date",
-      "defined": "/OpenLibrary.api.spell:4293-4314"
+      "defined": "/OpenLibrary.api.spell:4259-4280"
     },
     {
       "type": "LastModified",
       "superType": "Thing",
-      "defined": "/OpenLibrary.api.spell:4316-4387"
+      "defined": "/OpenLibrary.api.spell:4282-4353"
     },
     {
       "property": "type",
       "of": "LastModified",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:4346-4364"
+      "defined": "/OpenLibrary.api.spell:4312-4330"
     },
     {
       "property": "value",
       "of": "LastModified",
       "datatype": "date",
-      "defined": "/OpenLibrary.api.spell:4366-4387"
+      "defined": "/OpenLibrary.api.spell:4332-4353"
     },
     {
       "type": "EditionAuthor",
       "superType": "Thing",
-      "defined": "/OpenLibrary.api.spell:4389-4438"
+      "defined": "/OpenLibrary.api.spell:4355-4404"
     },
     {
       "property": "key",
       "of": "EditionAuthor",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:4421-4438"
+      "defined": "/OpenLibrary.api.spell:4387-4404"
     },
     {
       "type": "Note",
       "superType": "Thing",
-      "defined": "/OpenLibrary.api.spell:4440-4500"
+      "defined": "/OpenLibrary.api.spell:4406-4466"
     },
     {
       "property": "type",
       "of": "Note",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:4461-4479"
+      "defined": "/OpenLibrary.api.spell:4427-4445"
     },
     {
       "property": "value",
       "of": "Note",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:4481-4500"
+      "defined": "/OpenLibrary.api.spell:4447-4466"
     },
     {
       "type": "Work",
       "superType": "Thing",
-      "defined": "/OpenLibrary.api.spell:4502-4540"
+      "defined": "/OpenLibrary.api.spell:4468-4506"
     },
     {
       "property": "key",
       "of": "Work",
       "datatype": "text",
-      "defined": "/OpenLibrary.api.spell:4523-4540"
+      "defined": "/OpenLibrary.api.spell:4489-4506"
     },
     {
       "type": "OpenLibrary",

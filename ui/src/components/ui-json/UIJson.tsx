@@ -98,6 +98,8 @@ export class DOMJsonElement extends E.DOMLoadableElement<UIJson> {
  * - Where it comes from is `LoadableComponent`'s:  `source` through `UI.sources`, else its own text.
  *   So `load`, `reload()`, `loaded`, `save()` and `ui-error` are the same as `<ui-code>`'s.
  * - Or `value`, set by script:  the object itself is shown, with no JSON round trip (`given`).
+ *   - Each value as its JSON shows it (`shownOf()`):  one with its own `toJSON()`, what that gives --
+ *     a Spell thing, its whole record;  a date, its text.
  * - What it adds:  `value`, the data, and `ui-changed` when its text changes it.
  * - Text that isn't JSON:  `value` is `undefined`, one console warning, `ui-error` (`render`), `:state(error)`.
  * - An element that takes JSON reads a `<ui-json>` child through `JsonChild`;  that element's sheet hides it.
@@ -393,8 +395,12 @@ export class UIJson extends E.LoadableComponent<typeof jsonVocabulary> {
     return this.entry(undefined, value, "", [], 0, true)
   }
 
-  /** One value:  a line;  an object or array, its line, then (open) its members and its closing line. */
-  private entry(key: Key, value: unknown, path: string, at: Path, level: number, isLast: boolean): JSX.Element {
+  /**
+   * One value:  a line;  an object or array, its line, then (open) its members and its closing line.
+   * - As its JSON shows it (`shownOf()`):  a thing, its whole record;  a date, its text.
+   */
+  private entry(key: Key, given: unknown, path: string, at: Path, level: number, isLast: boolean): JSX.Element {
+    const value = shownOf(given)
     const comma = isLast ? undefined : <span class="punct">,</span>
     if (!isContainer(value)) {
       return (
@@ -987,8 +993,23 @@ function isContainer(value: unknown): value is object {
   return typeof value === "object" && value !== null
 }
 
-/** An object's or array's members, as `[key, value]`;  anything else has none. */
-function entriesOf(value: unknown): [string, unknown][] {
+/**
+ * A value as its JSON shows it:  what its own `toJSON()` gives, when it has one, as `JSON.stringify()` reads it;
+ * else the value itself.
+ * - So an object that keeps its data out of its own fields shows all of it, as Copy writes it:
+ *   a Spell thing, its whole record (`$type` and every property), not just the fields it holds itself;
+ *   a date, its text.
+ * - Tracked as that `toJSON()` is:  a thing's shown again when a property changes.
+ */
+function shownOf(value: unknown): unknown {
+  if (!isContainer(value) || Array.isArray(value)) return value
+  const toJSON = (value as { toJSON?: unknown }).toJSON
+  return typeof toJSON === "function" ? toJSON.call(value) : value
+}
+
+/** An object's or array's members, as `[key, value]`, as its JSON shows them (`shownOf()`);  anything else has none. */
+function entriesOf(given: unknown): [string, unknown][] {
+  const value = shownOf(given)
   if (!isContainer(value)) return []
   if (Array.isArray(value)) return value.map((item, index) => [String(index), item])
   return Object.entries(value)
@@ -1027,13 +1048,17 @@ function readLoose(text: string): unknown {
 
 function valueAt(value: unknown, at: Path): unknown {
   let item = value
-  for (const key of at) item = isContainer(item) ? (item as Record<string | number, unknown>)[key] : undefined
-  return item
+  for (const key of at) {
+    const shown = shownOf(item)
+    item = isContainer(shown) ? (shown as Record<string | number, unknown>)[key] : undefined
+  }
+  return shownOf(item)
 }
 
 /** `value` with the member at `at` replaced:  copies along the path, the rest shared. */
-function setAt(value: unknown, at: Path, next: unknown): unknown {
+function setAt(given: unknown, at: Path, next: unknown): unknown {
   if (!at.length) return next
+  const value = shownOf(given)
   const [key, ...rest] = at
   const child = setAt((value as Record<string | number, unknown>)[key!], rest, next)
   if (Array.isArray(value)) return value.map((item, index) => (index === key ? child : item))
@@ -1079,7 +1104,8 @@ function previewPieces(value: object, budget: number, quotes: boolean): PreviewP
       const mark = pieces.length
       const leftAtMark = left
       if (index) push(pieces, "punct", ", ")
-      const [key, child] = entries[index]!
+      const [key, given] = entries[index]!
+      const child = shownOf(given)
       const member: PreviewMember = { at: [...at, isArray ? index : key], pieces: [] }
       pieces.push(member)
       if (!isArray) {

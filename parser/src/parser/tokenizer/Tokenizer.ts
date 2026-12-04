@@ -559,7 +559,9 @@ export class Tokenizer {
     if (!jsxElement) return undefined
 
     if (jsxElement.record.chain) {
-      const children = this.matchJSXBranchChildren(text, jsxElement.next, end)
+      const { chain } = jsxElement.record
+      const column = this.lineColumn(text, this.eatWhitespace(text, start, end))
+      const children = this.matchJSXBranchChildren(text, jsxElement.next, end, chain, column)
       if (children.length) {
         jsxElement.record.children = children as P.JSXElementToken[]
         jsxElement.record.raw = text.slice(start, children[children.length - 1]!.next)
@@ -822,14 +824,21 @@ export class Tokenizer {
   /**
    * A chain branch's children at `start` of `text`:  up to the next branch of its chain, which it leaves for its
    * parent to match, or to the chain's closer, `</>` or `</if>`, which it takes as its last child.
+   * - A chain of its own inside it goes on with its own branches (`goesOnWithInner()`):
+   *   `<otherwise>`, then `<if ...>` ... `</if>` `<otherwise>` ... under it, is an if-chain inside an `<otherwise>`.
+   * - `kind`:  this branch's;  `column`:  where its tag starts on its line, `undefined` when not at its line's start.
    */
-  matchJSXBranchChildren(text: string, start: number, end: number): P.Token[] {
+  matchJSXBranchChildren(text: string, start: number, end: number, kind?: P.JSXChainKind, column?: number): P.Token[] {
     const children: P.Token[] = []
+    // a chain open among its children, its `<if>` or a later branch the last thing in it:  where that tag starts
+    // (`undefined`:  not at its line's start);  `null`:  none open
+    let inner: number | undefined | null = null
     let next = start
     while (next < end) {
       const at = this.eatWhitespace(text, next, end)
       const branch = this.matchJSXChainTag(text, at, end)
-      if (branch && branch.record.chain !== "if") break
+      const atColumn = branch ? this.lineColumn(text, at) : undefined
+      if (branch && branch.record.chain !== "if" && !this.goesOnWithInner(kind, column, inner, atColumn)) break
       const closer = this.matchJSXChainEnd(text, next, end)
       if (closer) {
         children.push(closer)
@@ -839,8 +848,37 @@ export class Tokenizer {
       if (!child) break
       children.push(child)
       next = child.next
+      if (branch && child instanceof P.JSXElementToken && child.record.chain) {
+        inner = child.record.chain === "otherwise" ? null : atColumn
+      } else if (`${child.raw}`.trim() && !(child instanceof P.JSXCommentToken)) inner = null
     }
     return children
+  }
+
+  /**
+   * Does a later branch (`<otherwise ...>`) at `atColumn` go on with the chain open inside a branch of `kind` at
+   * `column`, whose `<if>` (or last branch) is at `inner` -- not with that branch's own chain?
+   * - `null` `inner`:  no chain is open inside it.
+   * - Inside an `<otherwise>`:  yes, its own chain has no branch after it.
+   * - Else by where they start their lines:  in line with the inner chain's, and further in than its own.
+   * - Not at their lines' starts (`undefined`):  its own chain's, as before.
+   */
+  private goesOnWithInner(
+    kind: P.JSXChainKind | undefined,
+    column: number | undefined,
+    inner: number | undefined | null,
+    atColumn: number | undefined
+  ): boolean {
+    if (inner === null) return false
+    if (kind === "otherwise") return true
+    if (inner === undefined || atColumn === undefined || column === undefined) return false
+    return atColumn === inner && atColumn > column
+  }
+
+  /** Where `at` is on its line, when only spaces and tabs come before it there;  else `undefined`. */
+  private lineColumn(text: string, at: number): number | undefined {
+    const lineStart = text.lastIndexOf("\n", at - 1) + 1
+    return this.eatWhitespace(text, lineStart, at) === at ? at - lineStart : undefined
   }
 
   /**

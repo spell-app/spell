@@ -210,12 +210,14 @@ export const runtimeMethods = defineCoreModule({
    * - Reads what the last run kept, so call it after `resetRuntime()`, before the program starts.
    * - `place`:  where they're kept;  the browser's storage unless the host says otherwise
    *   (`ServerPlace.shared`, the page server's)
+   * - `tabPlace`:  where the ones kept for each tab are (`remembered: "tab"`);  the tab's storage unless it says
+   *   otherwise (a test's)
    * - What it keeps, and under what keys:  `remembered.ts`.
    * - throws if no program is running, or `name` can't name a store (one with a colon)
    */
-  async remember(name: string, place?: PrefPlaceName | PrefPlace): Promise<void> {
+  async remember(name: string, place?: PrefPlaceName | PrefPlace, tabPlace?: PrefPlaceName | PrefPlace): Promise<void> {
     const runtime = runtimeFor("core.remember")
-    runtime.remembered = await RememberedValues.open(name, place)
+    runtime.remembered = await RememberedValues.open(name, place, tabPlace)
   },
 
   /**

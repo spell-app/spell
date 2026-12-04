@@ -132,15 +132,15 @@ export class Recorrido extends View {
   }) }
 
   static { this.declareProp("comprado", { readsFrom: ["@spell/examples/ListaDeLaCompra#planilla"] }) }
-  get comprado() { return core.waitedValue(this, "comprado", async () => {
-    return await core.savedThings(Artículo, { filter: { comprado: true } })
+  get comprado() { return core.waitedValue(this, "comprado", async (how) => {
+    return await core.savedThings(Artículo, { filter: { comprado: true } }, how)
   }) }
 
   draw() {
     return h("es-pila", { class: "aisle-list" },
       () => core.drawRead(() => this.pasillos, (pasillo) => core.drawThing(pasillo), { none: () => h("es-texto", { color: "gris" }, "No falta nada por comprar"), failed: () => h("es-texto", { color: "gris" }, "Ahora no se puede leer la lista:  lo vuelve a intentar enseguida") }),
       h("es-pila", { class: "got", separacion: "xs" },
-        () => core.drawRead(() => this.comprado, (artículo) => core.drawThing(artículo), { failed: () => {} })
+        () => core.drawRead(() => core.drawnValue(this, "comprado", () => this.comprado), (artículo) => core.drawThing(artículo), { failed: () => {} })
       )
     )
   }
@@ -261,7 +261,7 @@ core.describeAction(ListaDeLaCompra, "agregarElArtículoNuevo", { title: "Agrega
 core.describeAction(ListaDeLaCompra, "quitarLoComprado", { title: "Quitar lo que ya tengo", icon: "check", undoneAs: "Quitar lo que ya tengo" })
 core.describeAction(ListaDeLaCompra, "imprimirLaLista", { title: "Imprimir", icon: "print", undoneAs: "Imprimir" })
 // -----------
-core.installStyles(undefined, `/* File styles.css:  what Spell UI's tags can't say yet. */¬¬/* got:  it fades */¬.got {¬  opacity: 0.6;¬}¬¬/* On paper (\`open printing\`):  only what's still to get, by aisle, each with its box to tick */¬@media print {¬  es-barra-herramientas,¬  .new-item,¬  .got,¬  .item es-boton {¬    display: none;¬  }¬}¬`)
+core.installStyles("@spell/examples/ListaDeLaCompra/styles.css", `/* File styles.css:  what Spell UI's tags can't say yet. */¬¬/* got:  it fades */¬.got {¬  opacity: 0.6;¬}¬¬/* On paper (\`open printing\`):  only what's still to get, by aisle, each with its box to tick */¬@media print {¬  es-barra-herramientas,¬  .new-item,¬  .got,¬  .item es-boton {¬    display: none;¬  }¬}¬`)
 // -----------
 if (!core.isCarryingOver) listaDeLaCompra.start()
 // -----------

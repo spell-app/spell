@@ -516,7 +516,12 @@ export const APP_TEXTS = {
   siteStoriesNone: "No stories yet:  what must this page let people do?",
   siteStoriesElsewhere: "{name} is another project's page:\nits stories are written there",
   siteAddStory: "Add a story",
-  siteNewStory: "As a …, I want …, so that …\n\n\nIts description, after two blank lines",
+  siteNewStory: "As a …, I want …, so that …",
+  siteNewStoryGrouped: "I want …, so that …",
+  siteStoryWords: "What this story must let people do",
+  siteStoryDetails: "Details, if any",
+  siteStoriesGroup: "Group by user",
+  siteStoriesOther: "Other stories",
   siteStoryDone: "Done",
   siteStoryMove: "Drag to move this story, or use the arrow keys",
   siteStoryRemove: "Delete this story.\nHold Option to delete it without being asked first.",
@@ -630,10 +635,8 @@ export const APP_TEXTS = {
   anatomyFlatTip: "This part hides anything past its edges, so what's inside it can't come apart from it",
   anatomyFocusShortcut: "Show the selected layer alone",
   anatomyBackShortcut: "Go back out of Anatomy",
-  // Preview (epic `editor` T172):  the app alone, full screen;  its row in Keyboard Shortcuts, then the toast going in,
-  // `{key}` its key as this computer writes it (⌥⌘Enter, Ctrl+Alt+Enter)
-  previewShortcut: "Preview:  show only the app, full screen",
-  previewHint: "Only your app is showing now.\nPress {key} to go back to the editor.",
+  // Preview (epic `editor` I327):  the app alone in a new tab;  its row in Keyboard Shortcuts
+  previewShortcut: "Preview:  open only the app, in a new tab",
   shortcutsWhileAnatomy: "Only while Anatomy shows",
   anatomyHelp:
     "Anatomy pulls your app apart into layers, one for each view it draws.\nDrag to turn it. Scroll to zoom. Click a layer to pick it, or double-click to show it alone.\nHold Option to play the app as usual. Press Esc to go back.",

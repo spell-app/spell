@@ -81,8 +81,8 @@ export class PicnicLetter extends App {
   }) }
 
   static { this.declareProp("counts", { readsFrom: ["@spell/examples/PicnicLetter#my_inbox"] }) }
-  get counts() { return core.waitedValue(this, "counts", async () => {
-    return await core.savedThings(Message, { filter: { thread: "invitations" } })
+  get counts() { return core.waitedValue(this, "counts", async (how) => {
+    return await core.savedThings(Message, { filter: { thread: "invitations" } }, how)
   }) }
 
   draw() {
@@ -111,7 +111,7 @@ export class PicnicLetter extends App {
         h("ui-segment", { class: "your-invitations" },
           h("ui-header", { size: "medium" }, "Your invitations"),
           h("ui-stack", { class: "counts", spacing: "sm" },
-            () => core.drawRead(() => this.counts, (message) => core.drawThing(message), { none: () => h("ui-text", { color: "grey" }, "You haven't asked for any yet."), failed: () => h("ui-text", { color: "grey" }, "Sign in to see your invitations.") })
+            () => core.drawRead(() => core.drawnValue(this, "counts", () => this.counts), (message) => core.drawThing(message), { none: () => h("ui-text", { color: "grey" }, "You haven't asked for any yet."), failed: () => h("ui-text", { color: "grey" }, "Sign in to see your invitations.") })
           )
         )
       )

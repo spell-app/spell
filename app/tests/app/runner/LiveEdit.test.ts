@@ -57,7 +57,7 @@ theApp.counter.count = 3
 export function helper() {
   return 1
 }
-core.installStyles(undefined, \`.a { color: red }\`)
+core.installStyles("@spell/test/counter/styles.css", \`.a { color: red }\`)
 if (!core.isCarryingOver) theApp.start()
 `
 
@@ -74,7 +74,8 @@ describe("LiveEdit", () => {
       writeFileSync(file, edit.text)
       expect(() => execFileSync("node", ["--check", file]), project).not.toThrow()
     }
-  })
+    // a `node --check` per example:  dozens of them, more than 5s on a busy machine
+  }, 30_000)
 
   test("the same program:  nothing to do", () => {
     expect(editOf(PROGRAM, PROGRAM).kind).toBe("same")

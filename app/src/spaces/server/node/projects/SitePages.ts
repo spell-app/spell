@@ -5,7 +5,7 @@ import { join, relative, resolve } from "path"
 import { readJSON5File } from "spell/util/node/json5"
 import { SP } from "spell/parser/spell"
 import { projectFileIn } from "spell/parser/spell/node/projectFile"
-import { buildFolderFor } from "spell/app/spaces/server/node/projects/project-utils"
+import { buildFolderFor, FINGERPRINT_SUFFIX } from "spell/app/spaces/server/node/projects/project-utils"
 import { compilerVersion } from "spell/app/spaces/server/node/projects/compilerCode"
 
 /****************
@@ -26,6 +26,7 @@ import { compilerVersion } from "spell/app/spaces/server/node/projects/compilerC
  *     a new frame makes every page out of date, each compiled again as it's next visited
  * - Read from disk alone, no parse:  every request for a site's file asks (`frameStaleBecause()`), so each file's hash
  *   is kept while its size and time stay the same.
+ * - The same check judges a WHOLE build by its own fingerprint (`wholeBuildStaleBecause()`, I34).
  * - Node only;  imports nothing of the cli.
  ****************/
 export class SitePages {
@@ -86,15 +87,12 @@ export class SitePages {
   frameStaleBecause(): string | undefined {
     const print = this.readFramePrint()
     if (!print) return "no frame"
-    for (const [path, hash] of Object.entries(print.sources)) {
-      const now = sourceHashOf(resolve(this.projectFolder, path), hash.startsWith(EDGE) ? "alone" : "whole")
-      if (now !== hash) return now ? `${path} changed since` : `${path} is gone since`
-    }
-    for (const [declarations, hash] of Object.entries(print.imports)) {
-      if (hashOfFile(declarations) !== hash) return `${relative(this.folder, declarations)} changed since`
-    }
-    if (print.compiler !== compilerVersion()) return "spell's compiler changed since"
-    return undefined
+    const imports = Object.entries(print.imports).map(([path, hash]) => ({
+      name: relative(this.folder, path),
+      path,
+      hash
+    }))
+    return printStaleBecause(print, this.projectFolder, imports)
   }
 
   /**
@@ -182,6 +180,77 @@ export function sourceHashOf(path: string, kind: "whole" | "alone"): string {
 }
 
 /**
+ * Why project `projectId`'s WHOLE build is out of date, e.g. `"Home.spell changed since"`;  `undefined` when it isn't,
+ * or there's none to judge.
+ * - Its fingerprint, `<Project>.fingerprint.json` beside it (the cli's `staleBecause()`, `BuildFingerprint`), checked
+ *   as a frame's is (`printStaleBecause()`):  read from disk alone, no parse, each file's hash kept while its size and
+ *   time stay the same, so every request for one of its files can ask.
+ * - Only what changed AFTER its program was written counts (`since`):  the editor's Save writes the program and
+ *   writes no fingerprint, so the one beside it can be older than the sources it was saved from.
+ *   A git merge, a checkout or a file written by hand, after the build, is what it catches.
+ * - Not judged (`undefined`):  no program, no fingerprint (built before epic `editor` P45, or by the editor alone),
+ *   or a project this page server can't place.  NEVER throws.
+ * - Something new in the project is new in its project file, which is among its sources.
+ */
+export function wholeBuildStaleBecause(projectId: string): string | undefined {
+  try {
+    const project = SP.SpellLocation.getProjectLocation(projectId)
+    const since = statSync(builtFileOf(projectId, SP.COMPILED_JS_SUFFIX), { throwIfNoEntry: false })?.mtimeMs
+    if (since === undefined) return undefined
+    const print = readPrintOf<WholePrint>(builtFileOf(projectId, FINGERPRINT_SUFFIX))
+    if (typeof print?.compiler !== "string" || !print.sources || !print.imports) return undefined
+    const imports = Object.entries(print.imports).flatMap(([imported, hash]) => {
+      try {
+        const path = builtFileOf(imported, SP.DECLARATIONS_JSON_SUFFIX)
+        return [{ name: `${imported}'s declarations`, path, hash }]
+      } catch {
+        // an import this page server can't place:  its compile says so
+        return []
+      }
+    })
+    return printStaleBecause(print as WholePrint, project.serverPath, imports, since)
+  } catch {
+    // a project this page server can't place:  served as it is
+    return undefined
+  }
+}
+
+/** Where project `projectId`'s built file ending `suffix` is, e.g. `.../Solitaire.spell.js`;  throws when it's nowhere. */
+function builtFileOf(projectId: string, suffix: string): string {
+  const { projectName } = SP.SpellLocation.getProjectLocation(projectId)
+  return SP.SpellLocation.getFileLocation(projectId, `${projectName}${suffix}`).serverPath
+}
+
+/** What a whole build's fingerprint holds, as the cli's `BuildFingerprint` writes it:  imports by project. */
+type WholePrint = Pick<FramePrint, "compiler" | "sources" | "imports">
+
+/**
+ * Why what fingerprint `print` was built from is out of date:  a source, by its path from `folder`, an import's
+ * declarations (`imports`, each `name`d for the reason), or Spell's compiler, that differs now;  `undefined` when none.
+ * - ONE check, for a site's frame (`SitePages.frameStaleBecause()`) and a whole build (`wholeBuildStaleBecause()`).
+ * - `since`:  only a file changed after then counts (its time), and one that's gone;  the rest aren't hashed.
+ */
+function printStaleBecause(
+  print: Pick<FramePrint, "compiler" | "sources">,
+  folder: string,
+  imports: Array<{ name: string; path: string; hash: string }>,
+  since?: number
+): string | undefined {
+  const changed = (path: string) => since === undefined || changedAfter(path, since)
+  for (const [name, hash] of Object.entries(print.sources)) {
+    const path = resolve(folder, name)
+    if (!changed(path)) continue
+    const now = sourceHashOf(path, hash.startsWith(EDGE) ? "alone" : "whole")
+    if (now !== hash) return now ? `${name} changed since` : `${name} is gone since`
+  }
+  for (const { name, path, hash } of imports) {
+    if (changed(path) && hashOfFile(path) !== hash) return `${name} changed since`
+  }
+  if (print.compiler !== compilerVersion()) return "spell's compiler changed since"
+  return undefined
+}
+
+/**
  * A hash of file `path`'s bytes;  `""` when it isn't there.
  * - Kept while its size and time stay the same:  a frame's every file is asked on every request for one of its files.
  */
@@ -232,6 +301,26 @@ const HASHES = new Map<string, { stamp: string; hash: string }>()
 
 /** Each project file read by `mayBeSite()`, with its stamp. */
 const SITES = new Map<string, { stamp: string; mayBe: boolean }>()
+
+/** Each whole build's fingerprint read, by its path, with its stamp:  `wholeBuildStaleBecause()`. */
+const PRINTS = new Map<string, { stamp: string; print: unknown }>()
+
+/** JSON file `path`, read once while its size and time stay the same;  `undefined` when it can't be read. */
+function readPrintOf<T>(path: string): Partial<T> | undefined {
+  const stamp = stampOf(path)
+  if (!stamp) return undefined
+  const known = PRINTS.get(path)
+  if (known?.stamp === stamp) return known.print as Partial<T> | undefined
+  const print = readJSONOr<Partial<T>>(path)
+  PRINTS.set(path, { stamp, print })
+  return print
+}
+
+/** Was file `path` written after `since` (ms), or is it gone? */
+function changedAfter(path: string, since: number): boolean {
+  const stats = statSync(path, { throwIfNoEntry: false })
+  return !stats || stats.mtimeMs > since
+}
 
 /** `path`'s size and time, as one string;  `""` when it isn't a file. */
 function stampOf(path: string): string {

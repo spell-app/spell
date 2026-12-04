@@ -82,6 +82,12 @@ export class KeeperLink {
    *   - the keeper didn't start it:  no `SPELL_KEEPER_START` in its environment (`KEEPER_START_VARIABLE`), and its
    *     parent isn't the keeper's process (a keeper on code from before P84 sets no mark)
    *   - `checkout` is a MAIN checkout, not a worktree:  a worktree's servers are its session's own
+   *     - a page server serving a PROJECT's spaces on the kit (`spaces`, its `--spaces`, when they aren't the kit's
+   *       own:  `PidFile.forPageServer().spaces`):  the checkout those spaces are in decides, not the kit's (epic
+   *       `data-explorer` I2).  A project WORKTREE's spaces:  that session's own server, with its own record and a
+   *       port that's never 4747 (`portFor()`);  a project MAIN checkout's spaces:  still refused, its person's
+   *       shared server.  Before, the kit's root decided, which is always main's:  an agent's server for a worktree's
+   *       `spaces/` was refused as if it were main's, and pointed at the keeper, which starts main's
    *   - not a test run (`VITEST`, `CI`):  tests start page servers in scratch checkouts
    *   - and the agent's process is one of its PARENTS (`agentAbove()`):  a person's terminal can carry the agent's
    *     mark too, inherited (a VS Code window opened from a Claude Code session gives every terminal in it
@@ -89,6 +95,7 @@ export class KeeperLink {
    * - The mark is a mark, not a secret:  it stops an agent's mistake, not an agent set on getting round it.
    * - A person forces a start with `spell server local|start --force`, which sets the keeper's mark
    *   (`KEEPER_START_VARIABLE`);  an agent's `--force` in a main checkout is still refused by the command guard
+   * - `spaces`:  a page server's project spaces, when they aren't the kit's own (above);  none:  the kit's
    * - `env`, `ppid`:  default this process's;  `lineage`:  its parents, nearest first (default the process table's);
    *   the tests hand their own
    * - NEVER throws
@@ -97,25 +104,31 @@ export class KeeperLink {
     server: string,
     checkout: string,
     {
+      spaces,
       env = process.env,
       ppid = process.ppid,
       lineage
-    }: { env?: Record<string, string | undefined>; ppid?: number; lineage?: Lineage } = {}
+    }: { spaces?: string; env?: Record<string, string | undefined>; ppid?: number; lineage?: Lineage } = {}
   ): string | undefined {
     if (env.VITEST || env.CI || env[KEEPER_START_VARIABLE]) return undefined
     const agent = KeeperLink.agentOf(env)
     if (!agent) return undefined
-    const where = checkoutOf(checkout)
+    const where = checkoutOf(spaces ?? checkout)
     if (!where || where.worktree !== undefined) return undefined
     if (this.read()?.pid === ppid) return undefined
     if (!KeeperLink.agentAbove(env, lineage ?? lineageOf(process.pid))) return undefined
+    const yours =
+      `(A worktree's own servers are yours to start, a project worktree's spaces too:  --spaces <worktree>/spaces.  ` +
+      `A person starting it by hand:  add --force.)`
+    // a project main checkout's spaces:  its person's own server, which no keeper starts
+    if (spaces !== undefined)
+      return `${server}:  not started.  ${spaces} is ${where.main}'s, served by its shared server, and ${agent} ran this.\n${yours}`
     const name = server === "page server" ? "page-server" : server
     // the repo, as `epic repos add` names it unless told otherwise:  its main checkout's folder
     const repo = basename(where.main)
     return (
       `${server}:  not started.  Only the server keeper starts ${where.main}'s ${server}, and ${agent} ran this.\n` +
-      `Ask the keeper instead:  epic servers start ${name} --repo ${repo}\n` +
-      `(A worktree's own servers are yours to start.  A person starting it by hand:  add --force.)`
+      `Ask the keeper instead:  epic servers start ${name} --repo ${repo}\n${yours}`
     )
   }
 

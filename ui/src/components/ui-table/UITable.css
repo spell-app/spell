@@ -304,16 +304,21 @@
   :is(.ui.table, :where(ui-table) > table) > thead {
     box-shadow: none;
   }
+  /* Its letters:  the table's `header-font` (`TableHeaderFont`), else the theme's, bold. */
   :is(.ui.table, :where(ui-table) > table) > thead > tr > th {
     padding: var(--_ui-table-header-padding-block) var(--_ui-table-cell-padding-inline);
     border-block-end: var(--_ui-table-header-border);
     border-inline-start: none;
     background: var(--_ui-table-header-background);
     color: var(--_ui-table-header-color);
-    font-style: normal;
-    font-weight: var(--ui-font-weight-bold);
+    font-family: var(--_table-header-font-family, inherit);
+    font-size: var(--_table-header-font-size, inherit);
+    line-height: var(--_table-header-line-height, inherit);
+    font-style: var(--_table-header-font-style, normal);
+    font-weight: var(--_table-header-font-weight, var(--ui-font-weight-bold));
     text-align: inherit;
-    text-transform: none;
+    text-decoration: var(--_table-header-text-decoration, none);
+    text-transform: var(--_table-header-text-transform, none);
     vertical-align: inherit;
     cursor: auto;
   }
@@ -1642,7 +1647,8 @@
   /* Shadow:  the grid, and the caption above it. */
   :host(:state(rows)) > .scroller {
     display: grid;
-    grid-template-columns: repeat(var(--_table-columns, 1), auto);
+    /* a `fixed` table's:  each column its cell's width, or an equal share (`UITable.gridColumns`) */
+    grid-template-columns: var(--_table-tracks, repeat(var(--_table-columns, 1), auto));
     margin: 0;
   }
   :host(:state(rows)) > .caption,
@@ -1703,7 +1709,14 @@
     border-block-end: var(--_ui-table-header-border);
     background: var(--_ui-table-header-background);
     color: var(--_ui-table-header-color);
-    font-weight: var(--ui-font-weight-bold);
+    /* its letters:  the table's `header-font` (`TableHeaderFont`), else the theme's, bold */
+    font-family: var(--_table-header-font-family, inherit);
+    font-size: var(--_table-header-font-size, inherit);
+    line-height: var(--_table-header-line-height, inherit);
+    font-style: var(--_table-header-font-style, inherit);
+    font-weight: var(--_table-header-font-weight, var(--ui-font-weight-bold));
+    text-decoration: var(--_table-header-text-decoration, none);
+    text-transform: var(--_table-header-text-transform, inherit);
     /* a column is never narrower than its heading's longest word:  "Temperature" ran into "Rain" at phone width */
     min-inline-size: min-content;
   }
@@ -1776,14 +1789,143 @@
     padding: var(--_ui-table-very-compact-padding-block) var(--_ui-table-very-compact-padding-inline);
   }
 
+  /*
+   * The search row (`search`, epic `data-explorer` T7):  a row of the grid under the headings, in the shadow root, a
+   * cell per heading holding its column's box;  so every box lines up, whatever the headings' heights.
+   * - Part of the head:  its fill, and the head's line under it rather than under the headings, which keep a little
+   *   room above their boxes.
+   * - Each box Spell UI's own field, as `<ui-input>` draws it, small, filling its column however narrow (never cut by
+   *   `fixed`);  read through the field's tokens (`--ui-input-*`), so a theme that restyles fields restyles it too.
+   * - Matched on this page, over what was read, not by the place (`TableSearchValue.onPage`):  a dashed frame, and
+   *   its title says so (epic `data-explorer` I10).
+   */
+  :host(:state(rows)) > .scroller > .search-row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+  :host(:state(rows)) > .scroller > .search-row > .search-cell {
+    min-inline-size: 0;
+    padding: 0 var(--_table-search-padding-inline, var(--_ui-table-cell-padding-inline))
+      var(--_ui-table-header-padding-block);
+    border-block-end: var(--_ui-table-header-border);
+    background: var(--_ui-table-header-background);
+  }
+  :host(.ui.celled.table:state(rows)) > .scroller > .search-row > .search-cell + .search-cell {
+    border-inline-start: var(--_ui-table-cell-border);
+  }
+  :host(.ui.basic.table:state(rows)) > .scroller > .search-row > .search-cell {
+    background: transparent;
+  }
+  :host(.ui[class*="very basic"].table:not(.sortable, .striped):state(rows)) > .scroller > .search-row > .search-cell {
+    &:first-child {
+      padding-inline-start: 0;
+    }
+    &:last-child {
+      padding-inline-end: 0;
+    }
+  }
+  :host(.ui.padded.table:state(rows)) {
+    --_table-search-padding-inline: var(--_ui-table-padded);
+  }
+  :host(.ui[class*="very padded"].table:state(rows)) {
+    --_table-search-padding-inline: var(--_ui-table-very-padded);
+  }
+  :host(.ui.compact.table:state(rows)) {
+    --_table-search-padding-inline: var(--_ui-table-compact-padding-inline);
+  }
+  :host(.ui[class*="very compact"].table:state(rows)) {
+    --_table-search-padding-inline: var(--_ui-table-very-compact-padding-inline);
+  }
+  :host(:state(rows)) > .scroller > .search-row > .search-cell > .search {
+    display: block;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0.3em 0.6em;
+    border: var(--ui-input-border-width, var(--ui-border-width)) solid
+      var(--ui-input-border-color, var(--ui-border-color));
+    border-radius: var(--ui-input-radius, var(--ui-radius));
+    outline: none;
+    background: var(--ui-input-background, var(--ui-surface));
+    box-shadow: none;
+    color: var(--ui-input-color, var(--ui-text-color));
+    font-family: var(--ui-font-family);
+    font-size: 0.85714em;
+    font-weight: var(--ui-font-weight-normal);
+    line-height: var(--ui-input-line-height, 1.21428em);
+    text-align: start;
+    appearance: none;
+    transition: border-color var(--ui-input-duration, var(--ui-duration-fast)) var(--ui-ease);
+    &:hover {
+      border-color: var(--ui-input-border-color-hover, var(--ui-border-color-selected));
+    }
+    &:focus {
+      border-color: var(--ui-input-border-color-focus, var(--ui-focus-border));
+      color: var(--ui-input-color-focus, var(--ui-text-hovered));
+    }
+    &::placeholder {
+      color: var(--ui-input-placeholder-color, color-mix(in oklab, var(--ui-text-light) 55%, transparent));
+      opacity: 1;
+    }
+    &.on-page {
+      border-style: dashed;
+    }
+  }
+  /*
+   * The headings over a search row:  the head's line moves under it, and each heading sits close over its box, at the
+   * bottom of its cell, its sort arrow with it:  in a tall head (a wrapped name), every name stays right over its box.
+   */
+  .ui.table:state(rows):state(search-row) > :is(ui-row, es-fila):state(header) > :is(ui-cell, es-celda) {
+    align-content: end;
+    padding-block-end: var(--ui-space-xs);
+    border-block-end: none;
+  }
+
   /* Single line */
   .ui[class*="single line"].table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) {
     white-space: nowrap;
   }
+
+  /*
+   * Fixed, as a native table's:  its columns never grow (`--_table-tracks`), and what overflows a cell is cut, its
+   * text ending in `…`;  with `single-line`, each cell's text on one line.
+   * - Text inside an element in the cell too:  a text's or link's own box, an item of a stack in it.
+   * - In a stack, buttons, icons and tick boxes keep their size:  the text beside them gives way.
+   */
+  .ui.fixed.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ui.fixed.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) :is(ui-stack, es-pila) > * {
+    flex-shrink: 0;
+  }
+  .ui.fixed.table:state(rows)
+    > :is(ui-row, es-fila)
+    > :is(ui-cell, es-celda)
+    :is(ui-stack, es-pila)
+    > :is(ui-text, es-texto, ui-link, es-enlace, a, span) {
+    flex-shrink: 1;
+    min-inline-size: 0;
+  }
+  .ui.fixed.table:state(rows)
+    > :is(ui-row, es-fila)
+    > :is(ui-cell, es-celda)
+    :is(ui-text, es-texto, ui-link, es-enlace)::part(text),
+  .ui.fixed.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) :is(ui-stack, es-pila) > :is(a, span) {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 
 @layer ui.components.table.states {
-  /* Selectable:  body rows light up on hover. */
+  /* Selectable:  body rows light up on hover, and show the pointer. */
+  .ui.selectable.table:state(rows) > :is(ui-row, es-fila):not(:state(header), :state(footer)) {
+    cursor: var(--ui-control-cursor);
+  }
   .ui.selectable.table:state(rows) > :is(ui-row, es-fila):not(:state(header), :state(footer)):hover {
     background: var(--_ui-table-selectable-background);
     color: var(--_ui-table-selectable-color);
@@ -1849,6 +1991,19 @@
     }
     .ui.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda):first-child {
       font-weight: var(--ui-font-weight-bold);
+    }
+    :host(:state(rows)) > .scroller > .search-row {
+      display: block;
+      padding-block: var(--_ui-table-responsive-row-padding);
+      box-shadow: var(--_ui-table-responsive-row-shadow);
+    }
+    :host(:state(rows)) > .scroller > .search-row > .search-cell {
+      padding: var(--_ui-table-responsive-cell-padding);
+      border: none;
+      background: none;
+    }
+    :host(:state(rows)) > .scroller > .search-row > .search-cell:not(:has(.search)) {
+      display: none;
     }
   }
 }

@@ -90,7 +90,8 @@ export class SpellDiskWorkspace implements LSP.FileAddresses {
     const code = await diskFetch<string>({ url: SP.SpellUrls.fileUrl(path) })
     // loaded when asked:  its file brings esbuild and Solid's compiler, which nothing else here needs
     const { codeFileAsJavascript } = await import("spell/parser/spell/node/buildTsx")
-    return codeFileAsJavascript(code, { filename: basename(path) })
+    // bundled with what it imports by a relative path, as the page server's is
+    return codeFileAsJavascript(code, { filename: basename(path), path: new SP.SpellLocation(path).serverPath })
   }
 
   ////////////////

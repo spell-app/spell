@@ -451,6 +451,12 @@ export class OrgAdmin extends App {
         </>, {
           waitingSay: () => "Finding the org's people",
           items: () => <ui-table appearance="very-basic" selectable={true} unstackable={true} part="people_section">
+            <ui-row data-header-row={true}>
+              <ui-cell data-key="Name">Name</ui-cell>
+              <ui-cell data-key="Address">Address</ui-cell>
+              <ui-cell data-key="Role">Role</ui-cell>
+              <ui-cell data-key="" />
+            </ui-row>
             <ui-row />
           </ui-table>,
           none: () => <ui-text class="none" color="grey" part="people_section">Nobody yet.</ui-text>,
@@ -479,6 +485,10 @@ export class OrgAdmin extends App {
         </>, {
           waitingSay: () => "Finding the teams",
           items: () => <ui-table appearance="very-basic" selectable={true} unstackable={true} part="teams_section">
+            <ui-row data-header-row={true}>
+              <ui-cell data-key="Name">Name</ui-cell>
+              <ui-cell data-key="Space">Space</ui-cell>
+            </ui-row>
             <ui-row />
           </ui-table>,
           none: () => <ui-text class="none" color="grey" part="teams_section">No teams yet.</ui-text>
@@ -504,6 +514,11 @@ export class OrgAdmin extends App {
         </>, {
           waitingSay: () => "Finding the projects",
           items: () => <ui-table appearance="very-basic" selectable={true} unstackable={true} part="teams_section">
+            <ui-row data-header-row={true}>
+              <ui-cell data-key="Name">Name</ui-cell>
+              <ui-cell data-key="Under">Under</ui-cell>
+              <ui-cell data-key="Space">Space</ui-cell>
+            </ui-row>
             <ui-row />
           </ui-table>,
           none: () => <ui-text class="none" color="grey" part="teams_section">No projects yet.</ui-text>
@@ -549,6 +564,14 @@ export class OrgAdmin extends App {
         </>, {
           waitingSay: () => "Finding who manages what",
           items: () => <ui-table appearance="very-basic" selectable={true} unstackable={true} part="roles_section">
+            <ui-row data-header-row={true}>
+              <ui-cell data-key="Who">Who</ui-cell>
+              <ui-cell data-key="Role">Role</ui-cell>
+              <ui-cell data-key="Of">Of</ui-cell>
+              <ui-cell data-key="Since">Since</ui-cell>
+              <ui-cell data-key="Until">Until</ui-cell>
+              <ui-cell data-key="" />
+            </ui-row>
             <ui-row />
           </ui-table>,
           none: () => <ui-text class="none" color="grey" part="roles_section">Nobody's been named yet.</ui-text>
@@ -590,6 +613,11 @@ export class OrgAdmin extends App {
         </>, {
           waitingSay: () => "Finding who designs what",
           items: () => <ui-table appearance="very-basic" selectable={true} unstackable={true} part="designers_section">
+            <ui-row data-header-row={true}>
+              <ui-cell data-key="Who">Who</ui-cell>
+              <ui-cell data-key="Designs">Designs</ui-cell>
+              <ui-cell data-key="" />
+            </ui-row>
             <ui-row />
           </ui-table>,
           none: () => <ui-text class="none" color="grey" part="designers_section">Only each space's Managers, so far.</ui-text>
@@ -620,6 +648,11 @@ export class OrgAdmin extends App {
         </>, {
           waitingSay: () => "Finding the approved apps",
           items: () => <ui-table appearance="very-basic" selectable={true} unstackable={true} part="apps_section">
+            <ui-row data-header-row={true}>
+              <ui-cell data-key="App">App</ui-cell>
+              <ui-cell data-key="Version">Version</ui-cell>
+              <ui-cell data-key="" />
+            </ui-row>
             <ui-row />
           </ui-table>,
           none: () => <ui-text class="none" color="grey" part="apps_section">No apps approved yet.</ui-text>
@@ -657,6 +690,12 @@ export class OrgAdmin extends App {
             <ui-button class="unstage" icon="close" size="mini" appearance="transparent" aria-label="Remove this stage" title="Remove this stage:  not while an event is in it, or another moves to it" onClick={core.pressed(this, () => core.removeSaved(stage))} style="cursor:var(--ui-control-cursor,pointer);user-select:none" />
           </ui-cell>
         </>, { waitingSay: () => "Finding the event stages", items: () => <ui-table appearance="very-basic" selectable={true} unstackable={true} part="stages_section">
+          <ui-row data-header-row={true}>
+            <ui-cell data-key="Stage">Stage</ui-cell>
+            <ui-cell data-key="Moves to">Moves to</ui-cell>
+            <ui-cell data-key="Moved by">Moved by</ui-cell>
+            <ui-cell data-key="" />
+          </ui-row>
           <ui-row />
         </ui-table> })}
       </ui-stack>
@@ -680,6 +719,13 @@ export class OrgAdmin extends App {
         </>, {
           waitingSay: () => "Reading the log",
           items: () => <ui-table appearance="very-basic" unstackable={true} part="log_section">
+            <ui-row data-header-row={true}>
+              <ui-cell data-key="When">When</ui-cell>
+              <ui-cell data-key="Who">Who</ui-cell>
+              <ui-cell data-key="Did">Did</ui-cell>
+              <ui-cell data-key="What">What</ui-cell>
+              <ui-cell data-key="Why">Why</ui-cell>
+            </ui-row>
             <ui-row />
           </ui-table>,
           none: () => <ui-text class="none" color="grey" part="log_section">Nothing's changed yet.</ui-text>
@@ -772,7 +818,7 @@ core.describeAction(OrgAdmin, "approveTheNewApp", { title: "Approve the New App"
 core.describeAction(OrgAdmin, "addTheNewDesigner", { title: "Add the New Designer", undoneAs: "Add the New Designer" })
 core.describeAction(OrgAdmin, "addTheNewStage", { title: "Add the New Stage", undoneAs: "Add the New Stage" })
 // -----------
-core.installStyles(undefined, `/* The page takes the theme's colours and type, light or dark, as its controls do. */¬.org-admin {¬  min-height: 100%;¬  color: CanvasText;¬  background: var(--ui-background);¬  font-family: var(--ui-font-family);¬}¬¬/* The section showing stands a little apart from the list of them. */¬.org-admin ui-tab {¬  margin-inline-start: 1rem;¬}¬¬/* The toolbar:  a rule below it, its title over the sections' labels. */¬.org-admin .top-bar {¬  padding-inline: 15px 0;¬  border-block-end: var(--ui-border-width, 1px) solid var(--ui-border-color);¬  margin-block-end: 0.75rem;¬  --ui-menu-item-padding: 0.5em 0.6em;¬}¬.org-admin .top-bar::part(menu) {¬  margin-block: 0;¬}¬.org-admin .top-bar::part(title) {¬  margin-inline-end: 12px;¬}¬¬/* Tables scroll inside themselves on a narrow page, rather than breaking a date in two. */¬.org-admin ui-row > ui-cell {¬  color: CanvasText;¬  white-space: nowrap;¬  min-inline-size: max-content;¬}¬¬/* An add form:  its button keeps its size as the row wraps. */¬.org-admin .add .row > ui-button {¬  flex: none;¬}¬¬/* A row's take-away button stays quiet until the row is pointed at, or the button has the keyboard. */¬.org-admin ui-table ui-button[icon="close"] {¬  opacity: 0;¬}¬.org-admin ui-table ui-row:hover ui-button[icon="close"],¬.org-admin ui-table ui-button[icon="close"]:focus-within {¬  opacity: 1;¬}¬¬/* A phone has nothing to point with. */¬@media (hover: none) {¬  .org-admin ui-table ui-button[icon="close"] {¬    opacity: 1;¬  }¬}¬¬/* Too narrow for the sections to sit beside what they show:  they go above it. */¬@media (max-width: 640px) {¬  .org-admin ui-tab {¬    min-width: 100%;¬    margin-inline-start: 0;¬    margin-block-start: 0.75rem;¬  }¬}¬`)
+core.installStyles("@spell/library/OrgAdmin/OrgAdmin.css", `/* The page takes the theme's colours and type, light or dark, as its controls do. */¬.org-admin {¬  min-height: 100%;¬  color: CanvasText;¬  background: var(--ui-background);¬  font-family: var(--ui-font-family);¬}¬¬/* The section showing stands a little apart from the list of them. */¬.org-admin ui-tab {¬  margin-inline-start: 1rem;¬}¬¬/* The toolbar:  a rule below it, its title over the sections' labels. */¬.org-admin .top-bar {¬  padding-inline: 15px 0;¬  border-block-end: var(--ui-border-width, 1px) solid var(--ui-border-color);¬  margin-block-end: 0.75rem;¬  --ui-menu-item-padding: 0.5em 0.6em;¬}¬.org-admin .top-bar::part(menu) {¬  margin-block: 0;¬}¬.org-admin .top-bar::part(title) {¬  margin-inline-end: 12px;¬}¬¬/* Tables scroll inside themselves on a narrow page, rather than breaking a date in two. */¬.org-admin ui-row > ui-cell {¬  color: CanvasText;¬  white-space: nowrap;¬  min-inline-size: max-content;¬}¬¬/* An add form:  its button keeps its size as the row wraps. */¬.org-admin .add .row > ui-button {¬  flex: none;¬}¬¬/* A row's take-away button stays quiet until the row is pointed at, or the button has the keyboard. */¬.org-admin ui-table ui-button[icon="close"] {¬  opacity: 0;¬}¬.org-admin ui-table ui-row:hover ui-button[icon="close"],¬.org-admin ui-table ui-button[icon="close"]:focus-within {¬  opacity: 1;¬}¬¬/* A phone has nothing to point with. */¬@media (hover: none) {¬  .org-admin ui-table ui-button[icon="close"] {¬    opacity: 1;¬  }¬}¬¬/* Too narrow for the sections to sit beside what they show:  they go above it. */¬@media (max-width: 640px) {¬  .org-admin ui-tab {¬    min-width: 100%;¬    margin-inline-start: 0;¬    margin-block-start: 0.75rem;¬  }¬}¬`)
 // -----------
 if (!core.isCarryingOver) orgAdmin.start()
 

@@ -25,6 +25,7 @@ import { ListItemsIn } from "./ListItemsIn"
 import { ListSortedBy } from "./ListSortedBy"
 import { ListFilteredHere } from "./ListFilteredHere"
 import { ListSortedHere } from "./ListSortedHere"
+import { ListMatching } from "./ListMatching"
 import { CountRoughly } from "./CountRoughly"
 import { SortKeyField } from "./SortKeyField"
 import { SortKeyOrder } from "./SortKeyOrder"
@@ -63,6 +64,7 @@ import { ItemOfEach } from "./ItemOfEach"
 import { RandomItemsExpression } from "./RandomItemsExpression"
 import { RangeBetweenExpression } from "./RangeBetweenExpression"
 import { RangeCountExpression } from "./RangeCountExpression"
+import { RangeCountWhere } from "./RangeCountWhere"
 import { RangeStartingWithExpression } from "./RangeStartingWithExpression"
 import { RepeatNTimes } from "./RepeatNTimes"
 import { StartsWith } from "./StartsWith"
@@ -678,7 +680,7 @@ lists.addRule(RangeStartingWithExpression, {
 })
 
 lists.addRule(RangeCountExpression, {
-  syntax: "{ordinal} {number} {arg:plural_identifier} (of|in|from) {list:operand}",
+  syntax: "the? {ordinal} {number} {arg:plural_identifier} (of|in|from) {list:operand}",
   tests: [
     {
       compileAs: "expression",
@@ -691,7 +693,33 @@ lists.addRule(RangeCountExpression, {
         ["bottom 2 items of my-list", "core.rangeStartingAt(myList, 0, 2)"],
         [`first 2 words in "some other words"`, 'core.rangeStartingAt("some other words", 0, 2)'],
         ["last two cards from deck", "core.rangeStartingAt(deck, -2, 2)"],
-        ["penultimate two cards from deck", "core.rangeStartingAt(deck, -3, 2)"]
+        ["penultimate two cards from deck", "core.rangeStartingAt(deck, -3, 2)"],
+        // `the` before it too, as `the first item of my-list` has (epic `data-explorer` P10, Q4)
+        ["the first 6 items in my-list", "core.rangeStartingAt(myList, 0, 6)"]
+      ]
+    }
+  ]
+})
+
+// the first few items of a list that pass a test (epic `data-explorer` P10, Q4)
+lists.addRule(RangeCountWhere, {
+  syntax:
+    "the? {ordinal} {number} {arg:plural_identifier} (in|of) {list:expression} (where:where|which|that|who) {inline_expression}?",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add("my-list")
+      },
+      tests: [
+        [
+          "the first 2 items in my-list where its id > 1",
+          "core.rangeStartingAt(core.filter(myList, (item) => item.id > 1), 0, 2)"
+        ],
+        [
+          "the last 2 items in my-list that are not 1",
+          "core.rangeStartingAt(core.filter(myList, (item) => item !== 1), -2, 2)"
+        ]
       ]
     }
   ]
@@ -776,6 +804,23 @@ lists.addRule(ListFilter, {
   ]
 })
 
+// every item of a list that passes a test, as a type's are read (epic `data-explorer` P10, Q4)
+lists.addRule(ListFilter, {
+  syntax: "every {arg:singular_identifier} in {list:expression} (where:where|which|that|who) {inline_expression}?",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add("my-list")
+      },
+      tests: [
+        ["every item in my-list where its id > 1", "core.filter(myList, (item) => item.id > 1)"],
+        ["every item in my-list which is not 1", "core.filter(myList, (item) => item !== 1)"]
+      ]
+    }
+  ]
+})
+
 // a list's items by their word, its lists' items together when it holds lists of them (epic `language` I152)
 lists.addRule(ListItemsIn, {
   syntax: "the? {arg:plural_identifier} in {list:operand}",
@@ -809,6 +854,20 @@ lists.addRule(ListItemsIn, {
         scope.variables?.add("my-list")
       },
       tests: [["the items in my-list", "myList"]]
+    }
+  ]
+})
+
+// every item of a list, as a type's are read (epic `data-explorer` P10, Q4)
+lists.addRule(ListItemsIn, {
+  syntax: "every {arg:singular_identifier} in {list:operand}",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add("my-list")
+      },
+      tests: [["every item in my-list", "myList"]]
     }
   ]
 })
@@ -870,6 +929,23 @@ lists.addRule(ListSortedBy, {
 lists.addRule(ListFilteredHere, { roles: { match: "value" }, syntax: ",? filtered here" })
 
 lists.addRule(ListSortedHere, { roles: { match: "value" }, syntax: ",? sorted here" })
+
+// a list, only what matches a search a page holds:  `, matching its searches` (epic `data-explorer` P3) -- after its
+// comma, so `every recipe matching ...` stays a search of every field
+lists.addRule(ListMatching, {
+  roles: { match: "value" },
+  syntax: ", matching {search:operand}",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add({ name: "cards", datatype: "list" })
+        scope.variables?.add({ name: "searches", datatype: "search" })
+      },
+      tests: [["the cards, matching the searches", "core.matchingValue(cards, searches)"]]
+    }
+  ]
+})
 
 lists.addRule(CountRoughly, { roles: { match: "value" }, syntax: ",? roughly" })
 

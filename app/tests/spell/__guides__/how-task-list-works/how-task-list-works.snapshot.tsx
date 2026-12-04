@@ -75,6 +75,7 @@ export class Task extends View {
  */
 export class TaskElement extends SpellElement<Task> {
   @E.proto static vocabulary = SpellElement.vocabularyFor("test-project-task", "task", [
+    { name: "title", kind: "string", description: "Its title.", property: "title", reflect: false },
     { name: "done", kind: "boolean", description: "Its done." }
   ])
 

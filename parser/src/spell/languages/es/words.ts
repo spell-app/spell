@@ -314,6 +314,8 @@ export const spanishWords: SP.LanguageWords = {
         none_: "ninguna",
         table: "tabla",
         row: "fila",
+        cell: "celda",
+        headSlot: "cabeza",
         nothingFound: "No se encontró nada"
       }
     }
@@ -398,6 +400,15 @@ export const spanishWords: SP.LanguageWords = {
     // el icono de la pestaña mientras corre una app (épica `editor` P50)
     icon: ["icono", "ícono"],
     "icon color": ["color del icono", "color del ícono"],
+    // lo que dice de sí una colección de un lugar, y cada propiedad suya (épica `data-explorer` P2);  su `tipo`, arriba
+    properties: ["propiedades"],
+    "named sorts": ["órdenes con nombre"],
+    kind: ["clase"],
+    choices: ["opciones"],
+    link: ["enlace"],
+    filterable: ["filtrable"],
+    searchable: ["buscable"],
+    sortable: ["ordenable"],
     // lo que la página de un sitio dice de sí en su cabecera (épica `solid-2-final` Q37)
     "page title": ["título de página", "titulo de pagina"],
     "page summary": ["resumen de página", "resumen de pagina"],
@@ -515,6 +526,10 @@ export const spanishTypeWords: P.TypeWords = {
   // un tipo de medida:  `la longitud es una dimensión:` (épica `language` P23)
   dimensión: "dimension",
   dimension: "dimension",
+  // lo que un lugar ofrece en una dirección, y lo que guarda su tipo (épica `data-explorer` P2)
+  colección: "collection",
+  coleccion: "collection",
+  propiedad: "property",
   nada: "nothing",
   indefinido: "nothing",
   nulo: "nothing"

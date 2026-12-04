@@ -340,7 +340,7 @@ describe("adding a source", () => {
     expect(pages).toMatchObject({ samples: ["Tatooine", "Hoth"], state: { is: "verified", rows: 1 } })
   })
 
-  test("one id of a thing found by name keeps its name, and a field of its own loads the thing (epic `data` P54)", async () => {
+  test("one id of a thing found by name keeps its name, and a link loaded by it is written beside it (epic `data-explorer` P7)", async () => {
     const routes = {
       [`${API}/repos`]: [
         { id: 1, name: "spell", owner_id: "ada" },
@@ -358,11 +358,12 @@ describe("adding a source", () => {
       collections: ["repos=/repos", "users=/users/{name}"],
       samples: ["users=ada", "users=bo"]
     })
-    expect(spell).toContain(`\tits "owner id" is text\n\tits "owner" is the user whose id is its owner id\n`)
-    expect(spell).not.toMatch(/its "owner" is a user/)
+    expect(spell).toContain(`\tits "owner id" is text\n\tits "owner" is a user, loaded by owner id\n`)
+    // the importer's one way to write an id link:  never `whose id is its` (epic `data` P54's form)
+    expect(spell).not.toMatch(/whose ids? (?:is|are) its/)
     const { files } = parseSpellProject([{ path: "/G.spell", contents: spell }])
     expect(files[0]!.errors).toEqual([])
-    expect(files[0]!.compiled).toContain("core.savedThingWithId(User, this.ownerId)")
+    expect(files[0]!.compiled).toContain(`get owner() { return core.linked(this, "owner", User, "ownerId") }`)
   })
 
   test("Open Library's way (epic `data` P29):  books only by a search, authors linked by their ids, covers on another server", async () => {
@@ -398,9 +399,11 @@ describe("adding a source", () => {
     // what's said of lists is said of those that list:  authors are read one at a time
     expect(spell).toContain(`its rows are its "docs"`)
     expect(spell).toContain(`authors are found at "/authors/{name}.json"`)
-    // its keys as the source wrote them, and the authors they load, all asked at once (epic `data` P54)
-    expect(spell).toContain(`its "author keys" is a list of text, stored as "author_key"`)
-    expect(spell).toContain(`its "authors" are the authors whose ids are its author keys`)
+    // the id property kept, and a link loaded by it beside it (epic `data-explorer` P7)
+    expect(spell).toContain(
+      `its "author key" is a list of text\n\tits "authors" is a list of authors, loaded by author key`
+    )
+    expect(spell).not.toMatch(/whose ids? (?:is|are) its/)
     expect(spell).toContain(`a book's "cover i" is a picture at "${COVERS}"`)
     expect(spell).toContain(`its "cover i" is text\n\t\t-- a picture's address`)
     const { collections, about } = descriptions.get("/L.json5")!

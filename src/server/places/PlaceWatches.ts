@@ -1,4 +1,4 @@
-import type { PlaceLines } from "spell/places/places.types"
+import { NO_TOKEN_ANSWER, STALE_TOKEN_ANSWER, type PlaceLines } from "spell/places/places.types"
 import { SRV } from "spell/server"
 
 import type { PlaceServer } from "./PlaceServer"
@@ -112,7 +112,9 @@ export class PlaceWatches {
     const server = [...(SERVERS_BEHIND.get(this.guard) ?? [])].find((each) => each.serves(path))
     if (!server) return answer(false, "no such place")
     server.putPersonOn(request)
-    if (request.person === undefined && token !== this.guard.token) return answer(false, "stale token")
+    // a page with no token (the editor's, served by vite:  it holds none) isn't stale:  it's told so, and asks on its timer
+    if (request.person === undefined && !token) return answer(false, NO_TOKEN_ANSWER)
+    if (request.person === undefined && token !== this.guard.token) return answer(false, STALE_TOKEN_ANSWER)
     // held at once, so a stop that comes while the place opens stops it as it's made
     const watch: Watch = {}
     watches.set(id, watch)

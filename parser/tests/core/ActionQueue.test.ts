@@ -201,6 +201,62 @@ describe("one at a time", () => {
   })
 })
 
+describe("a click a control inside handled (epic `data-explorer` I21)", () => {
+  /** A stand-in element:  what `OwnControls` asks of one, `tag` its tag, in shadow root `root` if any. */
+  function element(tag: string, root?: object): Element {
+    return { matches: (selector: string) => selector.split(", ").includes(tag), getRootNode: () => root } as never
+  }
+
+  /** A click on `path[0]`, heard on `at` as it bubbles up `path`, innermost first. */
+  function click(path: object[], at: object, event: object = {}): Event {
+    return Object.assign(event, { composedPath: () => path, currentTarget: at }) as Event
+  }
+
+  /** `core.pressed()`'s handler, noting its `name` in `ran` when it runs. */
+  function pressed(name: string, ran: string[]): (event: Event) => void {
+    return core.pressed(new Game(), () => ran.push(name))
+  }
+
+  test("an `onClick` inside ran:  the row's doesn't, as clicks run one after another and it would replace it", async () => {
+    const ran: string[] = []
+    const link = element("ui-link")
+    const row = element("ui-row")
+    const event = {}
+    pressed("link", ran)(click([link, row], link, event))
+    pressed("row", ran)(click([link, row], row, event))
+    await settled()
+    expect(ran).toEqual(["link"])
+  })
+
+  test("a control the browser acts on inside (a link, a button):  the row's doesn't run", async () => {
+    const ran: string[] = []
+    const row = element("ui-row")
+    pressed("row", ran)(click([element("b"), element("a"), row], row))
+    pressed("row", ran)(click([element("button"), row], row))
+    await settled()
+    expect(ran).toEqual([])
+  })
+
+  test("a cell only focusable, or the row's own text:  the row's runs", async () => {
+    const ran: string[] = []
+    const row = element("ui-row")
+    pressed("row", ran)(click([element("[tabindex]"), row], row))
+    await settled()
+    pressed("row", ran)(click([element("span"), row], row))
+    await settled()
+    expect(ran).toEqual(["row", "row"])
+  })
+
+  test("a control drawn in the element's own shadow root is the element:  its `onClick` runs", async () => {
+    const ran: string[] = []
+    const shadowRoot = {}
+    const button = Object.assign(element("ui-button"), { shadowRoot })
+    pressed("button", ran)(click([element("button", shadowRoot), shadowRoot, button], button))
+    await settled()
+    expect(ran).toEqual(["button"])
+  })
+})
+
 describe("undo", () => {
   test("refused from a menu while an action runs, as from a key", async () => {
     const game = new Game()

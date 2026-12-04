@@ -210,7 +210,7 @@
       description: "Several items in a row, as a new list of the same type -- the list itself doesn't change.\n- `card 1 to 3 of the deck`\n- `first 2 cards of the deck`, `top two cards of the deck` (its last two)\n- `cards in the deck starting with the ace`",
       rules: [
         { name: "range_between_expression", syntax: "{arg:variable} {start:expression} to {end:expression} (of|in|from) {list:operand}" },
-        { name: "range_count_expression", syntax: "{ordinal} {number} {arg:plural_identifier} (of|in|from) {list:operand}" },
+        { name: "range_count_expression", syntax: "the? {ordinal} {number} {arg:plural_identifier} (of|in|from) {list:operand}" },
         { name: "range_starting_with_expression", syntax: "{arg:plural_identifier} (in|of) {list:expression} starting with {thing:operand}" }
       ]
     },
@@ -218,7 +218,8 @@
       path: "type:List/method:items in (a list) where",
       description: "Items which pass a test, as a new list -- the list itself doesn't change.\n- e.g. `cards in the deck where the suit of the card is clubs`\n- `it` or the item's own word -- `the card` -- is each item in turn.",
       rules: [
-        { name: "list_filter", syntax: "the? {arg:plural_identifier} (in|of) {list:expression} (where:where|which|that|who) {inline_expression}?" }
+        { name: "list_filter", syntax: "the? {arg:plural_identifier} (in|of) {list:expression} (where:where|which|that|who) {inline_expression}?" },
+        { name: "list_filter", syntax: "every {arg:singular_identifier} in {list:expression} (where:where|which|that|who) {inline_expression}?" }
       ]
     },
     {
@@ -621,6 +622,76 @@
       path: "type:Date/property:timestamp",
       detail: "text",
       description: "It as an ISO 8601 timestamp, in UTC, e.g. `2026-11-07T17:14:42.000Z`:  what a program sends or saves."
+    },
+    {
+      path: "type:collection",
+      detail: "what a place offers",
+      description: "One collection a place offers at an address, `recipes live at \"/dishes\"`:  `every collection in family cookbook`'s items.\n- A page lists a place's collections, with none typed by hand, and reads the one it picks with\n  `the first 50 things in its collection`.\n- Read only:  the place's lines say it all.\n\n```spell\n<for collection in every collection in family cookbook>\n  <text>{its name}:  {the number of items in its properties} properties</text>\n</for>\n```",
+      rules: [
+        { name: "every_collection_in", syntax: "every collection in {place:member_words}" },
+        { name: "every_collection_in", syntax: "every collection in {place:member_words} (where:where|which|that) {inline_expression}?" }
+      ]
+    },
+    {
+      path: "type:collection/property:name",
+      detail: "text",
+      description: "Its name, as its `live at` line names it:  `recipes`."
+    },
+    {
+      path: "type:collection/property:type",
+      detail: "text",
+      description: "The name of the type its things are:  `recipe`."
+    },
+    {
+      path: "type:collection/property:properties",
+      detail: "list of properties",
+      description: "Its type's declared properties, in the order declared:  each a `property`."
+    },
+    {
+      path: "type:collection/property:named_sorts",
+      name: "named sorts",
+      detail: "list of texts",
+      description: "The sorts it has names of its own for, from `... can be sorted by:`:  `created at`, `completion`."
+    },
+    {
+      path: "type:property",
+      detail: "what a collection's type keeps",
+      description: "One property of a collection's type:  `the properties of the collection`'s items.\n- Says what it holds, and what the place does with it itself:  a page's table can say which column\n  the place filters, searches or sorts, and which are done on the page.\n- `row's (prop) property` reads a thing's value of it.\n\n```spell\n<for prop in collection's properties>\n  <text>{its name} is {its kind}</text>\n</for>\n```"
+    },
+    {
+      path: "type:property/property:name",
+      detail: "text",
+      description: "Its words:  `start time`."
+    },
+    {
+      path: "type:property/property:kind",
+      detail: "text",
+      description: "What it holds:  `text`, `number`, `date`, `yes or no`, `choice` or `link`."
+    },
+    {
+      path: "type:property/property:choices",
+      detail: "list",
+      description: "A choice's values:  `candidate`, `verified`, `retired`;  empty for any other kind."
+    },
+    {
+      path: "type:property/property:link",
+      detail: "collection",
+      description: "A link's:  the collection it links to;  nothing for any other kind."
+    },
+    {
+      path: "type:property/property:filterable",
+      detail: "choice",
+      description: "Yes when its place filters by it itself:  `it filters by cuisine`."
+    },
+    {
+      path: "type:property/property:searchable",
+      detail: "choice",
+      description: "Yes when its place searches it itself:  `it searches titles with \"q\"`."
+    },
+    {
+      path: "type:property/property:sortable",
+      detail: "choice",
+      description: "Yes when its place sorts by it itself:  `it sorts by title`, or a sort it names that's in its order."
     },
     {
       path: "type:Place",
