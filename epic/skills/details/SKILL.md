@@ -191,6 +191,18 @@ the page is the same for both agents.
   - The answer file keeps every round's:  `epic ask answer <slug>` prints the newest round's,
     `--round <n>` an earlier one.
   - A draft they typed and didn't send stays, and comes back over the new round (below);  a sent one goes.
+- A page answered IN PART stays open to change (the person, 2026-12-04, r117):
+  "don't assume those answers are 'locked in' -- rework the page with those answers,
+  but keep the answer cards with my choice selected in case I change my mind."
+  - Rework the rest of the page to follow what they picked.
+  - Keep each answered question as its LIVE card, same id, their pick pre-selected:
+    never a "decided" box, a tick icon or "decided, C" in its title.
+  - `round` does the pre-selecting:  each question still on the page, by its id, gets its options
+    from the round before marked `selected` (it prints which).
+    - A question whose new options you mark `selected` yourself keeps yours.
+    - Their pick is sent again with their next Send, as if picked anew;  they can change it before then.
+  - An answer is SETTLED only when the person says so, or once the whole page is answered and you act on it
+    (record it, `epic decide`):  then a later round may show it as decided.
 - NEVER a new slug for the same question (`event-names-2`, `-round2`):  `create` refuses it, naming the `round`
   command.
 - Read `epic ask draft <slug>` first, as for any rewrite (below).
@@ -264,6 +276,8 @@ Any page you name to the person (a details page, an epic page, any docs page):
     - under their old titles and ids
     - read each against the page as it is now, and act on it as a comment
 - A PARTIAL answer (anything "not decided yet"):  act on what's there, then wait again at once.
+  - Its answers aren't settled yet:  rework the page to follow them, their cards kept live with the pick
+    pre-selected ("A page answered IN PART stays open to change", above).
   - `epic ask wait <slug>`, Bash `run_in_background: true`:  every Send wakes you.
     - In Codex:  `epic ask wait <slug>` in the foreground, the same way.
   - Stop once every question is decided, or the person says they're done.
@@ -296,7 +310,8 @@ new <slug> [--title "..."] [--epic <name>] [--description "..."] [--template fea
 show <page> [--wait] [--timeout 8h]        in this session's side bar (Chrome outside VS Code);  then wait
 wait <page> [--timeout 8h]                 until a NEW answer;  prints it, exit 0;  timeout:  exit 2
 round <page> [--title "..."] [--template feature-set] [--from <spec.json>]
-                                           the same question again:  the one page rewritten, the round before folded in
+                                           the same question again:  the one page rewritten, the round before folded in;
+                                           what was picked stays picked, live
 answer <page> [--round <n>]                the answer already sent (exit 1:  none);  --round:  an earlier round's
 draft <page>                               what's typed and not sent (exit 1:  nothing);  read it before a rewrite
 list                                       every details page, answered or waiting

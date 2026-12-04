@@ -96,6 +96,11 @@ test("ask round:  ONE page, the new round on top, the round before folded below 
   // before the notes box:  the form stays the page's bottom
   expect(folded.nextElementSibling.localName).toBe("epic-text-box")
 
+  // what was picked stays LIVE (T183):  pre-selected on the new round's card, changeable, sent again
+  const picked = [...document.querySelectorAll("ui-section#q1 epic-option[selected]")]
+  expect(picked.map((option) => option.getAttribute("letter"))).toEqual(["A"])
+  expect(document.querySelector("ui-section#q1 epic-ask")).not.toBeNull()
+
   expect(readAnswer(page)).toBeUndefined()
   expect(existsSync(draftFile(page))).toBe(false)
   const [round1] = roundsOf(page)
@@ -118,6 +123,40 @@ test("ask round again, with nothing sent:  round 2 folds on top of round 1, what
   expect(existsSync(draftFile(page))).toBe(true)
   expect(roundsOf(page).map((each) => each.round)).toEqual([1, 2])
   expect(formatRound(page, 2)).toMatch(/nothing sent/)
+})
+
+test("ask round of a page answered in part:  each answered card keeps its pick, live;  the author's own pick wins", () => {
+  const questions = (checked) => ({
+    title: "Layouts",
+    questions: [
+      { id: "q1", title: "Cards?", options: [{ title: "Stacked" }, { title: "Side by side" }, { title: "Grid" }] },
+      { id: "q2", title: "Where?", options: [{ title: "Top" }, { title: "Bottom", checked }] },
+      { id: "q3", title: "Colour?", options: [{ title: "Blue" }, { title: "Green" }] },
+      { id: "q4", title: "New?", options: [{ title: "Yes" }, { title: "No" }] }
+    ]
+  })
+  const page = createPage(docs, "layouts", { epic: "big", spec: questions(false) })
+  DataFile.write(answerFile(page), {
+    page: "/epics/big/details/layouts.html",
+    answered: "2026-12-04T16:00:00.000Z",
+    changes: 0,
+    answers: { q1: { picked: ["C"] }, q2: { picked: ["A"] }, q3: { picked: [] }, q4: { picked: ["Z"] } },
+    notes: ""
+  })
+  const said = []
+  newRound(docs, "big/layouts", { spec: questions(true), say: (line) => said.push(line) })
+  const document = parsed(page)
+  const selected = (id) =>
+    [...document.querySelectorAll(`ui-section#${id} epic-option[selected]`)].map((option) =>
+      option.getAttribute("letter")
+    )
+  expect(selected("q1")).toEqual(["C"])
+  // the new round marks B itself:  the author's call stands
+  expect(selected("q2")).toEqual(["B"])
+  expect(selected("q3")).toEqual([])
+  // a letter the round no longer has:  nothing marked
+  expect(selected("q4")).toEqual([])
+  expect(said).toEqual(["kept live, their picks pre-selected:  q1"])
 })
 
 test("create refuses a near-copy, naming the round command;  a dated slug is no copy", () => {

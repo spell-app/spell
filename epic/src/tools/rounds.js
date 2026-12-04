@@ -19,7 +19,7 @@ import { existsSync } from "node:fs"
 import { join } from "node:path"
 
 import { DataFile } from "spell/epic/data/DataFile.ts"
-import { SECTION_FLAGS, make, withCode } from "./answerPages.js"
+import { ASK, OPTION, SECTION_FLAGS, make, withCode } from "./answerPages.js"
 
 /** The attribute that marks a folded round's `<ui-section>`, its number. */
 export const ROUND = "data-round"
@@ -110,6 +110,37 @@ export function foldRound({ from, into, sent, typed, asked }) {
   const line = into.querySelector(ASKED)
   if (line) line.textContent = `${asked} · round ${round + 1}`
   return round
+}
+
+/**
+ * Carry what the person picked in the round before onto the new round's questions (epic `epic-engine` T183):
+ * each question still on the page, by its key, gets its picked options marked `selected`.
+ * - Owen (2026-12-04, r117):  "If I answer some questions in a detail page that is partially complete, don't assume
+ *   those answers are 'locked in' -- rework the page with those answers, but keep the answer cards with my choice
+ *   selected in case I change my mind."
+ * - so an answered card stays LIVE:  its pick shown, still changeable, and sent again with the next Send
+ *   (`<epic-ask>`'s `startingPicks`)
+ * - a question whose options the new round marks `selected` already keeps those:  the author chose them
+ * - a letter the new round no longer has is skipped;  the folded round still says what was sent
+ * - `answer`:  the round before's answer (`PageAnswer`), or nothing
+ * - returns the keys it carried a pick onto, in page order
+ * - SIDE EFFECT:  sets `selected` on options in `document`
+ */
+export function carryPicks(document, answer) {
+  const answers = answer?.answers ?? {}
+  const carried = []
+  for (const ask of document.querySelectorAll(ASK)) {
+    if (ask.closest(`[${ROUND}]`)) continue
+    const key = ask.getAttribute("name") ?? ask.closest("ui-section[id]")?.id
+    const picked = answers[key]?.picked ?? []
+    if (!key || !picked.length) continue
+    const options = [...ask.querySelectorAll(OPTION)].filter((option) => option.closest(ASK) === ask)
+    if (options.some((option) => option.hasAttribute("selected"))) continue
+    const marked = options.filter((option) => picked.includes(option.getAttribute("letter")))
+    for (const option of marked) option.setAttribute("selected", "")
+    if (marked.length) carried.push(key)
+  }
+  return carried
 }
 
 /**
