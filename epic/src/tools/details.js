@@ -15,6 +15,7 @@
  * - `round <page> [--title "..."] [--description "..."] [--template feature-set] [--from <questions.json>]` --
  *   the page's NEXT ROUND:  the one page rewritten in place (from `--from`, else left for Claude to edit), the round before folded at its bottom, with
  *   what was sent (`newRound()`, epic `epic-engine` P37);  `create` refuses a second page on the same question
+ *   - what was picked stays LIVE, pre-selected on each question still there (`carryPicks()`, epic `epic-engine` T183)
  * - `show <page> [--wait]` -- start the page server if needed, and show the page in THIS session's VS Code window
  *   - the right side bar's "Details" tab, where Owen answers things (epic `epic-engine` P59;  the "Review" tab from
  *     epic `windows-and-review` P6 until then):  the extension picks it from the page's path
@@ -74,6 +75,7 @@ import { SEED_EMPTIED } from "spell/epic/answers/answers.types.ts"
 import { CONTENT, ROOT, fromTemplate, inContent, openInVSCode, serialize } from "./pages.js"
 import {
   archiveAnswer,
+  carryPicks,
   askedOf,
   copyNumber,
   currentRound,
@@ -114,7 +116,8 @@ async function main(argv) {
     }
     if (command === "round") {
       const spec = flags.from ? DataFile.parse(readFileSync(findFile(flags.from), "utf8")) : undefined
-      console.log(shown(newRound(CONTENT, target, { ...flags, spec })))
+      const say = (line) => console.log(line)
+      console.log(shown(newRound(CONTENT, target, { ...flags, spec, say })))
       return 0
     }
     if (command === "fold") {
@@ -254,9 +257,12 @@ function pageDocument(docs, folder, { title, description, spec, template, previo
  * - `spec`:  the page rewritten from it, as `create --from`;  none:  the page as it is, for Claude to edit by hand
  * - a draft typed and not sent stays, and comes back over the new round;  a sent one goes
  * - a choice page:  refused, naming `epic choices round`
+ * - what was picked stays LIVE (epic `epic-engine` T183):  each question still on the page, by its key, has its
+ *   picks from the round before pre-selected, changeable, sent again with the next Send (`rounds.js` `carryPicks()`);
+ *   `say` hears one line naming them
  * - SIDE EFFECT:  writes the page and its answer file;  may delete its draft
  */
-export function newRound(docs, target, { title, description, spec, template: wanted } = {}) {
+export function newRound(docs, target, { title, description, spec, template: wanted, say } = {}) {
   const file = findPage(docs, target)
   if (DataFile.exists(DataFile.besidePage(file, "rows")))
     throw new Error(`a choice page:  epic choices round ${target} --rows <rows.json5>`)
@@ -273,8 +279,10 @@ export function newRound(docs, target, { title, description, spec, template: wan
   const typed = draft ? formatDraft(file, draft) : undefined
   const asked = askedOf(old)
   const round = foldRound({ from: old, into: document, sent, typed, asked: localDate() })
+  const carried = carryPicks(document, answer)
   writeFileSync(file, serialize(document))
   archiveAnswer(file, { round, asked, sent, answer })
+  if (carried.length) say?.(`kept live, their picks pre-selected:  ${carried.join(", ")}`)
   dropSentDraft(file, answer)
   return file
 }
