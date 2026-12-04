@@ -38,6 +38,8 @@ import { LiveEdit, type ProgramText } from "./LiveEdit"
  * - Each project it imports comes from `options.loadImport()`, linked onto its own `blob:` URL:
  *   once per run, however many import it, deepest first.
  *   Without `loadImport`, a project which imports another won't run.
+ *   - Its app doesn't start when the program starts one of its own (`withoutAppStart()`):  a site that imports
+ *     a library with an app of its own draws its own page, never the library's app for a moment first.
  * - Each code file it calls (`call native`) comes from `options.loadNative()`, linked onto a `blob:` URL of its own:
  *   kept while the program runs, so a live edit links onto the same module.
  *   Without `loadNative`, a program which calls one won't run.
@@ -103,6 +105,8 @@ async function runCompiledNow(compiled: string, options: RunCompiledOptions): Pr
     return `This program calls code from ${nativeModules.map(codeFileOf).join(", ")}, which this runner can't load yet.`
   }
   const { coreUrl } = options
+  // the program starts an app of its own:  the projects it imports start none (`withoutAppStart()`)
+  const startsOwnApp = startsAnApp(compiled)
   // blob URL of each project linked this run, by id
   const linked = new Map<string, Promise<string>>()
   // each project's text, and the order they finished linking in:  deepest first
@@ -177,7 +181,8 @@ async function runCompiledNow(compiled: string, options: RunCompiledOptions): Pr
       if (chain.includes(projectId)) throw new Error(`Projects import each other: ${[...chain, projectId].join(" → ")}`)
       let url = linked.get(projectId)
       if (!url) {
-        url = loadImport!(projectId).then(async (text) => {
+        url = loadImport!(projectId).then(async (loaded) => {
+          const text = startsOwnApp ? withoutAppStart(loaded) : loaded
           importTexts.set(projectId, text)
           const linkedUrl = await link(text, [...chain, projectId])
           linkedInOrder.push(projectId)
@@ -756,6 +761,31 @@ export function startChanged(before: string, after: string): boolean {
     const startsApp = [code, was[index]!].some((file) => file.some((line) => APP_START_LINE.test(line)))
     return startsApp && code.join("\n") !== was[index]!.join("\n")
   })
+}
+
+/**
+ * Does `compiled`, a program, start an app of its own:  its app, page or site (`APP_START_LINE`)?
+ * - Pure.
+ */
+export function startsAnApp(compiled: string): boolean {
+  return compiled.split("\n").some((line) => APP_START_LINE.test(line))
+}
+
+/**
+ * `compiled`, a project another imports, without the line that starts its app (`APP_START_LINE`):
+ * only the program run starts its app.
+ * - Before, a project imported ran its own start as it loaded:  a library's own app drew for a moment, before the
+ *   site importing it replaced it with its page.
+ * - Its other lines run as before:  its tests' calls too (`core.isCarryingOver` guards them).
+ * - `runCompiled()` takes it out only when the program starts an app itself (`startsAnApp()`):
+ *   a program that starts none still shows the app of the project it imports.
+ * - Pure.
+ */
+export function withoutAppStart(compiled: string): string {
+  return compiled
+    .split("\n")
+    .filter((line) => !APP_START_LINE.test(line))
+    .join("\n")
 }
 
 /** Each file's code in `compiled`, as its lines:  without blank lines, or those importing from the runtime. */

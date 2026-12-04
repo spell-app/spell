@@ -17,7 +17,9 @@ import type { TabIcons } from "./TabIcons"
  *   - Which page a file declares, from the project's declarations (`OpenedFile.of()`), read before the site starts;
  *     the page's address, from the running site's pages as it starts (`address(site)`).
  *   - A file that declares no page (the site file) shows the site's `/`, as the editor's Run does.
- *   - The page's address stays as it was opened, until the site goes to another.
+ *   - The page's address stays as it was opened, until the site goes to another;  a preview's (`siteAddress`) is the
+ *     site's address of that page at once, `/run/owen@spell/dashboard/home`, as the site built will have it:  the file's
+ *     only when its page has none (it needs a value to fill).
  * - A page the site goes to is a new address in the browser's history, so Back and Forward step through its pages;
  *   a page's tab changed on it too (`go()`'s `keepScroll`), where it's scrolled to kept.
  * - The dialog or sidebar open is in the hash, `#confirm-order/1042`, a step in the history (`partOpened()`):
@@ -49,17 +51,21 @@ export class RunSiteHost implements SiteHost {
   /** Does the site's page own the page's head (`showHead()`)?  A `<spell-viewer>` given a `base`. */
   private readonly ownsHead: boolean
 
+  /** Does a file's address give way to the site's address of its page (`address()`)?  The editor's Preview. */
+  private readonly siteAddress: boolean
+
   constructor(
     base: string,
     root: ParentNode = document,
     opened?: OpenedFile,
-    { tabIcons, ownsHead = false }: RunSiteHostOptions = {}
+    { tabIcons, ownsHead = false, siteAddress = false }: RunSiteHostOptions = {}
   ) {
     this.base = base.replace(/\/+$/, "")
     this.root = root
     this.opened = opened
     this.tabIcons = tabIcons
     this.ownsHead = ownsHead
+    this.siteAddress = siteAddress
   }
 
   /**
@@ -92,14 +98,19 @@ export class RunSiteHost implements SiteHost {
    * The site's address the page's URL names:  what follows the base, `/` for none, and its `?...` part
    * (epic `data-explorer` P4).
    * - A file's (`/home.spell`):  the address of the page it declares, alone, with no value to fill;  `/` for none.
+   *   - `siteAddress`:  the page's URL then shows the site's address instead, replaced, no step in the history
+   *     (`go()`):  `/run/<project>/home.spell` => `/run/<project>/home`.
    * - `site`:  the site asking, as it starts;  remembered, for Back and Forward to the file's address.
    */
   address(site?: SiteParts): string {
     if (site) this.site = site
-    const { pathname, search } = location
+    const { pathname, search, hash } = location
     const rest = pathname.startsWith(this.base) ? pathname.slice(this.base.length) : ""
-    if (this.opened && safelyDecoded(rest) === this.opened.path)
-      return `${this.addressOfFile(this.opened) ?? "/"}${search}`
+    if (this.opened && safelyDecoded(rest) === this.opened.path) {
+      const page = this.addressOfFile(this.opened)
+      if (page && this.siteAddress) this.go(`${page}${search}${hash}`, { keepScroll: true, replace: true })
+      return `${page ?? "/"}${search}`
+    }
     return `${rest.length > 1 ? rest : "/"}${search}`
   }
 
@@ -279,6 +290,11 @@ export type RunSiteHostOptions = {
    * a `<spell-viewer>` given a `base`.  Default `false`:  the run page keeps the editor's.
    */
   ownsHead?: boolean
+  /**
+   * A file's address gives way to the site's address of its page, as the site starts (`address()`):  the editor's
+   * Preview, the app as it'll be built.  Default `false`:  the run page keeps the file's, as the editor's Run names it.
+   */
+  siteAddress?: boolean
 }
 
 /** What `OpenedFile` reads of a project's declarations:  each statement's type, its super type and where it is. */
