@@ -17,19 +17,17 @@ function compiled(files: Record<string, readonly string[]>) {
 /** A web server with two collections, in a file of its own. */
 const PLACE = [
   `family cookbook is a web server at "https://api.example.com/v1"`,
-  `\trecipes live at "/dishes"`,
-  `\t\tit filters by cuisine`,
-  `\t\tit searches titles with "q"`,
-  `\t\trecipes can be sorted by:`,
-  `\t\t\t- "newest" as "-created", by created at`,
-  `\tcooks live at "/cooks"`,
   `a "recipe" is a thing`,
-  `\tit is saved in family cookbook`,
+  `\tit is loaded from "/dishes"`,
+  `\tit filters by cuisine`,
+  `\tit searches titles with "q"`,
+  `\tit can be sorted by:`,
+  `\t\t- "newest" as "-created", by created at`,
   `\tits "title" is text`,
   `\tits "cuisine" is one of italian, thai or mexican`,
   `\tits "created at" is a date`,
   `a "cook" is a thing`,
-  `\tit is saved in family cookbook`,
+  `\tit is loaded from "/cooks"`,
   `\tits "name" is text`
 ]
 
@@ -125,9 +123,8 @@ describe("every collection in a place", () => {
     const files = compiled({
       "/Lugar.es.spell": [
         `recetario familiar es un servidor web en "https://api.example.com/v1"`,
-        `\tlas recetas están en "/dishes"`,
         `una "receta" es una cosa:`,
-        `\tse guarda en recetario familiar`,
+        `\tse carga desde "/dishes"`,
         `\tsu "título" es texto`
       ],
       "/Pagina.es.spell": [

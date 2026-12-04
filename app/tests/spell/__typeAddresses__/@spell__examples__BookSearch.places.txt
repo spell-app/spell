@@ -1,0 +1,1 @@
+OpenLibrary {"at":"https://openlibrary.org","checkedEvery":30,"collections":{"books":{"at":"/search.json","pictures":{"coverI":"https://covers.openlibrary.org/b/id/{id}-M.jpg"},"searchedOnly":true}},"idColumn":"key","kind":"web server","name":"@spell/examples/BookSearch#open_library","namesLike":"author_key","rowsIn":"docs","searches":{"fields":["titles"],"param":"q"}}

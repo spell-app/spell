@@ -19,7 +19,6 @@ const SERVER = [
   'star wars is a web server at "https://swapi.py4e.com/api":',
   '\t- it writes names like "hair_color"',
   '\t- it writes numbers like "1.200,5"',
-  '\t- characters live at "/people"',
   ""
 ]
 
@@ -28,7 +27,7 @@ describe("a field's own line says what isn't its words", () => {
     const { js, errors } = compiled([
       ...SERVER,
       'a "character" is a thing:',
-      "\t- it lives in star wars",
+      '\t- it is loaded from "/people"',
       '\t- its "height" is a number or "unknown"',
       '\t- its "average height" is a number or "n/a" or "unknown", stored as "avg_ht"',
       '\t- its "hair color" is text'
@@ -74,10 +73,9 @@ describe("a field's own line says what isn't its words", () => {
     const { js, errors } = compiled([
       ...SERVER.slice(0, 1),
       `\t- a character's hair color is its "hair_colour"`,
-      '\t- characters live at "/people"',
       "",
       'a "character" is a thing:',
-      "\t- it lives in star wars",
+      '\t- it is loaded from "/people"',
       '\t- its "hair color" is text'
     ])
     expect(errors).toEqual([])

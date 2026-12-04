@@ -7,7 +7,6 @@
 [thing create_place L0]
 | «admin roles» is a data folder at «"@rs/__admin/roles"»
 |   check it every _30_ seconds    ‾quantity(30 seconds)
-|   **stages** live at _"event_stages"_
 
 [thing create_type L0]
 | an «"org profile"» is a **thing**
@@ -97,8 +96,8 @@
 
 [thing create_type L0]
 | a «"stage"» is a **thing**
+|   it is loaded from _"event_stages"_
 |   ⟦// An event's stages, in order (its place calls them event stages):  who moves an event into each is "the team" or "its organizers".⟧
-|   it lives in **admin roles**    ‾value(admin roles)
 |   [property define_property_has L1]
 |   | its «"name"» is **text**
 |   [property define_property_has L1]

@@ -11,8 +11,6 @@
 |   se revisa cada _30_ segundos    ‾quantity(30 segundos)
 |   escribe los nombres como _"author_key"_
 |   busca **títulos** con _"q"_
-|   los **libros** se buscan en _"/search.json"_
-|   la _"portada"_ de un **libro** es una imagen en _"https://covers.openlibrary.org/b/id/{id}-M.jpg"_
 
 [thing create_type L0]
 | un «"libro"» es una **cosa**
@@ -26,6 +24,8 @@
 |   [property define_property_has L1]
 |   | su «"portada"» es **texto**, guardada como «"cover_i"»
 |   |   ⟦-- la dirección de una imagen⟧
+|   se busca en _"/search.json"_
+|   su _"portada"_ es una imagen en _"https://covers.openlibrary.org/b/id/{id}-M.jpg"_
 
 ==== /BuscaLibros.es.spell
 ⟪# Busca libros⟫

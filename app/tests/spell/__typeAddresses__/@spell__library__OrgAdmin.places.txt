@@ -1,0 +1,1 @@
+AdminRole {"at":"/api/places/spaces/@rs/__admin/roles","checkedEvery":30,"collections":{"stages":{"at":"event_stages"}},"kind":"data folder","name":"@spell/library/OrgAdmin#admin_roles"}

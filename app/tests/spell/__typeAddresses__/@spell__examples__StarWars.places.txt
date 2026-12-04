@@ -1,0 +1,3 @@
+StarWar {"at":"https://swapi.py4e.com/api","checkedAt":{"hour":5,"minute":0},"checkedEvery":86400,"collections":{"characters":{"at":"/people/"},"films":{"at":"/films/"},"planets":{"at":"/planets/"},"species":{"at":"/species/"},"starships":{"at":"/starships/"},"vehicles":{"at":"/vehicles/"}},"idColumn":"url","keptOnDevice":true,"kind":"web server","name":"@spell/examples/StarWars#star_wars","namesLike":"hair_color","nextPageIn":"next","rowsIn":"results","searches":{"fields":["names","titles"],"param":"search"}}
+
+Wikipedia {"at":"https://en.wikipedia.org/api/rest_v1","checkedEvery":86400,"collections":{"wikiPages":{"at":"/page/summary/{id}"}},"idColumn":"title","kind":"web server","name":"@spell/examples/StarWars#wikipedia","namesLike":"wikibase_item"}

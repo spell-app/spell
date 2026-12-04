@@ -10,24 +10,24 @@ core.heading("Open Library:  books, found by their titles")
 
 export class Book extends Thing {
   // - its "title" is text
-  static { this.declareProp("title", { type: "text", declaredAt: { path: "/BookSearch.api.spell", start: 739, end: 758 } }) }
+  static { this.declareProp("title", { type: "text", declaredAt: { path: "/BookSearch.api.spell", start: 616, end: 635 } }) }
   get title() { return this.getProp("title") }
   set title(value) { this.setProp("title", value) }
 
   // - its "author name" is a list of text
-  static { this.declareProp("authorName", { itemType: "text", init: () => new List({ instanceType: "text" }), declaredAt: { path: "/BookSearch.api.spell", start: 760, end: 795 } }) }
+  static { this.declareProp("authorName", { itemType: "text", init: () => new List({ instanceType: "text" }), declaredAt: { path: "/BookSearch.api.spell", start: 637, end: 672 } }) }
   get authorName() { return this.getProp("authorName") }
   set authorName(value) { this.setProp("authorName", value) }
 
   // - its "first publish year" is a number
-  static { this.declareProp("firstPublishYear", { type: "number", declaredAt: { path: "/BookSearch.api.spell", start: 797, end: 833 } }) }
+  static { this.declareProp("firstPublishYear", { type: "number", declaredAt: { path: "/BookSearch.api.spell", start: 674, end: 710 } }) }
   get firstPublishYear() { return this.getProp("firstPublishYear") }
   set firstPublishYear(value) { this.setProp("firstPublishYear", value) }
 
   /** a picture's address */
   // - its "cover i" is text
   //   -- a picture's address
-  static { this.declareProp("coverI", { type: "text", declaredAt: { path: "/BookSearch.api.spell", start: 835, end: 881 } }) }
+  static { this.declareProp("coverI", { type: "text", declaredAt: { path: "/BookSearch.api.spell", start: 712, end: 758 } }) }
   get coverI() { return this.getProp("coverI") }
   set coverI(value) { this.setProp("coverI", value) }
 
@@ -47,12 +47,12 @@ export class Book extends Thing {
     times: ["created", "modified"], select: ["title", "authorName", "firstPublishYear", "coverI"] }
 
   // - it lives in open library
-  static { this.declareProp("created", { type: "date", declaredAt: { path: "/BookSearch.api.spell", start: 713, end: 737 } }) }
+  static { this.declareProp("created", { type: "date", declaredAt: { path: "/BookSearch.api.spell", start: 590, end: 614 } }) }
   get created() { return this.getProp("created") }
   set created(value) { this.setProp("created", value) }
 
   // - it lives in open library
-  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/BookSearch.api.spell", start: 713, end: 737 } }) }
+  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/BookSearch.api.spell", start: 590, end: 614 } }) }
   get modified() { return this.getProp("modified") }
   set modified(value) { this.setProp("modified", value) }
 }

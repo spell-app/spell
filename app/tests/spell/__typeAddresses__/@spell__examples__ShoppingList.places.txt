@@ -1,0 +1,1 @@
+ShoppingSheet {"at":"/api/places/spaces/@spell/examples/ShoppingList/__data/shopping.csv","kind":"sheet","name":"@spell/examples/ShoppingList#shopping_sheet"}

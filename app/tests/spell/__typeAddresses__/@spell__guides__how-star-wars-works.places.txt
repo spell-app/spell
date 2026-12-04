@@ -1,0 +1,1 @@
+StarWar {"at":"https://swapi.py4e.com/api","checkedAt":{"hour":5,"minute":0},"checkedEvery":86400,"collections":{"characters":{"at":"/people/"},"films":{"at":"/films/"},"planets":{"at":"/planets/"}},"idColumn":"url","keptOnDevice":true,"kind":"web server","name":"@spell/guides/how-star-wars-works#star_wars","namesLike":"hair_color","nextPageIn":"next","rowsIn":"results"}

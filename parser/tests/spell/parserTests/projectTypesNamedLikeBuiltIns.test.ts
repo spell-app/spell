@@ -18,9 +18,8 @@ function compiled(files: Record<string, readonly string[]>) {
 /** A place, and the project's own `property` and `collection`. */
 const TYPES = [
   `family cookbook is a web server at "https://api.example.com/v1"`,
-  `\trecipes live at "/dishes"`,
   `a "recipe" is a thing`,
-  `\tit is saved in family cookbook`,
+  `\tit is loaded from "/dishes"`,
   `\tits "title" is text`,
   `a "property" is a thing`,
   `\tits "device id" is text`,

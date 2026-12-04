@@ -29,32 +29,32 @@ core.heading("The place:  a server other people run")
  */
 export class Film extends Thing {
   // - its "title" is text
-  @prop({ type: "text", declaredAt: { path: "/HowStarWarsWorks.spell", start: 2124, end: 2143 } })
+  @prop({ type: "text", declaredAt: { path: "/HowStarWarsWorks.spell", start: 2045, end: 2064 } })
   accessor title!: string
 
   // - its "episode id" is a number
-  @prop({ type: "number", declaredAt: { path: "/HowStarWarsWorks.spell", start: 2145, end: 2173 } })
+  @prop({ type: "number", declaredAt: { path: "/HowStarWarsWorks.spell", start: 2066, end: 2094 } })
   accessor episodeId!: number
 
   // - its "director" is text
-  @prop({ type: "text", declaredAt: { path: "/HowStarWarsWorks.spell", start: 2175, end: 2197 } })
+  @prop({ type: "text", declaredAt: { path: "/HowStarWarsWorks.spell", start: 2096, end: 2118 } })
   accessor director!: string
 
   // - its "release date" is a date
-  @prop({ type: "date", declaredAt: { path: "/HowStarWarsWorks.spell", start: 2199, end: 2227 } })
+  @prop({ type: "date", declaredAt: { path: "/HowStarWarsWorks.spell", start: 2120, end: 2148 } })
   accessor releaseDate!: Date
 
   // - its "characters" is a list of characters
-  static { this.declareProp("characters", { itemType: "Character", init: () => new List<Character>({ instanceType: "Character" }), declaredAt: { path: "/HowStarWarsWorks.spell", start: 2229, end: 2269 } }) }
+  static { this.declareProp("characters", { itemType: "Character", init: () => new List<Character>({ instanceType: "Character" }), declaredAt: { path: "/HowStarWarsWorks.spell", start: 2150, end: 2190 } }) }
   get characters(): List<Character> { return core.linked(this, "characters", Character) as List<Character> }
   set characters(value: List<Character>) { this.setProp("characters", value) }
 
   // - its "planets" is a list of planets
-  static { this.declareProp("planets", { itemType: "Planet", init: () => new List<Planet>({ instanceType: "Planet" }), declaredAt: { path: "/HowStarWarsWorks.spell", start: 2271, end: 2305 } }) }
+  static { this.declareProp("planets", { itemType: "Planet", init: () => new List<Planet>({ instanceType: "Planet" }), declaredAt: { path: "/HowStarWarsWorks.spell", start: 2192, end: 2226 } }) }
   get planets(): List<Planet> { return core.linked(this, "planets", Planet) as List<Planet> }
   set planets(value: List<Planet>) { this.setProp("planets", value) }
 
-  static { this.declareProp("card", { declaredAt: { path: "/HowStarWarsWorks.spell", start: 6119, end: 6212 }, readsFrom: ["@spell/guides/how-star-wars-works#star_wars"] }) }
+  static { this.declareProp("card", { declaredAt: { path: "/HowStarWarsWorks.spell", start: 6055, end: 6148 }, readsFrom: ["@spell/guides/how-star-wars-works#star_wars"] }) }
   get card() {
     return new Card({
       label: this.title,
@@ -67,7 +67,7 @@ export class Film extends Thing {
     return core.drawThing(this.card)
   }
 
-  static { this.declareProp("facts", { declaredAt: { path: "/HowStarWarsWorks.spell", start: 6242, end: 6456 }, readsFrom: ["@spell/guides/how-star-wars-works#star_wars"] }) }
+  static { this.declareProp("facts", { declaredAt: { path: "/HowStarWarsWorks.spell", start: 6178, end: 6392 }, readsFrom: ["@spell/guides/how-star-wars-works#star_wars"] }) }
   get facts() {
     const known = new List<Fact>({ instanceType: "Fact" })
     known.append(new Fact({ label: "Directed by", value: this.director }))
@@ -92,43 +92,43 @@ export class Film extends Thing {
     collection: "films",
     times: ["created", "modified"], select: ["title", "episodeId", "director", "releaseDate", "characters", "planets"] }
 
-  // - it lives in star wars
-  @prop({ type: "date", declaredAt: { path: "/HowStarWarsWorks.spell", start: 2101, end: 2122 } })
+  // - it is loaded from "/films/"
+  @prop({ type: "date", declaredAt: { path: "/HowStarWarsWorks.spell", start: 2016, end: 2043 } })
   accessor created!: any /* spell: type unknown */
 
-  // - it lives in star wars
-  @prop({ type: "date", declaredAt: { path: "/HowStarWarsWorks.spell", start: 2101, end: 2122 } })
+  // - it is loaded from "/films/"
+  @prop({ type: "date", declaredAt: { path: "/HowStarWarsWorks.spell", start: 2016, end: 2043 } })
   accessor modified!: any /* spell: type unknown */
 }
 
 export class Character extends Thing {
   // - its "name" is text
-  @prop({ type: "text", declaredAt: { path: "/HowStarWarsWorks.spell", start: 2356, end: 2374 } })
+  @prop({ type: "text", declaredAt: { path: "/HowStarWarsWorks.spell", start: 2284, end: 2302 } })
   accessor name!: string
 
   // - its "birth year" is text
-  @prop({ type: "text", declaredAt: { path: "/HowStarWarsWorks.spell", start: 2376, end: 2400 } })
+  @prop({ type: "text", declaredAt: { path: "/HowStarWarsWorks.spell", start: 2304, end: 2328 } })
   accessor birthYear!: string
 
   // - its "hair color" is text
-  @prop({ type: "text", declaredAt: { path: "/HowStarWarsWorks.spell", start: 2402, end: 2426 } })
+  @prop({ type: "text", declaredAt: { path: "/HowStarWarsWorks.spell", start: 2330, end: 2354 } })
   accessor hairColor!: string
 
   // - its "eye color" is text
-  @prop({ type: "text", declaredAt: { path: "/HowStarWarsWorks.spell", start: 2428, end: 2451 } })
+  @prop({ type: "text", declaredAt: { path: "/HowStarWarsWorks.spell", start: 2356, end: 2379 } })
   accessor eyeColor!: string
 
   // - its "homeworld" is a planet
-  static { this.declareProp("homeworld", { type: "Planet", link: true, declaredAt: { path: "/HowStarWarsWorks.spell", start: 2453, end: 2480 } }) }
+  static { this.declareProp("homeworld", { type: "Planet", link: true, declaredAt: { path: "/HowStarWarsWorks.spell", start: 2381, end: 2408 } }) }
   get homeworld(): Planet { return core.linked(this, "homeworld", Planet) as Planet }
   set homeworld(value: Planet) { this.setProp("homeworld", value) }
 
   // - its "films" is a list of films
-  static { this.declareProp("films", { itemType: "Film", init: () => new List<Film>({ instanceType: "Film" }), declaredAt: { path: "/HowStarWarsWorks.spell", start: 2482, end: 2512 } }) }
+  static { this.declareProp("films", { itemType: "Film", init: () => new List<Film>({ instanceType: "Film" }), declaredAt: { path: "/HowStarWarsWorks.spell", start: 2410, end: 2440 } }) }
   get films(): List<Film> { return core.linked(this, "films", Film) as List<Film> }
   set films(value: List<Film>) { this.setProp("films", value) }
 
-  static { this.declareProp("card", { declaredAt: { path: "/HowStarWarsWorks.spell", start: 6793, end: 6882 }, readsFrom: ["@spell/guides/how-star-wars-works#star_wars"] }) }
+  static { this.declareProp("card", { declaredAt: { path: "/HowStarWarsWorks.spell", start: 6729, end: 6818 }, readsFrom: ["@spell/guides/how-star-wars-works#star_wars"] }) }
   get card() {
     return new Card({
       label: this.name,
@@ -141,7 +141,7 @@ export class Character extends Thing {
     return core.drawThing(this.card)
   }
 
-  static { this.declareProp("facts", { declaredAt: { path: "/HowStarWarsWorks.spell", start: 6912, end: 7117 }, readsFrom: ["@spell/guides/how-star-wars-works#star_wars"] }) }
+  static { this.declareProp("facts", { declaredAt: { path: "/HowStarWarsWorks.spell", start: 6848, end: 7053 }, readsFrom: ["@spell/guides/how-star-wars-works#star_wars"] }) }
   get facts() {
     const known = new List<Fact>({ instanceType: "Fact" })
     known.append(new Fact({ label: "Hair", value: this.hairColor }))
@@ -163,39 +163,39 @@ export class Character extends Thing {
     collection: "characters",
     times: ["created", "modified"], select: ["name", "birthYear", "hairColor", "eyeColor", "homeworld", "films"] }
 
-  // - it lives in star wars
-  @prop({ type: "date", declaredAt: { path: "/HowStarWarsWorks.spell", start: 2333, end: 2354 } })
+  // - it is loaded from "/people/"
+  @prop({ type: "date", declaredAt: { path: "/HowStarWarsWorks.spell", start: 2254, end: 2282 } })
   accessor created!: any /* spell: type unknown */
 
-  // - it lives in star wars
-  @prop({ type: "date", declaredAt: { path: "/HowStarWarsWorks.spell", start: 2333, end: 2354 } })
+  // - it is loaded from "/people/"
+  @prop({ type: "date", declaredAt: { path: "/HowStarWarsWorks.spell", start: 2254, end: 2282 } })
   accessor modified!: any /* spell: type unknown */
 }
 
 export class Planet extends Thing {
   // - its "name" is text
-  @prop({ type: "text", declaredAt: { path: "/HowStarWarsWorks.spell", start: 2560, end: 2578 } })
+  @prop({ type: "text", declaredAt: { path: "/HowStarWarsWorks.spell", start: 2496, end: 2514 } })
   accessor name!: string
 
   // - its "climate" is text
-  @prop({ type: "text", declaredAt: { path: "/HowStarWarsWorks.spell", start: 2580, end: 2601 } })
+  @prop({ type: "text", declaredAt: { path: "/HowStarWarsWorks.spell", start: 2516, end: 2537 } })
   accessor climate!: string
 
   // - its "terrain" is text
-  @prop({ type: "text", declaredAt: { path: "/HowStarWarsWorks.spell", start: 2603, end: 2624 } })
+  @prop({ type: "text", declaredAt: { path: "/HowStarWarsWorks.spell", start: 2539, end: 2560 } })
   accessor terrain!: string
 
   // - its "residents" is a list of characters
-  static { this.declareProp("residents", { itemType: "Character", init: () => new List<Character>({ instanceType: "Character" }), declaredAt: { path: "/HowStarWarsWorks.spell", start: 2626, end: 2665 } }) }
+  static { this.declareProp("residents", { itemType: "Character", init: () => new List<Character>({ instanceType: "Character" }), declaredAt: { path: "/HowStarWarsWorks.spell", start: 2562, end: 2601 } }) }
   get residents(): List<Character> { return core.linked(this, "residents", Character) as List<Character> }
   set residents(value: List<Character>) { this.setProp("residents", value) }
 
   // - its "films" is a list of films
-  static { this.declareProp("films", { itemType: "Film", init: () => new List<Film>({ instanceType: "Film" }), declaredAt: { path: "/HowStarWarsWorks.spell", start: 2667, end: 2697 } }) }
+  static { this.declareProp("films", { itemType: "Film", init: () => new List<Film>({ instanceType: "Film" }), declaredAt: { path: "/HowStarWarsWorks.spell", start: 2603, end: 2633 } }) }
   get films(): List<Film> { return core.linked(this, "films", Film) as List<Film> }
   set films(value: List<Film>) { this.setProp("films", value) }
 
-  static { this.declareProp("card", { declaredAt: { path: "/HowStarWarsWorks.spell", start: 7430, end: 7506 }, readsFrom: ["@spell/guides/how-star-wars-works#star_wars"] }) }
+  static { this.declareProp("card", { declaredAt: { path: "/HowStarWarsWorks.spell", start: 7366, end: 7442 }, readsFrom: ["@spell/guides/how-star-wars-works#star_wars"] }) }
   get card() {
     return new Card({
       label: this.name,
@@ -208,7 +208,7 @@ export class Planet extends Thing {
     return core.drawThing(this.card)
   }
 
-  static { this.declareProp("facts", { declaredAt: { path: "/HowStarWarsWorks.spell", start: 7536, end: 7740 }, readsFrom: ["@spell/guides/how-star-wars-works#star_wars"] }) }
+  static { this.declareProp("facts", { declaredAt: { path: "/HowStarWarsWorks.spell", start: 7472, end: 7676 }, readsFrom: ["@spell/guides/how-star-wars-works#star_wars"] }) }
   get facts() {
     const known = new List<Fact>({ instanceType: "Fact" })
     known.append(new Fact({ label: "Climate", value: this.climate }))
@@ -230,12 +230,12 @@ export class Planet extends Thing {
     collection: "planets",
     times: ["created", "modified"], select: ["name", "climate", "terrain", "residents", "films"] }
 
-  // - it lives in star wars
-  @prop({ type: "date", declaredAt: { path: "/HowStarWarsWorks.spell", start: 2537, end: 2558 } })
+  // - it is loaded from "/planets/"
+  @prop({ type: "date", declaredAt: { path: "/HowStarWarsWorks.spell", start: 2465, end: 2494 } })
   accessor created!: any /* spell: type unknown */
 
-  // - it lives in star wars
-  @prop({ type: "date", declaredAt: { path: "/HowStarWarsWorks.spell", start: 2537, end: 2558 } })
+  // - it is loaded from "/planets/"
+  @prop({ type: "date", declaredAt: { path: "/HowStarWarsWorks.spell", start: 2465, end: 2494 } })
   accessor modified!: any /* spell: type unknown */
 }
 
@@ -312,7 +312,7 @@ export class FactTable extends Thing {
   @prop({ itemType: "Fact", init: () => new List<Fact>({ instanceType: "Fact" }) })
   accessor facts!: List<Fact>
 
-  static { this.declareProp("shown", { declaredAt: { path: "/HowStarWarsWorks.spell", start: 5148, end: 5203 }, readsFrom: ["@spell/guides/how-star-wars-works#star_wars"] }) }
+  static { this.declareProp("shown", { declaredAt: { path: "/HowStarWarsWorks.spell", start: 5084, end: 5139 }, readsFrom: ["@spell/guides/how-star-wars-works#star_wars"] }) }
   @derived get shown() {
     return core.filter(this.facts, (fact: Fact) => fact.isKnown)
   }
@@ -368,9 +368,9 @@ export const starWars = core.place(new StarWar(), {
   checkedAt: { hour: 5, minute: 0 },
   keptOnDevice: true,
   collections: {
+    films: { at: "/films/" },
     characters: { at: "/people/" },
-    planets: { at: "/planets/" },
-    films: { at: "/films/" }
+    planets: { at: "/planets/" }
   }
 })
 

@@ -22,34 +22,47 @@ import { collectionNameFor, placeIdOf } from "./places.shared"
  * - `times` says which Spell stamps:  `core`'s write path, for a place that says it can hold them
  * - `operations`, what its place lets be done to its things, by its `enabled operations are ...` line (epic `data` P49)
  */
-export class SavedInPlace extends SpellStatement<"type|place"> {
+export class SavedInPlace<
+  Groups extends string = "type|place",
+  Data extends Record<string, unknown> = Record<string, unknown>
+> extends SpellStatement<Groups, Data> {
   @proto static alias = "statement"
   @proto static priority = Priority.declaration + 1
 
   /** Only a place's name:  anything else is another rule's. */
   parse(scope: P.Scope, tokens: P.Token[]): P.Match | undefined {
-    const match = super.parse(scope, tokens) as P.MatchFor<this> | undefined
-    if (!match) return undefined
+    const match = super.parse(scope, tokens) as P.MatchFor<SavedInPlace> | undefined
+    if (!match?.groups.place) return match
     const placeType = scope.getType(match.groups.place.datatype)
     return placeType?.placeName ? match : undefined
   }
 
   /** SIDE EFFECT:  our type is saved here -- see `P.TypeScope.declareSaved()`. */
   mutateScope(match: P.MatchFor<this>) {
-    const { type, place } = match.groups
-    const placeType = match.scope.getType(place.datatype)!
-    const known = getKnownType(type)
+    const { place } = match.groups as unknown as { place: P.Match }
+    this.declareSavedIn(match as P.Match, match.scope.getType(place.datatype)!)
+  }
+
+  /**
+   * SIDE EFFECT:  our type is saved in `placeType`, with its `created` and `modified`.
+   * - In a type's own block, the place hears of it too, so it reads the block's lines about its list
+   *   (`P.TypeScope.declareSavedHere()`, epic `data` P67).
+   */
+  protected declareSavedIn(match: P.Match, placeType: P.TypeScope): void {
+    const known = getKnownType((match.groups as unknown as { type: P.Match }).type)
     const collection = collectionNameFor(snakeCase(known.name).replace(/_/g, " "))
-    known.declareSaved({ place: placeType.placeName!, placeType, collection }, match)
+    const block = P.SubjectScope.of(match.scope)?.declaredBy
+    known.declareSaved({ place: placeType.placeName!, placeType, collection, ...(block && { block }) }, match)
+    if (block) placeType.declareSavedHere(known, match)
     for (const word of Object.values(SP.Language.of(match.scope).words.savedTimeWords)) {
       known.declareProperty(word, match, { datatype: "date", isSavedTime: true })
     }
   }
 
   getAST(match: P.MatchFor<this>): P.ASTStatementGroup {
-    const known = getKnownType(match.groups.type)
+    const known = getKnownType((match.groups as unknown as { type: P.Match }).type)
     const { saved } = known
-    const type = P.matchAST<P.ASTTypeExpression>(match.groups.type)
+    const type = P.matchAST<P.ASTTypeExpression>((match.groups as unknown as { type: P.Match }).type)
     const text = (value: string | undefined) => new P.ASTStringLiteral(match, { value: JSON.stringify(value) })
     const property = (name: string, value: P.ASTExpression) =>
       new P.ASTObjectLiteralProperty(match, { property: name as never, value })

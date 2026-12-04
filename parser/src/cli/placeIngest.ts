@@ -21,6 +21,7 @@ import { CLI } from "spell/cli"
 import type { KeyGoes } from "spell/places/keyGoes"
 import { descriptionPathFor, PlaceIngest } from "spell/parser/spell/ingest/PlaceIngest"
 import { descriptionFromDisk } from "spell/parser/spell/ingest/PlaceOnDisk"
+import { CHECK_ME, PlaceForm } from "spell/parser/spell/ingest/PlaceForm"
 import {
   IngestStopped,
   type AskSomeone,
@@ -177,14 +178,55 @@ function keyGoesFrom({ keySecret, keyHeader, keyInAddress }: PlaceIngestOptions)
  */
 export async function placeUpdate(
   file: string,
-  { ai = true, address }: { ai?: boolean; address?: string }
+  { ai = true, address, formOnly }: { ai?: boolean; address?: string; formOnly?: boolean }
 ): Promise<number> {
+  if (formOnly) return placeFormOnly(file)
   return stoppedAsCliError(async () => {
     const ingest = await ingestFor(ai, describesSession(file))
     const result = await ingest.update(file, withValues({ movedTo: address }))
     printUpdate(result)
     return result.couldntChange.length ? CLI.EXIT.ERRORS : CLI.EXIT.OK
   })
+}
+
+/**
+ * `spell place update <file> --form-only`:  moves each type's address and lines into its own block, asking no server
+ * (epic `data` P67, Q147).  Its exit code.
+ * - Writes only when every place the file compiles to comes out the same (`PlaceForm.moved()`);
+ *   prints how many lines moved, and each line marked `// CHECK ME` for a person to read.
+ * - Each action's web method, for those marks, from the place's description beside it, when it's there.
+ * - throws `CliError`, having written nothing, when it would change what the file does
+ */
+export async function placeFormOnly(file: string): Promise<number> {
+  return stoppedAsCliError(async () => {
+    const text = readFileSync(file, "utf8")
+    const moved = PlaceForm.moved(text, file, methodsBeside(file))
+    if (moved.text === text) {
+      CLI.out(`${file} is in the new form already:  nothing to move.`)
+      return CLI.EXIT.OK
+    }
+    writeFileSync(file, moved.text)
+    CLI.out(`Moved ${moved.moved} line(s) into their types' blocks in ${file}:  its places compile the same.`)
+    printList(
+      `Marked ${CHECK_ME}, for you to read (${moved.checkMe.length}):`,
+      moved.checkMe.length ? moved.checkMe : ["None."]
+    )
+    return CLI.EXIT.OK
+  })
+}
+
+/** Each action's web method, by its name, from the place's description beside `file`:  none when it has none. */
+function methodsBeside(file: string): Record<string, string> {
+  const path = descriptionPathFor(file)
+  if (!existsSync(path)) return {}
+  const { collections = {} } = JSON5.parse(readFileSync(path, "utf8")) as {
+    collections?: Record<string, { operations?: Record<string, { method?: string }> }>
+  }
+  const methods: Record<string, string> = {}
+  for (const { operations = {} } of Object.values(collections)) {
+    for (const [name, { method }] of Object.entries(operations)) if (method) methods[name] = method
+  }
+  return methods
 }
 
 /**

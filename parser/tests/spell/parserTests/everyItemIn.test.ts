@@ -15,9 +15,8 @@ function compiled(lines: readonly string[], path = "/A.spell") {
 /** A place, a type saved in it, and a box holding a list of them:  `lines` in the box's action. */
 const PROGRAM = (...lines: string[]) => [
   `family cookbook is a web server at "https://api.example.com/v1"`,
-  `\trecipes live at "/dishes"`,
   `a "recipe" is a thing`,
-  `\tit is saved in family cookbook`,
+  `\tit is loaded from "/dishes"`,
   `\tits "cuisine" is text`,
   `a "box" is a thing`,
   `\tits "recipes" is a list of recipes`,

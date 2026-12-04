@@ -1,5 +1,5 @@
 {
-  "spellVersion": "0.9.0",
+  "spellVersion": "0.10.0",
   "provides": [
     "Forecast",
     "Current",
@@ -19,64 +19,64 @@
         "placeType": "OpenMeteo",
         "collection": "forecasts"
       },
-      "defined": "/Weather.api.spell:1373-1722"
+      "defined": "/Weather.api.spell:1179-1688"
     },
     {
       "property": "latitude",
       "of": "Forecast",
       "datatype": "number",
-      "defined": "/Weather.api.spell:1422-1448"
+      "defined": "/Weather.api.spell:1341-1367"
     },
     {
       "property": "longitude",
       "of": "Forecast",
       "datatype": "number",
-      "defined": "/Weather.api.spell:1450-1477"
+      "defined": "/Weather.api.spell:1369-1396"
     },
     {
       "property": "generationtime_ms",
       "asWritten": "generationtime ms",
       "of": "Forecast",
       "datatype": "number",
-      "defined": "/Weather.api.spell:1479-1514"
+      "defined": "/Weather.api.spell:1398-1433"
     },
     {
       "property": "utc_offset_seconds",
       "asWritten": "utc offset seconds",
       "of": "Forecast",
       "datatype": "number",
-      "defined": "/Weather.api.spell:1516-1552"
+      "defined": "/Weather.api.spell:1435-1471"
     },
     {
       "property": "timezone",
       "of": "Forecast",
       "datatype": "text",
-      "defined": "/Weather.api.spell:1554-1576"
+      "defined": "/Weather.api.spell:1473-1495"
     },
     {
       "property": "timezone_abbreviation",
       "asWritten": "timezone abbreviation",
       "of": "Forecast",
       "datatype": "text",
-      "defined": "/Weather.api.spell:1578-1613"
+      "defined": "/Weather.api.spell:1497-1532"
     },
     {
       "property": "elevation",
       "of": "Forecast",
       "datatype": "number",
-      "defined": "/Weather.api.spell:1615-1642"
+      "defined": "/Weather.api.spell:1534-1561"
     },
     {
       "property": "current",
       "of": "Forecast",
       "datatype": "Current",
-      "defined": "/Weather.api.spell:1644-1670"
+      "defined": "/Weather.api.spell:1563-1589"
     },
     {
       "property": "hours",
       "of": "Forecast",
       "datatype": "list of hours",
-      "defined": "/Weather.api.spell:1672-1722"
+      "defined": "/Weather.api.spell:1591-1641"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -94,13 +94,13 @@
     {
       "type": "Current",
       "superType": "Thing",
-      "defined": "/Weather.api.spell:1724-1928"
+      "defined": "/Weather.api.spell:1690-1894"
     },
     {
       "property": "time",
       "of": "Current",
       "datatype": "date",
-      "defined": "/Weather.api.spell:1748-1768"
+      "defined": "/Weather.api.spell:1714-1734"
     },
     {
       "property": "interval",
@@ -110,7 +110,7 @@
         "dimension": "Duration",
         "unit": "second"
       },
-      "defined": "/Weather.api.spell:1770-1809"
+      "defined": "/Weather.api.spell:1736-1775"
     },
     {
       "property": "temperature",
@@ -120,25 +120,25 @@
         "dimension": "Temperature",
         "unit": "celsius"
       },
-      "defined": "/Weather.api.spell:1811-1879"
+      "defined": "/Weather.api.spell:1777-1845"
     },
     {
       "property": "weather_code",
       "asWritten": "weather code",
       "of": "Current",
       "datatype": "number",
-      "defined": "/Weather.api.spell:1881-1928"
+      "defined": "/Weather.api.spell:1847-1894"
     },
     {
       "type": "Hour",
       "superType": "Thing",
-      "defined": "/Weather.api.spell:1930-2091"
+      "defined": "/Weather.api.spell:1896-2057"
     },
     {
       "property": "time",
       "of": "Hour",
       "datatype": "date",
-      "defined": "/Weather.api.spell:1952-1972"
+      "defined": "/Weather.api.spell:1918-1938"
     },
     {
       "property": "temperature",
@@ -148,14 +148,14 @@
         "dimension": "Temperature",
         "unit": "celsius"
       },
-      "defined": "/Weather.api.spell:1974-2042"
+      "defined": "/Weather.api.spell:1940-2008"
     },
     {
       "property": "weather_code",
       "asWritten": "weather code",
       "of": "Hour",
       "datatype": "number",
-      "defined": "/Weather.api.spell:2044-2091"
+      "defined": "/Weather.api.spell:2010-2057"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -190,7 +190,7 @@
           }
         }
       },
-      "defined": "/Weather.api.spell:1050-1371"
+      "defined": "/Weather.api.spell:1050-1177"
     },
     {
       "syntax": "name the weather {callArgs:expression}",

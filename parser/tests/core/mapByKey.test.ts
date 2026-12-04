@@ -13,10 +13,9 @@ import { runSpellFiles } from "spell/parser/spell/test"
 
 const PLACE = `toy shop is a web server at "https://toys.example.com"
 	it is read only
-	kits live at "/kits"
 
 a "kit" is a thing
-	it is saved in toy shop
+	it is loaded from "/kits"
 	its "title" is text
 	its "parts" is a list of parts
 
@@ -116,10 +115,9 @@ describe("a map keyed by name, read as a list of things with a key", () => {
   test("a type declaring both a code and a key:  the key goes in its code, as it did", async () => {
     const SHOP = `paint shop is a web server at "https://paints.example.com"
 	it is read only
-	tins live at "/tins"
 
 a "tin" is a thing
-	it is saved in paint shop
+	it is loaded from "/tins"
 	its "colours" is a list of colours
 
 ${PLACE.slice(PLACE.indexOf('a "colour"'))}`

@@ -1,52 +1,7 @@
 import { P } from "spell/parser/parser"
-import { collectionNameFor } from "./places.shared"
-import {
-  PlaceDetail,
-  textIn,
-  type ListAsks,
-  type ListPace,
-  type PlaceDetailValue,
-  type PagingDetails
-} from "./PlaceDetail"
+import { isListsOwnDetail, isPaceDetail, listsOwnEntryUnder } from "./places.shared"
+import { PlaceDetail, textIn, type MovedLine, type PlaceDetailValue } from "./PlaceDetail"
 import { EnabledOperations } from "./EnabledOperations"
-
-/** What a place's lines say of paging, which a collection's own may say for it alone:  see `CollectionAt`. */
-const PAGING_DETAILS: ReadonlySet<string> = new Set<keyof PagingDetails>([
-  "pagesByOffset",
-  "pagesByNumber",
-  "pagesByLastId",
-  "nextPageIn",
-  "nextPageInLink",
-  "nextPageSentAs",
-  "pageSize",
-  "pageSizeAskedWith"
-])
-
-/** What a place's lines say of what it's asked, which a collection's own may say for it alone:  see `CollectionAt`. */
-const ASK_DETAILS: ReadonlySet<string> = new Set<keyof ListAsks>([
-  "filters",
-  "filteredWith",
-  "sorts",
-  "sortedWith",
-  "sortOrders",
-  "sortDirections",
-  "searches"
-])
-
-/**
- * What a place's lines say of how often it's read again, which a list's own may say for it alone:  see `CollectionAt`,
- * `OneThingAt`, `ListsUnder` (`ListPace`).
- */
-const PACE_DETAILS: ReadonlySet<string> = new Set<keyof ListPace>([
-  "checkedEvery",
-  "checkedAt",
-  "freshFor",
-  "neverChanges",
-  "readWait"
-])
-
-/** A place's `announces`, which one step in under a list's line is that list's:  see `CollectionAt`. */
-const ANNOUNCES = "announces"
 
 /**
  * `collection_at` rule:  where a place keeps a type's things, when it's not where anyone would look.
@@ -70,23 +25,23 @@ const ANNOUNCES = "announces"
  */
 export class CollectionAt extends PlaceDetail<"collection|path"> {
   detailOf(match: P.MatchFor<this>): PlaceDetailValue {
-    const name = collectionNameFor(`${match.groups.collection.raw}`.replace(/s$/, ""))
+    const name = PlaceDetail.listNamed(match, match.groups.collection)
     const body = this.getBody(match)
     const operations = operationsUnder(body)
-    const { paging, asks, announces, pace } = listLinesUnder(body)
     const at = textIn(match.groups.path).replace(/\{[^{}/]*\}/, "{id}")
     return {
       collections: {
-        [name]: {
-          at,
-          ...(operations && { operations: [...operations] }),
-          ...(paging && { paging }),
-          ...asks,
-          ...pace,
-          ...(announces && { announces: announces.at })
-        }
+        [name]: { at, ...(operations && { operations: [...operations] }), ...listsOwnEntryUnder(body) }
       }
     }
+  }
+
+  /** A typed list's address goes in its type's block now (epic `data` P67):  `it is loaded from "/posts"`. */
+  protected movedToType(match: P.MatchFor<this>): MovedLine | undefined {
+    const type = PlaceDetail.typedListOf(match, `${match.groups.collection.raw}`)
+    if (!type) return undefined
+    const line = () => PlaceDetail.loadedFromLine(match, textIn(match.groups.path))
+    return { type, line, how: "address", nestedToTypeLevel: true }
   }
 
   /**
@@ -94,14 +49,7 @@ export class CollectionAt extends PlaceDetail<"collection|path"> {
    * it's read again:  so it's that collection's?
    */
   static isListsOwn(detail: PlaceDetailValue): boolean {
-    const keys = Object.keys(detail)
-    return (
-      keys.length > 0 &&
-      (keys.every((key) => PAGING_DETAILS.has(key)) ||
-        keys.every((key) => ASK_DETAILS.has(key)) ||
-        keys.every((key) => key === ANNOUNCES) ||
-        CollectionAt.isPace(detail))
-    )
+    return isListsOwnDetail(detail)
   }
 
   /**
@@ -109,65 +57,8 @@ export class CollectionAt extends PlaceDetail<"collection|path"> {
    * (`OneThingAt`, `ListsUnder`), it's that list's?
    */
   static isPace(detail: PlaceDetailValue): boolean {
-    const keys = Object.keys(detail)
-    return keys.length > 0 && keys.every((key) => PACE_DETAILS.has(key))
+    return isPaceDetail(detail)
   }
-}
-
-/**
- * What the lines one step in under a list's line say of how often it's read again:  `undefined` for none.
- * - For a line that says only that of its list, a thing's or a list under each thing (`OneThingAt`, `ListsUnder`).
- */
-export function paceUnder(body: P.Match | undefined): ListPace | undefined {
-  const pace: ListPace = {}
-  const seen = new Set<P.Match>()
-  const visit = (each: P.Match) => {
-    if (seen.has(each)) return
-    seen.add(each)
-    if (each.rule instanceof PlaceDetail) {
-      const detail = each.rule.detailOf(each as never)
-      if (CollectionAt.isPace(detail)) Object.assign(pace, detail)
-      return
-    }
-    for (const item of each.matched) if (item instanceof P.Match) visit(item)
-  }
-  if (body) visit(body)
-  return Object.keys(pace).length ? pace : undefined
-}
-
-/**
- * What the paging lines, the lines saying what it's asked, where it tells of its changes, and how often it's read
- * again, under a collection's line say:  each `undefined` for none.
- */
-function listLinesUnder(body: P.Match | undefined): {
-  paging: PagingDetails | undefined
-  asks: ListAsks
-  announces: PlaceDetailValue["announces"]
-  pace: ListPace
-} {
-  const paging: PagingDetails = {}
-  const asks: ListAsks = {}
-  const pace: ListPace = {}
-  let announces: PlaceDetailValue["announces"]
-  const seen = new Set<P.Match>()
-  const visit = (each: P.Match) => {
-    if (seen.has(each)) return
-    seen.add(each)
-    if (each.rule instanceof PlaceDetail) {
-      const detail = each.rule.detailOf(each as never)
-      if (!CollectionAt.isListsOwn(detail)) return
-      if (detail.announces) return void (announces = detail.announces)
-      if (CollectionAt.isPace(detail)) return void Object.assign(pace, detail)
-      const { sortOrders, ...rest } = detail as ListAsks & PagingDetails
-      if (Object.keys(rest).every((key) => PAGING_DETAILS.has(key))) Object.assign(paging, rest)
-      else Object.assign(asks, rest)
-      if (sortOrders) asks.sortOrders = [...(asks.sortOrders ?? []), ...sortOrders]
-      return
-    }
-    for (const item of each.matched) if (item instanceof P.Match) visit(item)
-  }
-  if (body) visit(body)
-  return { paging: Object.keys(paging).length ? paging : undefined, asks, announces, pace }
 }
 
 /** What an `enabled operations are ...` line under a collection's line says:  `undefined` for none there. */

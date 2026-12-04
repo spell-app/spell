@@ -1,0 +1,7 @@
+BrowserStorage {"kind":"database on this device","name":"@spell/test/tasks-in-four-places#browser_storage"}
+
+TaskFile {"at":"/api/places/spaces/@spell/test/tasks-in-four-places/__data/tasks","checkedEvery":30,"kind":"data folder","name":"@spell/test/tasks-in-four-places#task_files"}
+
+TaskSheet {"at":"/api/places/spaces/@spell/test/tasks-in-four-places/__data/tasks.csv","checkedEvery":30,"idColumn":"id","kind":"sheet","name":"@spell/test/tasks-in-four-places#task_sheet"}
+
+TaskSky {"collections":{"skyTasks":{"at":"spaces.spell.examples.tasklist.task"}},"kind":"personal atmosphere account","name":"@spell/test/tasks-in-four-places#task_sky"}

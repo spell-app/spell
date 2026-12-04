@@ -122,7 +122,7 @@ export class PageChunks {
 function pageClassesIn(code: string): Set<string> {
   const bases = new Map([...code.matchAll(CLASS_BUILT_ON)].map(([, name, base]) => [name!, base!] as const))
   const pages = new Set<string>()
-  for (let grew = true; grew; ) {
+  for (let grew = true; grew;) {
     grew = false
     for (const [name, base] of bases) {
       if (pages.has(name) || (base !== PAGE && !pages.has(base))) continue

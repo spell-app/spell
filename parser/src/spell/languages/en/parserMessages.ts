@@ -182,9 +182,9 @@ export const PARSER_MESSAGES = {
     "This {kind} can't announce what's changed, so this would never run:  add \"check it every 30 seconds\" under it",
   /** `everyone here`, with no place that knows. */
   "people-here-only-you": "No place here knows who else is here, so this is only ever you:  that takes a room",
-  /** `to publish a recipe is at "..."`, with no place above it. */
+  /** `to publish a recipe is at "..."`, with no place to reach:  in no type's block that says where it's loaded from. */
   "operation-outside-place":
-    "This action reaches a place only on a line under that place, so here it does nothing:  move it under the place",
+    "This action reaches a place only in its type's block, after the line saying where it's loaded from, so here it does nothing:  move it there, under \"it is loaded from ...\"",
   /** `to publish a recipe is at "..."`, under a kind of place that has no addresses of its own:  `{kind}`. */
   "operation-not-taken":
     "This {kind} takes no action at an address of its own, so this would fail when it runs:  that takes a web server",
@@ -248,6 +248,42 @@ export const PARSER_MESSAGES = {
     'This {kind} only hands out its records a page at a time, so "where" and "sorted by" load them into the browser, up to 50,000;  and it keeps a decimal number as text, "12.50", which other apps read as text',
   /** An atmosphere account's address, or an account named under one, that isn't one. */
   "atmosphere-not-an-account": '"{address}" isn\'t an account:  it starts "did:plc:" or "did:web:"',
+  /** A type's own line about its list (`it is loaded from`, `check it every ...`), in a type that lives in no place (epic `data` P67). */
+  "type-line-with-no-place":
+    'This says where a {type}\'s things are, but a {type} lives in no place:  add "it is loaded from ..." to its block',
+  /** `it is loaded from "..."`, in a file with several places:  `{line}`, the line;  `{places}`, their names. */
+  "loaded-from-which-place":
+    'This file has more than one place, so say which one, e.g. "it is loaded from the {first} at ...".  Its places:  {places}',
+  /** A second `it is loaded from` naming another place (Q149):  `{place}`, the one it lives in already. */
+  "type-in-two-places": "A type lives in one place, and this one lives in the {place} already",
+  /** `it is loaded from "..."`, in a file declaring no place above it. */
+  "loaded-from-no-place":
+    'No place is declared above this in its file, so say which one, e.g. "it is loaded from the family cookbook at ..."',
+  /** `it is loaded from "/x/{netlist's id}/revisions"`, naming no type:  `{type}`. */
+  "loaded-under-no-type": "There's no type called \"{type}\" for this address's braces to name",
+  /** The same, naming a type with no list of these:  `{owner}`, that type;  `{line}`, the line to add to it. */
+  "loaded-under-no-link":
+    "A {owner} has no list of these, so nothing fills its id here:  add this line to its block:\n{line}",
+  /** `many are loaded from "/users"`, with no braced `it is loaded from` beside it:  `{line}`, the line to write. */
+  "many-loaded-from-alone":
+    'Say "many are loaded from" only beside where ONE is loaded from, an address with its id in braces.  For just a list, write this line instead:\n{line}',
+  /** A paging or asks line under a list under each thing (epic `data` P67, Q158):  `{line}`, that line. */
+  "list-under-only-pace":
+    "Only how often it's read again, and how long a read waits, go under this:  \"{line}\" is about the whole place, so write it in the place's block",
+  /** An action for another type in a type's block (Q153):  `{thing}`, its type;  `{type}`, the block's. */
+  "operation-in-another-type": "This is a {thing}'s action, not a {type}'s:  write it in the {thing}'s own block",
+  /**
+   * A typed list's line in its place's block (epic `data` P67, Q144):  an error, the whole new line to paste.
+   * `{AType}`, the type;  `{header}`, its block's first line;  `{line}`, the line to write there.
+   */
+  "type-address-moved":
+    "{AType}'s address goes in its own block now.\nUnder {header}, write this line, and delete this one:\n{line}\n",
+  /** The same for a line about it that isn't its address:  its id, an action, a search. */
+  "type-line-moved":
+    "This line about {aType} goes in its own block now.\nUnder {header}, write this line, and delete this one:\n{line}\n",
+  /** The same for a list under each thing, whose property line is there:  `{property}`, that line. */
+  "type-list-moved":
+    "{AType}'s {list} go in its own block now.\nUnder {header}, change {property} to this line, and delete this one:\n{line}\n",
   /** `to create a recipe is at "..."` (epic `data` T56). */
   "operation-named-create":
     'A {thing}\'s action can\'t be called "create":  that\'s what runs as each {thing} is made.  Call it something else, e.g. "to add a {thing} is at ..."',

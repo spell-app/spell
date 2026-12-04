@@ -21,7 +21,6 @@
 |   ⟦// What everyone in the picnic sees:  who's on which shift, never an organizer's note.⟧
 |   into _"picnic@rs/sheet"_
 |   showing each **row**'s **person** and **shift**
-|   **published volunteers** live at _"volunteers"_
 |   check it every _30_ seconds    ‾quantity(30 seconds)
 
 [thing create_type L0]
@@ -83,7 +82,7 @@
 
 [thing create_type L0]
 | a «"published volunteer"» is a **thing**
-|   it lives in the **published sheet**    ‾value(the published sheet)
+|   it is loaded from the **published sheet** at _"volunteers"_    ‾value(the published sheet)
 |   [property define_property_has L1]
 |   | its «"person"» is **text**
 |   [property define_property_has L1]

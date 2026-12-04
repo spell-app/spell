@@ -14,12 +14,10 @@
 | «open meteo» is a web server at «"https://api.open-meteo.com"»
 |   check it every _30_ seconds    ‾quantity(30 seconds)
 |   it writes names like _"generationtime_ms"_
-|   **forecasts** live at _"/v1/forecast?current=temperature_2m,weather_code&hourly=temperature_2m,weather_code&forecast_hours=12&timezone=auto"_
-|   **forecasts** are asked for by their **latitude** and **longitude**
 
 [thing create_type L0]
 | a «"forecast"» is a **thing**
-|   it lives in **open meteo**    ‾value(open meteo)
+|   it is loaded from _"/v1/forecast?current=temperature_2m,weather_code&hourly=temperature_2m,weather_code&forecast_hours=12&timezone=auto"_
 |   [property define_property_has L1]
 |   | its «"latitude"» is a **number**
 |   [property define_property_has L1]
@@ -38,6 +36,7 @@
 |   | its «"current"» is a **current**
 |   [property define_property_has L1]
 |   | its «"hours"» is a list of **hours**, stored as «"hourly"»
+|   it is asked for by its **latitude** and **longitude**
 
 [thing create_type L0]
 | a «"current"» is a **thing**

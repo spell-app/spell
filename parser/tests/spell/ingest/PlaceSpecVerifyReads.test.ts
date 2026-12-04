@@ -166,7 +166,7 @@ describe("verify reads one thing by its id", () => {
     expect(collections.recipes!.state!.reason).toBeUndefined()
     // that field is its id now, so the place reads one where its server does
     expect(collections.recipes!.idField).toBe("recipe_id")
-    expect(spell).toMatch(/^\ta recipe's id is its "recipe_id"$/m)
+    expect(spell).toMatch(/^a "recipe" is a thing\n(?:\t[^\n]*\n)*?\tits id is its "recipe_id"$/m)
   })
 
   test("an ingest takes its id from that route too", async () => {
@@ -182,7 +182,7 @@ describe("a list asked a question another list's things answer", () => {
     expect(asked).toContain(`/api/shelves?oven_id=${OVEN_ID}`)
     expect(collections.shelves!.state).toMatchObject({ is: "verified", rows: 1 })
     expect(collections.shelves!.askedBy).toEqual({ oven_id: "" })
-    expect(spell).toMatch(/^\tshelves are asked for by their oven-id$/m)
+    expect(spell).toMatch(/^a "shelf" is a thing\n(?:\t[^\n]*\n)*?\tit is asked for by its oven-id$/m)
     expect(spell).toMatch(/^\tits "oven id" is text$/m)
   })
 

@@ -59,8 +59,8 @@ export const publishedSheet = core.place(new PublishedSheet(), {
   name: "@spell/examples/PicnicLetter#published_sheet",
   kind: "data folder",
   at: "/api/places/spaces/picnic@rs/sheet",
-  collections: { listings: { at: "volunteers" } },
-  checkedEvery: 30
+  checkedEvery: 30,
+  collections: { listings: { at: "volunteers" } }
 })
 
 export class MyInbox extends Place {}

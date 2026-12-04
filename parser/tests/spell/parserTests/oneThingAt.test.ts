@@ -16,11 +16,10 @@ describe("one thing at its own address", () => {
     const { errors, compiled: code } = compiled([
       `acme is a web server at "https://acme.test"`,
       `\tits next page is asked for with "limit" and "offset"`,
-      `\tjobs live at "/api/jobs"`,
       `\tthe server status lives at "/api/status"`,
       `\tthe health lives at "/health"`,
       `a "job" is a thing`,
-      `\tit lives in acme`,
+      `\tit is loaded from "/api/jobs"`,
       `\tits "name" is text`,
       `a "server status" is a thing`,
       `\tit lives in acme`,

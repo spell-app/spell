@@ -262,7 +262,8 @@ describe("a field only some rows hold, in a list no schema typed", () => {
 
 describe("a type a person keeps in the place's own file", () => {
   /** The file with a type of the person's own, `a "datum" is a thing`, the name verify would give `data`'s rows. */
-  const withOwnDatum = (text: string) => `${text.trimEnd()}\n\na "datum" is a thing\n\t// By hand\n\tits "reading" is a number\n`
+  const withOwnDatum = (text: string) =>
+    `${text.trimEnd()}\n\na "datum" is a thing\n\t// By hand\n\tits "reading" is a number\n`
 
   test("verify names a type its reads add apart from it, keeps it as it was, and writes", async () => {
     const { ingest, texts, spell } = await ingestOf()

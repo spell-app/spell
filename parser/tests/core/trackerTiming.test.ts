@@ -453,18 +453,16 @@ describe("a drawing that writes what it read (engine-b.md's loop checks)", () =>
 /** Cards and suits a fake server holds, and a table that counts the clicks on it:  Spell, as a person writes it. */
 const TABLE = `test server is a web server at "https://cards.test"
 	it is read only
-	cards live at "/cards"
-	a card's id is its "name"
-	suits live at "/suits"
-	a suit's id is its "name"
 
 a "card" is a thing
-	it lives in test server
+	it is loaded from "/cards"
 	its "name" is text
+	its id is its "name"
 
 a "suit" is a thing
-	it lives in test server
+	it is loaded from "/suits"
 	its "name" is text
+	its id is its "name"
 
 a "table" is a view
 	its "count" is a number

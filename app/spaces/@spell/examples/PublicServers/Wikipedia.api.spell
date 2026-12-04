@@ -8,11 +8,10 @@ wikipedia is a web server at "https://en.wikipedia.org/w/api.php"
 	it is read only
 	its id is "rcid"
 	its rows are the "recentchanges" of its "query"
-	recent changes live at "?action=query&list=recentchanges&rcprop=ids|title|user|timestamp|comment&format=json&formatversion=2&origin=*"
-		it announces changes at "https://stream.wikimedia.org/v2/stream/recentchange"
 
 a "recent change" is a thing
-	it lives in wikipedia
+	it is loaded from "?action=query&list=recentchanges&rcprop=ids|title|user|timestamp|comment&format=json&formatversion=2&origin=*"
+	it announces changes at "https://stream.wikimedia.org/v2/stream/recentchange"
 	its "title" is text
 	its "user" is text
 	its "comment" is text

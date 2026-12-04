@@ -427,9 +427,15 @@ The `@spell` space's built-in projects, and the tests that read them (epic `cont
 
 ### the details under a place
 
-- **Say:**  `recipes live at "/dishes"`, `its version is its? "version"`, `its id is its? "id"`,
+- **Say:**  `its version is its? "version"`, `its id is its? "id"`,
   `check it every 30 seconds`, `it is authenticated with the secret "COOKBOOK_KEY"`;
   a web server's whole answer:  `its rows are its? "results"`, `its next page is its? "next"` (epic `data` P18).
+  - A type's address and its list's lines go in the type's own block, not the place's (epic `data` P67):
+    `it is loaded from "/dishes"`, `it is loaded from "/users/{name}"` (a brace:  one at a time, by its id),
+    `many are loaded from "/users"`, `its id is its "login"`, `its comments are loaded from "..."`,
+    `its "comments" is a list of comments, loaded from "..."`, `it filters by cuisine`, `check it every 30 seconds`.
+    The place keeps only lists with no type (`backups live at "/backups"`) and what holds for every list.
+    The old place lines (`recipes live at`, `users are found at`, `a user's id is its`) are an error with a fix.
   - A field finds the server's spelling by its WORDS:  `its "hair color" is text` reads `hair_color`, `hairColor`, `Hair Color`
     (epic `data` P23).  Only a name that really differs says so, on the field's own line:  `its "title" is text, stored as "dish_name"`.
     The old line under the place, `a recipe's title is its? "dish_name"`, still reads;  `spell place ingest` writes the new one.
@@ -444,7 +450,7 @@ The `@spell` space's built-in projects, and the tests that read them (epic `cont
     Where an answer keeps its rows or its next page further in, words too:  `its next page is the "next" of its "links"`.
   - A field holding another thing's address says what it links to:  `its "homeworld" is a planet`, `its "films" is a list of films`,
     and reading it follows the link.  The word's `link`, in code too:  `core.linked()`.
-- **Not:**  `are at`, `is called`, `aka` / `from` / `read as` (for a field's name there), `versions are in`, `ids are in`, `is checked every`;  a comment saying a number is "written as text there";  a dotted field, `its "thumbnail.source"` (Owen, 2026-10-31, epic `data` Q21:  "a complete no-no -- if we have them, programmers and agents will reach for them").
+- **Not:**  `it is found at` (a brace in `it is loaded from` says one at a time), `are at`, `is called`, `aka` / `from` / `read as` (for a field's name there), `versions are in`, `ids are in`, `is checked every`;  a comment saying a number is "written as text there";  a dotted field, `its "thumbnail.source"` (Owen, 2026-10-31, epic `data` Q21:  "a complete no-no -- if we have them, programmers and agents will reach for them").
 - **Score:**  `\b(are at "|is called "|versions are in|ids are in|is checked every)` · in `parser/src/spell/rules/`
 - **Decided:**  Owen, 2026-10-31, epic `data` P15;  `stored as`, numbers and names by their words, Owen, 2026-11-02, its P23.
 

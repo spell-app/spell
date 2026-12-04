@@ -12,10 +12,9 @@ wikipedia is a web server at "https://en.wikipedia.org/api/rest_v1"
 	its id is its "title"
 	check it once a day
 	it writes names like "wikibase_item"
-	wiki pages are found at "/page/summary/{name}"
 
 a "wiki page" is a thing
-	it lives in wikipedia
+	it is loaded from "/page/summary/{name}"
 	its "type" is text
 	its "displaytitle" is text
 	its "namespace" is a namespace

@@ -16,11 +16,6 @@ open library is a web server at "https://openlibrary.org"
 	check it every 30 seconds
 	it writes names like "author_key"
 	it searches titles with "q"
-	books are searched at "/search.json"
-	authors are found at "/authors/{name}.json"
-	editions are found at "/books/{name}.json"
-	a book's "cover i" is a picture at "https://covers.openlibrary.org/b/id/{id}-M.jpg"
-	a book's editions live at "{id}/editions.json"
 
 a "book" is a thing
 	it lives in open library
@@ -43,15 +38,17 @@ a "book" is a thing
 	its "lending edition s" is text
 	its "lending identifier s" is text
 	its "public scan b" is yes or no
-	its "editions" is a list of editions
+	its "editions" is a list of editions, loaded from "{id}/editions.json"
 	its "series key" is a list of text
 	its "series name" is a list of text
 	its "series position" is a list of text
 	its "title" is text
 	its "subtitle" is text
+	it is searched at "/search.json"
+	its "cover i" is a picture at "https://covers.openlibrary.org/b/id/{id}-M.jpg"
 
 an "author" is a thing
-	it lives in open library
+	it is loaded from "/authors/{name}.json"
 	its "links" is a list of links
 	its "type" is a type
 	its "key" is text
@@ -71,7 +68,7 @@ an "author" is a thing
 	its "last modified" is a last modified
 
 an "edition" is a thing
-	it lives in open library
+	it is loaded from "/books/{name}.json"
 	its "type" is a type
 	its "title" is text
 	its "authors" is a list of edition authors

@@ -1,0 +1,1 @@
+CheckersRoom {"at":"/api/rooms/spaces/owen@spell/tables","kind":"room","name":"@spell/examples/Checkers#checkers_room"}

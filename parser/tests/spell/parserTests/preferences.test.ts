@@ -86,9 +86,8 @@ describe("a preference per collection (epic `data-explorer` P4, I5)", () => {
   /** A place with a collection, a preference per collection, and a page reading it:  `lines` in the page's body. */
   const PROGRAM = (...lines: string[]) => [
     `family cookbook is a web server at "https://api.example.com/v1"`,
-    `\trecipes live at "/dishes"`,
     `a "recipe" is a thing`,
-    `\tit is saved in family cookbook`,
+    `\tit is loaded from "/dishes"`,
     `\tits "title" is text`,
     `"visible properties" is a preference per collection, stored on this device`,
     `\tfor each property in the collection`,

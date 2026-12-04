@@ -8,12 +8,12 @@ core.heading("Org Admin:  where an org's roles are kept")
 /** The org itself, for the page's title and as a space to design. */
 export class OrgProfile extends Thing {
   // - its "name" is text
-  static { this.declareProp("name", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 638, end: 656 } }) }
+  static { this.declareProp("name", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 607, end: 625 } }) }
   get name() { return this.getProp("name") }
   set name(value) { this.setProp("name", value) }
 
   // - its "space" is text
-  static { this.declareProp("space", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 658, end: 677 } }) }
+  static { this.declareProp("space", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 627, end: 646 } }) }
   get space() { return this.getProp("space") }
   set space(value) { this.setProp("space", value) }
 
@@ -23,34 +23,34 @@ export class OrgProfile extends Thing {
     times: ["created", "modified"], select: ["name", "space"] }
 
   // - it lives in admin roles
-  static { this.declareProp("created", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 613, end: 636 } }) }
+  static { this.declareProp("created", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 582, end: 605 } }) }
   get created() { return this.getProp("created") }
   set created(value) { this.setProp("created", value) }
 
   // - it lives in admin roles
-  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 613, end: 636 } }) }
+  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 582, end: 605 } }) }
   get modified() { return this.getProp("modified") }
   set modified(value) { this.setProp("modified", value) }
 }
 
 export class Member extends Thing {
   // - its "person" is text
-  static { this.declareProp("person", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 727, end: 747 } }) }
+  static { this.declareProp("person", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 696, end: 716 } }) }
   get person() { return this.getProp("person") }
   set person(value) { this.setProp("person", value) }
 
   // - its "name" is text
-  static { this.declareProp("name", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 749, end: 767 } }) }
+  static { this.declareProp("name", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 718, end: 736 } }) }
   get name() { return this.getProp("name") }
   set name(value) { this.setProp("name", value) }
 
   // - its "role" is text
-  static { this.declareProp("role", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 769, end: 787 } }) }
+  static { this.declareProp("role", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 738, end: 756 } }) }
   get role() { return this.getProp("role") }
   set role(value) { this.setProp("role", value) }
 
   // - its "role name" is text
-  static { this.declareProp("roleName", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 789, end: 812 } }) }
+  static { this.declareProp("roleName", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 758, end: 781 } }) }
   get roleName() { return this.getProp("roleName") }
   set roleName(value) { this.setProp("roleName", value) }
 
@@ -61,24 +61,24 @@ export class Member extends Thing {
   }
 
   // - it lives in admin roles
-  static { this.declareProp("created", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 702, end: 725 } }) }
+  static { this.declareProp("created", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 671, end: 694 } }) }
   get created() { return this.getProp("created") }
   set created(value) { this.setProp("created", value) }
 
   // - it lives in admin roles
-  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 702, end: 725 } }) }
+  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 671, end: 694 } }) }
   get modified() { return this.getProp("modified") }
   set modified(value) { this.setProp("modified", value) }
 }
 
 export class Team extends Thing {
   // - its "name" is text
-  static { this.declareProp("name", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 860, end: 878 } }) }
+  static { this.declareProp("name", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 829, end: 847 } }) }
   get name() { return this.getProp("name") }
   set name(value) { this.setProp("name", value) }
 
   // - its "space" is text
-  static { this.declareProp("space", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 880, end: 899 } }) }
+  static { this.declareProp("space", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 849, end: 868 } }) }
   get space() { return this.getProp("space") }
   set space(value) { this.setProp("space", value) }
 
@@ -89,29 +89,29 @@ export class Team extends Thing {
   }
 
   // - it lives in admin roles
-  static { this.declareProp("created", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 835, end: 858 } }) }
+  static { this.declareProp("created", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 804, end: 827 } }) }
   get created() { return this.getProp("created") }
   set created(value) { this.setProp("created", value) }
 
   // - it lives in admin roles
-  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 835, end: 858 } }) }
+  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 804, end: 827 } }) }
   get modified() { return this.getProp("modified") }
   set modified(value) { this.setProp("modified", value) }
 }
 
 export class Project extends Thing {
   // - its "name" is text
-  static { this.declareProp("name", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 950, end: 968 } }) }
+  static { this.declareProp("name", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 919, end: 937 } }) }
   get name() { return this.getProp("name") }
   set name(value) { this.setProp("name", value) }
 
   // - its "team" is text
-  static { this.declareProp("team", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 970, end: 988 } }) }
+  static { this.declareProp("team", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 939, end: 957 } }) }
   get team() { return this.getProp("team") }
   set team(value) { this.setProp("team", value) }
 
   // - its "space" is text
-  static { this.declareProp("space", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 990, end: 1009 } }) }
+  static { this.declareProp("space", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 959, end: 978 } }) }
   get space() { return this.getProp("space") }
   set space(value) { this.setProp("space", value) }
 
@@ -122,24 +122,24 @@ export class Project extends Thing {
   }
 
   // - it lives in admin roles
-  static { this.declareProp("created", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 925, end: 948 } }) }
+  static { this.declareProp("created", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 894, end: 917 } }) }
   get created() { return this.getProp("created") }
   set created(value) { this.setProp("created", value) }
 
   // - it lives in admin roles
-  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 925, end: 948 } }) }
+  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 894, end: 917 } }) }
   get modified() { return this.getProp("modified") }
   set modified(value) { this.setProp("modified", value) }
 }
 
 export class OrgRole extends Thing {
   // - its "name" is text
-  static { this.declareProp("name", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1062, end: 1080 } }) }
+  static { this.declareProp("name", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1031, end: 1049 } }) }
   get name() { return this.getProp("name") }
   set name(value) { this.setProp("name", value) }
 
   // - its "manages" is text
-  static { this.declareProp("manages", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1082, end: 1103 } }) }
+  static { this.declareProp("manages", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1051, end: 1072 } }) }
   get manages() { return this.getProp("manages") }
   set manages(value) { this.setProp("manages", value) }
 
@@ -149,54 +149,54 @@ export class OrgRole extends Thing {
     times: ["created", "modified"], select: ["name", "manages"] }
 
   // - it lives in admin roles
-  static { this.declareProp("created", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1037, end: 1060 } }) }
+  static { this.declareProp("created", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1006, end: 1029 } }) }
   get created() { return this.getProp("created") }
   set created(value) { this.setProp("created", value) }
 
   // - it lives in admin roles
-  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1037, end: 1060 } }) }
+  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1006, end: 1029 } }) }
   get modified() { return this.getProp("modified") }
   set modified(value) { this.setProp("modified", value) }
 }
 
 export class Term extends Thing {
   // - its "role" is text
-  static { this.declareProp("role", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1151, end: 1169 } }) }
+  static { this.declareProp("role", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1120, end: 1138 } }) }
   get role() { return this.getProp("role") }
   set role(value) { this.setProp("role", value) }
 
   // - its "holder" is text
-  static { this.declareProp("holder", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1171, end: 1191 } }) }
+  static { this.declareProp("holder", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1140, end: 1160 } }) }
   get holder() { return this.getProp("holder") }
   set holder(value) { this.setProp("holder", value) }
 
   // - its "manages" is text
-  static { this.declareProp("manages", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1193, end: 1214 } }) }
+  static { this.declareProp("manages", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1162, end: 1183 } }) }
   get manages() { return this.getProp("manages") }
   set manages(value) { this.setProp("manages", value) }
 
   // - its "role name" is text
-  static { this.declareProp("roleName", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1216, end: 1239 } }) }
+  static { this.declareProp("roleName", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1185, end: 1208 } }) }
   get roleName() { return this.getProp("roleName") }
   set roleName(value) { this.setProp("roleName", value) }
 
   // - its "holder name" is text
-  static { this.declareProp("holderName", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1241, end: 1266 } }) }
+  static { this.declareProp("holderName", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1210, end: 1235 } }) }
   get holderName() { return this.getProp("holderName") }
   set holderName(value) { this.setProp("holderName", value) }
 
   // - its "manages name" is text
-  static { this.declareProp("managesName", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1268, end: 1294 } }) }
+  static { this.declareProp("managesName", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1237, end: 1263 } }) }
   get managesName() { return this.getProp("managesName") }
   set managesName(value) { this.setProp("managesName", value) }
 
   // - its "starts" is text
-  static { this.declareProp("starts", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1296, end: 1316 } }) }
+  static { this.declareProp("starts", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1265, end: 1285 } }) }
   get starts() { return this.getProp("starts") }
   set starts(value) { this.setProp("starts", value) }
 
   // - its "ends" is text
-  static { this.declareProp("ends", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1318, end: 1336 } }) }
+  static { this.declareProp("ends", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1287, end: 1305 } }) }
   get ends() { return this.getProp("ends") }
   set ends(value) { this.setProp("ends", value) }
 
@@ -207,24 +207,24 @@ export class Term extends Thing {
   }
 
   // - it lives in admin roles
-  static { this.declareProp("created", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1126, end: 1149 } }) }
+  static { this.declareProp("created", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1095, end: 1118 } }) }
   get created() { return this.getProp("created") }
   set created(value) { this.setProp("created", value) }
 
   // - it lives in admin roles
-  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1126, end: 1149 } }) }
+  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1095, end: 1118 } }) }
   get modified() { return this.getProp("modified") }
   set modified(value) { this.setProp("modified", value) }
 }
 
 export class ApprovedApp extends Thing {
   // - its "name" is text
-  static { this.declareProp("name", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1393, end: 1411 } }) }
+  static { this.declareProp("name", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1362, end: 1380 } }) }
   get name() { return this.getProp("name") }
   set name(value) { this.setProp("name", value) }
 
   // - its "version" is text
-  static { this.declareProp("version", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1413, end: 1434 } }) }
+  static { this.declareProp("version", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1382, end: 1403 } }) }
   get version() { return this.getProp("version") }
   set version(value) { this.setProp("version", value) }
 
@@ -235,12 +235,12 @@ export class ApprovedApp extends Thing {
   }
 
   // - it lives in admin roles
-  static { this.declareProp("created", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1368, end: 1391 } }) }
+  static { this.declareProp("created", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1337, end: 1360 } }) }
   get created() { return this.getProp("created") }
   set created(value) { this.setProp("created", value) }
 
   // - it lives in admin roles
-  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1368, end: 1391 } }) }
+  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1337, end: 1360 } }) }
   get modified() { return this.getProp("modified") }
   set modified(value) { this.setProp("modified", value) }
 }
@@ -248,17 +248,17 @@ export class ApprovedApp extends Thing {
 /** A designer changes a space's pages and source, whatever their role there:  a Manager publishes them. */
 export class Designer extends Thing {
   // - its "person" is text
-  static { this.declareProp("person", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1591, end: 1611 } }) }
+  static { this.declareProp("person", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1560, end: 1580 } }) }
   get person() { return this.getProp("person") }
   set person(value) { this.setProp("person", value) }
 
   // - its "space" is text
-  static { this.declareProp("space", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1613, end: 1632 } }) }
+  static { this.declareProp("space", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1582, end: 1601 } }) }
   get space() { return this.getProp("space") }
   set space(value) { this.setProp("space", value) }
 
   // - its "person name" is text
-  static { this.declareProp("personName", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1634, end: 1659 } }) }
+  static { this.declareProp("personName", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1603, end: 1628 } }) }
   get personName() { return this.getProp("personName") }
   set personName(value) { this.setProp("personName", value) }
 
@@ -269,30 +269,30 @@ export class Designer extends Thing {
   }
 
   // - it lives in admin roles
-  static { this.declareProp("created", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1566, end: 1589 } }) }
+  static { this.declareProp("created", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1535, end: 1558 } }) }
   get created() { return this.getProp("created") }
   set created(value) { this.setProp("created", value) }
 
   // - it lives in admin roles
-  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1566, end: 1589 } }) }
+  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1535, end: 1558 } }) }
   get modified() { return this.getProp("modified") }
   set modified(value) { this.setProp("modified", value) }
 }
 
-/** An event's stages, in order (its place calls them event stages):  who moves an event into each is "the team" or "its organizers". */
 export class Stage extends Thing {
+  /** An event's stages, in order (its place calls them event stages):  who moves an event into each is "the team" or "its organizers". */
   // - its "name" is text
-  static { this.declareProp("name", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1842, end: 1860 } }) }
+  static { this.declareProp("name", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1820, end: 1838 } }) }
   get name() { return this.getProp("name") }
   set name(value) { this.setProp("name", value) }
 
   // - its "moves to" is text
-  static { this.declareProp("movesTo", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1862, end: 1884 } }) }
+  static { this.declareProp("movesTo", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1840, end: 1862 } }) }
   get movesTo() { return this.getProp("movesTo") }
   set movesTo(value) { this.setProp("movesTo", value) }
 
   // - its "moved by" is text
-  static { this.declareProp("movedBy", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1886, end: 1908 } }) }
+  static { this.declareProp("movedBy", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1864, end: 1886 } }) }
   get movedBy() { return this.getProp("movedBy") }
   set movedBy(value) { this.setProp("movedBy", value) }
 
@@ -302,40 +302,40 @@ export class Stage extends Thing {
     times: ["created", "modified"]
   }
 
-  // - it lives in admin roles
-  static { this.declareProp("created", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1817, end: 1840 } }) }
+  // - it is loaded from "event_stages"
+  static { this.declareProp("created", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1652, end: 1684 } }) }
   get created() { return this.getProp("created") }
   set created(value) { this.setProp("created", value) }
 
-  // - it lives in admin roles
-  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1817, end: 1840 } }) }
+  // - it is loaded from "event_stages"
+  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1652, end: 1684 } }) }
   get modified() { return this.getProp("modified") }
   set modified(value) { this.setProp("modified", value) }
 }
 
 export class RoleChange extends Thing {
   // - its "at" is text
-  static { this.declareProp("at", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1963, end: 1979 } }) }
+  static { this.declareProp("at", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1941, end: 1957 } }) }
   get at() { return this.getProp("at") }
   set at(value) { this.setProp("at", value) }
 
   // - its "who" is text
-  static { this.declareProp("who", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1981, end: 1998 } }) }
+  static { this.declareProp("who", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1959, end: 1976 } }) }
   get who() { return this.getProp("who") }
   set who(value) { this.setProp("who", value) }
 
   // - its "did" is text
-  static { this.declareProp("did", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 2000, end: 2017 } }) }
+  static { this.declareProp("did", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1978, end: 1995 } }) }
   get did() { return this.getProp("did") }
   set did(value) { this.setProp("did", value) }
 
   // - its "what" is text
-  static { this.declareProp("what", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 2019, end: 2037 } }) }
+  static { this.declareProp("what", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1997, end: 2015 } }) }
   get what() { return this.getProp("what") }
   set what(value) { this.setProp("what", value) }
 
   // - its "why" is text
-  static { this.declareProp("why", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 2039, end: 2056 } }) }
+  static { this.declareProp("why", { type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 2017, end: 2034 } }) }
   get why() { return this.getProp("why") }
   set why(value) { this.setProp("why", value) }
 
@@ -345,12 +345,12 @@ export class RoleChange extends Thing {
     times: ["created", "modified"], select: ["at", "who", "did", "what", "why"] }
 
   // - it lives in admin roles
-  static { this.declareProp("created", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1938, end: 1961 } }) }
+  static { this.declareProp("created", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1916, end: 1939 } }) }
   get created() { return this.getProp("created") }
   set created(value) { this.setProp("created", value) }
 
   // - it lives in admin roles
-  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1938, end: 1961 } }) }
+  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1916, end: 1939 } }) }
   get modified() { return this.getProp("modified") }
   set modified(value) { this.setProp("modified", value) }
 }

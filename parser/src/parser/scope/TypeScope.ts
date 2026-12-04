@@ -22,6 +22,11 @@ export type SavedPlace = {
   placeType: TypeScope
   /** The collection its things are in:  `recipes`. */
   collection: string
+  /**
+   * The type's own block, whose lines say more of its list there (epic `data` P67):
+   * `it is loaded from "/posts"`, `check it every 30 seconds` ...;  read by its place as the project compiles.
+   */
+  block?: P.Match
 }
 
 /**
@@ -299,6 +304,20 @@ export class TypeScope extends BlockScope {
   /** SIDE EFFECT:  we're saved as `saved` says -- see `saved`.  Journaled. */
   declareSaved(saved: SavedPlace, declaredBy: P.Match): void {
     P.ParseJournal.assign(declaredBy.scope.parser?.journal, this as TypeScope, { saved })
+  }
+
+  /**
+   * The types saved in us, a place, by a line in their own block (epic `data` P67):  their blocks say more of
+   * their lists here.  Journaled:  see `declareSavedHere()`.
+   */
+  declare savedHere?: readonly TypeScope[]
+
+  /** SIDE EFFECT:  `type` is saved in us, a place, by a line in its own block -- see `savedHere`.  Journaled. */
+  declareSavedHere(type: TypeScope, declaredBy: P.Match): void {
+    if (this.savedHere?.includes(type)) return
+    P.ParseJournal.assign(declaredBy.scope.parser?.journal, this as TypeScope, {
+      savedHere: [...(this.savedHere ?? []), type]
+    })
   }
 
   /** SIDE EFFECT:  we do without `created` and `modified` -- see `keepsNoTimes`.  Journaled. */

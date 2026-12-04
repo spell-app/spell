@@ -1,0 +1,1 @@
+OrgEvent {"at":"/api/places/spaces/@rs/__admin/events","checkedEvery":30,"kind":"data folder","name":"@spell/library/OrgEvents#org_events"}

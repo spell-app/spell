@@ -97,7 +97,7 @@ test("fetchWithFiles reads a local file, as a CSV", async () => {
 })
 
 describe("readThroughSpell", () => {
-  const SPELL = `box is a web server at "https://web.test":\n\t- things live at "/things"\na "gadget" is a thing:\n\t- it lives in the box\n\t- its "title" is text\n\t- its "size" is a number\n`
+  const SPELL = `box is a web server at "https://web.test"\na "gadget" is a thing:\n\t- it is loaded from "/things"\n\t- its "title" is text\n\t- its "size" is a number\n`
   const wide = SPELL.replaceAll("things", "gadgets")
 
   test("really reads, puts everything back, and says of a field no row filled", async () => {

@@ -227,6 +227,24 @@ export const englishWords: SP.LanguageWords = {
     key_goes_in_address: 'its secret goes in the address as "{name}"'
   },
 
+  /** A typed list's lines in its type's own block (epic `data` P67):  what an old line under its place moves to. */
+  typeLines: {
+    loadedFrom: 'it is loaded from "{path}"',
+    loadedFromPlace: 'it is loaded from the {place} at "{path}"',
+    listLoadedFrom: 'its {property} are loaded from "{path}"',
+    oneLoadedFrom: 'its {property} is loaded from "{path}"',
+    propertyLoadedFrom: 'loaded from "{path}"',
+    id: 'its id is its "{name}"',
+    searchedAt: 'it is searched at "{path}"',
+    searchedWith: 'it is searched with "{param}"',
+    searchedWithAt: 'it is searched with "{param}" at "{path}"',
+    askedBy: "it is asked for by its {fields}",
+    readOnStartup: "it is read on startup",
+    pictureAt: 'its {property} is a picture at "{path}"',
+    its: "its",
+    isWord: "is"
+  },
+
   /** A page's words (epic `language` P47):  its head, `"button api" is a notebook page`, and its body's tags. */
   page: {
     prefix: "spell",

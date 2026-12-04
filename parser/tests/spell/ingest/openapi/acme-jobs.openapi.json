@@ -40,7 +40,10 @@
             "name": "labels",
             "in": "query",
             "required": false,
-            "schema": { "anyOf": [{ "type": "array", "items": { "type": "string" } }, { "type": "null" }], "title": "Labels" }
+            "schema": {
+              "anyOf": [{ "type": "array", "items": { "type": "string" } }, { "type": "null" }],
+              "title": "Labels"
+            }
           },
           {
             "name": "include_hidden",
@@ -58,7 +61,12 @@
             "name": "order_by",
             "in": "query",
             "required": false,
-            "schema": { "type": "string", "enum": ["created_at", "recency"], "default": "created_at", "title": "Order By" }
+            "schema": {
+              "type": "string",
+              "enum": ["created_at", "recency"],
+              "default": "created_at",
+              "title": "Order By"
+            }
           }
         ],
         "responses": {

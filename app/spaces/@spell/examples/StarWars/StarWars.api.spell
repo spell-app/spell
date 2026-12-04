@@ -19,15 +19,9 @@ star wars is a web server at "https://swapi.py4e.com/api"
 	it searches names and titles with "search"
 	check it once a day at 5am
 	keep a copy on each device
-	characters live at "/people/"
-	planets live at "/planets/"
-	films live at "/films/"
-	species live at "/species/"
-	vehicles live at "/vehicles/"
-	starships live at "/starships/"
 
 a "character" is a thing
-	it lives in star wars
+	it is loaded from "/people/"
 	its "name" is text
 	its "height" is a length in cm or "unknown"
 	its "mass" is a weight in kg or "unknown"
@@ -45,7 +39,7 @@ a "character" is a thing
 	its "edited" is a date
 
 a "planet" is a thing
-	it lives in star wars
+	it is loaded from "/planets/"
 	its "name" is text
 	its "rotation period" is a number or "unknown"
 	its "orbital period" is a number or "unknown"
@@ -61,7 +55,7 @@ a "planet" is a thing
 	its "edited" is a date
 
 a "film" is a thing
-	it lives in star wars
+	it is loaded from "/films/"
 	its "title" is text
 	its "episode id" is a number
 	its "opening crawl" is text
@@ -77,7 +71,7 @@ a "film" is a thing
 	its "edited" is a date
 
 a "species" is a thing
-	it lives in star wars
+	it is loaded from "/species/"
 	its "name" is text
 	its "classification" is text
 	its "designation" is text
@@ -94,7 +88,7 @@ a "species" is a thing
 	its "edited" is a date
 
 a "vehicle" is a thing
-	it lives in star wars
+	it is loaded from "/vehicles/"
 	its "name" is text
 	its "model" is text
 	its "manufacturer" is text
@@ -112,7 +106,7 @@ a "vehicle" is a thing
 	its "edited" is a date
 
 a "starship" is a thing
-	it lives in star wars
+	it is loaded from "/starships/"
 	its "name" is text
 	its "model" is text
 	its "manufacturer" is text

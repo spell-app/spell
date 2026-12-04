@@ -8,26 +8,13 @@ exports[`spell place ingest --spec, of a FastAPI 3.1 description > English:  eve
 	its next page is asked for with "limit" and "offset"
 	it writes names like "created_at"
 	it searches everything with "q"
-	jobs live at "/api/jobs"
-		it filters by status and owner
-		it searches everything with "search"
-	jobs archives live at "/api/jobs-archive"
-	searches are searched at "/api/search"
-	events live at "/api/events"
-		its next page is asked for with "take" and "skip"
-		it gives up to 100 at a time
-	runs live at "/api/runs"
-	runs are asked for by their team
-	stacks live at "/api/stacks"
-	stacks are asked for by their system
-	a job's steps live at "/api/jobs/{id}/steps"
-	to complete a job is at "/api/jobs/{job_id}/complete"
-	to retry a step is at "/api/jobs/{job_id}/steps/{step_id}/retry"
 	a job's created is its "created at"
 	a jobs archive's created is its "created at"
 
 a "job" is a thing
-	it lives in acme jobs
+	it is loaded from "/api/jobs"
+	it filters by status and owner
+	it searches everything with "search"
 	this type is unverified
 	its "name" is required text, with maximum length 200
 	its "description" is text
@@ -42,9 +29,10 @@ a "job" is a thing
 	its "source" as one of api
 	its "log" is text
 	its "steps" is a list of steps
+	to complete a job is at "/api/jobs/{id}/complete"
 
 a "jobs archive" is a thing
-	it lives in acme jobs
+	it is loaded from "/api/jobs-archive"
 	this type is unverified
 	enabled operations are read, delete
 	its "name" is required text, with maximum length 200
@@ -63,6 +51,7 @@ a "jobs archive" is a thing
 
 a "search" is a thing
 	it lives in acme jobs
+	it is searched at "/api/search"
 	this type is unverified
 	enabled operations are read
 	its "title" is required text
@@ -70,32 +59,37 @@ a "search" is a thing
 	its "snippet" is text
 
 an "event" is a thing
-	it lives in acme jobs
+	it is loaded from "/api/events"
+	its next page is asked for with "take" and "skip"
+	it gives up to 100 at a time
 	this type is unverified
 	enabled operations are read
 	its "kind" is required text
 	its "happened at" is a required date
 
 a "run" is a thing
-	it lives in acme jobs
+	it is loaded from "/api/runs"
 	this type is unverified
 	enabled operations are read
 	its "team" is required text
 	its "state" is required text
+	it is asked for by its team
 
 a "stack" is a thing
-	it lives in acme jobs
+	it is loaded from "/api/stacks"
 	this type is unverified
 	enabled operations are read
 	its "name" is required text
 	its "system" is text
+	it is asked for by its system
 
 a "step" is a thing
-	it lives in acme jobs
+	it is loaded from "/api/jobs/{job's id}/steps"
 	this type is unverified
 	enabled operations are read, retry
 	its "name" is required text
 	its "seconds" is a number
+	to retry a step is at "/api/jobs/{job_id}/steps/{id}/retry"
 
 an "owner" is a thing
 	its "id" is a required number

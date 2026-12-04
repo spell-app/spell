@@ -724,6 +724,12 @@ export type LanguageWords = {
    */
   authenticationLines?: Record<string, string>
   /**
+   * A typed list's lines in its type's own block (epic `data` P67), by what each says, its braces filled in:
+   * what an old line under its place says to write, and what its fix writes (`PlaceDetail.reportMoved()`).
+   * - None:  English's.
+   */
+  typeLines?: TypeLineWords
+  /**
    * Its words for a PAGE (epic `language` P47):  its head, `"button api" is a notebook page`, and the tags its body
    * draws with -- see `PageWords`.
    * - None:  a page in this language reads English's.
@@ -945,4 +951,36 @@ export type DeclarationPatterns = {
    * - `iu`, never `g`:  it's tried line by line.
    */
   placeDeclaration: RegExp
+}
+
+/** A typed list's lines in its type's block, in a language's words:  `Language.words.typeLines`. */
+export type TypeLineWords = {
+  /** `it is loaded from "{path}"` */
+  loadedFrom: string
+  /** `it is loaded from the {place} at "{path}"`:  in a file with more than one place. */
+  loadedFromPlace: string
+  /** `its {property} are loaded from "{path}"`:  a list under each thing. */
+  listLoadedFrom: string
+  /** `its {property} is loaded from "{path}"`:  one thing under each. */
+  oneLoadedFrom: string
+  /** `loaded from "{path}"`:  what a property's line takes, after a comma. */
+  propertyLoadedFrom: string
+  /** `its id is its "{name}"` */
+  id: string
+  /** `it is searched at "{path}"` */
+  searchedAt: string
+  /** `it is searched with "{param}"` */
+  searchedWith: string
+  /** `it is searched with "{param}" at "{path}"` */
+  searchedWithAt: string
+  /** `it is asked for by its {fields}` */
+  askedBy: string
+  /** `it is read on startup` */
+  readOnStartup: string
+  /** `its {property} is a picture at "{path}"` */
+  pictureAt: string
+  /** `its`, before a property's name */
+  its: string
+  /** `is`, between a property's name and its type */
+  isWord: string
 }

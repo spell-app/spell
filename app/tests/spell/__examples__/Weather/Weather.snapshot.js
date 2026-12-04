@@ -16,47 +16,47 @@ core.heading("Open-Meteo:  the weather now, and hour by hour, for anywhere on Ea
 
 export class Forecast extends Thing {
   // - its "latitude" is a number
-  static { this.declareProp("latitude", { type: "number", declaredAt: { path: "/Weather.api.spell", start: 1422, end: 1448 } }) }
+  static { this.declareProp("latitude", { type: "number", declaredAt: { path: "/Weather.api.spell", start: 1341, end: 1367 } }) }
   get latitude() { return this.getProp("latitude") }
   set latitude(value) { this.setProp("latitude", value) }
 
   // - its "longitude" is a number
-  static { this.declareProp("longitude", { type: "number", declaredAt: { path: "/Weather.api.spell", start: 1450, end: 1477 } }) }
+  static { this.declareProp("longitude", { type: "number", declaredAt: { path: "/Weather.api.spell", start: 1369, end: 1396 } }) }
   get longitude() { return this.getProp("longitude") }
   set longitude(value) { this.setProp("longitude", value) }
 
   // - its "generationtime ms" is a number
-  static { this.declareProp("generationtimeMs", { type: "number", declaredAt: { path: "/Weather.api.spell", start: 1479, end: 1514 } }) }
+  static { this.declareProp("generationtimeMs", { type: "number", declaredAt: { path: "/Weather.api.spell", start: 1398, end: 1433 } }) }
   get generationtimeMs() { return this.getProp("generationtimeMs") }
   set generationtimeMs(value) { this.setProp("generationtimeMs", value) }
 
   // - its "utc offset seconds" is a number
-  static { this.declareProp("utcOffsetSeconds", { type: "number", declaredAt: { path: "/Weather.api.spell", start: 1516, end: 1552 } }) }
+  static { this.declareProp("utcOffsetSeconds", { type: "number", declaredAt: { path: "/Weather.api.spell", start: 1435, end: 1471 } }) }
   get utcOffsetSeconds() { return this.getProp("utcOffsetSeconds") }
   set utcOffsetSeconds(value) { this.setProp("utcOffsetSeconds", value) }
 
   // - its "timezone" is text
-  static { this.declareProp("timezone", { type: "text", declaredAt: { path: "/Weather.api.spell", start: 1554, end: 1576 } }) }
+  static { this.declareProp("timezone", { type: "text", declaredAt: { path: "/Weather.api.spell", start: 1473, end: 1495 } }) }
   get timezone() { return this.getProp("timezone") }
   set timezone(value) { this.setProp("timezone", value) }
 
   // - its "timezone abbreviation" is text
-  static { this.declareProp("timezoneAbbreviation", { type: "text", declaredAt: { path: "/Weather.api.spell", start: 1578, end: 1613 } }) }
+  static { this.declareProp("timezoneAbbreviation", { type: "text", declaredAt: { path: "/Weather.api.spell", start: 1497, end: 1532 } }) }
   get timezoneAbbreviation() { return this.getProp("timezoneAbbreviation") }
   set timezoneAbbreviation(value) { this.setProp("timezoneAbbreviation", value) }
 
   // - its "elevation" is a number
-  static { this.declareProp("elevation", { type: "number", declaredAt: { path: "/Weather.api.spell", start: 1615, end: 1642 } }) }
+  static { this.declareProp("elevation", { type: "number", declaredAt: { path: "/Weather.api.spell", start: 1534, end: 1561 } }) }
   get elevation() { return this.getProp("elevation") }
   set elevation(value) { this.setProp("elevation", value) }
 
   // - its "current" is a current
-  static { this.declareProp("current", { type: "Current", declaredAt: { path: "/Weather.api.spell", start: 1644, end: 1670 } }) }
+  static { this.declareProp("current", { type: "Current", declaredAt: { path: "/Weather.api.spell", start: 1563, end: 1589 } }) }
   get current() { return this.getProp("current") }
   set current(value) { this.setProp("current", value) }
 
   // - its "hours" is a list of hours, stored as "hourly"
-  static { this.declareProp("hours", { itemType: "Hour", storedAs: "hourly", init: () => new List({ instanceType: "Hour" }), declaredAt: { path: "/Weather.api.spell", start: 1672, end: 1722 } }) }
+  static { this.declareProp("hours", { itemType: "Hour", storedAs: "hourly", init: () => new List({ instanceType: "Hour" }), declaredAt: { path: "/Weather.api.spell", start: 1591, end: 1641 } }) }
   get hours() { return this.getProp("hours") }
   set hours(value) { this.setProp("hours", value) }
 
@@ -84,13 +84,13 @@ export class Forecast extends Thing {
     collection: "forecasts",
     times: ["created", "modified"], select: ["latitude", "longitude", "current", "hours"] }
 
-  // - it lives in open meteo
-  static { this.declareProp("created", { type: "date", declaredAt: { path: "/Weather.api.spell", start: 1398, end: 1420 } }) }
+  // - it is loaded from "/v1/forecast?current=temperature_2m,weather_code&hourly=temperature_2m,weather_code&forecast_hours=12&timezone=auto"
+  static { this.declareProp("created", { type: "date", declaredAt: { path: "/Weather.api.spell", start: 1204, end: 1339 } }) }
   get created() { return this.getProp("created") }
   set created(value) { this.setProp("created", value) }
 
-  // - it lives in open meteo
-  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/Weather.api.spell", start: 1398, end: 1420 } }) }
+  // - it is loaded from "/v1/forecast?current=temperature_2m,weather_code&hourly=temperature_2m,weather_code&forecast_hours=12&timezone=auto"
+  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/Weather.api.spell", start: 1204, end: 1339 } }) }
   get modified() { return this.getProp("modified") }
   set modified(value) { this.setProp("modified", value) }
 }

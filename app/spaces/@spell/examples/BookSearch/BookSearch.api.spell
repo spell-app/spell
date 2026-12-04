@@ -9,8 +9,6 @@ open library is a web server at "https://openlibrary.org"
 	check it every 30 seconds
 	it writes names like "author_key"
 	it searches titles with "q"
-	books are searched at "/search.json"
-	a book's "cover i" is a picture at "https://covers.openlibrary.org/b/id/{id}-M.jpg"
 
 a "book" is a thing
 	it lives in open library
@@ -19,3 +17,5 @@ a "book" is a thing
 	its "first publish year" is a number
 	its "cover i" is text
 		-- a picture's address
+	it is searched at "/search.json"
+	its "cover i" is a picture at "https://covers.openlibrary.org/b/id/{id}-M.jpg"

@@ -420,6 +420,11 @@ export default function languageCommands(spell: Command): void {
       "where it's moved to:  looks there instead, and changes the place's line, e.g. https://swapi.py4e.com/api"
     )
     .option("--no-ai", "ask no agent:  only what can be worked out from what comes back")
+    .option(
+      "--form-only",
+      "look at no server:  only move each type's address and lines into its own block (it is loaded from ...), " +
+        "writing nothing unless every place the file compiles to comes out the same;  marks lines to read // CHECK ME"
+    )
     .action((file: string, _options, command: Command) =>
       CLI.runCommand(async () => (await import("./placeIngest")).placeUpdate(file, command.optsWithGlobals()))
     )

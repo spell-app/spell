@@ -5,15 +5,15 @@ core.heading("Administración de la org:  dónde se guardan los roles de una org
 // ## Administración de la org:  dónde se guardan los roles de una org
 //////////////////////////////////////////////////////////////////////
 
-/** La org misma, para el título de la página y como espacio que diseñar. */
 export class Perfil extends Thing {
+  /** La org misma, para el título de la página y como espacio que diseñar. */
   // su "nombre" es texto, guardado como "name"
-  static { this.declareProp("nombre", { type: "text", storedAs: "name", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1055, end: 1097 } }) }
+  static { this.declareProp("nombre", { type: "text", storedAs: "name", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 704, end: 746 } }) }
   get nombre() { return this.getProp("nombre") }
   set nombre(value) { this.setProp("nombre", value) }
 
   // su "espacio" es texto, guardado como "space"
-  static { this.declareProp("espacio", { type: "text", storedAs: "space", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1099, end: 1143 } }) }
+  static { this.declareProp("espacio", { type: "text", storedAs: "space", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 748, end: 792 } }) }
   get espacio() { return this.getProp("espacio") }
   set espacio(value) { this.setProp("espacio", value) }
 
@@ -22,21 +22,21 @@ export class Perfil extends Thing {
     collection: "perfiles",
     times: ["created", "modified"], select: ["nombre", "espacio"] }
 
-  // vive en roles de la org
-  static { this.declareProp("creado", { type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1030, end: 1053 } }) }
+  // se carga desde "org_profiles"
+  static { this.declareProp("creado", { type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 599, end: 628 } }) }
   get creado() { return this.getProp("creado") }
   set creado(value) { this.setProp("creado", value) }
 
-  // vive en roles de la org
-  static { this.declareProp("modificado", { type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1030, end: 1053 } }) }
+  // se carga desde "org_profiles"
+  static { this.declareProp("modificado", { type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 599, end: 628 } }) }
   get modificado() { return this.getProp("modificado") }
   set modificado(value) { this.setProp("modificado", value) }
 }
 
-/** Un rol de la org, por su nombre. */
 export class Función extends Thing {
+  /** Un rol de la org, por su nombre. */
   // su "nombre" es texto, guardado como "name"
-  static { this.declareProp("nombre", { type: "text", storedAs: "name", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1234, end: 1276 } }) }
+  static { this.declareProp("nombre", { type: "text", storedAs: "name", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 886, end: 928 } }) }
   get nombre() { return this.getProp("nombre") }
   set nombre(value) { this.setProp("nombre", value) }
 
@@ -45,35 +45,35 @@ export class Función extends Thing {
     collection: "funciones",
     times: ["created", "modified"], select: ["nombre"] }
 
-  // vive en roles de la org
-  static { this.declareProp("creado", { type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1209, end: 1232 } }) }
+  // se carga desde "org_roles"
+  static { this.declareProp("creado", { type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 821, end: 847 } }) }
   get creado() { return this.getProp("creado") }
   set creado(value) { this.setProp("creado", value) }
 
-  // vive en roles de la org
-  static { this.declareProp("modificado", { type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1209, end: 1232 } }) }
+  // se carga desde "org_roles"
+  static { this.declareProp("modificado", { type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 821, end: 847 } }) }
   get modificado() { return this.getProp("modificado") }
   set modificado(value) { this.setProp("modificado", value) }
 }
 
 export class Miembro extends Thing {
   // su "persona" es texto, guardado como "person"
-  static { this.declareProp("persona", { type: "text", storedAs: "person", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1329, end: 1374 } }) }
+  static { this.declareProp("persona", { type: "text", storedAs: "person", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 982, end: 1027 } }) }
   get persona() { return this.getProp("persona") }
   set persona(value) { this.setProp("persona", value) }
 
   // su "nombre" es texto, guardado como "name"
-  static { this.declareProp("nombre", { type: "text", storedAs: "name", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1376, end: 1418 } }) }
+  static { this.declareProp("nombre", { type: "text", storedAs: "name", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1029, end: 1071 } }) }
   get nombre() { return this.getProp("nombre") }
   set nombre(value) { this.setProp("nombre", value) }
 
   // su "rol" es texto, guardado como "role"
-  static { this.declareProp("rol", { type: "text", storedAs: "role", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1420, end: 1459 } }) }
+  static { this.declareProp("rol", { type: "text", storedAs: "role", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1073, end: 1112 } }) }
   get rol() { return this.getProp("rol") }
   set rol(value) { this.setProp("rol", value) }
 
   // su "cargo" es texto, guardado como "roleName"
-  static { this.declareProp("cargo", { type: "text", storedAs: "roleName", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1461, end: 1506 } }) }
+  static { this.declareProp("cargo", { type: "text", storedAs: "roleName", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1114, end: 1159 } }) }
   get cargo() { return this.getProp("cargo") }
   set cargo(value) { this.setProp("cargo", value) }
 
@@ -83,25 +83,25 @@ export class Miembro extends Thing {
     times: ["created", "modified"]
   }
 
-  // vive en roles de la org
-  static { this.declareProp("creado", { type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1304, end: 1327 } }) }
+  // se carga desde "members"
+  static { this.declareProp("creado", { type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 956, end: 980 } }) }
   get creado() { return this.getProp("creado") }
   set creado(value) { this.setProp("creado", value) }
 
-  // vive en roles de la org
-  static { this.declareProp("modificado", { type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1304, end: 1327 } }) }
+  // se carga desde "members"
+  static { this.declareProp("modificado", { type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 956, end: 980 } }) }
   get modificado() { return this.getProp("modificado") }
   set modificado(value) { this.setProp("modificado", value) }
 }
 
 export class Equipo extends Thing {
   // su "nombre" es texto, guardado como "name"
-  static { this.declareProp("nombre", { type: "text", storedAs: "name", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1558, end: 1600 } }) }
+  static { this.declareProp("nombre", { type: "text", storedAs: "name", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1210, end: 1252 } }) }
   get nombre() { return this.getProp("nombre") }
   set nombre(value) { this.setProp("nombre", value) }
 
   // su "espacio" es texto, guardado como "space"
-  static { this.declareProp("espacio", { type: "text", storedAs: "space", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1602, end: 1646 } }) }
+  static { this.declareProp("espacio", { type: "text", storedAs: "space", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1254, end: 1298 } }) }
   get espacio() { return this.getProp("espacio") }
   set espacio(value) { this.setProp("espacio", value) }
 
@@ -111,30 +111,30 @@ export class Equipo extends Thing {
     times: ["created", "modified"]
   }
 
-  // vive en roles de la org
-  static { this.declareProp("creado", { type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1533, end: 1556 } }) }
+  // se carga desde "teams"
+  static { this.declareProp("creado", { type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1186, end: 1208 } }) }
   get creado() { return this.getProp("creado") }
   set creado(value) { this.setProp("creado", value) }
 
-  // vive en roles de la org
-  static { this.declareProp("modificado", { type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1533, end: 1556 } }) }
+  // se carga desde "teams"
+  static { this.declareProp("modificado", { type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1186, end: 1208 } }) }
   get modificado() { return this.getProp("modificado") }
   set modificado(value) { this.setProp("modificado", value) }
 }
 
 export class Proyecto extends Thing {
   // su "nombre" es texto, guardado como "name"
-  static { this.declareProp("nombre", { type: "text", storedAs: "name", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1700, end: 1742 } }) }
+  static { this.declareProp("nombre", { type: "text", storedAs: "name", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1354, end: 1396 } }) }
   get nombre() { return this.getProp("nombre") }
   set nombre(value) { this.setProp("nombre", value) }
 
   // su "equipo" es texto, guardado como "team"
-  static { this.declareProp("equipo", { type: "text", storedAs: "team", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1744, end: 1786 } }) }
+  static { this.declareProp("equipo", { type: "text", storedAs: "team", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1398, end: 1440 } }) }
   get equipo() { return this.getProp("equipo") }
   set equipo(value) { this.setProp("equipo", value) }
 
   // su "espacio" es texto, guardado como "space"
-  static { this.declareProp("espacio", { type: "text", storedAs: "space", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1788, end: 1832 } }) }
+  static { this.declareProp("espacio", { type: "text", storedAs: "space", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1442, end: 1486 } }) }
   get espacio() { return this.getProp("espacio") }
   set espacio(value) { this.setProp("espacio", value) }
 
@@ -144,55 +144,55 @@ export class Proyecto extends Thing {
     times: ["created", "modified"]
   }
 
-  // vive en roles de la org
-  static { this.declareProp("creado", { type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1675, end: 1698 } }) }
+  // se carga desde "projects"
+  static { this.declareProp("creado", { type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1327, end: 1352 } }) }
   get creado() { return this.getProp("creado") }
   set creado(value) { this.setProp("creado", value) }
 
-  // vive en roles de la org
-  static { this.declareProp("modificado", { type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1675, end: 1698 } }) }
+  // se carga desde "projects"
+  static { this.declareProp("modificado", { type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1327, end: 1352 } }) }
   get modificado() { return this.getProp("modificado") }
   set modificado(value) { this.setProp("modificado", value) }
 }
 
 export class Mandato extends Thing {
   // su "rol" es texto, guardado como "role"
-  static { this.declareProp("rol", { type: "text", storedAs: "role", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1885, end: 1924 } }) }
+  static { this.declareProp("rol", { type: "text", storedAs: "role", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1538, end: 1577 } }) }
   get rol() { return this.getProp("rol") }
   set rol(value) { this.setProp("rol", value) }
 
   // su "titular" es texto, guardado como "holder"
-  static { this.declareProp("titular", { type: "text", storedAs: "holder", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1926, end: 1971 } }) }
+  static { this.declareProp("titular", { type: "text", storedAs: "holder", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1579, end: 1624 } }) }
   get titular() { return this.getProp("titular") }
   set titular(value) { this.setProp("titular", value) }
 
   // su "ámbito" es texto, guardado como "manages"
-  static { this.declareProp("ámbito", { type: "text", storedAs: "manages", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1973, end: 2018 } }) }
+  static { this.declareProp("ámbito", { type: "text", storedAs: "manages", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1626, end: 1671 } }) }
   get ámbito() { return this.getProp("ámbito") }
   set ámbito(value) { this.setProp("ámbito", value) }
 
   // su "cargo" es texto, guardado como "roleName"
-  static { this.declareProp("cargo", { type: "text", storedAs: "roleName", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2020, end: 2065 } }) }
+  static { this.declareProp("cargo", { type: "text", storedAs: "roleName", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1673, end: 1718 } }) }
   get cargo() { return this.getProp("cargo") }
   set cargo(value) { this.setProp("cargo", value) }
 
   // su "nombre titular" es texto, guardado como "holderName"
-  static { this.declareProp("nombreTitular", { type: "text", storedAs: "holderName", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2067, end: 2123 } }) }
+  static { this.declareProp("nombreTitular", { type: "text", storedAs: "holderName", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1720, end: 1776 } }) }
   get nombreTitular() { return this.getProp("nombreTitular") }
   set nombreTitular(value) { this.setProp("nombreTitular", value) }
 
   // su "nombre ámbito" es texto, guardado como "managesName"
-  static { this.declareProp("nombreÁmbito", { type: "text", storedAs: "managesName", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2125, end: 2181 } }) }
+  static { this.declareProp("nombreÁmbito", { type: "text", storedAs: "managesName", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1778, end: 1834 } }) }
   get nombreÁmbito() { return this.getProp("nombreÁmbito") }
   set nombreÁmbito(value) { this.setProp("nombreÁmbito", value) }
 
   // su "inicio" es texto, guardado como "starts"
-  static { this.declareProp("inicio", { type: "text", storedAs: "starts", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2183, end: 2227 } }) }
+  static { this.declareProp("inicio", { type: "text", storedAs: "starts", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1836, end: 1880 } }) }
   get inicio() { return this.getProp("inicio") }
   set inicio(value) { this.setProp("inicio", value) }
 
   // su "fin" es texto, guardado como "ends"
-  static { this.declareProp("fin", { type: "text", storedAs: "ends", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2229, end: 2268 } }) }
+  static { this.declareProp("fin", { type: "text", storedAs: "ends", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1882, end: 1921 } }) }
   get fin() { return this.getProp("fin") }
   set fin(value) { this.setProp("fin", value) }
 
@@ -202,25 +202,25 @@ export class Mandato extends Thing {
     times: ["created", "modified"]
   }
 
-  // vive en roles de la org
-  static { this.declareProp("creado", { type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1860, end: 1883 } }) }
+  // se carga desde "terms"
+  static { this.declareProp("creado", { type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1514, end: 1536 } }) }
   get creado() { return this.getProp("creado") }
   set creado(value) { this.setProp("creado", value) }
 
-  // vive en roles de la org
-  static { this.declareProp("modificado", { type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1860, end: 1883 } }) }
+  // se carga desde "terms"
+  static { this.declareProp("modificado", { type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1514, end: 1536 } }) }
   get modificado() { return this.getProp("modificado") }
   set modificado(value) { this.setProp("modificado", value) }
 }
 
 export class Aprobación extends Thing {
   // su "nombre" es texto, guardado como "name"
-  static { this.declareProp("nombre", { type: "text", storedAs: "name", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2325, end: 2367 } }) }
+  static { this.declareProp("nombre", { type: "text", storedAs: "name", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1985, end: 2027 } }) }
   get nombre() { return this.getProp("nombre") }
   set nombre(value) { this.setProp("nombre", value) }
 
   // su "versión" es texto, guardado como "version"
-  static { this.declareProp("versión", { type: "text", storedAs: "version", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2369, end: 2415 } }) }
+  static { this.declareProp("versión", { type: "text", storedAs: "version", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2029, end: 2075 } }) }
   get versión() { return this.getProp("versión") }
   set versión(value) { this.setProp("versión", value) }
 
@@ -230,31 +230,31 @@ export class Aprobación extends Thing {
     times: ["created", "modified"]
   }
 
-  // vive en roles de la org
-  static { this.declareProp("creado", { type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2300, end: 2323 } }) }
+  // se carga desde "approved_apps"
+  static { this.declareProp("creado", { type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1953, end: 1983 } }) }
   get creado() { return this.getProp("creado") }
   set creado(value) { this.setProp("creado", value) }
 
-  // vive en roles de la org
-  static { this.declareProp("modificado", { type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2300, end: 2323 } }) }
+  // se carga desde "approved_apps"
+  static { this.declareProp("modificado", { type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1953, end: 1983 } }) }
   get modificado() { return this.getProp("modificado") }
   set modificado(value) { this.setProp("modificado", value) }
 }
 
-/** Quien diseña cambia las páginas y el código de un espacio, sea cual sea su rol allí:  un Manager las publica. */
 export class Diseñador extends Thing {
+  /** Quien diseña cambia las páginas y el código de un espacio, sea cual sea su rol allí:  un Manager las publica. */
   // su "persona" es texto, guardado como "person"
-  static { this.declareProp("persona", { type: "text", storedAs: "person", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2584, end: 2629 } }) }
+  static { this.declareProp("persona", { type: "text", storedAs: "person", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2247, end: 2292 } }) }
   get persona() { return this.getProp("persona") }
   set persona(value) { this.setProp("persona", value) }
 
   // su "espacio" es texto, guardado como "space"
-  static { this.declareProp("espacio", { type: "text", storedAs: "space", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2631, end: 2675 } }) }
+  static { this.declareProp("espacio", { type: "text", storedAs: "space", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2294, end: 2338 } }) }
   get espacio() { return this.getProp("espacio") }
   set espacio(value) { this.setProp("espacio", value) }
 
   // su "nombre persona" es texto, guardado como "personName"
-  static { this.declareProp("nombrePersona", { type: "text", storedAs: "personName", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2677, end: 2733 } }) }
+  static { this.declareProp("nombrePersona", { type: "text", storedAs: "personName", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2340, end: 2396 } }) }
   get nombrePersona() { return this.getProp("nombrePersona") }
   set nombrePersona(value) { this.setProp("nombrePersona", value) }
 
@@ -264,31 +264,31 @@ export class Diseñador extends Thing {
     times: ["created", "modified"]
   }
 
-  // vive en roles de la org
-  static { this.declareProp("creado", { type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2559, end: 2582 } }) }
+  // se carga desde "designers"
+  static { this.declareProp("creado", { type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2105, end: 2131 } }) }
   get creado() { return this.getProp("creado") }
   set creado(value) { this.setProp("creado", value) }
 
-  // vive en roles de la org
-  static { this.declareProp("modificado", { type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2559, end: 2582 } }) }
+  // se carga desde "designers"
+  static { this.declareProp("modificado", { type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2105, end: 2131 } }) }
   get modificado() { return this.getProp("modificado") }
   set modificado(value) { this.setProp("modificado", value) }
 }
 
-/** Las etapas de un evento, en orden:  a cada una la mueve "the team" o "its organizers". */
 export class Etapa extends Thing {
+  /** Las etapas de un evento, en orden:  a cada una la mueve "the team" o "its organizers". */
   // su "nombre" es texto, guardado como "name"
-  static { this.declareProp("nombre", { type: "text", storedAs: "name", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2876, end: 2918 } }) }
+  static { this.declareProp("nombre", { type: "text", storedAs: "name", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2545, end: 2587 } }) }
   get nombre() { return this.getProp("nombre") }
   set nombre(value) { this.setProp("nombre", value) }
 
   // su "siguiente" es texto, guardado como "movesTo"
-  static { this.declareProp("siguiente", { type: "text", storedAs: "movesTo", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2920, end: 2968 } }) }
+  static { this.declareProp("siguiente", { type: "text", storedAs: "movesTo", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2589, end: 2637 } }) }
   get siguiente() { return this.getProp("siguiente") }
   set siguiente(value) { this.setProp("siguiente", value) }
 
   // su "quién mueve" es texto, guardado como "movedBy"
-  static { this.declareProp("quiénMueve", { type: "text", storedAs: "movedBy", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2970, end: 3020 } }) }
+  static { this.declareProp("quiénMueve", { type: "text", storedAs: "movedBy", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2639, end: 2689 } }) }
   get quiénMueve() { return this.getProp("quiénMueve") }
   set quiénMueve(value) { this.setProp("quiénMueve", value) }
 
@@ -298,40 +298,40 @@ export class Etapa extends Thing {
     times: ["created", "modified"]
   }
 
-  // vive en roles de la org
-  static { this.declareProp("creado", { type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2851, end: 2874 } }) }
+  // se carga desde "event_stages"
+  static { this.declareProp("creado", { type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2423, end: 2452 } }) }
   get creado() { return this.getProp("creado") }
   set creado(value) { this.setProp("creado", value) }
 
-  // vive en roles de la org
-  static { this.declareProp("modificado", { type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2851, end: 2874 } }) }
+  // se carga desde "event_stages"
+  static { this.declareProp("modificado", { type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2423, end: 2452 } }) }
   get modificado() { return this.getProp("modificado") }
   set modificado(value) { this.setProp("modificado", value) }
 }
 
 export class Cambio extends Thing {
   // su "cuándo" es texto, guardado como "at"
-  static { this.declareProp("cuándo", { type: "text", storedAs: "at", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 3072, end: 3112 } }) }
+  static { this.declareProp("cuándo", { type: "text", storedAs: "at", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2747, end: 2787 } }) }
   get cuándo() { return this.getProp("cuándo") }
   set cuándo(value) { this.setProp("cuándo", value) }
 
   // su "quién" es texto, guardado como "who"
-  static { this.declareProp("quién", { type: "text", storedAs: "who", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 3114, end: 3154 } }) }
+  static { this.declareProp("quién", { type: "text", storedAs: "who", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2789, end: 2829 } }) }
   get quién() { return this.getProp("quién") }
   set quién(value) { this.setProp("quién", value) }
 
   // su "hecho" es texto, guardado como "did"
-  static { this.declareProp("hecho", { type: "text", storedAs: "did", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 3156, end: 3196 } }) }
+  static { this.declareProp("hecho", { type: "text", storedAs: "did", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2831, end: 2871 } }) }
   get hecho() { return this.getProp("hecho") }
   set hecho(value) { this.setProp("hecho", value) }
 
   // su "qué" es texto, guardado como "what"
-  static { this.declareProp("qué", { type: "text", storedAs: "what", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 3198, end: 3237 } }) }
+  static { this.declareProp("qué", { type: "text", storedAs: "what", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2873, end: 2912 } }) }
   get qué() { return this.getProp("qué") }
   set qué(value) { this.setProp("qué", value) }
 
   // su "por qué" es texto, guardado como "why"
-  static { this.declareProp("porQué", { type: "text", storedAs: "why", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 3239, end: 3281 } }) }
+  static { this.declareProp("porQué", { type: "text", storedAs: "why", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2914, end: 2956 } }) }
   get porQué() { return this.getProp("porQué") }
   set porQué(value) { this.setProp("porQué", value) }
 
@@ -340,13 +340,13 @@ export class Cambio extends Thing {
     collection: "cambios",
     times: ["created", "modified"], select: ["cuándo", "quién", "hecho", "qué", "porQué"] }
 
-  // vive en roles de la org
-  static { this.declareProp("creado", { type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 3047, end: 3070 } }) }
+  // se carga desde "role_changes"
+  static { this.declareProp("creado", { type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2716, end: 2745 } }) }
   get creado() { return this.getProp("creado") }
   set creado(value) { this.setProp("creado", value) }
 
-  // vive en roles de la org
-  static { this.declareProp("modificado", { type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 3047, end: 3070 } }) }
+  // se carga desde "role_changes"
+  static { this.declareProp("modificado", { type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2716, end: 2745 } }) }
   get modificado() { return this.getProp("modificado") }
   set modificado(value) { this.setProp("modificado", value) }
 }

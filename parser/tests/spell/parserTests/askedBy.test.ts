@@ -13,13 +13,13 @@ function compiled(lines: readonly string[], path = "/W.spell") {
 
 const WEATHER = [
   `open meteo is a web server at "https://weather.test":`,
-  `\t- forecasts live at "/v1/forecast?hourly=temperature_2m"`,
-  `\t- forecasts are asked for by their latitude and longitude`,
   `a "forecast" is a thing:`,
+  `\t- it is loaded from "/v1/forecast?hourly=temperature_2m"`,
   `\t- it lives in open meteo`,
   `\t- its "latitude" is a number`,
   `\t- its "longitude" is a number`,
   `\t- its "hours" is a list of hours, stored as "hourly"`,
+  `\t- it is asked for by its latitude and longitude`,
   `an "hour" is a thing:`,
   `\t- its "time" is a date`,
   `\t- its "temperature" is a temperature in °C, stored as "temperature_2m"`
@@ -47,12 +47,12 @@ describe("a collection asked for by a query", () => {
   test("the same in Spanish", () => {
     const lines = [
       `open meteo es un servidor web en "https://weather.test":`,
-      `\t- los pronósticos están en "/v1/forecast"`,
-      `\t- los pronósticos se piden por su latitud y longitud`,
       `un "pronóstico" es una cosa:`,
+      `\t- se carga desde "/v1/forecast"`,
       `\t- vive en open meteo`,
       `\t- su "latitud" es un número`,
       `\t- su "longitud" es un número`,
+      `\t- se pide por su latitud y longitud`,
       `poner encontrados a cada pronóstico`
     ]
     const { errors, compiled: code } = compiled(lines, "/W.es.spell")

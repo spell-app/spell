@@ -19,10 +19,9 @@ met museum is a web server at "https://collectionapi.metmuseum.org/public/collec
 	check it every 30 seconds
 	it takes up to 80 requests a second
 	it searches everything with "q" at "/v1.1/search?hasImages=true"
-	artworks live at "/v1/objects"
 
 an "artwork" is a thing
-	it lives in met museum
+	it is loaded from "/v1/objects"
 	its "highlight" is yes or no, stored as "isHighlight"
 	its "accession number" is text
 	its "accession year" is a number

@@ -957,7 +957,7 @@ describe("SpellLanguageService", () => {
 
     test("a note after a line's code, `// ...`:  moved to the line under it, as `--`, with its warning (epic `language` T166)", async () => {
       await fixes("set x to 1  // so it runs", async (titles, fixed) => {
-        expect(titles).toEqual(['Move the note below, changing "//" to "--"', "Upgrade this file to Spell 0.9"])
+        expect(titles).toEqual(['Move the note below, changing "//" to "--"', "Upgrade this file to Spell 0.10"])
         expect(fixed).toMatch(/\nset x to 1\n\t-- so it runs$/)
         expect(oldFormProblems().map((it) => it.severity)).toEqual([DiagnosticSeverity.Warning])
         await workspace.update(solitaireUri, fixed!)
@@ -967,7 +967,7 @@ describe("SpellLanguageService", () => {
 
     test("an old word:  Change ... to ..., the warning's preferred fix, its diagnostic attached;  applied, the warning goes (epic `language` P68)", async () => {
       await fixes("to toss it\n\tpause for 1 sec\nto throw it\n\twait for: toss it", async (titles, fixed) => {
-        expect(titles).toEqual(['Take out "wait for"', "Upgrade this file to Spell 0.9"])
+        expect(titles).toEqual(['Take out "wait for"', "Upgrade this file to Spell 0.10"])
         expect(fixed).toMatch(/\nto throw it\n\ttoss it$/)
         const [warning] = oldFormProblems()
         expect(warning?.message).toMatch(/^This line uses "wait for", which Spell doesn't need now/)
@@ -996,7 +996,7 @@ describe("SpellLanguageService", () => {
           start: { line: last, character: 0 },
           end: { line: last, character: 0 }
         })
-        const upgrade = actions.find(({ title }) => title === "Upgrade this file to Spell 0.9")
+        const upgrade = actions.find(({ title }) => title === "Upgrade this file to Spell 0.10")
         const upgraded = applyEdits(text, upgrade!.edit!.changes![solitaireUri]!)
         expect(upgraded).toMatch(/\nto spin it\n\ttoss it\nset x to 1\n\t-- so it runs$/)
         await workspace.update(solitaireUri, upgraded)
@@ -1420,10 +1420,9 @@ describe("SpellLanguageService, a place's field marked gone", () => {
   const netbox = [
     'netbox is a web server at "https://demo.netbox.dev"',
     "\tcheck it every 30 seconds",
-    '\tjobs live at "/api/jobs"',
     "",
     'a "job" is a thing',
-    "\tit lives in netbox",
+    '\tit is loaded from "/api/jobs"',
     '\tits "user" is text',
     "\t\t-- APPARENTLY DELETED as of 2026-11-19",
     '\tits "owner" is text',

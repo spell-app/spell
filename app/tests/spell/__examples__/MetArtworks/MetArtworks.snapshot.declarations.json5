@@ -1,5 +1,5 @@
 {
-  "spellVersion": "0.9.0",
+  "spellVersion": "0.10.0",
   "provides": [
     "Artwork",
     "Constituent",
@@ -18,374 +18,374 @@
         "placeType": "MetMuseum",
         "collection": "artworks"
       },
-      "defined": "/MetArtworks.api.spell:1609-3502"
+      "defined": "/MetArtworks.api.spell:1577-3479"
     },
     {
       "property": "highlight",
       "of": "Artwork",
       "datatype": "choice",
-      "defined": "/MetArtworks.api.spell:1658-1711"
+      "defined": "/MetArtworks.api.spell:1635-1688"
     },
     {
       "property": "accession_number",
       "asWritten": "accession number",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:1713-1743"
+      "defined": "/MetArtworks.api.spell:1690-1720"
     },
     {
       "property": "accession_year",
       "asWritten": "accession year",
       "of": "Artwork",
       "datatype": "number",
-      "defined": "/MetArtworks.api.spell:1745-1777"
+      "defined": "/MetArtworks.api.spell:1722-1754"
     },
     {
       "property": "public_domain",
       "asWritten": "public domain",
       "of": "Artwork",
       "datatype": "choice",
-      "defined": "/MetArtworks.api.spell:1779-1839"
+      "defined": "/MetArtworks.api.spell:1756-1816"
     },
     {
       "property": "primary_image",
       "asWritten": "primary image",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:1841-1884"
+      "defined": "/MetArtworks.api.spell:1818-1861"
     },
     {
       "property": "primary_image_small",
       "asWritten": "primary image small",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:1886-1935"
+      "defined": "/MetArtworks.api.spell:1863-1912"
     },
     {
       "property": "additional_images",
       "asWritten": "additional images",
       "of": "Artwork",
       "datatype": "list of texts",
-      "defined": "/MetArtworks.api.spell:1937-1978"
+      "defined": "/MetArtworks.api.spell:1914-1955"
     },
     {
       "property": "constituents",
       "of": "Artwork",
       "datatype": "list of constituents",
-      "defined": "/MetArtworks.api.spell:1980-2024"
+      "defined": "/MetArtworks.api.spell:1957-2001"
     },
     {
       "property": "department",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:2026-2050"
+      "defined": "/MetArtworks.api.spell:2003-2027"
     },
     {
       "property": "object_name",
       "asWritten": "object name",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:2052-2077"
+      "defined": "/MetArtworks.api.spell:2029-2054"
     },
     {
       "property": "title",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:2079-2098"
+      "defined": "/MetArtworks.api.spell:2056-2075"
     },
     {
       "property": "culture",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:2100-2121"
+      "defined": "/MetArtworks.api.spell:2077-2098"
     },
     {
       "property": "period",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:2123-2143"
+      "defined": "/MetArtworks.api.spell:2100-2120"
     },
     {
       "property": "dynasty",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:2145-2166"
+      "defined": "/MetArtworks.api.spell:2122-2143"
     },
     {
       "property": "reign",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:2168-2187"
+      "defined": "/MetArtworks.api.spell:2145-2164"
     },
     {
       "property": "portfolio",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:2189-2212"
+      "defined": "/MetArtworks.api.spell:2166-2189"
     },
     {
       "property": "artist_role",
       "asWritten": "artist role",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:2214-2239"
+      "defined": "/MetArtworks.api.spell:2191-2216"
     },
     {
       "property": "artist_prefix",
       "asWritten": "artist prefix",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:2241-2268"
+      "defined": "/MetArtworks.api.spell:2218-2245"
     },
     {
       "property": "artist_display_name",
       "asWritten": "artist display name",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:2270-2303"
+      "defined": "/MetArtworks.api.spell:2247-2280"
     },
     {
       "property": "artist_display_bio",
       "asWritten": "artist display bio",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:2305-2337"
+      "defined": "/MetArtworks.api.spell:2282-2314"
     },
     {
       "property": "artist_suffix",
       "asWritten": "artist suffix",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:2339-2366"
+      "defined": "/MetArtworks.api.spell:2316-2343"
     },
     {
       "property": "artist_alpha_sort",
       "asWritten": "artist alpha sort",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:2368-2399"
+      "defined": "/MetArtworks.api.spell:2345-2376"
     },
     {
       "property": "artist_nationality",
       "asWritten": "artist nationality",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:2401-2433"
+      "defined": "/MetArtworks.api.spell:2378-2410"
     },
     {
       "property": "artist_begin_date",
       "asWritten": "artist begin date",
       "of": "Artwork",
       "datatype": "number",
-      "defined": "/MetArtworks.api.spell:2435-2470"
+      "defined": "/MetArtworks.api.spell:2412-2447"
     },
     {
       "property": "artist_end_date",
       "asWritten": "artist end date",
       "of": "Artwork",
       "datatype": "number",
-      "defined": "/MetArtworks.api.spell:2472-2505"
+      "defined": "/MetArtworks.api.spell:2449-2482"
     },
     {
       "property": "artist_gender",
       "asWritten": "artist gender",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:2507-2534"
+      "defined": "/MetArtworks.api.spell:2484-2511"
     },
     {
       "property": "artist_wikidata_url",
       "asWritten": "artist wikidata url",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:2536-2585"
+      "defined": "/MetArtworks.api.spell:2513-2562"
     },
     {
       "property": "artist_ulan_url",
       "asWritten": "artist ulan url",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:2587-2632"
+      "defined": "/MetArtworks.api.spell:2564-2609"
     },
     {
       "property": "object_date",
       "asWritten": "object date",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:2634-2659"
+      "defined": "/MetArtworks.api.spell:2611-2636"
     },
     {
       "property": "object_begin_date",
       "asWritten": "object begin date",
       "of": "Artwork",
       "datatype": "number",
-      "defined": "/MetArtworks.api.spell:2661-2696"
+      "defined": "/MetArtworks.api.spell:2638-2673"
     },
     {
       "property": "object_end_date",
       "asWritten": "object end date",
       "of": "Artwork",
       "datatype": "number",
-      "defined": "/MetArtworks.api.spell:2698-2731"
+      "defined": "/MetArtworks.api.spell:2675-2708"
     },
     {
       "property": "medium",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:2733-2753"
+      "defined": "/MetArtworks.api.spell:2710-2730"
     },
     {
       "property": "dimensions",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:2755-2779"
+      "defined": "/MetArtworks.api.spell:2732-2756"
     },
     {
       "property": "measurements",
       "of": "Artwork",
       "datatype": "list of measurements",
-      "defined": "/MetArtworks.api.spell:2781-2825"
+      "defined": "/MetArtworks.api.spell:2758-2802"
     },
     {
       "property": "credit_line",
       "asWritten": "credit line",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:2827-2852"
+      "defined": "/MetArtworks.api.spell:2804-2829"
     },
     {
       "property": "geography_type",
       "asWritten": "geography type",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:2854-2882"
+      "defined": "/MetArtworks.api.spell:2831-2859"
     },
     {
       "property": "city",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:2884-2902"
+      "defined": "/MetArtworks.api.spell:2861-2879"
     },
     {
       "property": "state",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:2904-2923"
+      "defined": "/MetArtworks.api.spell:2881-2900"
     },
     {
       "property": "county",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:2925-2945"
+      "defined": "/MetArtworks.api.spell:2902-2922"
     },
     {
       "property": "country",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:2947-2968"
+      "defined": "/MetArtworks.api.spell:2924-2945"
     },
     {
       "property": "region",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:2970-2990"
+      "defined": "/MetArtworks.api.spell:2947-2967"
     },
     {
       "property": "subregion",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:2992-3015"
+      "defined": "/MetArtworks.api.spell:2969-2992"
     },
     {
       "property": "locale",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:3017-3037"
+      "defined": "/MetArtworks.api.spell:2994-3014"
     },
     {
       "property": "locus",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:3039-3058"
+      "defined": "/MetArtworks.api.spell:3016-3035"
     },
     {
       "property": "excavation",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:3060-3084"
+      "defined": "/MetArtworks.api.spell:3037-3061"
     },
     {
       "property": "river",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:3086-3105"
+      "defined": "/MetArtworks.api.spell:3063-3082"
     },
     {
       "property": "classification",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:3107-3135"
+      "defined": "/MetArtworks.api.spell:3084-3112"
     },
     {
       "property": "rights_and_reproduction",
       "asWritten": "rights and reproduction",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:3137-3174"
+      "defined": "/MetArtworks.api.spell:3114-3151"
     },
     {
       "property": "link_resource",
       "asWritten": "link resource",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:3176-3203"
+      "defined": "/MetArtworks.api.spell:3153-3180"
     },
     {
       "property": "metadata_date",
       "asWritten": "metadata date",
       "of": "Artwork",
       "datatype": "date",
-      "defined": "/MetArtworks.api.spell:3205-3234"
+      "defined": "/MetArtworks.api.spell:3182-3211"
     },
     {
       "property": "repository",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:3236-3260"
+      "defined": "/MetArtworks.api.spell:3213-3237"
     },
     {
       "property": "object_url",
       "asWritten": "object url",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:3262-3325"
+      "defined": "/MetArtworks.api.spell:3239-3302"
     },
     {
       "property": "tags",
       "of": "Artwork",
       "datatype": "list of tags",
-      "defined": "/MetArtworks.api.spell:3327-3355"
+      "defined": "/MetArtworks.api.spell:3304-3332"
     },
     {
       "property": "object_wikidata_url",
       "asWritten": "object wikidata url",
       "of": "Artwork",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:3357-3406"
+      "defined": "/MetArtworks.api.spell:3334-3383"
     },
     {
       "property": "timeline_work",
       "asWritten": "timeline work",
       "of": "Artwork",
       "datatype": "choice",
-      "defined": "/MetArtworks.api.spell:3408-3468"
+      "defined": "/MetArtworks.api.spell:3385-3445"
     },
     {
       "property": "gallery_number",
       "asWritten": "gallery number",
       "of": "Artwork",
       "datatype": "number",
-      "defined": "/MetArtworks.api.spell:3470-3502"
+      "defined": "/MetArtworks.api.spell:3447-3479"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -403,126 +403,126 @@
     {
       "type": "Constituent",
       "superType": "Thing",
-      "defined": "/MetArtworks.api.spell:3504-3761"
+      "defined": "/MetArtworks.api.spell:3481-3738"
     },
     {
       "property": "constituent_id",
       "asWritten": "constituent id",
       "of": "Constituent",
       "datatype": "number",
-      "defined": "/MetArtworks.api.spell:3532-3591"
+      "defined": "/MetArtworks.api.spell:3509-3568"
     },
     {
       "property": "role",
       "of": "Constituent",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:3593-3611"
+      "defined": "/MetArtworks.api.spell:3570-3588"
     },
     {
       "property": "name",
       "of": "Constituent",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:3613-3631"
+      "defined": "/MetArtworks.api.spell:3590-3608"
     },
     {
       "property": "constituent_ulan_url",
       "asWritten": "constituent ulan url",
       "of": "Constituent",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:3633-3683"
+      "defined": "/MetArtworks.api.spell:3610-3660"
     },
     {
       "property": "constituent_wikidata_url",
       "asWritten": "constituent wikidata url",
       "of": "Constituent",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:3685-3739"
+      "defined": "/MetArtworks.api.spell:3662-3716"
     },
     {
       "property": "gender",
       "of": "Constituent",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:3741-3761"
+      "defined": "/MetArtworks.api.spell:3718-3738"
     },
     {
       "type": "Measurement",
       "superType": "Thing",
-      "defined": "/MetArtworks.api.spell:3763-3906"
+      "defined": "/MetArtworks.api.spell:3740-3883"
     },
     {
       "property": "element_name",
       "asWritten": "element name",
       "of": "Measurement",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:3791-3817"
+      "defined": "/MetArtworks.api.spell:3768-3794"
     },
     {
       "property": "element_description",
       "asWritten": "element description",
       "of": "Measurement",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:3819-3852"
+      "defined": "/MetArtworks.api.spell:3796-3829"
     },
     {
       "property": "element_measurements",
       "asWritten": "element measurements",
       "of": "Measurement",
       "datatype": "ElementMeasurement",
-      "defined": "/MetArtworks.api.spell:3854-3906"
+      "defined": "/MetArtworks.api.spell:3831-3883"
     },
     {
       "type": "ElementMeasurement",
       "superType": "Thing",
-      "defined": "/MetArtworks.api.spell:3908-4047"
+      "defined": "/MetArtworks.api.spell:3885-4024"
     },
     {
       "property": "diameter",
       "of": "ElementMeasurement",
       "datatype": "number",
-      "defined": "/MetArtworks.api.spell:3945-3971"
+      "defined": "/MetArtworks.api.spell:3922-3948"
     },
     {
       "property": "height",
       "of": "ElementMeasurement",
       "datatype": "number",
-      "defined": "/MetArtworks.api.spell:3973-3997"
+      "defined": "/MetArtworks.api.spell:3950-3974"
     },
     {
       "property": "width",
       "of": "ElementMeasurement",
       "datatype": "number",
-      "defined": "/MetArtworks.api.spell:3999-4022"
+      "defined": "/MetArtworks.api.spell:3976-3999"
     },
     {
       "property": "depth",
       "of": "ElementMeasurement",
       "datatype": "number",
-      "defined": "/MetArtworks.api.spell:4024-4047"
+      "defined": "/MetArtworks.api.spell:4001-4024"
     },
     {
       "type": "Tag",
       "superType": "Thing",
-      "defined": "/MetArtworks.api.spell:4049-4170"
+      "defined": "/MetArtworks.api.spell:4026-4147"
     },
     {
       "property": "term",
       "of": "Tag",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:4069-4087"
+      "defined": "/MetArtworks.api.spell:4046-4064"
     },
     {
       "property": "aat_url",
       "asWritten": "aat url",
       "of": "Tag",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:4089-4126"
+      "defined": "/MetArtworks.api.spell:4066-4103"
     },
     {
       "property": "wikidata_url",
       "asWritten": "wikidata url",
       "of": "Tag",
       "datatype": "text",
-      "defined": "/MetArtworks.api.spell:4128-4170"
+      "defined": "/MetArtworks.api.spell:4105-4147"
     },
     {
       "type": "MetMuseum",
@@ -545,7 +545,7 @@
           }
         }
       },
-      "defined": "/MetArtworks.api.spell:1177-1607"
+      "defined": "/MetArtworks.api.spell:1177-1575"
     },
     {
       "type": "MetArtwork",

@@ -1,0 +1,1 @@
+MyInbox {"at":"/api/places/spaces/@rs/__inbox","checkedEvery":30,"kind":"data folder","name":"@spell/library/Inbox#my_inbox"}

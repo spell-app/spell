@@ -1,6 +1,8 @@
 /**
  * What a place lets be done to a type's things (epic `data` P49):  `enabled operations are ...` on the thing, the same
  * line under a collection's `live at` line as the switch for all of them, and `this type is verified`.
+ * - A list with a type of its own says its address in the type's block now (epic `data` P67):  the switch under a
+ *   `live at` line is a list's with no type of its own, `backups live at ...`.
  * - Each compiled whole, in English and Spanish;  the refusal when it runs is `RestPlace`'s (`limitOperations()`),
  *   handed both lines by the core (`limitOperations()` in `placeKinds`).
  */
@@ -21,13 +23,13 @@ describe("enabled operations", () => {
     const { js, errors, warnings } = compiledAs("/NetBox.api.spell", [
       'netbox is a web server at "https://demo.netbox.dev"',
       "\tcheck it every 30 seconds",
-      '\tjobs live at "/api/jobs"',
+      '\tbackups live at "/api/jobs"',
       "\t\tenabled operations are read, add, change, complete",
-      '\tto complete a job is at "/api/jobs/{id}/complete"',
       "",
       'a "job" is a thing',
-      "\tit lives in netbox",
+      '\tit is loaded from "/api/jobs"',
       "\tthis type is unverified",
+      '\tto complete a job is at "/api/jobs/{id}/complete"',
       "\tenabled operations are add, change",
       '\tits "name" is text',
       "",
@@ -37,7 +39,7 @@ describe("enabled operations", () => {
     ])
     expect(errors).toEqual([])
     expect(warnings).toEqual([])
-    expect(js).toContain('jobs: { at: "/api/jobs", operations: ["read", "add", "change", "complete"] }')
+    expect(js).toContain('backups: { at: "/api/jobs", operations: ["read", "add", "change", "complete"] }')
     expect(js).toContain('operations: ["add", "change"]')
     expect(js).toMatch(/class JobSession[\s\S]*operations: \[\]/)
   })
@@ -46,11 +48,11 @@ describe("enabled operations", () => {
     const { js, errors, warnings } = compiledAs("/NetBox.api.es.spell", [
       'netbox es un servidor web en "https://demo.netbox.dev"',
       "\tse revisa cada 30 segundos",
-      '\tlos trabajos están en "/api/jobs"',
+      '\tlos archivos están en "/api/jobs"',
       "\t\toperaciones activas: leer, añadir, cambiar, borrar",
       "",
       'un "trabajo" es una cosa',
-      "\tvive en netbox",
+      '\tse carga desde "/api/jobs"',
       "\teste tipo está verificado",
       "\toperaciones activas: añadir y cambiar"
     ])

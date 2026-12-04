@@ -1,0 +1,1 @@
+Recetario {"at":"/api/places/spaces/@spell/examples/FichasDeRecetas/__data/recetas.json","checkedEvery":30,"kind":"file","name":"@spell/examples/FichasDeRecetas#recetario","unclearNumbers":","}

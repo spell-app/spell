@@ -18,13 +18,12 @@ import { registerTestComponentPack, runSpellFiles } from "spell/parser/spell/tes
 
 const SERVER = `lab is a web server at "https://lab.test"
 	it is read only
-	measurements live at "/measurements"
-		it sorts with "order_by"
-		measurements can be sorted by:
-			- "completion" as "recency", by end time
 
 a "measurement" is a thing
-	it lives in lab
+	it is loaded from "/measurements"
+	it sorts with "order_by"
+	it can be sorted by:
+		- "completion" as "recency", by end time
 	its "name" is text
 	its "end time" is a number
 `
@@ -286,14 +285,13 @@ describe("a read of a paged server sorted by a sort a page holds", () => {
 	it is read only
 	it gives up to 20 at a time
 	its next page is asked for with "limit" and "offset"
-	measurements live at "/measurements"
-		it sorts with "order_by"
-		measurements can be sorted by:
-			- "created at" as "created_at"
-		it searches names with "search"
 
 a "measurement" is a thing
-	it lives in lab
+	it is loaded from "/measurements"
+	it sorts with "order_by"
+	it can be sorted by:
+		- "created at" as "created_at"
+	it searches names with "search"
 	its "name" is text
 	its "created at" is a number
 `

@@ -381,7 +381,7 @@ export class SkyTask extends Task {
 
   /** whose it is:  the account it's in, which a record can't claim */
   // a sky task has an owner as text
-  @prop({ type: "text", declaredAt: { path: "/TaskList.atmosphere.api.spell", start: 489, end: 586 } })
+  @prop({ type: "text", declaredAt: { path: "/TaskList.atmosphere.api.spell", start: 467, end: 564 } })
   accessor owner!: string
 
   static savedIn = {
@@ -390,12 +390,12 @@ export class SkyTask extends Task {
     times: ["created", "modified"]
   }
 
-  // - it lives in task sky
-  @prop({ type: "date", declaredAt: { path: "/TaskList.atmosphere.api.spell", start: 418, end: 438 } })
+  // - it is loaded from "spaces.spell.examples.tasklist.task"
+  @prop({ type: "date", declaredAt: { path: "/TaskList.atmosphere.api.spell", start: 361, end: 416 } })
   accessor created!: any /* spell: type unknown */
 
-  // - it lives in task sky
-  @prop({ type: "date", declaredAt: { path: "/TaskList.atmosphere.api.spell", start: 418, end: 438 } })
+  // - it is loaded from "spaces.spell.examples.tasklist.task"
+  @prop({ type: "date", declaredAt: { path: "/TaskList.atmosphere.api.spell", start: 361, end: 416 } })
   accessor modified!: any /* spell: type unknown */
 }
 
@@ -420,7 +420,7 @@ core.useElement(SkyTask, SkyTaskElement)
 
 export class SkyKeeper extends TaskKeeper {
   /** only your own:  everyone's tasks are in their own accounts */
-  static { this.declareProp("keptTasks", { declaredAt: { path: "/TaskList.atmosphere.api.spell", start: 621, end: 683 }, readsFrom: ["@spell/test/tasks-in-four-places#task_sky"] }) }
+  static { this.declareProp("keptTasks", { declaredAt: { path: "/TaskList.atmosphere.api.spell", start: 599, end: 661 }, readsFrom: ["@spell/test/tasks-in-four-places#task_sky"] }) }
   get keptTasks() { return core.waitedValue(this, "keptTasks", async (how) => {
     return await core.savedThings(SkyTask, { filter: { owner: core.currentPerson().id } }, how)
   }) }

@@ -40,7 +40,10 @@ describe("SRV.switchSpaces():  one spaces folder per org", () => {
     const file = join(temp, "two.json5")
     SRV.switchSpaces(both, { file })
     expect(SRV.switchSpaces(fix, { file, org: "@acme" })).toEqual(["acme"])
-    expect(SRV.moreSpacesInFile(file)).toEqual([{ folder: both, orgs: ["beta"] }, { folder: fix, orgs: ["acme"] }])
+    expect(SRV.moreSpacesInFile(file)).toEqual([
+      { folder: both, orgs: ["beta"] },
+      { folder: fix, orgs: ["acme"] }
+    ])
     expect(SRV.servedSpaces(SRV.moreSpacesInFile(file))).toEqual([
       { dir: both, orgs: ["beta"] },
       { dir: fix, orgs: ["acme"] }

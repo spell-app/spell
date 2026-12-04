@@ -32,12 +32,11 @@ async function read(Class: unknown): Promise<unknown[]> {
 
 /** The job API's lines, as its own file starts. */
 const PLACE = [
-  `work is a web server at "${HOST}":`,
-  '\t- jobs live at "/jobs"',
-  '\t- to complete a job is at "/jobs/{id}/complete"',
+  `work is a web server at "${HOST}"`,
   "a job is a thing:",
-  "\t- it lives in work",
-  '\t- its "status" is text'
+  '\t- it is loaded from "/jobs"',
+  '\t- its "status" is text',
+  '\t- to complete a job is at "/jobs/{id}/complete"'
 ]
 
 afterEach(() => void vi.unstubAllGlobals())
@@ -75,10 +74,17 @@ describe("`if that fails:` under a line that's the last of its action (epic `dat
 })
 
 describe("the place's action line above its type (epic `data` I103)", () => {
-  test("is the type's action, in one file or two", () => {
+  test("is the type's action:  in its block in one file, or the place's line in two", () => {
     const place = [`work is a web server at "${HOST}":`, '\t- to complete a job is at "/jobs/{id}/complete"']
-    const job = ["a job is a thing", "\t- it lives in work", "to finish a job", "\tcomplete the job"]
-    const one = parseSpellProject([{ path: "/Jobs.spell", contents: [...place, ...job].join("\n") }]).files[0]!
+    const job = [
+      `work is a web server at "${HOST}"`,
+      "a job is a thing",
+      "\t- it lives in work",
+      '\t- to complete a job is at "/jobs/{id}/complete"',
+      "to finish a job",
+      "\tcomplete the job"
+    ]
+    const one = parseSpellProject([{ path: "/Jobs.spell", contents: job.join("\n") }]).files[0]!
     expect(one.errors).toEqual([])
     expect(one.compiled).toContain("complete(props = {}) {\n    return core.steps(this, function* complete() {")
     expect(one.compiled).not.toContain("completeAJob")
@@ -94,13 +100,12 @@ describe("the place's action line above its type (epic `data` I103)", () => {
 function jobsProject(): (names: string) => Record<string, unknown> {
   const api = [
     `netbox is a web server at "${HOST}"`,
-    '\tjobs live at "/api/jobs"',
-    '\tto complete a job is at "/api/jobs/{id}/complete"',
-    '\tto move a job to (queue as text) is at "/api/jobs/{id}/move/{queue}"',
     'a "job" is a thing',
-    "\tit lives in netbox",
+    '\tit is loaded from "/api/jobs"',
     '\tits "status" is text',
     '\tits "note" is text',
+    '\tto complete a job is at "/api/jobs/{id}/complete"',
+    '\tto move a job to (queue as text) is at "/api/jobs/{id}/move/{queue}"',
     "before completing a job",
     '\tcancel if the job\'s status is "done"',
     "after completing a job",
@@ -254,13 +259,12 @@ describe("the steps around a server's action (epic `data` P50)", () => {
 describe("an action's inputs, on lines under it (epic `data` I113, I114)", () => {
   const PLACE_WITH_INPUTS = [
     `netbox is a web server at "${HOST}"`,
-    '\tjobs live at "/api/jobs"',
+    '\tto refresh is at "/api/refresh"',
+    'a "job" is a thing',
+    '\tit is loaded from "/api/jobs"',
     '\tto move a job is at "/api/jobs/{id}/move/{queue}"',
     '\t\tits "queue" is text',
     '\t\tits "reason" is text',
-    '\tto refresh is at "/api/refresh"',
-    'a "job" is a thing',
-    "\tit lives in netbox",
     "to dispatch (a job)",
     '\tmove the job with queue = "night", reason = "late"',
     "to tidy up",
@@ -297,11 +301,10 @@ describe("an action's inputs, on lines under it (epic `data` I113, I114)", () =>
 describe("a second `to complete a job` wraps the server's (epic `data` I104, Q83)", () => {
   const api = [
     `netbox is a web server at "${HOST}"`,
-    '\tjobs live at "/api/jobs"',
-    '\tto complete a job is at "/api/jobs/{id}/complete"',
     'a "job" is a thing',
-    "\tit lives in netbox",
-    '\tits "note" is text'
+    '\tit is loaded from "/api/jobs"',
+    '\tits "note" is text',
+    '\tto complete a job is at "/api/jobs/{id}/complete"'
   ]
 
   test("its steps run around the call, `call netbox` running it", async () => {
@@ -340,8 +343,8 @@ describe("the error's names", () => {
     expect(errors.join()).toMatch(/"broken" isn't a kind of error:  say one of "not found", "not authorized"/)
     const es = [
       "una tarea es una cosa",
+      '\tpara completar una tarea está en "/t/{id}"',
       `trabajo es un servidor web en "${HOST}":`,
-      '\t- para completar una tarea está en "/t/{id}"',
       "una tarea:",
       "\t- se guarda en trabajo",
       "si falla al completar una tarea",

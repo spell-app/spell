@@ -10,24 +10,24 @@ core.heading("Open Library:  libros, encontrados por su título")
 
 export class Libro extends Thing {
   // su "título" es texto, guardado como "title"
-  static { this.declareProp("título", { type: "text", storedAs: "title", declaredAt: { path: "/BuscaLibros.api.es.spell", start: 818, end: 861 } }) }
+  static { this.declareProp("título", { type: "text", storedAs: "title", declaredAt: { path: "/BuscaLibros.api.es.spell", start: 686, end: 729 } }) }
   get título() { return this.getProp("título") }
   set título(value) { this.setProp("título", value) }
 
   // sus "autores" es una lista de texto, guardada como "author_name"
-  static { this.declareProp("autores", { itemType: "text", storedAs: "author_name", init: () => new List({ instanceType: "text" }), declaredAt: { path: "/BuscaLibros.api.es.spell", start: 863, end: 927 } }) }
+  static { this.declareProp("autores", { itemType: "text", storedAs: "author_name", init: () => new List({ instanceType: "text" }), declaredAt: { path: "/BuscaLibros.api.es.spell", start: 731, end: 795 } }) }
   get autores() { return this.getProp("autores") }
   set autores(value) { this.setProp("autores", value) }
 
   // su "año" es un número, guardado como "first_publish_year"
-  static { this.declareProp("año", { type: "number", storedAs: "first_publish_year", declaredAt: { path: "/BuscaLibros.api.es.spell", start: 929, end: 986 } }) }
+  static { this.declareProp("año", { type: "number", storedAs: "first_publish_year", declaredAt: { path: "/BuscaLibros.api.es.spell", start: 797, end: 854 } }) }
   get año() { return this.getProp("año") }
   set año(value) { this.setProp("año", value) }
 
   /** la dirección de una imagen */
   // su "portada" es texto, guardada como "cover_i"
   //   -- la dirección de una imagen
-  static { this.declareProp("portada", { type: "text", storedAs: "cover_i", declaredAt: { path: "/BuscaLibros.api.es.spell", start: 988, end: 1066 } }) }
+  static { this.declareProp("portada", { type: "text", storedAs: "cover_i", declaredAt: { path: "/BuscaLibros.api.es.spell", start: 856, end: 934 } }) }
   get portada() { return this.getProp("portada") }
   set portada(value) { this.setProp("portada", value) }
 
@@ -47,12 +47,12 @@ export class Libro extends Thing {
     times: ["created", "modified"], select: ["título", "autores", "año", "portada"] }
 
   // vive en biblioteca abierta
-  static { this.declareProp("creado", { type: "date", storedAs: "created", declaredAt: { path: "/BuscaLibros.api.es.spell", start: 790, end: 816 } }) }
+  static { this.declareProp("creado", { type: "date", storedAs: "created", declaredAt: { path: "/BuscaLibros.api.es.spell", start: 658, end: 684 } }) }
   get creado() { return this.getProp("creado") }
   set creado(value) { this.setProp("creado", value) }
 
   // vive en biblioteca abierta
-  static { this.declareProp("modificado", { type: "date", storedAs: "modified", declaredAt: { path: "/BuscaLibros.api.es.spell", start: 790, end: 816 } }) }
+  static { this.declareProp("modificado", { type: "date", storedAs: "modified", declaredAt: { path: "/BuscaLibros.api.es.spell", start: 658, end: 684 } }) }
   get modificado() { return this.getProp("modificado") }
   set modificado(value) { this.setProp("modificado", value) }
 }

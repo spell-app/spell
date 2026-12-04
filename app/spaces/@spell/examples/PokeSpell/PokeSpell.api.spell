@@ -17,16 +17,9 @@ poke api is a web server at "https://pokeapi.co/api/v2"
 	check it once a day
 	keep a copy on each device
 	it writes names like "base_experience"
-	pokemon live at "/pokemon"
-	pokemon species live at "/pokemon-species"
-	types live at "/type"
-	abilities live at "/ability"
-	moves live at "/move"
-	evolution chains live at "/evolution-chain"
-	generations live at "/generation"
 
 a "pokemon" is a thing
-	it lives in poke api
+	it is loaded from "/pokemon"
 	its "id" is a number
 	its "name" is text
 	its "base experience" is a number
@@ -51,7 +44,7 @@ a "pokemon" is a thing
 	its "past types" is a list of text
 
 a "pokemon species" is a thing
-	it lives in poke api
+	it is loaded from "/pokemon-species"
 	its "id" is a number
 	its "name" is text
 	its "order" is a number
@@ -81,7 +74,7 @@ a "pokemon species" is a thing
 	its "varieties" is a list of varieties
 
 a "type" is a thing
-	it lives in poke api
+	it is loaded from "/type"
 	its "id" is a number
 	its "name" is text
 	its "damage relations" is a damage relation
@@ -94,7 +87,7 @@ a "type" is a thing
 	its "moves" is a list of moves
 
 an "ability" is a thing
-	it lives in poke api
+	it is loaded from "/ability"
 	its "id" is a number
 	its "name" is text
 	its "main series" is yes or no, stored as "is_main_series"
@@ -106,7 +99,7 @@ an "ability" is a thing
 	its "pokemon" is a list of ability pokemon
 
 a "move" is a thing
-	it lives in poke api
+	it is loaded from "/move"
 	its "id" is a number
 	its "name" is text
 	its "accuracy" is a number
@@ -132,12 +125,12 @@ a "move" is a thing
 	its "learned by pokemon" is a list of pokemon
 
 an "evolution chain" is a thing
-	it lives in poke api
+	it is loaded from "/evolution-chain"
 	its "id" is a number
 	its "chain" is a chain
 
 a "generation" is a thing
-	it lives in poke api
+	it is loaded from "/generation"
 	its "id" is a number
 	its "name" is text
 	its "abilities" is a list of text

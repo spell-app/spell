@@ -28,13 +28,18 @@ describe("OldForms:  Spell's old forms, each a deprecation with its versions (ep
     expect([parts.deprecatedIn, SP.OldForms.droppedIn(parts)]).toEqual(["0.8.0", "1.0.0"])
     const note = SP.OldForms.form("line-end-comment")
     expect([note.deprecatedIn, SP.OldForms.droppedIn(note)]).toEqual(["0.9.0", "1.0.0"])
-    expect(SP.SPELL_VERSION).toBe("0.9.0")
+    // a typed list's line under its place:  an error at once, its fix moving it into its type (epic `data` P67, Q144)
+    const typeAddress = SP.OldForms.form("type-address")
+    expect([typeAddress.deprecatedIn, SP.OldForms.droppedIn(typeAddress)]).toEqual(["0.10.0", "0.10.0"])
+    expect(SP.OldForms.isDropped(typeAddress)).toBe(true)
+    expect(SP.SPELL_VERSION).toBe("0.10.0")
     expect(SP.OLD_FORMS.map((form) => form.id)).toEqual([
       "parts",
       "animation",
       "wait-for",
       "line-end-comment",
-      "each-device"
+      "each-device",
+      "type-address"
     ])
   })
 

@@ -18,239 +18,239 @@ core.heading("The Met Museum:  every artwork in its collection, and a search of 
 
 export class Artwork extends Thing {
   // - its "highlight" is yes or no, stored as "isHighlight"
-  @prop({ type: "choice", storedAs: "isHighlight", declaredAt: { path: "/MetArtworks.api.spell", start: 1658, end: 1711 } })
+  @prop({ type: "choice", storedAs: "isHighlight", declaredAt: { path: "/MetArtworks.api.spell", start: 1635, end: 1688 } })
   accessor highlight!: boolean
 
   // - its "accession number" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 1713, end: 1743 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 1690, end: 1720 } })
   accessor accessionNumber!: string
 
   // - its "accession year" is a number
-  @prop({ type: "number", declaredAt: { path: "/MetArtworks.api.spell", start: 1745, end: 1777 } })
+  @prop({ type: "number", declaredAt: { path: "/MetArtworks.api.spell", start: 1722, end: 1754 } })
   accessor accessionYear!: number
 
   // - its "public domain" is yes or no, stored as "isPublicDomain"
-  @prop({ type: "choice", storedAs: "isPublicDomain", declaredAt: { path: "/MetArtworks.api.spell", start: 1779, end: 1839 } })
+  @prop({ type: "choice", storedAs: "isPublicDomain", declaredAt: { path: "/MetArtworks.api.spell", start: 1756, end: 1816 } })
   accessor publicDomain!: boolean
 
   /** an address */
   // - its "primary image" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 1841, end: 1884 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 1818, end: 1861 } })
   accessor primaryImage!: string
 
   /** an address */
   // - its "primary image small" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 1886, end: 1935 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 1863, end: 1912 } })
   accessor primaryImageSmall!: string
 
   // - its "additional images" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/MetArtworks.api.spell", start: 1937, end: 1978 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/MetArtworks.api.spell", start: 1914, end: 1955 } })
   accessor additionalImages!: List<string>
 
   // - its "constituents" is a list of constituents
-  @prop({ itemType: "Constituent", init: () => new List<Constituent>({ instanceType: "Constituent" }), declaredAt: { path: "/MetArtworks.api.spell", start: 1980, end: 2024 } })
+  @prop({ itemType: "Constituent", init: () => new List<Constituent>({ instanceType: "Constituent" }), declaredAt: { path: "/MetArtworks.api.spell", start: 1957, end: 2001 } })
   accessor constituents!: List<Constituent>
 
   // - its "department" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2026, end: 2050 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2003, end: 2027 } })
   accessor department!: string
 
   // - its "object name" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2052, end: 2077 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2029, end: 2054 } })
   accessor objectName!: string
 
   // - its "title" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2079, end: 2098 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2056, end: 2075 } })
   accessor title!: string
 
   // - its "culture" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2100, end: 2121 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2077, end: 2098 } })
   accessor culture!: string
 
   // - its "period" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2123, end: 2143 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2100, end: 2120 } })
   accessor period!: string
 
   // - its "dynasty" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2145, end: 2166 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2122, end: 2143 } })
   accessor dynasty!: string
 
   // - its "reign" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2168, end: 2187 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2145, end: 2164 } })
   accessor reign!: string
 
   // - its "portfolio" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2189, end: 2212 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2166, end: 2189 } })
   accessor portfolio!: string
 
   // - its "artist role" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2214, end: 2239 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2191, end: 2216 } })
   accessor artistRole!: string
 
   // - its "artist prefix" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2241, end: 2268 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2218, end: 2245 } })
   accessor artistPrefix!: string
 
   // - its "artist display name" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2270, end: 2303 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2247, end: 2280 } })
   accessor artistDisplayName!: string
 
   // - its "artist display bio" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2305, end: 2337 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2282, end: 2314 } })
   accessor artistDisplayBio!: string
 
   // - its "artist suffix" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2339, end: 2366 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2316, end: 2343 } })
   accessor artistSuffix!: string
 
   // - its "artist alpha sort" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2368, end: 2399 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2345, end: 2376 } })
   accessor artistAlphaSort!: string
 
   // - its "artist nationality" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2401, end: 2433 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2378, end: 2410 } })
   accessor artistNationality!: string
 
   // - its "artist begin date" is a number
-  @prop({ type: "number", declaredAt: { path: "/MetArtworks.api.spell", start: 2435, end: 2470 } })
+  @prop({ type: "number", declaredAt: { path: "/MetArtworks.api.spell", start: 2412, end: 2447 } })
   accessor artistBeginDate!: number
 
   // - its "artist end date" is a number
-  @prop({ type: "number", declaredAt: { path: "/MetArtworks.api.spell", start: 2472, end: 2505 } })
+  @prop({ type: "number", declaredAt: { path: "/MetArtworks.api.spell", start: 2449, end: 2482 } })
   accessor artistEndDate!: number
 
   // - its "artist gender" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2507, end: 2534 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2484, end: 2511 } })
   accessor artistGender!: string
 
   /** an address */
   // - its "artist wikidata url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2536, end: 2585 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2513, end: 2562 } })
   accessor artistWikidataUrl!: string
 
   /** an address */
   // - its "artist ulan url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2587, end: 2632 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2564, end: 2609 } })
   accessor artistUlanUrl!: string
 
   // - its "object date" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2634, end: 2659 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2611, end: 2636 } })
   accessor objectDate!: string
 
   // - its "object begin date" is a number
-  @prop({ type: "number", declaredAt: { path: "/MetArtworks.api.spell", start: 2661, end: 2696 } })
+  @prop({ type: "number", declaredAt: { path: "/MetArtworks.api.spell", start: 2638, end: 2673 } })
   accessor objectBeginDate!: number
 
   // - its "object end date" is a number
-  @prop({ type: "number", declaredAt: { path: "/MetArtworks.api.spell", start: 2698, end: 2731 } })
+  @prop({ type: "number", declaredAt: { path: "/MetArtworks.api.spell", start: 2675, end: 2708 } })
   accessor objectEndDate!: number
 
   // - its "medium" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2733, end: 2753 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2710, end: 2730 } })
   accessor medium!: string
 
   // - its "dimensions" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2755, end: 2779 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2732, end: 2756 } })
   accessor dimensions!: string
 
   // - its "measurements" is a list of measurements
-  @prop({ itemType: "Measurement", init: () => new List<Measurement>({ instanceType: "Measurement" }), declaredAt: { path: "/MetArtworks.api.spell", start: 2781, end: 2825 } })
+  @prop({ itemType: "Measurement", init: () => new List<Measurement>({ instanceType: "Measurement" }), declaredAt: { path: "/MetArtworks.api.spell", start: 2758, end: 2802 } })
   accessor measurements!: List<Measurement>
 
   // - its "credit line" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2827, end: 2852 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2804, end: 2829 } })
   accessor creditLine!: string
 
   // - its "geography type" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2854, end: 2882 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2831, end: 2859 } })
   accessor geographyType!: string
 
   // - its "city" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2884, end: 2902 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2861, end: 2879 } })
   accessor city!: string
 
   // - its "state" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2904, end: 2923 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2881, end: 2900 } })
   accessor state!: string
 
   // - its "county" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2925, end: 2945 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2902, end: 2922 } })
   accessor county!: string
 
   // - its "country" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2947, end: 2968 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2924, end: 2945 } })
   accessor country!: string
 
   // - its "region" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2970, end: 2990 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2947, end: 2967 } })
   accessor region!: string
 
   // - its "subregion" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2992, end: 3015 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2969, end: 2992 } })
   accessor subregion!: string
 
   // - its "locale" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 3017, end: 3037 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 2994, end: 3014 } })
   accessor locale!: string
 
   // - its "locus" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 3039, end: 3058 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 3016, end: 3035 } })
   accessor locus!: string
 
   // - its "excavation" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 3060, end: 3084 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 3037, end: 3061 } })
   accessor excavation!: string
 
   // - its "river" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 3086, end: 3105 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 3063, end: 3082 } })
   accessor river!: string
 
   // - its "classification" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 3107, end: 3135 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 3084, end: 3112 } })
   accessor classification!: string
 
   // - its "rights and reproduction" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 3137, end: 3174 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 3114, end: 3151 } })
   accessor rightsAndReproduction!: string
 
   // - its "link resource" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 3176, end: 3203 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 3153, end: 3180 } })
   accessor linkResource!: string
 
   // - its "metadata date" is a date
-  @prop({ type: "date", declaredAt: { path: "/MetArtworks.api.spell", start: 3205, end: 3234 } })
+  @prop({ type: "date", declaredAt: { path: "/MetArtworks.api.spell", start: 3182, end: 3211 } })
   accessor metadataDate!: Date
 
   // - its "repository" is text
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 3236, end: 3260 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 3213, end: 3237 } })
   accessor repository!: string
 
   /** an address */
   // - its "object url" is text, stored as "objectURL"
   //   -- an address
-  @prop({ type: "text", storedAs: "objectURL", declaredAt: { path: "/MetArtworks.api.spell", start: 3262, end: 3325 } })
+  @prop({ type: "text", storedAs: "objectURL", declaredAt: { path: "/MetArtworks.api.spell", start: 3239, end: 3302 } })
   accessor objectUrl!: string
 
   // - its "tags" is a list of tags
-  @prop({ itemType: "Tag", init: () => new List<Tag>({ instanceType: "Tag" }), declaredAt: { path: "/MetArtworks.api.spell", start: 3327, end: 3355 } })
+  @prop({ itemType: "Tag", init: () => new List<Tag>({ instanceType: "Tag" }), declaredAt: { path: "/MetArtworks.api.spell", start: 3304, end: 3332 } })
   accessor tags!: List<Tag>
 
   /** an address */
   // - its "object wikidata url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 3357, end: 3406 } })
+  @prop({ type: "text", declaredAt: { path: "/MetArtworks.api.spell", start: 3334, end: 3383 } })
   accessor objectWikidataUrl!: string
 
   // - its "timeline work" is yes or no, stored as "isTimelineWork"
-  @prop({ type: "choice", storedAs: "isTimelineWork", declaredAt: { path: "/MetArtworks.api.spell", start: 3408, end: 3468 } })
+  @prop({ type: "choice", storedAs: "isTimelineWork", declaredAt: { path: "/MetArtworks.api.spell", start: 3385, end: 3445 } })
   accessor timelineWork!: boolean
 
   // - its "gallery number" is a number
-  @prop({ type: "number", declaredAt: { path: "/MetArtworks.api.spell", start: 3470, end: 3502 } })
+  @prop({ type: "number", declaredAt: { path: "/MetArtworks.api.spell", start: 3447, end: 3479 } })
   accessor galleryNumber!: number
 
   @drawn draw() {
@@ -298,12 +298,12 @@ export class Artwork extends Thing {
     collection: "artworks",
     times: ["created", "modified"], select: ["primaryImageSmall", "department", "title", "artistDisplayName", "objectDate", "medium", "dimensions", "creditLine", "objectUrl"] }
 
-  // - it lives in met museum
-  @prop({ type: "date", declaredAt: { path: "/MetArtworks.api.spell", start: 1634, end: 1656 } })
+  // - it is loaded from "/v1/objects"
+  @prop({ type: "date", declaredAt: { path: "/MetArtworks.api.spell", start: 1602, end: 1633 } })
   accessor created!: any /* spell: type unknown */
 
-  // - it lives in met museum
-  @prop({ type: "date", declaredAt: { path: "/MetArtworks.api.spell", start: 1634, end: 1656 } })
+  // - it is loaded from "/v1/objects"
+  @prop({ type: "date", declaredAt: { path: "/MetArtworks.api.spell", start: 1602, end: 1633 } })
   accessor modified!: any /* spell: type unknown */
 }
 

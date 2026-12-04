@@ -815,4 +815,3 @@ type WaitingAnswer = {
 function pageToken(): string | undefined {
   return (globalThis as { SPELL_SERVER?: { token?: string } }).SPELL_SERVER?.token
 }
-

@@ -1,5 +1,5 @@
 {
-  "spellVersion": "0.9.0",
+  "spellVersion": "0.10.0",
   "provides": [
     "Film",
     "Character",
@@ -21,51 +21,51 @@
         "placeType": "StarWar",
         "collection": "films"
       },
-      "defined": "/HowStarWarsWorks.spell:2080-2305"
+      "defined": "/HowStarWarsWorks.spell:1995-2226"
     },
     {
       "property": "title",
       "of": "Film",
       "datatype": "text",
-      "defined": "/HowStarWarsWorks.spell:2124-2143"
+      "defined": "/HowStarWarsWorks.spell:2045-2064"
     },
     {
       "property": "episode_id",
       "asWritten": "episode id",
       "of": "Film",
       "datatype": "number",
-      "defined": "/HowStarWarsWorks.spell:2145-2173"
+      "defined": "/HowStarWarsWorks.spell:2066-2094"
     },
     {
       "property": "director",
       "of": "Film",
       "datatype": "text",
-      "defined": "/HowStarWarsWorks.spell:2175-2197"
+      "defined": "/HowStarWarsWorks.spell:2096-2118"
     },
     {
       "property": "release_date",
       "asWritten": "release date",
       "of": "Film",
       "datatype": "date",
-      "defined": "/HowStarWarsWorks.spell:2199-2227"
+      "defined": "/HowStarWarsWorks.spell:2120-2148"
     },
     {
       "property": "characters",
       "of": "Film",
       "datatype": "list of characters",
-      "defined": "/HowStarWarsWorks.spell:2229-2269"
+      "defined": "/HowStarWarsWorks.spell:2150-2190"
     },
     {
       "property": "planets",
       "of": "Film",
       "datatype": "list of planets",
-      "defined": "/HowStarWarsWorks.spell:2271-2305"
+      "defined": "/HowStarWarsWorks.spell:2192-2226"
     },
     {
       "property": "card",
       "of": "Film",
       "datatype": "Card",
-      "defined": "/HowStarWarsWorks.spell:6119-6212"
+      "defined": "/HowStarWarsWorks.spell:6055-6148"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -78,13 +78,13 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/HowStarWarsWorks.spell:6214-6240"
+      "defined": "/HowStarWarsWorks.spell:6150-6176"
     },
     {
       "property": "facts",
       "of": "Film",
       "datatype": "list of facts",
-      "defined": "/HowStarWarsWorks.spell:6242-6456"
+      "defined": "/HowStarWarsWorks.spell:6178-6392"
     },
     {
       "type": "Character",
@@ -94,52 +94,52 @@
         "placeType": "StarWar",
         "collection": "characters"
       },
-      "defined": "/HowStarWarsWorks.spell:2307-2512"
+      "defined": "/HowStarWarsWorks.spell:2228-2440"
     },
     {
       "property": "name",
       "of": "Character",
       "datatype": "text",
-      "defined": "/HowStarWarsWorks.spell:2356-2374"
+      "defined": "/HowStarWarsWorks.spell:2284-2302"
     },
     {
       "property": "birth_year",
       "asWritten": "birth year",
       "of": "Character",
       "datatype": "text",
-      "defined": "/HowStarWarsWorks.spell:2376-2400"
+      "defined": "/HowStarWarsWorks.spell:2304-2328"
     },
     {
       "property": "hair_color",
       "asWritten": "hair color",
       "of": "Character",
       "datatype": "text",
-      "defined": "/HowStarWarsWorks.spell:2402-2426"
+      "defined": "/HowStarWarsWorks.spell:2330-2354"
     },
     {
       "property": "eye_color",
       "asWritten": "eye color",
       "of": "Character",
       "datatype": "text",
-      "defined": "/HowStarWarsWorks.spell:2428-2451"
+      "defined": "/HowStarWarsWorks.spell:2356-2379"
     },
     {
       "property": "homeworld",
       "of": "Character",
       "datatype": "Planet",
-      "defined": "/HowStarWarsWorks.spell:2453-2480"
+      "defined": "/HowStarWarsWorks.spell:2381-2408"
     },
     {
       "property": "films",
       "of": "Character",
       "datatype": "list of films",
-      "defined": "/HowStarWarsWorks.spell:2482-2512"
+      "defined": "/HowStarWarsWorks.spell:2410-2440"
     },
     {
       "property": "card",
       "of": "Character",
       "datatype": "Card",
-      "defined": "/HowStarWarsWorks.spell:6793-6882"
+      "defined": "/HowStarWarsWorks.spell:6729-6818"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -152,13 +152,13 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/HowStarWarsWorks.spell:6884-6910"
+      "defined": "/HowStarWarsWorks.spell:6820-6846"
     },
     {
       "property": "facts",
       "of": "Character",
       "datatype": "list of facts",
-      "defined": "/HowStarWarsWorks.spell:6912-7117"
+      "defined": "/HowStarWarsWorks.spell:6848-7053"
     },
     {
       "type": "Planet",
@@ -168,43 +168,43 @@
         "placeType": "StarWar",
         "collection": "planets"
       },
-      "defined": "/HowStarWarsWorks.spell:2514-2697"
+      "defined": "/HowStarWarsWorks.spell:2442-2633"
     },
     {
       "property": "name",
       "of": "Planet",
       "datatype": "text",
-      "defined": "/HowStarWarsWorks.spell:2560-2578"
+      "defined": "/HowStarWarsWorks.spell:2496-2514"
     },
     {
       "property": "climate",
       "of": "Planet",
       "datatype": "text",
-      "defined": "/HowStarWarsWorks.spell:2580-2601"
+      "defined": "/HowStarWarsWorks.spell:2516-2537"
     },
     {
       "property": "terrain",
       "of": "Planet",
       "datatype": "text",
-      "defined": "/HowStarWarsWorks.spell:2603-2624"
+      "defined": "/HowStarWarsWorks.spell:2539-2560"
     },
     {
       "property": "residents",
       "of": "Planet",
       "datatype": "list of characters",
-      "defined": "/HowStarWarsWorks.spell:2626-2665"
+      "defined": "/HowStarWarsWorks.spell:2562-2601"
     },
     {
       "property": "films",
       "of": "Planet",
       "datatype": "list of films",
-      "defined": "/HowStarWarsWorks.spell:2667-2697"
+      "defined": "/HowStarWarsWorks.spell:2603-2633"
     },
     {
       "property": "card",
       "of": "Planet",
       "datatype": "Card",
-      "defined": "/HowStarWarsWorks.spell:7430-7506"
+      "defined": "/HowStarWarsWorks.spell:7366-7442"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -217,36 +217,36 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/HowStarWarsWorks.spell:7508-7534"
+      "defined": "/HowStarWarsWorks.spell:7444-7470"
     },
     {
       "property": "facts",
       "of": "Planet",
       "datatype": "list of facts",
-      "defined": "/HowStarWarsWorks.spell:7536-7740"
+      "defined": "/HowStarWarsWorks.spell:7472-7676"
     },
     {
       "type": "Card",
       "superType": "Thing",
-      "defined": "/HowStarWarsWorks.spell:4196-4621"
+      "defined": "/HowStarWarsWorks.spell:4132-4557"
     },
     {
       "property": "label",
       "of": "Card",
       "datatype": "text",
-      "defined": "/HowStarWarsWorks.spell:4217-4236"
+      "defined": "/HowStarWarsWorks.spell:4153-4172"
     },
     {
       "property": "kind",
       "of": "Card",
       "datatype": "text",
-      "defined": "/HowStarWarsWorks.spell:4238-4256"
+      "defined": "/HowStarWarsWorks.spell:4174-4192"
     },
     {
       "property": "subject",
       "of": "Card",
       "datatype": "thing",
-      "defined": "/HowStarWarsWorks.spell:4258-4282"
+      "defined": "/HowStarWarsWorks.spell:4194-4218"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -259,30 +259,30 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/HowStarWarsWorks.spell:4285-4435"
+      "defined": "/HowStarWarsWorks.spell:4221-4371"
     },
     {
       "type": "Fact",
       "superType": "Thing",
-      "defined": "/HowStarWarsWorks.spell:4710-5087"
+      "defined": "/HowStarWarsWorks.spell:4646-5023"
     },
     {
       "property": "label",
       "of": "Fact",
       "datatype": "text",
-      "defined": "/HowStarWarsWorks.spell:4731-4750"
+      "defined": "/HowStarWarsWorks.spell:4667-4686"
     },
     {
       "property": "value",
       "of": "Fact",
       "datatype": "text",
-      "defined": "/HowStarWarsWorks.spell:4752-4771"
+      "defined": "/HowStarWarsWorks.spell:4688-4707"
     },
     {
       "property": "date",
       "of": "Fact",
       "datatype": "date",
-      "defined": "/HowStarWarsWorks.spell:4773-4793"
+      "defined": "/HowStarWarsWorks.spell:4709-4729"
     },
     {
       "syntax": "{operator:is_or_is_not} known",
@@ -292,7 +292,7 @@
       "kind": "method",
       "name": "\"is known\"",
       "returns": "choice",
-      "defined": "/HowStarWarsWorks.spell:4795-4985"
+      "defined": "/HowStarWarsWorks.spell:4731-4921"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -305,24 +305,24 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/HowStarWarsWorks.spell:4987-5087"
+      "defined": "/HowStarWarsWorks.spell:4923-5023"
     },
     {
       "type": "FactTable",
       "superType": "Thing",
-      "defined": "/HowStarWarsWorks.spell:5089-5336"
+      "defined": "/HowStarWarsWorks.spell:5025-5272"
     },
     {
       "property": "facts",
       "of": "FactTable",
       "datatype": "list of facts",
-      "defined": "/HowStarWarsWorks.spell:5116-5146"
+      "defined": "/HowStarWarsWorks.spell:5052-5082"
     },
     {
       "property": "shown",
       "of": "FactTable",
       "datatype": "list of facts",
-      "defined": "/HowStarWarsWorks.spell:5148-5203"
+      "defined": "/HowStarWarsWorks.spell:5084-5139"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -335,30 +335,30 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/HowStarWarsWorks.spell:5205-5336"
+      "defined": "/HowStarWarsWorks.spell:5141-5272"
     },
     {
       "type": "Section",
       "superType": "Thing",
-      "defined": "/HowStarWarsWorks.spell:5436-5851"
+      "defined": "/HowStarWarsWorks.spell:5372-5787"
     },
     {
       "property": "heading",
       "of": "Section",
       "datatype": "text",
-      "defined": "/HowStarWarsWorks.spell:5460-5481"
+      "defined": "/HowStarWarsWorks.spell:5396-5417"
     },
     {
       "property": "things",
       "of": "Section",
       "datatype": "list of things",
-      "defined": "/HowStarWarsWorks.spell:5483-5515"
+      "defined": "/HowStarWarsWorks.spell:5419-5451"
     },
     {
       "property": "single",
       "of": "Section",
       "datatype": "thing",
-      "defined": "/HowStarWarsWorks.spell:5517-5540"
+      "defined": "/HowStarWarsWorks.spell:5453-5476"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -371,7 +371,7 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/HowStarWarsWorks.spell:5542-5851"
+      "defined": "/HowStarWarsWorks.spell:5478-5787"
     },
     {
       "type": "StarWar",
@@ -383,36 +383,36 @@
         "details": {
           "checkedEvery": 86400,
           "collections": {
+            "films": {
+              "at": "/films/"
+            },
             "characters": {
               "at": "/people/"
             },
             "planets": {
               "at": "/planets/"
-            },
-            "films": {
-              "at": "/films/"
             }
           }
         }
       },
-      "defined": "/HowStarWarsWorks.spell:1420-1731"
+      "defined": "/HowStarWarsWorks.spell:1420-1646"
     },
     {
       "type": "Guide",
       "superType": "App",
-      "defined": "/HowStarWarsWorks.spell:2996-3843"
+      "defined": "/HowStarWarsWorks.spell:2932-3779"
     },
     {
       "property": "showing",
       "of": "Guide",
       "datatype": "thing",
-      "defined": "/HowStarWarsWorks.spell:3013-3037"
+      "defined": "/HowStarWarsWorks.spell:2949-2973"
     },
     {
       "property": "trail",
       "of": "Guide",
       "datatype": "list of things",
-      "defined": "/HowStarWarsWorks.spell:3039-3070"
+      "defined": "/HowStarWarsWorks.spell:2975-3006"
     },
     {
       "syntax": "go back (of {thisArg:expression})?",
@@ -426,7 +426,7 @@
       "kind": "method",
       "name": "go back",
       "returns": "nothing",
-      "defined": "/HowStarWarsWorks.spell:3073-3251"
+      "defined": "/HowStarWarsWorks.spell:3009-3187"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -439,7 +439,7 @@
       ],
       "kind": "method",
       "name": "draw it",
-      "defined": "/HowStarWarsWorks.spell:3254-3311"
+      "defined": "/HowStarWarsWorks.spell:3190-3247"
     },
     {
       "syntax": "open {thisArg:expression}",
@@ -454,7 +454,7 @@
       "kind": "method",
       "name": "open (a thing)",
       "returns": "nothing",
-      "defined": "/HowStarWarsWorks.spell:3923-4061"
+      "defined": "/HowStarWarsWorks.spell:3859-3997"
     },
     {
       "syntax": "test which facts are known",
@@ -463,7 +463,7 @@
       "alias": "statement",
       "kind": "function",
       "name": "which facts are known",
-      "defined": "/HowStarWarsWorks.spell:8125-8327"
+      "defined": "/HowStarWarsWorks.spell:8061-8263"
     }
   ],
   "codeLines": [

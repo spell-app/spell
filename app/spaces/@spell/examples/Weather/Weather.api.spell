@@ -12,11 +12,9 @@
 open meteo is a web server at "https://api.open-meteo.com"
 	check it every 30 seconds
 	it writes names like "generationtime_ms"
-	forecasts live at "/v1/forecast?current=temperature_2m,weather_code&hourly=temperature_2m,weather_code&forecast_hours=12&timezone=auto"
-	forecasts are asked for by their latitude and longitude
 
 a "forecast" is a thing
-	it lives in open meteo
+	it is loaded from "/v1/forecast?current=temperature_2m,weather_code&hourly=temperature_2m,weather_code&forecast_hours=12&timezone=auto"
 	its "latitude" is a number
 	its "longitude" is a number
 	its "generationtime ms" is a number
@@ -26,6 +24,7 @@ a "forecast" is a thing
 	its "elevation" is a number
 	its "current" is a current
 	its "hours" is a list of hours, stored as "hourly"
+	it is asked for by its latitude and longitude
 
 a "current" is a thing
 	its "time" is a date

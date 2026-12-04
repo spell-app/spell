@@ -9,13 +9,14 @@ core.heading("Picnic Letter:  where its parts are read from")
 // three places:  this text, the published sheet's shifts, and their own inbox.
 // Your event's letter names its own spaces on the next lines:  "picnic@rs" is the Rock Society's picnic.
 
+/** Who's on which shift, as everyone in the picnic sees it:  the sign-up sheet's projection. */
 export class Listing extends Thing {
   // - its "person" is text
-  @prop({ type: "text", declaredAt: { path: "/PicnicLetter.api.spell", start: 622, end: 642 } })
+  @prop({ type: "text", declaredAt: { path: "/PicnicLetter.api.spell", start: 613, end: 633 } })
   accessor person!: string
 
   // - its "shift" is text
-  @prop({ type: "text", declaredAt: { path: "/PicnicLetter.api.spell", start: 644, end: 663 } })
+  @prop({ type: "text", declaredAt: { path: "/PicnicLetter.api.spell", start: 635, end: 654 } })
   accessor shift!: string
 
   @drawn draw() {
@@ -27,22 +28,22 @@ export class Listing extends Thing {
     collection: "listings",
     times: ["created", "modified"], select: ["person", "shift"] }
 
-  // - it lives in the published sheet
-  @prop({ type: "date", declaredAt: { path: "/PicnicLetter.api.spell", start: 589, end: 620 } })
+  // - it is loaded from the published sheet at "volunteers"
+  @prop({ type: "date", declaredAt: { path: "/PicnicLetter.api.spell", start: 558, end: 611 } })
   accessor created!: any /* spell: type unknown */
 
-  // - it lives in the published sheet
-  @prop({ type: "date", declaredAt: { path: "/PicnicLetter.api.spell", start: 589, end: 620 } })
+  // - it is loaded from the published sheet at "volunteers"
+  @prop({ type: "date", declaredAt: { path: "/PicnicLetter.api.spell", start: 558, end: 611 } })
   accessor modified!: any /* spell: type unknown */
 }
 
 export class Message extends Thing {
   // - its "text" is text
-  @prop({ type: "text", declaredAt: { path: "/PicnicLetter.api.spell", start: 872, end: 890 } })
+  @prop({ type: "text", declaredAt: { path: "/PicnicLetter.api.spell", start: 863, end: 881 } })
   accessor text!: string
 
   // - its "thread" is text
-  @prop({ type: "text", declaredAt: { path: "/PicnicLetter.api.spell", start: 892, end: 912 } })
+  @prop({ type: "text", declaredAt: { path: "/PicnicLetter.api.spell", start: 883, end: 903 } })
   accessor thread!: string
 
   @drawn draw() {
@@ -55,22 +56,21 @@ export class Message extends Thing {
     times: ["created", "modified"], select: ["text", "thread"] }
 
   // - it lives in my inbox
-  @prop({ type: "date", declaredAt: { path: "/PicnicLetter.api.spell", start: 850, end: 870 } })
+  @prop({ type: "date", declaredAt: { path: "/PicnicLetter.api.spell", start: 841, end: 861 } })
   accessor created!: any /* spell: type unknown */
 
   // - it lives in my inbox
-  @prop({ type: "date", declaredAt: { path: "/PicnicLetter.api.spell", start: 850, end: 870 } })
+  @prop({ type: "date", declaredAt: { path: "/PicnicLetter.api.spell", start: 841, end: 861 } })
   accessor modified!: any /* spell: type unknown */
 }
 
-/** Who's on which shift, as everyone in the picnic sees it:  the sign-up sheet's projection. */
 export class PublishedSheet extends Place {}
 export const publishedSheet = core.place(new PublishedSheet(), {
   name: "@spell/examples/PicnicLetter#published_sheet",
   kind: "data folder",
   at: "/api/places/spaces/picnic@rs/sheet",
-  collections: { listings: { at: "volunteers" } },
-  checkedEvery: 30
+  checkedEvery: 30,
+  collections: { listings: { at: "volunteers" } }
 })
 
 /** Your inbox in RS:  Spell writes how many invitations you've used there, as an update. */

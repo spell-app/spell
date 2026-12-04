@@ -3005,8 +3005,19 @@ the published sheet is a projection of the sign up sheet:
 /** A program's language, by its file's name:  `/CajaDeRecetas.api.es.spell` is Spanish. */
 const languageOf = (path: string) => (/\.es\./.exec(path) ? "es" : "en")
 
+/**
+ * `source` with each typed list's line its back-end's lines said under the place moved into its type's block, as
+ * "Fix it" and `spell upgrade` move it (epic `data` P67):  so each back-end still differs by its first lines here.
+ */
+function inTypesBlocks(path: string, source: string): string {
+  const { match } = parseSpellProject([{ path, contents: source }]).files[0]!
+  const uses = SP.OldForms.uses({ match, parseText: source } as never).filter((use) => use.form.id === "type-address")
+  return SP.OldForms.upgraded(source, uses)
+}
+
 /** `source`, one file, as a runner is handed it:  with its imports. */
-function compiledProgram(path: string, source: string, more: { path: string; contents: string }[] = []): string {
+function compiledProgram(path: string, _source: string, more: { path: string; contents: string }[] = []): string {
+  const source = inTypesBlocks(path, _source)
   const styles = more.filter((file) => file.path.endsWith(".css"))
   const { scope, files } = parseSpellProject([
     { path, contents: source },

@@ -154,13 +154,13 @@ describe("spell place ingest --spec:  one thing under each", () => {
     const { result, texts } = await ingested(serving().fetch)
     expect(result.warnings).toEqual([])
     const spell = texts.get("Systems.api.spell")!
-    expect(spell).toMatch(/^\tsnapshots are found at "\/api\/systems\/instance\/\{id\}\/snapshot"$/m)
-    expect(spell).toMatch(/^\tan instance's snapshot lives at "\/api\/systems\/instance\/\{id\}\/snapshot"$/m)
     expect(spell).toMatch(
-      /^\tan instance's reservation surface lives at "\/api\/instance-netlists\/\{id\}\/reservation-surface"$/m
+      /^a "snapshot" is a thing\n\tit is loaded from "\/api\/systems\/instance\/\{id\}\/snapshot"$/m
     )
-    expect(spell).toMatch(/^\tits "snapshot" is a snapshot$/m)
-    expect(spell).toMatch(/^\tits "reservation surface" is a reservation surface$/m)
+    expect(spell).toMatch(/^\tits "snapshot" is a snapshot, loaded from "\/api\/systems\/instance\/\{id\}\/snapshot"$/m)
+    expect(spell).toMatch(
+      /^\tits "reservation surface" is a reservation surface, loaded from "\/api\/instance-netlists\/\{id\}\/reservation-surface"$/m
+    )
     const { compiled, errors } = parseSpellProject([{ path: "/Systems.api.spell", contents: spell }]).files[0]!
     expect(errors).toEqual([])
     expect(compiled).toContain(`get snapshot() { return core.linked(this, "snapshot", Snapshot) }`)

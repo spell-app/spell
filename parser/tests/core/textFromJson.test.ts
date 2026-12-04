@@ -21,10 +21,9 @@ test("text sent as an object is its JSON text;  a list's too;  written back as w
   core.resetRuntime()
   const contents = `lab is a web server at "https://lab.test"
 	it is read only
-	files live at "/files"
 
 a "file" is a thing
-	it lives in lab
+	it is loaded from "/files"
 	its "content" is text
 	its "note" is text
 	its "length" is the length of its content

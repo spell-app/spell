@@ -778,7 +778,7 @@ export type ReadAsTemplate = {
  *   `0.9.0` for a note after a line's code, `//` (T166).
  *   A project's file says which Spell it matches, `spellVersion`, so it says which old forms it may still hold.
  */
-export const SPELL_VERSION = "0.9.0"
+export const SPELL_VERSION = "0.10.0"
 
 /**
  * Everything a project added to scope while parsing, as plain data -- see `SpellDeclarations`.

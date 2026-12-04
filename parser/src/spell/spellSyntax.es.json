@@ -2161,6 +2161,7 @@
             "clock_zone",
             "size_unit",
             "numbers_or_names",
+            "operation_method",
             "operation_word",
             "verify_state",
             "there_are_how_many",
@@ -2333,6 +2334,9 @@
             },
             {
               "syntax": "((numbers:los números)|(names:los nombres))"
+            },
+            {
+              "syntax": "((post:envía a)|(put:reemplaza en)|(patch:cambia en)|(delete:borra en))"
             },
             {
               "syntax": "((read:leer)|(add:añadir)|(change:cambiar)|(delete:borrar)|(all:todas))"
@@ -8507,11 +8511,11 @@
           "ruleNames": ["define_property_has"],
           "internal": false,
           "file": "src/spell/rules/classes/DefinePropertyHas.ts",
-          "line": 81,
+          "line": 82,
           "purpose": "Declares an instance property on `type`, optionally constrained/initialized by a `type_specifier`.",
           "syntaxes": [
             {
-              "syntax": "(un|una) {type:singular_type} tiene (un|una|unos|unas|una propiedad)? {property:member_words} {specifier:type_specifier}? ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?",
+              "syntax": "(un|una) {type:singular_type} tiene (un|una|unos|unas|una propiedad)? {property:member_words} {specifier:type_specifier}? ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? (cargado|cargada) desde {loadedFrom:text})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?",
               "example": "un gestor-tareas tiene un nombre como texto",
               "outputs": {
                 "js": {
@@ -8526,7 +8530,7 @@
               }
             },
             {
-              "syntax": "(los|las)? {type:plural_type} tienen (un|una|unos|unas|una propiedad)? {property:member_words} {specifier:type_specifier}? ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?",
+              "syntax": "(los|las)? {type:plural_type} tienen (un|una|unos|unas|una propiedad)? {property:member_words} {specifier:type_specifier}? ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? (cargado|cargada) desde {loadedFrom:text})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?",
               "example": "las cartas tienen una dirección como o bien up o down",
               "outputs": {
                 "js": {
@@ -8541,40 +8545,40 @@
               }
             },
             {
-              "syntax": "(un|una) {type:singular_type} tiene (un|una|unos|unas|una propiedad)? {property:quoted_member} {specifier:type_specifier}? ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
+              "syntax": "(un|una) {type:singular_type} tiene (un|una|unos|unas|una propiedad)? {property:quoted_member} {specifier:type_specifier}? ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? (cargado|cargada) desde {loadedFrom:text})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
             },
             {
-              "syntax": "(los|las)? {type:plural_type} tienen (un|una|unos|unas|una propiedad)? {property:quoted_member} {specifier:type_specifier}? ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
+              "syntax": "(los|las)? {type:plural_type} tienen (un|una|unos|unas|una propiedad)? {property:quoted_member} {specifier:type_specifier}? ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? (cargado|cargada) desde {loadedFrom:text})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
             },
             {
-              "syntax": "{type:subject_it} tiene (un|una|unos|unas|una propiedad)? {property:member_words} {specifier:type_specifier}? ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
+              "syntax": "{type:subject_it} tiene (un|una|unos|unas|una propiedad)? {property:member_words} {specifier:type_specifier}? ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? (cargado|cargada) desde {loadedFrom:text})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
             },
             {
-              "syntax": "{type:subject_its} {property:quoted_member} es una (preference:preferencia) (, se guarda en este dispositivo)? (each_tab:, para cada pestaña)? :? {specifier:outline_specifier} ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
+              "syntax": "{type:subject_its} {property:quoted_member} es una (preference:preferencia) (, se guarda en este dispositivo)? (each_tab:, para cada pestaña)? :? {specifier:outline_specifier} ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? (cargado|cargada) desde {loadedFrom:text})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
             },
             {
-              "syntax": "{type:subject_implied} {property:quoted_member} es una (preference:preferencia) (, se guarda en este dispositivo)? (each_tab:, para cada pestaña)? :? {specifier:outline_specifier} ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
+              "syntax": "{type:subject_implied} {property:quoted_member} es una (preference:preferencia) (, se guarda en este dispositivo)? (each_tab:, para cada pestaña)? :? {specifier:outline_specifier} ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? (cargado|cargada) desde {loadedFrom:text})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
             },
             {
-              "syntax": "{type:subject_its} {property:quoted_member} (es|son) {specifier:outline_specifier} ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
+              "syntax": "{type:subject_its} {property:quoted_member} (es|son) {specifier:outline_specifier} ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? (cargado|cargada) desde {loadedFrom:text})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
             },
             {
-              "syntax": "{type:subject_its} {property:quoted_member} {specifier:type_specifier_enum} ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
+              "syntax": "{type:subject_its} {property:quoted_member} {specifier:type_specifier_enum} ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? (cargado|cargada) desde {loadedFrom:text})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
             },
             {
-              "syntax": "{type:subject_it} tiene (un|una|unos|unas|una propiedad)? {property:quoted_member} {specifier:type_specifier}? ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
+              "syntax": "{type:subject_it} tiene (un|una|unos|unas|una propiedad)? {property:quoted_member} {specifier:type_specifier}? ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? (cargado|cargada) desde {loadedFrom:text})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
             },
             {
-              "syntax": "{type:subject_implied} tiene (un|una|unos|unas|una propiedad)? {property:member_words} {specifier:type_specifier}? ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
+              "syntax": "{type:subject_implied} tiene (un|una|unos|unas|una propiedad)? {property:member_words} {specifier:type_specifier}? ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? (cargado|cargada) desde {loadedFrom:text})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
             },
             {
-              "syntax": "{type:subject_implied} {property:quoted_member} (es|son) {specifier:outline_specifier} ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
+              "syntax": "{type:subject_implied} {property:quoted_member} (es|son) {specifier:outline_specifier} ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? (cargado|cargada) desde {loadedFrom:text})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
             },
             {
-              "syntax": "{type:subject_implied} {property:body_member_words} (es|son) {specifier:outline_specifier} ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
+              "syntax": "{type:subject_implied} {property:body_member_words} (es|son) {specifier:outline_specifier} ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? (cargado|cargada) desde {loadedFrom:text})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
             },
             {
-              "syntax": "{type:subject_its} {property:member_words} (es|son) {specifier:outline_specifier} ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
+              "syntax": "{type:subject_its} {property:member_words} (es|son) {specifier:outline_specifier} ((o|u) [nothing:{word:text} (o|u)])? (,? (guardado|guardada) como {storedAs:text})? (,? (cargado|cargada) por {loadedBy:member_words})? (,? (cargado|cargada) desde {loadedFrom:text})? (,? con una? longitud ((minimum:mínima|minima)|(maximum:máxima|maxima)) de? {lengthCount:number})? (,? que {rule:must_rule})? {nested_statements}?"
             }
           ],
           "aliases": ["statement"]
@@ -10146,7 +10150,7 @@
           "ruleNames": [],
           "internal": true,
           "file": "src/spell/rules/places/PlaceDetail.ts",
-          "line": 191,
+          "line": 200,
           "purpose": "A line under a place, saying something about it: the base of each one (epic `data` P11).",
           "syntaxes": [],
           "aliases": ["statement"]
@@ -10696,7 +10700,7 @@
           "ruleNames": ["create_place"],
           "internal": false,
           "file": "src/spell/rules/places/CreatePlace.ts",
-          "line": 107,
+          "line": 117,
           "purpose": "A program's data lives here (epic `data` P11, Q2).",
           "syntaxes": [
             {
@@ -10917,7 +10921,7 @@
           "ruleNames": ["one_thing_at"],
           "internal": false,
           "file": "src/spell/rules/places/OneThingAt.ts",
-          "line": 13,
+          "line": 12,
           "purpose": "A web server answers ONE thing at an address of its own, not a list: its status, its version.",
           "syntaxes": [
             {
@@ -11690,7 +11694,7 @@
           "ruleNames": ["collection_searched_with"],
           "internal": false,
           "file": "src/spell/rules/places/CollectionSearchedWith.ts",
-          "line": 16,
+          "line": 15,
           "purpose": "How ONE collection of a web server is searched, at an address of its own, when its collections don't all search the same way (epic `data` P41).",
           "syntaxes": [
             {
@@ -11707,6 +11711,9 @@
                   "code": "class Github(Place):\n    pass\n\ngithub = core.place(\n    Github(),\n    {\n        \"name\": \"github\",\n        \"kind\": \"web server\",\n        \"at\": \"https://api.github.com\",\n        \"collections\": {\n            \"repositorios\": {\n                \"searches\": {\"param\": \"q\", \"fields\": [], \"at\": \"/search/repositories\"},\n                \"at\": \"/search/repositories\",\n                \"searched_only\": True,\n            },\n        },\n        \"unclear_numbers\": \",\",\n    },\n)"
                 }
               }
+            },
+            {
+              "syntax": "{collection:subject_implied} se busca con {param:text} (en {path:text})?"
             }
           ],
           "aliases": ["statement"]
@@ -11716,7 +11723,7 @@
           "ruleNames": ["asked_by"],
           "internal": false,
           "file": "src/spell/rules/places/AskedBy.ts",
-          "line": 18,
+          "line": 17,
           "purpose": "The fields a web server's things are asked for by, each a query parameter (epic `data` P33).",
           "syntaxes": [
             {
@@ -11733,6 +11740,9 @@
                   "code": "class OpenMeteo(Place):\n    pass\n\nopen_meteo = core.place(\n    OpenMeteo(),\n    {\n        \"name\": \"open_meteo\",\n        \"kind\": \"web server\",\n        \"at\": \"https://api.open-meteo.com\",\n        \"collections\": {\"pronósticos\": {\"asked_by\": [\"latitud\", \"longitud\"]}},\n        \"unclear_numbers\": \",\",\n    },\n)"
                 }
               }
+            },
+            {
+              "syntax": "{collection:subject_implied} se pide por (su|sus)? {fields:searched_fields}"
             }
           ],
           "aliases": ["statement"]
@@ -11759,6 +11769,9 @@
                   "code": "class Tienda(Place):\n    pass\n\ntienda = core.place(\n    Tienda(),\n    {\n        \"name\": \"tienda\",\n        \"kind\": \"web server\",\n        \"at\": \"https://tienda.test\",\n        \"read_on_startup\": [\"Artículo\"],\n        \"unclear_numbers\": \",\",\n    },\n)\n\nclass Artículo(Thing):\n    pass"
                 }
               }
+            },
+            {
+              "syntax": "{collection:subject_implied} se lee al arrancar"
             }
           ],
           "aliases": ["statement"]
@@ -12143,7 +12156,7 @@
           "ruleNames": ["collection_at"],
           "internal": false,
           "file": "src/spell/rules/places/CollectionAt.ts",
-          "line": 71,
+          "line": 26,
           "purpose": "Where a place keeps a type's things, when it's not where anyone would look.",
           "syntaxes": [
             {
@@ -12165,6 +12178,9 @@
           "syntaxes": [
             {
               "syntax": "(el|la|los|las) {collection:plural_type} se buscan en {path:text}"
+            },
+            {
+              "syntax": "{collection:subject_implied} se busca en {path:text}"
             }
           ],
           "aliases": ["statement"]
@@ -12174,7 +12190,7 @@
           "ruleNames": ["picture_at"],
           "internal": false,
           "file": "src/spell/rules/places/PictureAt.ts",
-          "line": 14,
+          "line": 13,
           "purpose": "A field holding a picture's id, on another server, and where its pictures are (epic `data` P29).",
           "syntaxes": [
             {
@@ -12182,6 +12198,12 @@
             },
             {
               "syntax": "(el|la|los|las) {property:quoted_member} de (un|una) {owner:known_type} es una imagen en {path:text}"
+            },
+            {
+              "syntax": "{owner:subject_its} {property:quoted_member} es una imagen en {path:text}"
+            },
+            {
+              "syntax": "{owner:subject_its} {property:member_words} es una imagen en {path:text}"
             }
           ],
           "aliases": ["statement"]
@@ -12329,6 +12351,9 @@
           "syntaxes": [
             {
               "syntax": "{type:subject_its} identificador está en {column:text}"
+            },
+            {
+              "syntax": "{type:subject_its} identificador se llama {column:text}"
             }
           ],
           "aliases": ["statement"]
@@ -12492,11 +12517,14 @@
           "ruleNames": ["operation_at"],
           "internal": false,
           "file": "src/spell/rules/places/OperationAt.ts",
-          "line": 39,
+          "line": 59,
           "purpose": "An action that happens at a place, by its own address (epic `data` Q14, Q17's C).",
           "syntaxes": [
             {
               "syntax": "para {signature:method_signature} está en {path:text} {nested_statements}?"
+            },
+            {
+              "syntax": "para {signature:method_signature} ,? {method:operation_method} {path:text} {nested_statements}?"
             }
           ],
           "aliases": ["statement"]
@@ -12531,6 +12559,54 @@
             },
             {
               "syntax": "{type:subject_implied} (se guarda|vive) en {place:expression}"
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "TypeLoadedFrom",
+          "ruleNames": ["type_loaded_from"],
+          "internal": false,
+          "file": "src/spell/rules/places/TypeLoadedFrom.ts",
+          "line": 33,
+          "purpose": "Where a type's things are read, in its own block (epic `data` P67, r11).",
+          "syntaxes": [
+            {
+              "syntax": "{type:subject_implied} se carga desde {place:expression} en {path:text}"
+            },
+            {
+              "syntax": "{type:subject_implied} se carga desde {path:text}"
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "ManyLoadedFrom",
+          "ruleNames": ["many_loaded_from"],
+          "internal": false,
+          "file": "src/spell/rules/places/ManyLoadedFrom.ts",
+          "line": 15,
+          "purpose": "Where a type's list of them all is, when one is read somewhere else (epic `data` P67, Q157).",
+          "syntaxes": [
+            {
+              "syntax": "(muchos|muchas) se cargan desde {path:text}"
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "ListLoadedFrom",
+          "ruleNames": ["list_loaded_from"],
+          "internal": false,
+          "file": "src/spell/rules/places/ListLoadedFrom.ts",
+          "line": 16,
+          "purpose": "Where a list under each thing of a type is read, in the type's own block (epic `data` P67).",
+          "syntaxes": [
+            {
+              "syntax": "{owner:subject_its} {property:member_words} (se cargan|se carga) desde {path:text} {nested_statements}?"
+            },
+            {
+              "syntax": "{owner:subject_its} {property:quoted_member} (se cargan|se carga) desde {path:text} {nested_statements}?"
             }
           ],
           "aliases": ["statement"]

@@ -210,35 +210,23 @@ exports[`spell place ingest --spec > writes the whole place from the description
 "netbox is a web server at "https://demo.netbox.dev"
 	check it every 30 seconds
 	it writes names like "display_url"
-	background tasks live at "/api/core/background-tasks/"
-	data sources live at "/api/core/data-sources/"
-		it filters by enabled
-		it searches everything with "q"
-	jobs live at "/api/core/jobs/"
-		it filters by completed, created, execution-time, job-id, queue-name, scheduled and started
-		it searches everything with "q"
-	contacts live at "/api/tenancy/contacts/"
-		it searches everything with "q"
-	tenant groups live at "/api/tenancy/tenant-groups/"
-		it searches everything with "q"
-	tenants live at "/api/tenancy/tenants/"
-		it searches everything with "q"
-	to enqueue a background task is at "/api/core/background-tasks/{id}/enqueue/"
-	to requeue a background task is at "/api/core/background-tasks/{id}/requeue/"
-	to stop a background task is at "/api/core/background-tasks/{id}/stop/"
-	to sync a data source is at "/api/core/data-sources/{id}/sync/"
 	a data source's modified is its "last updated"
 	a contact's modified is its "last updated"
 	a tenant group's modified is its "last updated"
 	a tenant's modified is its "last updated"
 
 a "background task" is a thing
-	it lives in netbox
+	it is loaded from "/api/core/background-tasks/"
 	this type is unverified
 	enabled operations are read, delete, enqueue, requeue, stop
+	to enqueue a background task is at "/api/core/background-tasks/{id}/enqueue/"
+	to requeue a background task is at "/api/core/background-tasks/{id}/requeue/"
+	to stop a background task is at "/api/core/background-tasks/{id}/stop/"
 
 a "data source" is a thing
-	it lives in netbox
+	it is loaded from "/api/core/data-sources/"
+	it filters by enabled
+	it searches everything with "q"
 	this type is unverified
 	its "url" is text
 		-- an address
@@ -262,9 +250,12 @@ a "data source" is a thing
 	its "last updated" is a date
 	its "last synced" is a date
 	its "file count" is a number
+	to sync a data source is at "/api/core/data-sources/{id}/sync/"
 
 a "job" is a thing
-	it lives in netbox
+	it is loaded from "/api/core/jobs/"
+	it filters by completed, created, execution-time, job-id, queue-name, scheduled and started
+	it searches everything with "q"
 	this type is unverified
 	enabled operations are read
 	its "url" is text
@@ -291,7 +282,8 @@ a "job" is a thing
 	its "notifications" is a notification
 
 a "contact" is a thing
-	it lives in netbox
+	it is loaded from "/api/tenancy/contacts/"
+	it searches everything with "q"
 	this type is unverified
 	its "url" is text
 		-- an address
@@ -312,7 +304,8 @@ a "contact" is a thing
 	its "last updated" is a date
 
 a "tenant group" is a thing
-	it lives in netbox
+	it is loaded from "/api/tenancy/tenant-groups/"
+	it searches everything with "q"
 	this type is unverified
 	its "url" is text
 		-- an address
@@ -333,7 +326,8 @@ a "tenant group" is a thing
 	its "depth" is a number
 
 a "tenant" is a thing
-	it lives in netbox
+	it is loaded from "/api/tenancy/tenants/"
+	it searches everything with "q"
 	this type is unverified
 	its "url" is text
 		-- an address

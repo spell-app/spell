@@ -17,39 +17,39 @@ core.heading("Open-Meteo:  the weather now, and hour by hour, for anywhere on Ea
 
 export class Forecast extends Thing {
   // - its "latitude" is a number
-  @prop({ type: "number", declaredAt: { path: "/Weather.api.spell", start: 1422, end: 1448 } })
+  @prop({ type: "number", declaredAt: { path: "/Weather.api.spell", start: 1341, end: 1367 } })
   accessor latitude!: number
 
   // - its "longitude" is a number
-  @prop({ type: "number", declaredAt: { path: "/Weather.api.spell", start: 1450, end: 1477 } })
+  @prop({ type: "number", declaredAt: { path: "/Weather.api.spell", start: 1369, end: 1396 } })
   accessor longitude!: number
 
   // - its "generationtime ms" is a number
-  @prop({ type: "number", declaredAt: { path: "/Weather.api.spell", start: 1479, end: 1514 } })
+  @prop({ type: "number", declaredAt: { path: "/Weather.api.spell", start: 1398, end: 1433 } })
   accessor generationtimeMs!: number
 
   // - its "utc offset seconds" is a number
-  @prop({ type: "number", declaredAt: { path: "/Weather.api.spell", start: 1516, end: 1552 } })
+  @prop({ type: "number", declaredAt: { path: "/Weather.api.spell", start: 1435, end: 1471 } })
   accessor utcOffsetSeconds!: number
 
   // - its "timezone" is text
-  @prop({ type: "text", declaredAt: { path: "/Weather.api.spell", start: 1554, end: 1576 } })
+  @prop({ type: "text", declaredAt: { path: "/Weather.api.spell", start: 1473, end: 1495 } })
   accessor timezone!: string
 
   // - its "timezone abbreviation" is text
-  @prop({ type: "text", declaredAt: { path: "/Weather.api.spell", start: 1578, end: 1613 } })
+  @prop({ type: "text", declaredAt: { path: "/Weather.api.spell", start: 1497, end: 1532 } })
   accessor timezoneAbbreviation!: string
 
   // - its "elevation" is a number
-  @prop({ type: "number", declaredAt: { path: "/Weather.api.spell", start: 1615, end: 1642 } })
+  @prop({ type: "number", declaredAt: { path: "/Weather.api.spell", start: 1534, end: 1561 } })
   accessor elevation!: number
 
   // - its "current" is a current
-  @prop({ type: "Current", declaredAt: { path: "/Weather.api.spell", start: 1644, end: 1670 } })
+  @prop({ type: "Current", declaredAt: { path: "/Weather.api.spell", start: 1563, end: 1589 } })
   accessor current!: Current
 
   // - its "hours" is a list of hours, stored as "hourly"
-  @prop({ itemType: "Hour", storedAs: "hourly", init: () => new List<Hour>({ instanceType: "Hour" }), declaredAt: { path: "/Weather.api.spell", start: 1672, end: 1722 } })
+  @prop({ itemType: "Hour", storedAs: "hourly", init: () => new List<Hour>({ instanceType: "Hour" }), declaredAt: { path: "/Weather.api.spell", start: 1591, end: 1641 } })
   accessor hours!: List<Hour>
 
   @drawn draw() {
@@ -76,12 +76,12 @@ export class Forecast extends Thing {
     collection: "forecasts",
     times: ["created", "modified"], select: ["latitude", "longitude", "current", "hours"] }
 
-  // - it lives in open meteo
-  @prop({ type: "date", declaredAt: { path: "/Weather.api.spell", start: 1398, end: 1420 } })
+  // - it is loaded from "/v1/forecast?current=temperature_2m,weather_code&hourly=temperature_2m,weather_code&forecast_hours=12&timezone=auto"
+  @prop({ type: "date", declaredAt: { path: "/Weather.api.spell", start: 1204, end: 1339 } })
   accessor created!: any /* spell: type unknown */
 
-  // - it lives in open meteo
-  @prop({ type: "date", declaredAt: { path: "/Weather.api.spell", start: 1398, end: 1420 } })
+  // - it is loaded from "/v1/forecast?current=temperature_2m,weather_code&hourly=temperature_2m,weather_code&forecast_hours=12&timezone=auto"
+  @prop({ type: "date", declaredAt: { path: "/Weather.api.spell", start: 1204, end: 1339 } })
   accessor modified!: any /* spell: type unknown */
 }
 

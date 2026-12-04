@@ -124,11 +124,9 @@ const STARS_SPELL = `stars is a web server at "${API}"
 	check it every 30 seconds
 	it is read only
 	it writes names like "hair_color"
-	people live at "/people"
-	planets live at "/planets"
 
 a "person" is a thing
-	it lives in stars
+	it is loaded from "/people"
 	its "name" is text
 	its "height" is a number or "unknown"
 	its "mass" is a number
@@ -139,7 +137,7 @@ a "person" is a thing
 	its "created" is a date
 
 a "planet" is a thing
-	it lives in stars
+	it is loaded from "/planets"
 	its "name" is text
 	its "population" is a number`
 
@@ -277,7 +275,7 @@ describe("adding a source", () => {
     }) as typeof globalThis.fetch
     const { ingest, descriptions } = ingestOf({}, { fetch })
     const { spell } = await ingest.add({ address: API, into: "/S.spell", name: "stars" })
-    expect(spell).toContain(`people live at "/people/"`)
+    expect(spell).toContain(`a "person" is a thing\n\tit is loaded from "/people/"\n`)
     const description = descriptions.get("/S.json5")!
     expect(description.collections.people!.at).toBe("/people/")
     expect(description.notes.join("\n")).toMatch(/answered from \/people\/, not \/people/)
@@ -331,7 +329,7 @@ describe("adding a source", () => {
       collections: ["wiki pages=/page/summary/{name}"],
       samples: ["Tatooine", "Hoth"]
     })
-    expect(spell).toContain(`wiki pages are found at "/page/summary/{name}"`)
+    expect(spell).toContain(`a "wiki page" is a thing\n\tit is loaded from "/page/summary/{name}"\n`)
     expect(spell).toContain(`its id is its "title"`)
     expect(spell).toContain(`its "title" is text`)
     expect(spell).toContain(`its "type" is text`)
@@ -394,17 +392,19 @@ describe("adding a source", () => {
       samples: ["authors=OL1A"],
       pictures: [`cover_i=${COVERS}`]
     })
-    expect(spell).toContain(`books are searched at "/search.json"`)
+    expect(spell).toContain(`a "book" is a thing\n\tit lives in library\n\tit is searched at "/search.json"\n`)
     expect(spell).toContain(`it searches titles with "q"`)
     // what's said of lists is said of those that list:  authors are read one at a time
     expect(spell).toContain(`its rows are its "docs"`)
-    expect(spell).toContain(`authors are found at "/authors/{name}.json"`)
+    expect(spell).toContain(`an "author" is a thing\n\tit is loaded from "/authors/{name}.json"\n`)
     // the id property kept, and a link loaded by it beside it (epic `data-explorer` P7)
     expect(spell).toContain(
       `its "author key" is a list of text\n\tits "authors" is a list of authors, loaded by author key`
     )
     expect(spell).not.toMatch(/whose ids? (?:is|are) its/)
-    expect(spell).toContain(`a book's "cover i" is a picture at "${COVERS}"`)
+    expect(spell).toMatch(
+      new RegExp(`^a "book" is a thing\\n(?:\\t[^\\n]*\\n)*?\\tits "cover i" is a picture at "${COVERS}"$`, "m")
+    )
     expect(spell).toContain(`its "cover i" is text\n\t\t-- a picture's address`)
     const { collections, about } = descriptions.get("/L.json5")!
     expect(collections.books).toMatchObject({
@@ -455,10 +455,12 @@ describe("adding a source", () => {
     })
     // each its own search, not one line for the place that names fields of both
     expect(spell).not.toContain("it searches")
-    expect(spell).toContain(`users are found at "/users/{name}"`)
-    expect(spell).toContain(`users are searched with "q" at "/search/users"`)
-    expect(spell).toContain(`repositories are searched with "q" at "/search/repositories"`)
-    expect(spell).not.toContain(`repositories are searched at`)
+    expect(spell).toContain(`a "user" is a thing\n\tit is loaded from "/users/{name}"\n`)
+    expect(spell).toMatch(/^a "user" is a thing\n(?:\t[^\n]*\n)*?\tit is searched with "q" at "\/search\/users"$/m)
+    expect(spell).toMatch(
+      /^a "repository" is a thing\n(?:\t[^\n]*\n)*?\tit is searched with "q" at "\/search\/repositories"$/m
+    )
+    expect(spell).not.toContain(`it is searched at`)
     const { collections } = descriptions.get("/G.json5")!
     expect(collections.repositories).toMatchObject({ searchedOnly: true, state: { is: "verified", rows: 2 } })
     expect(collections.users).toMatchObject({ state: { is: "verified", rows: 1 } })
@@ -497,8 +499,10 @@ describe("adding a source", () => {
       name: "weather",
       collections: ["forecasts=/v1/forecast?latitude=52.52&longitude=13.41&hourly=temperature_2m,precipitation"]
     })
-    expect(spell).toContain(`forecasts live at "/v1/forecast?hourly=temperature_2m,precipitation"`)
-    expect(spell).toContain(`forecasts are asked for by their latitude and longitude`)
+    expect(spell).toContain(
+      `a "forecast" is a thing\n\tit is loaded from "/v1/forecast?hourly=temperature_2m,precipitation"\n`
+    )
+    expect(spell).toMatch(/^a "forecast" is a thing\n(?:\t[^\n]*\n)*?\tit is asked for by its latitude and longitude$/m)
     expect(spell).toContain(`its "hours" is a list of hours, stored as "hourly"`)
     expect(spell).toContain(`its "temperature" is a temperature in °C, stored as "temperature_2m"`)
     expect(spell).toContain(`its "precipitation" is a length in mm`)
@@ -732,7 +736,7 @@ describe("adding a source", () => {
     const { ingest } = ingestOf(routes)
     const { spell } = await ingest.add({ address: API, into: "/C.spell", name: "cast" })
     expect(spell).toContain(`a "cast date" is a thing`)
-    expect(spell).toContain(`cast dates live at "/dates"`)
+    expect(spell).toContain(`a "cast date" is a thing\n\tit is loaded from "/dates"\n`)
   })
 
   test("`characters` are the program's own:  `character` is no type of Spell's (epic `language` Q17)", async () => {
@@ -740,7 +744,7 @@ describe("adding a source", () => {
     const { ingest } = ingestOf(routes)
     const { spell } = await ingest.add({ address: API, into: "/C.spell", name: "cast" })
     expect(spell).toContain(`a "character" is a thing`)
-    expect(spell).toContain(`characters live at "/characters"`)
+    expect(spell).toContain(`a "character" is a thing\n\tit is loaded from "/characters"\n`)
   })
 
   test("a read that returns nothing writes nothing", async () => {
@@ -921,7 +925,7 @@ describe("the agent", () => {
     expect(prompts[0]).not.toContain("person-3")
     expect(spell).toContain(`galaxy is a web server`)
     expect(spell).toContain(`check it every hour`)
-    expect(spell).toContain(`heroes live at "/people"`)
+    expect(spell).toContain(`a "hero" is a thing\n\tit is loaded from "/people"\n`)
     expect(spell).toContain(`its "hair" is text, stored as "hair_color"`)
     expect(spell).toContain(`a "planet" is a thing`)
     expect(spell).not.toMatch(/ghost|invented/)
@@ -1012,7 +1016,7 @@ describe("GitHub's way (epic `data` P28)", () => {
     expect(spell).toContain(`it is optionally authenticated with the secret "GH_KEY"`)
     expect(spell).toContain(`its next page is in its "Link" header`)
     expect(spell).toContain(`a "user" is a thing`)
-    expect(spell).toContain(`a user's id is its "login"`)
+    expect(spell).toMatch(/^a "user" is a thing\n(?:\t[^\n]*\n)*?\tits id is its "login"$/m)
     expect(spell).not.toMatch(/"\+1"|its "1"/)
     expect(description.notes.join("\n")).toMatch(/Left out reaction's "\+1"/)
     expect(description.spellCantSay.join("\n")).not.toMatch(/Link header/)
@@ -1174,7 +1178,9 @@ describe("looking again", () => {
         )
     const { result, text } = await updated(older, {}, {}, { olderTool: true })
     expect(text).toContain(`\tits "height" is a number or "unknown"\n\tits "mass" is a number\n`)
-    expect(text).toContain(`\tplanets live at "/planets"\n\tit writes names like "hair_color"\n`)
+    expect(text).toContain(`\tit is read only\n\tit writes names like "hair_color"\n\n`)
+    // nothing new:  its lines are only in today's words
+    expect(text).not.toContain("NEW as of")
     expect(text).not.toMatch(/written as text|hair color is its/)
     expect(result.couldntChange).toEqual([])
     expect(result.changes.join("\n")).toMatch(/Removed, as its field finds it by its words:  a person's hair color/)
@@ -1307,7 +1313,7 @@ describe("looking again", () => {
       [`${API}/planets`]: undefined
     })
     expect(text).toContain(`a "moon" is a thing`)
-    expect(text).toContain(`\tmoons live at "/moons"`)
+    expect(text).toMatch(/^a "moon" is a thing\n\t-- NEW as of [\d-]+\n\tit is loaded from "\/moons"$/m)
     expect(result.changes.join("\n")).toMatch(/New collection:  moons/)
     expect(text).toContain(`a "planet" is a thing`)
     expect(result.couldntChange.join("\n")).toMatch(/"planets" is gone from the source/)
@@ -1403,7 +1409,7 @@ describe("the demo's real servers", { timeout: 20_000 }, () => {
       name: "box"
     })
     expect(description.about).toMatchObject({ kind: "web server", address: servers.url })
-    expect(spell).toContain(`recipes live at "/recipes"`)
+    expect(spell).toContain(`a "recipe" is a thing\n\tit is loaded from "/recipes"\n`)
     expect(spell).toContain(`its version is its "version"`)
     expect(description.collections.recipes!.state!.rows).toBeGreaterThan(0)
   })

@@ -297,35 +297,32 @@ describe("spell place ingest --spec, of a FastAPI 3.1 description", () => {
     expect(spell).toMatch(/^\tits "status" as one of queued, running, done or failed$/m)
     expect(spell).toMatch(/^\tits "stage" as one of build, test or deploy$/m)
     expect(spell).toMatch(/^\tits "finished at" is a date$/m)
-    expect(spell).toMatch(/^\tto complete a job is at "\/api\/jobs\/\{job_id\}\/complete"$/m)
+    expect(spell).toMatch(/^\tto complete a job is at "\/api\/jobs\/\{id\}\/complete"$/m)
     // offset paging and the search, in the words a place already says them with (epic `data` I140)
     expect(spell).toMatch(/^\tits rows are its "items"$/m)
     expect(spell).toMatch(/^\tits next page is asked for with "limit" and "offset"$/m)
     expect(spell).toMatch(/^\tit gives up to 500 at a time$/m)
     expect(spell).toMatch(/^\tit searches everything with "q"$/m)
-    expect(spell).toMatch(/^\tsearches are searched at "\/api\/search"$/m)
+    expect(spell).toMatch(/^a "search" is a thing\n\tit lives in acme jobs\n\tit is searched at "\/api\/search"$/m)
     // a nested model's required fields
+    expect(spell).toMatch(/^an "owner" is a thing\n\tits "id" is a required number\n\tits "email" is required text$/m)
+    // a list paging its own way, in its type's block (epic `data` P56)
     expect(spell).toMatch(
-      /^an "owner" is a thing\n\tits "id" is a required number\n\tits "email" is required text$/m
-    )
-    // a list paging its own way, one step in under its line (epic `data` P56)
-    expect(spell).toMatch(
-      /^\tevents live at "\/api\/events"\n\t\tits next page is asked for with "take" and "skip"\n\t\tit gives up to 100 at a time$/m
+      /^\tit is loaded from "\/api\/events"\n\tits next page is asked for with "take" and "skip"\n\tit gives up to 100 at a time$/m
     )
     // a list answered only for a team, a where on it sent
-    expect(spell).toMatch(/^\truns are asked for by their team$/m)
+    expect(spell).toMatch(/^a "run" is a thing\n(?:\t[^\n]*\n)*?\tit is asked for by its team$/m)
     // and for a system its rows leave out:  the field, and the line naming it
     expect(spell).toMatch(/^a "stack" is a thing\n[^]*?\tits "system" is text$/m)
-    expect(spell).toMatch(/^\tstacks are asked for by their system$/m)
+    expect(spell).toMatch(/^a "stack" is a thing\n(?:\t[^\n]*\n)*?\tit is asked for by its system$/m)
     // a job's steps, read from under it, and a step's action
-    expect(spell).toMatch(/^\ta job's steps live at "\/api\/jobs\/\{id\}\/steps"$/m)
     expect(spell).not.toMatch(/steps are found at/)
-    expect(spell).toMatch(/^\tto retry a step is at "\/api\/jobs\/\{job_id\}\/steps\/\{step_id\}\/retry"$/m)
+    expect(spell).toMatch(/^\tto retry a step is at "\/api\/jobs\/\{job_id\}\/steps\/\{id\}\/retry"$/m)
     expect(spell).toMatch(/^a "job" is a thing\n[^]*?\tits "steps" is a list of steps$/m)
     expect(spell).toMatch(
-      /^a "step" is a thing\n\tit lives in acme jobs\n\tthis type is unverified\n\tenabled operations are read, retry\n\tits "name" is required text$/m
+      /^a "step" is a thing\n\tit is loaded from "\/api\/jobs\/\{job's id\}\/steps"\n\tthis type is unverified\n\tenabled operations are read, retry\n\tits "name" is required text$/m
     )
-    expect(spell).toMatch(/^\tjobs archives live at "\/api\/jobs-archive"$/m)
+    expect(spell).toMatch(/^a "jobs archive" is a thing\n\tit is loaded from "\/api\/jobs-archive"$/m)
     const { files } = parseSpellProject([{ path: "/AcmeJobs.api.spell", contents: spell }])
     expect(files[0]!.errors).toEqual([])
     expect(spell).toMatchSnapshot()
@@ -335,15 +332,17 @@ describe("spell place ingest --spec, of a FastAPI 3.1 description", () => {
     const { spell } = await ingestOf("AcmeJobs.api.es.spell")
     expect(spell).toMatch(/^\tsu "stage" como uno de build, test o deploy$/m)
     expect(spell).toMatch(/^\tsu página siguiente se pide con "limit" y "offset"$/m)
-    expect(spell).toMatch(/^\tlos searches se buscan en "\/api\/search"$/m)
+    expect(spell).toMatch(/^un "search" es una cosa\n\tvive en acme jobs\n\tse busca en "\/api\/search"$/m)
     expect(spell).toMatch(/^\tsu "email" es texto obligatorio$/m)
-    // its own paging stays one step in;  a name whose first word is plural already keeps every word (I141)
-    expect(spell).toMatch(/^\t\tsu página siguiente se pide con "take" y "skip"\n\t\tda hasta 100 a la vez$/m)
-    expect(spell).toMatch(/^\tlos jobs archive están en "\/api\/jobs-archive"$/m)
+    // its own paging in its type's block;  a name whose first word is plural already keeps every word (I141)
+    expect(spell).toMatch(
+      /^\tse carga desde "\/api\/events"\n\tsu página siguiente se pide con "take" y "skip"\n\tda hasta 100 a la vez$/m
+    )
+    expect(spell).toMatch(/^un "jobs archive" es una cosa\n\tse carga desde "\/api\/jobs-archive"$/m)
     expect(spell).not.toMatch(/jobses/)
     // a list asked for by a question its rows leave out:  the field, and the line naming it
     expect(spell).toMatch(/^un "stack" es una cosa\n[^]*?\tsu "system" es texto$/m)
-    expect(spell).toMatch(/^\tlos stackes se piden por su system$/m)
+    expect(spell).toMatch(/^un "stack" es una cosa\n(?:\t[^\n]*\n)*?\tse pide por su system$/m)
     const { files } = parseSpellProject([{ path: "/AcmeJobs.api.es.spell", contents: spell }])
     expect(files[0]!.errors).toEqual([])
   })
@@ -441,7 +440,7 @@ describe("spell place verify, of a FastAPI service", () => {
   test("a list giving fewer than the place asks for says so under its own line, though it pages as the place does", async () => {
     const { spell } = await ingestOf("AcmeJobs.api.spell", fastApi, 1000)
     expect(spell).toMatch(/^\tit gives up to 1000 at a time$/m)
-    expect(spell).toMatch(/^\tjobs live at "\/api\/jobs"\n\t\tit gives up to 500 at a time$/m)
+    expect(spell).toMatch(/^\tit is loaded from "\/api\/jobs"\n\tit gives up to 500 at a time$/m)
     const { files } = parseSpellProject([{ path: "/AcmeJobs.api.spell", contents: spell }])
     expect(files[0]!.errors).toEqual([])
   })
@@ -486,7 +485,7 @@ describe("what each list takes, from its description's questions, and tried by v
   test("the ingest writes them under the list's line;  an order, only once it's known which way round", async () => {
     const { spell } = await ingestOf("AcmeJobs.api.spell")
     expect(spell).toMatch(
-      /^\tjobs live at "\/api\/jobs"\n\t\tit filters by status and owner\n\t\tit searches everything with "search"$/m
+      /^\tit is loaded from "\/api\/jobs"\n\tit filters by status and owner\n\tit searches everything with "search"$/m
     )
     expect(spell).not.toContain("it sorts")
     const { files } = parseSpellProject([{ path: "/AcmeJobs.api.spell", contents: spell }])
@@ -532,12 +531,16 @@ describe("what each list takes, from its description's questions, and tried by v
     expect(result.changes).toContain(`jobs:  "order_by=created_at" answered highest "created_at" first.`)
     const spell = texts.get("AcmeJobs.api.spell")!
     expect(spell).toMatch(
-      /^\tjobs live at "\/api\/jobs"\n\t\tit filters by status and owner\n\t\tit sorts with "order_by"\n\t\tjobs can be sorted by:\n\t\t\t- "created at" as "created_at"\n\t\tit searches names with "search"$/m
+      /^\tit is loaded from "\/api\/jobs"\n\tit filters by status and owner\n\tit searches names with "search"$/m
     )
+    // what verify found since, added at the end of the job's block
+    expect(spell).toMatch(/^\tit sorts with "order_by"\n\tjobs can be sorted by:\n\t\t- "created at" as "created_at"$/m)
     const { files } = parseSpellProject([{ path: "/AcmeJobs.api.spell", contents: spell }])
     expect(files[0]!.errors).toEqual([])
     // what it wrote reads as the list's named sort
-    expect(files[0]!.compiled).toMatch(/sortOrders: \[\{\s*name: "createdAt",\s*as: "created_at",\s*field: "createdAt"\s*\}\]/)
+    expect(files[0]!.compiled).toMatch(
+      /sortOrders: \[\{\s*name: "createdAt",\s*as: "created_at",\s*field: "createdAt"\s*\}\]/
+    )
   })
 
   test("a filter the server ignores is left off, and stays off when it's looked at again", async () => {
@@ -549,7 +552,7 @@ describe("what each list takes, from its description's questions, and tried by v
     const jobsNow = () => descriptions.get("AcmeJobs.api.json5")!.collections.jobs!
     expect(jobsNow().takes).toMatchObject({ filters: ["owner"], ignored: ["status"] })
     expect(result.changes.join("\n")).toContain(`it answered "status" with rows holding other values`)
-    expect(texts.get("AcmeJobs.api.spell")).toMatch(/^\t\tit filters by owner$/m)
+    expect(texts.get("AcmeJobs.api.spell")).toMatch(/^\tit is loaded from "\/api\/jobs"\n\tit filters by owner$/m)
     await ingest.update("AcmeJobs.api.spell")
     expect(jobsNow().takes).toMatchObject({ filters: ["owner"], ignored: ["status"] })
     expect(jobsNow().takes!.orders![0]).toEqual({ as: "created_at", field: "created_at", descending: true })

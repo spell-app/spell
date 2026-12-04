@@ -27,17 +27,15 @@ function serve(routes: Record<string, unknown>): string[] {
 const LINES = [
   `library is a web server at "${HOST}"`,
   '\tit gives many at once by "ids"',
-  '\tbooks live at "/books"',
-  '\tauthors live at "/authors"',
   'a "book" is a thing',
-  "\tit lives in library",
+  '\tit is loaded from "/books"',
   '\tits "title" is text',
   '\tits "author keys" is a list of text, stored as "author_key"',
   '\tits "authors" are the authors whose ids are its author keys',
   '\tits "editor key" is text',
   '\tits "editor" is the author whose id is its editor key',
   'an "author" is a thing',
-  "\tit lives in library",
+  '\tit is loaded from "/authors"',
   '\tits "name" is text'
 ]
 

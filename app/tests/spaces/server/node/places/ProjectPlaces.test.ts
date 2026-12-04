@@ -195,13 +195,17 @@ describe("an authenticated place, read by a page through the page server", () =>
 
   // `wait up to 30 seconds for a reply`:  the place's;  one step in under an address, that address's own
   test("how long a read waits:  the place's line, an address's own line, and none;  as the page server reads them", async () => {
-    const [server, ...rest] = program("http://127.0.0.1:1")
+    // the jobs' own wait in their type's block, after where they're loaded from (epic `data` P67)
+    const [server, secret, readOnly, job, , title] = program("http://127.0.0.1:1")
     const lines = [
       server!,
       "\twait up to 45 seconds for a reply",
-      '\tjobs live at "/jobs"',
-      "\t\twait up to 2 minutes for a reply to start",
-      ...rest
+      secret!,
+      readOnly!,
+      job!,
+      '\tit is loaded from "/jobs"',
+      "\twait up to 2 minutes for a reply to start",
+      title!
     ]
     const { buildDir } = await pageServer(lines, {})
     const [place] = await new ProjectPlaces({ from: {}, buildDir }).every()

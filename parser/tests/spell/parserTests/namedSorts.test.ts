@@ -1,6 +1,6 @@
 /**
- * A web server's list's named sorts (`NamedSorts`):  `measurements can be sorted by:`, each `- "<name>" as "<value>"`,
- * and a read naming one, `sorted by completion, newest first`.
+ * A web server's list's named sorts (`NamedSorts`):  `it can be sorted by:` in its type's block, each
+ * `- "<name>" as "<value>"`, and a read naming one, `sorted by completion, newest first`.
  */
 import { describe, expect, test } from "vite-plus/test"
 
@@ -11,25 +11,28 @@ function compiled(files: readonly { path: string; lines: readonly string[] }[]) 
   return parseSpellProject(files.map(({ path, lines }) => ({ path, contents: `${lines.join("\n")}\n` }))).files
 }
 
-/** A web server whose measurements sort by two names of their own. */
-const PLACE = [
-  `acme is a web server at "https://acme.test":`,
-  `\t- measurements live at "/api/measurements"`,
-  `\t\t- it sorts with "order_by"`,
-  `\t\t- measurements can be sorted by:`,
-  `\t\t\t- "creation" as "created_at"`,
-  `\t\t\t- "completion" as "recency", by end time`,
-  `\t\t\t- "name" as "alphabetical", by name`
-]
+/** A web server. */
+const PLACE = [`acme is a web server at "https://acme.test"`]
 
-/** What's saved there. */
-const TYPE = [
+/** What's saved there:  its list's lines (its address first), then its fields. */
+const MEASUREMENT = (...listLines: string[]) => [
   `a "measurement" is a thing:`,
+  `\t- it is loaded from "/api/measurements"`,
+  ...listLines.map((line) => `\t${line}`),
   `\t- it is saved in acme`,
   `\t- its "created at" is a date`,
   `\t- its "end time" is a date`,
   `\t- its "name" is text`
 ]
+
+/** Measurements that sort by two names of their own. */
+const TYPE = MEASUREMENT(
+  `- it sorts with "order_by"`,
+  `- it can be sorted by:`,
+  `\t- "creation" as "created_at"`,
+  `\t- "completion" as "recency", by end time`,
+  `\t- "name" as "alphabetical", by name`
+)
 
 /** A page reading `reads`. */
 const PAGE = (...reads: string[]) => [
@@ -41,8 +44,13 @@ describe("a list's named sorts", () => {
   test("compile to the list's sortOrders, each field its value's unless `by` says", () => {
     const [file] = compiled([{ path: "/A.spell", lines: [...PLACE, ...TYPE] }])
     expect(file!.errors).toEqual([])
-    expect(file!.compiled).toMatch(
-      /measurements: \{\s*sortedWith: "order_by",\s*at: "\/api\/measurements",\s*sortOrders: \[\{\s*name: "creation",\s*as: "created_at",\s*field: "createdAt"\s*\}, \{\s*name: "completion",\s*as: "recency",\s*field: "endTime"\s*\}, \{\s*name: "name",\s*as: "alphabetical",\s*field: "name"\s*\}\]/
+    // the place's own description, not the type's declarations above it
+    const place = file!.compiled.slice(file!.compiled.indexOf("core.place("))
+    const list = place.slice(place.indexOf("measurements: {"))
+    expect(list).toMatch(/^measurements: \{[^}]*sortedWith: "order_by",/)
+    expect(list).toMatch(/^measurements: \{[^]*at: "\/api\/measurements"/)
+    expect(list).toMatch(
+      /sortOrders: \[\{\s*name: "creation",\s*as: "created_at",\s*field: "createdAt"\s*\}, \{\s*name: "completion",\s*as: "recency",\s*field: "endTime"\s*\}, \{\s*name: "name",\s*as: "alphabetical",\s*field: "name"\s*\}\]/
     )
   })
 
@@ -69,7 +77,9 @@ describe("a list's named sorts", () => {
   })
 
   test("a name wins over a field of the same name", () => {
-    const [file] = compiled([{ path: "/A.spell", lines: [...PLACE, ...TYPE, ...PAGE(`every measurement, sorted by name, sorted here`)] }])
+    const [file] = compiled([
+      { path: "/A.spell", lines: [...PLACE, ...TYPE, ...PAGE(`every measurement, sorted by name, sorted here`)] }
+    ])
     expect(file!.errors).toEqual([])
     expect(file!.compiled).toContain(`sort: [{ field: "name" }]`)
   })
@@ -96,12 +106,12 @@ describe("a list's named sorts", () => {
         path: "/A.es.spell",
         lines: [
           `acme es un servidor web en "https://acme.test"`,
-          `\t- las mediciones están en "/api/measurements"`,
-          `\t\t- ordena con "order_by"`,
-          `\t\t- las mediciones se pueden ordenar por:`,
-          `\t\t\t- "creación" como "created_at"`,
-          `\t\t\t- "finalización" como "recency", por hora de fin`,
           `una "medición" es una cosa:`,
+          `\t- se carga desde "/api/measurements"`,
+          `\t- ordena con "order_by"`,
+          `\t- se puede ordenar por:`,
+          `\t\t- "creación" como "created_at"`,
+          `\t\t- "finalización" como "recency", por hora de fin`,
           `\t- se guarda en acme`,
           `\t- su "hora de fin" es una fecha`,
           `panel es una aplicación:`,
@@ -118,24 +128,34 @@ describe("a list's named sorts", () => {
 })
 
 describe("a list that sorts by any field (forms 1-3)", () => {
-  const TYPE_JOB = [`a "job" is a thing:`, `\t- it is saved in acme`, `\t- its "created at" is a date`, `\t- its "name" is text`]
+  const TYPE_JOB = [
+    `a "job" is a thing:`,
+    `\t- it is saved in acme`,
+    `\t- its "created at" is a date`,
+    `\t- its "name" is text`
+  ]
+  /** A job, loaded from its own address, its list's lines under it. */
+  const JOB = (...listLines: string[]) => [
+    `a "job" is a thing:`,
+    `\t- it is loaded from "/api/jobs"`,
+    ...listLines.map((line) => `\t${line}`),
+    ...TYPE_JOB.slice(1)
+  ]
 
-  test("form 1:  `jobs can be sorted by any field, with \"sort\"`", () => {
+  test('form 1:  `it can be sorted by any field, with "sort"`', () => {
     const [file] = compiled([
       {
         path: "/A.spell",
         lines: [
-          `acme is a web server at "https://acme.test":`,
-          `\t- jobs live at "/api/jobs"`,
-          `\t\t- jobs can be sorted by any field, with "sort"`,
-          ...TYPE_JOB,
+          ...PLACE,
+          ...JOB(`- it can be sorted by any field, with "sort"`),
           `jobs page is an app:`,
           `\t- its "rows" is the first 20 jobs sorted by its name`
         ]
       }
     ])
     expect(file!.errors).toEqual([])
-    expect(file!.compiled).toMatch(/jobs: \{\s*at: "\/api\/jobs",\s*sorts: "every field",\s*sortedWith: "sort"\s*\}/)
+    expect(file!.compiled).toMatch(/jobs: \{\s*sorts: "every field",\s*sortedWith: "sort",\s*at: "\/api\/jobs"\s*\}/)
     expect(file!.compiled).toContain(`sort: [{ field: "name" }]`)
   })
 
@@ -144,19 +164,17 @@ describe("a list that sorts by any field (forms 1-3)", () => {
       {
         path: "/A.spell",
         lines: [
-          `acme is a web server at "https://acme.test":`,
-          `\t- jobs live at "/api/jobs"`,
-          `\t\t- jobs can be sorted by any field, with "sort"`,
-          `\t\t\t- newest first with "order" as "desc"`,
-          `\t\t\t- oldest first with "order" as "asc"`,
-          ...TYPE_JOB
+          ...PLACE,
+          ...JOB(
+            `- it can be sorted by any field, with "sort"`,
+            `\t- newest first with "order" as "desc"`,
+            `\t- oldest first with "order" as "asc"`
+          )
         ]
       }
     ])
     expect(file!.errors).toEqual([])
-    expect(file!.compiled).toMatch(
-      /sortDirections: \{\s*param: "order",\s*descending: "desc",\s*ascending: "asc"\s*\}/
-    )
+    expect(file!.compiled).toMatch(/sortDirections: \{\s*param: "order",\s*descending: "desc",\s*ascending: "asc"\s*\}/)
   })
 
   test("form 3:  any field, and named sorts beside it, in the same question", () => {
@@ -164,25 +182,28 @@ describe("a list that sorts by any field (forms 1-3)", () => {
       {
         path: "/A.spell",
         lines: [
-          `acme is a web server at "https://acme.test":`,
-          `\t- measurements live at "/api/measurements"`,
-          `\t\t- measurements can be sorted by any field, with "sort"`,
-          `\t\t- measurements can be sorted by:`,
-          `\t\t\t- "completion" as "recency", by end time`,
-          ...TYPE,
+          ...PLACE,
+          ...MEASUREMENT(
+            `- it can be sorted by any field, with "sort"`,
+            `- it can be sorted by:`,
+            `\t- "completion" as "recency", by end time`
+          ),
           ...PAGE(`every measurement, sorted by completion, newest first`, `every measurement, sorted by its name`)
         ]
       }
     ])
     expect(file!.errors).toEqual([])
-    expect(file!.compiled).toMatch(
-      /measurements: \{\s*at: "\/api\/measurements",\s*sorts: "every field",\s*sortedWith: "sort",\s*sortOrders: \[\{\s*name: "completion",\s*as: "recency",\s*field: "endTime"\s*\}\]/
-    )
+    // the place's own description, not the type's declarations above it
+    const place = file!.compiled.slice(file!.compiled.indexOf("core.place("))
+    const list = place.slice(place.indexOf("measurements: {"))
+    expect(list).toMatch(/sorts: "every field",\s*sortedWith: "sort",/)
+    expect(list).toMatch(/sortOrders: \[\{\s*name: "completion",\s*as: "recency",\s*field: "endTime"\s*\}\]/)
+    expect(list).toMatch(/^measurements: \{[^]*at: "\/api\/measurements"/)
     expect(file!.compiled).toContain(`sort: [{ field: "completion", descending: true }]`)
     expect(file!.compiled).toContain(`sort: [{ field: "name" }]`)
   })
 
-  test("the old `it sorts by every field with \"sort\"` still reads", () => {
+  test('the old `it sorts by every field with "sort"` still reads', () => {
     const [file] = compiled([
       {
         path: "/A.spell",
@@ -199,19 +220,20 @@ describe("a list that sorts by any field (forms 1-3)", () => {
         path: "/A.es.spell",
         lines: [
           `acme es un servidor web en "https://acme.test"`,
-          `\t- los trabajos están en "/api/jobs"`,
-          `\t\t- los trabajos se pueden ordenar por cualquier campo, con "sort"`,
-          `\t\t\t- de más reciente a más antiguo con "order" como "desc"`,
-          `\t\t\t- de más antiguo a más reciente con "order" como "asc"`,
           `un "trabajo" es una cosa:`,
+          `\t- se carga desde "/api/jobs"`,
+          `\t- se puede ordenar por cualquier campo, con "sort"`,
+          `\t\t- de más reciente a más antiguo con "order" como "desc"`,
+          `\t\t- de más antiguo a más reciente con "order" como "asc"`,
           `\t- se guarda en acme`,
           `\t- su "nombre" es texto`
         ]
       }
     ])
     expect(file!.errors).toEqual([])
+    // the type's lines gathered after the place's:  its address last
     expect(file!.compiled).toMatch(
-      /trabajos: \{\s*at: "\/api\/jobs",\s*sorts: "every field",\s*sortedWith: "sort",\s*sortDirections: \{\s*param: "order",\s*descending: "desc",\s*ascending: "asc"\s*\}/
+      /trabajos: \{\s*sorts: "every field",\s*sortedWith: "sort",\s*sortDirections: \{\s*param: "order",\s*descending: "desc",\s*ascending: "asc"\s*\},\s*at: "\/api\/jobs"/
     )
   })
 })
@@ -246,18 +268,18 @@ describe("a sort its server can't do is an error, unless it ends `, sorted here`
   test("a way round its direction lines don't name", () => {
     const lines = (read: string) => [
       `acme is a web server at "https://acme.test":`,
-      `\t- jobs live at "/api/jobs"`,
-      `\t\t- jobs can be sorted by any field, with "sort"`,
-      `\t\t\t- newest first with "order" as "desc"`,
       `a "job" is a thing:`,
+      `\t- it is loaded from "/api/jobs"`,
+      `\t- it can be sorted by any field, with "sort"`,
+      `\t\t- newest first with "order" as "desc"`,
       `\t- it is saved in acme`,
       `\t- its "name" is text`,
       `jobs page is an app:`,
       `\t- its "rows" is ${read}`
     ]
-    expect(compiled([{ path: "/A.spell", lines: lines(`every job, sorted by its name, newest first`) }])[0]!.errors).toEqual(
-      []
-    )
+    expect(
+      compiled([{ path: "/A.spell", lines: lines(`every job, sorted by its name, newest first`) }])[0]!.errors
+    ).toEqual([])
     expect(
       compiled([{ path: "/A.spell", lines: lines(`every job, sorted by its name`) }])[0]!.errors.join("\n")
     ).toContain(`doesn't support this sort:  sorted by its name.`)
@@ -274,25 +296,27 @@ describe("a sort its server can't do is an error, unless it ends `, sorted here`
     const [refused] = compiled([{ path: "/A.es.spell", lines: lines(`cada trabajo, ordenado por su nombre`) }])
     expect(refused!.errors.join("\n")).toContain(`El servidor no admite este orden:  ordenado por su nombre.`)
     expect(refused!.errors.join("\n")).toContain(`- Termina la línea con ", ordenado aquí"`)
-    const [opted] = compiled([{ path: "/A.es.spell", lines: lines(`cada trabajo, ordenado por su nombre, ordenado aquí`) }])
+    const [opted] = compiled([
+      { path: "/A.es.spell", lines: lines(`cada trabajo, ordenado por su nombre, ordenado aquí`) }
+    ])
     expect(opted!.errors).toEqual([])
   })
 })
 
 describe("`it` for the list:  `it can be sorted by:`, `it can be sorted by any field`, `it can be filtered by any field`", () => {
-  test("under a list's line, the same as its plural name", () => {
+  test("in its type's block, its list's", () => {
     const [file] = compiled([
       {
         path: "/A.spell",
         lines: [
-          `acme is a web server at "https://acme.test":`,
-          `\t- measurements live at "/api/measurements"`,
-          `\t\t- it can be sorted by any field, with "sort"`,
-          `\t\t\t- newest first with "order" as "desc"`,
-          `\t\t- it can be sorted by:`,
-          `\t\t\t- "completion" as "recency", by end time`,
-          `\t\t- it can be filtered by any field, with "field" and "value"`,
-          ...TYPE,
+          ...PLACE,
+          ...MEASUREMENT(
+            `- it can be sorted by any field, with "sort"`,
+            `\t- newest first with "order" as "desc"`,
+            `- it can be sorted by:`,
+            `\t- "completion" as "recency", by end time`,
+            `- it can be filtered by any field, with "field" and "value"`
+          ),
           ...PAGE(`every measurement, sorted by completion, newest first`)
         ]
       }
@@ -315,7 +339,7 @@ describe("`it` for the list:  `it can be sorted by:`, `it can be sorted by any f
           `acme is a web server at "https://acme.test":`,
           `\t- it can be sorted by:`,
           `\t\t- "completion" as "recency", by end time`,
-          ...TYPE,
+          ...MEASUREMENT(),
           ...PAGE(`every measurement, sorted by completion, newest first`)
         ]
       }
@@ -330,13 +354,13 @@ describe("`it` for the list:  `it can be sorted by:`, `it can be sorted by any f
         path: "/A.es.spell",
         lines: [
           `acme es un servidor web en "https://acme.test"`,
-          `\t- las mediciones están en "/api/measurements"`,
-          `\t\t- se puede ordenar por cualquier campo, con "sort"`,
-          `\t\t\t- de más reciente a más antiguo con "order" como "desc"`,
-          `\t\t- se puede ordenar por:`,
-          `\t\t\t- "finalización" como "recency", por hora de fin`,
-          `\t\t- se puede filtrar por cualquier campo, con "field" y "value"`,
           `una "medición" es una cosa:`,
+          `\t- se carga desde "/api/measurements"`,
+          `\t- se puede ordenar por cualquier campo, con "sort"`,
+          `\t\t- de más reciente a más antiguo con "order" como "desc"`,
+          `\t- se puede ordenar por:`,
+          `\t\t- "finalización" como "recency", por hora de fin`,
+          `\t- se puede filtrar por cualquier campo, con "field" y "value"`,
           `\t- se guarda en acme`,
           `\t- su "hora de fin" es una fecha`
         ]

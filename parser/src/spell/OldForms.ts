@@ -34,7 +34,7 @@ import { SP } from "spell/parser/spell"
 import { SPELL_VERSION } from "./spell.types"
 
 /** Which old form a problem is about:  `OLD_FORMS`' ids. */
-export type OldFormId = "parts" | "animation" | "wait-for" | "line-end-comment" | "each-device"
+export type OldFormId = "parts" | "animation" | "wait-for" | "line-end-comment" | "each-device" | "type-address"
 
 /** One of Spell's old forms:  a deprecation. */
 export type OldForm = {
@@ -91,6 +91,15 @@ export const OLD_FORMS: readonly OldForm[] = [
     date: "2026-11-27",
     changedIn: "data Q126",
     deprecatedIn: "0.9.0"
+  },
+  {
+    id: "type-address",
+    about: "a typed list's address and lines go in its type's own block:  `it is loaded from \"/posts\"`",
+    date: "2026-12-04",
+    changedIn: "data P67",
+    deprecatedIn: "0.10.0",
+    // an error at once (Q144):  its fix moves the line for you
+    droppedIn: "0.10.0"
   }
 ]
 
@@ -122,6 +131,8 @@ export type OldFormData = {
   oldForm?: OldFormId
   /** Its new words:  `slots`;  `""` if they just go. */
   replacement?: string
+  /** A line that moves into its type's block:  where, and as what (`SP.TypeLineMoves`, epic `data` P67). */
+  move?: SP.TypeLineMove
 }
 
 export class OldForms {
@@ -173,15 +184,42 @@ export class OldForms {
   static report(
     match: P.Match,
     at: P.Token[],
-    { id, message, replacement }: { id: OldFormId; message: string; replacement?: string }
+    { id, message, replacement, move }: { id: OldFormId; message: string; replacement?: string; move?: SP.TypeLineMove }
   ): P.Match | undefined {
     const { scope } = match
     const form = OldForms.form(id)
     const problem = SP.spellParser.createParseError(scope, at, OldForms.messageFor(scope, form, message))
-    Object.assign(problem.data, { oldForm: id, replacement } satisfies OldFormData)
+    Object.assign(problem.data, { oldForm: id, replacement, ...(move && { move }) } satisfies OldFormData)
     if (OldForms.isDropped(form)) return problem
     SP.SpellWarnings.note(match, problem.message!, problem)
     return undefined
+  }
+
+  /**
+   * `report()`, for an old form only a later line can settle:  noted on `match`, a warning or (past its drop version)
+   * a refusal, said only while `stillHolds()` (`SP.SpellWarnings.noteIf()`, `refuseIf()`).
+   * - e.g. a typed list's line under its place, which moves only when its type's block is in the same file
+   *   (`type-address`, epic `data` P67):  its type may be declared further down.
+   */
+  static reportIf(
+    match: P.Match,
+    at: P.Token[],
+    {
+      id,
+      message,
+      replacement,
+      move
+    }: { id: OldFormId; message: () => string; replacement?: string; move?: SP.TypeLineMove },
+    stillHolds: () => boolean
+  ): void {
+    const { scope } = match
+    const form = OldForms.form(id)
+    const problem = SP.spellParser.createParseError(scope, at, "")
+    Object.assign(problem.data, { oldForm: id, replacement, ...(move && { move }) } satisfies OldFormData)
+    // worded once the project has parsed, when what it names is known:  the message is the problem's too
+    const wording = () => (problem.message = OldForms.messageFor(scope, form, message()))
+    if (OldForms.isDropped(form)) SP.SpellWarnings.refuseIf(match, wording, stillHolds, problem)
+    else SP.SpellWarnings.noteIf(match, wording, stillHolds, problem, `${id}\n${match.start}`)
   }
 
   /**
@@ -203,7 +241,14 @@ export class OldForms {
 
   /** `text` with every one of `uses` (`uses()`'s, of the same text) rewritten the new way. */
   static upgraded(text: string, uses: readonly OldFormUse[]): string {
-    const edits = uses.flatMap((use) => use.edits).sort((one, other) => other.start - one.start || other.end - one.end)
+    // two edits at one place (two lines moved to one type's block):  the later one made first, so they stay in order
+    const edits = uses
+      .flatMap((use) => use.edits)
+      .map((edit, index) => ({ edit, index }))
+      .sort(
+        (one, other) => other.edit.start - one.edit.start || other.edit.end - one.edit.end || other.index - one.index
+      )
+      .map(({ edit }) => edit)
     let upgraded = text
     for (const { start, end, newText } of edits) upgraded = upgraded.slice(0, start) + newText + upgraded.slice(end)
     return upgraded
@@ -235,8 +280,13 @@ export class OldForms {
     if (!oldForm || start === undefined || end === undefined) return []
     const form = OldForms.form(oldForm)
     const written = text.slice(start, end)
+    const { move } = problem.data as OldFormData
     const edits =
-      oldForm === "line-end-comment" ? OldForms.lineEndNoteMoved(text, problem) : OldForms.wordsReplaced(text, problem)
+      oldForm === "line-end-comment"
+        ? OldForms.lineEndNoteMoved(text, problem)
+        : oldForm === "type-address" && move
+          ? SP.TypeLineMoves.moved(text, start, move)
+          : OldForms.wordsReplaced(text, problem)
     const message = problem.message ?? ""
     return [{ form, start, end, written, replacement, isDropped: OldForms.isDropped(form), message, edits }]
   }

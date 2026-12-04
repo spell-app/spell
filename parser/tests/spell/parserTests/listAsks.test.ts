@@ -1,6 +1,6 @@
 /**
  * What a read asks of a web server's list, and what it checks in the page:  a list's own `it filters by`, `it sorts by`
- * and search, under its `live at` line;  a `where` sent in parts;  `the first N`;  `, filtered here`.
+ * and search, in its type's block;  a `where` sent in parts;  `the first N`;  `, filtered here`.
  */
 import { describe, expect, test } from "vite-plus/test"
 
@@ -15,20 +15,20 @@ function compiled(lines: readonly string[], path = "/A.spell") {
 const PLACE = (...reads: string[]) => [
   `acme is a web server at "https://acme.test":`,
   `\t- check it every 30 seconds`,
-  `\t- jobs live at "/api/jobs"`,
-  `\t\t- it filters by status and session-id`,
-  `\t\t- it sorts by created-at with "order_by"`,
-  `\t\t- jobs can be sorted by:`,
-  `\t\t\t- "creation" as "recency", by created at`,
-  `\t\t- it searches names with "search"`,
-  `\t- notes live at "/api/notes"`,
   `a "job" is a thing:`,
+  `\t- it is loaded from "/api/jobs"`,
+  `\t- it filters by status and session-id`,
+  `\t- it sorts by created-at with "order_by"`,
+  `\t- it can be sorted by:`,
+  `\t\t- "creation" as "recency", by created at`,
+  `\t- it searches names with "search"`,
   `\t- it is saved in acme`,
   `\t- its "status" is text`,
   `\t- its "session id" is text`,
   `\t- its "name" is text`,
   `\t- its "kind" is text`,
   `a "note" is a thing:`,
+  `\t- it is loaded from "/api/notes"`,
   `\t- it is saved in acme`,
   `\t- its "status" is text`,
   `jobs page is an app:`,
@@ -257,10 +257,9 @@ describe("the number of, waited for (epic `data` I64)", () => {
   // the server's count is an answer it waits for, as `every job` is:  never a Promise handed on
   const SHELF = (...lines: string[]) =>
     compiled([
-      ...PLACE().slice(0, 8),
-      `\t- job sessions live at "/api/sessions"`,
-      ...PLACE().slice(8, -1),
+      ...PLACE().slice(0, -1),
       `a "job session" is a thing:`,
+      `\t- it is loaded from "/api/sessions"`,
       `\t- it is saved in acme`,
       `a "shelf" is a view:`,
       `\tits "counted" is a number`,
@@ -410,9 +409,9 @@ describe("`, sorted here`", () => {
 describe("a list filtered by any field, with a field and a value", () => {
   const lines = (read: string) => [
     `acme is a web server at "https://acme.test":`,
-    `\t- jobs live at "/api/jobs"`,
-    `\t\t- jobs can be filtered by any field, with "field" and "value"`,
     `a "job" is a thing:`,
+    `\t- it is loaded from "/api/jobs"`,
+    `\t- it can be filtered by any field, with "field" and "value"`,
     `\t- it is saved in acme`,
     `\t- its "status" is text`,
     `jobs page is an app:`,
@@ -426,13 +425,13 @@ describe("a list filtered by any field, with a field and a value", () => {
     expect(code).toContain(`core.savedThings(Job, { filter: { status: "open" } }`)
   })
 
-  test('Spanish:  `los trabajos se pueden filtrar por cualquier campo, con "field" y "value"`', () => {
+  test('Spanish:  `se puede filtrar por cualquier campo, con "field" y "value"`', () => {
     const { errors, compiled: code } = compiled(
       [
         `acme es un servidor web en "https://acme.test"`,
-        `\t- los trabajos están en "/api/jobs"`,
-        `\t\t- los trabajos se pueden filtrar por cualquier campo, con "field" y "value"`,
         `un "trabajo" es una cosa:`,
+        `\t- se carga desde "/api/jobs"`,
+        `\t- se puede filtrar por cualquier campo, con "field" y "value"`,
         `\t- se guarda en acme`,
         `\t- su "estado" es texto`,
         `poner x a cada trabajo donde su estado es "abierto"`
@@ -486,12 +485,12 @@ describe("a sort whose key waits", () => {
   test("`sorted by its name`, where some `name` waits:  `core.sortedByInTurn()`, never `sortedBy()` over promises", () => {
     const { errors, compiled: code } = compiled([
       `acme is a web server at "https://acme.test":`,
-      `\t- arena items live at "/api/items"`,
-      `\t- configs live at "/api/configs"`,
       `an "arena item" is a thing:`,
+      `\t- it is loaded from "/api/items"`,
       `\t- it lives in acme`,
       `\t- its "name" is text`,
       `a "config" is a thing:`,
+      `\t- it is loaded from "/api/configs"`,
       `\t- it lives in acme`,
       `\t- its "environment" is text`,
       // another type's `name` reads a field that follows an address:  every read of a `name` waits

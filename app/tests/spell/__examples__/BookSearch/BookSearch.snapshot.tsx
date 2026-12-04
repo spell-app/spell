@@ -11,21 +11,21 @@ core.heading("Open Library:  books, found by their titles")
 
 export class Book extends Thing {
   // - its "title" is text
-  @prop({ type: "text", declaredAt: { path: "/BookSearch.api.spell", start: 739, end: 758 } })
+  @prop({ type: "text", declaredAt: { path: "/BookSearch.api.spell", start: 616, end: 635 } })
   accessor title!: string
 
   // - its "author name" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/BookSearch.api.spell", start: 760, end: 795 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/BookSearch.api.spell", start: 637, end: 672 } })
   accessor authorName!: List<string>
 
   // - its "first publish year" is a number
-  @prop({ type: "number", declaredAt: { path: "/BookSearch.api.spell", start: 797, end: 833 } })
+  @prop({ type: "number", declaredAt: { path: "/BookSearch.api.spell", start: 674, end: 710 } })
   accessor firstPublishYear!: number
 
   /** a picture's address */
   // - its "cover i" is text
   //   -- a picture's address
-  @prop({ type: "text", declaredAt: { path: "/BookSearch.api.spell", start: 835, end: 881 } })
+  @prop({ type: "text", declaredAt: { path: "/BookSearch.api.spell", start: 712, end: 758 } })
   accessor coverI!: string
 
   @drawn draw() {
@@ -46,11 +46,11 @@ export class Book extends Thing {
     times: ["created", "modified"], select: ["title", "authorName", "firstPublishYear", "coverI"] }
 
   // - it lives in open library
-  @prop({ type: "date", declaredAt: { path: "/BookSearch.api.spell", start: 713, end: 737 } })
+  @prop({ type: "date", declaredAt: { path: "/BookSearch.api.spell", start: 590, end: 614 } })
   accessor created!: any /* spell: type unknown */
 
   // - it lives in open library
-  @prop({ type: "date", declaredAt: { path: "/BookSearch.api.spell", start: 713, end: 737 } })
+  @prop({ type: "date", declaredAt: { path: "/BookSearch.api.spell", start: 590, end: 614 } })
   accessor modified!: any /* spell: type unknown */
 }
 

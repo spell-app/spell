@@ -16,9 +16,8 @@ function compiled(lines: readonly string[], path = "/W.spell") {
 const WIKI = [
   `wikipedia is a web server at "${HOST}":`,
   `\t- its id is its "title"`,
-  `\t- wiki pages are found at "/page/summary/{name}"`,
   `a "wiki page" is a thing:`,
-  `\t- it lives in wikipedia`,
+  `\t- it is loaded from "/page/summary/{name}"`,
   `\t- its "title" is text`,
   `\t- its "summary" is text, stored as "extract"`
 ]
@@ -47,9 +46,8 @@ describe("a collection found by name", () => {
     const lines = [
       `wikipedia es un servidor web en "${HOST}":`,
       `\t- su identificador está en "title"`,
-      `\t- los artículos se encuentran en "/page/summary/{name}"`,
       `un "artículo" es una cosa:`,
-      `\t- vive en wikipedia`,
+      `\t- se carga desde "/page/summary/{name}"`,
       `\t- su "title" es texto`,
       `poner artículos a cada artículo`
     ]

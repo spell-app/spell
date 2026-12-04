@@ -44,10 +44,8 @@ const LINES = [
   `\t- its lists give only each one's "name"`,
   `\t- it gives up to 2000 at a time`,
   `\t- check it once a day`,
-  `\t- pokemon live at "/pokemon"`,
-  `\t- types live at "/type"`,
   `a "pokemon" is a thing:`,
-  `\t- it lives in poke api`,
+  `\t- it is loaded from "/pokemon"`,
   `\t- its "id" is a number`,
   `\t- its "name" is text`,
   `\t- its "height" is a number`,
@@ -57,7 +55,7 @@ const LINES = [
   `\t- its "abilities" is a list of pokemon abilities`,
   `\t- its "sprites" is a sprite`,
   `a "type" is a thing:`,
-  `\t- it lives in poke api`,
+  `\t- it is loaded from "/type"`,
   `\t- its "name" is text`,
   `a "pokemon type" is a thing:`,
   `\t- its "slot" is a number`,
@@ -125,9 +123,8 @@ describe("a web server whose lists give only names", () => {
       `\t- su identificador está en "url"`,
       `\t- sus listas solo dan "name" de cada uno`,
       `\t- da hasta 2000 a la vez`,
-      `\t- las criaturas están en "/pokemon"`,
       `una "criatura" es una cosa:`,
-      `\t- vive en poke api`,
+      `\t- se carga desde "/pokemon"`,
       `\t- su "name" es texto`
     ]
     const es = parseSpellProject([{ path: "/P.es.spell", contents: `${spanish.join("\n")}\n` }]).files[0]!

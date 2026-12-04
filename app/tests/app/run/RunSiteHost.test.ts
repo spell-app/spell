@@ -94,9 +94,14 @@ describe("RunSiteHost opened at a file, in a preview (`siteAddress`)", () => {
   test("the page's URL shows the site's address of the file's page, replaced:  no step in the history", () => {
     openAt(`${BASE}/racks.spell`)
     const replaced = stubHistory()
-    const host = new RunSiteHost(BASE, ROOT, { path: "/racks.spell", pages: ["RackListScreen", "RackScreen"] }, {
-      siteAddress: true
-    })
+    const host = new RunSiteHost(
+      BASE,
+      ROOT,
+      { path: "/racks.spell", pages: ["RackListScreen", "RackScreen"] },
+      {
+        siteAddress: true
+      }
+    )
     expect(host.address(SITE)).toBe("/racks")
     expect(replaced).toEqual([`${BASE}/racks`])
   })

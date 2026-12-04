@@ -1,5 +1,5 @@
 {
-  "spellVersion": "0.9.0",
+  "spellVersion": "0.10.0",
   "provides": [
     "Listing",
     "Message",
@@ -16,19 +16,19 @@
         "placeType": "PublishedSheet",
         "collection": "listings"
       },
-      "defined": "/PicnicLetter.api.spell:565-663"
+      "defined": "/PicnicLetter.api.spell:440-654"
     },
     {
       "property": "person",
       "of": "Listing",
       "datatype": "text",
-      "defined": "/PicnicLetter.api.spell:622-642"
+      "defined": "/PicnicLetter.api.spell:613-633"
     },
     {
       "property": "shift",
       "of": "Listing",
       "datatype": "text",
-      "defined": "/PicnicLetter.api.spell:644-663"
+      "defined": "/PicnicLetter.api.spell:635-654"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -51,19 +51,19 @@
         "placeType": "MyInbox",
         "collection": "messages"
       },
-      "defined": "/PicnicLetter.api.spell:826-912"
+      "defined": "/PicnicLetter.api.spell:817-903"
     },
     {
       "property": "text",
       "of": "Message",
       "datatype": "text",
-      "defined": "/PicnicLetter.api.spell:872-890"
+      "defined": "/PicnicLetter.api.spell:863-881"
     },
     {
       "property": "thread",
       "of": "Message",
       "datatype": "text",
-      "defined": "/PicnicLetter.api.spell:892-912"
+      "defined": "/PicnicLetter.api.spell:883-903"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -95,7 +95,7 @@
           }
         }
       },
-      "defined": "/PicnicLetter.api.spell:358-563"
+      "defined": "/PicnicLetter.api.spell:358-438"
     },
     {
       "type": "MyInbox",
@@ -109,7 +109,7 @@
           "checkedEvery": 30
         }
       },
-      "defined": "/PicnicLetter.api.spell:665-824"
+      "defined": "/PicnicLetter.api.spell:656-815"
     },
     {
       "type": "PicnicLetter",
@@ -143,14 +143,14 @@
     }
   ],
   "codeLines": [
-    10,
     11,
-    16,
-    21,
-    41,
+    12,
+    17,
+    22,
     42,
-    47,
-    52,
+    43,
+    48,
+    53,
     73,
     83,
     108,

@@ -102,6 +102,9 @@ import { SearchedAt } from "./SearchedAt"
 import { CollectionSearchedWith } from "./CollectionSearchedWith"
 import { AskedBy } from "./AskedBy"
 import { ReadOnStartup } from "./ReadOnStartup"
+import { TypeLoadedFrom } from "./TypeLoadedFrom"
+import { ManyLoadedFrom } from "./ManyLoadedFrom"
+import { ListLoadedFrom } from "./ListLoadedFrom"
 import { ThereAreThings } from "./ThereAreThings"
 import { AnyServerCallFails } from "./AnyServerCallFails"
 import { ErrorIs } from "./ErrorIs"
@@ -1578,6 +1581,13 @@ places.addRule(AccountIncluded, { syntax: "{type:subject_it} includes the accoun
 // the word a call gives a server's action its inputs after:  `move the job with queue = "night"` (epic `data` I113)
 places.addRule(Synonyms.specialize({ ruleName: "operation_with" }), { syntax: "with" })
 places.addRule(OperationAt, { syntax: "to {signature:method_signature} is at {path:text} {nested_statements}?" })
+/** An action's web method, said (epic `data` P67, Q156):  `post to` and `is at` are both a `POST`. */
+places.addRule(Wording.specialize({ ruleName: "operation_method", meanings: ["post", "put", "patch", "delete"] }), {
+  syntax: "((post:post to)|(put:put to)|(patch:patch to)|(delete:delete at))"
+})
+places.addRule(OperationAt, {
+  syntax: "to {signature:method_signature} ,? {method:operation_method} {path:text} {nested_statements}?"
+})
 // one input of the action above, on a line under it (epic `data` I113, Owen's pick):  `its "queue" is text`
 places.addRule(OperationInput, {
   syntax: "its {input:quoted_member} is {specifier:outline_specifier}"
@@ -1586,6 +1596,30 @@ places.addRule(OperationInput, {
 places.addRule(SavedInPlace, { syntax: "{type:subject_it} (is saved|lives) in {place:expression}" })
 places.addRule(SavedInPlace, { syntax: "(a|an) {type:known_type} (is saved|lives) in {place:expression}" })
 places.addRule(SavedInPlace, { syntax: "{type:subject_implied} (is saved|lives) in {place:expression}" })
+
+/**
+ * A type's own lines about its list, in its own block (epic `data` P67):  where it's loaded from, the lists under
+ * each of its things, where many are loaded from, and its other lines about its list (Q143).
+ */
+places.addRule(TypeLoadedFrom, {
+  syntax: "{type:subject_it} is loaded from {place:expression} at {path:text}"
+})
+places.addRule(TypeLoadedFrom, { syntax: "{type:subject_it} is loaded from {path:text}" })
+places.addRule(ManyLoadedFrom, { syntax: "many are loaded from {path:text}" })
+places.addRule(ListLoadedFrom, {
+  syntax: "{owner:subject_its} {property:member_words} (are|is) loaded from {path:text} {nested_statements}?"
+})
+places.addRule(ListLoadedFrom, {
+  syntax: "{owner:subject_its} {property:quoted_member} (are|is) loaded from {path:text} {nested_statements}?"
+})
+places.addRule(SearchedAt, { syntax: "{collection:subject_it} is searched at {path:text}" })
+places.addRule(CollectionSearchedWith, {
+  syntax: "{collection:subject_it} is searched with {param:text} (at {path:text})?"
+})
+places.addRule(AskedBy, { syntax: "{collection:subject_it} is asked for by its? {fields:searched_fields}" })
+places.addRule(ReadOnStartup, { syntax: "{collection:subject_it} is read on startup" })
+places.addRule(PictureAt, { syntax: "{owner:subject_its} {property:quoted_member} is a picture at {path:text}" })
+places.addRule(PictureAt, { syntax: "{owner:subject_its} {property:member_words} is a picture at {path:text}" })
 
 places.addRule(KeepsNoTimes, { syntax: "{type:subject_it} keeps no times" })
 places.addRule(KeepsNoTimes, { syntax: "(a|an) {type:known_type} keeps no times" })

@@ -1132,7 +1132,7 @@
 
         <ui-section
           id="s061"
-          label="S061 · An action at an address, outside its place"
+          label="S061 · An action at an address, outside its type"
           sticky
           collapsible
           dividing
@@ -1141,12 +1141,15 @@
           <p>
             <b>It says:</b>
             <ui-quote inline
-              >This action reaches a place only on a line under that place, so here it does nothing: move it under the
-              place</ui-quote
+              >This action reaches a place only in its type's block, after the line saying where it's loaded from, so
+              here it does nothing: move it there, under "it is loaded from ..."</ui-quote
             >
           </p>
-          <p><b>Why:</b> An action that reaches a place's address only works on a line under that place.</p>
-          <p><b>Write instead:</b> Move the line under the place.</p>
+          <p>
+            <b>Why:</b> An action that reaches a place's address goes in its type's own block, which says where its
+            things are loaded from.
+          </p>
+          <p><b>Write instead:</b> Move the line into its type's block, after <code>it is loaded from ...</code>.</p>
         </ui-section>
 
         <ui-section

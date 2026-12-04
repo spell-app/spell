@@ -22,11 +22,11 @@ const LINES = [
   '\tits "meta" is an asset meta',
   '\tits "raw" is an object',
   '\tits "steps" is a list of steps',
-  "\tits \"source\" is its meta's provenance",
-  "\tits \"owner\" is its meta's owner",
-  "\tits \"raw owner\" is its raw's owner",
+  '\tits "source" is its meta\'s provenance',
+  '\tits "owner" is its meta\'s owner',
+  '\tits "raw owner" is its raw\'s owner',
   '\tits "runner" is the "run_by" of its meta',
-  "\tits \"raw runner\" is its raw's \"run_by\"",
+  '\tits "raw runner" is its raw\'s "run_by"',
   '\tits "checked" is the "checked_at" of its meta',
   "",
   'an "asset meta" is an object',
@@ -61,7 +61,10 @@ function run(code: string): Record<string, unknown> {
     .replace(/^import \{ (.*) \} from "(.*)"$/gm, (_line, names: string) => `const { ${names} } = __core`)
     .replace(/^export /gm, "")
   // oxlint-disable-next-line no-implied-eval -- running compiled spell, as a runner does, is the test
-  const namespace = new Function("__core", `const { core, Thing, List } = __core\n${body}\nreturn { ${exported.join(", ")} }`)(SC) as Record<string, unknown>
+  const namespace = new Function(
+    "__core",
+    `const { core, Thing, List } = __core\n${body}\nreturn { ${exported.join(", ")} }`
+  )(SC) as Record<string, unknown>
   core.things.addClasses(namespace)
   return namespace
 }
@@ -137,7 +140,7 @@ describe("an object type", () => {
     expect(warm!.raw).toEqual({ owner: "ada", runs: [1, 2], run_by: "cy" })
   })
 
-  test("a key in quotes reads as written:  `the \"run_by\" of its meta`, `its raw's \"run_by\"`", async () => {
+  test('a key in quotes reads as written:  `the "run_by" of its meta`, `its raw\'s "run_by"`', async () => {
     const [warm, cool] = await jobsIn(holding(ROWS))
     ;(warm!.meta as Record<string, unknown>).run_by = "bo"
     const read = (job: SC.Thing, field: string) => (job as unknown as Record<string, unknown>)[field]

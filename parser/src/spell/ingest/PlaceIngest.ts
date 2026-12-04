@@ -1972,22 +1972,23 @@ function leaveOutCopies(description: PlaceDescription, others: readonly PlaceDes
  */
 function namesFromFile(description: PlaceDescription, file: string, text: string): void {
   const typesInFile = Object.keys(PlaceWords.of(text).types)
-  const fileLines = new Set(text.split("\n").map((line) => line.trim()))
+  // where each collection is loaded from is its type's own line now (epic `data` P67):  the block holding it names
+  // the type, whatever a person renamed it
   const atLineOf = (collection: string) =>
-    partsInLanguageOf(file, spellPartsFor(description)).placeLines.find(({ key }) => key === `at:${collection}`)?.text
+    partsInLanguageOf(file, spellPartsFor(description))
+      .types.flatMap(({ lines }) => lines)
+      .find(({ key }) => key === `at:${collection}`)?.text
+  const blocks = blocksOf(text)
   const written = new Map<string, string>()
   const linesBefore = spellLinesOf(partsInLanguageOf(file, spellPartsFor(description)))
   for (const [name, collection] of Object.entries(description.collections)) {
     const atLine = atLineOf(name)
-    if (collection.leftOut || !atLine || fileLines.has(atLine)) continue
+    if (collection.leftOut || !atLine) continue
+    const block = blocks.find(({ lines }) => lines.includes(atLine))
+    const named = block && typeWordsIn(block.header)
+    if (!named || named === collection.type) continue
     const taken = new Set(Object.values(description.collections).map(({ type }) => type))
-    const was = collection.type
-    const named = typesInFile.find((type) => {
-      if (taken.has(type)) return false
-      collection.type = type
-      return fileLines.has(atLineOf(name) ?? "")
-    })
-    collection.type = named ?? was
+    if (!taken.has(named) && typesInFile.includes(named)) collection.type = named
   }
   const linesAfter = spellLinesOf(partsInLanguageOf(file, spellPartsFor(description)))
   if (linesBefore.length !== linesAfter.length) return
@@ -1999,6 +2000,22 @@ function namesFromFile(description: PlaceDescription, file: string, text: string
     description.spell = description.spell?.map((line) =>
       line.replace(line.trim(), written.get(line.trim()) ?? line.trim())
     )
+}
+
+/** `text`'s blocks:  each line at the left, and the lines under it, trimmed. */
+function blocksOf(text: string): Array<{ header: string; lines: string[] }> {
+  const blocks: Array<{ header: string; lines: string[] }> = []
+  for (const line of text.split("\n")) {
+    if (!line.trim()) continue
+    if (!/^\s/.test(line)) blocks.push({ header: line.trim(), lines: [] })
+    else blocks.at(-1)?.lines.push(line.trim().replace(/^- /, ""))
+  }
+  return blocks
+}
+
+/** The type a block's first line declares, `an "instrument" is a thing`:  `instrument`. */
+function typeWordsIn(header: string): string | undefined {
+  return /^(?:an?|una?)\s+"?([^"]+?)"?\s+(?:is|es)\s+(?:an?|una?)\b/i.exec(header)?.[1]
 }
 
 /** Are these words used in a line the tool didn't write, here or in another file beside it? */

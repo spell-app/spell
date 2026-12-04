@@ -18,13 +18,12 @@ import { registerTestComponentPack, runSpellFiles } from "spell/parser/spell/tes
 
 const SERVER = `test server is a web server at "https://owners.test"
 	it is read only
-	owners live at "/owners"
-	an owner's id is its "name"
 
 an "owner" is a thing
-	it lives in test server
+	it is loaded from "/owners"
 	its "name" is text
 	its "big" is yes or no
+	its id is its "name"
 `
 
 /** At most this many reads asked of `core`:  more is the loop, which is stopped. */

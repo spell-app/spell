@@ -230,10 +230,11 @@ describe("what each list takes, tried on each, for a place with no description",
     const { ingest } = ingestOn(fetch)
     const { spell, description } = await ingest.add({ address: API, into: "/K.spell", name: "kitchen" })
     expect(spell).toMatch(
-      /^\trecipes live at "\/recipes"\n\t\tit filters by title, cuisine and servings\n\t\tit sorts by title, cuisine and servings with "_sort"$/m
+      /^\tit is loaded from "\/recipes"\n\tit filters by title, cuisine and servings\n\tit sorts by title, cuisine and servings with "_sort"$/m
     )
-    expect(spell).toMatch(/^\tnotes live at "\/notes"$/m)
-    expect(spell).not.toMatch(/^\tit filters by/m)
+    expect(spell).toMatch(/^\tit is loaded from "\/notes"\n\tits /m)
+    // the place's block says none:  each list says its own
+    expect(spell.split("\n\n")[0]).not.toMatch(/it filters by/)
     expect(description.spellCantSay.join("\n")).not.toMatch(/filter or sort/)
   })
 
@@ -250,7 +251,8 @@ describe("what each list takes, tried on each, for a place with no description",
     }) as typeof globalThis.fetch
     const { ingest } = ingestOn(fetch)
     const { spell } = await ingest.add({ address: API, into: "/K.spell", name: "kitchen" })
-    expect(spell).toMatch(/^\tit filters by title, cuisine and servings$/m)
-    expect(spell).not.toMatch(/^\t\tit filters by/m)
+    const [placeBlock, ...typeBlocks] = spell.split("\n\n")
+    expect(placeBlock).toMatch(/^\tit filters by title, cuisine and servings$/m)
+    expect(typeBlocks.join("\n\n")).not.toMatch(/it filters by/)
   })
 })

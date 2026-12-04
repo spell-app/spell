@@ -32,11 +32,12 @@ import { PreferencePerCollection } from "./PreferencePerCollection"
  * - its length in letters, on its line:  `, with maximum length 1`, `, with a minimum length of 2`
  *   (Owen, 2026-11-04, epic `atmosphere`)
  * - the property holding the id it's loaded by, a link's:  `, loaded by author key` (epic `data-explorer` P7)
+ * - where a list under each thing is read, its address:  `, loaded from "/posts/{id}/comments"` (epic `data` P67, Q145)
  * - one on its line:  `, which must not be empty`
  * - an indented body of them:  `- it must not be empty`
  */
 export const RULES =
-  "(or [nothing:{word:text} or])? (,? stored as {storedAs:text})? (,? loaded by {loadedBy:member_words})? (,? with a? ((minimum:minimum)|(maximum:maximum)) length of? {lengthCount:number})? (,? which must {rule:must_rule})? {nested_statements}?"
+  "(or [nothing:{word:text} or])? (,? stored as {storedAs:text})? (,? loaded by {loadedBy:member_words})? (,? loaded from {loadedFrom:text})? (,? with a? ((minimum:minimum)|(maximum:maximum)) length of? {lengthCount:number})? (,? which must {rule:must_rule})? {nested_statements}?"
 
 /** The built-in member a new thing a member holds is named by:  every thing's `id` -- see `withMemberId()`. */
 const MEMBER_ID = "id"
@@ -79,7 +80,7 @@ const WEB_SERVER = "web server"
  *   - A rule on a line of its own, `- its title must ...`, is `property_must`'s.
  */
 export class DefinePropertyHas extends SpellStatement<
-  "type|property|specifier?|nothing?|storedAs?|loadedBy?|minimum?|maximum?|lengthCount?|rule?|body?|preference?|each_tab?",
+  "type|property|specifier?|nothing?|storedAs?|loadedBy?|loadedFrom?|minimum?|maximum?|lengthCount?|rule?|body?|preference?|each_tab?",
   { valueType?: P.TypeScope; builtInName?: string; ownName?: string }
 > {
   @proto static priority = Priority.declaration
@@ -147,6 +148,20 @@ export class DefinePropertyHas extends SpellStatement<
         circle: upperFirst((circle() ?? [type]).map(nameOf).join(" => "))
       })
     SP.SpellWarnings.refuseIf(match, message, () => !!circle())
+  }
+
+  /**
+   * Where a list under each thing of a type is read, when its property's line says it (epic `data` P67, Q145):
+   * `its "comments" is a list of comments, loaded from "/posts/{id}/comments"`.
+   * - The property's words, the address, and the lines under it (its own refresh and wait);  `undefined` for any other line.
+   * - Its type's place reads it, as it does `its comments are loaded from "..."` (`ListLoadedFrom`).
+   */
+  static loadedFromOf(match: P.Match): { property: string; path: string; body: P.Match | undefined } | undefined {
+    if (!match.is(DefinePropertyHas)) return undefined
+    const { loadedFrom, property } = match.groups
+    if (!loadedFrom) return undefined
+    const text = (each: P.Match) => `${each.raw ?? ""}`.trim().replace(/^["'`]|["'`]$/g, "")
+    return { property: text(property), path: text(loadedFrom), body: (match.rule as DefinePropertyHas).getBody(match) }
   }
 
   /**
@@ -394,6 +409,8 @@ export class DefinePropertyHas extends SpellStatement<
     const language = SP.Language.of(match.scope)
     for (const statement of DefinePropertyHas.bodyStatementsOf(match)) {
       if (DefinePropertyHas.isPropertyBodyStatement(statement)) continue
+      // a list loaded from its own address takes its own refresh and wait under it (epic `data` P67)
+      if (match.groups.loadedFrom && isPlaceLine(statement)) continue
       SP.SpellWarnings.note(statement, language.parserMessage("not-a-property-body-line"))
     }
   }
@@ -692,4 +709,9 @@ export class DefinePropertyHas extends SpellStatement<
 /** A text's words, without its quotes. */
 function textOf(text: P.Match): string {
   return `${text.raw}`.trim().replace(/^["'`]|["'`]$/g, "")
+}
+
+/** Is `statement` a place's line (`PlaceDetail`'s), by its rule's own say:  a list's refresh or wait under its address. */
+function isPlaceLine(statement: P.Match): boolean {
+  return typeof (statement.rule as { detailOf?: unknown }).detailOf === "function"
 }

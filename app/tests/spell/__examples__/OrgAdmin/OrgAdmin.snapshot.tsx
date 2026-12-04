@@ -9,11 +9,11 @@ core.heading("Org Admin:  where an org's roles are kept")
 /** The org itself, for the page's title and as a space to design. */
 export class OrgProfile extends Thing {
   // - its "name" is text
-  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 638, end: 656 } })
+  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 607, end: 625 } })
   accessor name!: string
 
   // - its "space" is text
-  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 658, end: 677 } })
+  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 627, end: 646 } })
   accessor space!: string
 
   static savedIn = {
@@ -22,29 +22,29 @@ export class OrgProfile extends Thing {
     times: ["created", "modified"], select: ["name", "space"] }
 
   // - it lives in admin roles
-  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 613, end: 636 } })
+  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 582, end: 605 } })
   accessor created!: any /* spell: type unknown */
 
   // - it lives in admin roles
-  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 613, end: 636 } })
+  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 582, end: 605 } })
   accessor modified!: any /* spell: type unknown */
 }
 
 export class Member extends Thing {
   // - its "person" is text
-  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 727, end: 747 } })
+  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 696, end: 716 } })
   accessor person!: string
 
   // - its "name" is text
-  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 749, end: 767 } })
+  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 718, end: 736 } })
   accessor name!: string
 
   // - its "role" is text
-  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 769, end: 787 } })
+  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 738, end: 756 } })
   accessor role!: string
 
   // - its "role name" is text
-  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 789, end: 812 } })
+  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 758, end: 781 } })
   accessor roleName!: string
 
   static savedIn = {
@@ -54,21 +54,21 @@ export class Member extends Thing {
   }
 
   // - it lives in admin roles
-  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 702, end: 725 } })
+  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 671, end: 694 } })
   accessor created!: any /* spell: type unknown */
 
   // - it lives in admin roles
-  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 702, end: 725 } })
+  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 671, end: 694 } })
   accessor modified!: any /* spell: type unknown */
 }
 
 export class Team extends Thing {
   // - its "name" is text
-  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 860, end: 878 } })
+  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 829, end: 847 } })
   accessor name!: string
 
   // - its "space" is text
-  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 880, end: 899 } })
+  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 849, end: 868 } })
   accessor space!: string
 
   static savedIn = {
@@ -78,25 +78,25 @@ export class Team extends Thing {
   }
 
   // - it lives in admin roles
-  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 835, end: 858 } })
+  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 804, end: 827 } })
   accessor created!: any /* spell: type unknown */
 
   // - it lives in admin roles
-  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 835, end: 858 } })
+  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 804, end: 827 } })
   accessor modified!: any /* spell: type unknown */
 }
 
 export class Project extends Thing {
   // - its "name" is text
-  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 950, end: 968 } })
+  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 919, end: 937 } })
   accessor name!: string
 
   // - its "team" is text
-  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 970, end: 988 } })
+  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 939, end: 957 } })
   accessor team!: string
 
   // - its "space" is text
-  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 990, end: 1009 } })
+  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 959, end: 978 } })
   accessor space!: string
 
   static savedIn = {
@@ -106,21 +106,21 @@ export class Project extends Thing {
   }
 
   // - it lives in admin roles
-  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 925, end: 948 } })
+  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 894, end: 917 } })
   accessor created!: any /* spell: type unknown */
 
   // - it lives in admin roles
-  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 925, end: 948 } })
+  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 894, end: 917 } })
   accessor modified!: any /* spell: type unknown */
 }
 
 export class OrgRole extends Thing {
   // - its "name" is text
-  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1062, end: 1080 } })
+  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1031, end: 1049 } })
   accessor name!: string
 
   // - its "manages" is text
-  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1082, end: 1103 } })
+  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1051, end: 1072 } })
   accessor manages!: string
 
   static savedIn = {
@@ -129,45 +129,45 @@ export class OrgRole extends Thing {
     times: ["created", "modified"], select: ["name", "manages"] }
 
   // - it lives in admin roles
-  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1037, end: 1060 } })
+  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1006, end: 1029 } })
   accessor created!: any /* spell: type unknown */
 
   // - it lives in admin roles
-  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1037, end: 1060 } })
+  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1006, end: 1029 } })
   accessor modified!: any /* spell: type unknown */
 }
 
 export class Term extends Thing {
   // - its "role" is text
-  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1151, end: 1169 } })
+  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1120, end: 1138 } })
   accessor role!: string
 
   // - its "holder" is text
-  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1171, end: 1191 } })
+  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1140, end: 1160 } })
   accessor holder!: string
 
   // - its "manages" is text
-  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1193, end: 1214 } })
+  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1162, end: 1183 } })
   accessor manages!: string
 
   // - its "role name" is text
-  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1216, end: 1239 } })
+  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1185, end: 1208 } })
   accessor roleName!: string
 
   // - its "holder name" is text
-  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1241, end: 1266 } })
+  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1210, end: 1235 } })
   accessor holderName!: string
 
   // - its "manages name" is text
-  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1268, end: 1294 } })
+  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1237, end: 1263 } })
   accessor managesName!: string
 
   // - its "starts" is text
-  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1296, end: 1316 } })
+  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1265, end: 1285 } })
   accessor starts!: string
 
   // - its "ends" is text
-  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1318, end: 1336 } })
+  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1287, end: 1305 } })
   accessor ends!: string
 
   static savedIn = {
@@ -177,21 +177,21 @@ export class Term extends Thing {
   }
 
   // - it lives in admin roles
-  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1126, end: 1149 } })
+  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1095, end: 1118 } })
   accessor created!: any /* spell: type unknown */
 
   // - it lives in admin roles
-  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1126, end: 1149 } })
+  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1095, end: 1118 } })
   accessor modified!: any /* spell: type unknown */
 }
 
 export class ApprovedApp extends Thing {
   // - its "name" is text
-  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1393, end: 1411 } })
+  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1362, end: 1380 } })
   accessor name!: string
 
   // - its "version" is text
-  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1413, end: 1434 } })
+  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1382, end: 1403 } })
   accessor version!: string
 
   static savedIn = {
@@ -201,26 +201,26 @@ export class ApprovedApp extends Thing {
   }
 
   // - it lives in admin roles
-  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1368, end: 1391 } })
+  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1337, end: 1360 } })
   accessor created!: any /* spell: type unknown */
 
   // - it lives in admin roles
-  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1368, end: 1391 } })
+  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1337, end: 1360 } })
   accessor modified!: any /* spell: type unknown */
 }
 
 /** A designer changes a space's pages and source, whatever their role there:  a Manager publishes them. */
 export class Designer extends Thing {
   // - its "person" is text
-  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1591, end: 1611 } })
+  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1560, end: 1580 } })
   accessor person!: string
 
   // - its "space" is text
-  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1613, end: 1632 } })
+  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1582, end: 1601 } })
   accessor space!: string
 
   // - its "person name" is text
-  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1634, end: 1659 } })
+  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1603, end: 1628 } })
   accessor personName!: string
 
   static savedIn = {
@@ -230,26 +230,26 @@ export class Designer extends Thing {
   }
 
   // - it lives in admin roles
-  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1566, end: 1589 } })
+  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1535, end: 1558 } })
   accessor created!: any /* spell: type unknown */
 
   // - it lives in admin roles
-  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1566, end: 1589 } })
+  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1535, end: 1558 } })
   accessor modified!: any /* spell: type unknown */
 }
 
-/** An event's stages, in order (its place calls them event stages):  who moves an event into each is "the team" or "its organizers". */
 export class Stage extends Thing {
+  /** An event's stages, in order (its place calls them event stages):  who moves an event into each is "the team" or "its organizers". */
   // - its "name" is text
-  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1842, end: 1860 } })
+  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1820, end: 1838 } })
   accessor name!: string
 
   // - its "moves to" is text
-  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1862, end: 1884 } })
+  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1840, end: 1862 } })
   accessor movesTo!: string
 
   // - its "moved by" is text
-  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1886, end: 1908 } })
+  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1864, end: 1886 } })
   accessor movedBy!: string
 
   static savedIn = {
@@ -258,34 +258,34 @@ export class Stage extends Thing {
     times: ["created", "modified"]
   }
 
-  // - it lives in admin roles
-  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1817, end: 1840 } })
+  // - it is loaded from "event_stages"
+  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1652, end: 1684 } })
   accessor created!: any /* spell: type unknown */
 
-  // - it lives in admin roles
-  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1817, end: 1840 } })
+  // - it is loaded from "event_stages"
+  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1652, end: 1684 } })
   accessor modified!: any /* spell: type unknown */
 }
 
 export class RoleChange extends Thing {
   // - its "at" is text
-  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1963, end: 1979 } })
+  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1941, end: 1957 } })
   accessor at!: string
 
   // - its "who" is text
-  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1981, end: 1998 } })
+  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1959, end: 1976 } })
   accessor who!: string
 
   // - its "did" is text
-  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 2000, end: 2017 } })
+  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1978, end: 1995 } })
   accessor did!: string
 
   // - its "what" is text
-  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 2019, end: 2037 } })
+  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 1997, end: 2015 } })
   accessor what!: string
 
   // - its "why" is text
-  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 2039, end: 2056 } })
+  @prop({ type: "text", declaredAt: { path: "/OrgAdmin.api.spell", start: 2017, end: 2034 } })
   accessor why!: string
 
   static savedIn = {
@@ -294,11 +294,11 @@ export class RoleChange extends Thing {
     times: ["created", "modified"], select: ["at", "who", "did", "what", "why"] }
 
   // - it lives in admin roles
-  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1938, end: 1961 } })
+  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1916, end: 1939 } })
   accessor created!: any /* spell: type unknown */
 
   // - it lives in admin roles
-  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1938, end: 1961 } })
+  @prop({ type: "date", declaredAt: { path: "/OrgAdmin.api.spell", start: 1916, end: 1939 } })
   accessor modified!: any /* spell: type unknown */
 }
 

@@ -311,7 +311,10 @@ function compileFixture(
     .filter(({ path, active }) => active !== false && (SP.isSpellSourceName(path) || path.endsWith(".css")))
     .map(({ path }) => {
       if (path.endsWith(".css")) {
-        return compiledCSS(readFileSync(resolve(projectDir, `.${path}`), "utf8"), `${fixtureProjectId(projectName)}${path}`)
+        return compiledCSS(
+          readFileSync(resolve(projectDir, `.${path}`), "utf8"),
+          `${fixtureProjectId(projectName)}${path}`
+        )
       }
       const file = files.find((it) => it.path === path)!
       return file.match?.AST instanceof P.ASTStatementGroup ? file.match.AST : file.compiled

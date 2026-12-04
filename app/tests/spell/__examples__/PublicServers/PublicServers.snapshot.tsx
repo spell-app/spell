@@ -19,132 +19,132 @@ core.heading("GitHub:  a repository's issues, the people who wrote it, anyone by
 
 export class Issue extends Thing {
   // - its "url" is an issue
-  static { this.declareProp("url", { type: "Issue", link: true, declaredAt: { path: "/GitHub.api.spell", start: 1737, end: 1758 } }) }
+  static { this.declareProp("url", { type: "Issue", link: true, declaredAt: { path: "/GitHub.api.spell", start: 1488, end: 1509 } }) }
   get url(): Issue { return core.linked(this, "url", Issue) as Issue }
   set url(value: Issue) { this.setProp("url", value) }
 
   /** an address */
   // - its "repository url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 1760, end: 1804 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 1511, end: 1555 } })
   accessor repositoryUrl!: string
 
   /** an address */
   // - its "labels url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 1806, end: 1846 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 1557, end: 1597 } })
   accessor labelsUrl!: string
 
   /** an address */
   // - its "comments url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 1848, end: 1890 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 1599, end: 1641 } })
   accessor commentsUrl!: string
 
   /** an address */
   // - its "events url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 1892, end: 1932 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 1643, end: 1683 } })
   accessor eventsUrl!: string
 
   /** an address */
   // - its "html url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 1934, end: 1972 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 1685, end: 1723 } })
   accessor htmlUrl!: string
 
   // - its "node id" is text
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 1974, end: 1995 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 1725, end: 1746 } })
   accessor nodeId!: string
 
   // - its "number" is a number
-  @prop({ type: "number", declaredAt: { path: "/GitHub.api.spell", start: 1997, end: 2021 } })
+  @prop({ type: "number", declaredAt: { path: "/GitHub.api.spell", start: 1748, end: 1772 } })
   accessor number!: number
 
   // - its "title" is text
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 2023, end: 2042 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 1774, end: 1793 } })
   accessor title!: string
 
   // - its "user" is an issue user
-  @prop({ type: "IssueUser", declaredAt: { path: "/GitHub.api.spell", start: 2044, end: 2071 } })
+  @prop({ type: "IssueUser", declaredAt: { path: "/GitHub.api.spell", start: 1795, end: 1822 } })
   accessor user!: IssueUser
 
   // - its "labels" is a list of labels
-  @prop({ itemType: "Label", init: () => new List<Label>({ instanceType: "Label" }), declaredAt: { path: "/GitHub.api.spell", start: 2073, end: 2105 } })
+  @prop({ itemType: "Label", init: () => new List<Label>({ instanceType: "Label" }), declaredAt: { path: "/GitHub.api.spell", start: 1824, end: 1856 } })
   accessor labels!: List<Label>
 
   // - its "state" is text
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 2107, end: 2126 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 1858, end: 1877 } })
   accessor state!: string
 
   // - its "locked" is yes or no
-  @prop({ type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 2128, end: 2153 } })
+  @prop({ type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 1879, end: 1904 } })
   accessor locked!: boolean
 
   // - its "assignees" is a list of assignees
-  @prop({ itemType: "Assignee", init: () => new List<Assignee>({ instanceType: "Assignee" }), declaredAt: { path: "/GitHub.api.spell", start: 2155, end: 2193 } })
+  @prop({ itemType: "Assignee", init: () => new List<Assignee>({ instanceType: "Assignee" }), declaredAt: { path: "/GitHub.api.spell", start: 1906, end: 1944 } })
   accessor assignees!: List<Assignee>
 
   // - its "comments" is a number
-  @prop({ type: "number", declaredAt: { path: "/GitHub.api.spell", start: 2195, end: 2221 } })
+  @prop({ type: "number", declaredAt: { path: "/GitHub.api.spell", start: 1946, end: 1972 } })
   accessor comments!: number
 
   // - its "created at" is a date
-  @prop({ type: "date", declaredAt: { path: "/GitHub.api.spell", start: 2223, end: 2249 } })
+  @prop({ type: "date", declaredAt: { path: "/GitHub.api.spell", start: 1974, end: 2000 } })
   accessor createdAt!: Date
 
   // - its "updated at" is a date
-  @prop({ type: "date", declaredAt: { path: "/GitHub.api.spell", start: 2251, end: 2277 } })
+  @prop({ type: "date", declaredAt: { path: "/GitHub.api.spell", start: 2002, end: 2028 } })
   accessor updatedAt!: Date
 
   // - its "author association" is text
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 2279, end: 2311 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 2030, end: 2062 } })
   accessor authorAssociation!: string
 
   // - its "issue field values" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/GitHub.api.spell", start: 2313, end: 2355 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/GitHub.api.spell", start: 2064, end: 2106 } })
   accessor issueFieldValues!: List<string>
 
   // - its "sub issues summary" is a sub issues summary
-  @prop({ type: "SubIssuesSummary", declaredAt: { path: "/GitHub.api.spell", start: 2357, end: 2405 } })
+  @prop({ type: "SubIssuesSummary", declaredAt: { path: "/GitHub.api.spell", start: 2108, end: 2156 } })
   accessor subIssuesSummary!: SubIssuesSummary
 
   // - its "issue dependencies summary" is an issue dependencies summary
-  @prop({ type: "IssueDependenciesSummary", declaredAt: { path: "/GitHub.api.spell", start: 2407, end: 2472 } })
+  @prop({ type: "IssueDependenciesSummary", declaredAt: { path: "/GitHub.api.spell", start: 2158, end: 2223 } })
   accessor issueDependenciesSummary!: IssueDependenciesSummary
 
   // - its "body" is text
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 2474, end: 2492 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 2225, end: 2243 } })
   accessor body!: string
 
   // - its "reactions" is a reaction
-  @prop({ type: "Reaction", declaredAt: { path: "/GitHub.api.spell", start: 2494, end: 2523 } })
+  @prop({ type: "Reaction", declaredAt: { path: "/GitHub.api.spell", start: 2245, end: 2274 } })
   accessor reactions!: Reaction
 
   /** an address */
   // - its "timeline url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 2525, end: 2567 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 2276, end: 2318 } })
   accessor timelineUrl!: string
 
   // - its "performed via github app" is a performed via github app
-  @prop({ type: "PerformedViaGithubApp", declaredAt: { path: "/GitHub.api.spell", start: 2569, end: 2629 } })
+  @prop({ type: "PerformedViaGithubApp", declaredAt: { path: "/GitHub.api.spell", start: 2320, end: 2380 } })
   accessor performedViaGithubApp!: PerformedViaGithubApp
 
   // - its "state reason" is text
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 2631, end: 2657 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 2382, end: 2408 } })
   accessor stateReason!: string
 
   // - its "draft" is yes or no
-  @prop({ type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 2659, end: 2683 } })
+  @prop({ type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 2410, end: 2434 } })
   accessor draft!: boolean
 
   // - its "pull request" is a pull request
-  @prop({ type: "PullRequest", declaredAt: { path: "/GitHub.api.spell", start: 2685, end: 2721 } })
+  @prop({ type: "PullRequest", declaredAt: { path: "/GitHub.api.spell", start: 2436, end: 2472 } })
   accessor pullRequest!: PullRequest
 
   // - its "assignee" is an assignee
-  @prop({ type: "Assignee", declaredAt: { path: "/GitHub.api.spell", start: 2723, end: 2752 } })
+  @prop({ type: "Assignee", declaredAt: { path: "/GitHub.api.spell", start: 2474, end: 2503 } })
   accessor assignee!: Assignee
 
   @drawn draw() {
@@ -169,115 +169,115 @@ export class Issue extends Thing {
     collection: "issues",
     times: ["created", "modified"], select: ["htmlUrl", "number", "title", "user", "state", "comments", "createdAt", "body", "pullRequest"] }
 
-  // - it lives in github
-  @prop({ type: "date", declaredAt: { path: "/GitHub.api.spell", start: 1717, end: 1735 } })
+  // - it is loaded from "/repos/solidjs/solid/issues"
+  @prop({ type: "date", declaredAt: { path: "/GitHub.api.spell", start: 1439, end: 1486 } })
   accessor created!: any /* spell: type unknown */
 
-  // - it lives in github
-  @prop({ type: "date", declaredAt: { path: "/GitHub.api.spell", start: 1717, end: 1735 } })
+  // - it is loaded from "/repos/solidjs/solid/issues"
+  @prop({ type: "date", declaredAt: { path: "/GitHub.api.spell", start: 1439, end: 1486 } })
   accessor modified!: any /* spell: type unknown */
 }
 
 export class Contributor extends Thing {
   // - its "login" is text
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 2802, end: 2821 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 2588, end: 2607 } })
   accessor login!: string
 
   // - its "node id" is text
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 2823, end: 2844 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 2609, end: 2630 } })
   accessor nodeId!: string
 
   /** an address */
   // - its "avatar url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 2846, end: 2886 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 2632, end: 2672 } })
   accessor avatarUrl!: string
 
   // - its "gravatar id" is text
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 2888, end: 2913 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 2674, end: 2699 } })
   accessor gravatarId!: string
 
   /** an address */
   // - its "url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 2915, end: 2948 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 2701, end: 2734 } })
   accessor url!: string
 
   /** an address */
   // - its "html url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 2950, end: 2988 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 2736, end: 2774 } })
   accessor htmlUrl!: string
 
   /** an address */
   // - its "followers url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 2990, end: 3033 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 2776, end: 2819 } })
   accessor followersUrl!: string
 
   /** an address */
   // - its "following url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3035, end: 3078 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 2821, end: 2864 } })
   accessor followingUrl!: string
 
   /** an address */
   // - its "gists url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3080, end: 3119 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 2866, end: 2905 } })
   accessor gistsUrl!: string
 
   /** an address */
   // - its "starred url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3121, end: 3162 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 2907, end: 2948 } })
   accessor starredUrl!: string
 
   /** an address */
   // - its "subscriptions url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3164, end: 3211 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 2950, end: 2997 } })
   accessor subscriptionsUrl!: string
 
   /** an address */
   // - its "organizations url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3213, end: 3260 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 2999, end: 3046 } })
   accessor organizationsUrl!: string
 
   /** an address */
   // - its "repos url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3262, end: 3301 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3048, end: 3087 } })
   accessor reposUrl!: string
 
   /** an address */
   // - its "events url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3303, end: 3343 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3089, end: 3129 } })
   accessor eventsUrl!: string
 
   /** an address */
   // - its "received events url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3345, end: 3394 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3131, end: 3180 } })
   accessor receivedEventsUrl!: string
 
   // - its "type" is text
-  static { this.declareProp("type", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3396, end: 3414 } }) }
+  static { this.declareProp("type", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3182, end: 3200 } }) }
   get type(): string { return this.getProp("type") as string }
   set type(value: string) { this.setProp("type", value) }
 
   // - its "user view type" is text
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3416, end: 3444 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3202, end: 3230 } })
   accessor userViewType!: string
 
   // - its "site admin" is yes or no
-  @prop({ type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 3446, end: 3475 } })
+  @prop({ type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 3232, end: 3261 } })
   accessor siteAdmin!: boolean
 
   // - its "contributions" is a number
-  @prop({ type: "number", declaredAt: { path: "/GitHub.api.spell", start: 3477, end: 3508 } })
+  @prop({ type: "number", declaredAt: { path: "/GitHub.api.spell", start: 3263, end: 3294 } })
   accessor contributions!: number
 
   static savedIn = {
@@ -285,169 +285,169 @@ export class Contributor extends Thing {
     collection: "contributors",
     times: ["created", "modified"], select: ["login", "avatarUrl", "htmlUrl", "type"] }
 
-  // - it lives in github
-  @prop({ type: "date", declaredAt: { path: "/GitHub.api.spell", start: 2782, end: 2800 } })
+  // - it is loaded from "/repos/solidjs/solid/contributors"
+  @prop({ type: "date", declaredAt: { path: "/GitHub.api.spell", start: 2533, end: 2586 } })
   accessor created!: any /* spell: type unknown */
 
-  // - it lives in github
-  @prop({ type: "date", declaredAt: { path: "/GitHub.api.spell", start: 2782, end: 2800 } })
+  // - it is loaded from "/repos/solidjs/solid/contributors"
+  @prop({ type: "date", declaredAt: { path: "/GitHub.api.spell", start: 2533, end: 2586 } })
   accessor modified!: any /* spell: type unknown */
 }
 
 export class User extends Thing {
   // - its "login" is text
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3551, end: 3570 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3352, end: 3371 } })
   accessor login!: string
 
   // - its "id" is a number
-  @prop({ type: "number", storedAs: "id", declaredAt: { path: "/GitHub.api.spell", start: 3572, end: 3592 } })
+  @prop({ type: "number", storedAs: "id", declaredAt: { path: "/GitHub.api.spell", start: 3373, end: 3393 } })
   accessor idField!: number
 
   // - its "node id" is text
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3594, end: 3615 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3395, end: 3416 } })
   accessor nodeId!: string
 
   /** an address */
   // - its "avatar url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3617, end: 3657 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3418, end: 3458 } })
   accessor avatarUrl!: string
 
   // - its "gravatar id" is text
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3659, end: 3684 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3460, end: 3485 } })
   accessor gravatarId!: string
 
   /** an address */
   // - its "url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3686, end: 3719 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3487, end: 3520 } })
   accessor url!: string
 
   /** an address */
   // - its "html url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3721, end: 3759 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3522, end: 3560 } })
   accessor htmlUrl!: string
 
   /** an address */
   // - its "followers url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3761, end: 3804 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3562, end: 3605 } })
   accessor followersUrl!: string
 
   /** an address */
   // - its "following url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3806, end: 3849 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3607, end: 3650 } })
   accessor followingUrl!: string
 
   /** an address */
   // - its "gists url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3851, end: 3890 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3652, end: 3691 } })
   accessor gistsUrl!: string
 
   /** an address */
   // - its "starred url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3892, end: 3933 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3693, end: 3734 } })
   accessor starredUrl!: string
 
   /** an address */
   // - its "subscriptions url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3935, end: 3982 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3736, end: 3783 } })
   accessor subscriptionsUrl!: string
 
   /** an address */
   // - its "organizations url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3984, end: 4031 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3785, end: 3832 } })
   accessor organizationsUrl!: string
 
   /** an address */
   // - its "repos url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4033, end: 4072 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3834, end: 3873 } })
   accessor reposUrl!: string
 
   /** an address */
   // - its "events url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4074, end: 4114 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3875, end: 3915 } })
   accessor eventsUrl!: string
 
   /** an address */
   // - its "received events url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4116, end: 4165 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3917, end: 3966 } })
   accessor receivedEventsUrl!: string
 
   // - its "type" is text
-  static { this.declareProp("type", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4167, end: 4185 } }) }
+  static { this.declareProp("type", { type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3968, end: 3986 } }) }
   get type(): string { return this.getProp("type") as string }
   set type(value: string) { this.setProp("type", value) }
 
   // - its "user view type" is text
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4187, end: 4215 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 3988, end: 4016 } })
   accessor userViewType!: string
 
   // - its "site admin" is yes or no
-  @prop({ type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 4217, end: 4246 } })
+  @prop({ type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 4018, end: 4047 } })
   accessor siteAdmin!: boolean
 
   // - its "name" is text
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4248, end: 4266 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4049, end: 4067 } })
   accessor name!: string
 
   // - its "company" is text
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4268, end: 4289 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4069, end: 4090 } })
   accessor company!: string
 
   /** an address */
   // - its "blog" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4291, end: 4325 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4092, end: 4126 } })
   accessor blog!: string
 
   // - its "location" is text
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4327, end: 4349 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4128, end: 4150 } })
   accessor location!: string
 
   // - its "email" is text
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4351, end: 4370 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4152, end: 4171 } })
   accessor email!: string
 
   // - its "twitter username" is text
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4372, end: 4402 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4173, end: 4203 } })
   accessor twitterUsername!: string
 
   // - its "public repos" is a number
-  @prop({ type: "number", declaredAt: { path: "/GitHub.api.spell", start: 4404, end: 4434 } })
+  @prop({ type: "number", declaredAt: { path: "/GitHub.api.spell", start: 4205, end: 4235 } })
   accessor publicRepos!: number
 
   // - its "public gists" is a number
-  @prop({ type: "number", declaredAt: { path: "/GitHub.api.spell", start: 4436, end: 4466 } })
+  @prop({ type: "number", declaredAt: { path: "/GitHub.api.spell", start: 4237, end: 4267 } })
   accessor publicGists!: number
 
   // - its "followers" is a number
-  @prop({ type: "number", declaredAt: { path: "/GitHub.api.spell", start: 4468, end: 4495 } })
+  @prop({ type: "number", declaredAt: { path: "/GitHub.api.spell", start: 4269, end: 4296 } })
   accessor followers!: number
 
   // - its "following" is a number
-  @prop({ type: "number", declaredAt: { path: "/GitHub.api.spell", start: 4497, end: 4524 } })
+  @prop({ type: "number", declaredAt: { path: "/GitHub.api.spell", start: 4298, end: 4325 } })
   accessor following!: number
 
   // - its "created at" is a date
-  @prop({ type: "date", declaredAt: { path: "/GitHub.api.spell", start: 4526, end: 4552 } })
+  @prop({ type: "date", declaredAt: { path: "/GitHub.api.spell", start: 4327, end: 4353 } })
   accessor createdAt!: Date
 
   // - its "updated at" is a date
-  @prop({ type: "date", declaredAt: { path: "/GitHub.api.spell", start: 4554, end: 4580 } })
+  @prop({ type: "date", declaredAt: { path: "/GitHub.api.spell", start: 4355, end: 4381 } })
   accessor updatedAt!: Date
 
   // - its "bio" is text
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4582, end: 4599 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 4383, end: 4400 } })
   accessor bio!: string
 
   /** Their own page, in the GitHub tab */
@@ -534,12 +534,12 @@ export class User extends Thing {
     collection: "users",
     times: ["created", "modified"], select: ["login", "avatarUrl", "htmlUrl", "type", "name", "email", "publicRepos", "followers", "createdAt", "bio"] }
 
-  // - it lives in github
-  @prop({ type: "date", declaredAt: { path: "/GitHub.api.spell", start: 3531, end: 3549 } })
+  // - it is loaded from "/users/{name}"
+  @prop({ type: "date", declaredAt: { path: "/GitHub.api.spell", start: 3317, end: 3350 } })
   accessor created!: any /* spell: type unknown */
 
-  // - it lives in github
-  @prop({ type: "date", declaredAt: { path: "/GitHub.api.spell", start: 3531, end: 3549 } })
+  // - it is loaded from "/users/{name}"
+  @prop({ type: "date", declaredAt: { path: "/GitHub.api.spell", start: 3317, end: 3350 } })
   accessor modified!: any /* spell: type unknown */
 }
 core.describeAction(User, "lookAtUser", { title: "Look at It", undoneAs: "Look at It" })
@@ -995,408 +995,408 @@ export class PullRequest extends Thing {
 
 export class Repository extends Thing {
   // - its "node id" is text
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 7824, end: 7845 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 7692, end: 7713 } })
   accessor nodeId!: string
 
   // - its "name" is text
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 7847, end: 7865 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 7715, end: 7733 } })
   accessor name!: string
 
   // - its "full name" is text
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 7867, end: 7890 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 7735, end: 7758 } })
   accessor fullName!: string
 
   // - its "private" is yes or no
-  @prop({ type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 7892, end: 7918 } })
+  @prop({ type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 7760, end: 7786 } })
   accessor private!: boolean
 
   // - its "owner" is an owner
-  @prop({ type: "Owner", declaredAt: { path: "/GitHub.api.spell", start: 7920, end: 7943 } })
+  @prop({ type: "Owner", declaredAt: { path: "/GitHub.api.spell", start: 7788, end: 7811 } })
   accessor owner!: Owner
 
   /** an address */
   // - its "html url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 7945, end: 7983 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 7813, end: 7851 } })
   accessor htmlUrl!: string
 
   // - its "description" is text
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 7985, end: 8010 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 7853, end: 7878 } })
   accessor description!: string
 
   // - its "fork" is yes or no
-  @prop({ type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 8012, end: 8035 } })
+  @prop({ type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 7880, end: 7903 } })
   accessor fork!: boolean
 
   /** an address */
   // - its "url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8037, end: 8070 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 7905, end: 7938 } })
   accessor url!: string
 
   /** an address */
   // - its "forks url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8072, end: 8111 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 7940, end: 7979 } })
   accessor forksUrl!: string
 
   /** an address */
   // - its "keys url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8113, end: 8151 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 7981, end: 8019 } })
   accessor keysUrl!: string
 
   /** an address */
   // - its "collaborators url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8153, end: 8200 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8021, end: 8068 } })
   accessor collaboratorsUrl!: string
 
   /** an address */
   // - its "teams url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8202, end: 8241 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8070, end: 8109 } })
   accessor teamsUrl!: string
 
   /** an address */
   // - its "hooks url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8243, end: 8282 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8111, end: 8150 } })
   accessor hooksUrl!: string
 
   /** an address */
   // - its "issue events url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8284, end: 8330 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8152, end: 8198 } })
   accessor issueEventsUrl!: string
 
   /** an address */
   // - its "events url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8332, end: 8372 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8200, end: 8240 } })
   accessor eventsUrl!: string
 
   /** an address */
   // - its "assignees url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8374, end: 8417 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8242, end: 8285 } })
   accessor assigneesUrl!: string
 
   /** an address */
   // - its "branches url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8419, end: 8461 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8287, end: 8329 } })
   accessor branchesUrl!: string
 
   /** an address */
   // - its "tags url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8463, end: 8501 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8331, end: 8369 } })
   accessor tagsUrl!: string
 
   /** an address */
   // - its "blobs url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8503, end: 8542 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8371, end: 8410 } })
   accessor blobsUrl!: string
 
   /** an address */
   // - its "git tags url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8544, end: 8586 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8412, end: 8454 } })
   accessor gitTagsUrl!: string
 
   /** an address */
   // - its "git refs url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8588, end: 8630 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8456, end: 8498 } })
   accessor gitRefsUrl!: string
 
   /** an address */
   // - its "trees url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8632, end: 8671 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8500, end: 8539 } })
   accessor treesUrl!: string
 
   /** an address */
   // - its "statuses url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8673, end: 8715 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8541, end: 8583 } })
   accessor statusesUrl!: string
 
   /** an address */
   // - its "languages url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8717, end: 8760 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8585, end: 8628 } })
   accessor languagesUrl!: string
 
   /** an address */
   // - its "stargazers url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8762, end: 8806 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8630, end: 8674 } })
   accessor stargazersUrl!: string
 
   /** an address */
   // - its "contributors url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8808, end: 8854 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8676, end: 8722 } })
   accessor contributorsUrl!: string
 
   /** an address */
   // - its "subscribers url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8856, end: 8901 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8724, end: 8769 } })
   accessor subscribersUrl!: string
 
   /** an address */
   // - its "subscription url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8903, end: 8949 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8771, end: 8817 } })
   accessor subscriptionUrl!: string
 
   /** an address */
   // - its "commits url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8951, end: 8992 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8819, end: 8860 } })
   accessor commitsUrl!: string
 
   /** an address */
   // - its "git commits url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8994, end: 9039 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8862, end: 8907 } })
   accessor gitCommitsUrl!: string
 
   /** an address */
   // - its "comments url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9041, end: 9083 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8909, end: 8951 } })
   accessor commentsUrl!: string
 
   /** an address */
   // - its "issue comment url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9085, end: 9132 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 8953, end: 9000 } })
   accessor issueCommentUrl!: string
 
   /** an address */
   // - its "contents url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9134, end: 9176 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9002, end: 9044 } })
   accessor contentsUrl!: string
 
   /** an address */
   // - its "compare url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9178, end: 9219 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9046, end: 9087 } })
   accessor compareUrl!: string
 
   /** an address */
   // - its "merges url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9221, end: 9261 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9089, end: 9129 } })
   accessor mergesUrl!: string
 
   /** an address */
   // - its "archive url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9263, end: 9304 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9131, end: 9172 } })
   accessor archiveUrl!: string
 
   /** an address */
   // - its "downloads url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9306, end: 9349 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9174, end: 9217 } })
   accessor downloadsUrl!: string
 
   /** an address */
   // - its "issues url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9351, end: 9391 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9219, end: 9259 } })
   accessor issuesUrl!: string
 
   /** an address */
   // - its "pulls url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9393, end: 9432 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9261, end: 9300 } })
   accessor pullsUrl!: string
 
   /** an address */
   // - its "milestones url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9434, end: 9478 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9302, end: 9346 } })
   accessor milestonesUrl!: string
 
   /** an address */
   // - its "notifications url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9480, end: 9527 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9348, end: 9395 } })
   accessor notificationsUrl!: string
 
   /** an address */
   // - its "labels url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9529, end: 9569 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9397, end: 9437 } })
   accessor labelsUrl!: string
 
   /** an address */
   // - its "releases url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9571, end: 9613 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9439, end: 9481 } })
   accessor releasesUrl!: string
 
   /** an address */
   // - its "deployments url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9615, end: 9660 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9483, end: 9528 } })
   accessor deploymentsUrl!: string
 
   // - its "created at" is a date
-  @prop({ type: "date", declaredAt: { path: "/GitHub.api.spell", start: 9662, end: 9688 } })
+  @prop({ type: "date", declaredAt: { path: "/GitHub.api.spell", start: 9530, end: 9556 } })
   accessor createdAt!: Date
 
   // - its "updated at" is a date
-  @prop({ type: "date", declaredAt: { path: "/GitHub.api.spell", start: 9690, end: 9716 } })
+  @prop({ type: "date", declaredAt: { path: "/GitHub.api.spell", start: 9558, end: 9584 } })
   accessor updatedAt!: Date
 
   // - its "pushed at" is a date
-  @prop({ type: "date", declaredAt: { path: "/GitHub.api.spell", start: 9718, end: 9743 } })
+  @prop({ type: "date", declaredAt: { path: "/GitHub.api.spell", start: 9586, end: 9611 } })
   accessor pushedAt!: Date
 
   // - its "git url" is text
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9745, end: 9766 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9613, end: 9634 } })
   accessor gitUrl!: string
 
   // - its "ssh url" is text
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9768, end: 9789 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9636, end: 9657 } })
   accessor sshUrl!: string
 
   /** an address */
   // - its "clone url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9791, end: 9830 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9659, end: 9698 } })
   accessor cloneUrl!: string
 
   /** an address */
   // - its "svn url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9832, end: 9869 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9700, end: 9737 } })
   accessor svnUrl!: string
 
   // - its "homepage" is text
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9871, end: 9893 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9739, end: 9761 } })
   accessor homepage!: string
 
   // - its "size" is a number
-  @prop({ type: "number", declaredAt: { path: "/GitHub.api.spell", start: 9895, end: 9917 } })
+  @prop({ type: "number", declaredAt: { path: "/GitHub.api.spell", start: 9763, end: 9785 } })
   accessor size!: number
 
   // - its "stargazers count" is a number
-  @prop({ type: "number", declaredAt: { path: "/GitHub.api.spell", start: 9919, end: 9953 } })
+  @prop({ type: "number", declaredAt: { path: "/GitHub.api.spell", start: 9787, end: 9821 } })
   accessor stargazersCount!: number
 
   // - its "watchers count" is a number
-  @prop({ type: "number", declaredAt: { path: "/GitHub.api.spell", start: 9955, end: 9987 } })
+  @prop({ type: "number", declaredAt: { path: "/GitHub.api.spell", start: 9823, end: 9855 } })
   accessor watchersCount!: number
 
   // - its "language" is text
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9989, end: 10011 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 9857, end: 9879 } })
   accessor language!: string
 
   // - its "issues" is yes or no, stored as "has_issues"
-  @prop({ type: "choice", storedAs: "has_issues", declaredAt: { path: "/GitHub.api.spell", start: 10013, end: 10062 } })
+  @prop({ type: "choice", storedAs: "has_issues", declaredAt: { path: "/GitHub.api.spell", start: 9881, end: 9930 } })
   accessor issues!: boolean
 
   // - its "projects" is yes or no, stored as "has_projects"
-  @prop({ type: "choice", storedAs: "has_projects", declaredAt: { path: "/GitHub.api.spell", start: 10064, end: 10117 } })
+  @prop({ type: "choice", storedAs: "has_projects", declaredAt: { path: "/GitHub.api.spell", start: 9932, end: 9985 } })
   accessor projects!: boolean
 
   // - its "downloads" is yes or no, stored as "has_downloads"
-  @prop({ type: "choice", storedAs: "has_downloads", declaredAt: { path: "/GitHub.api.spell", start: 10119, end: 10174 } })
+  @prop({ type: "choice", storedAs: "has_downloads", declaredAt: { path: "/GitHub.api.spell", start: 9987, end: 10042 } })
   accessor downloads!: boolean
 
   // - its "wiki" is yes or no, stored as "has_wiki"
-  @prop({ type: "choice", storedAs: "has_wiki", declaredAt: { path: "/GitHub.api.spell", start: 10176, end: 10221 } })
+  @prop({ type: "choice", storedAs: "has_wiki", declaredAt: { path: "/GitHub.api.spell", start: 10044, end: 10089 } })
   accessor wiki!: boolean
 
   // - its "pages" is yes or no, stored as "has_pages"
-  @prop({ type: "choice", storedAs: "has_pages", declaredAt: { path: "/GitHub.api.spell", start: 10223, end: 10270 } })
+  @prop({ type: "choice", storedAs: "has_pages", declaredAt: { path: "/GitHub.api.spell", start: 10091, end: 10138 } })
   accessor pages!: boolean
 
   // - its "discussions" is yes or no, stored as "has_discussions"
-  @prop({ type: "choice", storedAs: "has_discussions", declaredAt: { path: "/GitHub.api.spell", start: 10272, end: 10331 } })
+  @prop({ type: "choice", storedAs: "has_discussions", declaredAt: { path: "/GitHub.api.spell", start: 10140, end: 10199 } })
   accessor discussions!: boolean
 
   // - its "forks count" is a number
-  @prop({ type: "number", declaredAt: { path: "/GitHub.api.spell", start: 10333, end: 10362 } })
+  @prop({ type: "number", declaredAt: { path: "/GitHub.api.spell", start: 10201, end: 10230 } })
   accessor forksCount!: number
 
   // - its "archived" is yes or no
-  @prop({ type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 10364, end: 10391 } })
+  @prop({ type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 10232, end: 10259 } })
   accessor archived!: boolean
 
   // - its "disabled" is yes or no
-  @prop({ type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 10393, end: 10420 } })
+  @prop({ type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 10261, end: 10288 } })
   accessor disabled!: boolean
 
   // - its "open issues count" is a number
-  @prop({ type: "number", declaredAt: { path: "/GitHub.api.spell", start: 10422, end: 10457 } })
+  @prop({ type: "number", declaredAt: { path: "/GitHub.api.spell", start: 10290, end: 10325 } })
   accessor openIssuesCount!: number
 
   // - its "license" is a license
-  @prop({ type: "License", declaredAt: { path: "/GitHub.api.spell", start: 10459, end: 10485 } })
+  @prop({ type: "License", declaredAt: { path: "/GitHub.api.spell", start: 10327, end: 10353 } })
   accessor license!: License
 
   // - its "allow forking" is yes or no
-  @prop({ type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 10487, end: 10519 } })
+  @prop({ type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 10355, end: 10387 } })
   accessor allowForking!: boolean
 
   // - its "template" is yes or no, stored as "is_template"
-  @prop({ type: "choice", storedAs: "is_template", declaredAt: { path: "/GitHub.api.spell", start: 10521, end: 10573 } })
+  @prop({ type: "choice", storedAs: "is_template", declaredAt: { path: "/GitHub.api.spell", start: 10389, end: 10441 } })
   accessor template!: boolean
 
   // - its "web commit signoff required" is yes or no
-  @prop({ type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 10575, end: 10621 } })
+  @prop({ type: "choice", declaredAt: { path: "/GitHub.api.spell", start: 10443, end: 10489 } })
   accessor webCommitSignoffRequired!: boolean
 
   // - its "pull requests" is yes or no, stored as "has_pull_requests"
-  @prop({ type: "choice", storedAs: "has_pull_requests", declaredAt: { path: "/GitHub.api.spell", start: 10623, end: 10686 } })
+  @prop({ type: "choice", storedAs: "has_pull_requests", declaredAt: { path: "/GitHub.api.spell", start: 10491, end: 10554 } })
   accessor pullRequests!: boolean
 
   // - its "pull request creation policy" is text
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 10688, end: 10730 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 10556, end: 10598 } })
   accessor pullRequestCreationPolicy!: string
 
   // - its "topics" is a list of users
-  static { this.declareProp("topics", { itemType: "User", init: () => new List<User>({ instanceType: "User" }), declaredAt: { path: "/GitHub.api.spell", start: 10732, end: 10763 } }) }
+  static { this.declareProp("topics", { itemType: "User", init: () => new List<User>({ instanceType: "User" }), declaredAt: { path: "/GitHub.api.spell", start: 10600, end: 10631 } }) }
   get topics(): List<User> { return core.linked(this, "topics", User) as List<User> }
   set topics(value: List<User>) { this.setProp("topics", value) }
 
   // - its "visibility" is text
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 10765, end: 10789 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 10633, end: 10657 } })
   accessor visibility!: string
 
   // - its "forks" is a number
-  @prop({ type: "number", declaredAt: { path: "/GitHub.api.spell", start: 10791, end: 10814 } })
+  @prop({ type: "number", declaredAt: { path: "/GitHub.api.spell", start: 10659, end: 10682 } })
   accessor forks!: number
 
   // - its "open issues" is a number
-  @prop({ type: "number", declaredAt: { path: "/GitHub.api.spell", start: 10816, end: 10845 } })
+  @prop({ type: "number", declaredAt: { path: "/GitHub.api.spell", start: 10684, end: 10713 } })
   accessor openIssues!: number
 
   // - its "watchers" is a number
-  @prop({ type: "number", declaredAt: { path: "/GitHub.api.spell", start: 10847, end: 10873 } })
+  @prop({ type: "number", declaredAt: { path: "/GitHub.api.spell", start: 10715, end: 10741 } })
   accessor watchers!: number
 
   // - its "default branch" is text
-  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 10875, end: 10903 } })
+  @prop({ type: "text", declaredAt: { path: "/GitHub.api.spell", start: 10743, end: 10771 } })
   accessor defaultBranch!: string
 
   // - its "permissions" is a permission
-  @prop({ type: "Permission", declaredAt: { path: "/GitHub.api.spell", start: 10905, end: 10938 } })
+  @prop({ type: "Permission", declaredAt: { path: "/GitHub.api.spell", start: 10773, end: 10806 } })
   accessor permissions!: Permission
 
   // - its "score" is a number
-  @prop({ type: "number", declaredAt: { path: "/GitHub.api.spell", start: 10940, end: 10963 } })
+  @prop({ type: "number", declaredAt: { path: "/GitHub.api.spell", start: 10808, end: 10831 } })
   accessor score!: number
 
   @drawn draw() {
@@ -1423,11 +1423,11 @@ export class Repository extends Thing {
     times: ["created", "modified"], select: ["name", "fullName", "htmlUrl", "description", "createdAt", "stargazersCount", "language", "wiki"] }
 
   // - it lives in github
-  @prop({ type: "date", declaredAt: { path: "/GitHub.api.spell", start: 7804, end: 7822 } })
+  @prop({ type: "date", declaredAt: { path: "/GitHub.api.spell", start: 7672, end: 7690 } })
   accessor created!: any /* spell: type unknown */
 
   // - it lives in github
-  @prop({ type: "date", declaredAt: { path: "/GitHub.api.spell", start: 7804, end: 7822 } })
+  @prop({ type: "date", declaredAt: { path: "/GitHub.api.spell", start: 7672, end: 7690 } })
   accessor modified!: any /* spell: type unknown */
 }
 
@@ -1574,13 +1574,13 @@ export const github = core.place(new Github(), {
     issues: { at: "/repos/solidjs/solid/issues" },
     contributors: { at: "/repos/solidjs/solid/contributors" },
     users: {
-      at: "/users/{id}",
-      fields: { id: "login" },
       searches: {
         param: "q",
         fields: [],
         at: "/search/users"
-      }
+      },
+      at: "/users/{id}",
+      fields: { id: "login" }
     },
     repositories: {
       searches: {
@@ -1754,104 +1754,104 @@ core.heading("Open Library:  books by what they're called, who wrote them, and t
 
 export class Book extends Thing {
   // - its "author key" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 1594, end: 1628 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 1334, end: 1368 } })
   accessor authorKey!: List<string>
 
   // - its "authors" is a list of authors, loaded by author key
-  static { this.declareProp("authors", { itemType: "Author", inPlaces: false, loadedBy: "authorKey", init: () => new List<Author>({ instanceType: "Author" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 1630, end: 1686 } }) }
+  static { this.declareProp("authors", { itemType: "Author", inPlaces: false, loadedBy: "authorKey", init: () => new List<Author>({ instanceType: "Author" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 1370, end: 1426 } }) }
   get authors(): List<Author> { return core.linked(this, "authors", Author, "authorKey") as List<Author> }
   set authors(value: List<Author>) { core.setLinkedId(this, "authorKey", value) }
 
   // - its "author name" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 1688, end: 1723 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 1428, end: 1463 } })
   accessor authorName!: List<string>
 
   // - its "cover edition key" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 1725, end: 1756 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 1465, end: 1496 } })
   accessor coverEditionKey!: string
 
   // - its "cover edition" is an edition, loaded by cover edition key
-  static { this.declareProp("coverEdition", { type: "Edition", link: true, inPlaces: false, loadedBy: "coverEditionKey", declaredAt: { path: "/OpenLibrary.api.spell", start: 1758, end: 1820 } }) }
+  static { this.declareProp("coverEdition", { type: "Edition", link: true, inPlaces: false, loadedBy: "coverEditionKey", declaredAt: { path: "/OpenLibrary.api.spell", start: 1498, end: 1560 } }) }
   get coverEdition(): Edition { return core.linked(this, "coverEdition", Edition, "coverEditionKey") as Edition }
   set coverEdition(value: Edition) { core.setLinkedId(this, "coverEditionKey", value) }
 
   // - its "cover height" is a number
-  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 1822, end: 1852 } })
+  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 1562, end: 1592 } })
   accessor coverHeight!: number
 
   /** a picture's address */
   // - its "cover i" is text
   //   -- a picture's address
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 1854, end: 1900 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 1594, end: 1640 } })
   accessor coverI!: string
 
   // - its "cover width" is a number
-  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 1902, end: 1931 } })
+  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 1642, end: 1671 } })
   accessor coverWidth!: number
 
   // - its "ebook access" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 1933, end: 1959 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 1673, end: 1699 } })
   accessor ebookAccess!: string
 
   // - its "edition count" is a number
-  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 1961, end: 1992 } })
+  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 1701, end: 1732 } })
   accessor editionCount!: number
 
   // - its "first publish year" is a number
-  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 1994, end: 2030 } })
+  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 1734, end: 1770 } })
   accessor firstPublishYear!: number
 
   // - its "fulltext" is yes or no, stored as "has_fulltext"
-  @prop({ type: "choice", storedAs: "has_fulltext", declaredAt: { path: "/OpenLibrary.api.spell", start: 2032, end: 2085 } })
+  @prop({ type: "choice", storedAs: "has_fulltext", declaredAt: { path: "/OpenLibrary.api.spell", start: 1772, end: 1825 } })
   accessor fulltext!: boolean
 
   // - its "ia" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2087, end: 2113 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 1827, end: 1853 } })
   accessor ia!: List<string>
 
   // - its "ia collection" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2115, end: 2152 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 1855, end: 1892 } })
   accessor iaCollection!: List<string>
 
   // - its "language" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2154, end: 2186 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 1894, end: 1926 } })
   accessor language!: List<string>
 
   // - its "lending edition s" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2188, end: 2219 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 1928, end: 1959 } })
   accessor lendingEditionS!: string
 
   // - its "lending identifier s" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2221, end: 2255 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 1961, end: 1995 } })
   accessor lendingIdentifierS!: string
 
   // - its "public scan b" is yes or no
-  @prop({ type: "choice", declaredAt: { path: "/OpenLibrary.api.spell", start: 2257, end: 2289 } })
+  @prop({ type: "choice", declaredAt: { path: "/OpenLibrary.api.spell", start: 1997, end: 2029 } })
   accessor publicScanB!: boolean
 
-  // - its "editions" is a list of editions
-  static { this.declareProp("editions", { itemType: "Edition", init: () => new List<Edition>({ instanceType: "Edition" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2291, end: 2327 } }) }
+  // - its "editions" is a list of editions, loaded from "{id}/editions.json"
+  static { this.declareProp("editions", { itemType: "Edition", init: () => new List<Edition>({ instanceType: "Edition" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2031, end: 2101 } }) }
   get editions(): List<Edition> { return core.linked(this, "editions", Edition) as List<Edition> }
   set editions(value: List<Edition>) { this.setProp("editions", value) }
 
   // - its "series key" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2329, end: 2363 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2103, end: 2137 } })
   accessor seriesKey!: List<string>
 
   // - its "series name" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2365, end: 2400 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2139, end: 2174 } })
   accessor seriesName!: List<string>
 
   // - its "series position" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2402, end: 2441 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2176, end: 2215 } })
   accessor seriesPosition!: List<string>
 
   // - its "title" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2443, end: 2462 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2217, end: 2236 } })
   accessor title!: string
 
   // - its "subtitle" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2464, end: 2486 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2238, end: 2260 } })
   accessor subtitle!: string
 
   /** Who wrote it first:  read from Open Library's record of them, by their id */
@@ -1925,11 +1925,11 @@ export class Book extends Thing {
     times: ["created", "modified"], select: ["authorKey", "authorName", "coverI", "editionCount", "firstPublishYear", "language", "editions", "title"] }
 
   // - it lives in open library
-  @prop({ type: "date", declaredAt: { path: "/OpenLibrary.api.spell", start: 1568, end: 1592 } })
+  @prop({ type: "date", declaredAt: { path: "/OpenLibrary.api.spell", start: 1308, end: 1332 } })
   accessor created!: any /* spell: type unknown */
 
   // - it lives in open library
-  @prop({ type: "date", declaredAt: { path: "/OpenLibrary.api.spell", start: 1568, end: 1592 } })
+  @prop({ type: "date", declaredAt: { path: "/OpenLibrary.api.spell", start: 1308, end: 1332 } })
   accessor modified!: any /* spell: type unknown */
 }
 core.describeAction(Book, "open", { title: "Open It", undoneAs: "Open It" })
@@ -1937,72 +1937,72 @@ core.describeAction(Book, "close", { title: "Close It", undoneAs: "Close It" })
 
 export class Author extends Thing {
   // - its "links" is a list of links
-  @prop({ itemType: "Link", init: () => new List<Link>({ instanceType: "Link" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2538, end: 2568 } })
+  @prop({ itemType: "Link", init: () => new List<Link>({ instanceType: "Link" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2442, end: 2472 } })
   accessor links!: List<Link>
 
   // - its "type" is a type
-  static { this.declareProp("type", { type: "Type", declaredAt: { path: "/OpenLibrary.api.spell", start: 2570, end: 2590 } }) }
+  static { this.declareProp("type", { type: "Type", declaredAt: { path: "/OpenLibrary.api.spell", start: 2474, end: 2494 } }) }
   get type(): Type { return this.getProp("type") as Type }
   set type(value: Type) { this.setProp("type", value) }
 
   // - its "key" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2592, end: 2609 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2496, end: 2513 } })
   accessor key!: string
 
   // - its "name" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2611, end: 2629 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2515, end: 2533 } })
   accessor name!: string
 
   // - its "source records" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2631, end: 2669 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2535, end: 2573 } })
   accessor sourceRecords!: List<string>
 
   // - its "birth date" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2671, end: 2695 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2575, end: 2599 } })
   accessor birthDate!: string
 
   // - its "bio" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2697, end: 2714 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2601, end: 2618 } })
   accessor bio!: string
 
   // - its "title" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2716, end: 2735 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2620, end: 2639 } })
   accessor title!: string
 
   // - its "alternate names" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2737, end: 2776 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2641, end: 2680 } })
   accessor alternateNames!: List<string>
 
   // - its "remote ids" is a remote id
-  @prop({ type: "RemoteId", declaredAt: { path: "/OpenLibrary.api.spell", start: 2778, end: 2809 } })
+  @prop({ type: "RemoteId", declaredAt: { path: "/OpenLibrary.api.spell", start: 2682, end: 2713 } })
   accessor remoteIds!: RemoteId
 
   // - its "photos" is a list of numbers
-  @prop({ itemType: "number", init: () => new List<number>({ instanceType: "number" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2811, end: 2844 } })
+  @prop({ itemType: "number", init: () => new List<number>({ instanceType: "number" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 2715, end: 2748 } })
   accessor photos!: List<number>
 
   // - its "death date" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2846, end: 2870 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2750, end: 2774 } })
   accessor deathDate!: string
 
   // - its "personal name" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2872, end: 2899 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 2776, end: 2803 } })
   accessor personalName!: string
 
   // - its "latest revision" is a number
-  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 2901, end: 2934 } })
+  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 2805, end: 2838 } })
   accessor latestRevision!: number
 
   // - its "revision" is a number
-  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 2936, end: 2962 } })
+  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 2840, end: 2866 } })
   accessor revision!: number
 
   // - its "created" is a created
-  @prop({ type: "Created", declaredAt: { path: "/OpenLibrary.api.spell", start: 2964, end: 2990 } })
+  @prop({ type: "Created", declaredAt: { path: "/OpenLibrary.api.spell", start: 2868, end: 2894 } })
   accessor created!: Created
 
   // - its "last modified" is a last modified
-  @prop({ type: "LastModified", declaredAt: { path: "/OpenLibrary.api.spell", start: 2992, end: 3030 } })
+  @prop({ type: "LastModified", declaredAt: { path: "/OpenLibrary.api.spell", start: 2896, end: 2934 } })
   accessor lastModified!: LastModified
 
   drawCard() {
@@ -2022,83 +2022,83 @@ export class Author extends Thing {
     collection: "authors",
     times: ["modified"], select: ["type", "name", "birthDate", "bio", "title"] }
 
-  // - it lives in open library
-  @prop({ type: "date", declaredAt: { path: "/OpenLibrary.api.spell", start: 2512, end: 2536 } })
+  // - it is loaded from "/authors/{name}.json"
+  @prop({ type: "date", declaredAt: { path: "/OpenLibrary.api.spell", start: 2400, end: 2440 } })
   accessor modified!: any /* spell: type unknown */
 }
 
 export class Edition extends Thing {
   // - its "type" is a type
-  static { this.declareProp("type", { type: "Type", declaredAt: { path: "/OpenLibrary.api.spell", start: 3083, end: 3103 } }) }
+  static { this.declareProp("type", { type: "Type", declaredAt: { path: "/OpenLibrary.api.spell", start: 3001, end: 3021 } }) }
   get type(): Type { return this.getProp("type") as Type }
   set type(value: Type) { this.setProp("type", value) }
 
   // - its "title" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 3105, end: 3124 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 3023, end: 3042 } })
   accessor title!: string
 
   // - its "authors" is a list of edition authors
-  @prop({ itemType: "EditionAuthor", init: () => new List<EditionAuthor>({ instanceType: "EditionAuthor" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3126, end: 3168 } })
+  @prop({ itemType: "EditionAuthor", init: () => new List<EditionAuthor>({ instanceType: "EditionAuthor" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3044, end: 3086 } })
   accessor authors!: List<EditionAuthor>
 
   // - its "publish date" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 3170, end: 3196 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 3088, end: 3114 } })
   accessor publishDate!: string
 
   // - its "source records" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3198, end: 3236 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3116, end: 3154 } })
   accessor sourceRecords!: List<string>
 
   // - its "number of pages" is a number
-  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 3238, end: 3271 } })
+  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 3156, end: 3189 } })
   accessor numberOfPages!: number
 
   // - its "publishers" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3273, end: 3307 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3191, end: 3225 } })
   accessor publishers!: List<string>
 
   // - its "physical format" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 3309, end: 3338 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 3227, end: 3256 } })
   accessor physicalFormat!: string
 
   // - its "notes" is a note
-  @prop({ type: "Note", declaredAt: { path: "/OpenLibrary.api.spell", start: 3340, end: 3361 } })
+  @prop({ type: "Note", declaredAt: { path: "/OpenLibrary.api.spell", start: 3258, end: 3279 } })
   accessor notes!: Note
 
   // - its "full title" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 3363, end: 3387 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 3281, end: 3305 } })
   accessor fullTitle!: string
 
   // - its "covers" is a list of numbers
-  @prop({ itemType: "number", init: () => new List<number>({ instanceType: "number" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3389, end: 3422 } })
+  @prop({ itemType: "number", init: () => new List<number>({ instanceType: "number" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3307, end: 3340 } })
   accessor covers!: List<number>
 
   // - its "works" is a list of works
-  @prop({ itemType: "Work", init: () => new List<Work>({ instanceType: "Work" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3424, end: 3454 } })
+  @prop({ itemType: "Work", init: () => new List<Work>({ instanceType: "Work" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3342, end: 3372 } })
   accessor works!: List<Work>
 
   // - its "key" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 3456, end: 3473 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenLibrary.api.spell", start: 3374, end: 3391 } })
   accessor key!: string
 
   // - its "local id" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3475, end: 3507 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/OpenLibrary.api.spell", start: 3393, end: 3425 } })
   accessor localId!: List<string>
 
   // - its "latest revision" is a number
-  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 3509, end: 3542 } })
+  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 3427, end: 3460 } })
   accessor latestRevision!: number
 
   // - its "revision" is a number
-  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 3544, end: 3570 } })
+  @prop({ type: "number", declaredAt: { path: "/OpenLibrary.api.spell", start: 3462, end: 3488 } })
   accessor revision!: number
 
   // - its "created" is a created
-  @prop({ type: "Created", declaredAt: { path: "/OpenLibrary.api.spell", start: 3572, end: 3598 } })
+  @prop({ type: "Created", declaredAt: { path: "/OpenLibrary.api.spell", start: 3490, end: 3516 } })
   accessor created!: Created
 
   // - its "last modified" is a last modified
-  @prop({ type: "LastModified", declaredAt: { path: "/OpenLibrary.api.spell", start: 3600, end: 3638 } })
+  @prop({ type: "LastModified", declaredAt: { path: "/OpenLibrary.api.spell", start: 3518, end: 3556 } })
   accessor lastModified!: LastModified
 
   @drawn draw() {
@@ -2117,8 +2117,8 @@ export class Edition extends Thing {
     collection: "editions",
     times: ["modified"], select: ["type", "title", "authors", "publishDate", "publishers"] }
 
-  // - it lives in open library
-  @prop({ type: "date", declaredAt: { path: "/OpenLibrary.api.spell", start: 3057, end: 3081 } })
+  // - it is loaded from "/books/{name}.json"
+  @prop({ type: "date", declaredAt: { path: "/OpenLibrary.api.spell", start: 2961, end: 2999 } })
   accessor modified!: any /* spell: type unknown */
 }
 
@@ -2266,6 +2266,7 @@ export const openLibrary = core.place(new OpenLibrary(), {
   checkedEvery: 30,
   namesLike: "author_key",
   searches: { param: "q", fields: ["titles"] },
+  listsUnder: { books: { editions: "{id}/editions.json" } },
   collections: {
     books: {
       at: "/search.json",
@@ -2274,8 +2275,7 @@ export const openLibrary = core.place(new OpenLibrary(), {
     },
     authors: { at: "/authors/{id}.json" },
     editions: { at: "/books/{id}.json" }
-  },
-  listsUnder: { books: { editions: "{id}/editions.json" } }
+  }
 })
 
 // -----------
@@ -2375,19 +2375,19 @@ core.heading("JSONPlaceholder:  posts and their comments, people, and their todo
 
 export class Post extends Thing {
   // - its "user id" is a number
-  @prop({ type: "number", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1293, end: 1318 } })
+  @prop({ type: "number", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 980, end: 1005 } })
   accessor userId!: number
 
   // - its "title" is text
-  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1320, end: 1339 } })
+  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1007, end: 1026 } })
   accessor title!: string
 
   // - its "body" is text
-  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1341, end: 1359 } })
+  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1028, end: 1046 } })
   accessor body!: string
 
-  // - its "comments" is a list of comments
-  static { this.declareProp("comments", { itemType: "Comment", init: () => new List<Comment>({ instanceType: "Comment" }), declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1361, end: 1397 } }) }
+  // - its "comments" is a list of comments, loaded from "/posts/{id}/comments"
+  static { this.declareProp("comments", { itemType: "Comment", init: () => new List<Comment>({ instanceType: "Comment" }), declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1048, end: 1120 } }) }
   get comments(): List<Comment> { return core.linked(this, "comments", Comment) as List<Comment> }
   set comments(value: List<Comment>) { this.setProp("comments", value) }
 
@@ -2404,30 +2404,30 @@ export class Post extends Thing {
     collection: "posts",
     times: ["created", "modified"], select: ["userId", "title", "body", "comments"] }
 
-  // - it lives in jsonplaceholder
-  @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1264, end: 1291 } })
+  // - it is loaded from "/posts"
+  @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 952, end: 978 } })
   accessor created!: any /* spell: type unknown */
 
-  // - it lives in jsonplaceholder
-  @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1264, end: 1291 } })
+  // - it is loaded from "/posts"
+  @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 952, end: 978 } })
   accessor modified!: any /* spell: type unknown */
 }
 
 export class Comment extends Thing {
   // - its "post id" is a number
-  @prop({ type: "number", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1452, end: 1477 } })
+  @prop({ type: "number", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1177, end: 1202 } })
   accessor postId!: number
 
   // - its "name" is text
-  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1479, end: 1497 } })
+  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1204, end: 1222 } })
   accessor name!: string
 
   // - its "email" is text
-  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1499, end: 1518 } })
+  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1224, end: 1243 } })
   accessor email!: string
 
   // - its "body" is text
-  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1520, end: 1538 } })
+  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1245, end: 1263 } })
   accessor body!: string
 
   @drawn draw() {
@@ -2446,51 +2446,51 @@ export class Comment extends Thing {
     collection: "comments",
     times: ["created", "modified"], select: ["name", "email", "body"] }
 
-  // - it lives in jsonplaceholder
-  @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1423, end: 1450 } })
+  // - it is loaded from "/comments"
+  @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1146, end: 1175 } })
   accessor created!: any /* spell: type unknown */
 
-  // - it lives in jsonplaceholder
-  @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1423, end: 1450 } })
+  // - it is loaded from "/comments"
+  @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1146, end: 1175 } })
   accessor modified!: any /* spell: type unknown */
 }
 
 export class JsonplaceholderUser extends Thing {
   // - its "name" is text
-  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1606, end: 1624 } })
+  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1330, end: 1348 } })
   accessor name!: string
 
   // - its "username" is text
-  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1626, end: 1648 } })
+  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1350, end: 1372 } })
   accessor username!: string
 
   // - its "email" is text
-  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1650, end: 1669 } })
+  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1374, end: 1393 } })
   accessor email!: string
 
   // - its "address" is an address
-  @prop({ type: "Address", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1671, end: 1698 } })
+  @prop({ type: "Address", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1395, end: 1422 } })
   accessor address!: Address
 
   // - its "phone" is text
-  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1700, end: 1719 } })
+  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1424, end: 1443 } })
   accessor phone!: string
 
   // - its "website" is text
-  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1721, end: 1742 } })
+  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1445, end: 1466 } })
   accessor website!: string
 
   // - its "company" is a company
-  @prop({ type: "Company", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1744, end: 1770 } })
+  @prop({ type: "Company", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1468, end: 1494 } })
   accessor company!: Company
 
-  // - its "posts" is a list of posts
-  static { this.declareProp("posts", { itemType: "Post", init: () => new List<Post>({ instanceType: "Post" }), declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1772, end: 1802 } }) }
+  // - its "posts" is a list of posts, loaded from "/users/{id}/posts"
+  static { this.declareProp("posts", { itemType: "Post", init: () => new List<Post>({ instanceType: "Post" }), declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1496, end: 1559 } }) }
   get posts(): List<Post> { return core.linked(this, "posts", Post) as List<Post> }
   set posts(value: List<Post>) { this.setProp("posts", value) }
 
-  // - its "todos" is a list of todos
-  static { this.declareProp("todos", { itemType: "Todo", init: () => new List<Todo>({ instanceType: "Todo" }), declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1804, end: 1834 } }) }
+  // - its "todos" is a list of todos, loaded from "/users/{id}/todos"
+  static { this.declareProp("todos", { itemType: "Todo", init: () => new List<Todo>({ instanceType: "Todo" }), declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1561, end: 1624 } }) }
   get todos(): List<Todo> { return core.linked(this, "todos", Todo) as List<Todo> }
   set todos(value: List<Todo>) { this.setProp("todos", value) }
 
@@ -2499,26 +2499,26 @@ export class JsonplaceholderUser extends Thing {
     collection: "jsonplaceholder_users",
     times: ["created", "modified"], select: ["name", "email", "posts", "todos"] }
 
-  // - it lives in jsonplaceholder
-  @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1577, end: 1604 } })
+  // - it is loaded from "/users"
+  @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1302, end: 1328 } })
   accessor created!: any /* spell: type unknown */
 
-  // - it lives in jsonplaceholder
-  @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1577, end: 1604 } })
+  // - it is loaded from "/users"
+  @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1302, end: 1328 } })
   accessor modified!: any /* spell: type unknown */
 }
 
 export class Todo extends Thing {
   // - its "user id" is a number
-  @prop({ type: "number", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1886, end: 1911 } })
+  @prop({ type: "number", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1698, end: 1723 } })
   accessor userId!: number
 
   // - its "title" is text
-  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1913, end: 1932 } })
+  @prop({ type: "text", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1725, end: 1744 } })
   accessor title!: string
 
   // - its "completed" is yes or no
-  @prop({ type: "choice", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1934, end: 1962 } })
+  @prop({ type: "choice", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1746, end: 1774 } })
   accessor completed!: boolean
 
   @drawn draw() {
@@ -2538,12 +2538,12 @@ export class Todo extends Thing {
     times: ["created", "modified"]
   }
 
-  // - it lives in jsonplaceholder
-  @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1857, end: 1884 } })
+  // - it is loaded from "/todos"
+  @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1647, end: 1673 } })
   accessor created!: any /* spell: type unknown */
 
-  // - it lives in jsonplaceholder
-  @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1857, end: 1884 } })
+  // - it is loaded from "/todos"
+  @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1647, end: 1673 } })
   accessor modified!: any /* spell: type unknown */
 }
 
@@ -2600,13 +2600,13 @@ export const jsonplaceholder = core.place(new Jsonplaceholder(), {
   at: "https://jsonplaceholder.typicode.com",
   checkedEvery: 30,
   searches: { param: "q", fields: ["names", "titles"] },
+  listsUnder: { posts: { comments: "/posts/{id}/comments" }, jsonplaceholderUsers: { posts: "/users/{id}/posts", todos: "/users/{id}/todos" } },
   collections: {
     posts: { at: "/posts" },
     comments: { at: "/comments" },
     jsonplaceholderUsers: { at: "/users" },
     todos: { filters: ["userId"], at: "/todos" }
-  },
-  listsUnder: { posts: { comments: "/posts/{id}/comments" }, jsonplaceholderUsers: { posts: "/users/{id}/posts", todos: "/users/{id}/todos" } }
+  }
 })
 
 // -----------
@@ -2725,35 +2725,35 @@ core.heading("Open-Meteo:  the weather to come, hour by hour, for anywhere on Ea
 
 export class Forecast extends Thing {
   // - its "latitude" is a number
-  @prop({ type: "number", declaredAt: { path: "/OpenMeteo.api.spell", start: 1320, end: 1346 } })
+  @prop({ type: "number", declaredAt: { path: "/OpenMeteo.api.spell", start: 1239, end: 1265 } })
   accessor latitude!: number
 
   // - its "longitude" is a number
-  @prop({ type: "number", declaredAt: { path: "/OpenMeteo.api.spell", start: 1348, end: 1375 } })
+  @prop({ type: "number", declaredAt: { path: "/OpenMeteo.api.spell", start: 1267, end: 1294 } })
   accessor longitude!: number
 
   // - its "generationtime ms" is a number
-  @prop({ type: "number", declaredAt: { path: "/OpenMeteo.api.spell", start: 1377, end: 1412 } })
+  @prop({ type: "number", declaredAt: { path: "/OpenMeteo.api.spell", start: 1296, end: 1331 } })
   accessor generationtimeMs!: number
 
   // - its "utc offset seconds" is a number
-  @prop({ type: "number", declaredAt: { path: "/OpenMeteo.api.spell", start: 1414, end: 1450 } })
+  @prop({ type: "number", declaredAt: { path: "/OpenMeteo.api.spell", start: 1333, end: 1369 } })
   accessor utcOffsetSeconds!: number
 
   // - its "timezone" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenMeteo.api.spell", start: 1452, end: 1474 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenMeteo.api.spell", start: 1371, end: 1393 } })
   accessor timezone!: string
 
   // - its "timezone abbreviation" is text
-  @prop({ type: "text", declaredAt: { path: "/OpenMeteo.api.spell", start: 1476, end: 1511 } })
+  @prop({ type: "text", declaredAt: { path: "/OpenMeteo.api.spell", start: 1395, end: 1430 } })
   accessor timezoneAbbreviation!: string
 
   // - its "elevation" is a number
-  @prop({ type: "number", declaredAt: { path: "/OpenMeteo.api.spell", start: 1513, end: 1540 } })
+  @prop({ type: "number", declaredAt: { path: "/OpenMeteo.api.spell", start: 1432, end: 1459 } })
   accessor elevation!: number
 
   // - its "hours" is a list of hours, stored as "hourly"
-  @prop({ itemType: "Hour", storedAs: "hourly", init: () => new List<Hour>({ instanceType: "Hour" }), declaredAt: { path: "/OpenMeteo.api.spell", start: 1542, end: 1592 } })
+  @prop({ itemType: "Hour", storedAs: "hourly", init: () => new List<Hour>({ instanceType: "Hour" }), declaredAt: { path: "/OpenMeteo.api.spell", start: 1461, end: 1511 } })
   accessor hours!: List<Hour>
 
   drawHourTable() {
@@ -2781,12 +2781,12 @@ export class Forecast extends Thing {
     collection: "forecasts",
     times: ["created", "modified"], select: ["latitude", "longitude", "timezone", "hours"] }
 
-  // - it lives in open meteo
-  @prop({ type: "date", declaredAt: { path: "/OpenMeteo.api.spell", start: 1296, end: 1318 } })
+  // - it is loaded from "/v1/forecast?hourly=temperature_2m,precipitation,wind_speed_10m&timezone=auto&forecast_days=2"
+  @prop({ type: "date", declaredAt: { path: "/OpenMeteo.api.spell", start: 1124, end: 1237 } })
   accessor created!: any /* spell: type unknown */
 
-  // - it lives in open meteo
-  @prop({ type: "date", declaredAt: { path: "/OpenMeteo.api.spell", start: 1296, end: 1318 } })
+  // - it is loaded from "/v1/forecast?hourly=temperature_2m,precipitation,wind_speed_10m&timezone=auto&forecast_days=2"
+  @prop({ type: "date", declaredAt: { path: "/OpenMeteo.api.spell", start: 1124, end: 1237 } })
   accessor modified!: any /* spell: type unknown */
 }
 
@@ -2966,239 +2966,239 @@ core.heading("The Met Museum:  every artwork in its collection, and a search of 
 
 export class Artwork extends Thing {
   // - its "highlight" is yes or no, stored as "isHighlight"
-  @prop({ type: "choice", storedAs: "isHighlight", declaredAt: { path: "/MetMuseum.api.spell", start: 1517, end: 1570 } })
+  @prop({ type: "choice", storedAs: "isHighlight", declaredAt: { path: "/MetMuseum.api.spell", start: 1494, end: 1547 } })
   accessor highlight!: boolean
 
   // - its "accession number" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 1572, end: 1602 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 1549, end: 1579 } })
   accessor accessionNumber!: string
 
   // - its "accession year" is a number
-  @prop({ type: "number", declaredAt: { path: "/MetMuseum.api.spell", start: 1604, end: 1636 } })
+  @prop({ type: "number", declaredAt: { path: "/MetMuseum.api.spell", start: 1581, end: 1613 } })
   accessor accessionYear!: number
 
   // - its "public domain" is yes or no, stored as "isPublicDomain"
-  @prop({ type: "choice", storedAs: "isPublicDomain", declaredAt: { path: "/MetMuseum.api.spell", start: 1638, end: 1698 } })
+  @prop({ type: "choice", storedAs: "isPublicDomain", declaredAt: { path: "/MetMuseum.api.spell", start: 1615, end: 1675 } })
   accessor publicDomain!: boolean
 
   /** an address */
   // - its "primary image" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 1700, end: 1743 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 1677, end: 1720 } })
   accessor primaryImage!: string
 
   /** an address */
   // - its "primary image small" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 1745, end: 1794 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 1722, end: 1771 } })
   accessor primaryImageSmall!: string
 
   // - its "additional images" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/MetMuseum.api.spell", start: 1796, end: 1837 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/MetMuseum.api.spell", start: 1773, end: 1814 } })
   accessor additionalImages!: List<string>
 
   // - its "constituents" is a list of constituents
-  @prop({ itemType: "Constituent", init: () => new List<Constituent>({ instanceType: "Constituent" }), declaredAt: { path: "/MetMuseum.api.spell", start: 1839, end: 1883 } })
+  @prop({ itemType: "Constituent", init: () => new List<Constituent>({ instanceType: "Constituent" }), declaredAt: { path: "/MetMuseum.api.spell", start: 1816, end: 1860 } })
   accessor constituents!: List<Constituent>
 
   // - its "department" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 1885, end: 1909 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 1862, end: 1886 } })
   accessor department!: string
 
   // - its "object name" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 1911, end: 1936 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 1888, end: 1913 } })
   accessor objectName!: string
 
   // - its "title" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 1938, end: 1957 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 1915, end: 1934 } })
   accessor title!: string
 
   // - its "culture" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 1959, end: 1980 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 1936, end: 1957 } })
   accessor culture!: string
 
   // - its "period" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 1982, end: 2002 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 1959, end: 1979 } })
   accessor period!: string
 
   // - its "dynasty" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2004, end: 2025 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 1981, end: 2002 } })
   accessor dynasty!: string
 
   // - its "reign" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2027, end: 2046 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2004, end: 2023 } })
   accessor reign!: string
 
   // - its "portfolio" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2048, end: 2071 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2025, end: 2048 } })
   accessor portfolio!: string
 
   // - its "artist role" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2073, end: 2098 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2050, end: 2075 } })
   accessor artistRole!: string
 
   // - its "artist prefix" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2100, end: 2127 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2077, end: 2104 } })
   accessor artistPrefix!: string
 
   // - its "artist display name" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2129, end: 2162 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2106, end: 2139 } })
   accessor artistDisplayName!: string
 
   // - its "artist display bio" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2164, end: 2196 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2141, end: 2173 } })
   accessor artistDisplayBio!: string
 
   // - its "artist suffix" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2198, end: 2225 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2175, end: 2202 } })
   accessor artistSuffix!: string
 
   // - its "artist alpha sort" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2227, end: 2258 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2204, end: 2235 } })
   accessor artistAlphaSort!: string
 
   // - its "artist nationality" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2260, end: 2292 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2237, end: 2269 } })
   accessor artistNationality!: string
 
   // - its "artist begin date" is a number
-  @prop({ type: "number", declaredAt: { path: "/MetMuseum.api.spell", start: 2294, end: 2329 } })
+  @prop({ type: "number", declaredAt: { path: "/MetMuseum.api.spell", start: 2271, end: 2306 } })
   accessor artistBeginDate!: number
 
   // - its "artist end date" is a number
-  @prop({ type: "number", declaredAt: { path: "/MetMuseum.api.spell", start: 2331, end: 2364 } })
+  @prop({ type: "number", declaredAt: { path: "/MetMuseum.api.spell", start: 2308, end: 2341 } })
   accessor artistEndDate!: number
 
   // - its "artist gender" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2366, end: 2393 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2343, end: 2370 } })
   accessor artistGender!: string
 
   /** an address */
   // - its "artist wikidata url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2395, end: 2444 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2372, end: 2421 } })
   accessor artistWikidataUrl!: string
 
   /** an address */
   // - its "artist ulan url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2446, end: 2491 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2423, end: 2468 } })
   accessor artistUlanUrl!: string
 
   // - its "object date" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2493, end: 2518 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2470, end: 2495 } })
   accessor objectDate!: string
 
   // - its "object begin date" is a number
-  @prop({ type: "number", declaredAt: { path: "/MetMuseum.api.spell", start: 2520, end: 2555 } })
+  @prop({ type: "number", declaredAt: { path: "/MetMuseum.api.spell", start: 2497, end: 2532 } })
   accessor objectBeginDate!: number
 
   // - its "object end date" is a number
-  @prop({ type: "number", declaredAt: { path: "/MetMuseum.api.spell", start: 2557, end: 2590 } })
+  @prop({ type: "number", declaredAt: { path: "/MetMuseum.api.spell", start: 2534, end: 2567 } })
   accessor objectEndDate!: number
 
   // - its "medium" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2592, end: 2612 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2569, end: 2589 } })
   accessor medium!: string
 
   // - its "dimensions" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2614, end: 2638 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2591, end: 2615 } })
   accessor dimensions!: string
 
   // - its "measurements" is a list of measurements
-  @prop({ itemType: "Measurement", init: () => new List<Measurement>({ instanceType: "Measurement" }), declaredAt: { path: "/MetMuseum.api.spell", start: 2640, end: 2684 } })
+  @prop({ itemType: "Measurement", init: () => new List<Measurement>({ instanceType: "Measurement" }), declaredAt: { path: "/MetMuseum.api.spell", start: 2617, end: 2661 } })
   accessor measurements!: List<Measurement>
 
   // - its "credit line" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2686, end: 2711 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2663, end: 2688 } })
   accessor creditLine!: string
 
   // - its "geography type" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2713, end: 2741 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2690, end: 2718 } })
   accessor geographyType!: string
 
   // - its "city" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2743, end: 2761 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2720, end: 2738 } })
   accessor city!: string
 
   // - its "state" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2763, end: 2782 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2740, end: 2759 } })
   accessor state!: string
 
   // - its "county" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2784, end: 2804 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2761, end: 2781 } })
   accessor county!: string
 
   // - its "country" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2806, end: 2827 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2783, end: 2804 } })
   accessor country!: string
 
   // - its "region" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2829, end: 2849 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2806, end: 2826 } })
   accessor region!: string
 
   // - its "subregion" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2851, end: 2874 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2828, end: 2851 } })
   accessor subregion!: string
 
   // - its "locale" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2876, end: 2896 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2853, end: 2873 } })
   accessor locale!: string
 
   // - its "locus" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2898, end: 2917 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2875, end: 2894 } })
   accessor locus!: string
 
   // - its "excavation" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2919, end: 2943 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2896, end: 2920 } })
   accessor excavation!: string
 
   // - its "river" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2945, end: 2964 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2922, end: 2941 } })
   accessor river!: string
 
   // - its "classification" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2966, end: 2994 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2943, end: 2971 } })
   accessor classification!: string
 
   // - its "rights and reproduction" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2996, end: 3033 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 2973, end: 3010 } })
   accessor rightsAndReproduction!: string
 
   // - its "link resource" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 3035, end: 3062 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 3012, end: 3039 } })
   accessor linkResource!: string
 
   // - its "metadata date" is a date
-  @prop({ type: "date", declaredAt: { path: "/MetMuseum.api.spell", start: 3064, end: 3093 } })
+  @prop({ type: "date", declaredAt: { path: "/MetMuseum.api.spell", start: 3041, end: 3070 } })
   accessor metadataDate!: Date
 
   // - its "repository" is text
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 3095, end: 3119 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 3072, end: 3096 } })
   accessor repository!: string
 
   /** an address */
   // - its "object url" is text, stored as "objectURL"
   //   -- an address
-  @prop({ type: "text", storedAs: "objectURL", declaredAt: { path: "/MetMuseum.api.spell", start: 3121, end: 3184 } })
+  @prop({ type: "text", storedAs: "objectURL", declaredAt: { path: "/MetMuseum.api.spell", start: 3098, end: 3161 } })
   accessor objectUrl!: string
 
   // - its "tags" is a list of tags
-  @prop({ itemType: "Tag", init: () => new List<Tag>({ instanceType: "Tag" }), declaredAt: { path: "/MetMuseum.api.spell", start: 3186, end: 3214 } })
+  @prop({ itemType: "Tag", init: () => new List<Tag>({ instanceType: "Tag" }), declaredAt: { path: "/MetMuseum.api.spell", start: 3163, end: 3191 } })
   accessor tags!: List<Tag>
 
   /** an address */
   // - its "object wikidata url" is text
   //   -- an address
-  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 3216, end: 3265 } })
+  @prop({ type: "text", declaredAt: { path: "/MetMuseum.api.spell", start: 3193, end: 3242 } })
   accessor objectWikidataUrl!: string
 
   // - its "timeline work" is yes or no, stored as "isTimelineWork"
-  @prop({ type: "choice", storedAs: "isTimelineWork", declaredAt: { path: "/MetMuseum.api.spell", start: 3267, end: 3327 } })
+  @prop({ type: "choice", storedAs: "isTimelineWork", declaredAt: { path: "/MetMuseum.api.spell", start: 3244, end: 3304 } })
   accessor timelineWork!: boolean
 
   // - its "gallery number" is a number
-  @prop({ type: "number", declaredAt: { path: "/MetMuseum.api.spell", start: 3329, end: 3361 } })
+  @prop({ type: "number", declaredAt: { path: "/MetMuseum.api.spell", start: 3306, end: 3338 } })
   accessor galleryNumber!: number
 
   @drawn draw() {
@@ -3245,12 +3245,12 @@ export class Artwork extends Thing {
     collection: "artworks",
     times: ["created", "modified"], select: ["primaryImageSmall", "department", "title", "artistDisplayName", "objectDate", "medium", "dimensions", "creditLine", "city", "state", "region", "objectUrl"] }
 
-  // - it lives in met museum
-  @prop({ type: "date", declaredAt: { path: "/MetMuseum.api.spell", start: 1493, end: 1515 } })
+  // - it is loaded from "/v1/objects"
+  @prop({ type: "date", declaredAt: { path: "/MetMuseum.api.spell", start: 1461, end: 1492 } })
   accessor created!: any /* spell: type unknown */
 
-  // - it lives in met museum
-  @prop({ type: "date", declaredAt: { path: "/MetMuseum.api.spell", start: 1493, end: 1515 } })
+  // - it is loaded from "/v1/objects"
+  @prop({ type: "date", declaredAt: { path: "/MetMuseum.api.spell", start: 1461, end: 1492 } })
   accessor modified!: any /* spell: type unknown */
 }
 
@@ -3460,99 +3460,99 @@ core.heading("REST Countries:  every country in the world, its flag, its capital
 
 export class Country extends Thing {
   // - its "name" is a name
-  @prop({ type: "Name", declaredAt: { path: "/RestCountries.api.spell", start: 1130, end: 1150 } })
+  @prop({ type: "Name", declaredAt: { path: "/RestCountries.api.spell", start: 1102, end: 1122 } })
   accessor name!: Name
 
   // - its "tld" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/RestCountries.api.spell", start: 1152, end: 1179 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/RestCountries.api.spell", start: 1124, end: 1151 } })
   accessor tld!: List<string>
 
   // - its "cca2" is text
-  @prop({ type: "text", declaredAt: { path: "/RestCountries.api.spell", start: 1181, end: 1199 } })
+  @prop({ type: "text", declaredAt: { path: "/RestCountries.api.spell", start: 1153, end: 1171 } })
   accessor cca2!: string
 
   // - its "ccn3" is text
-  @prop({ type: "text", declaredAt: { path: "/RestCountries.api.spell", start: 1201, end: 1219 } })
+  @prop({ type: "text", declaredAt: { path: "/RestCountries.api.spell", start: 1173, end: 1191 } })
   accessor ccn3!: string
 
   // - its "cca3" is text
-  @prop({ type: "text", declaredAt: { path: "/RestCountries.api.spell", start: 1221, end: 1239 } })
+  @prop({ type: "text", declaredAt: { path: "/RestCountries.api.spell", start: 1193, end: 1211 } })
   accessor cca3!: string
 
   // - its "cioc" is text
-  @prop({ type: "text", declaredAt: { path: "/RestCountries.api.spell", start: 1241, end: 1259 } })
+  @prop({ type: "text", declaredAt: { path: "/RestCountries.api.spell", start: 1213, end: 1231 } })
   accessor cioc!: string
 
   // - its "independent" is yes or no
-  @prop({ type: "choice", declaredAt: { path: "/RestCountries.api.spell", start: 1261, end: 1291 } })
+  @prop({ type: "choice", declaredAt: { path: "/RestCountries.api.spell", start: 1233, end: 1263 } })
   accessor independent!: boolean
 
   // - its "status" is text
-  @prop({ type: "text", declaredAt: { path: "/RestCountries.api.spell", start: 1293, end: 1313 } })
+  @prop({ type: "text", declaredAt: { path: "/RestCountries.api.spell", start: 1265, end: 1285 } })
   accessor status!: string
 
   // - its "un member" is yes or no
-  @prop({ type: "choice", declaredAt: { path: "/RestCountries.api.spell", start: 1315, end: 1343 } })
+  @prop({ type: "choice", declaredAt: { path: "/RestCountries.api.spell", start: 1287, end: 1315 } })
   accessor unMember!: boolean
 
   // - its "un regional group" is text
-  @prop({ type: "text", declaredAt: { path: "/RestCountries.api.spell", start: 1345, end: 1376 } })
+  @prop({ type: "text", declaredAt: { path: "/RestCountries.api.spell", start: 1317, end: 1348 } })
   accessor unRegionalGroup!: string
 
   // - its "currencies" is a list of currencies
-  @prop({ itemType: "Currency", init: () => new List<Currency>({ instanceType: "Currency" }), declaredAt: { path: "/RestCountries.api.spell", start: 1378, end: 1418 } })
+  @prop({ itemType: "Currency", init: () => new List<Currency>({ instanceType: "Currency" }), declaredAt: { path: "/RestCountries.api.spell", start: 1350, end: 1390 } })
   accessor currencies!: List<Currency>
 
   // - its "idd" is an idd
-  @prop({ type: "Idd", declaredAt: { path: "/RestCountries.api.spell", start: 1420, end: 1439 } })
+  @prop({ type: "Idd", declaredAt: { path: "/RestCountries.api.spell", start: 1392, end: 1411 } })
   accessor idd!: Idd
 
   // - its "capital" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/RestCountries.api.spell", start: 1441, end: 1472 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/RestCountries.api.spell", start: 1413, end: 1444 } })
   accessor capital!: List<string>
 
   // - its "alt spellings" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/RestCountries.api.spell", start: 1474, end: 1511 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/RestCountries.api.spell", start: 1446, end: 1483 } })
   accessor altSpellings!: List<string>
 
   // - its "region" is text
-  @prop({ type: "text", declaredAt: { path: "/RestCountries.api.spell", start: 1513, end: 1533 } })
+  @prop({ type: "text", declaredAt: { path: "/RestCountries.api.spell", start: 1485, end: 1505 } })
   accessor region!: string
 
   // - its "subregion" is text
-  @prop({ type: "text", declaredAt: { path: "/RestCountries.api.spell", start: 1535, end: 1558 } })
+  @prop({ type: "text", declaredAt: { path: "/RestCountries.api.spell", start: 1507, end: 1530 } })
   accessor subregion!: string
 
   // - its "languages" is a list of languages
-  @prop({ itemType: "Language", init: () => new List<Language>({ instanceType: "Language" }), declaredAt: { path: "/RestCountries.api.spell", start: 1560, end: 1598 } })
+  @prop({ itemType: "Language", init: () => new List<Language>({ instanceType: "Language" }), declaredAt: { path: "/RestCountries.api.spell", start: 1532, end: 1570 } })
   accessor languages!: List<Language>
 
   // - its "translations" is a list of translations
-  @prop({ itemType: "Translation", init: () => new List<Translation>({ instanceType: "Translation" }), declaredAt: { path: "/RestCountries.api.spell", start: 1600, end: 1644 } })
+  @prop({ itemType: "Translation", init: () => new List<Translation>({ instanceType: "Translation" }), declaredAt: { path: "/RestCountries.api.spell", start: 1572, end: 1616 } })
   accessor translations!: List<Translation>
 
   // - its "latlng" is a list of numbers
-  @prop({ itemType: "number", init: () => new List<number>({ instanceType: "number" }), declaredAt: { path: "/RestCountries.api.spell", start: 1646, end: 1679 } })
+  @prop({ itemType: "number", init: () => new List<number>({ instanceType: "number" }), declaredAt: { path: "/RestCountries.api.spell", start: 1618, end: 1651 } })
   accessor latlng!: List<number>
 
   // - its "landlocked" is yes or no
-  @prop({ type: "choice", declaredAt: { path: "/RestCountries.api.spell", start: 1681, end: 1710 } })
+  @prop({ type: "choice", declaredAt: { path: "/RestCountries.api.spell", start: 1653, end: 1682 } })
   accessor landlocked!: boolean
 
   // - its "borders" is a list of text
-  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/RestCountries.api.spell", start: 1712, end: 1743 } })
+  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/RestCountries.api.spell", start: 1684, end: 1715 } })
   accessor borders!: List<string>
 
   // - its "area" is a number
-  @prop({ type: "number", declaredAt: { path: "/RestCountries.api.spell", start: 1745, end: 1767 } })
+  @prop({ type: "number", declaredAt: { path: "/RestCountries.api.spell", start: 1717, end: 1739 } })
   accessor area!: number
 
   // - its "flag" is text
-  @prop({ type: "text", declaredAt: { path: "/RestCountries.api.spell", start: 1769, end: 1787 } })
+  @prop({ type: "text", declaredAt: { path: "/RestCountries.api.spell", start: 1741, end: 1759 } })
   accessor flag!: string
 
   // - its "demonyms" is a demonym
-  @prop({ type: "Demonym", declaredAt: { path: "/RestCountries.api.spell", start: 1789, end: 1816 } })
+  @prop({ type: "Demonym", declaredAt: { path: "/RestCountries.api.spell", start: 1761, end: 1788 } })
   accessor demonyms!: Demonym
 
   static savedIn = {
@@ -3560,12 +3560,12 @@ export class Country extends Thing {
     collection: "countries",
     times: ["created", "modified"], select: ["name", "currencies", "capital", "region", "languages", "translations", "flag"] }
 
-  // - it lives in rest countries
-  @prop({ type: "date", declaredAt: { path: "/RestCountries.api.spell", start: 1102, end: 1128 } })
+  // - it is loaded from "/countries.json"
+  @prop({ type: "date", declaredAt: { path: "/RestCountries.api.spell", start: 1065, end: 1100 } })
   accessor created!: any /* spell: type unknown */
 
-  // - it lives in rest countries
-  @prop({ type: "date", declaredAt: { path: "/RestCountries.api.spell", start: 1102, end: 1128 } })
+  // - it is loaded from "/countries.json"
+  @prop({ type: "date", declaredAt: { path: "/RestCountries.api.spell", start: 1065, end: 1100 } })
   accessor modified!: any /* spell: type unknown */
 }
 
@@ -3835,21 +3835,21 @@ core.heading("Wikipedia:  the edits people make to it, as they happen")
 
 export class RecentChange extends Thing {
   // - its "title" is text
-  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 819, end: 838 } })
+  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 790, end: 809 } })
   accessor title!: string
 
   // - its "user" is text
-  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 840, end: 858 } })
+  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 811, end: 829 } })
   accessor user!: string
 
   // - its "comment" is text
-  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 860, end: 881 } })
+  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 831, end: 852 } })
   accessor comment!: string
 
   /** which wiki it was made on:  `enwiki` is English Wikipedia */
   // - its "wiki" is text
   //   -- which wiki it was made on: `enwiki` is English Wikipedia
-  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 883, end: 964 } })
+  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 854, end: 935 } })
   accessor wiki!: string
 
   static savedIn = {
@@ -3857,12 +3857,12 @@ export class RecentChange extends Thing {
     collection: "recent_changes",
     times: ["created", "modified"], select: ["title", "user", "comment", "wiki"] }
 
-  // - it lives in wikipedia
-  @prop({ type: "date", declaredAt: { path: "/Wikipedia.api.spell", start: 796, end: 817 } })
+  // - it is loaded from "?action=query&list=recentchanges&rcprop=ids|title|user|timestamp|comment&format=json&formatversion=2&origin=*"
+  @prop({ type: "date", declaredAt: { path: "/Wikipedia.api.spell", start: 580, end: 709 } })
   accessor created!: any /* spell: type unknown */
 
-  // - it lives in wikipedia
-  @prop({ type: "date", declaredAt: { path: "/Wikipedia.api.spell", start: 796, end: 817 } })
+  // - it is loaded from "?action=query&list=recentchanges&rcprop=ids|title|user|timestamp|comment&format=json&formatversion=2&origin=*"
+  @prop({ type: "date", declaredAt: { path: "/Wikipedia.api.spell", start: 580, end: 709 } })
   accessor modified!: any /* spell: type unknown */
 }
 

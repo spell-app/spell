@@ -1,10 +1,10 @@
 /**
  * A web server's lists under each of its things, and its writes (epic `data` P30):  compiled spell, on `core`, reading a fake
  * server shaped like JSONPlaceholder.
- * - `- a post's comments live at "/posts/{id}/comments"`:  reading a post's comments reads there, the first time it's read.
- * - `- a system's snapshot lives at "/systems/{id}/snapshot"`:  ONE thing there, its answer's one row.
- * - `- an order's receipt lives at "/shops/{shop}/orders/{id}/receipts/{current receipt id}"`:  each brace one of the
- *   order's own fields, `{id}` its id;  an order with no current receipt reads nothing.
+ * - `- its "comments" is a list of comments, loaded from "/posts/{id}/comments"`:  reading a post's comments reads there, the first time it's read.
+ * - `- its "snapshot" is a snapshot, loaded from "/systems/{id}/snapshot"`:  ONE thing there, its answer's one row.
+ * - `- its "receipt" is a receipt, loaded from "/shops/{shop}/orders/{id}/receipts/{current receipt id}"`:
+ *   each brace one of the order's own fields, `{id}` its id;  an order with no current receipt reads nothing.
  * - Adding, changing and removing a thing send a `POST`, a `PATCH` and a `DELETE`;  a thing added takes the id the server answers with.
  */
 import { afterEach, describe, expect, test, vi } from "vite-plus/test"
@@ -16,20 +16,16 @@ const HOST = "https://web.test"
 
 const LINES = [
   `typicode is a web server at "${HOST}":`,
-  `\t- posts live at "/posts"`,
-  `\t- comments live at "/comments"`,
-  `\t- todos live at "/todos"`,
-  `\t- a post's comments live at "/posts/{id}/comments"`,
   `a "post" is a thing:`,
-  `\t- it lives in typicode`,
+  `\t- it is loaded from "/posts"`,
   `\t- its "title" is text`,
-  `\t- its "comments" is a list of comments`,
+  `\t- its "comments" is a list of comments, loaded from "/posts/{id}/comments"`,
   `a "comment" is a thing:`,
-  `\t- it lives in typicode`,
+  `\t- it is loaded from "/comments"`,
   `\t- its "post id" is a number`,
   `\t- its "name" is text`,
   `a "todo" is a thing:`,
-  `\t- it lives in typicode`,
+  `\t- it is loaded from "/todos"`,
   `\t- its "title" is text`,
   `\t- its "completed" is yes or no`
 ]
@@ -73,10 +69,9 @@ describe("a list under each thing", () => {
     expect(compiled).toContain(`get comments() { return core.linked(this, "comments", Comment) }`)
     const es = [
       `typicode es un servidor web en "${HOST}":`,
-      `\t- los comentarios de una publicación están en "/posts/{id}/comments"`,
       `una "publicación" es una cosa:`,
       `\t- vive en typicode`,
-      `\t- sus "comentarios" es una lista de comentarios`,
+      `\t- sus "comentarios" es una lista de comentarios, cargada desde "/posts/{id}/comments"`,
       `un "comentario" es una cosa:`,
       `\t- vive en typicode`,
       `\t- su "nombre" es texto`
@@ -113,15 +108,12 @@ describe("a list under each thing", () => {
 describe("one thing under each", () => {
   const SYSTEMS = [
     `acme is a web server at "${HOST}":`,
-    `\t- systems live at "/systems"`,
-    `\t- snapshots are found at "/systems/{id}/snapshot"`,
-    `\t- a system's snapshot lives at "/systems/{id}/snapshot"`,
     `a "system" is a thing:`,
-    `\t- it lives in acme`,
+    `\t- it is loaded from "/systems"`,
     `\t- its "name" is text`,
-    `\t- its "snapshot" is a snapshot`,
+    `\t- its "snapshot" is a snapshot, loaded from "/systems/{id}/snapshot"`,
     `a "snapshot" is a thing:`,
-    `\t- it lives in acme`,
+    `\t- it is loaded from "/systems/{id}/snapshot"`,
     `\t- its "state" is text`,
     `\t- its "components" is a list of text`
   ]
@@ -148,7 +140,9 @@ describe("one thing under each", () => {
       [`${HOST}/systems/7/snapshot`]: { state: "deployed", components: ["fridge", "laser"] }
     })
     core.resetRuntime()
-    const { System, Snapshot } = runSpell(SYSTEMS.filter((line) => !line.includes("are found at")))("System, Snapshot")
+    const { System, Snapshot } = runSpell(
+      SYSTEMS.map((line) => (line === `\t- it is loaded from "/systems/{id}/snapshot"` ? `\t- it lives in acme` : line))
+    )("System, Snapshot")
     delete (Snapshot as { savedIn: { select?: unknown } }).savedIn.select
     const [one] = await every(System)
     const snapshot = (await core.answerOf(one, "snapshot")) as { state: string; components: { items: string[] } }
@@ -160,15 +154,12 @@ describe("one thing under each", () => {
 describe("an address naming the thing's own fields", () => {
   const SHOP = [
     `shop is a web server at "${HOST}":`,
-    `\t- orders live at "/orders"`,
-    `\t- an order's receipt lives at "/shops/{shop}/orders/{id}/receipts/{current_receipt_id}"`,
-    `\t- an order's notes live at "/orders/{orderId}/notes"`,
     `an "order" is a thing:`,
-    `\t- it lives in shop`,
+    `\t- it is loaded from "/orders"`,
     `\t- its "shop" is text`,
     `\t- its "current receipt id" is text`,
-    `\t- its "receipt" is a receipt`,
-    `\t- its "notes" is a list of notes`,
+    `\t- its "receipt" is a receipt, loaded from "/shops/{shop}/orders/{id}/receipts/{current_receipt_id}"`,
+    `\t- its "notes" is a list of notes, loaded from "/orders/{orderId}/notes"`,
     `a "receipt" is a thing:`,
     `\t- it lives in shop`,
     `\t- its "total" is a number`,

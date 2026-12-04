@@ -237,8 +237,8 @@ MESSAGES: dict[str, str] = {
         "{file} is in your Downloads folder. "
         "This browser can't save back to the file you opened, so each save downloads a new copy."
     ),
-    "camera-missing": "There's no camera called \"{name}\" here.\nShowing the first camera instead.",
-    "microphone-missing": "There's no microphone called \"{name}\" here.\nUsing the first microphone instead.",
+    "camera-missing": 'There\'s no camera called "{name}" here.\nShowing the first camera instead.',
+    "microphone-missing": 'There\'s no microphone called "{name}" here.\nUsing the first microphone instead.',
 }
 
 # A named placeholder in a message, `{type}`.

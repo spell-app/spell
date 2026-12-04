@@ -21,9 +21,19 @@ import { TypeDeclaration } from "spell/parser/spell/rules/classes/TypeDeclaratio
 import { CollectionAt } from "./CollectionAt"
 import { ListsUnder } from "./ListsUnder"
 import { OneThingAt } from "./OneThingAt"
-import { OperationAt } from "./OperationAt"
+import { DefinePropertyHas } from "spell/parser/spell/rules/classes/DefinePropertyHas"
+import { OperationAt, type OperationValue } from "./OperationAt"
 import { PlaceDetail, textIn, type PlaceDetailValue } from "./PlaceDetail"
-import { COLLECTION_NAME, PLACE_KIND_ABILITIES, isPlaceTypeReadOnly, placeKindWords } from "./places.shared"
+import {
+  COLLECTION_NAME,
+  PLACE_KIND_ABILITIES,
+  isPaceDetail,
+  isPlaceTypeReadOnly,
+  listsOwnEntryUnder,
+  placeKindWords
+} from "./places.shared"
+import { listUnderDetail } from "./ListLoadedFrom"
+import { TypeLoadedFrom } from "./TypeLoadedFrom"
 
 /** The kinds a person can pick a file of:  `a json file you pick`, `a csv file ...`, `an excel file ...`. */
 export const PICKED_FILE_KINDS = new Set(["file", "sheet", "excel file"])
@@ -114,6 +124,8 @@ export class CreatePlace extends TypeDeclaration<
     folderAt?: string
     /** The address of the project it.s in, `@acme/jobs`, looked up while parsing:  for `servedAtFor()`. */
     projectAt?: string
+    /** Its type, as its line declared it:  the types saved in it are found through it (`P.TypeScope.savedHere`). */
+    placeType?: P.TypeScope
   }
 > {
   @proto static priority = Priority.declaration + 1
@@ -405,6 +417,8 @@ export class CreatePlace extends TypeDeclaration<
       ...(placeProject && { placeProject })
     }
     type?.declarePlace(place, match)
+    // the types whose own blocks say more of their lists here are found through it (`detailsOf()`, epic `data` P67)
+    if (type) match.data.placeType = type
     match.scope.variables?.add({
       name: placeName,
       datatype: type?.name ?? words,
@@ -481,7 +495,9 @@ export class CreatePlace extends TypeDeclaration<
     const servedAt = CreatePlace.servedAtFor(match, details)
     if (!servedAt) return undefined
     const { keyNamed, keyGoes, tokenFrom, renewsAt, operations, readWait } = details
-    const writes = [...new Set(Object.values(operations ?? {}))]
+    const writes = [
+      ...new Set(Object.values(operations ?? {}).map((each) => (typeof each === "string" ? each : each.at)))
+    ]
     const asks = savedAsksOf(details)
     // a model:  its address and where its secret goes are its kind's (epic `solid-2-final` P35, Q43), and its question
     // is a `POST` a read-only place would refuse
@@ -504,8 +520,8 @@ export class CreatePlace extends TypeDeclaration<
   }
 
   /** Everything the lines under `match` say, merged. */
-  static detailsOf(match: P.Match): PlaceDetailValue & { operations?: Record<string, string> } {
-    const details: PlaceDetailValue & { operations?: Record<string, string> } = {}
+  static detailsOf(match: P.Match): PlaceDetailValue & { operations?: Record<string, OperationValue> } {
+    const details: PlaceDetailValue & { operations?: Record<string, OperationValue> } = {}
     const seen = new Set<P.Match>()
     // a paging line one step in under a collection's line is that collection's alone (`CollectionAt`, epic `data` P56),
     // and so is a line saying what it's asked:  `it filters by job id`;
@@ -528,7 +544,7 @@ export class CreatePlace extends TypeDeclaration<
             : undefined)
       if (each.rule instanceof OperationAt) {
         const operation = OperationAt.operationOf(each)
-        if (operation) (details.operations ??= {})[operation.name] = operation.at
+        if (operation) (details.operations ??= {})[operation.name] = operation.value
       }
       for (const item of each.matched) if (item instanceof P.Match) visit(item, isUnder)
       for (const value of Object.values(each.data)) {
@@ -537,6 +553,12 @@ export class CreatePlace extends TypeDeclaration<
     }
     const body = (match.rule as CreatePlace).getBody(match as never)
     if (body) visit(body)
+    const { placeType } = match.data as { placeType?: P.TypeScope }
+    for (const type of placeType?.savedHere ?? []) {
+      const { saved } = type
+      if (!saved?.block || saved.placeType !== placeType) continue
+      mergeDetail(details, typeBlockDetails(saved.block, saved.collection))
+    }
     givenOnlyToItsSearch(details)
     return details
   }
@@ -640,12 +662,73 @@ export function unclearNumbersOf(scope: P.Scope): { unclearNumbers?: string } {
   return SP.Language.of(scope).decimalMark === "," ? { unclearNumbers: "," } : {}
 }
 
+/**
+ * What a type's own block says of its list in its place (epic `data` P67):  its address (`it is loaded from`), its id,
+ * the lists under each of its things, its actions, and its settings, read by the same lines a `live at` line's are
+ * (`listsOwnEntryUnder()`), the type's own for its list.
+ * - Read under another type's things (`{netlist's id}`, Q159):  its refresh and wait are that list's
+ *   (`listsUnderPace`).
+ * - `many are loaded from` beside a braced address (Q157):  the list there, one read at the braced address (`oneAt`).
+ */
+function typeBlockDetails(
+  block: P.Match,
+  collection: string
+): PlaceDetailValue & { operations?: Record<string, OperationValue> } {
+  const details: PlaceDetailValue & { operations?: Record<string, OperationValue> } = {}
+  const body = (block.rule as SpellStatement).getBody(block as never)
+  if (!body) return details
+  let under: { collection: string; field: string } | undefined
+  const seen = new Set<P.Match>()
+  const visit = (each: P.Match) => {
+    if (seen.has(each)) return
+    seen.add(each)
+    if (each.rule instanceof TypeLoadedFrom) {
+      under = TypeLoadedFrom.underOf(each)
+      return mergeDetail(details, TypeLoadedFrom.detailOf(each))
+    }
+    if (each.rule instanceof OperationAt) {
+      const operation = OperationAt.operationOf(each)
+      if (operation) (details.operations ??= {})[operation.name] = operation.value
+      return
+    }
+    if (each.rule instanceof PlaceDetail) {
+      const detail = each.rule.detailOf(each as never)
+      if (detail.idColumn !== undefined)
+        mergeDetail(details, { collections: { [collection]: { fields: { id: detail.idColumn } } } })
+      else if (!CollectionAt.isListsOwn(detail)) mergeDetail(details, detail)
+      return
+    }
+    const loadedFrom = DefinePropertyHas.loadedFromOf(each)
+    if (loadedFrom)
+      return mergeDetail(details, listUnderDetail(collection, loadedFrom.property, loadedFrom.path, loadedFrom.body))
+    for (const item of each.matched) if (item instanceof P.Match) visit(item)
+  }
+  visit(body)
+  const own = listsOwnEntryUnder(body, (each) => !!DefinePropertyHas.loadedFromOf(each))
+  if (under) {
+    const pace = Object.fromEntries(Object.entries(own).filter(([key]) => isPaceDetail({ [key]: true } as never)))
+    if (Object.keys(pace).length)
+      mergeDetail(details, { listsUnderPace: { [under.collection]: { [under.field]: pace } } })
+  } else if (Object.keys(own).length) mergeDetail(details, { collections: { [collection]: own } })
+  const held = details.collections?.[collection]
+  if (held?.manyAt !== undefined) {
+    if (held.at !== undefined) held.oneAt = held.at
+    held.at = held.manyAt
+    delete held.manyAt
+  }
+  return details
+}
+
 /** `from` merged into `into`:  a collection's mapping field by field. */
 function mergeDetail(
   into: PlaceDetailValue,
   { collections, accounts, readOnStartup, sortOrders, ...rest }: PlaceDetailValue
 ): void {
   if (rest.listsUnder) rest.listsUnder = listsUnderMerged(into.listsUnder, rest.listsUnder)
+  // the place's own actions and each type's, together (epic `data` P67)
+  const { operations } = rest as { operations?: Record<string, unknown> }
+  if (operations)
+    (rest as { operations?: object }).operations = { ...(into as { operations?: object }).operations, ...operations }
   if (rest.listsUnderPace) rest.listsUnderPace = listsUnderMerged(into.listsUnderPace, rest.listsUnderPace)
   if (rest.projection) {
     const where = { ...into.projection?.where, ...rest.projection.where }

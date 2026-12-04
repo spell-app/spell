@@ -8,15 +8,15 @@ core.heading("Sign-Up Sheet:  where a picnic's sign-ups are kept")
 
 export class Volunteer extends Thing {
   // - its "person" is text
-  @prop({ type: "text", declaredAt: { path: "/SignUpSheet.api.spell", start: 1349, end: 1369 } })
+  @prop({ type: "text", declaredAt: { path: "/SignUpSheet.api.spell", start: 1306, end: 1326 } })
   accessor person!: string
 
   // - its "shift" is text
-  @prop({ type: "text", declaredAt: { path: "/SignUpSheet.api.spell", start: 1371, end: 1390 } })
+  @prop({ type: "text", declaredAt: { path: "/SignUpSheet.api.spell", start: 1328, end: 1347 } })
   accessor shift!: string
 
   // - its "note" is text
-  @prop({ type: "text", declaredAt: { path: "/SignUpSheet.api.spell", start: 1392, end: 1410 } })
+  @prop({ type: "text", declaredAt: { path: "/SignUpSheet.api.spell", start: 1349, end: 1367 } })
   accessor note!: string
 
   @drawn draw() {
@@ -38,11 +38,11 @@ export class Volunteer extends Thing {
   }
 
   // - it lives in the sign up sheet
-  @prop({ type: "date", declaredAt: { path: "/SignUpSheet.api.spell", start: 1318, end: 1347 } })
+  @prop({ type: "date", declaredAt: { path: "/SignUpSheet.api.spell", start: 1275, end: 1304 } })
   accessor created!: any /* spell: type unknown */
 
   // - it lives in the sign up sheet
-  @prop({ type: "date", declaredAt: { path: "/SignUpSheet.api.spell", start: 1318, end: 1347 } })
+  @prop({ type: "date", declaredAt: { path: "/SignUpSheet.api.spell", start: 1275, end: 1304 } })
   accessor modified!: any /* spell: type unknown */
 }
 
@@ -52,15 +52,15 @@ export class Volunteer extends Thing {
  */
 export class Attendee extends Thing {
   // - its "person" is text
-  @prop({ type: "text", declaredAt: { path: "/SignUpSheet.api.spell", start: 1643, end: 1663 } })
+  @prop({ type: "text", declaredAt: { path: "/SignUpSheet.api.spell", start: 1600, end: 1620 } })
   accessor person!: string
 
   // - its "standing" is text
-  @prop({ type: "text", declaredAt: { path: "/SignUpSheet.api.spell", start: 1665, end: 1687 } })
+  @prop({ type: "text", declaredAt: { path: "/SignUpSheet.api.spell", start: 1622, end: 1644 } })
   accessor standing!: string
 
   // - its "invitations" is a number
-  @prop({ type: "number", declaredAt: { path: "/SignUpSheet.api.spell", start: 1689, end: 1718 } })
+  @prop({ type: "number", declaredAt: { path: "/SignUpSheet.api.spell", start: 1646, end: 1675 } })
   accessor invitations!: number
 
   @drawn draw() {
@@ -81,30 +81,30 @@ export class Attendee extends Thing {
   }
 
   // - it lives in the sign up sheet
-  @prop({ type: "date", declaredAt: { path: "/SignUpSheet.api.spell", start: 1612, end: 1641 } })
+  @prop({ type: "date", declaredAt: { path: "/SignUpSheet.api.spell", start: 1569, end: 1598 } })
   accessor created!: any /* spell: type unknown */
 
   // - it lives in the sign up sheet
-  @prop({ type: "date", declaredAt: { path: "/SignUpSheet.api.spell", start: 1612, end: 1641 } })
+  @prop({ type: "date", declaredAt: { path: "/SignUpSheet.api.spell", start: 1569, end: 1598 } })
   accessor modified!: any /* spell: type unknown */
 }
 
 /** A ticket someone asked for, for a guest:  an organizer confirms it. */
 export class Ticket extends Thing {
   // - its "person" is text
-  @prop({ type: "text", declaredAt: { path: "/SignUpSheet.api.spell", start: 1846, end: 1866 } })
+  @prop({ type: "text", declaredAt: { path: "/SignUpSheet.api.spell", start: 1803, end: 1823 } })
   accessor person!: string
 
   // - its "guest" is text
-  @prop({ type: "text", declaredAt: { path: "/SignUpSheet.api.spell", start: 1868, end: 1887 } })
+  @prop({ type: "text", declaredAt: { path: "/SignUpSheet.api.spell", start: 1825, end: 1844 } })
   accessor guest!: string
 
   // - its "event" is text
-  @prop({ type: "text", declaredAt: { path: "/SignUpSheet.api.spell", start: 1889, end: 1908 } })
+  @prop({ type: "text", declaredAt: { path: "/SignUpSheet.api.spell", start: 1846, end: 1865 } })
   accessor event!: string
 
   // - its "status" is text
-  @prop({ type: "text", declaredAt: { path: "/SignUpSheet.api.spell", start: 1910, end: 1930 } })
+  @prop({ type: "text", declaredAt: { path: "/SignUpSheet.api.spell", start: 1867, end: 1887 } })
   accessor status!: string
 
   @drawn draw() {
@@ -127,38 +127,38 @@ export class Ticket extends Thing {
   }
 
   // - it lives in the sign up sheet
-  @prop({ type: "date", declaredAt: { path: "/SignUpSheet.api.spell", start: 1815, end: 1844 } })
+  @prop({ type: "date", declaredAt: { path: "/SignUpSheet.api.spell", start: 1772, end: 1801 } })
   accessor created!: any /* spell: type unknown */
 
   // - it lives in the sign up sheet
-  @prop({ type: "date", declaredAt: { path: "/SignUpSheet.api.spell", start: 1815, end: 1844 } })
+  @prop({ type: "date", declaredAt: { path: "/SignUpSheet.api.spell", start: 1772, end: 1801 } })
   accessor modified!: any /* spell: type unknown */
 }
 
 /** A message in your inbox:  your invitations' count is one, in the conversation "invitations". */
 export class Message extends Thing {
   // - its "text" is text
-  @prop({ type: "text", declaredAt: { path: "/SignUpSheet.api.spell", start: 2236, end: 2254 } })
+  @prop({ type: "text", declaredAt: { path: "/SignUpSheet.api.spell", start: 2193, end: 2211 } })
   accessor text!: string
 
   // - its "recipients" is text
-  @prop({ type: "text", declaredAt: { path: "/SignUpSheet.api.spell", start: 2256, end: 2280 } })
+  @prop({ type: "text", declaredAt: { path: "/SignUpSheet.api.spell", start: 2213, end: 2237 } })
   accessor recipients!: string
 
   // - its "thread" is text
-  @prop({ type: "text", declaredAt: { path: "/SignUpSheet.api.spell", start: 2282, end: 2302 } })
+  @prop({ type: "text", declaredAt: { path: "/SignUpSheet.api.spell", start: 2239, end: 2259 } })
   accessor thread!: string
 
   // - its "page" is text
-  @prop({ type: "text", declaredAt: { path: "/SignUpSheet.api.spell", start: 2304, end: 2322 } })
+  @prop({ type: "text", declaredAt: { path: "/SignUpSheet.api.spell", start: 2261, end: 2279 } })
   accessor page!: string
 
   // - its "title" is text
-  @prop({ type: "text", declaredAt: { path: "/SignUpSheet.api.spell", start: 2324, end: 2343 } })
+  @prop({ type: "text", declaredAt: { path: "/SignUpSheet.api.spell", start: 2281, end: 2300 } })
   accessor title!: string
 
   // - its "line" is text
-  @prop({ type: "text", declaredAt: { path: "/SignUpSheet.api.spell", start: 2345, end: 2363 } })
+  @prop({ type: "text", declaredAt: { path: "/SignUpSheet.api.spell", start: 2302, end: 2320 } })
   accessor line!: string
 
   @drawn draw() {
@@ -172,21 +172,21 @@ export class Message extends Thing {
   }
 
   // - it lives in my inbox
-  @prop({ type: "date", declaredAt: { path: "/SignUpSheet.api.spell", start: 2214, end: 2234 } })
+  @prop({ type: "date", declaredAt: { path: "/SignUpSheet.api.spell", start: 2171, end: 2191 } })
   accessor created!: any /* spell: type unknown */
 
   // - it lives in my inbox
-  @prop({ type: "date", declaredAt: { path: "/SignUpSheet.api.spell", start: 2214, end: 2234 } })
+  @prop({ type: "date", declaredAt: { path: "/SignUpSheet.api.spell", start: 2171, end: 2191 } })
   accessor modified!: any /* spell: type unknown */
 }
 
 export class PublishedVolunteer extends Thing {
   // - its "person" is text
-  @prop({ type: "text", declaredAt: { path: "/SignUpSheet.api.spell", start: 2434, end: 2454 } })
+  @prop({ type: "text", declaredAt: { path: "/SignUpSheet.api.spell", start: 2413, end: 2433 } })
   accessor person!: string
 
   // - its "shift" is text
-  @prop({ type: "text", declaredAt: { path: "/SignUpSheet.api.spell", start: 2456, end: 2475 } })
+  @prop({ type: "text", declaredAt: { path: "/SignUpSheet.api.spell", start: 2435, end: 2454 } })
   accessor shift!: string
 
   @drawn draw() {
@@ -203,12 +203,12 @@ export class PublishedVolunteer extends Thing {
     collection: "published_volunteers",
     times: ["created", "modified"], select: ["person", "shift"] }
 
-  // - it lives in the published sheet
-  @prop({ type: "date", declaredAt: { path: "/SignUpSheet.api.spell", start: 2401, end: 2432 } })
+  // - it is loaded from the published sheet at "volunteers"
+  @prop({ type: "date", declaredAt: { path: "/SignUpSheet.api.spell", start: 2358, end: 2411 } })
   accessor created!: any /* spell: type unknown */
 
-  // - it lives in the published sheet
-  @prop({ type: "date", declaredAt: { path: "/SignUpSheet.api.spell", start: 2401, end: 2432 } })
+  // - it is loaded from the published sheet at "volunteers"
+  @prop({ type: "date", declaredAt: { path: "/SignUpSheet.api.spell", start: 2358, end: 2411 } })
   accessor modified!: any /* spell: type unknown */
 }
 
@@ -241,8 +241,8 @@ export const publishedSheet = core.place(new PublishedSheet(), {
   name: "@spell/examples/SignUpSheet#published_sheet",
   kind: "data folder",
   at: "/api/places/spaces/picnic@rs/sheet",
-  collections: { publishedVolunteers: { at: "volunteers" } },
   checkedEvery: 30,
+  collections: { publishedVolunteers: { at: "volunteers" } },
   projection: {
     into: "picnic@rs/sheet",
     of: "/api/places/spaces/picnic@rs/__private/signups",

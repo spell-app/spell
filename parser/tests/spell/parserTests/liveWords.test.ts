@@ -209,16 +209,20 @@ describe("an action at a place's address (Q17's C)", () => {
   const PLACE = [
     'family cookbook is a web server at "https://example.com":',
     "\t- check it every 5 seconds",
-    '\t- to publish a recipe is at "/recipes/publish"',
     '\t- to refresh is at "/recipes/refresh"'
   ]
-  const RECIPE = ["a recipe is a thing:", "\t- it is saved in the family cookbook", '\t- its "title" is text']
+  const RECIPE = [
+    "a recipe is a thing:",
+    "\t- it is saved in the family cookbook",
+    '\t- its "title" is text',
+    '\t- to publish a recipe is at "/recipes/publish"'
+  ]
 
   it("a known type's name is what's sent;  with none, nothing is", () => {
     const { js, errors, warnings } = compiled(...PLACE, ...RECIPE, "to go:", "\tpublish (a new recipe)", "\trefresh")
     expect(errors).toEqual([])
     expect(warnings).toEqual([])
-    expect(js).toContain('operations: { publish: "/recipes/publish", refresh: "/recipes/refresh" }')
+    expect(js).toContain('operations: { refresh: "/recipes/refresh", publish: "/recipes/publish" }')
     // each takes its inputs by name, `with ...` (epic `data` I113):  none given, it sends nothing more
     expect(js).toMatch(/return yield core\.callPlace\(\s*"family_cookbook",\s*"publish",\s*this,\s*props\s*\)/)
     expect(js).toContain("export function refresh(props = {}) {")
@@ -236,11 +240,11 @@ describe("an action at a place's address (Q17's C)", () => {
     const { js, errors, warnings } = compiledEs(
       'recetario familiar es un servidor web en "https://example.com":',
       "\t- se revisa cada 5 segundos",
-      '\t- para publicar una receta está en "/recetas/publicar"',
       '\t- para recargar está en "/recetas/recargar"',
       "una receta es una cosa:",
       "\t- se guarda en el recetario familiar",
       '\t- su "título" es texto',
+      '\t- para publicar una receta está en "/recetas/publicar"',
       "para ir:",
       "\tpublicar (una nueva receta)",
       "\trecargar"
@@ -252,12 +256,12 @@ describe("an action at a place's address (Q17's C)", () => {
   })
 
   it("only there:  anywhere else it warns, and does nothing", () => {
-    const { js, errors, warnings } = compiled("a recipe is a thing", 'to publish a recipe is at "/x"')
+    const { js, errors, warnings } = compiled("a recipe is a thing", '\tto publish a recipe is at "/x"')
     expect(errors).toEqual([])
-    expect(warnings.join()).toMatch(/under that place/)
+    expect(warnings.join()).toMatch(/under "it is loaded from ..."/)
     expect(js).not.toContain("callPlace")
-    expect(compiledEs("una receta es una cosa", 'para publicar una receta está en "/x"').warnings.join()).toMatch(
-      /debajo de ese lugar/
+    expect(compiledEs("una receta es una cosa", '\tpara publicar una receta está en "/x"').warnings.join()).toMatch(
+      /debajo de "se carga desde ..."/
     )
   })
 

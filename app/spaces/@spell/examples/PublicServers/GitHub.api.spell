@@ -17,15 +17,9 @@ github is a web server at "https://api.github.com"
 	it gives up to 100 at a time, asked for with "per_page"
 	check it every 40 minutes
 	it writes names like "repository_url"
-	issues live at "/repos/solidjs/solid/issues"
-	contributors live at "/repos/solidjs/solid/contributors"
-	users are found at "/users/{name}"
-	a user's id is its "login"
-	users are searched with "q" at "/search/users"
-	repositories are searched with "q" at "/search/repositories"
 
 an "issue" is a thing
-	it lives in github
+	it is loaded from "/repos/solidjs/solid/issues"
 	its "url" is an issue
 	its "repository url" is text
 		-- an address
@@ -63,7 +57,7 @@ an "issue" is a thing
 	its "assignee" is an assignee
 
 a "contributor" is a thing
-	it lives in github
+	it is loaded from "/repos/solidjs/solid/contributors"
 	its "login" is text
 	its "node id" is text
 	its "avatar url" is text
@@ -97,7 +91,7 @@ a "contributor" is a thing
 	its "contributions" is a number
 
 a "user" is a thing
-	it lives in github
+	it is loaded from "/users/{name}"
 	its "login" is text
 	its "id" is a number
 	its "node id" is text
@@ -143,6 +137,8 @@ a "user" is a thing
 	its "created at" is a date
 	its "updated at" is a date
 	its "bio" is text
+	its id is its "login"
+	it is searched with "q" at "/search/users"
 
 an "issue user" is a thing
 	its "login" is text
@@ -408,6 +404,7 @@ a "repository" is a thing
 	its "default branch" is text
 	its "permissions" is a permission
 	its "score" is a number
+	it is searched with "q" at "/search/repositories"
 
 an "assignee" is a thing
 	its "login" is text

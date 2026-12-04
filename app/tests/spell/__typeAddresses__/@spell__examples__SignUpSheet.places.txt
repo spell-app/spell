@@ -1,0 +1,5 @@
+MyInbox {"at":"/api/places/spaces/@rs/__inbox","checkedEvery":30,"kind":"data folder","name":"@spell/examples/SignUpSheet#my_inbox"}
+
+PublishedSheet {"at":"/api/places/spaces/picnic@rs/sheet","checkedEvery":30,"collections":{"publishedVolunteers":{"at":"volunteers"}},"kind":"data folder","name":"@spell/examples/SignUpSheet#published_sheet","projection":{"fields":["person","shift"],"into":"picnic@rs/sheet","of":"/api/places/spaces/picnic@rs/__private/signups"}}
+
+SignUpSheet {"at":"/api/places/spaces/picnic@rs/__private/signups","checkedEvery":30,"kind":"data folder","name":"@spell/examples/SignUpSheet#sign_up_sheet","sheet":{"allowance":{"collection":"tickets","field":"invitations"},"joins":{"address":"picnic@rs/__attendees","collection":"tickets"},"mostEach":[{"field":"shift","most":2},{"field":"event","most":40}],"onlyFrom":"attendees","signUpsFrom":"picnic@rs/sheet"}}

@@ -2146,6 +2146,7 @@
             "clock_zone",
             "size_unit",
             "numbers_or_names",
+            "operation_method",
             "operation_word",
             "verify_state",
             "there_are_how_many",
@@ -2318,6 +2319,9 @@
             },
             {
               "syntax": "((numbers:numbers)|(names:names))"
+            },
+            {
+              "syntax": "((post:post to)|(put:put to)|(patch:patch to)|(delete:delete at))"
             },
             {
               "syntax": "((read:read)|(add:add)|(change:change)|(delete:delete)|(all:all))"
@@ -8494,11 +8498,11 @@
           "ruleNames": ["define_property_has"],
           "internal": false,
           "file": "src/spell/rules/classes/DefinePropertyHas.ts",
-          "line": 81,
+          "line": 82,
           "purpose": "Declares an instance property on `type`, optionally constrained/initialized by a `type_specifier`.",
           "syntaxes": [
             {
-              "syntax": "(a|an) {type:singular_type} has (a|an|a property)? {property:member_words} {specifier:type_specifier}? (or [nothing:{word:text} or])? (,? stored as {storedAs:text})? (,? loaded by {loadedBy:member_words})? (,? with a? ((minimum:minimum)|(maximum:maximum)) length of? {lengthCount:number})? (,? which must {rule:must_rule})? {nested_statements}?",
+              "syntax": "(a|an) {type:singular_type} has (a|an|a property)? {property:member_words} {specifier:type_specifier}? (or [nothing:{word:text} or])? (,? stored as {storedAs:text})? (,? loaded by {loadedBy:member_words})? (,? loaded from {loadedFrom:text})? (,? with a? ((minimum:minimum)|(maximum:maximum)) length of? {lengthCount:number})? (,? which must {rule:must_rule})? {nested_statements}?",
               "example": "a player has a name as text",
               "outputs": {
                 "js": {
@@ -8513,7 +8517,7 @@
               }
             },
             {
-              "syntax": "{type:plural_type} have (a|an|a property)? {property:member_words} {specifier:type_specifier}? (or [nothing:{word:text} or])? (,? stored as {storedAs:text})? (,? loaded by {loadedBy:member_words})? (,? with a? ((minimum:minimum)|(maximum:maximum)) length of? {lengthCount:number})? (,? which must {rule:must_rule})? {nested_statements}?",
+              "syntax": "{type:plural_type} have (a|an|a property)? {property:member_words} {specifier:type_specifier}? (or [nothing:{word:text} or])? (,? stored as {storedAs:text})? (,? loaded by {loadedBy:member_words})? (,? loaded from {loadedFrom:text})? (,? with a? ((minimum:minimum)|(maximum:maximum)) length of? {lengthCount:number})? (,? which must {rule:must_rule})? {nested_statements}?",
               "example": "cards have a direction as either up or down",
               "outputs": {
                 "js": {
@@ -8528,40 +8532,40 @@
               }
             },
             {
-              "syntax": "(a|an) {type:singular_type} has (a|an|a property)? {property:quoted_member} {specifier:type_specifier}? (or [nothing:{word:text} or])? (,? stored as {storedAs:text})? (,? loaded by {loadedBy:member_words})? (,? with a? ((minimum:minimum)|(maximum:maximum)) length of? {lengthCount:number})? (,? which must {rule:must_rule})? {nested_statements}?"
+              "syntax": "(a|an) {type:singular_type} has (a|an|a property)? {property:quoted_member} {specifier:type_specifier}? (or [nothing:{word:text} or])? (,? stored as {storedAs:text})? (,? loaded by {loadedBy:member_words})? (,? loaded from {loadedFrom:text})? (,? with a? ((minimum:minimum)|(maximum:maximum)) length of? {lengthCount:number})? (,? which must {rule:must_rule})? {nested_statements}?"
             },
             {
-              "syntax": "{type:plural_type} have (a|an|a property)? {property:quoted_member} {specifier:type_specifier}? (or [nothing:{word:text} or])? (,? stored as {storedAs:text})? (,? loaded by {loadedBy:member_words})? (,? with a? ((minimum:minimum)|(maximum:maximum)) length of? {lengthCount:number})? (,? which must {rule:must_rule})? {nested_statements}?"
+              "syntax": "{type:plural_type} have (a|an|a property)? {property:quoted_member} {specifier:type_specifier}? (or [nothing:{word:text} or])? (,? stored as {storedAs:text})? (,? loaded by {loadedBy:member_words})? (,? loaded from {loadedFrom:text})? (,? with a? ((minimum:minimum)|(maximum:maximum)) length of? {lengthCount:number})? (,? which must {rule:must_rule})? {nested_statements}?"
             },
             {
-              "syntax": "{type:subject_it} has (a|an|a property)? {property:member_words} {specifier:type_specifier}? (or [nothing:{word:text} or])? (,? stored as {storedAs:text})? (,? loaded by {loadedBy:member_words})? (,? with a? ((minimum:minimum)|(maximum:maximum)) length of? {lengthCount:number})? (,? which must {rule:must_rule})? {nested_statements}?"
+              "syntax": "{type:subject_it} has (a|an|a property)? {property:member_words} {specifier:type_specifier}? (or [nothing:{word:text} or])? (,? stored as {storedAs:text})? (,? loaded by {loadedBy:member_words})? (,? loaded from {loadedFrom:text})? (,? with a? ((minimum:minimum)|(maximum:maximum)) length of? {lengthCount:number})? (,? which must {rule:must_rule})? {nested_statements}?"
             },
             {
-              "syntax": "{type:subject_its} {property:quoted_member} is a (preference:preference) (, stored on this device)? (each_tab:, for each tab)? :? {specifier:outline_specifier} (or [nothing:{word:text} or])? (,? stored as {storedAs:text})? (,? loaded by {loadedBy:member_words})? (,? with a? ((minimum:minimum)|(maximum:maximum)) length of? {lengthCount:number})? (,? which must {rule:must_rule})? {nested_statements}?"
+              "syntax": "{type:subject_its} {property:quoted_member} is a (preference:preference) (, stored on this device)? (each_tab:, for each tab)? :? {specifier:outline_specifier} (or [nothing:{word:text} or])? (,? stored as {storedAs:text})? (,? loaded by {loadedBy:member_words})? (,? loaded from {loadedFrom:text})? (,? with a? ((minimum:minimum)|(maximum:maximum)) length of? {lengthCount:number})? (,? which must {rule:must_rule})? {nested_statements}?"
             },
             {
-              "syntax": "{type:subject_implied} {property:quoted_member} is a (preference:preference) (, stored on this device)? (each_tab:, for each tab)? :? {specifier:outline_specifier} (or [nothing:{word:text} or])? (,? stored as {storedAs:text})? (,? loaded by {loadedBy:member_words})? (,? with a? ((minimum:minimum)|(maximum:maximum)) length of? {lengthCount:number})? (,? which must {rule:must_rule})? {nested_statements}?"
+              "syntax": "{type:subject_implied} {property:quoted_member} is a (preference:preference) (, stored on this device)? (each_tab:, for each tab)? :? {specifier:outline_specifier} (or [nothing:{word:text} or])? (,? stored as {storedAs:text})? (,? loaded by {loadedBy:member_words})? (,? loaded from {loadedFrom:text})? (,? with a? ((minimum:minimum)|(maximum:maximum)) length of? {lengthCount:number})? (,? which must {rule:must_rule})? {nested_statements}?"
             },
             {
-              "syntax": "{type:subject_its} {property:quoted_member} is {specifier:outline_specifier} (or [nothing:{word:text} or])? (,? stored as {storedAs:text})? (,? loaded by {loadedBy:member_words})? (,? with a? ((minimum:minimum)|(maximum:maximum)) length of? {lengthCount:number})? (,? which must {rule:must_rule})? {nested_statements}?"
+              "syntax": "{type:subject_its} {property:quoted_member} is {specifier:outline_specifier} (or [nothing:{word:text} or])? (,? stored as {storedAs:text})? (,? loaded by {loadedBy:member_words})? (,? loaded from {loadedFrom:text})? (,? with a? ((minimum:minimum)|(maximum:maximum)) length of? {lengthCount:number})? (,? which must {rule:must_rule})? {nested_statements}?"
             },
             {
-              "syntax": "{type:subject_its} {property:quoted_member} {specifier:type_specifier_enum} (or [nothing:{word:text} or])? (,? stored as {storedAs:text})? (,? loaded by {loadedBy:member_words})? (,? with a? ((minimum:minimum)|(maximum:maximum)) length of? {lengthCount:number})? (,? which must {rule:must_rule})? {nested_statements}?"
+              "syntax": "{type:subject_its} {property:quoted_member} {specifier:type_specifier_enum} (or [nothing:{word:text} or])? (,? stored as {storedAs:text})? (,? loaded by {loadedBy:member_words})? (,? loaded from {loadedFrom:text})? (,? with a? ((minimum:minimum)|(maximum:maximum)) length of? {lengthCount:number})? (,? which must {rule:must_rule})? {nested_statements}?"
             },
             {
-              "syntax": "{type:subject_it} has (a|an|a property)? {property:quoted_member} {specifier:type_specifier}? (or [nothing:{word:text} or])? (,? stored as {storedAs:text})? (,? loaded by {loadedBy:member_words})? (,? with a? ((minimum:minimum)|(maximum:maximum)) length of? {lengthCount:number})? (,? which must {rule:must_rule})? {nested_statements}?"
+              "syntax": "{type:subject_it} has (a|an|a property)? {property:quoted_member} {specifier:type_specifier}? (or [nothing:{word:text} or])? (,? stored as {storedAs:text})? (,? loaded by {loadedBy:member_words})? (,? loaded from {loadedFrom:text})? (,? with a? ((minimum:minimum)|(maximum:maximum)) length of? {lengthCount:number})? (,? which must {rule:must_rule})? {nested_statements}?"
             },
             {
-              "syntax": "{type:subject_implied} has (a|an|a property)? {property:member_words} {specifier:type_specifier}? (or [nothing:{word:text} or])? (,? stored as {storedAs:text})? (,? loaded by {loadedBy:member_words})? (,? with a? ((minimum:minimum)|(maximum:maximum)) length of? {lengthCount:number})? (,? which must {rule:must_rule})? {nested_statements}?"
+              "syntax": "{type:subject_implied} has (a|an|a property)? {property:member_words} {specifier:type_specifier}? (or [nothing:{word:text} or])? (,? stored as {storedAs:text})? (,? loaded by {loadedBy:member_words})? (,? loaded from {loadedFrom:text})? (,? with a? ((minimum:minimum)|(maximum:maximum)) length of? {lengthCount:number})? (,? which must {rule:must_rule})? {nested_statements}?"
             },
             {
-              "syntax": "{type:subject_implied} {property:quoted_member} (is|are) {specifier:outline_specifier} (or [nothing:{word:text} or])? (,? stored as {storedAs:text})? (,? loaded by {loadedBy:member_words})? (,? with a? ((minimum:minimum)|(maximum:maximum)) length of? {lengthCount:number})? (,? which must {rule:must_rule})? {nested_statements}?"
+              "syntax": "{type:subject_implied} {property:quoted_member} (is|are) {specifier:outline_specifier} (or [nothing:{word:text} or])? (,? stored as {storedAs:text})? (,? loaded by {loadedBy:member_words})? (,? loaded from {loadedFrom:text})? (,? with a? ((minimum:minimum)|(maximum:maximum)) length of? {lengthCount:number})? (,? which must {rule:must_rule})? {nested_statements}?"
             },
             {
-              "syntax": "{type:subject_implied} {property:body_member_words} (is|are) {specifier:outline_specifier} (or [nothing:{word:text} or])? (,? stored as {storedAs:text})? (,? loaded by {loadedBy:member_words})? (,? with a? ((minimum:minimum)|(maximum:maximum)) length of? {lengthCount:number})? (,? which must {rule:must_rule})? {nested_statements}?"
+              "syntax": "{type:subject_implied} {property:body_member_words} (is|are) {specifier:outline_specifier} (or [nothing:{word:text} or])? (,? stored as {storedAs:text})? (,? loaded by {loadedBy:member_words})? (,? loaded from {loadedFrom:text})? (,? with a? ((minimum:minimum)|(maximum:maximum)) length of? {lengthCount:number})? (,? which must {rule:must_rule})? {nested_statements}?"
             },
             {
-              "syntax": "{type:subject_its} {property:member_words} is {specifier:outline_specifier} (or [nothing:{word:text} or])? (,? stored as {storedAs:text})? (,? loaded by {loadedBy:member_words})? (,? with a? ((minimum:minimum)|(maximum:maximum)) length of? {lengthCount:number})? (,? which must {rule:must_rule})? {nested_statements}?"
+              "syntax": "{type:subject_its} {property:member_words} is {specifier:outline_specifier} (or [nothing:{word:text} or])? (,? stored as {storedAs:text})? (,? loaded by {loadedBy:member_words})? (,? loaded from {loadedFrom:text})? (,? with a? ((minimum:minimum)|(maximum:maximum)) length of? {lengthCount:number})? (,? which must {rule:must_rule})? {nested_statements}?"
             }
           ],
           "aliases": ["statement"]
@@ -10195,7 +10199,7 @@
           "ruleNames": [],
           "internal": true,
           "file": "src/spell/rules/places/PlaceDetail.ts",
-          "line": 191,
+          "line": 200,
           "purpose": "A line under a place, saying something about it: the base of each one (epic `data` P11).",
           "syntaxes": [],
           "aliases": ["statement"]
@@ -10745,7 +10749,7 @@
           "ruleNames": ["create_place"],
           "internal": false,
           "file": "src/spell/rules/places/CreatePlace.ts",
-          "line": 107,
+          "line": 117,
           "purpose": "A program's data lives here (epic `data` P11, Q2).",
           "syntaxes": [
             {
@@ -10966,7 +10970,7 @@
           "ruleNames": ["one_thing_at"],
           "internal": false,
           "file": "src/spell/rules/places/OneThingAt.ts",
-          "line": 13,
+          "line": 12,
           "purpose": "A web server answers ONE thing at an address of its own, not a list: its status, its version.",
           "syntaxes": [
             {
@@ -11739,7 +11743,7 @@
           "ruleNames": ["collection_searched_with"],
           "internal": false,
           "file": "src/spell/rules/places/CollectionSearchedWith.ts",
-          "line": 16,
+          "line": 15,
           "purpose": "How ONE collection of a web server is searched, at an address of its own, when its collections don't all search the same way (epic `data` P41).",
           "syntaxes": [
             {
@@ -11756,6 +11760,9 @@
                   "code": "class Github(Place):\n    pass\n\ngithub = core.place(\n    Github(),\n    {\n        \"name\": \"github\",\n        \"kind\": \"web server\",\n        \"at\": \"https://api.github.com\",\n        \"collections\": {\n            \"users\": {\"at\": \"/users/{id}\", \"searches\": {\"param\": \"q\", \"fields\": [], \"at\": \"/search/users\"}},\n            \"repositories\": {\n                \"searches\": {\"param\": \"q\", \"fields\": [], \"at\": \"/search/repositories\"},\n                \"at\": \"/search/repositories\",\n                \"searched_only\": True,\n            },\n        },\n    },\n)"
                 }
               }
+            },
+            {
+              "syntax": "{collection:subject_it} is searched with {param:text} (at {path:text})?"
             }
           ],
           "aliases": ["statement"]
@@ -11765,7 +11772,7 @@
           "ruleNames": ["asked_by"],
           "internal": false,
           "file": "src/spell/rules/places/AskedBy.ts",
-          "line": 18,
+          "line": 17,
           "purpose": "The fields a web server's things are asked for by, each a query parameter (epic `data` P33).",
           "syntaxes": [
             {
@@ -11782,6 +11789,9 @@
                   "code": "class OpenMeteo(Place):\n    pass\n\nopen_meteo = core.place(\n    OpenMeteo(),\n    {\n        \"name\": \"open_meteo\",\n        \"kind\": \"web server\",\n        \"at\": \"https://api.open-meteo.com\",\n        \"collections\": {\"forecasts\": {\"asked_by\": [\"latitude\", \"longitude\"]}},\n    },\n)"
                 }
               }
+            },
+            {
+              "syntax": "{collection:subject_it} is asked for by its? {fields:searched_fields}"
             }
           ],
           "aliases": ["statement"]
@@ -11808,6 +11818,9 @@
                   "code": "class Shop(Place):\n    pass\n\nshop = core.place(\n    Shop(),\n    {\n        \"name\": \"shop\",\n        \"kind\": \"web server\",\n        \"at\": \"https://shop.test\",\n        \"read_on_startup\": [\"Item\"],\n    },\n)\n\nclass Item(Thing):\n    pass"
                 }
               }
+            },
+            {
+              "syntax": "{collection:subject_it} is read on startup"
             }
           ],
           "aliases": ["statement"]
@@ -12192,7 +12205,7 @@
           "ruleNames": ["collection_at"],
           "internal": false,
           "file": "src/spell/rules/places/CollectionAt.ts",
-          "line": 71,
+          "line": 26,
           "purpose": "Where a place keeps a type's things, when it's not where anyone would look.",
           "syntaxes": [
             {
@@ -12214,6 +12227,9 @@
           "syntaxes": [
             {
               "syntax": "{collection:plural_type} are searched at {path:text}"
+            },
+            {
+              "syntax": "{collection:subject_it} is searched at {path:text}"
             }
           ],
           "aliases": ["statement"]
@@ -12223,7 +12239,7 @@
           "ruleNames": ["picture_at"],
           "internal": false,
           "file": "src/spell/rules/places/PictureAt.ts",
-          "line": 14,
+          "line": 13,
           "purpose": "A field holding a picture's id, on another server, and where its pictures are (epic `data` P29).",
           "syntaxes": [
             {
@@ -12231,6 +12247,12 @@
             },
             {
               "syntax": "(a|an) {owner:known_type}'s {property:quoted_member} is a picture at {path:text}"
+            },
+            {
+              "syntax": "{owner:subject_its} {property:quoted_member} is a picture at {path:text}"
+            },
+            {
+              "syntax": "{owner:subject_its} {property:member_words} is a picture at {path:text}"
             }
           ],
           "aliases": ["statement"]
@@ -12541,11 +12563,14 @@
           "ruleNames": ["operation_at"],
           "internal": false,
           "file": "src/spell/rules/places/OperationAt.ts",
-          "line": 39,
+          "line": 59,
           "purpose": "An action that happens at a place, by its own address (epic `data` Q14, Q17's C).",
           "syntaxes": [
             {
               "syntax": "to {signature:method_signature} is at {path:text} {nested_statements}?"
+            },
+            {
+              "syntax": "to {signature:method_signature} ,? {method:operation_method} {path:text} {nested_statements}?"
             }
           ],
           "aliases": ["statement"]
@@ -12580,6 +12605,54 @@
             },
             {
               "syntax": "{type:subject_implied} (is saved|lives) in {place:expression}"
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "TypeLoadedFrom",
+          "ruleNames": ["type_loaded_from"],
+          "internal": false,
+          "file": "src/spell/rules/places/TypeLoadedFrom.ts",
+          "line": 33,
+          "purpose": "Where a type's things are read, in its own block (epic `data` P67, r11).",
+          "syntaxes": [
+            {
+              "syntax": "{type:subject_it} is loaded from {place:expression} at {path:text}"
+            },
+            {
+              "syntax": "{type:subject_it} is loaded from {path:text}"
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "ManyLoadedFrom",
+          "ruleNames": ["many_loaded_from"],
+          "internal": false,
+          "file": "src/spell/rules/places/ManyLoadedFrom.ts",
+          "line": 15,
+          "purpose": "Where a type's list of them all is, when one is read somewhere else (epic `data` P67, Q157).",
+          "syntaxes": [
+            {
+              "syntax": "many are loaded from {path:text}"
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "ListLoadedFrom",
+          "ruleNames": ["list_loaded_from"],
+          "internal": false,
+          "file": "src/spell/rules/places/ListLoadedFrom.ts",
+          "line": 16,
+          "purpose": "Where a list under each thing of a type is read, in the type's own block (epic `data` P67).",
+          "syntaxes": [
+            {
+              "syntax": "{owner:subject_its} {property:member_words} (are|is) loaded from {path:text} {nested_statements}?"
+            },
+            {
+              "syntax": "{owner:subject_its} {property:quoted_member} (are|is) loaded from {path:text} {nested_statements}?"
             }
           ],
           "aliases": ["statement"]

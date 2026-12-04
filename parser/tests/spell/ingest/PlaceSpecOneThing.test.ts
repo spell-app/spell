@@ -122,11 +122,11 @@ describe("one thing at its own address", () => {
     expect(spell()).toMatch(/^\tthe version lives at "\/api\/version"$/m)
     expect(spell()).toMatch(/^\tthe layout lives at "\/api\/layout"$/m)
     expect(spell()).toMatch(/^\tthe picture lives at "\/api\/pictures"$/m)
-    expect(spell()).toMatch(/^\tracks live at "\/api\/racks"$/m)
+    expect(spell()).toMatch(/^a "rack" is a thing\n\tit is loaded from "\/api\/racks"$/m)
     expect(description().collections.versions).toMatchObject({ isOne: true, state: { is: "unverified" } })
     expect(Object.keys(description().collections.pictures!.fields)).toEqual(["images", "uploaded"])
     // said nothing of:  a list, untyped, till a read shows it
-    expect(spell()).toMatch(/^\theartbeats live at "\/api\/heartbeat"$/m)
+    expect(spell()).toMatch(/^a "heartbeat" is a thing\n\tit is loaded from "\/api\/heartbeat"$/m)
     expect(description().collections.heartbeats!.isOne).toBeUndefined()
     const { files } = parseSpellProject([{ path: "/Racks.api.spell", contents: spell() }])
     expect(files[0]!.errors).toEqual([])
@@ -148,7 +148,7 @@ describe("one thing at its own address", () => {
     // described as one thing, answering a list:  a list from then on
     expect(collections.layouts!.isOne).toBeUndefined()
     expect(collections.layouts!.state).toMatchObject({ is: "verified", rows: 1 })
-    expect(spell()).toMatch(/^\tlayouts live at "\/api\/layout"$/m)
+    expect(spell()).toMatch(/^a "layout" is a thing\n\tit is loaded from "\/api\/layout"$/m)
     for (const each of ["heartbeats", "topologies", "versions", "pictures"]) {
       expect(collections[each], each).toMatchObject({ isOne: true, state: { is: "verified", rows: 1 } })
     }
@@ -161,7 +161,7 @@ describe("one thing at its own address", () => {
     expect(spell()).not.toContain("192")
     expect(spell()).toMatch(/^\tthe heartbeat lives at "\/api\/heartbeat"$/m)
     expect(spell()).toMatch(/^\tthe topology lives at "\/api\/topology"$/m)
-    expect(spell()).not.toMatch(/live at "\/api\/(heartbeat|topology)"/)
+    expect(spell()).not.toMatch(/loaded from "\/api\/(heartbeat|topology)"/)
     // one thing is asked for with no page;  nothing makes a token
     expect(asked).toContain("/api/version")
     expect(asked).toContain("/api/heartbeat")

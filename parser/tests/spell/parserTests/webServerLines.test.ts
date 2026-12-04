@@ -106,9 +106,8 @@ describe("the lines", () => {
     core.resetRuntime()
     const { LifeForm } = runSpell([
       `dex is a web server at "${HOST}":`,
-      `\t- life forms live at "/forms"`,
       `a "life form" is a thing:`,
-      `\t- it lives in the dex`,
+      `\t- it is loaded from "/forms"`,
       `\t- its "name" is text`
     ])("LifeForm")
     expect((await read(LifeForm)).map(({ name }) => name)).toEqual(["moss"])
@@ -457,9 +456,8 @@ describe("GitHub's way (epic `data` P28)", () => {
     `github is a web server at "${HOST}":`,
     `\t- it is optionally authenticated with the secret "GITHUB_TOKEN"`,
     `\t- its next page is in its "Link" header`,
-    `\t- contributors live at "/repos/solidjs/solid/contributors"`,
     `a "contributor" is a thing:`,
-    `\t- it lives in github`,
+    `\t- it is loaded from "/repos/solidjs/solid/contributors"`,
     `\t- its "login" is text`
   ]
   const PAGE_2 = `${HOST}/repositories/1/contributors?page=2`
@@ -673,10 +671,9 @@ describe("GitHub's way (epic `data` P28)", () => {
     core.resetRuntime()
     const { User } = runSpell([
       `github is a web server at "${HOST}":`,
-      `\t- users are found at "/users/{name}"`,
-      `\t- a user's id is its "login"`,
       `a "user" is a thing:`,
-      `\t- it lives in github`,
+      `\t- it is loaded from "/users/{name}"`,
+      `\t- its id is its "login"`,
       `\t- its "login" is text`,
       `\t- its "name" is text`
     ])("User")
@@ -779,9 +776,9 @@ describe("the checks that moved to compile (epic `data` P42)", () => {
         "\trefresh",
         "\tpublish the film",
         "a film is a thing",
+        '\t- to publish a film is at "/publish"',
         `archive is a web server at "${HOST}":`,
-        '\t- to refresh is at "/refresh:all"',
-        '\t- to publish a film is at "/publish"'
+        '\t- to refresh is at "/refresh:all"'
       ].join("\n")
     )
     expect(errors).toEqual([])
@@ -800,9 +797,9 @@ describe("the checks that moved to compile (epic `data` P42)", () => {
     expect(es.errors).toEqual([])
   })
 
-  const FILMS = [`films is a web server at "${HOST}":`, "\t- it is read only", '\t- reviews live at "/r"'].join("\n")
+  const FILMS = [`films is a web server at "${HOST}":`, "\t- it is read only"].join("\n")
   const REVIEW = (drawing: string) =>
-    `${FILMS}\na review is a thing:\n\t- it lives in films\n\t- its "title" is text\n\tto draw it:\n\t\t${drawing}`
+    `${FILMS}\na review is a thing:\n\t- it is loaded from "/r"\n\t- its "title" is text\n\tto draw it:\n\t\t${drawing}`
 
   test("a form bound to a read-only saved thing is refused", () => {
     expect(compiled(REVIEW('<ui-form value={it}><ui-input name="title"/></ui-form>')).errors.join()).toMatch(
@@ -817,9 +814,8 @@ describe("the checks that moved to compile (epic `data` P42)", () => {
       compiled(
         [
           `films is a web server at "${HOST}":`,
-          '\t- reviews live at "/r"',
           "a review is a thing:",
-          "\t- it lives in films",
+          '\t- it is loaded from "/r"',
           '\t- its "title" is text',
           '\t- its "score" is the number of reviews where its title is "x", filtered here',
           '\t- its "other" is its score',
@@ -839,9 +835,8 @@ describe("the checks that moved to compile (epic `data` P42)", () => {
     const { errors, compiled: code } = compiled(
       [
         `films is a web server at "${HOST}":`,
-        '\t- reviews live at "/r"',
         "a review is a thing:",
-        "\t- it lives in films",
+        '\t- it is loaded from "/r"',
         "to go:",
         "\tset found to every review",
         "\tif that fails:",

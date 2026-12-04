@@ -1,5 +1,5 @@
 import { P } from "spell/parser/parser"
-import { PlaceDetail, type PlaceDetailValue } from "./PlaceDetail"
+import { PlaceDetail, type MovedLine, type PlaceDetailValue } from "./PlaceDetail"
 
 /**
  * `read_on_startup` rule:  a collection read as the program starts, before any page draws it.
@@ -11,7 +11,14 @@ import { PlaceDetail, type PlaceDetailValue } from "./PlaceDetail"
  *   below the place, so the running page finds it by name as it starts (`ProgramPlaces.readOnStartup()`).
  */
 export class ReadOnStartup extends PlaceDetail<"collection"> {
+  /** In its type's block now (epic `data` P67, Q143):  `it is read on startup`. */
+  protected movedToType(match: P.MatchFor<this>): MovedLine | undefined {
+    const type = PlaceDetail.typedListOf(match, `${match.groups.collection.raw}`)
+    return type && { type, line: PlaceDetail.typeLine(match, "readOnStartup") }
+  }
+
   detailOf(match: P.MatchFor<this>): PlaceDetailValue {
-    return { readOnStartup: [P.matchAST<P.ASTTypeExpression>(match.groups.collection).name] }
+    const list = PlaceDetail.listOf(match)
+    return { readOnStartup: [list ? list.typeName : P.matchAST<P.ASTTypeExpression>(match.groups.collection).name] }
   }
 }

@@ -143,17 +143,17 @@ function errorsOf(spell: string, path = "/Lab.api.spell"): unknown[] {
 describe("asked for by a list of values, and by fields of several words", () => {
   test("its searches are asked for by their device-ids, a list;  its stacks by their instance-id", async () => {
     const { spell } = await ingestOf()
-    expect(spell).toMatch(/^\tsearches are asked for by their device-ids$/m)
-    expect(spell).toMatch(/^\tstacks are asked for by their instance-id$/m)
+    expect(spell).toMatch(/^a "search" is a thing\n(?:\t[^\n]*\n)*?\tit is asked for by its device-ids$/m)
+    expect(spell).toMatch(/^a "stack" is a thing\n(?:\t[^\n]*\n)*?\tit is asked for by its instance-id$/m)
     expect(spell).toMatch(/^\tits "device ids" is a list of text$/m)
     expect(errorsOf(spell)).toEqual([])
   })
 
   test("a line Spell can't read is left out, saying why, and the rest of the place is written", async () => {
     const { spell, description } = await ingestOf()
-    expect(spell).not.toMatch(/asked for by their 1st/)
-    expect(spell).toMatch(/^\trankings live at "\/api\/rankings"$/m)
-    expect(description.linesLeftOut).toEqual({ "asked:rankings": expect.stringMatching(/asked for by their 1st-page/) })
+    expect(spell).not.toMatch(/asked for by its 1st/)
+    expect(spell).toMatch(/^a "ranking" is a thing\n\tit is loaded from "\/api\/rankings"$/m)
+    expect(description.linesLeftOut).toEqual({ "asked:rankings": expect.stringMatching(/asked for by its 1st-page/) })
     expect(description.notes).toContainEqual(expect.stringMatching(/^Left out a line:  .*1st-page/))
   })
 })
@@ -163,13 +163,12 @@ describe("a person's names, kept by spell place update", () => {
     const { ingest, texts } = await ingestOf()
     const renamed = texts
       .get("Lab.api.spell")!
-      .replace(`devices live at "/api/devices"`, `instruments live at "/api/devices"`)
       .replace(`a "device" is a thing`, `an "instrument" is a thing`)
       .replace(`\tits "name" is text\n`, `\tits "name" is text\n\tits "serial" is text\n`)
     texts.set("Lab.api.spell", renamed)
     expect(errorsOf(renamed)).toEqual([])
     const { spell, couldntChange } = await ingest.update("Lab.api.spell")
-    expect(spell).toMatch(/^\tinstruments live at "\/api\/devices"$/m)
+    expect(spell).toMatch(/^an "instrument" is a thing\n\tit is loaded from "\/api\/devices"$/m)
     expect(spell).toMatch(/^an "instrument" is a thing\n[^]*?\tits "name" is text\n\tits "serial" is text$/m)
     expect(spell).not.toMatch(/a "device" is a thing/)
     expect(couldntChange).toEqual([])
@@ -182,10 +181,7 @@ describe("a person's names, kept by spell place update", () => {
     const { ingest, texts, fetch } = await ingestOf()
     texts.set(
       "Lab.api.spell",
-      texts
-        .get("Lab.api.spell")!
-        .replace(`devices live at "/api/devices"`, `instruments live at "/api/devices"`)
-        .replace(`a "device" is a thing`, `an "instrument" is a thing`)
+      texts.get("Lab.api.spell")!.replace(`a "device" is a thing`, `an "instrument" is a thing`)
     )
     device.properties.model = { type: "string" }
     fetch.document = withModel
@@ -200,7 +196,7 @@ describe("a person's names, kept by spell place update", () => {
 describe("a list whose answer isn't described", () => {
   test("is kept, with no fields yet;  a verify fills its fields from what it reads, and its id field", async () => {
     const { ingest, spell, description, descriptions, fetch } = await ingestOf()
-    expect(spell).toMatch(/^\tdesigns live at "\/api\/designs"$/m)
+    expect(spell).toMatch(/^a "design" is a thing\n\tit is loaded from "\/api\/designs"$/m)
     expect(description.collections.designs).toMatchObject({ state: { is: "untyped" }, fields: {} })
     expect(errorsOf(spell)).toEqual([])
     const design = { slug: "top-level", name: "Top level", modules: 3 }
@@ -221,7 +217,7 @@ describe("a list whose answer isn't described", () => {
 describe("a list wrapped in its answer, as no other is", () => {
   test("is a list of its one list of things, and a read through the Spell unwraps it", async () => {
     const { spell, description } = await ingestOf()
-    expect(spell).toMatch(/^\tsources live at "\/api\/sources"$/m)
+    expect(spell).toMatch(/^a "source" is a thing\n\tit is loaded from "\/api\/sources"$/m)
     expect(description.collections.sources).toMatchObject({ rowsAt: "sources" })
     expect(Object.keys(description.collections.sources!.fields)).toContain("supplier")
     expect(spell).not.toMatch(/its rows are/)

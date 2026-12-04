@@ -10,31 +10,23 @@
 jsonplaceholder is a web server at "https://jsonplaceholder.typicode.com"
 	check it every 30 seconds
 	it searches names and titles with "q"
-	posts live at "/posts"
-	comments live at "/comments"
-	jsonplaceholder users live at "/users"
-	todos live at "/todos"
-		it filters by user-id
-	a post's comments live at "/posts/{id}/comments"
-	a jsonplaceholder user's posts live at "/users/{id}/posts"
-	a jsonplaceholder user's todos live at "/users/{id}/todos"
 
 a "post" is a thing
-	it lives in jsonplaceholder
+	it is loaded from "/posts"
 	its "user id" is a number
 	its "title" is text
 	its "body" is text
-	its "comments" is a list of comments
+	its "comments" is a list of comments, loaded from "/posts/{id}/comments"
 
 a "comment" is a thing
-	it lives in jsonplaceholder
+	it is loaded from "/comments"
 	its "post id" is a number
 	its "name" is text
 	its "email" is text
 	its "body" is text
 
 a "jsonplaceholder user" is a thing
-	it lives in jsonplaceholder
+	it is loaded from "/users"
 	its "name" is text
 	its "username" is text
 	its "email" is text
@@ -42,11 +34,12 @@ a "jsonplaceholder user" is a thing
 	its "phone" is text
 	its "website" is text
 	its "company" is a company
-	its "posts" is a list of posts
-	its "todos" is a list of todos
+	its "posts" is a list of posts, loaded from "/users/{id}/posts"
+	its "todos" is a list of todos, loaded from "/users/{id}/todos"
 
 a "todo" is a thing
-	it lives in jsonplaceholder
+	it is loaded from "/todos"
+	it filters by user-id
 	its "user id" is a number
 	its "title" is text
 	its "completed" is yes or no

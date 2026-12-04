@@ -230,6 +230,24 @@ export const spanishWords: SP.LanguageWords = {
     key_goes_in_address: 'su secreto va en la dirección como "{name}"'
   },
 
+  /** Las líneas de una lista con tipo en el bloque de su tipo (épica `data` P67):  aún sin el OK de Owen. */
+  typeLines: {
+    loadedFrom: 'se carga desde "{path}"',
+    loadedFromPlace: 'se carga desde {place} en "{path}"',
+    listLoadedFrom: 'sus "{property}" se cargan desde "{path}"',
+    oneLoadedFrom: 'su "{property}" se carga desde "{path}"',
+    propertyLoadedFrom: 'cargada desde "{path}"',
+    id: 'su identificador se llama "{name}"',
+    searchedAt: 'se busca en "{path}"',
+    searchedWith: 'se busca con "{param}"',
+    searchedWithAt: 'se busca con "{param}" en "{path}"',
+    askedBy: "se pide por su {fields}",
+    readOnStartup: "se lee al arrancar",
+    pictureAt: 'su {property} es una imagen en "{path}"',
+    its: "su",
+    isWord: "es"
+  },
+
   /**
    * Las palabras de una página en español (épica `language` P47):  su cabecera, `"api del botón" es una página cuaderno`,
    * y las etiquetas de su cuerpo.

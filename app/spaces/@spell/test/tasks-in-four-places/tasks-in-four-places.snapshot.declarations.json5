@@ -1,5 +1,5 @@
 {
-  "spellVersion": "0.9.0",
+  "spellVersion": "0.10.0",
   "provides": [
     "Task",
     "TaskKeeper",
@@ -372,7 +372,7 @@
         "placeType": "TaskSky",
         "collection": "sky_tasks"
       },
-      "defined": "/TaskList.atmosphere.api.spell:394-487"
+      "defined": "/TaskList.atmosphere.api.spell:337-465"
     },
     {
       "syntax": "throw {thisArg:expression} away",
@@ -386,26 +386,26 @@
       "kind": "method",
       "name": "throw it away",
       "returns": "nothing",
-      "defined": "/TaskList.atmosphere.api.spell:440-487"
+      "defined": "/TaskList.atmosphere.api.spell:418-465"
     },
     {
       "property": "owner",
       "of": "SkyTask",
       "group": "Kept in your atmosphere account",
       "datatype": "text",
-      "defined": "/TaskList.atmosphere.api.spell:489-586"
+      "defined": "/TaskList.atmosphere.api.spell:467-564"
     },
     {
       "type": "SkyKeeper",
       "superType": "TaskKeeper",
-      "defined": "/TaskList.atmosphere.api.spell:588-880"
+      "defined": "/TaskList.atmosphere.api.spell:566-858"
     },
     {
       "property": "kept_tasks",
       "asWritten": "kept tasks",
       "of": "SkyKeeper",
       "datatype": "list of sky-tasks",
-      "defined": "/TaskList.atmosphere.api.spell:621-683"
+      "defined": "/TaskList.atmosphere.api.spell:599-661"
     },
     {
       "syntax": "keep a new task titled {callArgs:expression} (of {thisArg:expression})?",
@@ -425,7 +425,7 @@
         }
       ],
       "returns": "SkyTask",
-      "defined": "/TaskList.atmosphere.api.spell:749-880"
+      "defined": "/TaskList.atmosphere.api.spell:727-858"
     },
     {
       "type": "TaskSky",
@@ -442,7 +442,7 @@
           }
         }
       },
-      "defined": "/TaskList.atmosphere.api.spell:294-392"
+      "defined": "/TaskList.atmosphere.api.spell:294-335"
     },
     {
       "type": "Checklist",

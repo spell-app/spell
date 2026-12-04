@@ -17,6 +17,7 @@ import type {
   PlaceDescription,
   ServerTakes
 } from "./ingest.types"
+import { CHECK_ME } from "./ingest.types"
 import { idLinksOf, type IdLink } from "./PlaceIdLinks"
 import { isSpellsOwnType, oneNamedBy, wordsFor, yesOrNoWords } from "./PlaceShape"
 import { PlaceWords } from "./PlaceWords"
@@ -251,80 +252,92 @@ function allSpellPartsFor(
         .map(([list, at]) => `${list}\n${bracesUnnamed(at)}`)
     )
   )
+  // each type's own lines about its list, in its own block (epic `data` P67):  its address and settings, its id,
+  // its searches, its pictures, the lists under it and its actions;  gathered here, written into its type below
+  const ownLines = new Map<string, SpellLine[]>()
+  const ownOf = (collection: string) => ownLines.get(collection) ?? ownLines.set(collection, []).get(collection)!
+  const typeLine = (collection: string, line: SpellLine) =>
+    ownOf(collection).push({ ...line, text: line.text.replace(/^\t/, "") })
   for (const [collection, description] of shown) {
     if (isSheet || !description.at || description.at === collection) continue
     if (listedUnderAt.has(`${collection}\n${bracesUnnamed(description.at)}`)) continue
-    // found by name, with no list:  where its name goes, `wiki pages are found at "/page/summary/{name}"`
-    // answering only a search:  `books are searched at "/search.json"`
-    const where = isFoundByNameAt(description.at)
-      ? "are found at"
-      : description.searchedOnly
-        ? "are searched at"
-        : "live at"
     const searchedThere = searchedApart && description.searchedOnly && searchAddressOf(description) === description.at
     if (description.isOne) {
-      // ONE thing, not a list:  `the server status lives at "/api/status"`
+      // ONE thing, not a list:  `the server status lives at "/api/status"`, in the place's block
       placeLines.push({ key: `at:${collection}`, text: `the ${description.type} lives at "${description.at}"` })
       placeLines.push(...ownPaceLines(collection, description))
     } else if (!searchedThere) {
-      // given only to its own search, its search's line says where:  `repositories are searched with "q" at "/search/repositories"`
-      placeLines.push({
-        key: `at:${collection}`,
-        text: `${collectionWords(description)} ${where} "${description.at}"`
-      })
-      // paging its own way, one step in under its line, wins for it (epic `data` P56)
+      // answering only a search:  `it is searched at "/search.json"`;  else where it's loaded from, a brace in it
+      // when each is found by its name, with no list:  `it is loaded from "/page/summary/{name}"`
+      const text = description.searchedOnly
+        ? `it is searched at "${description.at}"`
+        : `it is loaded from "${description.at}"`
+      // one read somewhere else than its list's address plus its id:  both, the braced one first (Q157)
+      const { oneAt } = description
+      const isElsewhere =
+        !description.searchedOnly &&
+        oneAt !== undefined &&
+        bracesUnnamed(oneAt).replace(/\/$/, "") !== `${bracesUnnamed(description.at).replace(/\/$/, "")}/{}`
+      if (isElsewhere) {
+        typeLine(collection, { key: `at:${collection}`, text: `it is loaded from "${oneAt}"` })
+        typeLine(collection, { key: `many:${collection}`, text: `many are loaded from "${description.at}"` })
+      } else typeLine(collection, { key: `at:${collection}`, text })
+      // paging its own way wins for it (epic `data` P56), and what it filters, sorts and searches by
       if (kind === "web server") {
-        placeLines.push(...ownPagingLines(collection, description, placePages, placeSize))
-        // what it filters, sorts and searches by, one step in under its line too
-        placeLines.push(...ownTakesLines(collection, description))
+        for (const line of ownPagingLines(collection, description, placePages, placeSize)) typeLine(collection, line)
+        for (const line of ownTakesLines(collection, description)) typeLine(collection, line)
       }
-      // how often it's read again, when it isn't the place's way:  one step in under its line too
-      placeLines.push(...ownPaceLines(collection, description))
-    }
-    if (searchedApart && description.searchedBy) {
-      const at = searchAddressOf(description)
-      const line = `${collectionWords(description)} are searched with "${description.searchedBy.param}"${at ? ` at "${at}"` : ""}`
-      placeLines.push({ key: `search:${collection}`, text: line })
-    }
-    if (!sameId && description.idField && description.idField !== USUAL_ID) {
-      const line = `${articled(description.type)}'s id is its "${description.idField}"`
-      placeLines.push({ key: `id:${collection}`, text: line })
-    }
-    // asked for by a query:  `forecasts are asked for by their latitude and longitude`
-    const asked = Object.keys(description.askedBy ?? {}).map((field) => description.fields[field]?.words ?? field)
-    if (asked.length) {
-      const line = `${collectionWords(description)} are asked for by their ${fieldsInLine(asked)}`
-      placeLines.push({ key: `asked:${collection}`, text: line })
+      // how often it's read again, when it isn't the place's way
+      for (const line of ownPaceLines(collection, description)) typeLine(collection, line)
     }
   }
-  // a field holding a picture's id, on another server:  `a book's "cover i" is a picture at "https://..."`
+  for (const [collection, description] of shown) {
+    if (searchedApart && description.searchedBy) {
+      const at = searchAddressOf(description)
+      const line = `it is searched with "${description.searchedBy.param}"${at ? ` at "${at}"` : ""}`
+      typeLine(collection, { key: `search:${collection}`, text: line })
+    }
+    if (!sameId && description.idField && description.idField !== USUAL_ID) {
+      typeLine(collection, { key: `id:${collection}`, text: `its id is its "${description.idField}"` })
+    }
+    // asked for by a query:  `it is asked for by its latitude and longitude`
+    const asked = Object.keys(description.askedBy ?? {}).map((field) => description.fields[field]?.words ?? field)
+    if (asked.length) {
+      typeLine(collection, { key: `asked:${collection}`, text: `it is asked for by its ${fieldsInLine(asked)}` })
+    }
+  }
+  // a field holding a picture's id, on another server:  `its "cover i" is a picture at "https://..."`
   for (const [collection, description] of shown) {
     for (const [field, about] of Object.entries(description.fields)) {
       if (!about.pictureAt || about.leftOut) continue
-      const line = `${articled(description.type)}'s "${about.words}" is a picture at "${about.pictureAt}"`
-      placeLines.push({ key: `picture:${collection}:${field}`, text: line })
+      const text = `its "${about.words}" is a picture at "${about.pictureAt}"`
+      typeLine(collection, { key: `picture:${collection}:${field}`, text })
     }
   }
-  // a list under each thing, at its own address:  `a post's comments live at "/posts/{id}/comments"`;
-  // or one thing:  `a system's snapshot lives at "/instances/{id}/snapshot"`
+  // a list under each thing, at its own address:  its list's own type says where, its brace its owner's id
+  // (`it is loaded from "/netlists/{netlist's id}/revisions"`, Q159), when the list has no address of its own;
+  // else its owner's property line, `its "comments" is a list of comments, loaded from "/posts/{id}/comments"`
+  const listsUnderAt = new Map<string, { at: string; pace: SpellLine[] }>()
   for (const [collection, description] of shown) {
     for (const [list, at] of listsUnderShown(description, collections)) {
-      const { type, isOneUnder } = collections[list]!
-      const what = isOneUnder ? `${type} lives` : `${collectionWords(collections[list]!)} live`
-      placeLines.push({
-        key: `under:${collection}:${list}`,
-        text: `${articled(description.type)}'s ${what} at "${at}"`
-      })
-      // how often it's read again, its own:  one step in under its line
-      placeLines.push(...ownPaceLines(`${collection}:${list}`, collections[list]!))
+      const pace = ownPaceLines(`${collection}:${list}`, collections[list]!)
+      const listOwn = collections[list]!
+      const isOwnType = !listOwn.isOneUnder && listedUnderAt.has(`${list}\n${bracesUnnamed(at)}`) && !ownLines.has(list)
+      if (isOwnType) {
+        const braced = at.replace(/\{[^{}/]*\}/, `{${description.type}'s id}`)
+        typeLine(list, { key: `at:${list}`, text: `it is loaded from "${braced}"` })
+        for (const line of pace) typeLine(list, line)
+        continue
+      }
+      listsUnderAt.set(`${collection}:${list}`, { at, pace })
     }
   }
-  // an action route under a thing, from its description:  `to sync a data source is at "/api/core/data-sources/{id}/sync/"`
+  // an action route under a thing, from its description:  `to sync a data source is at "/api/core/data-sources/{id}/sync/"`;
+  // its web method said (Q156);  one named only by its address's last word, a read a line of its type's, `// CHECK ME`
   for (const [collection, description] of shown) {
     for (const [verb, operation] of actionsOf(description)) {
-      const text = `to ${verb} ${articled(description.type)} is at "${operation.at}"`
       const under = inputLinesOf(operation, description)
-      placeLines.push({ key: `action:${collection}:${verb}`, text, ...(under.length && { under }) })
+      for (const line of actionLinesOf(collection, description, verb, operation, under)) typeLine(collection, line)
     }
   }
   // a server's own time fields are Spell's two times, so a thing read from one isn't stamped twice (epic `data` T57)
@@ -340,7 +353,9 @@ function allSpellPartsFor(
     header: `${name} is ${articled(kind === "file" ? JSON_FILE_WORDS : kind)} at "${address}"`,
     placeLines,
     types: [
-      ...shown.map(([collection, description]) => typeLines(collection, description, name, collections)),
+      ...shown.map(([collection, description]) =>
+        withOwnLines(typeLines(collection, description, name, collections), ownLines.get(collection), listsUnderAt)
+      ),
       ...typesInside(shown, collections, name),
       ...namedLinkTypes(shown, collections, name)
     ]
@@ -464,10 +479,7 @@ function ownPagingLines(
  * its description's own `checkEvery`, `freshFor` and `neverChanges`, written by a person.
  * - `check it every 30 seconds`, `it is fresh for 10 minutes`, `it never changes`:  that list's alone (`ListPace`).
  */
-function ownPaceLines(
-  collection: string,
-  { checkEvery, freshFor, neverChanges }: CollectionDescription
-): SpellLine[] {
+function ownPaceLines(collection: string, { checkEvery, freshFor, neverChanges }: CollectionDescription): SpellLine[] {
   if (neverChanges) return [{ key: `pace:${collection}:never`, text: `\tit never changes` }]
   return [
     ...(checkEvery === undefined
@@ -1374,7 +1386,14 @@ function inTodaysWords(lines: string[], written: readonly string[], after: Spell
       const now = todays.text
       // today's line may be in already, added at the block's end as new:  it takes the old one's place, its note too
       const added = otherInBlock(lines, at, `\t${now}`)
-      const addedNote = added !== undefined && todays.note && lines[added + 1] === `\t\t-- ${todays.note}` ? 1 : 0
+      // its note, and its `-- NEW as of` mark:  it isn't new, only in today's words
+      let addedNote = 0
+      while (
+        added !== undefined &&
+        (lines[added + 1 + addedNote] === `\t\t-- ${todays.note}` ||
+          PlaceWords.isMark(lines[added + 1 + addedNote]?.trim().replace(/^--\s*/, "") ?? ""))
+      )
+        addedNote++
       if (added !== undefined) lines.splice(added, 1 + addedNote)
       if (added !== undefined && added < at) at -= 1 + addedNote
       lines[at] = `\t${now}`
@@ -1678,4 +1697,101 @@ function searchAddressOf(description: CollectionDescription): string | undefined
 /** `words`, more than one:  `name` => `names`, `class` => `classes`. */
 function pluralWords(words: string): string {
   return /(?:s|x|z|ch|sh)$/.test(words) ? `${words}es` : `${words}s`
+}
+
+/**
+ * A type's lines with its own lines about its list in its block (epic `data` P67):  its address in place of
+ * `it lives in ...`, first, with its settings;  then its fields;  then its id, searches, pictures and actions.
+ * - A list under each thing:  its owner's property line takes its address, `, loaded from "..."`, its own pace under it.
+ */
+function withOwnLines(
+  type: TypeLines,
+  own: readonly SpellLine[] | undefined,
+  listsUnderAt: ReadonlyMap<string, { at: string; pace: SpellLine[] }>
+): TypeLines {
+  const lines = type.lines.map((line) => {
+    const under = line.key.startsWith("under:") ? listsUnderAt.get(line.key.slice("under:".length)) : undefined
+    if (!under) return line
+    const pace = under.pace.map(({ text }) => text.replace(/^\t/, ""))
+    return { ...line, text: `${line.text}, loaded from "${under.at}"`, ...(pace.length && { under: pace }) }
+  })
+  if (!own?.length) return { ...type, lines }
+  const isAddress = (line: SpellLine) => /^(?:at|many|size|pages|takes|pace):/.test(line.key)
+  const address = own.filter(isAddress)
+  const rest = own.filter((line) => !isAddress(line))
+  const lives = lines.findIndex(({ key }) => key.startsWith("lives:"))
+  const hasAddress = address.some(({ key }) => key.startsWith("at:")) && !/^it is searched at/.test(address[0]!.text)
+  // searched only:  it still lives in its place, its search saying where
+  if (lives >= 0 && hasAddress) lines.splice(lives, 1, ...address)
+  else lines.splice(lives + 1, 0, ...address)
+  return { ...type, lines: [...lines, ...rest] }
+}
+
+/** The web methods an action's line says, besides a `POST`'s `is at` (Q156). */
+const METHOD_WORDS: Readonly<Record<string, string>> = { PUT: "put to", PATCH: "patch to", DELETE: "delete at" }
+
+/** The verb an action named for its address's last word likely is, by its web method:  marked `// CHECK ME`. */
+const LIKELY_VERB: Readonly<Record<string, string>> = { POST: "add", PUT: "replace", PATCH: "change", DELETE: "remove" }
+
+/**
+ * An action route's lines in its type's block (epic `data` P67, Q156):  `to extend a reservation is at "..."`,
+ * or its method said, `to rename a job, patch to "..."`.
+ * - Named only by its address's last word, as ingest named them before (`to bom an arena item`):
+ *   - a read (`GET`):  a line of its type's instead, `its bom is loaded from "..."`
+ *   - a write:  a likely verb, `to add items to an order is at "..."`
+ *   - either way marked `// CHECK ME` on the line above, for a person to read.
+ */
+function actionLinesOf(
+  collection: string,
+  description: CollectionDescription,
+  verb: string,
+  operation: OperationDescription,
+  under: string[]
+): SpellLine[] {
+  const method = operation.method.toUpperCase()
+  const key = `action:${collection}:${verb}`
+  const at = bracesOwn(operation.at, description)
+  const last =
+    operation.at
+      .replace(/[?#].*$|\/$/, "")
+      .split("/")
+      .filter(Boolean)
+      .at(-1) ?? ""
+  const isNamedForAddress = last.toLowerCase().replace(/[^a-z0-9]/g, "") === verb.toLowerCase()
+  const mark = (text: string): SpellLine => ({ key: `check:${key}`, text: `${CHECK_ME}:  ${text}` })
+  if (isNamedForAddress && method === "GET") {
+    const words = wordsFor(last)
+    return [
+      mark("a read, named for its address's last word:  its type's own line now"),
+      { key, text: `its ${words} ${/s$/.test(words) ? "are" : "is"} loaded from "${at}"` }
+    ]
+  }
+  const thing = articled(description.type)
+  const said = METHOD_WORDS[method] ? `, ${METHOD_WORDS[method]} "${at}"` : ` is at "${at}"`
+  if (isNamedForAddress && /[^s]s$/.test(verb)) {
+    const likely = LIKELY_VERB[method] ?? "change"
+    return [
+      mark("named for its address's last word:  a verb chosen for it"),
+      { key, text: `to ${likely} ${wordsFor(last)} to ${thing}${said}`, ...(under.length && { under }) }
+    ]
+  }
+  return [{ key, text: `to ${verb} ${thing}${said}`, ...(under.length && { under }) }]
+}
+
+/**
+ * `address` with the brace naming its thing's own id written `{id}`, as its type knows its id (r11).
+ * - Its own:  `{id}`, its id field's, or its type's (`{step_id}`);  else the LAST one naming an id, as an owner's comes
+ *   first:  `/jobs/{job_id}/steps/{step_id}/retry` is a step's `/jobs/{job_id}/steps/{id}/retry`, never `/jobs/{id}/...`.
+ */
+function bracesOwn(address: string, { idField, type }: CollectionDescription): string {
+  const names = [...address.matchAll(/\{([^{}/]*)\}/g)].map((brace) => brace[1]!)
+  const typed = type.split(/[\s_-]+/)
+  const isType = (name: string) =>
+    name.toLowerCase() === `${typed.join("_")}_id`.toLowerCase() ||
+    name.toLowerCase() === `${typed.join("")}id`.toLowerCase()
+  const own =
+    names.find((name) => name === "id" || name === idField) ??
+    names.find(isType) ??
+    [...names].reverse().find((name) => /(?:_id|Id)$/.test(name))
+  return own === undefined ? address : address.replace(`{${own}}`, "{id}")
 }

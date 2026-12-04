@@ -1,0 +1,3 @@
+MyFavourite {"kind":"database on this device","name":"@spell/examples/PokeSpell#my_favourites"}
+
+PokeApi {"at":"https://pokeapi.co/api/v2","checkedEvery":86400,"collections":{"abilities":{"at":"/ability"},"evolutionChains":{"at":"/evolution-chain"},"generations":{"at":"/generation"},"moves":{"at":"/move"},"pokemon":{"at":"/pokemon"},"pokemonSpecies":{"at":"/pokemon-species"},"types":{"at":"/type"}},"idColumn":"url","keptOnDevice":true,"kind":"web server","listsGive":["name"],"name":"@spell/examples/PokeSpell#poke_api","namesLike":"base_experience","nextPageIn":"next","pageSize":2000,"rowsIn":"results"}

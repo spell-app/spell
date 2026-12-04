@@ -8,6 +8,9 @@ import type { ClaudeRunner } from "spell/parser/spell/translate/translate.types"
 
 /** Thrown when it can't go on, and only a person can say what to do:  its message says what's wrong, and how to go on. */
 export class IngestStopped extends Error {}
+
+/** What a line a person should read is marked:  a line ingest wasn't sure of, or changed (epic `data` P67). */
+export const CHECK_ME = "// CHECK ME"
 IngestStopped.prototype.name = "IngestStopped"
 
 ////////////////

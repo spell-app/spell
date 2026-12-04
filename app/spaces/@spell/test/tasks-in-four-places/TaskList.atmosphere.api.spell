@@ -3,10 +3,9 @@
 // sign in, and they go with you to any app that reads them.
 // Records there are public:  anyone can read them, so keep nothing private in a task.
 task sky is a personal atmosphere account
-	sky tasks live at "spaces.spell.examples.tasklist.task"
 
 a "sky task" is a task
-	it lives in task sky
+	it is loaded from "spaces.spell.examples.tasklist.task"
 	to throw it away
 		remove it from the sky tasks
 

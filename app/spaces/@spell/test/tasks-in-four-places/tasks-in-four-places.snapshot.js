@@ -315,7 +315,7 @@ export class SkyTask extends Task {
 
   /** whose it is:  the account it's in, which a record can't claim */
   // a sky task has an owner as text
-  static { this.declareProp("owner", { type: "text", declaredAt: { path: "/TaskList.atmosphere.api.spell", start: 489, end: 586 } }) }
+  static { this.declareProp("owner", { type: "text", declaredAt: { path: "/TaskList.atmosphere.api.spell", start: 467, end: 564 } }) }
   get owner() { return this.getProp("owner") }
   set owner(value) { this.setProp("owner", value) }
 
@@ -325,20 +325,20 @@ export class SkyTask extends Task {
     times: ["created", "modified"]
   }
 
-  // - it lives in task sky
-  static { this.declareProp("created", { type: "date", declaredAt: { path: "/TaskList.atmosphere.api.spell", start: 418, end: 438 } }) }
+  // - it is loaded from "spaces.spell.examples.tasklist.task"
+  static { this.declareProp("created", { type: "date", declaredAt: { path: "/TaskList.atmosphere.api.spell", start: 361, end: 416 } }) }
   get created() { return this.getProp("created") }
   set created(value) { this.setProp("created", value) }
 
-  // - it lives in task sky
-  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/TaskList.atmosphere.api.spell", start: 418, end: 438 } }) }
+  // - it is loaded from "spaces.spell.examples.tasklist.task"
+  static { this.declareProp("modified", { type: "date", declaredAt: { path: "/TaskList.atmosphere.api.spell", start: 361, end: 416 } }) }
   get modified() { return this.getProp("modified") }
   set modified(value) { this.setProp("modified", value) }
 }
 
 export class SkyKeeper extends TaskKeeper {
   /** only your own:  everyone's tasks are in their own accounts */
-  static { this.declareProp("keptTasks", { declaredAt: { path: "/TaskList.atmosphere.api.spell", start: 621, end: 683 }, readsFrom: ["@spell/test/tasks-in-four-places#task_sky"] }) }
+  static { this.declareProp("keptTasks", { declaredAt: { path: "/TaskList.atmosphere.api.spell", start: 599, end: 661 }, readsFrom: ["@spell/test/tasks-in-four-places#task_sky"] }) }
   get keptTasks() { return core.waitedValue(this, "keptTasks", async (how) => {
     return await core.savedThings(SkyTask, { filter: { owner: core.currentPerson().id } }, how)
   }) }

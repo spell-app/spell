@@ -1,5 +1,4 @@
-import { paceUnder } from "./CollectionAt"
-import { collectionNameFor } from "./places.shared"
+import { collectionNameFor, paceUnder } from "./places.shared"
 import { PlaceDetail, textIn, type PlaceDetailValue } from "./PlaceDetail"
 import type { P } from "spell/parser/parser"
 

@@ -1,0 +1,3 @@
+Chat {"at":"/api/rooms/spaces/@rs/__thread","kind":"room","name":"@spell/library/OrgChat#chat"}
+
+MyThread {"at":"/api/places/spaces/@rs/__threads","checkedEvery":30,"kind":"data folder","name":"@spell/library/OrgChat#my_threads"}

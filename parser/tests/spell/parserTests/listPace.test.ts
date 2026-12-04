@@ -14,12 +14,10 @@ function compiled(lines: readonly string[], path = "/A.spell") {
   return parseSpellProject([{ path, contents: `${lines.join("\n")}\n` }]).files[0]!
 }
 
-/** The types the place's lines name. */
-const TYPES = [
-  `a server status is a thing`,
-  `\tits "ok" is yes or no`,
+/** A revision, its lines (its address, its pace) under it, and its file. */
+const REVISION = (...lines: string[]) => [
   `a revision is a thing`,
-  `\tits "file" is a revision file`,
+  ...lines.map((line) => `\t${line}`),
   `a revision file is a thing`,
   `\tits "text" is text`
 ]
@@ -31,11 +29,14 @@ describe("a list's own pace, one step in under its line", () => {
       `\tcheck it every 5 minutes`,
       `\tthe server status lives at "/api/status"`,
       `\t\tcheck it every 30 seconds`,
-      `\trevisions live at "/api/revisions"`,
-      `\t\tit is fresh for 10 minutes`,
-      `\ta revision's file lives at "/api/revisions/{id}/content"`,
-      `\t\tit never changes`,
-      ...TYPES
+      `a server status is a thing`,
+      `\tits "ok" is yes or no`,
+      ...REVISION(
+        `it is loaded from "/api/revisions"`,
+        `it is fresh for 10 minutes`,
+        `its "file" is a revision file, loaded from "/api/revisions/{id}/content"`,
+        `\tit never changes`
+      )
     ])
     expect(errors).toEqual([])
     expect(code).toMatch(/^\s*checkedEvery: 300,$/m)
@@ -49,9 +50,7 @@ describe("a list's own pace, one step in under its line", () => {
   test("the old trap:  a line under a list no longer sets the whole place's pace", () => {
     const { errors, compiled: code } = compiled([
       `acme is a web server at "https://acme.test"`,
-      `\trevisions live at "/api/revisions"`,
-      `\t\tcheck it every 7 seconds`,
-      ...TYPES.slice(2)
+      ...REVISION(`it is loaded from "/api/revisions"`, `check it every 7 seconds`)
     ])
     expect(errors).toEqual([])
     expect(code).toMatch(/revisions: \{ at: "\/api\/revisions", checkedEvery: 7 \}/)
@@ -62,9 +61,7 @@ describe("a list's own pace, one step in under its line", () => {
     const { errors, compiled: code } = compiled([
       `acme is a web server at "https://acme.test"`,
       `\tcheck it every 5 minutes`,
-      `\trevisions live at "/api/revisions"`,
-      `\t\tcheck it once a day at 5am`,
-      ...TYPES.slice(2)
+      ...REVISION(`it is loaded from "/api/revisions"`, `check it once a day at 5am`)
     ])
     expect(errors).toEqual([])
     expect(code).toMatch(/checkedEvery: 86400,\s*checkedAt: \{ hour: 5, minute: 0 \}/)
@@ -75,8 +72,7 @@ describe("a list's own pace, one step in under its line", () => {
     const { errors, compiled: code } = compiled([
       `acme is a web server at "https://acme.test"`,
       `\tit never changes`,
-      `\trevisions live at "/api/revisions"`,
-      ...TYPES.slice(2)
+      ...REVISION(`it is loaded from "/api/revisions"`)
     ])
     expect(errors).toEqual([])
     expect(code).toMatch(/^\s*neverChanges: true,?$/m)
@@ -89,14 +85,13 @@ describe("a list's own pace, one step in under its line", () => {
         `\tse revisa cada 5 minutos`,
         `\tel estado del servidor está en "/api/status"`,
         `\t\tse revisa cada 30 segundos`,
-        `\tlas revisiones están en "/api/revisions"`,
-        `\t\testá al día durante 10 minutos`,
-        `\tel archivo de una revisión está en "/api/revisions/{id}/content"`,
-        `\t\tnunca cambia`,
         `un estado del servidor es una cosa`,
         `\tsu "ok" es sí o no`,
         `una revisión es una cosa`,
-        `\tsu "archivo" es un archivo de revisión`,
+        `\tse carga desde "/api/revisions"`,
+        `\testá al día durante 10 minutos`,
+        `\tsu "archivo" es un archivo de revisión, cargada desde "/api/revisions/{id}/content"`,
+        `\t\tnunca cambia`,
         `un archivo de revisión es una cosa`,
         `\tsu "texto" es texto`
       ],

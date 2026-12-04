@@ -231,8 +231,8 @@ export const publishedSheet = core.place(new PublishedSheet(), {
   name: "@spell/examples/SignUpSheet#published_sheet",
   kind: "data folder",
   at: "/api/places/spaces/picnic@rs/sheet",
-  collections: { publishedVolunteers: { at: "volunteers" } },
   checkedEvery: 30,
+  collections: { publishedVolunteers: { at: "volunteers" } },
   projection: {
     into: "picnic@rs/sheet",
     of: "/api/places/spaces/picnic@rs/__private/signups",

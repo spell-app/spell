@@ -351,10 +351,10 @@ class SkyTask(Task):
         "times": ["created", "modified"],
     }
 
-    # - it lives in task sky
+    # - it is loaded from "spaces.spell.examples.tasklist.task"
     created = prop(type="date")
 
-    # - it lives in task sky
+    # - it is loaded from "spaces.spell.examples.tasklist.task"
     modified = prop(type="date")
 
 

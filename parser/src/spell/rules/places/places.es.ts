@@ -83,6 +83,9 @@ import { SearchedAt } from "./SearchedAt"
 import { CollectionSearchedWith } from "./CollectionSearchedWith"
 import { AskedBy } from "./AskedBy"
 import { ReadOnStartup } from "./ReadOnStartup"
+import { TypeLoadedFrom } from "./TypeLoadedFrom"
+import { ManyLoadedFrom } from "./ManyLoadedFrom"
+import { ListLoadedFrom } from "./ListLoadedFrom"
 import { ThereAreThings } from "./ThereAreThings"
 import { AnyServerCallFails } from "./AnyServerCallFails"
 import { ErrorIs } from "./ErrorIs"
@@ -889,6 +892,8 @@ placesEs.addRule(KeptOnDevice, {
 })
 placesEs.addRule(VersionsIn, { syntax: "{type:subject_its} versión está en {field:text}" })
 placesEs.addRule(IdColumn, { syntax: "{type:subject_its} identificador está en {column:text}" })
+/** A type's own id, in its block (epic `data` P67, Q148):  the field-name rule's words. */
+placesEs.addRule(IdColumn, { syntax: "{type:subject_its} identificador se llama {column:text}" })
 placesEs.addRule(RowsIn, {
   syntax: "{type:subject_its} filas están en (el {inner:text} de)? (el {outer:text} de)? su? {field:text}"
 })
@@ -1469,6 +1474,12 @@ placesEs.addRule(ReadOnStartup, {
 placesEs.addRule(AccountIncluded, { syntax: "{type:subject_implied} incluye la cuenta {account:text}" })
 placesEs.addRule(Synonyms.specialize({ ruleName: "operation_with" }), { syntax: "con" })
 placesEs.addRule(OperationAt, { syntax: "para {signature:method_signature} está en {path:text} {nested_statements}?" })
+placesEs.addRule(Wording.specialize({ ruleName: "operation_method", meanings: ["post", "put", "patch", "delete"] }), {
+  syntax: "((post:envía a)|(put:reemplaza en)|(patch:cambia en)|(delete:borra en))"
+})
+placesEs.addRule(OperationAt, {
+  syntax: "para {signature:method_signature} ,? {method:operation_method} {path:text} {nested_statements}?"
+})
 placesEs.addRule(OperationInput, {
   syntax: "su {input:quoted_member} (es|son) {specifier:outline_specifier}"
 })
@@ -1476,6 +1487,27 @@ placesEs.addRule(OperationInput, {
 placesEs.addRule(SavedInPlace, { syntax: "{type:subject_it} (se guarda|vive) en {place:expression}" })
 placesEs.addRule(SavedInPlace, { syntax: `${A} {type:known_type} (se guarda|vive) en {place:expression}` })
 placesEs.addRule(SavedInPlace, { syntax: "{type:subject_implied} (se guarda|vive) en {place:expression}" })
+
+/** A type's own lines about its list, in its own block (epic `data` P67):  not OK'd yet, listed for Owen. */
+placesEs.addRule(TypeLoadedFrom, {
+  syntax: "{type:subject_implied} se carga desde {place:expression} en {path:text}"
+})
+placesEs.addRule(TypeLoadedFrom, { syntax: "{type:subject_implied} se carga desde {path:text}" })
+placesEs.addRule(ManyLoadedFrom, { syntax: "(muchos|muchas) se cargan desde {path:text}" })
+placesEs.addRule(ListLoadedFrom, {
+  syntax: "{owner:subject_its} {property:member_words} (se cargan|se carga) desde {path:text} {nested_statements}?"
+})
+placesEs.addRule(ListLoadedFrom, {
+  syntax: "{owner:subject_its} {property:quoted_member} (se cargan|se carga) desde {path:text} {nested_statements}?"
+})
+placesEs.addRule(SearchedAt, { syntax: "{collection:subject_implied} se busca en {path:text}" })
+placesEs.addRule(CollectionSearchedWith, {
+  syntax: "{collection:subject_implied} se busca con {param:text} (en {path:text})?"
+})
+placesEs.addRule(AskedBy, { syntax: "{collection:subject_implied} se pide por (su|sus)? {fields:searched_fields}" })
+placesEs.addRule(ReadOnStartup, { syntax: "{collection:subject_implied} se lee al arrancar" })
+placesEs.addRule(PictureAt, { syntax: "{owner:subject_its} {property:quoted_member} es una imagen en {path:text}" })
+placesEs.addRule(PictureAt, { syntax: "{owner:subject_its} {property:member_words} es una imagen en {path:text}" })
 
 placesEs.addRule(KeepsNoTimes, { syntax: "{type:subject_implied} no guarda fechas" })
 placesEs.addRule(KeepsNoTimes, { syntax: `${A} {type:known_type} no guarda fechas` })

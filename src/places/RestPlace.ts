@@ -1006,7 +1006,9 @@ export class RestPlace extends WebPlace implements Place {
 
   /** Where the thing with this id is:  an id that's a whole address is where it is, as on a server whose rows name themselves. */
   private thingAddress(collection: string, id: string): { url: string; urlData: { id?: string } } {
-    return IS_ADDRESS.test(id) ? { url: id, urlData: {} } : { url: this.pathOf(collection), urlData: { id } }
+    if (IS_ADDRESS.test(id)) return { url: id, urlData: {} }
+    const { onePath } = this.mappingOf(collection)
+    return { url: onePath === undefined ? this.pathOf(collection) : `${this.url}${onePath}`, urlData: { id } }
   }
 
   /** Where a list under one thing is:  a path under its address, or a whole address (`ListQuery.under`). */
@@ -1284,6 +1286,11 @@ export type RestOperation = {
 export type RestCollection = {
   /** Its address under `url`, a template (`Api.url()`):  `/meals{/id}`.  Left out:  `/<name>{/id}`. */
   path?: string
+  /**
+   * Where ONE of them is, by its id, when that isn't `path` with its id:  GitHub's `/users/{id}`, its list at `/users`
+   * (epic `data` P67, Q157).  Left out:  `path`.
+   */
+  onePath?: string
   /** Each field's name on the server, by ours:  `{ title: "name" }`.  One not named:  matched by its words (`FieldNames`). */
   fields?: Readonly<Record<string, string>>
   /** Where a list's rows are in its answer, a dotted path:  `data.items`.  Left out:  the answer is the list. */

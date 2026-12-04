@@ -1,5 +1,5 @@
 {
-  "spellVersion": "0.9.0",
+  "spellVersion": "0.10.0",
   "provides": [
     "OrgProfile",
     "Member",
@@ -23,19 +23,19 @@
         "placeType": "AdminRole",
         "collection": "org_profiles"
       },
-      "defined": "/OrgAdmin.api.spell:517-677"
+      "defined": "/OrgAdmin.api.spell:486-646"
     },
     {
       "property": "name",
       "of": "OrgProfile",
       "datatype": "text",
-      "defined": "/OrgAdmin.api.spell:638-656"
+      "defined": "/OrgAdmin.api.spell:607-625"
     },
     {
       "property": "space",
       "of": "OrgProfile",
       "datatype": "text",
-      "defined": "/OrgAdmin.api.spell:658-677"
+      "defined": "/OrgAdmin.api.spell:627-646"
     },
     {
       "type": "Member",
@@ -45,32 +45,32 @@
         "placeType": "AdminRole",
         "collection": "members"
       },
-      "defined": "/OrgAdmin.api.spell:679-812"
+      "defined": "/OrgAdmin.api.spell:648-781"
     },
     {
       "property": "person",
       "of": "Member",
       "datatype": "text",
-      "defined": "/OrgAdmin.api.spell:727-747"
+      "defined": "/OrgAdmin.api.spell:696-716"
     },
     {
       "property": "name",
       "of": "Member",
       "datatype": "text",
-      "defined": "/OrgAdmin.api.spell:749-767"
+      "defined": "/OrgAdmin.api.spell:718-736"
     },
     {
       "property": "role",
       "of": "Member",
       "datatype": "text",
-      "defined": "/OrgAdmin.api.spell:769-787"
+      "defined": "/OrgAdmin.api.spell:738-756"
     },
     {
       "property": "role_name",
       "asWritten": "role name",
       "of": "Member",
       "datatype": "text",
-      "defined": "/OrgAdmin.api.spell:789-812"
+      "defined": "/OrgAdmin.api.spell:758-781"
     },
     {
       "type": "Team",
@@ -80,19 +80,19 @@
         "placeType": "AdminRole",
         "collection": "teams"
       },
-      "defined": "/OrgAdmin.api.spell:814-899"
+      "defined": "/OrgAdmin.api.spell:783-868"
     },
     {
       "property": "name",
       "of": "Team",
       "datatype": "text",
-      "defined": "/OrgAdmin.api.spell:860-878"
+      "defined": "/OrgAdmin.api.spell:829-847"
     },
     {
       "property": "space",
       "of": "Team",
       "datatype": "text",
-      "defined": "/OrgAdmin.api.spell:880-899"
+      "defined": "/OrgAdmin.api.spell:849-868"
     },
     {
       "type": "Project",
@@ -102,25 +102,25 @@
         "placeType": "AdminRole",
         "collection": "projects"
       },
-      "defined": "/OrgAdmin.api.spell:901-1009"
+      "defined": "/OrgAdmin.api.spell:870-978"
     },
     {
       "property": "name",
       "of": "Project",
       "datatype": "text",
-      "defined": "/OrgAdmin.api.spell:950-968"
+      "defined": "/OrgAdmin.api.spell:919-937"
     },
     {
       "property": "team",
       "of": "Project",
       "datatype": "text",
-      "defined": "/OrgAdmin.api.spell:970-988"
+      "defined": "/OrgAdmin.api.spell:939-957"
     },
     {
       "property": "space",
       "of": "Project",
       "datatype": "text",
-      "defined": "/OrgAdmin.api.spell:990-1009"
+      "defined": "/OrgAdmin.api.spell:959-978"
     },
     {
       "type": "OrgRole",
@@ -130,19 +130,19 @@
         "placeType": "AdminRole",
         "collection": "org_roles"
       },
-      "defined": "/OrgAdmin.api.spell:1011-1103"
+      "defined": "/OrgAdmin.api.spell:980-1072"
     },
     {
       "property": "name",
       "of": "OrgRole",
       "datatype": "text",
-      "defined": "/OrgAdmin.api.spell:1062-1080"
+      "defined": "/OrgAdmin.api.spell:1031-1049"
     },
     {
       "property": "manages",
       "of": "OrgRole",
       "datatype": "text",
-      "defined": "/OrgAdmin.api.spell:1082-1103"
+      "defined": "/OrgAdmin.api.spell:1051-1072"
     },
     {
       "type": "Term",
@@ -152,58 +152,58 @@
         "placeType": "AdminRole",
         "collection": "terms"
       },
-      "defined": "/OrgAdmin.api.spell:1105-1336"
+      "defined": "/OrgAdmin.api.spell:1074-1305"
     },
     {
       "property": "role",
       "of": "Term",
       "datatype": "text",
-      "defined": "/OrgAdmin.api.spell:1151-1169"
+      "defined": "/OrgAdmin.api.spell:1120-1138"
     },
     {
       "property": "holder",
       "of": "Term",
       "datatype": "text",
-      "defined": "/OrgAdmin.api.spell:1171-1191"
+      "defined": "/OrgAdmin.api.spell:1140-1160"
     },
     {
       "property": "manages",
       "of": "Term",
       "datatype": "text",
-      "defined": "/OrgAdmin.api.spell:1193-1214"
+      "defined": "/OrgAdmin.api.spell:1162-1183"
     },
     {
       "property": "role_name",
       "asWritten": "role name",
       "of": "Term",
       "datatype": "text",
-      "defined": "/OrgAdmin.api.spell:1216-1239"
+      "defined": "/OrgAdmin.api.spell:1185-1208"
     },
     {
       "property": "holder_name",
       "asWritten": "holder name",
       "of": "Term",
       "datatype": "text",
-      "defined": "/OrgAdmin.api.spell:1241-1266"
+      "defined": "/OrgAdmin.api.spell:1210-1235"
     },
     {
       "property": "manages_name",
       "asWritten": "manages name",
       "of": "Term",
       "datatype": "text",
-      "defined": "/OrgAdmin.api.spell:1268-1294"
+      "defined": "/OrgAdmin.api.spell:1237-1263"
     },
     {
       "property": "starts",
       "of": "Term",
       "datatype": "text",
-      "defined": "/OrgAdmin.api.spell:1296-1316"
+      "defined": "/OrgAdmin.api.spell:1265-1285"
     },
     {
       "property": "ends",
       "of": "Term",
       "datatype": "text",
-      "defined": "/OrgAdmin.api.spell:1318-1336"
+      "defined": "/OrgAdmin.api.spell:1287-1305"
     },
     {
       "type": "ApprovedApp",
@@ -213,19 +213,19 @@
         "placeType": "AdminRole",
         "collection": "approved_apps"
       },
-      "defined": "/OrgAdmin.api.spell:1338-1434"
+      "defined": "/OrgAdmin.api.spell:1307-1403"
     },
     {
       "property": "name",
       "of": "ApprovedApp",
       "datatype": "text",
-      "defined": "/OrgAdmin.api.spell:1393-1411"
+      "defined": "/OrgAdmin.api.spell:1362-1380"
     },
     {
       "property": "version",
       "of": "ApprovedApp",
       "datatype": "text",
-      "defined": "/OrgAdmin.api.spell:1413-1434"
+      "defined": "/OrgAdmin.api.spell:1382-1403"
     },
     {
       "type": "Designer",
@@ -235,26 +235,26 @@
         "placeType": "AdminRole",
         "collection": "designers"
       },
-      "defined": "/OrgAdmin.api.spell:1436-1659"
+      "defined": "/OrgAdmin.api.spell:1405-1628"
     },
     {
       "property": "person",
       "of": "Designer",
       "datatype": "text",
-      "defined": "/OrgAdmin.api.spell:1591-1611"
+      "defined": "/OrgAdmin.api.spell:1560-1580"
     },
     {
       "property": "space",
       "of": "Designer",
       "datatype": "text",
-      "defined": "/OrgAdmin.api.spell:1613-1632"
+      "defined": "/OrgAdmin.api.spell:1582-1601"
     },
     {
       "property": "person_name",
       "asWritten": "person name",
       "of": "Designer",
       "datatype": "text",
-      "defined": "/OrgAdmin.api.spell:1634-1659"
+      "defined": "/OrgAdmin.api.spell:1603-1628"
     },
     {
       "type": "Stage",
@@ -264,27 +264,27 @@
         "placeType": "AdminRole",
         "collection": "stages"
       },
-      "defined": "/OrgAdmin.api.spell:1661-1908"
+      "defined": "/OrgAdmin.api.spell:1630-1886"
     },
     {
       "property": "name",
       "of": "Stage",
       "datatype": "text",
-      "defined": "/OrgAdmin.api.spell:1842-1860"
+      "defined": "/OrgAdmin.api.spell:1820-1838"
     },
     {
       "property": "moves_to",
       "asWritten": "moves to",
       "of": "Stage",
       "datatype": "text",
-      "defined": "/OrgAdmin.api.spell:1862-1884"
+      "defined": "/OrgAdmin.api.spell:1840-1862"
     },
     {
       "property": "moved_by",
       "asWritten": "moved by",
       "of": "Stage",
       "datatype": "text",
-      "defined": "/OrgAdmin.api.spell:1886-1908"
+      "defined": "/OrgAdmin.api.spell:1864-1886"
     },
     {
       "type": "RoleChange",
@@ -294,37 +294,37 @@
         "placeType": "AdminRole",
         "collection": "role_changes"
       },
-      "defined": "/OrgAdmin.api.spell:1910-2056"
+      "defined": "/OrgAdmin.api.spell:1888-2034"
     },
     {
       "property": "at",
       "of": "RoleChange",
       "datatype": "text",
-      "defined": "/OrgAdmin.api.spell:1963-1979"
+      "defined": "/OrgAdmin.api.spell:1941-1957"
     },
     {
       "property": "who",
       "of": "RoleChange",
       "datatype": "text",
-      "defined": "/OrgAdmin.api.spell:1981-1998"
+      "defined": "/OrgAdmin.api.spell:1959-1976"
     },
     {
       "property": "did",
       "of": "RoleChange",
       "datatype": "text",
-      "defined": "/OrgAdmin.api.spell:2000-2017"
+      "defined": "/OrgAdmin.api.spell:1978-1995"
     },
     {
       "property": "what",
       "of": "RoleChange",
       "datatype": "text",
-      "defined": "/OrgAdmin.api.spell:2019-2037"
+      "defined": "/OrgAdmin.api.spell:1997-2015"
     },
     {
       "property": "why",
       "of": "RoleChange",
       "datatype": "text",
-      "defined": "/OrgAdmin.api.spell:2039-2056"
+      "defined": "/OrgAdmin.api.spell:2017-2034"
     },
     {
       "type": "AdminRole",
@@ -343,7 +343,7 @@
           }
         }
       },
-      "defined": "/OrgAdmin.api.spell:406-515"
+      "defined": "/OrgAdmin.api.spell:406-484"
     },
     {
       "type": "OrgAdmin",
@@ -546,7 +546,7 @@
     249,
     254,
     259,
-    282,
+    281,
     283,
     288,
     293,

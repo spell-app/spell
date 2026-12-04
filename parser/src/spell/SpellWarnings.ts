@@ -102,13 +102,17 @@ export class SpellWarnings {
       .map(([warning]) => warning)
       .map(({ wording, message, at }) => {
         const { scope, tokens: itsTokens } = at
-        return new P.Match({
+        const refusal = new P.Match({
           scope,
           rule: scope.getRuleOrDie("parse_error"),
           matched: itsTokens,
           tokens: [...itsTokens],
           message: wording?.() ?? message
         })
+        // an old form's, its fix kept with it (`SP.OldForms.reportIf()`)
+        const { oldForm, replacement, move } = at.data as SP.OldFormData
+        if (oldForm) Object.assign(refusal.data, { oldForm, replacement, ...(move && { move }) })
+        return refusal
       })
   }
 

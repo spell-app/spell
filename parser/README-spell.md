@@ -1686,14 +1686,14 @@ These guides need a checkout with the epic folder beside it, and the page server
 
 ## Where data lives
 
-A program says once where its data lives, and which types live there, then writes what it writes for things in memory.
+A program says once where its data lives, and where each type's things are, then writes what it writes for things in memory.
 
 ```spell
 family cookbook is a web server at "https://api.example.com/v1"
 	check it every 30 seconds
 
 a "recipe" is a thing
-	it lives in family cookbook
+	it is loaded from "/dishes"
 	its "title" is text
 
 recipe box is an app
@@ -1738,6 +1738,24 @@ recipe box is an app
   - `family cookbook is saved in the cloud` is a person's own project data folder on Spell's server:
     kept in the browser until they sign in, then on every device they sign in on.
   - `at` and `from` mean the same.  Only where it's read from, never read only.
+- Each type says where its own things are, in its own block:  `it is loaded from "/dishes"`.
+  - In a file with more than one place, it names the place:  `it is loaded from the published sheet at "volunteers"`.
+    The short form is refused there, naming the file's places.
+  - `it lives in family cookbook` stays, for a type with no address of its own.
+  - A brace in the address means one at a time, by its id:  `it is loaded from "/users/{name}"`.
+  - A list AND another address for one at a time:  `it is loaded from "/users/{login}"`, then `many are loaded from "/users"`.
+  - An id the server calls something else:  `its id is its "login"`, in the type.
+  - The server's own block keeps only lists with no type of their own (`the server status lives at "/status"`,
+    `backups live at "/backups"`), and the lines that hold for every list.
+- The old lines in the server's block are an error since Spell 0.10.0:
+  `recipes live at "/dishes"`, `users are found at "/users/{name}"`, `a user's id is its "login"`.
+  - Its message quotes the whole new line, and its Fix it moves it into the type's block;
+    `spell upgrade` and `spell lint --fix` do the same.
+  - Only when the type's block is in the same file:  a type declared in another file keeps its old line working.
+  - `spell place update <file> --form-only` moves a whole file to the new form, asking no server.
+    It writes nothing unless every place compiles the same,
+    and marks a line for a person to read with `// CHECK ME` (an action named only by its address's last word).
+  - `spell place ingest` and `spell place update` write the new form.
 - Asking again, for a server that can't say what changed:  `check it every 30 seconds`, or `every 5 minutes`.
   - `every hour` works too.
   - Or `check it once a day at 5am`, which reads again when 5am comes round on the person's clock;
@@ -1745,7 +1763,7 @@ recipe box is an app
 - Hearing a server that tells of its changes as they happen, instead of asking again:
   `it announces changes at "/api/recipes/changes"`.
   - Under the server, each message is a change that names its list and its thing.
-  - One step in, under one list's `live at` line, each message is one new thing of that list:
+  - In a type's own block, each message is one new thing of its list:
     Wikipedia's edits, `it announces changes at "https://stream.wikimedia.org/v2/stream/recentchange"`.
   - How it tells (events, lines, a socket, a long poll) is its answer's own.
     After the wifi drops it comes back by itself, from where it stood, and says once that it's away.
@@ -1763,21 +1781,27 @@ recipe box is an app
   what it read.
   - It's still let go once nothing has used it for its hold (above), and read again when it's next shown.
 - One list's own pace:  `check it every ...`, `check it once a day ...`, `it is fresh for ...` and `it never changes`,
-  one step in under a list's line (`live at`, `the ... lives at`, `a post's comments live at`), count for that list
-  alone.  The place's own line stays every other list's.
+  count for that list alone.  The place's own line stays every other list's.
+  - A type's list:  in the type's own block, beside `it is loaded from`, not indented.
+  - A list with no type of its own (`the server status lives at`), or one under each thing
+    (`its file is loaded from`):  one step in under its line.
   ```
   acme is a web server at "https://acme.test/api"
   	check it every 5 minutes
   	the server status lives at "/status"
   		check it every 30 seconds
-  	a revision's file lives at "/revisions/{id}/content"
+
+  a "revision" is a thing
+  	it is loaded from "/revisions"
+  	it is fresh for 30 seconds
+  	its file is loaded from "/revisions/{id}/content"
   		it never changes
   ```
 - How long a read waits for the server to start replying:  `wait up to 2 minutes for a reply`, or
   `wait up to 2 minutes for a reply to start`, which means the same.
   - Only the start of the reply is timed:  once it starts coming, a big list takes as long as it takes.
   - Past it, the read fails, saying the server didn't answer.  Without the line, 30 seconds.
-  - Under the server, every read of it;  one step in under a list's line, that list's alone, as `check it every`.
+  - Under the server, every read of it;  in a type's own block, its list's alone, as `check it every`.
   - Reads only, for a server a page reads through Spell's page server (one with a secret):  writes aren't timed.
 - Reading:  `every recipe`, `all recipes`.
   - `recipes where it is quick`, `recipes, sorted by title`
@@ -1806,7 +1830,7 @@ recipe box is an app
     - In a table of things the two are one column, of kind `link`:  its cells show the id, as a link, reading nothing.
     - Only shown in a drawing, `{its author}`, `{the row's (prop) property}` or a cell's `value={...}`, the link is
       the same:  its id, drawn as a link, asking for nothing.  What reads into it (`the name of its author`) asks.
-    - Any other thing drawn that way, one living under the row (`a post's comments live at "..."`), is read:  it
+    - Any other thing drawn that way, one living under the row (`its comments are loaded from "..."`), is read:  it
       waits and fails as any read in a drawing does, the nearest `<failed>` saying so, else a "⚠", never the drawing
       around it.
     - Read in an action, `its author` or `the row's (prop) property`, it waits for the author, asked for then if
@@ -1815,7 +1839,8 @@ recipe box is an app
       id has its name (the closest name wins when two do;  a list whose type is the field's words wins over one whose
       id ends its name, `order_item_id` an order item's, and none at all when that list's id is named otherwise), or
       its description says a filter's values come from that list.
-- What a real server is like, a line each under it, which the ingest writes when it finds it:
+- What a real server is like, a line each under it (or in a type's block, where said), which the ingest writes when it
+  finds it:
   - a secret it can't go without:  `it is authenticated with the secret "JOBS_TOKEN"`;
     a page reads it through Spell's page server, which adds the secret from its environment and never sends it back
     (the old words, `its key is the secret "..."`, still read, with a warning naming the new line)
@@ -1825,28 +1850,38 @@ recipe box is an app
   - paging by a header:  `its next page is in its "Link" header`
   - how many at a time, when that isn't its `limit`:  `it gives up to 100 at a time, asked for with "per_page"`
   - lists of names only, each thing reading the rest from its own address:  `its lists give only each one's "name"`
-  - no list, only a search:  `books are searched at "/search.json"`;  then `every book` won't compile
+  - no list, only a search, in the book's block:  `it is searched at "/search.json"`;  then `every book` won't compile
+    - one type's search at its own address:  `it is searched with "q" at "/search/users"`
   - a search of everything, at its own address:
     `it searches everything with "q" at "/v1.1/search"`, read as `every artwork matching the search`
-  - pictures on another server:  `a book's "cover i" is a picture at "https://covers.openlibrary.org/b/id/{id}-M.jpg"`
-  - a list under each thing:  `a post's comments live at "/posts/{id}/comments"`
+  - pictures on another server, in the book's block:
+    `its "cover i" is a picture at "https://covers.openlibrary.org/b/id/{id}-M.jpg"`
+  - a list under each thing, in the post's block:  `its "comments" is a list of comments, loaded from "/posts/{id}/comments"`,
+    or `its comments are loaded from "/posts/{id}/comments"`;  ONE thing under each:  `its snapshot is loaded from "..."`
     - its braces name the thing's own fields, `{id}` its id:
-      `an order's receipt lives at "/shops/{shop}/orders/{id}/receipts/{current_receipt_id}"`;
+      `its receipt is loaded from "/shops/{shop}/orders/{id}/receipts/{current_receipt_id}"`;
       a thing with no value in one of them reads nothing there, and a first brace naming no field is its id
-  - answers only to a question:  `forecasts are asked for by their latitude and longitude`;
+    - only refresh and wait go one step in under it;  a paging or asking line there is refused
+    - when its things are a type of their own, that type says where, a brace naming the OTHER type's id:
+      `it is loaded from "/posts/{post's id}/comments"`, and the post says only `its "comments" is a list of comments`.
+      Spell's examples and the ingest write such lists this way.
+  - answers only to a question, in the forecast's block:  `it is asked for by its latitude and longitude`;
     a read without both won't compile
   - its pace:  `it takes up to 80 requests a second`
-  - what one list does for itself, one step in under its line, `recipes live at "/dishes"`:
+  - what one list does for itself, in its type's own block beside `it is loaded from "/dishes"`, not indented
+    (a type's own line wins for its list;  the place's lines still hold for every other list):
     - `it filters by cuisine and cook-id`, the fields it filters on, one dashed word each
     - `it searches names with "search"`
-    - `it sorts with "order_by"`, then `recipes can be sorted by:` with one named sort a line under it:
+    - `it sorts by title`;  `it sorts with "order_by"`, then `it can be sorted by:` with one named sort a line under it:
       ```text
-      recipes can be sorted by:
+      it can be sorted by:
       	- "creation" as "created_at"
       	- "completion" as "recency", by end time
       ```
       `, by end time` says the field when the value doesn't name one.
-    - any field:  `recipes can be sorted by any field, with "sort"`, `recipes can be filtered by any field, with "field" and "value"`
+    - any field:  `it can be sorted by any field, with "sort"`, `it can be filtered by any field, with "field" and "value"`
+    - its paging, `its next page is asked for with ...` and `it gives up to 50 at a time`;  its refresh and wait
+      (above);  `it announces changes at ...`
   - Lists side by side (one of hours, one per measure) read as one thing per hour, and a map keyed by a code
     (`"EUR": { ... }`) as a list of things with a code:  neither needs a line.
     - A map keyed by a name that repeats from thing to thing (each part's own `"front": { ... }` socket) reads the same
@@ -1897,8 +1932,8 @@ recipe box is an app
     (Spanish's `contesta en "/v1/messages", como anthropic`).
 - When a place is read:  a page reads only what it draws, as it draws it.  Spell never reads ahead.
   - Lists one drawing asks for at once go in one request, where the place can take several.
-  - A collection every page needs at once can say so, a line under its place:  `tags are read on startup`
-    (Spanish's `las etiquetas se leen al arrancar`).  It's read as the program starts, its first page, and kept.
+  - A collection every page needs at once can say so, a line in its type's block:  `it is read on startup`
+    (Spanish's `se lee al arrancar`).  It's read as the program starts, its first page, and kept.
     Nothing else is, and nothing is by default.
 - How many a list draws at a time:  `show them 12 at a time`, or `page-size="12"` on a `<for>`;
   a page holds that many, and scrolling draws that many more.

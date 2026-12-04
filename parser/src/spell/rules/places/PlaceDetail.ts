@@ -1,9 +1,11 @@
-import { proto, snakeCase } from "spell/util"
+import { proto, snakeCase, upperFirst } from "spell/util"
 import { P } from "spell/parser/parser"
-import { SP } from "spell/parser/spell"
+import { SP, type TypeLineMove } from "spell/parser/spell"
+import type { TypeLineWords } from "spell/parser/spell/languages/Language"
 import { Priority } from "spell/parser/spell/rules/rules.types"
 // Import directly to avoid circular import
 import { SpellStatement } from "spell/parser/spell/rules/Statement"
+import { collectionNameFor, isListsOwnDetail, placesInFileOf } from "./places.shared"
 
 /** What a detail adds to what a place's lines say:  `core.place()`'s second argument, merged. */
 export type PlaceDetailValue = {
@@ -25,6 +27,13 @@ export type PlaceDetailValue = {
       isOne?: boolean
       /** Where this list alone tells of its changes, each message one new thing of it:  see `AnnouncesChanges` (epic `data` P63). */
       announces?: string
+      /**
+       * Where ONE of them is read, by its id, when that isn't the list's address plus its id (epic `data` P67, Q157):
+       * `"/users/{id}"`, from a type's braced `it is loaded from` beside `many are loaded from "/users"`.
+       */
+      oneAt?: string
+      /** A type's `many are loaded from` (`ManyLoadedFrom`), before its place makes it the list's `at`. */
+      manyAt?: string
     } & ListAsks &
       ListPace
   >
@@ -195,15 +204,35 @@ export abstract class PlaceDetail<Groups extends string> extends SpellStatement<
   declare static readonly SpecializeWith: { oldWords: boolean }
   /** Are its words the old ones, which still read with a warning naming the new line (`authenticationLines`)? */
   @proto static oldWords = false
+  /**
+   * Is it a TYPE's line, only in a type's block, saying where its list is and how it's read (epic `data` P67):
+   * `it is loaded from "/posts"`, `its comments are loaded from "..."`?
+   */
+  @proto static onlyInAType = false
 
   /**
-   * Only under a place.
+   * Under a place;  or in a type's block, for the type's own list (epic `data` P67):  its address, its settings
+   * (`check it every 30 seconds`, `it filters by user-id`, `it gives up to 100 at a time`), its id.
+   * - In a type, the line notes the type's list (`data.list`) for the place its type lives in, which gathers it
+   *   (`CreatePlace.detailsOf()`);  a type in no place refuses it, once the project has parsed.
+   * - A place line that says anything else about the place, in a type:  not ours.
    * - Refuses a dot in a field's name:  what's inside a field is its own thing, read in words, so nobody ever reaches for a path.
    */
   parse(scope: P.Scope, tokens: P.Token[]): P.Match | undefined {
-    if (!P.SubjectScope.of(scope)?.subjectType?.isA("Place")) return undefined
+    const subject = P.SubjectScope.of(scope)?.subjectType
+    if (!subject) return undefined
+    const isInAPlace = subject.isA("Place")
+    if (isInAPlace && this.onlyInAType) return undefined
     const match = super.parse(scope, tokens)
     if (!match) return undefined
+    if (!isInAPlace) {
+      const list: TypesList = { collection: collectionOfType(subject), typeName: subject.name, type: subject }
+      ;(match.data as PlaceDetailData).list = list
+      if (!this.onlyInAType && !PlaceDetail.saysOfItsList(match, this.detailOf(match as never))) return undefined
+      const language = SP.Language.of(scope)
+      const message = () => language.parserMessage("type-line-with-no-place", { type: typeWordsOf(subject) })
+      SP.SpellWarnings.refuseIf(match, message, () => !subject.savedPlace())
+    }
     const groups = match.groups as Record<string, P.Match | P.Match[] | undefined>
     for (const group of FIELD_GROUPS) {
       const field = textIn(groups[group] as P.Match | undefined)
@@ -215,7 +244,110 @@ export abstract class PlaceDetail<Groups extends string> extends SpellStatement<
       }
     }
     if (this.oldWords) this.noteOldWords(match)
+    const moved = isInAPlace ? this.movedToType(match as P.MatchFor<this>) : undefined
+    if (moved) return PlaceDetail.reportMoved(match, moved) ?? match
     return match
+  }
+
+  /**
+   * Is this line, under a place, about a typed list, so it goes in that type's own block now (epic `data` P67, Q144)?
+   * Its type and what to write there;  `undefined` for a line that stays.
+   * - Each rule whose line moves says how:  `posts live at "/posts"` => `it is loaded from "/posts"`.
+   */
+  protected movedToType(_match: P.MatchFor<this>): MovedLine | undefined {
+    return undefined
+  }
+
+  /**
+   * `match`, a typed list's line under its place, reported as Spell's old form `type-address`:  an error at once
+   * (Q144), its message quoting the whole new line, its fix moving it into the type's block (`SP.TypeLineMoves`).
+   */
+  static reportMoved(match: P.Match, moved: MovedLine): P.Match | undefined {
+    const language = SP.Language.of(match.scope)
+    const { type, how = "line", property, suffix, nestedToTypeLevel } = moved
+    const lineNow = () => (typeof moved.line === "string" ? moved.line : moved.line())
+    const typeWords = typeWordsOf(type)
+    const aType = language.withArticle("indefinite", typeWords, type)
+    const key = how === "address" ? "type-address-moved" : how === "list" ? "type-list-moved" : "type-line-moved"
+    const list = textIn(match.groups.property as never)
+    const params = () => {
+      const header = headerOf(type) ?? `${language.withArticle("indefinite", `"${typeWords}"`, type)} ...`
+      return { AType: upperFirst(aType), aType, header, line: lineNow(), list, property: moved.propertyLine ?? "" }
+    }
+    const move = {
+      typeWords,
+      ...(how === "address" && { isAddress: true }),
+      ...(nestedToTypeLevel && { nestedToTypeLevel }),
+      ...(property !== undefined && { property, suffix }),
+      ...(moved.ownType && { ownType: moved.ownType })
+    } as TypeLineMove
+    // its line as the whole file says it, once it's parsed
+    Object.defineProperty(move, "line", { get: lineNow, enumerable: true })
+    // only when its type's block is in this file, where its fix can move it:  a type may be declared further down
+    const isInThisFile = () => !!type.declaredBy && fileOf(type.declaredBy.scope) === fileOf(match.scope)
+    const message = () => language.parserMessage(key, params())
+    SP.OldForms.reportIf(match, match.tokens, { id: "type-address", message, move }, isInThisFile)
+    return undefined
+  }
+
+  /**
+   * The line declaring `type`'s property `words` (`comments`), as it'd be written:  `its "comments" is a list of
+   * comments`;  `undefined` when the type has none, as far as it's known.
+   */
+  static propertyLineOf(match: P.Match, type: P.TypeScope, words: string): string | undefined {
+    const squashed = (each: string) => each.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "")
+    const isIt = (variable: P.ScopeVariable) => squashed(`${variable.name}`) === squashed(words)
+    const variable = type.variables.scan(isIt).find(isIt)
+    if (!variable?.datatype) return undefined
+    const language = SP.Language.of(match.scope)
+    const datatype = `${variable.datatype}`
+      .replace(/-/g, " ")
+      .replace(/([a-z])([A-Z])/g, "$1 $2")
+      .toLowerCase()
+    return `${PlaceDetail.typeLine(match, "its", {})} "${words}" ${language.words.typeLines?.isWord ?? "is"} ${language.withArticle("indefinite", datatype)}`
+  }
+
+  /**
+   * The line the block of a list's own type takes, when a list under each thing of `owner` is a type of its own
+   * (Q159):  `it is loaded from "{path}"`, its path filled in by the move (`SP.TypeLineMoves`), and the owner's words.
+   * - `undefined` in another language than English, whose words for the brace aren't settled.
+   */
+  static ownTypeOf(match: P.Match, owner: P.TypeScope): TypeLineMove["ownType"] {
+    if (SP.Language.of(match.scope).lang !== "en") return undefined
+    return { line: PlaceDetail.loadedFromLine(match, "{path}"), ownerWords: typeWordsOf(owner) }
+  }
+
+  /**
+   * The type `words` names, when it's a type of the program's, so a line about its list goes in its block:
+   * a type saved in no place yet, or in this one.  `undefined` for a list with no type of its own (`sky tasks`).
+   */
+  static typedListOf(match: P.Match, words: string): P.TypeScope | undefined {
+    const type = match.scope.getType(P.typeCase(words.trim().replace(/\s+/g, "-")))
+    // the program's own type, declared above or further down (a stub till then):  not a built-in
+    if (!type || !(type.declaredBy || type.stub) || type.isA("Place")) return undefined
+    const place = P.SubjectScope.of(match.scope)?.subjectType
+    const savedIn = type.saved?.placeType
+    return !savedIn || savedIn === place ? type : undefined
+  }
+
+  /**
+   * A typed list's line in its type's block, in `match`'s language (`words.typeLines`), its braces filled:
+   * `typeLine(match, "searchedAt", { path: "/search.json" })` => `it is searched at "/search.json"`.
+   */
+  static typeLine(match: P.Match, which: keyof TypeLineWords, params: Record<string, string> = {}): string {
+    const language = SP.Language.of(match.scope)
+    const words = language.words.typeLines ?? SP.Language.default.words.typeLines!
+    return words[which].replace(/\{(\w+)\}/g, (all, name: string) => params[name] ?? all)
+  }
+
+  /**
+   * Where a typed list is loaded from, in its type's block:  `it is loaded from "/posts"`;  in a file with more than
+   * one place, naming this one, `it is loaded from the published sheet at "volunteers"`.
+   */
+  static loadedFromLine(match: P.Match, path: string): string {
+    const place = P.SubjectScope.of(match.scope)?.subjectType
+    if (placesInFileOf(match.scope).length <= 1) return PlaceDetail.typeLine(match, "loadedFrom", { path })
+    return PlaceDetail.typeLine(match, "loadedFromPlace", { path, place: (place?.placeName ?? "").replace(/_/g, " ") })
   }
 
   /** SIDE EFFECT:  a warning on `match`, saying the line to write now, from its language's `authenticationLines`. */
@@ -234,6 +366,49 @@ export abstract class PlaceDetail<Groups extends string> extends SpellStatement<
   /** What this line says. */
   abstract detailOf(match: P.MatchFor<this>): PlaceDetailValue
 
+  /**
+   * Does `detail`, a place line written in a type's block, say only what that type's own list may say:
+   * how it pages, what it's asked, how often it's read again, where it tells of its changes, or its id?
+   */
+  static isTypesOwn(detail: PlaceDetailValue): boolean {
+    const keys = Object.keys(detail)
+    return keys.length > 0 && (keys.every((key) => key === "idColumn") || isListsOwnDetail(detail))
+  }
+
+  /**
+   * Does `match`, a place line in a type's block, say only what that type may say of its own list there:
+   * its settings and its id (`isTypesOwn()`), or a line about `it` that names only its list (`it is searched at "..."`,
+   * `it is read on startup`, `its "cover i" is a picture at "..."`:  Q143)?
+   */
+  private static saysOfItsList(match: P.Match, detail: PlaceDetailValue): boolean {
+    if (PlaceDetail.isTypesOwn(detail)) return true
+    // a line under another that says nothing by itself:  a named sort under `it can be sorted by:`
+    if (!Object.keys(detail).length) return true
+    const list = PlaceDetail.listOf(match)
+    const saysIt = Object.values(match.groups).some(
+      (group) => group instanceof P.Match && /^subject_/.test(`${group.ruleName ?? group.name ?? ""}`)
+    )
+    const { collections, readOnStartup, ...rest } = detail
+    const others = Object.keys(collections ?? {}).filter((name) => name !== list?.collection)
+    return saysIt && !Object.keys(rest).length && !others.length && (!!collections || !!readOnStartup)
+  }
+
+  /**
+   * The name of the list `match`'s line is about:  in a type's block, that type's (`listOf()`);
+   * under a place, the one its words name, `{collection:plural_type}` or `{owner:known_type}`.
+   */
+  static listNamed(match: P.Match, group: P.Match | undefined, { plural = true } = {}): string {
+    const list = PlaceDetail.listOf(match)
+    if (list) return list.collection
+    const words = `${group?.raw ?? ""}`
+    return collectionNameFor(plural ? words.replace(/s$/, "") : words)
+  }
+
+  /** The type's list a line in a type's block is about (`parse()`):  `undefined` for a place's own line. */
+  static listOf(match: P.Match): TypesList | undefined {
+    return (match.data as PlaceDetailData).list
+  }
+
   /** Nothing:  see the class. */
   getAST(match: P.MatchFor<this>): P.ASTStatementGroup {
     return new P.ASTStatementGroup(match, { statements: [] })
@@ -243,6 +418,73 @@ export abstract class PlaceDetail<Groups extends string> extends SpellStatement<
 /** Declared, so a `specialize()`d instance reads its own. */
 export interface PlaceDetail<Groups extends string> {
   oldWords: boolean
+  onlyInAType: boolean
+}
+
+/** The list of a type, its block's lines say more of (epic `data` P67). */
+export type TypesList = {
+  /** Its collection's name, as `core.place()` knows it:  `posts`. */
+  collection: string
+  /** Its type's class name:  `Post`. */
+  typeName: string
+  /** Its type:  where it's saved is read once the project has parsed. */
+  type: P.TypeScope
+}
+
+/** A typed list's line under its place, and what it is in its type's block:  `PlaceDetail.movedToType()`. */
+export type MovedLine = {
+  /** The type whose block it goes in. */
+  type: P.TypeScope
+  /**
+   * The whole line to write there:  `it is loaded from "/posts"`;  worked out once the project has parsed, when it
+   * depends on what's declared further down (how many places its file has).
+   */
+  line: string | (() => string)
+  /** Its kind:  the type's address, a list under each thing, or any other line about it (its id, a search). */
+  how?: "address" | "list" | "line"
+  /**
+   * A list under each thing:  the property holding it, as its line names it (`"comments"`), and what its line takes
+   * to say its address, `loaded from "/posts/{id}/comments"`.
+   */
+  property?: string
+  suffix?: string
+  /** Do the lines under it go to the type's own level:  a list's own settings? */
+  nestedToTypeLevel?: boolean
+  /** A list under each thing whose property's line is known:  that line, `its "comments" is a list of comments`. */
+  propertyLine?: string
+  /** A list under each thing whose things are a type of their own:  see `TypeLineMove.ownType` (Q159). */
+  ownType?: TypeLineMove["ownType"]
+}
+
+/** The file `scope` is in. */
+function fileOf(scope: P.Scope | undefined): P.Scope | undefined {
+  for (let each = scope; each; each = each.parentScope) if (each instanceof P.FileScope) return each
+  return undefined
+}
+
+/** A type's block's first line, as written:  `a "post" is a thing`;  `undefined` when it isn't known. */
+function headerOf(type: P.TypeScope): string | undefined {
+  const written = type.declaredBy?.inputText
+    .split(/[\n\t]/)[0]
+    ?.trim()
+    .replace(/\s*:$/, "")
+  return written && /\bis\b|\bes\b/.test(written) ? written : undefined
+}
+
+/** What a place line notes while parsing. */
+type PlaceDetailData = {
+  /** In a type's block:  that type's list. */
+  list?: TypesList
+}
+
+/** `type`'s name in words, as its line says it:  `JsonplaceholderUser` => `jsonplaceholder user`. */
+export function typeWordsOf(type: P.TypeScope): string {
+  return snakeCase(type.name).replace(/_/g, " ")
+}
+
+/** The name of `type`'s collection:  its words, plural, `jsonplaceholder users` => `jsonplaceholder_users`. */
+export function collectionOfType(type: P.TypeScope): string {
+  return collectionNameFor(typeWordsOf(type))
 }
 
 /** The groups that name a field of the place's answer. */

@@ -1,0 +1,1 @@
+Planilla {"at":"/api/places/spaces/@spell/examples/ListaDeLaCompra/__data/shopping.csv","kind":"sheet","name":"@spell/examples/ListaDeLaCompra#planilla","unclearNumbers":","}

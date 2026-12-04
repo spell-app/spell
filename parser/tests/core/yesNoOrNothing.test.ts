@@ -24,10 +24,9 @@ async function verdictsOf(passed: string, done: string) {
   core.resetRuntime()
   const contents = `lab is a web server at "https://lab.test"
 	it is read only
-	results live at "/results"
 
 a "result" is a thing
-	it lives in lab
+	it is loaded from "/results"
 	its "name" is text
 	its "passed" is ${passed}
 	its "done" is ${done}

@@ -131,7 +131,9 @@ start the box`
     expect(code).toContain('collection: "books", times: ["created", "modified"], select: ["title", "authorKey"] }')
     // the link only shown draws its id:  the id property, again
     const shown = compile(PLACE, types, box.replace("{the word of the book's author}", "{the book's author}"))
-    expect(shown.code).toContain('collection: "books", times: ["created", "modified"], select: ["title", "authorKey"] }')
+    expect(shown.code).toContain(
+      'collection: "books", times: ["created", "modified"], select: ["title", "authorKey"] }'
+    )
   })
 
   test("a thing handed to an element reads the whole thing, with a note", () => {
@@ -165,9 +167,11 @@ start the box`,
 
   test("a collection whose place says it's read on startup, and only it", () => {
     const { code } = compile(
-      `${PLACE}
-	- tags are read on startup`,
-      TYPES.replace(/\t- it is saved in the family cookbook/g, "\t- it lives in family cookbook"),
+      PLACE,
+      TYPES.replace(/\t- it is saved in the family cookbook/g, "\t- it lives in family cookbook").replace(
+        /(a tag is a thing:\n.*)/,
+        "$1\n\t- it is read on startup"
+      ),
       ...DRAWS_BOTH
     )
     expect(code).toContain('readOnStartup: ["Tag"] })')
@@ -176,13 +180,14 @@ start the box`,
 
   test("two lines name both", () => {
     const { code } = compile(
-      `${PLACE}
-	- tags are read on startup
-	- recipes are read on startup`,
-      TYPES.replace(/\t- it is saved in the family cookbook/g, "\t- it lives in family cookbook"),
+      PLACE,
+      TYPES.replace(
+        /\t- it is saved in the family cookbook/g,
+        "\t- it lives in family cookbook\n\t- it is read on startup"
+      ),
       ...DRAWS_BOTH
     )
-    expect(code).toContain('readOnStartup: ["Tag", "Recipe"] })')
+    expect(code).toContain('readOnStartup: ["Recipe", "Tag"] })')
   })
 
   test("in Spanish:  `se leen al arrancar`", () => {
@@ -191,9 +196,9 @@ start the box`,
         path: "/Prueba.es.spell",
         contents: [
           'tienda es un servidor web en "https://tienda.test"',
-          "\t- los artículos se leen al arrancar",
           "un artículo es una cosa",
           "\t- vive en tienda",
+          "\t- se lee al arrancar",
           ""
         ].join("\n")
       }

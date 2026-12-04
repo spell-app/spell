@@ -1,0 +1,1 @@
+FamilyCookbook {"at":"/api/places/spaces/personal/family-cookbook","checkedEvery":5,"kind":"the cloud","name":"@spell/examples/FamilyCookbook#family_cookbook"}

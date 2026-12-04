@@ -194,7 +194,7 @@ describe("each kind of line the ingest writes", () => {
       })
     const { spell } = await ingestOf({ claude })
     expect(spell()).toMatch(/^a "bake datum" is a thing$/m)
-    expect(spell()).toMatch(/^\tbake data live at "\/api\/loaves"$/m)
+    expect(spell()).toMatch(/^a "bake datum" is a thing\n\tit is loaded from "\/api\/loaves"$/m)
     expect(errorsOf(spell())).toEqual([])
   })
 

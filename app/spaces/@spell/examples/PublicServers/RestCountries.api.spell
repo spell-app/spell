@@ -10,10 +10,9 @@
 
 rest countries is a web server at "https://cdn.jsdelivr.net/gh/mledoze/countries@5.1.0"
 	check it every 30 seconds
-	countries live at "/countries.json"
 
 a "country" is a thing
-	it lives in rest countries
+	it is loaded from "/countries.json"
 	its "name" is a name
 	its "tld" is a list of text
 	its "cca2" is text

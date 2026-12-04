@@ -1,0 +1,3 @@
+MyInbox {"at":"/api/places/spaces/@rs/__inbox","checkedEvery":30,"kind":"data folder","name":"@spell/examples/PicnicLetter#my_inbox"}
+
+PublishedSheet {"at":"/api/places/spaces/picnic@rs/sheet","checkedEvery":30,"collections":{"listings":{"at":"volunteers"}},"kind":"data folder","name":"@spell/examples/PicnicLetter#published_sheet"}

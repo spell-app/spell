@@ -1,0 +1,1 @@
+Model {"keyNamed":"ANTHROPIC_API_KEY","kind":"anthropic model","model":"claude-sonnet-5-5","mostTokens":2000,"name":"@spell/examples/AskAModel#model","servedAt":"/api/places/projects/@spell/examples/AskAModel/model"}

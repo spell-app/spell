@@ -102,13 +102,16 @@ describe("a list under each thing", () => {
       into: "/Typicode.api.spell",
       collections: COLLECTIONS
     })
-    expect(spell).toContain(`\ta post's comments live at "/posts/{id}/comments"`)
-    expect(spell).toContain(`\ta user's posts live at "/users/{id}/posts"`)
-    expect(spell).not.toContain("a comment's posts")
+    expect(spell).toMatch(
+      /a "post" is a thing\n(?:\t[^\n]*\n)*?\tits "comments" is a list of comments, loaded from "\/posts\/\{id\}\/comments"\n/
+    )
+    expect(spell).toMatch(
+      /a "user" is a thing\n(?:\t[^\n]*\n)*?\tits "posts" is a list of posts, loaded from "\/users\/\{id\}\/posts"$/m
+    )
+    expect(spell).not.toContain(`"/comments/{id}/posts"`)
     // kept under each post AND at an address of its own:  both lines
-    expect(spell).toContain(`\tcomments live at "/comments"`)
-    expect(spell).toContain(`\tposts live at "/posts"`)
-    expect(spell).toMatch(/a "post" is a thing[^]*?\tits "comments" is a list of comments\n/)
+    expect(spell).toMatch(/a "comment" is a thing\n\tit is loaded from "\/comments"\n/)
+    expect(spell).toMatch(/a "post" is a thing\n\tit is loaded from "\/posts"\n/)
     expect(description.collections.posts!.listsUnder).toEqual({ comments: "/posts/{id}/comments" })
     // a read through it found nothing to complain of:  a post's comments are read from the post's own address
     expect(warnings.join()).not.toMatch(/comments/)
@@ -130,8 +133,10 @@ describe("a list under each thing", () => {
       collections: COLLECTIONS
     })
     expect(spell).toContain(`a "typicode user" is a thing`)
-    expect(spell).toContain(`\ta typicode user's posts live at "/users/{id}/posts"`)
-    expect(spell).toContain(`\ttypicode users live at "/users"`)
+    expect(spell).toMatch(/a "typicode user" is a thing\n\tit is loaded from "\/users"\n/)
+    expect(spell).toMatch(
+      /a "typicode user" is a thing\n(?:\t[^\n]*\n)*?\tits "posts" is a list of posts, loaded from "\/users\/\{id\}\/posts"$/m
+    )
   })
 })
 

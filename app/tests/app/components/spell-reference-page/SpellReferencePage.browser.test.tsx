@@ -88,11 +88,10 @@ const DESCRIPTION = {
 const SPELL = [
   'acme is a web server at "https://acme.test/api"',
   "\t-- Acme's inventory:  tenants, and the jobs that sync them.",
-  '\ttenants live at "/tenancy/tenants/"',
   "",
   'a "tenant" is a thing',
   "\t-- Someone the network is run for.",
-  "\tit lives in acme",
+  '\tit is loaded from "/tenancy/tenants/"',
   '\tits "status" is one of active or retired',
   "\t\t-- retired tenants stay, for their history.",
   '\tits "display url" is text  // an address',

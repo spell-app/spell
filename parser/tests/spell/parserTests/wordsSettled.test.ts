@@ -192,12 +192,11 @@ describe("a place's line", () => {
   describe("an airtable", () => {
     const LINES = [
       'family cookbook is an airtable at "appXXXXXXXXXXXXXX":',
-      '\t- recipes live at "Recipes"',
       '\t- a recipe\'s title is its "Title"',
       '\t- its id is its "Spell id"',
       '\t- it is authenticated with the secret "AIRTABLE_KEY"',
       "\t- check it every 30 seconds",
-      RECIPE_AIRTABLE
+      RECIPE_AIRTABLE.replace("a recipe is a thing:", 'a recipe is a thing:\n\t- it is loaded from "Recipes"')
     ]
 
     it("compiles with the settled details, all of them handed to the place", () => {
@@ -308,10 +307,10 @@ describe("a place's line", () => {
   it("an atmosphere account's lines:  its accounts and where its collections are", () => {
     const { js, errors } = compiled([
       'family cookbook is a personal atmosphere account at "com.example.cookbook":',
-      '\t- recipes live at "com.example.recipe"',
       '\t- it includes the account "did:plc:alice"',
       '\t- it includes the account "did:web:bob.example"',
       "a recipe is a thing:",
+      '\t- it is loaded from "com.example.recipe"',
       "\t- it lives in the family cookbook"
     ])
     expect(errors).toEqual([])
@@ -439,16 +438,15 @@ describe("the details under a place", () => {
   it("each says what it did", () => {
     const { js, errors } = compiled([
       'family cookbook is a web server at "https://x":',
-      '\t- recipes live at "/dishes"',
       `\t- a recipe's title is its "dish_name"`,
       `\t- a recipe's cook is "chef"`,
       '\t- its version is its "version"',
       '\t- its id is "id"',
       "\t- check it every 30 seconds",
-      RECIPE.replace("the family cookbook", "the family cookbook")
+      RECIPE.replace("a recipe is a thing:", 'a recipe is a thing:\n\t- it is loaded from "/dishes"')
     ])
     expect(errors).toEqual([])
-    expect(js).toContain('recipes: { at: "/dishes", fields: { title: "dish_name", cook: "chef" } }')
+    expect(js).toContain('recipes: { fields: { title: "dish_name", cook: "chef" }, at: "/dishes" }')
     expect(js).toContain('versionsIn: "version"')
     expect(js).toContain('idColumn: "id"')
     expect(js).toContain("checkedEvery: 30")
@@ -457,15 +455,14 @@ describe("the details under a place", () => {
   it("in Spanish", () => {
     const { js, errors } = compiledEs([
       'recetario familiar es un servidor web en "https://x":',
-      '\t- las recetas están en "/platos"',
       '\t- el título de una receta se llama "plato"',
       '\t- su versión está en "version"',
       '\t- su identificador está en "id"',
       "\t- se revisa cada 30 segundos",
-      RECIPE_ES
+      RECIPE_ES.replace("una receta es una cosa:", 'una receta es una cosa:\n\t- se carga desde "/platos"')
     ])
     expect(errors).toEqual([])
-    expect(js).toContain('recetas: { at: "/platos", fields: { título: "plato" } }')
+    expect(js).toContain('recetas: { fields: { título: "plato" }, at: "/platos" }')
     expect(js).toContain('versionsIn: "version"')
     expect(js).toContain('idColumn: "id"')
     expect(js).toContain("checkedEvery: 30")

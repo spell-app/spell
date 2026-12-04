@@ -1,5 +1,5 @@
 {
-  "spellVersion": "0.9.0",
+  "spellVersion": "0.10.0",
   "provides": [
     "Character",
     "Planet",
@@ -37,13 +37,13 @@
         "placeType": "StarWar",
         "collection": "characters"
       },
-      "defined": "/StarWars.api.spell:1265-1769"
+      "defined": "/StarWars.api.spell:1087-1598"
     },
     {
       "property": "name",
       "of": "Character",
       "datatype": "text",
-      "defined": "/StarWars.api.spell:1314-1332"
+      "defined": "/StarWars.api.spell:1143-1161"
     },
     {
       "property": "height",
@@ -53,7 +53,7 @@
         "dimension": "Length",
         "unit": "centimeter"
       },
-      "defined": "/StarWars.api.spell:1334-1377"
+      "defined": "/StarWars.api.spell:1163-1206"
     },
     {
       "property": "mass",
@@ -63,77 +63,77 @@
         "dimension": "Weight",
         "unit": "kilogram"
       },
-      "defined": "/StarWars.api.spell:1379-1420"
+      "defined": "/StarWars.api.spell:1208-1249"
     },
     {
       "property": "hair_color",
       "asWritten": "hair color",
       "of": "Character",
       "datatype": "text",
-      "defined": "/StarWars.api.spell:1422-1446"
+      "defined": "/StarWars.api.spell:1251-1275"
     },
     {
       "property": "skin_color",
       "asWritten": "skin color",
       "of": "Character",
       "datatype": "text",
-      "defined": "/StarWars.api.spell:1448-1472"
+      "defined": "/StarWars.api.spell:1277-1301"
     },
     {
       "property": "eye_color",
       "asWritten": "eye color",
       "of": "Character",
       "datatype": "text",
-      "defined": "/StarWars.api.spell:1474-1497"
+      "defined": "/StarWars.api.spell:1303-1326"
     },
     {
       "property": "birth_year",
       "asWritten": "birth year",
       "of": "Character",
       "datatype": "text",
-      "defined": "/StarWars.api.spell:1499-1523"
+      "defined": "/StarWars.api.spell:1328-1352"
     },
     {
       "property": "gender",
       "of": "Character",
       "datatype": "text",
-      "defined": "/StarWars.api.spell:1525-1545"
+      "defined": "/StarWars.api.spell:1354-1374"
     },
     {
       "property": "homeworld",
       "of": "Character",
       "datatype": "Planet",
-      "defined": "/StarWars.api.spell:1547-1574"
+      "defined": "/StarWars.api.spell:1376-1403"
     },
     {
       "property": "films",
       "of": "Character",
       "datatype": "list of films",
-      "defined": "/StarWars.api.spell:1576-1606"
+      "defined": "/StarWars.api.spell:1405-1435"
     },
     {
       "property": "species",
       "of": "Character",
       "datatype": "list of species",
-      "defined": "/StarWars.api.spell:1608-1642"
+      "defined": "/StarWars.api.spell:1437-1471"
     },
     {
       "property": "vehicles",
       "of": "Character",
       "datatype": "list of vehicles",
-      "defined": "/StarWars.api.spell:1644-1680"
+      "defined": "/StarWars.api.spell:1473-1509"
     },
     {
       "property": "starships",
       "of": "Character",
       "datatype": "list of starships",
-      "defined": "/StarWars.api.spell:1682-1720"
+      "defined": "/StarWars.api.spell:1511-1549"
     },
     {
       "property": "edited",
       "of": "Character",
       "datatype": "date",
-      "defined": "/StarWars.api.spell:1747-1769"
+      "defined": "/StarWars.api.spell:1576-1598"
     },
     {
       "property": "card",
@@ -180,27 +180,27 @@
         "placeType": "StarWar",
         "collection": "planets"
       },
-      "defined": "/StarWars.api.spell:1771-2244"
+      "defined": "/StarWars.api.spell:1600-2081"
     },
     {
       "property": "name",
       "of": "Planet",
       "datatype": "text",
-      "defined": "/StarWars.api.spell:1817-1835"
+      "defined": "/StarWars.api.spell:1654-1672"
     },
     {
       "property": "rotation_period",
       "asWritten": "rotation period",
       "of": "Planet",
       "datatype": "number",
-      "defined": "/StarWars.api.spell:1837-1883"
+      "defined": "/StarWars.api.spell:1674-1720"
     },
     {
       "property": "orbital_period",
       "asWritten": "orbital period",
       "of": "Planet",
       "datatype": "number",
-      "defined": "/StarWars.api.spell:1885-1930"
+      "defined": "/StarWars.api.spell:1722-1767"
     },
     {
       "property": "diameter",
@@ -210,56 +210,56 @@
         "dimension": "Length",
         "unit": "kilometer"
       },
-      "defined": "/StarWars.api.spell:1932-1964"
+      "defined": "/StarWars.api.spell:1769-1801"
     },
     {
       "property": "climate",
       "of": "Planet",
       "datatype": "text",
-      "defined": "/StarWars.api.spell:1966-1987"
+      "defined": "/StarWars.api.spell:1803-1824"
     },
     {
       "property": "gravity",
       "of": "Planet",
       "datatype": "text",
-      "defined": "/StarWars.api.spell:1989-2010"
+      "defined": "/StarWars.api.spell:1826-1847"
     },
     {
       "property": "terrain",
       "of": "Planet",
       "datatype": "text",
-      "defined": "/StarWars.api.spell:2012-2033"
+      "defined": "/StarWars.api.spell:1849-1870"
     },
     {
       "property": "surface_water",
       "asWritten": "surface water",
       "of": "Planet",
       "datatype": "number",
-      "defined": "/StarWars.api.spell:2035-2079"
+      "defined": "/StarWars.api.spell:1872-1916"
     },
     {
       "property": "population",
       "of": "Planet",
       "datatype": "number",
-      "defined": "/StarWars.api.spell:2081-2122"
+      "defined": "/StarWars.api.spell:1918-1959"
     },
     {
       "property": "residents",
       "of": "Planet",
       "datatype": "list of characters",
-      "defined": "/StarWars.api.spell:2124-2163"
+      "defined": "/StarWars.api.spell:1961-2000"
     },
     {
       "property": "films",
       "of": "Planet",
       "datatype": "list of films",
-      "defined": "/StarWars.api.spell:2165-2195"
+      "defined": "/StarWars.api.spell:2002-2032"
     },
     {
       "property": "edited",
       "of": "Planet",
       "datatype": "date",
-      "defined": "/StarWars.api.spell:2222-2244"
+      "defined": "/StarWars.api.spell:2059-2081"
     },
     {
       "property": "card",
@@ -300,82 +300,82 @@
         "placeType": "StarWar",
         "collection": "films"
       },
-      "defined": "/StarWars.api.spell:2246-2687"
+      "defined": "/StarWars.api.spell:2083-2530"
     },
     {
       "property": "title",
       "of": "Film",
       "datatype": "text",
-      "defined": "/StarWars.api.spell:2290-2309"
+      "defined": "/StarWars.api.spell:2133-2152"
     },
     {
       "property": "episode_id",
       "asWritten": "episode id",
       "of": "Film",
       "datatype": "number",
-      "defined": "/StarWars.api.spell:2311-2339"
+      "defined": "/StarWars.api.spell:2154-2182"
     },
     {
       "property": "opening_crawl",
       "asWritten": "opening crawl",
       "of": "Film",
       "datatype": "text",
-      "defined": "/StarWars.api.spell:2341-2368"
+      "defined": "/StarWars.api.spell:2184-2211"
     },
     {
       "property": "director",
       "of": "Film",
       "datatype": "text",
-      "defined": "/StarWars.api.spell:2370-2392"
+      "defined": "/StarWars.api.spell:2213-2235"
     },
     {
       "property": "producer",
       "of": "Film",
       "datatype": "text",
-      "defined": "/StarWars.api.spell:2394-2416"
+      "defined": "/StarWars.api.spell:2237-2259"
     },
     {
       "property": "release_date",
       "asWritten": "release date",
       "of": "Film",
       "datatype": "date",
-      "defined": "/StarWars.api.spell:2418-2446"
+      "defined": "/StarWars.api.spell:2261-2289"
     },
     {
       "property": "characters",
       "of": "Film",
       "datatype": "list of characters",
-      "defined": "/StarWars.api.spell:2448-2488"
+      "defined": "/StarWars.api.spell:2291-2331"
     },
     {
       "property": "planets",
       "of": "Film",
       "datatype": "list of planets",
-      "defined": "/StarWars.api.spell:2490-2524"
+      "defined": "/StarWars.api.spell:2333-2367"
     },
     {
       "property": "starships",
       "of": "Film",
       "datatype": "list of starships",
-      "defined": "/StarWars.api.spell:2526-2564"
+      "defined": "/StarWars.api.spell:2369-2407"
     },
     {
       "property": "vehicles",
       "of": "Film",
       "datatype": "list of vehicles",
-      "defined": "/StarWars.api.spell:2566-2602"
+      "defined": "/StarWars.api.spell:2409-2445"
     },
     {
       "property": "species",
       "of": "Film",
       "datatype": "list of species",
-      "defined": "/StarWars.api.spell:2604-2638"
+      "defined": "/StarWars.api.spell:2447-2481"
     },
     {
       "property": "edited",
       "of": "Film",
       "datatype": "date",
-      "defined": "/StarWars.api.spell:2665-2687"
+      "defined": "/StarWars.api.spell:2508-2530"
     },
     {
       "property": "card",
@@ -440,90 +440,90 @@
         "placeType": "StarWar",
         "collection": "species"
       },
-      "defined": "/StarWars.api.spell:2689-3151"
+      "defined": "/StarWars.api.spell:2532-3002"
     },
     {
       "property": "name",
       "of": "Species",
       "datatype": "text",
-      "defined": "/StarWars.api.spell:2736-2754"
+      "defined": "/StarWars.api.spell:2587-2605"
     },
     {
       "property": "classification",
       "of": "Species",
       "datatype": "text",
-      "defined": "/StarWars.api.spell:2756-2784"
+      "defined": "/StarWars.api.spell:2607-2635"
     },
     {
       "property": "designation",
       "of": "Species",
       "datatype": "text",
-      "defined": "/StarWars.api.spell:2786-2811"
+      "defined": "/StarWars.api.spell:2637-2662"
     },
     {
       "property": "average_height",
       "asWritten": "average height",
       "of": "Species",
       "datatype": "number",
-      "defined": "/StarWars.api.spell:2813-2867"
+      "defined": "/StarWars.api.spell:2664-2718"
     },
     {
       "property": "skin_colors",
       "asWritten": "skin colors",
       "of": "Species",
       "datatype": "text",
-      "defined": "/StarWars.api.spell:2869-2894"
+      "defined": "/StarWars.api.spell:2720-2745"
     },
     {
       "property": "hair_colors",
       "asWritten": "hair colors",
       "of": "Species",
       "datatype": "text",
-      "defined": "/StarWars.api.spell:2896-2921"
+      "defined": "/StarWars.api.spell:2747-2772"
     },
     {
       "property": "eye_colors",
       "asWritten": "eye colors",
       "of": "Species",
       "datatype": "text",
-      "defined": "/StarWars.api.spell:2923-2947"
+      "defined": "/StarWars.api.spell:2774-2798"
     },
     {
       "property": "average_lifespan",
       "asWritten": "average lifespan",
       "of": "Species",
       "datatype": "text",
-      "defined": "/StarWars.api.spell:2949-2979"
+      "defined": "/StarWars.api.spell:2800-2830"
     },
     {
       "property": "homeworld",
       "of": "Species",
       "datatype": "Planet",
-      "defined": "/StarWars.api.spell:2981-3008"
+      "defined": "/StarWars.api.spell:2832-2859"
     },
     {
       "property": "language",
       "of": "Species",
       "datatype": "text",
-      "defined": "/StarWars.api.spell:3010-3032"
+      "defined": "/StarWars.api.spell:2861-2883"
     },
     {
       "property": "people",
       "of": "Species",
       "datatype": "list of characters",
-      "defined": "/StarWars.api.spell:3034-3070"
+      "defined": "/StarWars.api.spell:2885-2921"
     },
     {
       "property": "films",
       "of": "Species",
       "datatype": "list of films",
-      "defined": "/StarWars.api.spell:3072-3102"
+      "defined": "/StarWars.api.spell:2923-2953"
     },
     {
       "property": "edited",
       "of": "Species",
       "datatype": "date",
-      "defined": "/StarWars.api.spell:3129-3151"
+      "defined": "/StarWars.api.spell:2980-3002"
     },
     {
       "property": "card",
@@ -564,95 +564,95 @@
         "placeType": "StarWar",
         "collection": "vehicles"
       },
-      "defined": "/StarWars.api.spell:3153-3669"
+      "defined": "/StarWars.api.spell:3004-3529"
     },
     {
       "property": "name",
       "of": "Vehicle",
       "datatype": "text",
-      "defined": "/StarWars.api.spell:3200-3218"
+      "defined": "/StarWars.api.spell:3060-3078"
     },
     {
       "property": "model",
       "of": "Vehicle",
       "datatype": "text",
-      "defined": "/StarWars.api.spell:3220-3239"
+      "defined": "/StarWars.api.spell:3080-3099"
     },
     {
       "property": "manufacturer",
       "of": "Vehicle",
       "datatype": "text",
-      "defined": "/StarWars.api.spell:3241-3267"
+      "defined": "/StarWars.api.spell:3101-3127"
     },
     {
       "property": "cost_in_credits",
       "asWritten": "cost in credits",
       "of": "Vehicle",
       "datatype": "number",
-      "defined": "/StarWars.api.spell:3269-3315"
+      "defined": "/StarWars.api.spell:3129-3175"
     },
     {
       "property": "length",
       "of": "Vehicle",
       "datatype": "number",
-      "defined": "/StarWars.api.spell:3317-3341"
+      "defined": "/StarWars.api.spell:3177-3201"
     },
     {
       "property": "max_atmosphering_speed",
       "asWritten": "max atmosphering speed",
       "of": "Vehicle",
       "datatype": "number",
-      "defined": "/StarWars.api.spell:3343-3383"
+      "defined": "/StarWars.api.spell:3203-3243"
     },
     {
       "property": "crew",
       "of": "Vehicle",
       "datatype": "number",
-      "defined": "/StarWars.api.spell:3385-3407"
+      "defined": "/StarWars.api.spell:3245-3267"
     },
     {
       "property": "passengers",
       "of": "Vehicle",
       "datatype": "number",
-      "defined": "/StarWars.api.spell:3409-3437"
+      "defined": "/StarWars.api.spell:3269-3297"
     },
     {
       "property": "cargo_capacity",
       "asWritten": "cargo capacity",
       "of": "Vehicle",
       "datatype": "number",
-      "defined": "/StarWars.api.spell:3439-3494"
+      "defined": "/StarWars.api.spell:3299-3354"
     },
     {
       "property": "consumables",
       "of": "Vehicle",
       "datatype": "text",
-      "defined": "/StarWars.api.spell:3496-3521"
+      "defined": "/StarWars.api.spell:3356-3381"
     },
     {
       "property": "vehicle_class",
       "asWritten": "vehicle class",
       "of": "Vehicle",
       "datatype": "text",
-      "defined": "/StarWars.api.spell:3523-3550"
+      "defined": "/StarWars.api.spell:3383-3410"
     },
     {
       "property": "pilots",
       "of": "Vehicle",
       "datatype": "list of characters",
-      "defined": "/StarWars.api.spell:3552-3588"
+      "defined": "/StarWars.api.spell:3412-3448"
     },
     {
       "property": "films",
       "of": "Vehicle",
       "datatype": "list of films",
-      "defined": "/StarWars.api.spell:3590-3620"
+      "defined": "/StarWars.api.spell:3450-3480"
     },
     {
       "property": "edited",
       "of": "Vehicle",
       "datatype": "date",
-      "defined": "/StarWars.api.spell:3647-3669"
+      "defined": "/StarWars.api.spell:3507-3529"
     },
     {
       "property": "card",
@@ -681,108 +681,108 @@
         "placeType": "StarWar",
         "collection": "starships"
       },
-      "defined": "/StarWars.api.spell:3671-4280"
+      "defined": "/StarWars.api.spell:3531-4150"
     },
     {
       "property": "name",
       "of": "Starship",
       "datatype": "text",
-      "defined": "/StarWars.api.spell:3719-3737"
+      "defined": "/StarWars.api.spell:3589-3607"
     },
     {
       "property": "model",
       "of": "Starship",
       "datatype": "text",
-      "defined": "/StarWars.api.spell:3739-3758"
+      "defined": "/StarWars.api.spell:3609-3628"
     },
     {
       "property": "manufacturer",
       "of": "Starship",
       "datatype": "text",
-      "defined": "/StarWars.api.spell:3760-3786"
+      "defined": "/StarWars.api.spell:3630-3656"
     },
     {
       "property": "cost_in_credits",
       "asWritten": "cost in credits",
       "of": "Starship",
       "datatype": "number",
-      "defined": "/StarWars.api.spell:3788-3834"
+      "defined": "/StarWars.api.spell:3658-3704"
     },
     {
       "property": "length",
       "of": "Starship",
       "datatype": "number",
-      "defined": "/StarWars.api.spell:3836-3860"
+      "defined": "/StarWars.api.spell:3706-3730"
     },
     {
       "property": "max_atmosphering_speed",
       "asWritten": "max atmosphering speed",
       "of": "Starship",
       "datatype": "text",
-      "defined": "/StarWars.api.spell:3862-3898"
+      "defined": "/StarWars.api.spell:3732-3768"
     },
     {
       "property": "crew",
       "of": "Starship",
       "datatype": "text",
-      "defined": "/StarWars.api.spell:3900-3918"
+      "defined": "/StarWars.api.spell:3770-3788"
     },
     {
       "property": "passengers",
       "of": "Starship",
       "datatype": "number",
-      "defined": "/StarWars.api.spell:3920-3970"
+      "defined": "/StarWars.api.spell:3790-3840"
     },
     {
       "property": "cargo_capacity",
       "asWritten": "cargo capacity",
       "of": "Starship",
       "datatype": "number",
-      "defined": "/StarWars.api.spell:3972-4017"
+      "defined": "/StarWars.api.spell:3842-3887"
     },
     {
       "property": "consumables",
       "of": "Starship",
       "datatype": "text",
-      "defined": "/StarWars.api.spell:4019-4044"
+      "defined": "/StarWars.api.spell:3889-3914"
     },
     {
       "property": "hyperdrive_rating",
       "asWritten": "hyperdrive rating",
       "of": "Starship",
       "datatype": "number",
-      "defined": "/StarWars.api.spell:4046-4094"
+      "defined": "/StarWars.api.spell:3916-3964"
     },
     {
       "property": "mglt",
       "of": "Starship",
       "datatype": "number",
-      "defined": "/StarWars.api.spell:4096-4131"
+      "defined": "/StarWars.api.spell:3966-4001"
     },
     {
       "property": "starship_class",
       "asWritten": "starship class",
       "of": "Starship",
       "datatype": "text",
-      "defined": "/StarWars.api.spell:4133-4161"
+      "defined": "/StarWars.api.spell:4003-4031"
     },
     {
       "property": "pilots",
       "of": "Starship",
       "datatype": "list of characters",
-      "defined": "/StarWars.api.spell:4163-4199"
+      "defined": "/StarWars.api.spell:4033-4069"
     },
     {
       "property": "films",
       "of": "Starship",
       "datatype": "list of films",
-      "defined": "/StarWars.api.spell:4201-4231"
+      "defined": "/StarWars.api.spell:4071-4101"
     },
     {
       "property": "edited",
       "of": "Starship",
       "datatype": "date",
-      "defined": "/StarWars.api.spell:4258-4280"
+      "defined": "/StarWars.api.spell:4128-4150"
     },
     {
       "property": "card",
@@ -841,7 +841,7 @@
           }
         }
       },
-      "defined": "/StarWars.api.spell:815-1263"
+      "defined": "/StarWars.api.spell:815-1085"
     },
     {
       "type": "WikiPage",
@@ -851,125 +851,125 @@
         "placeType": "Wikipedia",
         "collection": "wiki_pages"
       },
-      "defined": "/Wikipedia.api.spell:1055-1658"
+      "defined": "/Wikipedia.api.spell:1007-1629"
     },
     {
       "property": "type",
       "of": "WikiPage",
       "datatype": "text",
-      "defined": "/Wikipedia.api.spell:1104-1122"
+      "defined": "/Wikipedia.api.spell:1075-1093"
     },
     {
       "property": "displaytitle",
       "of": "WikiPage",
       "datatype": "text",
-      "defined": "/Wikipedia.api.spell:1124-1150"
+      "defined": "/Wikipedia.api.spell:1095-1121"
     },
     {
       "property": "namespace",
       "of": "WikiPage",
       "datatype": "Namespace",
-      "defined": "/Wikipedia.api.spell:1152-1182"
+      "defined": "/Wikipedia.api.spell:1123-1153"
     },
     {
       "property": "wikibase_item",
       "asWritten": "wikibase item",
       "of": "WikiPage",
       "datatype": "text",
-      "defined": "/Wikipedia.api.spell:1184-1211"
+      "defined": "/Wikipedia.api.spell:1155-1182"
     },
     {
       "property": "titles",
       "of": "WikiPage",
       "datatype": "Title",
-      "defined": "/Wikipedia.api.spell:1213-1236"
+      "defined": "/Wikipedia.api.spell:1184-1207"
     },
     {
       "property": "pageid",
       "of": "WikiPage",
       "datatype": "number",
-      "defined": "/Wikipedia.api.spell:1238-1262"
+      "defined": "/Wikipedia.api.spell:1209-1233"
     },
     {
       "property": "thumbnail",
       "of": "WikiPage",
       "datatype": "Thumbnail",
-      "defined": "/Wikipedia.api.spell:1264-1294"
+      "defined": "/Wikipedia.api.spell:1235-1265"
     },
     {
       "property": "originalimage",
       "of": "WikiPage",
       "datatype": "Originalimage",
-      "defined": "/Wikipedia.api.spell:1296-1335"
+      "defined": "/Wikipedia.api.spell:1267-1306"
     },
     {
       "property": "lang",
       "of": "WikiPage",
       "datatype": "text",
-      "defined": "/Wikipedia.api.spell:1337-1355"
+      "defined": "/Wikipedia.api.spell:1308-1326"
     },
     {
       "property": "dir",
       "of": "WikiPage",
       "datatype": "text",
-      "defined": "/Wikipedia.api.spell:1357-1374"
+      "defined": "/Wikipedia.api.spell:1328-1345"
     },
     {
       "property": "revision",
       "of": "WikiPage",
       "datatype": "number",
-      "defined": "/Wikipedia.api.spell:1376-1402"
+      "defined": "/Wikipedia.api.spell:1347-1373"
     },
     {
       "property": "tid",
       "of": "WikiPage",
       "datatype": "text",
-      "defined": "/Wikipedia.api.spell:1404-1421"
+      "defined": "/Wikipedia.api.spell:1375-1392"
     },
     {
       "property": "timestamp",
       "of": "WikiPage",
       "datatype": "date",
-      "defined": "/Wikipedia.api.spell:1423-1448"
+      "defined": "/Wikipedia.api.spell:1394-1419"
     },
     {
       "property": "about",
       "of": "WikiPage",
       "datatype": "text",
-      "defined": "/Wikipedia.api.spell:1450-1494"
+      "defined": "/Wikipedia.api.spell:1421-1465"
     },
     {
       "property": "description_source",
       "asWritten": "description source",
       "of": "WikiPage",
       "datatype": "text",
-      "defined": "/Wikipedia.api.spell:1496-1528"
+      "defined": "/Wikipedia.api.spell:1467-1499"
     },
     {
       "property": "content_urls",
       "asWritten": "content urls",
       "of": "WikiPage",
       "datatype": "ContentUrl",
-      "defined": "/Wikipedia.api.spell:1530-1565"
+      "defined": "/Wikipedia.api.spell:1501-1536"
     },
     {
       "property": "summary",
       "of": "WikiPage",
       "datatype": "text",
-      "defined": "/Wikipedia.api.spell:1567-1609"
+      "defined": "/Wikipedia.api.spell:1538-1580"
     },
     {
       "property": "extract_html",
       "asWritten": "extract html",
       "of": "WikiPage",
       "datatype": "text",
-      "defined": "/Wikipedia.api.spell:1611-1637"
+      "defined": "/Wikipedia.api.spell:1582-1608"
     },
     {
       "property": "title",
       "of": "WikiPage",
       "datatype": "text",
-      "defined": "/Wikipedia.api.spell:1639-1658"
+      "defined": "/Wikipedia.api.spell:1610-1629"
     },
     {
       "property": "fits",
@@ -980,164 +980,164 @@
     {
       "type": "Namespace",
       "superType": "Thing",
-      "defined": "/Wikipedia.api.spell:1660-1726"
+      "defined": "/Wikipedia.api.spell:1631-1697"
     },
     {
       "property": "id",
       "output": "idField",
       "of": "Namespace",
       "datatype": "number",
-      "defined": "/Wikipedia.api.spell:1686-1706"
+      "defined": "/Wikipedia.api.spell:1657-1677"
     },
     {
       "property": "text",
       "of": "Namespace",
       "datatype": "text",
-      "defined": "/Wikipedia.api.spell:1708-1726"
+      "defined": "/Wikipedia.api.spell:1679-1697"
     },
     {
       "type": "Title",
       "superType": "Thing",
-      "defined": "/Wikipedia.api.spell:1728-1822"
+      "defined": "/Wikipedia.api.spell:1699-1793"
     },
     {
       "property": "canonical",
       "of": "Title",
       "datatype": "text",
-      "defined": "/Wikipedia.api.spell:1750-1773"
+      "defined": "/Wikipedia.api.spell:1721-1744"
     },
     {
       "property": "normalized",
       "of": "Title",
       "datatype": "text",
-      "defined": "/Wikipedia.api.spell:1775-1799"
+      "defined": "/Wikipedia.api.spell:1746-1770"
     },
     {
       "property": "display",
       "of": "Title",
       "datatype": "text",
-      "defined": "/Wikipedia.api.spell:1801-1822"
+      "defined": "/Wikipedia.api.spell:1772-1793"
     },
     {
       "type": "Thumbnail",
       "superType": "Thing",
-      "defined": "/Wikipedia.api.spell:1824-1937"
+      "defined": "/Wikipedia.api.spell:1795-1908"
     },
     {
       "property": "source",
       "of": "Thumbnail",
       "datatype": "text",
-      "defined": "/Wikipedia.api.spell:1850-1886"
+      "defined": "/Wikipedia.api.spell:1821-1857"
     },
     {
       "property": "width",
       "of": "Thumbnail",
       "datatype": "number",
-      "defined": "/Wikipedia.api.spell:1888-1911"
+      "defined": "/Wikipedia.api.spell:1859-1882"
     },
     {
       "property": "height",
       "of": "Thumbnail",
       "datatype": "number",
-      "defined": "/Wikipedia.api.spell:1913-1937"
+      "defined": "/Wikipedia.api.spell:1884-1908"
     },
     {
       "type": "Originalimage",
       "superType": "Thing",
-      "defined": "/Wikipedia.api.spell:1939-2057"
+      "defined": "/Wikipedia.api.spell:1910-2028"
     },
     {
       "property": "source",
       "of": "Originalimage",
       "datatype": "text",
-      "defined": "/Wikipedia.api.spell:1970-2006"
+      "defined": "/Wikipedia.api.spell:1941-1977"
     },
     {
       "property": "width",
       "of": "Originalimage",
       "datatype": "number",
-      "defined": "/Wikipedia.api.spell:2008-2031"
+      "defined": "/Wikipedia.api.spell:1979-2002"
     },
     {
       "property": "height",
       "of": "Originalimage",
       "datatype": "number",
-      "defined": "/Wikipedia.api.spell:2033-2057"
+      "defined": "/Wikipedia.api.spell:2004-2028"
     },
     {
       "type": "ContentUrl",
       "superType": "Thing",
-      "defined": "/Wikipedia.api.spell:2059-2139"
+      "defined": "/Wikipedia.api.spell:2030-2110"
     },
     {
       "property": "desktop",
       "of": "ContentUrl",
       "datatype": "Desktop",
-      "defined": "/Wikipedia.api.spell:2087-2113"
+      "defined": "/Wikipedia.api.spell:2058-2084"
     },
     {
       "property": "mobile",
       "of": "ContentUrl",
       "datatype": "Mobile",
-      "defined": "/Wikipedia.api.spell:2115-2139"
+      "defined": "/Wikipedia.api.spell:2086-2110"
     },
     {
       "type": "Desktop",
       "superType": "Thing",
-      "defined": "/Wikipedia.api.spell:2141-2312"
+      "defined": "/Wikipedia.api.spell:2112-2283"
     },
     {
       "property": "page",
       "of": "Desktop",
       "datatype": "text",
-      "defined": "/Wikipedia.api.spell:2165-2199"
+      "defined": "/Wikipedia.api.spell:2136-2170"
     },
     {
       "property": "revisions",
       "of": "Desktop",
       "datatype": "text",
-      "defined": "/Wikipedia.api.spell:2201-2240"
+      "defined": "/Wikipedia.api.spell:2172-2211"
     },
     {
       "property": "edit",
       "of": "Desktop",
       "datatype": "text",
-      "defined": "/Wikipedia.api.spell:2242-2276"
+      "defined": "/Wikipedia.api.spell:2213-2247"
     },
     {
       "property": "talk",
       "of": "Desktop",
       "datatype": "text",
-      "defined": "/Wikipedia.api.spell:2278-2312"
+      "defined": "/Wikipedia.api.spell:2249-2283"
     },
     {
       "type": "Mobile",
       "superType": "Thing",
-      "defined": "/Wikipedia.api.spell:2314-2484"
+      "defined": "/Wikipedia.api.spell:2285-2455"
     },
     {
       "property": "page",
       "of": "Mobile",
       "datatype": "text",
-      "defined": "/Wikipedia.api.spell:2337-2371"
+      "defined": "/Wikipedia.api.spell:2308-2342"
     },
     {
       "property": "revisions",
       "of": "Mobile",
       "datatype": "text",
-      "defined": "/Wikipedia.api.spell:2373-2412"
+      "defined": "/Wikipedia.api.spell:2344-2383"
     },
     {
       "property": "edit",
       "of": "Mobile",
       "datatype": "text",
-      "defined": "/Wikipedia.api.spell:2414-2448"
+      "defined": "/Wikipedia.api.spell:2385-2419"
     },
     {
       "property": "talk",
       "of": "Mobile",
       "datatype": "text",
-      "defined": "/Wikipedia.api.spell:2450-2484"
+      "defined": "/Wikipedia.api.spell:2421-2455"
     },
     {
       "type": "Wikipedia",
@@ -1155,7 +1155,7 @@
           }
         }
       },
-      "defined": "/Wikipedia.api.spell:856-1053"
+      "defined": "/Wikipedia.api.spell:856-1005"
     },
     {
       "type": "Card",

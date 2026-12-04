@@ -4,12 +4,11 @@
 // Your event's letter names its own spaces on the next lines:  "picnic@rs" is the Rock Society's picnic.
 
 published sheet is a data folder at "picnic@rs/sheet"
-	// Who's on which shift, as everyone in the picnic sees it:  the sign-up sheet's projection.
-	listings live at "volunteers"
 	check it every 30 seconds
 
 a "listing" is a thing
-	it lives in the published sheet
+	// Who's on which shift, as everyone in the picnic sees it:  the sign-up sheet's projection.
+	it is loaded from the published sheet at "volunteers"
 	its "person" is text
 	its "shift" is text
 

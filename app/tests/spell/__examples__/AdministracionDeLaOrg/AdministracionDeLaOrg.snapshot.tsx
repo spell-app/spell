@@ -6,14 +6,14 @@ core.heading("Administración de la org:  dónde se guardan los roles de una org
 // ## Administración de la org:  dónde se guardan los roles de una org
 //////////////////////////////////////////////////////////////////////
 
-/** La org misma, para el título de la página y como espacio que diseñar. */
 export class Perfil extends Thing {
+  /** La org misma, para el título de la página y como espacio que diseñar. */
   // su "nombre" es texto, guardado como "name"
-  @prop({ type: "text", storedAs: "name", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1055, end: 1097 } })
+  @prop({ type: "text", storedAs: "name", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 704, end: 746 } })
   accessor nombre!: string
 
   // su "espacio" es texto, guardado como "space"
-  @prop({ type: "text", storedAs: "space", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1099, end: 1143 } })
+  @prop({ type: "text", storedAs: "space", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 748, end: 792 } })
   accessor espacio!: string
 
   static savedIn = {
@@ -21,19 +21,19 @@ export class Perfil extends Thing {
     collection: "perfiles",
     times: ["created", "modified"], select: ["nombre", "espacio"] }
 
-  // vive en roles de la org
-  @prop({ type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1030, end: 1053 } })
+  // se carga desde "org_profiles"
+  @prop({ type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 599, end: 628 } })
   accessor creado!: any /* spell: type unknown */
 
-  // vive en roles de la org
-  @prop({ type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1030, end: 1053 } })
+  // se carga desde "org_profiles"
+  @prop({ type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 599, end: 628 } })
   accessor modificado!: any /* spell: type unknown */
 }
 
-/** Un rol de la org, por su nombre. */
 export class Función extends Thing {
+  /** Un rol de la org, por su nombre. */
   // su "nombre" es texto, guardado como "name"
-  @prop({ type: "text", storedAs: "name", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1234, end: 1276 } })
+  @prop({ type: "text", storedAs: "name", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 886, end: 928 } })
   accessor nombre!: string
 
   static savedIn = {
@@ -41,30 +41,30 @@ export class Función extends Thing {
     collection: "funciones",
     times: ["created", "modified"], select: ["nombre"] }
 
-  // vive en roles de la org
-  @prop({ type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1209, end: 1232 } })
+  // se carga desde "org_roles"
+  @prop({ type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 821, end: 847 } })
   accessor creado!: any /* spell: type unknown */
 
-  // vive en roles de la org
-  @prop({ type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1209, end: 1232 } })
+  // se carga desde "org_roles"
+  @prop({ type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 821, end: 847 } })
   accessor modificado!: any /* spell: type unknown */
 }
 
 export class Miembro extends Thing {
   // su "persona" es texto, guardado como "person"
-  @prop({ type: "text", storedAs: "person", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1329, end: 1374 } })
+  @prop({ type: "text", storedAs: "person", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 982, end: 1027 } })
   accessor persona!: string
 
   // su "nombre" es texto, guardado como "name"
-  @prop({ type: "text", storedAs: "name", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1376, end: 1418 } })
+  @prop({ type: "text", storedAs: "name", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1029, end: 1071 } })
   accessor nombre!: string
 
   // su "rol" es texto, guardado como "role"
-  @prop({ type: "text", storedAs: "role", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1420, end: 1459 } })
+  @prop({ type: "text", storedAs: "role", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1073, end: 1112 } })
   accessor rol!: string
 
   // su "cargo" es texto, guardado como "roleName"
-  @prop({ type: "text", storedAs: "roleName", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1461, end: 1506 } })
+  @prop({ type: "text", storedAs: "roleName", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1114, end: 1159 } })
   accessor cargo!: string
 
   static savedIn = {
@@ -73,22 +73,22 @@ export class Miembro extends Thing {
     times: ["created", "modified"]
   }
 
-  // vive en roles de la org
-  @prop({ type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1304, end: 1327 } })
+  // se carga desde "members"
+  @prop({ type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 956, end: 980 } })
   accessor creado!: any /* spell: type unknown */
 
-  // vive en roles de la org
-  @prop({ type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1304, end: 1327 } })
+  // se carga desde "members"
+  @prop({ type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 956, end: 980 } })
   accessor modificado!: any /* spell: type unknown */
 }
 
 export class Equipo extends Thing {
   // su "nombre" es texto, guardado como "name"
-  @prop({ type: "text", storedAs: "name", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1558, end: 1600 } })
+  @prop({ type: "text", storedAs: "name", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1210, end: 1252 } })
   accessor nombre!: string
 
   // su "espacio" es texto, guardado como "space"
-  @prop({ type: "text", storedAs: "space", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1602, end: 1646 } })
+  @prop({ type: "text", storedAs: "space", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1254, end: 1298 } })
   accessor espacio!: string
 
   static savedIn = {
@@ -97,26 +97,26 @@ export class Equipo extends Thing {
     times: ["created", "modified"]
   }
 
-  // vive en roles de la org
-  @prop({ type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1533, end: 1556 } })
+  // se carga desde "teams"
+  @prop({ type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1186, end: 1208 } })
   accessor creado!: any /* spell: type unknown */
 
-  // vive en roles de la org
-  @prop({ type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1533, end: 1556 } })
+  // se carga desde "teams"
+  @prop({ type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1186, end: 1208 } })
   accessor modificado!: any /* spell: type unknown */
 }
 
 export class Proyecto extends Thing {
   // su "nombre" es texto, guardado como "name"
-  @prop({ type: "text", storedAs: "name", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1700, end: 1742 } })
+  @prop({ type: "text", storedAs: "name", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1354, end: 1396 } })
   accessor nombre!: string
 
   // su "equipo" es texto, guardado como "team"
-  @prop({ type: "text", storedAs: "team", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1744, end: 1786 } })
+  @prop({ type: "text", storedAs: "team", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1398, end: 1440 } })
   accessor equipo!: string
 
   // su "espacio" es texto, guardado como "space"
-  @prop({ type: "text", storedAs: "space", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1788, end: 1832 } })
+  @prop({ type: "text", storedAs: "space", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1442, end: 1486 } })
   accessor espacio!: string
 
   static savedIn = {
@@ -125,46 +125,46 @@ export class Proyecto extends Thing {
     times: ["created", "modified"]
   }
 
-  // vive en roles de la org
-  @prop({ type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1675, end: 1698 } })
+  // se carga desde "projects"
+  @prop({ type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1327, end: 1352 } })
   accessor creado!: any /* spell: type unknown */
 
-  // vive en roles de la org
-  @prop({ type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1675, end: 1698 } })
+  // se carga desde "projects"
+  @prop({ type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1327, end: 1352 } })
   accessor modificado!: any /* spell: type unknown */
 }
 
 export class Mandato extends Thing {
   // su "rol" es texto, guardado como "role"
-  @prop({ type: "text", storedAs: "role", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1885, end: 1924 } })
+  @prop({ type: "text", storedAs: "role", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1538, end: 1577 } })
   accessor rol!: string
 
   // su "titular" es texto, guardado como "holder"
-  @prop({ type: "text", storedAs: "holder", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1926, end: 1971 } })
+  @prop({ type: "text", storedAs: "holder", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1579, end: 1624 } })
   accessor titular!: string
 
   // su "ámbito" es texto, guardado como "manages"
-  @prop({ type: "text", storedAs: "manages", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1973, end: 2018 } })
+  @prop({ type: "text", storedAs: "manages", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1626, end: 1671 } })
   accessor ámbito!: string
 
   // su "cargo" es texto, guardado como "roleName"
-  @prop({ type: "text", storedAs: "roleName", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2020, end: 2065 } })
+  @prop({ type: "text", storedAs: "roleName", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1673, end: 1718 } })
   accessor cargo!: string
 
   // su "nombre titular" es texto, guardado como "holderName"
-  @prop({ type: "text", storedAs: "holderName", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2067, end: 2123 } })
+  @prop({ type: "text", storedAs: "holderName", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1720, end: 1776 } })
   accessor nombreTitular!: string
 
   // su "nombre ámbito" es texto, guardado como "managesName"
-  @prop({ type: "text", storedAs: "managesName", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2125, end: 2181 } })
+  @prop({ type: "text", storedAs: "managesName", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1778, end: 1834 } })
   accessor nombreÁmbito!: string
 
   // su "inicio" es texto, guardado como "starts"
-  @prop({ type: "text", storedAs: "starts", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2183, end: 2227 } })
+  @prop({ type: "text", storedAs: "starts", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1836, end: 1880 } })
   accessor inicio!: string
 
   // su "fin" es texto, guardado como "ends"
-  @prop({ type: "text", storedAs: "ends", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2229, end: 2268 } })
+  @prop({ type: "text", storedAs: "ends", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1882, end: 1921 } })
   accessor fin!: string
 
   static savedIn = {
@@ -173,22 +173,22 @@ export class Mandato extends Thing {
     times: ["created", "modified"]
   }
 
-  // vive en roles de la org
-  @prop({ type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1860, end: 1883 } })
+  // se carga desde "terms"
+  @prop({ type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1514, end: 1536 } })
   accessor creado!: any /* spell: type unknown */
 
-  // vive en roles de la org
-  @prop({ type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1860, end: 1883 } })
+  // se carga desde "terms"
+  @prop({ type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1514, end: 1536 } })
   accessor modificado!: any /* spell: type unknown */
 }
 
 export class Aprobación extends Thing {
   // su "nombre" es texto, guardado como "name"
-  @prop({ type: "text", storedAs: "name", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2325, end: 2367 } })
+  @prop({ type: "text", storedAs: "name", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1985, end: 2027 } })
   accessor nombre!: string
 
   // su "versión" es texto, guardado como "version"
-  @prop({ type: "text", storedAs: "version", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2369, end: 2415 } })
+  @prop({ type: "text", storedAs: "version", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2029, end: 2075 } })
   accessor versión!: string
 
   static savedIn = {
@@ -197,27 +197,27 @@ export class Aprobación extends Thing {
     times: ["created", "modified"]
   }
 
-  // vive en roles de la org
-  @prop({ type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2300, end: 2323 } })
+  // se carga desde "approved_apps"
+  @prop({ type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1953, end: 1983 } })
   accessor creado!: any /* spell: type unknown */
 
-  // vive en roles de la org
-  @prop({ type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2300, end: 2323 } })
+  // se carga desde "approved_apps"
+  @prop({ type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 1953, end: 1983 } })
   accessor modificado!: any /* spell: type unknown */
 }
 
-/** Quien diseña cambia las páginas y el código de un espacio, sea cual sea su rol allí:  un Manager las publica. */
 export class Diseñador extends Thing {
+  /** Quien diseña cambia las páginas y el código de un espacio, sea cual sea su rol allí:  un Manager las publica. */
   // su "persona" es texto, guardado como "person"
-  @prop({ type: "text", storedAs: "person", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2584, end: 2629 } })
+  @prop({ type: "text", storedAs: "person", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2247, end: 2292 } })
   accessor persona!: string
 
   // su "espacio" es texto, guardado como "space"
-  @prop({ type: "text", storedAs: "space", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2631, end: 2675 } })
+  @prop({ type: "text", storedAs: "space", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2294, end: 2338 } })
   accessor espacio!: string
 
   // su "nombre persona" es texto, guardado como "personName"
-  @prop({ type: "text", storedAs: "personName", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2677, end: 2733 } })
+  @prop({ type: "text", storedAs: "personName", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2340, end: 2396 } })
   accessor nombrePersona!: string
 
   static savedIn = {
@@ -226,27 +226,27 @@ export class Diseñador extends Thing {
     times: ["created", "modified"]
   }
 
-  // vive en roles de la org
-  @prop({ type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2559, end: 2582 } })
+  // se carga desde "designers"
+  @prop({ type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2105, end: 2131 } })
   accessor creado!: any /* spell: type unknown */
 
-  // vive en roles de la org
-  @prop({ type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2559, end: 2582 } })
+  // se carga desde "designers"
+  @prop({ type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2105, end: 2131 } })
   accessor modificado!: any /* spell: type unknown */
 }
 
-/** Las etapas de un evento, en orden:  a cada una la mueve "the team" o "its organizers". */
 export class Etapa extends Thing {
+  /** Las etapas de un evento, en orden:  a cada una la mueve "the team" o "its organizers". */
   // su "nombre" es texto, guardado como "name"
-  @prop({ type: "text", storedAs: "name", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2876, end: 2918 } })
+  @prop({ type: "text", storedAs: "name", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2545, end: 2587 } })
   accessor nombre!: string
 
   // su "siguiente" es texto, guardado como "movesTo"
-  @prop({ type: "text", storedAs: "movesTo", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2920, end: 2968 } })
+  @prop({ type: "text", storedAs: "movesTo", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2589, end: 2637 } })
   accessor siguiente!: string
 
   // su "quién mueve" es texto, guardado como "movedBy"
-  @prop({ type: "text", storedAs: "movedBy", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2970, end: 3020 } })
+  @prop({ type: "text", storedAs: "movedBy", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2639, end: 2689 } })
   accessor quiénMueve!: string
 
   static savedIn = {
@@ -255,34 +255,34 @@ export class Etapa extends Thing {
     times: ["created", "modified"]
   }
 
-  // vive en roles de la org
-  @prop({ type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2851, end: 2874 } })
+  // se carga desde "event_stages"
+  @prop({ type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2423, end: 2452 } })
   accessor creado!: any /* spell: type unknown */
 
-  // vive en roles de la org
-  @prop({ type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2851, end: 2874 } })
+  // se carga desde "event_stages"
+  @prop({ type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2423, end: 2452 } })
   accessor modificado!: any /* spell: type unknown */
 }
 
 export class Cambio extends Thing {
   // su "cuándo" es texto, guardado como "at"
-  @prop({ type: "text", storedAs: "at", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 3072, end: 3112 } })
+  @prop({ type: "text", storedAs: "at", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2747, end: 2787 } })
   accessor cuándo!: string
 
   // su "quién" es texto, guardado como "who"
-  @prop({ type: "text", storedAs: "who", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 3114, end: 3154 } })
+  @prop({ type: "text", storedAs: "who", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2789, end: 2829 } })
   accessor quién!: string
 
   // su "hecho" es texto, guardado como "did"
-  @prop({ type: "text", storedAs: "did", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 3156, end: 3196 } })
+  @prop({ type: "text", storedAs: "did", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2831, end: 2871 } })
   accessor hecho!: string
 
   // su "qué" es texto, guardado como "what"
-  @prop({ type: "text", storedAs: "what", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 3198, end: 3237 } })
+  @prop({ type: "text", storedAs: "what", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2873, end: 2912 } })
   accessor qué!: string
 
   // su "por qué" es texto, guardado como "why"
-  @prop({ type: "text", storedAs: "why", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 3239, end: 3281 } })
+  @prop({ type: "text", storedAs: "why", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2914, end: 2956 } })
   accessor porQué!: string
 
   static savedIn = {
@@ -290,12 +290,12 @@ export class Cambio extends Thing {
     collection: "cambios",
     times: ["created", "modified"], select: ["cuándo", "quién", "hecho", "qué", "porQué"] }
 
-  // vive en roles de la org
-  @prop({ type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 3047, end: 3070 } })
+  // se carga desde "role_changes"
+  @prop({ type: "date", storedAs: "created", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2716, end: 2745 } })
   accessor creado!: any /* spell: type unknown */
 
-  // vive en roles de la org
-  @prop({ type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 3047, end: 3070 } })
+  // se carga desde "role_changes"
+  @prop({ type: "date", storedAs: "modified", declaredAt: { path: "/AdministracionDeLaOrg.api.es.spell", start: 2716, end: 2745 } })
   accessor modificado!: any /* spell: type unknown */
 }
 

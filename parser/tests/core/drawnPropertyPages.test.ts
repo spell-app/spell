@@ -22,18 +22,17 @@ const HOST = "https://web.test"
 
 /** What says the server sorts recipes by title. */
 const SORTS = `
-		it sorts with "order_by"
-		recipes can be sorted by:
-			- "title" as "by_title"`
+	it sorts with "order_by"
+	it can be sorted by:
+		- "title" as "by_title"`
 
 /** The program:  `rows` lines go in the table's type;  `order`, its sort;  `sorts`, its server sorts recipes by title. */
 const spell = (rows: string[], { order = "title", sorts = false } = {}) => `family cookbook is a web server at "${HOST}"
 	its next page is asked for with "limit" and "offset"
 	it gives up to 2 at a time
-	recipes live at "/recipes"${sorts ? SORTS : ""}
 
 a "recipe" is a thing
-	it is saved in family cookbook
+	it is loaded from "/recipes"${sorts ? SORTS : ""}
 	its "title" is text
 
 a "recipe table" is a view

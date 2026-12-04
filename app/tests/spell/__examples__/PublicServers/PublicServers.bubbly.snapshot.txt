@@ -19,16 +19,10 @@
 |   it gives up to _100_ at a time, asked for with _"per_page"_
 |   check it every _40_ minutes    ‾quantity(40 minutes)
 |   it writes names like _"repository_url"_
-|   **issues** live at _"/repos/solidjs/solid/issues"_
-|   **contributors** live at _"/repos/solidjs/solid/contributors"_
-|   **users** are found at _"/users/{name}"_
-|   a **user**'s **id** is its _"login"_
-|   **users** are searched with _"q"_ at _"/search/users"_
-|   **repositories** are searched with _"q"_ at _"/search/repositories"_
 
 [thing create_type L0]
 | an «"issue"» is a **thing**
-|   it lives in **github**    ‾value(github)
+|   it is loaded from _"/repos/solidjs/solid/issues"_
 |   [property define_property_has L1]
 |   | its «"url"» is an **issue**
 |   [property define_property_has L1]
@@ -96,7 +90,7 @@
 
 [thing create_type L0]
 | a «"contributor"» is a **thing**
-|   it lives in **github**    ‾value(github)
+|   it is loaded from _"/repos/solidjs/solid/contributors"_
 |   [property define_property_has L1]
 |   | its «"login"» is **text**
 |   [property define_property_has L1]
@@ -150,7 +144,7 @@
 
 [thing create_type L0]
 | a «"user"» is a **thing**
-|   it lives in **github**    ‾value(github)
+|   it is loaded from _"/users/{name}"_
 |   [property define_property_has L1]
 |   | its «"login"» is **text**
 |   [property define_property_has L1]
@@ -228,6 +222,8 @@
 |   | its «"updated at"» is a **date**
 |   [property define_property_has L1]
 |   | its «"bio"» is **text**
+|   its id is its _"login"_
+|   it is searched with _"q"_ at _"/search/users"_
 
 [thing create_type L0]
 | an «"issue user"» is a **thing**
@@ -675,6 +671,7 @@
 |   | its «"permissions"» is a **permission**
 |   [property define_property_has L1]
 |   | its «"score"» is a **number**
+|   it is searched with _"q"_ at _"/search/repositories"_
 
 [thing create_type L0]
 | an «"assignee"» is a **thing**
@@ -936,11 +933,6 @@
 |   check it every _30_ seconds    ‾quantity(30 seconds)
 |   it writes names like _"author_key"_
 |   it searches **titles** with _"q"_
-|   **books** are searched at _"/search.json"_
-|   **authors** are found at _"/authors/{name}.json"_
-|   **editions** are found at _"/books/{name}.json"_
-|   a **book**'s _"cover i"_ is a picture at _"https://covers.openlibrary.org/b/id/{id}-M.jpg"_
-|   a **book**'s **editions** live at _"{id}/editions.json"_
 
 [thing create_type L0]
 | a «"book"» is a **thing**
@@ -983,7 +975,7 @@
 |   [property define_property_has L1]
 |   | its «"public scan b"» is yes or no
 |   [property define_property_has L1]
-|   | its «"editions"» is a list of **editions**
+|   | its «"editions"» is a list of **editions**, loaded from «"{id}/editions.json"»
 |   [property define_property_has L1]
 |   | its «"series key"» is a list of **text**
 |   [property define_property_has L1]
@@ -994,10 +986,12 @@
 |   | its «"title"» is **text**
 |   [property define_property_has L1]
 |   | its «"subtitle"» is **text**
+|   it is searched at _"/search.json"_
+|   its _"cover i"_ is a picture at _"https://covers.openlibrary.org/b/id/{id}-M.jpg"_
 
 [thing create_type L0]
 | an «"author"» is a **thing**
-|   it lives in **open library**    ‾value(open library)
+|   it is loaded from _"/authors/{name}.json"_
 |   [property define_property_has L1]
 |   | its «"links"» is a list of **links**
 |   [property define_property_has L1]
@@ -1035,7 +1029,7 @@
 
 [thing create_type L0]
 | an «"edition"» is a **thing**
-|   it lives in **open library**    ‾value(open library)
+|   it is loaded from _"/books/{name}.json"_
 |   [property define_property_has L1]
 |   | its «"type"» is a **type**
 |   [property define_property_has L1]
@@ -1311,18 +1305,10 @@
 | «jsonplaceholder» is a web server at «"https://jsonplaceholder.typicode.com"»
 |   check it every _30_ seconds    ‾quantity(30 seconds)
 |   it searches **names** and **titles** with _"q"_
-|   **posts** live at _"/posts"_
-|   **comments** live at _"/comments"_
-|   **jsonplaceholder users** live at _"/users"_
-|   **todos** live at _"/todos"_
-|     it filters by **user-id**
-|   a **post**'s **comments** live at _"/posts/{id}/comments"_
-|   a **jsonplaceholder user**'s **posts** live at _"/users/{id}/posts"_
-|   a **jsonplaceholder user**'s **todos** live at _"/users/{id}/todos"_
 
 [thing create_type L0]
 | a «"post"» is a **thing**
-|   it lives in **jsonplaceholder**    ‾value(jsonplaceholder)
+|   it is loaded from _"/posts"_
 |   [property define_property_has L1]
 |   | its «"user id"» is a **number**
 |   [property define_property_has L1]
@@ -1330,11 +1316,11 @@
 |   [property define_property_has L1]
 |   | its «"body"» is **text**
 |   [property define_property_has L1]
-|   | its «"comments"» is a list of **comments**
+|   | its «"comments"» is a list of **comments**, loaded from «"/posts/{id}/comments"»
 
 [thing create_type L0]
 | a «"comment"» is a **thing**
-|   it lives in **jsonplaceholder**    ‾value(jsonplaceholder)
+|   it is loaded from _"/comments"_
 |   [property define_property_has L1]
 |   | its «"post id"» is a **number**
 |   [property define_property_has L1]
@@ -1346,7 +1332,7 @@
 
 [thing create_type L0]
 | a «"jsonplaceholder user"» is a **thing**
-|   it lives in **jsonplaceholder**    ‾value(jsonplaceholder)
+|   it is loaded from _"/users"_
 |   [property define_property_has L1]
 |   | its «"name"» is **text**
 |   [property define_property_has L1]
@@ -1362,13 +1348,14 @@
 |   [property define_property_has L1]
 |   | its «"company"» is a **company**
 |   [property define_property_has L1]
-|   | its «"posts"» is a list of **posts**
+|   | its «"posts"» is a list of **posts**, loaded from «"/users/{id}/posts"»
 |   [property define_property_has L1]
-|   | its «"todos"» is a list of **todos**
+|   | its «"todos"» is a list of **todos**, loaded from «"/users/{id}/todos"»
 
 [thing create_type L0]
 | a «"todo"» is a **thing**
-|   it lives in **jsonplaceholder**    ‾value(jsonplaceholder)
+|   it is loaded from _"/todos"_
+|   it filters by **user-id**
 |   [property define_property_has L1]
 |   | its «"user id"» is a **number**
 |   [property define_property_has L1]
@@ -1526,12 +1513,10 @@
 | «open meteo» is a web server at «"https://api.open-meteo.com"»
 |   check it every _30_ seconds    ‾quantity(30 seconds)
 |   it writes names like _"generationtime_ms"_
-|   **forecasts** live at _"/v1/forecast?hourly=temperature_2m,precipitation,wind_speed_10m&timezone=auto&forecast_days=2"_
-|   **forecasts** are asked for by their **latitude** and **longitude**
 
 [thing create_type L0]
 | a «"forecast"» is a **thing**
-|   it lives in **open meteo**    ‾value(open meteo)
+|   it is loaded from _"/v1/forecast?hourly=temperature_2m,precipitation,wind_speed_10m&timezone=auto&forecast_days=2"_
 |   [property define_property_has L1]
 |   | its «"latitude"» is a **number**
 |   [property define_property_has L1]
@@ -1548,6 +1533,7 @@
 |   | its «"elevation"» is a **number**
 |   [property define_property_has L1]
 |   | its «"hours"» is a list of **hours**, stored as «"hourly"»
+|   it is asked for by its **latitude** and **longitude**
 
 [thing create_type L0]
 | an «"hour"» is a **thing**
@@ -1676,11 +1662,10 @@
 |   check it every _30_ seconds    ‾quantity(30 seconds)
 |   it takes up to _80_ requests a second
 |   it searches everything with _"q"_ at _"/v1.1/search"_
-|   **artworks** live at _"/v1/objects"_
 
 [thing create_type L0]
 | an «"artwork"» is a **thing**
-|   it lives in **met museum**    ‾value(met museum)
+|   it is loaded from _"/v1/objects"_
 |   [property define_property_has L1]
 |   | its «"highlight"» is yes or no, stored as «"isHighlight"»
 |   [property define_property_has L1]
@@ -1955,11 +1940,10 @@
 [thing create_place L0]
 | «rest countries» is a web server at «"https://cdn.jsdelivr.net/gh/mledoze/countries@5.1.0"»
 |   check it every _30_ seconds    ‾quantity(30 seconds)
-|   **countries** live at _"/countries.json"_
 
 [thing create_type L0]
 | a «"country"» is a **thing**
-|   it lives in **rest countries**    ‾value(rest countries)
+|   it is loaded from _"/countries.json"_
 |   [property define_property_has L1]
 |   | its «"name"» is a **name**
 |   [property define_property_has L1]
@@ -2181,12 +2165,11 @@
 |   it is read only
 |   its id is _"rcid"_
 |   its rows are the _"recentchanges"_ of its _"query"_
-|   **recent changes** live at _"?action=query&list=recentchanges&rcprop=ids|title|user|timestamp|comment&format=json&formatversion=2&origin=*"_
-|     it announces changes at _"https://stream.wikimedia.org/v2/stream/recentchange"_
 
 [thing create_type L0]
 | a «"recent change"» is a **thing**
-|   it lives in **wikipedia**    ‾value(wikipedia)
+|   it is loaded from _"?action=query&list=recentchanges&rcprop=ids|title|user|timestamp|comment&format=json&formatversion=2&origin=*"_
+|   it announces changes at _"https://stream.wikimedia.org/v2/stream/recentchange"_
 |   [property define_property_has L1]
 |   | its «"title"» is **text**
 |   [property define_property_has L1]

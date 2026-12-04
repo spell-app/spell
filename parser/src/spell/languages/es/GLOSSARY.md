@@ -65,7 +65,11 @@ Names people choose keep their accents.
 | x is stored on this device(, for each tab) | `x se guarda en este dispositivo(, para cada pestaña)` |
 | x is an atmosphere space at "..." | `x es un espacio de atmosphere en "..."` |
 | it (is saved\|lives) in the place | `(se guarda\|vive) en el lugar` (and `su propio archivo` keeps its meaning) |
-| recipes live at "...", a recipe's title is its? "..." | `las recetas están en "..."`, `el título de una receta se llama "..."` |
+| in a type's block (not OK'd by a Spanish reader yet):  it is loaded from "...", it is loaded from the place at "...", many are loaded from "...", its id is its "..." | `se carga desde "..."`, `se carga desde <lugar> en "..."`, `muchos se cargan desde "..."`, `su identificador se llama "..."` |
+| in a type's block (not OK'd yet):  its comments are loaded from "...", `..., loaded from "..."` on a property's line, its snapshot is loaded from "..." | `sus "comentarios" se cargan desde "..."`, `..., cargada desde "..."` |
+| in a type's block (not OK'd yet):  it is searched at "...", it is searched with "q" at "...", it is asked for by its ..., it is read on startup, its "cover i" is a picture at "..." | `se busca en "..."`, `se busca con "q" en "..."`, `se pide por su ...`, `se lee al arrancar`, `su "portada" es una imagen en "..."` |
+| an action in its type's block (not OK'd yet):  to close a job, post to / put to / patch to / delete at "..." | `para cerrar un encargo, envía a "..."`, `reemplaza en`, `cambia en`, `borra en` |
+| a list with no type, under its place:  backups live at "...";  a recipe's title is its? "..." | `las copias están en "..."`, `el título de una receta se llama "..."` |
 | it is authenticated with the secret "...", check it every 30 seconds | `se autentica con el secreto "..."`, `se revisa cada 30 segundos` |
 | keep a copy on each device(, up to 20 MB) | `guarda una copia en cada dispositivo(, hasta 20 MB)` (the old `este dispositivo` still reads, with a warning) |
 | hold what it read for 5 minutes after nothing uses it | `conserva lo que leyó durante 5 minutos después de que nada lo use` |

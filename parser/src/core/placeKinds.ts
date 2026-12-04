@@ -71,6 +71,11 @@ export type PlaceDetails = {
       /** It's ONE thing at its address, not a list:  `the server status lives at "/api/status"`. */
       isOne?: boolean
       /**
+       * Where ONE of them is read by its id, when that isn't its list's address plus its id (epic `data` P67, Q157):
+       * `it is loaded from "/users/{login}"` beside `many are loaded from "/users"`.
+       */
+      oneAt?: string
+      /**
        * Where this list alone tells of its changes, each message one new thing of it:
        * `it announces changes at "..."`, one step in under its `live at` line (epic `data` P63, Q132).
        */
@@ -171,8 +176,11 @@ export type PlaceDetails = {
   pagesByLastId?: { limit?: string; param: string; moreIn?: string }
   /** What a web server calls the cursor it's sent back, when that isn't `cursor`:  `its next page is its "nextPageToken", sent back as "pageToken"`. */
   nextPageSentAs?: string
-  /** Each named operation's address, by its name. */
-  operations?: Record<string, string>
+  /**
+   * Each named operation's address, by its name;  or its address and web method, when its line says one other than a
+   * `POST`:  `to rename a job, patch to "/jobs/{id}/name"` (epic `data` P67, Q156).
+   */
+  operations?: Record<string, string | { at: string; method: string }>
   /**
    * Where a web server answers a model's question as it comes, and how its reply comes (epic `solid-2-final` P35, Q43 C):
    * `- it replies at "/v1/messages", the way anthropic does`.
@@ -734,12 +742,13 @@ function pathTemplateOf(at: string): string {
 function restCollections({ collections = {} }: PlaceDetails, collection: string, storedAs: Record<string, string>) {
   const named = { ...collections, [collection]: { ...collections[collection] } }
   return Object.fromEntries(
-    Object.entries(named).map(([name, { at, fields, pictures, askedBy, searches, paging, isOne, ...asked }]) => {
+    Object.entries(named).map(([name, { at, oneAt, fields, pictures, askedBy, searches, paging, isOne, ...asked }]) => {
       const all = name === collection ? { ...fields, ...storedAs } : fields
       return [
         name,
         {
           ...(at !== undefined && { path: pathTemplateOf(at) }),
+          ...(oneAt !== undefined && { onePath: oneAt }),
           ...(all && Object.keys(all).length && { fields: all }),
           ...(pictures && { pictures }),
           ...(askedBy && { askedBy }),

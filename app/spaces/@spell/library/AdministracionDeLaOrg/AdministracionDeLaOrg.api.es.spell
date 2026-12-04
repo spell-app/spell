@@ -5,48 +5,38 @@
 // La página de tu org nombra su propia org en la línea siguiente:  "@rs" es la de la Rock Society.
 roles de la org es una carpeta de datos en "@rs/__admin/roles"
 	se revisa cada 30 segundos
-	los perfiles están en "org_profiles"
-	las funciones están en "org_roles"
-	los miembros están en "members"
-	los equipos están en "teams"
-	los proyectos están en "projects"
-	los mandatos están en "terms"
-	las aprobaciones están en "approved_apps"
-	los diseñadores están en "designers"
-	las etapas están en "event_stages"
-	los cambios están en "role_changes"
 
 un "perfil" es una cosa
+	se carga desde "org_profiles"
 	// La org misma, para el título de la página y como espacio que diseñar.
-	vive en roles de la org
 	su "nombre" es texto, guardado como "name"
 	su "espacio" es texto, guardado como "space"
 
 una "función" es una cosa
+	se carga desde "org_roles"
 	// Un rol de la org, por su nombre.
-	vive en roles de la org
 	su "nombre" es texto, guardado como "name"
 
 un "miembro" es una cosa
-	vive en roles de la org
+	se carga desde "members"
 	su "persona" es texto, guardado como "person"
 	su "nombre" es texto, guardado como "name"
 	su "rol" es texto, guardado como "role"
 	su "cargo" es texto, guardado como "roleName"
 
 un "equipo" es una cosa
-	vive en roles de la org
+	se carga desde "teams"
 	su "nombre" es texto, guardado como "name"
 	su "espacio" es texto, guardado como "space"
 
 un "proyecto" es una cosa
-	vive en roles de la org
+	se carga desde "projects"
 	su "nombre" es texto, guardado como "name"
 	su "equipo" es texto, guardado como "team"
 	su "espacio" es texto, guardado como "space"
 
 un "mandato" es una cosa
-	vive en roles de la org
+	se carga desde "terms"
 	su "rol" es texto, guardado como "role"
 	su "titular" es texto, guardado como "holder"
 	su "ámbito" es texto, guardado como "manages"
@@ -57,26 +47,26 @@ un "mandato" es una cosa
 	su "fin" es texto, guardado como "ends"
 
 una "aprobación" es una cosa
-	vive en roles de la org
+	se carga desde "approved_apps"
 	su "nombre" es texto, guardado como "name"
 	su "versión" es texto, guardado como "version"
 
 un "diseñador" es una cosa
+	se carga desde "designers"
 	// Quien diseña cambia las páginas y el código de un espacio, sea cual sea su rol allí:  un Manager las publica.
-	vive en roles de la org
 	su "persona" es texto, guardado como "person"
 	su "espacio" es texto, guardado como "space"
 	su "nombre persona" es texto, guardado como "personName"
 
 una "etapa" es una cosa
+	se carga desde "event_stages"
 	// Las etapas de un evento, en orden:  a cada una la mueve "the team" o "its organizers".
-	vive en roles de la org
 	su "nombre" es texto, guardado como "name"
 	su "siguiente" es texto, guardado como "movesTo"
 	su "quién mueve" es texto, guardado como "movedBy"
 
 un "cambio" es una cosa
-	vive en roles de la org
+	se carga desde "role_changes"
 	su "cuándo" es texto, guardado como "at"
 	su "quién" es texto, guardado como "who"
 	su "hecho" es texto, guardado como "did"

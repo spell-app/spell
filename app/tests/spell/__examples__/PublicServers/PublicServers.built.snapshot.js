@@ -1320,13 +1320,13 @@ export const github = core.place(new Github(), {
     issues: { at: "/repos/solidjs/solid/issues" },
     contributors: { at: "/repos/solidjs/solid/contributors" },
     users: {
-      at: "/users/{id}",
-      fields: { id: "login" },
       searches: {
         param: "q",
         fields: [],
         at: "/search/users"
-      }
+      },
+      at: "/users/{id}",
+      fields: { id: "login" }
     },
     repositories: {
       searches: {
@@ -1975,6 +1975,7 @@ export const openLibrary = core.place(new OpenLibrary(), {
   checkedEvery: 30,
   namesLike: "author_key",
   searches: { param: "q", fields: ["titles"] },
+  listsUnder: { books: { editions: "{id}/editions.json" } },
   collections: {
     books: {
       at: "/search.json",
@@ -1983,8 +1984,7 @@ export const openLibrary = core.place(new OpenLibrary(), {
     },
     authors: { at: "/authors/{id}.json" },
     editions: { at: "/books/{id}.json" }
-  },
-  listsUnder: { books: { editions: "{id}/editions.json" } }
+  }
 })
 
 // -----------
@@ -2274,13 +2274,13 @@ export const jsonplaceholder = core.place(new Jsonplaceholder(), {
   at: "https://jsonplaceholder.typicode.com",
   checkedEvery: 30,
   searches: { param: "q", fields: ["names", "titles"] },
+  listsUnder: { posts: { comments: "/posts/{id}/comments" }, jsonplaceholderUsers: { posts: "/users/{id}/posts", todos: "/users/{id}/todos" } },
   collections: {
     posts: { at: "/posts" },
     comments: { at: "/comments" },
     jsonplaceholderUsers: { at: "/users" },
     todos: { filters: ["userId"], at: "/todos" }
-  },
-  listsUnder: { posts: { comments: "/posts/{id}/comments" }, jsonplaceholderUsers: { posts: "/users/{id}/posts", todos: "/users/{id}/todos" } }
+  }
 })
 
 // -----------

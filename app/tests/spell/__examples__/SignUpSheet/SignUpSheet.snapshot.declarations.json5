@@ -1,5 +1,5 @@
 {
-  "spellVersion": "0.9.0",
+  "spellVersion": "0.10.0",
   "provides": [
     "Volunteer",
     "Attendee",
@@ -20,25 +20,25 @@
         "placeType": "SignUpSheet",
         "collection": "volunteers"
       },
-      "defined": "/SignUpSheet.api.spell:1292-1410"
+      "defined": "/SignUpSheet.api.spell:1249-1367"
     },
     {
       "property": "person",
       "of": "Volunteer",
       "datatype": "text",
-      "defined": "/SignUpSheet.api.spell:1349-1369"
+      "defined": "/SignUpSheet.api.spell:1306-1326"
     },
     {
       "property": "shift",
       "of": "Volunteer",
       "datatype": "text",
-      "defined": "/SignUpSheet.api.spell:1371-1390"
+      "defined": "/SignUpSheet.api.spell:1328-1347"
     },
     {
       "property": "note",
       "of": "Volunteer",
       "datatype": "text",
-      "defined": "/SignUpSheet.api.spell:1392-1410"
+      "defined": "/SignUpSheet.api.spell:1349-1367"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -61,25 +61,25 @@
         "placeType": "SignUpSheet",
         "collection": "attendees"
       },
-      "defined": "/SignUpSheet.api.spell:1586-1718"
+      "defined": "/SignUpSheet.api.spell:1543-1675"
     },
     {
       "property": "person",
       "of": "Attendee",
       "datatype": "text",
-      "defined": "/SignUpSheet.api.spell:1643-1663"
+      "defined": "/SignUpSheet.api.spell:1600-1620"
     },
     {
       "property": "standing",
       "of": "Attendee",
       "datatype": "text",
-      "defined": "/SignUpSheet.api.spell:1665-1687"
+      "defined": "/SignUpSheet.api.spell:1622-1644"
     },
     {
       "property": "invitations",
       "of": "Attendee",
       "datatype": "number",
-      "defined": "/SignUpSheet.api.spell:1689-1718"
+      "defined": "/SignUpSheet.api.spell:1646-1675"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -102,31 +102,31 @@
         "placeType": "SignUpSheet",
         "collection": "tickets"
       },
-      "defined": "/SignUpSheet.api.spell:1720-1930"
+      "defined": "/SignUpSheet.api.spell:1677-1887"
     },
     {
       "property": "person",
       "of": "Ticket",
       "datatype": "text",
-      "defined": "/SignUpSheet.api.spell:1846-1866"
+      "defined": "/SignUpSheet.api.spell:1803-1823"
     },
     {
       "property": "guest",
       "of": "Ticket",
       "datatype": "text",
-      "defined": "/SignUpSheet.api.spell:1868-1887"
+      "defined": "/SignUpSheet.api.spell:1825-1844"
     },
     {
       "property": "event",
       "of": "Ticket",
       "datatype": "text",
-      "defined": "/SignUpSheet.api.spell:1889-1908"
+      "defined": "/SignUpSheet.api.spell:1846-1865"
     },
     {
       "property": "status",
       "of": "Ticket",
       "datatype": "text",
-      "defined": "/SignUpSheet.api.spell:1910-1930"
+      "defined": "/SignUpSheet.api.spell:1867-1887"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -149,43 +149,43 @@
         "placeType": "MyInbox",
         "collection": "messages"
       },
-      "defined": "/SignUpSheet.api.spell:2093-2363"
+      "defined": "/SignUpSheet.api.spell:2050-2320"
     },
     {
       "property": "text",
       "of": "Message",
       "datatype": "text",
-      "defined": "/SignUpSheet.api.spell:2236-2254"
+      "defined": "/SignUpSheet.api.spell:2193-2211"
     },
     {
       "property": "recipients",
       "of": "Message",
       "datatype": "text",
-      "defined": "/SignUpSheet.api.spell:2256-2280"
+      "defined": "/SignUpSheet.api.spell:2213-2237"
     },
     {
       "property": "thread",
       "of": "Message",
       "datatype": "text",
-      "defined": "/SignUpSheet.api.spell:2282-2302"
+      "defined": "/SignUpSheet.api.spell:2239-2259"
     },
     {
       "property": "page",
       "of": "Message",
       "datatype": "text",
-      "defined": "/SignUpSheet.api.spell:2304-2322"
+      "defined": "/SignUpSheet.api.spell:2261-2279"
     },
     {
       "property": "title",
       "of": "Message",
       "datatype": "text",
-      "defined": "/SignUpSheet.api.spell:2324-2343"
+      "defined": "/SignUpSheet.api.spell:2281-2300"
     },
     {
       "property": "line",
       "of": "Message",
       "datatype": "text",
-      "defined": "/SignUpSheet.api.spell:2345-2363"
+      "defined": "/SignUpSheet.api.spell:2302-2320"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -208,19 +208,19 @@
         "placeType": "PublishedSheet",
         "collection": "published_volunteers"
       },
-      "defined": "/SignUpSheet.api.spell:2365-2475"
+      "defined": "/SignUpSheet.api.spell:2322-2454"
     },
     {
       "property": "person",
       "of": "PublishedVolunteer",
       "datatype": "text",
-      "defined": "/SignUpSheet.api.spell:2434-2454"
+      "defined": "/SignUpSheet.api.spell:2413-2433"
     },
     {
       "property": "shift",
       "of": "PublishedVolunteer",
       "datatype": "text",
-      "defined": "/SignUpSheet.api.spell:2456-2475"
+      "defined": "/SignUpSheet.api.spell:2435-2454"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -265,7 +265,7 @@
           }
         }
       },
-      "defined": "/SignUpSheet.api.spell:1015-1290"
+      "defined": "/SignUpSheet.api.spell:1015-1247"
     },
     {
       "type": "MyInbox",
@@ -279,7 +279,7 @@
           "checkedEvery": 30
         }
       },
-      "defined": "/SignUpSheet.api.spell:1932-2091"
+      "defined": "/SignUpSheet.api.spell:1889-2048"
     },
     {
       "type": "SignUpPage",

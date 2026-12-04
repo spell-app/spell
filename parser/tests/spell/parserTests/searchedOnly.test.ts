@@ -1,7 +1,7 @@
 /**
  * A collection a web server gives only to a search, and a field holding a picture's id on another server (epic `data` P29):
- * Open Library's books, `books are searched at "/search.json"`, and their covers,
- * `a book's "cover i" is a picture at "https://covers.openlibrary.org/b/id/{id}-M.jpg"`.
+ * Open Library's books, `it is searched at "/search.json"` in their type's block, and their covers,
+ * `its "cover i" is a picture at "https://covers.openlibrary.org/b/id/{id}-M.jpg"`.
  */
 import { describe, expect, test } from "vite-plus/test"
 
@@ -19,10 +19,10 @@ const LIBRARY = [
   `open library is a web server at "${HOST}":`,
   `\t- its rows are its "docs"`,
   `\t- it searches titles with "q"`,
-  `\t- books are searched at "/search.json"`,
-  `\t- a book's "cover i" is a picture at "${COVERS}"`,
   `a "book" is a thing:`,
   `\t- it lives in open library`,
+  `\t- it is searched at "/search.json"`,
+  `\t- its "cover i" is a picture at "${COVERS}"`,
   `\t- its "title" is text`,
   `\t- its "cover i" is text`
 ]
@@ -55,10 +55,10 @@ describe("a collection given only to a search", () => {
       `biblioteca es un servidor web en "${HOST}":`,
       `\t- sus filas están en "docs"`,
       `\t- busca títulos con "q"`,
-      `\t- los libros se buscan en "/search.json"`,
-      `\t- el "portada" de un libro es una imagen en "${COVERS}"`,
       `un "libro" es una cosa:`,
       `\t- vive en biblioteca`,
+      `\t- se busca en "/search.json"`,
+      `\t- su "portada" es una imagen en "${COVERS}"`,
       `\t- su "título" es texto`,
       `\t- su "portada" es texto`,
       `poner libros a cada libro`

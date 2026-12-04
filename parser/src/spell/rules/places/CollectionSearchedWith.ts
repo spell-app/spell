@@ -1,5 +1,4 @@
-import { collectionNameFor } from "./places.shared"
-import { PlaceDetail, textIn, type PlaceDetailValue } from "./PlaceDetail"
+import { PlaceDetail, textIn, type MovedLine, type PlaceDetailValue } from "./PlaceDetail"
 import type { P } from "spell/parser/parser"
 
 /**
@@ -14,9 +13,18 @@ import type { P } from "spell/parser/parser"
  * - Compiles to `collections: { users: { searches: { param: "q", fields: [], at: "/search/users" } } }`.
  */
 export class CollectionSearchedWith extends PlaceDetail<"collection|param|path?"> {
+  /** In its type's block now (epic `data` P67, Q143):  `it is searched with "q" at "/search/users"`. */
+  protected movedToType(match: P.MatchFor<this>): MovedLine | undefined {
+    const { collection, param, path } = match.groups
+    const type = PlaceDetail.typedListOf(match, `${collection.raw}`)
+    if (!type) return undefined
+    const params = { param: textIn(param), path: textIn(path) }
+    return { type, line: PlaceDetail.typeLine(match, path ? "searchedWithAt" : "searchedWith", params) }
+  }
+
   detailOf(match: P.MatchFor<this>): PlaceDetailValue {
     const { collection, param, path } = match.groups
-    const name = collectionNameFor(`${collection.raw}`.replace(/s$/, ""))
+    const name = PlaceDetail.listNamed(match, collection)
     const searches = { param: textIn(param), fields: [], ...(path && { at: textIn(path) }) }
     return { collections: { [name]: { searches } } }
   }

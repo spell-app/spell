@@ -1,0 +1,1 @@
+StatusBoard {"collections":{"statuses":{"at":"xyz.statusphere.status","fields":{"created":"created at"}}},"kind":"personal atmosphere account","name":"@spell/examples/Statusphere#status_board"}

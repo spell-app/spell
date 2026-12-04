@@ -11,21 +11,21 @@ core.heading("Open Library:  libros, encontrados por su título")
 
 export class Libro extends Thing {
   // su "título" es texto, guardado como "title"
-  @prop({ type: "text", storedAs: "title", declaredAt: { path: "/BuscaLibros.api.es.spell", start: 818, end: 861 } })
+  @prop({ type: "text", storedAs: "title", declaredAt: { path: "/BuscaLibros.api.es.spell", start: 686, end: 729 } })
   accessor título!: string
 
   // sus "autores" es una lista de texto, guardada como "author_name"
-  @prop({ itemType: "text", storedAs: "author_name", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/BuscaLibros.api.es.spell", start: 863, end: 927 } })
+  @prop({ itemType: "text", storedAs: "author_name", init: () => new List<string>({ instanceType: "text" }), declaredAt: { path: "/BuscaLibros.api.es.spell", start: 731, end: 795 } })
   accessor autores!: List<string>
 
   // su "año" es un número, guardado como "first_publish_year"
-  @prop({ type: "number", storedAs: "first_publish_year", declaredAt: { path: "/BuscaLibros.api.es.spell", start: 929, end: 986 } })
+  @prop({ type: "number", storedAs: "first_publish_year", declaredAt: { path: "/BuscaLibros.api.es.spell", start: 797, end: 854 } })
   accessor año!: number
 
   /** la dirección de una imagen */
   // su "portada" es texto, guardada como "cover_i"
   //   -- la dirección de una imagen
-  @prop({ type: "text", storedAs: "cover_i", declaredAt: { path: "/BuscaLibros.api.es.spell", start: 988, end: 1066 } })
+  @prop({ type: "text", storedAs: "cover_i", declaredAt: { path: "/BuscaLibros.api.es.spell", start: 856, end: 934 } })
   accessor portada!: string
 
   @drawn draw() {
@@ -46,11 +46,11 @@ export class Libro extends Thing {
     times: ["created", "modified"], select: ["título", "autores", "año", "portada"] }
 
   // vive en biblioteca abierta
-  @prop({ type: "date", storedAs: "created", declaredAt: { path: "/BuscaLibros.api.es.spell", start: 790, end: 816 } })
+  @prop({ type: "date", storedAs: "created", declaredAt: { path: "/BuscaLibros.api.es.spell", start: 658, end: 684 } })
   accessor creado!: any /* spell: type unknown */
 
   // vive en biblioteca abierta
-  @prop({ type: "date", storedAs: "modified", declaredAt: { path: "/BuscaLibros.api.es.spell", start: 790, end: 816 } })
+  @prop({ type: "date", storedAs: "modified", declaredAt: { path: "/BuscaLibros.api.es.spell", start: 658, end: 684 } })
   accessor modificado!: any /* spell: type unknown */
 }
 

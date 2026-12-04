@@ -27,9 +27,6 @@
 |   it writes names like _"hair_color"_
 |   check it once a day at _5_am
 |   keep a copy on each device
-|   **characters** live at _"/people/"_
-|   **planets** live at _"/planets/"_
-|   **films** live at _"/films/"_
 
 
 ⟪## The types:  a field each, and a link is a type⟫
@@ -38,7 +35,7 @@
 ⟦// so `the name of its homeworld` follows the link, and asks for the planet.⟧
 [thing create_type L0]
 | a «"film"» is a **thing**
-|   it lives in **star wars**    ‾value(star wars)
+|   it is loaded from _"/films/"_
 |   [property define_property_has L1]
 |   | its «"title"» is **text**
 |   [property define_property_has L1]
@@ -54,7 +51,7 @@
 
 [thing create_type L0]
 | a «"character"» is a **thing**
-|   it lives in **star wars**    ‾value(star wars)
+|   it is loaded from _"/people/"_
 |   [property define_property_has L1]
 |   | its «"name"» is **text**
 |   [property define_property_has L1]
@@ -70,7 +67,7 @@
 
 [thing create_type L0]
 | a «"planet"» is a **thing**
-|   it lives in **star wars**    ‾value(star wars)
+|   it is loaded from _"/planets/"_
 |   [property define_property_has L1]
 |   | its «"name"» is **text**
 |   [property define_property_has L1]

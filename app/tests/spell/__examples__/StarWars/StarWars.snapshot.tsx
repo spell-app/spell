@@ -19,68 +19,68 @@ core.heading("Star Wars:  where it all lives")
 
 export class Character extends Thing {
   // - its "name" is text
-  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 1314, end: 1332 } })
+  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 1143, end: 1161 } })
   accessor name!: string
 
   // - its "height" is a length in cm or "unknown"
-  @prop({ type: "number", nothingAs: ["unknown"], declaredAt: { path: "/StarWars.api.spell", start: 1334, end: 1377 } })
+  @prop({ type: "number", nothingAs: ["unknown"], declaredAt: { path: "/StarWars.api.spell", start: 1163, end: 1206 } })
   accessor height!: number
 
   // - its "mass" is a weight in kg or "unknown"
-  @prop({ type: "number", nothingAs: ["unknown"], declaredAt: { path: "/StarWars.api.spell", start: 1379, end: 1420 } })
+  @prop({ type: "number", nothingAs: ["unknown"], declaredAt: { path: "/StarWars.api.spell", start: 1208, end: 1249 } })
   accessor mass!: number
 
   // - its "hair color" is text
-  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 1422, end: 1446 } })
+  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 1251, end: 1275 } })
   accessor hairColor!: string
 
   // - its "skin color" is text
-  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 1448, end: 1472 } })
+  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 1277, end: 1301 } })
   accessor skinColor!: string
 
   // - its "eye color" is text
-  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 1474, end: 1497 } })
+  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 1303, end: 1326 } })
   accessor eyeColor!: string
 
   // - its "birth year" is text
-  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 1499, end: 1523 } })
+  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 1328, end: 1352 } })
   accessor birthYear!: string
 
   // - its "gender" is text
-  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 1525, end: 1545 } })
+  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 1354, end: 1374 } })
   accessor gender!: string
 
   // - its "homeworld" is a planet
-  static { this.declareProp("homeworld", { type: "Planet", link: true, declaredAt: { path: "/StarWars.api.spell", start: 1547, end: 1574 } }) }
+  static { this.declareProp("homeworld", { type: "Planet", link: true, declaredAt: { path: "/StarWars.api.spell", start: 1376, end: 1403 } }) }
   get homeworld(): Planet { return core.linked(this, "homeworld", Planet) as Planet }
   set homeworld(value: Planet) { this.setProp("homeworld", value) }
 
   // - its "films" is a list of films
-  static { this.declareProp("films", { itemType: "Film", init: () => new List<Film>({ instanceType: "Film" }), declaredAt: { path: "/StarWars.api.spell", start: 1576, end: 1606 } }) }
+  static { this.declareProp("films", { itemType: "Film", init: () => new List<Film>({ instanceType: "Film" }), declaredAt: { path: "/StarWars.api.spell", start: 1405, end: 1435 } }) }
   get films(): List<Film> { return core.linked(this, "films", Film) as List<Film> }
   set films(value: List<Film>) { this.setProp("films", value) }
 
   // - its "species" is a list of species
-  static { this.declareProp("species", { itemType: "Species", init: () => new List<Species>({ instanceType: "Species" }), declaredAt: { path: "/StarWars.api.spell", start: 1608, end: 1642 } }) }
+  static { this.declareProp("species", { itemType: "Species", init: () => new List<Species>({ instanceType: "Species" }), declaredAt: { path: "/StarWars.api.spell", start: 1437, end: 1471 } }) }
   get species(): List<Species> { return core.linked(this, "species", Species) as List<Species> }
   set species(value: List<Species>) { this.setProp("species", value) }
 
   // - its "vehicles" is a list of vehicles
-  static { this.declareProp("vehicles", { itemType: "Vehicle", init: () => new List<Vehicle>({ instanceType: "Vehicle" }), declaredAt: { path: "/StarWars.api.spell", start: 1644, end: 1680 } }) }
+  static { this.declareProp("vehicles", { itemType: "Vehicle", init: () => new List<Vehicle>({ instanceType: "Vehicle" }), declaredAt: { path: "/StarWars.api.spell", start: 1473, end: 1509 } }) }
   get vehicles(): List<Vehicle> { return core.linked(this, "vehicles", Vehicle) as List<Vehicle> }
   set vehicles(value: List<Vehicle>) { this.setProp("vehicles", value) }
 
   // - its "starships" is a list of starships
-  static { this.declareProp("starships", { itemType: "Starship", init: () => new List<Starship>({ instanceType: "Starship" }), declaredAt: { path: "/StarWars.api.spell", start: 1682, end: 1720 } }) }
+  static { this.declareProp("starships", { itemType: "Starship", init: () => new List<Starship>({ instanceType: "Starship" }), declaredAt: { path: "/StarWars.api.spell", start: 1511, end: 1549 } }) }
   get starships(): List<Starship> { return core.linked(this, "starships", Starship) as List<Starship> }
   set starships(value: List<Starship>) { this.setProp("starships", value) }
 
   // - its "created" is a date
-  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 1722, end: 1745 } })
+  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 1551, end: 1574 } })
   accessor created!: Date
 
   // - its "edited" is a date
-  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 1747, end: 1769 } })
+  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 1576, end: 1598 } })
   accessor edited!: Date
 
   static { this.declareProp("card", { declaredAt: { path: "/StarWars.spell", start: 10589, end: 10678 }, readsFrom: ["@spell/examples/StarWars#star_wars"] }) }
@@ -142,64 +142,64 @@ export class Character extends Thing {
     collection: "characters",
     times: ["modified"], select: ["name", "height", "mass", "hairColor", "eyeColor", "birthYear", "homeworld", "films", "species", "vehicles", "starships"] }
 
-  // - it lives in star wars
-  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 1291, end: 1312 } })
+  // - it is loaded from "/people/"
+  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 1113, end: 1141 } })
   accessor modified!: any /* spell: type unknown */
 }
 
 export class Planet extends Thing {
   // - its "name" is text
-  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 1817, end: 1835 } })
+  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 1654, end: 1672 } })
   accessor name!: string
 
   // - its "rotation period" is a number or "unknown"
-  @prop({ type: "number", nothingAs: ["unknown"], declaredAt: { path: "/StarWars.api.spell", start: 1837, end: 1883 } })
+  @prop({ type: "number", nothingAs: ["unknown"], declaredAt: { path: "/StarWars.api.spell", start: 1674, end: 1720 } })
   accessor rotationPeriod!: number
 
   // - its "orbital period" is a number or "unknown"
-  @prop({ type: "number", nothingAs: ["unknown"], declaredAt: { path: "/StarWars.api.spell", start: 1885, end: 1930 } })
+  @prop({ type: "number", nothingAs: ["unknown"], declaredAt: { path: "/StarWars.api.spell", start: 1722, end: 1767 } })
   accessor orbitalPeriod!: number
 
   // - its "diameter" is a length in km
-  @prop({ type: "number", declaredAt: { path: "/StarWars.api.spell", start: 1932, end: 1964 } })
+  @prop({ type: "number", declaredAt: { path: "/StarWars.api.spell", start: 1769, end: 1801 } })
   accessor diameter!: number
 
   // - its "climate" is text
-  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 1966, end: 1987 } })
+  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 1803, end: 1824 } })
   accessor climate!: string
 
   // - its "gravity" is text
-  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 1989, end: 2010 } })
+  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 1826, end: 1847 } })
   accessor gravity!: string
 
   // - its "terrain" is text
-  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 2012, end: 2033 } })
+  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 1849, end: 1870 } })
   accessor terrain!: string
 
   // - its "surface water" is a number or "unknown"
-  @prop({ type: "number", nothingAs: ["unknown"], declaredAt: { path: "/StarWars.api.spell", start: 2035, end: 2079 } })
+  @prop({ type: "number", nothingAs: ["unknown"], declaredAt: { path: "/StarWars.api.spell", start: 1872, end: 1916 } })
   accessor surfaceWater!: number
 
   // - its "population" is a number or "unknown"
-  @prop({ type: "number", nothingAs: ["unknown"], declaredAt: { path: "/StarWars.api.spell", start: 2081, end: 2122 } })
+  @prop({ type: "number", nothingAs: ["unknown"], declaredAt: { path: "/StarWars.api.spell", start: 1918, end: 1959 } })
   accessor population!: number
 
   // - its "residents" is a list of characters
-  static { this.declareProp("residents", { itemType: "Character", init: () => new List<Character>({ instanceType: "Character" }), declaredAt: { path: "/StarWars.api.spell", start: 2124, end: 2163 } }) }
+  static { this.declareProp("residents", { itemType: "Character", init: () => new List<Character>({ instanceType: "Character" }), declaredAt: { path: "/StarWars.api.spell", start: 1961, end: 2000 } }) }
   get residents(): List<Character> { return core.linked(this, "residents", Character) as List<Character> }
   set residents(value: List<Character>) { this.setProp("residents", value) }
 
   // - its "films" is a list of films
-  static { this.declareProp("films", { itemType: "Film", init: () => new List<Film>({ instanceType: "Film" }), declaredAt: { path: "/StarWars.api.spell", start: 2165, end: 2195 } }) }
+  static { this.declareProp("films", { itemType: "Film", init: () => new List<Film>({ instanceType: "Film" }), declaredAt: { path: "/StarWars.api.spell", start: 2002, end: 2032 } }) }
   get films(): List<Film> { return core.linked(this, "films", Film) as List<Film> }
   set films(value: List<Film>) { this.setProp("films", value) }
 
   // - its "created" is a date
-  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 2197, end: 2220 } })
+  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 2034, end: 2057 } })
   accessor created!: Date
 
   // - its "edited" is a date
-  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 2222, end: 2244 } })
+  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 2059, end: 2081 } })
   accessor edited!: Date
 
   static { this.declareProp("card", { declaredAt: { path: "/StarWars.spell", start: 11940, end: 12051 }, readsFrom: ["@spell/examples/StarWars#star_wars"] }) }
@@ -259,67 +259,67 @@ export class Planet extends Thing {
     collection: "planets",
     times: ["modified"], select: ["name", "rotationPeriod", "orbitalPeriod", "diameter", "climate", "terrain", "population", "residents", "films"] }
 
-  // - it lives in star wars
-  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 1794, end: 1815 } })
+  // - it is loaded from "/planets/"
+  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 1623, end: 1652 } })
   accessor modified!: any /* spell: type unknown */
 }
 
 export class Film extends Thing {
   // - its "title" is text
-  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 2290, end: 2309 } })
+  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 2133, end: 2152 } })
   accessor title!: string
 
   // - its "episode id" is a number
-  @prop({ type: "number", declaredAt: { path: "/StarWars.api.spell", start: 2311, end: 2339 } })
+  @prop({ type: "number", declaredAt: { path: "/StarWars.api.spell", start: 2154, end: 2182 } })
   accessor episodeId!: number
 
   // - its "opening crawl" is text
-  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 2341, end: 2368 } })
+  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 2184, end: 2211 } })
   accessor openingCrawl!: string
 
   // - its "director" is text
-  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 2370, end: 2392 } })
+  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 2213, end: 2235 } })
   accessor director!: string
 
   // - its "producer" is text
-  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 2394, end: 2416 } })
+  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 2237, end: 2259 } })
   accessor producer!: string
 
   // - its "release date" is a date
-  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 2418, end: 2446 } })
+  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 2261, end: 2289 } })
   accessor releaseDate!: Date
 
   // - its "characters" is a list of characters
-  static { this.declareProp("characters", { itemType: "Character", init: () => new List<Character>({ instanceType: "Character" }), declaredAt: { path: "/StarWars.api.spell", start: 2448, end: 2488 } }) }
+  static { this.declareProp("characters", { itemType: "Character", init: () => new List<Character>({ instanceType: "Character" }), declaredAt: { path: "/StarWars.api.spell", start: 2291, end: 2331 } }) }
   get characters(): List<Character> { return core.linked(this, "characters", Character) as List<Character> }
   set characters(value: List<Character>) { this.setProp("characters", value) }
 
   // - its "planets" is a list of planets
-  static { this.declareProp("planets", { itemType: "Planet", init: () => new List<Planet>({ instanceType: "Planet" }), declaredAt: { path: "/StarWars.api.spell", start: 2490, end: 2524 } }) }
+  static { this.declareProp("planets", { itemType: "Planet", init: () => new List<Planet>({ instanceType: "Planet" }), declaredAt: { path: "/StarWars.api.spell", start: 2333, end: 2367 } }) }
   get planets(): List<Planet> { return core.linked(this, "planets", Planet) as List<Planet> }
   set planets(value: List<Planet>) { this.setProp("planets", value) }
 
   // - its "starships" is a list of starships
-  static { this.declareProp("starships", { itemType: "Starship", init: () => new List<Starship>({ instanceType: "Starship" }), declaredAt: { path: "/StarWars.api.spell", start: 2526, end: 2564 } }) }
+  static { this.declareProp("starships", { itemType: "Starship", init: () => new List<Starship>({ instanceType: "Starship" }), declaredAt: { path: "/StarWars.api.spell", start: 2369, end: 2407 } }) }
   get starships(): List<Starship> { return core.linked(this, "starships", Starship) as List<Starship> }
   set starships(value: List<Starship>) { this.setProp("starships", value) }
 
   // - its "vehicles" is a list of vehicles
-  static { this.declareProp("vehicles", { itemType: "Vehicle", init: () => new List<Vehicle>({ instanceType: "Vehicle" }), declaredAt: { path: "/StarWars.api.spell", start: 2566, end: 2602 } }) }
+  static { this.declareProp("vehicles", { itemType: "Vehicle", init: () => new List<Vehicle>({ instanceType: "Vehicle" }), declaredAt: { path: "/StarWars.api.spell", start: 2409, end: 2445 } }) }
   get vehicles(): List<Vehicle> { return core.linked(this, "vehicles", Vehicle) as List<Vehicle> }
   set vehicles(value: List<Vehicle>) { this.setProp("vehicles", value) }
 
   // - its "species" is a list of species
-  static { this.declareProp("species", { itemType: "Species", init: () => new List<Species>({ instanceType: "Species" }), declaredAt: { path: "/StarWars.api.spell", start: 2604, end: 2638 } }) }
+  static { this.declareProp("species", { itemType: "Species", init: () => new List<Species>({ instanceType: "Species" }), declaredAt: { path: "/StarWars.api.spell", start: 2447, end: 2481 } }) }
   get species(): List<Species> { return core.linked(this, "species", Species) as List<Species> }
   set species(value: List<Species>) { this.setProp("species", value) }
 
   // - its "created" is a date
-  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 2640, end: 2663 } })
+  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 2483, end: 2506 } })
   accessor created!: Date
 
   // - its "edited" is a date
-  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 2665, end: 2687 } })
+  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 2508, end: 2530 } })
   accessor edited!: Date
 
   static { this.declareProp("card", { declaredAt: { path: "/StarWars.spell", start: 9526, end: 9619 }, readsFrom: ["@spell/examples/StarWars#star_wars"] }) }
@@ -398,8 +398,8 @@ export class Film extends Thing {
     collection: "films",
     times: ["modified"], select: ["title", "episodeId", "openingCrawl", "director", "producer", "releaseDate", "characters", "planets", "starships", "vehicles", "species"] }
 
-  // - it lives in star wars
-  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 2267, end: 2288 } })
+  // - it is loaded from "/films/"
+  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 2104, end: 2131 } })
   accessor modified!: any /* spell: type unknown */
 }
 core.describeAction(Film, "play", { title: "Play It", undoneAs: "Play It" })
@@ -407,62 +407,62 @@ core.describeAction(Film, "end", { title: "End It", undoneAs: "End It" })
 
 export class Species extends Thing {
   // - its "name" is text
-  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 2736, end: 2754 } })
+  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 2587, end: 2605 } })
   accessor name!: string
 
   // - its "classification" is text
-  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 2756, end: 2784 } })
+  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 2607, end: 2635 } })
   accessor classification!: string
 
   // - its "designation" is text
-  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 2786, end: 2811 } })
+  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 2637, end: 2662 } })
   accessor designation!: string
 
   // - its "average height" is a number or "n/a" or "unknown"
-  @prop({ type: "number", nothingAs: ["n/a", "unknown"], declaredAt: { path: "/StarWars.api.spell", start: 2813, end: 2867 } })
+  @prop({ type: "number", nothingAs: ["n/a", "unknown"], declaredAt: { path: "/StarWars.api.spell", start: 2664, end: 2718 } })
   accessor averageHeight!: number
 
   // - its "skin colors" is text
-  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 2869, end: 2894 } })
+  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 2720, end: 2745 } })
   accessor skinColors!: string
 
   // - its "hair colors" is text
-  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 2896, end: 2921 } })
+  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 2747, end: 2772 } })
   accessor hairColors!: string
 
   // - its "eye colors" is text
-  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 2923, end: 2947 } })
+  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 2774, end: 2798 } })
   accessor eyeColors!: string
 
   // - its "average lifespan" is text
-  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 2949, end: 2979 } })
+  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 2800, end: 2830 } })
   accessor averageLifespan!: string
 
   // - its "homeworld" is a planet
-  static { this.declareProp("homeworld", { type: "Planet", link: true, declaredAt: { path: "/StarWars.api.spell", start: 2981, end: 3008 } }) }
+  static { this.declareProp("homeworld", { type: "Planet", link: true, declaredAt: { path: "/StarWars.api.spell", start: 2832, end: 2859 } }) }
   get homeworld(): Planet { return core.linked(this, "homeworld", Planet) as Planet }
   set homeworld(value: Planet) { this.setProp("homeworld", value) }
 
   // - its "language" is text
-  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 3010, end: 3032 } })
+  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 2861, end: 2883 } })
   accessor language!: string
 
   // - its "people" is a list of characters
-  static { this.declareProp("people", { itemType: "Character", init: () => new List<Character>({ instanceType: "Character" }), declaredAt: { path: "/StarWars.api.spell", start: 3034, end: 3070 } }) }
+  static { this.declareProp("people", { itemType: "Character", init: () => new List<Character>({ instanceType: "Character" }), declaredAt: { path: "/StarWars.api.spell", start: 2885, end: 2921 } }) }
   get people(): List<Character> { return core.linked(this, "people", Character) as List<Character> }
   set people(value: List<Character>) { this.setProp("people", value) }
 
   // - its "films" is a list of films
-  static { this.declareProp("films", { itemType: "Film", init: () => new List<Film>({ instanceType: "Film" }), declaredAt: { path: "/StarWars.api.spell", start: 3072, end: 3102 } }) }
+  static { this.declareProp("films", { itemType: "Film", init: () => new List<Film>({ instanceType: "Film" }), declaredAt: { path: "/StarWars.api.spell", start: 2923, end: 2953 } }) }
   get films(): List<Film> { return core.linked(this, "films", Film) as List<Film> }
   set films(value: List<Film>) { this.setProp("films", value) }
 
   // - its "created" is a date
-  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 3104, end: 3127 } })
+  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 2955, end: 2978 } })
   accessor created!: Date
 
   // - its "edited" is a date
-  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 3129, end: 3151 } })
+  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 2980, end: 3002 } })
   accessor edited!: Date
 
   static { this.declareProp("card", { declaredAt: { path: "/StarWars.spell", start: 15760, end: 15857 }, readsFrom: ["@spell/examples/StarWars#star_wars"] }) }
@@ -518,72 +518,72 @@ export class Species extends Thing {
     collection: "species",
     times: ["modified"], select: ["name", "classification", "averageLifespan", "homeworld", "language", "people", "films"] }
 
-  // - it lives in star wars
-  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 2713, end: 2734 } })
+  // - it is loaded from "/species/"
+  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 2556, end: 2585 } })
   accessor modified!: any /* spell: type unknown */
 }
 
 export class Vehicle extends Thing {
   // - its "name" is text
-  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 3200, end: 3218 } })
+  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 3060, end: 3078 } })
   accessor name!: string
 
   // - its "model" is text
-  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 3220, end: 3239 } })
+  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 3080, end: 3099 } })
   accessor model!: string
 
   // - its "manufacturer" is text
-  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 3241, end: 3267 } })
+  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 3101, end: 3127 } })
   accessor manufacturer!: string
 
   // - its "cost in credits" is a number or "unknown"
-  @prop({ type: "number", nothingAs: ["unknown"], declaredAt: { path: "/StarWars.api.spell", start: 3269, end: 3315 } })
+  @prop({ type: "number", nothingAs: ["unknown"], declaredAt: { path: "/StarWars.api.spell", start: 3129, end: 3175 } })
   accessor costInCredits!: number
 
   // - its "length" is a number
-  @prop({ type: "number", declaredAt: { path: "/StarWars.api.spell", start: 3317, end: 3341 } })
+  @prop({ type: "number", declaredAt: { path: "/StarWars.api.spell", start: 3177, end: 3201 } })
   accessor length!: number
 
   // - its "max atmosphering speed" is a number
-  @prop({ type: "number", declaredAt: { path: "/StarWars.api.spell", start: 3343, end: 3383 } })
+  @prop({ type: "number", declaredAt: { path: "/StarWars.api.spell", start: 3203, end: 3243 } })
   accessor maxAtmospheringSpeed!: number
 
   // - its "crew" is a number
-  @prop({ type: "number", declaredAt: { path: "/StarWars.api.spell", start: 3385, end: 3407 } })
+  @prop({ type: "number", declaredAt: { path: "/StarWars.api.spell", start: 3245, end: 3267 } })
   accessor crew!: number
 
   // - its "passengers" is a number
-  @prop({ type: "number", declaredAt: { path: "/StarWars.api.spell", start: 3409, end: 3437 } })
+  @prop({ type: "number", declaredAt: { path: "/StarWars.api.spell", start: 3269, end: 3297 } })
   accessor passengers!: number
 
   // - its "cargo capacity" is a number or "none" or "unknown"
-  @prop({ type: "number", nothingAs: ["none", "unknown"], declaredAt: { path: "/StarWars.api.spell", start: 3439, end: 3494 } })
+  @prop({ type: "number", nothingAs: ["none", "unknown"], declaredAt: { path: "/StarWars.api.spell", start: 3299, end: 3354 } })
   accessor cargoCapacity!: number
 
   // - its "consumables" is text
-  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 3496, end: 3521 } })
+  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 3356, end: 3381 } })
   accessor consumables!: string
 
   // - its "vehicle class" is text
-  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 3523, end: 3550 } })
+  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 3383, end: 3410 } })
   accessor vehicleClass!: string
 
   // - its "pilots" is a list of characters
-  static { this.declareProp("pilots", { itemType: "Character", init: () => new List<Character>({ instanceType: "Character" }), declaredAt: { path: "/StarWars.api.spell", start: 3552, end: 3588 } }) }
+  static { this.declareProp("pilots", { itemType: "Character", init: () => new List<Character>({ instanceType: "Character" }), declaredAt: { path: "/StarWars.api.spell", start: 3412, end: 3448 } }) }
   get pilots(): List<Character> { return core.linked(this, "pilots", Character) as List<Character> }
   set pilots(value: List<Character>) { this.setProp("pilots", value) }
 
   // - its "films" is a list of films
-  static { this.declareProp("films", { itemType: "Film", init: () => new List<Film>({ instanceType: "Film" }), declaredAt: { path: "/StarWars.api.spell", start: 3590, end: 3620 } }) }
+  static { this.declareProp("films", { itemType: "Film", init: () => new List<Film>({ instanceType: "Film" }), declaredAt: { path: "/StarWars.api.spell", start: 3450, end: 3480 } }) }
   get films(): List<Film> { return core.linked(this, "films", Film) as List<Film> }
   set films(value: List<Film>) { this.setProp("films", value) }
 
   // - its "created" is a date
-  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 3622, end: 3645 } })
+  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 3482, end: 3505 } })
   accessor created!: Date
 
   // - its "edited" is a date
-  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 3647, end: 3669 } })
+  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 3507, end: 3529 } })
   accessor edited!: Date
 
   static { this.declareProp("card", { declaredAt: { path: "/StarWars.spell", start: 15088, end: 15170 }, readsFrom: ["@spell/examples/StarWars#star_wars"] }) }
@@ -626,80 +626,80 @@ export class Vehicle extends Thing {
     collection: "vehicles",
     times: ["modified"], select: ["name", "model", "manufacturer", "costInCredits", "length", "crew", "passengers", "vehicleClass", "pilots", "films"] }
 
-  // - it lives in star wars
-  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 3177, end: 3198 } })
+  // - it is loaded from "/vehicles/"
+  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 3028, end: 3058 } })
   accessor modified!: any /* spell: type unknown */
 }
 
 export class Starship extends Thing {
   // - its "name" is text
-  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 3719, end: 3737 } })
+  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 3589, end: 3607 } })
   accessor name!: string
 
   // - its "model" is text
-  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 3739, end: 3758 } })
+  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 3609, end: 3628 } })
   accessor model!: string
 
   // - its "manufacturer" is text
-  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 3760, end: 3786 } })
+  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 3630, end: 3656 } })
   accessor manufacturer!: string
 
   // - its "cost in credits" is a number or "unknown"
-  @prop({ type: "number", nothingAs: ["unknown"], declaredAt: { path: "/StarWars.api.spell", start: 3788, end: 3834 } })
+  @prop({ type: "number", nothingAs: ["unknown"], declaredAt: { path: "/StarWars.api.spell", start: 3658, end: 3704 } })
   accessor costInCredits!: number
 
   // - its "length" is a number
-  @prop({ type: "number", declaredAt: { path: "/StarWars.api.spell", start: 3836, end: 3860 } })
+  @prop({ type: "number", declaredAt: { path: "/StarWars.api.spell", start: 3706, end: 3730 } })
   accessor length!: number
 
   // - its "max atmosphering speed" is text
-  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 3862, end: 3898 } })
+  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 3732, end: 3768 } })
   accessor maxAtmospheringSpeed!: string
 
   // - its "crew" is text
-  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 3900, end: 3918 } })
+  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 3770, end: 3788 } })
   accessor crew!: string
 
   // - its "passengers" is a number or "n/a" or "unknown"
-  @prop({ type: "number", nothingAs: ["n/a", "unknown"], declaredAt: { path: "/StarWars.api.spell", start: 3920, end: 3970 } })
+  @prop({ type: "number", nothingAs: ["n/a", "unknown"], declaredAt: { path: "/StarWars.api.spell", start: 3790, end: 3840 } })
   accessor passengers!: number
 
   // - its "cargo capacity" is a number or "unknown"
-  @prop({ type: "number", nothingAs: ["unknown"], declaredAt: { path: "/StarWars.api.spell", start: 3972, end: 4017 } })
+  @prop({ type: "number", nothingAs: ["unknown"], declaredAt: { path: "/StarWars.api.spell", start: 3842, end: 3887 } })
   accessor cargoCapacity!: number
 
   // - its "consumables" is text
-  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 4019, end: 4044 } })
+  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 3889, end: 3914 } })
   accessor consumables!: string
 
   // - its "hyperdrive rating" is a number or "unknown"
-  @prop({ type: "number", nothingAs: ["unknown"], declaredAt: { path: "/StarWars.api.spell", start: 4046, end: 4094 } })
+  @prop({ type: "number", nothingAs: ["unknown"], declaredAt: { path: "/StarWars.api.spell", start: 3916, end: 3964 } })
   accessor hyperdriveRating!: number
 
   // - its "mglt" is a number or "unknown"
-  @prop({ type: "number", nothingAs: ["unknown"], declaredAt: { path: "/StarWars.api.spell", start: 4096, end: 4131 } })
+  @prop({ type: "number", nothingAs: ["unknown"], declaredAt: { path: "/StarWars.api.spell", start: 3966, end: 4001 } })
   accessor mglt!: number
 
   // - its "starship class" is text
-  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 4133, end: 4161 } })
+  @prop({ type: "text", declaredAt: { path: "/StarWars.api.spell", start: 4003, end: 4031 } })
   accessor starshipClass!: string
 
   // - its "pilots" is a list of characters
-  static { this.declareProp("pilots", { itemType: "Character", init: () => new List<Character>({ instanceType: "Character" }), declaredAt: { path: "/StarWars.api.spell", start: 4163, end: 4199 } }) }
+  static { this.declareProp("pilots", { itemType: "Character", init: () => new List<Character>({ instanceType: "Character" }), declaredAt: { path: "/StarWars.api.spell", start: 4033, end: 4069 } }) }
   get pilots(): List<Character> { return core.linked(this, "pilots", Character) as List<Character> }
   set pilots(value: List<Character>) { this.setProp("pilots", value) }
 
   // - its "films" is a list of films
-  static { this.declareProp("films", { itemType: "Film", init: () => new List<Film>({ instanceType: "Film" }), declaredAt: { path: "/StarWars.api.spell", start: 4201, end: 4231 } }) }
+  static { this.declareProp("films", { itemType: "Film", init: () => new List<Film>({ instanceType: "Film" }), declaredAt: { path: "/StarWars.api.spell", start: 4071, end: 4101 } }) }
   get films(): List<Film> { return core.linked(this, "films", Film) as List<Film> }
   set films(value: List<Film>) { this.setProp("films", value) }
 
   // - its "created" is a date
-  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 4233, end: 4256 } })
+  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 4103, end: 4126 } })
   accessor created!: Date
 
   // - its "edited" is a date
-  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 4258, end: 4280 } })
+  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 4128, end: 4150 } })
   accessor edited!: Date
 
   static { this.declareProp("card", { declaredAt: { path: "/StarWars.spell", start: 14500, end: 14583 }, readsFrom: ["@spell/examples/StarWars#star_wars"] }) }
@@ -742,8 +742,8 @@ export class Starship extends Thing {
     collection: "starships",
     times: ["modified"], select: ["name", "model", "manufacturer", "costInCredits", "length", "crew", "passengers", "starshipClass", "pilots", "films"] }
 
-  // - it lives in star wars
-  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 3696, end: 3717 } })
+  // - it is loaded from "/starships/"
+  @prop({ type: "date", declaredAt: { path: "/StarWars.api.spell", start: 3556, end: 3587 } })
   accessor modified!: any /* spell: type unknown */
 }
 
@@ -786,80 +786,80 @@ core.heading("Wikipedia:  a page each, by its name.  Not every name has one")
 
 export class WikiPage extends Thing {
   // - its "type" is text
-  static { this.declareProp("type", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1104, end: 1122 } }) }
+  static { this.declareProp("type", { type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1075, end: 1093 } }) }
   get type(): string { return this.getProp("type") as string }
   set type(value: string) { this.setProp("type", value) }
 
   // - its "displaytitle" is text
-  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1124, end: 1150 } })
+  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1095, end: 1121 } })
   accessor displaytitle!: string
 
   // - its "namespace" is a namespace
-  @prop({ type: "Namespace", declaredAt: { path: "/Wikipedia.api.spell", start: 1152, end: 1182 } })
+  @prop({ type: "Namespace", declaredAt: { path: "/Wikipedia.api.spell", start: 1123, end: 1153 } })
   accessor namespace!: Namespace
 
   // - its "wikibase item" is text
-  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1184, end: 1211 } })
+  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1155, end: 1182 } })
   accessor wikibaseItem!: string
 
   // - its "titles" is a title
-  @prop({ type: "Title", declaredAt: { path: "/Wikipedia.api.spell", start: 1213, end: 1236 } })
+  @prop({ type: "Title", declaredAt: { path: "/Wikipedia.api.spell", start: 1184, end: 1207 } })
   accessor titles!: Title
 
   // - its "pageid" is a number
-  @prop({ type: "number", declaredAt: { path: "/Wikipedia.api.spell", start: 1238, end: 1262 } })
+  @prop({ type: "number", declaredAt: { path: "/Wikipedia.api.spell", start: 1209, end: 1233 } })
   accessor pageid!: number
 
   // - its "thumbnail" is a thumbnail
-  @prop({ type: "Thumbnail", declaredAt: { path: "/Wikipedia.api.spell", start: 1264, end: 1294 } })
+  @prop({ type: "Thumbnail", declaredAt: { path: "/Wikipedia.api.spell", start: 1235, end: 1265 } })
   accessor thumbnail!: Thumbnail
 
   // - its "originalimage" is an originalimage
-  @prop({ type: "Originalimage", declaredAt: { path: "/Wikipedia.api.spell", start: 1296, end: 1335 } })
+  @prop({ type: "Originalimage", declaredAt: { path: "/Wikipedia.api.spell", start: 1267, end: 1306 } })
   accessor originalimage!: Originalimage
 
   // - its "lang" is text
-  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1337, end: 1355 } })
+  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1308, end: 1326 } })
   accessor lang!: string
 
   // - its "dir" is text
-  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1357, end: 1374 } })
+  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1328, end: 1345 } })
   accessor dir!: string
 
   // - its "revision" is a number
-  @prop({ type: "number", declaredAt: { path: "/Wikipedia.api.spell", start: 1376, end: 1402 } })
+  @prop({ type: "number", declaredAt: { path: "/Wikipedia.api.spell", start: 1347, end: 1373 } })
   accessor revision!: number
 
   // - its "tid" is text
-  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1404, end: 1421 } })
+  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1375, end: 1392 } })
   accessor tid!: string
 
   // - its "timestamp" is a date
-  @prop({ type: "date", declaredAt: { path: "/Wikipedia.api.spell", start: 1423, end: 1448 } })
+  @prop({ type: "date", declaredAt: { path: "/Wikipedia.api.spell", start: 1394, end: 1419 } })
   accessor timestamp!: Date
 
   // - its "about" is text, stored as "description"
-  @prop({ type: "text", storedAs: "description", declaredAt: { path: "/Wikipedia.api.spell", start: 1450, end: 1494 } })
+  @prop({ type: "text", storedAs: "description", declaredAt: { path: "/Wikipedia.api.spell", start: 1421, end: 1465 } })
   accessor about!: string
 
   // - its "description source" is text
-  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1496, end: 1528 } })
+  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1467, end: 1499 } })
   accessor descriptionSource!: string
 
   // - its "content urls" is a content url
-  @prop({ type: "ContentUrl", declaredAt: { path: "/Wikipedia.api.spell", start: 1530, end: 1565 } })
+  @prop({ type: "ContentUrl", declaredAt: { path: "/Wikipedia.api.spell", start: 1501, end: 1536 } })
   accessor contentUrls!: ContentUrl
 
   // - its "summary" is text, stored as "extract"
-  @prop({ type: "text", storedAs: "extract", declaredAt: { path: "/Wikipedia.api.spell", start: 1567, end: 1609 } })
+  @prop({ type: "text", storedAs: "extract", declaredAt: { path: "/Wikipedia.api.spell", start: 1538, end: 1580 } })
   accessor summary!: string
 
   // - its "extract html" is text
-  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1611, end: 1637 } })
+  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1582, end: 1608 } })
   accessor extractHtml!: string
 
   // - its "title" is text
-  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1639, end: 1658 } })
+  @prop({ type: "text", declaredAt: { path: "/Wikipedia.api.spell", start: 1610, end: 1629 } })
   accessor title!: string
 
   static { this.declareProp("fits", { declaredAt: { path: "/StarWars.spell", start: 7601, end: 7766 }, readsFrom: ["@spell/examples/StarWars#wikipedia"] }) }
@@ -873,12 +873,12 @@ export class WikiPage extends Thing {
     collection: "wiki_pages",
     times: ["created", "modified"], select: ["thumbnail", "about", "contentUrls", "summary", "title"] }
 
-  // - it lives in wikipedia
-  @prop({ type: "date", declaredAt: { path: "/Wikipedia.api.spell", start: 1081, end: 1102 } })
+  // - it is loaded from "/page/summary/{name}"
+  @prop({ type: "date", declaredAt: { path: "/Wikipedia.api.spell", start: 1033, end: 1073 } })
   accessor created!: any /* spell: type unknown */
 
-  // - it lives in wikipedia
-  @prop({ type: "date", declaredAt: { path: "/Wikipedia.api.spell", start: 1081, end: 1102 } })
+  // - it is loaded from "/page/summary/{name}"
+  @prop({ type: "date", declaredAt: { path: "/Wikipedia.api.spell", start: 1033, end: 1073 } })
   accessor modified!: any /* spell: type unknown */
 }
 

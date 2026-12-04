@@ -12,16 +12,13 @@ import { runSpellFiles } from "spell/parser/spell/test"
 
 const PLACE = `family cookbook is a web server at "https://api.example.com/v1"
 	it is read only
-	recipes live at "/dishes"
-		it filters by cuisine
-		it searches titles with "q"
-		recipes can be sorted by:
-			- "newest" as "-created", by created at
-	cooks live at "/cooks"
-		it sorts by name
 
 a "recipe" is a thing
-	it is saved in family cookbook
+	it is loaded from "/dishes"
+	it filters by cuisine
+	it searches titles with "q"
+	it can be sorted by:
+		- "newest" as "-created", by created at
 	its "title" is text
 	its "cuisine" is one of italian, thai or mexican
 	its "created at" is a date
@@ -30,7 +27,8 @@ a "recipe" is a thing
 	its "cook" is a cook
 
 a "cook" is a thing
-	it is saved in family cookbook
+	it is loaded from "/cooks"
+	it sorts by name
 	its "name" is text
 `
 

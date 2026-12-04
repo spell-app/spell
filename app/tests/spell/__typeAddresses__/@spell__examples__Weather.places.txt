@@ -1,0 +1,1 @@
+OpenMeteo {"at":"https://api.open-meteo.com","checkedEvery":30,"collections":{"forecasts":{"askedBy":["latitude","longitude"],"at":"/v1/forecast?current=temperature_2m,weather_code&hourly=temperature_2m,weather_code&forecast_hours=12&timezone=auto"}},"kind":"web server","name":"@spell/examples/Weather#open_meteo","namesLike":"generationtime_ms"}

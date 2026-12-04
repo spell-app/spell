@@ -49,11 +49,11 @@ describe("spellPartsFor(), a list's named sorts", () => {
     )
     expect(text).toContain(
       [
-        `\tjobs live at "/api/jobs"`,
-        `\t\tit sorts with "order_by"`,
-        `\t\tjobs can be sorted by:`,
-        `\t\t\t- "created at" as "created_at"`,
-        `\t\t\t- "ended at" as "-ended_at", by ended-at`
+        `\tit is loaded from "/api/jobs"`,
+        `\tit sorts with "order_by"`,
+        `\tjobs can be sorted by:`,
+        `\t\t- "created at" as "created_at"`,
+        `\t\t- "ended at" as "-ended_at", by ended-at`
       ].join("\n")
     )
     // found oldest first, or naming no field:  no line
@@ -76,14 +76,14 @@ describe("spellPartsFor(), a list's named sorts", () => {
         })
       )
     )
-    expect(text).toMatch(/^\t\tit sorts with "order_by"\n\t\tit sorts by name\n\t\tjobs can be sorted by:$/m)
+    expect(text).toMatch(/^\tit sorts with "order_by"\n\tit sorts by name\n\tjobs can be sorted by:$/m)
   })
 
   it("no named sort:  the question stays on the fields' line, as before", () => {
     const text = spellTextOf(
       spellPartsFor(placeTaking({ sorts: ["name"], sortedWith: "order_by", orders: [{ as: "recency" }] }))
     )
-    expect(text).toMatch(/^\t\tit sorts by name with "order_by"$/m)
+    expect(text).toMatch(/^\tit sorts by name with "order_by"$/m)
     expect(text).not.toContain("can be sorted by")
   })
 })

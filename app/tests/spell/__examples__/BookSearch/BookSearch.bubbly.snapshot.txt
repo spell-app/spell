@@ -11,8 +11,6 @@
 |   check it every _30_ seconds    ‾quantity(30 seconds)
 |   it writes names like _"author_key"_
 |   it searches **titles** with _"q"_
-|   **books** are searched at _"/search.json"_
-|   a **book**'s _"cover i"_ is a picture at _"https://covers.openlibrary.org/b/id/{id}-M.jpg"_
 
 [thing create_type L0]
 | a «"book"» is a **thing**
@@ -26,6 +24,8 @@
 |   [property define_property_has L1]
 |   | its «"cover i"» is **text**
 |   |   ⟦-- a picture's address⟧
+|   it is searched at _"/search.json"_
+|   its _"cover i"_ is a picture at _"https://covers.openlibrary.org/b/id/{id}-M.jpg"_
 
 ==== /BookSearch.spell
 ⟪# Book Search⟫

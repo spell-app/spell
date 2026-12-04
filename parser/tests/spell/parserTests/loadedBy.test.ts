@@ -28,19 +28,17 @@ const ROUTES: Record<string, unknown> = {
 const LINES = [
   `library is a web server at "${HOST}":`,
   `\t- check it every 3600 seconds`,
-  `\t- books live at "/books"`,
-  `\t- a book's id is its "book_key"`,
-  `\t- authors live at "/authors"`,
-  `\t- an author's id is its "key"`,
   `a "book" is a thing:`,
-  `\t- it lives in the library`,
+  `\t- it is loaded from "/books"`,
+  `\t- its id is its "book_key"`,
   `\t- its "title" is text`,
   `\t- its "author key" is text`,
   `\t- its "author" is an author, loaded by author key`,
   `\t- to name its author:`,
   `\t\treturn the name of its author`,
   `an "author" is a thing:`,
-  `\t- it lives in the library`,
+  `\t- it is loaded from "/authors"`,
+  `\t- its id is its "key"`,
   `\t- its "name" is text`
 ]
 
@@ -131,10 +129,10 @@ describe("a link loaded by an id", () => {
 
   test("read by a name held in a variable, in an action:  it waits for the thing, with one request (I24)", async () => {
     const lines = [
-      ...LINES.slice(0, 13),
+      ...LINES.slice(0, 10),
       `\t- to look up (field):`,
       `\t\treturn the book's (field) property`,
-      ...LINES.slice(13)
+      ...LINES.slice(10)
     ]
     const { compiled: js, errors } = compiled(lines)
     expect(errors).toEqual([])
@@ -176,17 +174,15 @@ describe("a link loaded by an id", () => {
     const lines = [
       `library is a web server at "${HOST}":`,
       `\t- it gives only the fields named in "fields"`,
-      `\t- books live at "/books"`,
-      `\t- authors live at "/authors"`,
-      `\t- an author's id is its "key"`,
       `a "book" is a thing:`,
-      `\t- it lives in the library`,
+      `\t- it is loaded from "/books"`,
       `\t- its "author key" is text`,
       `\t- its "author" is an author, loaded by author key`,
       `\t- to name its author:`,
       `\t\treturn the name of its author`,
       `an "author" is a thing:`,
-      `\t- it lives in the library`,
+      `\t- it is loaded from "/authors"`,
+      `\t- its id is its "key"`,
       `\t- its "name" is text`
     ]
     core.resetRuntime()
@@ -227,14 +223,12 @@ describe("a link loaded by an id", () => {
     const lines = [
       `biblioteca es un servidor web en "${HOST}":`,
       `\t- se revisa cada 3600 segundos`,
-      `\t- los libros están en "/books"`,
-      `\t- los autores están en "/authors"`,
       `un "libro" es una cosa:`,
-      `\t- vive en la biblioteca`,
+      `\t- se carga desde "/books"`,
       `\t- su "clave de autor" es texto`,
       `\t- su "autor" es un autor, cargado por clave de autor`,
       `un "autor" es una cosa:`,
-      `\t- vive en la biblioteca`,
+      `\t- se carga desde "/authors"`,
       `\t- su "nombre" es texto`
     ]
     const { compiled: js, errors } = compiled(lines, "/T.es.spell")

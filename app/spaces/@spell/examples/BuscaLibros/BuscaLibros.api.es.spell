@@ -9,8 +9,6 @@ biblioteca abierta es un servidor web en "https://openlibrary.org"
 	se revisa cada 30 segundos
 	escribe los nombres como "author_key"
 	busca títulos con "q"
-	los libros se buscan en "/search.json"
-	la "portada" de un libro es una imagen en "https://covers.openlibrary.org/b/id/{id}-M.jpg"
 
 un "libro" es una cosa
 	vive en biblioteca abierta
@@ -19,3 +17,5 @@ un "libro" es una cosa
 	su "año" es un número, guardado como "first_publish_year"
 	su "portada" es texto, guardada como "cover_i"
 		-- la dirección de una imagen
+	se busca en "/search.json"
+	su "portada" es una imagen en "https://covers.openlibrary.org/b/id/{id}-M.jpg"

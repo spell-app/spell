@@ -20,11 +20,10 @@ function compiled(lines: readonly string[], path = "/A.spell") {
 /** A web server, and a page holding a collection, a sort and a search;  then its `lines`. */
 const PAGE = (...lines: string[]) => [
   `family cookbook is a web server at "https://api.example.com/v1"`,
-  `\trecipes live at "/dishes"`,
-  `\t\tit filters by cuisine`,
-  `\t\tit searches titles with "q"`,
   `a "recipe" is a thing`,
-  `\tit is saved in family cookbook`,
+  `\tit is loaded from "/dishes"`,
+  `\tit filters by cuisine`,
+  `\tit searches titles with "q"`,
   `\tits "title" is text`,
   `\tits "cuisine" is text`,
   `a "cookbook page" is a view`,
@@ -37,9 +36,8 @@ const PAGE = (...lines: string[]) => [
 /** The same, in Spanish. */
 const PAGINA = (...lines: string[]) => [
   `recetario familiar es un servidor web en "https://api.example.com/v1"`,
-  `\tlas recetas están en "/dishes"`,
   `una "receta" es una cosa:`,
-  `\tse guarda en recetario familiar`,
+  `\tse carga desde "/dishes"`,
   `\tsu "título" es texto`,
   `una "página del recetario" es una vista:`,
   `\tsu "colección" es una colección`,

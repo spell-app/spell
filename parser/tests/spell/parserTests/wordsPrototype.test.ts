@@ -211,9 +211,9 @@ const LINES: Line[] = [
     es: `recetario familiar es una cuenta personal de atmosphere:
 	- las recetas están en "com.example.recipe"`,
     at: "top",
-    today: "compiles",
+    today: "fails",
     withRule: "compiles",
-    note: "the one that doesn't fit `is a ... at`:  its own rule, an address optional"
+    note: "the one that doesn't fit `is a ... at`:  its own rule, an address optional.  Since epic `data` P67 an old form, an error:  a type's address and actions go in its own block"
   },
   {
     en: `family cookbook is a web server at "https://api.example.com/v1":
@@ -227,9 +227,9 @@ const LINES: Line[] = [
 	- se autentica con el secreto "CLAVE_RECETARIO"
 	- se revisa cada 30 segundos`,
     at: "top",
-    today: "compiles",
+    today: "fails",
     withRule: "compiles",
-    note: "a place's details:  each its own rule, in the place's outline body"
+    note: "a place's details:  each its own rule, in the place's outline body.  Since epic `data` P67 an old form, an error:  a type's address and actions go in its own block"
   },
   {
     en: `family cookbook is a web server at "https://api.example.com/v1":
@@ -237,9 +237,9 @@ const LINES: Line[] = [
     es: `recetario familiar es un servidor web en "https://api.example.com/v1":
 	- para publicar (una receta) está en "/recetas/publicar"`,
     at: "top",
-    today: "compiles",
-    withRule: "compiles",
-    note: "Q14's form, with its parentheses, still reads"
+    today: "fails",
+    withRule: "fails",
+    note: "Q14's form, with its parentheses, still reads.  Since epic `data` P67 an old form, an error:  a type's address and actions go in its own block"
   },
   {
     en: `family cookbook is a web server at "https://api.example.com/v1":
@@ -249,9 +249,9 @@ const LINES: Line[] = [
 	- para publicar una receta está en "/recetas/publicar"
 	- para recargar está en "/recetas/recargar"`,
     at: "top",
-    today: "compiles",
-    withRule: "compiles",
-    note: "Q17's C:  one line, no parentheses;  a known type's name is what's sent, and with none, nothing is.  Only under a place"
+    today: "fails",
+    withRule: "fails",
+    note: "Q17's C:  one line, no parentheses;  a known type's name is what's sent, and with none, nothing is.  Only under a place.  Since epic `data` P67 an old form, an error:  a type's address and actions go in its own block"
   },
   {
     en: "family cookbook is saved in the cloud",
@@ -624,9 +624,13 @@ const LINES: Line[] = [
     today: "fails",
     withRule: "compiles",
     needs: [
-      `family cookbook is a web server at "https://api.example.com/v1":
+      `family cookbook is a web server at "https://api.example.com/v1"
+a recipe:
+	- it is saved in the family cookbook
 	- to publish a recipe is at "/recipes/publish"`,
-      `recetario familiar es un servidor web en "https://api.example.com/v1":
+      `recetario familiar es un servidor web en "https://api.example.com/v1"
+una receta:
+	- se guarda en el recetario familiar
 	- para publicar una receta está en "/recetas/publicar"`
     ],
     note: "Q14's call:  no verb of its own, an action declared under the place, called from anywhere.  Real since P15:  it reaches the place"

@@ -87,8 +87,8 @@ describe("upgrading a project written for an older Spell", () => {
     expect(saves).toEqual([NEW])
     expect(versioned).toEqual(["owen@spell/upgrade-a"])
     expect(editor.notice).toBe(
-      "Your project now matches Spell 0.9, the newest version.\n" +
-        "The editor changed 2 lines in your project to Spell 0.9's new style.\n" +
+      "Your project now matches Spell 0.10, the newest version.\n" +
+        "The editor changed 2 lines in your project to Spell 0.10's new style.\n" +
         "They still do the same thing:  there's nothing else for you to do."
     )
   })

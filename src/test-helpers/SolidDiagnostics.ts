@@ -121,7 +121,8 @@ export class SolidDiagnostics {
 
   /** Solid's dev channel of warnings;  throws on Solid's production build, which has none. */
   private static channel() {
-    if (!OBSERVE) throw new Error("SolidDiagnostics:  this page runs Solid's production build;  test with its dev build")
+    if (!OBSERVE)
+      throw new Error("SolidDiagnostics:  this page runs Solid's production build;  test with its dev build")
     return OBSERVE.diagnostics
   }
 

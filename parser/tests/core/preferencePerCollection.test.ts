@@ -17,17 +17,15 @@ import { registerTestComponentPack, runSpellFiles } from "spell/parser/spell/tes
 
 const SPELL = `family cookbook is a web server at "https://api.example.com/v1"
 	it is read only
-	recipes live at "/dishes"
-	cooks live at "/cooks"
 
 a "recipe" is a thing
-	it is saved in family cookbook
+	it is loaded from "/dishes"
 	its "title" is text
 	its "cuisine" is text
 	its "cook" is text
 
 a "cook" is a thing
-	it is saved in family cookbook
+	it is loaded from "/cooks"
 	its "title" is text
 	its "name" is text
 

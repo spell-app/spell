@@ -19,17 +19,10 @@
 |   check it once a day
 |   keep a copy on each device
 |   it writes names like _"base_experience"_
-|   **pokemon** live at _"/pokemon"_
-|   **pokemon species** live at _"/pokemon-species"_
-|   **types** live at _"/type"_
-|   **abilities** live at _"/ability"_
-|   **moves** live at _"/move"_
-|   **evolution chains** live at _"/evolution-chain"_
-|   **generations** live at _"/generation"_
 
 [thing create_type L0]
 | a «"pokemon"» is a **thing**
-|   it lives in **poke api**    ‾value(poke api)
+|   it is loaded from _"/pokemon"_
 |   [property define_property_has L1]
 |   | its «"id"» is a **number**
 |   [property define_property_has L1]
@@ -76,7 +69,7 @@
 
 [thing create_type L0]
 | a «"pokemon species"» is a **thing**
-|   it lives in **poke api**    ‾value(poke api)
+|   it is loaded from _"/pokemon-species"_
 |   [property define_property_has L1]
 |   | its «"id"» is a **number**
 |   [property define_property_has L1]
@@ -134,7 +127,7 @@
 
 [thing create_type L0]
 | a «"type"» is a **thing**
-|   it lives in **poke api**    ‾value(poke api)
+|   it is loaded from _"/type"_
 |   [property define_property_has L1]
 |   | its «"id"» is a **number**
 |   [property define_property_has L1]
@@ -158,7 +151,7 @@
 
 [thing create_type L0]
 | an «"ability"» is a **thing**
-|   it lives in **poke api**    ‾value(poke api)
+|   it is loaded from _"/ability"_
 |   [property define_property_has L1]
 |   | its «"id"» is a **number**
 |   [property define_property_has L1]
@@ -180,7 +173,7 @@
 
 [thing create_type L0]
 | a «"move"» is a **thing**
-|   it lives in **poke api**    ‾value(poke api)
+|   it is loaded from _"/move"_
 |   [property define_property_has L1]
 |   | its «"id"» is a **number**
 |   [property define_property_has L1]
@@ -230,7 +223,7 @@
 
 [thing create_type L0]
 | an «"evolution chain"» is a **thing**
-|   it lives in **poke api**    ‾value(poke api)
+|   it is loaded from _"/evolution-chain"_
 |   [property define_property_has L1]
 |   | its «"id"» is a **number**
 |   [property define_property_has L1]
@@ -238,7 +231,7 @@
 
 [thing create_type L0]
 | a «"generation"» is a **thing**
-|   it lives in **poke api**    ‾value(poke api)
+|   it is loaded from _"/generation"_
 |   [property define_property_has L1]
 |   | its «"id"» is a **number**
 |   [property define_property_has L1]

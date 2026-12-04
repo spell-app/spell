@@ -132,7 +132,7 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
   "people-here-only-you":
     "Ningún lugar aquí sabe quién más está presente, así que esto siempre eres solo tú:  hace falta una sala",
   "operation-outside-place":
-    "Esta acción llega a un lugar solo en una línea debajo de ese lugar, así que aquí no hace nada:  muévela debajo del lugar",
+    'Esta acción llega a un lugar solo en el bloque de su tipo, después de la línea que dice de dónde se carga, así que aquí no hace nada:  muévela ahí, debajo de "se carga desde ..."',
   "operation-not-taken":
     'Un lugar de tipo "{kind}" no acepta una acción en una dirección propia, así que esto fallaría al ejecutarse:  hace falta un servidor web',
   "draw-items-of-a-thing":
@@ -173,6 +173,27 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
   "atmosphere-reads-here":
     'Esta {kind} solo entrega sus registros de página en página, así que "donde" y "ordenado por" los cargan en el navegador, hasta 50.000;  y guarda un número decimal como texto, "12.50", que otras aplicaciones leen como texto',
   "atmosphere-not-an-account": '"{address}" no es una cuenta:  empieza por "did:plc:" o "did:web:"',
+  "type-line-with-no-place":
+    'Esto dice dónde están las cosas de tipo {type}, pero ese tipo no vive en ningún lugar:  añade "se carga desde ..." a su bloque',
+  "loaded-from-which-place":
+    'Este archivo tiene más de un lugar, así que di cuál, p. ej. "se carga desde {first} en ...".  Sus lugares:  {places}',
+  "type-in-two-places": "Un tipo vive en un solo lugar, y este ya vive en {place}",
+  "loaded-from-no-place":
+    'No hay ningún lugar declarado encima de esto en su archivo, así que di cuál, p. ej. "se carga desde el recetario en ..."',
+  "loaded-under-no-type": 'No hay ningún tipo llamado "{type}" para las llaves de esta dirección',
+  "loaded-under-no-link":
+    "Un {owner} no tiene una lista de estos, así que nada llena su identificador:  añade esta línea a su bloque:\n{line}",
+  "many-loaded-from-alone":
+    'Di "muchos se cargan desde" solo junto a donde se carga UNO, una dirección con su identificador entre llaves.  Para una lista sola, escribe esta línea:\n{line}',
+  "list-under-only-pace":
+    'Debajo de esto solo va cada cuánto se vuelve a leer y cuánto espera una lectura:  "{line}" es de todo el lugar, así que escríbela en el bloque del lugar',
+  "operation-in-another-type": "Esta es una acción de {thing}, no de {type}:  escríbela en el bloque de {thing}",
+  "type-address-moved":
+    "La dirección de {aType} va ahora en su propio bloque.\nDebajo de {header}, escribe esta línea y borra esta:\n{line}\n",
+  "type-line-moved":
+    "Esta línea sobre {aType} va ahora en su propio bloque.\nDebajo de {header}, escribe esta línea y borra esta:\n{line}\n",
+  "type-list-moved":
+    "Las {list} de {aType} van ahora en su propio bloque.\nDebajo de {header}, cambia {property} por esta línea y borra esta:\n{line}\n",
   "operation-named-create":
     'Una acción de {thing} no puede llamarse "create":  es lo que se ejecuta al crear cada {thing}.  Llámala de otro modo, p. ej. "para añadir una {thing} está en ..."',
   "page-size-a-whole-number": "Una página tiene un número entero de cosas, 1 o más",

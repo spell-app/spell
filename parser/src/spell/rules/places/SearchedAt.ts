@@ -1,5 +1,5 @@
 import { CollectionAt } from "./CollectionAt"
-import type { PlaceDetailValue } from "./PlaceDetail"
+import { PlaceDetail, textIn, type MovedLine, type PlaceDetailValue } from "./PlaceDetail"
 import type { P } from "spell/parser/parser"
 
 /**
@@ -12,6 +12,12 @@ import type { P } from "spell/parser/parser"
  * - Compiles to `collections: { books: { at: "/search.json", searchedOnly: true } }`.
  */
 export class SearchedAt extends CollectionAt {
+  /** In its type's block now (epic `data` P67, Q143):  `it is searched at "/search.json"`. */
+  protected movedToType(match: P.MatchFor<this>): MovedLine | undefined {
+    const type = PlaceDetail.typedListOf(match, `${match.groups.collection.raw}`)
+    return type && { type, line: PlaceDetail.typeLine(match, "searchedAt", { path: textIn(match.groups.path) }) }
+  }
+
   detailOf(match: P.MatchFor<this>): PlaceDetailValue {
     const { collections = {} } = super.detailOf(match)
     const [name, held] = Object.entries(collections)[0]!

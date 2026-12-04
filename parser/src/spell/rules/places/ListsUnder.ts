@@ -1,6 +1,6 @@
-import { paceUnder } from "./CollectionAt"
 import { collectionNameFor } from "./places.shared"
-import { fieldNamed, PlaceDetail, textIn, type PlaceDetailValue } from "./PlaceDetail"
+import { PlaceDetail, textIn, type MovedLine, type PlaceDetailValue } from "./PlaceDetail"
+import { listUnderDetail } from "./ListLoadedFrom"
 import type { P } from "spell/parser/parser"
 
 /**
@@ -18,15 +18,32 @@ import type { P } from "spell/parser/parser"
  *   `- a revision's file lives at "..."` with `- it never changes` under it.
  */
 export class ListsUnder extends PlaceDetail<"owner|property|path"> {
+  /**
+   * In its owner's block now (epic `data` P67, Q145):  its property line takes the address,
+   * `its "comments" is a list of comments, loaded from "..."`;  with none, `its comments are loaded from "..."`.
+   */
+  protected movedToType(match: P.MatchFor<this>): MovedLine | undefined {
+    const { owner, property, path } = match.groups
+    const type = PlaceDetail.typedListOf(match, `${owner.raw}`)
+    if (!type) return undefined
+    const words = `${property.raw ?? ""}`.trim()
+    const isOne = /\blives\b/.test(match.inputText.split("\n")[0]!)
+    const suffix = PlaceDetail.typeLine(match, "propertyLoadedFrom", { path: textIn(path) })
+    const declared = PlaceDetail.propertyLineOf(match, type, textIn(property))
+    const ownType = PlaceDetail.ownTypeOf(match, type)
+    if (declared) {
+      const line = `${declared}, ${suffix}`
+      return { type, line, how: "list", property: `"${textIn(property)}"`, suffix, propertyLine: declared, ownType }
+    }
+    const line = PlaceDetail.typeLine(match, isOne ? "oneLoadedFrom" : "listLoadedFrom", {
+      property: words,
+      path: textIn(path)
+    })
+    return { type, line, property: `"${textIn(property)}"`, suffix, ownType }
+  }
+
   detailOf(match: P.MatchFor<this>): PlaceDetailValue {
     const { owner, property, path } = match.groups
-    const collection = collectionNameFor(`${owner.raw}`)
-    const at = textIn(path).replace(/\{([^{}/]*)\}/g, (_brace, name: string) => `{${fieldNamed(name)}}`)
-    const field = fieldNamed(textIn(property))
-    const pace = paceUnder(this.getBody(match))
-    return {
-      listsUnder: { [collection]: { [field]: at } },
-      ...(pace && { listsUnderPace: { [collection]: { [field]: pace } } })
-    }
+    return listUnderDetail(collectionNameFor(`${owner.raw}`), textIn(property), textIn(path), this.getBody(match))
   }
 }

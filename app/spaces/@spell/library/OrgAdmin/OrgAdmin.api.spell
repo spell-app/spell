@@ -5,7 +5,6 @@
 // Your org's Admin page names its own org on the next line:  "@rs" is the Rock Society's.
 admin roles is a data folder at "@rs/__admin/roles"
 	check it every 30 seconds
-	stages live at "event_stages"
 
 an "org profile" is a thing
 	// The org itself, for the page's title and as a space to design.
@@ -60,8 +59,8 @@ a "designer" is a thing
 	its "person name" is text
 
 a "stage" is a thing
+	it is loaded from "event_stages"
 	// An event's stages, in order (its place calls them event stages):  who moves an event into each is "the team" or "its organizers".
-	it lives in admin roles
 	its "name" is text
 	its "moves to" is text
 	its "moved by" is text

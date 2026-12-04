@@ -1,6 +1,7 @@
 /**
  * A list's own pace in a place's description (`checkEvery`, `freshFor`, `neverChanges` on a collection, written by a
- * person):  `spell place ingest` writes it one step in under that list's line, so the file reads it back the same.
+ * person):  `spell place ingest` writes it in the list's type, under its `it is loaded from` line, so the file reads it
+ * back the same.
  */
 import { describe, expect, it } from "vite-plus/test"
 
@@ -40,11 +41,11 @@ function compiledOf(text: string): string {
 }
 
 describe("spellPartsFor(), a list's own pace", () => {
-  it("writes `check it every` and `it is fresh for` under the list's line:  the list's alone", () => {
+  it("writes `check it every` and `it is fresh for` under the type's `it is loaded from` line:  the list's alone", () => {
     const text = spellTextOf(spellPartsFor(placeWith({ checkEvery: 30, freshFor: 600 })))
     expect(text).toContain(`\tcheck it every 5 minutes\n`)
     expect(text).toContain(
-      [`\tjobs live at "/api/jobs"`, `\t\tcheck it every 30 seconds`, `\t\tit is fresh for 10 minutes`].join("\n")
+      [`\tit is loaded from "/api/jobs"`, `\tcheck it every 30 seconds`, `\tit is fresh for 10 minutes`].join("\n")
     )
     const code = compiledOf(text)
     expect(code).toMatch(/^\s*checkedEvery: 300,$/m)
@@ -53,13 +54,13 @@ describe("spellPartsFor(), a list's own pace", () => {
 
   it("writes `it never changes`, alone", () => {
     const text = spellTextOf(spellPartsFor(placeWith({ neverChanges: true, checkEvery: 30 })))
-    expect(text).toContain([`\tjobs live at "/api/jobs"`, `\t\tit never changes`].join("\n"))
+    expect(text).toContain([`\tit is loaded from "/api/jobs"`, `\tit never changes`].join("\n"))
     expect(text).not.toContain("every 30 seconds")
     expect(compiledOf(text)).toMatch(/jobs: \{\s*at: "\/api\/jobs",\s*neverChanges: true\s*\}/)
   })
 
   it("a list with none writes none", () => {
     const text = spellTextOf(spellPartsFor(placeWith({})))
-    expect(text).not.toMatch(/^\t\t(check it|it is fresh|it never)/m)
+    expect(text).not.toMatch(/^\tit is loaded from .*\n\t(check it|it is fresh|it never)/m)
   })
 })

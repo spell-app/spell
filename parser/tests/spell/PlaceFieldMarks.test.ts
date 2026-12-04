@@ -11,10 +11,9 @@ import { parseSpellProject } from "spell/parser/spell/test"
 const NETBOX = [
   'netbox is a web server at "https://demo.netbox.dev"',
   "\tcheck it every 30 seconds",
-  '\tjobs live at "/api/jobs"',
   "",
   'a "job" is a thing',
-  "\tit lives in netbox",
+  '\tit is loaded from "/api/jobs"',
   '\tits "name" is text',
   '\tits "user" is text',
   "\t\t-- who started it",

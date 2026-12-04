@@ -570,7 +570,7 @@ _Lista de tareas in the editor:  a task list, its words in Spanish._
 
 [Star Wars](spaces/@spell/examples/StarWars/) reads [swapi.py4e.com](https://swapi.py4e.com/) for the films, characters, planets and ships,
 and Wikipedia for their pictures.
-Each is one line, and its rows' fields, in a file of its own:
+Each is a place's line and its types, each type saying where its things are loaded from, in a file of its own:
 Star Wars' as `spell place ingest` wrote it, Wikipedia's by hand.
 
 ```spell
@@ -583,8 +583,8 @@ star wars is a web server at "https://swapi.py4e.com/api"
 	keep a copy on each device
 
 wikipedia is a web server at "https://en.wikipedia.org/api/rest_v1"
-	wiki pages live at "/page/summary"
-	a wiki page's id is its "pageid"
+	its id is its "title"
+	check it once a day
 ```
 
 _From [StarWars.api.spell](spaces/@spell/examples/StarWars/StarWars.api.spell) and [Wikipedia.api.spell](spaces/@spell/examples/StarWars/Wikipedia.api.spell), shortened._
@@ -596,14 +596,14 @@ What's inside a field is a thing of its own, read in words, `the source of its t
 
 ```spell
 a "character" is a thing
-	it lives in star wars
+	it is loaded from "/people/"
 	its "height" is a number or "unknown"
 	its "hair color" is text
 	its "homeworld" is a planet
 	its "films" is a list of films
 
 a "wiki page" is a thing
-	it lives in wikipedia
+	it is loaded from "/page/summary/{name}"
 	its "thumbnail" is a thumbnail
 
 a "thumbnail" is a thing

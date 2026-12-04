@@ -1,5 +1,5 @@
 {
-  "spellVersion": "0.9.0",
+  "spellVersion": "0.10.0",
   "languages": [
     "es"
   ],
@@ -18,31 +18,31 @@
         "placeType": "BibliotecaAbierta",
         "collection": "libros"
       },
-      "defined": "/BuscaLibros.api.es.spell:766-1066"
+      "defined": "/BuscaLibros.api.es.spell:634-1042"
     },
     {
       "property": "título",
       "of": "Libro",
       "datatype": "text",
-      "defined": "/BuscaLibros.api.es.spell:818-861"
+      "defined": "/BuscaLibros.api.es.spell:686-729"
     },
     {
       "property": "autores",
       "of": "Libro",
       "datatype": "list of textes",
-      "defined": "/BuscaLibros.api.es.spell:863-927"
+      "defined": "/BuscaLibros.api.es.spell:731-795"
     },
     {
       "property": "año",
       "of": "Libro",
       "datatype": "number",
-      "defined": "/BuscaLibros.api.es.spell:929-986"
+      "defined": "/BuscaLibros.api.es.spell:797-854"
     },
     {
       "property": "portada",
       "of": "Libro",
       "datatype": "text",
-      "defined": "/BuscaLibros.api.es.spell:988-1066"
+      "defined": "/BuscaLibros.api.es.spell:856-934"
     },
     {
       "type": "BibliotecaAbierta",
@@ -67,7 +67,7 @@
           }
         }
       },
-      "defined": "/BuscaLibros.api.es.spell:417-764"
+      "defined": "/BuscaLibros.api.es.spell:417-632"
     },
     {
       "type": "BuscaLibros",

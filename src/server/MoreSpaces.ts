@@ -77,7 +77,10 @@ export function servedSpaces(entries: MoreSpacesEntry[]): MoreSpaces[] {
  * - The page server reads the file as it starts:  the caller restarts it.
  * - throws a `TypeError` for a folder that isn't there, holds no org's folder, or not `org`'s
  */
-export function switchSpaces(folder: string, { org, file = MORE_SPACES_FILE }: { org?: string; file?: string } = {}): string[] {
+export function switchSpaces(
+  folder: string,
+  { org, file = MORE_SPACES_FILE }: { org?: string; file?: string } = {}
+): string[] {
   const dir = homeExpanded(folder)
   if (!existsSync(dir)) throw new TypeError(`there's no folder ${dir}`)
   const held = orgsIn(dir).filter((one) => one !== "spell")

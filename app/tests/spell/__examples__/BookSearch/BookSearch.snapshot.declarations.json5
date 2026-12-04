@@ -1,5 +1,5 @@
 {
-  "spellVersion": "0.9.0",
+  "spellVersion": "0.10.0",
   "provides": [
     "Book",
     "BookSearch",
@@ -14,34 +14,34 @@
         "placeType": "OpenLibrary",
         "collection": "books"
       },
-      "defined": "/BookSearch.api.spell:692-881"
+      "defined": "/BookSearch.api.spell:569-872"
     },
     {
       "property": "title",
       "of": "Book",
       "datatype": "text",
-      "defined": "/BookSearch.api.spell:739-758"
+      "defined": "/BookSearch.api.spell:616-635"
     },
     {
       "property": "author_name",
       "asWritten": "author name",
       "of": "Book",
       "datatype": "list of texts",
-      "defined": "/BookSearch.api.spell:760-795"
+      "defined": "/BookSearch.api.spell:637-672"
     },
     {
       "property": "first_publish_year",
       "asWritten": "first publish year",
       "of": "Book",
       "datatype": "number",
-      "defined": "/BookSearch.api.spell:797-833"
+      "defined": "/BookSearch.api.spell:674-710"
     },
     {
       "property": "cover_i",
       "asWritten": "cover i",
       "of": "Book",
       "datatype": "text",
-      "defined": "/BookSearch.api.spell:835-881"
+      "defined": "/BookSearch.api.spell:712-758"
     },
     {
       "syntax": "draw {thisArg:expression}",
@@ -79,7 +79,7 @@
           }
         }
       },
-      "defined": "/BookSearch.api.spell:373-690"
+      "defined": "/BookSearch.api.spell:373-567"
     },
     {
       "type": "BookSearch",

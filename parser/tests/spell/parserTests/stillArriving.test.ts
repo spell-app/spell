@@ -18,10 +18,10 @@ function parsed(contents: string, path = "/Test.spell") {
 const SEARCH = `library is a web server at "https://example.org"
 	check it every 30 seconds
 	it searches titles with "q"
-	books are searched at "/search.json"
 
 a "book" is a thing
 	it lives in library
+	it is searched at "/search.json"
 	its "title" is text
 
 shelf is an app
