@@ -803,6 +803,9 @@ Only what's local is below;  a section named like a WWOD rule extends it.
       - SHARED READS (epic `data` P60, Q2 A):  a `GET`'s 200 is shared for 30 seconds (`SHARED_ANSWER_SECONDS`) by
         everyone asking the same of the same place with the same secret, so 100 pages checking one list are one request
         to its server each time;  a write through it forgets that place's
+      - a `GET` WAITS for its place to start answering as its lines say (`wait up to 2 minutes for a reply`, the
+        place's `readWait`, an address's own `readWaits`, `readWaitFor()`), else 30 seconds (`READ_WAIT_MS`);  then 502
+        "didn't answer".  Only the start is timed;  a write never is
       - SAVED ANSWERS (a deployment's `fixtures`, `spell/places/SavedAnswers`):  a `GET` its server won't answer (none,
         a 5xx, a 401 or 403, a secret not set or run out) answered from its saved file, marked `SAVED_ANSWER_HEADER`;
         an `offline` deployment (or path) reads them alone, and refuses a write

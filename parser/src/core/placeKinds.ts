@@ -24,10 +24,11 @@ import { showPickedFileLines } from "./pickedFiles"
 
 /**
  * How often ONE list is read again, said one step in under its line, for it alone:  `check it every 30 seconds`,
- * `check it once a day at 5am`, `it is fresh for 10 minutes`, `it never changes`.
+ * `check it once a day at 5am`, `it is fresh for 10 minutes`, `it never changes`;  and how long a read of it waits
+ * for a reply, `wait up to 2 minutes for a reply` (the page server's, `readWait`).
  * - What it leaves out is the place's (`ProgramPlaces.paceOf()`).
  */
-export type ListPace = Pick<PlaceDetails, "checkedEvery" | "checkedAt" | "freshFor" | "neverChanges">
+export type ListPace = Pick<PlaceDetails, "checkedEvery" | "checkedAt" | "freshFor" | "neverChanges" | "readWait">
 
 /** What a program's lines say about one place. */
 export type PlaceDetails = {
@@ -126,6 +127,12 @@ export type PlaceDetails = {
    * - One list's own, one step in under its line:  its collection's, or `listsUnderPace`'s (`ListPace`).
    */
   neverChanges?: boolean
+  /**
+   * How long a read waits for it to start answering, in seconds:  `wait up to 2 minutes for a reply`.
+   * - Spell's page server times it, for a place a page reads through it (`SP.ServedPlace.readWait`);  the page doesn't.
+   * - One list's own, one step in under its line (`ListPace`).
+   */
+  readWait?: number
   /** The field holding a row's version, on a web server that has one. */
   versionsIn?: string
   /** The field holding a row's id:  a sheet's or an airtable's column, or a web server's field, for every collection. */

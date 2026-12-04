@@ -78,6 +78,7 @@ import { GivesFieldsNamedIn } from "./GivesFieldsNamedIn"
 import { GivesManyAtOnce } from "./GivesManyAtOnce"
 import { IsReadOnly } from "./IsReadOnly"
 import { NeverChanges } from "./NeverChanges"
+import { ReadWait } from "./ReadWait"
 import { WritesLike } from "./WritesLike"
 import { ReloadThings } from "./ReloadThings"
 import { RowsIn } from "./RowsIn"
@@ -764,6 +765,63 @@ places.addRule(NeverChanges, {
     }
   ]
 })
+places.addRule(ReadWait, {
+  syntax: "wait up to {interval:measure_literal} for a reply (to start)?",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        [
+          'film archive is a web server at "https://swapi.py4e.com/api"\n\t- wait up to 2 minutes for a reply',
+          [
+            "export class FilmArchive extends Place {}",
+            "export const filmArchive = core.place(new FilmArchive(), {",
+            '  name: "film_archive",',
+            '  kind: "web server",',
+            '  at: "https://swapi.py4e.com/api",',
+            "  readWait: 120",
+            "})"
+          ]
+        ],
+        [
+          'film archive is a web server at "https://swapi.py4e.com/api"\n\t- wait up to 45 seconds for a reply to start',
+          [
+            "export class FilmArchive extends Place {}",
+            "export const filmArchive = core.place(new FilmArchive(), {",
+            '  name: "film_archive",',
+            '  kind: "web server",',
+            '  at: "https://swapi.py4e.com/api",',
+            "  readWait: 45",
+            "})"
+          ]
+        ]
+      ]
+    },
+    {
+      compileAs: "block",
+      beforeEach: addServerStatus,
+      tests: [
+        [
+          'acme is a web server at "https://acme.test"\n\t- the server status lives at "/api/status"\n\t\t- wait up to 5 minutes for a reply to start',
+          [
+            "export class Acme extends Place {}",
+            "export const acme = core.place(new Acme(), {",
+            '  name: "acme",',
+            '  kind: "web server",',
+            '  at: "https://acme.test",',
+            "  collections: { serverStatuses: {",
+            '    at: "/api/status",',
+            "    isOne: true,",
+            "    readWait: 300",
+            "  } }",
+            "})"
+          ]
+        ]
+      ]
+    }
+  ]
+})
+places.addRule(ReadWait, { syntax: "wait up to {number} for a reply (to start)?" })
 places.addRule(AnnouncesChanges, {
   syntax: "{type:subject_it} announces changes at {path:text}",
   tests: [

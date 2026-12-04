@@ -479,9 +479,10 @@ export class CreatePlace extends TypeDeclaration<
     const details = CreatePlace.detailsOf(match)
     const servedAt = CreatePlace.servedAtFor(match, details)
     if (!servedAt) return undefined
-    const { keyNamed, keyGoes, tokenFrom, renewsAt, operations } = details
+    const { keyNamed, keyGoes, tokenFrom, renewsAt, operations, readWait } = details
     const writes = [...new Set(Object.values(operations ?? {}))]
     const asks = savedAsksOf(details)
+    const readWaits = readWaitsOf(details)
     return definedProps({
       servedAt,
       at: textIn(match.groups.address),
@@ -492,7 +493,9 @@ export class CreatePlace extends TypeDeclaration<
       renewsAt,
       readOnly: isPlaceTypeReadOnly(type) || undefined,
       writes: writes.length ? writes : undefined,
-      asks
+      asks,
+      readWait,
+      readWaits
     })
   }
 
@@ -714,6 +717,29 @@ function savedAsksOf({ searches, sortedWith, sortOrders, collections = {} }: Pla
     ...(orders.length && { orders })
   }
   return Object.keys(asks).length ? asks : undefined
+}
+
+/**
+ * How long a read of each address waits, in seconds, when the line under that address says it (`ReadWait`, `ListPace`):
+ * a list's, ONE thing's, or a list under each thing's (`listsUnderPace`).  `undefined` when none says it.
+ * - By the address, as the page server is asked it (`SP.ServedPlace.readWaits`).
+ */
+function readWaitsOf({
+  collections = {},
+  listsUnder = {},
+  listsUnderPace = {}
+}: PlaceDetailValue): SP.ServedPlace["readWaits"] {
+  const waits: Record<string, number> = {}
+  for (const { at, readWait } of Object.values(collections)) {
+    if (at !== undefined && readWait !== undefined) waits[at] = readWait
+  }
+  for (const [collection, lists] of Object.entries(listsUnderPace)) {
+    for (const [field, { readWait }] of Object.entries(lists)) {
+      const at = listsUnder[collection]?.[field]
+      if (at !== undefined && readWait !== undefined) waits[at] = readWait
+    }
+  }
+  return Object.keys(waits).length ? waits : undefined
 }
 
 /**

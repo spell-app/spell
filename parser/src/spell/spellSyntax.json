@@ -9892,7 +9892,7 @@
           "ruleNames": [],
           "internal": true,
           "file": "src/spell/rules/places/PlaceDetail.ts",
-          "line": 182,
+          "line": 185,
           "purpose": "A line under a place, saying something about it: the base of each one (epic `data` P11).",
           "syntaxes": [],
           "aliases": ["statement"]
@@ -10869,6 +10869,35 @@
           "aliases": ["statement"]
         },
         {
+          "className": "ReadWait",
+          "ruleNames": ["read_wait"],
+          "internal": false,
+          "file": "src/spell/rules/places/ReadWait.ts",
+          "line": 19,
+          "purpose": "How long a read waits for its place to START answering, before it gives up and the page says the place didn't answer.",
+          "syntaxes": [
+            {
+              "syntax": "wait up to {interval:measure_literal} for a reply (to start)?",
+              "example": "film archive is a web server at \"https://swapi.py4e.com/api\"\n\t- wait up to 2 minutes for a reply",
+              "outputs": {
+                "js": {
+                  "code": "export class FilmArchive extends Place {}\nexport const filmArchive = core.place(new FilmArchive(), {\n  name: \"film_archive\",\n  kind: \"web server\",\n  at: \"https://swapi.py4e.com/api\",\n  readWait: 120\n})"
+                },
+                "ts": {
+                  "code": "export class FilmArchive extends Place {}\nexport const filmArchive = core.place(new FilmArchive(), {\n  name: \"film_archive\",\n  kind: \"web server\",\n  at: \"https://swapi.py4e.com/api\",\n  readWait: 120\n})"
+                },
+                "py": {
+                  "code": "class FilmArchive(Place):\n    pass\n\nfilm_archive = core.place(\n    FilmArchive(),\n    {\n        \"name\": \"film_archive\",\n        \"kind\": \"web server\",\n        \"at\": \"https://swapi.py4e.com/api\",\n        \"read_wait\": 120,\n    },\n)"
+                }
+              }
+            },
+            {
+              "syntax": "wait up to {number} for a reply (to start)?"
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
           "className": "AnnouncesChanges",
           "ruleNames": ["announces_changes"],
           "internal": false,
@@ -11775,7 +11804,7 @@
           "ruleNames": ["collection_at"],
           "internal": false,
           "file": "src/spell/rules/places/CollectionAt.ts",
-          "line": 64,
+          "line": 71,
           "purpose": "Where a place keeps a type's things, when it's not where anyone would look.",
           "syntaxes": [
             {

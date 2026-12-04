@@ -114,6 +114,7 @@ import { GivesFieldsNamedIn } from "./GivesFieldsNamedIn"
 import { GivesManyAtOnce } from "./GivesManyAtOnce"
 import { IsReadOnly } from "./IsReadOnly"
 import { NeverChanges } from "./NeverChanges"
+import { ReadWait } from "./ReadWait"
 import { RowsIn } from "./RowsIn"
 import { ListsGiveOnly } from "./ListsGiveOnly"
 import { PageSizeIs } from "./PageSizeIs"
@@ -704,6 +705,43 @@ placesEs.addRule(NeverChanges, {
     }
   ]
 })
+placesEs.addRule(ReadWait, {
+  syntax: "espera hasta {interval:measure_literal} (una respuesta|a que empiece la respuesta)",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        [
+          'guerra de las galaxias es un servidor web en "https://swapi.py4e.com/api"\n\t- espera hasta 2 minutos una respuesta',
+          [
+            "export class GuerraDeLasGalaxias extends Place {}",
+            "export const guerraDeLasGalaxias = core.place(new GuerraDeLasGalaxias(), {",
+            '  name: "guerra_de_las_galaxias",',
+            '  kind: "web server",',
+            '  at: "https://swapi.py4e.com/api",',
+            "  readWait: 120,",
+            '  unclearNumbers: ","',
+            "})"
+          ]
+        ],
+        [
+          'guerra de las galaxias es un servidor web en "https://swapi.py4e.com/api"\n\t- espera hasta 45 segundos a que empiece la respuesta',
+          [
+            "export class GuerraDeLasGalaxias extends Place {}",
+            "export const guerraDeLasGalaxias = core.place(new GuerraDeLasGalaxias(), {",
+            '  name: "guerra_de_las_galaxias",',
+            '  kind: "web server",',
+            '  at: "https://swapi.py4e.com/api",',
+            "  readWait: 45,",
+            '  unclearNumbers: ","',
+            "})"
+          ]
+        ]
+      ]
+    }
+  ]
+})
+placesEs.addRule(ReadWait, { syntax: "espera hasta {number} (una respuesta|a que empiece la respuesta)" })
 placesEs.addRule(AnnouncesChanges, {
   syntax: "{type:subject_implied} avisa de los cambios en {path:text}",
   tests: [

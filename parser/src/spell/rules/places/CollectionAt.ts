@@ -37,7 +37,13 @@ const ASK_DETAILS: ReadonlySet<string> = new Set<keyof ListAsks>([
  * What a place's lines say of how often it's read again, which a list's own may say for it alone:  see `CollectionAt`,
  * `OneThingAt`, `ListsUnder` (`ListPace`).
  */
-const PACE_DETAILS: ReadonlySet<string> = new Set<keyof ListPace>(["checkedEvery", "checkedAt", "freshFor", "neverChanges"])
+const PACE_DETAILS: ReadonlySet<string> = new Set<keyof ListPace>([
+  "checkedEvery",
+  "checkedAt",
+  "freshFor",
+  "neverChanges",
+  "readWait"
+])
 
 /** A place's `announces`, which one step in under a list's line is that list's:  see `CollectionAt`. */
 const ANNOUNCES = "announces"
@@ -59,7 +65,8 @@ const ANNOUNCES = "announces"
  * - And where that one list tells of its changes, each message one new thing of it (epic `data` P63, Q132):
  *   `it announces changes at "https://stream.wikimedia.org/v2/stream/recentchange"`, the collection's `announces`.
  * - And how often that list is read again (`ListPace`):  `check it every 30 seconds`, `check it once a day`,
- *   `it is fresh for 10 minutes`, `it never changes`.  The list's own win for it;  the place's still hold for the rest.
+ *   `it is fresh for 10 minutes`, `it never changes`;  and how long a read of it waits for a reply,
+ *   `wait up to 2 minutes for a reply`.  The list's own win for it;  the place's still hold for the rest.
  */
 export class CollectionAt extends PlaceDetail<"collection|path"> {
   detailOf(match: P.MatchFor<this>): PlaceDetailValue {

@@ -885,6 +885,16 @@ export type ServedPlace = {
   writes?: string[]
   /** What its lines call its search and sort questions, and the orders it names:  how its saved answers answer them. */
   asks?: SavedAsks
+  /**
+   * How long a read waits for it to start answering, in seconds:  `wait up to 2 minutes for a reply`, under its line.
+   * - Left out:  the page server's own (`READ_WAIT_MS`).
+   */
+  readWait?: number
+  /**
+   * How long a read of one of its addresses waits, in seconds, by that address under its own, when the line under the
+   * address says it:  `{ "/jobs/{id}/log": 120 }`.  A read there, or under it, waits that long, not `readWait`.
+   */
+  readWaits?: Record<string, number>
 }
 
 /** Where a type is saved, as a project's declarations say it -- see `SpellDeclaration.savedIn`. */
