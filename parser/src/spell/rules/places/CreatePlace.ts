@@ -489,7 +489,7 @@ export class CreatePlace extends TypeDeclaration<
     const readWaits = readWaitsOf(details)
     return definedProps({
       servedAt,
-      at: match.groups.address ? textIn(match.groups.address) : model?.at!,
+      at: match.groups.address ? textIn(match.groups.address) : (model?.at ?? ""),
       kind: match.data.placeKind!,
       keyNamed: keyNamed!,
       keyGoes: keyGoes ?? model?.keyGoes,
