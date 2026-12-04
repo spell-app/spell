@@ -31997,7 +31997,7 @@ export interface UIPageLayoutAttributes {
    */
   "prop:floating"?: boolean | ""
   /**
-   * `fluid`:  the layout is exactly as tall as what's seen of the window (or the pane it scrolls in), never scrolling it:  the page takes what's left under the menus, a column whose children with `height="fluid"` share it out, each scrolling inside.  None:  as tall as the page, which the window scrolls.  A site's page asks for it on its line:  `home is a page, filling the window`.
+   * `fluid`:  the layout is exactly as tall as what's seen of the window (or the pane it scrolls in), never scrolling it:  the page takes what's left under the menus, a column whose children with `height="fluid"` share it out, each scrolling inside.  On a phone (below 40em of its own box), a plain page again:  the window scrolls all of it, the menu too, each fluid box as tall as what's in it.  None:  as tall as the page, which the window scrolls.  A site's page asks for it on its line:  `home is a page, filling the window`.
    * - takes:  `fluid`
    */
   "page-height"?: "fluid"

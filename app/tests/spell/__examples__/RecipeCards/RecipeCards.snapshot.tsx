@@ -1026,7 +1026,7 @@ core.describeAction(StepRow, "moveUp", { title: "Move Up", icon: "arrow up", und
 core.describeAction(StepRow, "remove", { title: "Remove", icon: "trash alternate outline", undoneAs: "Remove" })
 
 // -----------
-core.installStyles(undefined, `/* File styles.css:  what Spell UI's tags can't say yet. */¬¬/* the shopping list's ticked items:  they fade, as on Shopping List */¬.got {¬  opacity: 0.6;¬}¬`)
+core.installStyles("@spell/examples/RecipeCards/styles.css", `/* File styles.css:  what Spell UI's tags can't say yet. */¬¬/* the shopping list's ticked items:  they fade, as on Shopping List */¬.got {¬  opacity: 0.6;¬}¬`)
 // -----------
 if (!core.isCarryingOver) recipeCards.start()
 // -----------

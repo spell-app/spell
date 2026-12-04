@@ -15,6 +15,7 @@ import { SAVED_ANSWER_HEADER } from "spell/places/SavedAnswers"
 import { SRV } from "spell/server"
 import {
   AuthenticatedPlaces,
+  readWaitFor,
   TOKENS_ROUTE,
   type AuthenticatedPlace,
   type AuthenticatedPlacesProps
@@ -182,6 +183,82 @@ describe("a page's read, passed on", () => {
     await hear("message_stop")
     expect(heard).not.toContain(SECRET)
     expect(heard).toContain("[the key JOBS_TOKEN]")
+  })
+
+  test("a read whose place never starts answering fails in its wait, not never;  the next read asks again", async () => {
+    let asked = 0
+    const silent = ((_input: RequestInfo | URL, init?: RequestInit) => {
+      asked++
+      // a place that never answers:  only giving up ends it
+      return new Promise<Response>((_resolve, reject) =>
+        init?.signal?.addEventListener("abort", () => reject(init.signal!.reason))
+      )
+    }) as typeof globalThis.fetch
+    const { read } = await pageServer(
+      [jobs("https://jobs.example")],
+      { JOBS_TOKEN: SECRET },
+      {
+        fetch: silent,
+        readWaitMs: 50
+      }
+    )
+    const answer = await read("@acme/jobs/jobs/jobs")
+    expect(answer.status).toBe(502)
+    expect(answer.text).toContain("didn't answer:  waited 0s")
+    expect(answer.text).not.toContain(SECRET)
+    expect((await read("@acme/jobs/jobs/jobs")).status).toBe(502)
+    expect(asked).toBe(2)
+  })
+
+  // `wait up to 2 minutes for a reply`:  its lines' own wait, the place's or one address's
+  test("a read waits as long as its place's line says, not the page server's 30 seconds;  an answer that starts in it comes back", async () => {
+    const asked: string[] = []
+    // a place whose `/log` never starts answering;  everything else answers at once
+    const slowLog = ((input: RequestInfo | URL, init?: RequestInit) => {
+      const { pathname } = new URL(`${input as string}`)
+      asked.push(pathname)
+      if (!pathname.endsWith("/log")) return Promise.resolve(new Response("[]", { status: 200 }))
+      return new Promise<Response>((_resolve, reject) =>
+        init?.signal?.addEventListener("abort", () => reject(init.signal!.reason))
+      )
+    }) as typeof globalThis.fetch
+    // the page server's own wait would outlast the test:  only the lines' waits end it
+    const own = await pageServer(
+      [jobs("https://jobs.example", { readWait: 0.05 })],
+      { JOBS_TOKEN: SECRET },
+      { fetch: slowLog, readWaitMs: 60_000 }
+    )
+    const answer = await own.read("@acme/jobs/jobs/jobs/12/log")
+    expect(answer.status).toBe(502)
+    expect(answer.text).toContain("didn't answer:  waited 0s")
+    expect((await own.read("@acme/jobs/jobs/jobs")).status).toBe(200)
+  })
+
+  test("a read of an address whose own line says how long to wait waits that long, not the place's", async () => {
+    const slow = ((_input: RequestInfo | URL, init?: RequestInit) =>
+      new Promise<Response>((_resolve, reject) =>
+        init?.signal?.addEventListener("abort", () => reject(init.signal!.reason))
+      )) as typeof globalThis.fetch
+    const place = jobs("https://jobs.example", { readWait: 60, readWaits: { "/jobs/{id}/log": 0.05 } })
+    const { read } = await pageServer([place], { JOBS_TOKEN: SECRET }, { fetch: slow, readWaitMs: 60_000 })
+    const started = Date.now()
+    const answer = await read("@acme/jobs/jobs/jobs/12/log?tail=5")
+    expect(answer.status).toBe(502)
+    expect(Date.now() - started).toBeLessThan(5_000)
+  })
+
+  test("readWaitFor():  the address's own wait, the longest address that fits, then the place's;  none, undefined", () => {
+    const place = jobs("https://jobs.example", {
+      readWait: 45,
+      readWaits: { "/jobs": 10, "/jobs/{id}/log": 120, "?list=changes": 5 }
+    })
+    expect(readWaitFor(place, "/jobs")).toBe(10_000)
+    expect(readWaitFor(place, "/jobs/12")).toBe(10_000)
+    expect(readWaitFor(place, "/jobs/12/log?tail=5")).toBe(120_000)
+    expect(readWaitFor(place, "/people")).toBe(45_000)
+    // only a question on the place's own address:  not told apart
+    expect(readWaitFor(place, "")).toBe(45_000)
+    expect(readWaitFor(jobs("https://jobs.example"), "/jobs")).toBeUndefined()
   })
 
   test("a refusal isn't shared:  the next read asks again", async () => {

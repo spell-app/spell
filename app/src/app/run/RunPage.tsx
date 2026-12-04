@@ -31,6 +31,8 @@ import "./RunPage.css"
  *   the runner's waiting box hears each step of the project being made ready to run (epic `editor` P45).
  * - `preview`:  the app alone, neither the slim bar nor the runner's toolbar (the editor's Preview, epic `editor` I327):
  *   the app as it'll be built, its addresses in the browser's, to try its routing.
+ *   - A page opened by its file shows the site's address of it (`siteAddress`):  `/run/<project>/films`,
+ *     never `/run/<project>/films.spell`.
  * - NEVER imports the editor, the parser or `spell/parser/core`:  `build.test.ts` pins what `run.html` loads.
  ****************/
 export function RunPage(props: RunPageProps): JSX.Element {
@@ -38,7 +40,9 @@ export function RunPage(props: RunPageProps): JSX.Element {
   joinLiveChannel()
   const editUrl = `/edit/${SpellUrls.encodeAddress(props.address)}`
   const siteHost = new RunSiteHost(`/run/${SpellUrls.encodeAddress(props.projectId)}`, document, props.opened, {
-    tabIcons: new TabIcons(document)
+    tabIcons: new TabIcons(document),
+    // a preview shows the site's own address of a file's page, as the site built will
+    siteAddress: props.preview
   })
   return (
     <div class="RunPage">

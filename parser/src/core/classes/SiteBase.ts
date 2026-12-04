@@ -1,8 +1,10 @@
 import {
   For,
+  NotReadyError,
   createEffect,
   createMemo,
   createRoot,
+  getObserver,
   getOwner,
   onCleanup,
   runWithOwner,
@@ -591,30 +593,46 @@ export class SiteBase extends App {
   /**
    * Show what page `showing`'s head says (`headOf()`) through the host (`SiteHost.showHead()`), as it shows, and
    * again each time it changes:  a title that's its film's shows once the film is read.
+   * - The title the page says of itself is followed too, for the breadcrumbs' last crumb (`navShownBelow()`),
+   *   with a host or without one.
    * - What it followed before is let go:  one page's head followed at a time.
-   * - A head that fails to read (a page's words that throw) shows nothing new, and says so on the console.
+   * - A head that fails to read (a page's words that throw) shows nothing new, and says so on the console;  one whose
+   *   words wait on a read shows once it's there, quietly.
    */
   private followHead(showing: Extract<Showing, { kind: "page" }>): void {
     this.stopFollowingHead?.()
     this.stopFollowingHead = undefined
     const host = core.siteHost
-    if (!host?.showHead) return
     const { entry, page } = showing
-    const read = (): SiteHead | undefined => {
+    const quiet = <T>(work: () => T): T | undefined => {
       try {
-        return this.headOf(entry, page)
+        return work()
       } catch (error) {
+        // a read still waiting:  inside a computation, thrown on, so it runs again once it's there (things.ts' `read()`)
+        if (error instanceof NotReadyError) {
+          if (getObserver()) throw error
+          return undefined
+        }
         console.error(`${this.constructor.name}:  page "${entry.name}"'s head couldn't be read`, error)
         return undefined
       }
     }
+    const read = (): SiteHead | undefined => quiet(() => this.headOf(entry, page))
     // shown at once, as the page shows:  a site written out or streamed reads it then
-    let shown = untrack(read)
-    if (shown) host.showHead(shown)
+    let shown = host?.showHead ? untrack(read) : undefined
+    if (shown) host?.showHead?.(shown)
+    this.setState("ownTitle", { page, title: untrack(() => quiet(() => spokenHeadOf(page).title)) } satisfies OwnTitle)
     runWithOwner(HEAD_OWNER, () =>
       createRoot((dispose) => {
         this.stopFollowingHead = dispose
         // the program's words:  a write they make to what they read never runs them again
+        createEffect(
+          guardedDrawing(() => quiet(() => spokenHeadOf(page).title)),
+          (title) => {
+            if (this.getState<OwnTitle>("ownTitle")?.title !== title) this.setState("ownTitle", { page, title })
+          }
+        )
+        if (!host?.showHead) return
         createEffect(guardedDrawing(read), (head) => {
           const now = this.getState<Showing>("showing")
           if (!head || sameHead(head, shown) || now?.kind !== "page" || now.page !== page) return
@@ -1267,12 +1285,19 @@ export class SiteBase extends App {
   /**
    * The titles of the pages shown below `navCurrent()`, which the navigation doesn't list, top first:  a film's page,
    * `["Film"]`, below Films.  `<ui-site-breadcrumbs>` ends its trail with them.
+   * - The page shown, last, by the title it says of itself (`its page title is its film's title`):  "A New Hope",
+   *   followed as it changes;  its name in the site while that title is read, or when it says none.
    */
   navShownBelow(): string[] {
     const path = this.shownPath()
     let listed = path.length
     while (listed > 0 && (needsValues(path[listed - 1]!) || path[listed - 1]!.unlisted)) listed--
-    return path.slice(listed).map((entry) => entry.title ?? entry.name)
+    const titles = path.slice(listed).map((entry) => entry.title ?? entry.name)
+    const showing = this.getState<Showing>("showing")
+    const own = this.getState<OwnTitle>("ownTitle")
+    if (titles.length && own?.title && showing?.kind === "page" && own.page === showing.page)
+      titles[titles.length - 1] = own.title
+    return titles
   }
 
   /** The page shown, and the pages above it, from the site's top:  none for the not found and error pages. */
@@ -1579,8 +1604,11 @@ const SITE_CSS = `
 .spell-site, .spell-site-alone { flex: 1 0 auto }
 .spell-site[hidden], .spell-site-alone[hidden] { display: none }
 .spell-site-slot, .spell-site-page { display: contents }
-/* a kept page's wrapper is no box:  a fluid layout's column for its page (\`::slotted(*)\`) reaches the page */
-:state(page-fluid) > .spell-site-page > * { flex: 1 1 0; min-block-size: 0; display: flex; flex-direction: column }
+/* a kept page's wrapper is no box:  a fluid layout's column for its page (\`::slotted(*)\`) reaches the page,
+   from nothing as there, or on a phone from what's in it (\`--_ui-fluid-basis\`, Spell UI's \`UIPageLayout.css\`) */
+:state(page-fluid) > .spell-site-page > * {
+  flex: 1 1 var(--_ui-fluid-basis, 0); min-block-size: 0; display: flex; flex-direction: column
+}
 /* a page whose whole drawing waits:  its spinner in the middle of the page's room (core's \`pageWaitingLoader()\`) */
 .spell-page-waiting { display: flex; align-items: center; justify-content: center; min-height: 50vh; height: 100% }
 `
@@ -1712,6 +1740,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /** What a site shows:  a page, the not found page for an address, or the error page for a page that failed. */
+/** The title the page shown says of itself, `its page title is ...` (`followHead()`):  the breadcrumbs' last crumb. */
+type OwnTitle = { page: Page; title: string | undefined }
+
 type Showing =
   /** `address`:  the one it's shown at, its parameters' values in it */
   | { kind: "page"; page: Page; entry: SitePageEntry; address: string }

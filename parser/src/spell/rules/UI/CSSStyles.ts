@@ -3,8 +3,9 @@ import { P } from "spell/parser/parser"
 
 /**
  * `css` rule:  parse CSS from a `TextToken` WITHOUT quotes.
- * - Compiles to `core.installStyles(file, css)`; newlines in `css` are escaped to `¬` so the
- *   value survives being embedded in a backtick template literal.
+ * - Compiles to `core.installStyles(file, css)`, `file` the `.css` file's full path, e.g. `@group/project/styles.css`:
+ *   each file installs its own sheet, so two `.css` files in one program both apply.
+ * - Newlines in `css` are escaped to `¬` so the value survives being embedded in a backtick template literal.
  * - Only ever asked for by name (`SpellCSSFile`), never an `expression`:
  *   as one, any text whose fill-in didn't parse quietly became a stylesheet (epic `language`, I1).
  * - Class named `CSSStyles`, not `CSS`, which would hide the DOM's `CSS`.
@@ -14,7 +15,6 @@ export class CSSStyles extends P.TokenType<never, CSSMatchData> {
   @proto static tokenType = P.TextToken
 
   getAST(match: P.MatchFor<this>) {
-    // HACK: `file` is meant to come from `SpellCSSFile` -- see `CSSMatchData`.
     const { value } = match
     const { file } = match.data
     // munge returns to `¬`, and what would end the template, a backtick in a comment, or fill it in
@@ -32,9 +32,10 @@ export class CSSStyles extends P.TokenType<never, CSSMatchData> {
 /** What `css` rule expects on its matches. */
 type CSSMatchData = {
   /**
-   * Name of file the CSS came from, first argument to `core.installStyles()`.
-   * - Meant to be set by whoever parsed the file, i.e. `SpellCSSFile.parse()`.
-   * - TODO: nobody sets it, so we always output `undefined` -- see agents/SUSPECTED-BUGS.md.
+   * Full path of the `.css` file the CSS came from, e.g. `@group/project/styles.css`:  the name
+   * `core.installStyles()` keeps its sheet under.
+   * - Set by `SpellCSSFile.parse()` once it has matched.
+   * - Without it (CSS parsed by hand, as in a test) the call names no file, and `installStyles()` uses its default name.
    */
   file?: string
 }

@@ -7143,7 +7143,7 @@
           "ruleNames": ["css"],
           "internal": false,
           "file": "src/spell/rules/UI/CSSStyles.ts",
-          "line": 12,
+          "line": 13,
           "purpose": "Parse CSS from a `TextToken` WITHOUT quotes.",
           "syntaxes": [
             {
@@ -10112,7 +10112,7 @@
           "ruleNames": [],
           "internal": true,
           "file": "src/spell/rules/places/PlaceDetail.ts",
-          "line": 166,
+          "line": 185,
           "purpose": "A line under a place, saying something about it: the base of each one (epic `data` P11).",
           "syntaxes": [],
           "aliases": ["statement"]
@@ -10629,7 +10629,7 @@
           "ruleNames": ["create_place"],
           "internal": false,
           "file": "src/spell/rules/places/CreatePlace.ts",
-          "line": 104,
+          "line": 106,
           "purpose": "A program's data lives here (epic `data` P11, Q2).",
           "syntaxes": [
             {
@@ -10850,11 +10850,11 @@
           "ruleNames": ["one_thing_at"],
           "internal": false,
           "file": "src/spell/rules/places/OneThingAt.ts",
-          "line": 11,
+          "line": 13,
           "purpose": "A web server answers ONE thing at an address of its own, not a list: its status, its version.",
           "syntaxes": [
             {
-              "syntax": "(el|la) {type:singular_type} está en {path:text}",
+              "syntax": "(el|la) {type:singular_type} está en {path:text} {nested_statements}?",
               "example": "acme es un servidor web en \"https://acme.test\"\n\t- el estado está en \"/api/status\"",
               "outputs": {
                 "js": {
@@ -11058,6 +11058,61 @@
                   "code": "class GuerraDeLasGalaxias(Place):\n    pass\n\nguerra_de_las_galaxias = core.place(\n    GuerraDeLasGalaxias(),\n    {\n        \"name\": \"guerra_de_las_galaxias\",\n        \"kind\": \"web server\",\n        \"at\": \"https://swapi.py4e.com/api\",\n        \"fresh_for\": 30,\n        \"unclear_numbers\": \",\",\n    },\n)"
                 }
               }
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "NeverChanges",
+          "ruleNames": ["never_changes"],
+          "internal": false,
+          "file": "src/spell/rules/places/NeverChanges.ts",
+          "line": 14,
+          "purpose": "What a list reads is never read again while the page is open: never checked, always fresh.",
+          "syntaxes": [
+            {
+              "syntax": "{type:subject_implied} nunca cambia",
+              "example": "acme es un servidor web en \"https://acme.test\"\n\t- el estado está en \"/api/status\"\n\t\t- nunca cambia",
+              "outputs": {
+                "js": {
+                  "code": "export class Acme extends Place {}\nexport const acme = core.place(new Acme(), {\n  name: \"acme\",\n  kind: \"web server\",\n  at: \"https://acme.test\",\n  collections: { estados: {\n    at: \"/api/status\",\n    isOne: true,\n    neverChanges: true\n  } },\n  unclearNumbers: \",\"\n})"
+                },
+                "ts": {
+                  "code": "export class Acme extends Place {}\nexport const acme = core.place(new Acme(), {\n  name: \"acme\",\n  kind: \"web server\",\n  at: \"https://acme.test\",\n  collections: { estados: {\n    at: \"/api/status\",\n    isOne: true,\n    neverChanges: true\n  } },\n  unclearNumbers: \",\"\n})"
+                },
+                "py": {
+                  "code": "class Acme(Place):\n    pass\n\nacme = core.place(\n    Acme(),\n    {\n        \"name\": \"acme\",\n        \"kind\": \"web server\",\n        \"at\": \"https://acme.test\",\n        \"collections\": {\"estados\": {\"at\": \"/api/status\", \"is_one\": True, \"never_changes\": True}},\n        \"unclear_numbers\": \",\",\n    },\n)"
+                }
+              }
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "ReadWait",
+          "ruleNames": ["read_wait"],
+          "internal": false,
+          "file": "src/spell/rules/places/ReadWait.ts",
+          "line": 19,
+          "purpose": "How long a read waits for its place to START answering, before it gives up and the page says the place didn't answer.",
+          "syntaxes": [
+            {
+              "syntax": "espera hasta {interval:measure_literal} (una respuesta|a que empiece la respuesta)",
+              "example": "guerra de las galaxias es un servidor web en \"https://swapi.py4e.com/api\"\n\t- espera hasta 2 minutos una respuesta",
+              "outputs": {
+                "js": {
+                  "code": "export class GuerraDeLasGalaxias extends Place {}\nexport const guerraDeLasGalaxias = core.place(new GuerraDeLasGalaxias(), {\n  name: \"guerra_de_las_galaxias\",\n  kind: \"web server\",\n  at: \"https://swapi.py4e.com/api\",\n  readWait: 120,\n  unclearNumbers: \",\"\n})"
+                },
+                "ts": {
+                  "code": "export class GuerraDeLasGalaxias extends Place {}\nexport const guerraDeLasGalaxias = core.place(new GuerraDeLasGalaxias(), {\n  name: \"guerra_de_las_galaxias\",\n  kind: \"web server\",\n  at: \"https://swapi.py4e.com/api\",\n  readWait: 120,\n  unclearNumbers: \",\"\n})"
+                },
+                "py": {
+                  "code": "class GuerraDeLasGalaxias(Place):\n    pass\n\nguerra_de_las_galaxias = core.place(\n    GuerraDeLasGalaxias(),\n    {\n        \"name\": \"guerra_de_las_galaxias\",\n        \"kind\": \"web server\",\n        \"at\": \"https://swapi.py4e.com/api\",\n        \"read_wait\": 120,\n        \"unclear_numbers\": \",\",\n    },\n)"
+                }
+              }
+            },
+            {
+              "syntax": "espera hasta {number} (una respuesta|a que empiece la respuesta)"
             }
           ],
           "aliases": ["statement"]
@@ -11435,11 +11490,11 @@
           "ruleNames": ["lists_under"],
           "internal": false,
           "file": "src/spell/rules/places/ListsUnder.ts",
-          "line": 17,
+          "line": 20,
           "purpose": "A web server keeps a list under each thing of a type, at an address of its own (epic `data` P30).",
           "syntaxes": [
             {
-              "syntax": "(el|la|los|las) {property:member_words} de (un|una) {owner:known_type} (están|está) en {path:text}",
+              "syntax": "(el|la|los|las) {property:member_words} de (un|una) {owner:known_type} (están|está) en {path:text} {nested_statements}?",
               "example": "typicode es un servidor web en \"https://jsonplaceholder.typicode.com\"\n\t- los comentarios de una publicación están en \"/posts/{id}/comments\"",
               "outputs": {
                 "js": {
@@ -11454,7 +11509,7 @@
               }
             },
             {
-              "syntax": "(el|la|los|las) {property:quoted_member} de (un|una) {owner:known_type} (están|está) en {path:text}"
+              "syntax": "(el|la|los|las) {property:quoted_member} de (un|una) {owner:known_type} (están|está) en {path:text} {nested_statements}?"
             }
           ],
           "aliases": ["statement"]
@@ -11969,7 +12024,7 @@
           "ruleNames": ["collection_at"],
           "internal": false,
           "file": "src/spell/rules/places/CollectionAt.ts",
-          "line": 49,
+          "line": 71,
           "purpose": "Where a place keeps a type's things, when it's not where anyone would look.",
           "syntaxes": [
             {

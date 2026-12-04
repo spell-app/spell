@@ -151,6 +151,8 @@ export class SpellCSSFile extends TextFile {
     // NOTE: `Scope.parse()` is typed for string input only; call `parser.parse()` directly
     // (exactly what `Scope.parse()` would do internally) so we can pass tokens instead.
     const match = scope.parser?.parse([token], "css", scope)
+    // the `css` rule names the stylesheet after us, so each `.css` file installs its own (see `CSSStyles`)
+    if (match) match.data.file = this.path
     this.setState("scope", scope)
     this.setState("match", match)
     return this.match

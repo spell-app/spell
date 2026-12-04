@@ -177,7 +177,7 @@ core.heading("Try it")
 // Its moves are actions with a title, an icon and a key, drawn as its toolbar and its right-click menu.
 // Solitario is the same game, in Spanish.
 // -----------
-core.installStyles(undefined, `/* File styles.css:  the column and the hand, each a row of cards that wraps.¬   - Each pile is an element of its own around its cards' elements, which no <ui-*> tag lays out. */¬¬how-solitaire-works-column,¬how-solitaire-works-pile {¬  display: flex;¬  flex-wrap: wrap;¬  gap: 0.5em;¬  min-height: 2.5em;¬}¬`)
+core.installStyles("@spell/guides/how-solitaire-works/styles.css", `/* File styles.css:  the column and the hand, each a row of cards that wraps.¬   - Each pile is an element of its own around its cards' elements, which no <ui-*> tag lays out. */¬¬how-solitaire-works-column,¬how-solitaire-works-pile {¬  display: flex;¬  flex-wrap: wrap;¬  gap: 0.5em;¬  min-height: 2.5em;¬}¬`)
 // -----------
 if (!core.isCarryingOver) table.start()
 // -----------

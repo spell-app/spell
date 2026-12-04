@@ -25,7 +25,8 @@ export type PlaceDetailValue = {
       isOne?: boolean
       /** Where this list alone tells of its changes, each message one new thing of it:  see `AnnouncesChanges` (epic `data` P63). */
       announces?: string
-    } & ListAsks
+    } & ListAsks &
+      ListPace
   >
   keyNamed?: string
   /** Where its key's token is made, from the secret `keyNamed`:  see `TokenFrom` (epic `data` P49). */
@@ -42,6 +43,10 @@ export type PlaceDetailValue = {
   holdFor?: number
   /** How long what it read is used as it is, in seconds:  see `FreshFor` (epic `data` P59). */
   freshFor?: number
+  /** What it read is never read again while the page is open:  see `NeverChanges`. */
+  neverChanges?: boolean
+  /** How long a read waits for it to start answering, in seconds:  see `ReadWait`. */
+  readWait?: number
   checkedAt?: { hour: number; minute: number; utc?: boolean }
   versionsIn?: string
   idColumn?: string
@@ -89,6 +94,11 @@ export type PlaceDetailValue = {
   mostPerSecond?: number
   keptOnDevice?: boolean | number
   listsUnder?: Record<string, Record<string, string>>
+  /**
+   * How often each list under a thing is read again, said one step in under its own line, for it alone (`ListsUnder`):
+   * by the owner's collection, then the property holding it, as `listsUnder` has them.
+   */
+  listsUnderPace?: Record<string, Record<string, ListPace>>
   /** What a projection's lines say (epic `atmosphere` P17):  see `ProjectionOf`. */
   projection?: ProjectionLines
   /**
@@ -118,6 +128,15 @@ export type ListAsks = Pick<
   PlaceDetailValue,
   "filters" | "filteredWith" | "sorts" | "sortedWith" | "sortOrders" | "sortDirections" | "searches"
 >
+
+/**
+ * How often a list is read again, for how long what it read is used as it is, and how long a read of it waits for a
+ * reply:  the place's lines say it for every list;  the same lines one step in under a list's line say it for that list
+ * alone (`CollectionAt`, `OneThingAt`, `ListsUnder`).
+ * - `check it every 30 seconds`, `check it once a day at 5am`, `it is fresh for 10 minutes`, `it never changes`,
+ *   `wait up to 30 seconds for a reply`.
+ */
+export type ListPace = Pick<PlaceDetailValue, "checkedEvery" | "checkedAt" | "freshFor" | "neverChanges" | "readWait">
 
 /** What the place's paging lines say:  for every collection, or one step in under a collection's line, for it alone. */
 export type PagingDetails = Pick<

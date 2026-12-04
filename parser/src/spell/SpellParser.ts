@@ -1090,6 +1090,8 @@ const TRAILING_COMMENT = /[ \t]+--(?:[ \t].*)?$/gm
 /**
  * Add the fixed words `rule` may start with to `words`, lower case -- see `P.leadingRules()`.
  * - Not through a `{subrule}`, which could start with anything:  no parser passed.
+ * - A run of words, `send a system notification`, starts with its first:  `send`, never `system`, so a page called
+ *   `System Detail Screen` is still one of a kind (`oneOfAKindsIn()`).
  */
 function addLeadingWords(rule: P.Rule, words: Set<string>): void {
   for (const leading of P.leadingRules(rule)) {
@@ -1097,13 +1099,19 @@ function addLeadingWords(rule: P.Rule, words: Set<string>): void {
       leading instanceof P.Literal
         ? [leading.literal]
         : leading instanceof P.Literals
-          ? leading.literals.map((it) => it.literal)
+          ? leadingLiterals(leading.literals)
           : []
     for (const literal of literals) {
       const [word] = [literal].flat()
       if (word) words.add(word.toLowerCase())
     }
   }
+}
+
+/** The words a run of words may start with:  up to its first one that isn't optional, `(the)? send` => `the`, `send`. */
+function leadingLiterals(matchers: P.LiteralMatcher[]): Array<string | string[]> {
+  const end = matchers.findIndex((matcher) => !matcher.optional)
+  return matchers.slice(0, end < 0 ? undefined : end + 1).map((matcher) => matcher.literal)
 }
 
 /** A tag with a quoted word, in a drawing:  `<column "C1"`, `<number "score"` -- see `SpellParser.drawnMembers()`. */

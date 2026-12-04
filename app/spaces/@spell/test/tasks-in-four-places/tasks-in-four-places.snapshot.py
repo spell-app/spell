@@ -728,7 +728,7 @@ core.describe_menu(TaskList, "list_menu", {"items": ["show_menu", "-", "remove_t
 # -----------
 
 
-core.install_styles(None, """/* File styles.css:  what Spell UI's tags can't say yet.
+core.install_styles("@spell/test/tasks-in-four-places/styles.css", """/* File styles.css:  what Spell UI's tags can't say yet.
    - Each task is an element of its own inside the list, <task-list-checklist>:
      <task-list-browser-task>, <task-list-server-task> or <task-list-sky-task>, for where it's kept.
    - Its title's field fills the row by itself:  it's \\`fluid\\`, in a row of a \\`<stack>\\`. */

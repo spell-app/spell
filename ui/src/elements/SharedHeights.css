@@ -22,6 +22,9 @@
  *     content.
  *   - Several fluid boxes in one column share what's left equally.
  *   - The stack, the grid and its rows take the heights too (`heights: true`), so a page can share its height out.
+ *   - It starts from nothing (`--_ui-fluid-basis`, 0) and grows:  a page filling the window on a phone sets that
+ *     to `auto` (`UIPageLayout.css`), so each fluid box there is as tall as what's in it and the window scrolls the
+ *     page;  a box with a height of its own sets it back, so fluid boxes inside it share that height again.
  */
 :host(:state(height)),
 :host(:state(height):state(sized-inside)) > :not(slot) {
@@ -41,8 +44,12 @@
 }
 :host(:state(fluid-height)),
 :host(:state(fluid-height):state(sized-inside)) > :not(slot) {
-  flex: 1 1 0;
+  flex: 1 1 var(--_ui-fluid-basis, 0);
   /* down to nothing, unless it has a `min-height` of its own */
   min-height: var(--_ui-min-height, 0);
   overflow: auto;
+}
+/* a height of its own:  fluid boxes inside it share that height, even on a page that's as tall as what's in it */
+:host(:is(:state(height), :state(max-height))) {
+  --_ui-fluid-basis: 0;
 }

@@ -7149,7 +7149,7 @@
           "ruleNames": ["css"],
           "internal": false,
           "file": "src/spell/rules/UI/CSSStyles.ts",
-          "line": 12,
+          "line": 13,
           "purpose": "Parse CSS from a `TextToken` WITHOUT quotes.",
           "syntaxes": [
             {
@@ -10155,7 +10155,7 @@
           "ruleNames": [],
           "internal": true,
           "file": "src/spell/rules/places/PlaceDetail.ts",
-          "line": 166,
+          "line": 185,
           "purpose": "A line under a place, saying something about it: the base of each one (epic `data` P11).",
           "syntaxes": [],
           "aliases": ["statement"]
@@ -10672,7 +10672,7 @@
           "ruleNames": ["create_place"],
           "internal": false,
           "file": "src/spell/rules/places/CreatePlace.ts",
-          "line": 104,
+          "line": 106,
           "purpose": "A program's data lives here (epic `data` P11, Q2).",
           "syntaxes": [
             {
@@ -10893,11 +10893,11 @@
           "ruleNames": ["one_thing_at"],
           "internal": false,
           "file": "src/spell/rules/places/OneThingAt.ts",
-          "line": 11,
+          "line": 13,
           "purpose": "A web server answers ONE thing at an address of its own, not a list: its status, its version.",
           "syntaxes": [
             {
-              "syntax": "the {type:singular_type} lives at {path:text}",
+              "syntax": "the {type:singular_type} lives at {path:text} {nested_statements}?",
               "example": "acme is a web server at \"https://acme.test\"\n\t- the server status lives at \"/api/status\"",
               "outputs": {
                 "js": {
@@ -11101,6 +11101,61 @@
                   "code": "class FilmArchive(Place):\n    pass\n\nfilm_archive = core.place(\n    FilmArchive(),\n    {\n        \"name\": \"film_archive\",\n        \"kind\": \"web server\",\n        \"at\": \"https://swapi.py4e.com/api\",\n        \"fresh_for\": 30,\n    },\n)"
                 }
               }
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "NeverChanges",
+          "ruleNames": ["never_changes"],
+          "internal": false,
+          "file": "src/spell/rules/places/NeverChanges.ts",
+          "line": 14,
+          "purpose": "What a list reads is never read again while the page is open: never checked, always fresh.",
+          "syntaxes": [
+            {
+              "syntax": "{type:subject_it} never changes",
+              "example": "acme is a web server at \"https://acme.test\"\n\t- the server status lives at \"/api/status\"\n\t\t- it never changes",
+              "outputs": {
+                "js": {
+                  "code": "export class Acme extends Place {}\nexport const acme = core.place(new Acme(), {\n  name: \"acme\",\n  kind: \"web server\",\n  at: \"https://acme.test\",\n  collections: { serverStatuses: {\n    at: \"/api/status\",\n    isOne: true,\n    neverChanges: true\n  } }\n})"
+                },
+                "ts": {
+                  "code": "export class Acme extends Place {}\nexport const acme = core.place(new Acme(), {\n  name: \"acme\",\n  kind: \"web server\",\n  at: \"https://acme.test\",\n  collections: { serverStatuses: {\n    at: \"/api/status\",\n    isOne: true,\n    neverChanges: true\n  } }\n})"
+                },
+                "py": {
+                  "code": "class Acme(Place):\n    pass\n\nacme = core.place(\n    Acme(),\n    {\n        \"name\": \"acme\",\n        \"kind\": \"web server\",\n        \"at\": \"https://acme.test\",\n        \"collections\": {\"server_statuses\": {\"at\": \"/api/status\", \"is_one\": True, \"never_changes\": True}},\n    },\n)"
+                }
+              }
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "ReadWait",
+          "ruleNames": ["read_wait"],
+          "internal": false,
+          "file": "src/spell/rules/places/ReadWait.ts",
+          "line": 19,
+          "purpose": "How long a read waits for its place to START answering, before it gives up and the page says the place didn't answer.",
+          "syntaxes": [
+            {
+              "syntax": "wait up to {interval:measure_literal} for a reply (to start)?",
+              "example": "film archive is a web server at \"https://swapi.py4e.com/api\"\n\t- wait up to 2 minutes for a reply",
+              "outputs": {
+                "js": {
+                  "code": "export class FilmArchive extends Place {}\nexport const filmArchive = core.place(new FilmArchive(), {\n  name: \"film_archive\",\n  kind: \"web server\",\n  at: \"https://swapi.py4e.com/api\",\n  readWait: 120\n})"
+                },
+                "ts": {
+                  "code": "export class FilmArchive extends Place {}\nexport const filmArchive = core.place(new FilmArchive(), {\n  name: \"film_archive\",\n  kind: \"web server\",\n  at: \"https://swapi.py4e.com/api\",\n  readWait: 120\n})"
+                },
+                "py": {
+                  "code": "class FilmArchive(Place):\n    pass\n\nfilm_archive = core.place(\n    FilmArchive(),\n    {\n        \"name\": \"film_archive\",\n        \"kind\": \"web server\",\n        \"at\": \"https://swapi.py4e.com/api\",\n        \"read_wait\": 120,\n    },\n)"
+                }
+              }
+            },
+            {
+              "syntax": "wait up to {number} for a reply (to start)?"
             }
           ],
           "aliases": ["statement"]
@@ -11478,11 +11533,11 @@
           "ruleNames": ["lists_under"],
           "internal": false,
           "file": "src/spell/rules/places/ListsUnder.ts",
-          "line": 17,
+          "line": 20,
           "purpose": "A web server keeps a list under each thing of a type, at an address of its own (epic `data` P30).",
           "syntaxes": [
             {
-              "syntax": "(a|an) {owner:known_type}'s {property:member_words} (live|lives) at {path:text}",
+              "syntax": "(a|an) {owner:known_type}'s {property:member_words} (live|lives) at {path:text} {nested_statements}?",
               "example": "typicode is a web server at \"https://jsonplaceholder.typicode.com\"\n\t- a post's comments live at \"/posts/{id}/comments\"",
               "outputs": {
                 "js": {
@@ -11497,7 +11552,7 @@
               }
             },
             {
-              "syntax": "(a|an) {owner:known_type}'s {property:quoted_member} (live|lives) at {path:text}"
+              "syntax": "(a|an) {owner:known_type}'s {property:quoted_member} (live|lives) at {path:text} {nested_statements}?"
             }
           ],
           "aliases": ["statement"]
@@ -12012,7 +12067,7 @@
           "ruleNames": ["collection_at"],
           "internal": false,
           "file": "src/spell/rules/places/CollectionAt.ts",
-          "line": 49,
+          "line": 71,
           "purpose": "Where a place keeps a type's things, when it's not where anyone would look.",
           "syntaxes": [
             {

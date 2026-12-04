@@ -183,7 +183,7 @@ core.heading("Where next")
 //   things, properties, rules and drawing, the four ideas every spell is made of.
 // - Tic-Tac-Toe, in the Examples:  a small game to change, once the tour has shown you around.
 // -----------
-core.installStyles(undefined, `/* File styles.css:  how the sign looks -- centred, the greeting big. */¬¬.Sign {¬  max-width: 28em;¬  margin-inline: auto;¬  padding-block: 2em;¬  text-align: center;¬}¬¬.Sign h1 {¬  font-size: 2.5em;¬}¬`)
+core.installStyles("@spell/guides/a-first-spell/styles.css", `/* File styles.css:  how the sign looks -- centred, the greeting big. */¬¬.Sign {¬  max-width: 28em;¬  margin-inline: auto;¬  padding-block: 2em;¬  text-align: center;¬}¬¬.Sign h1 {¬  font-size: 2.5em;¬}¬`)
 // -----------
 if (!core.isCarryingOver) helloSign.start()
 // -----------

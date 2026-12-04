@@ -1759,6 +1759,26 @@ recipe box is an app
   - Without the line, the project file's `"holdReadsFor"` (in seconds), else 5 minutes.
 - How long what it read is used as it is, with no request, when something reads it again:  `it is fresh for 30 seconds`.
   - Without the line, it asks again at once;  `check it every` stays the timer while a list is on screen.
+- What never changes is read once a page:  `it never changes`.  No timer asks it again, and a read of it again uses
+  what it read.
+  - It's still let go once nothing has used it for its hold (above), and read again when it's next shown.
+- One list's own pace:  `check it every ...`, `check it once a day ...`, `it is fresh for ...` and `it never changes`,
+  one step in under a list's line (`live at`, `the ... lives at`, `a post's comments live at`), count for that list
+  alone.  The place's own line stays every other list's.
+  ```
+  acme is a web server at "https://acme.test/api"
+  	check it every 5 minutes
+  	the server status lives at "/status"
+  		check it every 30 seconds
+  	a revision's file lives at "/revisions/{id}/content"
+  		it never changes
+  ```
+- How long a read waits for the server to start replying:  `wait up to 2 minutes for a reply`, or
+  `wait up to 2 minutes for a reply to start`, which means the same.
+  - Only the start of the reply is timed:  once it starts coming, a big list takes as long as it takes.
+  - Past it, the read fails, saying the server didn't answer.  Without the line, 30 seconds.
+  - Under the server, every read of it;  one step in under a list's line, that list's alone, as `check it every`.
+  - Reads only, for a server a page reads through Spell's page server (one with a secret):  writes aren't timed.
 - Reading:  `every recipe`, `all recipes`.
   - `recipes where it is quick`, `recipes, sorted by title`
   - `load the recipes`

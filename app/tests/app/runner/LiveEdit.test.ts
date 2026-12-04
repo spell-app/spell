@@ -57,7 +57,7 @@ theApp.counter.count = 3
 export function helper() {
   return 1
 }
-core.installStyles(undefined, \`.a { color: red }\`)
+core.installStyles("@spell/test/counter/styles.css", \`.a { color: red }\`)
 if (!core.isCarryingOver) theApp.start()
 `
 

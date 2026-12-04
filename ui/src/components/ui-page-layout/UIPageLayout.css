@@ -200,6 +200,9 @@
    * scrolling it.  Each box down to the page takes what's left and may shrink (`min-block-size: 0`);  the page is a
    * column, its element too, so its `height="fluid"` children share what's left (`SharedHeights.css`).
    * - The page scrolls itself only when what can't shrink doesn't fit.
+   * - Narrow (a phone), a plain page again:  see "Narrow" below.
+   * - What shrinks starts from nothing (`--_ui-fluid-basis`, 0), so each shares what's left;  narrow, from what's
+   *   in it (`auto`), so each is as tall as that.
    */
   :host(:state(page-fluid)) {
     min-block-size: 0;
@@ -214,7 +217,7 @@
     min-block-size: 0;
   }
   :host(:state(page-fluid)) :is(.under-menu, .row) {
-    flex: 1 1 0;
+    flex: 1 1 var(--_ui-fluid-basis, 0);
   }
   :host(:state(page-fluid)) .page {
     display: flex;
@@ -223,7 +226,7 @@
     overflow: auto;
   }
   :host(:state(page-fluid)) .page > slot::slotted(*) {
-    flex: 1 1 0;
+    flex: 1 1 var(--_ui-fluid-basis, 0);
     min-block-size: 0;
     display: flex;
     flex-direction: column;
@@ -545,6 +548,21 @@
     :host(:state(floating):state(right-hidden)) .page,
     :host(:state(floating):state(right-closable)) .page {
       margin-inline-end: 0;
+    }
+
+    /* `page-height="fluid"` on a phone:  a plain page, the window scrolling all of it, the menu with it, and no box
+       inside scrolling on its own (Owen:  "scroll the entire page, including the top bar scrolling off").
+       - the layout at least what's seen of the window, else as tall as what's in it
+       - every box down to the page, and each `height="fluid"` box in it (`SharedHeights.css`), as tall as what's in
+         it (`--_ui-fluid-basis`, inherited), not sharing out a height there isn't */
+    :host(:state(page-fluid)) .layout {
+      --_ui-fluid-basis: auto;
+      block-size: auto;
+      min-block-size: var(--_page-layout-view-height, 100dvh);
+      grid-template-rows: auto;
+    }
+    :host(:state(page-fluid)) .page {
+      overflow: visible;
     }
 
     /* its own menu button 32px tall, 8px above what's under it:  the page starts 40px down, as under a menu (I36) */

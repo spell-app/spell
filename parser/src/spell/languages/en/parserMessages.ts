@@ -596,8 +596,14 @@ export const PARSER_MESSAGES = {
     'it is {what} here, which isn\'t {aItem}, and {list} holds {items}:  say which {item}, or "get" it first',
   /** `add the stock to the discard pile`:  a thing the list can't hold, `{thing}` as written. */
   "not-an-item": '"{thing}" is {what}, which isn\'t {aItem}:  {list} holds {items}',
-  /** `the columns in the deck`:  a word naming none of the list's items, nor its lists' (epic `language` I152). */
-  "not-items-in": '{list} holds {items}, not {named}:  say "{items} in {list}"',
+  /**
+   * `the columns in the deck`:  a word naming none of the list's items, nor its lists' (epic `language` I152).
+   * - `{say}`:  one word to name them by, `cards`;  a type of several words' last, `nodes` for `status node`.
+   */
+  "not-items-in": '{list} holds {items}, not {named}:  say "{say} in {list}"',
+  /** The same, when no one word names them that isn't another type's:  any other word does, it names the item. */
+  "not-items-in-any-word":
+    "{list} holds {items}, not {named}:  name them by a word that isn't a type's, as \"{named} in\" names {aType}",
   /** `where it can play the card`, an action that gives back something else (epic `language` T146). */
   "can-do-yes-or-no":
     '"{call}" doesn\'t answer yes or no, so "can" can\'t ask it:  end the action with "return yes" or "return no"',

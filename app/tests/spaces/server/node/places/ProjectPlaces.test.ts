@@ -193,6 +193,27 @@ describe("an authenticated place, read by a page through the page server", () =>
     expect(await source.every()).toHaveLength(2)
   })
 
+  // `wait up to 30 seconds for a reply`:  the place's;  one step in under an address, that address's own
+  test("how long a read waits:  the place's line, an address's own line, and none;  as the page server reads them", async () => {
+    const [server, ...rest] = program("http://127.0.0.1:1")
+    const lines = [
+      server!,
+      "\twait up to 45 seconds for a reply",
+      '\tjobs live at "/jobs"',
+      "\t\twait up to 2 minutes for a reply to start",
+      ...rest
+    ]
+    const { buildDir } = await pageServer(lines, {})
+    const [place] = await new ProjectPlaces({ from: {}, buildDir }).every()
+    expect(place).toMatchObject({ name: "board", readWait: 45, readWaits: { "/jobs": 120 } })
+
+    // no line:  the page server's own
+    const { buildDir: plain } = await pageServer(program("http://127.0.0.1:1"), {})
+    const [bare] = await new ProjectPlaces({ from: {}, buildDir: plain }).every()
+    expect(bare!.readWait).toBeUndefined()
+    expect(bare!.readWaits).toBeUndefined()
+  })
+
   test("its deployment, picked by SPELL_DEPLOYMENT from the project file, as spell run picks", () => {
     const places = { jobs: { dev: { at: "https://dev.acme.test", key: "JOBS_DEV_TOKEN" } } }
     expect(SP.SpellProject.deploymentsIn(places, "dev", PROJECT)).toEqual({
@@ -261,7 +282,9 @@ describe("an authenticated place, read by a page through the page server", () =>
       "production"
     )
     expect(SP.SpellProject.deploymentToRun(places, "dev")).toBe("dev")
-    expect(SP.SpellProject.deploymentToRun({ board: { dev: { at: "https://dev.jobs.test" } } }, undefined)).toBeUndefined()
+    expect(
+      SP.SpellProject.deploymentToRun({ board: { dev: { at: "https://dev.jobs.test" } } }, undefined)
+    ).toBeUndefined()
     expect(SP.SpellProject.deploymentToRun(undefined, undefined)).toBeUndefined()
   })
 

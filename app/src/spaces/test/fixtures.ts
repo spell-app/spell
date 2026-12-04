@@ -310,7 +310,9 @@ function compileFixture(
     // never a property editors file, `Card.editor.spell` (epic `editor` P25):  it isn't compiled
     .filter(({ path, active }) => active !== false && (SP.isSpellSourceName(path) || path.endsWith(".css")))
     .map(({ path }) => {
-      if (path.endsWith(".css")) return compiledCSS(readFileSync(resolve(projectDir, `.${path}`), "utf8"))
+      if (path.endsWith(".css")) {
+        return compiledCSS(readFileSync(resolve(projectDir, `.${path}`), "utf8"), `${fixtureProjectId(projectName)}${path}`)
+      }
       const file = files.find((it) => it.path === path)!
       return file.match?.AST instanceof P.ASTStatementGroup ? file.match.AST : file.compiled
     })
@@ -457,11 +459,16 @@ export function lineOf(text: string, start: string, nth = 0): number {
   return line
 }
 
-/** CSS `contents` compiled as `SpellCSSFile.compile()` does:  one `P.TextToken`, through the root scope's `css` rule. */
-function compiledCSS(contents: string): string {
+/**
+ * CSS `contents` compiled as `SpellCSSFile.compile()` does:  one `P.TextToken`, through the root scope's `css` rule,
+ * named by `file`, its full path (`@spell/examples/Solitaire/styles.css`).
+ */
+function compiledCSS(contents: string, file: string): string {
   const scope = SP.SpellParser.rootScope
   const token = new P.TextToken({ value: contents, raw: contents, start: 0 })
-  return String(scope.parser!.parse([token], "css", scope)?.compile())
+  const match = scope.parser!.parse([token], "css", scope)
+  if (match) match.data.file = file
+  return String(match?.compile())
 }
 
 /** The project file of the project in `projectDir`, read:  `__project.json5`, or an old `project.json`. */

@@ -260,6 +260,28 @@ a "recipe" is a thing
                   clock.
                 </li>
                 <li><code>at 5am UTC</code> goes by the server's clock instead.</li>
+                <li>
+                  What never changes is read once a page: <code>it never changes</code>. It's still let go once nothing
+                  has used it for a while, and read again when it's next shown.
+                </li>
+                <li>
+                  One list can have its own pace: <code>check it every ...</code>, <code>it is fresh for ...</code> or
+                  <code>it never changes</code>, one step in under that list's line, count for that list alone. The
+                  place's own line stays every other list's.
+                </li>
+              </ul>
+            </li>
+            <li>
+              A read waits 30 seconds for the server to start replying, then says it didn't answer. A server that's
+              slower to start says how long: <code>wait up to 2 minutes for a reply</code>, or
+              <code>wait up to 2 minutes for a reply to start</code>, which means the same.
+              <ul>
+                <li>Only the start of the reply is timed: once it starts coming, a big list takes as long as it takes.</li>
+                <li>
+                  Under the server, every read of it; one step in under a list's line, that list's alone, as
+                  <code>check it every</code>.
+                </li>
+                <li>Reads only, for a server with a secret, which a page reads through Spell's page server.</li>
               </ul>
             </li>
             <li>

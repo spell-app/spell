@@ -12,7 +12,7 @@ import { BUILD_STEPS_VARIABLE, buildStepIn, type BuildStep } from "spell/app/spa
 import environment from "spell/app/spaces/server/node/environment"
 import * as projectUtils from "spell/app/spaces/server/node/projects/project-utils"
 import * as responseUtils from "spell/app/spaces/server/node/projects/response-utils"
-import { SitePages } from "spell/app/spaces/server/node/projects/SitePages"
+import { SitePages, wholeBuildStaleBecause } from "spell/app/spaces/server/node/projects/SitePages"
 import { SP } from "spell/parser/spell"
 import { projectFileIn } from "spell/parser/spell/node/projectFile"
 import { appDir } from "spell/app/spaces/server/node/people/localPerson"
@@ -38,8 +38,13 @@ import { ProjectPack } from "spell/app/spaces/server/node/projects/ProjectPack"
  *   - one compile per project at a time:  a second request for it waits on the first's
  *   - at most `timeout` ms in all;  then it's served as it is (a 404), while the compile carries on
  *   - only a project that's there (it has a project file):  an unknown one 404s at once
- *   - a file that's there is served at once, even if its sources changed since:
- *     `start()` and `spell compile --stale` catch those
+ *   - a file that's there is served at once, unless its project's whole build is out of date
+ *     (`wholeBuildStaleBecause()`, its fingerprint against its sources, I34):  then it's compiled again first, as a
+ *     missing one is
+ *     - what catches a git merge, a checkout or a file written by hand while the build sat there:  the editor's preview
+ *       showed a build from the day before, hours after its sources changed
+ *     - only files changed after the build was written count, each hashed once while its size and time stay the
+ *       same:  an editor's Save, which writes the build and no fingerprint, never sets it off
  *   - a compile that ended without writing it says why (`failureOf()`):  its request answers with what the compile
  *     said, not that the file isn't there (`projectUtils.buildFailures`, I50:  "ENOENT ... stat" hid "isn't a project")
  * - A SITE is compiled page by page while it has no whole build (epic `editor` P46):  `SitePages`, spaces' projects'.
@@ -52,6 +57,8 @@ import { ProjectPack } from "spell/app/spaces/server/node/projects/ProjectPack"
  *     `pageStaleBecause()`):  a page edited compiles again as it's next asked for
  *   - a whole build, once there (`spell compile`, the editor's Save), is served as before:  `<Project>.spell.js`
  *     asked with no query compiles the whole site, as for any project
+ *     - unless it's out of date (`wholeBuildStaleBecause()`):  then the frame and its pages are served, which the
+ *       child compiles in a moment, where the whole site again is a fresh `spell compile` of every page
  *   - a project the child says has no page alone in its file (`whole`) is compiled whole from then on
  * - Each step of a request's compile is told to whoever listens (`onStep()`), which the route module passes on to
  *   every open page:  `reading` as it starts, `compiling` and `checking` as `spell compile` says it reaches them
@@ -201,8 +208,12 @@ export class ProjectBuild {
    */
   async untilBuilt(location: SP.SpellLocation): Promise<boolean> {
     const file = location.serverPath
-    if (existsSync(file)) return true
     const { projectId } = location
+    if (existsSync(file)) {
+      const stale = projectUtils.isBuiltFile(location) ? wholeBuildStaleBecause(projectId) : undefined
+      if (!stale) return true
+      if (!this.compiles.has(projectId)) this.log.info(`${projectId}:  compiled again, ${stale}`)
+    }
     if (!projectFileIn(SP.SpellLocation.getProjectLocation(projectId).serverPath)) return false
     const waiting = this.waiting.get(projectId) ?? { since: Date.now(), requests: 0 }
     waiting.requests++
@@ -428,7 +439,7 @@ export class ProjectBuild {
   }
 
   /**
-   * Where built file `location` of a site is served from while it has no whole build:  its frame's copy, or page
+   * Where built file `location` of a site is served from while it has no whole build, or an out-of-date one:  its frame's copy, or page
    * `page`'s chunk, compiled first when it's missing or out of date (see the class);
    * `undefined` when it's a whole build's to serve, as any project's.
    * - `lazy`:  the program asked as a main chunk (`?pages=lazy`);  asked with neither, the program is the whole one
@@ -441,7 +452,8 @@ export class ProjectBuild {
     const { projectId, file = "" } = location
     if (this.wholeProjects.has(projectId) || !SitePages.mayBeSite(projectId)) return undefined
     const program = SP.SpellLocation.getFileLocation(projectId, `${location.projectName}${SP.COMPILED_JS_SUFFIX}`)
-    if (existsSync(program.serverPath)) return undefined
+    // a whole build that's out of date:  its frame and pages, compiled sooner than the whole site again
+    if (existsSync(program.serverPath) && !wholeBuildStaleBecause(projectId)) return undefined
     if (file.endsWith(SP.COMPILED_JS_SUFFIX) && !lazy && !page) return undefined
     const pages = new SitePages(projectId)
     const path = page ? pages.chunkFor(page) : pages.fileFor(file)

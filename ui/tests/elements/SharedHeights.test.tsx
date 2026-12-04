@@ -191,13 +191,18 @@ describe('height="fluid"', () => {
 
 describe('<ui-page-layout page-height="fluid">', () => {
   it("is the window's height, never more:  its page a column whose fluid child takes what's left", async () => {
-    const layout = await ElementFixture.render<DOMElement>(
-      `<ui-page-layout page-height="fluid">
-        <div slot="menu" style="height: 50px">menu</div>
-        <div><ui-segment height="fluid" id="page"><div style="height: 5000px">long</div></ui-segment></div>
-      </ui-page-layout>`
+    // wide (40em or more of its own box):  on a phone it's a plain page (below)
+    const box = await ElementFixture.render<HTMLElement>(
+      `<div style="width: 1024px">
+        <ui-page-layout page-height="fluid">
+          <div slot="menu" style="height: 50px">menu</div>
+          <div><ui-segment height="fluid" id="page"><div style="height: 5000px">long</div></ui-segment></div>
+        </ui-page-layout>
+      </div>`
     )
     await ElementFixture.settle()
+    const layout = box.querySelector("ui-page-layout")!
+    expect(layout.matches(":state(narrow)")).toBe(false)
     expect(layout.matches(":state(page-fluid)")).toBe(true)
     expect(layout.getBoundingClientRect().height).toBeCloseTo(window.innerHeight, 0)
     const page = heightOf(layout.querySelector("#page")!)
