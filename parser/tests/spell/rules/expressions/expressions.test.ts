@@ -193,6 +193,7 @@ describe("priority and precedence", () => {
         "move_tour_step:  Priority.specific",
         "named_sort:  Priority.declaration",
         "named_sorts:  Priority.declaration",
+        "never_changes:  Priority.declaration",
         "next_page_by_last_id:  Priority.declaration",
         "next_page_by_number:  Priority.declaration",
         "next_page_by_offset:  Priority.declaration",

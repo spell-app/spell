@@ -1,6 +1,13 @@
 import { P } from "spell/parser/parser"
 import { collectionNameFor } from "./places.shared"
-import { PlaceDetail, textIn, type ListAsks, type PlaceDetailValue, type PagingDetails } from "./PlaceDetail"
+import {
+  PlaceDetail,
+  textIn,
+  type ListAsks,
+  type ListPace,
+  type PlaceDetailValue,
+  type PagingDetails
+} from "./PlaceDetail"
 import { EnabledOperations } from "./EnabledOperations"
 
 /** What a place's lines say of paging, which a collection's own may say for it alone:  see `CollectionAt`. */
@@ -26,6 +33,12 @@ const ASK_DETAILS: ReadonlySet<string> = new Set<keyof ListAsks>([
   "searches"
 ])
 
+/**
+ * What a place's lines say of how often it's read again, which a list's own may say for it alone:  see `CollectionAt`,
+ * `OneThingAt`, `ListsUnder` (`ListPace`).
+ */
+const PACE_DETAILS: ReadonlySet<string> = new Set<keyof ListPace>(["checkedEvery", "checkedAt", "freshFor", "neverChanges"])
+
 /** A place's `announces`, which one step in under a list's line is that list's:  see `CollectionAt`. */
 const ANNOUNCES = "announces"
 
@@ -45,13 +58,15 @@ const ANNOUNCES = "announces"
  *   Every other kind of line there still speaks for the whole place.
  * - And where that one list tells of its changes, each message one new thing of it (epic `data` P63, Q132):
  *   `it announces changes at "https://stream.wikimedia.org/v2/stream/recentchange"`, the collection's `announces`.
+ * - And how often that list is read again (`ListPace`):  `check it every 30 seconds`, `check it once a day`,
+ *   `it is fresh for 10 minutes`, `it never changes`.  The list's own win for it;  the place's still hold for the rest.
  */
 export class CollectionAt extends PlaceDetail<"collection|path"> {
   detailOf(match: P.MatchFor<this>): PlaceDetailValue {
     const name = collectionNameFor(`${match.groups.collection.raw}`.replace(/s$/, ""))
     const body = this.getBody(match)
     const operations = operationsUnder(body)
-    const { paging, asks, announces } = listLinesUnder(body)
+    const { paging, asks, announces, pace } = listLinesUnder(body)
     const at = textIn(match.groups.path).replace(/\{[^{}/]*\}/, "{id}")
     return {
       collections: {
@@ -60,6 +75,7 @@ export class CollectionAt extends PlaceDetail<"collection|path"> {
           ...(operations && { operations: [...operations] }),
           ...(paging && { paging }),
           ...asks,
+          ...pace,
           ...(announces && { announces: announces.at })
         }
       }
@@ -67,8 +83,8 @@ export class CollectionAt extends PlaceDetail<"collection|path"> {
   }
 
   /**
-   * Does `detail`, a line one step in under a collection's line, say only how it pages, or what it's asked:
-   * so it's that collection's?
+   * Does `detail`, a line one step in under a collection's line, say only how it pages, what it's asked, or how often
+   * it's read again:  so it's that collection's?
    */
   static isListsOwn(detail: PlaceDetailValue): boolean {
     const keys = Object.keys(detail)
@@ -76,22 +92,55 @@ export class CollectionAt extends PlaceDetail<"collection|path"> {
       keys.length > 0 &&
       (keys.every((key) => PAGING_DETAILS.has(key)) ||
         keys.every((key) => ASK_DETAILS.has(key)) ||
-        keys.every((key) => key === ANNOUNCES))
+        keys.every((key) => key === ANNOUNCES) ||
+        CollectionAt.isPace(detail))
     )
+  }
+
+  /**
+   * Does `detail` say only how often a list is read again (`ListPace`):  so one step in under any list's line
+   * (`OneThingAt`, `ListsUnder`), it's that list's?
+   */
+  static isPace(detail: PlaceDetailValue): boolean {
+    const keys = Object.keys(detail)
+    return keys.length > 0 && keys.every((key) => PACE_DETAILS.has(key))
   }
 }
 
 /**
- * What the paging lines, the lines saying what it's asked, and where it tells of its changes, under a collection's
- * line say:  each `undefined` for none.
+ * What the lines one step in under a list's line say of how often it's read again:  `undefined` for none.
+ * - For a line that says only that of its list, a thing's or a list under each thing (`OneThingAt`, `ListsUnder`).
+ */
+export function paceUnder(body: P.Match | undefined): ListPace | undefined {
+  const pace: ListPace = {}
+  const seen = new Set<P.Match>()
+  const visit = (each: P.Match) => {
+    if (seen.has(each)) return
+    seen.add(each)
+    if (each.rule instanceof PlaceDetail) {
+      const detail = each.rule.detailOf(each as never)
+      if (CollectionAt.isPace(detail)) Object.assign(pace, detail)
+      return
+    }
+    for (const item of each.matched) if (item instanceof P.Match) visit(item)
+  }
+  if (body) visit(body)
+  return Object.keys(pace).length ? pace : undefined
+}
+
+/**
+ * What the paging lines, the lines saying what it's asked, where it tells of its changes, and how often it's read
+ * again, under a collection's line say:  each `undefined` for none.
  */
 function listLinesUnder(body: P.Match | undefined): {
   paging: PagingDetails | undefined
   asks: ListAsks
   announces: PlaceDetailValue["announces"]
+  pace: ListPace
 } {
   const paging: PagingDetails = {}
   const asks: ListAsks = {}
+  const pace: ListPace = {}
   let announces: PlaceDetailValue["announces"]
   const seen = new Set<P.Match>()
   const visit = (each: P.Match) => {
@@ -101,6 +150,7 @@ function listLinesUnder(body: P.Match | undefined): {
       const detail = each.rule.detailOf(each as never)
       if (!CollectionAt.isListsOwn(detail)) return
       if (detail.announces) return void (announces = detail.announces)
+      if (CollectionAt.isPace(detail)) return void Object.assign(pace, detail)
       const { sortOrders, ...rest } = detail as ListAsks & PagingDetails
       if (Object.keys(rest).every((key) => PAGING_DETAILS.has(key))) Object.assign(paging, rest)
       else Object.assign(asks, rest)
@@ -110,7 +160,7 @@ function listLinesUnder(body: P.Match | undefined): {
     for (const item of each.matched) if (item instanceof P.Match) visit(item)
   }
   if (body) visit(body)
-  return { paging: Object.keys(paging).length ? paging : undefined, asks, announces }
+  return { paging: Object.keys(paging).length ? paging : undefined, asks, announces, pace }
 }
 
 /** What an `enabled operations are ...` line under a collection's line says:  `undefined` for none there. */

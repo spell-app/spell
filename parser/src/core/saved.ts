@@ -98,7 +98,7 @@ import { SPELL_WINDOW, nameTableColumns } from "./ui"
 import type { Drawing } from "./drawing"
 import type { SkeletonSpec } from "spell/element/vocabulary.types"
 import { listenForDroppedFiles } from "./pickedFiles"
-import { knowCollection, limitOperations, placeBehind, type PlaceDetails } from "./placeKinds"
+import { knowCollection, limitOperations, placeBehind, type ListPace, type PlaceDetails } from "./placeKinds"
 import {
   COLLECTION_CLASSES,
   collectionsOfPlace,
@@ -338,8 +338,8 @@ export function placesOfProgram(): Places | undefined {
   return programPlaces().placesNow
 }
 
-/** The places of the program running now. */
-function programPlaces(): ProgramPlaces {
+/** The places of the program running now:  exported for tests, `paceOf()`. */
+export function programPlaces(): ProgramPlaces {
   const runtime = core.RUNTIME as object
   let program = PROGRAMS.get(runtime)
   if (!program) PROGRAMS.set(runtime, (program = new ProgramPlaces()))
@@ -1250,9 +1250,13 @@ class ProgramPlaces {
     return this.limits?.mostRowsKept ?? Infinity
   }
 
-  /** How long, in ms, a read of `Class` that comes back uses its answer as it is:  `it is fresh for 30 seconds`;  none, 0. */
-  freshFor(Class: SavedClass): number {
-    return (this.detailsOf(Class).freshFor ?? 0) * 1000
+  /**
+   * How long, in ms, a read of `Class` by `query` that comes back uses its answer as it is:  `it is fresh for 30 seconds`,
+   * its list's own or its place's (`paceOf()`);  none, 0;  `it never changes`, for ever.
+   */
+  freshFor(Class: SavedClass, query: ListQuery): number {
+    const { freshFor, neverChanges } = this.paceOf(Class, query)
+    return neverChanges ? Infinity : (freshFor ?? 0) * 1000
   }
 
   /** Nothing uses `read` now:  it's let go once its place's hold passes, unless it's used again (`useAgain()`). */
@@ -1338,6 +1342,44 @@ class ProgramPlaces {
   /** What the lines of the place `Class` is saved in say. */
   detailsOf(Class: SavedClass): PlaceDetails {
     return this.declared.get(savedInOf(Class).place)!.details
+  }
+
+  /** Each list under a thing whose own line says how often it's read again, by its type and address:  `notePaceUnder()`. */
+  private readonly pacesUnder = new Map<string, ListPace>()
+
+  /**
+   * SIDE EFFECT:  the list `owner` keeps in `field`, at `under`, is read again as its own line says (`listsUnderPace`):
+   * `- it never changes` under `- a revision's file lives at "..."`.
+   * - By its address:  every read of it there is one read (`readOf()`), so a line with its own pace sets it for it.
+   */
+  notePaceUnder(owner: Thing, field: string, Class: SavedClass, under: string): void {
+    const Owner = owner.constructor as SavedClass
+    const pace = this.detailsOf(Owner).listsUnderPace?.[Owner.savedIn!.collection]?.[field]
+    if (pace) this.pacesUnder.set(`${Class.name}\n${under}`, pace)
+  }
+
+  /**
+   * How often a read of `Class` by `query` is read again, and for how long what it read is used as it is:  its list's
+   * own lines first, one step in under its line (`ListPace`), then its place's.
+   * - A list under a thing:  its own line's (`notePaceUnder()`);  any other, its collection's.
+   * - `check it every` and `check it once a day at 5am` go together:  a list's own says both.
+   * - `it never changes`:  never checked, always fresh.
+   */
+  paceOf(Class: SavedClass, query: ListQuery): ListPace {
+    const details = this.detailsOf(Class)
+    const own =
+      query.under === undefined
+        ? details.collections?.[savedInOf(Class).collection]
+        : this.pacesUnder.get(`${Class.name}\n${query.under}`)
+    if (own?.neverChanges ?? details.neverChanges) return { neverChanges: true }
+    const checks = own?.checkedEvery === undefined ? details : own
+    const { checkedEvery, checkedAt } = checks
+    const freshFor = own?.freshFor ?? details.freshFor
+    return {
+      ...(checkedEvery !== undefined && { checkedEvery }),
+      ...(checkedAt && { checkedAt }),
+      ...(freshFor !== undefined && { freshFor })
+    }
   }
 
   /** The things, once they're loaded. */
@@ -1497,11 +1539,12 @@ const WORDS_FOR_NAME = ["nombre"]
  * so `life forms live at "/forms"` arrives as `lifeForms`, and a type looks for `life_forms` (epic `data` P18).
  */
 function withCollectionNames(details: PlaceDetails): PlaceDetails {
-  const { collections, listsUnder } = details
+  const { collections, listsUnder, listsUnderPace } = details
   return {
     ...details,
     ...(collections && { collections: byCollectionNames(collections) }),
-    ...(listsUnder && { listsUnder: byCollectionNames(listsUnder) })
+    ...(listsUnder && { listsUnder: byCollectionNames(listsUnder) }),
+    ...(listsUnderPace && { listsUnderPace: byCollectionNames(listsUnderPace) })
   }
 }
 
@@ -1864,7 +1907,7 @@ class SavedRead {
     this.isIdle = false
     this.program.useAgain(this)
     if (!this.result || this.result.contents === undefined || this.answeredAt === undefined) return
-    if (Date.now() - this.answeredAt >= this.program.freshFor(this.Class)) return
+    if (Date.now() - this.answeredAt >= this.program.freshFor(this.Class, this.query)) return
     this.answered = Promise.resolve()
     this.startPolling()
   }
@@ -2067,12 +2110,13 @@ class SavedRead {
 
   /**
    * Ask the place what changed, as often as its line says:  every so many seconds, or once a day at a time.
+   * - Its list's own line first, then its place's (`paceOf()`):  `it never changes` is never asked again.
    * - Never more often than the place takes (`checkedAtMostEvery`, epic `atmosphere` P1):  its line says so too.
    * - Never for a place that pushes (a room, a folder watched on the page's live socket), once it's answered:  it's
    *   followed instead (I149).  A first read that failed is still asked again, as nothing tells of it coming back.
    */
   private startPolling(): void {
-    const { checkedEvery, checkedAt } = this.program.detailsOf(this.Class)
+    const { checkedEvery, checkedAt } = this.program.paceOf(this.Class, this.query)
     // under node, asking again would keep the program running;  what's followed by a link shows what its list says
     if (!checkedEvery || typeof document === "undefined" || this.query.ids) return
     const { checkedAtMostEvery = 0, live } = this.program.placeFor(this.Class).behind.describe()
@@ -2888,6 +2932,7 @@ export const savedMethods = defineCoreModule({
     // or ONE thing there, the list's one row:  a system's snapshot
     const under = loadedBy === undefined ? program.addressUnder(owner, name) : undefined
     if (under !== undefined) {
+      program.notePaceUnder(owner, name, saved, under)
       const info = schemaOf(owner.constructor as SavedClass).info(name)
       if (info && info.itemType === undefined)
         return core.waitedValue(

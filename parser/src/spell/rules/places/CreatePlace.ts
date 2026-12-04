@@ -18,6 +18,8 @@ import { SpellStatement } from "spell/parser/spell/rules/Statement"
 // Import directly to avoid circular import
 import { TypeDeclaration } from "spell/parser/spell/rules/classes/TypeDeclaration"
 import { CollectionAt } from "./CollectionAt"
+import { ListsUnder } from "./ListsUnder"
+import { OneThingAt } from "./OneThingAt"
 import { OperationAt } from "./OperationAt"
 import { PlaceDetail, textIn, type PlaceDetailValue } from "./PlaceDetail"
 import { COLLECTION_NAME, PLACE_KIND_ABILITIES, isPlaceTypeReadOnly, placeKindWords } from "./places.shared"
@@ -499,22 +501,31 @@ export class CreatePlace extends TypeDeclaration<
     const details: PlaceDetailValue & { operations?: Record<string, string> } = {}
     const seen = new Set<P.Match>()
     // a paging line one step in under a collection's line is that collection's alone (`CollectionAt`, epic `data` P56),
-    // and so is a line saying what it's asked:  `it filters by job id`
-    const visit = (each: P.Match, isUnderCollection = false) => {
+    // and so is a line saying what it's asked:  `it filters by job id`;
+    // and how often a list is read again, under any list's line:  `check it every 30 seconds` (`ListPace`)
+    const visit = (each: P.Match, under?: "collection" | "list") => {
       if (seen.has(each)) return
       seen.add(each)
       if (each.rule instanceof PlaceDetail) {
         const detail = each.rule.detailOf(each as never)
-        if (!(isUnderCollection && CollectionAt.isListsOwn(detail))) mergeDetail(details, detail)
+        const isListsOwn =
+          under === "collection" ? CollectionAt.isListsOwn(detail) : under === "list" && CollectionAt.isPace(detail)
+        if (!isListsOwn) mergeDetail(details, detail)
       }
-      const isCollection = isUnderCollection || each.rule instanceof CollectionAt
+      const isUnder =
+        under ??
+        (each.rule instanceof CollectionAt
+          ? "collection"
+          : each.rule instanceof OneThingAt || each.rule instanceof ListsUnder
+            ? "list"
+            : undefined)
       if (each.rule instanceof OperationAt) {
         const operation = OperationAt.operationOf(each)
         if (operation) (details.operations ??= {})[operation.name] = operation.at
       }
-      for (const item of each.matched) if (item instanceof P.Match) visit(item, isCollection)
+      for (const item of each.matched) if (item instanceof P.Match) visit(item, isUnder)
       for (const value of Object.values(each.data)) {
-        for (const item of [value].flat()) if (item instanceof P.Match) visit(item, isCollection)
+        for (const item of [value].flat()) if (item instanceof P.Match) visit(item, isUnder)
       }
     }
     const body = (match.rule as CreatePlace).getBody(match as never)
@@ -628,6 +639,7 @@ function mergeDetail(
   { collections, accounts, readOnStartup, sortOrders, ...rest }: PlaceDetailValue
 ): void {
   if (rest.listsUnder) rest.listsUnder = listsUnderMerged(into.listsUnder, rest.listsUnder)
+  if (rest.listsUnderPace) rest.listsUnderPace = listsUnderMerged(into.listsUnderPace, rest.listsUnderPace)
   if (rest.projection) {
     const where = { ...into.projection?.where, ...rest.projection.where }
     rest.projection = { ...into.projection, ...rest.projection, ...(Object.keys(where).length && { where }) }
@@ -661,7 +673,8 @@ function mergeDetail(
       sorts,
       sortedWith,
       sortOrders: orders,
-      sortDirections
+      sortDirections,
+      ...pace
     }
   ] of Object.entries(collections ?? {})) {
     const held = ((into.collections ??= {})[name] ??= {})
@@ -681,6 +694,8 @@ function mergeDetail(
     if (paging) held.paging = { ...held.paging, ...paging }
     if (isOne) held.isOne = true
     if (announces !== undefined) held.announces = announces
+    // how often it's read again, its own:  `ListPace`
+    Object.assign(held, pace)
   }
 }
 
@@ -713,11 +728,14 @@ function givenOnlyToItsSearch({ collections = {} }: PlaceDetailValue): void {
   }
 }
 
-/** The lists under each collection's things that two lines say, together:  a post's comments, and a user's todos. */
-function listsUnderMerged(
-  said: PlaceDetailValue["listsUnder"],
-  more: NonNullable<PlaceDetailValue["listsUnder"]>
-): NonNullable<PlaceDetailValue["listsUnder"]> {
+/**
+ * The lists under each collection's things that two lines say, together:  a post's comments, and a user's todos;
+ * or how often each is read again (`listsUnderPace`).
+ */
+function listsUnderMerged<Value>(
+  said: Record<string, Record<string, Value>> | undefined,
+  more: Record<string, Record<string, Value>>
+): Record<string, Record<string, Value>> {
   const merged = { ...said }
   for (const [collection, lists] of Object.entries(more)) merged[collection] = { ...merged[collection], ...lists }
   return merged
