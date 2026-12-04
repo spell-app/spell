@@ -29,16 +29,20 @@ export const ValidationTriggers = ["immediately", "on leave", "on save"] as cons
 /** One of `ValidationTriggers`, e.g. `"on leave"`. */
 export type ValidationTrigger = (typeof ValidationTriggers)[number]
 
-/** When `<ui-form>`'s edits land in the thing (its `apply`):  at once, or together on Save. */
-export const FormApplyModes = ["immediately", "on save"] as const
+/**
+ * When `<ui-form>`'s edits land in the thing (its `apply`):
+ * at once, each as the cursor leaves its field (or Enter is pressed in it), or all together on Save.
+ */
+export const FormApplyModes = ["immediately", "on leave", "on save"] as const
 /** One of `FormApplyModes`. */
 export type FormApplyMode = (typeof FormApplyModes)[number]
 
 /**
- * When a field takes an edit (`<ui-field apply>`), read from its text by `FormBinding.applyOf()`.
+ * When a field takes an edit:  its `<ui-field apply>`, read from its text by `FormBinding.applyOf()`,
+ * else the form's (`<ui-form apply="on leave">`).
  * - `immediately`:  each change
  * - `delayed`:  after a pause in typing of `delay` ms
- * - `on leave`:  when the cursor leaves the field
+ * - `on leave`:  when the cursor leaves the field, or Enter is pressed in it
  */
 export type FieldApply = { mode: "immediately" } | { mode: "delayed"; delay: number } | { mode: "on leave" }
 

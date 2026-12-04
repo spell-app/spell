@@ -117,6 +117,8 @@ export class DOMFormElement extends E.DOMElement<UIForm> {
  *   - after a reset or a clear, the object takes the controls' values
  *   - a LIST of things binds each control to all of them:  the value they agree on, else blank and `mixed`
  *   - each field writes when its `<ui-field apply>` says:  `immediately`, `delayed` after a pause, or `on leave`
+ *   - `apply="on leave"`:  every field without an `apply` of its own writes `on leave`:
+ *     as the cursor leaves it, or Enter is pressed in it
  *   - a value that fails validation is never written
  *   - `apply="on save"`:  edits are held (`:state(changed)`) until `save()`, and `cancel()` drops them
  *   - without it, nothing is bound:  the form works as it always has
@@ -163,6 +165,7 @@ export class UIForm extends E.UIComponent<typeof formVocabulary> {
     fields: this.fields,
     form: {
       isHolding: () => this.apply === ON_SAVE,
+      fieldApply: () => (this.apply === ON_LEAVE ? { mode: ON_LEAVE } : undefined),
       canWrite: (control) => this.passes(control),
       onHeldChange: () => {
         this.hasHeldChanges = this.binding.hasHeld
@@ -677,6 +680,12 @@ export class UIForm extends E.UIComponent<typeof formVocabulary> {
     if (this.validate !== ON_LEAVE) return
     const identifier = this.identifierFor(event)
     if (identifier) this.checkFieldSoon(identifier)
+  }
+
+  /** Enter in a control:  write it back if its field writes `on leave`, as leaving it would. */
+  @E.on("keydown")
+  protected onKeyDown(event: KeyboardEvent) {
+    this.binding.onEnter(event)
   }
 
   /** `prevent-leaving`:  ask while the values changed. */

@@ -21291,11 +21291,14 @@
           "name": "apply",
           "description": {
             "kind": "markdown",
-            "value": "When edits land in the bound `value`:  `immediately`;  or `on save`, all together on `save()`, while `cancel()` drops them (`:state(changed)` while any are held).  Each field's own `apply` says when it takes an edit.\n\nTakes:  `immediately` · `on save`\nDefault:  `immediately`"
+            "value": "When edits land in the bound `value`:  `immediately`;  `on leave`, each as the cursor leaves its field or Enter is pressed in it;  or `on save`, all together on `save()`, while `cancel()` drops them (`:state(changed)` while any are held).  A field's own `apply` says when it takes an edit, over the form's `on leave`.\n\nTakes:  `immediately` · `on leave` · `on save`\nDefault:  `immediately`"
           },
           "values": [
             {
               "name": "immediately"
+            },
+            {
+              "name": "on leave"
             },
             {
               "name": "on save"
@@ -40792,11 +40795,14 @@
           "name": "apply",
           "description": {
             "kind": "markdown",
-            "value": "When edits land in the bound `value`:  `immediately`;  or `on save`, all together on `save()`, while `cancel()` drops them (`:state(changed)` while any are held).  Each field's own `apply` says when it takes an edit.\n\nTakes:  `immediately` · `on save`\nDefault:  `immediately`"
+            "value": "When edits land in the bound `value`:  `immediately`;  `on leave`, each as the cursor leaves its field or Enter is pressed in it;  or `on save`, all together on `save()`, while `cancel()` drops them (`:state(changed)` while any are held).  A field's own `apply` says when it takes an edit, over the form's `on leave`.\n\nTakes:  `immediately` · `on leave` · `on save`\nDefault:  `immediately`"
           },
           "values": [
             {
               "name": "immediately"
+            },
+            {
+              "name": "on leave"
             },
             {
               "name": "on save"

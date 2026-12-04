@@ -28,10 +28,11 @@ import { FIELD_SELECTOR, type FieldApply } from "./UIForm.types"
  * - A dotted `name` reaches into nested things:  `name="font.size"` shows and writes `scope.font.size`.
  * - Control => object:  a change from a bound control (`input`, `change`, `ui-changed`) writes `scope[name]`,
  *   (a control that `settlesItself`, a `<ui-search>`, only on `ui-changed` and `change`, after its own pause)
- *   when its `<ui-field apply>` says (`applyOf()`):
+ *   when its `<ui-field apply>` says, else the form's `apply="on leave"` (`applyOf()`):
  *   - `immediately` (the default):  a microtask later, once the control holds its new value
  *   - `delayed [ms]`:  after a pause in typing (300ms);  a committed `change` writes at once
- *   - `on leave`:  when the cursor leaves the field (`onLeave()`), or the control commits (`change`)
+ *   - `on leave`:  when the cursor leaves the field (`onLeave()`), Enter is pressed in it (`onEnter()`),
+ *     or the control commits (`change`)
  *   - a checkbox writes its `selected`;  a chosen radio, its value;  anything else, its `value`
  *   - numbers:  a `type="number"` / `"range"` control writes a number (`null` while blank);
  *     any other control keeps a number property a number while what's typed reads as one
@@ -166,7 +167,7 @@ export class FormBinding {
     if (!control) return
     // a control that settles itself (a search) writes on `ui-changed` alone, never a keystroke's `input`
     if (event.type === "input" && (control as { settlesItself?: boolean }).settlesItself) return
-    const apply = FormBinding.applyOf(control)
+    const apply = this.applyOf(control)
     const isCommitted = event.type === "change"
     if (apply.mode === "on leave" && !isCommitted) return void this.waiting.add(control)
     if (apply.mode === "delayed" && !isCommitted) return this.writeAfterPause(control, apply.delay)
@@ -180,12 +181,22 @@ export class FormBinding {
     if (!this.bindings.size) return
     const control = this.controlFor(event)
     if (!control) return
-    const apply = FormBinding.applyOf(control)
+    const apply = this.applyOf(control)
     if (apply.mode === "on leave" || this.delayed.has(control)) {
       this.delayed.get(control)?.cancel()
       this.delayed.delete(control)
       this.writeSoon(control)
     }
+  }
+
+  /**
+   * Enter was pressed:  write the control back as if the cursor had left it (`onLeave()`).
+   * - Not an Enter that types a new line (in a text area), nor one typing an accent.
+   */
+  readonly onEnter = (event: KeyboardEvent) => {
+    if (event.key !== UIT.Key.enter || event.isComposing) return
+    const typesNewLine = event.composedPath()[0] instanceof HTMLTextAreaElement && !event.defaultPrevented
+    if (!typesNewLine) this.onLeave(event)
   }
 
   /** Write `control` back on the next microtask, once it holds its new value. */
@@ -447,15 +458,24 @@ export class FormBinding {
   }
 
   /**
-   * When `control`'s field takes an edit:  its `<ui-field apply>`, read from its text.
-   * - `delayed` alone is 300ms;  `delayed 100`, 100ms.  Anything unknown is `immediately`.
+   * When `control`'s field takes an edit:  its `<ui-field apply>` (`fieldApplyOf()`), else the form's.
+   * - The form's:  `on leave` for `<ui-form apply="on leave">`, else `immediately`.
    */
-  static applyOf(control: Element): FieldApply {
+  private applyOf(control: Element): FieldApply {
+    return FormBinding.fieldApplyOf(control) ?? this.form.fieldApply?.() ?? { mode: "immediately" }
+  }
+
+  /**
+   * `control`'s own `<ui-field apply>`, read from its text;  `undefined` when it says none (or nothing known).
+   * - `delayed` alone is 300ms;  `delayed 100`, 100ms.
+   */
+  static fieldApplyOf(control: Element): FieldApply | undefined {
     const text = control.closest(FIELD_SELECTOR)?.getAttribute("apply")?.trim() ?? ""
     if (text === "on leave") return { mode: "on leave" }
+    if (text === "immediately") return { mode: "immediately" }
     const delayed = /^delayed(?:\s+(\d+)(?:\s*ms)?)?$/.exec(text)
     if (delayed) return { mode: "delayed", delay: delayed[1] ? Number(delayed[1]) : DEFAULT_DELAY }
-    return { mode: "immediately" }
+    return undefined
   }
 
   /**
@@ -546,6 +566,11 @@ export type FormBindingProps = {
   form: {
     /** Hold edits instead of writing them (`apply="on save"`). */
     isHolding(): boolean
+    /**
+     * When a field with no `apply` of its own takes an edit:  `on leave` for `apply="on leave"`.
+     * - Left out, or `undefined`:  `immediately`.
+     */
+    fieldApply?(): FieldApply | undefined
     /** May `control`'s value be written:  it passes validation. */
     canWrite(control: Element): boolean
     /** The held edits changed:  some, none, or others. */

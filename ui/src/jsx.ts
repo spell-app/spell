@@ -18826,16 +18826,16 @@ export interface UIFormAttributes {
    */
   "prop:validateOn"?: "immediately" | "on leave" | "on save"
   /**
-   * When edits land in the bound `value`:  `immediately`;  or `on save`, all together on `save()`, while `cancel()` drops them (`:state(changed)` while any are held).  Each field's own `apply` says when it takes an edit.
-   * - takes:  `immediately` · `on save`
+   * When edits land in the bound `value`:  `immediately`;  `on leave`, each as the cursor leaves its field or Enter is pressed in it;  or `on save`, all together on `save()`, while `cancel()` drops them (`:state(changed)` while any are held).  A field's own `apply` says when it takes an edit, over the form's `on leave`.
+   * - takes:  `immediately` · `on leave` · `on save`
    * - default:  `immediately`
    */
-  apply?: "immediately" | "on save"
+  apply?: "immediately" | "on leave" | "on save"
   /**
    * `apply`, as the DOM element's property.
    * @deprecated write `apply` -- `prop:` stays only for compiled spell
    */
-  "prop:apply"?: "immediately" | "on save"
+  "prop:apply"?: "immediately" | "on leave" | "on save"
   /**
    * Validation rules by field name (or id), Fomantic's `fields` shape:  `{ email: "email", password: ["notEmpty", "minLength[6]"], name: { rules: [{ type: "notEmpty", prompt: "..." }], optional: true } }`.
    * - a JS property (rich data):  an object, array or function, given as it is
@@ -36397,16 +36397,16 @@ export interface UIPropertyEditorAttributes {
    */
   "prop:validateOn"?: "immediately" | "on leave" | "on save"
   /**
-   * When edits land in the bound `value`:  `immediately`;  or `on save`, all together on `save()`, while `cancel()` drops them (`:state(changed)` while any are held).  Each field's own `apply` says when it takes an edit.
-   * - takes:  `immediately` · `on save`
+   * When edits land in the bound `value`:  `immediately`;  `on leave`, each as the cursor leaves its field or Enter is pressed in it;  or `on save`, all together on `save()`, while `cancel()` drops them (`:state(changed)` while any are held).  A field's own `apply` says when it takes an edit, over the form's `on leave`.
+   * - takes:  `immediately` · `on leave` · `on save`
    * - default:  `immediately`
    */
-  apply?: "immediately" | "on save"
+  apply?: "immediately" | "on leave" | "on save"
   /**
    * `apply`, as the DOM element's property.
    * @deprecated write `apply` -- `prop:` stays only for compiled spell
    */
-  "prop:apply"?: "immediately" | "on save"
+  "prop:apply"?: "immediately" | "on leave" | "on save"
   /**
    * Validation rules by field name (or id), Fomantic's `fields` shape:  `{ email: "email", password: ["notEmpty", "minLength[6]"], name: { rules: [{ type: "notEmpty", prompt: "..." }], optional: true } }`.
    * - a JS property (rich data):  an object, array or function, given as it is

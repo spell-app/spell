@@ -102,8 +102,9 @@ export const formVocabulary = {
       values: FormApplyModes,
       default: "immediately",
       description:
-        "When edits land in the bound `value`:  `immediately`;  or `on save`, all together on `save()`, while " +
-        "`cancel()` drops them (`:state(changed)` while any are held).  Each field's own `apply` says when it takes an edit."
+        "When edits land in the bound `value`:  `immediately`;  `on leave`, each as the cursor leaves its field " +
+        "or Enter is pressed in it;  or `on save`, all together on `save()`, while `cancel()` drops them " +
+        "(`:state(changed)` while any are held).  A field's own `apply` says when it takes an edit, over the form's `on leave`."
     },
     {
       name: "rules",

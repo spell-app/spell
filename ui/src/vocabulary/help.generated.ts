@@ -737,7 +737,7 @@ export const HELP_TABLE: Readonly<
       validate:
         "When fields validate: `immediately`, as each changes; `on leave`, as the cursor leaves each; or only `on save` (a submit, or `save()`).",
       apply:
-        "When edits land in the bound `value`: `immediately`; or `on save`, all together on `save()`, while `cancel()` drops them (`:state(changed)` while any are held).",
+        "When edits land in the bound `value`: `immediately`; `on leave`, each as the cursor leaves its field or Enter is pressed in it; or `on save`, all together on `save()`, while `cancel()` drops them (`:state(changed)` while any are held).",
       rules:
         'Validation rules by field name (or id), Fomantic\'s `fields` shape: `{ email: "email", password: ["notEmpty", "minLength[6]"], name: { rules: [{ type: "notEmpty", prompt: "..." }], optional: true } }`.',
       "error-focus": 'Focus the first invalid field when a submit fails; `error-focus="no"` to keep focus.',
@@ -1498,7 +1498,7 @@ export const HELP_TABLE: Readonly<
       validate:
         "When fields validate: `immediately`, as each changes; `on leave`, as the cursor leaves each; or only `on save` (a submit, or `save()`).",
       apply:
-        "When edits land in the bound `value`: `immediately`; or `on save`, all together on `save()`, while `cancel()` drops them (`:state(changed)` while any are held).",
+        "When edits land in the bound `value`: `immediately`; `on leave`, each as the cursor leaves its field or Enter is pressed in it; or `on save`, all together on `save()`, while `cancel()` drops them (`:state(changed)` while any are held).",
       rules:
         'Validation rules by field name (or id), Fomantic\'s `fields` shape: `{ email: "email", password: ["notEmpty", "minLength[6]"], name: { rules: [{ type: "notEmpty", prompt: "..." }], optional: true } }`.',
       "error-focus": 'Focus the first invalid field when a submit fails; `error-focus="no"` to keep focus.',

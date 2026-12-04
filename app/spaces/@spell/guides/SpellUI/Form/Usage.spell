@@ -211,6 +211,21 @@ a "task list" is a view:
 			</example>
 		</>
 
+		<section label="Written on leave" sticky="stack" collapsible dividing>
+			<example "Written on leave" description="`apply=\"on leave\"` on the form:  each field's edit is written when you leave the field, or press Enter in it.  Until then the form holds it.  Use it when each change costs something, like a question sent to an AI model.  A field's own `apply` still wins.">
+				<html>
+					<ui-form debug apply="on leave" value="{\"question\": \"Which painter used the most yellow?\", \"tone\": \"friendly\"}">
+						<ui-field label="Question" hint="Sent when you leave the field, or press Enter.">
+							<ui-input name="question"></ui-input>
+						</ui-field>
+						<ui-field label="Tone">
+							<ui-input name="tone"></ui-input>
+						</ui-field>
+					</ui-form>
+				</html>
+			</example>
+		</>
+
 		<section label="Save and Cancel" sticky="stack" collapsible dividing>
 			<example "Save and Cancel" description="`apply=\"on save\"` holds every edit until `save()`;  `cancel()` drops them.  The form has `:state(changed)` while it holds any, and sends `ui-applying` / `ui-applied`, `ui-cancelling` / `ui-cancelled`.">
 				<html>

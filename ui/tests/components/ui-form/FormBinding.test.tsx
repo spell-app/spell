@@ -194,6 +194,60 @@ describe('<ui-form apply="on save">', () => {
 })
 
 ////////////////
+// ## The form's `apply="on leave"`
+////////////////
+
+describe('<ui-form apply="on leave">', () => {
+  const FIELDS = `<ui-field><ui-input name="question" aria-label="Question"></ui-input></ui-field>
+    <ui-field><ui-input name="other" aria-label="Other"></ui-input></ui-field>`
+
+  /** A `<ui-form apply="on leave">` with no native `<form>`:  as a Spell program draws one, so Enter submits nothing. */
+  async function boundWithoutForm(fields: string, value: unknown) {
+    const host = await ElementFixture.render<DOMFormElement & { value: unknown }>(
+      `<ui-form apply="on leave">${fields}</ui-form>`
+    )
+    await ElementFixture.settle(host)
+    host.value = value
+    await settle()
+    return { host, named: (name: string) => host.querySelector(`[name=${name}]`) as Control }
+  }
+
+  it("writes each field only once the cursor leaves it", async () => {
+    const thing = { question: "Why?", other: "" }
+    const { named } = await bound(FIELDS, thing, `apply="on leave"`)
+    await userEvent.type(inner(named("question")), " Because")
+    await settle()
+    expect(thing.question).toBe("Why?")
+    inner(named("other")).focus()
+    await settle()
+    expect(thing.question).toBe("Why? Because")
+  })
+
+  it("Enter in a field writes it, without leaving it", async () => {
+    const thing = { question: "Why?", other: "" }
+    const { named } = await boundWithoutForm(FIELDS, thing)
+    await userEvent.type(inner(named("question")), " Because")
+    await settle()
+    expect(thing.question).toBe("Why?")
+    await userEvent.keyboard("{Enter}")
+    await settle()
+    expect(thing.question).toBe("Why? Because")
+    expect(named("question").matches(":focus")).toBe(true)
+  })
+
+  it("a field's own `apply` wins over the form's", async () => {
+    const thing = { title: "Milk" }
+    const { named } = await boundWithoutForm(
+      `<ui-field apply="immediately"><ui-input name="title" aria-label="Title"></ui-input></ui-field>`,
+      thing
+    )
+    await userEvent.type(inner(named("title")), "!")
+    await settle()
+    expect(thing.title).toBe("Milk!")
+  })
+})
+
+////////////////
 // ## Many things
 ////////////////
 
