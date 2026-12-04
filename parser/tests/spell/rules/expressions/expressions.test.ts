@@ -237,6 +237,7 @@ describe("priority and precedence", () => {
         "random_kind_value:  Priority.userDeclared",
         "range_count_where:  Priority.specific",
         "read_on_startup:  Priority.declaration",
+        "read_wait:  Priority.declaration",
         "reload_things:  Priority.overridable",
         "reopen_type:  Priority.declaration",
         "requests_a_second:  Priority.declaration",

@@ -60,6 +60,7 @@ export const SHARED_ANSWER_SECONDS = 30
  * How long a read waits for its place to start answering, in ms, before it gives up:  a place that never answers
  * fails the read ("didn't answer"), so the page shows it couldn't read, not a skeleton for good.  Its body, once it
  * starts, takes as long as it takes:  a big list comes slowly.
+ * - A place's lines may say their own, for the place or one address (`AuthenticatedPlace.readWait`, `readWaitFor()`).
  */
 export const READ_WAIT_MS = 30_000
 
@@ -101,6 +102,9 @@ const ONE_PER_ROUTER = new WeakMap<SRV.Router, AuthenticatedPlaces>()
  *   `SAVED_ANSWER_HEADER`;  `offline`, read from them alone, and a write refused.
  * - REFUSED by its source (`AuthenticatedPlace.refusal`):  every read and write, in the source's words, nothing passed
  *   on;  said as the page server starts too.  The app's:  a deployment its project file doesn't list (from-console J104).
+ * - A READ WAITS for its place to start answering as long as its lines say, the address's own first
+ *   (`wait up to 2 minutes for a reply`, `readWaitFor()`), else 30 seconds (`READ_WAIT_MS`);  then it fails, 502
+ *   "didn't answer".  Only the start of the reply is timed;  a write never is.
  * - READ ONLY when its lines or its deployment say so:  only reads go on;  a write is refused.
  *   A graphql server's reads are `POST`s, so a mutation is the write.
  * - Which places there are comes from SOURCES (`addSource()`):  the app's route module hands in every project's,
@@ -128,7 +132,7 @@ export class AuthenticatedPlaces {
   private readonly say: (line: string) => void
   /** Each read's answer, shared for a window by everyone asking it (`SharedAnswers`):  only a 200's. */
   private readonly shared: SharedAnswers<PassedAnswer>
-  /** How long a read waits for its place to start answering (`READ_WAIT_MS`). */
+  /** How long a read waits for its place to start answering, when its lines don't say (`READ_WAIT_MS`). */
   private readonly readWaitMs: number
 
   constructor({
@@ -356,8 +360,9 @@ export class AuthenticatedPlaces {
         })
       // a read:  given up on when its place doesn't start answering in time, its body then read as it comes
       const sendRead = () => {
+        const waitMs = readWaitFor(place, rest) ?? this.readWaitMs
         const giveUp = new AbortController()
-        const timer = setTimeout(() => giveUp.abort(new ReadWaitError(this.readWaitMs)), this.readWaitMs)
+        const timer = setTimeout(() => giveUp.abort(new ReadWaitError(waitMs)), waitMs)
         return this.fetch(url, { method: request.method, headers, signal: giveUp.signal })
           .catch((error: unknown) => {
             throw giveUp.signal.aborted ? giveUp.signal.reason : error
@@ -618,6 +623,10 @@ export type AuthenticatedPlace = {
   writes?: readonly string[]
   /** What its lines call its search and sort questions:  how its saved answers answer them.  See `SP.ServedPlace.asks`. */
   asks?: SavedAsks
+  /** How long a read waits for it to start answering, in seconds, as its lines say.  See `SP.ServedPlace.readWait`. */
+  readWait?: number
+  /** How long a read of one of its addresses waits, in seconds, by that address.  See `SP.ServedPlace.readWaits`. */
+  readWaits?: Readonly<Record<string, number>>
 }
 
 /** A place a request's path names, as a source finds it. */
@@ -658,6 +667,28 @@ function notSetLine(name: string, { name: place, project }: AuthenticatedPlace):
 function matchesRoute(route: string, path: string): boolean {
   const pattern = route.replace(/\{([^{}/]+)\}/g, (_brace, name: string) => `:${name.replace(/\W/g, "_")}`)
   return compilePattern(pattern)(path.replace(/[?#].*$/, "")) !== undefined
+}
+
+/**
+ * How long a read of `rest` (the path under `place`) waits for it to start answering, in ms, as its lines say:
+ * `undefined` when they don't (`READ_WAIT_MS`).
+ * - The line under its address first (`readWaits`):  the address it's at, or one it's under, the longest that fits;
+ *   `/jobs/{id}` for `/jobs/12`, and for `/jobs/12/log` when that has none of its own.  Then the place's (`readWait`).
+ * - An address that's only a question (`"?list=recentchanges"`) isn't told apart:  it reads as the place's.
+ */
+export function readWaitFor({ readWait, readWaits = {} }: AuthenticatedPlace, rest: string): number | undefined {
+  const path = rest.replace(/[?#].*$/, "")
+  const segments = path.split("/")
+  let found: { length: number; seconds: number } | undefined
+  for (const [address, seconds] of Object.entries(readWaits)) {
+    // an address that's only a question on the place's own (`"?list=recentchanges"`) isn't told apart:  the place's
+    const route = address.replace(/[?#].*$/, "")
+    const length = route.split("/").length
+    if (!route || length > segments.length || (found && found.length >= length)) continue
+    if (matchesRoute(route, segments.slice(0, length).join("/"))) found = { length, seconds }
+  }
+  const seconds = found?.seconds ?? readWait
+  return seconds === undefined ? undefined : seconds * 1000
 }
 
 /** How a plain secret is, by its own end if it's a JWT. */

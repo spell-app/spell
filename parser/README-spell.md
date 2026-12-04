@@ -1755,6 +1755,12 @@ recipe box is an app
   	a revision's file lives at "/revisions/{id}/content"
   		it never changes
   ```
+- How long a read waits for the server to start replying:  `wait up to 2 minutes for a reply`, or
+  `wait up to 2 minutes for a reply to start`, which means the same.
+  - Only the start of the reply is timed:  once it starts coming, a big list takes as long as it takes.
+  - Past it, the read fails, saying the server didn't answer.  Without the line, 30 seconds.
+  - Under the server, every read of it;  one step in under a list's line, that list's alone, as `check it every`.
+  - Reads only, for a server a page reads through Spell's page server (one with a secret):  writes aren't timed.
 - Reading:  `every recipe`, `all recipes`.
   - `recipes where it is quick`, `recipes, sorted by title`
   - `load the recipes`
