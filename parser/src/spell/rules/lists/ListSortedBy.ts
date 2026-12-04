@@ -13,6 +13,7 @@ import {
 } from "./lists.shared"
 import { sortNameOf } from "./SortKeyField"
 import type { SortedHereData } from "./ListSortedHere"
+import { MATCHED_READ } from "./ListMatching"
 import { sortsOnItsServer } from "spell/parser/spell/rules/places/places.shared"
 // Import directly to avoid circular import
 import { OutlineSpecifierSort } from "spell/parser/spell/rules/classes/OutlineSpecifierSort"
@@ -181,6 +182,8 @@ export class ListSortedBy extends PostfixOperatorSuffix<"body?" | "bySort?"> {
    * `lhs` sorted by `sort`, a sort a page holds:  the read asks again each time it changes.
    * - A read of a place, `the first 50 measurements sorted by the order`:  `core.savedThingsSortedBy(this.order,
    *   Measurement, { page: { size: 50 } })`, which hands the place what it can sort, and sorts the rest here.
+   * - A read matching a search a page holds, `..., matching its searches, sorted by the order`:  the sort goes in
+   *   that read, `core.savedThingsMatching(this.searches, this.order, ...)` (epic `data-explorer` P3).
    * - Any other list:  `core.sortedByValue(list, this.order)`.
    */
   private static sortedByPageSort(
@@ -188,6 +191,13 @@ export class ListSortedBy extends PostfixOperatorSuffix<"body?" | "bySort?"> {
     lhs: P.ASTExpression,
     sort: P.ASTExpression
   ): P.ASTCoreMethodInvocation {
+    if (lhs instanceof P.ASTCoreMethodInvocation && lhs.methodName === MATCHED_READ) {
+      const [search, , ...rest] = lhs.args?.args ?? []
+      return new P.ASTCoreMethodInvocation(match, {
+        methodName: MATCHED_READ,
+        args: [search as P.ASTExpression, sort, ...(rest as P.ASTExpression[])]
+      })
+    }
     if (lhs instanceof P.ASTCoreMethodInvocation && lhs.methodName === "savedThings") {
       const [type, query, ...rest] = lhs.args?.args ?? []
       const asked = query ?? new P.ASTObjectLiteral(match)

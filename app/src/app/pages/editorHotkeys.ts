@@ -10,7 +10,6 @@ import {
   Inspector,
   Palette,
   PartEdits,
-  Preview,
   uiReady,
   type PartAction
 } from "spell/app/app/solid"
@@ -249,12 +248,12 @@ export const EDITOR_HOTKEYS = {
     name: "anatomyFocusShortcut",
     where: "shortcutsWhileAnatomy"
   },
-  // Preview:  the app alone, full screen, to show someone (epic `editor` T172);  the same key comes back out.
+  // Preview:  the app alone, in a new tab, none of Spell round it, to try it and its routing (epic `editor` I327).
   // ⌥⌘Enter, which no browser takes (⌥⌘P is Chrome's Print with the system dialog);  in the code and fields too,
   // as nothing types with it
   preview: {
     shortcut: "alt+mod+Enter",
-    run: () => Preview.toggle(),
+    run: () => editor.preview(),
     inFields: true,
     group: "running",
     name: "previewShortcut"

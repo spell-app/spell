@@ -24,6 +24,19 @@ describe("TableEditing.columnsOf()", () => {
   })
 })
 
+describe("TableEditing.valueIn()", () => {
+  it("is the row's value for the column's key;  a link's with an idKey, its id, reading no link", () => {
+    const row = Object.defineProperty({ film: "Stalker", directorId: "d1" }, "director", {
+      get: () => {
+        throw new Error("read the link")
+      }
+    }) as TableRow
+    expect(TableEditing.valueIn(row, { key: "film" })).toBe("Stalker")
+    expect(TableEditing.valueIn(row, { key: "director", type: "link", idKey: "directorId" })).toBe("d1")
+    expect(TableEditing.valueIn(undefined, { key: "film" })).toBeUndefined()
+  })
+})
+
 describe("TableEditing.typeOf()", () => {
   const rows: TableRow[] = [{ name: "", count: 3, done: false, when: new Date(2026, 10, 7) }]
 

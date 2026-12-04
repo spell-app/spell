@@ -273,6 +273,8 @@ const DRAWN_FAMILIES = [
  *   - `drawnWindow`, every long list's drawing, which the parser's core draws with:
  *     it imports only Solid and util's generic files, which come from the shared files as usual
  *   - `SkeletonText` and `SkeletonShapes`:  a skeleton's text read, and the shapes it's drawn with, pure data
+ *   - `OwnControls`, whether a click landed on a control inside an element, which a drawing's `onClick` asks
+ *     (`core.pressed()`, epic `data-explorer` I21):  plain DOM, reading only the event
  *   - `DroppedFiles`, the uploader's reading of a desktop drop, which a view that takes files reads too
  *     (epic `language` P67)
  *   - the theme tree, which a site's own theme is checked and built with (`SiteThemes`, I36):  `ThemeTokens` reads
@@ -302,6 +304,7 @@ const WHAT_BUILDS_SHARE: readonly SharedRow[] = [
       "spell/element/drawnWindow",
       "spell/element/SkeletonText",
       "spell/element/SkeletonShapes",
+      "spell/element/OwnControls",
       "spell/ui/util/SpellUIGuide",
       "spell/ui/components/ui-uploader/DroppedFiles",
       "spell/ui/components/ui-theme-editor/ThemeTokens",
@@ -483,6 +486,12 @@ function isEditorSpell(file: string): boolean {
   return /\.spell(?:ml)?$/.test(file) && file.includes(LAYOUT_FOLDER)
 }
 
+/**
+ * A property editors file's name, `SitePage.editor.spell`, `SitePage.editor.es.spell`:  as `SP.isPropertyEditorsName()`
+ * reads it, written again here, so no config loads the parser.
+ */
+const PROPERTY_EDITORS_FILE = /\.editors?(?:\.[a-z]{2}(?:-[A-Za-z]{2,4})?)?\.spell$/
+
 /** Where the editor's own Spell keeps its last good compile:  the app's `build/`, never committed, one file per project. */
 const LAST_GOOD_FOLDER = "app/build/editor-pieces"
 
@@ -490,6 +499,8 @@ const LAST_GOOD_FOLDER = "app/build/editor-pieces"
  * A `.spell` file of the editor's own Spell (the group `@spell/editor`;  one project since epic `editor` P29,
  * `spell-editor`), imported, is its project's compiled javascript, as text (`layoutSpell.ts`).
  * - Its folder is a project of its own:  this runs `spell compile <folder> --stdout`.
+ * - A PROPERTY EDITORS file there, `SitePage.editor.spell`, is imported as its own text, never compiled
+ *   (epic `system-page` P6):  the site editor's pane draws its fields from it.  A change reloads the page, as below.
  * - Compiled in a process of its own, as the preview build compiles, so no config loads the parser.
  * - Text, not a module:  it can only run on a copy of the runtime, which isn't in this bundle.
  * - Each good compile is kept (`LAST_GOOD_FOLDER`), so a broken edit can't lock you out of the editor (epic `editor` P22):
@@ -517,6 +528,8 @@ function compiledSpell(): Plugin {
       const file = id.split("?")[0]!
       if (!isEditorSpell(file)) return null
       this.addWatchFile(file)
+      // a property editors file, `SitePage.editor.spell`:  never compiled, its text as written (epic `system-page` P6)
+      if (PROPERTY_EDITORS_FILE.test(file)) return `export default ${JSON.stringify(readFileSync(file, "utf8"))}`
       const bin = path.join(TOP_REPO, "bin/spell.mjs")
       const { status, stdout, stderr } = spawnSync(process.execPath, [bin, "compile", path.dirname(file), "--stdout"], {
         encoding: "utf8"

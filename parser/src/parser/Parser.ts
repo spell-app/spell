@@ -226,11 +226,13 @@ export class Parser extends Derivative {
       const superTypes = new Map(texts.flatMap((text) => [...this.declaredSuperTypes(text)]))
       const shortNames = new Map(texts.flatMap((text) => [...this.declaredShortNames(text)]))
       const lang = this.inflector?.lang
-      for (const name of names) {
+      for (const written of names) {
+        // a built-in a project may name its own type after, `a "property" is a thing`:  the project's, `Property`
+        const name = P.PROJECT_NAMEABLE_TYPES.has(written) ? P.typeCase(written) : written
         if (scope.types?.get(name)) continue
-        const superType = superTypes.get(name)
+        const superType = superTypes.get(written)
         // its short name, unless that already names something:  its declaration refuses it then
-        const shortName = shortNames.get(name)
+        const shortName = shortNames.get(written)
         const aka = shortName && !scope.types?.get(shortName) ? P.classCase(shortName) : undefined
         const key = scope.types?.getKeyFor({ name } as P.TypeScope)
         const reused = reuse?.find((type) => scope.types?.getKeyFor(type) === key)

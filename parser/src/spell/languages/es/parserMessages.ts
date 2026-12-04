@@ -62,6 +62,10 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
     '"{text}" envuelve la acción del servidor, pero nunca llama al servidor:  di "llamar al servidor" donde va la llamada',
   "after-names-no-action":
     '"{text}" se ejecuta después de una acción, pero ninguna acción antes se lee así:  como en "después de poner una carta en una pila", para "para poner una carta en una pila"',
+  "loaded-by-no-property":
+    '{AType} no tiene "{name}" por el que cargar su {property}:  declárala en una línea propia, como en \'su "{name}" es texto\'',
+  "loaded-by-not-saved":
+    '{AType} no se guarda en ningún lugar, así que su {property} no puede cargarse por un identificador:  di dónde vive, como en "vive en ..."',
   "made-from-each-other":
     '{circle}:  cada uno hace el siguiente al hacerse, así que ninguno puede hacerse nunca.  Guarda uno sin "nuevo", y hazlo en una acción',
   "not-made-yet":
@@ -189,6 +193,10 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
     'Un enlace va fuera del sitio, a una dirección completa como "https://example.com";  "{address}" es del propio sitio:  lista su página, - tiene una página de ayuda en "{address}"',
   "site-param-not-on-page":
     'La {page} no tiene nada llamado {param} que ":{param}" pueda llenar:  di qué es en la página, p. ej. - tiene un {param}',
+  "site-query-not-on-page":
+    'La {page} no tiene nada llamado {param} que guardar en el "?..." de su dirección:  di qué es en la página, p. ej. - su "{param}" es texto',
+  "site-query-reserved":
+    'Una dirección no puede guardar "{param}" en su "?...":  el menú de temas de Spell lee "?{param}=" de cada dirección.  Llámalo de otra forma',
   "page-part-names-a-page": '"{name}" es el nombre de {page}, una página de este proyecto:  ponle otro nombre',
   "site-address-taken": 'La {page} ya está en "{address}":  cada página necesita su propia dirección',
   "site-card-place-not-whole":
@@ -262,8 +270,30 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
   "inline-and-nested-body": "Tiene a la vez una instrucción en la misma línea y un bloque con sangría debajo",
   "sorted-by-not-a-sort":
     '"{words}" no es un orden que guarde la página:  "según" va con uno, "ordenadas según el orden";  para un campo, di "ordenadas por su ..."',
+  "matching-not-a-search":
+    '"{words}" no es una búsqueda que guarde la página:  decláralo con su "búsqueda" es una búsqueda, y di ..., que coincidan con su búsqueda',
+  "table-search-not-a-search":
+    'El search="{words}" de una tabla nombra la búsqueda que muestran y cambian sus cajas, una propiedad de la página:  decláralo con su "búsqueda" es una búsqueda, y di search="su búsqueda"',
   "table-sort-not-a-sort":
     'El sort="{words}" de una tabla nombra el orden que muestra y cambia, una propiedad de la página:  decláralo con su "orden" es un orden:  ..., y di sort="el orden"',
+  "collections-of-no-place":
+    '"{words}" no es un lugar:  "cada colección en ..." nombra uno que el programa declara, p. ej. cada colección en recetario familiar',
+  "for-each-property-outside-preference":
+    '"para cada propiedad de la colección" va bajo una preferencia por colección, p. ej. "propiedades visibles" es una preferencia por colección, y para cada propiedad de la colección sangrado debajo',
+  "property-describing-word-unknown":
+    '"{word}" no es un sí o no que tenga una propiedad:  declaralo bajo una preferencia por colección, p. ej. su "{word}" es sí o no, por defecto sí',
+  "property-describing-word-both":
+    '"{word}" es a la vez un sí o no propio de una propiedad y uno que guarda la preferencia "{preference}", así que no se sabe cuál:  dale otro nombre al de la preferencia',
+  "every-property-which-preference":
+    '"cada propiedad en la colección" no sabe los valores de qué preferencia por colección guardar:  {preferences};  nombra el sí o no de una, p. ej. cada propiedad visible en la colección',
+  "kept-per-collection-on-property":
+    'Las propiedades simples de una colección no guardan "{word}":  lo guarda la preferencia "{preference}", así que léelas de "cada propiedad en la colección", p. ej. <para prop en cada propiedad en la colección>',
+  "its-in-loop-item-lacks":
+    '"su" aquí se refiere a {item}, que no tiene "{name}":  {thing} sí lo tiene, léelo con "{theName}"',
+  "view-title-declared-later":
+    '<{tag} "{word}">:  su vista tiene un título, pero se declara más abajo, así que aquí "{word}" se leyó como su id:  di {title}="{word}", o declara la vista antes',
+  "view-title-names-a-thing":
+    '<{tag} "{word}"> toma "{word}" como su título, porque tiene uno, no como el "{word}" que tiene esta página:  para dibujar ese, di id="{id}"',
   "not-an-element": "<{tag}> no es un elemento:  escribe la etiqueta propia de Spell UI, p. ej. <ui-form>",
   /** A bare tag in a page's drawing that no pack has (epic `elemental-spell` P7). */
   "page-unknown-component":
@@ -350,7 +380,9 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
   "not-an-item-it":
     'eso es {what} aquí, que no es {aItem}, y {list} guarda {items}:  di qué {item}, u "obtener" eso antes',
   "not-an-item": '"{thing}" es {what}, que no es {aItem}:  {list} guarda {items}',
-  "not-items-in": '{list} guarda {items}, no {named}:  di "{items} en {list}"',
+  "not-items-in": '{list} guarda {items}, no {named}:  di "{say} en {list}"',
+  "not-items-in-any-word":
+    '{list} guarda {items}, no {named}:  nómbralos con una palabra que no sea de un tipo, pues "{named} en" nombra {aType}',
   "can-do-yes-or-no":
     '"{call}" no responde sí o no, así que "puede" no puede preguntarlo:  termina la acción con "devolver sí" o "devolver no"',
   "item-of-each-asks-an-action":
@@ -435,6 +467,7 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
   "page-for-needs-as": '"{attribute}" en {tag} va en lo que rodea a sus elementos:  di cuál, con {as}="tarjetas"',
   "page-for-table-needs-cells":
     '{tag} dibuja una fila por elemento:  nombra sus columnas, <celda "Nombre">{su nombre}</celda>',
+  "page-for-table-row-alone": "{row} es la fila de cada elemento:  pon cada {cell} dentro, sin nada a su lado",
   "page-missing-phrase": '{tag} necesita palabras después de su "{word}"',
   "page-indented-less": "Esta línea tiene menos sangría que el resto de {tag}:  dale un paso más que {tag}",
   "say-json-file":

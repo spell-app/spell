@@ -13,6 +13,7 @@ import {
   isCoreCall,
   isTight,
   loopBody,
+  placeReadOf,
   PRESS_ATTRIBUTES,
   topLevelOf,
   unwrapped,
@@ -20,6 +21,9 @@ import {
   withUsedCoreClasses
 } from "./jsShapes"
 import { Naming } from "./Naming"
+
+/** The parameter a getter that's a read of a place takes, how it's read:  see `JSWriter.waitedGetter()`. */
+const HOW = "how"
 
 /** In a class whose drawing reads what waits with no spot for a "…":  see `core`'s `drawInBoundary()`. */
 export const DRAWS_WAITING = "static drawsWaiting = true"
@@ -655,6 +659,9 @@ export class JSWriter extends ProgramWriter {
     }
     const waits = this.writesAwait(node)
     if (waits && this.project.waitsInTurn(node)) return this.inTurn(node)
+    if (waits && this.project.readsNamedProperty(node)) return this.namedAnswerOf(node)
+    const drawn = this.drawnRead(node)
+    if (drawn) return this.write(drawn)
     const written = this.call(node)
     return waits ? this.waited(written) : written
   }
@@ -670,6 +677,15 @@ export class JSWriter extends ProgramWriter {
     const methodName = WAITING_TWINS[node.methodName] ?? "forEachSequential"
     const args = node.args.args ?? []
     return this.waited(this.call(new P.ASTCoreMethodInvocation(node.match, { methodName, args })))
+  }
+
+  /**
+   * `row's (prop) property` in a function that waits:  `await core.answerNamed(row, prop)`, the answer of what may wait,
+   * a link (`P.WriterProject.readsNamedProperty()`).
+   */
+  protected namedAnswerOf(node: P.ASTScopedMethodInvocation): string {
+    const args = node.args.args ?? []
+    return this.waited(this.call(new P.ASTCoreMethodInvocation(node.match, { methodName: "answerNamed", args })))
   }
 
   /** `ASTScopedMethodInvocation()`'s call, before any `await`. */
@@ -1185,14 +1201,64 @@ export class JSWriter extends ProgramWriter {
   /**
    * `method`, a getter that waits, as `name`:
    * `get total() { return core.waitedValue(this, "total", async () => {...}, () => [this.score]) }`
+   * - One that's a read of a place, alone, `its "rows" is every recipe`, is told how it's read (epic `data-explorer`
+   *   I18):  `async (how) => { return await core.savedThings(Recipe, {}, how) }`.  Read whole, as ever;  a drawing
+   *   reads it a page at a time (`drawnRead()`, `core.drawnValue()`).
    */
   waitedGetter(method: P.ASTMethodDefinition, name: string, thisType?: string): string {
     const key = this.nameOf(this.project.waitedGetters.get(method)!)
     const reads = this.project.ownReadsOf(method).map((read) => this.write(read))
     const follows = reads.length ? `, () => [${reads.join(", ")}]` : ""
-    const compute = `async () => ${this.inFunction(false, () => this.write(method.body))}`
+    const compute = `async (${this.toldHow(method) ? HOW : ""}) => ${this.inFunction(false, () => this.write(this.toldHow(method) ?? method.body))}`
     const value = `core.waitedValue(this, ${this.quoted(key)}, ${compute}${follows})`
     return `${name}${this.params(method, thisType)} ${jsText.Block({ children: `return ${value}` })}`
+  }
+
+  /**
+   * The body of `method`, a getter that waits, told how it's read, if it's a read of a place alone
+   * (`P.jsShapes.placeReadOf()`):  `{ return await core.savedThings(Recipe, {}, how) }` -- see `waitedGetter()`.
+   */
+  private toldHow(method: P.ASTMethodDefinition): P.ASTStatementBlock | undefined {
+    const read = placeReadOf(method)
+    if (!read || !method.body) return undefined
+    const { match } = read
+    const told = P.jsShapes.readSaying(read, new P.ASTVariableExpression(match, { name: HOW }))
+    const value = new P.ASTAwaitExpression(match, { expression: told })
+    return new P.ASTStatementBlock(method.body.match, {
+      statements: [new P.ASTReturnStatement(match, { value })],
+      wrap: method.body.wrap
+    })
+  }
+
+  /**
+   * `node`, a drawing's read of a list, `core.drawRead(() => this.rows, ...)`, reading a property that holds a read
+   * of a place (`WriterProject.placeReadGetters`) as drawn:  `core.drawRead(() => core.drawnValue(this, "rows",
+   * () => this.rows), ...)`, so its later pages wait until they're near the view (epic `data-explorer` I18).
+   * - `undefined` for any other call:  written as it is.
+   */
+  protected drawnRead(node: P.ASTScopedMethodInvocation): P.ASTScopedMethodInvocation | undefined {
+    if (!isCoreCall(node) || node.methodName !== "drawRead") return undefined
+    const [read, ...rest] = (node.args?.args ?? []) as P.ASTExpression[]
+    if (!(read instanceof P.ASTMethodDefinition)) return undefined
+    const [line] = read.body?.statements ?? []
+    const value = line instanceof P.ASTReturnStatement && line.value ? unwrapped(line.value) : undefined
+    if (!(value instanceof P.ASTPropertyExpression) || !this.project.placeReadGetters.has(value.property.value))
+      return undefined
+    const { match } = node
+    const drawn = new P.ASTCoreMethodInvocation(match, {
+      methodName: "drawnValue",
+      args: [
+        value.object,
+        new P.ASTMemberNameLiteral(match, { name: value.property.value }),
+        new P.ASTMethodDefinition(match, { inline: true, body: new P.ASTReturnStatement(match, { value }) })
+      ]
+    })
+    const asDrawn = new P.ASTMethodDefinition(read.match, {
+      inline: true,
+      methodName: read.methodName,
+      body: new P.ASTReturnStatement(match, { value: drawn })
+    })
+    return new P.ASTCoreMethodInvocation(match, { methodName: "drawRead", args: [asDrawn, ...rest] })
   }
 
   /** `method` as an anonymous `function (args) {...}` -- NOT an arrow, so `this` is whatever it's called on. */
@@ -1689,10 +1755,15 @@ export class JSWriter extends ProgramWriter {
     return `{ return ${this.propertyRead(node)} }`
   }
 
-  /** How `node` reads:  its stored value, or what its address names (`core.linked()`). */
+  /**
+   * How `node` reads:  its stored value, or what its address names (`core.linked()`);
+   * a link loaded by an id, what the id its `loadedBy` property holds names:  `core.linked(this, "job", Job, "jobId")`.
+   */
   propertyRead(node: P.ASTReactiveProperty): string {
     const key = this.propertyKey(node)
-    return node.linksTo ? `core.linked(this, ${key}, ${this.write(node.linksTo)})` : `this.getProp(${key})`
+    if (!node.linksTo) return `this.getProp(${key})`
+    const loadedBy = node.loadedBy ? `, ${this.quoted(this.propertyName(node.loadedBy))}` : ""
+    return `core.linked(this, ${key}, ${this.write(node.linksTo)}${loadedBy})`
   }
 
   /** `: type` after its getter's parens:  javascript has none -- see `TSWriter`. */
@@ -1710,8 +1781,13 @@ export class JSWriter extends ProgramWriter {
     return ""
   }
 
-  /** `{ this.setProp("name", value) }`:  its `check`, if any, is in its class's schema -- see `declaration()`. */
+  /**
+   * `{ this.setProp("name", value) }`:  its `check`, if any, is in its class's schema -- see `declaration()`.
+   * - A link loaded by an id sets that id:  `{ core.setLinkedId(this, "jobId", value) }` (epic `data-explorer` P7).
+   */
   setterBody(node: P.ASTReactiveProperty): string {
+    if (node.linksTo && node.loadedBy)
+      return `{ core.setLinkedId(this, ${this.quoted(this.propertyName(node.loadedBy))}, value) }`
     return `{ this.setProp(${this.propertyKey(node)}, value) }`
   }
 
@@ -1723,11 +1799,21 @@ export class JSWriter extends ProgramWriter {
    */
   declaration(node: P.ASTReactiveProperty): string | undefined {
     const parts = (node.check?.properties ?? []).map((property) => this.write(property))
+    const loadedBy = this.loadedByOf(node)
+    if (loadedBy) parts.push(loadedBy)
     if (node.initializer) parts.push(`init: () => ${this.bare(node.initializer)}`)
     if (this.madeEarly(node)) parts.push("early: true")
     const declaredAt = this.declaredAtOf(node)
     if (declaredAt) parts.push(declaredAt)
     return parts.length ? `{ ${parts.join(", ")} }` : undefined
+  }
+
+  /**
+   * `loadedBy: "jobId"`, the property a link loaded by an id reads its id from, for its class's schema:
+   * a table's column of it shows that id (`core`'s `nameTableColumns()`).  `undefined` for any other property.
+   */
+  loadedByOf(node: P.ASTReactiveProperty): string | undefined {
+    return node.linksTo && node.loadedBy ? `loadedBy: ${this.quoted(this.propertyName(node.loadedBy))}` : undefined
   }
 
   /**

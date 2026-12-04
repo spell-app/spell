@@ -1,166 +1,111 @@
-import { chromium, type Browser, type Page } from "playwright"
+import { chromium, type Browser, type BrowserContext, type Page } from "playwright"
 import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test"
 
 import { EDITOR, SERVING } from "./runningEditor"
 
 /**
- * Preview (epic `editor` T172):  the running app alone, full screen, nothing of the editor round it.
- * - ⌥⌘Enter goes in, from the app or the code:  Run, the top bar and every pane hidden, the app edge to edge.
- * - The same key comes back out:  Edit again, the Inspector, the Program panel, the code and the add bar as before.
- * - The app keeps running throughout:  the same card elements, in the same order, never dealt again.
- * - The browser leaving full screen (Escape) leaves Preview too.
- * - Run › Preview goes in as the key does (epic `editor` T191;  View › Preview until then).
+ * Preview (epic `editor` I327):  the app alone in a NEW TAB, the run page with none of Spell's bars, to try it and
+ * its routing.
+ * - ⌥⌘Enter, or Run › Preview, opens it;  the editor's own tab stays as it was.
+ * - At the page the site shows now:  in Run, the editor's own address.
+ * - The same address opened straight in a tab of its own is the run page with its bars.
+ * - The site's own addresses show in the new tab's URL as it moves about, `?preview` taken off.
  * - Needs this checkout's editor running:  `spell server start all`.
  *   Skips itself when it isn't, as in CI, where nothing serves the editor.
  * - Headless Playwright, never a real browser window.
  */
 
-/** The project it shows. */
-const SOLITAIRE = "@spell/examples/Solitaire"
+/** A site, its pages by address. */
+const STAR_WARS = "@spell/examples/StarWarsSite"
 
-/** The key in and out. */
+/** The key. */
 const PREVIEW_KEY = "Alt+Meta+Enter"
 
-/** The page's globals the tests reach. */
-type TestWindow = Window & { Preview: { isShowing: boolean }; firstCard?: Element }
-
-/** What shows of the editor and the app, and whether the game is the one dealt first. */
-type Shown = {
-  /** the page's address */
-  path: string
-  /** `Preview.isShowing` */
-  isPreviewing: boolean
-  /** the top bar is drawn */
-  hasBar: boolean
-  /** the code, the Inspector, the Program panel and the add bar, each drawn */
-  panes: { code: boolean; inspector: boolean; programPanel: boolean; addBar: boolean }
-  /** the app's pane, across and down:  `[x, y, width, height]` */
-  app: number[]
-  /** the first card is the element it was at the start */
-  isSameGame: boolean
-  /** the cards' faces, in order:  the deal */
-  deal: string
-  /** the browser is full screen */
-  isFullScreen: boolean
-}
-
-describe.skipIf(!SERVING)("Preview, over Solitaire", { timeout: 240_000 }, () => {
+describe.skipIf(!SERVING)("Preview, over the Star Wars site", { timeout: 240_000 }, () => {
   let browser: Browser
+  let context: BrowserContext
   let page: Page
 
   beforeAll(async () => {
     browser = await chromium.launch()
-    page = await browser.newPage({ viewport: { width: 1400, height: 860 } })
-    // the panes Preview hides, then shows again:  the Inspector, the code and the Program panel under it open
-    // (a project opens with its code closed, epic `editor` I387)
-    await page.addInitScript((project) => {
-      localStorage.setItem("spellEditor:programPanel", "true")
-      localStorage.setItem("spellEditor:inspector", "true")
-      localStorage.setItem("spellEditor:codeOpen", JSON.stringify([project]))
-    }, SOLITAIRE)
-    await page.goto(`${EDITOR}edit/${SOLITAIRE}`, { timeout: 60_000 })
-    await page.waitForSelector("solitaire-card", { timeout: 60_000 })
-    await page.waitForSelector(".cm-editor", { timeout: 60_000 })
+    context = await browser.newContext({ viewport: { width: 1400, height: 860 } })
+    page = await context.newPage()
+    // the editor, then its Run:  a `/run/` address opened straight is the run page, not the editor
+    await page.goto(`${EDITOR}edit/${STAR_WARS}`, { timeout: 60_000 })
+    await page.waitForSelector(".AppPane .spell-site-page", { timeout: 120_000 })
     await page.waitForTimeout(3000)
-    await page.evaluate(() => {
-      ;(window as unknown as TestWindow).firstCard = document.querySelector("solitaire-card")!
-    })
+    await page.locator(".ModeTabs ui-item[data-tour=run]").click()
+    await page.waitForURL(/\/run\//, { timeout: 30_000 })
+    await page.waitForTimeout(2000)
   }, 120_000)
   afterAll(async () => {
     await browser?.close()
   })
 
-  /** What shows now. */
-  const shown = (): Promise<Shown> =>
-    page.evaluate(() => {
-      const isDrawn = (selector: string) => {
-        const box = document.querySelector(selector)?.getBoundingClientRect()
-        return !!box && box.width > 0 && box.height > 0
-      }
-      const app = document.querySelector(".AppPane")!.getBoundingClientRect()
-      const cards = [...document.querySelectorAll("solitaire-card")]
-      const testWindow = window as unknown as TestWindow
-      return {
-        path: location.pathname,
-        isPreviewing: testWindow.Preview.isShowing,
-        hasBar: isDrawn(".EditorBarPlace"),
-        panes: {
-          code: isDrawn(".EditorCode .cm-editor"),
-          inspector: isDrawn(".InspectorPane"),
-          programPanel: isDrawn(".ProgramPanel"),
-          addBar: isDrawn(".PaletteRail")
-        },
-        app: [app.x, app.y, app.width, app.height].map(Math.round),
-        isSameGame: cards[0] === testWindow.firstCard,
-        deal: cards.map((card) => `${card.getAttribute("rank")} of ${card.getAttribute("suit")}`).join(","),
-        isFullScreen: !!document.fullscreenElement
-      }
-    })
-
-  /** Press the key, from what has the focus, and let the switch settle. */
-  const pressPreview = async () => {
-    await page.keyboard.press(PREVIEW_KEY)
-    await page.waitForTimeout(1500)
+  /** Do `open`, and answer the tab it opened, once its app has drawn. */
+  const opened = async (open: () => Promise<void>): Promise<Page> => {
+    const [tab] = await Promise.all([context.waitForEvent("page"), open()])
+    await tab.waitForLoadState()
+    await tab.waitForSelector(".SpellAppApp .spell-site-page", { timeout: 60_000 })
+    await tab.waitForTimeout(1500)
+    return tab
   }
 
-  test("⌥⌘Enter shows the app alone, full screen;  again, Edit and its panes as before, the game the same", async () => {
-    const before = await shown()
-    expect(before.path).toMatch(/^\/edit\//)
-    expect(before).toMatchObject({ isPreviewing: false, hasBar: true, isSameGame: true })
-    expect(before.panes).toEqual({ code: true, inspector: true, programPanel: true, addBar: true })
+  /** Is `selector` drawn in `tab`? */
+  const isDrawn = (tab: Page, selector: string) =>
+    tab.evaluate((selector) => {
+      const box = document.querySelector(selector)?.getBoundingClientRect()
+      return !!box && box.width > 0 && box.height > 0
+    }, selector)
 
-    // from the app:  a click on its empty felt
-    await page.locator(".AppPane").click({ position: { x: 20, y: 700 } })
-    await pressPreview()
-    const previewing = await shown()
-    expect(previewing.path).toMatch(/^\/run\//)
-    expect(previewing).toMatchObject({ isPreviewing: true, hasBar: false, isSameGame: true, deal: before.deal })
-    expect(previewing.panes).toEqual({ code: false, inspector: false, programPanel: false, addBar: false })
-    // edge to edge
-    expect(previewing.app).toEqual([0, 0, 1400, 860])
-    expect(previewing.isFullScreen).toBe(true)
+  test("⌥⌘Enter opens the run page in a new tab, the app alone;  the editor's tab stays", async () => {
+    // a page of the site's, in the editor's Run:  Preview opens there
+    await page.locator(".AppPane").getByText("People", { exact: true }).first().click()
+    await page.waitForURL(/\/people$/, { timeout: 30_000 })
+    const editorPath = new URL(page.url()).pathname
+    const tab = await opened(() => page.keyboard.press(PREVIEW_KEY))
+    const url = new URL(tab.url())
+    expect(url.pathname).toBe(editorPath)
+    expect(url.search).toBe("")
+    expect(await isDrawn(tab, ".RunBar")).toBe(false)
+    expect(await isDrawn(tab, ".SpellAppToolbar")).toBe(false)
+    expect(await isDrawn(page, ".EditorBarPlace")).toBe(true)
+    expect(new URL(page.url()).pathname).toBe(editorPath)
 
-    await pressPreview()
-    const after = await shown()
-    expect(after.path).toBe(before.path)
-    expect(after).toMatchObject({ isPreviewing: false, hasBar: true, isSameGame: true, deal: before.deal })
-    expect(after.panes).toEqual(before.panes)
-    expect(after.app).toEqual(before.app)
-    expect(after.isFullScreen).toBe(false)
+    // the site's own links:  its addresses in the tab's URL, still no bars;  Back steps through them
+    await tab.getByText("Films", { exact: true }).first().click()
+    await tab.waitForTimeout(1500)
+    await tab.getByText("The Empire Strikes Back").first().click()
+    await tab.waitForTimeout(1500)
+    expect(new URL(tab.url()).pathname).toBe(`/run/${STAR_WARS}/films/2`)
+    expect(await isDrawn(tab, ".RunBar")).toBe(false)
+    await tab.goBack()
+    await tab.waitForTimeout(1500)
+    expect(new URL(tab.url()).pathname).toBe(`/run/${STAR_WARS}/films`)
+
+    // a reload is a preview still
+    await tab.reload()
+    await tab.waitForSelector(".SpellAppApp .spell-site-page", { timeout: 60_000 })
+    expect(await isDrawn(tab, ".RunBar")).toBe(false)
+    await tab.close()
   })
 
-  test("the key works from the code too", async () => {
-    await page.locator(".EditorCode .cm-content").first().click()
-    await pressPreview()
-    expect(await shown()).toMatchObject({ isPreviewing: true, hasBar: false })
-    await pressPreview()
-    expect(await shown()).toMatchObject({ isPreviewing: false, hasBar: true, isSameGame: true })
-  })
-
-  test("leaving the browser's full screen (Escape) leaves Preview", async () => {
-    const before = await shown()
-    await page.locator(".AppPane").click({ position: { x: 20, y: 700 } })
-    await pressPreview()
-    expect(await shown()).toMatchObject({ isPreviewing: true, isFullScreen: true })
-    // what Escape does in a real browser:  the browser leaves full screen, and the page hears of it
-    await page.evaluate(() => document.exitFullscreen())
-    await page.waitForTimeout(1500)
-    const after = await shown()
-    expect(after).toMatchObject({ isPreviewing: false, hasBar: true, isSameGame: true, path: before.path })
-    expect(after.panes).toEqual(before.panes)
-  })
-
-  test("Run › Preview goes in;  from Run, the key comes back to Run", async () => {
-    await page.locator(".ModeTabs ui-item[data-tour=run]").click()
-    await page.waitForURL(/\/run\//, { timeout: 30_000 })
-    await page.waitForTimeout(1000)
+  test("Run › Preview opens it too", async () => {
     await page.locator("#RunBarMenu [part~=item]").first().click()
-    await page.getByText("Preview", { exact: true }).first().click()
-    await page.waitForTimeout(1500)
-    expect(await shown()).toMatchObject({ isPreviewing: true, hasBar: false })
-    await pressPreview()
-    const after = await shown()
-    expect(after.path).toMatch(/^\/run\//)
-    expect(after).toMatchObject({ isPreviewing: false, hasBar: true, isSameGame: true })
+    const tab = await opened(() => page.getByText("Preview", { exact: true }).first().click())
+    expect(new URL(tab.url()).pathname.startsWith(`/run/${STAR_WARS}`)).toBe(true)
+    expect(await isDrawn(tab, ".RunBar")).toBe(false)
+    await tab.close()
+  })
+
+  test("the run page opened straight keeps its bars", async () => {
+    const tab = await context.newPage()
+    await tab.goto(`${EDITOR}run/${STAR_WARS}/films`, { timeout: 60_000 })
+    await tab.waitForSelector(".SpellAppApp .spell-site-page", { timeout: 60_000 })
+    // the loading screen gone
+    await tab.waitForSelector("html.run-shown", { timeout: 60_000 })
+    expect(await isDrawn(tab, ".RunBar")).toBe(true)
+    await tab.waitForSelector(".SpellAppToolbar", { state: "visible", timeout: 10_000 })
+    await tab.close()
   })
 })

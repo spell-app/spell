@@ -680,7 +680,7 @@ export class Ficha extends App {
             <es-columna ancho="5">
               <es-pila>
                 <es-botones direccion="vertical" fluido={true} basico={true}>
-                  {core.drawRead(async () => await core.savedThings(Receta, {}, "as drawn"), (receta: Receta) => <es-boton activo={receta === receta.elegida} onClick={core.pressed(this, () => receta.elegir())} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
+                  {core.drawRead(async () => await core.savedThings(Receta, {}, "as drawn"), (receta: Receta) => <es-boton activo={receta === this.elegida} onClick={core.pressed(this, () => receta.elegir())} style="cursor:var(--ui-control-cursor,pointer);user-select:none">
                     {receta.título}
                   </es-boton>)}
                 </es-botones>
@@ -1040,7 +1040,7 @@ core.describeAction(FilaPaso, "subir", { title: "Subir", icon: "arrow up", undon
 core.describeAction(FilaPaso, "quitar", { title: "Quitar", icon: "trash alternate outline", undoneAs: "Quitar" })
 
 // -----------
-core.installStyles(undefined, `/* File styles.css:  what Spell UI's tags can't say yet. */¬¬/* the shopping list's ticked items:  they fade, as on Lista de la compra */¬.got {¬  opacity: 0.6;¬}¬`)
+core.installStyles("@spell/examples/FichasDeRecetas/styles.css", `/* File styles.css:  what Spell UI's tags can't say yet. */¬¬/* the shopping list's ticked items:  they fade, as on Lista de la compra */¬.got {¬  opacity: 0.6;¬}¬`)
 // -----------
 if (!core.isCarryingOver) fichas.start()
 // -----------

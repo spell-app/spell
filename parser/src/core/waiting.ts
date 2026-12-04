@@ -10,7 +10,8 @@
  * - `core.whileWaiting()`:  the "…" around one read in a drawing.  A whole thing held has one too (`drawInBoundary()`).
  * - `core.drawLooking()`:  how what waits inside an element looks meanwhile, `<card loading="skeleton">`;
  *   a site's for every page, `galaxy guide is a site with loading "skeleton"` (`WaitingLook`).
- * - `core.answerOf()`:  what an action reads it with, waiting for the answer.
+ * - `core.answerOf()`:  what an action reads it with, waiting for the answer;  `core.answerNamed()`, a property read
+ *   by a name held in a variable, `row's (prop) property`.
  *   - Solid's own `resolve()` gives the OLD answer just after a write, so it's not used:
  *     it brings the writes in, reads, then waits for the latest promise (P8).
  * - Loads Solid:  NEVER imported by `core/model`.  A library's getter is a plain async getter (`LibraryWriter`).
@@ -79,6 +80,15 @@ const NOT_ANSWERED = Symbol("not answered")
 /** The `answerOf()` reading right now. */
 let answering: Answering | undefined
 
+/** The getter `drawnValue()` is reading for a drawing right now:  its thing and name. */
+let drawing: { thing: object; name: string } | undefined
+
+/** How a getter that reads a place is read for a drawing:  `core.savedThings()`'s `how`. */
+const AS_DRAWN = "as drawn"
+
+/** The key of a getter's value read for a drawing, beside its own (`drawnValue()`). */
+const DRAWN_KEY = " (as drawn)"
+
 /** `core`'s methods for a value that takes a while. */
 export const waitingMethods = defineCoreModule({
   /**
@@ -87,14 +97,26 @@ export const waitingMethods = defineCoreModule({
    * - After that, its old answer until a new one lands:  the rest of the page moves on meanwhile.
    * - `follows`:  reads what `compute` reads after its first wait, which Solid wouldn't see, so they're followed too.
    * - ONE value per thing and name, made on first read.
+   * - A getter that's a read of a place, alone, `its "rows" is every recipe`, is told how it's read (`compute(how)`):
+   *   read for a drawing (`drawnValue()`), a value of its own, `"as drawn"`, its later pages read as they come near
+   *   the view;  read anywhere else, whole.  Both are the one read of the place, so they're the one list
+   *   (epic `data-explorer` I18).
    */
-  waitedValue<Value>(thing: object, name: string, compute: () => Promise<Value>, follows?: () => unknown): Value {
+  waitedValue<Value>(
+    thing: object,
+    name: string,
+    compute: (how?: typeof AS_DRAWN) => Promise<Value>,
+    follows?: () => unknown
+  ): Value {
+    const forDrawing = drawing?.thing === thing && drawing.name === name && compute.length > 0
+    drawing = undefined
+    const key = forDrawing ? `${name}${DRAWN_KEY}` : name
     let values = WAITED_VALUES.get(thing)
     if (!values) WAITED_VALUES.set(thing, (values = new Map()))
-    let value = values.get(name)
+    let value = values.get(key)
     if (!value) {
-      value = newWaitedValue(compute, follows)
-      values.set(name, value)
+      value = newWaitedValue(forDrawing ? () => compute(AS_DRAWN) : () => compute(), follows)
+      values.set(key, value)
     }
     if (!answering) {
       if (getObserver()) value.isFollowed = true
@@ -103,6 +125,21 @@ export const waitingMethods = defineCoreModule({
     if (answering.answers.has(value)) return answering.answers.get(value) as Value
     answering.needed.push(value)
     throw NOT_ANSWERED
+  },
+
+  /**
+   * `thing`'s getter `name`, read by `read`, for a drawing that draws it a page at a time:
+   * `core.drawRead(() => core.drawnValue(this, "rows", () => this.rows), ...)`.
+   * - A getter that's a read of a place is read `"as drawn"` (`waitedValue()`):  its first page, then the rest as it
+   *   comes near the view.  Any other getter reads as it always does.
+   */
+  drawnValue<Value>(thing: object, name: string, read: () => Value): Value {
+    drawing = { thing, name }
+    try {
+      return read()
+    } finally {
+      drawing = undefined
+    }
   },
 
   /**
@@ -211,14 +248,18 @@ export const waitingMethods = defineCoreModule({
    * - throws what the getter throws.
    */
   async answerOf(thing: unknown, name: string): Promise<any> {
-    // in another waited value's work Solid is following the reads:  a flush there would be refused
-    if (!getObserver()) core.flush()
-    const answers = new Map<WaitedValue, unknown>()
-    for (;;) {
-      const { value, needed } = readWith(answers, thing, name)
-      if (!needed.length) return value
-      for (const each of needed) answers.set(each, await latestAnswer(each))
-    }
+    return answerFor(() => (thing as Record<string, unknown> | undefined)?.[name])
+  },
+
+  /**
+   * The answer of `owner`'s property that `name` names, once it has one:  what `row's (prop) property` compiles to in a
+   * function that waits, an action (epic `data-explorer` I24).
+   * - Read as `core.propertyNamed()` reads it:  a link not read yet, or any value that waits, is waited for, as
+   *   `answerOf()` waits;  one already known answers at once.
+   * - throws what the read throws.
+   */
+  async answerNamed(owner: unknown, name: unknown): Promise<any> {
+    return answerFor(() => core.propertyNamed(owner, name))
   }
 })
 Object.assign(core, waitingMethods)
@@ -226,6 +267,7 @@ Object.assign(core, waitingMethods)
 /** Forget `thing`'s value `name`:  the next read works it out afresh, as a value nobody's waiting for any more. */
 export function forgetWaitedValue(thing: object, name: string): void {
   WAITED_VALUES.get(thing)?.delete(name)
+  WAITED_VALUES.get(thing)?.delete(`${name}${DRAWN_KEY}`)
 }
 
 /**
@@ -456,6 +498,54 @@ export function waitingLoader(shape: WaitingShape = "lines", text?: string, skel
   return drawn ? drawn() : spinner(said)
 }
 
+/**
+ * What a list's table shows under its head while it waits, as the look here says, or `said` (its `loading="..."`):
+ * - a skeleton look:  `count` rows like `row`, a skeleton line in each cell, a cell for each of `spans` (the head's
+ *   cells, each as many columns as it covers);  the first says it's busy, and `said`'s words, to a screen reader
+ * - a spinner:  one row across the table, the spinner and its words;  inside an element whose own loading state
+ *   stands in, none, that state on meanwhile (`waitingLoader()`)
+ * - `none`:  no rows, the head alone
+ */
+export function waitingTableRows(row: Element, spans: readonly number[], count: number, said?: unknown): Element[] {
+  const here = lookHere()
+  const named = said === undefined || said === null || said === "" ? undefined : lookSaid(said)
+  const look: WaitingLook = !named || named.text ? { ...here, text: named?.text ?? here.text } : named
+  if (look.look === "none") return []
+  const rowOf = (cells: unknown[]) => {
+    const made = row.cloneNode(false) as Element
+    made.setAttribute(WAITING_ROW, "")
+    for (const cell of cells) made.append(madeElement(cell)!)
+    return made
+  }
+  if (look.look === "skeleton" && !here.own) {
+    const line = { parts: [{ shape: "line" as const }] }
+    return Array.from({ length: count }, (_, at) =>
+      rowOf(
+        spans.map((span, column) =>
+          h(
+            CELL,
+            { span: span > 1 ? `${span}` : undefined },
+            at || column
+              ? h(SKELETON_TAGS.placeholder, { fluid: true, "aria-hidden": "true" }, h(SKELETON_TAGS.line))
+              : skeletonOf(line, look.text)
+          )
+        )
+      )
+    )
+  }
+  // a look named here, a spinner:  its own words;  else the loader here, which knows what stands in for it
+  const loader = named && !named.text ? spinner(look.text) : waitingLoader("lines", look.text)
+  if (!loader) return []
+  const across = spans.reduce((sum, span) => sum + span, 0)
+  return [rowOf([h(CELL, { span: across > 1 ? `${across}` : undefined }, loader)])]
+}
+
+/** Spell UI's table cell. */
+const CELL = "ui-cell"
+
+/** The mark on a waiting row of a list's table. */
+const WAITING_ROW = "data-waiting-row"
+
 /** Spell UI's spinner, in the text's flow, saying `text` if there is one. */
 function spinner(text: string | undefined): Drawing {
   return (text
@@ -554,13 +644,28 @@ function newWaitedValue<Value>(compute: () => Promise<Value>, follows?: () => un
   return value
 }
 
-/** `thing`'s member `name`, read with `answers`:  its value, or the values it still needs to be read. */
-function readWith(answers: Map<WaitedValue, unknown>, thing: unknown, name: string) {
+/**
+ * What `read` reads, once every value that waits in it has its answer:  `answerOf()`'s and `answerNamed()`'s.
+ * - Read again with the answers it has, until it needs no more.
+ */
+async function answerFor(read: () => unknown): Promise<any> {
+  // in another waited value's work Solid is following the reads:  a flush there would be refused
+  if (!getObserver()) core.flush()
+  const answers = new Map<WaitedValue, unknown>()
+  for (;;) {
+    const { value, needed } = readWith(answers, read)
+    if (!needed.length) return value
+    for (const each of needed) answers.set(each, await latestAnswer(each))
+  }
+}
+
+/** What `read` reads with `answers`:  its value, or the values it still needs to be read. */
+function readWith(answers: Map<WaitedValue, unknown>, read: () => unknown) {
   const outer = answering
   const needed: WaitedValue[] = []
   answering = { answers, needed }
   try {
-    return { value: (thing as Record<string, unknown> | undefined)?.[name], needed }
+    return { value: read(), needed }
   } catch (error) {
     if (error !== NOT_ANSWERED) throw error
     return { value: undefined, needed }

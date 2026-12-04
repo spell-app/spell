@@ -16,6 +16,12 @@ import {
 } from "./jsShapes"
 import { forEachNode, listNamedBy, type TSUndeclared, type WriterProject } from "./WriterProject"
 
+/**
+ * `Thing`'s own getters a thing's property may replace:  `type`, its class's name till its data says one (a file read
+ * from a place whose things each say their `type`).  TypeScript won't let an `accessor` replace a getter.
+ */
+const THING_GETTERS = new Set(["type"])
+
 /****************
  * ### `TSWriter`
  * Writes a spell tree as TypeScript on Solid, as a person would write it by hand:
@@ -798,7 +804,10 @@ export class TSWriter extends JSWriter {
     // one that replaces a member of a class above, e.g. a joker's `color` property for a card's `color` getter:
     // TypeScript won't let an `accessor` do that, so the pair javascript writes
     // one that follows an address has a getter of its own to write
-    if (node.linksTo || this.project.isInherited(node.typeName, node.property.value))
+    // one that replaces `Thing`'s own getter, a file's `its "type" is text`:  the same pair (`THING_GETTERS`)
+    const name = node.property.value
+    const replacesThings = THING_GETTERS.has(name) && !this.project.isListClass(node.typeName)
+    if (node.linksTo || replacesThings || this.project.isInherited(node.typeName, name))
       return super.ASTReactivePropertyAsMember(node)
     const info = this.propInfo(node)
     // a decorator with arguments on its own line, one without on its member's (Owen, epic `people-and-orgs` P19)
@@ -816,6 +825,8 @@ export class TSWriter extends JSWriter {
       // read when set:  the decorator runs while the class is being made -- see `TSList`
       return `oneOf: () => ${this.listRef(list)}`
     })
+    const loadedBy = this.loadedByOf(node)
+    if (loadedBy) parts.push(loadedBy)
     if (node.initializer) parts.push(`init: () => ${this.bare(node.initializer)}`)
     if (this.madeEarly(node)) parts.push("early: true")
     const declaredAt = this.declaredAtOf(node)
@@ -1040,6 +1051,7 @@ export class TSWriter extends JSWriter {
    * - Named as the page names them:  see `viewAttributeFor()` in `spell/util`.
    * - Not a super-type's, nor the list holding it (`a card belongs to one pile`):  the page adds those.
    * - None for a name the page or Spell UI already means something by, e.g. `id`.
+   * - A `title` names its property and never reflects:  the view's own, not the tooltip (`propertyOnly`).
    */
   elementAttributes(node: P.ASTClassDeclaration): string[] {
     const attributes: string[] = []
@@ -1047,9 +1059,11 @@ export class TSWriter extends JSWriter {
       if (!(member instanceof P.ASTReactiveProperty)) continue
       const attribute = viewAttributeFor(String(this.write(member.property)), this.declaredTypeOf(member))
       if (!attribute) continue
-      const { name, kind, description } = attribute
+      const { name, kind, description, property, propertyOnly } = attribute
+      // a `title`:  the view's own, never the browser's tooltip
+      const own = propertyOnly ? `, property: ${this.quoted(property)}, reflect: false` : ""
       attributes.push(
-        `{ name: ${this.quoted(name)}, kind: ${this.quoted(kind)}, description: ${this.quoted(description)} }`
+        `{ name: ${this.quoted(name)}, kind: ${this.quoted(kind)}, description: ${this.quoted(description)}${own} }`
       )
     }
     return attributes

@@ -302,6 +302,12 @@
     background: var(--_section-title-background, none);
     color: var(--ui-color-header, var(--_ui-section-title-color));
   }
+  /* Its pieces share the bar's middle line, whatever `align-items` a page gives `::part(title)`:  on a text baseline,
+     a button taller than the title's words sat its middle 4px below theirs (the editor's home sections, epic I19's
+     alignment scan).  A page can still place one by its own part (`::part(actions) { align-self: ... }`). */
+  .ui.section > .title > :is(.heading, .badge, .actions, .fold.icon) {
+    align-self: center;
+  }
   .ui.section > .title > .heading {
     flex: 1 1 auto;
     min-width: 0;

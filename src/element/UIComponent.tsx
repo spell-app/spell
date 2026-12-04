@@ -547,6 +547,7 @@ export abstract class UIComponent<V extends E.ComponentVocabulary = E.ComponentV
 
   /**
    * A click on the element goes to its `link`, where `elementSetup.link` is `"click"`.
+   * - Cmd-, ctrl- or shift-click:  in a new tab (`_blank`), as on any link.
    * - Not when the click was a control's of its own inside:  a button, a link, a field.
    * - Not while it's disabled, nor when someone called `preventDefault()`.
    */
@@ -555,17 +556,19 @@ export abstract class UIComponent<V extends E.ComponentVocabulary = E.ComponentV
     const link = this.sharedLink
     if (!link || this.elementSetup.link !== "click" || this.isDisabled || event.defaultPrevented) return
     if (E.OwnControls.isClicked(event, { upTo: this.domElement })) return
-    this.followLink(link, this.sharedTarget)
+    const inNewTab = event.metaKey || event.ctrlKey || event.shiftKey
+    this.followLink(link, inNewTab ? "_blank" : this.sharedTarget)
   }
 
   /**
    * Hook:  go to `link`, in `target` if there is one (`_blank`, a window's name).
-   * - SIDE EFFECT:  leaves the page, or opens a window.
+   * - As a click on an `<a>` would (`E.followAsLink()`):  a running Spell site shows its own page itself, without
+   *   leaving the page;  elsewhere the browser loads it.  A `target` is the browser's.
+   * - SIDE EFFECT:  shows another page, leaves this one, or opens a tab or window.
    * - Tests override it, rather than leave their page.
    */
   protected followLink(link: string, target: string | undefined) {
-    if (target && target !== "_self") window.open(link, target)
-    else window.location.assign(link)
+    E.followAsLink(this.domElement, link, target)
   }
 
   /** A shared attribute's text, where the element takes it and it isn't empty;  else `undefined`. */

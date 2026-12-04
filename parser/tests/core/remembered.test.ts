@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test"
 
 import { MemoryStorage, StoragePlace, WaitedOnPlace } from "spell/util"
-import { App, core, Thing } from "spell/parser/core"
+import { App, core, Page, Thing } from "spell/parser/core"
 
 /** `a solitaire is an app`, with `its theme as one of light, dark, remembered`. */
 class Solitaire extends App {
@@ -43,15 +43,42 @@ class Settings extends Thing {
   }
 }
 
+/**
+ * A page's preferences (epic `data-explorer` P4):  `its "layout" is a preference:  one of grid or list`, and
+ * `its "draft" is a preference, for each tab:  text`.
+ */
+class CookbookPage extends Page {
+  static {
+    this.declareProp("layout", { oneOf: ["grid", "list"], remembered: true })
+    this.declareProp("draft", { type: "text", remembered: "tab" })
+  }
+  get layout(): string {
+    return this.getProp("layout")
+  }
+  set layout(layout: string) {
+    this.setProp("layout", layout)
+  }
+  get draft(): string {
+    return this.getProp("draft")
+  }
+  set draft(draft: string) {
+    this.setProp("draft", draft)
+  }
+}
+
 /** The project every run here is of, unless it says otherwise. */
 const PROJECT = "@owen/solitaire"
 
 let storage: MemoryStorage
 let place: StoragePlace
+let tabStorage: MemoryStorage
+let tabPlace: StoragePlace
 
 beforeEach(() => {
   storage = new MemoryStorage()
   place = new StoragePlace({ storage, description: "a test's storage" })
+  tabStorage = new MemoryStorage()
+  tabPlace = new StoragePlace({ storage: tabStorage, description: "a test's tab storage" })
 })
 
 afterEach(() => {
@@ -144,6 +171,28 @@ describe("remembered props", () => {
     expect(storage.length).toBe(0)
   })
 
+  test("a page's are kept under its class's name:  a program has one of each page (epic `data-explorer` P4)", async () => {
+    await newRun()
+    new CookbookPage().layout = "list"
+    expect(storage.getItem("@owen/solitaire:CookbookPage.layout")).toBe("list")
+    await newRun()
+    expect(new CookbookPage().layout).toBe("list")
+  })
+
+  test("one kept for each tab is in the tab's storage, not the lasting one (`, for each tab`)", async () => {
+    await newRun()
+    new CookbookPage().draft = "pancakes"
+    expect(tabStorage.getItem("@owen/solitaire:CookbookPage.draft")).toBe("pancakes")
+    expect(storage.getItem("@owen/solitaire:CookbookPage.draft")).toBeNull()
+    await newRun()
+    expect(new CookbookPage().draft).toBe("pancakes")
+    // a new tab:  its own storage, empty
+    tabStorage = new MemoryStorage()
+    tabPlace = new StoragePlace({ storage: tabStorage, description: "another tab's storage" })
+    await newRun()
+    expect(new CookbookPage().draft).toBe("")
+  })
+
   test("`core.remember()` throws with no program running, or a name with a colon", async () => {
     core.clearRuntime()
     await expect(core.remember(PROJECT, place)).rejects.toThrow(TypeError)
@@ -159,7 +208,7 @@ describe("remembered props", () => {
 /** A new run of `project`, remembering in the test's storage. */
 async function newRun(project = PROJECT): Promise<void> {
   core.resetRuntime()
-  await core.remember(project, place)
+  await core.remember(project, place, tabPlace)
 }
 
 /** A place that must be waited on, like the page server:  each store's values in `kept`, by key. */

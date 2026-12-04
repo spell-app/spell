@@ -1,7 +1,7 @@
 import { kindWordsOf, oneOfWords, verbBefore } from "spell/parser/core/schemaWords"
 import { P } from "spell/parser/parser"
 import { englishAgreement } from "spell/parser/spell/languages/en/agreement"
-import { checkEveryInWords } from "spell/parser/spell/rules/places/CheckedEvery"
+import { checkEveryInWords, durationInWords } from "spell/parser/spell/rules/places/CheckedEvery"
 import { fieldNamed } from "spell/parser/spell/rules/places/PlaceDetail"
 import { SpellType } from "spell/parser/spell/rules/types"
 import { nameStyleLike, ourNameFor } from "spell/places/FieldNames"
@@ -17,6 +17,7 @@ import type {
   PlaceDescription,
   ServerTakes
 } from "./ingest.types"
+import { idLinksOf, type IdLink } from "./PlaceIdLinks"
 import { isSpellsOwnType, oneNamedBy, wordsFor, yesOrNoWords } from "./PlaceShape"
 import { PlaceWords } from "./PlaceWords"
 
@@ -264,6 +265,7 @@ function allSpellPartsFor(
     if (description.isOne) {
       // ONE thing, not a list:  `the server status lives at "/api/status"`
       placeLines.push({ key: `at:${collection}`, text: `the ${description.type} lives at "${description.at}"` })
+      placeLines.push(...ownPaceLines(collection, description))
     } else if (!searchedThere) {
       // given only to its own search, its search's line says where:  `repositories are searched with "q" at "/search/repositories"`
       placeLines.push({
@@ -276,6 +278,8 @@ function allSpellPartsFor(
         // what it filters, sorts and searches by, one step in under its line too
         placeLines.push(...ownTakesLines(collection, description))
       }
+      // how often it's read again, when it isn't the place's way:  one step in under its line too
+      placeLines.push(...ownPaceLines(collection, description))
     }
     if (searchedApart && description.searchedBy) {
       const at = searchAddressOf(description)
@@ -311,6 +315,8 @@ function allSpellPartsFor(
         key: `under:${collection}:${list}`,
         text: `${articled(description.type)}'s ${what} at "${at}"`
       })
+      // how often it's read again, its own:  one step in under its line
+      placeLines.push(...ownPaceLines(`${collection}:${list}`, collections[list]!))
     }
   }
   // an action route under a thing, from its description:  `to sync a data source is at "/api/core/data-sources/{id}/sync/"`
@@ -450,6 +456,26 @@ function ownPagingLines(
     ...(pagesWith.most !== undefined
       ? [{ key: `size:${collection}`, text: `\tit gives up to ${pagesWith.most} at a time` }]
       : [])
+  ]
+}
+
+/**
+ * The lines one step in under a list's line saying how often it's read again, when it isn't the place's way:
+ * its description's own `checkEvery`, `freshFor` and `neverChanges`, written by a person.
+ * - `check it every 30 seconds`, `it is fresh for 10 minutes`, `it never changes`:  that list's alone (`ListPace`).
+ */
+function ownPaceLines(
+  collection: string,
+  { checkEvery, freshFor, neverChanges }: CollectionDescription
+): SpellLine[] {
+  if (neverChanges) return [{ key: `pace:${collection}:never`, text: `\tit never changes` }]
+  return [
+    ...(checkEvery === undefined
+      ? []
+      : [{ key: `pace:${collection}:check`, text: `\tcheck it ${checkEveryInWords(checkEvery)}` }]),
+    ...(freshFor === undefined
+      ? []
+      : [{ key: `pace:${collection}:fresh`, text: `\tit is fresh for ${durationInWords(freshFor)}` }])
   ]
 }
 
@@ -671,6 +697,41 @@ function schemaTypesIn(
 /** `schemaTypesIn()`'s, once for each description's collections. */
 const SCHEMA_TYPES = new WeakMap<object, ReadonlySet<string>>()
 
+/**
+ * What it named apart from Spell's own built-ins a program may also name a type after (`P.PROJECT_NAMEABLE_TYPES`), in
+ * words for people:  `"property" is Spell's own word, so what a device's "properties" holds is written as
+ * "device property"`
+ * (epic `data-explorer` P10, Q6).
+ * - A collection's type, and a type inside a row:  each named once, as `typesInside()` names them.
+ */
+export function spellsOwnNamesAvoided({ about, collections }: PlaceDescription): string[] {
+  const shown = Object.entries(collections).filter(([, collection]) => !collection.leftOut)
+  const own = new Set(shown.map(([, { type }]) => type))
+  const said: string[] = []
+  const seen = new Set<string>()
+  const avoided = (plain: string, chosen: string, what: string) => {
+    if (P.PROJECT_NAMEABLE_TYPES.has(plain) && chosen !== plain) {
+      said.push(`"${plain}" is Spell's own word, so ${what} written as "${chosen}".`)
+    }
+  }
+  const add = (owner: string, fields: Readonly<Record<string, FieldDescription>>) => {
+    for (const field of Object.values(fields)) {
+      const { inside, leftOut } = field
+      if (!inside || leftOut) continue
+      const words = insideTypeFor(field, owner, own, collections)
+      if (seen.has(words)) continue
+      seen.add(words)
+      avoided(typeInside(field.words), words, `what ${articled(owner)}'s "${field.words}" holds is`)
+      add(words, inside)
+    }
+  }
+  for (const [name, collection] of shown) {
+    avoided(oneNamedBy(wordsFor(name)), collection.type, `${about.name}'s "${wordsFor(name)}" collection is`)
+    add(collection.type, collection.fields)
+  }
+  return said
+}
+
 /** Can a type inside a row be called `words`:  no more words than a type's name holds, nor anyone's already? */
 function isFreeTypeName(words: string, own: ReadonlySet<string>): boolean {
   return words.split(" ").length <= SpellType.MAX_NAME_WORDS && !own.has(words) && !isSpellsOwnType(words)
@@ -862,20 +923,17 @@ function typeLines(
   const enabled = enabledOperationsOf(description)
   if (enabled) lines.push({ key: `enabled:${collection}`, text: `enabled operations are ${enabled.join(", ")}` })
   const own = new Set(Object.values(collections).map(({ type }) => type))
+  const isWritten = (field: string, about: FieldDescription) =>
+    !isLeftOut(field, description, about.leftOut, about.type, about)
+  const idLinks = idLinksOf(description, collections, isWritten)
   for (const [field, about] of Object.entries(description.fields)) {
-    if (isLeftOut(field, description, about.leftOut, about.type, about)) continue
+    if (!isWritten(field, about)) continue
     const what = schemaWordsFor(about, typeWordsFor(about, collections, description.type, own, place))
     const line = fieldLineFor(field, about, what)
     lines.push({ key: `field:${collection}:${field}`, text: line, note: noteFor(about, collections) })
-    // the thing its id loads, beside it:  `its "owner" is the user whose id is its owner id` (epic `data` P54)
-    const loaded = about.loads && collections[about.loads.collection]
-    if (about.loads && loaded) {
-      const isList = about.type === "list of text"
-      const text = isList
-        ? `its "${about.loads.words}" are the ${collectionWords(loaded)} whose ids are its ${about.words}`
-        : `its "${about.loads.words}" is the ${loaded.type} whose id is its ${about.words}`
-      lines.push({ key: `loads:${collection}:${field}`, text })
-    }
+    // a link loaded by the id it holds, beside it (epic `data-explorer` P7):  `its "job" is a job, loaded by job id`
+    const link = idLinks.get(field)
+    if (link) lines.push({ key: `link:${collection}:${field}`, text: idLinkLineFor(link, about, collections) })
   }
   // each list it keeps under this one, read from there:  `its "comments" is a list of comments`;
   // or one thing:  `its "snapshot" is a snapshot`
@@ -890,6 +948,17 @@ function typeLines(
     header: `${articled(description.type).replace(description.type, `"${description.type}"`)} is a thing`,
     lines
   }
+}
+
+/** A link loaded by an id's line:  `its "job" is a job, loaded by job id`, `its "authors" is a list of authors, ...`. */
+function idLinkLineFor(
+  { words, target, isList }: IdLink,
+  idProperty: FieldDescription,
+  collections: Readonly<Record<string, CollectionDescription>>
+): string {
+  const of = collections[target]!
+  const what = isList ? `a list of ${collectionWords(of)}` : articled(of.type)
+  return `its "${words}" is ${what}, loaded by ${idProperty.words}`
 }
 
 /** The writes Spell has words for, in the order a line names them. */

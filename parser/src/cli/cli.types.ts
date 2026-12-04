@@ -184,7 +184,8 @@ export type RunOptions = GlobalOptions &
     target?: string
     /**
      * Which deployment of each place to run on, by its name in the project's file (epic `data` P49):
-     * `production`.  Left out:  `SPELL_DEPLOYMENT`, else each place as its line says.
+     * `production`.  Left out:  `SPELL_DEPLOYMENT`, else production's (`prod`, `production`) when the file lists one,
+     * else each place as its line says.
      */
     deployment?: string
   }

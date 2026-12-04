@@ -464,22 +464,12 @@ export class UIDocsSearch extends E.UIComponent<DocsSearchVocabulary> {
     if (url.pathname === location.pathname && url.search === location.search) {
       event.preventDefault()
       this.jumpHere(url.hash)
-    } else if (event.type === "keydown") this.followAsLink(link)
+    } else if (event.type === "keydown") {
+      // as a plain click on it would be (`E.followAsLink()`):  a site takes it, else the browser loads it;
+      // not the option itself, in the popover, whose clicks the card takes (`wireCard()`)
+      E.followAsLink(this.domElement, link.getAttribute("href")!)
+    }
     // a plain click on another page's link:  followed as any link is (a site takes it, else the browser)
-  }
-
-  /**
-   * Follow `link` as a plain click on it would be:  a site that shows its pages itself takes it, as it takes any link
-   * (a Spell site, `SiteBase.followLink()`);  else the browser loads it.
-   * - A hidden copy, clicked:  the option itself is in the popover, whose clicks the card takes (`wireCard()`).
-   */
-  private followAsLink(link: HTMLAnchorElement) {
-    const copy = document.createElement("a")
-    copy.setAttribute("href", link.getAttribute("href")!)
-    copy.hidden = true
-    this.domElement.shadowRoot!.append(copy)
-    copy.click()
-    copy.remove()
   }
 
   /**

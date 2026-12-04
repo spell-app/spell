@@ -165,7 +165,8 @@ function checkSeed(seed: number | undefined): void {
 }
 
 /**
- * Each place's deployment named `deployment`:  `SP.SpellProject.deploymentsPicked()`, the page server's way too.
+ * Each place's deployment named `deployment`:  `SP.SpellProject.deploymentsPicked()`, the page server's way too;
+ * `deployment` picked by `SP.SpellProject.deploymentToRun()`, production's when none is named.
  * - throws `CliError` for a deployment no place in the project's file has (`SP.UnlistedDeploymentError`), in its words
  */
 function deploymentsPicked(project: SP.SpellProject, deployment: string): NonNullable<CLI.RunSpec["deployments"]> {
@@ -200,7 +201,10 @@ export async function runCompiled(
   // in the language it speaks:  its app's file's, else its first file's (`SP.SpellDeclarations.speakingFirst()`)
   const messages = SP.SpellWords.messagesFor(project.wordsLanguages[0]!)
   const sourceMap = project.sourceMapFileFor(SP.targetFor(SP.RUNNING_TARGET)).contents ?? undefined
-  const deployment = (options as CLI.RunOptions).deployment ?? (process.env[SP.DEPLOYMENT_VARIABLE] || undefined)
+  const deployment = SP.SpellProject.deploymentToRun(
+    project.contents?.places,
+    (options as CLI.RunOptions).deployment ?? (process.env[SP.DEPLOYMENT_VARIABLE] || undefined)
+  )
   const deployments = deployment === undefined ? undefined : deploymentsPicked(project, deployment)
   return runCode(mode, name, code, {
     ...options,

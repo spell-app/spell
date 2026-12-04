@@ -238,7 +238,7 @@ export const ROOT_CATALOG: Readonly<Record<string, RootCatalogEntry>> = {
       "inverted"
     ]
   },
-  "ui-cell": { folder: "ui-table", attributes: ["header", "sort", "span", "align", "vertical-align"] },
+  "ui-cell": { folder: "ui-table", attributes: ["header", "sort", "search", "span", "align", "vertical-align"] },
   "ui-checkbox": {
     folder: "ui-checkbox",
     skeleton: { display: "inline", width: "6em", height: "1.25em" },
@@ -1587,6 +1587,7 @@ export const ROOT_CATALOG: Readonly<Record<string, RootCatalogEntry>> = {
       "selectable",
       "editable",
       "single-line",
+      "header-font",
       "sortable",
       "appearance",
       "padding",
@@ -1603,6 +1604,7 @@ export const ROOT_CATALOG: Readonly<Record<string, RootCatalogEntry>> = {
       "sort-column",
       "sort-direction",
       "sort",
+      "search",
       "client-sort",
       "column-defs",
       "caption",
@@ -1811,6 +1813,7 @@ export const ROOT_CATALOG: Readonly<Record<string, RootCatalogEntry>> = {
       "show",
       "groups",
       "sticky-path",
+      "hide-root",
       "sticky-detail"
     ]
   },

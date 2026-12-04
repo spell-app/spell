@@ -1103,6 +1103,13 @@ export const PAGE_SERVER_ANSWER_HEADER = "x-spell-page-server"
  */
 export const STALE_TOKEN_ANSWER = "stale token"
 
+/**
+ * Why the page server won't hold a page's watch of a list when the page holds no write token at all, nor a sign-in:
+ * the editor's page, served by vite, which is never handed one.  Not stale:  the page asks on its own timer, as it does
+ * of a place that only polls, and says nothing (`RemotePlace.watch()`).
+ */
+export const NO_TOKEN_ANSWER = "no token"
+
 /** What stands for the asker's own space, in a project data folder's address:  `personal "recipes"` is `personal/recipes`. */
 export const PERSONAL_FOLDERS = "personal"
 

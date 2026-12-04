@@ -74,8 +74,9 @@ export function ProjectChooser() {
   const exampleList = trackProjectRoot(() => examples)
   const guideList = trackProjectRoot(() => guides)
   // an app made for an org:  its person's projects and the org's groups first, under the hero;  no library
-  // (`SPACES.homeSections()`;  Owen, 2026-11-16:  "AT THE TOP";  T64:  below the hero)
-  const inOrg = SPACES.localPerson.org !== SPACES.SPELL_ORG
+  // (`SPACES.homeSections()`;  Owen, 2026-11-16:  "AT THE TOP";  T64:  below the hero).  The APP's org, not the
+  // person's:  Spell's own checkout stays laid out as Spell's when its me file names another org
+  const inOrg = SPACES.localPerson.appOrg !== SPACES.SPELL_ORG
   const sections = () => SPACES.homeSections(inOrg, HomeArrangement.layout.order)
   // the browser's tab:  plain "Spell" here, a project's name on the editor's pages (`<AppMark>`)
   onSettled(() => {

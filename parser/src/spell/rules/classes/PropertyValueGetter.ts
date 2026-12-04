@@ -18,6 +18,7 @@ import { type MethodBody } from "./classes.shared"
 const FOLLOWED_READS = new Set([
   "savedThings",
   "savedThingsSortedBy",
+  "savedThingsMatching",
   "savedCount",
   "savedThingWithId",
   "savedThingsWithIds"

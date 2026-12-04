@@ -168,6 +168,34 @@ describe.skipIf(!SERVING)("the site editor", { timeout: 180_000 }, () => {
     expect(await modes.nth(3).getAttribute("selected")).not.toBeNull()
   })
 
+  test("the pane's header:  a page's kind and name, its State at the end;  a dialog's as its card says it", async () => {
+    const header = page.locator(".SitePartHeader")
+    await cardOf("films page").click()
+    await expect.poll(() => header.locator("h2").textContent()).toBe("Page films page")
+    expect(await header.locator(".SitePartState").count()).toBe(1)
+    await cardOf("settings dialog").click()
+    await expect.poll(() => header.locator("h2").textContent()).toBe("Dialog Settings")
+    expect(await header.locator(".SitePartState").count()).toBe(0)
+  })
+
+  test("the pane's form:  one column at its usual 320px, two once it's dragged wider than 440px", async () => {
+    const panel = page.locator("ui-split-panel.SiteEditorPage")
+    const form = page.locator(".SitePartForm")
+    const widen = (columns: string) =>
+      panel.evaluate((element, sizes) => {
+        ;(element as HTMLElement & { columns: string }).columns = sizes
+      }, columns)
+    /** The form's columns, and whether it's drawn wide. */
+    const shape = () =>
+      form.evaluate((element) => `${(element as HTMLElement & { columns: number }).columns} ${element.className}`)
+    await cardOf("films page").click()
+    await expect.poll(shape).toBe("1 SitePartForm")
+    await widen("*,520px")
+    await expect.poll(shape).toBe("2 SitePartForm wide")
+    await widen("*,320px")
+    await expect.poll(shape).toBe("1 SitePartForm")
+  })
+
   test("a page's title changed in its form:  written into its line", async () => {
     await cardWith("/films/:film").click()
     const title = page.locator("ui-property-editor input").nth(1)
@@ -211,7 +239,7 @@ describe.skipIf(!SERVING)("the site editor", { timeout: 180_000 }, () => {
     await stories.locator("ui-button", { hasText: "Add a story" }).click()
     await page.waitForTimeout(SETTLE_MS)
     expect(await text()).toContain('open a film\'s page from its row</story>\n\t\t<story "S4"></story>\n')
-    await stories.locator("li").last().locator('input[type="checkbox"]').check()
+    await stories.locator("li").last().locator("ui-checkbox").click()
     await page.waitForTimeout(SETTLE_MS)
     expect(await text()).toContain('<story "S4" done></story>')
     expect(
@@ -225,7 +253,7 @@ describe.skipIf(!SERVING)("the site editor", { timeout: 180_000 }, () => {
   test("a story moves by its thumb;  deleting one asks first, unless Option is held", async () => {
     const stories = page.locator(".SitePageStories")
     const rows = stories.locator("li")
-    const before = await rows.first().locator("textarea.text").inputValue()
+    const before = await rows.first().locator("ui-textarea.text textarea").inputValue()
     const thumb = (await rows.first().locator(".thumb").boundingBox())!
     const second = (await rows.nth(1).boundingBox())!
     await page.mouse.move(thumb.x + thumb.width / 2, thumb.y + thumb.height / 2)
@@ -234,10 +262,10 @@ describe.skipIf(!SERVING)("the site editor", { timeout: 180_000 }, () => {
     await page.mouse.move(thumb.x + thumb.width / 2, second.y + second.height - 1, { steps: 2 })
     await page.mouse.up()
     await page.waitForTimeout(SETTLE_MS)
-    expect(await rows.nth(1).locator("textarea.text").inputValue()).toBe(before)
+    expect(await rows.nth(1).locator("ui-textarea.text textarea").inputValue()).toBe(before)
 
     const count = await rows.count()
-    const deleteLast = rows.last().locator("ui-button")
+    const deleteLast = rows.last().locator(".actions ui-button")
     await deleteLast.click()
     await page.locator("ui-button", { hasText: "Cancel" }).click()
     await page.waitForTimeout(SETTLE_MS)

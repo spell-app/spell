@@ -111,6 +111,14 @@
     --_ui-checkbox-toggle-lane: var(--ui-checkbox-toggle-lane, oklch(from var(--ui-ink) l c h / 0.05));
     --_ui-checkbox-toggle-lane-hover: var(--ui-checkbox-toggle-lane-hover, oklch(from var(--ui-ink) l c h / 0.15));
     --_ui-checkbox-toggle-lane-on: var(--ui-checkbox-toggle-lane-on, var(--ui-primary));
+    /*
+     * Off, the lane is drawn, not filled:  its edge, and a smaller handle in the same ink, at 3:1 or more on the page
+     * and its panels, light and dark, in every theme;  on, the lane fills and the handle grows to the surface's own
+     * (epic `system-page` I6:  the lane at 5% ink measured 1.1:1, and a dark scheme's ringed handle read as on).
+     */
+    --_ui-checkbox-toggle-edge: var(--ui-checkbox-toggle-edge, oklch(from var(--ui-ink) l c h / 0.6));
+    --_ui-checkbox-toggle-handle-off: var(--ui-checkbox-toggle-handle-off, var(--_ui-checkbox-toggle-edge));
+    --_ui-checkbox-toggle-handle-off-scale: var(--ui-checkbox-toggle-handle-off-scale, 0.625);
     --_ui-checkbox-toggle-lane-on-focus: var(--ui-checkbox-toggle-lane-on-focus, var(--ui-primary-focus));
     --_ui-checkbox-switch-duration: var(--ui-checkbox-switch-duration, 0.3s);
     --_ui-checkbox-invisible-border: var(--ui-checkbox-invisible-border, var(--ui-border-color));
@@ -287,7 +295,7 @@
     border: 0;
     border-radius: var(--ui-radius-pill);
     background: var(--_checkbox-lane, var(--_ui-checkbox-toggle-lane));
-    box-shadow: none;
+    box-shadow: inset 0 0 0 2px var(--_checkbox-edge, var(--_ui-checkbox-toggle-edge));
   }
   .ui.toggle.checkbox > label::after {
     left: -0.05em;
@@ -295,13 +303,15 @@
     width: var(--_ui-checkbox-toggle-handle);
     height: var(--_ui-checkbox-toggle-handle);
     border-radius: var(--ui-radius-circle);
-    background: var(--_ui-checkbox-handle-background);
-    box-shadow: var(--_ui-checkbox-handle-shadow);
+    background: var(--_checkbox-handle, var(--_ui-checkbox-toggle-handle-off));
+    box-shadow: var(--_checkbox-handle-shadow, none);
     opacity: 1;
     mask: none;
+    scale: var(--_checkbox-handle-scale, var(--_ui-checkbox-toggle-handle-off-scale));
     transition:
       background var(--_ui-checkbox-switch-duration) var(--ui-ease),
-      left var(--_ui-checkbox-switch-duration) var(--ui-ease);
+      left var(--_ui-checkbox-switch-duration) var(--ui-ease),
+      scale var(--_ui-checkbox-switch-duration) var(--ui-ease);
   }
 }
 
@@ -337,7 +347,8 @@
     right: calc(var(--_ui-checkbox-toggle-width) - var(--_ui-checkbox-toggle-handle) + 0.15em);
     transition:
       background var(--_ui-checkbox-switch-duration) var(--ui-ease),
-      right var(--_ui-checkbox-switch-duration) var(--ui-ease);
+      right var(--_ui-checkbox-switch-duration) var(--ui-ease),
+      scale var(--_ui-checkbox-switch-duration) var(--ui-ease);
   }
 
   /* Invisible:  no box;  the label is the control, bordered while unchosen. */
@@ -375,6 +386,13 @@
     --_ui-checkbox-slider-line-on: var(--ui-text-inverted-selected);
     --_ui-checkbox-toggle-lane: var(--ui-text-inverted-color);
     --_ui-checkbox-toggle-lane-hover: var(--ui-text-inverted-hovered);
+    /* the light lane is seen on its dark surface:  no edge, and the handle as before, whole */
+    --_ui-checkbox-toggle-edge: transparent;
+    --_ui-checkbox-toggle-handle-off: var(--_ui-checkbox-handle-background);
+    --_ui-checkbox-toggle-handle-off-scale: 1;
+  }
+  .ui.inverted.toggle.checkbox > label::after {
+    --_checkbox-handle-shadow: var(--_ui-checkbox-handle-shadow);
   }
 }
 
@@ -465,6 +483,10 @@
   }
   .ui.toggle.checkbox > input:checked ~ label {
     --_checkbox-lane: var(--ui-color, var(--_ui-checkbox-toggle-lane-on));
+    --_checkbox-edge: transparent;
+    --_checkbox-handle: var(--_ui-checkbox-handle-background);
+    --_checkbox-handle-shadow: var(--_ui-checkbox-handle-shadow);
+    --_checkbox-handle-scale: 1;
     --_checkbox-label-color: var(--_ui-checkbox-label-color-selected);
   }
   .ui.toggle.checkbox > input:checked:focus ~ label {
@@ -483,7 +505,9 @@
   .ui.indeterminate.toggle.checkbox > input:indeterminate ~ label::after {
     left: calc((var(--_ui-checkbox-toggle-width) - var(--_ui-checkbox-toggle-handle) + 0.15em) / 2);
   }
-  .ui.toggle.checkbox > input ~ label::after,
+  .ui.toggle.checkbox > input ~ label::after {
+    background: var(--_checkbox-handle, var(--_ui-checkbox-toggle-handle-off));
+  }
   .ui.slider.checkbox > input ~ label::after {
     background: var(--_ui-checkbox-handle-background);
   }

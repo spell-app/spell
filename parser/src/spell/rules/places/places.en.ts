@@ -77,6 +77,8 @@ import { SortDirection, SortsByAnyField } from "./SortsByAnyField"
 import { GivesFieldsNamedIn } from "./GivesFieldsNamedIn"
 import { GivesManyAtOnce } from "./GivesManyAtOnce"
 import { IsReadOnly } from "./IsReadOnly"
+import { NeverChanges } from "./NeverChanges"
+import { ReadWait } from "./ReadWait"
 import { WritesLike } from "./WritesLike"
 import { ReloadThings } from "./ReloadThings"
 import { RowsIn } from "./RowsIn"
@@ -109,6 +111,10 @@ import { CallTheServer, WrapperAction } from "./WrapperAction"
 import { ThingWithId } from "./ThingWithId"
 import { ThingsWithIds } from "./ThingsWithIds"
 import { TotalOf } from "./TotalOf"
+import { EveryCollectionIn } from "./EveryCollectionIn"
+import { EveryPropertyWhere } from "./EveryPropertyWhere"
+import { FirstFewThingsIn } from "./FirstFewThingsIn"
+import { EveryThingIn } from "./EveryThingIn"
 import { AsItComes } from "./AsItComes"
 import { TryAgain } from "./TryAgain"
 import { VersionsIn } from "./VersionsIn"
@@ -518,7 +524,7 @@ places.addRule(ConfirmedJoin, { syntax: "confirmed {collection:identifier} join 
 places.addRule(CollectionAt, { syntax: "{collection:plural_type} live at {path:text} {nested_statements}?" })
 places.addRule(CollectionAt, { syntax: "{collection:plural_type} are found at {path:text}" })
 places.addRule(OneThingAt, {
-  syntax: "the {type:singular_type} lives at {path:text}",
+  syntax: "the {type:singular_type} lives at {path:text} {nested_statements}?",
   tests: [
     {
       compileAs: "block",
@@ -732,6 +738,90 @@ places.addRule(FreshFor, {
     }
   ]
 })
+places.addRule(NeverChanges, {
+  syntax: "{type:subject_it} never changes",
+  tests: [
+    {
+      compileAs: "block",
+      beforeEach: addServerStatus,
+      tests: [
+        [
+          'acme is a web server at "https://acme.test"\n\t- the server status lives at "/api/status"\n\t\t- it never changes',
+          [
+            "export class Acme extends Place {}",
+            "export const acme = core.place(new Acme(), {",
+            '  name: "acme",',
+            '  kind: "web server",',
+            '  at: "https://acme.test",',
+            "  collections: { serverStatuses: {",
+            '    at: "/api/status",',
+            "    isOne: true,",
+            "    neverChanges: true",
+            "  } }",
+            "})"
+          ]
+        ]
+      ]
+    }
+  ]
+})
+places.addRule(ReadWait, {
+  syntax: "wait up to {interval:measure_literal} for a reply (to start)?",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        [
+          'film archive is a web server at "https://swapi.py4e.com/api"\n\t- wait up to 2 minutes for a reply',
+          [
+            "export class FilmArchive extends Place {}",
+            "export const filmArchive = core.place(new FilmArchive(), {",
+            '  name: "film_archive",',
+            '  kind: "web server",',
+            '  at: "https://swapi.py4e.com/api",',
+            "  readWait: 120",
+            "})"
+          ]
+        ],
+        [
+          'film archive is a web server at "https://swapi.py4e.com/api"\n\t- wait up to 45 seconds for a reply to start',
+          [
+            "export class FilmArchive extends Place {}",
+            "export const filmArchive = core.place(new FilmArchive(), {",
+            '  name: "film_archive",',
+            '  kind: "web server",',
+            '  at: "https://swapi.py4e.com/api",',
+            "  readWait: 45",
+            "})"
+          ]
+        ]
+      ]
+    },
+    {
+      compileAs: "block",
+      beforeEach: addServerStatus,
+      tests: [
+        [
+          'acme is a web server at "https://acme.test"\n\t- the server status lives at "/api/status"\n\t\t- wait up to 5 minutes for a reply to start',
+          [
+            "export class Acme extends Place {}",
+            "export const acme = core.place(new Acme(), {",
+            '  name: "acme",',
+            '  kind: "web server",',
+            '  at: "https://acme.test",',
+            "  collections: { serverStatuses: {",
+            '    at: "/api/status",',
+            "    isOne: true,",
+            "    readWait: 300",
+            "  } }",
+            "})"
+          ]
+        ]
+      ]
+    }
+  ]
+})
+places.addRule(ReadWait, { syntax: "wait up to {number} for a reply (to start)?" })
 places.addRule(AnnouncesChanges, {
   syntax: "{type:subject_it} announces changes at {path:text}",
   tests: [
@@ -1197,7 +1287,7 @@ places.addRule(IsReadOnly, {
   ]
 })
 places.addRule(ListsUnder, {
-  syntax: "(a|an) {owner:known_type}'s {property:member_words} (live|lives) at {path:text}",
+  syntax: "(a|an) {owner:known_type}'s {property:member_words} (live|lives) at {path:text} {nested_statements}?",
   tests: [
     {
       compileAs: "block",
@@ -1263,7 +1353,7 @@ places.addRule(ListsUnder, {
   ]
 })
 places.addRule(ListsUnder, {
-  syntax: "(a|an) {owner:known_type}'s {property:quoted_member} (live|lives) at {path:text}"
+  syntax: "(a|an) {owner:known_type}'s {property:quoted_member} (live|lives) at {path:text} {nested_statements}?"
 })
 places.addRule(ListsGiveOnly, {
   syntax: "{type:subject_its} lists give only each one's {field:text} (and {more:text})?"
@@ -2289,6 +2379,97 @@ places.addRule(
 )
 places.addRule(ThereAreThings, { syntax: `${THERE_ARE} (where:where|which|that|who) {inline_expression}?` })
 places.addRule(ThereAreThings, { syntax: THERE_ARE })
+places.addRule(EveryCollectionIn, {
+  syntax: "every collection in {place:member_words}",
+  tests: [
+    {
+      title: "a place's collections, from any file:  read at run time",
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.compile('family cookbook is a web server at "https://api.example.com/v1"', "block")
+      },
+      tests: [["every collection in family cookbook", 'await core.collectionsIn("family_cookbook")']]
+    }
+  ]
+})
+places.addRule(EveryCollectionIn, {
+  syntax: "every collection in {place:member_words} (where:where|which|that) {inline_expression}?",
+  tests: [
+    {
+      title: "the ones that pass a test (epic `data-explorer` P10, Q4)",
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.compile('family cookbook is a web server at "https://api.example.com/v1"', "block")
+      },
+      tests: [
+        [
+          'every collection in family cookbook where its name is "recipes"',
+          'core.filter(await core.collectionsIn("family_cookbook"), (collection) => collection.name === "recipes")'
+        ]
+      ]
+    }
+  ]
+})
+
+places.addRule(EveryThingIn, {
+  syntax: "every thing in {collection:operand}",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add({ name: "collection", datatype: "collection" })
+      },
+      tests: [["every thing in the collection", "await core.savedThings(core.collectionType(collection))"]]
+    }
+  ]
+})
+
+places.addRule(EveryPropertyWhere, {
+  syntax: "every {word:identifier} property in {collection:operand}",
+  tests: [
+    {
+      title: "a yes or no every property has, as a describing word",
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add({ name: "collection", datatype: "collection" })
+      },
+      tests: [["every sortable property in the collection", 'core.propertiesWhere(collection, "sortable")']]
+    }
+  ]
+})
+
+// every property, the hidden ones too, each with its kept values (epic `data-explorer` P10, Q5)
+places.addRule(EveryPropertyWhere, {
+  syntax: "every property in {collection:operand}",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add({ name: "collection", datatype: "collection" })
+      },
+      tests: [["every property in the collection", "core.propertiesIn(collection)"]]
+    }
+  ]
+})
+
+places.addRule(FirstFewThingsIn, {
+  syntax: "the first {number} things in {collection:operand}",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add({ name: "collection", datatype: "collection" })
+      },
+      tests: [
+        [
+          "the first 50 things in the collection",
+          "await core.savedThings(core.collectionType(collection), { page: { size: 50 } })"
+        ]
+      ]
+    }
+  ]
+})
+
 // A place's answer drawn as it comes, word by word (epic `solid-2-final` P35, Q39):  Owen's words
 places.addRule(AsItComes, {
   roles: { match: "value" },

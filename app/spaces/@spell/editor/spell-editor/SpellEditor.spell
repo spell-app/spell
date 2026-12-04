@@ -159,8 +159,8 @@ spell editor is an app
 	to "compile and run" with icon "play"
 		shortcut meta+Enter
 	to "restart" with icon "redo alternate"
-	to "preview" with icon "expand"
-		// The app alone, full screen, with nothing of the editor round it:  the same key comes back (epic `editor` T191:  in Run, not View)
+	to "preview" with icon "external alternate"
+		// The app alone, in a new tab, with nothing of Spell round it, to try it and its routing (epic `editor` I327;  in Run, T191)
 		shortcut alt+meta+Enter
 	to "inspect app" with icon "crosshairs"
 		disabled when its inspecting is yes
@@ -488,7 +488,7 @@ spell editor is an app
 			</menu>
 
 	a "run menu" is a bar menu
-		// Run:  the program, Preview, the app alone (epic `editor` T191), and what it printed
+		// Run:  the program, Preview, the app alone in a new tab (epic `editor` T191, I327), and what it printed
 		its title is "Run"
 		to draw it
 			<menu direction="vertical" size="small" class="BarMenuItems" icon-column>

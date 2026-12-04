@@ -192,6 +192,11 @@ export type JSXMatchData = {
    * (`SpellJSX.pageSortOf()`).
    */
   pageSort?: { index: number; value: P.Match }
+  /**
+   * (`jsxElement`) A table's `search="its searches"`:  which of its attributes it is, and the search a page holds it
+   * names (`SpellJSX.pageSearchOf()`;  epic `data-explorer` P3).
+   */
+  pageSearch?: { index: number; value: P.Match }
   /** (`jsxElement`) Parsed `jsxAttribute` matches for the element. */
   attributes?: Array<P.Match | undefined>
   /** (`jsxAttribute`) Normalized attribute name. */

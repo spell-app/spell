@@ -176,15 +176,15 @@ export class AisleList extends View {
 
   /** In the trolley already */
   static { this.declareProp("got", { declaredAt: { path: "/AisleList.spell", start: 944, end: 988 }, readsFrom: ["@spell/examples/ShoppingList#shopping_sheet"] }) }
-  get got() { return core.waitedValue(this, "got", async () => {
-    return await core.savedThings(Item, { filter: { got: true } })
+  get got() { return core.waitedValue(this, "got", async (how) => {
+    return await core.savedThings(Item, { filter: { got: true } }, how)
   }) }
 
   draw() {
     return h("ui-stack", { class: "aisle-list" },
       () => core.drawRead(() => this.aisles, (aisle) => core.drawThing(aisle), { none: () => h("ui-text", { color: "grey" }, "Nothing left to get"), failed: () => h("ui-text", { color: "grey" }, "Can't reach the list just now:  it tries again soon") }),
       h("ui-stack", { class: "got", spacing: "xs" },
-        () => core.drawRead(() => this.got, (item) => core.drawThing(item), { failed: () => {} })
+        () => core.drawRead(() => core.drawnValue(this, "got", () => this.got), (item) => core.drawThing(item), { failed: () => {} })
       )
     )
   }
@@ -321,7 +321,7 @@ core.describeAction(ShoppingList, "addTheNewItem", { title: "Add", icon: "plus",
 core.describeAction(ShoppingList, "clearWhatIGot", { title: "Clear what I got", icon: "check", undoneAs: "Clear what I got" })
 core.describeAction(ShoppingList, "printTheList", { title: "Print", icon: "print", undoneAs: "Print" })
 // -----------
-core.installStyles(undefined, `/* File styles.css:  what Spell UI's tags can't say yet. */¬¬/* got:  it fades */¬.got {¬  opacity: 0.6;¬}¬¬/* On paper (\`open printing\`):  only what's still to get, by aisle, each with its box to tick */¬@media print {¬  ui-toolbar,¬  .new-item,¬  .got,¬  .item ui-button {¬    display: none;¬  }¬}¬`)
+core.installStyles("@spell/examples/ShoppingList/styles.css", `/* File styles.css:  what Spell UI's tags can't say yet. */¬¬/* got:  it fades */¬.got {¬  opacity: 0.6;¬}¬¬/* On paper (\`open printing\`):  only what's still to get, by aisle, each with its box to tick */¬@media print {¬  ui-toolbar,¬  .new-item,¬  .got,¬  .item ui-button {¬    display: none;¬  }¬}¬`)
 // -----------
 if (!core.isCarryingOver) shoppingList.start()
 // -----------

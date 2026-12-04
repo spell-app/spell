@@ -32,6 +32,9 @@ import { DrawnMarkup } from "./DrawnMarkup"
  *     its body gathered the same way
  *   - an `if` chain with drawn lines in it:  alone, as it is, each branch returning its own;
  *     among other drawn lines, the drawing its condition picks, `cond ? a : b` (`null` when no branch is picked)
+ *     - in a loop's item, `core.drawIf(() => cond, () => a, () => b)`, as inside markup:  an item is drawn once, so
+ *       a plain `if` there never saw its condition change, and drew nothing for good when it first didn't hold
+ *       (`<for report in every status report>` then `<if the node is not nothing>`) -- see `followedInItem()`
  * - Lines that draw nothing stay where they are, before the drawing.
  *   - One AFTER a drawn line, among others:  moved before the drawing (J) -- the drawing is made once, and returned
  *     at the end, so nothing could run after it.
@@ -47,6 +50,7 @@ export class DrawnLines {
   static gather(lines: Line[]): Line[] {
     const units = DrawnLines.unitsOf(lines)
     for (const unit of units) DrawnLines.asRead(unit)
+    for (const unit of units) DrawnLines.followedInItem(unit)
     const drawing = units.filter((unit) => unit.draws)
     if (!drawing.length) return lines
     if (drawing.length === 1) return DrawnLines.gatherOne(units, drawing[0]!)
@@ -191,22 +195,14 @@ export class DrawnLines {
 
   /**
    * `list`, when all that's done with it is draw it:  a plain read of a place says so, `core.savedThings(Recipe, {}, "as drawn")`,
-   * so its later pages wait until they're near the view.
+   * so its later pages wait until they're near the view -- sorted or matching too (`P.jsShapes.plainPlaceRead()`).
    * - Not a read that says how to look (`"looks through"`), or anything that goes on from the read.
+   * - A property holding such a read, `its rows`, is read as drawn when javascript is written:  `JSWriter.drawnRead()`.
    */
   private static readAsDrawn(list: P.ASTExpression): P.ASTExpression {
-    if (!(list instanceof P.ASTCoreMethodInvocation) || list.methodName !== "savedThings") return list
-    const { match, args } = list
-    const [type, query, how] = args?.args ?? []
-    if (how) return list
-    return new P.ASTCoreMethodInvocation(match, {
-      methodName: "savedThings",
-      args: [
-        type as P.ASTExpression,
-        (query as P.ASTExpression | undefined) ?? new P.ASTObjectLiteral(match, { properties: [] }),
-        new P.ASTStringLiteral(match, { value: JSON.stringify("as drawn") })
-      ]
-    })
+    const read = P.jsShapes.plainPlaceRead(list)
+    if (!read) return list
+    return P.jsShapes.readSaying(read, new P.ASTStringLiteral(list.match, { value: JSON.stringify("as drawn") }))
   }
 
   /** `core.drawRead(() => read, each, { riders })`. */
@@ -283,12 +279,43 @@ export class DrawnLines {
     })
   }
 
-  /** What `branch` draws, as one value -- see `choiceOf()`. */
-  private static branchValue(branch: Branch): P.ASTExpression {
+  /**
+   * `unit`, an `if` chain that draws in a loop's item, as `core.drawIf(() => c1, () => a, () => b)`:  the branch drawn
+   * follows its condition, as an if-chain inside markup does (`SpellJSX.ifChain()`).
+   * - An item is drawn once (`itemsDrawing`):  a plain `if` there, or `cond ? a : b`, read its condition once, so
+   *   an item whose condition first didn't hold (its read still on its way) drew nothing for good.
+   * - Only when every branch only draws:  one doing more (`set ...` before its markup) stays as it was.
+   */
+  private static followedInItem(unit: Unit): void {
+    if (unit.kind !== "if" || !unit.draws || DrawnLines.itemsDrawing === 0) return
+    const branches = unit.lines as Branch[]
+    const values = branches.map((branch) => DrawnLines.onlyDrawingOf(branch))
+    if (values.some((value) => !value)) return
+    const match = branches[0]!.match
+    const drawn = (value: P.ASTExpression) =>
+      new P.ASTMethodDefinition(value.match ?? match, {
+        inline: true,
+        body: new P.ASTReturnStatement(value.match ?? match, { value })
+      })
+    const args = branches.flatMap((branch, at) =>
+      branch instanceof P.ASTElseStatement ? [drawn(values[at]!)] : [drawn(branch.condition), drawn(values[at]!)]
+    )
+    unit.lines = [new P.ASTCoreMethodInvocation(match, { methodName: "drawIf", args })]
+    unit.kind = "drawn value"
+  }
+
+  /** What `branch` draws, when that's all it does:  its one drawing -- `undefined` when it does more, or nothing. */
+  private static onlyDrawingOf(branch: Branch): P.ASTExpression | undefined {
     const lines = DrawnLines.gather(branch.statements?.statements ?? [])
     const steps = lines.filter((line) => !(line instanceof P.ASTComment) && !(line instanceof P.ASTBlankLine))
     const only = steps.length === 1 ? DrawnLines.statementOf(steps[0]!) : undefined
-    if (only instanceof P.ASTReturnStatement && only.value) return only.value
+    return only instanceof P.ASTReturnStatement ? only.value : undefined
+  }
+
+  /** What `branch` draws, as one value -- see `choiceOf()`. */
+  private static branchValue(branch: Branch): P.ASTExpression {
+    const value = DrawnLines.onlyDrawingOf(branch)
+    if (value) return value
     return new P.ASTExpressionWithComment(branch.match, {
       expression: new P.ASTNothingLiteral(branch.match),
       comment: new P.ASTParseError(branch.match, { value: IF_DOES_MORE })

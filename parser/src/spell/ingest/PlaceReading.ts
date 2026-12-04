@@ -221,8 +221,10 @@ export function renameCollections(description: PlaceDescription): void {
     Object.entries(description.collections).map(([name, collection]) => [renamed.get(name)!, collection])
   )
   for (const collection of Object.values(description.collections)) {
-    for (const field of Object.values(collection.fields))
+    for (const field of Object.values(collection.fields)) {
       if (field.linksTo) field.linksTo = renamed.get(field.linksTo) ?? field.linksTo
+      if (field.idOf) field.idOf = renamed.get(field.idOf) ?? field.idOf
+    }
     // the lists under each of its things, by the collection each is of (epic `data` P30)
     if (collection.listsUnder) {
       const lists = Object.entries(collection.listsUnder).map(([list, at]) => [renamed.get(list) ?? list, at])

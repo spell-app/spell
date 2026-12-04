@@ -19,6 +19,7 @@ import type * as Modals from "spell/app/app/solid/modals"
 import { navigate } from "spell/app/app/pages/navigation"
 import { RunSite, runSite } from "spell/app/app/pages/RunSite"
 import { THEME_PAGE, siteEditorUrlFor } from "spell/app/app/pages/pages.types"
+import { previewUrlFor } from "spell/app/app/run/previewTab"
 import { appTexts } from "spell/app/app/ui/AppTexts"
 import { UPGRADE_ON_OPEN_PREF, editorPrefs } from "spell/app/app/editorPrefs"
 // Import directly, NOT through the runner barrel, which brings the runners
@@ -535,6 +536,25 @@ export class EditorStore extends Observable {
   runInNewTab({ project: _project }: ProjectAction = {}): void {
     const { project } = editor.actionOn(_project)
     window.open(new SP.SpellLocation(project.path).runnerUrl, "_blank", "noopener")
+  }
+
+  /**
+   * Preview:  the open project's app alone, in a new browser tab, with nothing of Spell round it (epic `editor` I327,
+   * T172;  Run › Preview, ⌥⌘Enter):  the run page opened with `?preview` (`isPreviewTab()`).
+   * - At the page the app shows now, so its routing is tried from there:  in Run, the editor's own address;  in Edit or
+   *   Design, the address Run would show (`showRunner()`), a site's page shown now, else the project's.
+   * - The editor's tab stays as it is.
+   * - Call from a key or a click:  a browser opens a tab only for one.
+   */
+  preview(): void {
+    const { file } = editor
+    if (!file) return
+    const { pathname, search, hash } = globalThis.location
+    const url =
+      editor.projectPage === "runner"
+        ? `${pathname}${search}${hash}`
+        : (editor.siteRunUrlFor(file.path) ?? file.location.runnerUrl)
+    window.open(previewUrlFor(url), "_blank", "noopener")
   }
 
   /**

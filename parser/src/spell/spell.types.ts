@@ -332,7 +332,8 @@ export type ProjectManifestJSON5 = {
    * Each place's deployments, from its project file, by the place's name as written, then the deployment's:
    * `{ "netbox": { dev: { at: "...", key: "NETBOX_DEV_TOKEN" }, prod: { at: "...", readOnly: true } } }`
    * (epic `data` P49).
-   * - Which one a run uses:  `SpellProject.deploymentsPicked()`, by `SPELL_DEPLOYMENT`.
+   * - Which one a run uses:  `SpellProject.deploymentsPicked()`, by `SPELL_DEPLOYMENT`, else production's
+   *   (`SpellProject.deploymentToRun()`).
    */
   places?: Record<string, Record<string, PlaceDeployment>>
 }
@@ -884,6 +885,16 @@ export type ServedPlace = {
   writes?: string[]
   /** What its lines call its search and sort questions, and the orders it names:  how its saved answers answer them. */
   asks?: SavedAsks
+  /**
+   * How long a read waits for it to start answering, in seconds:  `wait up to 2 minutes for a reply`, under its line.
+   * - Left out:  the page server's own (`READ_WAIT_MS`).
+   */
+  readWait?: number
+  /**
+   * How long a read of one of its addresses waits, in seconds, by that address under its own, when the line under the
+   * address says it:  `{ "/jobs/{id}/log": 120 }`.  A read there, or under it, waits that long, not `readWait`.
+   */
+  readWaits?: Record<string, number>
 }
 
 /** Where a type is saved, as a project's declarations say it -- see `SpellDeclaration.savedIn`. */

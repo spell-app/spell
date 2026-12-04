@@ -6,7 +6,9 @@ import {
   nativeImportsOf,
   packImportsOf,
   projectImportsOf,
-  startChanged
+  startChanged,
+  startsAnApp,
+  withoutAppStart
 } from "spell/app/app/runner"
 
 const COMPILED = `/*! SPELL: PROJECT { spellVersion: "0.8.0" } */
@@ -111,7 +113,7 @@ describe("startChanged():  does a recompile change the program's start, so it ru
   const IMPORT = 'import { core, Thing, App } from "@spell/core"\n'
   const CARD = "export class Card extends Thing {}\nif (!core.isCarryingOver) testCardSetup()"
   const GAME = "export let game = new Game()\nresetTheGame()\nif (!core.isCarryingOver) game.start()"
-  const STYLES = "core.installStyles(undefined, `.board {}`)"
+  const STYLES = 'core.installStyles("@spell/test/boards/Board.css", `.board {}`)'
   /** A project of `files`, compiled:  the runtime's import first, a separator between each file's code. */
   const project = (...files: string[]) => IMPORT + files.join(SEPARATOR)
 
@@ -236,5 +238,26 @@ describe("asFunction() for a page's chunk (solid-2-final P13)", () => {
     const run = (0, eval)(program.text) as (imports: unknown, given: unknown) => Promise<Record<string, unknown>>
     const exports = await run({ "blob:core": { core: {}, Page } }, { home: "the home page", spellUi: {} })
     expect((exports.grammar as Page).from).toBe("the home page")
+  })
+})
+
+describe("withoutAppStart():  only the program run starts its app", () => {
+  const LIBRARY = [
+    `import { core, App } from "@spell/core"`,
+    "export class Explorer extends App {}",
+    "export const explorer = new Explorer()",
+    "if (!core.isCarryingOver) testReading()",
+    "if (!core.isCarryingOver) explorer.start()"
+  ].join("\n")
+
+  test("a project imported starts no app;  its other lines, its tests' calls too, stay", () => {
+    expect(withoutAppStart(LIBRARY).split("\n")).toEqual(LIBRARY.split("\n").slice(0, 4))
+  })
+
+  test("startsAnApp():  a program that starts its app, page or site;  a library, its tests alone, starts none", () => {
+    expect(startsAnApp(LIBRARY)).toBe(true)
+    expect(startsAnApp("if (!core.isCarryingOver) galaxyGuide.start()")).toBe(true)
+    expect(startsAnApp(withoutAppStart(LIBRARY))).toBe(false)
+    expect(startsAnApp(COMPILED)).toBe(false)
   })
 })

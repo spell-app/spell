@@ -2,8 +2,10 @@ import { describe, expect, onTestFinished, test } from "vite-plus/test"
 
 import { UI, type Themes } from "spell/ui/runtime"
 import { ThemeHarness } from "spell/ui/test-helpers/ThemeHarness"
+import { ElementFixture } from "spell/test-helpers/ElementFixture"
 
 import "spell/ui/components/ui-button"
+import "spell/ui/components/ui-root"
 
 ////////////////
 // ## The sheets
@@ -55,6 +57,44 @@ describe("UI.themes.scopedTokens()", () => {
       dark.remove()
     })
     expect(getComputedStyle(inside).colorScheme).toBe("dark")
+  })
+
+  test("a part wearing another theme reads none of the page theme's own tokens:  a Glass app's buttons keep their padding (I12)", async () => {
+    await UI.load()
+    /** A small and a medium button in `parent`:  each one's padding above. */
+    const paddings = async (parent: Element) => {
+      parent.innerHTML = `<ui-button size="small">Upgrade</ui-button><ui-button>Open</ui-button>`
+      await ElementFixture.settle()
+      return [...parent.querySelectorAll("ui-button")].map(
+        (host) => getComputedStyle(host.shadowRoot!.querySelector(".ui.button")!).paddingTop
+      )
+    }
+    const page = document.body.appendChild(document.createElement("div"))
+    onTestFinished(async () => {
+      page.remove()
+      await UI.themes.apply(undefined)
+    })
+    for (const theme of ["classic", ...UI.themes.own]) {
+      // the theme on a page of its own
+      await UI.themes.apply(theme)
+      const alone = await paddings(page)
+      expect(alone.every((padding) => parseFloat(padding) > 0)).toBe(true)
+      // the same theme worn by a part of a Glass app, as a site run in the editor wears its own
+      await UI.themes.apply("glass")
+      const app = page.appendChild(document.createElement("ui-root"))
+      app.setAttribute("app", "")
+      const part = app.appendChild(document.createElement("div"))
+      part.className = "scoped"
+      // its plain `:root` rules, worn inline, as a site's frame wears them (`SiteThemes.tokens()`)
+      const rules = new CSSStyleSheet()
+      rules.replaceSync(await UI.themes.scopedTokens(theme, ".scoped"))
+      part.style.cssText = [...rules.cssRules]
+        .filter((rule): rule is CSSStyleRule => rule instanceof CSSStyleRule && rule.selectorText === ":root .scoped")
+        .map((rule) => rule.style.cssText)
+        .join("  ")
+      expect([theme, await paddings(part)]).toEqual([theme, alone])
+      app.remove()
+    }
   })
 })
 

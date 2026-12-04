@@ -28,7 +28,8 @@ export function followRoute(
     ([tail, page, isDesigning]) => {
       let path: string
       try {
-        path = SP.SpellUrls.withoutPage(tail)
+        // in Run, only a Spell file names a file:  a site's page may have a dot in its last part (`.../rack.osm384`)
+        path = SP.SpellUrls.withoutPage(tail, { run: page === "runner" })
       } catch (error) {
         editor.showError(error)
         return
@@ -37,7 +38,8 @@ export function followRoute(
       editor.isDesigning = isDesigning
       // in Run, the part after the project is a running site's page:  `/run/<project>/films/4` (epic `mockup` P2),
       // or the file that holds it, `/run/<project>/home.spell` (I15)
-      if (page === "runner") runSite.heard(RunSite.siteAddressIn(tail, location.pathname), fileIn(path))
+      if (page === "runner")
+        runSite.heard(`${RunSite.siteAddressIn(tail, location.pathname)}${location.search}`, fileIn(path))
       editor.selectPath(path).catch((error: unknown) => editor.showError(error))
     }
   )

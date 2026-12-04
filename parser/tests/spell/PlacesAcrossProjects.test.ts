@@ -103,6 +103,22 @@ describe("each place known by its project (J310):  the write-up's three projects
     expect(imports.types.get("Store", "LOCAL_ONLY")?.placeProject).toBe("@test/store-a")
   })
 
+  it("`every collection in` a place names it by its id too, so a page in another project lists its collections", async () => {
+    const root = SP.Language.rootScopeFor([SP.Language.forFile("/App.spell")])
+    const imports = SP.SpellDeclarations.importScope(root, [IMPORTS["a first"][0]!])
+    const contents = "to list:\n\tset collections to every collection in store"
+    const { code } = compiledSpellProject([{ path: "/App.spell", contents }], {
+      parentScope: imports,
+      projectPath: "@test/app"
+    })
+    expect(code).toContain('core.collectionsIn("@test/store-a#store")')
+    // run, the place it names is the one A declared:  its collection, books
+    core.resetRuntime()
+    runModule(a.code)
+    const collections = await core.collectionsIn("@test/store-a#store")
+    expect(collections.map(({ name }) => name)).toEqual(["books"])
+  })
+
   describe("as the program runs", () => {
     afterEach(() => vi.unstubAllGlobals())
 

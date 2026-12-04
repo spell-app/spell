@@ -15,6 +15,7 @@ export const tableEs = {
     definition: "definicion",
     selectable: "seleccionable",
     "single-line": "una-linea",
+    "header-font": "letra-encabezado",
     sortable: "ordenable",
     "stack-by": "apilar-por",
     overflowing: "desbordante",
@@ -25,9 +26,11 @@ export const tableEs = {
     "column-defs": "definiciones-columnas"
   },
   values: { appearance: { striped: "rayado", structured: "estructurado" } },
-  events: { "ui-sorting": "ordenando", "ui-editing": "editando" },
+  events: { "ui-sorting": "ordenando", "ui-searching": "buscando", "ui-editing": "editando" },
   texts: {
     label: "Tabla",
+    search: "Buscar",
+    "search-on-page": "Buscado en esta página, entre las filas leídas",
     "delete-row": "Borrar fila",
     "new-row": "Fila nueva:  escribe para añadirla"
   }

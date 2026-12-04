@@ -180,6 +180,13 @@
     margin: 0;
     --ui-icon-distance: 0;
   }
+  /*
+   * centred on the title's capitals, not on its line:  in the editor's font they sit a little below the line's middle,
+   * so an icon centred on the line read 1.5px high beside "Reviews" (its star is drawn high in its box)
+   */
+  .heading .icon::part(icon) {
+    translate: 0 0.04em;
+  }
   .line {
     margin-top: 2px;
     color: var(--ui-text-muted);
@@ -231,6 +238,8 @@
     padding: 0;
     border: 0;
     cursor: pointer;
+    /* its icon alone, in its middle:  none of the room an icon keeps after it for words (it read 2px left) */
+    --ui-icon-distance: 0;
 
     &:hover {
       color: var(--ui-primary-color, var(--ui-focus-color));

@@ -214,6 +214,19 @@ describe("undoable actions", () => {
     stop()
   })
 
+  test("one called while a reader runs (a drawing) is no step, and nothing it does runs the drawing again", () => {
+    let runs = 0
+    const stop = observe(() => {
+      runs++
+      cards[0].turnOver()
+    })
+    expect([runs, game.canUndo, cards[0].faceUp]).toEqual([1, false, true])
+    cards[1].turnOver()
+    game.undo()
+    expect(runs).toBe(1)
+    stop()
+  })
+
   test("titles in the program's language:  the core's messages", () => {
     core.useMessages({ "undo-step": "Deshacer {step}", redo: "Rehacer" })
     cards[0].turnOver()

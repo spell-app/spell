@@ -68,6 +68,25 @@ describe("TSWriter", () => {
     expect(writer.write(score)).toContain("set(this: Game, value: number)")
   })
 
+  test("a thing's own `type` replaces `Thing`'s getter:  a getter and setter pair, as TypeScript lets it, not an accessor", () => {
+    const text = new P.ASTObjectLiteral(match, {
+      properties: [
+        new P.ASTObjectLiteralProperty(match, {
+          property: new P.ASTPropertyLiteral(match, "type"),
+          value: new P.ASTStringLiteral(match, { value: "text", quote: "'" })
+        })
+      ]
+    })
+    const type = new P.ASTReactiveProperty(match, { type: "Part", property: "type", check: text })
+    const member = writer.writeAsMember(type)
+    expect(member).not.toMatch(/accessor type/)
+    expect(member).toContain(`get type(): string`)
+    expect(member).toContain(`set type(value: string)`)
+    // any other name is still an accessor
+    const kind = new P.ASTReactiveProperty(match, { type: "Part", property: "kind", check: text })
+    expect(writer.writeAsMember(kind)).toBe(`@prop({ type: "text" })\naccessor kind!: string`)
+  })
+
   test("a new variable spell knows the type of is typed;  `const` unless the project sets it again", () => {
     const count = () =>
       new P.ASTAssignmentStatement(match, {

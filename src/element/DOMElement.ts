@@ -882,14 +882,15 @@ export class DOMElement<C extends E.UIComponent<any> = E.UIComponent<any>> exten
    * - Reading one gives the converted value;  writing one converts, stores, and writes the attribute back.
    * - On the PROTOTYPE, so `"size" in button` is true before the element connects (frameworks check it).
    * - Throws first, changing nothing, when any would hide a member of the element by accident.
-   * - A property the vocabulary NAMES itself (`property: "inputMode"`, not its attribute name camelCased)
-   *   takes over the member on purpose:  `<ui-input>`'s `inputMode` mirrors the browser's own.
+   * - A property the vocabulary NAMES itself (`property: "inputMode"`, even one its attribute name camelCased,
+   *   `property: "title"`) takes over the member on purpose:  `<ui-input>`'s `inputMode` mirrors the browser's own,
+   *   and a view's `title` is its own (`viewAttributeFor()`).
    */
   static defineProperties(Class: DOMElementClass) {
     const { elementDefinition } = Class.tagSetup
     const prototype = Class.prototype
     const clashes = elementDefinition.attributes
-      .filter(({ key, property }) => property === key)
+      .filter(({ spec, key, property }) => property === key && spec.property !== property)
       .map(({ property }) => property)
       .filter((property) => property in prototype || INSTANCE_FIELDS.includes(property))
     if (clashes.length) {

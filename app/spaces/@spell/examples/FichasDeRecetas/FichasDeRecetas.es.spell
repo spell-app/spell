@@ -55,7 +55,7 @@ fichas es una aplicación
 						<pila>
 							<botones direccion="vertical" fluido basico>
 								<para receta en cada receta>
-									<boton activo={receta es su elegida} onClick={elegir receta}>{el título de receta}</boton>
+									<boton activo={receta es la elegida} onClick={elegir receta}>{el título de receta}</boton>
 								</para>
 							</botones>
 							<formulario value={eso}>

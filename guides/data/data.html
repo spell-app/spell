@@ -191,7 +191,11 @@ a "recipe" is a thing
                 </td>
                 <td>this browser; this tab, until it closes</td>
                 <td>yes</td>
-                <td><ui-label size="mini" color="green">Works</ui-label> PokéSpell keeps its favourites in one</td>
+                <td>
+                  <ui-label size="mini" color="green">Works</ui-label> PokéSpell keeps its favourites in one. A single
+                  value kept for the person is a preference, in the same words:
+                  <code>its "theme" is a preference, for each tab:  one of light or dark</code>
+                </td>
               </tr>
               <tr>
                 <td><code>an atmosphere space at "at://did:plc:.../space/family"</code></td>
@@ -256,6 +260,28 @@ a "recipe" is a thing
                   clock.
                 </li>
                 <li><code>at 5am UTC</code> goes by the server's clock instead.</li>
+                <li>
+                  What never changes is read once a page: <code>it never changes</code>. It's still let go once nothing
+                  has used it for a while, and read again when it's next shown.
+                </li>
+                <li>
+                  One list can have its own pace: <code>check it every ...</code>, <code>it is fresh for ...</code> or
+                  <code>it never changes</code>, one step in under that list's line, count for that list alone. The
+                  place's own line stays every other list's.
+                </li>
+              </ul>
+            </li>
+            <li>
+              A read waits 30 seconds for the server to start replying, then says it didn't answer. A server that's
+              slower to start says how long: <code>wait up to 2 minutes for a reply</code>, or
+              <code>wait up to 2 minutes for a reply to start</code>, which means the same.
+              <ul>
+                <li>Only the start of the reply is timed: once it starts coming, a big list takes as long as it takes.</li>
+                <li>
+                  Under the server, every read of it; one step in under a list's line, that list's alone, as
+                  <code>check it every</code>.
+                </li>
+                <li>Reads only, for a server with a secret, which a page reads through Spell's page server.</li>
               </ul>
             </li>
             <li>
@@ -332,6 +358,26 @@ a "recipe" is a thing
                   kept, though other rows don't hold it.
                 </li>
                 <li>
+                  A field holding another list's ids keeps its line, and gets a link loaded by it beside it:
+                  <code>its "author key" is a list of text</code>, then
+                  <code>its "authors" is a list of authors, loaded by author key</code>. Whose ids, from the first of:
+                  <ul>
+                    <li>a read found them: a row's value is a name that list was read by;</li>
+                    <li>
+                      its name: a list's id is a field of that name (<code>film_id</code>), or the end of it
+                      (<code>first_film_id</code>). When two lists' ids have that name, the closest name wins: a
+                      character's <code>species_id</code> links to <code>species</code> rather than to
+                      <code>species summaries</code>, and two just as close get no link. A field whose words name a
+                      list's own type goes to that list rather than to the one its name ends in: an
+                      <code>order_item_id</code> is an order item's, not an item's, and when an order item's id is
+                      named otherwise (<code>line_id</code>) it gets no link at all;
+                    </li>
+                    <li>its description: the list a filter of that name takes its values from.</li>
+                  </ul>
+                  A reference whose kind changes row by row (an <code>entity_kind</code> beside an
+                  <code>entity_id</code>) gets no link.
+                </li>
+                <li>
                   A line you wrote for a field stays when it looks again, and no second line for that field is added
                   beside it.
                 </li>
@@ -385,6 +431,11 @@ a "recipe" is a thing
               <code>SPELL_DEPLOYMENT</code> picks one for <code>spell place verify</code>, which never writes to a read
               only one.
               <ul>
+                <li>
+                  <code>spell run</code> and the page server read the one <code>SPELL_DEPLOYMENT</code> names; with
+                  none, <code>prod</code> or <code>production</code> when the file lists it, saved answers and
+                  <code>offline</code> paths too; else each place as its line says.
+                </li>
                 <li>
                   A deployment's saved answers, for when its server can't be reached:
                   <code>{ at: "https://acme.test/api", fixtures: "saved/dev" }</code>, a folder under the project's.
@@ -734,6 +785,170 @@ a "recipe" is a thing
               </ul>
             </li>
             <li>
+              A place's collections, listed and read as the page runs, with none typed by hand:
+              <ul>
+                <li>
+                  <code>every collection in family cookbook</code> (Spanish
+                  <code>cada colección en recetario familiar</code>): each collection the place offers, a
+                  <code>recipes live at "/dishes"</code> line, in the order its lines name them. Any file of the
+                  program may name the place, before or after its own. Nothing is asked of the server.
+                  With a <code>where</code>, the ones that pass:
+                  <code>every collection in family cookbook where its name is "recipes"</code>, and a list's items the
+                  same way, <code>every property in its properties where its sortable</code>,
+                  <code>the first 6 properties in mains</code>.
+                </li>
+                <li>
+                  A collection says <code>its name</code> (<code>recipes</code>), <code>its type</code>
+                  (<code>recipe</code>), <code>its properties</code> (its type's declared properties, in order) and
+                  <code>its named sorts</code> (from <code>recipes can be sorted by:</code>). Spanish:
+                  <code>su nombre</code>, <code>su tipo</code>, <code>sus propiedades</code>,
+                  <code>sus órdenes con nombre</code>.
+                </li>
+                <li>
+                  A property says <code>its name</code> (<code>created at</code>), <code>its kind</code>
+                  (<code>text</code>, <code>number</code>, <code>date</code>, <code>yes or no</code>,
+                  <code>choice</code> or <code>link</code>), <code>its choices</code> (a choice's values),
+                  <code>its link</code> (the collection a link's type is saved in), and what the place does with it
+                  itself: <code>its filterable</code>, <code>its searchable</code>, <code>its sortable</code> (yes or
+                  no, as a read would ask the place: <code>it filters by cuisine</code>,
+                  <code>it searches titles with "q"</code>, <code>it sorts by title</code>, or a named sort in its
+                  order). Spanish: <code>su clase</code>, <code>sus opciones</code>, <code>su enlace</code>,
+                  <code>su filtrable</code>, <code>su buscable</code>, <code>su ordenable</code>.
+                </li>
+                <li>
+                  A page holds the one it shows, <code>its "collection" is a collection</code>, and reads it with
+                  <code>its "rows" is the first 50 things in its collection, sorted by the order</code> (Spanish
+                  <code>las primeras 50 cosas de su colección</code>): a read of that collection's type, as
+                  <code>the first 50 recipes</code> is, so the sort goes to the server when it can.
+                  <code>sorted by its order</code> there is each thing's own <code>order</code>, as in any sort's key.
+                  Or every one of them, <code>every thing in its collection</code> (Spanish
+                  <code>cada cosa en su colección</code>), read as <code>every recipe</code> is:  a table drawing it reads
+                  its later pages as you scroll to them, held in a property (<code>its "rows" is ...</code>) too, and
+                  sorted by a sort a page holds (one its place can't do sorts the rows read so far), or matching when
+                  its place does that itself. Read anywhere else, it's read whole.
+                </li>
+                <li>
+                  A program with a type of its own called <code>collection</code> or <code>property</code>
+                  (<code>a "property" is a thing</code>) keeps it:  in that program the word names its own type, and
+                  <code>every collection in</code>, <code>its properties</code> and
+                  <code>every visible property in</code> still give the place's collections and their properties.
+                  <code>spell place ingest</code> (and <code>update</code>) never writes one: a type it would name
+                  <code>property</code> or <code>collection</code> gets what holds it in front,
+                  <code>a "device property" is a thing</code>, and its report says so, so a program reading the place
+                  keeps Spell's.
+                </li>
+              </ul>
+              <ui-code language="spell" collapsed>family cookbook is a web server at "https://api.example.com/v1"
+	recipes live at "/dishes"
+		it filters by cuisine
+		it searches titles with "q"
+
+a "recipe" is a thing
+	it lives in family cookbook
+	its "title" is text
+	its "cuisine" is one of italian, thai or mexican
+	its "serves" is a number
+	its "created at" is a date
+
+a "cookbook page" is a view
+	to draw it
+		&lt;for collection in every collection in family cookbook&gt;
+			&lt;text&gt;{its name}:  {the number of items in its properties} properties&lt;/text&gt;
+		&lt;/for&gt;
+-- recipes:  4 properties</ui-code>
+            </li>
+            <li>
+              A search a page holds, and a property read by a name held in a variable:
+              <ul>
+                <li>
+                  <code>its "searches" is a search</code> (Spanish <code>su "búsqueda" es una búsqueda</code>): a text
+                  per property, empty to start. A new search is a new value, as a new sort is.
+                </li>
+                <li>
+                  <code>its "rows" is the first 50 things in its collection, sorted by the order, matching its searches</code>
+                  (Spanish <code>..., que coincidan con su búsqueda</code>) follows it: a new search reads again. A text
+                  on a property the server searches goes to it as a search (<code>?q=sky</code>), on one it filters by
+                  as a filter (<code>?cuisine=thai</code>); the rest is matched in the page, capitals aside, over the 50
+                  it read. A list kept here is matched in the page. <code>, matching</code> needs its comma:
+                  <code>every recipe matching the query</code> is still a search of every field.
+                </li>
+                <li>
+                  <code>&lt;table search="its searches"&gt;</code> (or <code>search={the searches}</code>) shows it, as
+                  <code>sort="the order"</code> shows a sort: each header cell with a <code>search</code> gets a box
+                  in its column, in a row of their own under the headings, so the boxes line up however tall the
+                  headings are; a box typed in writes the next search into the page. In a list's table,
+                  <code>&lt;cell "Title" sort="title" search="title"&gt;</code> hands its <code>search</code> to its
+                  heading, as it does its <code>sort</code>. <code>search</code> is the same word in every language.
+                </li>
+                <li>
+                  A cell's <code>value={...}</code>, with nothing inside it, is what it shows. A list's table whose
+                  cells a loop over a collection's properties makes has a column per property, each heading named by
+                  what its cell sorts by:
+                  <code>&lt;cell value={the row's (its name) property} sort={its name} search={its name} /&gt;</code>.
+                </li>
+                <li>
+                  <code>row's (prop) property</code> (Spanish <code>la propiedad (prop) de la fila</code>) reads the
+                  property whose name <code>prop</code> holds: text (<code>start time</code>, <code>startTime</code>),
+                  or one of <code>collection's properties</code>. On a thing, a name its type doesn't declare reads
+                  nothing; on a plain object, the key as written, else one of the same words.
+                  Drawn, in braces or a cell's <code>value</code>, it shows whatever it holds as Spell shows that:
+                  a date in words, a thing by its name, a link loaded by an id as that id, a link, reading nothing.
+                  Read in an action, it waits for what it holds: a link not read yet is read then, and the action
+                  carries on with the thing.
+                </li>
+                <li>
+                  Which columns are shown is a preference per collection, kept for the person:
+                  <code>"visible properties" is a preference per collection, stored on this device</code>, then
+                  <code>for each property in the collection</code> under it, and under that
+                  <code>its "visible" is yes or no, with default yes</code>. Each property of each collection keeps
+                  its own, under its place's name and its collection's
+                  (<code>visible properties/family cookbook/recipes/title</code>), so a column hidden in one
+                  collection changes no other. <code>, for each tab</code> keeps them for this browser tab only.
+                </li>
+                <li>
+                  <code>every visible property in the collection</code> (Spanish
+                  <code>cada propiedad visible en la colección</code>) is the properties whose <code>visible</code>
+                  is yes: each reads as its property does (<code>its name</code>,
+                  <code>the row's (prop) property</code>), and <code>set prop's visible to no</code> keeps it and
+                  takes its column away. A yes or no every property has reads the same way:
+                  <code>every sortable property in the collection</code>. A word that's both, a property's own and
+                  one a preference keeps, is an error naming both.
+                </li>
+                <li>
+                  <code>every property in the collection</code> (Spanish
+                  <code>cada propiedad en la colección</code>) is every one, the hidden ones too, each holding its kept
+                  values: a Columns panel ticks <code>prop's visible</code> for each, and ticking one back shows its
+                  column again. With no preference per collection it's the collection's plain properties; with two,
+                  an error. A kept value read on a plain property (<code>the collection's properties</code>' items) is
+                  an error saying to read them from <code>every property in the collection</code>.
+                </li>
+              </ul>
+              <ui-code language="spell" collapsed>a "cookbook page" is a view
+	its "collection" is a collection
+	its "order" is a sort:  title
+	its "searches" is a search
+	its "rows" is the first 50 things in its collection, sorted by the order, matching its searches
+	to draw it
+		&lt;for row in its rows as="table" sortable sort={the order} search={the searches}&gt;
+			&lt;for property in the collection's properties&gt;
+				&lt;cell value={the row's (its name) property} sort={its name} search={its name} /&gt;
+			&lt;/for&gt;
+		&lt;/for&gt;</ui-code>
+              <ui-code language="spell" collapsed>"visible properties" is a preference per collection, stored on this device
+	for each property in the collection
+		its "visible" is yes or no, with default yes
+
+a "cookbook page" is a view
+	its "collection" is a collection
+	its "rows" is the first 50 things in its collection
+	to draw it
+		&lt;for row in its rows as="table"&gt;
+			&lt;for prop in every visible property in the collection&gt;
+				&lt;cell value={the row's (prop) property} sort={its name} search={its name} /&gt;
+			&lt;/for&gt;
+		&lt;/for&gt;</ui-code>
+            </li>
+            <li>
               Every saved type has <code>its created</code> and <code>its modified</code> by itself: two dates Spell
               stamps as things are saved.
               <ul>
@@ -764,6 +979,82 @@ a "recipe" is a thing
                   </ul>
                 </li>
                 <li>Its attributes read from the drawing around the loop; only its body reads the item.</li>
+                <li>
+                  As a table, <code>as="table"</code>, its body is its cells, a column each:
+                  <code>&lt;cell "Title"&gt;{its title}&lt;/cell&gt;</code>.
+                  <ul class="list-table">
+                    <li>
+                      Its head is drawn from the cells as they're written, with the table: each heading its cell's
+                      name, aligned and sorted as its cell says. So it shows at once, before any row has come. Cells an
+                      inner <code>&lt;for&gt;</code> makes, over a list the page holds, get a head each the same way.
+                    </li>
+                    <li>
+                      While the list waits, waiting rows under the head, in the look around it: with the skeleton
+                      look, a skeleton line in each cell, as many rows as a page holds (<code>page-size</code>), at
+                      most 10, or 5 for a list drawn whole; with the spinner, one row across the table saying the
+                      <code>loading</code> words. <code>loading={no}</code>: the head, nothing under it.
+                    </li>
+                    <li>
+                      With no rows (a search that matches nothing), the head stays, its row of search boxes with it, and
+                      <code>&lt;empty&gt;</code> shows under it: the search can be changed back.
+                    </li>
+                    <li>
+                      What a cell puts <code>slot="head"</code> (Spanish <code>slot="cabeza"</code>) is drawn once, in
+                      its column's head, in place of its name; the rest of the cell draws in each row. It belongs to
+                      the list, not a row: <code>it</code> and the row's item mean nothing in it, the page's and the
+                      list's things do. A head holding a control doesn't sort: a click on it is the control's.
+                      <!-- prettier-ignore -->
+                      <ui-code language="spellml" collapsed>&lt;for device in its devices as="table"&gt;
+	&lt;cell ""&gt;
+		&lt;checkbox slot="head" aria-label="Select all" checked={all ticked} onChange={tick them all} /&gt;
+		&lt;checkbox aria-label={"Select " + its name} /&gt;
+	&lt;/cell&gt;
+	&lt;cell "Device"&gt;{its name}&lt;/cell&gt;
+&lt;/for&gt;</ui-code>
+                    </li>
+                    <li>
+                      A <code>&lt;row&gt;</code> (Spanish <code>&lt;fila&gt;</code>) around the cells, the body's only
+                      tag: its attributes, worked out for each item, are that item's row's. A <code>link</code> on it
+                      makes a click anywhere on the row go there, except on a control of its own (a button, a link, a
+                      tick box); <code>onClick</code>, <code>color</code>, <code>disabled</code> and a
+                      <code>class</code> too. Its <code>onClick</code>, or a cell's, is passed over the same way: a click
+                      a link or a button inside handled is that control's alone, so a row's click never follows a
+                      link's and replaces it. With <code>selectable</code> on the <code>&lt;for&gt;</code>, rows light
+                      up on hover and show the pointer. A <code>&lt;row&gt;</code> beside other tags is an error.
+                      <!-- prettier-ignore -->
+                      <ui-code language="spellml" collapsed>&lt;for film in its films as="table" selectable&gt;
+	&lt;row link={the address of the film page for film}&gt;
+		&lt;cell "Title"&gt;{its title}&lt;/cell&gt;
+		&lt;cell "Year"&gt;{its year}&lt;/cell&gt;
+	&lt;/row&gt;
+&lt;/for&gt;</ui-code>
+                    </li>
+                    <li>
+                      The head's letters: <code>header-font</code> on the <code>&lt;for&gt;</code>, handed to its
+                      table, the shared <code>font</code>'s words (<code>header-font="typewriter all-caps 11"</code>;
+                      Spanish <code>letra-encabezado</code>). The body keeps its own.
+                    </li>
+                    <li>
+                      <code>fixed</code> on the <code>&lt;for&gt;</code>: the table is never wider than its box; a
+                      column is its cell's <code>width</code>, or an equal share of what's left, never narrower than
+                      its <code>min-width</code>; a cell's <code>span</code> covers columns. What overflows a cell is
+                      cut, its text ending in …, text inside a link or a stack too; buttons, icons and tick boxes keep
+                      their size. With <code>single-line</code> as well, each cell's text stays on one line.
+                      <!-- prettier-ignore -->
+                      <ui-code language="spellml" collapsed>&lt;for part in its parts as="table" fixed single-line&gt;
+	&lt;cell "Name"&gt;
+		&lt;stack direction="horizontal" spacing="xs"&gt;&lt;link link={...}&gt;{its name}&lt;/link&gt;&lt;row-actions part={part} /&gt;&lt;/stack&gt;
+	&lt;/cell&gt;
+	&lt;cell "Revision" width="14em"&gt;{its revision}&lt;/cell&gt;
+&lt;/for&gt;</ui-code>
+                    </li>
+                  </ul>
+                  <!-- prettier-ignore -->
+                  <ui-code language="spellml" collapsed>&lt;for film in its films as="table" paging="pages" page-size="10" loading="Loading films..."&gt;
+	&lt;cell "Title"&gt;{its title}&lt;/cell&gt;
+	&lt;cell "Year" align="right"&gt;{its year}&lt;/cell&gt;
+&lt;/for&gt;</ui-code>
+                </li>
                 <li>
                   An attribute is for a line of text. For more than that, the same three are slots in the loop's body:
                   <code>&lt;loading&gt;</code>, <code>&lt;empty&gt;</code>, <code>&lt;failed&gt;</code> (Spanish
@@ -830,6 +1121,34 @@ a "recipe" is a thing
               <code>the name of its homeworld</code>.
             </li>
             <li>
+              A property that holds only another thing's id keeps it, and a link beside it is loaded by it:
+              <code>its "author key" is a list of text</code>, then
+              <code>its "authors" is a list of authors, loaded by author key</code>.
+              <ul>
+                <li>
+                  <code>its author key</code> reads the id, as ever, and asks for nothing;
+                  <code>the name of the first item of its authors</code> asks the authors' place for each by its id.
+                </li>
+                <li>
+                  Only shown in a drawing (<code>{its author}</code>, or a cell's <code>value</code>), the link shows
+                  its id, as a link, and asks for nothing: a table of a thousand books asks for no author.
+                </li>
+                <li>
+                  Nothing is asked until something reads the link. Each author is asked for once, and every book that
+                  names that author takes the same answer, kept as the authors' own reads are kept (their place's
+                  <code>check it every ...</code>, and its <code>keep a copy on this device</code>).
+                </li>
+                <li>
+                  Setting the link sets its id property. The id property must be on the same type, and the thing
+                  linked to kept in a place: Spell says so if not.
+                </li>
+                <li>
+                  In a table of things, the two are one column, of kind <code>link</code>: each cell shows the id, drawn
+                  as a link, and drawing it reads no author.
+                </li>
+              </ul>
+            </li>
+            <li>
               The X of nothing is nothing: <code>the name of its homeworld</code> is nothing when it has no homeworld,
               where it used to throw, and draw again without end.
             </li>
@@ -875,7 +1194,8 @@ a "recipe" is a thing
                   error, <code>The server doesn't support this sort: ...</code>, unless the read ends
                   <code>, sorted here</code> (Spanish <code>, ordenado aquí</code>): then every row is fetched and
                   sorted on the Spell server. A sort a page holds (<code>sorted by the order</code>) isn't checked: one
-                  the server can't do is done over what was read, <code>the first 50</code> sorting those 50.
+                  the server can't do is done over what was read, <code>the first 50</code> sorting those 50, and a
+                  table drawing <code>every</code> one sorting the pages it's read so far, more as you scroll.
                 </li>
                 <li>
                   Text sorts one way everywhere: the page, a place that can't sort, saved answers and the ingest,
@@ -1079,8 +1399,8 @@ a "recipe" is a thing
               </ul>
             </li>
             <li>
-              One id of another thing keeps its name, and a line beside it loads the thing:
-              <code>its "owner" is the user whose id is its owner id</code>.
+              One id of another thing keeps its name, and a link beside it is loaded by it:
+              <code>its "owner" is a user, loaded by owner id</code>.
             </li>
             <li>
               A number read as text is a number: <code>"172"</code>, <code>"1,200"</code>.

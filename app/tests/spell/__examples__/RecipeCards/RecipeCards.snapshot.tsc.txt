@@ -1,12 +1,11 @@
 45:5 TS2322 Type 'undefined' is not assignable to type 'Recipe'.
 119:38 TS2345 Argument of type '(item: Step, index: number) => Element' is not assignable to parameter of type '(item: unknown, position: number, list: unknown) => Element'.
 120:17 TS2322 Type '{ children: number; circular: boolean; size: "small"; }' is not assignable to type 'UILabelJSXAttributes'.
-359:28 TS2345 Argument of type 'number' is not assignable to parameter of type 'string'.
-671:13 TS2339 Property 'spacer' does not exist on type 'JSX.IntrinsicElements'.
-678:63 TS2322 Type '{ children: Element; direction: "vertical"; fluid: true; basic: boolean; }' is not assignable to type 'UIButtonsJSXAttributes'.
-679:125 TS2322 Type '{ children: string; active: boolean; onClick: (event: Event) => void; style: string; }' is not assignable to type 'UIButtonJSXAttributes'.
-679:151 TS2339 Property 'chosen' does not exist on type 'Recipe'.
-784:5 TS2322 Type 'undefined' is not assignable to type 'Recipe'.
-790:5 TS2322 Type 'undefined' is not assignable to type 'Recipe'.
-899:57 TS18048 'place' is possibly 'undefined'.
-974:57 TS18048 'place' is possibly 'undefined'.
+360:28 TS2345 Argument of type 'number' is not assignable to parameter of type 'string'.
+672:13 TS2339 Property 'spacer' does not exist on type 'JSX.IntrinsicElements'.
+679:63 TS2322 Type '{ children: Element; direction: "vertical"; fluid: true; basic: boolean; }' is not assignable to type 'UIButtonsJSXAttributes'.
+680:125 TS2322 Type '{ children: string; active: boolean; onClick: (event: Event) => void; style: string; }' is not assignable to type 'UIButtonJSXAttributes'.
+785:5 TS2322 Type 'undefined' is not assignable to type 'Recipe'.
+791:5 TS2322 Type 'undefined' is not assignable to type 'Recipe'.
+900:57 TS18048 'place' is possibly 'undefined'.
+975:57 TS18048 'place' is possibly 'undefined'.

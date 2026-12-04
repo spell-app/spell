@@ -872,7 +872,8 @@ export const request_getFile = async (request: Request, response: Response) => {
       const filename = basename(location.serverPath)
       // loaded when asked:  its file brings esbuild and Solid's compiler, which nothing else here needs
       const { codeFileAsJavascript } = await import("spell/parser/spell/node/buildTsx")
-      return response.type(".js").send(await codeFileAsJavascript(code, { filename }))
+      // bundled with what it imports by a relative path:  the runner links it in from a `blob:` URL
+      return response.type(".js").send(await codeFileAsJavascript(code, { filename, path: location.serverPath }))
     }
     // its own type, by its extension:  a `.js` draft still imports as a script
     if (draft !== undefined) return response.type(extname(location.serverPath) || "txt").send(draft)

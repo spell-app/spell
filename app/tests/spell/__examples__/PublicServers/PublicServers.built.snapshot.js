@@ -425,7 +425,7 @@ export class User extends Thing {
         h("ui-stack", { spacing: "sm" },
           h("ui-text", { color: "grey" }, () => this.login, " · ", () => this.type),
           () => core.drawIf(() => this.bio, () => [h("ui-text", () => this.bio)]),
-          () => core.drawIf(() => core.dateShown(this.createdAt), () => [
+          () => core.drawIf(() => this.createdAt, () => [
             h("ui-text", { size: "small", color: "grey" },
               () => this.publicRepos,
               " public repositories · ",
@@ -1467,14 +1467,13 @@ core.describeAction(GithubPage, "tryWords", { title: "Try Words", undoneAs: "Try
 
 // -----------
 export class Book extends Thing {
-  static { this.declareProp("authorKeys", { itemType: "text", storedAs: "author_key", init: () => new List({ instanceType: "text" }) }) }
-  get authorKeys() { return this.getProp("authorKeys") }
-  set authorKeys(value) { this.setProp("authorKeys", value) }
+  static { this.declareProp("authorKey", { itemType: "text", init: () => new List({ instanceType: "text" }) }) }
+  get authorKey() { return this.getProp("authorKey") }
+  set authorKey(value) { this.setProp("authorKey", value) }
 
-  static { this.declareProp("authors", { readsFrom: ["@spell/examples/PublicServers#open_library"] }) }
-  get authors() { return core.waitedValue(this, "authors", async () => {
-    return await core.savedThingsWithIds(Author, this.authorKeys)
-  }, () => [this.authorKeys]) }
+  static { this.declareProp("authors", { itemType: "Author", inPlaces: false, loadedBy: "authorKey", init: () => new List({ instanceType: "Author" }) }) }
+  get authors() { return core.linked(this, "authors", Author, "authorKey") }
+  set authors(value) { core.setLinkedId(this, "authorKey", value) }
 
   static { this.declareProp("authorName", { itemType: "text", init: () => new List({ instanceType: "text" }) }) }
   get authorName() { return this.getProp("authorName") }
@@ -1484,10 +1483,9 @@ export class Book extends Thing {
   get coverEditionKey() { return this.getProp("coverEditionKey") }
   set coverEditionKey(value) { this.setProp("coverEditionKey", value) }
 
-  static { this.declareProp("coverEdition", { readsFrom: ["@spell/examples/PublicServers#open_library"] }) }
-  get coverEdition() { return core.waitedValue(this, "coverEdition", async () => {
-    return await core.savedThingWithId(Edition, this.coverEditionKey)
-  }, () => [this.coverEditionKey]) }
+  static { this.declareProp("coverEdition", { type: "Edition", link: true, inPlaces: false, loadedBy: "coverEditionKey" }) }
+  get coverEdition() { return core.linked(this, "coverEdition", Edition, "coverEditionKey") }
+  set coverEdition(value) { core.setLinkedId(this, "coverEditionKey", value) }
 
   static { this.declareProp("coverHeight", { type: "number" }) }
   get coverHeight() { return this.getProp("coverHeight") }
@@ -1645,7 +1643,7 @@ export class Book extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#open_library",
     collection: "books",
-    times: ["created", "modified"], select: ["authorKeys", "authorName", "coverEditionKey", "coverI", "editionCount", "firstPublishYear", "language", "editions", "title"] }
+    times: ["created", "modified"], select: ["authorKey", "authorName", "coverI", "editionCount", "firstPublishYear", "language", "editions", "title"] }
 
   static { this.declareProp("created", { type: "date" }) }
   get created() { return this.getProp("created") }
@@ -2037,7 +2035,7 @@ export class OpenLibraryPage extends Thing {
   }) }
 
   drawBookList() {
-    return core.drawRead(() => this.found, (book) => core.drawThing(book), {
+    return core.drawRead(() => core.drawnValue(this, "found", () => this.found), (book) => core.drawThing(book), {
       waiting: () => h("ui-loader", { visible: true, inline: true, text: true, part: "book_list" }, "Asking Open Library"),
       none: () => h("ui-text", { part: "book_list" }, "No book is called that."),
       failedSay: () => "Open Library can't be reached just now.",
@@ -2297,8 +2295,8 @@ export class JsonplaceholderPage extends Thing {
   }) }
 
   static { this.declareProp("todos", { readsFrom: ["@spell/examples/PublicServers#jsonplaceholder"] }) }
-  get todos() { return core.waitedValue(this, "todos", async () => {
-    return await core.savedThings(Todo, { filter: { userId: 1 } })
+  get todos() { return core.waitedValue(this, "todos", async (how) => {
+    return await core.savedThings(Todo, { filter: { userId: 1 } }, how)
   }) }
 
   addTheNewTodo() {
@@ -2356,7 +2354,7 @@ export class JsonplaceholderPage extends Thing {
   }
 
   drawTodoList() {
-    return core.drawRead(() => this.todos, (todo) => core.drawThing(todo), { waiting: () => h("ui-loader", { visible: true, inline: true, text: true, part: "todo_list" },
+    return core.drawRead(() => core.drawnValue(this, "todos", () => this.todos), (todo) => core.drawThing(todo), { waiting: () => h("ui-loader", { visible: true, inline: true, text: true, part: "todo_list" },
       "Asking JSONPlaceholder"
     ), failedSay: () => "JSONPlaceholder can't be reached just now." })
   }
@@ -2504,8 +2502,8 @@ export class OpenMeteoPage extends Thing {
   }
 
   static { this.declareProp("forecasts", { readsFrom: ["@spell/examples/PublicServers#open_meteo"] }) }
-  get forecasts() { return core.waitedValue(this, "forecasts", async () => {
-    return await core.savedThings(Forecast, { filter: { latitude: this.city?.latitude, longitude: this.city?.longitude } })
+  get forecasts() { return core.waitedValue(this, "forecasts", async (how) => {
+    return await core.savedThings(Forecast, { filter: { latitude: this.city?.latitude, longitude: this.city?.longitude } }, how)
   }, () => [this.city]) }
 
   static { this.declareProp("forecast", { readsFrom: ["@spell/examples/PublicServers#open_meteo"] }) }
@@ -2952,8 +2950,8 @@ export class MetMuseumPage extends Thing {
   }
 
   static { this.declareProp("found", { readsFrom: ["@spell/examples/PublicServers#met_museum"] }) }
-  get found() { return core.waitedValue(this, "found", async () => {
-    return await core.savedThings(Artwork, { search: { "*": this.search } })
+  get found() { return core.waitedValue(this, "found", async (how) => {
+    return await core.savedThings(Artwork, { search: { "*": this.search } }, how)
   }, () => [this.search]) }
 
   tryWords(words) {
@@ -3005,7 +3003,7 @@ export class MetMuseumPage extends Thing {
           )
         )
       ),
-      () => core.drawRead(() => this.found, (artwork) => core.drawThing(artwork), {
+      () => core.drawRead(() => core.drawnValue(this, "found", () => this.found), (artwork) => core.drawThing(artwork), {
         waitingSay: () => "Asking the Met",
         none: () => h("ui-text", "The Met has nothing for that."),
         failedSay: () => "The Met can't be reached just now.",

@@ -44,6 +44,34 @@ class Shop extends Site {
   static dialogs = [{ name: "confirm order dialog", view: "ConfirmView" }]
 }
 
+/** A page keeping its sort and searches in its address's `?...` part (epic `data-explorer` P4). */
+class LabPage extends Page {
+  static {
+    this.declareProp("order", {})
+    this.declareProp("searches", {})
+  }
+  get order() {
+    return this.getProp("order") as { by: string; descending: boolean } | undefined
+  }
+  set order(value) {
+    this.setProp("order", value)
+  }
+  get searches() {
+    return this.getProp("searches") as { texts: Record<string, string> } | undefined
+  }
+  set searches(value) {
+    this.setProp("searches", value)
+  }
+  draw(): Drawing {
+    return h("h1", null, () => `Lab ${this.order?.descending ? "-" : ""}${this.order?.by ?? ""}`) as unknown as Drawing
+  }
+}
+
+/** The lab's site:  its one page's sort and searches in its address. */
+class Lab extends Site {
+  static pages = [{ name: "lab page", page: "LabPage", address: "/lab{?order,searches}", title: "Lab" }]
+}
+
 let started: string
 let base: string
 let box: HTMLElement
@@ -161,5 +189,50 @@ describe("a dialog in the hash", () => {
     dispose = undefined
     await startAt("/account#billing-history")
     expect(box.querySelector("ui-modal")).toBeNull()
+  })
+
+  test("a tab picked and a dialog opened in the same click:  it stays open, in the tab's address, one step (epic `data-explorer` I20)", async () => {
+    await startAt("/account")
+    const length = history.length
+    account.section = "team"
+    core.showSitePart("confirm order dialog")
+    await settled()
+    expect(here()).toBe("/account/team#confirm-order")
+    expect(box.querySelector("ui-modal")?.textContent).toBe("Confirm?")
+    expect(history.length).toBe(length + 1)
+    // a tab picked under it:  still in the address
+    account.section = "api-keys"
+    await settled()
+    expect(here()).toBe("/account/api-keys#confirm-order")
+    expect(box.querySelector("ui-modal")?.textContent).toBe("Confirm?")
+  })
+})
+
+describe("a page's sort and searches in its address's `?...` part (epic `data-explorer` P4)", () => {
+  test("opened at it:  read;  a sort clicked, a step;  a search typed, the address replaced;  Back sets the sort back", async () => {
+    const lab = new LabPage()
+    lab.order = core.sort("created at")
+    lab.searches = Object.freeze({ texts: Object.freeze({}) })
+    history.pushState(null, "", `${base}/lab?order=-name&title=sky`)
+    const host = new RunSiteHost(base, box)
+    core.siteHost = host
+    const labSite = new Lab()
+    void labSite.showAddress(host.address(labSite))
+    host.listen((address) => labSite.showAddress(address))
+    dispose = render(() => core.drawThing(labSite) as never, box)
+    await settled()
+    expect(lab.order).toEqual({ by: "name", descending: true })
+    expect(lab.searches?.texts).toEqual({ title: "sky" })
+    lab.order = core.sort("created at", true)
+    await settled()
+    expect(`${location.pathname.slice(base.length)}${location.search}`).toBe("/lab?order=-created-at&title=sky")
+    const steps = history.length
+    lab.searches = Object.freeze({ texts: Object.freeze({ title: "skies" }) })
+    await settled()
+    expect(location.search).toBe("?order=-created-at&title=skies")
+    expect(history.length).toBe(steps)
+    await step(() => history.back())
+    expect(lab.order).toEqual({ by: "name", descending: true })
+    expect(lab.searches?.texts).toEqual({ title: "sky" })
   })
 })

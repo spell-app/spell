@@ -838,7 +838,7 @@ def test_the_moves() -> None:
 # -----------
 
 
-core.install_styles(None, """/* File styles.css:  what no attribute draws -- the felt, the toolbar's middle, and the cards and piles.
+core.install_styles("@spell/examples/Solitaire/styles.css", """/* File styles.css:  what no attribute draws -- the felt, the toolbar's middle, and the cards and piles.
    - The toolbar's bar, the board's grid and its spacing are their components' attributes (Solitaire.spell).
    - A card is one letter of unicode's Playing Cards, as wide as its pile:  no <ui-*> tag draws one.
    - A pile is styled by its layout (<solitaire-column layout="vertical">), each card in it by its place:

@@ -165,3 +165,48 @@ describe("a bare word after `and` / `or` in a filter carries its verb (epic `lan
     )
   })
 })
+
+/**
+ * A filter's word names its item's variable:  `cards in the deck where ...`, each one `card` inside the `where`.
+ * - A word naming no type is just the variable's name:  `nodes in its nodes where ...` for a list of status nodes.
+ * - A word naming another declared type is refused (`refuseIfNamesNoItems()`), suggesting one word:  a type of several
+ *   words by its last, `nodes`, never the words run into one, `statusnodes`.
+ */
+describe("a filter's word, its item's variable", () => {
+  const PROJECT = `an item is a thing
+	its "name" is text
+a "status node" is a thing
+	its "parent id" is text
+a board is a thing
+	its "nodes" is a list of status nodes
+	to "probe"
+`
+
+  test("cards in the deck where ...:  each one `card`", () => {
+    const { code, errors } = compiled(["set x to cards in the deck where card's rank is 1"])
+    expect(errors).toEqual([])
+    expect(code).toContain("const x = this.deck.filter((card) => card.rank === 1)")
+  })
+
+  test("a list of a type of another name, its word no type's:  nodes in a list of status nodes", () => {
+    const { code, errors } = compiled(['set x to nodes in its nodes where its parent id is "a"'], { project: PROJECT })
+    expect(errors).toEqual([])
+    expect(code).toMatch(
+      /const x = (core\.filter\(this\.nodes, |this\.nodes\.filter\()\(node\) => node\.parentId === "a"\)/
+    )
+  })
+
+  test("a word naming a declared type, items in a list of status nodes:  refused, suggesting one word", () => {
+    const { errors } = compiled(['set x to items in its nodes where its parent id is "a"'], { project: PROJECT })
+    expect(errors).toEqual(['its nodes holds statusnodes, not items:  say "nodes in its nodes"'])
+  })
+
+  test("that one word another type's too:  any word that isn't a type's", () => {
+    const { errors } = compiled(['set x to items in its nodes where its parent id is "a"'], {
+      project: `a node is a thing\n${PROJECT}`
+    })
+    expect(errors).toEqual([
+      "its nodes holds statusnodes, not items:  name them by a word that isn't a type's, as \"items in\" names an item"
+    ])
+  })
+})

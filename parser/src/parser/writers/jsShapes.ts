@@ -53,6 +53,56 @@ export function isCoreCall(node: P.ASTNode): boolean {
 }
 
 /**
+ * A read of a place's things, each `core` call it compiles to by where its type comes in:  `every recipe` is
+ * `core.savedThings(Recipe)`, `, sorted by the order` `core.savedThingsSortedBy(this.order, Recipe)`,
+ * `, matching its searches` `core.savedThingsMatching(this.searches, this.order, Recipe)`.
+ * - Its query comes next, then how it's read (`"as drawn"`, `"looks through"`):  `core.savedThings()`'s `how`.
+ */
+const PLACE_READ_TYPE_AT: Readonly<Record<string, number>> = {
+  savedThings: 0,
+  savedThingsSortedBy: 1,
+  savedThingsMatching: 2
+}
+
+/**
+ * `node`, maybe awaited or in parens, if it's a read of a place's things that says nothing of how it's read --
+ * `core.savedThings(Recipe)`, sorted or matching too:  what a drawing may read a page at a time (`readSaying()`).
+ * - `undefined` for anything else, or one that says how (`"looks through"`, `the first 8 jobs where ...`).
+ */
+export function plainPlaceRead(node: P.ASTNode | undefined): P.ASTCoreMethodInvocation | undefined {
+  while (node instanceof P.ASTParenthesizedExpression || node instanceof P.ASTAwaitExpression) node = node.expression
+  if (!(node instanceof P.ASTCoreMethodInvocation)) return undefined
+  const typeAt = PLACE_READ_TYPE_AT[node.methodName]
+  if (typeAt === undefined) return undefined
+  return (node.args?.args?.length ?? 0) > typeAt + 2 ? undefined : node
+}
+
+/**
+ * The read `method` answers with, if all it does is a `plainPlaceRead()`:  a getter `its "rows" is every recipe`,
+ * `{ return core.savedThings(Recipe) }`, which a drawing may read a page at a time (`JSWriter.waitedGetter()`).
+ */
+export function placeReadOf(method: P.ASTMethodDefinition): P.ASTCoreMethodInvocation | undefined {
+  const lines = (method.body?.statements ?? []).filter(
+    (line) => !(line instanceof P.ASTComment) && !(line instanceof P.ASTBlankLine)
+  )
+  const [only] = lines
+  return lines.length === 1 && only instanceof P.ASTReturnStatement ? plainPlaceRead(only.value) : undefined
+}
+
+/**
+ * `read`, one `plainPlaceRead()` gave, saying how it's read:  `how`, its query `{}` if it had none --
+ * `core.savedThings(Recipe, {}, "as drawn")`.
+ * - A new call:  `read` stays as it was.
+ */
+export function readSaying(read: P.ASTCoreMethodInvocation, how: P.ASTExpression): P.ASTCoreMethodInvocation {
+  const { match, methodName } = read
+  const typeAt = PLACE_READ_TYPE_AT[methodName]!
+  const args = [...((read.args?.args ?? []) as P.ASTExpression[])]
+  if (args.length < typeAt + 2) args[typeAt + 1] = new P.ASTObjectLiteral(match, { properties: [] })
+  return new P.ASTCoreMethodInvocation(match, { methodName, args: [...args, how] })
+}
+
+/**
  * What a loop's function does each turn, written as a plain loop (`for (const card of ...)`, `for card in ...`):
  * its body -- but an inline one that's a lone `return x` is `x`, a statement.
  * - `play each card in the discard pile` is `(card) => card.play()`:  in a loop, that `return` would end the

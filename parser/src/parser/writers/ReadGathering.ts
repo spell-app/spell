@@ -17,11 +17,15 @@ const SAVED_READS = new Set(["savedThings", "savedThingAt", "savedThingWithId", 
 /** `core`'s reads of a saved type sorted by a sort a page holds:  `core.savedThingsSortedBy(sort, Recipe, ...)`. */
 const SORTED_READ = "savedThingsSortedBy"
 
+/** `core`'s reads of a saved type matching a search a page holds:  `core.savedThingsMatching(search, sort, Recipe, ...)`. */
+const MATCHED_READ = "savedThingsMatching"
+
 /** `core`'s calls whose first value is a list, and whose answer is a list of the same things. */
 const SAME_ITEMS = new Set([
   "filter",
   "sortedBy",
   "sortedByValue",
+  "matchingValue",
   "firstFew",
   "reversed",
   "filterInTurn",
@@ -48,6 +52,9 @@ const DRAW_EACH_ITEM = "draw_each_item"
 
 /** A slot's own drawing, by its name:  `drawFront` for a two sided view's front. */
 const SLOT_DRAWING = /^draw[A-Z]/
+
+/** The core call a drawing shows a property by:  `core.propertyShown(owner, "name")` (epic `data-explorer` I15). */
+const PROPERTY_SHOWN = "propertyShown"
 
 /** How deep to look through getters for what a value is. */
 const MAX_LOOK = 8
@@ -129,8 +136,22 @@ export class ReadGathering {
   selectFor(typeName: string): string[] | undefined {
     if (this.wholeReasonFor(typeName) || this.comesFromALibrary(typeName)) return undefined
     const fields = this.fieldsOf(typeName)
-    const read = fields.filter((field) => this.isRead(field) || !this.isTyped(typeName, field))
-    return read.length < fields.length ? read : undefined
+    const read = new Set(fields.filter((field) => this.isRead(field) || !this.isTyped(typeName, field)))
+    // a link loaded by an id holds nothing in its place:  what reading it needs is the id property beside it
+    for (const field of fields) {
+      const idProperty = this.loadedByOf(typeName, field)
+      if (idProperty !== undefined && read.delete(field) && fields.includes(idProperty)) read.add(idProperty)
+    }
+    return read.size < fields.length ? fields.filter((field) => read.has(field)) : undefined
+  }
+
+  /**
+   * The id property link `field` of `typeName` is loaded by (epic `data-explorer` P7), if it's one:
+   * `author key`, for `its "author" is an author, loaded by author key`.
+   */
+  private loadedByOf(typeName: string, field: string): string | undefined {
+    const property = this.project.propertyOf(typeName, field)
+    return property?.linksTo && property.loadedBy ? property.loadedBy.value : undefined
   }
 
   /** Is `typeName` below a type the project imports?  What that one's code reads, and what it holds, can't be seen. */
@@ -389,11 +410,27 @@ export class ReadGathering {
     if (methodName === "on") this.noteListener(args[0], node)
     if (SAVED_READS.has(methodName)) this.noteSavedRead(args, facts)
     else if (methodName === SORTED_READ) this.noteSavedRead(args.slice(1), facts)
+    else if (methodName === MATCHED_READ) this.noteSavedRead(args.slice(2), facts)
     else if (NEEDS_WHOLE_ROW.has(methodName)) this.noteWholeRow(node, args, at)
     else if (methodName === SENDS_WHOLE_ROW.call && args[SENDS_WHOLE_ROW.argument]) {
       this.noteWholeRow(node, args.slice(SENDS_WHOLE_ROW.argument), at)
     } else if (methodName === "drawThing") this.noteDraw(args[0], facts, at)
+    else if (methodName === PROPERTY_SHOWN) this.noteShown(args, facts, at)
     this.noteCallbacks(args, at)
+  }
+
+  /**
+   * SIDE EFFECT:  a property a drawing shows, `core.propertyShown(this.book, "author")` (`{its book's author}`), is a read
+   * of it, as `this.book.author` would be;  a link loaded by an id shows that id (`selectFor()`).
+   */
+  private noteShown(args: readonly P.ASTNode[], facts: BodyFacts, at: WalkAt): void {
+    const [owner, name] = args
+    if (!(name instanceof P.ASTStringLiteral)) return
+    facts.names.add(name.value)
+    const type = owner && this.typeOf(owner as P.ASTExpression, at, 0).type
+    if (!type) return
+    const fields = facts.typedReads.get(type) ?? new Set<string>()
+    facts.typedReads.set(type, fields.add(name.value))
   }
 
   /** SIDE EFFECT:  `when a recipe changes:` at a file's top has to see any of a recipe's fields change:  it's read whole. */
@@ -568,8 +605,14 @@ export class ReadGathering {
     if (isCoreCall(inner)) {
       const { methodName, args } = inner as P.ASTScopedMethodInvocation
       const first = args?.args?.[0]
-      if (methodName === "savedThings" || methodName === "everyThing" || methodName === SORTED_READ) {
-        const typeArg = methodName === SORTED_READ ? args?.args?.[1] : first
+      if (
+        methodName === "savedThings" ||
+        methodName === "everyThing" ||
+        methodName === SORTED_READ ||
+        methodName === MATCHED_READ
+      ) {
+        const typeArg =
+          methodName === SORTED_READ ? args?.args?.[1] : methodName === MATCHED_READ ? args?.args?.[2] : first
         const type = typeArg && unwrapped(typeArg)
         if (type instanceof P.ASTTypeExpression) return { item: type.name }
       }

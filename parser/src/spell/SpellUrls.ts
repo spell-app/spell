@@ -1,6 +1,6 @@
 import type * as SP from "./spell.types"
 // Import directly:  value-light, its imports are types
-import { SPELL_NATIVE_MODULE, SPELL_PACK_MODULE } from "./spell.types"
+import { SPELL_NATIVE_MODULE, SPELL_PACK_MODULE, SPELL_SUFFIX } from "./spell.types"
 import type { SpellLocation } from "./SpellLocation"
 // Import directly:  this file stays as light as `SpellSetup`, so `<spell-viewer>` can build URLs without the barrel
 import { SpellSetup } from "./SpellSetup"
@@ -165,12 +165,16 @@ export const SpellUrls = {
    * - A page is what follows a project when its last part has no dot and no slash after it (decision Q41).
    * - A file's address (`.../Card.spell`) or a folder's (`.../assets/`) is as it is.
    * - An address no group holds:  as it is, for `new SpellLocation()` to refuse.
+   * - `run`:  Run's address, `/run/<project>/...`, where only a Spell FILE names a file (`.../home.spell`, epic
+   *   `mockup` I15):  a site's page may have a dot in its last part, `/systems/av1/control/rack.osm384`, and is left
+   *   out too.  Without it, Run took that page for a file the project hasn't, and its URL turned to a file's.
    */
-  withoutPage(address: string): string {
+  withoutPage(address: string, { run = false }: { run?: boolean } = {}): string {
     if (!SpellSetup.groupFor(address)) return address
     const { projectId, rest } = SpellUrls.split(address)
     const last = rest.slice(rest.lastIndexOf("/") + 1)
-    return !rest || rest.endsWith("/") || last.includes(".") ? address : projectId
+    const isFile = run ? last.endsWith(SPELL_SUFFIX) : last.includes(".")
+    return !rest || rest.endsWith("/") || isFile ? address : projectId
   },
 
   ////////////////

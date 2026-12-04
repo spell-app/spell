@@ -38,7 +38,7 @@
  *   - A top-level action, which has no class, runs its body through `core.asAction()` (`acting.ts`, epic `language` J149).
  * - Python's core has the same history, `undoing.py`:  both play `undoing.expected.json5` (epic `language` P54).
  */
-import { CanceledError, schemaOf, UndoStack, type UndoRecord } from "spell/util"
+import { CanceledError, isTracking, schemaOf, UndoStack, type UndoRecord } from "spell/util"
 
 import { core, recordingChanges, type ChangesMade } from "./core"
 
@@ -168,11 +168,16 @@ export class UndoHistory extends UndoStack {
    * Run `act`, an action, as `info` declares it -- see `ActionInfo`.  Returns what `act` returns.
    * - `undoneAs`:  ONE step, open until `act` returns, or until its promise settles (`transaction()`).
    * - `cantBeUndone`:  nothing it changes is recorded until it's done.
+   * - An undoable one called while a reader runs (a drawing, a derived value) and no step is open:  as `cantBeUndone`
+   *   `"keeps history"`.  Working out what to draw is nobody's doing:  Undo isn't lit by a page being drawn.
    *   Then `"clears history"` forgets every step, even if it threw.
    * - Both kinds count work begun while they wait as theirs:  what isn't queued (`ActionQueue`), e.g. a drag's move
    *   while a deal waits, joins the deal.  A click isn't:  it waits its turn, a step of its own.
    */
   run<T>(info: ActionInfo, act: () => T): T {
+    // called while a reader runs (a drawing, a value worked out):  nobody's doing, so no step (epic `data-explorer` I9)
+    if (info.undoneAs !== undefined && isTracking() && !this.isInTransaction)
+      return this.run({ cantBeUndone: "keeps history" }, act)
     if (info.undoneAs !== undefined) return this.transaction(info.undoneAs, act)
     this.cantBeUndoneRunning++
     const done = () => {

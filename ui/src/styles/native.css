@@ -531,10 +531,22 @@
    * `<body>`, so no parent frame can cut a tooltip off.
    * - `!important`:  a page's own unlayered tooltip rules (the editor still loads Semantic UI's) must stand down too.
    * - `visible` stays as it was:  it's always showing, and there's one bubble.
+   * - A target in a shadow root stands down too, by `--ui-tooltip-css-display`:  the root's attribute can't be
+   *   matched from in there (`:root` is no element of a shadow tree), but a custom property inherits into it.
+   *   - Before:  a tooltip drawn in a component's shadow root (a Spell view's) showed its CSS bubble at once, cut off
+   *     by the frame around it, then the top-layer one over it, whole, once its delay was up.
+   *   - `block` unless the root says:  what an absolutely placed `::before` / `::after` is anyway.
    */
+  :root[data-ui-top-layer-tooltips] {
+    --ui-tooltip-css-display: none;
+  }
   :root[data-ui-top-layer-tooltips] [data-tooltip]:not([data-variation~="visible"])::before,
   :root[data-ui-top-layer-tooltips] [data-tooltip]:not([data-variation~="visible"])::after {
     display: none !important;
+  }
+  [data-tooltip]:not([data-variation~="visible"])::before,
+  [data-tooltip]:not([data-variation~="visible"])::after {
+    display: var(--ui-tooltip-css-display, block);
   }
   .ui-tooltip-target {
     position: fixed;

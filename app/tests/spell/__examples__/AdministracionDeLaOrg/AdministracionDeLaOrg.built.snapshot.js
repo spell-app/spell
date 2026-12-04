@@ -459,6 +459,12 @@ export class AdministraciónDeLaOrg extends App {
       ], {
         waitingSay: () => "Buscando a la gente de la org",
         items: () => h("es-tabla", { appearance: "very-basic", selectable: true, unstackable: true, part: "sección_personas" },
+          h("es-fila", { "data-header-row": true },
+            h("es-celda", { "data-key": "Nombre" }, "Nombre"),
+            h("es-celda", { "data-key": "Dirección" }, "Dirección"),
+            h("es-celda", { "data-key": "Rol" }, "Rol"),
+            h("es-celda", { "data-key": "" })
+          ),
           h("es-fila")
         ),
         none: () => h("ui-text", { class: "none", color: "grey", part: "sección_personas" }, "Nadie todavía."),
@@ -497,6 +503,10 @@ export class AdministraciónDeLaOrg extends App {
       ], {
         waitingSay: () => "Buscando los equipos",
         items: () => h("es-tabla", { appearance: "very-basic", selectable: true, unstackable: true, part: "sección_equipos" },
+          h("es-fila", { "data-header-row": true },
+            h("es-celda", { "data-key": "Nombre" }, "Nombre"),
+            h("es-celda", { "data-key": "Espacio" }, "Espacio")
+          ),
           h("es-fila")
         ),
         none: () => h("ui-text", { class: "none", color: "grey", part: "sección_equipos" }, "Ningún equipo todavía.")
@@ -530,6 +540,11 @@ export class AdministraciónDeLaOrg extends App {
       ], {
         waitingSay: () => "Buscando los proyectos",
         items: () => h("es-tabla", { appearance: "very-basic", selectable: true, unstackable: true, part: "sección_equipos" },
+          h("es-fila", { "data-header-row": true },
+            h("es-celda", { "data-key": "Nombre" }, "Nombre"),
+            h("es-celda", { "data-key": "Bajo" }, "Bajo"),
+            h("es-celda", { "data-key": "Espacio" }, "Espacio")
+          ),
           h("es-fila")
         ),
         none: () => h("ui-text", { class: "none", color: "grey", part: "sección_equipos" }, "Ningún proyecto todavía.")
@@ -585,6 +600,14 @@ export class AdministraciónDeLaOrg extends App {
       ], {
         waitingSay: () => "Buscando quién dirige qué",
         items: () => h("es-tabla", { appearance: "very-basic", selectable: true, unstackable: true, part: "sección_roles" },
+          h("es-fila", { "data-header-row": true },
+            h("es-celda", { "data-key": "Quién" }, "Quién"),
+            h("es-celda", { "data-key": "Rol" }, "Rol"),
+            h("es-celda", { "data-key": "De" }, "De"),
+            h("es-celda", { "data-key": "Desde" }, "Desde"),
+            h("es-celda", { "data-key": "Hasta" }, "Hasta"),
+            h("es-celda", { "data-key": "" })
+          ),
           h("es-fila")
         ),
         none: () => h("ui-text", { class: "none", color: "grey", part: "sección_roles" }, "Nadie nombrado todavía.")
@@ -638,6 +661,11 @@ export class AdministraciónDeLaOrg extends App {
       ], {
         waitingSay: () => "Buscando quién diseña qué",
         items: () => h("es-tabla", { appearance: "very-basic", selectable: true, unstackable: true, part: "sección_diseñadores" },
+          h("es-fila", { "data-header-row": true },
+            h("es-celda", { "data-key": "Quién" }, "Quién"),
+            h("es-celda", { "data-key": "Diseña" }, "Diseña"),
+            h("es-celda", { "data-key": "" })
+          ),
           h("es-fila")
         ),
         none: () => h("ui-text", { class: "none", color: "grey", part: "sección_diseñadores" },
@@ -682,6 +710,11 @@ export class AdministraciónDeLaOrg extends App {
       ], {
         waitingSay: () => "Buscando las aplicaciones aprobadas",
         items: () => h("es-tabla", { appearance: "very-basic", selectable: true, unstackable: true, part: "sección_aplicaciones" },
+          h("es-fila", { "data-header-row": true },
+            h("es-celda", { "data-key": "Aplicación" }, "Aplicación"),
+            h("es-celda", { "data-key": "Versión" }, "Versión"),
+            h("es-celda", { "data-key": "" })
+          ),
           h("es-fila")
         ),
         none: () => h("ui-text", { class: "none", color: "grey", part: "sección_aplicaciones" },
@@ -731,6 +764,12 @@ export class AdministraciónDeLaOrg extends App {
           })
         )
       ], { waitingSay: () => "Buscando las etapas de los eventos", items: () => h("es-tabla", { appearance: "very-basic", selectable: true, unstackable: true, part: "sección_etapas" },
+        h("es-fila", { "data-header-row": true },
+          h("es-celda", { "data-key": "Etapa" }, "Etapa"),
+          h("es-celda", { "data-key": "Lleva a" }, "Lleva a"),
+          h("es-celda", { "data-key": "La mueve" }, "La mueve"),
+          h("es-celda", { "data-key": "" })
+        ),
         h("es-fila")
       ) })
     )
@@ -747,7 +786,16 @@ export class AdministraciónDeLaOrg extends App {
         h("es-celda", { "data-column": "Por qué" }, () => cambio.porQué)
       ], {
         waitingSay: () => "Leyendo el registro",
-        items: () => h("es-tabla", { appearance: "very-basic", unstackable: true, part: "sección_registro" }, h("es-fila")),
+        items: () => h("es-tabla", { appearance: "very-basic", unstackable: true, part: "sección_registro" },
+          h("es-fila", { "data-header-row": true },
+            h("es-celda", { "data-key": "Cuándo" }, "Cuándo"),
+            h("es-celda", { "data-key": "Quién" }, "Quién"),
+            h("es-celda", { "data-key": "Hizo" }, "Hizo"),
+            h("es-celda", { "data-key": "Qué" }, "Qué"),
+            h("es-celda", { "data-key": "Por qué" }, "Por qué")
+          ),
+          h("es-fila")
+        ),
         none: () => h("ui-text", { class: "none", color: "grey", part: "sección_registro" }, "Nada ha cambiado todavía.")
       })
     )
@@ -762,6 +810,6 @@ core.describeAction(AdministraciónDeLaOrg, "aprobarLaAprobaciónNueva", { title
 core.describeAction(AdministraciónDeLaOrg, "agregarElDiseñadorNuevo", { title: "Agregar el Diseñador Nuevo", undoneAs: "Agregar el Diseñador Nuevo" })
 core.describeAction(AdministraciónDeLaOrg, "agregarLaEtapaNueva", { title: "Agregar la Etapa Nueva", undoneAs: "Agregar la Etapa Nueva" })
 // -----------
-core.installStyles(undefined, `/* The page takes the theme's colours and type, light or dark, as its controls do. */¬.org-admin {¬  min-height: 100%;¬  color: CanvasText;¬  background: var(--ui-background);¬  font-family: var(--ui-font-family);¬}¬¬/* The section showing stands a little apart from the list of them. */¬.org-admin ui-tab {¬  margin-inline-start: 1rem;¬}¬¬/* The toolbar:  a rule below it, its title over the sections' labels. */¬.org-admin .top-bar {¬  padding-inline: 15px 0;¬  border-block-end: var(--ui-border-width, 1px) solid var(--ui-border-color);¬  margin-block-end: 0.75rem;¬  --ui-menu-item-padding: 0.5em 0.6em;¬}¬.org-admin .top-bar::part(menu) {¬  margin-block: 0;¬}¬.org-admin .top-bar::part(title) {¬  margin-inline-end: 12px;¬}¬¬/* Tables scroll inside themselves on a narrow page, rather than breaking a date in two. */¬.org-admin es-fila > es-celda {¬  color: CanvasText;¬  white-space: nowrap;¬  min-inline-size: max-content;¬}¬¬/* An add form:  its button keeps its size as the row wraps. */¬.org-admin .add .row > ui-button {¬  flex: none;¬}¬¬/* A row's take-away button stays quiet until the row is pointed at, or the button has the keyboard. */¬.org-admin es-tabla ui-button[icon="close"] {¬  opacity: 0;¬}¬.org-admin es-tabla es-fila:hover ui-button[icon="close"],¬.org-admin es-tabla ui-button[icon="close"]:focus-within {¬  opacity: 1;¬}¬¬/* A phone has nothing to point with. */¬@media (hover: none) {¬  .org-admin es-tabla ui-button[icon="close"] {¬    opacity: 1;¬  }¬}¬¬/* Too narrow for the sections to sit beside what they show:  they go above it. */¬@media (max-width: 640px) {¬  .org-admin ui-tab {¬    min-width: 100%;¬    margin-inline-start: 0;¬    margin-block-start: 0.75rem;¬  }¬}¬`)
+core.installStyles("@spell/library/AdministracionDeLaOrg/AdministracionDeLaOrg.css", `/* The page takes the theme's colours and type, light or dark, as its controls do. */¬.org-admin {¬  min-height: 100%;¬  color: CanvasText;¬  background: var(--ui-background);¬  font-family: var(--ui-font-family);¬}¬¬/* The section showing stands a little apart from the list of them. */¬.org-admin ui-tab {¬  margin-inline-start: 1rem;¬}¬¬/* The toolbar:  a rule below it, its title over the sections' labels. */¬.org-admin .top-bar {¬  padding-inline: 15px 0;¬  border-block-end: var(--ui-border-width, 1px) solid var(--ui-border-color);¬  margin-block-end: 0.75rem;¬  --ui-menu-item-padding: 0.5em 0.6em;¬}¬.org-admin .top-bar::part(menu) {¬  margin-block: 0;¬}¬.org-admin .top-bar::part(title) {¬  margin-inline-end: 12px;¬}¬¬/* Tables scroll inside themselves on a narrow page, rather than breaking a date in two. */¬.org-admin es-fila > es-celda {¬  color: CanvasText;¬  white-space: nowrap;¬  min-inline-size: max-content;¬}¬¬/* An add form:  its button keeps its size as the row wraps. */¬.org-admin .add .row > ui-button {¬  flex: none;¬}¬¬/* A row's take-away button stays quiet until the row is pointed at, or the button has the keyboard. */¬.org-admin es-tabla ui-button[icon="close"] {¬  opacity: 0;¬}¬.org-admin es-tabla es-fila:hover ui-button[icon="close"],¬.org-admin es-tabla ui-button[icon="close"]:focus-within {¬  opacity: 1;¬}¬¬/* A phone has nothing to point with. */¬@media (hover: none) {¬  .org-admin es-tabla ui-button[icon="close"] {¬    opacity: 1;¬  }¬}¬¬/* Too narrow for the sections to sit beside what they show:  they go above it. */¬@media (max-width: 640px) {¬  .org-admin ui-tab {¬    min-width: 100%;¬    margin-inline-start: 0;¬    margin-block-start: 0.75rem;¬  }¬}¬`)
 // -----------
 if (!core.isCarryingOver) administraciónDeLaOrg.start()

@@ -105,7 +105,7 @@ export default function languageCommands(spell: Command): void {
     .option(
       "--deployment <name>",
       'which deployment of each place to run on, as the project\'s file lists them under "places":  dev, staging, ' +
-        "production -- default SPELL_DEPLOYMENT, else each place as its line says"
+        "production -- default SPELL_DEPLOYMENT, else prod or production when the file lists one, else each place as its line says"
     )
     .addHelpText("after", PROJECT_HELP)
     .action((project: string | undefined, _options, command: Command) => language("run", listOf(project), command))

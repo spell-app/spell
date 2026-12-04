@@ -52,7 +52,7 @@ describe("a target that can't draw", () => {
 
   test("leaves out its stylesheets too, whether or not a file draws:  there's no page to style", () => {
     const { parts, paths } = partsOf({ "Board.spell": BOARD, "BoardWindow.spell": WINDOW })
-    const styles = "core.installStyles(undefined, `.board {}`)"
+    const styles = 'core.installStyles("@spell/test/boards/Board.css", `.board {}`)'
     expect(
       SP.SpellProject.withoutDrawing([...parts, styles], [...paths, { path: "/Board.css" }], "boards", "ts/lib")
     ).toEqual({ parts: [parts[0]], files: [{ path: "/Board.spell" }] })

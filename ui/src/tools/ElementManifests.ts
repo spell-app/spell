@@ -696,6 +696,7 @@ const JSX_DETAIL_TYPES: Readonly<Record<string, string>> = {
   StickyEdge: "UIT.StickyEdge",
   TableEditDetail: "UIT.TableEditDetail",
   TableSortValue: "UIT.TableSortValue",
+  TableSearchValue: "UIT.TableSearchValue",
   ThemeChoices: "UIT.ThemeChoices",
   ToastCloseReason: "UIT.ToastCloseReason",
   TreeItemData: "UIT.TreeItemData",

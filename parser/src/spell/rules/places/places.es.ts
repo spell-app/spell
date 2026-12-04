@@ -92,6 +92,10 @@ import { CallTheServer, WrapperAction } from "./WrapperAction"
 import { ThingWithId } from "./ThingWithId"
 import { ThingsWithIds } from "./ThingsWithIds"
 import { TotalOf } from "./TotalOf"
+import { EveryCollectionIn } from "./EveryCollectionIn"
+import { EveryPropertyWhere } from "./EveryPropertyWhere"
+import { FirstFewThingsIn } from "./FirstFewThingsIn"
+import { EveryThingIn } from "./EveryThingIn"
 import { AsItComes } from "./AsItComes"
 import { TryAgain } from "./TryAgain"
 import { VersionsIn } from "./VersionsIn"
@@ -109,6 +113,8 @@ import { SortDirection, SortsByAnyField } from "./SortsByAnyField"
 import { GivesFieldsNamedIn } from "./GivesFieldsNamedIn"
 import { GivesManyAtOnce } from "./GivesManyAtOnce"
 import { IsReadOnly } from "./IsReadOnly"
+import { NeverChanges } from "./NeverChanges"
+import { ReadWait } from "./ReadWait"
 import { RowsIn } from "./RowsIn"
 import { ListsGiveOnly } from "./ListsGiveOnly"
 import { PageSizeIs } from "./PageSizeIs"
@@ -457,7 +463,7 @@ placesEs.addRule(ConfirmedJoin, {
 placesEs.addRule(CollectionAt, { syntax: `${THE} {collection:plural_type} están en {path:text} {nested_statements}?` })
 placesEs.addRule(CollectionAt, { syntax: `${THE} {collection:plural_type} se encuentran en {path:text}` })
 placesEs.addRule(OneThingAt, {
-  syntax: `(el|la) {type:singular_type} está en {path:text}`,
+  syntax: `(el|la) {type:singular_type} está en {path:text} {nested_statements}?`,
   tests: [
     {
       compileAs: "block",
@@ -671,6 +677,71 @@ placesEs.addRule(FreshFor, {
     }
   ]
 })
+placesEs.addRule(NeverChanges, {
+  syntax: "{type:subject_implied} nunca cambia",
+  tests: [
+    {
+      compileAs: "block",
+      beforeEach: addEstado,
+      tests: [
+        [
+          'acme es un servidor web en "https://acme.test"\n\t- el estado está en "/api/status"\n\t\t- nunca cambia',
+          [
+            "export class Acme extends Place {}",
+            "export const acme = core.place(new Acme(), {",
+            '  name: "acme",',
+            '  kind: "web server",',
+            '  at: "https://acme.test",',
+            "  collections: { estados: {",
+            '    at: "/api/status",',
+            "    isOne: true,",
+            "    neverChanges: true",
+            "  } },",
+            '  unclearNumbers: ","',
+            "})"
+          ]
+        ]
+      ]
+    }
+  ]
+})
+placesEs.addRule(ReadWait, {
+  syntax: "espera hasta {interval:measure_literal} (una respuesta|a que empiece la respuesta)",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        [
+          'guerra de las galaxias es un servidor web en "https://swapi.py4e.com/api"\n\t- espera hasta 2 minutos una respuesta',
+          [
+            "export class GuerraDeLasGalaxias extends Place {}",
+            "export const guerraDeLasGalaxias = core.place(new GuerraDeLasGalaxias(), {",
+            '  name: "guerra_de_las_galaxias",',
+            '  kind: "web server",',
+            '  at: "https://swapi.py4e.com/api",',
+            "  readWait: 120,",
+            '  unclearNumbers: ","',
+            "})"
+          ]
+        ],
+        [
+          'guerra de las galaxias es un servidor web en "https://swapi.py4e.com/api"\n\t- espera hasta 45 segundos a que empiece la respuesta',
+          [
+            "export class GuerraDeLasGalaxias extends Place {}",
+            "export const guerraDeLasGalaxias = core.place(new GuerraDeLasGalaxias(), {",
+            '  name: "guerra_de_las_galaxias",',
+            '  kind: "web server",',
+            '  at: "https://swapi.py4e.com/api",',
+            "  readWait: 45,",
+            '  unclearNumbers: ","',
+            "})"
+          ]
+        ]
+      ]
+    }
+  ]
+})
+placesEs.addRule(ReadWait, { syntax: "espera hasta {number} (una respuesta|a que empiece la respuesta)" })
 placesEs.addRule(AnnouncesChanges, {
   syntax: "{type:subject_implied} avisa de los cambios en {path:text}",
   tests: [
@@ -1143,7 +1214,7 @@ placesEs.addRule(IsReadOnly, {
   ]
 })
 placesEs.addRule(ListsUnder, {
-  syntax: `${THE} {property:member_words} de ${A} {owner:known_type} (están|está) en {path:text}`,
+  syntax: `${THE} {property:member_words} de ${A} {owner:known_type} (están|está) en {path:text} {nested_statements}?`,
   tests: [
     {
       compileAs: "block",
@@ -1191,7 +1262,7 @@ placesEs.addRule(ListsUnder, {
   ]
 })
 placesEs.addRule(ListsUnder, {
-  syntax: `${THE} {property:quoted_member} de ${A} {owner:known_type} (están|está) en {path:text}`
+  syntax: `${THE} {property:quoted_member} de ${A} {owner:known_type} (están|está) en {path:text} {nested_statements}?`
 })
 placesEs.addRule(ListsGiveOnly, {
   syntax: "{type:subject_its} listas solo dan {field:text} (y {more:text})? de cada uno"
@@ -2091,6 +2162,94 @@ placesEs.addRule(
 )
 placesEs.addRule(ThereAreThings, { syntax: `${THERE_ARE} (where:donde|que) {inline_expression}?` })
 placesEs.addRule(ThereAreThings, { syntax: THERE_ARE })
+placesEs.addRule(EveryCollectionIn, {
+  syntax: "cada colección en {place:member_words}",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.compile('recetario familiar es un servidor web en "https://api.example.com/v1"', "block")
+      },
+      tests: [["cada colección en recetario familiar", 'await core.collectionsIn("recetario_familiar")']]
+    }
+  ]
+})
+placesEs.addRule(EveryCollectionIn, {
+  syntax: "cada colección en {place:member_words} (where:donde|que) {inline_expression}?",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.compile('recetario familiar es un servidor web en "https://api.example.com/v1"', "block")
+      },
+      tests: [
+        [
+          'cada colección en recetario familiar donde su nombre es "recetas"',
+          'core.filter(await core.collectionsIn("recetario_familiar"), (collection) => collection.name === "recetas")'
+        ]
+      ]
+    }
+  ]
+})
+
+placesEs.addRule(EveryThingIn, {
+  syntax: "cada cosa en {collection:operand}",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add({ name: "colección", datatype: "collection" })
+      },
+      tests: [["cada cosa en la colección", "await core.savedThings(core.collectionType(colección))"]]
+    }
+  ]
+})
+
+placesEs.addRule(EveryPropertyWhere, {
+  syntax: "cada propiedad {word:identifier} en {collection:operand}",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add({ name: "colección", datatype: "collection" })
+      },
+      tests: [["cada propiedad ordenable en la colección", 'core.propertiesWhere(colección, "sortable")']]
+    }
+  ]
+})
+
+// every property, the hidden ones too, each with its kept values (epic `data-explorer` P10, Q5)
+placesEs.addRule(EveryPropertyWhere, {
+  syntax: "cada propiedad en {collection:operand}",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add({ name: "colección", datatype: "collection" })
+      },
+      tests: [["cada propiedad en la colección", "core.propertiesIn(colección)"]]
+    }
+  ]
+})
+
+placesEs.addRule(FirstFewThingsIn, {
+  syntax: "las primeras {number} cosas de {collection:operand}",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add({ name: "colección", datatype: "collection" })
+      },
+      tests: [
+        [
+          "las primeras 50 cosas de la colección",
+          "await core.savedThings(core.collectionType(colección), { page: { size: 50 } })"
+        ]
+      ]
+    }
+  ]
+})
+
 // La respuesta de un lugar, a medida que llega (epic `solid-2-final` P35, Q39)
 placesEs.addRule(AsItComes, {
   syntax: "lo que {place:expression} dice sobre {question:expression} , a medida que llega",
