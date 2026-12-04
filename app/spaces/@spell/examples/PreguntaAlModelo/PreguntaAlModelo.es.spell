@@ -1,0 +1,24 @@
+# Pregunta al modelo
+// Una pregunta, y la respuesta de un modelo de IA, palabra a palabra mientras se escribe.
+// La pregunta sale al dejar su campo o pulsar Intro (`aplicar="al salir"`):
+// cada letra escrita sería una pregunta por sí sola, y cada pregunta cuesta.
+// Dónde está el modelo, y su clave, está en PreguntaAlModelo.api.es.spell.
+
+pregunta al modelo es una aplicación
+	su "pregunta" es texto
+	su "respuesta" es la respuesta del modelo a la pregunta, a medida que llega
+		// Lo que dice el modelo, que crece mientras llega
+
+	para dibujar eso
+		<contenedor>
+			<pila espaciado="lg">
+				<encabezado tamano="grande">Pregunta al modelo</encabezado>
+				<formulario value={eso} aplicar="al salir">
+					<entrada name="pregunta" placeholder="Pregunta algo al modelo" aria-label="Tu pregunta" />
+				</formulario>
+				<si la respuesta todavía está esperando>
+					<texto tamano="pequeño" color="gris">Pensando…</texto>
+				</si>
+				<texto párrafo>{su respuesta}</texto>
+			</pila>
+		</contenedor>

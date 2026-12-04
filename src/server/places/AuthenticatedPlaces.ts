@@ -29,8 +29,18 @@ import { SharedAnswers } from "./SharedAnswers"
 /** The biggest request it passes on:  a big batch of changes. */
 const BODY_LIMIT = 10 * 1024 * 1024
 
-/** The headers of a page's request that go on to the place:  what it reads and writes with, never its cookies. */
-const PASSED_ON = ["accept", "content-type", "if-match", "if-none-match", CHANGE_ID_HEADER.toLowerCase()]
+/**
+ * The headers of a page's request that go on to the place:  what it reads and writes with, never its cookies.
+ * - `anthropic-version`:  which version of its API a model's question is asked in (epic `solid-2-final` P35, Q43).
+ */
+const PASSED_ON = [
+  "accept",
+  "content-type",
+  "if-match",
+  "if-none-match",
+  "anthropic-version",
+  CHANGE_ID_HEADER.toLowerCase()
+]
 
 /** The headers of the place's answer that come back:  what a page's `WebPlace` reads, paging and limits among them. */
 const PASSED_BACK = /^(content-type|etag|last-modified|link|retry-after|x-ratelimit-.*|ratelimit.*|x-total-count)$/i

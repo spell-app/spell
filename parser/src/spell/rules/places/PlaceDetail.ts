@@ -91,6 +91,12 @@ export type PlaceDetailValue = {
   listsUnder?: Record<string, Record<string, string>>
   /** What a projection's lines say (epic `atmosphere` P17):  see `ProjectionOf`. */
   projection?: ProjectionLines
+  /** Where a web server answers a model's question as it comes, and how:  see `RepliesAt` (epic `solid-2-final` Q43). */
+  replies?: { at: string; shape: "anthropic" | "openai" }
+  /** Which model answers:  see `ModelUsed`. */
+  model?: string
+  /** The longest reply, in tokens:  see `RepliesAtMost`. */
+  mostTokens?: number
   /**
    * What a sign-up sheet's lines say (epic `atmosphere` P27):  `SignUpsFrom`, `RowsOnlyFrom`, `MostRowsEach`;
    * `RowsAllowedEach`, `ConfirmedJoin` (P31).

@@ -1,0 +1,24 @@
+# Ask a Model
+// A question, and an AI model's reply to it, word by word as it's written.
+// The question goes when you leave its field or press Enter (`apply="on leave"`):
+// each letter typed would be a question of its own, and each question costs.
+// Where the model is, and its key, is in AskAModel.api.spell.
+
+ask a model is an app
+	its "question" is text
+	its "answer" is the model's reply to the question, as it comes
+		// What the model says, growing as it comes
+
+	to draw it
+		<container>
+			<stack spacing="lg">
+				<header size="large">Ask a Model</header>
+				<form value={it} apply="on leave">
+					<input name="question" placeholder="Ask the model something" aria-label="Your question" />
+				</form>
+				<if the answer is still waiting>
+					<text size="small" color="grey">Thinking…</text>
+				</if>
+				<text paragraph>{its answer}</text>
+			</stack>
+		</container>

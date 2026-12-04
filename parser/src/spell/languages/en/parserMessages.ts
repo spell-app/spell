@@ -395,6 +395,12 @@ export const PARSER_MESSAGES = {
     '{AType} has its own "{word}", so this line reads that.\nIt doesn\'t read the browser\'s own "{word}".\nTo read the browser\'s, give yours another name, like "my {word}".',
   /** Who has its own word, when it's the program's own variable:  `field-hides-live-word`'s `{AType}`. */
   "live-word-own-program": "This program",
+  /**
+   * `the model's reply, as it comes` on a thing with no `question` field, and no step asking that model
+   * (epic `solid-2-final` P35, Q43's Q2):  nothing asks it.
+   */
+  "reply-needs-question":
+    'Nothing asks this reply a question.\nSay the question after "to", like "the model\'s reply to the question".\nOr give the thing a "{field}" property, or ask from an action, like "ask the model the question".',
   /** A built-in type, as a warning's example writes it after `as`. */
   "example-text": "text",
   "example-number": "a number",

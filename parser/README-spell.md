@@ -1713,15 +1713,33 @@ recipe box is an app
   - So a small mark beside the old matches says a new answer is coming:
     `<if the matches are still arriving><text size="small" color="grey">Asking again…</text></if>`.
   - A type with its own property `still arriving` reads that instead, with a warning (S130).
-- A model's answer, word by word:  `its "answer" is what the model says about the question, as it comes`
-  (Spanish's `su "respuesta" es lo que el modelo dice sobre la pregunta, a medida que llega`).
+- A model's reply, word by word:  `its "answer" is the model's reply to the question, as it comes`
+  (Spanish's `su "respuesta" es la respuesta del modelo a la pregunta, a medida que llega`).
   - Its value is the text that's come so far:  empty until the first words, longer with each piece.
     A check on it sees what's come so far.
-  - `if the answer is still arriving` from the moment it's asked until its last word.
-  - Asked again as the question changes;  an empty question asks nothing.
-  - Set into something saved, it's saved once the whole answer is in, never a part.
-  - `the model` is a place, and its operation `say` is what's asked:  a place can't say yet in Spell that its answer
-    comes as it's made, nor in which shape:  not decided yet.
+  - Without `, as it comes`, the whole reply at once, when its last word is in:  `the model's reply to the question`.
+  - Where its question comes from:
+    - after `to`:  `the model's reply to "Tell me a joke about" && its topic`
+    - none said:  the thing's own field `question` (Spanish's `pregunta`)
+    - or a step asks it, `ask the model the question` (Spanish's `preguntar al modelo la pregunta`), and a reply with no
+      question of its own shows what was asked last
+    - none of those:  a warning (S132), as nothing asks it
+  - Asked again as the question changes;  an empty question, or the same one again, asks nothing.
+    So a form that writes on leave, `<form value={it} apply="on leave">`, asks once per question, not once per letter.
+  - Where it is:  `if the answer is still waiting` (asked, nothing yet), `still arriving` (until its last word),
+    `complete` (all in).  Spanish's `todavía está esperando`, `todavía está llegando`, `está completa`.
+    - A program's own field of those words wins, with a warning (S130):  a to-do's `if the task is complete`.
+  - Set into something saved, it's saved once the whole reply is in, never a part.
+- The model is a place of its own kind, asked a question, its reply coming word by word:
+  - `model is an anthropic model`, `writer is an openai model`, `helper is a model server at "..."`
+    (Spanish's `un modelo de anthropic`, `un modelo de openai`, `un servidor de modelos en "..."`).
+  - Its kind says the address, where the secret goes, and how the reply comes;  its line under it, which secret:
+    `it is authenticated with the secret "ANTHROPIC_API_KEY"`, the page server adding it to each question.
+  - Which model, and the longest reply:  `it uses "claude-sonnet-5-5"`, `its replies are at most 2000 tokens`
+    (Spanish's `usa "..."`, `sus respuestas tienen como mucho 2000 tokens`).
+    Without them, Spell's default model for that kind, and a long limit.
+  - Or a web server, every choice written out:  `it replies at "/v1/messages", the way anthropic does`
+    (Spanish's `contesta en "/v1/messages", como anthropic`).
 - When a place is read:  a page reads only what it draws, as it draws it.  Spell never reads ahead.
   - Lists one drawing asks for at once go in one request, where the place can take several.
   - A collection every page needs at once can say so, a line under its place:  `tags are read on startup`

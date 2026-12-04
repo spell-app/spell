@@ -219,5 +219,6 @@ const WARNING_CODES = {
   "position-not-a-kind": "S128",
   "failure-not-handled": "S129",
   "field-hides-still-arriving": "S130",
-  "field-hides-live-word": "S131"
+  "field-hides-live-word": "S131",
+  "reply-needs-question": "S132"
 } as const satisfies Partial<Record<SP.ParserMessageKey, string>>

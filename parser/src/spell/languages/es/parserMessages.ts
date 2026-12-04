@@ -248,6 +248,8 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
   "field-hides-live-word":
     '{AType} tiene su propio "{word}", así que esta línea lee ese.\nNo lee el "{word}" del propio navegador.\nPara leer el del navegador, ponle otro nombre al tuyo, como "mi {word}".',
   "live-word-own-program": "Este programa",
+  "reply-needs-question":
+    'Nada le hace una pregunta a esta respuesta.\nDi la pregunta después de "a", como "la respuesta del modelo a la pregunta".\nO dale a la cosa una propiedad "{field}", o pregunta desde una acción, como "preguntar al modelo la pregunta".',
   "example-text": "texto",
   "example-number": "un número",
   "example-yes-or-no": "sí o no",

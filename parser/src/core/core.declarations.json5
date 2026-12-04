@@ -4348,6 +4348,30 @@
     },
     {
       "kind": "method",
+      "name": "isStillWaiting",
+      "of": "core",
+      "module": "waiting",
+      "params": [
+        {
+          "name": "read"
+        }
+      ],
+      "description": "Has what `read` reads been asked, with nothing come yet?  What `if the answer is still waiting` compiles to (epic `solid-2-final` P35, Q43's Q4 B, data's own word for it)."
+    },
+    {
+      "kind": "method",
+      "name": "isComplete",
+      "of": "core",
+      "module": "waiting",
+      "params": [
+        {
+          "name": "read"
+        }
+      ],
+      "description": "Is what `read` reads all in?  What `if the answer is complete` compiles to (epic `solid-2-final` P35, Q43's Q4 B)."
+    },
+    {
+      "kind": "method",
       "name": "answerOf",
       "of": "core",
       "module": "waiting",
@@ -5216,9 +5240,30 @@
         },
         {
           "name": "question"
+        },
+        {
+          "name": "whole"
         }
       ],
-      "description": "The text so far of what the place `placeName` says about `question()`, as it comes:  what `its \"answer\" is what the model says about the question, as it comes` compiles to (epic `solid-2-final` P35, Q39)."
+      "description": "The text so far of the place `placeName`'s reply to `question()`, as it comes:  what `its \"answer\" is the model's reply to the question, as it comes` compiles to (epic `solid-2-final` P35, Q39, Q43)."
+    },
+    {
+      "kind": "method",
+      "name": "askModel",
+      "of": "core",
+      "module": "asItComes",
+      "params": [
+        {
+          "name": "thing"
+        },
+        {
+          "name": "placeName"
+        },
+        {
+          "name": "question"
+        }
+      ],
+      "description": "Ask the place `placeName` `question` for `thing`:  what `ask the model the question` compiles to (epic `solid-2-final` P35, Q43's Q2 C)."
     },
     {
       "type": "Thing",

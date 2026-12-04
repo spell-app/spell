@@ -1,0 +1,42 @@
+==== /AskAModel.api.spell
+⟪## A model:  Anthropic's Claude, replying word by word⟫
+⟦// Where the replies come from.  What's drawn is in AskAModel.spell.⟧
+⟦// The key is yours, and never in the program:  Spell's page server reads it, and adds it to each question.⟧
+⟦// Put it in the terminal you start the page server from (`export ANTHROPIC_API_KEY=...`),⟧
+⟦// or in the file ~/.spell/secrets/ANTHROPIC_API_KEY, then start the page server again.⟧
+
+[thing create_place L0]
+| «model» is an anthropic model
+|   it is authenticated with the secret _"ANTHROPIC_API_KEY"_
+|   it uses _"claude-sonnet-5-5"_
+|   its replies are at most _2000_ tokens
+
+==== /AskAModel.spell
+⟪# Ask a Model⟫
+⟦// A question, and an AI model's reply to it, word by word as it's written.⟧
+⟦// The question goes when you leave its field or press Enter (`apply="on leave"`):⟧
+⟦// each letter typed would be a question of its own, and each question costs.⟧
+⟦// Where the model is, and its key, is in AskAModel.api.spell.⟧
+
+[thing create_one_of_a_kind L0]
+| «ask a model» is an **app**
+|   [property define_property_has L1]
+|   | its «"question"» is **text**
+|   [property property_value_getter L1]
+|   | its «"answer"» is the **model's** reply to the **question**, as it comes
+|   |   ⟦// What the model says, growing as it comes⟧
+
+|   [action to_do_something L1]
+|   | to **draw** it
+|   |   <⟨container⟩>
+|   |     <⟨stack⟩ spacing=«"lg"»>
+|   |       <⟨header⟩ size=«"large"»>Ask a Model</⟨header⟩>
+|   |       <⟨form⟩ value={it} apply=«"on leave"»>    code({it})
+|   |         <⟨input⟩ name=«"question"» placeholder=«"Ask the model something"» aria-label=«"Your question"» />
+|   |       </⟨form⟩>
+|   |       <⟨if⟩ the answer is still waiting>
+|   |         <⟨text⟩ size=«"small"» color=«"grey"»>Thinking…</⟨text⟩>
+|   |       </⟨if⟩>
+|   |       <⟨text⟩ paragraph>{its **answer**}</⟨text⟩>    code({its answer})
+|   |     </⟨stack⟩>
+|   |   </⟨container⟩>

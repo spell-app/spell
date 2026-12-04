@@ -158,7 +158,10 @@ export const spanishWords: SP.LanguageWords = {
     "atmosphere account": "cuenta de atmosphere",
     "personal atmosphere account": "cuenta personal de atmosphere",
     "database on this device": "base de datos en este dispositivo",
-    "in memory database": "base de datos en memoria"
+    "in memory database": "base de datos en memoria",
+    "anthropic model": "modelo de anthropic",
+    "openai model": "modelo de openai",
+    "model server": "servidor de modelos"
   },
 
   /** The word between a list and what it holds:  `lista de cartas`. */

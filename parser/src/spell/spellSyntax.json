@@ -1494,7 +1494,7 @@
           "ruleNames": ["is_still_arriving"],
           "internal": false,
           "file": "src/spell/rules/expressions/IsStillArriving.ts",
-          "line": 21,
+          "line": 27,
           "purpose": "`{lhs} is [not] still arriving`, e.g. `if the matches are still arriving` (epic `solid-2-final` P35, Q40; Owen's words, to match a read's status `still waiting`).",
           "syntaxes": [
             {
@@ -1526,6 +1526,42 @@
                   "code": "core.is_still_arriving(lambda: matches)"
                 }
               }
+            },
+            {
+              "syntax": "{operator:is_or_is_not} still waiting",
+              "example": "answer is still waiting",
+              "outputs": {
+                "js": {
+                  "code": "core.isStillWaiting(() => answer)"
+                },
+                "ts": {
+                  "code": "core.isStillWaiting(() => answer)"
+                },
+                "py": {
+                  "code": "core.is_still_waiting(lambda: answer)"
+                }
+              }
+            },
+            {
+              "syntax": "{operator:is_or_is_not} complete",
+              "example": "answer is complete",
+              "outputs": {
+                "js": {
+                  "code": "core.isComplete(() => answer)"
+                },
+                "ts": {
+                  "code": "core.isComplete(() => answer)"
+                },
+                "py": {
+                  "code": "core.is_complete(lambda: answer)"
+                }
+              }
+            },
+            {
+              "syntax": "{operator:are_or_are_not} still waiting"
+            },
+            {
+              "syntax": "{operator:are_or_are_not} complete"
             }
           ],
           "aliases": ["expression_suffix"]
@@ -2105,6 +2141,7 @@
             "place_kind_here",
             "picked_file",
             "place_kind_each_person",
+            "model_company",
             "day_half",
             "clock_zone",
             "size_unit",
@@ -2256,16 +2293,19 @@
               "syntax": "((if:if)|(unless:unless))"
             },
             {
-              "syntax": "((web_server:web server)|(graphql_server:graphql server)|(data_folder:data folder)|(excel_file:excel/i file)|(file:json file)|(plain_file:file)|(room:room)|(sheet:sheet|spreadsheet|csv file)|(google_sheet:google sheet)|(airtable:airtable)|(atmosphere_space:atmosphere/i space)|(atmosphere_account:atmosphere/i account|atmosphere/i))"
+              "syntax": "((web_server:web server)|(graphql_server:graphql server)|(data_folder:data folder)|(excel_file:excel/i file)|(file:json file)|(plain_file:file)|(room:room)|(sheet:sheet|spreadsheet|csv file)|(google_sheet:google sheet)|(airtable:airtable)|(atmosphere_space:atmosphere/i space)|(atmosphere_account:atmosphere/i account|atmosphere/i)|(model_server:model server))"
             },
             {
-              "syntax": "((database_on_this_device:database on this device)|(in_memory_database:in memory database))"
+              "syntax": "((database_on_this_device:database on this device)|(in_memory_database:in memory database)|(anthropic_model:anthropic/i model)|(openai_model:openai/i model))"
             },
             {
               "syntax": "((you_pick:you pick)|(on_this_device:on this device))"
             },
             {
               "syntax": "(personal_atmosphere_account:personal atmosphere/i account|personal atmosphere/i)"
+            },
+            {
+              "syntax": "((anthropic:anthropic/i)|(openai:openai/i))"
             },
             {
               "syntax": "((am:am|AM)|(pm:pm|PM))"
@@ -9987,7 +10027,7 @@
           "ruleNames": [],
           "internal": true,
           "file": "src/spell/rules/places/PlaceDetail.ts",
-          "line": 166,
+          "line": 172,
           "purpose": "A line under a place, saying something about it: the base of each one (epic `data` P11).",
           "syntaxes": [],
           "aliases": ["statement"]
@@ -10214,23 +10254,56 @@
           "ruleNames": ["as_it_comes"],
           "internal": false,
           "file": "src/spell/rules/places/AsItComes.ts",
-          "line": 30,
-          "purpose": "What a place says about a question, drawn as it comes (epic `solid-2-final` P35, Q39).",
+          "line": 37,
+          "purpose": "A model's reply to a question, drawn as it comes (epic `solid-2-final` P35, Q39, Q43).",
           "syntaxes": [
             {
-              "syntax": "what {place:expression} says about {question:expression} , as it comes",
-              "example": "model is a web server at \"https://api.example.com\"\na \"chat\" is a thing\n\tits \"question\" is text\n\tits \"answer\" is what the model says about the question, as it comes",
+              "syntax": "(the)? {place:known_type} {possessive_mark} reply to {question:expression} , as it comes",
+              "example": "model is an anthropic model\na \"chat\" is a thing\n\tits \"question\" is text\n\tits \"answer\" is the model's reply to the question, as it comes",
               "outputs": {
                 "js": {
-                  "code": "export class Model extends Place {}\nexport const model = core.place(new Model(), {\n  name: \"model\",\n  kind: \"web server\",\n  at: \"https://api.example.com\"\n})\nexport class Chat extends Thing {\n  static { this.declareProp(\"question\", { type: \"text\" }) }\n  get question() { return this.getProp(\"question\") }\n  set question(value) { this.setProp(\"question\", value) }\n\n  get answer() {\n    return core.answerAsItComes(\n      this,\n      \"what the model says about the question, as it comes\",\n      \"model\",\n      \"say\",\n      () => this.question\n    )\n  }\n}"
+                  "code": "export class Model extends Place {}\nexport const model = core.place(new Model(), { name: \"model\", kind: \"anthropic model\" })\nexport class Chat extends Thing {\n  static { this.declareProp(\"question\", { type: \"text\" }) }\n  get question() { return this.getProp(\"question\") }\n  set question(value) { this.setProp(\"question\", value) }\n\n  get answer() {\n    return core.answerAsItComes(\n      this,\n      \"the model's reply to the question, as it comes\",\n      \"model\",\n      \"say\",\n      () => this.question\n    )\n  }\n}"
                 },
                 "ts": {
-                  "code": "export class Model extends Place {}\nexport const model = core.place(new Model(), {\n  name: \"model\",\n  kind: \"web server\",\n  at: \"https://api.example.com\"\n})\nexport class Chat extends Thing {\n  @prop({ type: \"text\" })\n  accessor question!: string\n\n  @derived get answer() {\n    return core.answerAsItComes(this, \"what the model says about the question, as it comes\", \"model\", \"say\", () => this.question)\n  }\n}"
+                  "code": "export class Model extends Place {}\nexport const model = core.place(new Model(), { name: \"model\", kind: \"anthropic model\" })\nexport class Chat extends Thing {\n  @prop({ type: \"text\" })\n  accessor question!: string\n\n  @derived get answer() {\n    return core.answerAsItComes(this, \"the model's reply to the question, as it comes\", \"model\", \"say\", () => this.question)\n  }\n}"
                 },
                 "py": {
-                  "code": "class Model(Place):\n    pass\n\nmodel = core.place(\n    Model(),\n    {\"name\": \"model\", \"kind\": \"web server\", \"at\": \"https://api.example.com\"},\n)\n\nclass Chat(Thing):\n    question = prop(type=\"text\")\n\n    @property\n    def answer(self) -> str:\n        return core.answer_as_it_comes(\n            self,\n            \"what the model says about the question, as it comes\",\n            \"model\",\n            \"say\",\n            lambda: self.question,\n        )"
+                  "code": "class Model(Place):\n    pass\n\nmodel = core.place(Model(), {\"name\": \"model\", \"kind\": \"anthropic model\"})\n\nclass Chat(Thing):\n    question = prop(type=\"text\")\n\n    @property\n    def answer(self) -> str:\n        return core.answer_as_it_comes(\n            self,\n            \"the model's reply to the question, as it comes\",\n            \"model\",\n            \"say\",\n            lambda: self.question,\n        )"
                 }
               }
+            },
+            {
+              "syntax": "(the)? {place:known_type} {possessive_mark} reply , as it comes",
+              "example": "model is an anthropic model\na \"chat\" is a thing\n\tits \"question\" is text\n\tits \"answer\" is the model's reply, as it comes",
+              "outputs": {
+                "js": {
+                  "code": "export class Model extends Place {}\nexport const model = core.place(new Model(), { name: \"model\", kind: \"anthropic model\" })\nexport class Chat extends Thing {\n  static { this.declareProp(\"question\", { type: \"text\" }) }\n  get question() { return this.getProp(\"question\") }\n  set question(value) { this.setProp(\"question\", value) }\n\n  get answer() {\n    return core.answerAsItComes(\n      this,\n      \"the model's reply, as it comes\",\n      \"model\",\n      \"say\",\n      () => this.question\n    )\n  }\n}"
+                },
+                "ts": {
+                  "code": "export class Model extends Place {}\nexport const model = core.place(new Model(), { name: \"model\", kind: \"anthropic model\" })\nexport class Chat extends Thing {\n  @prop({ type: \"text\" })\n  accessor question!: string\n\n  @derived get answer() {\n    return core.answerAsItComes(this, \"the model's reply, as it comes\", \"model\", \"say\", () => this.question)\n  }\n}"
+                },
+                "py": {
+                  "code": "class Model(Place):\n    pass\n\nmodel = core.place(Model(), {\"name\": \"model\", \"kind\": \"anthropic model\"})\n\nclass Chat(Thing):\n    question = prop(type=\"text\")\n\n    @property\n    def answer(self) -> str:\n        return core.answer_as_it_comes(\n            self,\n            \"the model's reply, as it comes\",\n            \"model\",\n            \"say\",\n            lambda: self.question,\n        )"
+                }
+              }
+            },
+            {
+              "syntax": "(the)? {place:known_type} {possessive_mark} reply to {question:expression}",
+              "example": "model is an anthropic model\na \"chat\" is a thing\n\tits \"question\" is text\n\tits \"answer\" is the model's reply to the question",
+              "outputs": {
+                "js": {
+                  "code": "export class Model extends Place {}\nexport const model = core.place(new Model(), { name: \"model\", kind: \"anthropic model\" })\nexport class Chat extends Thing {\n  static { this.declareProp(\"question\", { type: \"text\" }) }\n  get question() { return this.getProp(\"question\") }\n  set question(value) { this.setProp(\"question\", value) }\n\n  get answer() {\n    return core.answerAsItComes(\n      this,\n      \"the model's reply to the question\",\n      \"model\",\n      \"say\",\n      () => this.question,\n      true\n    )\n  }\n}"
+                },
+                "ts": {
+                  "code": "export class Model extends Place {}\nexport const model = core.place(new Model(), { name: \"model\", kind: \"anthropic model\" })\nexport class Chat extends Thing {\n  @prop({ type: \"text\" })\n  accessor question!: string\n\n  @derived get answer() {\n    return core.answerAsItComes(this, \"the model's reply to the question\", \"model\", \"say\", () => this.question, true)\n  }\n}"
+                },
+                "py": {
+                  "code": "class Model(Place):\n    pass\n\nmodel = core.place(Model(), {\"name\": \"model\", \"kind\": \"anthropic model\"})\n\nclass Chat(Thing):\n    question = prop(type=\"text\")\n\n    @property\n    def answer(self) -> str:\n        return core.answer_as_it_comes(\n            self,\n            \"the model's reply to the question\",\n            \"model\",\n            \"say\",\n            lambda: self.question,\n            True,\n        )"
+                }
+              }
+            },
+            {
+              "syntax": "(the)? {place:known_type} {possessive_mark} reply"
             }
           ],
           "aliases": ["expression"]
@@ -10370,7 +10443,7 @@
           "ruleNames": ["create_place"],
           "internal": false,
           "file": "src/spell/rules/places/CreatePlace.ts",
-          "line": 104,
+          "line": 105,
           "purpose": "A program's data lives here (epic `data` P11, Q2).",
           "syntaxes": [
             {
@@ -10747,6 +10820,58 @@
             },
             {
               "syntax": "{type:subject_its} key goes in the address as {name:text}"
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "ModelUsed",
+          "ruleNames": ["model_used"],
+          "internal": false,
+          "file": "src/spell/rules/places/ModelUsed.ts",
+          "line": 11,
+          "purpose": "Which model answers a model's questions (epic `solid-2-final` P35, Q43's Q3).",
+          "syntaxes": [
+            {
+              "syntax": "{type:subject_it} uses {model:text}",
+              "example": "model is an anthropic model\n\t- it uses \"claude-sonnet-5-5\"\n\t- its replies are at most 2000 tokens",
+              "outputs": {
+                "js": {
+                  "code": "export class Model extends Place {}\nexport const model = core.place(new Model(), {\n  name: \"model\",\n  kind: \"anthropic model\",\n  model: \"claude-sonnet-5-5\",\n  mostTokens: 2000\n})"
+                },
+                "ts": {
+                  "code": "export class Model extends Place {}\nexport const model = core.place(new Model(), {\n  name: \"model\",\n  kind: \"anthropic model\",\n  model: \"claude-sonnet-5-5\",\n  mostTokens: 2000\n})"
+                },
+                "py": {
+                  "code": "class Model(Place):\n    pass\n\nmodel = core.place(\n    Model(),\n    {\n        \"name\": \"model\",\n        \"kind\": \"anthropic model\",\n        \"model\": \"claude-sonnet-5-5\",\n        \"most_tokens\": 2000,\n    },\n)"
+                }
+              }
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "RepliesAt",
+          "ruleNames": ["replies_at"],
+          "internal": false,
+          "file": "src/spell/rules/places/RepliesAt.ts",
+          "line": 14,
+          "purpose": "Where a web server answers a model's question as it comes, and in which company's way (epic `solid-2-final` P35, Q43's Q3 C).",
+          "syntaxes": [
+            {
+              "syntax": "{type:subject_it} replies at {at:text} , the way {shape:model_company} does",
+              "example": "model is a web server at \"https://api.anthropic.com\"\n\t- it replies at \"/v1/messages\", the way anthropic does",
+              "outputs": {
+                "js": {
+                  "code": "export class Model extends Place {}\nexport const model = core.place(new Model(), {\n  name: \"model\",\n  kind: \"web server\",\n  at: \"https://api.anthropic.com\",\n  replies: { at: \"/v1/messages\", shape: \"anthropic\" }\n})"
+                },
+                "ts": {
+                  "code": "export class Model extends Place {}\nexport const model = core.place(new Model(), {\n  name: \"model\",\n  kind: \"web server\",\n  at: \"https://api.anthropic.com\",\n  replies: { at: \"/v1/messages\", shape: \"anthropic\" }\n})"
+                },
+                "py": {
+                  "code": "class Model(Place):\n    pass\n\nmodel = core.place(\n    Model(),\n    {\n        \"name\": \"model\",\n        \"kind\": \"web server\",\n        \"at\": \"https://api.anthropic.com\",\n        \"replies\": {\"at\": \"/v1/messages\", \"shape\": \"anthropic\"},\n    },\n)"
+                }
+              }
             }
           ],
           "aliases": ["statement"]
@@ -11822,6 +11947,20 @@
           "aliases": ["statement"]
         },
         {
+          "className": "RepliesAtMost",
+          "ruleNames": ["replies_at_most"],
+          "internal": false,
+          "file": "src/spell/rules/places/RepliesAtMost.ts",
+          "line": 11,
+          "purpose": "The longest reply a model may give, in tokens (epic `solid-2-final` P35, Q43's Q3).",
+          "syntaxes": [
+            {
+              "syntax": "{type:subject_its} replies are at most {count:number} tokens"
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
           "className": "CheckedEvery",
           "ruleNames": ["checked_every"],
           "internal": false,
@@ -12297,6 +12436,20 @@
           "syntaxes": [
             {
               "syntax": "pass the error"
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "AskModel",
+          "ruleNames": ["ask_model"],
+          "internal": false,
+          "file": "src/spell/rules/places/AskModel.ts",
+          "line": 25,
+          "purpose": "A step that asks a model a question, its reply shown by the thing's `the model's reply` (epic `solid-2-final` P35, Q43's Q2 C).",
+          "syntaxes": [
+            {
+              "syntax": "ask (the)? {place:known_type} {question:expression}"
             }
           ],
           "aliases": ["statement"]

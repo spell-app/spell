@@ -110,6 +110,10 @@ import { ThingWithId } from "./ThingWithId"
 import { ThingsWithIds } from "./ThingsWithIds"
 import { TotalOf } from "./TotalOf"
 import { AsItComes } from "./AsItComes"
+import { AskModel } from "./AskModel"
+import { ModelUsed } from "./ModelUsed"
+import { RepliesAt } from "./RepliesAt"
+import { RepliesAtMost } from "./RepliesAtMost"
 import { TryAgain } from "./TryAgain"
 import { VersionsIn } from "./VersionsIn"
 
@@ -130,7 +134,8 @@ const KINDS_AT = [
   "google_sheet",
   "airtable",
   "atmosphere_space",
-  "atmosphere_account"
+  "atmosphere_account",
+  "model_server"
 ]
 
 /**
@@ -162,15 +167,16 @@ function addSignUpSheet(scope: P.Scope) {
 }
 
 /** The kinds with no address. */
-const KINDS_HERE = ["database_on_this_device", "in_memory_database"]
+const KINDS_HERE = ["database_on_this_device", "in_memory_database", "anthropic_model", "openai_model"]
 
 places.addRule(Wording.specialize({ ruleName: "place_kind", meanings: KINDS_AT }), {
   syntax:
-    "((web_server:web server)|(graphql_server:graphql server)|(data_folder:data folder)|(excel_file:excel/i file)|(file:json file)|(plain_file:file)|(room:room)|(sheet:sheet|spreadsheet|csv file)|(google_sheet:google sheet)|(airtable:airtable)|(atmosphere_space:atmosphere/i space)|(atmosphere_account:atmosphere/i account|atmosphere/i))"
+    "((web_server:web server)|(graphql_server:graphql server)|(data_folder:data folder)|(excel_file:excel/i file)|(file:json file)|(plain_file:file)|(room:room)|(sheet:sheet|spreadsheet|csv file)|(google_sheet:google sheet)|(airtable:airtable)|(atmosphere_space:atmosphere/i space)|(atmosphere_account:atmosphere/i account|atmosphere/i)|(model_server:model server))"
 })
 
 places.addRule(Wording.specialize({ ruleName: "place_kind_here", meanings: KINDS_HERE }), {
-  syntax: "((database_on_this_device:database on this device)|(in_memory_database:in memory database))"
+  syntax:
+    "((database_on_this_device:database on this device)|(in_memory_database:in memory database)|(anthropic_model:anthropic/i model)|(openai_model:openai/i model))"
 })
 
 /** How a file a person picks is said, after its kind (epic `editor` P41, Q67's B and C):  both make the same place. */
@@ -685,6 +691,55 @@ places.addRule(KeyGoesInAddress, {
   ]
 })
 places.addRule(OLD_KEY_GOES_IN_ADDRESS, { syntax: "{type:subject_its} key goes in the address as {name:text}" })
+// a model's lines (epic `solid-2-final` P35, Q43's Q3):  which model, the longest reply, and where a web server replies
+places.addRule(Wording.specialize({ ruleName: "model_company", meanings: ["anthropic", "openai"] }), {
+  syntax: "((anthropic:anthropic/i)|(openai:openai/i))"
+})
+places.addRule(ModelUsed, {
+  syntax: "{type:subject_it} uses {model:text}",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        [
+          'model is an anthropic model\n\t- it uses "claude-sonnet-5-5"\n\t- its replies are at most 2000 tokens',
+          [
+            "export class Model extends Place {}",
+            "export const model = core.place(new Model(), {",
+            '  name: "model",',
+            '  kind: "anthropic model",',
+            '  model: "claude-sonnet-5-5",',
+            "  mostTokens: 2000",
+            "})"
+          ]
+        ]
+      ]
+    }
+  ]
+})
+places.addRule(RepliesAtMost, { syntax: "{type:subject_its} replies are at most {count:number} tokens" })
+places.addRule(RepliesAt, {
+  syntax: "{type:subject_it} replies at {at:text} , the way {shape:model_company} does",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        [
+          'model is a web server at "https://api.anthropic.com"\n\t- it replies at "/v1/messages", the way anthropic does',
+          [
+            "export class Model extends Place {}",
+            "export const model = core.place(new Model(), {",
+            '  name: "model",',
+            '  kind: "web server",',
+            '  at: "https://api.anthropic.com",',
+            '  replies: { at: "/v1/messages", shape: "anthropic" }',
+            "})"
+          ]
+        ]
+      ]
+    }
+  ]
+})
 places.addRule(CheckedEvery, { syntax: "check {type:subject_it} every {interval:measure_literal}" })
 places.addRule(CheckedEvery, { syntax: "check {type:subject_it} every {number}" })
 places.addRule(CheckedEvery, { syntax: "check {type:subject_it} every {unit:unit_words}" })
@@ -2289,28 +2344,24 @@ places.addRule(
 )
 places.addRule(ThereAreThings, { syntax: `${THERE_ARE} (where:where|which|that|who) {inline_expression}?` })
 places.addRule(ThereAreThings, { syntax: THERE_ARE })
-// A place's answer drawn as it comes, word by word (epic `solid-2-final` P35, Q39):  Owen's words
+// A model's reply, drawn as it comes (epic `solid-2-final` P35, Q39;  Owen's words, Q43's Q1 A and Q2)
 places.addRule(AsItComes, {
   roles: { match: "value" },
-  syntax: "what {place:expression} says about {question:expression} , as it comes",
+  syntax: "(the)? {place:known_type} {possessive_mark} reply to {question:expression} , as it comes",
   tests: [
     {
       compileAs: "block",
       tests: [
         {
           input: [
-            'model is a web server at "https://api.example.com"',
+            "model is an anthropic model",
             'a "chat" is a thing',
             '\tits "question" is text',
-            '\tits "answer" is what the model says about the question, as it comes'
+            '\tits "answer" is the model\'s reply to the question, as it comes'
           ],
           js: [
             "export class Model extends Place {}",
-            "export const model = core.place(new Model(), {",
-            '  name: "model",',
-            '  kind: "web server",',
-            '  at: "https://api.example.com"',
-            "})",
+            'export const model = core.place(new Model(), { name: "model", kind: "anthropic model" })',
             "export class Chat extends Thing {",
             '  // - its "question" is text',
             '  static { this.declareProp("question", { type: "text" }) }',
@@ -2320,7 +2371,7 @@ places.addRule(AsItComes, {
             "  get answer() {",
             "    return core.answerAsItComes(",
             "      this,",
-            '      "what the model says about the question, as it comes",',
+            '      "the model\'s reply to the question, as it comes",',
             '      "model",',
             '      "say",',
             "      () => this.question",
@@ -2330,18 +2381,14 @@ places.addRule(AsItComes, {
           ],
           ts: [
             "export class Model extends Place {}",
-            "export const model = core.place(new Model(), {",
-            '  name: "model",',
-            '  kind: "web server",',
-            '  at: "https://api.example.com"',
-            "})",
+            'export const model = core.place(new Model(), { name: "model", kind: "anthropic model" })',
             "export class Chat extends Thing {",
             '  // - its "question" is text',
             '  @prop({ type: "text" })',
             "  accessor question!: string",
             "",
             "  @derived get answer() {",
-            '    return core.answerAsItComes(this, "what the model says about the question, as it comes", "model", "say", () => this.question)',
+            '    return core.answerAsItComes(this, "the model\'s reply to the question, as it comes", "model", "say", () => this.question)',
             "  }",
             "}"
           ]
@@ -2350,6 +2397,157 @@ places.addRule(AsItComes, {
     }
   ]
 })
+// ... the thing's own field `question` (Q2 B), or what a step asked (Q2 C)
+places.addRule(AsItComes, {
+  syntax: "(the)? {place:known_type} {possessive_mark} reply , as it comes",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: [
+            "model is an anthropic model",
+            'a "chat" is a thing',
+            '\tits "question" is text',
+            '\tits "answer" is the model\'s reply, as it comes'
+          ],
+          js: [
+            "export class Model extends Place {}",
+            'export const model = core.place(new Model(), { name: "model", kind: "anthropic model" })',
+            "export class Chat extends Thing {",
+            '  // - its "question" is text',
+            '  static { this.declareProp("question", { type: "text" }) }',
+            '  get question() { return this.getProp("question") }',
+            '  set question(value) { this.setProp("question", value) }',
+            "",
+            "  get answer() {",
+            "    return core.answerAsItComes(",
+            "      this,",
+            '      "the model\'s reply, as it comes",',
+            '      "model",',
+            '      "say",',
+            "      () => this.question",
+            "    )",
+            "  }",
+            "}"
+          ],
+          ts: [
+            "export class Model extends Place {}",
+            'export const model = core.place(new Model(), { name: "model", kind: "anthropic model" })',
+            "export class Chat extends Thing {",
+            '  // - its "question" is text',
+            '  @prop({ type: "text" })',
+            "  accessor question!: string",
+            "",
+            "  @derived get answer() {",
+            '    return core.answerAsItComes(this, "the model\'s reply, as it comes", "model", "say", () => this.question)',
+            "  }",
+            "}"
+          ]
+        },
+        {
+          input: [
+            "model is an anthropic model",
+            'a "chat" is a thing',
+            '\tits "answer" is the model\'s reply, as it comes',
+            "\tto send it",
+            '\t\task the model "Tell me a joke"'
+          ],
+          js: [
+            "export class Model extends Place {}",
+            'export const model = core.place(new Model(), { name: "model", kind: "anthropic model" })',
+            "export class Chat extends Thing {",
+            "  get answer() {",
+            "    return core.answerAsItComes(",
+            "      this,",
+            '      "the model\'s reply, as it comes",',
+            '      "model",',
+            '      "say",',
+            "      undefined",
+            "    )",
+            "  }",
+            "",
+            "  send() {",
+            '    core.askModel(this, "model", "Tell me a joke")',
+            "  }",
+            "}",
+            'core.describeAction(Chat, "send", { title: "Send It", undoneAs: "Send It" })'
+          ],
+          ts: [
+            "export class Model extends Place {}",
+            'export const model = core.place(new Model(), { name: "model", kind: "anthropic model" })',
+            "export class Chat extends Thing {",
+            "  get answer() {",
+            '    return core.answerAsItComes(this, "the model\'s reply, as it comes", "model", "say", undefined)',
+            "  }",
+            "",
+            "  send() {",
+            '    core.askModel(this, "model", "Tell me a joke")',
+            "  }",
+            "}",
+            'core.describeAction(Chat, "send", { title: "Send It", undoneAs: "Send It" })'
+          ]
+        }
+      ]
+    }
+  ]
+})
+// ... whole, once its last word is in (Owen's comment on Q1 A)
+places.addRule(AsItComes.specialize({ whole: true }), {
+  syntax: "(the)? {place:known_type} {possessive_mark} reply to {question:expression}",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: [
+            "model is an anthropic model",
+            'a "chat" is a thing',
+            '\tits "question" is text',
+            '\tits "answer" is the model\'s reply to the question'
+          ],
+          js: [
+            "export class Model extends Place {}",
+            'export const model = core.place(new Model(), { name: "model", kind: "anthropic model" })',
+            "export class Chat extends Thing {",
+            '  // - its "question" is text',
+            '  static { this.declareProp("question", { type: "text" }) }',
+            '  get question() { return this.getProp("question") }',
+            '  set question(value) { this.setProp("question", value) }',
+            "",
+            "  get answer() {",
+            "    return core.answerAsItComes(",
+            "      this,",
+            '      "the model\'s reply to the question",',
+            '      "model",',
+            '      "say",',
+            "      () => this.question,",
+            "      true",
+            "    )",
+            "  }",
+            "}"
+          ],
+          ts: [
+            "export class Model extends Place {}",
+            'export const model = core.place(new Model(), { name: "model", kind: "anthropic model" })',
+            "export class Chat extends Thing {",
+            '  // - its "question" is text',
+            '  @prop({ type: "text" })',
+            "  accessor question!: string",
+            "",
+            "  @derived get answer() {",
+            '    return core.answerAsItComes(this, "the model\'s reply to the question", "model", "say", () => this.question, true)',
+            "  }",
+            "}"
+          ]
+        }
+      ]
+    }
+  ]
+})
+places.addRule(AsItComes.specialize({ whole: true }), { syntax: "(the)? {place:known_type} {possessive_mark} reply" })
+// a step asking a model (Q2 C)
+places.addRule(AskModel, { syntax: "ask (the)? {place:known_type} {question:expression}" })
 places.addRule(TotalOf, {
   syntax: "the (total|sum) of {list:operand}",
   tests: [

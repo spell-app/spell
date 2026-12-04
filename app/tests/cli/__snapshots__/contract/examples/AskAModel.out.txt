@@ -1,0 +1,2 @@
+
+<div id="spell-app-root"><test-project-app><ui-container><ui-stack spacing="lg"><ui-header size="large">Ask a Model</ui-header><ui-form apply="on leave"><ui-input aria-label="Your question" name="question" placeholder="Ask the model something"></ui-input></ui-form><ui-text paragraph=""></ui-text></ui-stack></ui-container></test-project-app></div>

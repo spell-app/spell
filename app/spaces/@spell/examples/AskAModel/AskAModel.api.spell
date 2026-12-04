@@ -1,0 +1,10 @@
+## A model:  Anthropic's Claude, replying word by word
+// Where the replies come from.  What's drawn is in AskAModel.spell.
+// The key is yours, and never in the program:  Spell's page server reads it, and adds it to each question.
+// Put it in the terminal you start the page server from (`export ANTHROPIC_API_KEY=...`),
+// or in the file ~/.spell/secrets/ANTHROPIC_API_KEY, then start the page server again.
+
+model is an anthropic model
+	it is authenticated with the secret "ANTHROPIC_API_KEY"
+	it uses "claude-sonnet-5-5"
+	its replies are at most 2000 tokens

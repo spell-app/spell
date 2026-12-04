@@ -11,8 +11,8 @@ import { ModelServer } from "spell/server/test/modelServer"
 import type { Drawing } from "spell/parser/core/drawing"
 
 /**
- * `core.answerAsItComes()`, what `its "answer" is what the model says about the question, as it comes` compiles to
- * (epic `solid-2-final` P35, Q39):  a model's answer, drawn word by word.
+ * `core.answerAsItComes()`, what `its "answer" is the model's reply to the question, as it comes` compiles to
+ * (epic `solid-2-final` P35, Q39, Q43):  a model's answer, drawn word by word;  and `core.askModel()`, a step asking it.
  * - As compiled JavaScript writes it, on Solid's client build, into a fake page (linkedom).
  * - The model is the places' fake (`ModelServer`), answering in Anthropic's shape when the test says.
  */
@@ -37,7 +37,7 @@ class Asking extends Thing {
   @prop({ type: "text", default: "What's the capital of France?" }) accessor question!: string
 
   get answer(): string {
-    return core.answerAsItComes(this, "what the model says about the question", "model", "say", () => this.question)
+    return core.answerAsItComes(this, "the model's reply to the question", "model", "say", () => this.question)
   }
 
   override draw(): Drawing {
@@ -185,5 +185,83 @@ describe("as it comes:  saving waits for the whole answer", () => {
     expect(sent.map((change) => change.fields?.text).filter(Boolean)).toEqual(["The capital of France is Paris."])
     expect(note!.text).toBe("The capital of France is Paris.")
     expect(placesOfProgram()).toBeDefined()
+  })
+})
+
+/** The whole reply, once it's in, and where it is:  `the model's reply`, `still waiting`, `complete` (Q43). */
+class WholeAsking extends Thing {
+  @prop({ type: "text", default: "What's the capital of France?" }) accessor question!: string
+
+  get answer(): string {
+    return core.answerAsItComes(this, "the model's reply", "model", "say", () => this.question, true)
+  }
+
+  override draw(): Drawing {
+    return h(
+      "div",
+      () => this.answer,
+      () => (core.isStillWaiting(() => this.answer) ? "(waiting)" : ""),
+      () => (core.isComplete(() => this.answer) ? " (complete)" : "")
+    ) as unknown as Drawing
+  }
+}
+
+/** A reply only a step asks:  `ask the model the question` (Q43's Q2 C). */
+class StepAsking extends Thing {
+  get answer(): string {
+    return core.answerAsItComes(this, "the model's reply, as it comes", "model", "say", undefined)
+  }
+
+  send(question: string): void {
+    core.askModel(this, "model", question)
+  }
+
+  override draw(): Drawing {
+    return h("div", () => this.answer) as unknown as Drawing
+  }
+}
+
+describe("whole, and where it is (Q43)", () => {
+  test("empty while it comes, then all of it;  still waiting until the first word, complete after the last", async () => {
+    const asking = new WholeAsking()
+    draw(asking)
+    expect(shown()).toBe("(waiting)")
+    await model.answering()
+    model.say("The capital of France is")
+    await settled()
+    expect(shown()).toBe("")
+    expect(core.isStillArriving(() => asking.answer)).toBe(true)
+    model.say(" Paris.")
+    model.finish()
+    await shows("The capital of France is Paris. (complete)")
+    expect(core.isStillWaiting(() => asking.answer)).toBe(false)
+  })
+})
+
+describe("asked by a step (Q43's Q2 C)", () => {
+  test("nothing's asked until the step;  the same question again asks nothing", async () => {
+    const asking = new StepAsking()
+    draw(asking)
+    await settled()
+    expect(model.asks).toHaveLength(0)
+    asking.send("Tell me a joke")
+    await model.answering()
+    expect(model.asks[0]).toMatchObject({ body: { messages: [{ content: "Tell me a joke" }] } })
+    model.say("Knock knock.")
+    model.finish()
+    await shows("Knock knock.")
+    asking.send("Tell me a joke")
+    await settled()
+    expect(model.asks).toHaveLength(1)
+  })
+
+  test("a step before the reply is read:  the reply, once read, shows its answer", async () => {
+    const asking = new StepAsking()
+    asking.send("Tell me a joke")
+    draw(asking)
+    await model.answering()
+    model.say("Ha.")
+    model.finish()
+    await shows("Ha.")
   })
 })

@@ -35,7 +35,7 @@
     },
     {
       "why": "A value, or a part of a page, that waits:  Python sends its page with its values (answer_of(), answer_now()), so it has no \"…\" or spinner to show, nor a value still arriving, nor an answer drawn as it comes (epic language P12, old-console-redo T35;  solid-2-final P35, Q39)",
-      "names": ["waitedValue", "waitedValueKeyFor", "whileWaiting", "drawLooking", "isStillArriving", "answerAsItComes"]
+      "names": ["waitedValue", "waitedValueKeyFor", "whileWaiting", "drawLooking", "isStillArriving", "isStillWaiting", "isComplete", "answerAsItComes", "askModel"]
     },
     {
       "why": "choose's dialog on a page (epic language P66):  Python's choose() names its rows itself, and asks its page for this",

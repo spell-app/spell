@@ -1,0 +1,9 @@
+{
+  "title": "Ask a Model",
+  "description": "A question, and an AI model's reply to it, word by word as it's written (`its \"answer\" is the model's reply to the question, as it comes`):  the question goes when you leave its field or press Enter (`apply=\"on leave\"`), and the page says it's thinking until the first words come (`if the answer is still waiting`);  the model, Anthropic's, in a file of its own, its key yours",
+  "imports": [
+    { "path": "/AskAModel.api.spell", "active": true },
+    { "path": "/AskAModel.spell", "active": true }
+  ],
+  "spellVersion": "0.9.0"
+}

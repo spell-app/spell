@@ -2097,6 +2097,11 @@ What a drawing's markup may say, a page's or a plain file's (epic `elemental-spe
 - `it is still arriving`, where `it` is a type with its own `still arriving` property, reads that property and warns
   (S130):  the property hides the words ([`IsStillArriving`](rules/expressions/IsStillArriving.ts), epic `solid-2-final` P35).
   Found while parsing (`TypeScope.hasProperty()`), so it compiles the property read, not `core.isStillArriving()`.
+  - The same for its siblings, a model's reply's `still waiting` and `complete` (Q43):  a to-do's
+    `if the task is complete` reads the task's own `complete`.  `complete` is taken only for text, a list, or a value
+    of unknown type no choice lists, so `if its status is complete` stays a choice's value.
+- `the model's reply, as it comes` on a thing with no `question` field, and no `ask the model ...` anywhere,
+  warns (S132):  nothing asks it ([`AsItComes`](rules/places/AsItComes.ts), epic `solid-2-final` P35, Q43).
 - Types whose `a new ...` properties make each other are refused, naming the circle:
   `DefinePropertyHas.refuseCircle()`, asked when errors are gathered, as the other half may be in another file.
 - `- to it:` names no action, and is refused:  `MethodDefinition.getRule()`.

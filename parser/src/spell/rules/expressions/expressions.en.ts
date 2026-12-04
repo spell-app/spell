@@ -674,6 +674,45 @@ expressions.addRule(IsStillArriving, {
     }
   ]
 })
+// a model's reply, where it is (epic `solid-2-final` P35, Q43's Q4 B):  data's own words, `still waiting` and `complete`
+const IS_STILL_WAITING = IsStillArriving.specialize({
+  word: "still waiting",
+  method: "isStillWaiting",
+  onlyArriving: true
+})
+const IS_COMPLETE = IsStillArriving.specialize({ word: "complete", method: "isComplete", onlyArriving: true })
+expressions.addRule(IS_STILL_WAITING, {
+  syntax: "{operator:is_or_is_not} still waiting",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add("answer")
+      },
+      tests: [
+        ["answer is still waiting", "core.isStillWaiting(() => answer)"],
+        ["answer is not still waiting", "!core.isStillWaiting(() => answer)"]
+      ]
+    }
+  ]
+})
+expressions.addRule(IS_STILL_WAITING, { syntax: "{operator:are_or_are_not} still waiting" })
+expressions.addRule(IS_COMPLETE, {
+  syntax: "{operator:is_or_is_not} complete",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add("answer")
+      },
+      tests: [
+        ["answer is complete", "core.isComplete(() => answer)"],
+        ["answer isn't complete", "!core.isComplete(() => answer)"]
+      ]
+    }
+  ]
+})
+expressions.addRule(IS_COMPLETE, { syntax: "{operator:are_or_are_not} complete" })
 
 expressions.addRule(AsUppercase, {
   roles: { match: "value" },

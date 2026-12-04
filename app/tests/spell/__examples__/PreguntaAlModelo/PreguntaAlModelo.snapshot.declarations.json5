@@ -1,0 +1,57 @@
+{
+  "spellVersion": "0.9.0",
+  "languages": [
+    "es"
+  ],
+  "provides": [
+    "PreguntaAlModelo",
+    "Modelo"
+  ],
+  "statements": [
+    {
+      "type": "Modelo",
+      "superType": "Place",
+      "place": {
+        "name": "modelo",
+        "project": "@spell/examples/PreguntaAlModelo",
+        "kind": "anthropic model",
+        "details": {
+          "readOnly": true
+        },
+        "served": {
+          "servedAt": "/api/places/projects/@spell/examples/PreguntaAlModelo/modelo",
+          "at": "https://api.anthropic.com",
+          "kind": "anthropic model",
+          "keyNamed": "ANTHROPIC_API_KEY",
+          "keyGoes": {
+            "header": "x-api-key"
+          }
+        }
+      },
+      "defined": "/PreguntaAlModelo.api.es.spell:480-632"
+    },
+    {
+      "type": "PreguntaAlModelo",
+      "superType": "App",
+      "defined": "/PreguntaAlModelo.es.spell:344-1003"
+    },
+    {
+      "property": "pregunta",
+      "of": "PreguntaAlModelo",
+      "datatype": "text",
+      "defined": "/PreguntaAlModelo.es.spell:382-404"
+    },
+    {
+      "property": "respuesta",
+      "of": "PreguntaAlModelo",
+      "datatype": "text",
+      "defined": "/PreguntaAlModelo.es.spell:406-481"
+    }
+  ],
+  "codeLines": [
+    11,
+    31,
+    34,
+    40
+  ]
+}

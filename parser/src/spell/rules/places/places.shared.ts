@@ -64,7 +64,11 @@ export const PLACE_KIND_ABILITIES: Readonly<
   "atmosphere account": { isAtomic: true, saysWhatChanged: true, knowsWhoIsHere: true, hasNoReferee: true },
   "personal atmosphere account": { isAtomic: true, saysWhatChanged: true, knowsWhoIsHere: true, hasNoReferee: true },
   "database on this device": { isAtomic: true, saysWhatChanged: true, hasOtherPeople: false },
-  "in memory database": { isAtomic: true, saysWhatChanged: true, hasOtherPeople: false }
+  "in memory database": { isAtomic: true, saysWhatChanged: true, hasOtherPeople: false },
+  // a model, asked a question, its reply coming word by word (epic `solid-2-final` P35, Q43):  nothing in it changes
+  "anthropic model": { isReadOnly: true },
+  "openai model": { isReadOnly: true },
+  "model server": { isReadOnly: true }
 }
 
 /** What a kind's word, as `place_kind` names its meaning (`web_server`), is in `core.place()`'s words. */

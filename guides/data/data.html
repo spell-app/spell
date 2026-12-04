@@ -812,15 +812,38 @@ a "recipe" is a thing
               </ul>
             </li>
             <li>
-              A model's answer, word by word:
-              <code>its "answer" is what the model says about the question, as it comes</code> (Spanish
-              <code>a medida que llega</code>).
+              A model's reply, word by word:
+              <code>its "answer" is the model's reply to the question, as it comes</code> (Spanish
+              <code>la respuesta del modelo a la pregunta, a medida que llega</code>).
               <ul>
                 <li>
                   Empty until the first words, then longer with each piece; a check on it sees what's come so far.
                 </li>
-                <li><code>if the answer is still arriving</code> until its last word.</li>
-                <li>Saved into something, it's saved once the whole answer is in, never a part.</li>
+                <li>Without <code>, as it comes</code>, the whole reply at once, when it's all in.</li>
+                <li>
+                  Its question: after <code>to</code>; else the thing's own <code>question</code>; or a step,
+                  <code>ask the model the question</code>.
+                </li>
+                <li>
+                  <code>if the answer is still waiting</code>, <code>still arriving</code> until its last word, then
+                  <code>complete</code>.
+                </li>
+                <li>Saved into something, it's saved once the whole reply is in, never a part.</li>
+              </ul>
+            </li>
+            <li>
+              The model, a place of its own kind: <code>model is an anthropic model</code>,
+              <code>an openai model</code>, or <code>a model server at "..."</code>.
+              <ul>
+                <li>
+                  Its kind says the address, where its secret goes, and how the reply comes; the page server adds the
+                  secret.
+                </li>
+                <li>
+                  <code>it uses "claude-sonnet-5-5"</code> and <code>its replies are at most 2000 tokens</code>, or
+                  Spell's defaults.
+                </li>
+                <li>Or under a web server: <code>it replies at "/v1/messages", the way anthropic does</code>.</li>
               </ul>
             </li>
             <li>A long list draws what fits, and more as you scroll, reading the place's next page.</li>
@@ -1337,7 +1360,7 @@ a "recipe" is a thing
 
         <footer class="spell-doc-footer">
           <ui-divider></ui-divider>
-          <p class="meta">Updated 2026-11-27.</p>
+          <p class="meta">Updated 2026-12-04.</p>
         </footer>
       </main>
     </div>

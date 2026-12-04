@@ -7,6 +7,8 @@ import {
   MovedVersions,
   PlaceError,
   ROW_ASKED_AS,
+  ANTHROPIC_VERSION,
+  MODEL_DEFAULTS,
   type AnswerShape,
   type ApplyAnswer,
   type FieldAbility,
@@ -418,7 +420,10 @@ export class RestPlace extends WebPlace implements Place {
     const { at, method = "POST" } = operation as RestOperation
     const url = IS_ADDRESS.test(at) ? at : `${this.url}${at}`
     const urlData = isOneRow(input) ? input : {}
-    return this.piecesAnswering({ url, urlData: urlData as never, method, data: input as never }, shape, context)
+    const data = modelQuestion(operation as RestOperation, shape, input)
+    const headers = shape === "anthropic" ? { "anthropic-version": ANTHROPIC_VERSION } : undefined
+    const request = { url, urlData: urlData as never, method, data: data as never, ...(headers && { headers }) }
+    return this.piecesAnswering(request, shape, context)
   }
 
   /**
@@ -1266,6 +1271,13 @@ export type RestOperation = {
    * - Asked with `askAsItComes()`, never `call()`.
    */
   answersAsItComes?: AnswerShape
+  /**
+   * Which model answers, for a model's operation:  `- it uses "claude-sonnet-5-5"` (epic `solid-2-final` P35, Q43).
+   * - Left out:  its shape's default (`MODEL_DEFAULTS`);  a model server is sent none.
+   */
+  model?: string
+  /** The longest reply it may give, in tokens:  `- its replies are at most 2000 tokens`.  Left out:  as `model`. */
+  mostTokens?: number
 }
 
 /** How one collection maps onto the server. */
@@ -1534,6 +1546,33 @@ function rowsOfAnswer(body: unknown, rowsAt: string | undefined): unknown[] {
   if (wrapped) return wrapped
   if (isOneRow(held)) return [held]
   throw new TypeError(`RestPlace.getMany():  its list didn't answer with a list${rowsAt ? ` at "${rowsAt}"` : ""}`)
+}
+
+/**
+ * What a model's operation is sent:  `input` (its messages), with what its shape's server needs to answer as it comes
+ * (epic `solid-2-final` P35, Q43).
+ * - Anthropic's:  the model, `max_tokens` (it refuses a question without), `stream: true`
+ * - OpenAI's:  the model, `max_completion_tokens`, `stream: true`
+ * - a plain server's:  `input` as it is, with the model and `max_tokens` only when the place's lines name them
+ * - What `input` says itself wins.
+ */
+function modelQuestion({ model, mostTokens }: RestOperation, shape: AnswerShape, input: unknown): unknown {
+  if (!isPlainInput(input)) return input
+  const defaults = MODEL_DEFAULTS[shape]
+  const asked = { model: model ?? defaults.model, mostTokens: mostTokens ?? defaults.mostTokens }
+  const named = {
+    ...(asked.model !== undefined && { model: asked.model }),
+    ...(asked.mostTokens !== undefined && {
+      [shape === "openai" ? "max_completion_tokens" : "max_tokens"]: asked.mostTokens
+    })
+  }
+  if (shape === "text lines") return { ...named, ...input }
+  return { ...named, stream: true, ...input }
+}
+
+/** Is `input` a plain object, a question's body, not text or a list? */
+function isPlainInput(input: unknown): input is Record<string, unknown> {
+  return typeof input === "object" && input !== null && !Array.isArray(input)
 }
 
 function isOneRow(value: unknown): value is PlaceRow {

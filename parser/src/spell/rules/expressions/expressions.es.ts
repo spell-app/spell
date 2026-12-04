@@ -674,6 +674,41 @@ expressionsEs.addRule(IsStillArriving.specialize({ word: "llegando" }), {
     }
   ]
 })
+// dónde está la respuesta de un modelo (épica `solid-2-final` P35, Q43, su Q4 B)
+const IS_STILL_WAITING = IsStillArriving.specialize({ word: "esperando", method: "isStillWaiting", onlyArriving: true })
+const IS_COMPLETE = IsStillArriving.specialize({ word: "completa", method: "isComplete", onlyArriving: true })
+// packs: none IS_STILL_WAITING -- Spanish's `todavía están esperando` is the plural already (`is_or_is_not`)
+// packs: none IS_COMPLETE -- Spanish's `están completas` is the plural already
+expressionsEs.addRule(IS_STILL_WAITING, {
+  syntax: "todavía {operator:is_or_is_not} esperando",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add("respuesta")
+      },
+      tests: [
+        ["respuesta todavía está esperando", "core.isStillWaiting(() => respuesta)"],
+        ["respuesta todavía no está esperando", "!core.isStillWaiting(() => respuesta)"]
+      ]
+    }
+  ]
+})
+expressionsEs.addRule(IS_COMPLETE, {
+  syntax: "{operator:is_or_is_not} (completa|completo|completas|completos)",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach(scope: P.Scope) {
+        scope.variables?.add("respuesta")
+      },
+      tests: [
+        ["respuesta está completa", "core.isComplete(() => respuesta)"],
+        ["respuesta no está completa", "!core.isComplete(() => respuesta)"]
+      ]
+    }
+  ]
+})
 
 expressionsEs.addRule(AsUppercase, {
   syntax: "(como|en) (mayúsculas|mayusculas)",

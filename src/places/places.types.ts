@@ -489,6 +489,47 @@ export const AnswerShapes = ["anthropic", "openai", "text lines"] as const
  */
 export type AnswerShape = (typeof AnswerShapes)[number]
 
+/** The operation a model is asked with, a question its reply comes to word by word (epic `solid-2-final` P35, Q43). */
+export const MODEL_OPERATION = "say"
+
+/** The version of Anthropic's Messages API a question is asked in:  its `anthropic-version` header. */
+export const ANTHROPIC_VERSION = "2023-06-01"
+
+/**
+ * Each kind of place that's a model, and how it's asked (epic `solid-2-final` P35, Q43 A):
+ * `model is an anthropic model`, `writer is an openai model`, `helper is a model server at "..."`.
+ * - `at`:  its address;  a model server's is its line's own
+ * - `asks`:  where under it a question goes;  `""`, at the address itself
+ * - `shape`:  how its reply comes, piece by piece (`ANSWER_MAPPINGS`)
+ * - `keyGoes`:  where its secret goes, when that isn't `Authorization: Bearer`
+ * - The ONE table:  the compiler hands the page server the address and where the secret goes, and the program's place
+ *   is made from it (the parser's `placeKinds.ts`).
+ */
+export const MODEL_KINDS: Readonly<
+  Record<string, { at?: string; asks: string; shape: AnswerShape; keyGoes?: { header: string } }>
+> = {
+  "anthropic model": {
+    at: "https://api.anthropic.com",
+    asks: "/v1/messages",
+    shape: "anthropic",
+    keyGoes: { header: "x-api-key" }
+  },
+  "openai model": { at: "https://api.openai.com", asks: "/v1/chat/completions", shape: "openai" },
+  "model server": { asks: "", shape: "text lines" }
+}
+
+/**
+ * What a model is asked for when its lines don't say (epic `solid-2-final` P35, Q43):  kept current here.
+ * - `model`:  which model answers (`- it uses "..."`);  a model server's own, by saying none
+ * - `mostTokens`:  the longest reply, in tokens (`- its replies are at most ... tokens`);  large, so a long reply
+ *   isn't cut off.  A model server is sent none.
+ */
+export const MODEL_DEFAULTS: Readonly<Record<AnswerShape, { model?: string; mostTokens?: number }>> = {
+  anthropic: { model: "claude-opus-5-5", mostTokens: 64_000 },
+  openai: { model: "gpt-5", mostTokens: 64_000 },
+  "text lines": {}
+}
+
 /**
  * A value still arriving, piece by piece (epic `data` P66):  what a change holding it waits on before it's saved
  * (`PendingChanges.setField()`'s `arriving`).  `AnswerAsItComes` is one.

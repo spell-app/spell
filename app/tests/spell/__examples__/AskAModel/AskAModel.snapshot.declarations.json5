@@ -1,0 +1,68 @@
+{
+  "spellVersion": "0.9.0",
+  "provides": [
+    "AskAModel",
+    "Model"
+  ],
+  "statements": [
+    {
+      "type": "Model",
+      "superType": "Place",
+      "place": {
+        "name": "model",
+        "project": "@spell/examples/AskAModel",
+        "kind": "anthropic model",
+        "details": {
+          "readOnly": true
+        },
+        "served": {
+          "servedAt": "/api/places/projects/@spell/examples/AskAModel/model",
+          "at": "https://api.anthropic.com",
+          "kind": "anthropic model",
+          "keyNamed": "ANTHROPIC_API_KEY",
+          "keyGoes": {
+            "header": "x-api-key"
+          }
+        }
+      },
+      "defined": "/AskAModel.api.spell:412-562"
+    },
+    {
+      "type": "AskAModel",
+      "superType": "App",
+      "defined": "/AskAModel.spell:315-882"
+    },
+    {
+      "property": "question",
+      "of": "AskAModel",
+      "datatype": "text",
+      "defined": "/AskAModel.spell:338-360"
+    },
+    {
+      "property": "answer",
+      "of": "AskAModel",
+      "datatype": "text",
+      "defined": "/AskAModel.spell:362-424"
+    },
+    {
+      "syntax": "draw {thisArg:expression}",
+      "output": "draw",
+      "rule": "method_call",
+      "of": "AskAModel",
+      "alias": [
+        "statement",
+        "expression"
+      ],
+      "kind": "method",
+      "name": "draw it",
+      "defined": "/AskAModel.spell:473-882"
+    }
+  ],
+  "codeLines": [
+    11,
+    30,
+    33,
+    39,
+    49
+  ]
+}

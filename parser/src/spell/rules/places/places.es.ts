@@ -93,6 +93,10 @@ import { ThingWithId } from "./ThingWithId"
 import { ThingsWithIds } from "./ThingsWithIds"
 import { TotalOf } from "./TotalOf"
 import { AsItComes } from "./AsItComes"
+import { AskModel } from "./AskModel"
+import { ModelUsed } from "./ModelUsed"
+import { RepliesAt } from "./RepliesAt"
+import { RepliesAtMost } from "./RepliesAtMost"
 import { TryAgain } from "./TryAgain"
 import { VersionsIn } from "./VersionsIn"
 import { NextPageIn } from "./NextPageIn"
@@ -167,20 +171,24 @@ placesEs.addRule(
       "google_sheet",
       "airtable",
       "atmosphere_space",
-      "atmosphere_account"
+      "atmosphere_account",
+      "model_server"
     ]
   }),
   {
     syntax:
-      "((web_server:servidor web)|(graphql_server:servidor graphql)|(data_folder:carpeta de datos)|(excel_file:archivo de excel/i)|(file:archivo json)|(plain_file:archivo)|(room:sala)|(google_sheet:hoja de google)|(sheet:hoja de cálculo|hoja|archivo csv)|(airtable:airtable)|(atmosphere_space:espacio de atmosphere/i)|(atmosphere_account:cuenta de atmosphere/i|atmosphere/i))"
+      "((web_server:servidor web)|(graphql_server:servidor graphql)|(data_folder:carpeta de datos)|(excel_file:archivo de excel/i)|(file:archivo json)|(plain_file:archivo)|(room:sala)|(google_sheet:hoja de google)|(sheet:hoja de cálculo|hoja|archivo csv)|(airtable:airtable)|(atmosphere_space:espacio de atmosphere/i)|(atmosphere_account:cuenta de atmosphere/i|atmosphere/i)|(model_server:servidor de modelos))"
   }
 )
 
 placesEs.addRule(
-  Wording.specialize({ ruleName: "place_kind_here", meanings: ["database_on_this_device", "in_memory_database"] }),
+  Wording.specialize({
+    ruleName: "place_kind_here",
+    meanings: ["database_on_this_device", "in_memory_database", "anthropic_model", "openai_model"]
+  }),
   {
     syntax:
-      "((database_on_this_device:base de datos en este dispositivo)|(in_memory_database:base de datos en memoria))"
+      "((database_on_this_device:base de datos en este dispositivo)|(in_memory_database:base de datos en memoria)|(anthropic_model:modelo de anthropic/i)|(openai_model:modelo de openai/i))"
   }
 )
 
@@ -622,6 +630,57 @@ placesEs.addRule(KeyGoesInAddress, {
   ]
 })
 placesEs.addRule(OLD_KEY_GOES_IN_ADDRESS, { syntax: "{type:subject_its} clave va en la dirección como {name:text}" })
+// las líneas de un modelo (épica `solid-2-final` P35, Q43, su Q3)
+placesEs.addRule(Wording.specialize({ ruleName: "model_company", meanings: ["anthropic", "openai"] }), {
+  syntax: "((anthropic:anthropic/i)|(openai:openai/i))"
+})
+placesEs.addRule(ModelUsed, {
+  syntax: "{type:subject_implied} usa {model:text}",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        [
+          'modelo es un modelo de anthropic\n\t- usa "claude-sonnet-5-5"\n\t- sus respuestas tienen como mucho 2000 tokens',
+          [
+            "export class Modelo extends Place {}",
+            "export const modelo = core.place(new Modelo(), {",
+            '  name: "modelo",',
+            '  kind: "anthropic model",',
+            '  model: "claude-sonnet-5-5",',
+            "  mostTokens: 2000,",
+            '  unclearNumbers: ","',
+            "})"
+          ]
+        ]
+      ]
+    }
+  ]
+})
+placesEs.addRule(RepliesAtMost, { syntax: "{type:subject_its} respuestas tienen como mucho {count:number} tokens" })
+placesEs.addRule(RepliesAt, {
+  syntax: "{type:subject_implied} contesta en {at:text} , como {shape:model_company}",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        [
+          'modelo es un servidor web en "https://api.anthropic.com"\n\t- contesta en "/v1/messages", como anthropic',
+          [
+            "export class Modelo extends Place {}",
+            "export const modelo = core.place(new Modelo(), {",
+            '  name: "modelo",',
+            '  kind: "web server",',
+            '  at: "https://api.anthropic.com",',
+            '  replies: { at: "/v1/messages", shape: "anthropic" },',
+            '  unclearNumbers: ","',
+            "})"
+          ]
+        ]
+      ]
+    }
+  ]
+})
 placesEs.addRule(CheckedEvery, { syntax: "{type:subject_implied} se revisa cada {interval:measure_literal}" })
 placesEs.addRule(CheckedEvery, { syntax: "{type:subject_implied} se revisa cada {number}" })
 placesEs.addRule(CheckedEvery, { syntax: "{type:subject_implied} se revisa cada {unit:unit_words}" })
@@ -2091,26 +2150,25 @@ placesEs.addRule(
 )
 placesEs.addRule(ThereAreThings, { syntax: `${THERE_ARE} (where:donde|que) {inline_expression}?` })
 placesEs.addRule(ThereAreThings, { syntax: THERE_ARE })
-// La respuesta de un lugar, a medida que llega (epic `solid-2-final` P35, Q39)
-placesEs.addRule(AsItComes, {
-  syntax: "lo que {place:expression} dice sobre {question:expression} , a medida que llega",
+// La respuesta de un modelo, a medida que llega (épica `solid-2-final` P35, Q39;  Q43, sus Q1 B y Q2)
+placesEs.addRule(AsItComes.specialize({ questionField: "pregunta" }), {
+  syntax: "la respuesta (del|de la|de) {place:known_type} (a|al) {question:expression} , a medida que llega",
   tests: [
     {
       compileAs: "block",
       tests: [
         {
           input: [
-            'modelo es un servidor web en "https://api.example.com"',
+            "modelo es un modelo de anthropic",
             'una "charla" es una cosa',
             '\tsu "pregunta" es texto',
-            '\tsu "respuesta" es lo que el modelo dice sobre la pregunta, a medida que llega'
+            '\tsu "respuesta" es la respuesta del modelo a la pregunta, a medida que llega'
           ],
           js: [
             "export class Modelo extends Place {}",
             "export const modelo = core.place(new Modelo(), {",
             '  name: "modelo",',
-            '  kind: "web server",',
-            '  at: "https://api.example.com",',
+            '  kind: "anthropic model",',
             '  unclearNumbers: ","',
             "})",
             "export class Charla extends Thing {",
@@ -2122,7 +2180,7 @@ placesEs.addRule(AsItComes, {
             "  get respuesta() {",
             "    return core.answerAsItComes(",
             "      this,",
-            '      "lo que el modelo dice sobre la pregunta, a medida que llega",',
+            '      "la respuesta del modelo a la pregunta, a medida que llega",',
             '      "modelo",',
             '      "say",',
             "      () => this.pregunta",
@@ -2134,8 +2192,7 @@ placesEs.addRule(AsItComes, {
             "export class Modelo extends Place {}",
             "export const modelo = core.place(new Modelo(), {",
             '  name: "modelo",',
-            '  kind: "web server",',
-            '  at: "https://api.example.com",',
+            '  kind: "anthropic model",',
             '  unclearNumbers: ","',
             "})",
             "export class Charla extends Thing {",
@@ -2144,7 +2201,7 @@ placesEs.addRule(AsItComes, {
             "  accessor pregunta!: string",
             "",
             "  @derived get respuesta() {",
-            '    return core.answerAsItComes(this, "lo que el modelo dice sobre la pregunta, a medida que llega", "modelo", "say", () => this.pregunta)',
+            '    return core.answerAsItComes(this, "la respuesta del modelo a la pregunta, a medida que llega", "modelo", "say", () => this.pregunta)',
             "  }",
             "}"
           ]
@@ -2153,6 +2210,129 @@ placesEs.addRule(AsItComes, {
     }
   ]
 })
+placesEs.addRule(AsItComes.specialize({ questionField: "pregunta" }), {
+  syntax: "la respuesta (del|de la|de) {place:known_type} , a medida que llega",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: [
+            "modelo es un modelo de anthropic",
+            'una "charla" es una cosa',
+            '\tsu "pregunta" es texto',
+            '\tsu "respuesta" es la respuesta del modelo, a medida que llega'
+          ],
+          js: [
+            "export class Modelo extends Place {}",
+            "export const modelo = core.place(new Modelo(), {",
+            '  name: "modelo",',
+            '  kind: "anthropic model",',
+            '  unclearNumbers: ","',
+            "})",
+            "export class Charla extends Thing {",
+            '  // su "pregunta" es texto',
+            '  static { this.declareProp("pregunta", { type: "text" }) }',
+            '  get pregunta() { return this.getProp("pregunta") }',
+            '  set pregunta(value) { this.setProp("pregunta", value) }',
+            "",
+            "  get respuesta() {",
+            "    return core.answerAsItComes(",
+            "      this,",
+            '      "la respuesta del modelo, a medida que llega",',
+            '      "modelo",',
+            '      "say",',
+            "      () => this.pregunta",
+            "    )",
+            "  }",
+            "}"
+          ],
+          ts: [
+            "export class Modelo extends Place {}",
+            "export const modelo = core.place(new Modelo(), {",
+            '  name: "modelo",',
+            '  kind: "anthropic model",',
+            '  unclearNumbers: ","',
+            "})",
+            "export class Charla extends Thing {",
+            '  // su "pregunta" es texto',
+            '  @prop({ type: "text" })',
+            "  accessor pregunta!: string",
+            "",
+            "  @derived get respuesta() {",
+            '    return core.answerAsItComes(this, "la respuesta del modelo, a medida que llega", "modelo", "say", () => this.pregunta)',
+            "  }",
+            "}"
+          ]
+        }
+      ]
+    }
+  ]
+})
+placesEs.addRule(AsItComes.specialize({ questionField: "pregunta", whole: true }), {
+  syntax: "la respuesta (del|de la|de) {place:known_type} (a|al) {question:expression}",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: [
+            "modelo es un modelo de anthropic",
+            'una "charla" es una cosa',
+            '\tsu "pregunta" es texto',
+            '\tsu "respuesta" es la respuesta del modelo a la pregunta'
+          ],
+          js: [
+            "export class Modelo extends Place {}",
+            "export const modelo = core.place(new Modelo(), {",
+            '  name: "modelo",',
+            '  kind: "anthropic model",',
+            '  unclearNumbers: ","',
+            "})",
+            "export class Charla extends Thing {",
+            '  // su "pregunta" es texto',
+            '  static { this.declareProp("pregunta", { type: "text" }) }',
+            '  get pregunta() { return this.getProp("pregunta") }',
+            '  set pregunta(value) { this.setProp("pregunta", value) }',
+            "",
+            "  get respuesta() {",
+            "    return core.answerAsItComes(",
+            "      this,",
+            '      "la respuesta del modelo a la pregunta",',
+            '      "modelo",',
+            '      "say",',
+            "      () => this.pregunta,",
+            "      true",
+            "    )",
+            "  }",
+            "}"
+          ],
+          ts: [
+            "export class Modelo extends Place {}",
+            "export const modelo = core.place(new Modelo(), {",
+            '  name: "modelo",',
+            '  kind: "anthropic model",',
+            '  unclearNumbers: ","',
+            "})",
+            "export class Charla extends Thing {",
+            '  // su "pregunta" es texto',
+            '  @prop({ type: "text" })',
+            "  accessor pregunta!: string",
+            "",
+            "  @derived get respuesta() {",
+            '    return core.answerAsItComes(this, "la respuesta del modelo a la pregunta", "modelo", "say", () => this.pregunta, true)',
+            "  }",
+            "}"
+          ]
+        }
+      ]
+    }
+  ]
+})
+placesEs.addRule(AsItComes.specialize({ questionField: "pregunta", whole: true }), {
+  syntax: "la respuesta (del|de la|de) {place:known_type}"
+})
+placesEs.addRule(AskModel, { syntax: "preguntar (al|a la|a) {place:known_type} {question:expression}" })
 placesEs.addRule(TotalOf, {
   syntax: "(el total|la suma) de {list:operand}",
   tests: [

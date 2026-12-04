@@ -122,7 +122,7 @@ export class IsEqual extends InfixOperatorSuffix<"operator|expression"> {
    * kind declared further down.
    * - Only a word ONE property name lists is read so:  a card's `rank`, not a word two kinds of thing list.
    */
-  private static listedAnywhere(scope: P.Scope, word: string): Array<{ property: P.ScopeVariable; value: string }> {
+  static listedAnywhere(scope: P.Scope, word: string): Array<{ property: P.ScopeVariable; value: string }> {
     const byName = new Map<string, { property: P.ScopeVariable; value: string }>()
     // every list of types up the chain:  the file's, the project's, what it imports
     for (let list = scope.types; list; list = list.parent) {

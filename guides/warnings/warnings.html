@@ -2412,6 +2412,11 @@
             property wins: <code>if the card is still arriving</code> reads the card's property instead.
           </p>
           <p>
+            The same goes for a model's reply's other two words, <code>still waiting</code> and <code>complete</code>: a
+            to-do list's <code>if the task is complete</code> reads the task's own <code>complete</code> property, as it
+            always did.
+          </p>
+          <p>
             <b>Write instead:</b> Give the property another name, like <code>its "being moved" is yes or no</code>. Then
             <code>if the card is still arriving</code> means Spell's words again. If you meant the property, write
             <code>if its still arriving</code> to say so.
@@ -2446,9 +2451,38 @@
           </p>
         </ui-section>
 
+        <ui-section
+          id="s132"
+          label="S132 · Nothing asks a model's reply a question"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >Nothing asks this reply a question.<br />Say the question after "to", like "the model's reply to the
+              question".<br />Or give the thing a "question" property, or ask from an action, like "ask the model the
+              question".</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> <code>the model's reply</code> shows what a model says back to a question. This line doesn't say
+            which question, the thing has no <code>question</code> property, and no action asks that model, so the reply
+            stays empty.
+          </p>
+          <p><b>Write instead:</b> One of these three:</p>
+          <ul>
+            <li>the question after <code>to</code>: <code>its "answer" is the model's reply to the question</code></li>
+            <li>a property called <code>question</code>: <code>its "question" is text</code></li>
+            <li>a step in an action: <code>ask the model the question</code></li>
+          </ul>
+        </ui-section>
+
         <footer class="spell-doc-footer">
           <ui-divider></ui-divider>
-          <p class="meta">Updated 2026-11-28.</p>
+          <p class="meta">Updated 2026-12-04.</p>
         </footer>
       </main>
     </div>

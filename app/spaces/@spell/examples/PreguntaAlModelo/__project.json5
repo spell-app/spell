@@ -1,0 +1,9 @@
+{
+  "title": "Pregunta al modelo",
+  "description": "Ask a Model in Spanish:  una pregunta, y la respuesta de un modelo de IA, palabra a palabra mientras se escribe (`su \"respuesta\" es la respuesta del modelo a la pregunta, a medida que llega`);  la pregunta sale al dejar su campo o pulsar Intro (`aplicar=\"al salir\"`), y la página dice que está pensando hasta que llegan las primeras palabras (`si la respuesta todavía está esperando`);  el modelo, el de Anthropic, en un archivo propio, con tu clave",
+  "imports": [
+    { "path": "/PreguntaAlModelo.api.es.spell", "active": true },
+    { "path": "/PreguntaAlModelo.es.spell", "active": true }
+  ],
+  "spellVersion": "0.9.0"
+}

@@ -11,6 +11,9 @@ import type { ClockTime } from "spell/util/polling"
 import type * as PlacesFolder from "spell/places"
 import {
   CLOUD_KIND,
+  MODEL_KINDS,
+  MODEL_OPERATION,
+  type AnswerShape,
   SPACE_PROJECTION_OPERATIONS,
   SPACE_SHEET_OPERATIONS,
   type Place as PlaceBehind,
@@ -150,6 +153,15 @@ export type PlaceDetails = {
   nextPageSentAs?: string
   /** Each named operation's address, by its name. */
   operations?: Record<string, string>
+  /**
+   * Where a web server answers a model's question as it comes, and how its reply comes (epic `solid-2-final` P35, Q43 C):
+   * `- it replies at "/v1/messages", the way anthropic does`.
+   */
+  replies?: { at: string; shape: AnswerShape }
+  /** Which model answers:  `- it uses "claude-sonnet-5-5"`.  Left out:  data's default (`MODEL_DEFAULTS`). */
+  model?: string
+  /** The longest reply, in tokens:  `- its replies are at most 2000 tokens`.  Left out:  data's default. */
+  mostTokens?: number
   /** How it spells a field's name, by an example:  `hair_color` (`it writes names like "hair_color"`). */
   namesLike?: string
   /** How it writes a number, by an example:  `1.200,5` (`it writes numbers like "1.200,5"`). */
@@ -350,9 +362,12 @@ const KINDS: Record<string, (making: PlaceMaking, folder: typeof PlacesFolder) =
       ...announcementsOf(details),
       ...(deviceCopy && { deviceCopy }),
       ...(details.versionsIn !== undefined && { versions: { field: details.versionsIn } }),
-      ...(details.operations && { operations: details.operations }),
+      ...operationsOf(details),
       ...keyLinesOf(details, keyFrom, folder)
     }),
+  // a model (epic `solid-2-final` P35, Q43 A):  a web server that answers one question as it comes, its address, where a
+  // question goes and the shape of its reply from `MODEL_KINDS`, and its secret where that table says
+  ...Object.fromEntries(Object.keys(MODEL_KINDS).map((kind) => [kind, modelPlace])),
   "graphql server": (making, folder) =>
     new folder.GraphPlace({
       url: addressOf(making.details, making.keyFrom),
@@ -535,6 +550,39 @@ function pickedFile(
  */
 function addressOf(details: PlaceDetails, keyFrom: PlaceMaking["keyFrom"]): string {
   return readThroughPageServer(details, keyFrom) ? details.servedAt! : details.at!
+}
+
+/**
+ * A web server's named operations, a model's reply among them when a line says where it replies (`replies`):
+ * `say`, asked as it comes (`RestOperation.answersAsItComes`), with the model and limit its lines name.
+ */
+function operationsOf({ operations, replies, model, mostTokens }: PlaceDetails) {
+  if (!operations && !replies) return {}
+  const say = replies && {
+    at: replies.at,
+    answersAsItComes: replies.shape,
+    ...(model !== undefined && { model }),
+    ...(mostTokens !== undefined && { mostTokens })
+  }
+  return { operations: { ...operations, ...(say && { [MODEL_OPERATION]: say }) } }
+}
+
+/**
+ * A model's place:  `model is an anthropic model`, `helper is a model server at "..."` (epic `solid-2-final` P35, Q43 A).
+ * - Read only:  it's asked, never written.
+ * - Its secret where its kind says (Anthropic's `x-api-key`), unless a line says otherwise;  through the page server in
+ *   a page, as any authenticated web server's.
+ */
+function modelPlace({ details, keyFrom }: PlaceMaking, folder: typeof PlacesFolder): PlaceBehind {
+  const kind = MODEL_KINDS[details.kind!]!
+  const at = details.at ?? kind.at!
+  const said = { ...details, at, keyGoes: details.keyGoes ?? kind.keyGoes }
+  return new folder.RestPlace({
+    url: addressOf(said, keyFrom),
+    can: { write: "none" },
+    ...operationsOf({ ...said, replies: { at: kind.asks, shape: kind.shape } }),
+    ...keyLinesOf(said, keyFrom, folder)
+  })
 }
 
 /**

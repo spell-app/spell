@@ -1,0 +1,10 @@
+## Un modelo:  Claude, de Anthropic, que contesta palabra a palabra
+// De dónde vienen las respuestas.  Lo que se dibuja está en PreguntaAlModelo.es.spell.
+// La clave es tuya, y nunca está en el programa:  la lee el servidor de páginas de Spell, que la añade a cada pregunta.
+// Ponla en la terminal desde la que arrancas el servidor de páginas (`export ANTHROPIC_API_KEY=...`),
+// o en el archivo ~/.spell/secrets/ANTHROPIC_API_KEY, y vuelve a arrancar el servidor de páginas.
+
+modelo es un modelo de anthropic
+	se autentica con el secreto "ANTHROPIC_API_KEY"
+	usa "claude-sonnet-5-5"
+	sus respuestas tienen como mucho 2000 tokens

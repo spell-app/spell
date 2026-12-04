@@ -5,6 +5,7 @@ import {
   SPACE_FOLDER_CHECKS_AT_MOST_EVERY,
   SPACE_FOLDERS_PREFIX,
   SPACE_ROOMS_PREFIX,
+  MODEL_KINDS,
   airtableBaseIn,
   authenticatedPlaceAddress,
   isPlaceServerAddress,
@@ -26,7 +27,7 @@ import { COLLECTION_NAME, PLACE_KIND_ABILITIES, isPlaceTypeReadOnly, placeKindWo
 export const PICKED_FILE_KINDS = new Set(["file", "sheet", "excel file"])
 
 /** The kinds of place a page reads through its page server when they're authenticated:  see `servedAtFor()`. */
-const READ_THROUGH_PAGE_SERVER = new Set(["web server", "graphql server"])
+const READ_THROUGH_PAGE_SERVER = new Set(["web server", "graphql server", ...Object.keys(MODEL_KINDS)])
 
 /** A key in an address, which anyone reading a browser program can read:  `?key=...`, `user:secret@`. */
 const KEY_IN_ADDRESS = /[?&](?:api[_-]?key|key|token|secret|access[_-]?token)=|\/\/[^/@\s]+:[^/@\s]+@/i
@@ -480,15 +481,18 @@ export class CreatePlace extends TypeDeclaration<
     const { keyNamed, keyGoes, tokenFrom, renewsAt, operations } = details
     const writes = [...new Set(Object.values(operations ?? {}))]
     const asks = savedAsksOf(details)
+    // a model:  its address and where its secret goes are its kind's (epic `solid-2-final` P35, Q43), and its question
+    // is a `POST` a read-only place would refuse
+    const model = MODEL_KINDS[match.data.placeKind ?? ""]
     return definedProps({
       servedAt,
-      at: textIn(match.groups.address),
+      at: match.groups.address ? textIn(match.groups.address) : model?.at!,
       kind: match.data.placeKind!,
       keyNamed: keyNamed!,
-      keyGoes,
+      keyGoes: keyGoes ?? model?.keyGoes,
       tokenFrom,
       renewsAt,
-      readOnly: isPlaceTypeReadOnly(type) || undefined,
+      readOnly: (!model && isPlaceTypeReadOnly(type)) || undefined,
       writes: writes.length ? writes : undefined,
       asks
     })

@@ -2666,6 +2666,11 @@
             la carta.
           </p>
           <p>
+            Lo mismo vale para las otras dos palabras de la respuesta de un modelo, <code>esperando</code> y
+            <code>completa</code>: el <code>si la tarea está completa</code> de una lista de tareas lee la propiedad
+            <code>completa</code> de la propia tarea, como siempre.
+          </p>
+          <p>
             <b>Escribe en su lugar:</b> Ponle otro nombre a la propiedad, como <code>su "moviéndose" es sí o no</code>.
             Así <code>si la carta todavía está llegando</code> vuelve a ser las palabras de Spell. Si querías la
             propiedad, escribe <code>si su llegando</code>.
@@ -2701,9 +2706,41 @@
           </p>
         </ui-section>
 
+        <ui-section
+          id="s132"
+          label="S132 · Nada le hace una pregunta a la respuesta de un modelo"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Nada le hace una pregunta a esta respuesta.<br />Di la pregunta después de "a", como "la respuesta del
+              modelo a la pregunta".<br />O dale a la cosa una propiedad "pregunta", o pregunta desde una acción, como
+              "preguntar al modelo la pregunta".</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> <code>la respuesta del modelo</code> muestra lo que un modelo contesta a una pregunta. Esta
+            línea no dice qué pregunta, la cosa no tiene una propiedad <code>pregunta</code>, y ninguna acción le
+            pregunta a ese modelo, así que la respuesta se queda vacía.
+          </p>
+          <p><b>Escribe en su lugar:</b> Una de estas tres:</p>
+          <ul>
+            <li>
+              la pregunta después de <code>a</code>:
+              <code>su "respuesta" es la respuesta del modelo a la pregunta</code>
+            </li>
+            <li>una propiedad llamada <code>pregunta</code>: <code>su "pregunta" es texto</code></li>
+            <li>un paso en una acción: <code>preguntar al modelo la pregunta</code></li>
+          </ul>
+        </ui-section>
+
         <footer class="spell-doc-footer">
           <ui-divider></ui-divider>
-          <p class="meta">Actualizado 2026-11-28.</p>
+          <p class="meta">Actualizado 2026-12-04.</p>
         </footer>
       </main>
     </div>

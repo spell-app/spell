@@ -41,7 +41,7 @@ import type { Drawing } from "./drawing"
 import { SKELETON_TAGS, SkeletonShapes, type SkeletonShape } from "spell/element/SkeletonShapes"
 import type { SkeletonSpec } from "spell/element/vocabulary.types"
 import { lookSaid, type WaitingLook } from "./looks"
-import { stillArrivingWhile } from "./asItComes"
+import { repliesReadWhile, stillArrivingWhile } from "./asItComes"
 
 /** One getter's value on one thing. */
 type WaitedValue = {
@@ -200,6 +200,38 @@ export const waitingMethods = defineCoreModule({
       return isPending(read)
     } catch (ignored) {
       // a failed read, or one Solid can't follow here:  nothing on its way
+      return false
+    }
+  },
+
+  /**
+   * Has what `read` reads been asked, with nothing come yet?  What `if the answer is still waiting` compiles to
+   * (epic `solid-2-final` P35, Q43's Q4 B, data's own word for it).
+   * - A model's reply (`core.answerAsItComes()`):  from its ask to its first word.
+   * - Anything else:  `false`;  a first load of a read is its `<loading>` slot.
+   * - Read in a drawing, it follows.
+   * - NEVER throws.
+   */
+  isStillWaiting(read: () => unknown): boolean {
+    return repliesReadWhile(read).some((answer) => answer.isStillWaiting)
+  },
+
+  /**
+   * Is what `read` reads all in?  What `if the answer is complete` compiles to (epic `solid-2-final` P35, Q43's Q4 B).
+   * - A model's reply:  its last word is in;  `false` before it's asked, and while a new question's reply comes.
+   * - Anything else:  it reads without failing, and isn't being fetched again (`isStillArriving()`).
+   * - A program's own field `complete` wins:  the compiler reads that instead (`is_still_arriving`'s `ownField`).
+   * - Read in a drawing, it follows.
+   * - NEVER throws.
+   */
+  isComplete(read: () => unknown): boolean {
+    const replies = repliesReadWhile(read)
+    if (replies.length) return replies.every((answer) => answer.isComplete)
+    try {
+      read()
+      return !isPending(read)
+    } catch (ignored) {
+      // not ready yet, or failed:  not all in
       return false
     }
   },

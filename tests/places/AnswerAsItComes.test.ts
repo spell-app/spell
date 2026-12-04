@@ -154,3 +154,50 @@ describe("AnswerAsItComes, an answer that breaks off", () => {
     expect(await answer.arrived).toBe("broke off")
   })
 })
+
+describe("a model's question, with what its server needs (epic `solid-2-final` P35, Q43)", () => {
+  /** The body and headers `operation` was sent, asked with only its messages. */
+  async function sentFor(operation: object, path: ModelShape) {
+    const place = new RestPlace({
+      url: model.url,
+      can: { write: "none" },
+      operations: { say: { at: path, ...operation } }
+    })
+    const answer = new Places().add("model", place).askAsItComes({
+      placeName: "model",
+      operation: "say",
+      input: { messages: [{ role: "user", content: "Hi" }] }
+    })
+    void answer.load()
+    await model.answering()
+    model.finish()
+    await answer.arrived
+    return model.asks.at(-1)!
+  }
+
+  test("Anthropic's:  its default model, a large limit, as it comes, and the version header", async () => {
+    const { body, headers } = await sentFor({ answersAsItComes: "anthropic" }, "/anthropic")
+    expect(body).toEqual({
+      model: "claude-opus-5-5",
+      max_tokens: 64_000,
+      stream: true,
+      messages: [{ role: "user", content: "Hi" }]
+    })
+    expect(headers["anthropic-version"]).toBe("2023-06-01")
+  })
+
+  test("its lines' model and limit win;  OpenAI's limit has its own name, and no version header", async () => {
+    const operation = { answersAsItComes: "openai", model: "gpt-x", mostTokens: 500 }
+    const { body, headers } = await sentFor(operation, "/openai")
+    expect(body).toMatchObject({ model: "gpt-x", max_completion_tokens: 500, stream: true })
+    expect(headers["anthropic-version"]).toBeUndefined()
+  })
+
+  test("a plain server is sent its messages, and only the model its lines name", async () => {
+    expect((await sentFor({ answersAsItComes: "text lines" }, "/lines")).body).toEqual({
+      messages: [{ role: "user", content: "Hi" }]
+    })
+    const { body } = await sentFor({ answersAsItComes: "text lines", model: "small" }, "/lines")
+    expect(body).toEqual({ model: "small", messages: [{ role: "user", content: "Hi" }] })
+  })
+})
