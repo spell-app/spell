@@ -1453,6 +1453,25 @@ describe('<ui-tree appearance="columns"> remembered path and `detail` pane', () 
     expect(Object.keys(localStorage).length).toBe(keys)
   })
 
+  it("readKept():  a tree given a new `id` reads what that `id` kept, its path and its widths", async () => {
+    forget("first", "second")
+    localStorage.setItem("ui-tree:path:second", JSON.stringify(["acme", "menu"]))
+    localStorage.setItem("ui-tree:widths:second", JSON.stringify({ columns: [250] }))
+    const host = (await dataTree('id="first"')) as TreeHost & { readKept(): void }
+    expect(host.path ?? []).toEqual([])
+    host.id = "second"
+    await ElementFixture.settle()
+    // only as it connects, until asked
+    expect(host.path ?? []).toEqual([])
+    host.readKept()
+    await ElementFixture.settle()
+    expect(host.path).toEqual(["acme", "menu"])
+    expect(host.shadowRoot!.querySelectorAll("ul.column").length).toBe(3)
+    const first = host.shadowRoot!.querySelector<HTMLElement>("ul.column")!
+    expect(Math.round(first.getBoundingClientRect().width)).toBe(250)
+    forget("first", "second")
+  })
+
   it("from markup, rows the page marked open keep their path:  the kept one isn't opened", async () => {
     forget("marked")
     localStorage.setItem("ui-tree:path:marked", JSON.stringify(["Books"]))
