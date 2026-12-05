@@ -1,7 +1,7 @@
 import { For, Show } from "solid-js"
 import { isServer, type JSX } from "@solidjs/web"
 
-import { E, UIT } from "spell/ui/core"
+import { E, UI, UIT } from "spell/ui/core"
 // Import directly:  the tree diagram's text measuring, shared by every drawing (one canvas a page)
 import { TreeMeasure } from "spell/ui/components/ui-tree-diagram/TreeMeasure"
 import { graphVocabulary } from "./UIGraph.en"
@@ -23,7 +23,8 @@ import {
   type GraphPlacedPin,
   type GraphPlacedPort,
   type GraphPort,
-  type GraphSelection
+  type GraphSelection,
+  type GraphTooltip
 } from "./UIGraph.types"
 
 import graphCSS from "./UIGraph.css?inline"
@@ -85,6 +86,8 @@ export class DOMGraphElement extends E.DOMElement<UIGraph> {
  *     sets it back, and sends `ui-changed` `{ kind: 'path', path }`.
  * - Click a node, an edge or a port to select it:  `ui-selecting` (cancelable), then `ui-changed`.
  *   Hovering an edge lights it and its two ends;  hovering a node lights its edges.
+ * - Tips:  a node's `title`, or what `tooltip` gives for a node, a port or an edge, in the page's shared tooltip
+ *   (`UI.dataTooltips`), by the pointer;  the open / close button's says what it does.
  * - Text is measured in the graph's real font (`TreeMeasure`, the canvas the tree diagram measures with);
  *   a static server render estimates from character counts.
  * - Spell UI's other drawings of boxes and lines, so nobody builds a fourth:
@@ -805,6 +808,19 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
     )
   }
 
+  /**
+   * Give `element` its tip in the page's shared tooltip, by the pointer:  what `tooltip` gives for `hit`, asked each
+   * time it shows;  else `fallback`'s (a node's `title`).
+   */
+  private tipOn(element: Element, hit: GraphSelection, fallback?: () => string | undefined) {
+    if (isServer) return
+    const content = () => {
+      const tooltip = typeof this.tooltip === "function" ? (this.tooltip as GraphTooltip) : undefined
+      return tooltip?.(hit) ?? fallback?.()
+    }
+    void UI.load().then((runtime) => runtime.dataTooltips.set(element, content, { position: TIP_POSITION }))
+  }
+
   /** One node:  its `<g>` (part `node`, a container's also `container`), what `renderNode()` draws, ports, toggle. */
   private node(placed: GraphPlacedNode): JSX.Element {
     const kind = UIGraph.wordFor(placed.node.kind)
@@ -833,8 +849,8 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
         }}
         onPointerEnter={() => (this.hovered = { kind: "node", path })}
         onPointerLeave={() => this.unhover(path)}
+        ref={(g: SVGGElement) => this.tipOn(g, { kind: "node", id: placed.node.id, path }, () => placed.node.title)}
       >
-        <Show when={placed.node.title}>{(title) => <title>{title()}</title>}</Show>
         {this.renderNode(placed)}
         <For each={placed.ports}>{(port) => this.port(port, placed)}</For>
         <Show when={placed.hasChildren}>{this.toggleButton(placed)}</Show>
@@ -857,6 +873,7 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
         tabindex="0"
         aria-expanded={placed.isOpen ? "true" : "false"}
         aria-label={label()}
+        data-tooltip={label()}
         transform={`translate(${cx} ${cy})`}
         onClick={(event: MouseEvent) => this.toggle(placed, event)}
         onDblClick={(event: MouseEvent) => event.stopPropagation()}
@@ -866,7 +883,6 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
           this.toggle(placed, event)
         }}
       >
-        <title>{label()}</title>
         <circle class={TOGGLE_TARGET_CLASS} r={10} />
         <circle class={TOGGLE_CIRCLE_CLASS} r={6} />
         <path class={TOGGLE_MARK_CLASS} d={placed.isOpen ? MINUS_MARK : PLUS_MARK} />
@@ -902,6 +918,7 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
           this.hovered = { kind: "port", path: placed.path }
         }}
         onPointerLeave={() => (this.hovered = { kind: "node", path: owner.path })}
+        ref={(g: SVGGElement) => this.tipOn(g, { kind: "port", id: placed.port.id, path: placed.path })}
       >
         <circle class={PORT_DOT_CLASS} cx={placed.x} cy={placed.y} r={r} />
         <Show when={label && !(owner.isOpen && (placed.side === "left" || placed.side === "right"))}>
@@ -957,6 +974,7 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
         onPointerEnter={() => (this.hovered = { kind: "port", path: pin.path })}
         onPointerLeave={() => this.unhover(pin.path)}
         onClick={(event: MouseEvent) => this.choose({ kind: "port", id: pin.port.id, path: pin.path }, pin.port, event)}
+        ref={(g: SVGGElement) => this.tipOn(g, { kind: "port", id: pin.port.id, path: pin.path })}
       >
         <path class={PIN_MARK_CLASS} d={`M${pin.x - 5} ${pin.y - 5}h10v10h-10z`} />
         <text
@@ -991,6 +1009,7 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
         onPointerEnter={() => (this.hovered = { kind: "edge", path: placed.path })}
         onPointerLeave={() => this.unhover(placed.path)}
         onClick={select}
+        ref={(g: SVGGElement) => this.tipOn(g, { kind: "edge", id: placed.id, path: placed.path })}
       >
         <path class={EDGE_HIT_CLASS} d={d} />
         <path
@@ -1072,6 +1091,9 @@ export interface UIGraph extends E.AttributeValues<typeof graphVocabulary> {}
 
 /** How far a press moves before it's a drag, in pixels. */
 const DRAG_DISTANCE = 4
+
+/** Where a node's, a port's or an edge's tip shows:  by the pointer, as a box can be wide and a line long. */
+const TIP_POSITION = "pointer"
 
 /** Class word before the noun when there's nothing to draw (`ui empty graph`). */
 const EMPTY = "empty"

@@ -39,4 +39,16 @@
       <ui-button data-tooltip="An inverted tooltip" data-inverted>Inverted</ui-button>
     </p>
   </section>
+
+  <section>
+    <h4>Tooltip: rich, to copy from</h4>
+    <p class="ui-cluster">
+      <ui-button icon="bolt" data-tooltip-template="rich-tooltip-element">Fast mode</ui-button>
+    </p>
+    <template id="rich-tooltip-element">
+      <div class="title">Fast mode</div>
+      <p>Skips the checks. Turn it off before you publish.</p>
+      <div class="note">Move the pointer in to select and copy this.</div>
+    </template>
+  </section>
 </div>
