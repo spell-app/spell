@@ -73,6 +73,8 @@ Only what's local is below;  a section named like a WWOD rule extends it.
       `backoffFor()`:  ONE backoff, no other copy
   - `retrying.ts` -- `retryAfter()`, `backoffFor()`:  how long to wait before asking a server again.
     Taken by file, in no barrel
+  - `thisMachine.ts` -- `isThisMachine(host, { exact })`:  the ONE check that a host is this machine's (`127.x`,
+    `localhost`, `*.localhost`, `[::1]`;  `exact`:  only `127.0.0.1`, `localhost`, `[::1]`).  Taken by file, in no barrel
   - `Api.ts` -- requests with URL templates, combined abort signals, a newer one replacing an older (`UI.api`, and the
     places';  moved down from Spell UI by epic `data` P4);  on `fetching.ts`, `fetchOk()` and what `Api` throws.
     Taken by file, `spell/util/Api`, in no barrel

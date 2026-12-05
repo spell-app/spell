@@ -15,6 +15,7 @@ import { RealPath } from "spell/server/RealPath"
 
 // With its `.ts`:  plain `node` adds no extension to a name
 import { ENGINE_PREFIX, ENGINE_ROUTES, type EpicServerInfo } from "spell/epic/server/server.types.ts"
+import { isThisMachine } from "spell/util/thisMachine.ts"
 
 /** The extension's id, `<publisher>.<name>`:  its `vscode://` URIs start with it. */
 export const EXTENSION_ID = "spell-app.spell-epic"
@@ -67,20 +68,17 @@ export function serverBaseIn(output: string): string | undefined {
 
 /**
  * Whether `url` is plain http on this machine:  never open anything else.
- * - `127.0.0.1`, `localhost`, or a worktree's name through main's page server, `seo.localhost` (epic `epic-engine` T167):
- *   browsers and node resolve every `*.localhost` to this machine
+ * - any name for this machine (`isThisMachine()`):  `127.0.0.1`, `localhost`, `[::1]`, or a worktree's name through main's
+ *   page server, `seo.localhost` (epic `epic-engine` T167):  browsers and node resolve every `*.localhost` to this machine
  */
 export function isLoopback(url: string): boolean {
   try {
     const parsed = new URL(url)
-    return parsed.protocol === "http:" && LOOPBACK_HOST.test(parsed.hostname)
+    return parsed.protocol === "http:" && isThisMachine(parsed.hostname)
   } catch {
     return false
   }
 }
-
-/** A host on this machine:  `127.0.0.1`, `localhost`, `<name>.localhost`. */
-const LOOPBACK_HOST = /^(?:127\.0\.0\.1|(?:[a-z0-9-]+\.)?localhost)$/i
 
 ////////////////
 // ## Which tab
