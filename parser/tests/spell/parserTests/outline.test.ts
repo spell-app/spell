@@ -694,6 +694,25 @@ describe("outline style", () => {
       }
     )
 
+    test.each(["a deck", "a card deck"])(
+      'a question reads a property of two words on %s:  `it "has cards" if its card count > 0` (epic `ingest` I38)',
+      (type) => {
+        const { files } = parseSpellProject([
+          {
+            path: "/test.spell",
+            contents: [
+              `${type} is a thing where:`,
+              '\t- its "cards" is a list of numbers',
+              '\t- its "card count" is the number of items in its cards',
+              '\t- it "has cards" if its card count > 0'
+            ].join("\n")
+          }
+        ])
+        expect(files[0]!.errors).toEqual([])
+        expect(files[0]!.compiled).toContain("return this.cardCount > 0")
+      }
+    )
+
     test("the scan finds a choice said with `as`:  `its ... as one of`, Spanish `su ... como uno de`", () => {
       const en = ["a card is a thing:", '\t- its "card kind" as one of face or number']
       expect(SP.spellParser.declaredProperties(en.join("\n"))).toEqual(["card\tcard kind"])
