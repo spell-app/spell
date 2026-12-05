@@ -674,6 +674,38 @@ describe("outline style", () => {
       expect(spanish.declaredProperties(es.join("\n"))).toEqual(["carta\tpalo", "juego\tmazo", "juego\tnota"])
     })
 
+    test.each(["is", "as"])(
+      'a choice said `its "card kind" %s one of ...` is known above its type\'s line (epic `ingest` I83)',
+      (verb) => {
+        const { files } = parseSpellProject([
+          {
+            path: "/test.spell",
+            contents: [
+              "a hand is a thing:",
+              '\t- its "cards" is a list of cards',
+              '\t- its "faces" is cards in its cards where its card kind is "face"',
+              "a card is a thing:",
+              `\t- its "card kind" ${verb} one of face, number or ace`
+            ].join("\n")
+          }
+        ])
+        expect(files[0]!.errors).toEqual([])
+        expect(files[0]!.compiled).toContain('return core.filter(this.cards, (card) => card.cardKind === "face")')
+      }
+    )
+
+    test("the scan finds a choice said with `as`:  `its ... as one of`, Spanish `su ... como uno de`", () => {
+      const en = ["a card is a thing:", '\t- its "card kind" as one of face or number']
+      expect(SP.spellParser.declaredProperties(en.join("\n"))).toEqual(["card\tcard kind"])
+      const spanish = SP.Language.for("es").parser
+      const es = ["una carta es una cosa:", '\t- su "tipo de carta" como uno de figura o número']
+      expect(spanish.declaredProperties(es.join("\n"))).toEqual(["carta\ttipo de carta"])
+      // a value kind's own line, `- "suits" as one of ...`, is still no property
+      expect(
+        SP.spellParser.declaredProperties(["a deck is a thing:", '\t- "suits" as one of clubs or hearts'].join("\n"))
+      ).toEqual([])
+    })
+
     test("in Spanish, the scan:  `puntuaciones altas es una página de puntos`", () => {
       const spanish = SP.Language.for("es").parser
       const lines = ['una "página de puntos" es una página', "puntuaciones altas es una página de puntos"]
