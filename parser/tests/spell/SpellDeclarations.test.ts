@@ -313,3 +313,23 @@ describe("SpellDeclarations, a type's gender", () => {
     expect(declarations.statements.find((it) => it.type === "Card")).not.toHaveProperty("gender")
   })
 })
+
+/** A view another project declares, drawn here:  its element is the other project's (epic `data-explorer` P11). */
+describe("SpellDeclarations, an imported view drawn", () => {
+  test("names the element its own project defines, `<widgets-badge>`, never one of the importer's name", () => {
+    const { declarations } = compiledSpellProject(
+      [{ path: "/Badge.spell", contents: 'a "badge" is a view\n\tto draw it\n\t\t<text>New</text>' }],
+      { projectPath: "@spell/library/widgets" }
+    )
+    const imports = SP.SpellDeclarations.importScope(SP.SpellParser.rootScope, [
+      { from: "@spell/library/widgets", declarations }
+    ])
+    const { code } = compiledSpellProject(
+      [{ path: "/Shop.spell", contents: 'a "shelf" is a view\n\tto draw it\n\t\t<badge />' }],
+      { parentScope: imports }
+    )
+    expect(code).toContain('h("widgets-badge"')
+    // the importer's own name, as a test project is named:  an element nobody defines
+    expect(code).not.toContain('h("test-project-badge"')
+  })
+})
