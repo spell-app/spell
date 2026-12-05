@@ -160,7 +160,10 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
     ]
   }
 
-  /** The least zoom Fit goes to:  a graph bigger than that shows its start, the rest a pan away.  `0`:  no least. */
+  /**
+   * The least zoom a fit of its own goes to (as it opens, as it's resized):  a graph bigger than that shows its middle,
+   * the rest a pan away.  `0`:  no least.  The Fit button has none.
+   */
   get minFitZoom(): number {
     return 0
   }
@@ -557,7 +560,8 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
 
   /**
    * Fit the drawing to the view:  all of it, at most one and a half times its size, at least `minFitZoom`
-   * (`minOpenFitZoom` when `all`, the Fit button's);  `animate`:  eased, over 350ms.
+   * (`minOpenFitZoom` when `animate`;  none when `all`, the Fit button's, so all of it shows however small);
+   * `animate`:  eased, over 350ms.
    */
   @E.untracked
   fit(animate = false, all = false) {
@@ -567,8 +571,8 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
     if (!layout || !box?.width || !box.height) return
     // What's drawn, wires and all (an edge going round the outside reaches past the layout's own box).
     const bounds = this.drawingBounds()
-    // The Fit button (`all`) and a node opened in place zoom out further, so all of it shows.
-    const least = animate || all ? this.minOpenFitZoom : this.minFitZoom
+    // The Fit button (`all`) zooms out as far as it takes;  a node opened in place, as far as `minOpenFitZoom`.
+    const least = all ? 0 : animate ? this.minOpenFitZoom : this.minFitZoom
     const k = Math.max(least, Math.min(box.width / bounds.width, box.height / bounds.height, 1.5))
     // Centred, too big or not.
     // Too big at the least zoom:  its middle shows, the rest a pan away
