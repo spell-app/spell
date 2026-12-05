@@ -152,7 +152,10 @@
     --ui-tooltip-arrow-size: 0.714em;
     --ui-tooltip-distance: 0.5em;
     /* a rich tip's row:  its label half, shaded from the bubble (below, "Rich content") */
-    --ui-tooltip-label-background: color-mix(in oklab, var(--ui-tooltip-background) 92%, var(--ui-tooltip-color) 8%);
+    --ui-tooltip-label-background: light-dark(
+      color-mix(in oklab, var(--ui-tooltip-background) 92%, var(--ui-tooltip-color)),
+      color-mix(in oklab, var(--ui-tooltip-background) 86%, var(--ui-tooltip-color))
+    );
   }
   [data-tooltip] {
     position: relative;
@@ -703,6 +706,8 @@
     --ui-tooltip-quiet: color-mix(in oklab, var(--ui-tooltip-color) 62%, var(--ui-tooltip-background));
     max-inline-size: min(36em, calc(100vw - 1em));
     padding: 0.5em 0.75em 0.583em;
+    /* rounder than its round row pills, by the gap round them (outer rings rounder than inner bits) */
+    border-radius: 1.4em;
     font-size: calc(var(--ui-font-size) * var(--ui-variation-scale, 1) * 0.875);
     line-height: 1.45;
     white-space: normal;
