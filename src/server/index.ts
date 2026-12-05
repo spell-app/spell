@@ -7,6 +7,7 @@
  *   - the git checkout a path is in, and its main checkout (`checkoutOf()`);  running git (`Git`);  real paths
  *     (`RealPath`)
  *   - a file lock, file operations (save, create, rename, duplicate, delete), live reload, a write guard, pid files
+ *   - the checkout's own `spell`, run as a child for a build (`startKitSpell()`)
  *   - a cache on disk, by key, a version at a time (`DiskCache`)
  *   - what pages show drawn ahead, on the server (`Drawings`):  diagrams, coloured code
  *   - `WebServer`, putting them together
@@ -29,6 +30,7 @@ export * from "./checkout"
 export * from "./Git"
 export * from "./RealPath"
 export * from "./Processes"
+export * from "./KitCli"
 export * from "./Links"
 export * from "./untilInterrupted"
 export * from "./FileLock"

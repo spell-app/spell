@@ -1,8 +1,6 @@
-import { spawn as nodeSpawn, type ChildProcess, type SpawnOptions } from "node:child_process"
+import { spawn as nodeSpawn, type ChildProcess } from "node:child_process"
 import { existsSync, statSync } from "node:fs"
-import { createRequire } from "node:module"
 import { basename, dirname, join } from "node:path"
-import { createInterface } from "node:readline"
 
 import { Logger } from "spell/util/spell/Logger"
 import { within } from "spell/util/timing"
@@ -27,7 +25,7 @@ import {
  *     `epic-engine` P54)
  *   - `folders`:  the settings' `"bundles"`, every installed repo's (`pageServerSettings()`)
  * - `start()`:  runs `spell bundle --stale` in the background, with the checkout's OWN `spell` (the kit's, as its
- *   install resolves it)
+ *   install resolves it;  `SRV.startKitSpell()`)
  *   - it builds only the bundles whose sources changed since their last build, or that lost a file it made
  *     (the logic:  `spell/server` `Bundle`)
  *   - so a start with nothing changed builds nothing
@@ -74,7 +72,7 @@ export class BundleBuild {
   private foundPlaces?: string[]
 
   /** starts the child:  `node:child_process`'s `spawn`, or a test's stub */
-  private spawn: SpawnBuild
+  private spawn: SRV.SpawnBuild
 
   /** the build, while it runs */
   private child?: ChildProcess
@@ -134,9 +132,9 @@ export class BundleBuild {
     return this.foundPlaces
   }
 
-  /** the checkout's own `spell`:  the kit's `bin/spell.mjs`, as `root`'s install resolves it (`kitSpell()`) */
+  /** the checkout's own `spell`:  the kit's `bin/spell.mjs`, as `root`'s install resolves it (`SRV.kitSpell()`) */
   get cli(): string | undefined {
-    return kitSpell(this.root)
+    return SRV.kitSpell(this.root)
   }
 
   /**
@@ -146,29 +144,17 @@ export class BundleBuild {
    */
   start(): this {
     this.builds = true
-    const cli = this.cli
-    if (this.child || !cli || !existsSync(cli)) return this
-    const args = [cli, "bundle", "--stale"]
-    // each run its own group, from its first line shown
-    this.log.groupNext()
-    this.log.debug("checking (spell bundle --stale)")
-    let child: ChildProcess
-    try {
-      child = this.spawn(process.execPath, args, {
-        cwd: this.root,
-        // not the server's `TSX_TSCONFIG_PATH`:  the CLI registers its own `tsconfig.json`
-        env: { ...process.env, INIT_CWD: this.root, TSX_TSCONFIG_PATH: undefined },
-        stdio: ["ignore", "pipe", "pipe"],
-        detached: true
-      })
-    } catch (error) {
-      this.log.error("couldn't start the build:", error)
-      return this
-    }
+    if (this.child) return this
+    const child = SRV.startKitSpell(["bundle", "--stale"], {
+      root: this.root,
+      log: this.log,
+      what: "build",
+      said: "checking (spell bundle --stale)",
+      onLine: (line) => this.log.childLine(line, BUNDLE_LINES),
+      spawn: this.spawn
+    })
+    if (!child) return this
     this.child = child
-    for (const stream of [child.stdout, child.stderr]) {
-      if (stream) createInterface({ input: stream }).on("line", (line) => this.log.childLine(line, BUNDLE_LINES))
-    }
     this.ended = new Promise((done) => {
       child.once("error", (error) => {
         this.log.error("the build failed to run:", error)
@@ -249,13 +235,7 @@ export class BundleBuild {
     clearTimeout(this.quiet)
     for (const watcher of this.watchers) watcher.close()
     this.watchers = []
-    const pid = this.child?.pid
-    if (pid === undefined) return
-    try {
-      process.kill(-pid, "SIGTERM")
-    } catch {
-      this.child?.kill("SIGTERM")
-    }
+    if (this.child?.pid !== undefined) SRV.stopGroup(this.child)
   }
 
   /**
@@ -353,9 +333,6 @@ const BUNDLE_LINES: SRV.LineRule[] = [
 /** How long a bundle's sources must be quiet before it's checked again, in ms (`BundleBuild.watch()`):  a merge writes many files. */
 const REBUILD_QUIET_MS = 3000
 
-/** Starts the build's child process:  `node:child_process`'s `spawn`, or a test's stub. */
-export type SpawnBuild = (command: string, args: string[], options: SpawnOptions) => ChildProcess
-
 /**
  * `new BundleBuild()` props.
  * - `root`:  the checkout served
@@ -367,22 +344,6 @@ export type SpawnBuild = (command: string, args: string[], options: SpawnOptions
 export type BundleBuildProps = {
   root: string
   timeout?: number
-  spawn?: SpawnBuild
+  spawn?: SRV.SpawnBuild
   live?: () => SRV.LiveReload | undefined
-}
-
-/**
- * The kit's `spell` command (`spell`'s `bin/spell.mjs`), as checkout `root`'s install resolves the kit:
- * the checkout's OWN, never the `spell` on `PATH` (maybe main's);  `undefined` when its install has no kit.
- * - By package, never a path into the kit (the kit's `AGENTS.md`, "Imports across repos"):  a test's temp folder,
- *   with no kit installed, builds nothing
- * - NOTE: spell-app's `ProjectBuild` keeps a twin of this:  the kit imports no repo above it
- */
-function kitSpell(root: string): string | undefined {
-  try {
-    const kit = dirname(createRequire(join(root, "package.json")).resolve("spell/package.json"))
-    return join(kit, "bin", "spell.mjs")
-  } catch {
-    return undefined
-  }
 }

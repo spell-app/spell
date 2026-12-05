@@ -1,8 +1,5 @@
-import { spawn as nodeSpawn, type ChildProcess, type SpawnOptions } from "child_process"
+import { spawn as nodeSpawn, type ChildProcess } from "child_process"
 import { existsSync } from "fs"
-import { createRequire } from "module"
-import { dirname, join } from "path"
-import { createInterface } from "readline"
 
 import { readJSON5File } from "spell/util/node/json5"
 import { Logger } from "spell/util/spell/Logger"
@@ -90,7 +87,7 @@ export class ProjectBuild {
   readonly timeout: number
 
   /** starts a child:  `child_process`'s `spawn`, or a test's stub */
-  private spawn: SpawnBuild
+  private spawn: SRV.SpawnBuild
 
   /** the startup build, while it runs */
   private startup?: Promise<void>
@@ -149,9 +146,9 @@ export class ProjectBuild {
     })
   }
 
-  /** the checkout's own `spell`:  the kit's `bin/spell.mjs`, as `root`'s install resolves it (`kitSpell()`) */
+  /** the checkout's own `spell`:  the kit's `bin/spell.mjs`, as `root`'s install resolves it (`SRV.kitSpell()`) */
   get cli(): string | undefined {
-    return kitSpell(this.root)
+    return SRV.kitSpell(this.root)
   }
 
   /** Is the startup build running? */
@@ -193,13 +190,7 @@ export class ProjectBuild {
 
   /** Stop every compile still running:  each one's whole process group.  NEVER throws. */
   stop(): void {
-    for (const child of this.children) {
-      try {
-        process.kill(-child.pid!, "SIGTERM")
-      } catch {
-        child.kill("SIGTERM")
-      }
-    }
+    for (const child of this.children) SRV.stopGroup(child)
   }
 
   /**
@@ -502,11 +493,8 @@ export class ProjectBuild {
     args: string[],
     { steps = false, compiled = [], said = [] }: { steps?: boolean; compiled?: string[]; said?: string[] } = {}
   ): Promise<number | undefined> {
-    const child = this.startChild(args, { steps })
+    const child = this.startChild(args, { steps, onLine: (line) => this.lineFromChild(line, { compiled, said }) })
     if (!child) return Promise.resolve(undefined)
-    for (const stream of [child.stdout, child.stderr]) {
-      if (stream) createInterface({ input: stream }).on("line", (line) => this.lineFromChild(line, { compiled, said }))
-    }
     return new Promise((done) => {
       child.once("error", (error) => {
         this.log.error("the compile failed to run:", error)
@@ -526,37 +514,27 @@ export class ProjectBuild {
   }
 
   /**
-   * Start the CLI with `args`, in the checkout, in a process group of its own (`detached`), kept for `stop()`;
+   * Start the CLI with `args`, in the checkout, in a process group of its own, kept for `stop()` (`SRV.startKitSpell()`);
    * `undefined` when it can't, e.g. a checkout without the CLI (a test's temp folder).
+   * - told this server's app (`SPELL_APP_DIR`), so a project outside the kit is known by its org's groups
    * - `steps`:  it prints each step it reaches (`BUILD_STEPS_VARIABLE`)
    * - `stdin`:  piped, for a child asked on it (`spell compile --pages`);  else ignored
+   * - `onLine`:  hears each line it prints;  none:  the caller reads them (`SitePagesBuild`)
    */
-  private startChild(args: string[], { steps = false, stdin = false } = {}): ChildProcess | undefined {
-    const cli = this.cli
-    if (!cli || !existsSync(cli)) return undefined
-    // each run its own group, from its first line shown
-    this.log.groupNext()
-    this.log.debug(`spell ${args.join(" ")}`)
-    let child: ChildProcess
-    try {
-      child = this.spawn(process.execPath, [cli, ...args], {
-        cwd: this.root,
-        // not this server's `TSX_TSCONFIG_PATH`:  the CLI registers its own `tsconfig.json`;
-        // this server's app, so a project outside the kit is known by its org's groups
-        env: {
-          ...process.env,
-          INIT_CWD: this.root,
-          SPELL_APP_DIR: this.app,
-          TSX_TSCONFIG_PATH: undefined,
-          [BUILD_STEPS_VARIABLE]: steps ? "1" : undefined
-        },
-        stdio: [stdin ? "pipe" : "ignore", "pipe", "pipe"],
-        detached: true
-      })
-    } catch (error) {
-      this.log.error("couldn't start the compile:", error)
-      return undefined
-    }
+  private startChild(
+    args: string[],
+    { steps = false, stdin = false, onLine }: { steps?: boolean; stdin?: boolean; onLine?: (line: string) => void } = {}
+  ): ChildProcess | undefined {
+    const child = SRV.startKitSpell(args, {
+      root: this.root,
+      log: this.log,
+      what: "compile",
+      env: { SPELL_APP_DIR: this.app, [BUILD_STEPS_VARIABLE]: steps ? "1" : undefined },
+      stdin,
+      onLine,
+      spawn: this.spawn
+    })
+    if (!child) return undefined
     this.children.add(child)
     child.once("exit", () => this.children.delete(child))
     return child
@@ -631,9 +609,6 @@ export const COMPILE_WAIT_MS = 60_000
 /** This checkout's root:  where its `build/` is (`environment.buildDir`), and its CLI. */
 const CHECKOUT_ROOT = environment.repoDir
 
-/** Starts a compile's child process:  `child_process`'s `spawn`, or a test's stub. */
-export type SpawnBuild = (command: string, args: string[], options: SpawnOptions) => ChildProcess
-
 /**
  * `new ProjectBuild()` props.
  * - `root`:  the checkout whose CLI compiles (default:  this one)
@@ -646,23 +621,8 @@ export type ProjectBuildProps = {
   root?: string
   app?: string
   timeout?: number
-  spawn?: SpawnBuild
+  spawn?: SRV.SpawnBuild
   warmsSites?: boolean
-}
-
-/**
- * The kit's `spell` command (`spell`'s `bin/spell.mjs`), as checkout `root`'s install resolves the kit:
- * the checkout's OWN, never the `spell` on `PATH` (maybe main's);  `undefined` when its install has no kit.
- * - By package, never a path into the kit (the root `AGENTS.md`, "Imports across repos").
- * - NOTE: the kit's `BundleBuild` (`spell/server/page`) keeps a twin of this:  the kit imports no repo above it
- */
-function kitSpell(root: string): string | undefined {
-  try {
-    const kit = dirname(createRequire(join(root, "package.json")).resolve("spell/package.json"))
-    return join(kit, "bin", "spell.mjs")
-  } catch {
-    return undefined
-  }
 }
 
 /**
