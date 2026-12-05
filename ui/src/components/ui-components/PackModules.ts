@@ -6,6 +6,9 @@
  * holds it:  in place of a copy per page.
  * - A page hands `share()` a loader for each of those holders, from its own imports:  the site's bundle
  *   (`SitePacks.ts`) and spell-app's pages (`PagePacks.ts`), so both offer the same keys, from the same list.
+ *   - or `fill()` the holders it has loaded already:  spell-epic's docs bundle (`spell-ui.entry.js`), which loads no
+ *     barrel (every family a lazy chunk), so it puts the few families it shares in itself, and offers no other
+ *     family's key
  *   - A holder is the page's own copy of a module:  `spell/ui` is Spell UI's whole barrel, which holds each family's
  *     exports;  a page whose barrel holds the zoom too hands the same loader for both.
  * - The keys MUST name every `PACK_MODULES` entry:  its test says so.
@@ -45,8 +48,24 @@ export class PackModules {
   static async share(into: Record<string, unknown>, loaders: PackModuleLoaders): Promise<void> {
     const missing = Object.entries(PackModules.HOLDERS).filter(([key]) => !(key in into))
     const holders = [...new Set(missing.map(([, holder]) => holder))]
-    const loaded = new Map(await Promise.all(holders.map(async (holder) => [holder, await loaders[holder]()] as const)))
-    for (const [key, holder] of missing) into[key] ??= loaded.get(holder)
+    const loaded = await Promise.all(holders.map(async (holder) => [holder, await loaders[holder]()] as const))
+    PackModules.fill(into, Object.fromEntries(loaded))
+  }
+
+  /**
+   * Fill `into`, a page's `packModules`, at once, with every key of `HOLDERS` it doesn't have yet whose holder is in
+   * `holders` (the page's copy of each module, loaded already).
+   * - A key already there stays.
+   * - Returns the keys left out:  their holder wasn't given.
+   */
+  static fill(into: Record<string, unknown>, holders: Partial<Record<PackModuleHolder, unknown>>): string[] {
+    const left: string[] = []
+    for (const [key, holder] of Object.entries(PackModules.HOLDERS)) {
+      if (key in into) continue
+      if (holder in holders) into[key] = holders[holder]
+      else left.push(key)
+    }
+    return left
   }
 }
 
