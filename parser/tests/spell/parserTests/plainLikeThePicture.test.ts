@@ -212,6 +212,62 @@ describe("plain Spell like the picture", () => {
     })
   })
 
+  describe("a description of several lines:  every comment at the top of the body, up to a blank line or code (I85)", () => {
+    test("a type's:  all three lines, one docstring;  a comment after a blank line stays the next line's", () => {
+      const { compiled, errors } = compile([
+        'a "stock pile" is a thing',
+        "\t-- The cards not played yet,",
+        "\t-- face down,",
+        "\t-- dealt one at a time.",
+        "",
+        "\t// Its own name",
+        '\tits "name" is text'
+      ])
+      expect(errors).toEqual([])
+      expect(compiled).toMatch(
+        /\/\*\*\n \* The cards not played yet,\n \* face down,\n \* dealt one at a time\.\n \*\/\n\/\*! SPELL: DECLARES \{\n {2}type: "StockPile"/
+      )
+      // none of them is also a comment, or a docstring of the line under it
+      expect(compiled).not.toContain("// face down")
+      expect(compiled).toMatch(/\/\*\* Its own name \*\/\n/)
+    })
+
+    test("a getter's:  both lines, and its code after them", () => {
+      const { compiled, errors } = compile([
+        'a "card" is a thing',
+        '\tits "rank" is a number',
+        '\tits "state" is',
+        "\t\t// Its shorthand,",
+        "\t\t// for the score",
+        "\t\treturn its rank"
+      ])
+      expect(errors).toEqual([])
+      expect(compiled).toMatch(/\/\*\*\n {3}\* Its shorthand,\n {3}\* for the score\n {3}\*\/\n/)
+      expect(compiled).not.toContain("// for the score")
+      expect(compiled).toContain("return this.rank")
+    })
+
+    test("in Spanish", () => {
+      const { compiled, errors } = compile(
+        ['un "mazo" es una cosa', "\t-- Las cartas que quedan,", "\t-- boca abajo.", '\tsu "nombre" es texto'],
+        "/Mazo.es.spell"
+      )
+      expect(errors).toEqual([])
+      expect(compiled).toMatch(/\/\*\*\n \* Las cartas que quedan,\n \* boca abajo\.\n \*\/\n/)
+    })
+
+    test("an ingest's dated mark ends it:  `-- NEW as of ...` is no one's words", () => {
+      const { compiled, errors } = compile([
+        'a "stock pile" is a thing',
+        "\t-- The cards not played yet",
+        "\t-- NEW as of 2026-11-18",
+        '\tits "name" is text'
+      ])
+      expect(errors).toEqual([])
+      expect(compiled).toMatch(/\/\*\* The cards not played yet \*\/\n/)
+    })
+  })
+
   describe("what a declaration says about itself on its own line (Q6)", () => {
     test("an action's quoted name, title, icon, shortcut and undoable", () => {
       sameProgram(

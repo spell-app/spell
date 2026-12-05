@@ -17691,6 +17691,12 @@
           "description": "PROPERTY:  what's selected, `{ kind: 'node' | 'edge' | 'port', id, path }`;  `undefined`:  nothing.  Clicks set it."
         },
         {
+          "name": "tooltip",
+          "kind": "json",
+          "reflect": false,
+          "description": "PROPERTY:  a function giving a node's, a port's or an edge's tip, `({ kind, id, path }) => content`, asked each time one shows:  a text, or `{ title, rows, list, note }`;  `undefined`:  none.  It shows in the page's shared tooltip, by the pointer.  None:  a node's `title`."
+        },
+        {
           "name": "boundary",
           "kind": "json",
           "reflect": false,
@@ -17862,12 +17868,6 @@
           "kind": "string",
           "shared": true,
           "description": "The tallest its box gets, any CSS length:  `max-height=\"60vh\"`;  what doesn't fit scrolls inside it, and a drag (`resizable`) stops there too.  On the same boxes as `height`."
-        },
-        {
-          "name": "tooltip",
-          "kind": "string",
-          "shared": true,
-          "description": "Its tooltip:  the browser's own, written as the element's `title`."
         },
         {
           "name": "label",
@@ -56490,7 +56490,7 @@
           "name": "path",
           "kind": "json",
           "reflect": false,
-          "description": "`appearance=\"columns\"`:  the ids of each column's pick, from the top (`string[]`;  a `<ui-tree-item>`'s id is its `value`, else its `label`).  The last one's rows are the next column.  Set it to open a path, its last item selected, each column scrolled to its pick;  read it as people pick.  Set, it takes any list (a Spell list too) or JSON text."
+          "description": "`appearance=\"columns\"`:  the ids of each column's pick, from the top (`string[]`;  a `<ui-tree-item>`'s id is its `value`, else its `label`).  The last one's rows are the next column.  Set it to open a path, its last item selected, each column scrolled to its pick;  read it as people pick.  Set, it takes any list (a Spell list too) or JSON text.  With an `id`, the tree remembers it in this browser, and opens it again on a page that sets none;  a script that gives the tree a new `id` calls `readKept()` to read that id's path and column widths."
         },
         {
           "name": "size",
@@ -75459,6 +75459,12 @@
           "name": "--ui-tooltip-delay",
           "default": "1500ms",
           "description": "How long a tooltip waits before it shows:  as long as the browser's own.",
+          "type": "time"
+        },
+        {
+          "name": "--ui-tooltip-next-delay",
+          "default": "0ms",
+          "description": "How long a tooltip waits, moving on from one that shows:  at once.",
           "type": "time"
         },
         {

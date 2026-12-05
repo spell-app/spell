@@ -19309,6 +19309,17 @@ export interface UIGraphAttributes {
    */
   "prop:selected"?: unknown
   /**
+   * PROPERTY:  a function giving a node's, a port's or an edge's tip, `({ kind, id, path }) => content`, asked each time one shows:  a text, or `{ title, rows, list, note }`;  `undefined`:  none.  It shows in the page's shared tooltip, by the pointer.  None:  a node's `title`.
+   * - a JS property (rich data):  an object, array or function, given as it is
+   */
+  tooltip?: unknown
+  /**
+   * PROPERTY:  a function giving a node's, a port's or an edge's tip, `({ kind, id, path }) => content`, asked each time one shows:  a text, or `{ title, rows, list, note }`;  `undefined`:  none.  It shows in the page's shared tooltip, by the pointer.  None:  a node's `title`.
+   * - a JS property (rich data):  an object, array or function, given as it is
+   * @deprecated write `tooltip` -- `prop:` stays only for compiled spell
+   */
+  "prop:tooltip"?: unknown
+  /**
    * PROPERTY:  the enclosing node's ports, drawn as pins on the graph's sides, for edges with no `node`.  Set by a modal's graph;  a page rarely needs it.
    * - a JS property (rich data):  an object, array or function, given as it is
    */
@@ -19575,16 +19586,6 @@ export interface UIGraphAttributes {
    * @deprecated write `max-height` -- `prop:` stays only for compiled spell
    */
   "prop:maxHeight"?: string
-  /**
-   * Its tooltip:  the browser's own, written as the element's `title`.
-   * - takes:  text
-   */
-  tooltip?: string
-  /**
-   * `tooltip`, as the DOM element's property.
-   * @deprecated write `tooltip` -- `prop:` stays only for compiled spell
-   */
-  "prop:tooltip"?: string
   /**
    * Its name for screen readers (`aria-label`), where it has no words of its own.  A family whose `label` is something else (a field's, a statistic's) keeps its own.
    * - takes:  text
@@ -59514,12 +59515,12 @@ export interface UITreeAttributes {
    */
   "prop:items"?: unknown
   /**
-   * `appearance="columns"`:  the ids of each column's pick, from the top (`string[]`;  a `<ui-tree-item>`'s id is its `value`, else its `label`).  The last one's rows are the next column.  Set it to open a path, its last item selected, each column scrolled to its pick;  read it as people pick.  Set, it takes any list (a Spell list too) or JSON text.
+   * `appearance="columns"`:  the ids of each column's pick, from the top (`string[]`;  a `<ui-tree-item>`'s id is its `value`, else its `label`).  The last one's rows are the next column.  Set it to open a path, its last item selected, each column scrolled to its pick;  read it as people pick.  Set, it takes any list (a Spell list too) or JSON text.  With an `id`, the tree remembers it in this browser, and opens it again on a page that sets none;  a script that gives the tree a new `id` calls `readKept()` to read that id's path and column widths.
    * - a JS property (rich data):  an object, array or function, given as it is
    */
   path?: unknown
   /**
-   * `appearance="columns"`:  the ids of each column's pick, from the top (`string[]`;  a `<ui-tree-item>`'s id is its `value`, else its `label`).  The last one's rows are the next column.  Set it to open a path, its last item selected, each column scrolled to its pick;  read it as people pick.  Set, it takes any list (a Spell list too) or JSON text.
+   * `appearance="columns"`:  the ids of each column's pick, from the top (`string[]`;  a `<ui-tree-item>`'s id is its `value`, else its `label`).  The last one's rows are the next column.  Set it to open a path, its last item selected, each column scrolled to its pick;  read it as people pick.  Set, it takes any list (a Spell list too) or JSON text.  With an `id`, the tree remembers it in this browser, and opens it again on a page that sets none;  a script that gives the tree a new `id` calls `readKept()` to read that id's path and column widths.
    * - a JS property (rich data):  an object, array or function, given as it is
    * @deprecated write `path` -- `prop:` stays only for compiled spell
    */

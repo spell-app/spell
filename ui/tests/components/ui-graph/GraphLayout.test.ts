@@ -271,6 +271,48 @@ describe("GraphLayout.of() in columns", () => {
     expect(nodeAt(layout, "e1").y).toBeLessThan(bottom)
   })
 
+  test("a row's end to the next row's start turns down just past its port, through the gap between them", () => {
+    // rows of different widths, one column:  the short one's end is well inside the column's right edge
+    const layout = GraphLayout.of({
+      groups: [{ id: "only" }],
+      rows: ["one", "two", "three"],
+      nodes: [
+        { id: "short", group: "only", row: "one", ports: [{ id: "out", side: "right" }] },
+        {
+          id: "long",
+          group: "only",
+          row: "two",
+          label: "A much longer row than the first",
+          ports: [
+            { id: "in", side: "right" },
+            { id: "back", side: "left" }
+          ]
+        },
+        { id: "last", group: "only", row: "three", ports: [{ id: "in", side: "left" }] }
+      ],
+      edges: [
+        { id: "down", from: { node: "short", port: "out" }, to: { node: "long", port: "in" } },
+        { id: "on", from: { node: "long", port: "back" }, to: { node: "last", port: "in" } }
+      ]
+    })
+    const [short, long, last] = ["short", "long", "last"].map((path) => nodeAt(layout, path))
+    const down = layout.edges.find((edge) => edge.id === "down")!
+    // out a step, down into the gap, across to past the longer row's end, down to its port
+    expect(down.points[1].x).toBeLessThan(long.x + long.width)
+    expect(down.points[1].y).toBe(down.points[0].y)
+    const gap = down.points[2].y
+    expect(gap).toBeGreaterThan(short.y + short.height)
+    expect(gap).toBeLessThan(long.y)
+    expect(down.points.at(-1)!.x).toBe(long.x + long.width)
+    for (const [from, to] of runsOf(down.points))
+      for (const box of [short, long, last]) expect(crossesBox(from, to, box)).toBe(false)
+    // left to left:  down the left side, past the wider of the two
+    const on = layout.edges.find((edge) => edge.id === "on")!
+    expect(Math.min(...on.points.map((point) => point.x))).toBeLessThan(long.x)
+    for (const [from, to] of runsOf(on.points))
+      for (const box of [short, long, last]) expect(crossesBox(from, to, box)).toBe(false)
+  })
+
   test('`arrange: "layers"` ignores groups;  with no node in a group, any arrangement is layers', () => {
     expect(GraphLayout.of(STAGES, { arrange: "layers" }).columns).toEqual([])
     expect(GraphLayout.of(CHAIN).columns).toEqual([])

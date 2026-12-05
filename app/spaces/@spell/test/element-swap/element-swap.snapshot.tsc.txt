@@ -1,0 +1,2 @@
+15:9 TS2339 Property 'swap-badge' does not exist on type 'JSX.IntrinsicElements'.
+15:37 TS2339 Property 'swap-badge' does not exist on type 'JSX.IntrinsicElements'.

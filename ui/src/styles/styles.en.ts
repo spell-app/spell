@@ -429,6 +429,15 @@ export const hoverDelay = 800
 export const tooltipDelay = 1500
 
 /**
+ * How long, in ms, a tooltip waits when the pointer moves on to another target while one is showing
+ * (`--ui-tooltip-next-delay`).
+ * - At once by default:  reading across a toolbar's buttons, each one's tip shows as the pointer gets there.
+ * - A page with long lists sets it, so a sweep down one doesn't flash a tip per row:
+ *   `--ui-tooltip-next-delay: 800ms` on the list.
+ */
+export const tooltipNextDelay = 0
+
+/**
  * The cursor over a control:  a button, a menu item, a tab (`--ui-control-cursor`).
  * - `pointer`, as the web does;  a theme that wants a Mac's arrow sets `default` (Glass, and Fruity from it).
  * - One value, inherited into every shadow root, so a page or theme changes it once.

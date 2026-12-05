@@ -30,6 +30,8 @@ import {
  *   6. edges ROUTED square:  out of a port into the gap beside its layer (a gutter), down or up the gutter, across
  *      each layer at a gap (a dummy's place, or a row gap beside a box), into the far port from its own side.  So
  *      no edge runs under a box, a back edge goes round its node, and edges sharing a gutter get lanes of their own.
+ *      An edge from a box's side to the side of the box right under it (a row's end to the next row's start) turns
+ *      down just past its port instead, into the gap between the two.
  * - `groups` arrangement (`arrange`, or `auto` when nodes have a `group`):  a column per group instead of layers by
  *   edges, its nodes stacked top to bottom by `order`, a header above;  edges routed the same way.
  * - Edges come out as points;  `pathFor()` turns them into an SVG path with rounded corners.
@@ -740,7 +742,8 @@ export class GraphLayout {
    * - Out of its start port into the gutter on that side;  each dummy is a gap its layer leaves free, crossed
    *   level;  the end port is entered from its side's gutter, crossing the end's layer at a row gap first if need be
    *   (a back edge, an edge within one column).
-   * - Within one layer (a column):  round whichever side, left or right, is less busy along its length.
+   * - Within one layer (a column):  from a box to the box right under it, side to side, through the gap between them
+   *   (`underOf()`);  any other round whichever side, left or right, is less busy along its length.
    * - Lanes:  the vertical runs that overlap in a gutter are spread across it, so parallel edges don't lie on one
    *   another;  runs that don't overlap share a lane.
    */
@@ -829,15 +832,46 @@ export class GraphLayout {
       return load
     }
 
-    // Edges between layers first;  then the ones within a layer (a column), longest first, each round the
-    // less busy side.
+    /**
+     * `link`'s route when it runs from a box to the box right under it in its layer, out of and into a left or
+     * right side (a row's end to the next row's start):  out a step, down into the gap between them, across, and
+     * down to the next one's port, from its side;  `undefined` for any other link.
+     * - Never under a box:  the gap is the two boxes' own, and the steps out of their sides keep clear of both.
+     * - Not in a gutter, so no lane:  it never meets another link's run there.
+     */
+    const underOf = (link: Link): GraphPoint[] | undefined => {
+      const { from, to } = link
+      if (from.unit.layer !== to.unit.layer || link.chain.length > 2) return undefined
+      if (from.unit.kind !== "node" || to.unit.kind !== "node") return undefined
+      const isSide = (side: GraphPortSide) => side === "left" || side === "right"
+      if (!isSide(from.side) || !isSide(to.side)) return undefined
+      // the next box down its layer, by where it's drawn (rows place them, not the layer's order)
+      const bottom = from.unit.y + from.unit.height
+      const below = (layers[from.unit.layer] ?? []).filter((unit) => unit.kind !== "pin" && unit.y >= bottom)
+      if (!below.length || below.reduce((best, unit) => (unit.y < best.y ? unit : best)) !== to.unit) return undefined
+      const reach = m.layerGap / 4
+      const out = (x: number, side: GraphPortSide) => (side === "left" ? x - reach : x + reach)
+      const start = { x: from.unit.x + from.dx, y: from.unit.y + from.dy }
+      const end = { x: to.unit.x + to.dx, y: to.unit.y + to.dy }
+      const gapY = bottom + (to.unit.y - bottom) / 2
+      const xa = out(start.x, from.side)
+      const xb = out(end.x, to.side)
+      return [start, { x: xa, y: start.y }, { x: xa, y: gapY }, { x: xb, y: gapY }, { x: xb, y: end.y }, end]
+    }
+
+    // Edges between layers first;  then the ones from a box to the one under it;  then the rest within a layer (a
+    // column), longest first, each round the less busy side.
     const routes: GraphPoint[][] = new Array(links.length)
-    const within = (link: Link) => link.from.unit.layer === link.to.unit.layer && link.chain.length <= 2
     links.forEach((link, route) => {
-      if (!within(link)) routes[route] = routeOf(link, route, false, runs)
+      if (link.from.unit.layer !== link.to.unit.layer || link.chain.length > 2)
+        routes[route] = routeOf(link, route, false, runs)
+      else {
+        const under = underOf(link)
+        if (under) routes[route] = under
+      }
     })
     const span = (link: Link) => Math.abs(link.from.unit.y + link.from.dy - (link.to.unit.y + link.to.dy))
-    const inLayer = links.map((link, route) => ({ link, route })).filter(({ link }) => within(link))
+    const inLayer = links.map((link, route) => ({ link, route })).filter(({ route }) => routes[route] === undefined)
     inLayer.sort((a, b) => span(b.link) - span(a.link))
     for (const { link, route } of inLayer) {
       const nearEnd: Run[] = []

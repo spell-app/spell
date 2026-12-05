@@ -33,6 +33,11 @@ export class DOMTreeElement extends E.DOMElement<UITree> {
   closeAll(): void {
     this.component?.closeAll()
   }
+
+  /** Read the column widths and path kept under its `id` again, as it does as it connects (`UITree.readKept()`). */
+  readKept(): void {
+    this.component?.readKept()
+  }
 }
 
 /****************
@@ -71,6 +76,7 @@ export class DOMTreeElement extends E.DOMElement<UITree> {
  *     `widths:<id>`);  one without, until the page reloads.
  *   - `path`:  the ids of each column's pick, from the top;  set it to open a path, read it as people pick.
  *     A tree with an `id` keeps it in the same store (`path:<id>`), and opens it again on a page that sets none.
+ *   - Both are read as it connects;  `readKept()` reads them again, for a page that gives a tree on it a new `id`.
  *   - `slot="detail"`:  a pane after the last column, tight against it, showing what's picked (`detailPane()`).
  *     - Drawn only while something is slotted and something is picked;  the tree sets the slotted element's `item`.
  *     - As wide as its content, until its line is dragged (kept with the widths);  the columns make room for it.
@@ -1343,6 +1349,19 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
     E.beforeNextPaint(() => this.measureDefaultWidth())
     // the picks it was drawn with, in view
     this.showNewestColumn()
+    this.readKept()
+  }
+
+  /**
+   * Read what it kept under its `id` again:  the column widths a person set, and the path they left it at, which it
+   * opens when the page sets none (`path`), as it does as it connects.
+   * - For a page that changes the `id` of a tree already on it, e.g. one tree showing one document after another,
+   *   each kept under an `id` of its own:  set the `id` (and `items`, and `path` or none), then `readKept()`.
+   * - Before it connects, outside columns, or without an `id`:  nothing.
+   * - Widths it doesn't find go back to none:  each column as `size` says.
+   */
+  readKept(): void {
+    if (!this.isConnected || !this.isColumns || isServer) return
     const id = this.domElement.id
     if (!id) return
     const kept = UITree.keptWidths(id)

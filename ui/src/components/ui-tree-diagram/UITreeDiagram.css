@@ -6,7 +6,7 @@
  *     `<defs>` holding a text of each kind, never drawn, for their fonts (`TreeMeasure`)
  *     `<path class="edge" part="edge">` per parent => child line,
  *     then its `<text class="edge-label" part="edge-label">` `<g class="node [root]" part="node [root-node]">` per node:
- *     `[<title>]`, `<rect class="box">`, `<text class="label">`, `[<text class="detail">]`, `[<g class="toggle">]`
+ *     `<rect class="box">`, `<text class="label">`, `[<text class="detail">]`, `[<g class="toggle">]`
  *   - positions and sizes are the layout's (`TreeLayout`), in user units
  *   - text sizes are `font-size` ATTRIBUTES (user units the layout sized the boxes for):
  *     NEVER set `font-size` on the texts here

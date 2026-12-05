@@ -22022,13 +22022,6 @@
           }
         },
         {
-          "name": "tooltip",
-          "description": {
-            "kind": "markdown",
-            "value": "Its tooltip:  the browser's own, written as the element's `title`.\n\nTakes:  text"
-          }
-        },
-        {
           "name": "label",
           "description": {
             "kind": "markdown",

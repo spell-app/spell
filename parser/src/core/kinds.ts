@@ -18,7 +18,7 @@ import type { PropInfo } from "spell/util"
  * - `oneOf`:  its legal values, when they're plain values
  */
 export type Kind =
-  | { kind: "text" | "number" | "choice" | "date" | "any"; oneOf?: readonly unknown[] }
+  | { kind: "text" | "number" | "choice" | "date" | "any"; oneOf?: readonly unknown[]; orNothing?: boolean }
   | { kind: "thing"; className: string }
   | { kind: "list"; item: Kind }
 
@@ -36,7 +36,7 @@ export function kindOf(info: PropInfo | undefined): Kind {
   const oneOf = legalValues(info)
   if (VALUE_KINDS.has(type)) return { kind: type as "text", ...(oneOf && { oneOf }) }
   if (/^[A-Z]/.test(type)) return { kind: "thing", className: type }
-  return { kind: "any", ...(oneOf && { oneOf }) }
+  return { kind: "any", ...(oneOf && { oneOf }), ...(info.orNothing && { orNothing: true }) }
 }
 
 /** `info`'s legal values, when they're all plain values (text, numbers, yes or no):  else `undefined`. */
