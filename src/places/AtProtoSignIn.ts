@@ -1,3 +1,5 @@
+import { isThisMachine } from "spell/util/thisMachine"
+
 import type { PlaceSignIn, SignInStatus } from "./places.types"
 
 /** Where it notes who's signed in, on this device:  so a page with nobody signed in never loads the sign-in library. */
@@ -280,7 +282,7 @@ function localClientId({ origin, pathname }: Location, scope: string): string {
 
 /** Is `location` an address a host lets a program use with no file of its own? */
 function isLocalAddress(location: Location): boolean {
-  return /^(?:127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname)
+  return isThisMachine(location.hostname, { exact: true })
 }
 
 /** Has this page just come back from signing in? */
