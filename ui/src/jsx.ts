@@ -59514,12 +59514,12 @@ export interface UITreeAttributes {
    */
   "prop:items"?: unknown
   /**
-   * `appearance="columns"`:  the ids of each column's pick, from the top (`string[]`;  a `<ui-tree-item>`'s id is its `value`, else its `label`).  The last one's rows are the next column.  Set it to open a path, its last item selected, each column scrolled to its pick;  read it as people pick.  Set, it takes any list (a Spell list too) or JSON text.
+   * `appearance="columns"`:  the ids of each column's pick, from the top (`string[]`;  a `<ui-tree-item>`'s id is its `value`, else its `label`).  The last one's rows are the next column.  Set it to open a path, its last item selected, each column scrolled to its pick;  read it as people pick.  Set, it takes any list (a Spell list too) or JSON text.  With an `id`, the tree remembers it in this browser, and opens it again on a page that sets none;  a script that gives the tree a new `id` calls `readKept()` to read that id's path and column widths.
    * - a JS property (rich data):  an object, array or function, given as it is
    */
   path?: unknown
   /**
-   * `appearance="columns"`:  the ids of each column's pick, from the top (`string[]`;  a `<ui-tree-item>`'s id is its `value`, else its `label`).  The last one's rows are the next column.  Set it to open a path, its last item selected, each column scrolled to its pick;  read it as people pick.  Set, it takes any list (a Spell list too) or JSON text.
+   * `appearance="columns"`:  the ids of each column's pick, from the top (`string[]`;  a `<ui-tree-item>`'s id is its `value`, else its `label`).  The last one's rows are the next column.  Set it to open a path, its last item selected, each column scrolled to its pick;  read it as people pick.  Set, it takes any list (a Spell list too) or JSON text.  With an `id`, the tree remembers it in this browser, and opens it again on a page that sets none;  a script that gives the tree a new `id` calls `readKept()` to read that id's path and column widths.
    * - a JS property (rich data):  an object, array or function, given as it is
    * @deprecated write `path` -- `prop:` stays only for compiled spell
    */
