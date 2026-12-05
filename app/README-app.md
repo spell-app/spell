@@ -273,7 +273,8 @@ packs").
     sources changed are swapped in and re-render;  a new tag reloads the page once.  About four seconds.
   - from Spell's own dev server (`yarn start:dev`), the editor loads the pack's SOURCE entry instead (`<name>.pack.ts`,
     the same catalog and families), and Vite's hot replacement takes a save, the way Spell UI's own elements do:
-    about half a second (`projectPacksInDev()` in [the editor's Vite config](app/vite.config.ts));
+    the same swap underneath (the kit's `HotDefinitions`), only the new code brought by Vite;  about half a second
+    (`projectPacksInDev()` in [the editor's Vite config](app/vite.config.ts));
     `?packs=built` in the page's address loads the built script all the same
 
 ### Every program gets its own runtime

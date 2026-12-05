@@ -30,6 +30,8 @@ import type { PackSwap, PackSwapResult } from "./UIComponents.types"
  *   so do spell-app's editor and run page, where a project's own pack is rebuilt as an element is saved (epic
  *   `netlists` P22).
  * - Its own lib entry, `spell/ui/hot`:  only the pages that swap carry `HotDefinitions`.
+ * - A pack served from its SOURCE by Vite (spell-app's `yarn start:dev`) never comes here:  Vite's hot channel brings
+ *   the new code, and the kit's `hotElements()` hands it to the same `HotDefinitions` (I50).
  * - STATIC:  one per page.
  ****************/
 export class PackHotSwap {
