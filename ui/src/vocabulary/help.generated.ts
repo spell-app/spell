@@ -760,6 +760,8 @@ export const HELP_TABLE: Readonly<
       arrange:
         "How nodes are placed: `layers`, left to right by their edges; `groups`, a column per node `group` (its header from the graph's `groups`), stacked top to bottom by `order`, nodes with none in a last column; `auto`, groups when any node has one.",
       selected: "PROPERTY: what's selected, `{ kind: 'node' | 'edge' | 'port', id, path }`; `undefined`: nothing.",
+      tooltip:
+        "PROPERTY: a function giving a node's, a port's or an edge's tip, `({ kind, id, path }) => content`, asked each time one shows: a text, or `{ title, rows, list, note }`; `undefined`: none.",
       boundary: "PROPERTY: the enclosing node's ports, drawn as pins on the graph's sides, for edges with no `node`."
     }
   },

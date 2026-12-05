@@ -599,6 +599,7 @@ export const DEFAULTS_TABLE: Readonly<
     { name: "path", kind: "string", group: "behaviour" },
     { name: "arrange", kind: "enum", group: "appearance", values: ["auto", "layers", "groups"] },
     { name: "selected", kind: "json", group: "states" },
+    { name: "tooltip", kind: "json", group: "content" },
     { name: "boundary", kind: "json", group: "content" }
   ],
   "ui-grid": [

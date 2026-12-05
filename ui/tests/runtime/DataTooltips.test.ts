@@ -279,4 +279,191 @@ describe("DataTooltips", () => {
     const red = getComputedStyle(Fixture.render(`<span style="color: var(--ui-red)"></span>`)).color
     expect(getComputedStyle(bubble()).backgroundColor).toBe(red)
   })
+
+  describe("rich content", () => {
+    it("shows a title, rows, a list and a note from a script, every string as text", async () => {
+      const button = framed("")
+      button.removeAttribute("data-tooltip")
+      UI.dataTooltips.set(button, {
+        title: "<b>port</b>",
+        rows: [
+          ["device", "ring 4"],
+          ["loss", "3.2 dB", "negative"]
+        ],
+        list: [{ icon: "bolt", text: "fast", detail: "2 ns" }],
+        note: "click:  show it"
+      })
+      await userEvent.hover(button)
+      await expect.poll(isShowing).toBe(true)
+      expect(bubble().hasAttribute("data-rich")).toBe(true)
+      expect(bubble().querySelector(".title")!.textContent).toBe("<b>port</b>")
+      expect(bubble().querySelector("b")).toBe(null)
+      expect([...bubble().querySelectorAll(".rows > dt")].map((label) => label.textContent)).toEqual(["device", "loss"])
+      expect(bubble().querySelector(".rows > dd.negative")!.textContent).toBe("3.2 dB")
+      expect(bubble().querySelector(".list ui-icon")!.getAttribute("name")).toBe("bolt")
+      expect(bubble().querySelector(".list .detail")!.textContent).toBe("2 ns")
+      expect(bubble().querySelector(".note")!.textContent).toBe("click:  show it")
+      // the labels one width, so the values line up
+      const [first, second] = bubble().querySelectorAll(".rows > dd")
+      expect(first.getBoundingClientRect().left).toBeCloseTo(second.getBoundingClientRect().left, 0)
+    })
+
+    it("asks a function only when the tip shows, each time;  undefined takes it away", async () => {
+      const button = framed("")
+      button.removeAttribute("data-tooltip")
+      let asked = 0
+      UI.dataTooltips.set(button, () => `Asked ${++asked}`)
+      expect(asked).toBe(0)
+      await userEvent.hover(button)
+      await expect.poll(isShowing).toBe(true)
+      expect(bubble().textContent).toBe("Asked 1")
+      expect(bubble().hasAttribute("data-rich")).toBe(false)
+      expect(bubble().hasAttribute("data-hoverable")).toBe(false)
+      await userEvent.unhover(button)
+      await expect.poll(isShowing).toBe(false)
+      await userEvent.hover(button)
+      await expect.poll(isShowing).toBe(true)
+      expect(bubble().textContent).toBe("Asked 2")
+      UI.dataTooltips.set(button, undefined)
+      await expect.poll(isShowing).toBe(false)
+    })
+
+    it("a script's tip wins over the element's data-tooltip", async () => {
+      const button = framed("")
+      UI.dataTooltips.set(button, "From the script")
+      await userEvent.hover(button)
+      await expect.poll(isShowing).toBe(true)
+      expect(bubble().textContent).toBe("From the script")
+    })
+
+    it("copies a named <template> in, which wins over a data-tooltip beside it", async () => {
+      const host = Fixture.render(
+        `<div><button aria-label="target" data-tooltip="Plain" data-tooltip-template="speed-tip">x</button>
+          <template id="speed-tip"><b>Fast mode</b><p>Skips the checks.</p></template></div>`
+      )
+      await userEvent.hover(host.querySelector("button")!)
+      await expect.poll(isShowing).toBe(true)
+      expect(bubble().querySelector("b")!.textContent).toBe("Fast mode")
+      expect(bubble().querySelector("p")!.textContent).toBe("Skips the checks.")
+      expect(bubble().hasAttribute("data-hoverable")).toBe(true)
+    })
+
+    it("finds a template in the target's own shadow root first", async () => {
+      const host = Fixture.render(`<div></div>`)
+      const inner = host.attachShadow({ mode: "open" })
+      inner.innerHTML = `<button aria-label="target" data-tooltip-template="own">x</button><template id="own">Inside</template>`
+      await userEvent.hover(inner.querySelector("button")!)
+      await expect.poll(isShowing).toBe(true)
+      expect(bubble().textContent).toBe("Inside")
+    })
+  })
+
+  describe("hoverable", () => {
+    it("a rich tip stays while the pointer moves into it, and its text can be selected", async () => {
+      const button = framed("")
+      UI.dataTooltips.set(button, { title: "/top/ring_4/port_a", note: "copy me" })
+      await userEvent.hover(button)
+      await expect.poll(isShowing).toBe(true)
+      expect(bubble().hasAttribute("data-hoverable")).toBe(true)
+      expect(getComputedStyle(bubble()).pointerEvents).toBe("auto")
+      expect(getComputedStyle(bubble()).userSelect).toBe("text")
+      await userEvent.hover(bubble().querySelector(".title")!)
+      await new Promise((resolve) => setTimeout(resolve, 400))
+      expect(isShowing()).toBe(true)
+      // text selected in it keeps it, after the pointer has gone
+      getSelection()!.selectAllChildren(bubble().querySelector(".title")!)
+      await userEvent.unhover(bubble())
+      await new Promise((resolve) => setTimeout(resolve, 400))
+      expect(isShowing()).toBe(true)
+      await userEvent.keyboard("{Escape}")
+      await expect.poll(isShowing).toBe(false)
+      getSelection()!.removeAllRanges()
+    })
+
+    it("waits a moment after the pointer leaves, then goes;  a plain tip goes at once", async () => {
+      const button = framed("")
+      UI.dataTooltips.set(button, { title: "Rich" })
+      await userEvent.hover(button)
+      await expect.poll(isShowing).toBe(true)
+      await userEvent.unhover(button)
+      expect(isShowing()).toBe(true)
+      await expect.poll(isShowing).toBe(false)
+      const plain = framed("")
+      await userEvent.hover(plain)
+      await expect.poll(isShowing).toBe(true)
+      await userEvent.unhover(plain)
+      expect(isShowing()).toBe(false)
+    })
+
+    it("a plain tip is hoverable with data-tooltip-hoverable;  a rich one isn't with hoverable: false", async () => {
+      const plain = framed("data-tooltip-hoverable")
+      await userEvent.hover(plain)
+      await expect.poll(isShowing).toBe(true)
+      expect(bubble().hasAttribute("data-hoverable")).toBe(true)
+      await userEvent.keyboard("{Escape}")
+      const rich = framed("")
+      UI.dataTooltips.set(rich, { title: "Not hoverable" }, { hoverable: false })
+      await userEvent.hover(rich)
+      await expect.poll(() => bubble().textContent).toBe("Not hoverable")
+      expect(bubble().hasAttribute("data-hoverable")).toBe(false)
+    })
+  })
+
+  it("position pointer:  10px right of the pointer, level with the target's top", async () => {
+    const button = Fixture.render(
+      `<button aria-label="target" style="position: fixed; left: 100px; top: 200px; width: 200px; height: 30px">x</button>`
+    )
+    UI.dataTooltips.set(button, { title: "By the pointer" }, { position: "pointer" })
+    let pointerX = 0
+    const onMove = (event: PointerEvent) => (pointerX = event.clientX)
+    document.addEventListener("pointermove", onMove, true)
+    await userEvent.hover(button, { position: { x: 50, y: 10 } })
+    await expect.poll(isShowing).toBe(true)
+    document.removeEventListener("pointermove", onMove, true)
+    expect(pointerX).toBeGreaterThan(100)
+    expect(bubble().offsetLeft).toBeCloseTo(pointerX + 10, 0)
+    expect(bubble().offsetTop).toBeCloseTo(200, 0)
+    expect(bubble().hasAttribute("data-side")).toBe(false)
+  })
+
+  it("moving on to another target waits --ui-tooltip-next-delay, at once by default", async () => {
+    const host = Fixture.render(
+      `<div style="position: fixed; left: 100px; top: 200px"><button aria-label="one" data-tooltip="One">1</button><button aria-label="two" data-tooltip="Two">2</button></div>`
+    )
+    const [one, two] = host.querySelectorAll("button")
+    await userEvent.hover(one)
+    await expect.poll(() => isShowing() && bubble().textContent).toBe("One")
+    await userEvent.hover(two)
+    expect(bubble().textContent).toBe("Two")
+    host.style.setProperty("--ui-tooltip-next-delay", "300ms")
+    await userEvent.hover(one)
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    expect(bubble().textContent).toBe("Two")
+    await expect.poll(() => isShowing() && bubble().textContent).toBe("One")
+  })
+
+  it("names the bubble in the target's aria-describedby while it shows, and puts its own back", async () => {
+    const button = framed('aria-describedby="hint"')
+    await userEvent.hover(button)
+    await expect.poll(isShowing).toBe(true)
+    expect(button.getAttribute("aria-describedby")).toBe("hint ui-tooltip-bubble")
+    await userEvent.unhover(button)
+    await expect.poll(isShowing).toBe(false)
+    expect(button.getAttribute("aria-describedby")).toBe("hint")
+  })
+
+  it("finds a target redrawn under the pointer while its tip waits", async () => {
+    const host = Fixture.render(
+      `<div style="position: fixed; left: 100px; top: 200px"><button aria-label="target" style="width: 80px; height: 30px">x</button></div>`
+    )
+    host.style.setProperty("--ui-tooltip-delay", "200ms")
+    const button = host.querySelector("button")!
+    UI.dataTooltips.set(button, "Before")
+    await userEvent.hover(button)
+    const redrawn = button.cloneNode(true) as HTMLButtonElement
+    UI.dataTooltips.set(redrawn, "Redrawn")
+    button.replaceWith(redrawn)
+    await expect.poll(isShowing).toBe(true)
+    expect(bubble().textContent).toBe("Redrawn")
+  })
 })

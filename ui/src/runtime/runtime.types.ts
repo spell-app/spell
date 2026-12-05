@@ -955,3 +955,36 @@ export type IconPackIcon = Omit<ResolvedIcon, "name"> & {
   /** every name that reaches this icon;  empty if all were taken */
   names: string[]
 }
+
+/**
+ * What a tooltip shows (`UI.dataTooltips.set()`):  a text, or rich content.
+ * - Rich:  `title` first, in the bubble's strong colour;  `rows`, label / value pills, the labels one width so the
+ *   values line up, a third word giving the value a tone;  `list`, lines of an icon, a text and a quiet detail;
+ *   `note`, a quiet last line.
+ * - Text only, never HTML:  every string is set as text, so content from data can't inject markup.
+ */
+export type TooltipContent =
+  | string
+  | {
+      title: string
+      rows?: TooltipRow[]
+      list?: TooltipListItem[]
+      note?: string
+    }
+
+/** A rich tooltip's label / value row, its value's tone third. */
+export type TooltipRow = [label: string, value: string, tone?: TooltipTone]
+
+/** The tone of a rich tooltip row's value. */
+export type TooltipTone = "negative" | "warning" | "positive"
+
+/** A line of a rich tooltip's list. */
+export type TooltipListItem = { icon?: string; text: string; detail?: string }
+
+/** Options of `UI.dataTooltips.set()`. */
+export type TooltipOptions = {
+  /** Where it shows:  a `data-position` value, or `"pointer"`;  default `"top center"`. */
+  position?: string
+  /** Whether the pointer can move into it, to select and copy its text;  default:  rich content is, text isn't. */
+  hoverable?: boolean
+}

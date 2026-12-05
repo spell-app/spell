@@ -44,7 +44,7 @@ import treeDiagramCSS from "./UITreeDiagram.css?inline"
  *   shrinking to fit its container down to `--ui-tree-diagram-min-scale`, and scrolling sideways below that.
  * - Nothing to draw:  the `<svg>` is `ui empty tree diagram`, hidden;  the DOM element has no height.
  * - Accessibility:  the `<svg>` is `role="img"`, named by a summary ("Tree:  If, with 3 children");
- *   each node's `title` is its box's `<title>` (hover text).
+ *   each node's `title` is its box's tip, in the page's shared tooltip (`data-tooltip`), by the pointer.
  *   - `foldable` or `clickable` make it `role="group"` under the same name, with real buttons to Tab to.
  * - Spell UI's other drawings of boxes and lines:
  *   - `<ui-diagram>`:  boxes in columns (the NERD drawing)
@@ -409,7 +409,7 @@ export class UITreeDiagram extends E.UIComponent<typeof treeDiagramVocabulary> {
   }
 
   /**
-   * One node:  its `<g>` (part `node`, the root's also `root-node`), `<title>`, box, label, detail, fold button.
+   * One node:  its `<g>` (part `node`, the root's also `root-node`;  its `title` its tip), box, label, detail, fold button.
    * - `box` is the For's accessor (`keyed={false}`):  a redraw updates the same elements in place, by position.
    */
   private box(box: Accessor<TreeDiagramBox>): JSX.Element {
@@ -435,8 +435,9 @@ export class UITreeDiagram extends E.UIComponent<typeof treeDiagramVocabulary> {
           if (this.clickable && event.target === event.currentTarget)
             this.onButtonKey(event, (original) => this.sendClick(box(), original))
         }}
+        data-tooltip={box().node.title || undefined}
+        data-position={box().node.title ? TIP_POSITION : undefined}
       >
-        <Show when={box().node.title}>{(title) => <title>{title()}</title>}</Show>
         <rect class={BOX_CLASS} x={box().x} y={box().y} width={box().width} height={box().height} />
         <Show when={box().node.label}>
           <text class={LABEL_CLASS} x={box().label.x} y={box().label.y} font-size={String(fontSize)}>
@@ -466,6 +467,7 @@ export class UITreeDiagram extends E.UIComponent<typeof treeDiagramVocabulary> {
         tabindex="0"
         aria-expanded={box().isFolded ? "false" : "true"}
         aria-label={label()}
+        data-tooltip={label()}
         transform={`translate(${box().exit.x} ${box().exit.y})`}
         onClick={(event: MouseEvent) => {
           event.stopPropagation()
@@ -473,7 +475,6 @@ export class UITreeDiagram extends E.UIComponent<typeof treeDiagramVocabulary> {
         }}
         onKeyDown={(event: KeyboardEvent) => this.onButtonKey(event, (original) => this.toggle(box(), original))}
       >
-        <title>{label()}</title>
         <circle class={TOGGLE_TARGET_CLASS} r={TOGGLE_TARGET_RADIUS} />
         <circle class={TOGGLE_CIRCLE_CLASS} r={TOGGLE_RADIUS} />
         <path class={TOGGLE_MARK_CLASS} d={box().isFolded ? PLUS_MARK : MINUS_MARK} />
@@ -558,6 +559,9 @@ export interface UITreeDiagram extends E.AttributeValues<typeof treeDiagramVocab
 
 /** Class word before the noun when there's nothing to draw (`ui empty tree diagram`):  the `<svg>` hides. */
 const EMPTY = "empty"
+
+/** Where a node's tip shows:  by the pointer, as `<ui-graph>`'s. */
+const TIP_POSITION = "pointer"
 
 /** Class of the box around the drawing and its nodes' content, the content's containing block. */
 const CANVAS_CLASS = "canvas"

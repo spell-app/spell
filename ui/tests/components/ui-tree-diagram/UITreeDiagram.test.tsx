@@ -177,7 +177,9 @@ describe("<ui-tree-node>", () => {
     expect(labels(nested)).toEqual(labels(json))
     expect(layoutOf(nested).width).toBe(layoutOf(json).width)
     expect(svgOf(nested).getAttribute("aria-label")).toBe("Tree:  If, with 3 children")
-    expect(svgOf(nested).querySelector("title")!.textContent).toBe("if number / 15 is an integer")
+    expect(svgOf(nested).querySelector("[data-tooltip]")!.getAttribute("data-tooltip")).toBe(
+      "if number / 15 is an integer"
+    )
   })
 
   test("a node's own text is its label, when it has no `label`", async () => {
@@ -436,12 +438,14 @@ describe("<ui-tree-diagram> accessibility", () => {
     expect(svg.getAttribute("aria-label")).toBe("Tree:  x")
   })
 
-  test("gives a node's `title` to its box as hover text;  the root is also part `root-node`", async () => {
+  test("gives a node's `title` to its box as its tip, by the pointer;  the root is also part `root-node`", async () => {
     const { svg } = await diagram(markup(JSON.stringify(FIZZBUZZ)))
     const root = svg.querySelector("g[part~=node]")!
     expect(root.getAttribute("part")).toBe("node root-node")
-    expect(root.querySelector("title")!.textContent).toBe("if number / 15 is an integer")
-    expect(svg.querySelectorAll("title")).toHaveLength(1)
+    expect(root.getAttribute("data-tooltip")).toBe("if number / 15 is an integer")
+    expect(root.getAttribute("data-position")).toBe("pointer")
+    expect(svg.querySelectorAll("g[part~=node][data-tooltip]")).toHaveLength(1)
+    expect(svg.querySelectorAll("title")).toHaveLength(0)
   })
 
   test.each(Object.keys(EXAMPLES))("axe passes on %s", async (path) => {

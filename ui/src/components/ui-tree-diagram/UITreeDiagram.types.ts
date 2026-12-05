@@ -18,7 +18,7 @@ export type TreeDiagramNode = {
   detail?: string
   /** Text on the line from its parent, e.g. `condition`, `body`, `otherwise`.  JSON may say `slot`, its old name. */
   edgeLabel?: string
-  /** Hover text (an SVG `<title>`), e.g. the source it came from. */
+  /** Hover text, in the page's shared tooltip, e.g. the source it came from. */
   title?: string
   /** Its box's colour, a hue of the theme's:  `green`, `blue` ... */
   color?: string
