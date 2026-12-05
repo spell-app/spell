@@ -1,11 +1,11 @@
 import { createHash } from "crypto"
-import { readFileSync, statSync } from "fs"
+import { readdirSync, readFileSync, statSync } from "fs"
 import { join, relative, resolve } from "path"
 
 import { readJSON5File } from "spell/util/node/json5"
 import { SP } from "spell/parser/spell"
 import { projectFileIn } from "spell/parser/spell/node/projectFile"
-import { buildFolderFor, FINGERPRINT_SUFFIX } from "spell/app/spaces/server/node/projects/project-utils"
+import { buildFolderFor, FINGERPRINT_SUFFIX, NO_FINGERPRINT } from "spell/app/spaces/server/node/projects/project-utils"
 import { compilerVersion } from "spell/app/spaces/server/node/projects/compilerCode"
 
 /****************
@@ -188,8 +188,13 @@ export function sourceHashOf(path: string, kind: "whole" | "alone"): string {
  * - Only what changed AFTER its program was written counts (`since`):  the editor's Save writes the program and
  *   writes no fingerprint, so the one beside it can be older than the sources it was saved from.
  *   A git merge, a checkout or a file written by hand, after the build, is what it catches.
- * - Not judged (`undefined`):  no program, no fingerprint (built before epic `editor` P45, or by the editor alone),
- *   or a project this page server can't place.  NEVER throws.
+ * - No fingerprint, or one it can't read (built before epic `editor` P45, or by the editor alone):  out of date when
+ *   one of its own sources, its project file or a `.spell` file, was written after its program
+ *   (`"no fingerprint of what it was built from"`, the cli's `staleBecause()`'s words);  its compile writes one (I59).
+ *   - Served as it was, such a build hid every change a merge brought:  a site served from a build days old.
+ *   - By date alone, with no hashes to go by:  the editor's Save writes the sources first, then the program, so it
+ *     never sets it off;  nor do its drafts (`__draft/`), nor anything under a `__` folder.
+ * - Not judged (`undefined`):  no program, or a project this page server can't place.  NEVER throws.
  * - Something new in the project is new in its project file, which is among its sources.
  */
 export function wholeBuildStaleBecause(projectId: string): string | undefined {
@@ -198,7 +203,8 @@ export function wholeBuildStaleBecause(projectId: string): string | undefined {
     const since = statSync(builtFileOf(projectId, SP.COMPILED_JS_SUFFIX), { throwIfNoEntry: false })?.mtimeMs
     if (since === undefined) return undefined
     const print = readPrintOf<WholePrint>(builtFileOf(projectId, FINGERPRINT_SUFFIX))
-    if (typeof print?.compiler !== "string" || !print.sources || !print.imports) return undefined
+    if (typeof print?.compiler !== "string" || !print.sources || !print.imports)
+      return sourceWrittenAfter(project.serverPath, since) ? NO_FINGERPRINT : undefined
     const imports = Object.entries(print.imports).flatMap(([imported, hash]) => {
       try {
         const path = builtFileOf(imported, SP.DECLARATIONS_JSON_SUFFIX)
@@ -213,6 +219,23 @@ export function wholeBuildStaleBecause(projectId: string): string | undefined {
     // a project this page server can't place:  served as it is
     return undefined
   }
+}
+
+/**
+ * Was one of the sources in project folder `folder` written after `since` (ms):  its project file, or a `.spell` file
+ * in it or a folder inside it?  Never a dot or `__` name (drafts, a build folder beside its source, packs).
+ */
+function sourceWrittenAfter(folder: string, since: number): boolean {
+  const projectFile = projectFileIn(folder)
+  if (projectFile && changedAfter(projectFile, since)) return true
+  const walk = (dir: string): boolean =>
+    readdirSync(dir, { withFileTypes: true }).some((entry) => {
+      if (entry.name.startsWith(".") || entry.name.startsWith("__") || entry.name === "node_modules") return false
+      const path = join(dir, entry.name)
+      if (entry.isDirectory()) return walk(path)
+      return entry.name.endsWith(SP.SPELL_SUFFIX) && changedAfter(path, since)
+    })
+  return walk(folder)
 }
 
 /** Where project `projectId`'s built file ending `suffix` is, e.g. `.../Solitaire.spell.js`;  throws when it's nowhere. */

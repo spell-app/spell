@@ -217,7 +217,8 @@ The surfaces:  what people and agents USE, not code (sweep 2, Owen, 2026-10-26:
 
 - **It is:**  `FolderWatch` (`spell/server`, epic `coherence` P28):  `new FolderWatch(dir, { ignore, only, quiet },
   onChange)`, `close()`;  skips dot files, `node_modules`, lock files and editors' temp files (`WATCH_SKIPPED`);
-  `quiet` reports a burst once, after it;  `recursive: false` with `only` watches one file
+  `quiet` reports a burst once, after it;  `recursive: false` with `only` watches one file;  `QuietBatch`, its quiet
+  alone, for a reader that shares another's watch rather than open a second on the same folder
 - **Use it when:**  anything must react to a file changing on disk.
 - **Flag:**  `\bwatch\(` imported from `node:fs`
 - **Score:**  `import \{[^}]*\bwatch\b[^}]*\} from "(node:)?fs|\bfs\.watch\(` · home `src/server/FolderWatch.ts`

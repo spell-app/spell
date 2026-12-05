@@ -302,6 +302,10 @@ const DEV_PACK_API = "/api/projects/pack/"
  *   - So does any other `spell/...` import of theirs:  the kit's code the built pack bundles in.
  * - Hot replacement:  the kit's `hotElements()` (a family's barrel re-defines its tags in place, a sheet swaps), on the
  *   packs' files alone;  a new tag rewrites the source entry, and the page reloads once.
+ *   - ONE swap with the built script's, only the bundler differing (Q17 B, I50):  both end in the kit's
+ *     `HotDefinitions`, which re-defines the tags and re-renders their live elements.  What brings the new code
+ *     differs with the bundler:  here Vite's hot channel, a family at a time;  for the built script the page server's
+ *     live reload, and Spell UI's `PackHotSwap` running it again (`ComponentPacks.reload()`).
  * - Each project folder a pack is in is allowed to the dev server as it's first asked for (`server.fs.allow`):  it's
  *   outside the kit (another checkout's spaces).
  * - The page server rebuilds the pack's script as well, for every page that loads the script (the run page from a

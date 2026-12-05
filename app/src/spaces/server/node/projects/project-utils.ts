@@ -118,6 +118,12 @@ export function folderForPlace(place: string): string {
 export const FINGERPRINT_SUFFIX = ".fingerprint.json"
 
 /**
+ * Why a build with no fingerprint beside it is out of date, once:  the cli's `staleBecause()` and the page server's
+ * `wholeBuildStaleBecause()` both say it.
+ */
+export const NO_FINGERPRINT = "no fingerprint of what it was built from"
+
+/**
  * Ends of the names of the files spell BUILDS for a project, which go in its build folder (`buildFolderFor()`):
  * only `<Project>` and one of these, at the top of the project, e.g. `Solitaire.spell.js`.
  * - Its words files are built too, in any language:  `isWordsFileOf()`.

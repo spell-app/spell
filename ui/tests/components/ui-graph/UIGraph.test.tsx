@@ -34,6 +34,18 @@ class BigGraph extends UIGraph {
 }
 BigGraph.define("x-big-graph")
 
+/** A graph that keeps its names readable:  its own fits zoom out no further than 1, an eased one no further than 0.9. */
+class ReadableGraph extends UIGraph {
+  override get minFitZoom(): number {
+    return 1
+  }
+
+  override get minOpenFitZoom(): number {
+    return 0.9
+  }
+}
+ReadableGraph.define("x-readable-graph")
+
 /** Element-markup rewrites of every example, by path. */
 const EXAMPLES = import.meta.glob<string>("/src/components/ui-graph/examples/elements/*.html", {
   query: "?raw",
@@ -262,6 +274,26 @@ describe("<ui-graph> columns and fit", () => {
     // The fit eases over 350ms.
     await new Promise((resolve) => setTimeout(resolve, 500))
     expect(labels(root)).toEqual(expect.arrayContaining(["ALU", "Registers"]))
+    expect(allShowing(root)).toBe(true)
+  })
+
+  test("the Fit button shows all of it, below the least zoom a fit of its own keeps", async () => {
+    const host = await ElementFixture.render<GraphElement>(
+      `<x-readable-graph graph='${JSON.stringify(GRAPH)}' style="width: 200px"></x-readable-graph>`
+    )
+    await ElementFixture.tick()
+    const root = host.shadowRoot!
+    /** The zoom the drawing is shown at. */
+    const zoom = () => Number(/scale\(([\d.]+)\)/.exec(root.querySelector("svg > g")!.getAttribute("transform")!)![1])
+    // Too wide for 200px at zoom 1:  as it opens, it keeps zoom 1 and shows its middle.
+    expect(zoom()).toBe(1)
+    expect(allShowing(root)).toBe(false)
+    // Its first size settled (a resize while fitted fits again, at the least zoom).
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    root.querySelector<HTMLButtonElement>(".toolbar > .group-start")!.click()
+    // The fit eases over 350ms.
+    await new Promise((resolve) => setTimeout(resolve, 500))
+    expect(zoom()).toBeLessThan(0.9)
     expect(allShowing(root)).toBe(true)
   })
 })

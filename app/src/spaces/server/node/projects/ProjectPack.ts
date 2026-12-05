@@ -1,6 +1,6 @@
 import { join } from "path"
 
-import { FolderWatch } from "spell/server/FolderWatch"
+import { QuietBatch } from "spell/server/FolderWatch"
 import { pathInside } from "spell/server/RealPath"
 
 import { ComponentPack, PACK_FOLDER } from "spell/element-tools/ComponentPack"
@@ -68,51 +68,55 @@ export class ProjectPack {
 }
 
 /**
- * Watch `folders` for a save to a project's own elements, and rebuild its pack:
- * the page server's watch of the spaces (`appRoutes.ts`).
- * - Waits for quiet first (`quiet` ms, `FolderWatch`'s own):  a save is often several writes, and a formatter after.
+ * Rebuild a project's pack as one of its own elements is saved:  told each file changed by the page server's ONE watch
+ * of the spaces (`appRoutes.ts`'s, which tells open pages of the same change), never a watch of its own (I49).
+ * - `changed(file, place)`:  file `file` (absolute) changed, at address `place` (`owen@spell/demo/x.css`).
+ * - Waits for quiet first (`quiet` ms, a `QuietBatch`):  a save is often several writes, and a formatter after.
  * - Which saves:  a file in a project's pack's folder (`components/`), or a file of the project one of its elements
  *   imports (`ComponentPack.sources()`), of a project whose project file declares a pack;  never its generated files.
  * - Then `rebuild()` (`ProjectBuild.rebuildPack()`:  one at a time per project), and once it built, `report()` its
  *   script:  the page server tells every open page it changed.
- * - `projectFor()`:  the project a changed path (from its folder) is in, by address and folder;  `undefined` for none.
- * - Returns what stops it.
+ * - `projectFor()`:  the project at a changed file's address, by address and folder;  `undefined` for none.
+ *   Asked once quiet, never for each write.
+ * - `close()`:  a save waiting for quiet is dropped.
  */
 export function watchProjectPacks({
-  folders,
+  projectFor,
   rebuild,
   report,
   quiet = PACK_QUIET_MS
 }: {
-  folders: Array<{ dir: string; projectFor: (inside: string) => { projectId: string; folder: string } | undefined }>
+  projectFor: (place: string) => { projectId: string; folder: string } | undefined
   rebuild: (projectId: string) => Promise<boolean>
   report: (projectId: string, pack: ComponentPack) => void
   quiet?: number
-}): () => void {
+}): ProjectPacksWatch {
   const rebuildAndReport = async (projectId: string, pack: ComponentPack) => {
     if (await rebuild(projectId)) report(projectId, pack)
   }
-  const watches = folders.map(
-    ({ dir, projectFor }) =>
-      new FolderWatch(dir, { keepsAlive: false, quiet }, (paths) => {
-        const byProject = new Map<string, { folder: string; files: string[] }>()
-        for (const inside of paths) {
-          const project = projectFor(inside)
-          if (!project) continue
-          const known = byProject.get(project.projectId) ?? { folder: project.folder, files: [] }
-          known.files.push(join(dir, inside))
-          byProject.set(project.projectId, known)
-        }
-        for (const [projectId, { folder, files }] of byProject) {
-          const pack = packChangedBy(folder, files)
-          if (pack) void rebuildAndReport(projectId, pack)
-        }
-      })
+  const saves = new QuietBatch<string>(
+    quiet,
+    (changed) => {
+      const byProject = new Map<string, { folder: string; files: string[] }>()
+      for (const [file, place] of changed) {
+        const project = projectFor(place)
+        if (!project) continue
+        const known = byProject.get(project.projectId) ?? { folder: project.folder, files: [] }
+        known.files.push(file)
+        byProject.set(project.projectId, known)
+      }
+      for (const [projectId, { folder, files }] of byProject) {
+        const pack = packChangedBy(folder, files)
+        if (pack) void rebuildAndReport(projectId, pack)
+      }
+    },
+    { keepsAlive: false }
   )
-  return () => {
-    for (const watch of watches) watch.close()
-  }
+  return { changed: (file, place) => saves.add(file, place), close: () => saves.clear() }
 }
+
+/** What `watchProjectPacks()` returns:  told each file changed, and closed. */
+export type ProjectPacksWatch = { changed: (file: string, place: string) => void; close: () => void }
 
 /**
  * The pack of the project in `folder` when `files` (absolute) changed it:  see `watchProjectPacks()`;  else `undefined`.
