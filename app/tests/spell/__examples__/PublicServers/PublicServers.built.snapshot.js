@@ -1,4 +1,5 @@
-import { core, Thing, List, App, Page, Place, h } from "@spell/core"
+import { core, Thing, List, Page, Site, Place, h } from "@spell/core"
+import { OpenRecord, RecordSidebar, DataSidebar, DataColumn, DataLink, DataCard, DataTable, DataTab, DataExplorer, DataExplorerPage, VisibleProperty, pickTheMainPropertiesOfCollection } from "@spell/project/@spell/library/data-explorer"
 
 export class Issue extends Thing {
   static { this.declareProp("url", { type: "Issue", link: true }) }
@@ -135,7 +136,8 @@ export class Issue extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#github",
     collection: "issues",
-    times: ["created", "modified"], select: ["htmlUrl", "number", "title", "user", "state", "comments", "createdAt", "body", "pullRequest"] }
+    times: ["created", "modified"]
+  }
 
   static { this.declareProp("created", { type: "date" }) }
   get created() { return this.getProp("created") }
@@ -226,7 +228,8 @@ export class Contributor extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#github",
     collection: "contributors",
-    times: ["created", "modified"], select: ["login", "avatarUrl", "htmlUrl", "type"] }
+    times: ["created", "modified"]
+  }
 
   static { this.declareProp("created", { type: "date" }) }
   get created() { return this.getProp("created") }
@@ -450,7 +453,8 @@ export class User extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#github",
     collection: "users",
-    times: ["created", "modified"], select: ["login", "avatarUrl", "htmlUrl", "type", "name", "email", "publicRepos", "followers", "createdAt", "bio"] }
+    times: ["created", "modified"]
+  }
 
   static { this.declareProp("created", { type: "date" }) }
   get created() { return this.getProp("created") }
@@ -1193,7 +1197,8 @@ export class Repository extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#github",
     collection: "repositories",
-    times: ["created", "modified"], select: ["name", "fullName", "htmlUrl", "description", "createdAt", "stargazersCount", "language", "wiki"] }
+    times: ["created", "modified"]
+  }
 
   static { this.declareProp("created", { type: "date" }) }
   get created() { return this.getProp("created") }
@@ -1643,7 +1648,8 @@ export class Book extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#open_library",
     collection: "books",
-    times: ["created", "modified"], select: ["authorKey", "authorName", "coverI", "editionCount", "firstPublishYear", "language", "editions", "title"] }
+    times: ["created", "modified"]
+  }
 
   static { this.declareProp("created", { type: "date" }) }
   get created() { return this.getProp("created") }
@@ -1738,7 +1744,8 @@ export class Author extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#open_library",
     collection: "authors",
-    times: ["modified"], select: ["type", "name", "birthDate", "bio", "title"] }
+    times: ["modified"]
+  }
 
   static { this.declareProp("modified", { type: "date" }) }
   get modified() { return this.getProp("modified") }
@@ -1830,7 +1837,8 @@ export class Edition extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#open_library",
     collection: "editions",
-    times: ["modified"], select: ["type", "title", "authors", "publishDate", "publishers"] }
+    times: ["modified"]
+  }
 
   static { this.declareProp("modified", { type: "date" }) }
   get modified() { return this.getProp("modified") }
@@ -2074,7 +2082,8 @@ export class Post extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#jsonplaceholder",
     collection: "posts",
-    times: ["created", "modified"], select: ["userId", "title", "body", "comments"] }
+    times: ["created", "modified"]
+  }
 
   static { this.declareProp("created", { type: "date" }) }
   get created() { return this.getProp("created") }
@@ -2114,7 +2123,8 @@ export class Comment extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#jsonplaceholder",
     collection: "comments",
-    times: ["created", "modified"], select: ["name", "email", "body"] }
+    times: ["created", "modified"]
+  }
 
   static { this.declareProp("created", { type: "date" }) }
   get created() { return this.getProp("created") }
@@ -2165,7 +2175,8 @@ export class JsonplaceholderUser extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#jsonplaceholder",
     collection: "jsonplaceholder_users",
-    times: ["created", "modified"], select: ["name", "email", "posts", "todos"] }
+    times: ["created", "modified"]
+  }
 
   static { this.declareProp("created", { type: "date" }) }
   get created() { return this.getProp("created") }
@@ -2428,7 +2439,8 @@ export class Forecast extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#open_meteo",
     collection: "forecasts",
-    times: ["created", "modified"], select: ["latitude", "longitude", "timezone", "hours"] }
+    times: ["created", "modified"]
+  }
 
   static { this.declareProp("created", { type: "date" }) }
   get created() { return this.getProp("created") }
@@ -2836,7 +2848,8 @@ export class Artwork extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#met_museum",
     collection: "artworks",
-    times: ["created", "modified"], select: ["primaryImageSmall", "department", "title", "artistDisplayName", "objectDate", "medium", "dimensions", "creditLine", "city", "state", "region", "objectUrl"] }
+    times: ["created", "modified"]
+  }
 
   static { this.declareProp("created", { type: "date" }) }
   get created() { return this.getProp("created") }
@@ -3121,7 +3134,8 @@ export class Country extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#rest_countries",
     collection: "countries",
-    times: ["created", "modified"], select: ["name", "currencies", "capital", "region", "languages", "translations", "flag"] }
+    times: ["created", "modified"]
+  }
 
   static { this.declareProp("created", { type: "date" }) }
   get created() { return this.getProp("created") }
@@ -3393,7 +3407,8 @@ export class RecentChange extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#wikipedia",
     collection: "recent_changes",
-    times: ["created", "modified"], select: ["title", "user", "comment", "wiki"] }
+    times: ["created", "modified"]
+  }
 
   static { this.declareProp("created", { type: "date" }) }
   get created() { return this.getProp("created") }
@@ -3456,8 +3471,25 @@ export class WikipediaPage extends Thing {
   }
 }
 // -----------
-export class PublicServer extends App {
-  static elementTag = core.defineElement(this, "test-project", "App")
+export class PublicDataPage extends DataExplorerPage {
+  static elementTag = core.defineElement(this, "test-project")
+
+  get collections() { return core.waitedValue(this, "collections", async () => {
+    const found = new List({ instanceType: "collection" })
+    core.map(await core.collectionsIn("@spell/examples/PublicServers#jsonplaceholder"), (listed) => found.append(listed))
+    core.map(await core.collectionsIn("@spell/examples/PublicServers#rest_countries"), (listed) => found.append(listed))
+    return found
+  }) }
+
+  static drawsWaiting = true
+  draw() {
+    return h("data-explorer-data-explorer", { "prop:collections": () => this.collections, "prop:page": this })
+  }
+}
+// -----------
+export class PublicServer extends Page {
+  static elementTag = core.defineElement(this, "test-project")
+  static layout = false
 
   static { this.declareProp("tab", { type: "text" }) }
   get tab() { return this.getProp("tab") }
@@ -3487,6 +3519,10 @@ export class PublicServer extends App {
   get wiki() { return this.getProp("wiki") }
   set wiki(value) { this.setProp("wiki", value) }
 
+  static { this.declareProp("explorer", { init: () => new PublicDataPage({ id: "explorer" }), early: true }) }
+  get explorer() { return this.getProp("explorer") }
+  set explorer(value) { this.setProp("explorer", value) }
+
   create() {
     this.tab = "github"
   }
@@ -3502,7 +3538,8 @@ export class PublicServer extends App {
             h("ui-tab", { label: "Open-Meteo", value: "weather" }),
             h("ui-tab", { label: "The Met", value: "met" }),
             h("ui-tab", { label: "REST Countries", value: "countries" }),
-            h("ui-tab", { label: "Wikipedia", value: "wikipedia" })
+            h("ui-tab", { label: "Wikipedia", value: "wikipedia" }),
+            h("ui-tab", { label: "Data Explorer", value: "explorer" })
           )
         ),
         () => this.drawServer()
@@ -3518,8 +3555,23 @@ export class PublicServer extends App {
     else if (this.tab === "met") return core.drawThing(this.museum)
     else if (this.tab === "countries") return core.drawThing(this.atlas)
     else if (this.tab === "wikipedia") return core.drawThing(this.wiki)
+    else if (this.tab === "explorer") return core.drawThing(this.explorer)
   }
 }
 export const publicServers = new PublicServer()
+
+export class PublicServersSite extends Site {
+  static elementTag = core.defineElement(this, "test-project")
+  get loading() {
+    return "skeleton"
+  }
+  static pages = [{
+    name: "public servers",
+    page: "PublicServer",
+    address: "/"
+  }]
+  static sidebars = [{ name: "record sidebar", view: "RecordSidebar" }]
+}
+export const publicServersSite = new PublicServersSite()
 // -----------
-if (!core.isCarryingOver) publicServers.start()
+if (!core.isCarryingOver) publicServersSite.start()

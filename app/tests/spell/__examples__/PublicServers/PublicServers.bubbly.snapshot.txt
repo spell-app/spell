@@ -2216,14 +2216,44 @@
 |   |   if that fails say _"Wikipedia can't be reached just now."_
 |   |   show them in: <table appearance=_"very-basic"_ padding=_"compact"_ vertical-align=_"top"_><row></row></table>    ‾value(<table appearance="very-basic" padding="compact" vertical-align="top"><row></row></table>)
 
+==== /DataExplorer.spell
+⟪# Data Explorer⟫
+⟦// Every collection here that's read with no search and no key, in the data explorer library's tables:  JSONPlaceholder's⟧
+⟦// posts, comments, users and todos, and REST Countries' countries, a tab each.⟧
+⟦// Nobody lists their columns:  each tab, each column and each link comes from the API files, as `spell place ingest`⟧
+⟦// wrote them.  A row opens its record in the site's side bar (PublicServers.spell:  `it has a record sidebar`).⟧
+⟦// - Drawn inside the Public Servers page, its open collection, sort and searches are kept while it's open, not in the⟧
+⟦//   address:  the address holds the page's tab (`?server=explorer`), and the record open (`#record/post/2`).⟧
+⟦// The servers that need a search (Open Library, the Met) or a key (GitHub), or answer a forecast or a stream⟧
+⟦// (Open-Meteo, Wikipedia), keep their own tabs.⟧
+
+[thing create_type L0]
+| a «"public data page"» is a **data explorer page**
+|   [property property_value_getter L1]
+|   | its «"collections"» is
+|   |   ⟦// JSONPlaceholder's first, then REST Countries'⟧
+|   |   set **found** to a new list of **collections**    ‾value(found) ‾value(a new list of collections)
+|   |   [control list_iteration L2]
+|   |   | for **listed** in every collection in **jsonplaceholder**    ‾value(every collection in jsonplaceholder)
+|   |   |   add **listed** to **found**    ‾value(listed) ‾value(found)
+|   |   [control list_iteration L2]
+|   |   | for **listed** in every collection in **rest countries**    ‾value(every collection in rest countries)
+|   |   |   add **listed** to **found**    ‾value(listed) ‾value(found)
+|   |   return **found**    ‾value(found)
+|   [action to_do_something L1]
+|   | to **draw** it
+|   |   <⟨data-explorer⟩ collections={its **collections**} page={it} />    code({its collections}) code({it})
+
 ==== /PublicServers.spell
 ⟪# Public Servers⟫
 ⟦// Servers other people run, each read through the Spell `spell place ingest` wrote for it, untouched:  each a page of its own, on a tab, in one centred column.⟧
 ⟦// The tab chosen, and each page's search, are kept in the page's address (`?server=met&art=van+gogh`), so Back steps through them.⟧
 ⟦// GitHub's is first, then Open Library's, then JSONPlaceholder's, which takes writes, then Open-Meteo's, the weather, then the Met Museum's artworks, then REST Countries', every country, then Wikipedia's edits, live.⟧
+⟦// Last, the Data Explorer (DataExplorer.spell):  JSONPlaceholder's and REST Countries' collections as tables, from the data explorer library.⟧
+⟦// It's a page of a site, not an app, so a table's row can open its record in the site's side bar.⟧
 
 [thing create_one_of_a_kind L0]
-| «public servers» is an **app**
+| «public servers» is a **page**, no layout
 |   [property define_property_has L1]
 |   | its «"tab"» is **text**
 |   [property define_property_has L1]
@@ -2238,6 +2268,8 @@
 |   | «"atlas"» is **a new rest countries page**
 |   [property define_property_has L1]
 |   | «"wiki"» is **a new wikipedia page**
+|   [property define_property_has L1]
+|   | «"explorer"» is **a new public data page**
 |   [action create_hook L1]
 |   | when «creating it»    ‾value(it)
 |   |   set its **tab** to _"github"_    ‾value(its tab)
@@ -2255,6 +2287,7 @@
 |   |           <⟨tab⟩ label=«"The Met"» value=«"met"» />
 |   |           <⟨tab⟩ label=«"REST Countries"» value=«"countries"» />
 |   |           <⟨tab⟩ label=«"Wikipedia"» value=«"wikipedia"» />
+|   |           <⟨tab⟩ label=«"Data Explorer"» value=«"explorer"» />
 |   |         </⟨tabs⟩>
 |   |       </⟨form⟩>
 |   |       {draw the **server** of it}
@@ -2285,3 +2318,13 @@
 |   |   [control else_if L2]
 |   |   | otherwise if its **tab** is _"wikipedia"_    ‾value(its tab)
 |   |   |   draw its **wiki**    ‾value(its wiki)
+|   |   [control else_if L2]
+|   |   | otherwise if its **tab** is _"explorer"_    ‾value(its tab)
+|   |   |   draw its **explorer**    ‾value(its explorer)
+
+⟦// The site around the page:  its one page, and the side bar a data explorer row opens (DataExplorer.spell)⟧
+[thing create_site L0]
+| «public servers site» is a **site** with **loading** «"skeleton"»
+|   [property site_page L1]
+|   | it has a **public servers** at «"/"»
+|   it has a **record sidebar**
