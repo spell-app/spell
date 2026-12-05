@@ -351,15 +351,19 @@ export const englishWords: SP.LanguageWords = {
     /** A line declaring a value kind, its PLURAL name captured, e.g. `suits` in `- "suits" as one of ...`. */
     valueKindDeclaration: /^[ \t]*(?:-[ \t]+)?["']([\p{L}\p{M}\d_-]+)["'][ \t]+as[ \t]+(?:one[ \t]+of|either)\b/gimu,
     /**
-     * A body's line declaring a property with a list of values, its words captured (group 1, or 2 after `has`):
-     * `- its "suit" is one of ...`, `- "suit" is either ...`, `- it has a suit as one of ...`.
-     * - Not a value kind's `- "suits" as one of ...`:  `as` only after `has`.
+     * A body's line declaring a property with a list of values, its words captured (group 1, 2 after `has`, or 3 after
+     * `its ... as`):  `- its "suit" is one of ...`, `- "suit" is either ...`, `- it has a suit as one of ...`,
+     * `- its "suit" as one of ...`.
+     * - Not a value kind's `- "suits" as one of ...`:  `as` only after `has` or `its`.
      */
     propertyListDeclaration:
-      /^[ \t]+(?:-[ \t]+)?(?:(?:its[ \t]+)?["']?((?:[\p{L}\p{M}\d_-]+[ \t]+){0,3}?[\p{L}\p{M}\d_-]+)["']?[ \t]+(?:is|are)|(?:it[ \t]+)?has[ \t]+(?:an?[ \t]+)?["']?((?:[\p{L}\p{M}\d_-]+[ \t]+){0,3}?[\p{L}\p{M}\d_-]+)["']?[ \t]+as)[ \t]+(?:one[ \t]+of|either)\b/iu,
-    /** A body's line declaring a property, its words in group `has` or `is`:  `it has a deck as a deck`, `its "suit" is a suit`. */
+      /^[ \t]+(?:-[ \t]+)?(?:(?:its[ \t]+)?["']?((?:[\p{L}\p{M}\d_-]+[ \t]+){0,3}?[\p{L}\p{M}\d_-]+)["']?[ \t]+(?:is|are)|(?:it[ \t]+)?has[ \t]+(?:an?[ \t]+)?["']?((?:[\p{L}\p{M}\d_-]+[ \t]+){0,3}?[\p{L}\p{M}\d_-]+)["']?[ \t]+as|its[ \t]+["']?((?:[\p{L}\p{M}\d_-]+[ \t]+){0,3}?[\p{L}\p{M}\d_-]+)["']?[ \t]+as)[ \t]+(?:one[ \t]+of|either)\b/iu,
+    /**
+     * A body's line declaring a property, its words in group `has`, `is` or `its`:  `it has a deck as a deck`,
+     * `its "suit" is a suit`, `its "suit" as one of ...`.
+     */
     propertyLine:
-      /^(?:(?:it[ \t]+)?has[ \t]+(?:an?[ \t]+(?:property[ \t]+)?)?["']?(?<has>(?:[\p{L}\p{M}\d_-]+[ \t]+){0,3}?[\p{L}\p{M}\d_-]+)["']?[ \t]*(?:$|:|as\b|=)|(?:its[ \t]+)?["']?(?<is>(?:[\p{L}\p{M}\d_-]+[ \t]+){0,3}?[\p{L}\p{M}\d_-]+)["']?[ \t]+(?:is|are)\b)/iu,
+      /^(?:(?:it[ \t]+)?has[ \t]+(?:an?[ \t]+(?:property[ \t]+)?)?["']?(?<has>(?:[\p{L}\p{M}\d_-]+[ \t]+){0,3}?[\p{L}\p{M}\d_-]+)["']?[ \t]*(?:$|:|as\b|=)|(?:its[ \t]+)?["']?(?<is>(?:[\p{L}\p{M}\d_-]+[ \t]+){0,3}?[\p{L}\p{M}\d_-]+)["']?[ \t]+(?:is|are)\b|its[ \t]+["']?(?<its>(?:[\p{L}\p{M}\d_-]+[ \t]+){0,3}?[\p{L}\p{M}\d_-]+)["']?[ \t]+as\b)/iu,
     /** A line at a file's top declaring a property, in groups `type` and `property`. */
     typePropertyLines: [
       /^an?[ \t]+(?<type>(?:[\p{L}\p{M}\d_-]+[ \t]+){0,3}?[\p{L}\p{M}\d_-]+)[ \t]+has[ \t]+(?:an?[ \t]+(?:property[ \t]+)?)?["']?(?<property>(?:[\p{L}\p{M}\d_-]+[ \t]+){0,3}?[\p{L}\p{M}\d_-]+)["']?[ \t]*(?:$|:|as\b|=)/iu,

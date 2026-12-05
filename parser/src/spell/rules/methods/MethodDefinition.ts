@@ -365,7 +365,8 @@ export class MethodDefinition<
    *   var-name alias) directly onto the new scope's `variables`.
    */
   getNestedScopeForMatch(match: P.MatchFor<this>): P.MethodScope {
-    const { methodName, args, extraVars, instanceType, valueKindOf, testOf } = this.getSignature(match)!
+    const { methodName, args, extraVars, instanceType, instanceTypeName, valueKindOf, testOf } =
+      this.getSignature(match)!
     // Generic `Groups` keeps `MatchFor<this>` from narrowing to a plain `P.Match` -- cast once.
     const declaredBy = match as P.Match
     // a template's test:  `it` is a new one of the template, made as the test starts -- see `getAST()`
@@ -400,7 +401,8 @@ export class MethodDefinition<
       args: args.map((arg) => new P.ScopeVariable({ name: arg.name, datatype: MethodDefinition.argDatatype(arg) })),
       thisVar: instanceType,
       mapItTo: instanceType && "this",
-      itDatatype: instanceType && SP.typeName(instanceType),
+      // its class by name when the signature has it:  the words of `a card deck` cased again name no type
+      itDatatype: instanceType && (instanceTypeName ?? SP.typeName(instanceType)),
       declaredBy
     })
 
