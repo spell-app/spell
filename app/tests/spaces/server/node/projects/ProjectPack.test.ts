@@ -1,6 +1,6 @@
 import { mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync, appendFileSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { dirname, join } from "node:path"
+import { dirname, join, relative } from "node:path"
 import { fileURLToPath } from "node:url"
 import { afterAll, beforeAll, describe, expect, test, vi } from "vite-plus/test"
 
@@ -117,33 +117,35 @@ describe("ProjectPack", () => {
   test("watchProjectPacks():  a save to an element, once quiet, rebuilds its project's pack, then reports its script", async () => {
     const rebuild = vi.fn(async () => true)
     const report = vi.fn()
-    const stop = watchProjectPacks({
-      folders: [
-        {
-          dir: ROOT,
-          projectFor: (inside) =>
-            inside.startsWith("spell-demo/") ? { projectId: "@demo/spell-demo", folder: PROJECT } : undefined
-        }
-      ],
+    // told each change by the page server's one watch of the spaces, by file and address (I49)
+    const packs = watchProjectPacks({
+      projectFor: (place) =>
+        place.startsWith("demo/spell-demo/") ? { projectId: "@demo/spell-demo", folder: PROJECT } : undefined,
       rebuild,
       report,
       quiet: 50
     })
+    const save = (file: string) => packs.changed(file, `demo/${relative(ROOT, file)}`)
     try {
       // a file no element reads:  nothing
-      writeFileSync(join(PROJECT, "notes.txt"), "not the pack's\n")
+      save(join(PROJECT, "notes.txt"))
       await new Promise((done) => setTimeout(done, 400))
       expect(rebuild).not.toHaveBeenCalled()
       // an element's sheet, saved twice:  ONE rebuild once quiet, then its script reported
-      appendFileSync(join(CARD, "DemoCard.css"), "\n/* saved */\n")
-      appendFileSync(join(CARD, "DemoCard.css"), "\n/* saved again */\n")
+      save(join(CARD, "DemoCard.css"))
+      save(join(CARD, "DemoCard.css"))
       await vi.waitFor(() => expect(report).toHaveBeenCalledOnce(), { timeout: 5000 })
       expect(rebuild).toHaveBeenCalledExactlyOnceWith("@demo/spell-demo")
       const [projectId, pack] = report.mock.calls[0]! as [string, ReturnType<typeof ProjectPack.of>]
       expect(projectId).toBe("@demo/spell-demo")
       expect(pack!.files.script).toBe(join(ProjectPack.generatedFolder(PROJECT), "demo.pack.js"))
+      // closed:  a save waiting for quiet is dropped
+      save(join(CARD, "DemoCard.css"))
+      packs.close()
+      await new Promise((done) => setTimeout(done, 200))
+      expect(rebuild).toHaveBeenCalledOnce()
     } finally {
-      stop()
+      packs.close()
     }
   })
 })
