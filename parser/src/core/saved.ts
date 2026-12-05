@@ -605,9 +605,13 @@ class ProgramPlaces {
   /** Every class read or saved, by its name. */
   private readonly classes = new Map<string, SavedClass>()
 
-  /** Note `Class`, and the class saved inside it. */
+  /**
+   * Note `Class`, and the class saved inside it.
+   * - As the program makes it (`core.classToMake()`):  a library's type another project adds lines to is that
+   *   project's, so a read the library names, a link declared there, makes things with those lines too.
+   */
   noteClass(Class: SavedClass): void {
-    this.classes.set(Class.name, Class)
+    this.classes.set(Class.name, core.classToMake(Class))
   }
 
   /**
@@ -1583,9 +1587,32 @@ function wholeUnless(how: "looks through" | "as drawn" | undefined): "looks thro
 function readAsDrawn(Class: SavedClass, query: ListQuery, sortedHere: readonly SortField[]): Promise<List> {
   const read = programPlaces().readOf(Class, withoutEmptySearch(query), sortedHere)
   read.changes.track()
-  const answering = read.firstPage()
+  const answering = afterTypingPause(read, () => read.firstPage())
   read.hold(answering)
   return answering
+}
+
+/** How long a search drawn as it's typed waits for the typing to stop before it asks its place:  a quarter second. */
+export const TYPING_PAUSE_MS = 250
+
+/**
+ * `reading()`, for `read`:  at once, unless it's a search no one has asked yet, drawn as someone types it,
+ * `its name includes the search`;  then only once they've stopped for `TYPING_PAUSE_MS`.
+ * - Typed on meanwhile, what drew it runs again with the new text, and this one never asks:  "sweep" typed is one
+ *   search, not five.  What was shown stays until the new answer lands (`core.waitedValue()`).
+ * - Only in a drawing:  an action's read, and one asked before, answer as they always did.
+ * - throws what `reading()` throws;  an `AbortError` for one typed past
+ */
+function afterTypingPause<T>(read: SavedRead, reading: () => Promise<T>): Promise<T> {
+  if (!read.waitsForTyping()) return reading()
+  let typedPast = false
+  onCleanup(() => {
+    typedPast = true
+  })
+  return new Promise((resolve) => setTimeout(resolve, TYPING_PAUSE_MS)).then(() => {
+    if (typedPast) throw new DOMException(`${read.Class.name}'s search changed before it was asked`, "AbortError")
+    return reading()
+  })
 }
 
 /** What `core.savedThings()` reads until:  the first `first` things that pass `where`. */
@@ -1783,6 +1810,14 @@ class SavedRead {
   /** Does what it holds stay in order as pages are added:  no sort, or one its place did?  Never one done here. */
   private comesInOrderNow(): boolean {
     return !this.sortedHere.length && (!this.query.sort?.length || !!this.result?.handled?.sort)
+  }
+
+  /**
+   * Should it wait for typing to stop before it's asked (`afterTypingPause()`)?  A search, never asked before, read by
+   * a drawing.
+   */
+  waitsForTyping(): boolean {
+    return !!this.query.search && !this.answered && !this.result && !!getOwner()
   }
 
   /** Is a read of it under way, or has it its answer, with someone holding it? */
@@ -2682,11 +2717,9 @@ export const savedMethods = defineCoreModule({
     const program = programPlaces()
     const read = program.readOf(Class as unknown as SavedClass, withoutEmptySearch(query))
     read.changes.track()
-    const answering = until
-      ? read.firstPassing(until as ReadUntil<unknown>)
-      : how === "as drawn"
-        ? read.firstPage()
-        : read.answer()
+    const answering = afterTypingPause(read, () =>
+      until ? read.firstPassing(until as ReadUntil<unknown>) : how === "as drawn" ? read.firstPage() : read.answer()
+    )
     read.hold(answering)
     const list = await answering
     if (how === "looks through") read.checkCeiling()
