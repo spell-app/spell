@@ -177,8 +177,10 @@ a "card" is a draggable two sided view, aka "playing card"
 
 - `a "card" is a draggable two sided view`:  an ability is a word before the template.
   `clickable`, `selectable` and `droppable` are the others;  `it is draggable` under it says the same.
-- A declaration's description is the first comment inside its body, `-- Its shorthand`:
-  hovered in an editor, and written above it in the code, `/** Its shorthand ... */`.
+- A declaration's description is the comment lines at the top of its body, up to a blank line, `-- Its shorthand`:
+  hovered in an editor, shown in the Type Explorer, and written above it in the code, `/** Its shorthand ... */`.
+  - Several lines are one description, a paragraph:  none of them is also a comment of the line under them.
+  - A comment after a blank line, or after a line of code, is a plain comment again.
   - A line with no body takes one holding just the comment:  `its "hint" is text`, then `-- Said beside the score`.
   - A comment right above a declaration still describes it, when nothing under it does.
   - A comment on a line of its own never ends a block, however it's indented:
@@ -327,6 +329,8 @@ and the JavaScript they become.
     then its aliases under those, each bulleted with `- ` so it reads as an alias, not a value.
     - With nothing but its aliases or a comment under it, it's stored:  its value lines make it worked out.
 - A property's choices are a kind of their own, named by the template, then the property:  a card's suits make `card suit`.
+  - Known on the lines above its template too, said either way:  `its "suit" is one of ...` or `its "suit" as one of ...`
+    (Spanish `su "palo" es uno de ...`, `su "palo" como uno de ...`).
   - Another template's property can be one of them, `its "suit" is a card suit`:  setting it to `stars` warns, as a card's own would.
   - Its plural is the list, `card suits`;  a loop over it can name its item for it, `for card rank in card ranks`.
   - It holds plain text and numbers, so it has no properties or aliases of its own:  Spell says so if you give it one.
