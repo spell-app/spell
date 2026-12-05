@@ -179,7 +179,8 @@ function kindSchema(kind: Kind): Record<string, unknown> {
   const nothing = { type: "null" }
   switch (kind.kind) {
     case "any":
-      return kind.oneOf ? { enum: [...kind.oneOf] } : {}
+      // `one of a, b or nothing`:  a `null` too
+      return kind.oneOf ? { enum: kind.orNothing ? [...kind.oneOf, null] : [...kind.oneOf] } : {}
     case "text":
     case "number":
     case "choice": {

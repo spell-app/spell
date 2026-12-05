@@ -494,6 +494,8 @@ export class DefinePropertyHas extends SpellStatement<
       const name = P.pluralize(upperFirst(property.value))
       statements.push(new P.ASTStaticDefinition(match, { type: typeAST, name, value: specifier }))
       check.addProp("oneOf", new P.ASTPropertyExpression(match, { object: typeAST, property: name }))
+      // `one of a, b or nothing`:  unset, or a place's `null`, it's nothing, with no warning (`PropInfo.orNothing`)
+      if (specifier.orNothing) check.addProp("orNothing", new P.ASTBooleanLiteral(match, true))
       // where it starts, on its line:  `one of up or down, with default down` (epic `language` P48)
       const { start, word } = (match.groups.specifier?.groups ?? {}) as { start?: P.Match; word?: P.Match }
       initializer = word

@@ -1952,6 +1952,12 @@ recipe box is an app
   - The server's word for none:  `its "servings" is a number or "unknown"`, quiet, and what saving nothing writes back.
   - A yes or no the server sends as null is no, unless it says `its "passed" is yes, no or nothing`:
     then null is nothing, and `its passed is no` only a real no.
+  - A list of choices the server may send as null says so the same way:  `its "layer" is one of subsystems, qos, cryo or nothing`
+    (Spanish `uno de a, b o nada`).
+    - `nothing` is no choice of it:  its choices are `subsystems`, `qos` and `cryo`, and a list of choices never holds
+      the word `nothing`.
+    - Unset, or null from the server, it's nothing:  `its layer is nothing` is true, and setting it to nothing warns of
+      nothing.  A plain list of choices starts at its first.
   - Rarely needed, as the ingest writes them when it sees it:  `it writes numbers like "1.200,5"`, `it writes names like "cook_name"`.
 - The person using the program, who may not be whoever wrote it:  `they`, `them`.
   - Or `their name`, `the person`.

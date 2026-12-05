@@ -9,6 +9,8 @@ import { Wording } from "spell/parser/spell/rules/expressions"
  * - Compiles (via `getAST()`) to a `P.ASTEnumeration` array literal, e.g. `["red", "black"]`.
  * - Without `either` / `one of`, only two or more values joined by `or`:  Spanish's `como arriba o abajo`.
  *   One value alone, `como texto`, is a type (`type_specifier_datatype`) -- see `parse()`.
+ * - Its last value the language's `nothing` (Spanish `nada`), `one of subsystems, qos or nothing`:  no value of it,
+ *   but the property may be nothing, as `yes, no or nothing` may (`P.ASTEnumeration.orNothing`, `endsInNothing()`).
  */
 export class TypeSpecifierEnum extends P.Sequence<"enumeration"> {
   @proto static alias = "type_specifier"
@@ -35,11 +37,26 @@ export class TypeSpecifierEnum extends P.Sequence<"enumeration"> {
 
   getAST(match: P.MatchFor<this>): P.ASTEnumeration {
     // a range spread into its numbers -- see `number_range`
-    const enumeration = P.matchAST<P.ASTListExpression>(match.groups.enumeration).items ?? []
+    const items = P.matchAST<P.ASTListExpression>(match.groups.enumeration).items ?? []
+    const orNothing = TypeSpecifierEnum.endsInNothing(match.scope, match.groups.enumeration)
+    const enumeration = orNothing ? items.slice(0, -1) : items
     return new P.ASTEnumeration(match, {
       enumeration,
-      values: enumeration.map(valueOf)
+      values: enumeration.map(valueOf),
+      ...(orNothing && { orNothing })
     })
+  }
+
+  /**
+   * Does `list` end in the language's word for nothing, after another value:  `subsystems, qos or nothing`?
+   * - Read by the `undefined` rule, `nothing` / `undefined` (Spanish `nada` / `indefinido`).
+   * - Never a list of nothing alone:  `one of nothing` keeps its one word.
+   */
+  static endsInNothing(scope: P.Scope, list: P.Match): boolean {
+    const last = list.items.at(-1)
+    if (list.items.length < 2 || !last) return false
+    const words = last.tokens.filter((token) => !(token instanceof P.WhitespaceToken))
+    return words.length === 1 && !!scope.getRuleOrDie("undefined").test(scope, words)
   }
 }
 

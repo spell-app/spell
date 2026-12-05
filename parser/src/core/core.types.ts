@@ -445,6 +445,8 @@ export type PropCheck = {
   rules?: readonly PropRule[]
   /** it may hold the address of a thing of `type`, until something follows it -- see `core.linked()` */
   link?: boolean
+  /** it may be nothing:  `yes, no or nothing`, `one of a, b or nothing` -- so nothing is none of `oneOf`'s, quietly */
+  orNothing?: boolean
 }
 
 // ## Modules
