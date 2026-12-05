@@ -29,7 +29,7 @@
           "ruleNames": ["block"],
           "internal": false,
           "file": "src/spell/rules/Block.ts",
-          "line": 12,
+          "line": 13,
           "purpose": "`Block`s are generally the root entity that we parse in spell -- a top-level construct, e.g. used to parse an entire file.",
           "syntaxes": [],
           "aliases": []
@@ -8392,7 +8392,7 @@
           "ruleNames": ["type_specifier_enum"],
           "internal": false,
           "file": "src/spell/rules/classes/TypeSpecifierEnum.ts",
-          "line": 13,
+          "line": 15,
           "purpose": "Specifies a property's allowed values as an enumeration, for use by `define_property_has`.",
           "syntaxes": [
             {
