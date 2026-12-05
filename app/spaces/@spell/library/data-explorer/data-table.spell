@@ -1,0 +1,30 @@
+# <data-table>:  one collection as a table
+// Spell's own sortable table, paged, over the collection it's given:  a column per property the person shows
+// (data-columns.spell), each heading sorting by it, with a search box under it.
+// - The sort and the searches are the table's values:  Spell reads the collection again when either changes, and hands
+//   the server what it can do;  the rest it does on the page.  No sort or search of its own here.
+// - Every record, read a page at a time as you scroll:  Spell reads the first page as the table opens, the next as you
+//   come near the bottom.
+// - A click on a row opens the record side bar on it (data-sidebar.spell);  a click on a link in it, the linked record
+//   alone:  a click a control inside a row handled is that control's.
+//
+//   <data-table collection={the jobs collection} />
+
+a "data table" is a view
+	its "collection" is a collection
+		// The collection it shows:  one of `every collection in <place>`
+	its "page" is a data explorer page
+		// The page holding its sort and searches, kept in the page's address (data-explorer.spell)
+	its "rows" is every thing in its collection, sorted by the page's order, matching the page's searches
+	to draw it
+		<for row in its rows as="table" sortable selectable fixed sort={its page's order} search={its page's searches} paging="infinite" page-size="50" loading="Loading..." empty="Nothing here matches.">
+			<row onClick={show the record sidebar for (a new open record with record = row, collection = the collection)}>
+				<for prop in every visible property in the collection>
+					// a link as <data-link> (data-link.spell):  its id, a card on hover, the linked record on click
+					<cell sort={its name} search={its name} min-width="10em">
+						<if its kind is "link"><data-link row={row} property={prop} page={the page} /></if>
+						<otherwise>{the row's (prop) property}</otherwise>
+					</cell>
+				</for>
+			</row>
+		</for>

@@ -1,0 +1,37 @@
+{
+  "title": "Data Explorer",
+  "description": "Any place's collections as tables you can sort, search and page through, a record open in full beside them.  `<data-explorer>` draws a place's collections as tabs over the open one's table, from what its API file declares:  its tabs, columns and links are listed by nobody.  A Columns button hides and shows each column, kept per collection on this device;  a row opens its record in the site's side bar;  a linked record shows a card when hovered, and opens in its own tab when clicked",
+  "onHome": false,
+  "version": "1.0.0",
+  "imports": [
+    {
+      "path": "/main-properties.spell",
+      "active": true
+    },
+    {
+      "path": "/data-sidebar.spell",
+      "active": true
+    },
+    {
+      "path": "/data-columns.spell",
+      "active": true
+    },
+    {
+      "path": "/data-link.spell",
+      "active": true
+    },
+    {
+      "path": "/data-table.spell",
+      "active": true
+    },
+    {
+      "path": "/data-tabs.spell",
+      "active": true
+    },
+    {
+      "path": "/data-explorer.spell",
+      "active": true
+    }
+  ],
+  "spellVersion": "0.9.0"
+}

@@ -1,0 +1,54 @@
+# <data-link>:  a linked record in a cell
+// A property Spell marks as a link (`its kind` is link;  `its link`, the collection it links to) drawn as a link.
+// - Hovered:  a card with the linked record's main properties (main-properties.spell).  The record is read only then:
+//   the card's content is drawn once the popup opens, so a table of links reads nothing until one is hovered.
+// - Clicked:  the linked collection's tab opens, or comes forward, with the record in the side bar;  the address follows.
+// - A link to no collection of this place (a thing kept inside the record, or saved somewhere else):  its value, plain,
+//   with no card and no click:  there's no collection to read it from or open it in.
+// - A linked record the API doesn't give (it answers 404 at its address):  the card says so, rather than failing.
+// - A link whose own read fails (a thing living under the record, `a post's summary lives at ...`, that the API
+//   answers 404 for):  an empty cell, as for a record with none, not "can't draw":  the link's <failed>.
+
+a "data link" is a view
+	its "row" is a thing
+		// The record whose property this is
+	its "property" is a property
+		// The link property:  its link is the collection it points into
+	its "page" is a data explorer page
+	its "hovered" is yes or no
+		// Opened once:  the card's content is drawn from then on
+	to draw it
+		<if the property's link>
+			<link onClick={open it}>{the row's (the property) property}<failed></failed></link>
+			<popup open-on="hover" position="bottom left" on-ui-opening={set its hovered to yes}>
+				<if its hovered>
+					<data-card record={the row's (the property) property} collection={the property's link} />
+				</if>
+			</popup>
+		</if>
+		<otherwise>{the row's (the property) property}</otherwise>
+
+	to open it
+		// The linked collection's tab, the record open in its side bar
+		set the page's collection to the property's link's name
+		show the record sidebar for (a new open record with record = the row's (the property) property, collection = the property's link)
+
+a "data card" is a view
+	// A record's main properties, small:  what a hovered link shows
+	its "record" is a thing
+	its "collection" is a collection
+	to draw it
+		<if its record is nothing>
+			<text size="small" color="grey">Not found:  the API doesn't give this record.</text>
+		</if>
+		<otherwise>
+			<stack spacing="xs" min-width="16em">
+				<text size="small" color="grey" font="typewriter">{its record's id}</text>
+				<for prop in pick the main properties of the collection>
+					<stack spacing="none">
+						<text size="small" color="grey" font="all-caps">{its name}</text>
+						<text>{the record's (its name) property}</text>
+					</stack>
+				</for>
+			</stack>
+		</otherwise>
