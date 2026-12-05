@@ -79,3 +79,23 @@ describe("FolderWatch", () => {
     watching.close()
   })
 })
+
+describe("QuietBatch", () => {
+  test("changes held till quiet, then reported together, each key once with its last value;  `clear()` drops them", async () => {
+    const reports: Array<Map<string, number>> = []
+    const batch = new SRV.QuietBatch<number>(100, (changed) => reports.push(changed))
+    batch.add("a", 1)
+    batch.add("b", 2)
+    batch.add("a", 3)
+    expect(reports).toEqual([])
+    expect(await waitUntil(() => reports.length > 0, { timeout: 3 })).toBe(true)
+    expect([...reports[0]!]).toEqual([
+      ["a", 3],
+      ["b", 2]
+    ])
+    batch.add("c", 4)
+    batch.clear()
+    await after(0.2)
+    expect(reports).toHaveLength(1)
+  })
+})

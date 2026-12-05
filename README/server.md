@@ -917,6 +917,7 @@ Spell UI's tools, spaces' API server and spell-epic's own server are built from 
 | `Router`, `Request`, `Reply` | the part of Express the app's API uses, with Express's names;  one difference:  `:name*` holds the whole rest of the path |
 | `LiveReload` | the websocket that tells pages a file changed;  its page-side client is served at `/api/server/live.js` |
 | `FolderWatch` | a folder watched for changes:  dot files, `node_modules`, lock files and editors' temp files skipped;  a burst reported once it's quiet, if asked |
+| `QuietBatch` | `FolderWatch`'s quiet on its own:  changes held till nothing's been added for a while, then reported together, for a reader that hears each change at once from another watch |
 | `Guard` | the host check, the per-run write token, same-origin writes |
 | `FileLock` | `<file>.lock`, so tools writing one file take turns (waits up to 20 s;  takes a lock older than 60 s) |
 | `FileOperations` | save, create, rename, duplicate, delete:  under the lock, written all at once (a temp file, then a rename) |

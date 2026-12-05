@@ -265,9 +265,10 @@ packs").
   every importer's, starts `import {} from "@spell/pack/..."` (the importers' from the declarations of what they
   import), and the runner loads it (above).  The editor's App pane, the run page and `<spell-viewer>` all do.
 - Saved, it updates every open page using it, with no reload:
-  - the page server watches the spaces;  once a project's `components/` (or a file its elements import) has been
-    quiet a moment, it rebuilds that pack, unminified, one at a time per project (`spell compile --pack`, in the
-    child it compiles with), and its live reload says the pack's script changed
+  - the page server's one watch of the spaces (the same that tells open pages a file changed) sees the save;  once a
+    project's `components/` (or a file its elements import) has been quiet a moment, it rebuilds that pack,
+    unminified, one at a time per project (`spell compile --pack`, in the child it compiles with), and its live
+    reload says the pack's script changed
   - the page (the editor's, the run page;  `PackHotSwap`) runs the rebuilt script in place:  only the families whose
     sources changed are swapped in and re-render;  a new tag reloads the page once.  About four seconds.
   - from Spell's own dev server (`yarn start:dev`), the editor loads the pack's SOURCE entry instead (`<name>.pack.ts`,
