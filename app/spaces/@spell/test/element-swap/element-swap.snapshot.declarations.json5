@@ -1,0 +1,16 @@
+{
+  "spellVersion": "0.10.0",
+  "provides": [
+    "BadgeBoard"
+  ],
+  "statements": [
+    {
+      "type": "BadgeBoard",
+      "superType": "App",
+      "defined": "/ElementSwap.spell:206-320"
+    }
+  ],
+  "codeLines": [
+    7
+  ]
+}
