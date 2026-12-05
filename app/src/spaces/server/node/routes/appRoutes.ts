@@ -27,7 +27,7 @@ import { TERMS_PATH } from "spell/app/spaces/server/node/places/SpaceExport"
 import { SpaceFolders } from "spell/app/spaces/server/node/places/SpaceFolders"
 import { ProjectPlaces } from "spell/app/spaces/server/node/places/ProjectPlaces"
 import { onPrefSaved } from "spell/app/spaces/server/node/prefs/prefsRoutes"
-import { watchProjectPacks } from "spell/app/spaces/server/node/projects/ProjectPack"
+import { type ProjectPacksWatch, watchProjectPacks } from "spell/app/spaces/server/node/projects/ProjectPack"
 import { api, compileCache, projectBuild, spaceFiles } from "./api"
 import { spacesDailyRound } from "./DailyRound"
 import { APP_DIR, EditorServer } from "./EditorServer"
@@ -164,10 +164,9 @@ const appRoutes: RouteModule = {
     // a person's pref saved (their theme):  every open page hears it, and follows (`ThemePreference`)
     onStop(onPrefSaved((saved) => live.send(PREF_SAVED_EVENT, saved)))
     // a project file changed on disk (another window, an agent, git):  every open page hears it at its address,
-    // so the editor shows it at once, with no poll
+    // so the editor shows it at once, with no poll;  and an element of a project's own saved:  its component pack
+    // rebuilt, and swapped into every open page using it.  ONE watch of the spaces for both (I49)
     onStop(watchSpaceFiles(live))
-    // an element of a project's own saved:  its component pack rebuilt, and swapped into every open page using it
-    onStop(watchPacks(live))
     // before `/api`'s own routes, whose last answers every path it doesn't know
     // and their live rooms, each write as its page's person (epic `atmosphere` T38)
     folders.route({ router, guard, upgrade: (prefix, handle) => web.upgrade(prefix, handle), signIn })
@@ -233,7 +232,8 @@ async function editorUrl(file: string): Promise<string | undefined> {
 
 /**
  * Tell every open page of each change to a project's file, at the address it's read at:
- * `/spaces/<address>` (`SP.SpellUrls.fileUrl()`), e.g. `/spaces/owen@spell/errors/a.spell`.
+ * `/spaces/<address>` (`SP.SpellUrls.fileUrl()`), e.g. `/spaces/owen@spell/errors/a.spell`;  and rebuild a project's
+ * component pack as one of its elements is saved (`watchPacks()`).  ONE `FolderWatch` per folder for both (I49).
  * - over the page server's live channel (`spell-server:changed`):
  *   the editor watches its open project's files by it (`editor.watchOpenFile()`)
  * - both of spaces' folders (`environment.spaceFolders`):  the built-ins, and spell.spaces;  and each more spaces
@@ -241,6 +241,7 @@ async function editorUrl(file: string): Promise<string | undefined> {
  * - never spaces' own names (`__data`, `__draft` ...):
  *   a program's rows and a person's drafts aren't a project's files,
  *   and the live rooms and data folders say their own changes
+ * - each change told at once;  the pack's rebuild waits for quiet itself
  * - Returns what stops it.
  */
 function watchSpaceFiles(live: SRV.LiveReload): () => void {
@@ -250,21 +251,26 @@ function watchSpaceFiles(live: SRV.LiveReload): () => void {
     // the more spaces folders' too:  their addresses read as spell.spaces' do
     ...environment.moreSpaces.map(({ dir }): [string, string] => ["spaces", dir])
   ]
+  const packs = watchPacks(live)
   const watches = folders.map(
     ([base, dir]) =>
       new SRV.FolderWatch(dir, { only: isProjectFile, keepsAlive: false }, ([inside]) => {
         const place = SP.SpellUrls.placeForFolder(base as SP.SpaceFolderBase, inside!)
-        if (place) live.changed(join(dir, inside!), SP.SpellUrls.SPACES + SP.SpellUrls.encodeAddress(place))
+        if (!place) return
+        const file = join(dir, inside!)
+        live.changed(file, SP.SpellUrls.SPACES + SP.SpellUrls.encodeAddress(place))
+        packs.changed(file, place)
       })
   )
   return () => {
     for (const watch of watches) watch.close()
+    packs.close()
   }
 }
 
 /**
  * Rebuild a project's component pack as one of its elements is saved, and tell every open page its script changed
- * :  `watchProjectPacks()` (`ProjectPack.ts`) on the same folders as `watchSpaceFiles()`.
+ * :  `watchProjectPacks()` (`ProjectPack.ts`), told each change by `watchSpaceFiles()`' watch.
  * - A page using the pack swaps the changed families in, with no reload (Spell UI's `PackHotSwap`:  on the editor's
  *   page, the run page and the component sets' site).
  * - The rebuild:  `ProjectBuild.rebuildPack()`, unminified, one at a time per project.
@@ -272,30 +278,18 @@ function watchSpaceFiles(live: SRV.LiveReload): () => void {
  *   channel, as a rebuilt bundle's is.
  * - A page Spell's dev server serves the pack's SOURCE to (the editor's `yarn start:dev`) never loaded the script:
  *   the dev server's own hot replacement takes the save there, and this report passes it by.
- * - Returns what stops it.
  */
-function watchPacks(live: SRV.LiveReload): () => void {
-  const folders: Array<[string, string]> = [
-    ...Object.entries(environment.spaceFolders),
-    ...environment.moreSpaces.map(({ dir }): [string, string] => ["spaces", dir])
-  ]
+function watchPacks(live: SRV.LiveReload): ProjectPacksWatch {
   return watchProjectPacks({
-    folders: folders.map(([base, dir]) => ({
-      dir,
-      projectFor: (inside: string) => {
-        if (inside.split("/").some(isSpaceName)) return undefined
-        const place = SP.SpellUrls.placeForFolder(base as SP.SpaceFolderBase, inside)
-        try {
-          const projectId = place && SP.SpellUrls.split(place).projectId
-          return projectId
-            ? { projectId, folder: SP.SpellLocation.getProjectLocation(projectId).serverPath }
-            : undefined
-        } catch {
-          // no group holds it
-          return undefined
-        }
+    projectFor: (place) => {
+      try {
+        const { projectId } = SP.SpellUrls.split(place)
+        return projectId ? { projectId, folder: SP.SpellLocation.getProjectLocation(projectId).serverPath } : undefined
+      } catch {
+        // no group holds it
+        return undefined
       }
-    })),
+    },
     rebuild: (projectId) => projectBuild.rebuildPack(projectId),
     report: (projectId, pack) =>
       live.changed(pack.files.script, SP.SpellUrls.packUrl(SP.SpellUrls.packModuleFor(projectId, pack.name)))

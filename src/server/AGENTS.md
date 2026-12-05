@@ -295,6 +295,8 @@ Only what's local is below;  a section named like a WWOD rule extends it.
   - `FolderWatch` -- a folder watched, the ONE way every tool watches files (epic `coherence` P28):
     `new FolderWatch(dir, { ignore, only, quiet }, onChange)`, `close()`
     - skips dot files, `node_modules`, lock files and editors' temp files;  `quiet` reports a burst once, after it
+    - `QuietBatch`:  its quiet on its own, for a reader told each change at once by a watch it shares (the page
+      server's pack rebuild, on the spaces watch that tells open pages of each change)
     - who:  live reload's watching half, the bundles' rebuild, the running epics, a command run's answers, the app's
       disk storage, `spell app watch`
   - [mainServer.ts](mainServer.ts) -- `mainServerUrl()`:  a worktree's file on the MAIN checkout's page server.

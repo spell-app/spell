@@ -45,6 +45,8 @@ import { ProjectPack } from "spell/app/spaces/server/node/projects/ProjectPack"
  *       showed a build from the day before, hours after its sources changed
  *     - only files changed after the build was written count, each hashed once while its size and time stay the
  *       same:  an editor's Save, which writes the build and no fingerprint, never sets it off
+ *     - a build with no fingerprint is out of date once a source of its own is dated after it (I59):  its compile
+ *       writes one
  *   - a compile that ended without writing it says why (`failureOf()`):  its request answers with what the compile
  *     said, not that the file isn't there (`projectUtils.buildFailures`, I50:  "ENOENT ... stat" hid "isn't a project")
  * - A SITE is compiled page by page while it has no whole build (epic `editor` P46):  `SitePages`, spaces' projects'.

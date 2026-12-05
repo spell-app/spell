@@ -1,3 +1,5 @@
+import { isThisMachine } from "spell/util/thisMachine"
+
 import { ATPROTO_BACK_PAGE, ATPROTO_CLIENT_FILE, type AtProtoIdentities } from "./signIn.types"
 
 /** What it asks a host for:  who they are, and nothing else -- the narrowest sign-in AT Protocol has. */
@@ -164,9 +166,13 @@ function metadataFor(address: string) {
   }
 }
 
-/** Is `address` this machine's, where a host takes the development client? */
+/**
+ * Is `address` this machine's, where a host takes the development client?
+ * - plain http, a port at most (no path), and one of the three loopback names exactly
+ */
 function isLocal(address: string): boolean {
-  return /^http:\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?$/.test(address)
+  const host = /^http:\/\/([^/:[\]]+|\[[^\]]*\])(?::\d+)?$/.exec(address)?.[1]
+  return !!host && isThisMachine(host, { exact: true })
 }
 
 /** `localhost` as `127.0.0.1`:  a host sends the development client back to no other name. */
