@@ -1085,7 +1085,7 @@ describe("spell projects", () => {
   test("lists the groups, each by its address", () => {
     const { status, stdout } = spell(["projects"])
     expect(status).toBe(0)
-    expect(stdout).toMatch(/^@spell\/test +Test fixtures +16 projects$/m)
+    expect(stdout).toMatch(/^@spell\/test +Test fixtures +17 projects$/m)
     expect(stdout).toMatch(/^owen@spell +Projects /m)
   })
 
@@ -1094,6 +1094,7 @@ describe("spell projects", () => {
     expect(JSON.parse(stdout)).toEqual([
       { name: "counter", id: "@spell/test/counter" },
       { name: "counter-app", id: "@spell/test/counter-app" },
+      { name: "element-swap", id: "@spell/test/element-swap" },
       { name: "fizzbuzz", id: "@spell/test/fizzbuzz" },
       { name: "kept-in-places", id: "@spell/test/kept-in-places" },
       { name: "list-bench", id: "@spell/test/list-bench" },
