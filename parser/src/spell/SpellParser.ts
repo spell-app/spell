@@ -706,7 +706,7 @@ export class SpellParser extends P.Parser {
         continue
       }
       const listed = subject ? this.declarations.propertyListDeclaration.exec(line) : undefined
-      const property = listed?.[1] ?? listed?.[2]
+      const property = listed?.[1] ?? listed?.[2] ?? listed?.[3]
       if (property) found.push(language.propertyKindName(subject, property).split(" ").join("-"))
     }
     return found
@@ -757,7 +757,7 @@ export class SpellParser extends P.Parser {
         }
       } else if (subject && !methodLine.test(bullet)) {
         const words = propertyLine.exec(bullet)?.groups
-        const property = words?.["has"] ?? words?.["is"]
+        const property = words?.["has"] ?? words?.["is"] ?? words?.["its"]
         if (property) found.push(`${subject}\t${property}`)
       }
     })

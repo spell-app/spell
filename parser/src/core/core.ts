@@ -419,7 +419,9 @@ export const coreMethods = defineCoreModule({
       return false
     }
     const oneOf = typeof check?.oneOf === "function" ? check.oneOf() : check?.oneOf
-    if (oneOf && !oneOf.includes(value)) {
+    // `one of a, b or nothing`:  nothing is no choice, but it's allowed
+    const isAllowedNothing = check?.orNothing && (value === null || value === undefined)
+    if (oneOf && !oneOf.includes(value) && !isAllowedNothing) {
       core.console.warn(`Expected ${property} to be one of '${oneOf}', got:`, value)
       return false
     }

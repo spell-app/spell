@@ -201,7 +201,7 @@ export const BUILT_IN_TEMPLATE_DECLARATIONS: Record<string, Record<string, SP.Sp
           defined: "/Site.spell:745-940"
         }
       ],
-      codeLines: [10, 14, 20, 26]
+      codeLines: [10, 14, 20, 29]
     },
     es: {
       spellVersion: "0.10.0",
@@ -237,7 +237,7 @@ export const BUILT_IN_TEMPLATE_DECLARATIONS: Record<string, Record<string, SP.Sp
           output: "loading"
         }
       ],
-      codeLines: [10, 14, 20, 26]
+      codeLines: [10, 14, 20, 29]
     }
   },
   "page layout": {
