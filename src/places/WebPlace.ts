@@ -131,7 +131,7 @@ export abstract class WebPlace {
    */
   protected answerTo(request: ApiRequest, context: PlaceContext, changeId?: string): Promise<Response> {
     const isRead = (request.method ?? "GET") === "GET" && changeId === undefined && !context.keepalive
-    if (isRead && request.headers === undefined && request.cache === undefined) return this.sharedRead(request, context)
+    if (isRead && request.headers === undefined && request.cache === undefined) return this.askedOnceInFlight(request, context)
     if (!this.deviceCopy) return this.askServer(request, context, changeId)
     if (isRead) return this.answerFromCopy(request, context)
     return this.askServer(request, context, changeId).then((response) => {
@@ -148,7 +148,7 @@ export abstract class WebPlace {
    * - Answered, or failed, it's done:  the next read asks again.
    * - throws as `askServer()`, or the asker's signal's reason
    */
-  private sharedRead(request: ApiRequest, context: PlaceContext): Promise<Response> {
+  private askedOnceInFlight(request: ApiRequest, context: PlaceContext): Promise<Response> {
     const key = `${context.identity ?? ""}\n${this.api.addressFor(request)}`
     const inFlight = this.readsInFlight.get(key)
     if (inFlight) {
@@ -176,7 +176,7 @@ export abstract class WebPlace {
     return askedFor(answered, shared, context.signal)
   }
 
-  /** Each read in flight, by who asks and its address:  `sharedRead()`. */
+  /** Each read in flight, by who asks and its address:  `askedOnceInFlight()`. */
   private readonly readsInFlight = new Map<string, ReadInFlight>()
 
   /**
@@ -458,7 +458,7 @@ export function pageToken(): string | undefined {
   return (globalThis as { SPELL_SERVER?: { token?: string } }).SPELL_SERVER?.token
 }
 
-/** One read asked of the server, and who's waiting for it:  `WebPlace.sharedRead()`. */
+/** One read asked of the server, and who's waiting for it:  `WebPlace.askedOnceInFlight()`. */
 type ReadInFlight = {
   /** Those who asked after it was sent:  each answered with its own copy. */
   joined: Array<{ resolve: (response: Response) => void; reject: (error: unknown) => void }>
