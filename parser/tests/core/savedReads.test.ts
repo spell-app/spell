@@ -3,7 +3,7 @@
  * - The compiling half:  `tests/spell/parserTests/readGathering.test.ts`.
  */
 import { parseHTML } from "linkedom"
-import { createRoot, createSignal, flush, getObserver } from "solid-js"
+import { createMemo, createRoot, createSignal, flush, getObserver } from "solid-js"
 import { render } from "@solidjs/web"
 import { beforeAll, beforeEach, describe, expect, test, vi } from "vite-plus/test"
 
@@ -775,5 +775,60 @@ describe("a place that announces changes, followed while something reads it (epi
     dispose()
     await settled()
     expect(following).toBe(0)
+  })
+})
+
+describe("a type another project adds lines to, read as the library's own (`<extend>`)", () => {
+  test("its things are the program's kind:  what it added is there, whichever class the read names", async () => {
+    const place = filled(new CountingPlace({ capabilities: WITH_IDS }))
+    const { Recipe: LibraryRecipe } = program(place)
+    // as the importing project compiles its own lines on the library's type
+    const Recipe = class Recipe extends LibraryRecipe {
+      static {
+        core.registerClass(this)
+      }
+      get loud() {
+        return this.title.toUpperCase()
+      }
+    }
+    // the library's own read of it, as a link declared there reads it
+    const read = await core.savedThings(LibraryRecipe)
+    const [soup] = read.items
+    expect(soup).toBeInstanceOf(Recipe)
+    expect((soup as InstanceType<typeof Recipe>).loud).toBe("SOUP")
+  })
+})
+
+describe("a search drawn as it's typed", () => {
+  test("waits for the typing to stop:  each text typed past is never asked, the last is, once", async () => {
+    const place = filled(new CountingPlace({ capabilities: { ...WITH_IDS, search: "every field" as const } }))
+    const { Recipe } = program(place)
+    const [text, setText] = createSignal("s")
+    let shown: unknown
+    const dispose = createRoot((dispose) => {
+      createMemo(() => {
+        const searched = text()
+        return core.savedThings(Recipe, { search: { title: searched } }).then((list) => (shown = list))
+      })
+      return dispose
+    })
+    for (const typed of ["so", "sou", "soup"]) {
+      flush()
+      setText(typed)
+      flush()
+      await new Promise((resolve) => setTimeout(resolve, 50))
+    }
+    expect(place.requests).toEqual([])
+    await new Promise((resolve) => setTimeout(resolve, 400))
+    expect(place.requests.map(([ask]) => ask!.query)).toEqual([{ search: { title: "soup" } }])
+    expect(shown).toBeDefined()
+    dispose()
+  })
+
+  test("an action's search asks at once", async () => {
+    const place = filled(new CountingPlace({ capabilities: { ...WITH_IDS, search: "every field" as const } }))
+    const { Recipe } = program(place)
+    await core.savedThings(Recipe, { search: { title: "soup" } })
+    expect(place.requests).toHaveLength(1)
   })
 })

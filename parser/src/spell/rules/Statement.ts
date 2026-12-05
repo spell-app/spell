@@ -592,8 +592,8 @@ export class SpellStatement<
       if (this.returnsLastLine(statement)) result = this.lastLineValue(statement, nestedBlock, result) ?? result
       // wrap output in braces -- or not, see `flatBody`
       if (result?.is(Block) && !this.flatBody) result.data.enclose = true
-      // a declaration's body starting with a comment:  that comment is its description (epic `language` P48)
-      if (result?.is(Block) && Block.descriptionLineOf(result) && statement.rule.getDeclaration(statement)) {
+      // a declaration's body starting with comments:  they're its description (epic `language` P48)
+      if (result?.is(Block) && Block.descriptionLinesOf(result).length && statement.rule.getDeclaration(statement)) {
         result.data.describes = true
       }
     } else {

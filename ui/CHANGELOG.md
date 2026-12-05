@@ -9,6 +9,12 @@ First public version:  Fomantic UI 2.9.4's vocabulary as `ui-*` custom elements 
 
 ### Added
 
+- **Rich tooltips**:  the page's one shared tooltip (`UI.dataTooltips`) shows rich content, a title, label / value
+  pills, a list with icons and a note, from code (`UI.dataTooltips.set(element, content, options)`, a function asked
+  only as it shows) or a `<template>` (`data-tooltip-template`);  rich tips can be moved into and copied from
+  (`data-tooltip-hoverable` for a plain one);  `data-position="pointer"`;  `--ui-tooltip-next-delay`;
+  `--ui-tooltip-label-background`.  `<ui-graph>`'s new `tooltip` property gives its nodes, ports and edges rich tips,
+  and the graph and `<ui-tree-diagram>` show their tips in it, not the browser's own.
 - **`<ui-root>`**:  the top of a page or app.  Loads the families its subtree uses on demand, sets `icons`, `emoji`,
   `assets`, theme and size for what's inside, and hides it until every component is ready.
 - **54 component families**, each with its vocabulary, a full CSS port of Fomantic's `.less` / `.variables`, a native

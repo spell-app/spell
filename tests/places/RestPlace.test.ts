@@ -1292,13 +1292,36 @@ describe("RestPlace, what a FastAPI service asks for (epic `data` P56)", () => {
     expect(asked).toEqual(["https://shapes.test/layers/stack", "https://shapes.test/layers/stack?system=alpha"])
   })
 
+  test("the same page asked twice at once is one request, each answered;  given up on by one, the other still is", async () => {
+    const asked = fakeServer(() => [{ id: "r1", title: "Soup" }])
+    const place = shapedPlace({ can: { page: "offset" }, collections: { recipes: { path: "/recipes{/id}" } } })
+    const [one, two] = await Promise.all([place.list("recipes", {}, {}), place.list("recipes", {}, {})])
+    expect(asked).toHaveLength(1)
+    expect(one.rows).toEqual([{ id: "r1", title: "Soup" }])
+    expect(two.rows).toEqual(one.rows)
+    // answered, it's done:  the next read asks again
+    await place.list("recipes", {}, {})
+    expect(asked).toHaveLength(2)
+    const leaving = new AbortController()
+    const left = place.list("recipes", {}, { signal: leaving.signal })
+    const staying = place.list("recipes", {}, {})
+    leaving.abort(new DOMException("gone", "AbortError"))
+    await expect(left).rejects.toMatchObject({ name: "AbortError" })
+    expect((await staying).rows).toEqual(one.rows)
+    expect(asked).toHaveLength(3)
+  })
+
   test("one thing under a thing, holding one list, with no found-at line:  its one row when the read says so (from-console I4)", async () => {
     const snapshot = { id: "s1", taken: "2026-11-20", components: [{ id: "c1" }, { id: "c2" }] }
-    fakeServer(() => snapshot)
+    const asked = fakeServer(() => snapshot)
     // a record type written by hand:  no `snapshots are found at "..."` line, so no address with an id
-    const place = shapedPlace({ collections: { snapshots: {} } })
+    // on a place that pages its lists
+    const place = shapedPlace({ can: { page: "offset" }, collections: { snapshots: {} } })
     const one = await place.list("snapshots", { under: "/api/systems/instance/7/snapshot", oneThing: true }, {})
     expect(one.rows).toEqual([snapshot])
+    // one thing isn't a list:  no paging asked, none to follow
+    expect(asked[0]).toBe("https://shapes.test/api/systems/instance/7/snapshot")
+    expect(one.nextPage).toBeUndefined()
     // a list under a thing, as before:  Open Library's wrapped list, `{ links, size, entries: [...] }`
     const listed = await place.list("snapshots", { under: "/api/systems/instance/7/snapshot" }, {})
     expect(listed.rows).toEqual(snapshot.components)

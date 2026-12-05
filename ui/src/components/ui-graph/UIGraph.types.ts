@@ -6,6 +6,8 @@
  *   A subclass may draw one domain's graphs (a netlist, a pipeline ...);  `ui` knows nothing about them.
  */
 
+import type { TooltipContent } from "spell/ui/runtime/runtime.types"
+
 ////////////////
 // ## The data contract
 ////////////////
@@ -69,7 +71,7 @@ export type GraphNode = {
   spacing?: number
   /** The row it goes in, in its column (`groups` arrangement):  rows line up across the columns (a grid). */
   row?: string
-  /** Hover text (an SVG `<title>`). */
+  /** Hover text, in the page's shared tooltip;  the graph's `tooltip`, when it gives one, wins. */
   title?: string
   /** Anything the page wants to keep with the node:  never read by the graph. */
   data?: unknown
@@ -123,6 +125,13 @@ export type GraphPortSide = (typeof GraphPortSides)[number]
 /** How a node's children are shown when it opens.  Above its type:  the vocabulary lists them. */
 export const GraphChildViews = ["inline", "modal", "drill"] as const
 export type GraphChildView = (typeof GraphChildViews)[number]
+
+/**
+ * `tooltip` of `<ui-graph>`:  a node's, a port's or an edge's tip, asked each time one shows;  `undefined`:  none.
+ * - What it gives shows in the page's shared tooltip (`UI.dataTooltips`), by the pointer:  a text, or rich content
+ *   (`{ title, rows?, list?, note? }`).
+ */
+export type GraphTooltip = (hit: GraphSelection) => TooltipContent | undefined
 
 /** What's selected:  a node, an edge or a port, by `path` (a node's ids from the top, joined by `/`). */
 export type GraphSelection = {

@@ -153,8 +153,9 @@ core.console.log(card.isAFaceCard, !card.isARank(7), card.color)</code></pre>
               <code>selectable</code> and <code>clickable</code>.
             </li>
             <li>
-              <b>The first comment inside</b> a declaration describes it. An editor shows it on hover, and the compiled
-              code carries it as a doc comment.
+              <b>The comments at the top of</b> a declaration's body describe it, up to a blank line: several lines
+              are one description. An editor shows it on hover, the Type Explorer shows it, and the compiled code
+              carries it as a doc comment.
             </li>
             <li>
               <b>A comment is <code>--</code>, on a line of its own.</b> An old <code>//</code> at a line's end still
@@ -218,6 +219,12 @@ solitaire is an app
               says so: <code>its "passed" is yes, no or nothing</code> (Spanish <code>sí, no o nada</code>) is nothing
               until it's set, so <code>its passed is nothing</code> is true then, and <code>its passed is no</code> only
               for a no.
+            </li>
+            <li>
+              <b>A list of choices that can be nothing</b> ends with <code>or nothing</code>:
+              <code>its "layer" is one of subsystems, qos, cryo or nothing</code> (Spanish <code>uno de a, b o nada</code>).
+              <code>nothing</code> is no choice; the layer is nothing until it's set, or when a server sends
+              <code>null</code>.
             </li>
             <li>
               <b>A worked-out one</b> has its values under it, one a line, each with its condition:

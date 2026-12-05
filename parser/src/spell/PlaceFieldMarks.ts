@@ -92,7 +92,7 @@ export class PlaceFieldMarks {
     if (!(body instanceof P.Match)) return []
     const marks: WordsMark[] = []
     for (const line of body.matched) {
-      // a comment-only line, as `SP.Block.descriptionLineOf()` reads one
+      // a comment-only line, as `SP.Block.descriptionLinesOf()` reads one
       const only = line instanceof P.Match && line.matched.length === 1 ? line.matched[0] : undefined
       const token = only instanceof P.Match && only.tokens.length === 1 ? only.tokens[0] : undefined
       if (!(token instanceof P.CommentToken) || token.commentSymbol !== "--") continue

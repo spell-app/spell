@@ -91,6 +91,16 @@ export const graphVocabulary = {
         "PROPERTY:  what's selected, `{ kind: 'node' | 'edge' | 'port', id, path }`;  `undefined`:  nothing.  Clicks set it."
     },
     {
+      name: "tooltip",
+      group: "content",
+      kind: "json",
+      reflect: false,
+      description:
+        "PROPERTY:  a function giving a node's, a port's or an edge's tip, `({ kind, id, path }) => content`, asked " +
+        "each time one shows:  a text, or `{ title, rows, list, note }`;  `undefined`:  none.  It shows in the " +
+        "page's shared tooltip, by the pointer.  None:  a node's `title`."
+    },
+    {
       name: "boundary",
       group: "content",
       kind: "json",

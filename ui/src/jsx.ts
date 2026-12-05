@@ -19309,6 +19309,17 @@ export interface UIGraphAttributes {
    */
   "prop:selected"?: unknown
   /**
+   * PROPERTY:  a function giving a node's, a port's or an edge's tip, `({ kind, id, path }) => content`, asked each time one shows:  a text, or `{ title, rows, list, note }`;  `undefined`:  none.  It shows in the page's shared tooltip, by the pointer.  None:  a node's `title`.
+   * - a JS property (rich data):  an object, array or function, given as it is
+   */
+  tooltip?: unknown
+  /**
+   * PROPERTY:  a function giving a node's, a port's or an edge's tip, `({ kind, id, path }) => content`, asked each time one shows:  a text, or `{ title, rows, list, note }`;  `undefined`:  none.  It shows in the page's shared tooltip, by the pointer.  None:  a node's `title`.
+   * - a JS property (rich data):  an object, array or function, given as it is
+   * @deprecated write `tooltip` -- `prop:` stays only for compiled spell
+   */
+  "prop:tooltip"?: unknown
+  /**
    * PROPERTY:  the enclosing node's ports, drawn as pins on the graph's sides, for edges with no `node`.  Set by a modal's graph;  a page rarely needs it.
    * - a JS property (rich data):  an object, array or function, given as it is
    */
@@ -19575,16 +19586,6 @@ export interface UIGraphAttributes {
    * @deprecated write `max-height` -- `prop:` stays only for compiled spell
    */
   "prop:maxHeight"?: string
-  /**
-   * Its tooltip:  the browser's own, written as the element's `title`.
-   * - takes:  text
-   */
-  tooltip?: string
-  /**
-   * `tooltip`, as the DOM element's property.
-   * @deprecated write `tooltip` -- `prop:` stays only for compiled spell
-   */
-  "prop:tooltip"?: string
   /**
    * Its name for screen readers (`aria-label`), where it has no words of its own.  A family whose `label` is something else (a field's, a statistic's) keeps its own.
    * - takes:  text
