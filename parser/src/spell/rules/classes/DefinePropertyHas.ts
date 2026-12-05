@@ -604,10 +604,10 @@ export class DefinePropertyHas extends SpellStatement<
     // what its body says besides its rules, e.g. its aliases (epic `elemental-spell` Q13):  compiled after it,
     // as if written after its line, each with its `SPELL: DECLARES` comment, so an importer reads them too
     const body = this.getBody(match)
-    // its body's first line, when that's its description, is written above it (epic `language` P48)
-    const description = body?.data.describes ? SP.Block.descriptionLineOf(body) : undefined
+    // its body's first lines, when they're its description, are written above it (epic `language` P48)
+    const description = new Set(body?.data.describes ? SP.Block.descriptionLinesOf(body) : [])
     for (const line of (body?.matched ?? []) as P.Match[]) {
-      if (line === description) continue
+      if (description.has(line)) continue
       const statement = (line.data as { statement?: P.Match }).statement
       if (statement?.is(PropertyBodyMust)) continue
       const declares = statement && SP.SpellDeclarations.commentFor(statement)
