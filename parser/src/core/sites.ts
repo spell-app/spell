@@ -4,7 +4,7 @@
  * - `show the settings dialog` => `core.showSitePart("settings dialog")`;
  *   `close the settings dialog` => `core.closeSitePart("settings dialog")`
  * - `the address of the film page for this film` => `core.siteAddressOf("film page", film)`, for a link
- * - Each goes through the running program's site, `core.RUNTIME.site` (the first one made):
+ * - Each goes through the running program's site, `core.RUNTIME.site` (the one started, else the first one made):
  *   the site itself is `SiteBase`, under spell's built-in template `site`.
  * - `siteHost`:  where the address lives, set by whatever runs the program (the editor's Run puts it in its URL).
  * - Part of `core`:  imported by `spell/parser/core`'s barrel for its side effect.
