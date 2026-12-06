@@ -1415,6 +1415,10 @@ exports[`rule names > spell's rules keep their names, modules and order 1`] = `
       "read_wait",
       "read_wait",
     ],
+    "rows_in": [
+      "rows_in",
+      "rows_in",
+    ],
     "save_draft": [
       "save_draft",
       "save_draft",
@@ -1835,6 +1839,7 @@ exports[`rule names > spell's rules keep their names, modules and order 1`] = `
       "kept_on_device",
       "versions_in",
       "id_column",
+      "rows_in",
       "rows_in",
       "next_page_in",
       "next_page_in_link",
@@ -2483,7 +2488,7 @@ exports[`rule names > spell's rules keep their names, modules and order 1`] = `
     "round_number · math · 1",
     "rounding · math · 1",
     "rows_allowed_each · places · 1",
-    "rows_in · places · 1",
+    "rows_in · places · 2",
     "rows_only_from · places · 1",
     "rule_suggestion · classes · 1",
     "said_object_literal_property · properties · 1",

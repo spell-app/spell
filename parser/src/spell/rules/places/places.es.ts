@@ -897,6 +897,7 @@ placesEs.addRule(IdColumn, { syntax: "{type:subject_its} identificador se llama 
 placesEs.addRule(RowsIn, {
   syntax: "{type:subject_its} filas están en (el {inner:text} de)? (el {outer:text} de)? su? {field:text}"
 })
+// packs: none RowsIn -- English's old words, "its rows are its ...":  Spanish has only "sus filas están en ..."
 placesEs.addRule(NextPageIn, {
   syntax:
     "{type:subject_its} página siguiente está en (el {inner:text} de)? (el {outer:text} de)? su? {field:text} (, devuelta como {param:text})?"
