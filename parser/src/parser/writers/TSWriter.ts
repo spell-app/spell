@@ -1366,7 +1366,8 @@ export class TSWriter extends JSWriter {
     "wrapperClass",
     "writeElement",
     "writeReference",
-    "writeThing"
+    "writeThing",
+    "writingElement"
   ])
 
   ////////////////

@@ -1737,6 +1737,8 @@ export class SpellElement<Thing extends object = object> extends E.UIComponent<t
   private keepThingAndElementAgreeing() {
     // the page's changes, as they happen:  attribute or property, it's one store (`DOMElement.setValue()`)
     this.domElement.addPropertyChangedCallback((key, value) => {
+      // our own write of the thing's value (`writeElement()`):  the thing has it already
+      if (key === this.writingElement) return
       const property = this.agreeing.get(key)
       const thing = property && this.currentThing
       if (thing) this.writeThing(property, thing, value)
@@ -1768,11 +1770,13 @@ export class SpellElement<Thing extends object = object> extends E.UIComponent<t
         const thing = this.currentThing
         return [thing, thing && this.shownValueOf(property, thing)] as const
       }),
-      ([thing]) => {
+      // the value read above, tracked:  read again here, in the effect's callback, a value that waits would follow nothing
+      // (Solid warns `STRICT_READ_UNTRACKED`)
+      ([thing, shown]) => {
         if (!thing) return
         const isNew = thing !== agreedWith
         agreedWith = thing
-        if (!(isNew && this.pageWrote(property))) this.writeElement(property, thing)
+        if (!(isNew && this.pageWrote(property))) this.writeElement(property, thing, shown)
       }
     )
   }
@@ -1885,13 +1889,28 @@ export class SpellElement<Thing extends object = object> extends E.UIComponent<t
    * - Through the element's own property, which Spell UI writes back to the attribute:
    *   `rank="2"`, `face-up` when yes and gone when no, no attribute for nothing,
    *   `pile="Tableau#T1"` for a thing (P18).
+   * - `shown`:  the value as a tracked read just gave it (`keepAgreeing()`), so it isn't read again;
+   *   left out, it's read now.
    */
-  private writeElement(property: TypeProperty, thing: object) {
+  private writeElement(property: TypeProperty, thing: object, ...shown: [unknown?]) {
     if (SpellElement.isPropertyOnly(property)) return
-    const value = this.shownValueOf(property, thing)
+    const value = shown.length ? shown[0] : this.shownValueOf(property, thing)
     if (this.agree(property, this.elementValueOf(property), value)) return
-    ;(this.domElement as unknown as Record<string, unknown>)[property.property] = value
+    const outer = this.writingElement
+    this.writingElement = E.camelCase(property.spec.name)
+    try {
+      ;(this.domElement as unknown as Record<string, unknown>)[property.property] = value
+    } finally {
+      this.writingElement = outer
+    }
   }
+
+  /**
+   * The element key `writeElement()` is writing the thing's value to right now, e.g. `shortRank`:
+   * the element hears it as any change (`keepThingAndElementAgreeing()`), but it came from the thing, so it isn't
+   * written back -- which would read the thing's value again, untracked, inside the effect that wrote it.
+   */
+  private writingElement: string | undefined
 
   /**
    * Is `property` the element's property only, never written back to its attribute:
