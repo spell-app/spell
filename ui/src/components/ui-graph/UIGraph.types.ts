@@ -190,12 +190,13 @@ export type GraphPlacedEdge = {
   readonly routed?: boolean
   /** Where its label goes:  the middle of its longest run. */
   readonly labelAt?: GraphPoint
-  /** EXPLORATION:  how a routed edge is drawn (`GraphLook.curve`);  none:  square. */
-  readonly curve?: GraphLook["curve"]
+  /**
+   * EXPLORATION:  how a routed edge is drawn (`GraphLook.curve`);  none:  square.  `bezier` (`GraphLook.engine`
+   * `layered`):  `points` are a start, then three per cubic (two handles and its end), drawn as they are.
+   */
+  readonly curve?: GraphLook["curve"] | "bezier"
   /** EXPLORATION:  per point, how far along the level run beside it a curve may start (the gap's room). */
   readonly room?: readonly number[]
-  /** EXPLORATION:  a `spline` curve's roundness at the points it passes (`GraphLook.tension`). */
-  readonly tension?: number
 }
 
 /** A column of the `groups` arrangement, placed:  a band behind its nodes, its header at the top. */
@@ -266,31 +267,19 @@ export type GraphLook = {
   /** Nodes with no edges (layers only):  `stack` in their layer, as today;  `grid`:  packed in rows under the rest. */
   loose?: "stack" | "grid"
   /**
-   * How a routed edge is drawn:  `square` (rounded corners, today);  `soft` (an S-curve at each turn, short);
-   * `flow` (each turn a long S-curve, as far as the straight runs either side allow);  `spline` (layers only:  each
-   * line ONE smooth curve from port to port, through the places it passes the layers between at, which the layout
-   * straightens;  a groups arrangement's lines drawn as `flow`).
+   * How a routed edge is drawn:  `square` (rounded corners, today);  `rounded` (an S-curve at each run down a gap,
+   * starting as far back as it drops, within the gap);  `layered` (a line that shares no port with another runs level
+   * through each layer it passes, one S across each gap, as ELK's layered splines;  lines from or to one port keep
+   * their shared runs, drawn `rounded`).
    */
-  curve?: "square" | "soft" | "flow" | "spline" | "rounded" | "layered"
+  curve?: "square" | "rounded" | "layered"
   /** Edges from (or to) one port share one lane, so they leave (or arrive) together and part where they turn. */
   bundle?: boolean
-  /**
-   * A run down a gap kept this far from the boxes it passes (the ones it leaves or reaches), its lanes stacked
-   * outwards from there;  none:  the middle of the gap, as today.
-   */
-  hug?: number
   /**
    * Each layer ordered to cross the fewest lines (median and mean sweeps, the best kept, then swaps;  ports in the
    * order of what they reach), as ELK's layered does;  default:  today's barycentre sweeps.
    */
   order?: "sweeps" | "crossings"
-  /**
-   * `spline` curves:  how far a long line's way through the layers between is straightened, 0 (none) to 1 (as
-   * straight as the boxes allow);  default 1.
-   */
-  straighten?: number
-  /** `spline` curves:  how round a long line bends at each layer it passes, 0 to 1;  default 0.5. */
-  tension?: number
   /** Cycles broken by the fewest edges turned round (greedy, Eades), and layers pulled tight;  default:  depth first. */
   layering?: "depth" | "greedy" | "simplex"
   /**
@@ -301,6 +290,12 @@ export type GraphLook = {
   place?: "pull" | "balanced"
   /** Layers only:  `facing`, each port moved to the side its lines go to once the layers are known;  default:  in on the left, out on the right. */
   ports?: "fixed" | "facing"
+  /**
+   * `layered`:  each level laid out as ELK's layered algorithm lays it out with the netlist spike's options (layers,
+   * order, Brandes-Köpf places and spline curves, seed 1:  the same picture ELK draws), every other knob ignored;
+   * groups arrangements keep today's.
+   */
+  engine?: "layered"
 }
 
 /** Sizes the layout works in, in user units. */

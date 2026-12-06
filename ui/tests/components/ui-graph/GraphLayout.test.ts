@@ -308,7 +308,7 @@ describe("GraphLayout.of(), with a look", () => {
       expect(node.y).toBeGreaterThan(a.y + a.height)
   })
 
-  test("flow curves:  a routed edge is drawn with cubics, not square corners", () => {
+  test("rounded curves:  a routed edge is drawn with cubics, not square corners", () => {
     const layout = GraphLayout.of(
       {
         nodes: [{ id: "a" }, { id: "b" }, { id: "c" }],
@@ -317,10 +317,10 @@ describe("GraphLayout.of(), with a look", () => {
           { id: "ac", from: { node: "a" }, to: { node: "c" } }
         ]
       },
-      { look: { curve: "flow" } }
+      { look: { curve: "rounded" } }
     )
     const bent = layout.edges.find((edge) => edge.points.length > 2)!
-    expect(bent.curve).toBe("flow")
+    expect(bent.curve).toBe("rounded")
     expect(GraphLayout.pathFor(bent)).toContain("C")
     expect(GraphLayout.pathFor(bent)).not.toContain("Q")
   })
@@ -359,17 +359,6 @@ describe("GraphLayout.of(), with a look", () => {
     const ordered = GraphLayout.of(CROSSED, { look: { order: "crossings" } })
     expect(typeof plain.crossings).toBe("number")
     expect(ordered.crossings!).toBeLessThanOrEqual(plain.crossings!)
-  })
-
-  test("one curve:  a long edge is one smooth spline, always going on rightwards, no steps", () => {
-    const layout = GraphLayout.of(CROSSED, { look: { curve: "spline", order: "crossings" } })
-    const long = layout.edges.find((edge) => edge.id === "a1c1")!
-    expect(long.curve).toBe("spline")
-    const d = GraphLayout.pathFor(long)
-    expect(d).not.toMatch(/[LQ]/)
-    const numbers = d.replace(/[MC]/g, " ").trim().split(/[\s,]+/).map(Number)
-    const xs = numbers.filter((_, index) => index % 2 === 0)
-    for (let index = 1; index < xs.length; index++) expect(xs[index]).toBeGreaterThanOrEqual(xs[index - 1] - 0.5)
   })
 
   test("layered lines:  a lone long line runs level through the layers it passes, an S across each gap", () => {
