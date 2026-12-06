@@ -556,7 +556,7 @@ export function waitingTableRows(row: Element, spans: readonly number[], count: 
         spans.map((span, column) =>
           h(
             CELL,
-            { span: span > 1 ? `${span}` : undefined },
+            { [COLUMNS]: span > 1 ? `${span}` : undefined },
             at || column
               ? h(SKELETON_TAGS.placeholder, { fluid: true, "aria-hidden": "true" }, h(SKELETON_TAGS.line))
               : skeletonOf(line, look.text)
@@ -569,11 +569,14 @@ export function waitingTableRows(row: Element, spans: readonly number[], count: 
   const loader = named && !named.text ? spinner(look.text) : waitingLoader("lines", look.text)
   if (!loader) return []
   const across = spans.reduce((sum, span) => sum + span, 0)
-  return [rowOf([h(CELL, { span: across > 1 ? `${across}` : undefined }, loader)])]
+  return [rowOf([h(CELL, { [COLUMNS]: across > 1 ? `${across}` : undefined }, loader)])]
 }
 
 /** Spell UI's table cell. */
 const CELL = "ui-cell"
+
+/** A cell's columns:  how many it covers (`<ui-cell columns>`). */
+const COLUMNS = "columns"
 
 /** The mark on a waiting row of a list's table. */
 const WAITING_ROW = "data-waiting-row"

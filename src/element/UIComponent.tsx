@@ -548,7 +548,8 @@ export abstract class UIComponent<V extends E.ComponentVocabulary = E.ComponentV
   /**
    * A click on the element goes to its `link`, where `elementSetup.link` is `"click"`.
    * - Cmd-, ctrl- or shift-click:  in a new tab (`_blank`), as on any link.
-   * - Not when the click was a control's of its own inside:  a button, a link, a field.
+   * - Not when the click was a control's of its own inside:  a button, a link, a field;  nor when an element inside
+   *   acted on it already, following its own `link` or running its `onClick` (`OwnControls.handledBy()`).
    * - Not while it's disabled, nor when someone called `preventDefault()`.
    */
   @on("click")
@@ -556,6 +557,8 @@ export abstract class UIComponent<V extends E.ComponentVocabulary = E.ComponentV
     const link = this.sharedLink
     if (!link || this.elementSetup.link !== "click" || this.isDisabled || event.defaultPrevented) return
     if (E.OwnControls.isClicked(event, { upTo: this.domElement })) return
+    if (E.OwnControls.isHandledInside(event, this.domElement)) return
+    E.OwnControls.handledBy(event, this.domElement)
     const inNewTab = event.metaKey || event.ctrlKey || event.shiftKey
     this.followLink(link, inNewTab ? "_blank" : this.sharedTarget)
   }

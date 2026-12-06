@@ -5,11 +5,28 @@
  *   a linked element doesn't follow its `link` (`UIComponent`), a folding title doesn't fold,
  *   a toast that closes on a click stays open (Spell UI's `<ui-section>`, `<ui-accordion>`, `<ui-toast>`),
  *   a drawing's row or cell doesn't run its `onClick` (spell-parser's `core.pressed()`, epic `data-explorer` I21).
+ * - A click an element inside acted on is that element's too:  its `link` followed, or its `onClick` run
+ *   (`handledBy()`), so a linked row around it neither follows its own nor runs its own:  a later row of a table's
+ *   item, with a link of its own, inside the item that carries its first row's.
  * - ONE list of what counts as a control, and ONE walk:  the click's path, innermost first.
  * - Plain DOM, no Solid:  it reads only the event.
  * - STATIC and instance-free on purpose:  a question about one event, nothing to keep.
  ****************/
 export class OwnControls {
+  /**
+   * Note that `element` acted on `event`:  followed its `link`, ran its `onClick`.  The first to act keeps it.
+   * - SIDE EFFECT:  remembered while the event is (weakly).
+   */
+  static handledBy(event: Event, element: Element): void {
+    if (!handlers.has(event)) handlers.set(event, element)
+  }
+
+  /** Did an element other than `element` act on `event` already (`handledBy()`):  one inside it, as clicks bubble? */
+  static isHandledInside(event: Event, element: Element): boolean {
+    const handler = handlers.get(event)
+    return handler !== undefined && handler !== element
+  }
+
   /**
    * Did `event` land on a control, inside `upTo` and before `before`?
    * - `upTo`:  the element whose controls count;  the walk stops there (default:  the whole path).
@@ -34,6 +51,9 @@ export class OwnControls {
     return false
   }
 }
+
+/** The element that acted on each event first (`OwnControls.handledBy()`). */
+const handlers = new WeakMap<Event, Element>()
 
 /** Where `OwnControls.isClicked()` walks. */
 export type OwnControlsWalk = {

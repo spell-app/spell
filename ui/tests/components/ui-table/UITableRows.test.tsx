@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vite-plus/test"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { page, userEvent } from "vite-plus/test/browser"
 
 import type { DOMElement } from "spell/element"
@@ -58,7 +58,9 @@ function searchRow(host: Element): HTMLElement | null {
 
 /** Each search row cell's box, in order;  `null` for an empty cell. */
 function boxes(host: Element): (HTMLInputElement | null)[] {
-  return [...(searchRow(host)?.children ?? [])].map((cell) => cell.querySelector<HTMLInputElement>("input[part~=search]"))
+  return [...(searchRow(host)?.children ?? [])].map((cell) =>
+    cell.querySelector<HTMLInputElement>("input[part~=search]")
+  )
 }
 
 /** The first column's text, top to bottom, body rows only. */
@@ -96,14 +98,14 @@ describe("<ui-table> rows and cells", () => {
     expect(host.classList.contains("celled")).toBe(true)
   })
 
-  it("spans columns with `span`, and says so (`aria-colspan`)", async () => {
+  it("covers columns with `columns`, and says so (`aria-colspan`)", async () => {
     const host = await table(
       "",
       `<ui-row><ui-cell>a</ui-cell><ui-cell>b</ui-cell><ui-cell>c</ui-cell></ui-row>` +
-        `<ui-row footer><ui-cell span="2">Total</ui-cell><ui-cell>3</ui-cell></ui-row>`
+        `<ui-row footer><ui-cell columns="2">Total</ui-cell><ui-cell>3</ui-cell></ui-row>`
     )
     const [a, , c] = host.querySelectorAll("ui-row:first-child > ui-cell")
-    const total = host.querySelector<DOMElement>("ui-cell[span]")!
+    const total = host.querySelector<DOMElement>("ui-cell[columns]")!
     const box = total.getBoundingClientRect()
     expect(Math.round(box.left)).toBe(Math.round(a!.getBoundingClientRect().left))
     expect(Math.round(box.right)).toBe(Math.round(c!.getBoundingClientRect().left))
@@ -162,9 +164,9 @@ describe("<ui-table> rows and cells", () => {
     const host = await table(
       "sortable",
       `<ui-row header><ui-cell sort="completion" search="completion">Completed, a long heading that wraps</ui-cell>` +
-        `<ui-cell sort="name" search="name" span="2">Name</ui-cell><ui-cell>Notes</ui-cell>` +
+        `<ui-cell sort="name" search="name" columns="2">Name</ui-cell><ui-cell>Notes</ui-cell>` +
         `<ui-cell search="tag">Tag</ui-cell></ui-row>` +
-        `<ui-row><ui-cell>2</ui-cell><ui-cell span="2">Jill</ui-cell><ui-cell>a</ui-cell><ui-cell>x</ui-cell></ui-row>`
+        `<ui-row><ui-cell>2</ui-cell><ui-cell columns="2">Jill</ui-cell><ui-cell>a</ui-cell><ui-cell>x</ui-cell></ui-row>`
     )
     host.style.inlineSize = "420px"
     host.search = { texts: {} }
@@ -347,6 +349,84 @@ describe("<ui-table> rows and cells", () => {
   })
 })
 
+describe("<ui-table> items of several rows:  a row of rows", () => {
+  /**
+   * A head of Revision, Status and Source;  two items, each a row of rows:  r14's Revision covering both its rows, a
+   * note under the rest;  r13's note under all three.
+   */
+  const ITEMS =
+    `<ui-row header><ui-cell header data-key="Revision" sort="revision">Revision</ui-cell>` +
+    `<ui-cell header data-key="Status">Status</ui-cell><ui-cell header data-key="Source">Source</ui-cell></ui-row>` +
+    `<ui-row><ui-row><ui-cell rows="2">r14</ui-cell><ui-cell>Active</ui-cell><ui-cell>rack.yaml</ui-cell></ui-row>` +
+    `<ui-row data-row="2"><ui-cell columns="2">Moved the second chain</ui-cell></ui-row></ui-row>` +
+    `<ui-row><ui-row><ui-cell>r13</ui-cell><ui-cell>Archived</ui-cell><ui-cell>rack.yaml</ui-cell></ui-row>` +
+    `<ui-row data-row="2"><ui-cell columns="3">First import</ui-cell></ui-row></ui-row>`
+
+  /** `cell`'s box, rounded:  where it starts and ends, across and down. */
+  const boxOf = (cell: Element) => {
+    const { left, right, top, bottom } = cell.getBoundingClientRect()
+    return { left: Math.round(left), right: Math.round(right), top: Math.round(top), bottom: Math.round(bottom) }
+  }
+
+  it("a cell covers its item's rows (`rows`), the row under it laid around it, and says so;  no cell reaches the next item", async () => {
+    const host = await table("celled", ITEMS)
+    const [r14, active, source] = host.querySelectorAll("ui-row:nth-child(2) > ui-row:first-child > ui-cell")
+    const note = host.querySelector<DOMElement>("ui-row:nth-child(2) > ui-row[data-row] > ui-cell")!
+    expect(boxOf(r14!).bottom).toBe(boxOf(note).bottom)
+    expect(boxOf(note).left).toBe(boxOf(active!).left)
+    expect(boxOf(note).right).toBe(boxOf(source!).right)
+    expect(boxOf(note).top).toBe(boxOf(active!).bottom)
+    const r13 = host.querySelector("ui-row:nth-child(3) > ui-row > ui-cell")!
+    expect(boxOf(r13).top).toBeGreaterThanOrEqual(boxOf(note).bottom)
+    expect((r14 as DOMElement).internals.ariaRowSpan).toBe("2")
+    expect(note.internals.ariaColIndex).toBe("2")
+    expect(note.internals.ariaColSpan).toBe("2")
+  })
+
+  it("an item is one body row to the table:  a `rowgroup` of rows, sorted with `client-sort` as one", async () => {
+    const host = await table("sortable client-sort", ITEMS)
+    const item = host.querySelector<DOMElement>("ui-row:nth-child(2)")!
+    expect(item.internals.role).toBe("rowgroup")
+    expect((item.firstElementChild as DOMElement).internals.role).toBe("row")
+    expect(host.matches(":state(rows)")).toBe(true)
+    await userEvent.click(host.querySelector("ui-row[header] > ui-cell")!)
+    await ElementFixture.settle()
+    const firsts = [
+      ...host.querySelectorAll(":scope > ui-row:not([header]) > ui-row:first-child > ui-cell:first-child")
+    ]
+    expect(firsts.map((cell) => cell.textContent)).toEqual(["r13", "r14"])
+    await expectAccessible(host)
+  })
+
+  it("a named cell in a later row goes under its column;  a row with a row missing above is placed as written", async () => {
+    const host = await table(
+      "",
+      `<ui-row header><ui-cell data-key="Name">Name</ui-cell><ui-cell data-key="Owner">Owner</ui-cell></ui-row>` +
+        `<ui-row><ui-row><ui-cell rows="2">Bias tee</ui-cell><ui-cell>J. Ortiz</ui-cell></ui-row>` +
+        // its second row isn't drawn:  the Name cell covers only the row it has;  the third is under both columns
+        `<ui-row data-row="3"><ui-cell data-column="Owner">M. Chen</ui-cell><ui-cell>left</ui-cell></ui-row></ui-row>`
+    )
+    const [name, owner] = host.querySelectorAll("ui-row[header] > ui-cell")
+    const [deputy, left] = host.querySelectorAll("ui-row[data-row] > ui-cell")
+    expect(boxOf(deputy!).left).toBe(boxOf(owner!).left)
+    expect(boxOf(left!).left).toBe(boxOf(name!).left)
+  })
+
+  it("a later row too wide for the table:  cut at the last column, and the console says so", async () => {
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => {})
+    const host = await table(
+      "",
+      `<ui-row header><ui-cell>A</ui-cell><ui-cell>B</ui-cell></ui-row>` +
+        `<ui-row><ui-row><ui-cell>a</ui-cell><ui-cell>b</ui-cell></ui-row>` +
+        `<ui-row><ui-cell columns="2">across</ui-cell><ui-cell>past</ui-cell></ui-row></ui-row>`
+    )
+    const past = [...host.querySelectorAll("ui-cell")].find((cell) => cell.textContent === "past")!
+    expect(getComputedStyle(past).display).toBe("none")
+    expect(warned).toHaveBeenCalledOnce()
+    warned.mockRestore()
+  })
+})
+
 describe("<ui-table header-font>", () => {
   it("styles its header cells' letters, and only theirs:  a header row's and a native table's", async () => {
     const host = await table(`header-font="typewriter all-caps 11"`)
@@ -383,7 +463,7 @@ describe("<ui-table fixed> rows and cells", () => {
     `<ui-cell><ui-stack direction="horizontal" spacing="xs"><ui-link link="#a">${"long-part-name-".repeat(6)}</ui-link>` +
     `<ui-button size="mini">Open</ui-button></ui-stack></ui-cell>` +
     `<ui-cell>${"r".repeat(60)}</ui-cell><ui-cell>n</ui-cell></ui-row>` +
-    `<ui-row><ui-cell span="2">covers two</ui-cell><ui-cell>3</ui-cell><ui-cell>4</ui-cell></ui-row>`
+    `<ui-row><ui-cell columns="2">covers two</ui-cell><ui-cell>3</ui-cell><ui-cell>4</ui-cell></ui-row>`
 
   /** Render it in a box `width` wide. */
   async function fixedTable(attributes: string, width = 480) {

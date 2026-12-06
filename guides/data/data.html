@@ -1100,13 +1100,55 @@ a "recipe" is a thing
                       <code>class</code> too. Its <code>onClick</code>, or a cell's, is passed over the same way: a
                       click a link or a button inside handled is that control's alone, so a row's click never follows a
                       link's and replaces it. With <code>selectable</code> on the <code>&lt;for&gt;</code>, rows light
-                      up on hover and show the pointer. A <code>&lt;row&gt;</code> beside other tags is an error.
+                      up on hover and show the pointer. A <code>&lt;row&gt;</code> beside a bare cell or another tag is an error.
                       <!-- prettier-ignore -->
                       <ui-code language="spellml" collapsed>&lt;for film in its films as="table" selectable&gt;
 	&lt;row link={the address of the film page for film}&gt;
 		&lt;cell "Title"&gt;{its title}&lt;/cell&gt;
 		&lt;cell "Year"&gt;{its year}&lt;/cell&gt;
 	&lt;/row&gt;
+&lt;/for&gt;</ui-code>
+                    </li>
+                    <li>
+                      Several <code>&lt;row&gt;</code>s: each item draws them all, one under another, sharing the
+                      table's columns. Only the first row's cells make the head, sort and search.
+                      <ul>
+                        <li>
+                          A later row's cells fill the columns left to right, skipping any a cell above covers; a named
+                          one, <code>&lt;cell "Owner"&gt;</code>, goes under that column instead.
+                          <code>columns="3"</code> (Spanish <code>columnas</code>) makes a cell cover three columns;
+                          <code>rows="2"</code> (Spanish <code>filas</code>) its own row and the one under it, in its
+                          item only, never the next.
+                        </li>
+                        <li>
+                          An <code>&lt;if&gt;</code> around a later row draws it only for the items it holds for. A
+                          cell above it still counts it; an item that doesn't draw it gets a cell covering the rows it
+                          has.
+                        </li>
+                        <li>
+                          Each item is one block: a click anywhere on it follows its first row's <code>link</code> or
+                          <code>onClick</code> (a later row's own wins for that row), hover lights all its rows,
+                          stripes tint whole items, and the line falls between items. Paging, "Showing 1-10 of 42",
+                          sorting and ticking count items; while it waits, one skeleton row an item.
+                        </li>
+                        <li>
+                          The parser says, on the line it's about: a name the first row doesn't have, a name under a
+                          column a cell above covers, a row wider than the table, a cell covering more rows than its
+                          item has.
+                        </li>
+                      </ul>
+                      <!-- prettier-ignore -->
+                      <ui-code language="spellml" collapsed>&lt;for part in its parts as="table" paging="pages" page-size="10"&gt;
+	&lt;row link={its page}&gt;
+		&lt;cell "Name" sort="name" rows="2"&gt;{its name}&lt;/cell&gt;
+		&lt;cell "Revision"&gt;{its revision}&lt;/cell&gt;
+		&lt;cell "Owner"&gt;{its owner}&lt;/cell&gt;
+	&lt;/row&gt;
+	&lt;if its notes is not nothing&gt;
+		&lt;row&gt;
+			&lt;cell columns="2"&gt;&lt;text color="grey"&gt;{its notes}&lt;/text&gt;&lt;/cell&gt;
+		&lt;/row&gt;
+	&lt;/if&gt;
 &lt;/for&gt;</ui-code>
                     </li>
                     <li>
@@ -1117,7 +1159,7 @@ a "recipe" is a thing
                     <li>
                       <code>fixed</code> on the <code>&lt;for&gt;</code>: the table is never wider than its box; a
                       column is its cell's <code>width</code>, or an equal share of what's left, never narrower than its
-                      <code>min-width</code>; a cell's <code>span</code> covers columns. What overflows a cell is cut,
+                      <code>min-width</code>; a cell's <code>columns</code> covers columns. What overflows a cell is cut,
                       its text ending in …, text inside a link or a stack too; buttons, icons and tick boxes keep their
                       size. With <code>single-line</code> as well, each cell's text stays on one line.
                       <!-- prettier-ignore -->

@@ -3569,12 +3569,12 @@ function waitingTable(riders: ReadRiders): Drawing | undefined {
   if (!head || !row) return undefined
   row.remove()
   // its heads as drawn:  an inner loop's are made as the page runs, and may not be there yet (one column, then)
-  const heads = [...head.children].map((cell) => Math.max(1, Math.floor(Number(cell.getAttribute("span"))) || 1))
+  const heads = [...head.children].map((cell) => Math.max(1, Math.floor(Number(cell.getAttribute(COLUMNS))) || 1))
   const spans = heads.length ? heads : [1]
   if (riders.waiting) {
     const own = riders.waiting()
     if (own === null || own === undefined || (Array.isArray(own) && !own.length)) return table as unknown as Drawing
-    const cell = elementOf(h("ui-cell", { span: `${spans.reduce((sum, span) => sum + span, 0)}` }))!
+    const cell = elementOf(h("ui-cell", { [COLUMNS]: `${spans.reduce((sum, span) => sum + span, 0)}` }))!
     const across = row.cloneNode(false) as Element
     across.append(drawnIn(cell, own as JSX.Element) as unknown as Element)
     table.append(across)
@@ -3594,7 +3594,7 @@ const WHOLE_WAITING_ROWS = 5
 
 /**
  * One item of a table:  its cells, in a copy of the row in `table`;  or the row it draws itself, `<row link={...}>`
- * around its cells (`ownRowsOf()`), its attributes worked out for that item.
+ * around its cells (`ownRowsOf()`), its attributes worked out for that item;  or its several rows, in a row of rows.
  */
 function rowOf(row: Element, cells: Drawing): JSX.Element {
   const drawing = made(cells)
@@ -3608,10 +3608,17 @@ function rowOf(row: Element, cells: Drawing): JSX.Element {
 /**
  * The rows an item of a table draws itself, if it does:  `drawing`, made, is a row like `row` (the same tag), its
  * cells inside it.  `undefined`:  it's the cells alone.
- * - One row an item, for now;  an item's several rows, sharing the columns, would be a list of them here.
+ * - An item of several rows (`PageTwin`, `<row link={...}>` then `<row>` after `<row>`):  `drawing` is a list, the
+ *   item's own row first, marked `data-item-rows`, with the first row's attributes and nothing in it;  its rows after
+ *   it, an `<if>` around any but the first.  They go in it, in order, each as it's drawn:  ONE row of rows, the item.
  */
 function ownRowsOf(row: Element, drawing: unknown): Element[] | undefined {
-  return drawing instanceof Element && drawing.localName === row.localName ? [drawing] : undefined
+  if (drawing instanceof Element) return drawing.localName === row.localName ? [drawing] : undefined
+  const parts = Array.isArray(drawing) ? (drawing.flat(Infinity) as unknown[]) : []
+  const item = parts.length > 1 ? elementOf(parts[0]) : undefined
+  if (item?.localName !== row.localName || !item.hasAttribute(ITEM_ROWS)) return undefined
+  insert(item, parts.slice(1) as JSX.Element)
+  return [item]
 }
 
 /**
@@ -3631,7 +3638,9 @@ function keepHeaderRow(row: Element, table: Element, items: () => readonly unkno
     () => items().length,
     () => {
       if (table.querySelector(`:scope > [${HEADER_ROW}]`)) return
-      const first = [...table.children].find((child) => child.localName === row.localName)
+      const item = [...table.children].find((child) => child.localName === row.localName)
+      // an item of several rows:  its first row names the columns
+      const first = item?.hasAttribute(ITEM_ROWS) ? item.firstElementChild : item
       const named = first ? [...first.children].filter((cell) => cell.hasAttribute(COLUMN_NAME)) : []
       if (!named.length) return
       runWithOwner(drawing, () => table.prepend(headerRowOf(row, named)))
@@ -3790,6 +3799,12 @@ type TableSorting = {
 
 /** The mark on the header row a table of items makes. */
 const HEADER_ROW = "data-header-row"
+
+/** The mark on an item of several rows, a row of rows (`PageTwin`):  its rows go in it (`ownRowsOf()`). */
+const ITEM_ROWS = "data-item-rows"
+
+/** A cell's columns:  how many it covers (Spell UI's `<ui-cell columns>`). */
+const COLUMNS = "columns"
 
 /**
  * What shows when a read failed, and nothing drew its own:  a message, and Try again.

@@ -274,7 +274,8 @@ export const DEFAULTS_TABLE: Readonly<
     { name: "header", kind: "boolean", group: "content" },
     { name: "sort", kind: "string", group: "behaviour" },
     { name: "search", kind: "string", group: "behaviour" },
-    { name: "span", kind: "number", group: "layout" },
+    { name: "columns", kind: "number", group: "layout" },
+    { name: "rows", kind: "number", group: "layout" },
     { name: "align", kind: "textAlign", group: "layout", values: "alignments" },
     { name: "vertical-align", kind: "verticalAlign", group: "layout", values: "verticalAlignments" }
   ],

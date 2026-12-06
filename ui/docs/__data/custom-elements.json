@@ -49645,12 +49645,20 @@
               "fieldName": "search"
             },
             {
-              "name": "span",
-              "description": "How many columns it covers;  default 1.  Cells never span rows.",
+              "name": "columns",
+              "description": "How many columns it covers;  default 1.",
               "type": {
                 "text": "number"
               },
-              "fieldName": "span"
+              "fieldName": "columns"
+            },
+            {
+              "name": "rows",
+              "description": "How many of its item's rows it covers, its own and those under it;  default 1.  Only in an item of several rows (a row of rows, as a Spell list's table draws an item with a second `<row>`):  never into the next item.",
+              "type": {
+                "text": "number"
+              },
+              "fieldName": "rows"
             },
             {
               "name": "align",

@@ -171,7 +171,7 @@ a "lab screen" is a view
 	to draw it
 		<for measurement in its rows as="table" sortable sort="the order">
 			<cell "Name" sort="name" align="right"><text>{its name};</text></cell>
-			<cell "Ended" sort="end time" span="2" vertical-align="top"><text>{its end time}</text></cell>
+			<cell "Ended" sort="end time" columns="2" vertical-align="top"><text>{its end time}</text></cell>
 			<cell "Notes"><text>-</text></cell>
 		</for>
 
@@ -194,13 +194,13 @@ set screen to a new lab screen
     return { screen, table, heads, names, asked, dispose: () => (stop(), dispose(), app.remove()) }
   }
 
-  test("its header cells carry each column's sort, span and alignment", async () => {
+  test("its header cells carry each column's sort, columns and alignment", async () => {
     const { heads, dispose } = await drawnTable()
     try {
       expect(heads.map((head) => head.textContent)).toEqual(["Name", "Ended", "Notes"])
       expect(heads.map((head) => head.getAttribute("sort"))).toEqual(["name", "end time", null])
       expect(heads[0]!.getAttribute("align")).toBe("right")
-      expect(heads[1]!.getAttribute("span")).toBe("2")
+      expect(heads[1]!.getAttribute("columns")).toBe("2")
       expect(heads[1]!.getAttribute("vertical-align")).toBe("top")
     } finally {
       dispose()

@@ -301,7 +301,8 @@ export const HELP_TABLE: Readonly<
       header: "A header cell: in a `header` row it names its column; in a body row, its row (the first cell, say).",
       sort: "A header cell of a table with a `sort`: the sort name or field its column asks for, `completion`, `name`.",
       search: "A header cell of a table with a `search`: the property its column's box looks in, `title`.",
-      span: "How many columns it covers; default 1.",
+      columns: "How many columns it covers; default 1.",
+      rows: "How many of its item's rows it covers, its own and those under it; default 1.",
       align: "Aligns its text: `left`, `center`, `right` or `justified`.",
       "vertical-align": "Aligns its content to the `top`, `middle` or `bottom` of the row."
     }

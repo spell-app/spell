@@ -6176,9 +6176,14 @@
           "description": "A header cell of a table with a `search`:  the property its column's box looks in, `title`.  The box, in the table's search row under the headings, holds the table's text for it, and typing in it asks for the next search (`ui-searching`)."
         },
         {
-          "name": "span",
+          "name": "columns",
           "kind": "number",
-          "description": "How many columns it covers;  default 1.  Cells never span rows."
+          "description": "How many columns it covers;  default 1."
+        },
+        {
+          "name": "rows",
+          "kind": "number",
+          "description": "How many of its item's rows it covers, its own and those under it;  default 1.  Only in an item of several rows (a row of rows, as a Spell list's table draws an item with a second `<row>`):  never into the next item."
         },
         {
           "name": "align",

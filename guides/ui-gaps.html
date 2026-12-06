@@ -298,7 +298,7 @@ spell ui rename --write docs/    # rewrites them</code></pre>
   &lt;ui-row&gt;
     &lt;ui-cell header&gt;Ann&lt;/ui-cell&gt;&lt;ui-cell align="right"&gt;12&lt;/ui-cell&gt;
   &lt;/ui-row&gt;
-  &lt;ui-row footer&gt;&lt;ui-cell span="2"&gt;One player&lt;/ui-cell&gt;&lt;/ui-row&gt;
+  &lt;ui-row footer&gt;&lt;ui-cell columns="2"&gt;One player&lt;/ui-cell&gt;&lt;/ui-row&gt;
 &lt;/ui-table&gt;</code></pre>
               </ui-content>
             </ui-accordion>
@@ -313,8 +313,8 @@ spell ui rename --write docs/    # rewrites them</code></pre>
                 <code>&lt;ui-row&gt;</code> is also the grid's row: in a table it's a table row, in a grid a grid row.
               </li>
               <li>
-                <b>The catch:</b> a cell covers columns (<code>span</code>), never rows. A caption draws inside the
-                table's border. Its page:
+                <b>The catch:</b> a cell covers columns (<code>columns</code>), and rows (<code>rows</code>) only within
+                an item of several rows, a row of rows. A caption draws inside the table's border. Its page:
                 <a href="/components/ui/ui-table.html" target="src-ui-docs-ui-table-html">&lt;ui-table&gt;</a>.
               </li>
             </ul>
@@ -838,7 +838,7 @@ ui.static.css  259.3 kB from 308.2 kB, 1 page this run, 6 tags in all</code></pr
               no link role. A real link is text with a link, or the link tag.
             </li>
             <li>Font's highlight, subscript and superscript show only inside text.</li>
-            <li>Table cells span columns, never rows.</li>
+            <li>Table cells cover rows only within an item of several rows (a row of rows).</li>
             <li>Video and audio look like the browser's players, not Spell UI.</li>
             <li>
               Fitting titles is checked in Chromium only: its steps are CSS style queries, untried in Firefox and

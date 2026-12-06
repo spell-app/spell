@@ -6715,15 +6715,25 @@ export interface UICellAttributes {
    */
   "prop:search"?: string
   /**
-   * How many columns it covers;  default 1.  Cells never span rows.
+   * How many columns it covers;  default 1.
    * - takes:  number
    */
-  span?: number | `${number}`
+  columns?: number | `${number}`
   /**
-   * `span`, as the DOM element's property.
-   * @deprecated write `span` -- `prop:` stays only for compiled spell
+   * `columns`, as the DOM element's property.
+   * @deprecated write `columns` -- `prop:` stays only for compiled spell
    */
-  "prop:span"?: number | `${number}`
+  "prop:columns"?: number | `${number}`
+  /**
+   * How many of its item's rows it covers, its own and those under it;  default 1.  Only in an item of several rows (a row of rows, as a Spell list's table draws an item with a second `<row>`):  never into the next item.
+   * - takes:  number
+   */
+  rows?: number | `${number}`
+  /**
+   * `rows`, as the DOM element's property.
+   * @deprecated write `rows` -- `prop:` stays only for compiled spell
+   */
+  "prop:rows"?: number | `${number}`
   /**
    * Aligns its text:  `left`, `center`, `right` or `justified`.
    * - takes:  `left` · `center` · `right` · `justified`

@@ -7562,10 +7562,17 @@
           }
         },
         {
-          "name": "span",
+          "name": "columns",
           "description": {
             "kind": "markdown",
-            "value": "How many columns it covers;  default 1.  Cells never span rows.\n\nTakes:  number"
+            "value": "How many columns it covers;  default 1.\n\nTakes:  number"
+          }
+        },
+        {
+          "name": "rows",
+          "description": {
+            "kind": "markdown",
+            "value": "How many of its item's rows it covers, its own and those under it;  default 1.  Only in an item of several rows (a row of rows, as a Spell list's table draws an item with a second `<row>`):  never into the next item.\n\nTakes:  number"
           }
         },
         {
