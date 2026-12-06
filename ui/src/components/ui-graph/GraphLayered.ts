@@ -39,7 +39,8 @@ export type LayeredInput = {
     id: string
     width: number
     height: number
-    ports: { id: string; side: LayeredSide; at?: number }[]
+    /** `fixed`:  it stays on its `side` (ELK's `FIXED_SIDE`), a line the wrong way taken round the box */
+    ports: { id: string; side: LayeredSide; at?: number; fixed?: boolean }[]
     /** a box whose ports stay where they are (an open box, laid out first):  their sides, order and `at` (its y) */
     fixed?: boolean
     /** room at the top of its sides no port goes in (its header row, as ELK's `spacing.portsSurrounding` top) */
@@ -180,8 +181,8 @@ class LNode {
     public width: number,
     public height: number
   ) {}
-  addPort(side: number, origin?: string, at?: number): LPort {
-    const port = new LPort(this, side, origin, at)
+  addPort(side: number, origin?: string, at?: number, fixedSide = false): LPort {
+    const port = new LPort(this, side, origin, at, fixedSide)
     this.ports.push(port)
     return port
   }
@@ -212,7 +213,9 @@ class LPort {
     readonly node: LNode,
     public side: number,
     readonly origin?: string,
-    readonly at?: number
+    readonly at?: number,
+    /** it stays on its side (`LayeredInput`'s port `fixed`) */
+    readonly fixedSide = false
   ) {}
   get degree() {
     return this.incoming.length + this.outgoing.length
@@ -330,7 +333,10 @@ function importGraph(input: LayeredInput): Graph {
     node.fixedSides = node.fixedOrder = !!each.fixed
     node.portTop = each.portTop ?? 0
     for (const port of each.ports)
-      ports.set(`${each.id}:${port.id}`, node.addPort(port.side === "west" ? WEST : EAST, port.id, port.at))
+      ports.set(
+        `${each.id}:${port.id}`,
+        node.addPort(port.side === "west" ? WEST : EAST, port.id, port.at, !!port.fixed)
+      )
     byId.set(each.id, node)
     nodes.push(node)
   })
@@ -797,13 +803,14 @@ function splitLongEdges(layers: LNode[][], dummies: LNode[]) {
 
 /**
  * A box's ports on the side their lines go, as ELK sides ports it was given no side for:  more out than in on the right,
- * else the left (so a port with no lines goes left);  a fixed box keeps its own.
+ * else the left (so a port with no lines goes left);  a fixed box keeps its own, and so does a port fixed to its side.
  */
 function assignPortSides(layers: LNode[][]) {
   for (const layer of layers)
     for (const node of layer) {
       if (node.fixedSides) continue
-      for (const port of node.ports) port.side = port.incoming.length - port.outgoing.length < 0 ? EAST : WEST
+      for (const port of node.ports)
+        if (!port.fixedSide) port.side = port.incoming.length - port.outgoing.length < 0 ? EAST : WEST
       node.fixedSides = true
     }
 }

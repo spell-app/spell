@@ -8,7 +8,7 @@ import {
   type GraphLayoutResult,
   type GraphMetrics,
   type GraphNode,
-  type GraphPlacedColumn,
+  type GraphPlacedGroup,
   type GraphPlacedEdge,
   type GraphPlacedNode,
   type GraphPlacedPin,
@@ -33,14 +33,16 @@ import { layoutLayered, type LayeredInput } from "./GraphLayered"
  *      no edge runs under a box, a back edge goes round its node, and edges sharing a gutter get lanes of their own.
  *      An edge from a box's side to the side of the box right under it (a row's end to the next row's start) turns
  *      down just past its port instead, into the gap between the two.
- * - `groups` arrangement (`arrange`, or `auto` when nodes have a `group`):  a column per group instead of layers by
- *   edges, its nodes stacked top to bottom by `order`, a header above;  edges routed the same way.
+ * - Groups (`arrange` `auto` or `groups`, when nodes have a `group`):  each group an open box, its header the group's
+ *   label, holding its nodes and the edges between them;  the level then laid out as any other, the group boxes
+ *   among its nodes, as an open node is (`groupedLevel()`).  An edge between two groups (or a group and a pin) is cut at
+ *   each box's border, through a port made on its side, its pieces one edge again when drawn (`piece`).
  * - Edges come out as points;  `pathFor()` turns them into an SVG path with rounded corners.
  * - The enclosing node's ports (`boundary`) are pins in the first and last layers:
  *   a container's own ports sit where its child graph's pins are.
  * - Measured:  200 nodes and 400 edges in one level lay out in tens of milliseconds (`UIGraph`'s docs page).
  * - `engine` `layered`:  each level of layers laid out by `GraphLayered` instead (ELK's layered algorithm, replicated),
- *   its sizes, pins and edge ends as here, its places and curves as ELK's;  `groups` arrangements keep these steps.
+ *   its sizes, pins and edge ends as here, its places and curves as ELK's;  a group box laid out as an open node is.
  * - GENERIC:  imports only the family's types.
  ****************/
 export class GraphLayout {
@@ -51,10 +53,10 @@ export class GraphLayout {
     const level = layout.level(graph, prefix, options.boundary ?? [])
     const nodes: GraphPlacedNode[] = []
     const edges: GraphPlacedEdge[] = []
-    const columns: GraphPlacedColumn[] = []
+    const groups: GraphPlacedGroup[] = []
     // a level laid out by `GraphLayered` holds its own margin, its pins on its outer sides (as ELK draws them)
     const margin = level.padded ? 0 : layout.metrics.margin
-    layout.flatten(level, margin, margin, 0, nodes, edges, undefined, columns)
+    layout.flatten(level, margin, margin, 0, nodes, edges, undefined, groups)
     const pins: GraphPlacedPin[] = level.pins.map((pin) => ({
       port: pin.port,
       side: pin.side,
@@ -62,7 +64,7 @@ export class GraphLayout {
       x: pin.x + margin,
       y: pin.y + margin
     }))
-    return { width: level.width + 2 * margin, height: level.height + 2 * margin, nodes, edges, pins, columns }
+    return { width: level.width + 2 * margin, height: level.height + 2 * margin, nodes, edges, pins, groups }
   }
 
   /** `d` of an edge's `<path>`:  cubic curves through its points, leaving and entering along its sides. */
@@ -142,6 +144,12 @@ export class GraphLayout {
     return { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }
   }
 
+  /** A port says its side:  its own `side`, or an `in` / `out` kind. */
+  static hasOwnSide(port: GraphPort): boolean {
+    const kind = port.kind?.toLowerCase()
+    return !!port.side || kind === "in" || kind === "input" || kind === "out" || kind === "output"
+  }
+
   /** A port's side:  its own, else its kind's, else where most of its edges are drawn from. */
   static sideOf(port: GraphPort, votes: { asSource: number; asTarget: number } | undefined): GraphPortSide {
     if (port.side) return port.side
@@ -154,6 +162,10 @@ export class GraphLayout {
 
   private readonly metrics: GraphMetrics
   private readonly options: GraphLayoutOptions
+  /** Each group box's node (`groupedLevel()`):  its group, the graph it holds, and the least width it's laid out at. */
+  private readonly groupBoxes = new Map<GraphNode, { group: GraphGroup; graph: GraphData; minWidth: number }>()
+  /** Each piece of an edge cut at a group box's border:  the edge it's of, and which piece. */
+  private readonly pieces = new Map<GraphEdge, { edge: GraphEdge; piece?: "start" | "end" }>()
 
   private constructor(options: GraphLayoutOptions) {
     this.options = options
@@ -175,16 +187,21 @@ export class GraphLayout {
   /**
    * One graph laid out, its coordinates relative to its own top left.
    * - `frame`:  the box it's open in, its header and padding (the `layered` engine lays a box's inside out to fit).
+   * - Nodes with a `group` (unless `arrange` is `layers`, or `inGroup`:  a group box's own insides):  in group boxes
+   *   (`groupedLevel()`).
    */
   private level(
     graph: GraphData,
     prefix: string,
     boundary: readonly GraphPort[],
     boundarySides?: ReadonlyMap<GraphPort, GraphPortSide>,
-    frame?: { top: number; side: number; minWidth: number }
+    frame?: { top: number; side: number; minWidth: number },
+    inGroup = false
   ): Level {
     const m = this.metrics
     const nodes = graph.nodes ?? []
+    if (!inGroup && this.options.arrange !== "layers" && nodes.some((node) => node && node.group !== undefined))
+      return this.groupedLevel(graph, prefix, boundary, boundarySides, frame)
     const byId = new Map<string, Unit>()
     const units: Unit[] = []
     const edges = graph.edges ?? []
@@ -207,7 +224,7 @@ export class GraphLayout {
     for (const node of nodes) {
       if (!node || typeof node.id !== "string" || byId.has(node.id)) continue
       const path = prefix ? `${prefix}/${node.id}` : node.id
-      const unit = this.box(node, path, (port) => GraphLayout.sideOf(port, votes.get(`${node.id}:${port.id}`)))
+      const unit = this.box(node, path, prefix, (port) => GraphLayout.sideOf(port, votes.get(`${node.id}:${port.id}`)))
       byId.set(node.id, unit)
       units.push(unit)
     }
@@ -243,12 +260,9 @@ export class GraphLayout {
       links.push({ edge, id, from, to, reversed: false, chain: [] })
     })
 
-    // 2. Layers:  by the edges, or a column per group.
-    const grouped = this.options.arrange !== "layers" && nodes.some((node) => node && node.group !== undefined)
-    // `engine` `layered`:  the rest as ELK's layered does it
-    if (!grouped && this.options.engine === "layered") return this.layeredLevel(units, pins, links, prefix, frame)
-    const columnOf = grouped ? this.assignColumns(units, links, graph) : undefined
-    if (!grouped) this.assignLayers(units, links)
+    // 2. Layers, by the edges;  `engine` `layered`:  the rest as ELK's layered does it
+    if (this.options.engine === "layered") return this.layeredLevel(units, pins, links, prefix, frame)
+    this.assignLayers(units, links)
 
     // 3. Dummies along long edges.
     const layerCount = Math.max(0, ...units.map((unit) => unit.layer)) + 1
@@ -281,50 +295,13 @@ export class GraphLayout {
       }
     }
 
-    // 4. Order:  in columns, the nodes by `order` then label, the dummies under them.
+    // 4. Order.
     this.order(layers)
-    if (grouped) {
-      const rank = (unit: Unit) => (unit.kind === "node" ? 0 : 1)
-      const label = (unit: Unit) => (unit.node ? this.labelOf(unit.node) : "")
-      for (const layer of layers) {
-        layer.sort(
-          (a, b) =>
-            rank(a) - rank(b) ||
-            (rank(a) === 0
-              ? (a.node!.order ?? Infinity) - (b.node!.order ?? Infinity) ||
-                label(a).localeCompare(label(b), undefined, { numeric: true })
-              : a.order - b.order)
-        )
-        layer.forEach((unit, order) => (unit.order = order))
-      }
-    }
-
     // 5. Coordinates.
-    const headers = columnOf?.map((column) => (column?.label ? this.textWidth(column.label, m.portFontSize) + 16 : 0))
-    const { width, height, layerX, layerWidth } = this.place(
-      layers,
-      links,
-      grouped,
-      headers,
-      grouped ? graph.rows : undefined
-    )
+    const { width, height, layerX, layerWidth } = this.place(layers, links)
 
     // 6. Routes.
     const routes = this.route(links, layers, layerX, layerWidth)
-
-    const columns: LevelColumn[] = []
-    if (columnOf)
-      columnOf.forEach((column, index) => {
-        if (!column || !layers[index]?.some((unit) => unit.kind === "node")) return
-        columns.push({
-          id: column.id,
-          label: column.label ?? "",
-          x: layerX[index] - 10,
-          y: 0,
-          width: layerWidth[index] + 20,
-          height
-        })
-      })
 
     // Points per edge.
     const placedEdges: LevelEdge[] = []
@@ -358,9 +335,87 @@ export class GraphLayout {
       units: units.filter((unit) => unit.kind === "node"),
       edges: placedEdges,
       pins: levelPins,
-      columns,
       prefix
     }
+  }
+
+  /**
+   * A level whose nodes have `group`s:  each group an open box (its header the group's label, from the graph's
+   * `groups`, else its id) holding its nodes and the edges between them, in the `groups` order, then the rest;  the
+   * nodes in no group beside them.  The level is then laid out as one with open nodes:  each box's insides first,
+   * fitted round, then the boxes among the other nodes.
+   * - An edge from a group to anywhere else is cut in pieces:  in its group, from its node to a port made on the box's
+   *   side (out by the right, in by the left);  outside, port to port (or to the other node, or a pin);  in the other
+   *   group, from a port on to its node.  Its pieces keep its id, so they draw, light and select as one edge
+   *   (`pieces`);  only the outside one has its label.
+   * - The group boxes are one width, the widest's, so they line up:  laid out once, then again that wide.
+   * - The nodes keep their own paths:  a group box isn't a step in them.
+   */
+  private groupedLevel(
+    graph: GraphData,
+    prefix: string,
+    boundary: readonly GraphPort[],
+    boundarySides?: ReadonlyMap<GraphPort, GraphPortSide>,
+    frame?: { top: number; side: number; minWidth: number }
+  ): Level {
+    const nodes = (graph.nodes ?? []).filter((node) => node && typeof node.id === "string")
+    const order: GraphGroup[] = []
+    const used = new Set(nodes.map((node) => node.group).filter((group): group is string => group !== undefined))
+    for (const group of graph.groups ?? [])
+      if (used.has(group.id) && !order.some((each) => each.id === group.id)) order.push(group)
+    for (const id of used) if (!order.some((each) => each.id === id)) order.push({ id, label: id })
+    const boxes = new Map(
+      order.map((group) => {
+        const node: GraphNode = { id: `${GROUP_ID}${group.id}`, label: group.label ?? group.id, ports: [] }
+        return [
+          group.id,
+          { node, group, graph: { nodes: [], edges: [] } as Required<Pick<GraphData, "nodes" | "edges">> }
+        ]
+      })
+    )
+    const loose: GraphNode[] = []
+    for (const node of nodes) (node.group !== undefined ? boxes.get(node.group)!.graph.nodes : loose).push(node)
+    const groupOf = new Map(nodes.map((node) => [node.id, node.group]))
+    const outside: GraphEdge[] = []
+    let made = 0
+    ;(graph.edges ?? []).forEach((edge, index) => {
+      if (!edge?.from || !edge?.to) return
+      const id = edge.id ?? `#${index}`
+      const from = edge.from.node === undefined ? undefined : groupOf.get(edge.from.node)
+      const to = edge.to.node === undefined ? undefined : groupOf.get(edge.to.node)
+      const piece = (part: GraphEdge, which?: "start" | "end") => {
+        this.pieces.set(part, { edge, piece: which })
+        return part
+      }
+      if (from !== undefined && from === to) {
+        boxes.get(from)!.graph.edges.push(piece({ ...edge, id }))
+        return
+      }
+      let between: GraphEdge = { ...edge, id }
+      if (from !== undefined) {
+        const box = boxes.get(from)!
+        const port = `~${made++}`
+        box.node.ports!.push({ id: port, side: "right", kind: edge.kind })
+        box.graph.edges.push(piece({ ...edge, id, to: { port } }, "start"))
+        between = { ...between, from: { node: box.node.id, port } }
+      }
+      if (to !== undefined) {
+        const box = boxes.get(to)!
+        const port = `~${made++}`
+        box.node.ports!.push({ id: port, side: "left", kind: edge.kind })
+        box.graph.edges.push(piece({ ...edge, id, from: { port } }, "end"))
+        between = { ...between, to: { node: box.node.id, port } }
+      }
+      outside.push(piece(between))
+    })
+    const outer: GraphData = { nodes: [...[...boxes.values()].map((box) => box.node), ...loose], edges: outside }
+    for (const box of boxes.values()) this.groupBoxes.set(box.node, { group: box.group, graph: box.graph, minWidth: 0 })
+    const first = this.level(outer, prefix, boundary, boundarySides, frame, true)
+    const widths = first.units.filter((unit) => unit.group).map((unit) => unit.width)
+    const widest = Math.max(0, ...widths)
+    if (widths.every((width) => width >= widest - 0.5)) return first
+    for (const box of boxes.values()) this.groupBoxes.get(box.node)!.minWidth = widest
+    return this.level(outer, prefix, boundary, boundarySides, frame, true)
   }
 
   /**
@@ -395,7 +450,9 @@ export class GraphLayout {
         ports: unit.ports.map((port) => ({
           id: port.port.id,
           side: west(port.side) ? "west" : "east",
-          at: unit.child ? port.dy : undefined
+          at: unit.child ? port.dy : undefined,
+          // a port given its side (`side`, or an `in` / `out` kind) keeps it, as ELK's `FIXED_SIDE`
+          fixed: GraphLayout.hasOwnSide(port.port)
         })),
         fixed: !!unit.child,
         portTop: unit.portTop
@@ -480,7 +537,6 @@ export class GraphLayout {
       units: boxes,
       edges,
       pins: levelPins,
-      columns: [],
       prefix,
       padded: true
     }
@@ -506,8 +562,11 @@ export class GraphLayout {
     return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y }
   }
 
-  /** A node's box:  a leaf sized to its label and ports, or a container round its laid out child graph. */
-  private box(node: GraphNode, path: string, sideOf: (port: GraphPort) => GraphPortSide): Unit {
+  /**
+   * A node's box:  a leaf sized to its label and ports, or a container round its laid out child graph (a group box's
+   * insides keep its level's `prefix`).
+   */
+  private box(node: GraphNode, path: string, prefix: string, sideOf: (port: GraphPort) => GraphPortSide): Unit {
     const m = this.metrics
     const label = this.labelOf(node)
     const ports = (node.ports ?? []).filter((port) => port && typeof port.id === "string")
@@ -516,7 +575,8 @@ export class GraphLayout {
     const portLabelWidth = (side: GraphPortSide) =>
       Math.max(0, ...on(side).map((port) => (port.label ? this.textWidth(port.label, m.portFontSize) + 6 : 0)))
     const hasChildren = node.children !== undefined
-    const childGraph = this.options.openChildren?.get(path)
+    const groupBox = this.groupBoxes.get(node)
+    const childGraph = groupBox?.graph ?? this.options.openChildren?.get(path)
     const labelWidth = this.textWidth(label, m.fontSize) + 2 * m.paddingX + (hasChildren ? m.toggleWidth : 0)
 
     const unit: Unit = {
@@ -531,18 +591,23 @@ export class GraphLayout {
       y: 0,
       ports: [],
       hasChildren,
-      isLoading: this.options.loading?.has(path)
+      isLoading: this.options.loading?.has(path),
+      group: groupBox?.group
     }
 
     if (childGraph) {
       const framed = node.frame !== false
       const header = framed ? m.headerHeight : 0
       const padding = framed ? m.containerPadding : 0
-      const child = this.level(childGraph, path, ports, sides, {
-        top: header + padding,
-        side: padding,
-        minWidth: framed ? labelWidth : 0
-      })
+      const minWidth = framed ? Math.max(labelWidth, groupBox?.minWidth ?? 0) : 0
+      const child = this.level(
+        childGraph,
+        groupBox ? prefix : path,
+        ports,
+        sides,
+        { top: header + padding, side: padding, minWidth },
+        !!groupBox
+      )
       unit.child = child
       if (child.padded) {
         // laid out to fit (`layered`):  its size and pins are the box's
@@ -555,7 +620,7 @@ export class GraphLayout {
       // Round what's drawn inside (its boxes, and the edges between them), not the room the child graph keeps for its
       // pins and for edges going round:  the same padding on every side, under the header.  No frame:  none of either.
       const inside = GraphLayout.insideOf(child)
-      unit.width = Math.max(framed ? labelWidth : 0, inside.width + 2 * padding)
+      unit.width = Math.max(minWidth, inside.width + 2 * padding)
       unit.height = header + inside.height + 2 * padding
       const offset = { x: (unit.width - inside.width) / 2 - inside.x, y: header + padding - inside.y }
       for (const pin of child.pins) {
@@ -721,29 +786,22 @@ export class GraphLayout {
     }
   }
 
-  /**
-   * x by layer, y pulled towards neighbours without overlapping;  the level's size, and each layer's x and width.
-   * - `grouped`:  each column's nodes stacked from the top under its header (`headers`, each one's width), as a rack
-   *   is drawn;  only pins are pulled towards what they reach.
-   */
+  /** x by layer, y pulled towards neighbours without overlapping;  the level's size, and each layer's x and width. */
   private place(
     layers: Unit[][],
-    links: Link[],
-    grouped = false,
-    headers?: number[],
-    rowOrder?: string[]
+    links: Link[]
   ): { width: number; height: number; layerX: number[]; layerWidth: number[] } {
     const m = this.metrics
     const gapAfter = (unit: Unit, next?: Unit) => GraphLayout.gapBetween(unit, next, m.nodeGap)
 
-    // x:  each layer as wide as its widest box (or header), boxes centred in it;  busier gaps are wider.
+    // x:  each layer as wide as its widest box, boxes centred in it;  busier gaps are wider.
     const crossings = new Array(layers.length).fill(0)
     for (const link of links) for (let i = 0; i + 1 < link.chain.length; i++) crossings[link.chain[i].layer]++
     const layerX: number[] = []
     const layerWidth: number[] = []
     let x = 0
     layers.forEach((layer, index) => {
-      const width = Math.max(0, headers?.[index] ?? 0, ...layer.map((unit) => unit.width))
+      const width = Math.max(0, ...layer.map((unit) => unit.width))
       for (const unit of layer) unit.x = x + (width - unit.width) / 2
       layerX.push(x)
       layerWidth.push(width)
@@ -759,140 +817,36 @@ export class GraphLayout {
       GraphLayout.separate(layer, wanted, gapAfter)
     }
 
-    // y:  stacked, then (layers) pulled towards the neighbours' attachment points, in a few sweeps.
-    // Room above for headers (none without labels:  a row's gap, for edges going round the top).
-    const top = grouped ? (headers?.some((width) => width > 0) ? m.headerHeight + 8 : m.nodeGap) : 0
+    // y:  stacked, then pulled towards the neighbours' attachment points, in a few sweeps.
     for (const layer of layers) {
-      let y = top
+      let y = 0
       layer.forEach((unit, index) => {
         unit.y = y
         y += unit.height + gapAfter(unit, layer[index + 1])
       })
     }
-    // Rows (a grid):  each row starts at one height across the columns, as tall as its tallest cell.
-    const rowOf = (unit: Unit) => (unit.kind === "node" ? unit.node!.row : undefined)
-    const rowIds = [
-      ...new Set(
-        layers
-          .flat()
-          .map(rowOf)
-          .filter((row): row is string => row !== undefined)
+    const tallest = Math.max(
+      0,
+      ...layers.map((layer) =>
+        layer.reduce((sum, unit, index) => sum + unit.height + gapAfter(unit, layer[index + 1]), 0)
       )
-    ]
-    if (grouped && rowIds.length) {
-      const listed = (rowOrder ?? []).filter((row) => rowIds.includes(row))
-      const rest = rowIds
-        .filter((row) => !listed.includes(row))
-        .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
-      const rows = [...listed, ...rest]
-      const cellHeight = (layer: Unit[], row: string) => {
-        const cell = layer.filter((unit) => rowOf(unit) === row)
-        return cell.reduce((sum, unit, index) => sum + unit.height + gapAfter(unit, cell[index + 1]), 0)
-      }
-      const rowY = new Map<string, number>()
-      let y = top
-      for (const row of rows) {
-        rowY.set(row, y)
-        y += Math.max(0, ...layers.map((layer) => cellHeight(layer, row))) + m.rowGap
-      }
-      const below = y
-      for (const layer of layers) {
-        const at = new Map(rowY)
-        const hasRows = layer.some((unit) => rowOf(unit) !== undefined)
-        let rest = hasRows ? below : top
-        const placed = layer.filter((unit) => unit.kind === "node")
-        placed.forEach((unit, index) => {
-          const row = rowOf(unit)
-          const next = placed.slice(index + 1).find((each) => rowOf(each) === row)
-          if (row === undefined) {
-            unit.y = rest
-            rest += unit.height + gapAfter(unit, next)
-          } else {
-            unit.y = at.get(row)!
-            at.set(row, unit.y + unit.height + gapAfter(unit, next))
-          }
-        })
-      }
-      // A long edge's dummies:  at the height its neighbours pull it to, moved to the nearest free gap in its column
-      // (not stacked under the rows, which sent edges on long jogs down and back).
-      const dummies = layers.map((layer) => layer.filter((unit) => unit.kind === "dummy"))
-      for (let round = 0; round < 4; round++)
-        layers.forEach((layer, index) => {
-          const taken = layer
-            .filter((unit) => unit.kind === "node")
-            .map((unit) => [unit.y - 8, unit.y + unit.height + 8])
-          for (const dummy of dummies[index]) {
-            const near = [...(dummy.up ?? []), ...(dummy.down ?? [])]
-            let y = near.length
-              ? near.reduce((sum, each) => sum + each.unit.y + each.theirs - each.mine, 0) / near.length
-              : dummy.y
-            for (let tries = 0; tries < taken.length + 1; tries++) {
-              const hit = taken.find(([low, high]) => y + dummy.height > low && y < high)
-              if (!hit) break
-              y = y + dummy.height / 2 - hit[0] < hit[1] - y ? hit[0] - dummy.height : hit[1]
-            }
-            dummy.y = Math.max(0, y)
-            taken.push([dummy.y - 3, dummy.y + dummy.height + 3])
-          }
-        })
+    )
+    for (const layer of layers) {
+      const used = layer.reduce((sum, unit, index) => sum + unit.height + gapAfter(unit, layer[index + 1]), 0)
+      for (const unit of layer) unit.y += (tallest - used) / 2
     }
-    if (grouped) {
-      const pinsOnly = (layer: Unit[]) => layer.length > 0 && layer.every((unit) => unit.kind === "pin")
-      for (let round = 0; round < 2; round++)
-        for (const layer of layers) if (pinsOnly(layer)) pull(layer, round % 2 ? "up" : "down")
-      for (const layer of layers)
-        if (pinsOnly(layer)) {
-          const shift = Math.max(0, top - Math.min(...layer.map((unit) => unit.y)))
-          for (const unit of layer) unit.y += shift
-        }
-    } else {
-      const tallest = Math.max(
-        0,
-        ...layers.map((layer) =>
-          layer.reduce((sum, unit, index) => sum + unit.height + gapAfter(unit, layer[index + 1]), 0)
-        )
-      )
-      for (const layer of layers) {
-        const used = layer.reduce((sum, unit, index) => sum + unit.height + gapAfter(unit, layer[index + 1]), 0)
-        for (const unit of layer) unit.y += (tallest - used) / 2
-      }
-      for (let round = 0; round < 8; round++) {
-        if (round % 2 === 0) for (let i = 1; i < layers.length; i++) pull(layers[i], "up")
-        else for (let i = layers.length - 2; i >= 0; i--) pull(layers[i], "down")
-      }
+    for (let round = 0; round < 8; round++) {
+      if (round % 2 === 0) for (let i = 1; i < layers.length; i++) pull(layers[i], "up")
+      else for (let i = layers.length - 2; i >= 0; i--) pull(layers[i], "down")
     }
 
     // Normalised to start at 0, with a row's gap above and below for edges going round.
     const all = layers.flat()
-    const least = Math.min(0, ...all.map((unit) => unit.y)) - (grouped ? 0 : m.nodeGap)
+    const least = Math.min(0, ...all.map((unit) => unit.y)) - m.nodeGap
     for (const unit of all) unit.y -= least
     const width = Math.max(0, ...all.map((unit) => unit.x + unit.width))
     const height = Math.max(0, ...all.map((unit) => unit.y + unit.height)) + m.nodeGap
     return { width, height, layerX, layerWidth }
-  }
-
-  /** Columns:  a layer per group, in the graph's `groups` order, then the rest, then nodes with none;  pins at the sides. */
-  private assignColumns(units: Unit[], links: Link[], graph: GraphData): (GraphGroup | undefined)[] {
-    const nodes = units.filter((unit) => unit.kind === "node")
-    const used = new Set(nodes.map((unit) => unit.node!.group).filter((group): group is string => group !== undefined))
-    const order: GraphGroup[] = []
-    for (const group of graph.groups ?? [])
-      if (used.has(group.id) && !order.some((each) => each.id === group.id)) order.push(group)
-    for (const id of used) if (!order.some((each) => each.id === id)) order.push({ id, label: id })
-    const ungrouped = nodes.some((unit) => unit.node!.group === undefined)
-    const pins = units.filter((unit) => unit.kind === "pin")
-    const offset = pins.some((pin) => pin.pin!.side === "left") ? 1 : 0
-    for (const unit of nodes) {
-      const index = order.findIndex((each) => each.id === unit.node!.group)
-      unit.layer = offset + (index < 0 ? order.length : index)
-    }
-    const last = offset + order.length + (ungrouped ? 1 : 0) - 1
-    for (const pin of pins) pin.layer = pin.pin!.side === "left" ? 0 : last + 1
-    for (const link of links) link.reversed = link.from.unit.layer > link.to.unit.layer
-    const columns: (GraphGroup | undefined)[] = []
-    order.forEach((group, index) => (columns[offset + index] = group))
-    if (ungrouped) columns[offset + order.length] = { id: "", label: "" }
-    return columns
   }
 
   /**
@@ -1138,9 +1092,8 @@ export class GraphLayout {
     nodes: GraphPlacedNode[],
     edges: GraphPlacedEdge[],
     container?: { unit: Unit; x: number; y: number },
-    columns?: GraphPlacedColumn[]
+    groups?: GraphPlacedGroup[]
   ) {
-    for (const column of level.columns) columns?.push({ ...column, x: column.x + x, y: column.y + y, depth })
     for (const unit of level.units) {
       const ux = x + unit.x
       const uy = y + unit.y
@@ -1151,6 +1104,30 @@ export class GraphLayout {
         x: ux + port.dx,
         y: uy + port.dy
       }))
+      // a group box:  drawn behind its nodes, which stay at its level's depth
+      if (unit.group) {
+        groups?.push({
+          id: unit.group.id,
+          label: unit.group.label ?? unit.group.id,
+          x: ux,
+          y: uy,
+          width: unit.width,
+          height: unit.height,
+          depth
+        })
+        if (unit.child && unit.childOffset)
+          this.flatten(
+            unit.child,
+            ux + unit.childOffset.x,
+            uy + unit.childOffset.y,
+            depth,
+            nodes,
+            edges,
+            { unit, x: ux, y: uy },
+            groups
+          )
+        continue
+      }
       nodes.push({
         node: unit.node!,
         path: unit.path!,
@@ -1173,7 +1150,7 @@ export class GraphLayout {
           nodes,
           edges,
           { unit, x: ux, y: uy },
-          columns
+          groups
         )
     }
     const graphPath = level.prefix
@@ -1197,8 +1174,10 @@ export class GraphLayout {
         if (from) points.unshift({ x: container.x + from.dx, y: container.y + from.dy })
         if (to) points.push({ x: container.x + to.dx, y: container.y + to.dy })
       }
+      const cut = this.pieces.get(edge.edge)
       edges.push({
-        edge: edge.edge,
+        edge: cut?.edge ?? edge.edge,
+        ...(cut?.piece ? { piece: cut.piece } : {}),
         id: edge.id,
         path: `${graphPath}#${edge.id}`,
         fromPath: edge.fromPath,
@@ -1231,6 +1210,8 @@ type Unit = {
   isLoading?: boolean
   child?: Level
   childOffset?: GraphPoint
+  /** A group box (`groupedLevel()`):  its group. */
+  group?: GraphGroup
   /** A closed box's room above its left and right ports (`portTop`). */
   portTop?: number
   pin?: { port: GraphPort; side: "left" | "right" }
@@ -1263,9 +1244,6 @@ type LevelEdge = {
   curve?: "bezier"
 }
 
-/** A column of a level, relative to it. */
-type LevelColumn = { id: string; label: string; x: number; y: number; width: number; height: number }
-
 /** One graph laid out, relative to its own top left. */
 type Level = {
   width: number
@@ -1273,11 +1251,13 @@ type Level = {
   units: Unit[]
   edges: LevelEdge[]
   pins: { port: GraphPort; side: "left" | "right"; x: number; y: number }[]
-  columns: LevelColumn[]
   prefix: string
   /** Laid out by `GraphLayered`:  its size takes in its padding (its box's header, or the margin at the top level). */
   padded?: boolean
 }
+
+/** What a group box's node id starts with:  not a path step a node of the graph could have. */
+const GROUP_ID = "\u2063group-"
 
 /** A port's votes seen from inside:  a boundary port that edges START from inside is an input, on the left. */
 function flip(votes: { asSource: number; asTarget: number }) {

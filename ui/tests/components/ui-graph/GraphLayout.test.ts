@@ -66,7 +66,7 @@ const NESTED: GraphData = {
   ]
 }
 
-/** A made-up build:  two named columns, a group the graph doesn't list, and a node with no group. */
+/** A made-up build:  two named groups, a group the graph doesn't list, and a node with no group. */
 const STAGES: GraphData = {
   groups: [
     { id: "source", label: "Sources" },
@@ -74,9 +74,9 @@ const STAGES: GraphData = {
   ],
   nodes: [
     { id: "repo", group: "source" },
-    { id: "test", group: "build", order: 3 },
-    { id: "compile", group: "build", order: 1 },
-    { id: "bundle", group: "build", order: 2 },
+    { id: "test", group: "build" },
+    { id: "compile", group: "build" },
+    { id: "bundle", group: "build" },
     { id: "lint", group: "extra" },
     { id: "notes" }
   ],
@@ -247,110 +247,90 @@ describe("GraphLayout.of():  `portTop`, a closed box's header row", () => {
     })
 })
 
-describe("GraphLayout.of() in columns", () => {
-  test("puts a column per group, in the graph's order, then groups it doesn't list, then nodes with none", () => {
-    const layout = GraphLayout.of(STAGES)
-    expect(layout.columns.map((column) => [column.id, column.label])).toEqual([
-      ["source", "Sources"],
-      ["build", "Build"],
-      ["extra", "extra"],
-      ["", ""]
-    ])
-    const [source, build, extra, rest] = layout.columns
-    expect(source.x + source.width).toBeLessThan(build.x)
-    expect(build.x + build.width).toBeLessThan(extra.x)
-    expect(extra.x + extra.width).toBeLessThan(rest.x)
-    // Each node inside its own column's band.
-    for (const [path, column] of [
-      ["repo", source],
-      ["compile", build],
-      ["test", build],
-      ["lint", extra],
-      ["notes", rest]
-    ] as const) {
-      const placed = nodeAt(layout, path)
-      expect(placed.x).toBeGreaterThanOrEqual(column.x)
-      expect(placed.x + placed.width).toBeLessThanOrEqual(column.x + column.width)
-    }
-  })
-
-  test("stacks a column top to bottom by `order`", () => {
-    const layout = GraphLayout.of(STAGES)
-    const [compile, bundle, test] = ["compile", "bundle", "test"].map((path) => nodeAt(layout, path))
-    expect(compile.y).toBeLessThan(bundle.y)
-    expect(bundle.y).toBeLessThan(test.y)
-  })
-
-  test("lines rows up across the columns", () => {
-    const layout = GraphLayout.of({
-      groups: [{ id: "east" }, { id: "west" }],
-      rows: ["top", "bottom"],
+describe("GraphLayout.of(), `layered`:  ports keep the side they're given", () => {
+  test("an in port stays on the left and an out port on the right, whichever way their lines go;  others go with their lines", () => {
+    const graph: GraphData = {
       nodes: [
-        { id: "e1", group: "east", row: "top" },
-        { id: "e2", group: "east", row: "bottom" },
-        {
-          id: "e3",
-          group: "east",
-          row: "bottom",
-          label: "A taller cell",
-          ports: [{ id: "a" }, { id: "b" }, { id: "c" }]
-        },
-        { id: "w1", group: "west", row: "bottom" }
+        { id: "a", ports: [{ id: "in", side: "left" }, { id: "free" }] },
+        { id: "b", ports: [{ id: "out", kind: "out" }, { id: "x" }] }
       ],
-      edges: [{ from: { node: "e1" }, to: { node: "w1" } }]
-    })
-    // The bottom row starts at the same height in both columns, though the west has nothing in the top row.
-    const bottom = Math.min(nodeAt(layout, "e2").y, nodeAt(layout, "e3").y)
-    expect(nodeAt(layout, "w1").y).toBe(bottom)
-    expect(nodeAt(layout, "e1").y).toBeLessThan(bottom)
-  })
-
-  test("a row's end to the next row's start turns down just past its port, through the gap between them", () => {
-    // rows of different widths, one column:  the short one's end is well inside the column's right edge
-    const layout = GraphLayout.of({
-      groups: [{ id: "only" }],
-      rows: ["one", "two", "three"],
-      nodes: [
-        { id: "short", group: "only", row: "one", ports: [{ id: "out", side: "right" }] },
-        {
-          id: "long",
-          group: "only",
-          row: "two",
-          label: "A much longer row than the first",
-          ports: [
-            { id: "in", side: "right" },
-            { id: "back", side: "left" }
-          ]
-        },
-        { id: "last", group: "only", row: "three", ports: [{ id: "in", side: "left" }] }
-      ],
+      // lines the "wrong" way round:  out of a's in port, into b's out port
       edges: [
-        { id: "down", from: { node: "short", port: "out" }, to: { node: "long", port: "in" } },
-        { id: "on", from: { node: "long", port: "back" }, to: { node: "last", port: "in" } }
+        { from: { node: "a", port: "in" }, to: { node: "b", port: "out" } },
+        { from: { node: "a", port: "free" }, to: { node: "b", port: "x" } }
       ]
-    })
-    const [short, long, last] = ["short", "long", "last"].map((path) => nodeAt(layout, path))
-    const down = layout.edges.find((edge) => edge.id === "down")!
-    // out a step, down into the gap, across to past the longer row's end, down to its port
-    expect(down.points[1].x).toBeLessThan(long.x + long.width)
-    expect(down.points[1].y).toBe(down.points[0].y)
-    const gap = down.points[2].y
-    expect(gap).toBeGreaterThan(short.y + short.height)
-    expect(gap).toBeLessThan(long.y)
-    expect(down.points.at(-1)!.x).toBe(long.x + long.width)
-    for (const [from, to] of runsOf(down.points))
-      for (const box of [short, long, last]) expect(crossesBox(from, to, box)).toBe(false)
-    // left to left:  down the left side, past the wider of the two
-    const on = layout.edges.find((edge) => edge.id === "on")!
-    expect(Math.min(...on.points.map((point) => point.x))).toBeLessThan(long.x)
-    for (const [from, to] of runsOf(on.points))
-      for (const box of [short, long, last]) expect(crossesBox(from, to, box)).toBe(false)
+    }
+    const layout = GraphLayout.of(graph, { engine: "layered" })
+    const side = (node: string, port: string) => nodeAt(layout, node).ports.find((each) => each.port.id === port)!.side
+    expect(side("a", "in")).toBe("left")
+    expect(side("b", "out")).toBe("right")
+    expect(side("a", "free")).toBe("right")
+    expect(side("b", "x")).toBe("left")
   })
+})
 
-  test('`arrange: "layers"` ignores groups;  with no node in a group, any arrangement is layers', () => {
-    expect(GraphLayout.of(STAGES, { arrange: "layers" }).columns).toEqual([])
-    expect(GraphLayout.of(CHAIN).columns).toEqual([])
-    expect(GraphLayout.of(CHAIN, { arrange: "groups" }).columns).toEqual([])
+describe("GraphLayout.of() in group boxes", () => {
+  /** Whether `inner` lies inside `outer`. */
+  const inside = (inner: { x: number; y: number; width: number; height: number }, outer: typeof inner) =>
+    inner.x >= outer.x &&
+    inner.y >= outer.y &&
+    inner.x + inner.width <= outer.x + outer.width &&
+    inner.y + inner.height <= outer.y + outer.height
+
+  for (const engine of [undefined, "layered"] as const) {
+    test(`a box per group, in the graph's order, then groups it doesn't list;  each node in its box (${engine ?? "own steps"})`, () => {
+      const layout = GraphLayout.of(STAGES, { engine })
+      expect(layout.groups.map((group) => [group.id, group.label])).toEqual([
+        ["source", "Sources"],
+        ["build", "Build"],
+        ["extra", "extra"]
+      ])
+      const [source, build, extra] = layout.groups
+      for (const [path, group] of [
+        ["repo", source],
+        ["compile", build],
+        ["bundle", build],
+        ["test", build],
+        ["lint", extra]
+      ] as const)
+        expect(inside(nodeAt(layout, path), group)).toBe(true)
+      // the node in no group in none;  nodes keep their own paths and depth
+      expect(layout.groups.some((group) => inside(nodeAt(layout, "notes"), group))).toBe(false)
+      expect(layout.nodes.map((placed) => placed.path).sort()).toEqual([
+        "bundle",
+        "compile",
+        "lint",
+        "notes",
+        "repo",
+        "test"
+      ])
+      expect(layout.nodes.every((placed) => placed.depth === 0)).toBe(true)
+      // the boxes one width, so they line up
+      expect(new Set(layout.groups.map((group) => Math.round(group.width))).size).toBe(1)
+    })
+
+    test(`an edge between groups is cut at each box's border, its pieces one edge (${engine ?? "own steps"})`, () => {
+      const layout = GraphLayout.of(STAGES, { engine })
+      const pieces = layout.edges.filter((edge) => edge.edge === STAGES.edges![0])
+      // repo (source) to compile (build):  out of repo's box, between the boxes, into compile's
+      expect(pieces.map((edge) => edge.piece)).toEqual(expect.arrayContaining(["start", "end", undefined]))
+      expect(new Set(pieces.map((edge) => edge.path)).size).toBe(1)
+      const [source, build] = layout.groups
+      const start = pieces.find((edge) => edge.piece === "start")!
+      const end = pieces.find((edge) => edge.piece === "end")!
+      expect(start.points.at(-1)!.x).toBeCloseTo(source.x + source.width, 0)
+      expect(end.points[0].x).toBeCloseTo(build.x, 0)
+      // an edge inside one group:  one piece
+      expect(layout.edges.filter((edge) => edge.edge === STAGES.edges![1]).map((edge) => edge.piece)).toEqual([
+        undefined
+      ])
+    })
+  }
+
+  test('`arrange: "layers"` ignores groups;  with no node in a group, no boxes', () => {
+    expect(GraphLayout.of(STAGES, { arrange: "layers" }).groups).toEqual([])
+    expect(GraphLayout.of(CHAIN).groups).toEqual([])
+    expect(GraphLayout.of(CHAIN, { arrange: "groups" }).groups).toEqual([])
   })
 })
 

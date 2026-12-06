@@ -771,7 +771,7 @@ export const HELP_TABLE: Readonly<
         "How a node's children show when it's opened: `inline`, inside the node, which grows round them; `modal`, a graph in a modal; `drill`, the graph replaced by them, with breadcrumbs back.",
       path: 'The node whose child graph is shown, drilled to, by its ids from the top joined by `/` (`cpu/alu`); `""`: the top.',
       arrange:
-        "How nodes are placed: `layers`, left to right by their edges; `groups`, a column per node `group` (its header from the graph's `groups`), stacked top to bottom by `order`, nodes with none in a last column; `auto`, groups when any node has one.",
+        "How nodes are placed: `auto` and `groups`, each node with a `group` in an open box for its group (its header from the graph's `groups`, the boxes one width), laid out with the other nodes left to right by their edges, an edge to another group crossing the boxes' borders; `layers`, groups ignored, every node laid out alone.",
       selected: "PROPERTY: what's selected, `{ kind: 'node' | 'edge' | 'port', id, path }`; `undefined`: nothing.",
       tooltip:
         "PROPERTY: a function giving a node's, a port's or an edge's tip, `({ kind, id, path }) => content`, asked each time one shows: a text, or `{ title, rows, list, note }`; `undefined`: none.",

@@ -17,19 +17,13 @@ export type GraphData = {
   nodes: GraphNode[]
   edges?: GraphEdge[]
   /**
-   * The columns its nodes' `group`s make, in order, with each one's header;  a group not listed comes after these,
-   * its id its header.  Nodes with no `group` go in a last column, no header.
+   * The group boxes its nodes' `group`s make, in order (the order they're laid out in, where the edges don't decide),
+   * each with its header;  a group not listed comes after these, its id its header.
    */
   groups?: GraphGroup[]
-  /**
-   * The rows its nodes' `row`s make, top to bottom (`groups` arrangement):  each row starts at the same height in
-   * every column, as tall as its tallest cell;  a row not listed comes after these, sorted.  Nodes with no `row` go
-   * under the rows (at the top of a column that has none).
-   */
-  rows?: string[]
 }
 
-/** A column of the `groups` arrangement:  its id (what nodes' `group` names) and header. */
+/** A group box:  its id (what nodes' `group` names) and its header. */
 export type GraphGroup = { id: string; label?: string }
 
 /** How a graph's nodes are arranged.  Above its type:  the vocabulary lists them. */
@@ -61,16 +55,12 @@ export type GraphNode = {
    */
   frame?: boolean
   /**
-   * The column it goes in (`arrange` `groups`, or `auto` when any node has one):  nodes of a group are stacked top
-   * to bottom by `order`, then label.
+   * The group box it's drawn in (`arrange` `auto` or `groups`):  an open box, headed by the group's label, holding its
+   * group's nodes and the edges between them, laid out among the other nodes;  edges to the rest cross its border.
    */
   group?: string
-  /** Its place in its group's column, smallest at the top. */
-  order?: number
-  /** Room above and below it in its column (between two nodes, the larger);  none:  the metrics' `nodeGap`. */
+  /** Room above and below it in its layer (between two nodes, the larger);  none:  the metrics' `nodeGap`. */
   spacing?: number
-  /** The row it goes in, in its column (`groups` arrangement):  rows line up across the columns (a grid). */
-  row?: string
   /** Hover text, in the page's shared tooltip;  the graph's `tooltip`, when it gives one, wins. */
   title?: string
   /** Anything the page wants to keep with the node:  never read by the graph. */
@@ -204,10 +194,15 @@ export type GraphPlacedEdge = {
    * they are;  none:  as `routed` says.
    */
   readonly curve?: "bezier"
+  /**
+   * A piece of an edge cut at a group box's border:  `start`, from its start to the box's side;  `end`, from a box's
+   * side to its end.  Its `id`, `path` and `edge` are the whole edge's;  only the piece between has its label.
+   */
+  readonly piece?: "start" | "end"
 }
 
-/** A column of the `groups` arrangement, placed:  a band behind its nodes, its header at the top. */
-export type GraphPlacedColumn = {
+/** A group box, placed:  an open box behind its group's nodes, its header at the top. */
+export type GraphPlacedGroup = {
   readonly id: string
   readonly label: string
   readonly x: number
@@ -234,8 +229,8 @@ export type GraphLayoutResult = {
   readonly edges: readonly GraphPlacedEdge[]
   /** The enclosing node's ports, at the top level's sides. */
   readonly pins: readonly GraphPlacedPin[]
-  /** The columns, when nodes were arranged in `groups`. */
-  readonly columns: readonly GraphPlacedColumn[]
+  /** The group boxes, when nodes have `group`s, outermost first. */
+  readonly groups: readonly GraphPlacedGroup[]
 }
 
 /** What `GraphLayout` is told besides the graph. */
@@ -253,12 +248,7 @@ export type GraphLayoutOptions = {
   boundary?: readonly GraphPort[]
   /** The shown graph's own path, `""` at the top:  what its nodes' paths start with. */
   prefix?: string
-  /**
-   * How nodes are arranged:  `layers` (by their edges), `groups` (a column per `group`), `auto` (groups when any node
-   * has one).
-   * - `groups` with no node in a group draws layers, as `auto` does:  for one headerless column, give every node the
-   *   same `group`.
-   */
+  /** How nodes are arranged:  `auto` and `groups`, in group boxes when they have a `group`;  `layers`, groups ignored. */
   arrange?: GraphArrangement
   /** Who lays each level of layers out (`GraphEngine`);  none:  `GraphLayout`'s own steps. */
   engine?: GraphEngine
@@ -268,7 +258,7 @@ export type GraphLayoutOptions = {
  * Who lays a graph's levels out, beyond `GraphLayout`'s own steps.
  * - `layered`:  each level of layers laid out as ELK's layered algorithm lays it out (`GraphLayered`:  its layers,
  *   order, Brandes-Köpf places and spline curves, seed 1), an open box's inside laid out first and the box fitted round
- *   it;  `groups` arrangements keep `GraphLayout`'s own steps.
+ *   it;  a group box too.
  */
 export type GraphEngine = "layered"
 
@@ -293,8 +283,6 @@ export const GRAPH_METRICS = {
   layerGap: 56,
   /** Space between nodes in a layer. */
   nodeGap: 18,
-  /** Space between rows, when nodes have a `row` (a grid of columns and rows). */
-  rowGap: 40,
   /** A container's header (its label and toggle), and the padding round its child graph. */
   headerHeight: 26,
   containerPadding: 14,

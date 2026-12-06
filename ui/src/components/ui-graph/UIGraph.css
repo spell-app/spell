@@ -158,15 +158,14 @@
       fill: var(--_ui-graph-port-color);
       dominant-baseline: central;
     }
-    .column-band {
+    .group-band {
       fill: color-mix(in oklab, var(--_ui-graph-label-color) 4%, transparent);
       stroke: color-mix(in oklab, var(--_ui-graph-label-color) 10%, transparent);
       stroke-width: 1;
     }
-    .column-label {
+    .group-label {
       fill: var(--_ui-graph-port-color);
-      font-family: var(--ui-font-family-mono, monospace);
-      letter-spacing: 0.04em;
+      font-weight: var(--ui-font-weight-semibold, 600);
       dominant-baseline: central;
     }
     .pin-mark {

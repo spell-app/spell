@@ -28,7 +28,7 @@ export type {
   GraphLayoutResult,
   GraphMetrics,
   GraphNode,
-  GraphPlacedColumn,
+  GraphPlacedGroup,
   GraphPlacedEdge,
   GraphPlacedNode,
   GraphPlacedPin,

@@ -17,7 +17,7 @@ import {
   type GraphLayoutResult,
   type GraphMetrics,
   type GraphNode,
-  type GraphPlacedColumn,
+  type GraphPlacedGroup,
   type GraphPlacedEdge,
   type GraphPlacedNode,
   type GraphPlacedPin,
@@ -177,7 +177,7 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
   }
 
   /**
-   * The box Fit shows:  every node, wire point, pin and column, with a little room;  a subclass adds what its
+   * The box Fit shows:  every node, group box, wire point and pin (its name too), with a little room;  a subclass adds what its
    * underlay draws past them.
    */
   drawingBounds(): { x: number; y: number; width: number; height: number } {
@@ -185,7 +185,7 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
     if (!layout) return { x: 0, y: 0, width: 1, height: 1 }
     const xs: number[] = [0, layout.width]
     const ys: number[] = [0, layout.height]
-    for (const node of layout.nodes) {
+    for (const node of [...layout.nodes, ...layout.groups]) {
       xs.push(node.x, node.x + node.width)
       ys.push(node.y, node.y + node.height)
     }
@@ -594,11 +594,9 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
     // Too big at the least zoom:  its middle shows, the rest a pan away
     // (the middle is where the nodes are;  its edges are often empty pins and margins).
     const along = (room: number, size: number, start: number) => (room - size * k) / 2 - start * k
-    // Columns (`groups`) too tall:  their tops show, headers and all, as a rack is read top down.
-    const tall = layout.columns.length > 0 && bounds.height * k > box.height
     const target = {
       x: along(box.width, bounds.width, bounds.x),
-      y: tall ? -bounds.y * k : along(box.height, bounds.height, bounds.y),
+      y: along(box.height, bounds.height, bounds.y),
       k
     }
     this.cancelFitEase()
@@ -773,7 +771,7 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
           onClick={this.onBackgroundClick}
         >
           <g transform={`translate(${this.view.x} ${this.view.y}) scale(${this.view.k})`}>
-            <For each={this.layout?.columns ?? []}>{(column) => this.column(column)}</For>
+            <For each={this.layout?.groups ?? []}>{(group) => this.groupBox(group)}</For>
             {this.underlay()}
             <For each={this.containers}>{(placed) => this.node(placed)}</For>
             <For each={this.layout?.edges ?? []}>{(edge) => this.edge(edge)}</For>
@@ -955,30 +953,19 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
     )
   }
 
-  /** A column of the `groups` arrangement:  a faint band, its header above (part `column`);  neither without a label. */
-  private column(column: GraphPlacedColumn): JSX.Element {
+  /** A group box:  a faint box behind its group's nodes, its label in its header (part `group`). */
+  private groupBox(group: GraphPlacedGroup): JSX.Element {
     return (
-      <g class={COLUMN_CLASS} part={this.partForName("column")}>
-        <Show when={column.label}>
-          <rect
-            class={COLUMN_BAND_CLASS}
-            x={column.x}
-            y={column.y}
-            width={column.width}
-            height={column.height}
-            rx={8}
-          />
-        </Show>
-        <Show when={column.label}>
-          <text
-            class={COLUMN_LABEL_CLASS}
-            x={column.x + 10}
-            y={column.y + this.metrics.headerHeight / 2 + 2}
-            font-size={String(this.metrics.portFontSize + 1)}
-          >
-            {column.label}
-          </text>
-        </Show>
+      <g class={GROUP_BOX_CLASS} part={this.partForName("group")}>
+        <rect class={GROUP_BAND_CLASS} x={group.x} y={group.y} width={group.width} height={group.height} rx={8} />
+        <text
+          class={GROUP_LABEL_CLASS}
+          x={group.x + this.metrics.paddingX}
+          y={group.y + this.metrics.headerHeight / 2}
+          font-size={String(this.metrics.fontSize)}
+        >
+          {group.label}
+        </text>
       </g>
     )
   }
@@ -1049,7 +1036,8 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
    * after it covers its digits (a stacked `60×` read "6 ×");  in a `<g>` with its edge's classes, styled as its edge.
    */
   private edgeLabelOf(placed: GraphPlacedEdge): JSX.Element {
-    const label = this.edgeLabel(placed.edge)
+    // an edge cut at a group box's border:  only the piece between the boxes has it
+    const label = placed.piece ? undefined : this.edgeLabel(placed.edge)
     const middle = GraphLayout.middleOf(placed)
     return (
       <Show when={label}>
@@ -1082,12 +1070,11 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
   static graphFrom(value: unknown): GraphData | undefined {
     if (!value || typeof value !== "object" || !Array.isArray((value as GraphData).nodes)) return undefined
     const graph = value as GraphData
-    // Its groups and rows kept:  an open node's insides lay out in its columns and rows too.
+    // Its groups kept:  an open node's insides lay out in group boxes too.
     return {
       nodes: graph.nodes,
       edges: Array.isArray(graph.edges) ? graph.edges : [],
-      groups: Array.isArray(graph.groups) ? graph.groups : undefined,
-      rows: Array.isArray(graph.rows) ? graph.rows : undefined
+      groups: Array.isArray(graph.groups) ? graph.groups : undefined
     }
   }
 
@@ -1142,9 +1129,9 @@ const PIN_LABEL_RISE = 10
 /** How long a fit eases for, when it does. */
 const FIT_EASE_MS = 350
 const TOP_BAR_CLASS = "top-bar"
-const COLUMN_CLASS = "column"
-const COLUMN_BAND_CLASS = "column-band"
-const COLUMN_LABEL_CLASS = "column-label"
+const GROUP_BOX_CLASS = "group-box"
+const GROUP_BAND_CLASS = "group-band"
+const GROUP_LABEL_CLASS = "group-label"
 const BREADCRUMBS_CLASS = "breadcrumbs"
 const CANVAS_CLASS = "canvas"
 const NODE_CLASS = "node"

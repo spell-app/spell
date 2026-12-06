@@ -133,7 +133,9 @@ describe("<ui-graph> drawing", () => {
     expect(children.slice(0, at).some((each) => each.matches("g.edge-group"))).toBe(true)
     expect(children.slice(0, at).some((each) => each.matches("g.node:not(.container)"))).toBe(true)
     expect(children.slice(at + 1).every((each) => !each.matches("g.edge-group, g.node"))).toBe(true)
-    expect([...layer.querySelectorAll("g.edge-group > text.edge-label")].map((text) => text.textContent)).toEqual(["bus"])
+    expect([...layer.querySelectorAll("g.edge-group > text.edge-label")].map((text) => text.textContent)).toEqual([
+      "bus"
+    ])
     // no line holds its label any more
     expect(canvas.querySelectorAll(":scope > g.edge-group text")).toHaveLength(0)
   })
@@ -299,8 +301,8 @@ describe("<ui-graph> selection", () => {
   })
 })
 
-describe("<ui-graph> columns and fit", () => {
-  /** A made-up build in two named columns. */
+describe("<ui-graph> group boxes and fit", () => {
+  /** A made-up build in two named groups. */
   const STAGES: GraphData = {
     groups: [
       { id: "source", label: "Sources" },
@@ -308,8 +310,8 @@ describe("<ui-graph> columns and fit", () => {
     ],
     nodes: [
       { id: "repo", label: "Repo", group: "source" },
-      { id: "compile", label: "Compile", group: "build", order: 1 },
-      { id: "bundle", label: "Bundle", group: "build", order: 2 }
+      { id: "compile", label: "Compile", group: "build" },
+      { id: "bundle", label: "Bundle", group: "build" }
     ],
     edges: [
       { from: { node: "repo" }, to: { node: "compile" } },
@@ -326,21 +328,20 @@ describe("<ui-graph> columns and fit", () => {
     })
   }
 
-  test("draws a band and a header per column", async () => {
+  test("draws a box and a header per group, behind its nodes;  the line between them labelled once", async () => {
+    const graph = { ...STAGES, edges: [{ ...STAGES.edges![0], label: "push" }, STAGES.edges![1]] }
     const host = await ElementFixture.render<GraphElement>(
-      `<ui-graph graph='${JSON.stringify(STAGES)}' style="width: 640px"></ui-graph>`
+      `<ui-graph graph='${JSON.stringify(graph)}' style="width: 640px"></ui-graph>`
     )
     await ElementFixture.tick()
     const root = host.shadowRoot!
-    expect(root.querySelectorAll("g.column > rect.column-band")).toHaveLength(2)
-    expect([...root.querySelectorAll("text.column-label")].map((text) => text.textContent)).toEqual([
-      "Sources",
-      "Build"
-    ])
-    // `arrange="layers"`:  no columns.
+    expect(root.querySelectorAll("g.group-box > rect.group-band")).toHaveLength(2)
+    expect([...root.querySelectorAll("text.group-label")].map((text) => text.textContent)).toEqual(["Sources", "Build"])
+    expect([...root.querySelectorAll("text.edge-label")].map((text) => text.textContent)).toEqual(["push"])
+    // `arrange="layers"`:  no boxes.
     host.setAttribute("arrange", "layers")
     await ElementFixture.tick()
-    expect(root.querySelectorAll("g.column")).toHaveLength(0)
+    expect(root.querySelectorAll("g.group-box")).toHaveLength(0)
   })
 
   test("the toolbar sits at the right of the bar over the drawing, Fit last", async () => {

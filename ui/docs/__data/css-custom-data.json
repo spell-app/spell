@@ -11613,7 +11613,7 @@
       "name": "::part(column)",
       "description": {
         "kind": "markdown",
-        "value": "Part of:\n\n- `<ui-column>`:  The column box (a flex item).\n- `<ui-graph>`:  Each column of the `groups` arrangement:  its band and header.\n- `<ui-tree>`:  `appearance=\"columns\"` with `items`:  one column."
+        "value": "Part of:\n\n- `<ui-column>`:  The column box (a flex item).\n- `<ui-tree>`:  `appearance=\"columns\"` with `items`:  one column."
       }
     },
     {
@@ -12054,7 +12054,7 @@
       "name": "::part(group)",
       "description": {
         "kind": "markdown",
-        "value": "Part of:\n\n- `<ui-buttons>`:  The group box.\n- `<ui-cards>`:  The group box.\n- `<ui-images>`:  The group box.\n- `<ui-labels>`:  The group box.\n- `<ui-sections>`:  The group box.\n- `<ui-segments>`:  The group box.\n- `<ui-select>`:  Each `<optgroup>` (a `header` item and the options after it).\n- `<ui-statistics>`:  The group box.\n- `<ui-tree-item>`:  The box around the rows inside it."
+        "value": "Part of:\n\n- `<ui-buttons>`:  The group box.\n- `<ui-cards>`:  The group box.\n- `<ui-graph>`:  Each group box:  its box and its header, behind its group's nodes.\n- `<ui-images>`:  The group box.\n- `<ui-labels>`:  The group box.\n- `<ui-sections>`:  The group box.\n- `<ui-segments>`:  The group box.\n- `<ui-select>`:  Each `<optgroup>` (a `header` item and the options after it).\n- `<ui-statistics>`:  The group box.\n- `<ui-tree-item>`:  The box around the rows inside it."
       }
     },
     {
