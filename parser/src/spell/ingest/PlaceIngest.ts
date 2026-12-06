@@ -280,7 +280,8 @@ export class PlaceIngest {
       // what a verify found it takes stays found:  a filter it ignores, which way an order goes, what it searches
       keepTriedTakes(collection, old.collections[each]?.takes)
     }
-    leaveOutCopies(description, (await files.otherDescriptionsBeside?.(file)) ?? [])
+    // a list it shows already is its own, whichever place was read first
+    leaveOutCopies(description, (await files.otherDescriptionsBeside?.(file)) ?? [], old)
     if (keySecret) description.about.keySecret = keySecret
     if (keyGoes) description.about.keyGoes = keyGoes
     if (keySecret && !specAt) await this.noteKeyIfSet(description, look)
@@ -318,7 +319,7 @@ export class PlaceIngest {
     // a line of the new look's that Spell can't read is left out, as the first look's was:  GitHub's reactions' `+1`
     this.compileLeavingOut(description, file)
     // each in the file's language:  the same line in, the same line out
-    const before = partsInLanguageOf(file, writtenOf(spellPartsFor(old), old.spell))
+    const before = partsInLanguageOf(file, writtenOf(spellPartsWithLeftOut(old, description), old.spell))
     const after = partsInLanguageOf(file, spellPartsFor(description))
     const written = (await files.read(file)) ?? ""
     const text = written
@@ -328,7 +329,8 @@ export class PlaceIngest {
       after,
       (words, own) => isUsed(words, text, others, own),
       old.spell,
-      this.marksFor(file)
+      this.marksFor(file),
+      leftOutOf(description)
     )
     const changes = [...saidChanges(old, description), ...merge.changed]
     const warnings = this.checkFileCompiles(text, merge.text, file)
@@ -485,7 +487,7 @@ export class PlaceIngest {
     this.compileLeavingOut(description, file)
     description.about.fingerprint = await fingerprintOf(description)
     description.spell = spellTextOf(spellPartsFor(description)).trimEnd().split("\n")
-    const before = partsInLanguageOf(file, writtenOf(spellPartsFor(old), old.spell))
+    const before = partsInLanguageOf(file, writtenOf(spellPartsWithLeftOut(old, description), old.spell))
     const after = partsInLanguageOf(file, spellPartsFor(description))
     const text = (await files.read(file)) ?? ""
     const merge = mergedSpell(
@@ -494,7 +496,8 @@ export class PlaceIngest {
       after,
       (words, own) => isUsed(words, text, others, own),
       old.spell,
-      this.marksFor(file)
+      this.marksFor(file),
+      leftOutOf(description)
     )
     const warnings = this.checkFileCompiles(text, merge.text, file)
     const saved = await answers.save()
@@ -1934,8 +1937,20 @@ function typesKeptByHand(text: string, old: PlaceDescription): string {
  * - The same list:  one with no fields of its own (its description says nothing of its rows), whose address ends in
  *   the same word as one of another place's, which has fields.
  * - A list with fields of its own, of the same name, is its own:  named apart (`awayFromTypesBeside()`).
+ * - A first look's rule only:  on a look again (`old`, its description till now), a list it already shows is never
+ *   newly left out as a copy, so which of two places was read first doesn't matter after:  before, a server's own
+ *   lists, its description saying nothing of their rows, were left out as copies of a console's beside it.
  */
-function leaveOutCopies(description: PlaceDescription, others: readonly PlaceDescription[]): void {
+function leaveOutCopies(
+  description: PlaceDescription,
+  others: readonly PlaceDescription[],
+  old?: PlaceDescription
+): void {
+  const shownBefore = new Set(
+    Object.values(old?.collections ?? {})
+      .filter(({ leftOut }) => !leftOut)
+      .map(({ at }) => withoutEndSlash(at))
+  )
   const lastWord = (at: string) =>
     at
       .replace(/[?#].*$/, "")
@@ -1952,6 +1967,7 @@ function leaveOutCopies(description: PlaceDescription, others: readonly PlaceDes
   )
   for (const [name, collection] of Object.entries(description.collections)) {
     if (collection.leftOut || Object.keys(collection.fields).length || /\{/.test(collection.at)) continue
+    if (shownBefore.has(withoutEndSlash(collection.at))) continue
     const copied = theirs.get(lastWord(collection.at))
     if (!copied) continue
     leaveOutCollection(
@@ -2224,6 +2240,44 @@ function writtenOf(parts: SpellParts, written: readonly string[] | undefined): S
     placeLines: kept(parts.placeLines),
     types: parts.types.map((type) => ({ ...type, lines: kept(type.lines) }))
   }
+}
+
+/**
+ * What the tool wrote last time, `old`'s parts, with the lines of each list `now` leaves out on purpose
+ * (`CollectionDescription.leftOut`):  its type, the types inside its rows, and its own lines under the place.
+ * - So the merge sees them as the tool's, and takes them out:  before, a list a person marked left out kept its lines,
+ *   as if they'd written them.
+ * - Only with a record of what was written (`old.spell`):  `writtenOf()` keeps of these only the lines really there.
+ * - Each list's lines as the description would write them if it were shown, the rest of `old`'s parts as they are.
+ */
+function spellPartsWithLeftOut(old: PlaceDescription, now: PlaceDescription): SpellParts {
+  const parts = spellPartsFor(old)
+  const leftOut = leftOutOf(now)
+  if (!old.spell?.length || !leftOut.size) return parts
+  const shown = structuredClone(old)
+  for (const name of leftOut) if (shown.collections[name]) delete shown.collections[name]!.leftOut
+  const all = spellPartsFor(shown)
+  const placeKeys = new Set(parts.placeLines.map(({ key }) => key))
+  const headers = new Set(parts.types.map(({ header }) => header))
+  const collections = new Set(parts.types.filter(({ isInside }) => !isInside).map(({ collection }) => collection))
+  return {
+    ...parts,
+    placeLines: [...parts.placeLines, ...all.placeLines.filter(({ key }) => !placeKeys.has(key))],
+    types: [
+      ...parts.types,
+      ...all.types.filter(
+        (type) =>
+          leftOut.has(type.collection) &&
+          !headers.has(type.header) &&
+          (type.isInside || !collections.has(type.collection))
+      )
+    ]
+  }
+}
+
+/** The lists `description` leaves out on purpose, by name. */
+function leftOutOf({ collections }: PlaceDescription): Set<string> {
+  return new Set(Object.entries(collections).flatMap(([name, { leftOut }]) => (leftOut ? [name] : [])))
 }
 
 /**

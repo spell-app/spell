@@ -1279,6 +1279,9 @@ export type SpellMerge = {
  * - `marks`:  the day it looked, `2026-11-18`, and the file's language:  each field and type it finds new gets
  *   `-- NEW as of <date>`, each it can no longer find and keeps gets `-- APPARENTLY DELETED as of <date>` (Q102).
  *   Left out, no marks.
+ * - `leftOut`:  the collections left out on purpose, by name (`CollectionDescription.leftOut`):  a type of theirs,
+ *   or one inside their rows, isn't gone from the source, so the lines the tool wrote in it go, as any of its lines
+ *   whose field is gone, and the type with them;  a person's line in it stays, and the type with it.
  */
 export function mergedSpell(
   text: string,
@@ -1286,7 +1289,8 @@ export function mergedSpell(
   after: SpellParts,
   usesOf: (words: string, own: ReadonlySet<string>) => boolean,
   written: readonly string[] = [],
-  marks?: MergeMarks
+  marks?: MergeMarks,
+  leftOut: ReadonlySet<string> = new Set()
 ): SpellMerge {
   const merge: SpellMerge = { text, changed: [], couldnt: [] }
   const markOf = (is: "new" | "gone") => (marks ? PlaceWords.markFor(is, marks.date, marks.lang) : undefined)
@@ -1339,7 +1343,12 @@ export function mergedSpell(
     mergeBlock({ lines, blockAt, before: was.lines, after: type.lines, merge, own, usesOf, markOf, wrote })
   }
   for (const type of before.types) {
-    if (type.isInside || after.types.some((each) => isSameType(each, type))) continue
+    if (after.types.some((each) => isSameType(each, type))) continue
+    if (leftOut.has(type.collection)) {
+      leftOutType(lines, type, { merge, own, usesOf, markOf, wrote })
+      continue
+    }
+    if (type.isInside) continue
     merge.couldnt.push(
       `The collection "${type.collection}" is gone from the source;  its type stays, for you to remove:  ${type.header}`
     )
@@ -1351,6 +1360,34 @@ export function mergedSpell(
   merge.text = lines.join("\n")
   if (text.endsWith("\n") && !merge.text.endsWith("\n")) merge.text += "\n"
   return merge
+}
+
+/**
+ * SIDE EFFECT:  the type of a collection left out on purpose, or one inside its rows:  each line the tool wrote in it
+ * goes, as `mergeBlock()` takes out any line whose field is gone;  then its header, once nothing's under it and
+ * nothing else uses its words.
+ * - A person's line in it stays, and so does the type, saying so.
+ */
+function leftOutType(
+  lines: string[],
+  type: TypeLines,
+  { merge, own, usesOf, markOf, wrote }: Omit<BlockMerge, "lines" | "blockAt" | "before" | "after">
+): void {
+  const blockAt = lines.findIndex((line) => sameHeader(line, type.header))
+  if (blockAt < 0) return
+  mergeBlock({ lines, blockAt, before: type.lines, after: [], merge, own, usesOf, markOf, wrote })
+  const words = /"([^"]+)"/.exec(type.header)?.[1]
+  const isEmpty = endOfBlock(lines, blockAt) === blockAt + 1
+  if (!isEmpty || (words !== undefined && usesOf(words, own))) {
+    merge.couldnt.push(
+      `"${type.header}" is left out, but ${isEmpty ? `"${words}" is used` : "it holds lines of yours"}:  it stays, for you to remove.`
+    )
+    return
+  }
+  // the blank line before it goes with it
+  const from = blockAt > 0 && lines[blockAt - 1] === "" ? blockAt - 1 : blockAt
+  lines.splice(from, blockAt + 1 - from)
+  merge.changed.push(`Removed, as it's left out:  ${type.header}`)
 }
 
 /** A line under a place an older version wrote, naming a field the server spells differently:  `a person's hair color is its "hair_color"`. */
