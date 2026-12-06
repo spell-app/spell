@@ -121,6 +121,11 @@ export class PlaceResult extends Loadable<PlaceRow[]> {
     return this.answer?.lastPage
   }
 
+  /** Its rows can be asked for from any row on:  see `ListAnswer.startsAtAnyRow`. */
+  get startsAtAnyRow(): boolean {
+    return !!this.answer?.startsAtAnyRow
+  }
+
   /** Where the place stood when it answered. */
   get version(): string | undefined {
     return this.answer?.version

@@ -678,6 +678,14 @@ export type ListAnswer = {
    * - Left out:  there's no estimate, or its last page can't be asked for straight (a cursor's).
    */
   lastPage?: { at: string; size: number; rowsBefore: number }
+  /**
+   * Its rows can be asked for from any row on:  `PageAsk.at` is a row's place in the list, `"0"` its first, as its
+   * `nextPage` is.  A list paged by offset, counting rows, not pages.
+   * - So a read sorted the way round its place can't asks for the other way round from the end, its `total` minus what
+   *   it wants, and turns it round (`core.savedThingsSortedBy()`).
+   * - Left out:  its pages are asked for only one after another (a cursor, page numbers).
+   */
+  startsAtAnyRow?: true
   /** Where the place stood when it answered:  for `changesSince()`, and a change's `version`. */
   version?: string
   /** Which parts of the query it did itself. */

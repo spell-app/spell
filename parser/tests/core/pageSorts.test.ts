@@ -102,14 +102,14 @@ describe("a read sorted by a sort a page holds", () => {
     }
   })
 
-  test("the other way round, or a field it can't sort:  its first 3 read, and sorted here", async () => {
+  test("the other way round:  its first 3 that way, turned round;  a field it can't sort:  its first 3 read, sorted here", async () => {
     const { screen, asked, shown, dispose } = await drawnScreen()
     try {
       screen.order = core.sort("completion")
       await settled()
-      expect(asked.at(-1)).not.toContain("order_by")
-      // the server's first 3, by their end time:  bravo 1, alpha 2, charlie 3
-      expect(shown()).toBe("bravo;alpha;charlie;")
+      // a list that doesn't count its things can't be read from its end:  the newest 3, oldest first
+      expect(asked.at(-1)).toContain("order_by=recency")
+      expect(shown()).toBe("alpha;charlie;delta;")
       screen.order = core.sort("name", true)
       await settled()
       expect(asked.at(-1)).not.toContain("order_by")
@@ -136,7 +136,7 @@ describe("a read sorted by a sort a page holds", () => {
       expect(click("completion").defaultPrevented).toBe(true)
       expect(screen.order).toEqual({ by: "completion", descending: false })
       await settled()
-      expect(shown()).toBe("bravo;alpha;charlie;")
+      expect(shown()).toBe("alpha;charlie;delta;")
       // another, which the server can't sort:  oldest first
       click("name")
       expect(screen.order).toEqual({ by: "name", descending: false })
@@ -376,6 +376,170 @@ set screen to a new lab screen
       expect(shown()).toHaveLength(50)
       expect(shown()[0]).toBe("m200")
       expect(asked).toEqual(["/measurements?order_by=created_at&limit=50&offset=0"])
+    } finally {
+      dispose()
+    }
+  })
+})
+
+describe("a read sorted the way its place can't, from a list that counts its things and pages by offset", () => {
+  /**
+   * 200 rows, newest first when asked for `created_at`, its only way round;  answered `{ items, total }` by `limit` and
+   * `offset`.  `most` caps a page;  `added` rows join at the newest end after the first request.
+   */
+  const COUNTED = `lab is a web server at "https://lab.test"
+	it is read only
+	it gives up to 20 at a time
+	its next page is asked for with "limit" and "offset"
+
+a "measurement" is a thing
+	it is loaded from "/measurements"
+	it sorts with "order_by"
+	it can be sorted by:
+		- "created at" as "created_at"
+	it searches names with "search"
+	its "name" is text
+	its "created at" is a number
+`
+  /** `settled()`, past a search's typing pause and a few requests in turn. */
+  const longSettled = async () => {
+    for (let times = 0; times < 4; times++) await settled()
+  }
+  const rowsUpTo = (last: number) =>
+    Array.from({ length: last }, (_, at) => ({ id: `${at + 1}`, name: `m${at + 1}`, created_at: at + 1 }))
+
+  /** `rows` on a screen sorted `created at`, newest first;  the server's answers, and what it was asked. */
+  async function countedScreen(
+    rows: string,
+    { most = Infinity, added = 0, counts = true }: { most?: number; added?: number; counts?: boolean } = {}
+  ) {
+    const asked: string[] = []
+    let requests = 0
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
+      const url = new URL(`${input instanceof Request ? input.url : input}`)
+      asked.push(`${url.pathname}${url.search}`)
+      const search = url.searchParams.get("search") ?? ""
+      const held = rowsUpTo(++requests > 1 ? 200 + added : 200)
+      let all = held.filter((row) => row.name.includes(search))
+      if (url.searchParams.get("order_by") === "created_at") all = [...all].sort((a, b) => b.created_at - a.created_at)
+      const offset = Number(url.searchParams.get("offset") ?? 0)
+      const limit = Math.min(Number(url.searchParams.get("limit") ?? 20), most)
+      const items = all.slice(offset, offset + limit)
+      return Response.json(counts ? { items, total: all.length } : items)
+    })
+    core.resetRuntime()
+    const contents = `${COUNTED}
+a "lab screen" is a view
+	its "search" is text
+	its "measurement order" is a sort:  created at, newest first
+	its "rows" is ${rows}
+	its "held" is the total rows
+	to draw it
+		<for measurement in its rows><text>{its name};</text></for>
+
+set screen to a new lab screen
+`
+    const { screen } = runSpellFiles([{ path: "/T.spell", contents }], { registered: true })("screen") as {
+      screen: Record<string, unknown>
+    }
+    const element = page.document.createElement("div")
+    page.document.body.appendChild(element)
+    const dispose = render(() => core.drawThing(screen) as never, element)
+    await settled()
+    const shown = () => element.textContent?.replace(/\s+/g, " ").trim().split(";").filter(Boolean) ?? []
+    /** Sorts it oldest first:  what's asked from then on. */
+    const oldestFirst = async () => {
+      asked.length = 0
+      screen.measurementOrder = core.sort("created at")
+      await longSettled()
+      return asked
+    }
+    return { screen, asked, shown, oldestFirst, dispose: () => (dispose(), element.remove()) }
+  }
+
+  const FIRST_50 = "the first 50 measurements sorted by the measurement order"
+  const FIRST_50_FOUND = "the first 50 measurements where its name includes the search, sorted by the measurement order"
+  const OLDEST_50 = rowsUpTo(50).map((row) => row.name)
+
+  test("its first 50, oldest first:  its count off the newest 50 it read already, then its last 50, turned round", async () => {
+    const { asked, shown, oldestFirst, dispose } = await countedScreen(FIRST_50)
+    try {
+      expect(asked).toEqual(["/measurements?order_by=created_at&limit=50&offset=0"])
+      expect(await oldestFirst()).toEqual(["/measurements?order_by=created_at&limit=50&offset=150"])
+      expect(shown()).toEqual(OLDEST_50)
+    } finally {
+      dispose()
+    }
+  })
+
+  test("its first 50 where its name includes the search:  the same, the search sent with each", async () => {
+    const { screen, shown, oldestFirst, dispose } = await countedScreen(FIRST_50_FOUND)
+    try {
+      expect(await oldestFirst()).toEqual([
+        "/measurements?order_by=created_at&limit=50&offset=0",
+        "/measurements?order_by=created_at&limit=50&offset=150"
+      ])
+      expect(shown()).toEqual(OLDEST_50)
+      expect(screen.held).toBe(200)
+      // `m1` is in 111 names:  the oldest 50 of them, m1, m10 ... m19, m100 ... m138
+      screen.search = "m1"
+      await longSettled()
+      const names = ["m1", ...Array.from({ length: 10 }, (_, at) => `m${10 + at}`)]
+      expect(shown()).toEqual([...names, ...Array.from({ length: 39 }, (_, at) => `m${100 + at}`)])
+    } finally {
+      dispose()
+    }
+  })
+
+  test("no more than it asks for:  one request, turned round", async () => {
+    const { screen, asked, shown, dispose } = await countedScreen(FIRST_50_FOUND)
+    try {
+      screen.search = "m19"
+      await longSettled()
+      asked.length = 0
+      screen.measurementOrder = core.sort("created at")
+      await longSettled()
+      expect(asked).toEqual(["/measurements?search=m19&order_by=created_at&limit=50&offset=0"])
+      expect(shown()).toEqual(["m19", ...Array.from({ length: 10 }, (_, at) => `m${190 + at}`)])
+    } finally {
+      dispose()
+    }
+  })
+
+  test("a server giving fewer than asked:  its pages back from the end, that size, until it has 50", async () => {
+    const { shown, oldestFirst, dispose } = await countedScreen(FIRST_50, { most: 20 })
+    try {
+      // the newest 50 asked for first gave 20
+      expect(await oldestFirst()).toEqual([
+        "/measurements?order_by=created_at&limit=20&offset=180",
+        "/measurements?order_by=created_at&limit=20&offset=160",
+        "/measurements?order_by=created_at&limit=20&offset=140"
+      ])
+      expect(shown()).toEqual(OLDEST_50)
+    } finally {
+      dispose()
+    }
+  })
+
+  test("its count changed between the reads:  its last 50 asked again, once, at the new count", async () => {
+    const { shown, oldestFirst, dispose } = await countedScreen(FIRST_50, { added: 3 })
+    try {
+      expect(await oldestFirst()).toEqual([
+        "/measurements?order_by=created_at&limit=50&offset=150",
+        "/measurements?order_by=created_at&limit=50&offset=153"
+      ])
+      expect(shown()).toEqual(OLDEST_50)
+    } finally {
+      dispose()
+    }
+  })
+
+  test("a list that doesn't count:  as before, the first 50 it gives, turned round", async () => {
+    const { shown, oldestFirst, dispose } = await countedScreen(FIRST_50, { counts: false })
+    try {
+      // the newest 50, read already
+      expect(await oldestFirst()).toEqual([])
+      expect(shown()).toEqual(rowsUpTo(200).slice(150).map((row) => row.name))
     } finally {
       dispose()
     }

@@ -574,10 +574,14 @@ export class RestPlace extends WebPlace implements Place {
           nextPage,
           lastPageOf: page === "offset" && !paging.pagesByLastId ? pageAt(paging) : undefined
         })
+    // its next page is a row's place:  so is any other row's
+    const startsAtAnyRow =
+      !isOne && page === "offset" && paging.firstPageNumber === undefined && !paging.pagesByLastId && !paging.sendsNoCount
     return {
       rows: read,
       ...(nextPage !== undefined && { nextPage }),
       ...total,
+      ...(startsAtAnyRow && { startsAtAnyRow: true as const }),
       ...(kept.length < wanted.length && {
         notes: [
           `"${collection}" answered ${wanted.length} rows, and only the first ${mostRows} are kept:  ask for less, or raise its \`ceiling\``

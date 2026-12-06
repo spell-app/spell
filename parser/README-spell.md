@@ -1893,6 +1893,10 @@ recipe box is an app
       	- "completion" as "recency", by end time
       ```
       `, by end time` says the field when the value doesn't name one.
+      - Each runs newest first only.  A page's sort the other way round (`the first 50 measurements sorted by the
+        order`, set oldest first) asks for newest first from the end of the list, and turns it round:  the oldest 50
+        there are.  Then two requests:  the first 50 says how many there are, the second reads the last 50
+        (`?offset=` that many less 50).  A list that doesn't say how many, or pages by cursor, turns round the first 50.
     - any field:  `it can be sorted by any field, with "sort"`, `it can be filtered by any field, with "field" and "value"`
     - its paging, `its next page is asked for with ...` and `it gives up to 50 at a time`;  its refresh and wait
       (above);  `it announces changes at ...`
