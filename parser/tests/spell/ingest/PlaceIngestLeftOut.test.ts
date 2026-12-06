@@ -107,7 +107,7 @@ function folder() {
       into: "Console.api.spell",
       name: "console"
     })
-  return { ingest, texts, descriptions, lab, console }
+  return { ingest, texts, descriptions, served, lab, console }
 }
 
 /** `spell`'s errors, compiled alone. */
@@ -123,7 +123,7 @@ function leaveOut(descriptions: Map<string, PlaceDescription>, list: string): vo
 
 describe("a list a person marks left out in the description", () => {
   test("loses the lines the tool wrote for it at the next verify:  its type and its fields", async () => {
-    const { ingest, texts, descriptions, lab } = await folder()
+    const { ingest, texts, descriptions, lab } = folder()
     const { spell: first } = await lab()
     expect(first).toMatch(/^a "load" is a thing\n\tit is loaded from "\/api\/loads"$/m)
     leaveOut(descriptions, "loads")
@@ -138,7 +138,7 @@ describe("a list a person marks left out in the description", () => {
   })
 
   test("and at the next update", async () => {
-    const { ingest, descriptions, lab } = await folder()
+    const { ingest, descriptions, lab } = folder()
     await lab()
     leaveOut(descriptions, "loads")
     const { spell, couldntChange } = await ingest.update("Lab.api.spell")
@@ -148,7 +148,7 @@ describe("a list a person marks left out in the description", () => {
   })
 
   test("a line a person wrote in its type's block stays, and so does the type, for them to remove", async () => {
-    const { ingest, texts, descriptions, lab } = await folder()
+    const { ingest, texts, descriptions, lab } = folder()
     await lab()
     texts.set(
       "Lab.api.spell",
@@ -161,7 +161,7 @@ describe("a list a person marks left out in the description", () => {
   })
 
   test("stays out at the verify after:  nothing comes back", async () => {
-    const { ingest, descriptions, lab } = await folder()
+    const { ingest, descriptions, lab } = folder()
     await lab()
     leaveOut(descriptions, "loads")
     const { spell: once } = await ingest.verify("Lab.api.spell")
@@ -180,7 +180,7 @@ describe("beside another place with the same lists, typed", () => {
       .sort()
 
   test("an update keeps the lists its description shows:  none is newly left out as a copy", async () => {
-    const { ingest, descriptions, lab, console } = await folder()
+    const { ingest, descriptions, lab, console } = folder()
     await lab()
     const before = shown(descriptions.get("Lab.api.json5")!)
     expect(before).toEqual(["/api/devices", "/api/jobs", "/api/loads", "/health"])
@@ -192,12 +192,12 @@ describe("beside another place with the same lists, typed", () => {
   })
 
   test("which place is looked at again first doesn't matter:  the same lists either way", async () => {
-    const one = await folder()
+    const one = folder()
     await one.lab()
     await one.console()
     await one.ingest.update("Lab.api.spell")
     await one.ingest.update("Console.api.spell")
-    const other = await folder()
+    const other = folder()
     await other.lab()
     await other.console()
     await other.ingest.update("Console.api.spell")
@@ -210,10 +210,101 @@ describe("beside another place with the same lists, typed", () => {
   })
 
   test("a first ingest beside it still leaves a copy out, saying which place has its rows", async () => {
-    const { descriptions, lab, console } = await folder()
+    const { descriptions, lab, console } = folder()
     await console()
     await lab()
     const description = descriptions.get("Lab.api.json5")!
     expect(description.collections.jobs!.leftOut).toMatch(/its rows are console's jobs/)
+  })
+})
+
+describe("a list its server's description doesn't name", () => {
+  /** The lab's description without its loads:  a route the server has, its description leaves out. */
+  const WITHOUT_LOADS = structuredClone(LAB_DOCUMENT)
+  delete WITHOUT_LOADS.paths!["/api/loads"]
+
+  /** The lab ingested, its loads read by a verify, then its description served without them. */
+  async function verifiedThenDropped(loads: "verified" | "failed") {
+    const place = folder()
+    await place.lab()
+    const description = place.descriptions.get("Lab.api.json5")!
+    description.collections.loads!.state =
+      loads === "verified"
+        ? { is: "verified", at: "2026-12-04T10:00:00.000Z", deployment: "prod", rows: 3 }
+        : { is: "failed", at: "2026-12-04T10:00:00.000Z", deployment: "prod", status: 500, reason: "it broke" }
+    place.served.set(SPEC_AT, WITHOUT_LOADS)
+    return place
+  }
+
+  test("verified by spell place verify, an update keeps it:  its type, its lines, marked, and the run says so", async () => {
+    const { ingest } = await verifiedThenDropped("verified")
+    const { spell, description, changes, wouldChange } = await ingest.update("Lab.api.spell")
+    expect(spell).toMatch(/^a "load" is a thing\n\tit is loaded from "\/api\/loads"$/m)
+    expect(spell).toMatch(/^\tits "weight" is a number$/m)
+    expect(description.collections.loads).toMatchObject({
+      at: "/api/loads",
+      notInItsDescription: expect.stringMatching(/^Not in the server's description:  .* on 2026-12-04, on its prod deployment/)
+    })
+    expect(changes).toContainEqual(expect.stringMatching(/^Kept loads \(\/api\/loads\), not in the server's description/))
+    expect(wouldChange!.removed).toEqual([])
+    expect(errorsOf(spell)).toEqual([])
+  })
+
+  test("never verified, it goes, as the description says", async () => {
+    const { ingest } = await verifiedThenDropped("failed")
+    const { description, wouldChange } = await ingest.update("Lab.api.spell")
+    expect(description.collections.loads).toBeUndefined()
+    expect(wouldChange!.removed).toContainEqual(expect.stringMatching(/^The list loads \(\/api\/loads\) is gone/))
+  })
+
+  test("in the description again, its mark goes", async () => {
+    const place = await verifiedThenDropped("verified")
+    await place.ingest.update("Lab.api.spell")
+    place.served.set(SPEC_AT, LAB_DOCUMENT)
+    const { description } = await place.ingest.update("Lab.api.spell")
+    expect(description.collections.loads!.notInItsDescription).toBeUndefined()
+  })
+})
+
+describe("spell place update --dry-run", () => {
+  /** The lab's description with its devices' name gone and their weight a number, and its jobs gone. */
+  const CHANGED = structuredClone(LAB_DOCUMENT)
+  delete CHANGED.paths!["/api/jobs"]
+  const device = CHANGED.components!.schemas!.Device as { properties: Record<string, unknown> }
+  delete device.properties.name
+  const load = CHANGED.components!.schemas!.Load as { properties: Record<string, unknown> }
+  load.properties.weight = { type: "string" }
+
+  test("lists what it would remove and retype, and writes nothing", async () => {
+    const { ingest, texts, descriptions, lab, served } = folder()
+    await lab()
+    const spell = texts.get("Lab.api.spell")
+    const description = structuredClone(descriptions.get("Lab.api.json5"))
+    served.set(SPEC_AT, CHANGED)
+    const { wrote, wouldChange } = await ingest.update("Lab.api.spell", { dryRun: true })
+    expect(wrote).toBe(false)
+    expect(texts.get("Lab.api.spell")).toBe(spell)
+    expect(descriptions.get("Lab.api.json5")).toEqual(description)
+    expect(wouldChange!.removed).toEqual(
+      expect.arrayContaining([
+        expect.stringMatching(/^The list jobs \(\/api\/jobs\) is gone/),
+        `devices's "name" is gone.`,
+        expect.stringMatching(/^From the Spell:  Removed:  its "name" is text/)
+      ])
+    )
+    expect(wouldChange!.retyped).toEqual(
+      expect.arrayContaining([`loads's "weight":  number => text.`, expect.stringMatching(/^In the Spell:  Changed:  its "weight" is text/)])
+    )
+  })
+
+  test("the run after it, for real, does what it listed", async () => {
+    const { ingest, lab, served } = folder()
+    await lab()
+    served.set(SPEC_AT, CHANGED)
+    const dry = await ingest.update("Lab.api.spell", { dryRun: true })
+    const real = await ingest.update("Lab.api.spell")
+    expect(real.wrote).toBe(true)
+    expect(real.spell).toBe(dry.spell)
+    expect(real.wouldChange).toEqual(dry.wouldChange)
   })
 })

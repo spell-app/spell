@@ -265,6 +265,20 @@ export type IngestResult = {
   couldntChange: string[]
   /** What compiling it said. */
   warnings: string[]
+  /** A look again's:  what it took away, renamed and retyped, each in words for people (`spell place update --dry-run`). */
+  wouldChange?: UpdateChanges
+}
+
+/** What a look again changes that a program reading the place may trip on, each in words for people. */
+export type UpdateChanges = {
+  /** Lists and fields gone, and the Spell's lines it takes out. */
+  removed: string[]
+  /** Types and fields going by other words. */
+  renamed: string[]
+  /** Fields holding something else, and the Spell's lines it changes. */
+  retyped: string[]
+  /** Lists its server's description no longer names, kept as `spell place verify` read them. */
+  kept: string[]
 }
 
 ////////////////
@@ -744,6 +758,12 @@ export type CollectionDescription = {
   isOne?: boolean
   /** Why the Spell leaves it out. */
   leftOut?: string
+  /**
+   * Its server's own description doesn't name it, but `spell place verify` read it for real, so `spell place update`
+   * keeps it, its type and its lines:  when it was read, and on which deployment, in words for people.
+   * - Written by `spell place update`;  a later update that finds it in the description again takes it away.
+   */
+  notInItsDescription?: string
   /**
    * The most bytes verify and a look read of its one answer, when that's more than every other list's 2 MB:
    * a list answered whole, too big for that, `maxSize: 8000000`.
