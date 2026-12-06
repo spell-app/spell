@@ -91,6 +91,7 @@ import { siteNavButtonEs } from "spell/ui/components/ui-site-nav-button/UISiteNa
 import { pageLayoutEs } from "spell/ui/components/ui-page-layout/UIPageLayout.es"
 import { deviceEs } from "spell/ui/components/ui-device/UIDevice.es"
 import { uploaderEs } from "spell/ui/components/ui-uploader/UIUploader.es"
+import { chipGridEs } from "spell/ui/components/ui-chip-grid/UIChipGrid.es"
 import { tourEs } from "spell/ui/components/ui-tour/UITour.es"
 import { tourStepEs } from "spell/ui/components/ui-tour/UITourStep.es"
 import { dialEs } from "spell/ui/components/ui-dial/UIDial.es"
@@ -778,6 +779,7 @@ export const es: Dictionary = Vocabulary.dictionaryFrom(sharedEs, [
   pageLayoutEs,
   deviceEs,
   uploaderEs,
+  chipGridEs,
   tourEs,
   tourStepEs,
   dialEs,

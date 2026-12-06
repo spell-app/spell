@@ -1,7 +1,8 @@
 import { Show } from "solid-js"
 import { Dynamic, type JSX } from "@solidjs/web"
 
-import { E, UIT } from "spell/ui/core"
+import { E, UI, UIT } from "spell/ui/core"
+import { chipGridVocabulary } from "spell/ui/components/ui-chip-grid/UIChipGrid.en"
 import { labelVocabulary } from "./UILabel.en"
 
 import labelCSS from "./UILabel.css?inline"
@@ -12,7 +13,8 @@ import partsCSS from "spell/ui/components/ui-parts/UIParts.css?inline"
  * The component behind `<ui-label>`:  a small tag, badge or count beside other content.
  *
  * - Its shadow DOM is one box, `<span class="ui … label" part="label">` (an `<a>` with `link`), holding, in order:
- *   the `image` `<img>`, the icon box, the default slot, the `detail` shorthand and the `removable` delete button.
+ *   the `image` `<img>`, the icon box, the default slot (in `<span class="text" part="text">`), the `detail`
+ *   shorthand and the `removable` delete button.
  *   - It adds the `icon` class (before the noun) when there's an icon and no text:  the icon centres.
  *
  * - `image` is a string attribute:
@@ -29,6 +31,10 @@ import partsCSS from "spell/ui/components/ui-parts/UIParts.css?inline"
  *
  * - The element's `aria-label` moves to the inner box, so an icon-only or corner label has a name.
  *
+ * - Its default slot is in `<span class="text" part="text">`, which takes no box (`display: contents`) but inside a
+ *   `<ui-chip-grid>` (`:state(in-chip-grid)`):  there the text and the `detail` are the grid's columns 1 and 2
+ *   (`parts="text detail"`), each as wide as the widest in the grid.
+ *
  * - `disabled`:  unusable, the base class's way (`elementSetup.disabled`):
  *   faded, its link and delete button inert, `aria-disabled`;  a link label also loses its link.
  ****************/
@@ -42,6 +48,20 @@ export class UILabel extends E.UIComponent<typeof labelVocabulary> {
   @E.cssState("active")
   get isSelected(): boolean {
     return !!this.selected
+  }
+
+  /** Inside a `<ui-chip-grid>`, in any language, through shadow roots:  its text and detail line up there. */
+  @E.cssState("in-chip-grid")
+  get isInChipGrid(): boolean {
+    if (!this.isConnected) return false
+    const tag = chipGridVocabulary.tag
+    for (let at = E.flatParentFor(this.domElement); at; at = E.flatParentFor(at)) {
+      const name = at.localName
+      if (name === tag || ("vocabulary" in UI && name.includes("-") && UI.vocabulary.canonicalTagFor(name) === tag)) {
+        return true
+      }
+    }
+    return false
   }
 
   /** The owner, when it's a statistic's label. */
@@ -130,7 +150,9 @@ export class UILabel extends E.UIComponent<typeof labelVocabulary> {
             <slot name={this.slotForName("icon")}>{this.iconGlyph.svg}</slot>
           </span>
         </Show>
-        <slot />
+        <span class={TEXT} part={this.partForName("text")}>
+          <slot />
+        </span>
         <Show when={this.detail}>
           <span class={DETAIL} part={this.partForName("detail")}>
             {this.detail}
@@ -166,6 +188,9 @@ export class UILabel extends E.UIComponent<typeof labelVocabulary> {
 
 /** The vocabulary's attribute getters, typed (see "Attributes" in `UIComponent`). */
 export interface UILabel extends E.AttributeValues<typeof labelVocabulary> {}
+
+/** The class and part of the box around the default slot. */
+const TEXT = "text"
 
 /** The class and part of the `detail` shorthand box. */
 const DETAIL = "detail"

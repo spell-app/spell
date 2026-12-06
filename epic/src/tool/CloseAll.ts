@@ -12,7 +12,8 @@ import { PlanDocFiles } from "./PlanDocFiles"
  * DONE todo the person saw counted, closed as their ✓ on each would close it, in ONE edit of the page.
  * - which items:  `CloseAllRule`, the rule the button counts by, on the page as the server has it (`candidates()`),
  *   with the inbox's marks, Claude's work and unfinished threads left out (`Hush.skipsOf()`), and what only the page
- *   file says:  one waiting on their pick, one a tidy found promised, one Claude has queued or is at work on
+ *   file says:  one waiting on their pick, one a tidy found promised, one Claude is at work on, one queued and not
+ *   finished yet (a FIXED issue still marked queued for its phase is closed:  the button counted it)
  * - only the ids the page sent:  never one they didn't see counted;  an id no longer closable is left, and said
  * - each closed as `inbox apply` applies their ✓ (`PlanDoc.applyAction()`, `reviewedAs()`), its log line
  *   `J4 approved:  closed (accepted) -- Close all`, then one line for the lot
@@ -30,7 +31,10 @@ export class CloseAll {
       const id = item.id
       if (skip.marked?.has(id) || skip.working?.has(id)) return []
       const facts = plan.facts(item)
-      if (facts.awaitsPick || facts.underway || facts.queued !== undefined || Hush.isPromised(item)) return []
+      // queued work that's finished is spent:  a fixed issue queued for a phase still waits for his tick, as the
+      // button counted it (the page's `CloseAllRule` never reads `queued`);  only unfinished queued work is held
+      const queued = facts.queued !== undefined && !CloseAllRule.isFinished(kind, item)
+      if (facts.awaitsPick || facts.underway || queued || Hush.isPromised(item)) return []
       const state = DrawnState.of({ ...DrawnState.fieldsOf(item), state: plan.itemState(item) }, NO_LIVE_REVIEW, now)
       const commented = !!skip.commented?.has(id)
       return CloseAllRule.closes(kind, item, { state, live: NO_LIVE_REVIEW, commented }) ? [id] : []

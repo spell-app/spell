@@ -100,7 +100,20 @@ export class ProjectPlaces implements AuthenticatedPlaceSource {
     return served.map(
       ({
         name,
-        served: { at, kind, keyNamed, keyGoes, tokenFrom, renewsAt, readOnly, writes, asks, readWait, readWaits }
+        served: {
+          at,
+          kind,
+          keyNamed,
+          keyGoes,
+          tokenFrom,
+          renewsAt,
+          readOnly,
+          writes,
+          asks,
+          readWait,
+          readWaits,
+          savedFirst
+        }
       }) => {
         const deployed = deployments[name]
         const token = deployed?.tokenFrom ?? tokenFrom
@@ -117,6 +130,7 @@ export class ProjectPlaces implements AuthenticatedPlaceSource {
           ...(renewsAt !== undefined && { renewsAt }),
           ...(fixtures !== undefined && { fixtures }),
           ...(offline !== undefined && { offline }),
+          ...(savedFirst && { savedFirst: true }),
           ...((readOnly || deployed?.readOnly) && { readOnly: true }),
           ...(refusal !== undefined && { refusal }),
           ...(writes && { writes }),
@@ -126,6 +140,24 @@ export class ProjectPlaces implements AuthenticatedPlaceSource {
         }
       }
     )
+  }
+
+  /**
+   * The name of the deployment project `projectId`'s places are read on:  `SPELL_DEPLOYMENT`, else production's when
+   * its file lists one (`SP.SpellProject.deploymentToRun()`), as `placesIn()` picks;  `""` for none.  What a page's
+   * `the deployment` reads (`DEPLOYMENT_ROUTE`, ingest I47).
+   * - `projectId` as a page's address names it, each part encoded or not.
+   * - NEVER throws:  a project file that can't be read names only `SPELL_DEPLOYMENT`'s.
+   */
+  async deploymentOf(projectId: string): Promise<string> {
+    const named = this.from[SP.DEPLOYMENT_VARIABLE] || undefined
+    try {
+      const id = projectId.split("/").map(decodeURIComponent).join("/")
+      const { places } = await this.projectFileOf(id)
+      return SP.SpellProject.deploymentToRun(places, named) ?? ""
+    } catch {
+      return named ?? ""
+    }
   }
 
   /** `folder`, whole:  under the project's own folder, unless it starts `/`, or `~` (your home). */

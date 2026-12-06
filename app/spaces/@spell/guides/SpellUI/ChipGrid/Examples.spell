@@ -1,0 +1,98 @@
+"chip-grid examples" is a notebook page
+	<header level="1">
+		Chip grid
+		<header>A chip grid lines up the parts of the chips inside it in even columns, each as wide as its widest text.</>
+	</>
+
+	<!--
+		EXAMPLES:  Fomantic's page, section by section, in its order (Types, Content, States, Variations,
+		Groups ...).  Rules, the class-grammar mappings, gaps:  epics/spell-ui-pages/PAGES.md.
+		- A section:  `<ui-section id="examples-types" label="Types" sticky="stack" collapsible dividing>` around
+		  its examples;  ids spell out the nesting (`<tab>-<section>-<example>`, lowercase kebab of the headers).
+		- An example:  its own nested section (`label` = the example's name) around
+		  `<ui-example description="...">` and the live markup;  the markup IS the code shown.  A richer
+		  description:  `<p slot="description">` (+ `<ui-message slot="description">`).  Fomantic's header-less
+		  `.another.example`:  a second `<ui-example>` in the same section.
+		- A gap:  an HTML comment `GAP I<n>:  ...` BEFORE the example's section (a comment inside the example
+		  shows in its code).
+	-->
+	<section label="Types">
+		<section label="Chip grid" sticky="stack" collapsible dividing>
+			<example "Chip grid" description="`parts=\"text detail\"`:  each label's text and version line up in two even columns, in markup alone.">
+				<chip-grid parts="text detail">
+					<list>
+						<item><label detail="0.8.16">spell</label> Pages and the editor</item>
+						<item><label detail="2.0.0">solid-js</label> Drawing</item>
+						<item><label detail="0.10.0">elkjs</label> Graph layout</item>
+					</list>
+				</chip-grid>
+			</example>
+		</>
+
+		<section label="Capped" sticky="stack" collapsible dividing>
+			<example "Capped" description="`max=\"text 6em\"`:  a longer text ends in an ellipsis, and every label in the column stops at the same width.">
+				<chip-grid parts="text detail" max="text 6em">
+					<list>
+						<item><label detail="1.2.0">search-indexer-service</label></item>
+						<item><label detail="4.2.0">billing</label></item>
+						<item><label detail="1.9.3">mail</label></item>
+					</list>
+				</chip-grid>
+			</example>
+		</>
+
+		<section label="Numbers against the right edge" sticky="stack" collapsible dividing>
+			<example "Numbers against the right edge" description="The page's own `--ui-chip-grid-col-2-align: end`:  the versions line up by their last digit.">
+				<chip-grid parts="text detail" style="--ui-chip-grid-col-2-align: end">
+					<list>
+						<item><label detail="12.0.1">search</label></item>
+						<item><label detail="4.2.0">billing</label></item>
+						<item><label detail="1.9">mail</label></item>
+					</list>
+				</chip-grid>
+			</example>
+		</>
+
+		<section label="Hiding a part when narrow" sticky="stack" collapsible dividing>
+			<example "Hiding a part when narrow" description="`narrow=\"detail 400px\"`:  the versions hide while the box around the grid is under 400px wide.  Make the window narrow to see it.">
+				<chip-grid parts="text detail" narrow="detail 400px">
+					<list>
+						<item><label detail="0.8.16">spell</label></item>
+						<item><label detail="2.0.0">solid-js</label></item>
+					</list>
+				</chip-grid>
+			</example>
+		</>
+
+		<section label="Two columns sharing one grid" sticky="stack" collapsible dividing>
+			<example "Two columns sharing one grid" description="The page lays its rows out as it likes:  both columns are in one grid, so they line up with each other.">
+				<chip-grid parts="text detail">
+					<grid columns="2">
+						<column>
+							<label detail="0.8.16">spell</label><br/>
+							<label detail="2.0.0">solid-js</label>
+						</column>
+						<column>
+							<label detail="0.10.0">elkjs</label><br/>
+							<label detail="5.4.0">typescript</label>
+						</column>
+					</grid>
+				</chip-grid>
+			</example>
+		</>
+
+		<section label="Groups" sticky="stack" collapsible dividing>
+			<example "Groups" description="`chip-group`:  the chips in each group line up among themselves, with widths of their own.">
+				<chip-grid parts="text detail">
+					<segment chip-group="libraries">
+						<label detail="2.0.0">solid-js</label><br/>
+						<label detail="0.10.0">elkjs</label>
+					</segment>
+					<segment chip-group="tools">
+						<label detail="5.4.0">typescript-compiler</label><br/>
+						<label detail="1.0">oxlint</label>
+					</segment>
+				</chip-grid>
+			</example>
+		</>
+	</>

@@ -209,6 +209,7 @@ export async function runCompiled(
   return runCode(mode, name, code, {
     ...options,
     ...(deployments && { deployments }),
+    deployment: deployment ?? "",
     projects: importedOutputs(project),
     natives: nativeFilesOf(project, "js"),
     capture,
@@ -250,6 +251,7 @@ export async function runCode(
     env,
     offline,
     deployments,
+    deployment,
     ...options
   }: CLI.TestOptions & {
     extension?: string
@@ -267,6 +269,8 @@ export async function runCode(
     offline?: boolean
     /** each place's deployment picked for this run, by the place's name -- see `CLI.RunSpec` */
     deployments?: CLI.RunSpec["deployments"]
+    /** the name of the deployment picked for this run, `""` for none -- see `CLI.RunSpec` */
+    deployment?: string
   } = {}
 ): Promise<ChildResult> {
   if (extension === PY) {
@@ -296,7 +300,8 @@ export async function runCode(
       messages,
       reports,
       offline,
-      ...(deployments && { deployments })
+      ...(deployments && { deployments }),
+      ...(deployment !== undefined && { deployment })
     }
     return await runChild(spec, capture)
   } finally {

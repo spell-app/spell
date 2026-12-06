@@ -1275,6 +1275,27 @@ A press held still, about half a second:  `ui-long-press` on what was pressed, t
   - the syntax page's boxes (`syntax-choices.css`):  native on purpose, 750 of them, each a `<ui-textarea>` would draw
     a shadow root
 
+### A text's width in its real font
+
+- **It is:**  `TextMeasure` (`ui/src/util/TextMeasure.ts`, `E.TextMeasure`):  one canvas for the page;  `widthOf()`,
+  `widest()` of a list in a sample element's font, `fontOf()`;  `undefined` on a server.  The tree's columns and path
+  line, the tree diagram, the diagram, the graph and the chip grid measure with it (it was the tree diagram's
+  `TreeMeasure`).
+- **Use it when:**  a box is sized to its words before, or without, the browser laying them out.
+- **Flag:**  `measureText\(`
+- **Score:**  `measureText\(` · home `ui/src/util/TextMeasure.ts`
+
+### Chips whose parts line up in columns
+
+- **It is:**  `<ui-chip-grid parts="...">` (`ui/src/components/ui-chip-grid/`):  wraps any rows with no box of its
+  own, measures each named part's widest text (drawn, or `texts` for a list drawn in batches) and hands the chips
+  `--ui-chip-grid-col-<n>` through shadow DOM;  `max` caps, `narrow` hides a part, `chip-group` and `texts` by group
+  give sets of chips widths of their own.  Spell UI's labels join by themselves (text and detail).
+- **Use it when:**  a list of chips, pills or labels should line their parts up down the rows.
+- **Flag:**  `-w\b.*px|--\w+-(device|port|name)-width`
+- **Score:**  `canvas.*measureText|getContext\("2d"\)`
+  · home `ui/src/components/ui-chip-grid/`, `ui/src/util/TextMeasure.ts`
+
 ### Saving in the background
 
 - **It is:**  `SaveQueue` (`src/places/SaveQueue.ts`), handed the save call and the wait:

@@ -97,12 +97,12 @@ describe("<ui-label> classes", () => {
 ////////////////
 
 describe("<ui-label> content", () => {
-  it("renders children in contract order:  image, icon, slot, detail, delete", async () => {
+  it("renders children in contract order:  image, icon, text (the slot), detail, delete", async () => {
     const { root } = await label(`<ui-label image="${IMAGE}" icon="user" detail="Friend" removable>Veronika</ui-label>`)
     expect([...root.children].map((child) => `${child.localName}.${child.getAttribute("part")}`)).toEqual([
       "img.image",
       "span.icon",
-      "slot.null",
+      "span.text",
       "span.detail",
       "button.delete"
     ])

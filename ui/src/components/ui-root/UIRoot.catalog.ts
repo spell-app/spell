@@ -263,6 +263,7 @@ export const ROOT_CATALOG: Readonly<Record<string, RootCatalogEntry>> = {
     ],
     formControl: true
   },
+  "ui-chip-grid": { folder: "ui-chip-grid", attributes: ["parts", "texts", "max", "narrow"] },
   "ui-code": {
     folder: "ui-code",
     skeleton: { parts: [{ shape: "paragraph", lines: 5 }] },

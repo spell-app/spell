@@ -108,7 +108,7 @@ export const TreeDiagramDirections = ["top-down", "left-right"] as const
 /** One of `TreeDiagramDirections`. */
 export type TreeDiagramDirection = (typeof TreeDiagramDirections)[number]
 
-/** A node's sizes, in user units, as measured (`TreeMeasure`):  what's left out, `TreeLayout` estimates. */
+/** A node's sizes, in user units, as measured (`UITreeDiagram.measuredSizes()`):  what's left out, `TreeLayout` estimates. */
 export type TreeDiagramNodeSize = {
   readonly labelWidth?: number
   readonly detailWidth?: number
@@ -134,7 +134,7 @@ export type TreeDiagramLayoutOptions = {
  * Sizes the layout works in, in USER UNITS (the `viewBox`'s):  the label font is `fontSize` units,
  * and the sheet sets the `<svg>`'s width to `width / fontSize` em, so one label `em` on the page is `fontSize` units
  * here.
- * - Text widths are measured in a browser (`TreeMeasure`).  `charWidth` and `edgeLabelCharWidth` are only for a static
+ * - Text widths are measured in a browser (`TextMeasure`).  `charWidth` and `edgeLabelCharWidth` are only for a static
  *   server render, with nothing to measure with:  over-estimates, so labels never overflow or collide.
  */
 export const TREE_DIAGRAM_METRICS = {

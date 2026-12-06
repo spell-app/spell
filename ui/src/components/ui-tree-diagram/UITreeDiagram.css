@@ -3,7 +3,7 @@
  * - It styles the component's shadow DOM, in class names on an `<svg>`:
  *   `<div class="canvas">`, around the drawing and the content its nodes hold:
  *   `<svg class="ui tree diagram [empty]" part="diagram" role="img" aria-label viewBox style="--_ui-tree-diagram-natural-width: N">`
- *     `<defs>` holding a text of each kind, never drawn, for their fonts (`TreeMeasure`)
+ *     `<defs>` holding a text of each kind, never drawn, for their fonts (`measuredSizes()`)
  *     `<path class="edge" part="edge">` per parent => child line,
  *     then its `<text class="edge-label" part="edge-label">` `<g class="node [root]" part="node [root-node]">` per node:
  *     `<rect class="box">`, `<text class="label">`, `[<text class="detail">]`, `[<g class="toggle">]`

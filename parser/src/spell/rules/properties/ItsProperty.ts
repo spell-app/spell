@@ -41,7 +41,7 @@ export class ItsProperty extends MemberReadExpression<"property", ItsMatchData> 
     return false
   }
 
-  getAST(match: P.MatchFor<this>) {
+  getAST(match: P.MatchFor<this>): P.ASTExpression {
     const property = P.asAST<P.ASTPropertyLiteral>(match.groups.property.AST)
     return new P.ASTPropertyExpression(match, { object: itsObject(match), property })
   }

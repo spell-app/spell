@@ -347,6 +347,11 @@
       "types": "./ui/dist-types/src/components/ui-checkbox/index.d.ts",
       "default": "./ui/src/components/ui-checkbox/index.ts"
     },
+    "./ui/components/ui-chip-grid": {
+      "spell-source": "./ui/src/components/ui-chip-grid/index.ts",
+      "types": "./ui/dist-types/src/components/ui-chip-grid/index.d.ts",
+      "default": "./ui/src/components/ui-chip-grid/index.ts"
+    },
     "./ui/components/ui-code": {
       "spell-source": "./ui/src/components/ui-code/index.ts",
       "types": "./ui/dist-types/src/components/ui-code/index.d.ts",

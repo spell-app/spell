@@ -191,6 +191,8 @@ export type RunSpec = {
   offline?: boolean
   /** The deployment picked for each place, by its name (epic `data` P49):  see `core.RUNTIME.deployments`. */
   deployments?: Record<string, { at: string; key?: string; tokenFrom?: string; readOnly?: boolean }>
+  /** The name of the deployment picked for this run, `""` for none (ingest I47):  see `core.RUNTIME.deployment`. */
+  deployment?: string
 }
 
 /**

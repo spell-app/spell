@@ -58,6 +58,22 @@ describe("spell place update --form-only (Q147)", () => {
     expect(moved.checkMe).toHaveLength(2)
   })
 
+  test("marks a write whose line sends another method than its description says, with the line likely meant", () => {
+    const text = [
+      'an "order" is a thing',
+      '\tto release an order is at "/orders/{id}/release"',
+      '\tto cancel an order, patch to "/orders/{id}/cancel"'
+    ].join("\n")
+    const { text: marked, checkMe } = PlaceForm.marked(text, { release: "PATCH", cancel: "PATCH" })
+    expect(marked.split("\n")).toEqual([
+      'an "order" is a thing',
+      `\t${CHECK_ME}:  its description says PATCH, but this line sends a POST:  likely to release an order, patch to "/orders/{id}/release"`,
+      '\tto release an order is at "/orders/{id}/release"',
+      '\tto cancel an order, patch to "/orders/{id}/cancel"'
+    ])
+    expect(checkMe).toHaveLength(1)
+  })
+
   test("a file in the new form already is left as it is", () => {
     const { text } = PlaceForm.moved(SHOP, "Shop.api.spell")
     const again = PlaceForm.moved(text, "Shop.api.spell")

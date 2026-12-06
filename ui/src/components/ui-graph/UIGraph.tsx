@@ -3,7 +3,6 @@ import { isServer, type JSX } from "@solidjs/web"
 
 import { E, UI, UIT } from "spell/ui/core"
 // Import directly:  the tree diagram's text measuring, shared by every drawing (one canvas a page)
-import { TreeMeasure } from "spell/ui/components/ui-tree-diagram/TreeMeasure"
 import { graphVocabulary } from "./UIGraph.en"
 import { GraphLayout } from "./GraphLayout"
 import {
@@ -88,7 +87,7 @@ export class DOMGraphElement extends E.DOMElement<UIGraph> {
  *   Hovering an edge lights it and its two ends;  hovering a node lights its edges.
  * - Tips:  a node's `title`, or what `tooltip` gives for a node, a port or an edge, in the page's shared tooltip
  *   (`UI.dataTooltips`), by the pointer;  the open / close button's says what it does.
- * - Text is measured in the graph's real font (`TreeMeasure`, the canvas the tree diagram measures with);
+ * - Text is measured in the graph's real font (`E.TextMeasure`, Spell UI's one measuring canvas);
  *   a static server render estimates from character counts.
  * - Spell UI's other drawings of boxes and lines, so nobody builds a fourth:
  *   - `<ui-tree-diagram>`:  a TREE, each node's children under (or beside) it
@@ -1078,11 +1077,11 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
   }
 
   /**
-   * `text`'s width at `size`, in `family`:  measured on the page's one canvas (`TreeMeasure`), else estimated from
+   * `text`'s width at `size`, in `family`:  measured on the page's one canvas (`E.TextMeasure`), else estimated from
    * `metrics`' `charWidth`.
    */
   private static measure(text: string, size: number, family: string, metrics: GraphMetrics): number {
-    return TreeMeasure.widthOf(text, `${size}px ${family}`) ?? text.length * size * metrics.charWidth
+    return E.TextMeasure.widthOf(text, `${size}px ${family}`) ?? text.length * size * metrics.charWidth
   }
 }
 

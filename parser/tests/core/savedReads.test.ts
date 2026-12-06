@@ -663,6 +663,56 @@ describe("the number of, counted by the place (`core.savedCount()`)", () => {
   })
 })
 
+// ingest I58:  `the total calibrations found`, the place's own count off the read that gave the list
+describe("the total of a list, off its own read (`core.placeTotalOf()`)", () => {
+  /** A place that says how many match, all of them, beside one page of rows. */
+  class Counting extends CountingPlace {
+    async list(collection: string, query: ListQuery, context: PlaceContext): Promise<ListAnswer> {
+      const answer = await super.list(collection, query, context)
+      const all = await MemoryPlace.prototype.list.call(this, collection, { ...query, page: undefined }, context)
+      return { ...answer, total: all.rows.length }
+    }
+  }
+
+  test("the place's count of them all, from the read that gave the first few:  no second request", async () => {
+    const place = filled(new Counting({ capabilities: WITH_IDS }))
+    const { Recipe } = program(place)
+    for (const id of ["r2", "r3"]) {
+      await place.apply([{ kind: "insert", collection: "recipes", id, fields: { id, title: "Stew" } }])
+    }
+    place.requests = []
+    const first = await core.savedThings(Recipe, { page: { size: 1 } })
+    expect(core.itemCountOf(first)).toBe(1)
+    expect(core.placeTotalOf(first)).toBe(3)
+    expect(place.requests).toHaveLength(1)
+  })
+
+  test("the first few that pass a `where` checked here:  the place's count of what it was asked", async () => {
+    const place = filled(new Counting({ capabilities: WITH_IDS }))
+    const { Recipe } = program(place)
+    for (const id of ["r2", "r3"]) {
+      await place.apply([{ kind: "insert", collection: "recipes", id, fields: { id, title: "Stew" } }])
+    }
+    place.requests = []
+    const where = (recipe: unknown) => (recipe as { title: string }).title === "Stew"
+    const passing = await core.savedThings(Recipe, {}, "looks through", { first: 1, where })
+    expect(core.itemCountOf(passing)).toBe(1)
+    expect(core.placeTotalOf(passing)).toBe(3)
+    expect(place.requests).toHaveLength(1)
+  })
+
+  test("a place that doesn't count:  the list's own count once it holds every page, else no value", async () => {
+    const place = filled(new CountingPlace({ capabilities: WITH_IDS }))
+    const { Recipe } = program(place)
+    expect(core.placeTotalOf(await core.savedThings(Recipe))).toBe(1)
+  })
+
+  test("a list no place read:  its own count", () => {
+    expect(core.placeTotalOf(new List({ items: ["a", "b"] }))).toBe(2)
+    expect(core.placeTotalOf([1, 2, 3])).toBe(3)
+  })
+})
+
 describe("a list's pages, read through one pager (epic `data` P57)", () => {
   /** A place that answers two rows a page, whose pages after the first wait until `release()`. */
   class SlowPages extends CountingPlace {

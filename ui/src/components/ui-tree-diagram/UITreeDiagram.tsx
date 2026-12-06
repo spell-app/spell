@@ -7,7 +7,6 @@ import { JSON_CHANGED, JsonChild } from "spell/ui/components/ui-json/JsonChild"
 import { treeDiagramVocabulary } from "./UITreeDiagram.en"
 import { TreeData } from "./TreeData"
 import { TreeLayout } from "./TreeLayout"
-import { TreeMeasure, type TreeMeasureSamples } from "./TreeMeasure"
 import { TREE_NODE_RESIZED, UITreeNode, type DOMTreeNodeElement } from "./UITreeNode"
 import {
   TREE_DIAGRAM_METRICS,
@@ -35,7 +34,8 @@ import treeDiagramCSS from "./UITreeDiagram.css?inline"
  *   - Invalid JSON draws nothing, and warns once.
  *   - It redraws when `tree` is set again:  set a NEW tree (one changed in place isn't seen).
  * - The steps from tree to drawing:
- *   1. `TreeMeasure`:  each text's real width in its real font, and the size of what a node holds
+ *   1. measuring (`measuredSizes()`, on Spell UI's `TextMeasure`):  each text's real width in its real font, and the
+ *      size of what a node holds
  *   2. `TreeLayout` (pure):  those numbers in, boxes and lines out
  *   3. this class draws them;  what a node holds is placed over its box by the node (`placement`)
  *   - Measured again when a web font arrives, when the fonts' tokens change, and when what a node holds changes size.
@@ -143,7 +143,7 @@ export class UITreeDiagram extends E.UIComponent<typeof treeDiagramVocabulary> {
   ////////////////
 
   /** A text of each kind, in `<defs>`:  what a real one's font comes to.  Set as it draws. */
-  private samples: Partial<TreeMeasureSamples> = {}
+  private samples: Partial<TreeFontSamples> = {}
   /** The `<svg>`.  Set as it draws. */
   private svg: SVGSVGElement | undefined
   /** A hidden line of label text:  it changes size when the font does. */
@@ -215,7 +215,9 @@ export class UITreeDiagram extends E.UIComponent<typeof treeDiagramVocabulary> {
     void this.measureVersion
     const { rootLabel, label, detail, edgeLabel } = this.samples
     if (isServer || !tree || !this.svg || !rootLabel || !label || !detail || !edgeLabel) return undefined
-    return TreeMeasure.sizes(tree, { rootLabel, label, detail, edgeLabel }, (node) => this.contentSizeOf(node))
+    return UITreeDiagram.measuredSizes(tree, { rootLabel, label, detail, edgeLabel }, (node) =>
+      this.contentSizeOf(node)
+    )
   }
 
   /** What `node` holds besides its text, in user units;  `undefined` when nothing. */
@@ -375,7 +377,7 @@ export class UITreeDiagram extends E.UIComponent<typeof treeDiagramVocabulary> {
     )
   }
 
-  /** A text of each kind, never drawn:  what `TreeMeasure` reads each font from. */
+  /** A text of each kind, never drawn:  what `measuredSizes()` reads each font from. */
   private fontSamples(): JSX.Element {
     const { fontSize, detailFontSize, edgeLabelFontSize } = TREE_DIAGRAM_METRICS
     return (
@@ -552,6 +554,50 @@ export class UITreeDiagram extends E.UIComponent<typeof treeDiagramVocabulary> {
       "--ui-tree-diagram-root-border-color": border
     }
   }
+
+  /**
+   * The measuring pass before a tree's layout:  every node's sizes under `tree`, folded ones included, each label's,
+   * detail's and edge label's real width in its real font (`E.TextMeasure`);  `undefined` without a canvas.
+   * - So `TreeLayout` needs no monospace font, and stays pure:  it gets these numbers.
+   * - Widths are in the font's own size, which IS user units:  each text's `font-size` is an attribute in user units.
+   * - `contentOf`:  the size of what a node holds besides its text, in user units.
+   * - STATIC:  reads only the samples' fonts.
+   */
+  private static measuredSizes(
+    tree: TreeDiagramNode,
+    samples: TreeFontSamples,
+    contentOf: (node: TreeDiagramNode) => { width: number; height: number } | undefined
+  ): Map<TreeDiagramNode, TreeDiagramNodeSize> | undefined {
+    if (!E.TextMeasure.canMeasure) return undefined
+    const fonts = {
+      root: E.TextMeasure.fontOf(samples.rootLabel),
+      label: E.TextMeasure.fontOf(samples.label),
+      detail: E.TextMeasure.fontOf(samples.detail),
+      edgeLabel: E.TextMeasure.fontOf(samples.edgeLabel)
+    }
+    const width = (text: string, font: string) => E.TextMeasure.widthOf(text, font) ?? 0
+    const sizes = new Map<TreeDiagramNode, TreeDiagramNodeSize>()
+    const visit = (node: TreeDiagramNode, font: string) => {
+      const content = contentOf(node)
+      sizes.set(node, {
+        labelWidth: width(node.label, font),
+        ...(node.detail && { detailWidth: width(node.detail, fonts.detail) }),
+        ...(node.edgeLabel && { edgeLabelWidth: width(node.edgeLabel, fonts.edgeLabel) }),
+        ...(content && { contentWidth: content.width, contentHeight: content.height })
+      })
+      for (const child of node.children ?? []) visit(child, fonts.label)
+    }
+    visit(tree, fonts.root)
+    return sizes
+  }
+}
+
+/** A text of each kind, in the diagram's own sheet:  what a real one's font comes to. */
+type TreeFontSamples = {
+  rootLabel: Element
+  label: Element
+  detail: Element
+  edgeLabel: Element
 }
 
 /** The vocabulary getters, typed (`UIComponent`'s doc). */
