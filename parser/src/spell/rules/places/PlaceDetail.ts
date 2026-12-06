@@ -34,6 +34,8 @@ export type PlaceDetailValue = {
       oneAt?: string
       /** A type's `many are loaded from` (`ManyLoadedFrom`), before its place makes it the list's `at`. */
       manyAt?: string
+      /** Where this list's rows are, said in its type's block:  see `RowsIn` (epic `data` I86). */
+      rowsIn?: string
     } & ListAsks &
       ListPace
   >
@@ -392,11 +394,13 @@ export abstract class PlaceDetail<Groups extends string> extends SpellStatement<
 
   /**
    * Does `detail`, a place line written in a type's block, say only what that type's own list may say:
-   * how it pages, what it's asked, how often it's read again, where it tells of its changes, or its id?
+   * how it pages, what it's asked, how often it's read again, where it tells of its changes, its id, or where its rows
+   * are (epic `data` I86)?
    */
   static isTypesOwn(detail: PlaceDetailValue): boolean {
     const keys = Object.keys(detail)
-    return keys.length > 0 && (keys.every((key) => key === "idColumn") || isListsOwnDetail(detail))
+    if (!keys.length) return false
+    return keys.every((key) => key === "idColumn") || keys.every((key) => key === "rowsIn") || isListsOwnDetail(detail)
   }
 
   /**
@@ -481,13 +485,13 @@ export type MovedLine = {
 }
 
 /** The file `scope` is in. */
-function fileOf(scope: P.Scope | undefined): P.Scope | undefined {
+export function fileOf(scope: P.Scope | undefined): P.Scope | undefined {
   for (let each = scope; each; each = each.parentScope) if (each instanceof P.FileScope) return each
   return undefined
 }
 
 /** A type's block's first line, as written:  `a "post" is a thing`;  `undefined` when it isn't known. */
-function headerOf(type: P.TypeScope): string | undefined {
+export function headerOf(type: P.TypeScope): string | undefined {
   const written = type.declaredBy?.inputText
     .split(/[\n\t]/)[0]
     ?.trim()

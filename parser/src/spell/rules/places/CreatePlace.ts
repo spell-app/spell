@@ -664,7 +664,7 @@ export function unclearNumbersOf(scope: P.Scope): { unclearNumbers?: string } {
 
 /**
  * What a type's own block says of its list in its place (epic `data` P67):  its address (`it is loaded from`), its id,
- * the lists under each of its things, its actions, and its settings, read by the same lines a `live at` line's are
+ * where its rows are (`its rows are in "incidents"`, I86), the lists under each of its things, its actions, and its settings, read by the same lines a `live at` line's are
  * (`listsOwnEntryUnder()`), the type's own for its list.
  * - Read under another type's things (`{netlist's id}`, Q159):  its refresh and wait are that list's
  *   (`listsUnderPace`).
@@ -695,6 +695,9 @@ function typeBlockDetails(
       const detail = each.rule.detailOf(each as never)
       if (detail.idColumn !== undefined)
         mergeDetail(details, { collections: { [collection]: { fields: { id: detail.idColumn } } } })
+      // where its rows are:  its list's alone, winning over the place's line (epic `data` I86)
+      else if (detail.rowsIn !== undefined)
+        mergeDetail(details, { collections: { [collection]: { rowsIn: detail.rowsIn } } })
       else if (!CollectionAt.isListsOwn(detail)) mergeDetail(details, detail)
       return
     }
@@ -764,6 +767,7 @@ function mergeDetail(
       sortedWith,
       sortOrders: orders,
       sortDirections,
+      rowsIn,
       ...pace
     }
   ] of Object.entries(collections ?? {})) {
@@ -784,6 +788,7 @@ function mergeDetail(
     if (paging) held.paging = { ...held.paging, ...paging }
     if (isOne) held.isOne = true
     if (announces !== undefined) held.announces = announces
+    if (rowsIn !== undefined) held.rowsIn = rowsIn
     // how often it's read again, its own:  `ListPace`
     Object.assign(held, pace)
   }

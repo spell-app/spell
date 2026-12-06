@@ -10150,7 +10150,7 @@
           "ruleNames": [],
           "internal": true,
           "file": "src/spell/rules/places/PlaceDetail.ts",
-          "line": 200,
+          "line": 202,
           "purpose": "A line under a place, saying something about it: the base of each one (epic `data` P11).",
           "syntaxes": [],
           "aliases": ["statement"]
@@ -12156,7 +12156,7 @@
           "ruleNames": ["collection_at"],
           "internal": false,
           "file": "src/spell/rules/places/CollectionAt.ts",
-          "line": 26,
+          "line": 29,
           "purpose": "Where a place keeps a type's things, when it's not where anyone would look.",
           "syntaxes": [
             {
@@ -12363,7 +12363,7 @@
           "ruleNames": ["rows_in"],
           "internal": false,
           "file": "src/spell/rules/places/RowsIn.ts",
-          "line": 10,
+          "line": 16,
           "purpose": "Where a web server's list keeps its rows, when it doesn't answer with the list itself.",
           "syntaxes": [
             {

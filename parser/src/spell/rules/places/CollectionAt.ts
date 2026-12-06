@@ -22,6 +22,9 @@ import { EnabledOperations } from "./EnabledOperations"
  * - And how often that list is read again (`ListPace`):  `check it every 30 seconds`, `check it once a day`,
  *   `it is fresh for 10 minutes`, `it never changes`;  and how long a read of it waits for a reply,
  *   `wait up to 2 minutes for a reply`.  The list's own win for it;  the place's still hold for the rest.
+ * - Where its rows are, `its rows are in "incidents"`, is refused there (`RowsIn`, epic `data` I86):  it used to speak
+ *   for the whole place, and goes in the list's type's block now, for that list alone.  The fix that moves this line
+ *   into the type's block (`movedToType()`) takes it along.
  */
 export class CollectionAt extends PlaceDetail<"collection|path"> {
   detailOf(match: P.MatchFor<this>): PlaceDetailValue {
