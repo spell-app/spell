@@ -271,7 +271,7 @@ export type GraphLook = {
    * line ONE smooth curve from port to port, through the places it passes the layers between at, which the layout
    * straightens;  a groups arrangement's lines drawn as `flow`).
    */
-  curve?: "square" | "soft" | "flow" | "spline"
+  curve?: "square" | "soft" | "flow" | "spline" | "rounded" | "layered"
   /** Edges from (or to) one port share one lane, so they leave (or arrive) together and part where they turn. */
   bundle?: boolean
   /**
@@ -292,7 +292,15 @@ export type GraphLook = {
   /** `spline` curves:  how round a long line bends at each layer it passes, 0 to 1;  default 0.5. */
   tension?: number
   /** Cycles broken by the fewest edges turned round (greedy, Eades), and layers pulled tight;  default:  depth first. */
-  layering?: "depth" | "greedy"
+  layering?: "depth" | "greedy" | "simplex"
+  /**
+   * Layers only:  where boxes sit down their layer.  `balanced`:  each joined to the median of its neighbours in long
+   * straight runs, four ways (packed up or down, layers left to right or back), the middle two averaged, as ELK's
+   * layered places them (Brandes and Köpf);  default:  pulled towards their neighbours.
+   */
+  place?: "pull" | "balanced"
+  /** Layers only:  `facing`, each port moved to the side its lines go to once the layers are known;  default:  in on the left, out on the right. */
+  ports?: "fixed" | "facing"
 }
 
 /** Sizes the layout works in, in user units. */

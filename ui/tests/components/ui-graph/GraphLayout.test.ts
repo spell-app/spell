@@ -371,4 +371,44 @@ describe("GraphLayout.of(), with a look", () => {
     const xs = numbers.filter((_, index) => index % 2 === 0)
     for (let index = 1; index < xs.length; index++) expect(xs[index]).toBeGreaterThanOrEqual(xs[index - 1] - 0.5)
   })
+
+  test("layered lines:  a lone long line runs level through the layers it passes, an S across each gap", () => {
+    const layout = GraphLayout.of(
+      {
+        nodes: [
+          { id: "a", ports: [{ id: "out" }] },
+          { id: "b", ports: [{ id: "in" }, { id: "out" }] },
+          { id: "c", ports: [{ id: "in" }, { id: "other" }] },
+          { id: "x", ports: [{ id: "out" }, { id: "first" }] }
+        ],
+        edges: [
+          { id: "ab", from: { node: "a", port: "out" }, to: { node: "b", port: "in" } },
+          { id: "bc", from: { node: "b", port: "out" }, to: { node: "c", port: "in" } },
+          { id: "xc", from: { node: "x", port: "out" }, to: { node: "c", port: "other" } },
+          { id: "xa", from: { node: "x", port: "first" }, to: { node: "a", port: "out" } }
+        ]
+      },
+      { look: { order: "crossings", place: "balanced", ports: "facing", curve: "layered" } }
+    )
+    const long = layout.edges.find((edge) => edge.id === "xc")!
+    expect(long.routed).toBe(false)
+    const middle = long.points.slice(1, -1)
+    expect(middle.length).toBeGreaterThanOrEqual(2)
+    for (let i = 0; i + 1 < middle.length; i += 2) expect(middle[i].y).toBeCloseTo(middle[i + 1].y)
+    expect(GraphLayout.pathFor(long)).not.toMatch(/[LQ]/)
+  })
+
+  test("facing ports:  a line back to an earlier layer leaves from the left side", () => {
+    const layout = GraphLayout.of(
+      {
+        nodes: [{ id: "a", ports: [{ id: "out" }] }, { id: "b", ports: [{ id: "in" }, { id: "back" }] }],
+        edges: [
+          { id: "ab", from: { node: "a", port: "out" }, to: { node: "b", port: "in" } },
+          { id: "ba", from: { node: "b", port: "back" }, to: { node: "a", port: "out" } }
+        ]
+      },
+      { look: { ports: "facing" } }
+    )
+    expect(layout.edges.find((edge) => edge.id === "ba")!.fromSide).toBe("left")
+  })
 })
