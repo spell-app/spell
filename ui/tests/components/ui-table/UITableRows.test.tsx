@@ -381,6 +381,9 @@ describe("<ui-table> items of several rows:  a row of rows", () => {
     expect((r14 as DOMElement).internals.ariaRowSpan).toBe("2")
     expect(note.internals.ariaColIndex).toBe("2")
     expect(note.internals.ariaColSpan).toBe("2")
+    // `celled`:  the line before it, as before a cell after the first in a row of its own;  none before r14
+    expect(getComputedStyle(note).borderInlineStartWidth).not.toBe("0px")
+    expect(getComputedStyle(r14!).borderInlineStartWidth).toBe("0px")
   })
 
   it("an item is one body row to the table:  a `rowgroup` of rows, sorted with `client-sort` as one", async () => {

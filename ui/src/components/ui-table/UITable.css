@@ -1779,7 +1779,10 @@
 @layer ui.components.table.variations {
   /* Celled */
   .ui.celled.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) + ui-cell,
-  .ui.celled.table:state(rows) > :is(ui-row, es-fila) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) + ui-cell {
+  .ui.celled.table:state(rows)
+    > :is(ui-row, es-fila)
+    > :is(ui-row, es-fila)
+    > :is(ui-cell, es-celda):state(inner-column) {
     border-inline-start: var(--_ui-table-cell-border);
   }
 
@@ -1803,7 +1806,7 @@
   .ui[class*="very basic"].table:not(.sortable, .striped):state(rows)
     > :is(ui-row, es-fila)
     > :is(ui-row, es-fila)
-    > :is(ui-cell, es-celda):first-child {
+    > :is(ui-cell, es-celda):not(:state(inner-column)) {
     padding-inline-start: 0;
   }
   .ui[class*="very basic"].table:not(.sortable, .striped):state(rows)

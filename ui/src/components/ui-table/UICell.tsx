@@ -72,6 +72,17 @@ export class UICell extends E.UIComponent<typeof cellVocabulary> {
     return row?.valueNamed?.(HEADER) ? "columnheader" : "rowheader"
   }
 
+  /**
+   * `:state(inner-column)`:  in an item of several rows, a cell that doesn't start in the first column, wherever it's
+   * written in its row (a later row's first cell, beside a cell covering rows above):  the table's sheet draws the
+   * line before it (`celled`) and its edge padding by it, as `+ ui-cell` and `:first-child` do in a row of its own.
+   */
+  @E.cssState("inner-column")
+  get isInnerColumn(): boolean {
+    const place = this.itemPlace
+    return !!place && place.column > 1
+  }
+
   /** `aria-colspan`, while it spans. */
   @E.aria("colSpan")
   get ariaColumnSpan(): string | undefined {
