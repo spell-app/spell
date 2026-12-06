@@ -78,6 +78,28 @@ describe("CloseAll.candidates()", () => {
   })
 })
 
+// Owen, 2026-12-06:  "clear queued when an item is fixed too"
+describe("fixing or closing an item spends its queued work", () => {
+  test("fixed:  no longer queued, its work kept as the record", () => {
+    plan.queue("i2", "P3 · Build")
+    plan.item("i2").setAttribute("urgent", "")
+    plan.fixedForReview("i2", "the fix")
+    expect(plan.item("i2").hasAttribute("queued")).toBe(false)
+    expect(plan.item("i2").getAttribute("work")).toBe("P3 · Build")
+  })
+
+  test("closed:  no longer queued", () => {
+    plan.queue("t2", "P3 · Build")
+    plan.setItem("t2", "done")
+    expect(plan.item("t2").hasAttribute("queued")).toBe(false)
+  })
+
+  test("still open:  still queued", () => {
+    plan.queue("i2", "P3 · Build")
+    expect(plan.item("i2").getAttribute("queued")).toBeTruthy()
+  })
+})
+
 // epic `epic-engine` I487:  "The 'Close' in the Issues header should close done items as well"
 describe("Close all on DONE issues and FIXED todos too", () => {
   beforeEach(() => {
