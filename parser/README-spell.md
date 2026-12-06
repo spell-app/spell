@@ -1749,6 +1749,13 @@ recipe box is an app
   - A brace in the address means one at a time, by its id:  `it is loaded from "/users/{name}"`.
   - A list AND another address for one at a time:  `it is loaded from "/users/{login}"`, then `many are loaded from "/users"`.
   - An id the server calls something else:  `its id is its "login"`, in the type.
+  - Where its rows are, when the server wraps them in its answer:  `its rows are in "incidents"`, in the type, under its
+    `it is loaded from` line;  further in, `its rows are in the "items" of its "data"`.  Spanish says
+    `sus filas están en "incidents"`.
+    - The same line in the server's block is every list's;  a type's own wins for its list.  So one answer holding
+      several lists side by side (`{ "systems": [...], "incidents": [...] }`) is one place, each list's type saying
+      its own field.
+    - The old words, `its rows are its "results"`, still read.
   - The server's own block keeps only lists with no type of their own (`the server status lives at "/status"`,
     `backups live at "/backups"`), and the lines that hold for every list.
 - The old lines in the server's block are an error since Spell 0.10.0:
@@ -1756,6 +1763,8 @@ recipe box is an app
   - Its message quotes the whole new line, and its Fix it moves it into the type's block;
     `spell upgrade` and `spell lint --fix` do the same.
   - Only when the type's block is in the same file:  a type declared in another file keeps its old line working.
+  - A rows line one step in under a list's `live at` line is an error too:  it said where EVERY list's rows are, and it
+    goes in the type's block now.  The fix that moves the list's line takes it along.
   - `spell place update <file> --form-only` moves a whole file to the new form, asking no server.
     It writes nothing unless every place compiles the same,
     and marks a line for a person to read with `// CHECK ME` (an action named only by its address's last word).

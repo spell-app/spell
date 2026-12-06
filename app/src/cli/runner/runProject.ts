@@ -32,6 +32,8 @@ core.resetRuntime()
 core.RUNTIME.keyFrom = (name) => process.env[name] || undefined
 // each place on the deployment picked for this run, `--deployment` or `SPELL_DEPLOYMENT` (epic `data` P49)
 if (spec.deployments) core.RUNTIME.deployments = spec.deployments
+// and its name, for `the deployment` (ingest I47)
+if (spec.deployment !== undefined) core.RUNTIME.deployment = spec.deployment
 // `--seed`, and the core contract:  the same random numbers every run, so a shuffle deals the same cards
 if (spec.seed !== undefined) core.seedRandom(spec.seed)
 // a test's lines in the language the program speaks, e.g. Spanish:  English when it has no messages

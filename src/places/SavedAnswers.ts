@@ -111,8 +111,7 @@ export function answerFromSaved(text: string, query: URLSearchParams, asks: Save
   if (!rows) return text
   const searches = new Set(asks.search ?? DEFAULT_SEARCHES)
   const sorts = new Set(asks.sort ?? DEFAULT_SORTS)
-  const asked = [...query.keys()].filter((name) => !PAGING.has(name) && !searches.has(name) && !sorts.has(name))
-  const picks = asked.filter((name) => rows.some((row) => isRecord(row) && name in row))
+  const picks = picksOf(rows, query, asks)
   let answered = picks.length
     ? rows.filter((row) => isRecord(row) && picks.every((name) => asText(row[name]) === query.get(name)))
     : rows
@@ -129,6 +128,78 @@ export function answerFromSaved(text: string, query: URLSearchParams, asks: Save
     answered = answered.slice(offset, offset + (Number(query.get("limit")) || answered.length))
   }
   return answered === rows ? text : JSON.stringify(put(answered))
+}
+
+/**
+ * Does saved answer `text`, as it answered a question, hold something:  not a list with nothing in it (or an object
+ * whose one list has nothing in it).  Text that isn't JSON holds what it says.
+ * - A place that reads its saved answers first goes live for what holds nothing (`AuthenticatedPlaces`).
+ */
+export function holdsAnswer(text: string): boolean {
+  let value: unknown
+  try {
+    value = JSON.parse(text)
+  } catch {
+    return true
+  }
+  const [rows] = listIn(value)
+  return !rows || rows.length > 0
+}
+
+/**
+ * What to save of a live answer `live` (its text) to `query`, beside what's saved there now (`saved`, its file's text):
+ * the file's new text, or `undefined` when it isn't kept.
+ * - A thing at its own address (no question):  the live answer, whole.
+ * - A list picked by fields its rows hold (`?number=820-0691-00`), with no page, search or sort:  the saved list with
+ *   the rows that question picks taken out and the live ones put in, the rest kept;  with no saved list, the live
+ *   rows alone.  So the next read of that question is answered saved, and every other one as before.
+ * - Any other question (a page, a search, a sort):  not kept, as part of a list isn't the list.
+ * - Scrubbed by `scrub` (`answerScrubber()`), its keys sorted:  never a secret written.
+ * - NEVER throws:  live text that isn't JSON isn't kept.
+ */
+export function savedWithLive(
+  saved: string | undefined,
+  live: string,
+  query: URLSearchParams,
+  scrub: AnswerScrubber,
+  asks: SavedAsks = {}
+): string | undefined {
+  let value: unknown
+  try {
+    value = JSON.parse(live)
+  } catch {
+    return undefined
+  }
+  const text = (kept: unknown) => `${JSON.stringify(scrub.value(kept), null, 2)}\n`
+  if (![...query.keys()].length) return text(value)
+  const searches = new Set(asks.search ?? DEFAULT_SEARCHES)
+  const sorts = new Set(asks.sort ?? DEFAULT_SORTS)
+  if ([...query.keys()].some((name) => PAGING.has(name) || searches.has(name) || sorts.has(name))) return undefined
+  const [liveRows] = listIn(value)
+  if (!liveRows) return undefined
+  let held: unknown
+  try {
+    held = saved === undefined ? undefined : JSON.parse(saved)
+  } catch {
+    held = undefined
+  }
+  const [rows, put] = listIn(held)
+  if (!rows) return liveRows.every(isRecord) && liveRows.length ? text(value) : undefined
+  const picks = picksOf([...rows, ...liveRows], query, asks)
+  if (!picks.length) return undefined
+  const picked = (row: unknown) => isRecord(row) && picks.every((name) => asText(row[name]) === query.get(name))
+  return text(put([...rows.filter((row) => !picked(row)), ...liveRows]))
+}
+
+/**
+ * The question's names that pick a list's rows:  each a field some row holds, never a page, a search or a sort.
+ * - A name no row holds is only how it was asked (`responseview=full`).
+ */
+function picksOf(rows: readonly unknown[], query: URLSearchParams, asks: SavedAsks): string[] {
+  const searches = new Set(asks.search ?? DEFAULT_SEARCHES)
+  const sorts = new Set(asks.sort ?? DEFAULT_SORTS)
+  const asked = [...query.keys()].filter((name) => !PAGING.has(name) && !searches.has(name) && !sorts.has(name))
+  return [...new Set(asked)].filter((name) => rows.some((row) => isRecord(row) && name in row))
 }
 
 /** A search's question names, when a place's lines don't say. */

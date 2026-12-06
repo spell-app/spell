@@ -165,6 +165,10 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     goes (`savedAnswerPath()`), a saved list answering a question (`answerFromSaved()`:  picked by a field its rows
     hold, searched and sorted by the place's own question names with the page's matching and text order, paged by
     `limit` and `offset`), and the scrub (`answerScrubber()`:  tokens, keys, cookies, emails).
+    - Saved first (`it reads its saved answers first`, ingest I49):  `holdsAnswer()` says whether a saved answer holds
+      something (not an empty list);  `savedWithLive()`, what a live answer adds to the file:  a thing whole, or a
+      picked list's rows in place of those its question picks, never a page, a search or a sort.  The page server's
+      `AuthenticatedPlaces` reads saved first, one live read at a time per place, each tried up to three times.
   - [DeviceCopy](DeviceCopy.ts):  a copy, in the browser's database, of every answer a web place gives,
     only for a place whose line says `- keep a copy on each device` (epic `data` P36).
     - Fresh until the place's next check:  `WebPlace` answers from it with no request;  stale, at once, reading the

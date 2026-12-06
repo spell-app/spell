@@ -1172,6 +1172,9 @@ spell place update StarWars.api.spell
   the version where the source names one, and always the date and a fingerprint of the shape, as many name none.
   - What every collection has the same (its id's field, how it pages, where its rows are) is written once,
     in `allCollections`;  a collection's own setting wins.
+  - Lists that keep their rows under different fields of their answers each get their own line in their type's block,
+    `its rows are in "incidents"`, unless the field is one a read finds by itself (`results`, `data`, `items`,
+    `records`, `rows`).
   - The project's file names it, in `development.apis`.
 
 `spell place ingest <address>`:

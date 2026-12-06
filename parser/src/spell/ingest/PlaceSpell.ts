@@ -6,6 +6,7 @@ import { fieldNamed } from "spell/parser/spell/rules/places/PlaceDetail"
 import { SpellType } from "spell/parser/spell/rules/types"
 import { nameStyleLike, ourNameFor } from "spell/places/FieldNames"
 import type { KeyGoes } from "spell/places/keyGoes"
+import { ROWS_FIELDS } from "spell/places/wrappedRows"
 import { BUILT_IN_DIMENSIONS } from "spell/util/measures/dimensions.generated"
 import { PROPORTION } from "spell/util/measures/Dimension"
 
@@ -179,7 +180,7 @@ function allSpellPartsFor(
   const lists = every.filter(({ at }) => !isFoundByNameAt(at))
   const notSearches = lists.filter(({ searchedOnly }) => !searchedOnly)
   const rowsAt = sameOfEvery(notSearches.length ? notSearches : lists, (collection) => collection.rowsAt)
-  if (rowsAt) placeLines.push({ key: "rows", text: `its rows are ${fieldInWords(rowsAt)}` })
+  if (rowsAt) placeLines.push({ key: "rows", text: rowsLine(rowsAt) })
   const nextAt = kind === "web server" ? sameOfEvery(lists, (collection) => collection.nextAt) : undefined
   if (nextAt) placeLines.push({ key: "next", text: `its next page is ${fieldInWords(nextAt)}` })
   // every list that pages says its next page in its `Link` header, GitHub's way:  one with no pages asks nothing of it
@@ -289,6 +290,11 @@ function allSpellPartsFor(
       }
       // how often it's read again, when it isn't the place's way
       for (const line of ownPaceLines(collection, description)) typeLine(collection, line)
+      // where its rows are, when the lists keep them in different places:  each its own (epic `data` I86);
+      // one under a usual name (`results`, `items` ...) is found without a line, as a read unwraps it
+      const ownRows = rowsAt ? undefined : description.rowsAt
+      if (ownRows && !ROWS_FIELDS.includes(ownRows) && !description.searchedOnly && !isFoundByNameAt(description.at))
+        typeLine(collection, { key: `rows:${collection}`, text: rowsLine(ownRows) })
     }
   }
   for (const [collection, description] of shown) {
@@ -573,6 +579,14 @@ function measureIn(unit: string): string | undefined {
 /** Is a collection at this address found by name, with no list:  `/page/summary/{name}`? */
 function isFoundByNameAt(at: string): boolean {
   return /\{[^{}/]*\}/.test(at)
+}
+
+/**
+ * Where a list's rows are in its answer, as a line:  the place's, for every list, or a type's, for its own
+ * (epic `data` I86).  `rowsLine("data.items")` => `its rows are in the "items" of its "data"`.
+ */
+function rowsLine(path: string): string {
+  return `its rows are in ${path.includes(".") ? fieldInWords(path) : `"${path}"`}`
 }
 
 /**
@@ -1754,7 +1768,7 @@ function withOwnLines(
     return { ...line, text: `${line.text}, loaded from "${under.at}"`, ...(pace.length && { under: pace }) }
   })
   if (!own?.length) return { ...type, lines }
-  const isAddress = (line: SpellLine) => /^(?:at|many|size|pages|takes|pace):/.test(line.key)
+  const isAddress = (line: SpellLine) => /^(?:at|many|rows|size|pages|takes|pace):/.test(line.key)
   const address = own.filter(isAddress)
   const rest = own.filter((line) => !isAddress(line))
   const lives = lines.findIndex(({ key }) => key.startsWith("lives:"))

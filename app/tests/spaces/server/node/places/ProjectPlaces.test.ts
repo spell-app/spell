@@ -310,6 +310,38 @@ describe("an authenticated place, read by a page through the page server", () =>
     expect(jobs.map(({ title }) => title)).toEqual(["Saved on prod"])
   })
 
+  // ingest I49
+  test("a place that reads its saved answers first:  its line reaches the page server, which never asks its server for what's saved", async () => {
+    const { url, sent } = await standIn()
+    const [server, ...rest] = program(url)
+    const lines = [server!, "\tit reads its saved answers first", ...rest]
+    const deployments = { board: { dev: { at: url, fixtures: "saved/dev" } } }
+    const { buildDir } = await pageServer(lines, { JOBS_TOKEN: SECRET, SPELL_DEPLOYMENT: "dev" }, deployments)
+    const [place] = await new ProjectPlaces({ from: {}, buildDir }).every()
+    expect(place).toMatchObject({ name: "board", savedFirst: true })
+    mkdirSync(join(buildDir, "saved/dev"), { recursive: true })
+    writeFileSync(join(buildDir, "saved/dev/jobs.json"), JSON.stringify([{ id: "j-9", title: "Saved plumber" }]))
+    const jobs = await jobsRead(lines)
+    expect(jobs.map(({ title }) => title)).toEqual(["Saved plumber"])
+    expect(sent).toEqual([])
+  })
+
+  // ingest I47
+  test("the deployment:  compiled with its project's address;  the page server names the one it picked", async () => {
+    const lines = [...program("http://127.0.0.1:1"), "to say where:", "\treturn the deployment"]
+    const { compiled, buildDir } = await pageServer(lines, {})
+    expect(compiled).toContain(`core.deployment("${PROJECT}")`)
+    const places = { board: { dev: { at: "https://dev.jobs.test" }, prod: { at: "https://jobs.test" } } }
+    const projectFileOf = async () => ({ places })
+    expect(await new ProjectPlaces({ from: {}, buildDir, projectFileOf }).deploymentOf(PROJECT)).toBe("prod")
+    const named = new ProjectPlaces({ from: { SPELL_DEPLOYMENT: "dev" }, buildDir, projectFileOf })
+    expect(await named.deploymentOf(encodeURIComponent("@spell") + "/test/jobs-board")).toBe("dev")
+    const none = async () => ({ places: { board: { dev: { at: "https://dev.jobs.test" } } } })
+    expect(await new ProjectPlaces({ from: {}, buildDir, projectFileOf: none }).deploymentOf(PROJECT)).toBe("")
+    const unreadable = async () => Promise.reject(new Error("no file"))
+    expect(await new ProjectPlaces({ from: {}, buildDir, projectFileOf: unreadable }).deploymentOf(PROJECT)).toBe("")
+  })
+
   test("a token that renews itself:  its line reaches the page server, which says how it is", async () => {
     const { url } = await standIn()
     const lines = [...program(url).slice(0, 2), `\tits token is renewed at "/auth/refresh"`, ...program(url).slice(2)]

@@ -2309,7 +2309,7 @@ function whatSpellCantSay({ about, collections, serverTakes }: PlaceDescription)
       `A list that only points elsewhere:  the rows of ${pointers.join(", ")} hold little but an address, the rest is at each one, and no line can say to read it there.`
     )
   }
-  for (const [name, { fields, paging, rowsAt, nextAt }] of each) {
+  for (const [name, { fields, paging, nextAt }] of each) {
     for (const [field, { type, inside, unitsOf }] of Object.entries(fields)) {
       // units of another's fields are on each one:  `its "temperature" is a temperature in °C`
       if (type === "inside" && !inside && unitsOf === undefined)
@@ -2323,8 +2323,6 @@ function whatSpellCantSay({ about, collections, serverTakes }: PlaceDescription)
       )
     // what's said of lists is said of those that list:  one found by name is read a thing at a time
     const lists = each.filter(([, { at }]) => !/\{[^{}/]*\}/.test(at))
-    if (rowsAt && new Set(lists.map(([, collection]) => collection.rowsAt)).size > 1)
-      said.add(`Rows kept somewhere different in each collection:  "its rows are" is for the whole place.`)
     if (nextAt && new Set(lists.map(([, collection]) => collection.nextAt)).size > 1)
       said.add(`A next page kept somewhere different in each collection:  "its next page is" is for the whole place.`)
   }

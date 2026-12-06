@@ -1123,6 +1123,13 @@ export const SPACE_FOLDERS_PREFIX = `${PLACES_PREFIX}/spaces`
  */
 export const AUTHENTICATED_PLACES_PREFIX = `${PLACES_PREFIX}/projects`
 
+/**
+ * Where the page server says which deployment it picked for a project's places (`SPELL_DEPLOYMENT`, else production's
+ * when the project's file lists one):  `/api/places/deployment/@acme/jobs` answers `{ "deployment": "prod" }`, `""`
+ * for none.  What `the deployment` reads in a page (`core.deployment()`).
+ */
+export const DEPLOYMENT_ROUTE = `${PLACES_PREFIX}/deployment`
+
 /** Where the page server reads `place` of project `projectId` (`@acme/jobs`) for a page:  see `AUTHENTICATED_PLACES_PREFIX`. */
 export function authenticatedPlaceAddress(projectId: string, place: string): string {
   return `${AUTHENTICATED_PLACES_PREFIX}/${projectId}/${place}`

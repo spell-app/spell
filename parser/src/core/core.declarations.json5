@@ -3548,6 +3548,19 @@
       "description": "`core.trigger(...)` -- see `trigger()`."
     },
     {
+      "kind": "method",
+      "name": "deployment",
+      "of": "core",
+      "module": "runtime",
+      "params": [
+        {
+          "name": "project"
+        }
+      ],
+      "section": "The deployment",
+      "description": "The name of the deployment this run picked for its places, as text:  what `the deployment` compiles to (ingest I47)."
+    },
+    {
       "property": "RUNTIME",
       "of": "core",
       "module": "runtime",
@@ -4746,6 +4759,18 @@
         }
       ],
       "description": "How many things of `Class` match `query`:  what `the number of jobs where its status is \"open\"` compiles to, when all of its `where` goes to the place (`NumberOfThingsWhere`)."
+    },
+    {
+      "kind": "method",
+      "name": "placeTotalOf",
+      "of": "core",
+      "module": "saved",
+      "params": [
+        {
+          "name": "list"
+        }
+      ],
+      "description": "How many the place holds in all of what `list`'s read asked:  what `the total calibrations found` compiles to (`PlaceTotal`, ingest I58).  \"50 of 1,234\":  `list` the first 50, this 1,234."
     },
     {
       "kind": "method",
