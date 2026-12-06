@@ -123,6 +123,45 @@ describe("<ui-graph> drawing", () => {
     expect(root.querySelector("svg")!.getAttribute("aria-label")).toBe("Graph:  3 nodes")
   })
 
+  test("draws the edges' labels over every line and box, each in a group with its edge's classes", async () => {
+    const { root } = await graph()
+    const layer = root.querySelector("g.edge-labels")!
+    const canvas = root.querySelector("svg > g")!
+    // after the lines and the boxes, before the pins
+    const children = [...canvas.children]
+    const at = children.indexOf(layer)
+    expect(children.slice(0, at).some((each) => each.matches("g.edge-group"))).toBe(true)
+    expect(children.slice(0, at).some((each) => each.matches("g.node:not(.container)"))).toBe(true)
+    expect(children.slice(at + 1).every((each) => !each.matches("g.edge-group, g.node"))).toBe(true)
+    expect([...layer.querySelectorAll("g.edge-group > text.edge-label")].map((text) => text.textContent)).toEqual(["bus"])
+    // no line holds its label any more
+    expect(canvas.querySelectorAll(":scope > g.edge-group text")).toHaveLength(0)
+  })
+
+  test("puts a closed node's toggle in its header row, not halfway down its side", async () => {
+    const { root } = await graph()
+    const cpu = root.querySelector<SVGGElement>('g.node[data-path="cpu"]')!
+    const box = cpu.querySelector("rect.box")!
+    const top = Number(box.getAttribute("y"))
+    const toggle = cpu.querySelector("g.toggle")!.getAttribute("transform")!
+    const cy = Number(/translate\([^ ]+ ([^)]+)\)/.exec(toggle)![1])
+    expect(cy).toBeCloseTo(top + Math.min(GRAPH_METRICS.headerHeight, Number(box.getAttribute("height"))) / 2)
+  })
+
+  test("counts the pins' names in what Fit shows", async () => {
+    const host = await ElementFixture.render<GraphElement & { boundary?: unknown }>(
+      `<ui-graph style="width: 640px"></ui-graph>`
+    )
+    host.boundary = [{ id: "p", label: "a very long name for a pin on the side", kind: "in" }]
+    host.graph = { nodes: [{ id: "a" }], edges: [{ from: { port: "p" }, to: { node: "a" } }] }
+    await ElementFixture.tick()
+    const element = host as unknown as { component: UIGraph }
+    const bounds = element.component.drawingBounds()
+    const pin = element.component.layout!.pins[0]
+    // half the name reaches out past the pin, on the drawing's side
+    expect(bounds.x).toBeLessThan(pin.x - 60)
+  })
+
   test("opens a node in place:  its children drawn inside it", async () => {
     const { host, root } = await graph()
     await host.open("cpu")

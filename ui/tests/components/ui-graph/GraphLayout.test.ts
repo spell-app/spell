@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vite-plus/test"
 
 import {
+  GRAPH_METRICS,
   GraphLayout,
   type GraphData,
   type GraphLayoutResult,
@@ -211,6 +212,39 @@ describe("GraphLayout.of()", () => {
     const wide = GraphLayout.of(graph, { textWidth: (text, size) => text.length * size * 0.9 })
     expect(wide.nodes[0].width).toBeGreaterThan(narrow.nodes[0].width)
   })
+})
+
+describe("GraphLayout.of():  `portTop`, a closed box's header row", () => {
+  /** A box with three ports down each side, wired to a box either side. */
+  const SIDES: GraphData = {
+    nodes: [
+      { id: "a", ports: [{ id: "o", kind: "out" }] },
+      {
+        id: "m",
+        ports: [
+          ...["i1", "i2", "i3"].map((id) => ({ id, label: id, kind: "in" })),
+          ...["o1", "o2", "o3"].map((id) => ({ id, label: id, kind: "out" }))
+        ]
+      },
+      { id: "z", ports: [{ id: "i", kind: "in" }] }
+    ],
+    edges: [
+      ...["i1", "i2", "i3"].map((port) => ({ from: { node: "a", port: "o" }, to: { node: "m", port } })),
+      ...["o1", "o2", "o3"].map((port) => ({ from: { node: "m", port }, to: { node: "z", port: "i" } }))
+    ]
+  }
+  const metrics = { ...GRAPH_METRICS, portTop: 40 }
+
+  for (const engine of [undefined, "layered"] as const)
+    test(`keeps the ports below it, the box that much taller (${engine ?? "own steps"})`, () => {
+      const plain = GraphLayout.of(SIDES, { engine }).nodes.find((placed) => placed.path === "m")!
+      const topped = GraphLayout.of(SIDES, { engine, metrics }).nodes.find((placed) => placed.path === "m")!
+      expect(topped.height).toBe(plain.height + 40)
+      for (const port of topped.ports) expect(port.y - topped.y).toBeGreaterThan(40)
+      // a box with no ports down its sides is as tall as before
+      const a = GraphLayout.of({ nodes: [{ id: "a" }] }, { engine, metrics }).nodes[0]
+      expect(a.height).toBe(GRAPH_METRICS.nodeHeight)
+    })
 })
 
 describe("GraphLayout.of() in columns", () => {

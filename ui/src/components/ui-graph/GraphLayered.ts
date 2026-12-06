@@ -42,6 +42,8 @@ export type LayeredInput = {
     ports: { id: string; side: LayeredSide; at?: number }[]
     /** a box whose ports stay where they are (an open box, laid out first):  their sides, order and `at` (its y) */
     fixed?: boolean
+    /** room at the top of its sides no port goes in (its header row, as ELK's `spacing.portsSurrounding` top) */
+    portTop?: number
   }[]
   /** the graph's own ports, in order:  a `west` one feeds the graph from the left, an `east` one leaves on the right */
   externals: { id: string; side: LayeredSide }[]
@@ -162,6 +164,8 @@ class LNode {
   x = 0
   y = 0
   modelOrder?: number
+  /** room at the top of its sides no port goes in (`LayeredInput`'s `portTop`) */
+  portTop = 0
   /** `external`:  a first or last layer of its own */
   constraint?: "first" | "last"
   /** the ports' sides are fixed (an open box, a dummy, an external);  `order`:  their order too */
@@ -324,6 +328,7 @@ function importGraph(input: LayeredInput): Graph {
     const node = new LNode("normal", each.id, each.width, each.height)
     node.modelOrder = index
     node.fixedSides = node.fixedOrder = !!each.fixed
+    node.portTop = each.portTop ?? 0
     for (const port of each.ports)
       ports.set(`${each.id}:${port.id}`, node.addPort(port.side === "west" ? WEST : EAST, port.id, port.at))
     byId.set(each.id, node)
@@ -1805,11 +1810,12 @@ function placePorts(layers: LNode[][]) {
       for (const side of [EAST, WEST]) {
         const ports = node.ports.filter((port) => port.side === side)
         if (side === WEST) ports.reverse()
-        const gap = (node.height - ports.length) / (ports.length + 1)
+        const top = node.portTop
+        const gap = (node.height - top - ports.length) / (ports.length + 1)
         ports.forEach((port, index) => {
           // a port is a unit square outside the box, its lines meeting its outer side
           port.x = side === EAST ? node.width + 1 : -1
-          port.y = node.fixedOrder && port.at !== undefined ? port.at : gap * (index + 1) + index + 0.5
+          port.y = node.fixedOrder && port.at !== undefined ? port.at : top + gap * (index + 1) + index + 0.5
         })
       }
     }

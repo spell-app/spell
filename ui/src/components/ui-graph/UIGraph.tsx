@@ -193,6 +193,13 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
       xs.push(point.x)
       ys.push(point.y)
     }
+    // a pin's name, centred over it (`pin()`):  half of it past a pin on the drawing's side
+    const { portFontSize } = this.metrics
+    for (const pin of layout.pins) {
+      const half = UIGraph.measure(pin.port.label ?? pin.port.id, portFontSize, this.fontFamily, this.metrics) / 2
+      xs.push(pin.x - half, pin.x + half)
+      ys.push(pin.y - PIN_LABEL_RISE - portFontSize)
+    }
     return UIGraph.boxAround(xs, ys, FIT_ROOM)
   }
 
@@ -771,6 +778,9 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
             <For each={this.containers}>{(placed) => this.node(placed)}</For>
             <For each={this.layout?.edges ?? []}>{(edge) => this.edge(edge)}</For>
             <For each={this.leaves}>{(placed) => this.node(placed)}</For>
+            <g class={EDGE_LABELS_CLASS}>
+              <For each={this.layout?.edges ?? []}>{(edge) => this.edgeLabelOf(edge)}</For>
+            </g>
             <For each={this.layout?.pins ?? []}>{(pin) => this.pin(pin)}</For>
           </g>
         </svg>
@@ -864,13 +874,16 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
     )
   }
 
-  /** A node's open / close button (part `toggle`), at its top right. */
+  /**
+   * A node's open / close button (part `toggle`), at its top right:  in its header row, open or closed, so it never
+   * covers a port's name down the right side;  a closed box no taller than a header row, in its middle.
+   */
   private toggleButton(placed: GraphPlacedNode): JSX.Element {
     const label = () =>
       this.translationForKey(placed.isOpen ? "graphCloseNode" : "graphOpenNode", { label: this.nodeLabel(placed.node) })
     const { toggleWidth, headerHeight } = this.metrics
     const cx = placed.x + placed.width - toggleWidth / 2 - 4
-    const cy = placed.isOpen ? placed.y + headerHeight / 2 : placed.y + placed.height / 2
+    const cy = placed.y + Math.min(headerHeight, placed.height) / 2
     return (
       <g
         class={TOGGLE_CLASS}
@@ -986,7 +999,7 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
         <text
           class={PORT_LABEL_CLASS}
           x={pin.x}
-          y={pin.y - 10}
+          y={pin.y - PIN_LABEL_RISE}
           text-anchor="middle"
           font-size={String(this.metrics.portFontSize)}
         >
@@ -996,22 +1009,26 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
     )
   }
 
-  /** One edge:  a wide unseen path to hit, the line (part `edge`), its label (part `edge-label`). */
+  /** An edge's classes:  its group's (`edge-group`), its kind's and the subclass's, lit and selected. */
+  private edgeGroupClass(placed: GraphPlacedEdge) {
+    const kind = UIGraph.wordFor(placed.edge.kind)
+    return [
+      EDGE_GROUP_CLASS,
+      kind && `kind-${kind}`,
+      this.edgeClass(placed.edge),
+      { [LIT_CLASS]: this.lit.has(placed.path), [SELECTED_CLASS]: this.selectedPath === placed.path }
+    ]
+  }
+
+  /** One edge:  a wide unseen path to hit, and the line (part `edge`);  its label is drawn later (`edgeLabelOf()`). */
   private edge(placed: GraphPlacedEdge): JSX.Element {
     const d = GraphLayout.pathFor(placed)
     const kind = UIGraph.wordFor(placed.edge.kind)
-    const label = this.edgeLabel(placed.edge)
-    const middle = GraphLayout.middleOf(placed)
     const select = (event: MouseEvent) =>
       this.choose({ kind: "edge", id: placed.id, path: placed.path }, placed.edge, event)
     return (
       <g
-        class={[
-          EDGE_GROUP_CLASS,
-          kind && `kind-${kind}`,
-          this.edgeClass(placed.edge),
-          { [LIT_CLASS]: this.lit.has(placed.path), [SELECTED_CLASS]: this.selectedPath === placed.path }
-        ]}
+        class={this.edgeGroupClass(placed)}
         onPointerEnter={() => (this.hovered = { kind: "edge", path: placed.path })}
         onPointerLeave={() => this.unhover(placed.path)}
         onClick={select}
@@ -1023,7 +1040,20 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
           part={[this.partForName("edge"), kind && `kind-${kind}`].filter(Boolean).join(" ")}
           d={d}
         />
-        <Show when={label}>
+      </g>
+    )
+  }
+
+  /**
+   * An edge's label (part `edge-label`), at its middle, in a layer of its own over every line and box, so no line drawn
+   * after it covers its digits (a stacked `60×` read "6 ×");  in a `<g>` with its edge's classes, styled as its edge.
+   */
+  private edgeLabelOf(placed: GraphPlacedEdge): JSX.Element {
+    const label = this.edgeLabel(placed.edge)
+    const middle = GraphLayout.middleOf(placed)
+    return (
+      <Show when={label}>
+        <g class={this.edgeGroupClass(placed)}>
           <text
             class={EDGE_LABEL_CLASS}
             part={this.partForName("edge-label")}
@@ -1034,8 +1064,8 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
           >
             {label}
           </text>
-        </Show>
-      </g>
+        </g>
+      </Show>
     )
   }
 
@@ -1107,6 +1137,8 @@ const EMPTY = "empty"
 const TOOLBAR_CLASS = "toolbar"
 /** Room Fit leaves round the outermost wire or box. */
 const FIT_ROOM = 12
+/** How far above its pin a pin's name sits. */
+const PIN_LABEL_RISE = 10
 /** How long a fit eases for, when it does. */
 const FIT_EASE_MS = 350
 const TOP_BAR_CLASS = "top-bar"
@@ -1128,6 +1160,8 @@ const EDGE_GROUP_CLASS = "edge-group"
 const EDGE_CLASS = "edge"
 const EDGE_HIT_CLASS = "edge-hit"
 const EDGE_LABEL_CLASS = "edge-label"
+/** The layer the edges' labels are drawn in, over every line and box. */
+const EDGE_LABELS_CLASS = "edge-labels"
 const LIT_CLASS = "lit"
 const SELECTED_CLASS = "selected"
 const LOADING_CLASS = "loading"

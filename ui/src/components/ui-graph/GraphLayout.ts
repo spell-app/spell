@@ -397,7 +397,8 @@ export class GraphLayout {
           side: west(port.side) ? "west" : "east",
           at: unit.child ? port.dy : undefined
         })),
-        fixed: !!unit.child
+        fixed: !!unit.child,
+        portTop: unit.portTop
       })),
       externals: [...pins.values()].map((pin) => ({
         id: pin.pin!.port.id,
@@ -574,22 +575,24 @@ export class GraphLayout {
 
     const tall = Math.max(on("left").length, on("right").length)
     const wide = Math.max(on("top").length, on("bottom").length)
-    unit.height = Math.max(m.nodeHeight, (tall + 1) * m.portSpacing)
+    const portTop = tall ? m.portTop : 0
+    unit.height = Math.max(m.nodeHeight, portTop + (tall + 1) * m.portSpacing)
     unit.width = Math.max(
       m.minNodeWidth,
       labelWidth + portLabelWidth("left") + portLabelWidth("right"),
       (wide + 1) * m.portSpacing
     )
-    for (const side of ["left", "right", "top", "bottom"] as const) this.spread(unit, on(side), side)
+    unit.portTop = portTop
+    for (const side of ["left", "right", "top", "bottom"] as const) this.spread(unit, on(side), side, portTop)
     return unit
   }
 
-  /** Place `ports` evenly along `unit`'s `side`. */
-  private spread(unit: Unit, ports: GraphPort[], side: GraphPortSide) {
+  /** Place `ports` evenly along `unit`'s `side`;  down the left or right, below `top`. */
+  private spread(unit: Unit, ports: GraphPort[], side: GraphPortSide, top = 0) {
     ports.forEach((port, index) => {
       const along = (index + 1) / (ports.length + 1)
       if (side === "left" || side === "right")
-        unit.ports.push({ port, side, dx: side === "left" ? 0 : unit.width, dy: along * unit.height })
+        unit.ports.push({ port, side, dx: side === "left" ? 0 : unit.width, dy: top + along * (unit.height - top) })
       else unit.ports.push({ port, side, dx: along * unit.width, dy: side === "top" ? 0 : unit.height })
     })
   }
@@ -1228,6 +1231,8 @@ type Unit = {
   isLoading?: boolean
   child?: Level
   childOffset?: GraphPoint
+  /** A closed box's room above its left and right ports (`portTop`). */
+  portTop?: number
   pin?: { port: GraphPort; side: "left" | "right" }
   up?: Neighbour[]
   down?: Neighbour[]

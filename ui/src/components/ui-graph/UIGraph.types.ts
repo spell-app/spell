@@ -283,6 +283,11 @@ export const GRAPH_METRICS = {
   minNodeWidth: 48,
   /** Space between ports along a side. */
   portSpacing: 18,
+  /**
+   * A closed box's room above its left and right ports:  its own header row (a name, a second line), which the
+   * ports' names then never sit over;  `0`, the ports spread down the whole side.
+   */
+  portTop: 0,
   portRadius: 3.5,
   /** Space between layers. */
   layerGap: 56,
