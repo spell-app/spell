@@ -21,7 +21,7 @@ a "job" is a thing
 	its "priority" is a number
 	its "retries" is a number
 	its "status" as one of queued, running, done or failed
-	its "stage" as one of build, test or deploy
+	its "stage" as one of build, test, deploy or nothing
 	its "owner" is an owner
 	its "labels" is a list of text
 	its "created at" is a required date
@@ -40,7 +40,7 @@ a "jobs archive" is a thing
 	its "priority" is a number
 	its "retries" is a number
 	its "status" as one of queued, running, done or failed
-	its "stage" as one of build, test or deploy
+	its "stage" as one of build, test, deploy or nothing
 	its "owner" is an owner
 	its "steps" is a list of jobs archive steps
 	its "labels" is a list of text

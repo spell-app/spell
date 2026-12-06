@@ -207,7 +207,7 @@ describe("PlaceSpec, an OpenAPI 3.1 description as FastAPI writes it", () => {
       isRequired: true,
       choices: ["queued", "running", "done", "failed"]
     })
-    expect(fields.stage).toMatchObject({ type: "text", choices: ["build", "test", "deploy"] })
+    expect(fields.stage).toMatchObject({ type: "text", choices: ["build", "test", "deploy"], canBeNothing: true })
     expect(fields.stage!.isRequired).toBeUndefined()
   })
 
@@ -295,7 +295,8 @@ describe("spell place ingest --spec, of a FastAPI 3.1 description", () => {
     expect(spell).toMatch(/^\tits "description" is text$/m)
     expect(spell).toMatch(/^\tits "priority" is a number$/m)
     expect(spell).toMatch(/^\tits "status" as one of queued, running, done or failed$/m)
-    expect(spell).toMatch(/^\tits "stage" as one of build, test or deploy$/m)
+    // `JobStage | None`:  a null is nothing, not its first stage
+    expect(spell).toMatch(/^\tits "stage" as one of build, test, deploy or nothing$/m)
     expect(spell).toMatch(/^\tits "finished at" is a date$/m)
     expect(spell).toMatch(/^\tto complete a job is at "\/api\/jobs\/\{id\}\/complete"$/m)
     // offset paging and the search, in the words a place already says them with (epic `data` I140)
@@ -330,7 +331,7 @@ describe("spell place ingest --spec, of a FastAPI 3.1 description", () => {
 
   test("Spanish:  the same place, and the file parses clean", async () => {
     const { spell } = await ingestOf("AcmeJobs.api.es.spell")
-    expect(spell).toMatch(/^\tsu "stage" como uno de build, test o deploy$/m)
+    expect(spell).toMatch(/^\tsu "stage" como uno de build, test, deploy o nada$/m)
     expect(spell).toMatch(/^\tsu página siguiente se pide con "limit" y "offset"$/m)
     expect(spell).toMatch(/^un "search" es una cosa\n\tvive en acme jobs\n\tse busca en "\/api\/search"$/m)
     expect(spell).toMatch(/^\tsu "email" es texto obligatorio$/m)

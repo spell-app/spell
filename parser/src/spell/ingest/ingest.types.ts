@@ -607,8 +607,9 @@ export type FieldDescription = {
   /** Every thing has one, its schema says:  `required text`.  Never a field the server writes itself. */
   isRequired?: boolean
   /**
-   * A yes or no its schema says can be `null` (`nullable`, `anyOf: [{ type: "boolean" }, { type: "null" }]`):
-   * `its "passed" is yes, no or nothing`, so a `null` reads as nothing, not no.
+   * A yes or no, or a list of choices, its schema says can be `null` (`nullable`, `type: [..., "null"]`,
+   * `anyOf: [{ type: "boolean" }, { type: "null" }]`, an `enum` holding `null`):  `its "passed" is yes, no or nothing`,
+   * `its "outcome" as one of passed, failed or nothing`, so a `null` reads as nothing, not no nor its first choice.
    */
   canBeNothing?: boolean
   /** The server writes it, and takes no write of it:  its schema's `readOnly`. */
