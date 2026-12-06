@@ -295,7 +295,9 @@ describe("spell place verify (epic `data` P49)", () => {
       return Response.json({ count: 0, next: null, results: [] })
     }) as typeof globalThis.fetch
     const { ingest, texts, descriptions } = await ingested(fetch)
-    expect(descriptions.get("NetBox.api.json5")!.spellCantSay.join("\n")).toMatch(/Rows kept somewhere different/)
+    // rows kept in "results" by most lists, the queue's not known yet:  no note, and no line for a usual name (epic `data` I86)
+    expect(descriptions.get("NetBox.api.json5")!.spellCantSay.join("\n")).not.toMatch(/Rows kept somewhere different/)
+    expect(texts.get("NetBox.api.spell")).not.toMatch(/its rows are/)
     await ingest.verify("NetBox.api.spell", { triesWrites: true })
     expect(texts.get("NetBox.api.spell")).toMatch(
       /^a "background task" is a thing\n\tit is loaded from "[^"\n]*"\n(?:\tit [^\n]*\n)*\tthis type is verified$/m

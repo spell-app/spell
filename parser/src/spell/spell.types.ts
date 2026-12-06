@@ -886,6 +886,11 @@ export type ServedPlace = {
   /** What its lines call its search and sort questions, and the orders it names:  how its saved answers answer them. */
   asks?: SavedAsks
   /**
+   * It reads its saved answers first (`it reads its saved answers first`, epic `data`):  live only for what its
+   * deployment's saved answers hold nothing of, one read at a time, tried again, and saved for next time.
+   */
+  savedFirst?: boolean
+  /**
    * How long a read waits for it to start answering, in seconds:  `wait up to 2 minutes for a reply`, under its line.
    * - Left out:  the page server's own (`READ_WAIT_MS`).
    */

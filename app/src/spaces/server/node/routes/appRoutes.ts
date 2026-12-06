@@ -14,6 +14,7 @@ import type { RouteModule } from "spell/server/page"
 import { pageServerSettings } from "spell/server/page/settings"
 import { AtProtoIdentity, mailerFor, ReadCredentials, SignInCheck, SignIns } from "spell/server/signIn"
 import { AuthenticatedPlaces } from "spell/server/places"
+import { DEPLOYMENT_ROUTE } from "spell/places/places.types"
 import { SP } from "spell/parser/spell"
 import environment from "spell/app/spaces/server/node/environment"
 import { isSpaceName } from "spell/app/spaces/models/spaceNames"
@@ -173,7 +174,12 @@ const appRoutes: RouteModule = {
     onStop(() => folders.close())
     // every project's authenticated places, read for its pages with the secret added:
     // the kit's route module made their routes, and says the secrets that aren't set as the server starts
-    AuthenticatedPlaces.for({ router, guard }).addSource(new ProjectPlaces())
+    const projectPlaces = new ProjectPlaces()
+    AuthenticatedPlaces.for({ router, guard }).addSource(projectPlaces)
+    // and which deployment a project's places are read on, as a page's `the deployment` asks (ingest I47):  a name, no secret
+    router.get(`${DEPLOYMENT_ROUTE}/:path*`, guard.hostCheck, async (request, reply) => {
+      reply.noStore().json({ deployment: await projectPlaces.deploymentOf(request.params.path ?? "") })
+    })
     router.get(TERMS_PATH, (_request, reply) => reply.sendFile(TERMS_FILE))
     // the daily round (a copy a night, real Spaces' lists), from the main checkout's server alone:
     // every worktree's reads the same spell.spaces

@@ -2,7 +2,7 @@
 
 exports[`spell place ingest --spec, of a FastAPI 3.1 description > English:  every field typed, and the file parses clean 1`] = `
 "acme jobs is a web server at "https://jobs.acme.test"
-	its rows are its "items"
+	its rows are in "items"
 	it gives up to 500 at a time
 	check it every 30 seconds
 	its next page is asked for with "limit" and "offset"

@@ -1172,6 +1172,9 @@ spell place update StarWars.api.spell
   the version where the source names one, and always the date and a fingerprint of the shape, as many name none.
   - What every collection has the same (its id's field, how it pages, where its rows are) is written once,
     in `allCollections`;  a collection's own setting wins.
+  - Lists that keep their rows under different fields of their answers each get their own line in their type's block,
+    `its rows are in "incidents"`, unless the field is one a read finds by itself (`results`, `data`, `items`,
+    `records`, `rows`).
   - The project's file names it, in `development.apis`.
 
 `spell place ingest <address>`:
@@ -1201,6 +1204,14 @@ says what it couldn't change for you, and exits 1 if there's any.
   Each look keeps them with their line;  a line that's gone takes its words with it, and says so.
 - What it finds new, or can no longer find, gets a dated line:
   `-- NEW as of 2026-11-18`, `-- APPARENTLY DELETED as of 2026-11-18`.
+- `--dry-run` looks again and writes nothing.
+  It lists every line it would remove, rename, retype and add, so you can read the list before any screen breaks.
+- A list the server's OpenAPI description doesn't name, but `spell place verify` read, stays.
+  Its description marks it `notInItsDescription`, with when and on which deployment it was read.
+  A list verify never read goes, as the description says.
+- A list you mark left out in its description (`"leftOut": "why"`) loses the lines the tool wrote for it at the next
+  update or verify.
+  A line you wrote in its type stays, and so does the type.
 
 `spell place check <file...>` checks that each place's Spell file matches its description,
 as its reference page shows it:
