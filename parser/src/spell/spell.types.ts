@@ -878,11 +878,6 @@ export type ServedPlace = {
   renewsAt?: string
   /** It takes no writes. */
   readOnly?: boolean
-  /**
-   * The addresses of the write and action routes its lines list, under its own:  `/jobs/{job_id}/complete`.
-   * - So a read only one refuses each, a `GET` too, as a `GET` may change things (a load).
-   */
-  writes?: string[]
   /** What its lines call its search and sort questions, and the orders it names:  how its saved answers answer them. */
   asks?: SavedAsks
   /**

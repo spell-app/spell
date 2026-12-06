@@ -386,7 +386,7 @@ export class RestPlace extends WebPlace implements Place {
     if (operation === undefined) {
       throw new TypeError(`RestPlace.call():  nobody says where "${name}" is;  name it in \`operations\``)
     }
-    // every route it lists is a write, or an action:  a GET too, as one may change things (a load)
+    // every operation it lists is a write, or an action:  a change
     this.refuseIfReadOnly()
     if (collection) this.refuseUnlessEnabled(collection, name)
     const { at, method = "POST" } = typeof operation === "string" ? { at: operation } : operation
