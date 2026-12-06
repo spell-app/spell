@@ -1296,6 +1296,13 @@ describe("a running site", () => {
       expect(element.querySelector(".spell-site-page")).not.toBe(d16)
     })
 
+    test("`go to the rack page for a thing`, its parameter text:  the page's text is the thing's id, as its address says", async () => {
+      core.showSitePart("rack page", hope)
+      expect(went.at(-1)?.[0]).toBe("/racks/a-new-hope")
+      expect(await shown()).toBe("Rack a-new-hope")
+      expect((core.RUNTIME!.pages.find((page) => page instanceof RackPage) as RackPage).rack).toBe("a-new-hope")
+    })
+
     test("a page listed earlier keeps its address:  the film's page, not the shelf's tab and view", async () => {
       await library.showAddress("/shelf/films/a-new-hope")
       expect(await shown()).toBe("A New Hope")
