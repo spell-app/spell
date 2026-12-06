@@ -108,6 +108,7 @@ export class ShoppingList extends App {
     })
     return found
   }
+  static { core.rememberGetter(this.prototype, "aisles") }
 
   /** every ticked item off the list */
   clearWhatIGot() {

@@ -263,6 +263,7 @@ export class Weather extends App {
   get city() {
     return core.getItemAt(core.filter(this.cities, (city) => city.name === this.place), 0)
   }
+  static { core.rememberGetter(this.prototype, "city") }
 
   /** The city's, from Open-Meteo:  asked for by where it is;  it answers with one */
   static { this.declareProp("forecasts", { declaredAt: { path: "/Weather.spell", start: 929, end: 1056 }, readsFrom: ["@spell/examples/Weather#open_meteo"] }) }

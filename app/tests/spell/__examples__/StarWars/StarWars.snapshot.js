@@ -1288,6 +1288,7 @@ export class FactTable extends Thing {
   get shown() {
     return core.filter(this.facts, (fact) => fact.isKnown)
   }
+  static { core.rememberGetter(this.prototype, "shown") }
 
   draw() {
     if (!core.isEmpty(this.shown)) {

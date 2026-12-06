@@ -258,6 +258,7 @@ export class Pile extends ViewableList {
     this.forEach((card) => (summary = `${summary} ${card.shorthand}`))
     return summary
   }
+  static { core.rememberGetter(this.prototype, "shorthand") }
 
   whenCardDroppedOn(card) {
     card.moveToPile(this)
@@ -312,6 +313,7 @@ export class Deck extends ViewableList {
   get shorthand() {
     return `deck: ${core.mapToList(this, (card) => card.shorthand)}`
   }
+  static { core.rememberGetter(this.prototype, "shorthand") }
 }
 
 export function testANewDeck() {

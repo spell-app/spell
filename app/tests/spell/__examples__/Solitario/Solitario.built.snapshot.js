@@ -238,6 +238,7 @@ export class Mazo extends List {
     this.forEach((carta) => nombres.append(carta.nombreCorto))
     return `mazo: ${nombres}`
   }
+  static { core.rememberGetter(this.prototype, "nombreCorto") }
 }
 
 export function testLaCreaciónDelMazo() {
@@ -279,6 +280,7 @@ export class Pila extends ViewableList {
     this.forEach((carta) => (resumen = `${resumen} ${carta.nombreCorto}`))
     return resumen
   }
+  static { core.rememberGetter(this.prototype, "nombreCorto") }
 
   whenCartaDroppedOn(carta) {
     carta.moverAPila(this)

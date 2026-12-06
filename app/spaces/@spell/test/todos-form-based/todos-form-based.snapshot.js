@@ -46,6 +46,7 @@ export class TodosApp extends App {
     if (this.filter === "completed") return core.filter(this.tasks, (task) => task.isComplete)
     return this.tasks
   }
+  static { core.rememberGetter(this.prototype, "shownTasks") }
 
   draw() {
     return h("ui-container",

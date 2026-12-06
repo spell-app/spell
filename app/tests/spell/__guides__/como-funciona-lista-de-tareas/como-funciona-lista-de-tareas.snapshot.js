@@ -95,6 +95,7 @@ export class ListaDeTareas extends App {
   get cuentaPendiente() {
     return this.tareas.filter((tarea) => tarea.estáPendiente).length
   }
+  static { core.rememberGetter(this.prototype, "cuentaPendiente") }
 
   draw() {
     return h("es-contenedor", { texto: true },

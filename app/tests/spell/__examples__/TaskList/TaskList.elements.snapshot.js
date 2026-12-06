@@ -171,6 +171,7 @@ export class TaskList extends App {
   get activeCount() {
     return this.checklist.filter((task) => task.isActive).length
   }
+  static { core.rememberGetter(this.prototype, "activeCount") }
 
   /** The tasks kept on this device, in their order */
   create() {

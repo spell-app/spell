@@ -42,6 +42,7 @@ export class Receta extends View {
   get totalMarcados() {
     return core.itemCountOf(core.filter(this.ingredientes, (ingrediente) => ingrediente.marcado))
   }
+  static { core.rememberGetter(this.prototype, "totalMarcados") }
 
   /** Su ficha, en lugar de lo que se mostraba */
   elegir() {
