@@ -6,11 +6,12 @@
  * - Spanish:  the same lines, in its words (not OK'd yet, listed for Owen);  its brace naming another type's id,
  *   `{identificador de netlist}` (Q160).
  */
-import { describe, expect, test } from "vite-plus/test"
+import { afterEach, describe, expect, test, vi } from "vite-plus/test"
 
+import { core } from "spell/parser/core"
 import { SP } from "spell/parser/spell"
 import { PlaceForm } from "spell/parser/spell/ingest/PlaceForm"
-import { parseSpellProject } from "spell/parser/spell/test"
+import { parseSpellProject, runSpell } from "spell/parser/spell/test"
 
 /** `lines` compiled as one file at `path`:  its errors, warnings, and each place's description, as written. */
 function compiled(lines: string[], path = "/Work.api.spell") {
@@ -371,6 +372,123 @@ describe("Spanish (not OK'd yet)", () => {
       ].join("\n")
     )
     expect(compiled(text.split("\n"), "/Trabajo.api.es.spell").errors).toEqual([])
+  })
+})
+
+describe("where a list's rows are, in its type's block (epic `data` I86)", () => {
+  afterEach(() => void vi.unstubAllGlobals())
+  const STATUS = 'status page is a web server at "https://status.test"'
+
+  test("each type its own, the place's line the default for a list that says none", () => {
+    const { errors, places } = compiled([
+      STATUS,
+      '\tits rows are in "results"',
+      'a "status incident" is a thing',
+      '\tit is loaded from "/api/status"',
+      '\tits rows are in "incidents"',
+      'a "status node" is a thing',
+      '\tit is loaded from "/api/status"',
+      '\tits rows are in the "items" of its "systems"',
+      'a "status note" is a thing',
+      '\tit is loaded from "/api/notes"'
+    ])
+    expect(errors).toEqual([])
+    expect(places).toContain('rowsIn: "results"')
+    expect(places).toMatch(/statusIncidents: \{ at: "\/api\/status", rowsIn: "incidents" \}/)
+    expect(places).toMatch(/statusNodes: \{ at: "\/api\/status", rowsIn: "systems\.items" \}/)
+    expect(places).toMatch(/statusNotes: \{ at: "\/api\/notes" \}/)
+  })
+
+  test("read:  one answer, each list from its own field, one with none from the place's", async () => {
+    vi.stubGlobal("fetch", async () =>
+      Response.json({ results: [{ id: "r1", name: "Result" }], incidents: [{ id: "i1", name: "Outage" }] })
+    )
+    core.resetRuntime()
+    const types = runSpell([
+      STATUS,
+      '\tits rows are in "results"',
+      'a "status incident" is a thing',
+      '\tit is loaded from "/api/status"',
+      '\tits rows are in "incidents"',
+      '\tits "name" is text',
+      'a "status result" is a thing',
+      '\tit is loaded from "/api/status"',
+      '\tits "name" is text'
+    ])("StatusIncident, StatusResult") as Record<string, new () => unknown>
+    const names = async (Type: new () => unknown) =>
+      (await core.savedThings(Type)).items.map((each) => (each as { name: string }).name)
+    expect(await names(types.StatusIncident!)).toEqual(["Outage"])
+    expect(await names(types.StatusResult!)).toEqual(["Result"])
+  })
+
+  test("the place's line in the new words and the old read the same", () => {
+    const now = compiled([STATUS, '\tits rows are in "results"'])
+    const old = compiled([STATUS, '\tits rows are its "results"'])
+    expect(now.errors).toEqual([])
+    expect(old.errors).toEqual([])
+    expect(now.places).toBe(old.places)
+    expect(now.places).toContain('rowsIn: "results"')
+  })
+
+  test("Spanish:  the same line, in a type's block", () => {
+    const { errors, places } = compiled(
+      [
+        'página de estado es un servidor web en "https://status.test"',
+        'un "incidente" es una cosa',
+        '\tse carga desde "/api/status"',
+        '\tsus filas están en "incidents"'
+      ],
+      "/Estado.api.es.spell"
+    )
+    expect(errors).toEqual([])
+    expect(places).toMatch(/incidentes: \{ at: "\/api\/status", rowsIn: "incidents" \}/)
+  })
+
+  const OLD = [
+    STATUS,
+    '\tstatus incidents live at "/api/status"',
+    '\t\tits rows are in "incidents"',
+    'a "status incident" is a thing',
+    "\tit lives in status page"
+  ]
+
+  test("under a list's live at line:  refused, pointing at the type's block", () => {
+    const { errors } = compiled(OLD)
+    const said = errors.join("\n")
+    expect(said).toContain(
+      "This line names the part of the server's reply that holds the status incidents.  " +
+        'It goes under the status incident itself now, not under "status incidents live at".\n' +
+        'Under a "status incident" is a thing, right after "it is loaded from", add this line, then delete the line you\'re on:\n' +
+        'its rows are in "incidents"\n' +
+        "Or type spell lint --fix in a terminal, and Spell moves it for you."
+    )
+  })
+
+  test("its fix moves it into the type's block with its list's address", () => {
+    const text = upgraded(OLD)
+    expect(text).toBe(
+      [
+        STATUS,
+        'a "status incident" is a thing',
+        '\tit is loaded from "/api/status"',
+        '\tits rows are in "incidents"',
+        ""
+      ].join("\n")
+    )
+    const fixed = compiled(text.split("\n"))
+    expect(fixed.errors).toEqual([])
+    expect(fixed.places).toMatch(/statusIncidents: \{ at: "\/api\/status", rowsIn: "incidents" \}/)
+  })
+
+  test("a type declared in another file:  refused, saying where it goes", () => {
+    const { files } = parseSpellProject([
+      { path: "/Status.api.spell", contents: `${OLD.slice(0, 3).join("\n")}\n` },
+      { path: "/Incident.spell", contents: `${OLD.slice(3).join("\n")}\n` }
+    ])
+    expect(files[0]!.errors.join("\n")).toContain(
+      'It goes under the status incident itself now, not under "status incidents live at":  ' +
+        "add it to the status incident's own block, then delete the line you're on."
+    )
   })
 })
 

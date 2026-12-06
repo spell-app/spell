@@ -284,6 +284,15 @@ export const PARSER_MESSAGES = {
   /** The same for a list under each thing, whose property line is there:  `{property}`, that line. */
   "type-list-moved":
     "{AType}'s {list} go in its own block now.\nUnder {header}, change {property} to this line, and delete this one:\n{line}\n",
+  /**
+   * Where a list's rows are, under its `live at` line (epic `data` I86):  a type's line now.  `{list}`, the list's
+   * words;  `{type}`, its type's;  `{header}`, its block's first line;  `{line}`, the line to write there.
+   */
+  "rows-under-list":
+    'This line names the part of the server\'s reply that holds the {list}.  It goes under the {type} itself now, not under "{list} live at".\nUnder {header}, right after "it is loaded from", add this line, then delete the line you\'re on:\n{line}\nOr type spell lint --fix in a terminal, and Spell moves it for you.',
+  /** The same, where Spell can't move it:  the type's block isn't in this file, or the list has no type. */
+  "rows-under-list-elsewhere":
+    "This line names the part of the server's reply that holds the {list}.  It goes under the {type} itself now, not under \"{list} live at\":  add it to the {type}'s own block, then delete the line you're on.",
   /** `to create a recipe is at "..."` (epic `data` T56). */
   "operation-named-create":
     'A {thing}\'s action can\'t be called "create":  that\'s what runs as each {thing} is made.  Call it something else, e.g. "to add a {thing} is at ..."',

@@ -251,7 +251,7 @@ describe("adding a source", () => {
     }
     const { ingest, descriptions } = ingestOf(routes)
     const { spell } = await ingest.add({ address: API, into: "/M.spell", name: "moves place" })
-    expect(spell).toContain(`its rows are its "results"`)
+    expect(spell).toContain(`its rows are in "results"`)
     expect(spell).toContain(`its next page is its "next"`)
     expect(spell).toContain(`its id is its "url"`)
     const moves = descriptions.get("/M.json5")!.collections.moves!
@@ -395,7 +395,7 @@ describe("adding a source", () => {
     expect(spell).toContain(`a "book" is a thing\n\tit lives in library\n\tit is searched at "/search.json"\n`)
     expect(spell).toContain(`it searches titles with "q"`)
     // what's said of lists is said of those that list:  authors are read one at a time
-    expect(spell).toContain(`its rows are its "docs"`)
+    expect(spell).toContain(`its rows are in "docs"`)
     expect(spell).toContain(`an "author" is a thing\n\tit is loaded from "/authors/{name}.json"\n`)
     // the id property kept, and a link loaded by it beside it (epic `data-explorer` P7)
     expect(spell).toContain(

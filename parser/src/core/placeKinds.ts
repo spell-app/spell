@@ -80,6 +80,11 @@ export type PlaceDetails = {
        * `it announces changes at "..."`, one step in under its `live at` line (epic `data` P63, Q132).
        */
       announces?: string
+      /**
+       * Where this list's rows are in its answer, when it isn't where the place's line says (epic `data` I86):
+       * `its rows are in "incidents"`, in its type's block.  Its own wins over the place's.
+       */
+      rowsIn?: string
     } & ListAsks &
       ListPace
   >
@@ -747,24 +752,27 @@ function pathTemplateOf(at: string): string {
 function restCollections({ collections = {} }: PlaceDetails, collection: string, storedAs: Record<string, string>) {
   const named = { ...collections, [collection]: { ...collections[collection] } }
   return Object.fromEntries(
-    Object.entries(named).map(([name, { at, oneAt, fields, pictures, askedBy, searches, paging, isOne, ...asked }]) => {
-      const all = name === collection ? { ...fields, ...storedAs } : fields
-      return [
-        name,
-        {
-          ...(at !== undefined && { path: pathTemplateOf(at) }),
-          ...(oneAt !== undefined && { onePath: oneAt }),
-          ...(all && Object.keys(all).length && { fields: all }),
-          ...(pictures && { pictures }),
-          ...(askedBy && { askedBy }),
-          ...(searches && { searches }),
-          ...(paging?.nextPageIn !== undefined && { nextAt: paging.nextPageIn }),
-          ...(paging && { paging: restPagingOf(paging) }),
-          ...restAsksOf(asked),
-          ...(isOne && { isOne })
-        }
-      ]
-    })
+    Object.entries(named).map(
+      ([name, { at, oneAt, fields, pictures, askedBy, searches, paging, isOne, rowsIn, ...asked }]) => {
+        const all = name === collection ? { ...fields, ...storedAs } : fields
+        return [
+          name,
+          {
+            ...(at !== undefined && { path: pathTemplateOf(at) }),
+            ...(oneAt !== undefined && { onePath: oneAt }),
+            ...(all && Object.keys(all).length && { fields: all }),
+            ...(pictures && { pictures }),
+            ...(askedBy && { askedBy }),
+            ...(searches && { searches }),
+            ...(rowsIn !== undefined && { rowsAt: rowsIn }),
+            ...(paging?.nextPageIn !== undefined && { nextAt: paging.nextPageIn }),
+            ...(paging && { paging: restPagingOf(paging) }),
+            ...restAsksOf(asked),
+            ...(isOne && { isOne })
+          }
+        ]
+      }
+    )
   )
 }
 

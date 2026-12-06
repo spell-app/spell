@@ -977,6 +977,11 @@ places.addRule(KeptOnDevice, {
 places.addRule(KeptOnDevice, { syntax: "keep a copy on this device (, up to {size:number} {unit:size_unit})?" })
 places.addRule(VersionsIn, { syntax: "{type:subject_its} version is its? {field:text}" })
 places.addRule(IdColumn, { syntax: "{type:subject_its} id is its? {column:text}" })
+// where a list's rows are in its answer:  the place's line for every list, a type's for its own (epic `data` I86)
+places.addRule(RowsIn, {
+  syntax: "{type:subject_its} rows are in (the {inner:text} of)? (the {outer:text} of)? its? {field:text}"
+})
+// its old words, `its rows are its "results"`:  still read, the same
 places.addRule(RowsIn, {
   syntax: "{type:subject_its} rows are (the {inner:text} of)? (the {outer:text} of)? its? {field:text}"
 })
