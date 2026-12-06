@@ -15,6 +15,7 @@ import {
   type GraphData,
   type GraphEdge,
   type GraphLayoutResult,
+  type GraphLook,
   type GraphMetrics,
   type GraphNode,
   type GraphPlacedColumn,
@@ -327,9 +328,15 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
       loading: this.loadingPaths,
       boundary: this.shownBoundary,
       arrange: this.arrangement,
+      look: this.look,
       label: (node) => this.nodeLabel(node),
       textWidth: isServer ? undefined : (text, size) => UIGraph.measure(text, size, this.fontFamily, this.metrics)
     })
+  }
+
+  /** EXPLORATION:  how the layout looks (`GraphLook`);  a subclass may pick one.  None:  today's. */
+  get look(): GraphLook | undefined {
+    return undefined
   }
 
   /** How nodes are placed (`arrange`);  a subclass may decide it another way. */

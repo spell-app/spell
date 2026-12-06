@@ -25,6 +25,7 @@ export type {
   GraphGroup,
   GraphLayoutOptions,
   GraphLayoutResult,
+  GraphLook,
   GraphMetrics,
   GraphNode,
   GraphPlacedColumn,

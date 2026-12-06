@@ -291,3 +291,53 @@ describe("GraphLayout.pathFor()", () => {
     expect(d).toBe("M0 0C50 0 50 50 100 50")
   })
 })
+
+// EXPLORATION (`GraphLook`):  the knobs a branch compares;  none of them changes today's layout
+describe("GraphLayout.of(), with a look", () => {
+  const LOOSE: GraphData = {
+    nodes: [{ id: "a" }, { id: "b" }, ...Array.from({ length: 12 }, (_, i) => ({ id: `loose${i}` }))],
+    edges: [{ id: "ab", from: { node: "a" }, to: { node: "b" } }]
+  }
+
+  test("loose grid:  nodes with no edges pack in columns under the rest, not one tall stack", () => {
+    const stacked = GraphLayout.of(LOOSE)
+    const grid = GraphLayout.of(LOOSE, { look: { loose: "grid" } })
+    expect(grid.height).toBeLessThan(stacked.height / 2)
+    const a = grid.nodes.find((node) => node.path === "a")!
+    for (const node of grid.nodes.filter((each) => each.path.startsWith("loose")))
+      expect(node.y).toBeGreaterThan(a.y + a.height)
+  })
+
+  test("flow curves:  a routed edge is drawn with cubics, not square corners", () => {
+    const layout = GraphLayout.of(
+      {
+        nodes: [{ id: "a" }, { id: "b" }, { id: "c" }],
+        edges: [
+          { id: "ab", from: { node: "a" }, to: { node: "b" } },
+          { id: "ac", from: { node: "a" }, to: { node: "c" } }
+        ]
+      },
+      { look: { curve: "flow" } }
+    )
+    const bent = layout.edges.find((edge) => edge.points.length > 2)!
+    expect(bent.curve).toBe("flow")
+    expect(GraphLayout.pathFor(bent)).toContain("C")
+    expect(GraphLayout.pathFor(bent)).not.toContain("Q")
+  })
+
+  test("greedy layering:  a cycle turns round one edge, and every node still gets a layer", () => {
+    const layout = GraphLayout.of(
+      {
+        nodes: [{ id: "a" }, { id: "b" }, { id: "c" }],
+        edges: [
+          { id: "ab", from: { node: "a" }, to: { node: "b" } },
+          { id: "bc", from: { node: "b" }, to: { node: "c" } },
+          { id: "ca", from: { node: "c" }, to: { node: "a" } }
+        ]
+      },
+      { look: { layering: "greedy" } }
+    )
+    const xs = new Set(layout.nodes.map((node) => Math.round(node.x)))
+    expect(xs.size).toBe(3)
+  })
+})

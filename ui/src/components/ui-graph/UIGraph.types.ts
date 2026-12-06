@@ -190,6 +190,10 @@ export type GraphPlacedEdge = {
   readonly routed?: boolean
   /** Where its label goes:  the middle of its longest run. */
   readonly labelAt?: GraphPoint
+  /** EXPLORATION:  how a routed edge is drawn (`GraphLook.curve`);  none:  square. */
+  readonly curve?: GraphLook["curve"]
+  /** EXPLORATION:  per point, how far along the level run beside it a curve may start (the gap's room). */
+  readonly room?: readonly number[]
 }
 
 /** A column of the `groups` arrangement, placed:  a band behind its nodes, its header at the top. */
@@ -246,6 +250,31 @@ export type GraphLayoutOptions = {
    *   same `group`.
    */
   arrange?: GraphArrangement
+  /** EXPLORATION:  how the layout looks, beyond today's (`GraphLook`);  none:  today's. */
+  look?: GraphLook
+}
+
+/**
+ * EXPLORATION (a branch of its own, never merged as is):  knobs for how the layout looks, to compare side by side.
+ * - Each left out is today's look.
+ */
+export type GraphLook = {
+  /** Nodes with no edges (layers only):  `stack` in their layer, as today;  `grid`:  packed in rows under the rest. */
+  loose?: "stack" | "grid"
+  /**
+   * How a routed edge is drawn:  `square` (rounded corners, today);  `soft` (an S-curve at each turn, short);
+   * `flow` (each turn a long S-curve, as far as the straight runs either side allow).
+   */
+  curve?: "square" | "soft" | "flow"
+  /** Edges from (or to) one port share one lane, so they leave (or arrive) together and part where they turn. */
+  bundle?: boolean
+  /**
+   * A run down a gap kept this far from the boxes it passes (the ones it leaves or reaches), its lanes stacked
+   * outwards from there;  none:  the middle of the gap, as today.
+   */
+  hug?: number
+  /** Cycles broken by the fewest edges turned round (greedy, Eades), and layers pulled tight;  default:  depth first. */
+  layering?: "depth" | "greedy"
 }
 
 /** Sizes the layout works in, in user units. */
