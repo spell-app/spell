@@ -344,6 +344,25 @@ describe("<ui-graph> group boxes and fit", () => {
     expect(root.querySelectorAll("g.group-box")).toHaveLength(0)
   })
 
+  test("a second layout of equal groups keeps the group boxes drawn, moved, not built again", async () => {
+    const host = await ElementFixture.render<GraphElement>(
+      `<ui-graph graph='${JSON.stringify(STAGES)}' style="width: 640px"></ui-graph>`
+    )
+    await ElementFixture.tick()
+    const root = host.shadowRoot!
+    const before = [...root.querySelectorAll("g.group-box")]
+    expect(before).toHaveLength(2)
+    // a new graph, equal but new objects, and one node more:  a new layout
+    host.setAttribute(
+      "graph",
+      JSON.stringify({ ...STAGES, nodes: [...STAGES.nodes, { id: "test", label: "Test", group: "build" }] })
+    )
+    await ElementFixture.tick()
+    const after = [...root.querySelectorAll("g.group-box")]
+    expect(after).toHaveLength(2)
+    expect(after.every((box, index) => box === before[index])).toBe(true)
+  })
+
   test("the toolbar sits at the right of the bar over the drawing, Fit last", async () => {
     const { root } = await graph()
     const toolbar = root.querySelector(".top-bar > .toolbar")!

@@ -771,7 +771,9 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
           onClick={this.onBackgroundClick}
         >
           <g transform={`translate(${this.view.x} ${this.view.y}) scale(${this.view.k})`}>
-            <For each={this.layout?.groups ?? []}>{(group) => this.groupBox(group)}</For>
+            <For each={this.groupBoxes} keyed={(group) => group.key}>
+              {(group) => this.groupBox(group)}
+            </For>
             {this.underlay()}
             <For each={this.containers}>{(placed) => this.node(placed)}</For>
             <For each={this.layout?.edges ?? []}>{(edge) => this.edge(edge)}</For>
@@ -953,18 +955,39 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
     )
   }
 
+  /**
+   * The group boxes drawn, each with a key that holds from one layout to the next:  its depth and id (a second of one
+   * id at one depth counted apart), so a new layout moves the boxes already drawn rather than building them again.
+   */
+  private get groupBoxes(): (GraphPlacedGroup & { key: string })[] {
+    const seen = new Map<string, number>()
+    return (this.layout?.groups ?? []).map((group) => {
+      const base = `${group.depth}:${group.id}`
+      const count = seen.get(base) ?? 0
+      seen.set(base, count + 1)
+      return { ...group, key: count ? `${base}#${count}` : base }
+    })
+  }
+
   /** A group box:  a faint box behind its group's nodes, its label in its header (part `group`). */
-  private groupBox(group: GraphPlacedGroup): JSX.Element {
+  private groupBox(group: () => GraphPlacedGroup): JSX.Element {
     return (
       <g class={GROUP_BOX_CLASS} part={this.partForName("group")}>
-        <rect class={GROUP_BAND_CLASS} x={group.x} y={group.y} width={group.width} height={group.height} rx={8} />
+        <rect
+          class={GROUP_BAND_CLASS}
+          x={group().x}
+          y={group().y}
+          width={group().width}
+          height={group().height}
+          rx={8}
+        />
         <text
           class={GROUP_LABEL_CLASS}
-          x={group.x + this.metrics.paddingX}
-          y={group.y + this.metrics.headerHeight / 2}
+          x={group().x + this.metrics.paddingX}
+          y={group().y + this.metrics.headerHeight / 2}
           font-size={String(this.metrics.fontSize)}
         >
-          {group.label}
+          {group().label}
         </text>
       </g>
     )
