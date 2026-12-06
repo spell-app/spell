@@ -497,6 +497,18 @@ a "recipe" is a thing
                   them, as the page server reads an authenticated place. <code>offline: true</code> reads them alone,
                   and takes no writes; <code>offline: ["/api/reports"]</code>, only those paths.
                 </li>
+                <li>
+                  <code>it reads its saved answers first</code> (Spanish <code>lee primero sus respuestas
+                  guardadas</code>), under the server: a read its saved answers hold something for is answered from
+                  them, with no request; only the rest go to the server, one at a time, each tried up to three times,
+                  and what comes back is saved for next time (a thing at its own address, or the rows a list's question
+                  picks, <code>?number=820-0691-00</code>; never a page, a search or a sort of a list).
+                </li>
+                <li>
+                  <code>the deployment</code> (Spanish <code>el despliegue</code>) is the name of the deployment the run
+                  picked, as text: <code>if the deployment is "prod"</code>. The same on every page; <code>""</code>
+                  when none is picked. A page asks its page server once, the first time something reads it.
+                </li>
               </ul>
             </li>
           </ul>
@@ -1291,6 +1303,14 @@ a "recipe" is a thing
                   whole) is read and counted, as is a <code>where</code> left to the Spell server.
                   <code>the number of jobs, roughly</code> (Spanish <code>el número de trabajos, más o menos</code>)
                   takes a server's estimate, pages × page size, rather than reading its last page for an exact count.
+                </li>
+                <li>
+                  "50 of 1,234" from one read: <code>the total calibrations found</code> (Spanish <code>el total de
+                  calibraciones encontradas</code>), <code>the total</code> and the name of a list the thing already
+                  reads (<code>its "calibrations found" is the first 50 calibrations where ...</code>), is the server's
+                  count of everything that read asked, read off the same answer: no second request. A
+                  <code>where</code> checked here rather than by the server doesn't narrow it. A server that doesn't
+                  count: the list's own count once its read holds every page, else no value.
                 </li>
                 <li>
                   <code>spell place ingest</code> writes a list's own lines from its API description: each question

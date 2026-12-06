@@ -141,6 +141,11 @@ export type PlaceDetails = {
    * - One list's own, one step in under its line (`ListPace`).
    */
   readWait?: number
+  /**
+   * It reads its saved answers first, live only for what they hold nothing of:  `it reads its saved answers first`.
+   * - Spell's page server does it, from the deployment's saved answers (`SP.ServedPlace.savedFirst`);  the page doesn't.
+   */
+  savedFirst?: boolean
   /** The field holding a row's version, on a web server that has one. */
   versionsIn?: string
   /** The field holding a row's id:  a sheet's or an airtable's column, or a web server's field, for every collection. */

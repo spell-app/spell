@@ -6,16 +6,19 @@ import {
   type PlaceErrorCause
 } from "spell/places/places.types"
 import { createHash } from "node:crypto"
-import { readFile } from "node:fs/promises"
-import { join } from "node:path"
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises"
+import { dirname, join } from "node:path"
 
 import { putKeyOn, type KeyGoes } from "spell/places/keyGoes"
 import { PlaceToken, tokenEndOf, tokenRefreshMint, tokenServiceMint, type TokenState } from "spell/places/PlaceToken"
 import {
   answerFromSaved,
+  answerScrubber,
+  holdsAnswer,
   isOffline,
   SAVED_ANSWER_HEADER,
   savedAnswerPath,
+  savedWithLive,
   type SavedAsks
 } from "spell/places/SavedAnswers"
 import { compilePattern } from "spell/util/addressPattern"
@@ -74,6 +77,15 @@ export const SHARED_ANSWER_SECONDS = 30
  */
 export const READ_WAIT_MS = 30_000
 
+/**
+ * How a place that reads its saved answers first tries its server again (`savedFirst`):  the waits, in ms, before
+ * each try after the first, for no answer, a 5xx or a 429.  Three tries in all, as the proxy read Arena.
+ */
+export const LIVE_RETRY_WAITS_MS = [2_000, 5_000]
+
+/** An answer worth trying again for:  the server's own trouble, or too many asks. */
+const TRY_AGAIN = /^(429|5\d\d)$/
+
 /** How often the tokens that renew themselves are looked at, so one renews while nobody reads. */
 const RENEW_CHECK_MS = 5 * 60_000
 
@@ -110,6 +122,9 @@ const ONE_PER_ROUTER = new WeakMap<SRV.Router, AuthenticatedPlaces>()
  * - SAVED ANSWERS (its deployment's `fixtures`, `SavedAnswers`):  a read its server won't answer (no answer, a 5xx, a
  *   401 or 403, a secret not set or run out) is answered from the saved one, when there is one, marked
  *   `SAVED_ANSWER_HEADER`;  `offline`, read from them alone, and a write refused.
+ *   - SAVED FIRST (`it reads its saved answers first`, `savedFirst`):  a read answered saved when its saved answer
+ *     holds something (`holdsAnswer()`);  only the rest go live, ONE at a time per place, each tried up to three times
+ *     (`LIVE_RETRY_WAITS_MS`), and a live 200 is saved for next time (`savedWithLive()`), scrubbed.
  * - REFUSED by its source (`AuthenticatedPlace.refusal`):  every read and write, in the source's words, nothing passed
  *   on;  said as the page server starts too.  The app's:  a deployment its project file doesn't list (from-console J104).
  * - A READ WAITS for its place to start answering as long as its lines say, the address's own first
@@ -144,6 +159,10 @@ export class AuthenticatedPlaces {
   private readonly shared: SharedAnswers<PassedAnswer>
   /** How long a read waits for its place to start answering, when its lines don't say (`READ_WAIT_MS`). */
   private readonly readWaitMs: number
+  /** The live read each place that reads its saved answers first is on, by its address here:  one at a time. */
+  private readonly liveTurns = new Map<string, Promise<unknown>>()
+  /** The waits before each try again of a live read, for a place that reads saved first (`LIVE_RETRY_WAITS_MS`). */
+  private readonly retryWaitsMs: readonly number[]
 
   constructor({
     from = new SRV.Secrets().withEnvironment(),
@@ -151,9 +170,11 @@ export class AuthenticatedPlaces {
     kept = new SRV.Secrets(),
     say = (line) => console.log(`places:  ${line}`),
     sharedSeconds = SHARED_ANSWER_SECONDS,
-    readWaitMs = READ_WAIT_MS
+    readWaitMs = READ_WAIT_MS,
+    retryWaitsMs = LIVE_RETRY_WAITS_MS
   }: AuthenticatedPlacesProps = {}) {
     this.readWaitMs = readWaitMs
+    this.retryWaitsMs = retryWaitsMs
     this.shared = new SharedAnswers({ seconds: sharedSeconds, isKept: ({ status }) => status === 200 })
     this.from = from
     this.fetch = fetch
@@ -347,6 +368,12 @@ export class AuthenticatedPlaces {
           cause: { kind: "refused", whyNot: "place" }
         })
       }
+      // saved first:  what's saved, when it holds something, with no request
+      const savedFirst = isGet && place.savedFirst === true && place.fixtures !== undefined
+      if (savedFirst) {
+        const text = await saved()
+        if (text !== undefined && holdsAnswer(text)) return answerSaved(text)
+      }
       let secret: string
       try {
         secret = await this.secretFor(served, place, keys)
@@ -386,13 +413,17 @@ export class AuthenticatedPlaces {
       }
       // a read is shared, for everyone asking the same of the same place with the same secret (epic `data` P60, Q2 A)
       const question = [served, `${rest}${query}`, ...PASSED_ON.map((name) => headers.get(name) ?? ""), hashOf(secret)]
-      const answer = await (
-        isGet ? this.shared.answer(question.join("\n"), served, () => sendRead().then(passedOf)) : sendWrite()
-      ).catch(async (error: unknown) => {
-        const text = await saved()
-        if (text !== undefined) return text
-        throw new SRV.HttpError(502, keys.scrubbed(`${place.name} didn't answer:  ${(error as Error).message}`))
-      })
+      // saved first:  one live read at a time, tried again, its answer saved for next time
+      const readLive = savedFirst
+        ? () => this.oneAtATime(served, () => this.triedAgain(() => sendRead().then(passedOf)))
+        : () => sendRead().then(passedOf)
+      const answer = await (isGet ? this.shared.answer(question.join("\n"), served, readLive) : sendWrite()).catch(
+        async (error: unknown) => {
+          const text = await saved()
+          if (text !== undefined) return text
+          throw new SRV.HttpError(502, keys.scrubbed(`${place.name} didn't answer:  ${(error as Error).message}`))
+        }
+      )
       // a write:  what's shared of this place may not hold it
       if (!isGet) this.shared.forget(served)
       if (typeof answer === "string") return answerSaved(answer)
@@ -405,6 +436,8 @@ export class AuthenticatedPlaces {
         const text = await saved()
         if (text !== undefined) return answerSaved(text)
       }
+      if (savedFirst && answer.status === 200)
+        await saveLive(place, `${rest}${query}`, answer, [secret, keys.keyNamed(place.keyNamed) ?? ""])
       reply.status(answer.status).noStore()
       for (const [name, value] of answer.headers) {
         if (PASSED_BACK.test(name)) reply.set(name, keys.scrubbed(value.replaceAll(place.at, servedAddress(served))))
@@ -420,6 +453,38 @@ export class AuthenticatedPlaces {
       reply.send(
         keys.scrubbed(JSON.stringify({ error: error.message, ...(kind && { kind }), ...(whyNot && { whyNot }) }))
       )
+    }
+  }
+
+  /**
+   * `read`, once the live read before it of place `served` has ended:  one live read at a time, as the proxy queued
+   * Arena's records (`savedFirst`).  NEVER throws for the one before:  its failure is its own.
+   */
+  private oneAtATime<Answer>(served: string, read: () => Promise<Answer>): Promise<Answer> {
+    const before = this.liveTurns.get(served) ?? Promise.resolve()
+    const turn = before.catch(() => undefined).then(read)
+    const last = turn.catch(() => undefined)
+    this.liveTurns.set(served, last)
+    void last.then(() => {
+      if (this.liveTurns.get(served) === last) this.liveTurns.delete(served)
+    })
+    return turn
+  }
+
+  /**
+   * `read`, tried again after each of `retryWaitsMs` while it gets no answer, a 5xx or a 429:  its last answer, or
+   * throws its last error.
+   */
+  private async triedAgain(read: () => Promise<PassedAnswer>): Promise<PassedAnswer> {
+    for (let tried = 0; ; tried++) {
+      const wait = this.retryWaitsMs[tried]
+      try {
+        const answer = await read()
+        if (wait === undefined || !TRY_AGAIN.test(`${answer.status}`)) return answer
+      } catch (error) {
+        if (wait === undefined) throw error
+      }
+      await new Promise((resolve) => setTimeout(resolve, wait))
     }
   }
 
@@ -516,6 +581,8 @@ export type AuthenticatedPlacesProps = {
   sharedSeconds?: number
   /** How long a read waits for its place to start answering, in ms;  default `READ_WAIT_MS`. */
   readWaitMs?: number
+  /** The waits before each try again of a place that reads saved first, in ms;  default `LIVE_RETRY_WAITS_MS`. */
+  retryWaitsMs?: readonly number[]
 }
 
 /** A read its place didn't start answering in time:  its words say how long it waited. */
@@ -622,6 +689,11 @@ export type AuthenticatedPlace = {
   fixtures?: string
   /** It reads only from its saved answers:  every path, or these and what's under them. */
   offline?: boolean | readonly string[]
+  /**
+   * It reads its saved answers first:  live only for what holds nothing saved, one read at a time, tried again, and
+   * saved for next time.  See `SP.ServedPlace.savedFirst`.
+   */
+  savedFirst?: boolean
   /** It takes no writes. */
   readOnly?: boolean
   /**
@@ -736,6 +808,35 @@ async function savedAnswer(folder: string, pathAndQuery: string, asks?: SavedAsk
   const text = await readFile(join(folder, file), "utf8").catch(() => undefined)
   if (text === undefined) return undefined
   return answerFromSaved(text, new URL(pathAndQuery, "http://saved.answer").searchParams, asks)
+}
+
+/**
+ * SIDE EFFECT:  live answer `answer` to `pathAndQuery` saved in `place`'s saved answers, for next time, as
+ * `savedWithLive()` keeps it, scrubbed of `secrets` and the rest:  a thing at its address, or a list's picked rows.
+ * - Written whole, then moved into place:  a read meanwhile finds the old file or the new, never half of one.
+ * - NEVER throws:  a save that fails is said, and the answer still goes back.
+ */
+async function saveLive(
+  place: AuthenticatedPlace,
+  pathAndQuery: string,
+  answer: PassedAnswer,
+  secrets: readonly string[]
+): Promise<void> {
+  const file = savedAnswerPath(pathAndQuery)
+  if (!file || place.fixtures === undefined) return
+  const path = join(place.fixtures, file)
+  try {
+    const saved = await readFile(path, "utf8").catch(() => undefined)
+    const query = new URL(pathAndQuery, "http://saved.answer").searchParams
+    const text = savedWithLive(saved, answer.body.toString("utf8"), query, answerScrubber(secrets), place.asks)
+    if (text === undefined) return
+    await mkdir(dirname(path), { recursive: true })
+    const writing = `${path}.${process.pid}.${Date.now()}.tmp`
+    await writeFile(writing, text)
+    await rename(writing, path)
+  } catch (error) {
+    console.error(`places:  couldn't save ${place.name}'s answer to ${pathAndQuery}`, error)
+  }
 }
 
 /** Where a page reads a place:  `/api/places/projects/@acme/jobs/jobs`. */

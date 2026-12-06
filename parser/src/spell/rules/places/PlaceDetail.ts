@@ -56,6 +56,8 @@ export type PlaceDetailValue = {
   neverChanges?: boolean
   /** How long a read waits for it to start answering, in seconds:  see `ReadWait`. */
   readWait?: number
+  /** It reads its saved answers first:  see `SavedFirst`. */
+  savedFirst?: boolean
   checkedAt?: { hour: number; minute: number; utc?: boolean }
   versionsIn?: string
   idColumn?: string

@@ -494,7 +494,7 @@ export class CreatePlace extends TypeDeclaration<
     const details = CreatePlace.detailsOf(match)
     const servedAt = CreatePlace.servedAtFor(match, details)
     if (!servedAt) return undefined
-    const { keyNamed, keyGoes, tokenFrom, renewsAt, operations, readWait } = details
+    const { keyNamed, keyGoes, tokenFrom, renewsAt, operations, readWait, savedFirst } = details
     const writes = [
       ...new Set(Object.values(operations ?? {}).map((each) => (typeof each === "string" ? each : each.at)))
     ]
@@ -515,7 +515,8 @@ export class CreatePlace extends TypeDeclaration<
       writes: writes.length ? writes : undefined,
       asks,
       readWait,
-      readWaits
+      readWaits,
+      savedFirst
     })
   }
 
@@ -631,7 +632,7 @@ function atmosphereLineProblem(match: P.MatchFor<CreatePlace>): string | undefin
 }
 
 /** The address of the project `scope` is in, `@spell/examples/RecipeBox`:  `undefined` for one with none, as a test's. */
-function projectAddressOf(scope: P.Scope): string | undefined {
+export function projectAddressOf(scope: P.Scope): string | undefined {
   for (let each: P.Scope | undefined = scope; each; each = each.parentScope) {
     if (each instanceof P.ProjectScope)
       return each.path && SP.SpellLocation.isAddress(each.path) ? each.path : undefined

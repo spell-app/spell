@@ -114,3 +114,45 @@ describe("heldByRun()", () => {
     expect(core.RUNTIME.held.get("class:Shelf")).toBe(Shelf)
   })
 })
+
+// ingest I47:  `the deployment`, the name of the deployment this run picked
+describe("core.deployment()", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  test('in node:  what the runner picked;  none picked, or no runner said, ""', () => {
+    expect(core.deployment("@acme/jobs")).toBe("")
+    core.RUNTIME.deployment = "dev"
+    expect(core.deployment("@acme/jobs")).toBe("dev")
+    expect(core.deployment()).toBe("dev")
+  })
+
+  test("in a page:  its page server's pick for the project, asked once, the first time it's read;  \"\" till then", async () => {
+    const asked: string[] = []
+    vi.stubGlobal("document", {})
+    vi.stubGlobal("fetch", async (address: string) => {
+      asked.push(address)
+      return new Response(JSON.stringify({ deployment: "prod" }), { headers: { "content-type": "application/json" } })
+    })
+    expect(core.deployment("@acme/jobs")).toBe("")
+    expect(core.deployment("@acme/jobs")).toBe("")
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    expect(core.deployment("@acme/jobs")).toBe("prod")
+    expect(asked).toEqual(["/api/places/deployment/%40acme/jobs"])
+    // a project with no address:  nothing to ask
+    expect(core.deployment()).toBe("")
+    // a new run asks again
+    core.resetRuntime()
+    core.deployment("@acme/jobs")
+    expect(asked).toHaveLength(2)
+  })
+
+  test('a page server that can\'t say:  ""', async () => {
+    vi.stubGlobal("document", {})
+    vi.stubGlobal("fetch", async () => new Response("no", { status: 404 }))
+    core.deployment("@acme/jobs")
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    expect(core.deployment("@acme/jobs")).toBe("")
+  })
+})

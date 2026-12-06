@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vite-plus/test"
 
-import { answerFromSaved, answerScrubber, isOffline, savedAnswerPath } from "spell/places"
+import { answerFromSaved, answerScrubber, holdsAnswer, isOffline, savedAnswerPath, savedWithLive } from "spell/places"
 
 /**
  * A web server's answers, saved as files, for when it can't be reached:  where each goes, how a saved list answers a
@@ -102,5 +102,43 @@ describe("saved answers, searched and sorted as the page does it", () => {
     expect(ids(answerFromSaved(ROWS, new URLSearchParams("order_by=recency&limit=2&offset=0"), asks))).toEqual([1, 3])
     // not its search's name:  a question no row has a field for, so only how it was asked
     expect(answerFromSaved(ROWS, new URLSearchParams("search=tart"), asks)).toBe(ROWS)
+  })
+})
+
+// ingest I49:  a place that reads its saved answers first
+describe("saved first", () => {
+  test("an answer holds something unless it's a list with nothing in it", () => {
+    expect(holdsAnswer("[]")).toBe(false)
+    expect(holdsAnswer('{ "items": [], "total": 0 }')).toBe(false)
+    expect(holdsAnswer('[{ "id": 1 }]')).toBe(true)
+    expect(holdsAnswer('{ "id": 1 }')).toBe(true)
+    expect(holdsAnswer("not json")).toBe(true)
+  })
+
+  test("a live answer kept:  a thing whole;  a picked list's rows put in place of those it picks;  never a page", () => {
+    const scrub = answerScrubber(["s3cret-token-value"])
+    const query = (text: string) => new URLSearchParams(text)
+    const thing = savedWithLive(undefined, '{ "id": "p-1", "note": "s3cret-token-value" }', query(""), scrub)
+    expect(JSON.parse(thing!)).toEqual({ id: "p-1", note: "[scrubbed]" })
+    const saved = JSON.stringify([
+      { id: "a", number: "1", name: "old" },
+      { id: "b", number: "2", name: "kept" }
+    ])
+    const merged = savedWithLive(
+      saved,
+      '[{ "id": "a", "number": "1", "name": "new" }]',
+      query("view=full&number=1"),
+      scrub
+    )
+    expect(JSON.parse(merged!)).toEqual([
+      { id: "b", number: "2", name: "kept" },
+      { id: "a", number: "1", name: "new" }
+    ])
+    expect(JSON.parse(savedWithLive(undefined, '[{ "id": "c", "number": "3" }]', query("number=3"), scrub)!)).toEqual([
+      { id: "c", number: "3" }
+    ])
+    expect(savedWithLive(saved, '[{ "id": "a", "number": "1" }]', query("number=1&limit=10"), scrub)).toBeUndefined()
+    expect(savedWithLive(saved, '[{ "id": "a" }]', query("search=old"), scrub)).toBeUndefined()
+    expect(savedWithLive(saved, "not json", query(""), scrub)).toBeUndefined()
   })
 })

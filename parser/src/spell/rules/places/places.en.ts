@@ -77,6 +77,7 @@ import { SortDirection, SortsByAnyField } from "./SortsByAnyField"
 import { GivesFieldsNamedIn } from "./GivesFieldsNamedIn"
 import { GivesManyAtOnce } from "./GivesManyAtOnce"
 import { IsReadOnly } from "./IsReadOnly"
+import { SavedFirst } from "./SavedFirst"
 import { NeverChanges } from "./NeverChanges"
 import { ReadWait } from "./ReadWait"
 import { WritesLike } from "./WritesLike"
@@ -114,6 +115,8 @@ import { CallTheServer, WrapperAction } from "./WrapperAction"
 import { ThingWithId } from "./ThingWithId"
 import { ThingsWithIds } from "./ThingsWithIds"
 import { TotalOf } from "./TotalOf"
+import { PlaceTotal } from "./PlaceTotal"
+import { TheDeployment } from "./TheDeployment"
 import { EveryCollectionIn } from "./EveryCollectionIn"
 import { EveryPropertyWhere } from "./EveryPropertyWhere"
 import { FirstFewThingsIn } from "./FirstFewThingsIn"
@@ -1315,6 +1318,29 @@ places.addRule(GivesManyAtOnce, {
             '  kind: "web server",',
             '  at: "https://example.com/api",',
             '  manyAtOnceBy: "ids"',
+            "})"
+          ]
+        ]
+      ]
+    }
+  ]
+})
+// a place read through Spell's page server, from its deployment's saved answers first (ingest I49)
+places.addRule(SavedFirst, {
+  syntax: "{type:subject_it} reads its saved answers first",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        [
+          'parts registry is a web server at "https://parts.test"\n\t- it reads its saved answers first',
+          [
+            "export class PartsRegistry extends Place {}",
+            "export const partsRegistry = core.place(new PartsRegistry(), {",
+            '  name: "parts_registry",',
+            '  kind: "web server",',
+            '  at: "https://parts.test",',
+            "  savedFirst: true",
             "})"
           ]
         ]
@@ -2763,6 +2789,48 @@ places.addRule(AsItComes.specialize({ whole: true }), {
 places.addRule(AsItComes.specialize({ whole: true }), { syntax: "(the)? {place:known_type} {possessive_mark} reply" })
 // a step asking a model (Q2 C)
 places.addRule(AskModel, { syntax: "ask (the)? {place:known_type} {question:expression}" })
+// a list's place's own count of it all, from the same read (ingest I58):  before the sum, whose words start the same
+places.addRule(PlaceTotal, {
+  syntax: "the total {property:member_words}",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        [
+          'a "shelf" is a thing:\n\tits "books found" is a list of text\n\tits "held" is the total books found',
+          [
+            "export class Shelf extends Thing {",
+            '  // - its "books found" is a list of text',
+            '  static { this.declareProp("booksFound", { itemType: "text", init: () => new List({ instanceType: "text" }) }) }',
+            '  get booksFound() { return this.getProp("booksFound") }',
+            '  set booksFound(value) { this.setProp("booksFound", value) }',
+            "",
+            "  get held() {",
+            "    return core.placeTotalOf(this.booksFound)",
+            "  }",
+            "}"
+          ],
+          [
+            "export class Shelf extends Thing {",
+            '  // - its "books found" is a list of text',
+            '  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }) })',
+            "  accessor booksFound!: List<string>",
+            "",
+            "  get held() {",
+            "    return core.placeTotalOf(this.booksFound)",
+            "  }",
+            "}"
+          ]
+        ]
+      ]
+    }
+  ]
+})
+// the deployment this run picked, by name (ingest I47)
+places.addRule(TheDeployment, {
+  syntax: "the deployment",
+  tests: [{ compileAs: "expression", tests: [["the deployment", "core.deployment()"]] }]
+})
 places.addRule(TotalOf, {
   syntax: "the (total|sum) of {list:operand}",
   tests: [
