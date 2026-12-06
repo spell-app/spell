@@ -277,6 +277,8 @@ export type UpdateChanges = {
   renamed: string[]
   /** Fields holding something else, and the Spell's lines it changes. */
   retyped: string[]
+  /** The Spell's lines and types it adds. */
+  added: string[]
   /** Lists its server's description no longer names, kept as `spell place verify` read them. */
   kept: string[]
 }

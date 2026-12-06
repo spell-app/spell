@@ -152,7 +152,9 @@ describe("a list a person marks left out in the description", () => {
     await lab()
     texts.set(
       "Lab.api.spell",
-      texts.get("Lab.api.spell")!.replace(`\tits "weight" is a number\n`, `\tits "weight" is a number\n\tits "crate" is text\n`)
+      texts
+        .get("Lab.api.spell")!
+        .replace(`\tits "weight" is a number\n`, `\tits "weight" is a number\n\tits "crate" is text\n`)
     )
     leaveOut(descriptions, "loads")
     const { spell } = await ingest.verify("Lab.api.spell")
@@ -205,7 +207,12 @@ describe("beside another place with the same lists, typed", () => {
     for (const place of ["Lab.api.json5", "Console.api.json5"]) {
       expect(shown(one.descriptions.get(place)!)).toEqual(shown(other.descriptions.get(place)!))
     }
-    expect(shown(one.descriptions.get("Lab.api.json5")!)).toEqual(["/api/devices", "/api/jobs", "/api/loads", "/health"])
+    expect(shown(one.descriptions.get("Lab.api.json5")!)).toEqual([
+      "/api/devices",
+      "/api/jobs",
+      "/api/loads",
+      "/health"
+    ])
     expect(one.texts.get("Lab.api.spell")).toBe(other.texts.get("Lab.api.spell"))
   })
 
@@ -243,9 +250,13 @@ describe("a list its server's description doesn't name", () => {
     expect(spell).toMatch(/^\tits "weight" is a number$/m)
     expect(description.collections.loads).toMatchObject({
       at: "/api/loads",
-      notInItsDescription: expect.stringMatching(/^Not in the server's description:  .* on 2026-12-04, on its prod deployment/)
+      notInItsDescription: expect.stringMatching(
+        /^Not in the server's description:  .* on 2026-12-04, on its prod deployment/
+      )
     })
-    expect(changes).toContainEqual(expect.stringMatching(/^Kept loads \(\/api\/loads\), not in the server's description/))
+    expect(changes).toContainEqual(
+      expect.stringMatching(/^Kept loads \(\/api\/loads\), not in the server's description/)
+    )
     expect(wouldChange!.removed).toEqual([])
     expect(errorsOf(spell)).toEqual([])
   })
@@ -293,8 +304,27 @@ describe("spell place update --dry-run", () => {
       ])
     )
     expect(wouldChange!.retyped).toEqual(
-      expect.arrayContaining([`loads's "weight":  number => text.`, expect.stringMatching(/^In the Spell:  Changed:  its "weight" is text/)])
+      expect.arrayContaining([
+        `loads's "weight":  number => text.`,
+        expect.stringMatching(/^In the Spell:  Changed:  its "weight" is text/)
+      ])
     )
+  })
+
+  test("lists the lines it would add, as the real run adds them", async () => {
+    const { ingest, texts, lab, served } = folder()
+    await lab()
+    const spell = texts.get("Lab.api.spell")
+    const added = structuredClone(LAB_DOCUMENT)
+    const schema = added.components!.schemas!.Device as { properties: Record<string, unknown> }
+    schema.properties.serial = { type: "string" }
+    served.set(SPEC_AT, added)
+    const dry = await ingest.update("Lab.api.spell", { dryRun: true })
+    expect(texts.get("Lab.api.spell")).toBe(spell)
+    expect(dry.wouldChange!.added).toEqual([expect.stringMatching(/^To the Spell:  Added:  its "serial" is text/)])
+    const real = await ingest.update("Lab.api.spell")
+    expect(real.changes).toContainEqual(expect.stringMatching(/^Added:  its "serial" is text/))
+    expect(real.wouldChange).toEqual(dry.wouldChange)
   })
 
   test("the run after it, for real, does what it listed", async () => {

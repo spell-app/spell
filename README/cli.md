@@ -1205,7 +1205,7 @@ says what it couldn't change for you, and exits 1 if there's any.
 - What it finds new, or can no longer find, gets a dated line:
   `-- NEW as of 2026-11-18`, `-- APPARENTLY DELETED as of 2026-11-18`.
 - `--dry-run` looks again and writes nothing.
-  It lists what it would remove, rename and retype, so you can read the list before any screen breaks.
+  It lists every line it would remove, rename, retype and add, so you can read the list before any screen breaks.
 - A list the server's OpenAPI description doesn't name, but `spell place verify` read, stays.
   Its description marks it `notInItsDescription`, with when and on which deployment it was read.
   A list verify never read goes, as the description says.

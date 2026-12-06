@@ -174,17 +174,12 @@ function keyGoesFrom({ keySecret, keyHeader, keyInAddress }: PlaceIngestOptions)
 /**
  * `spell place update <file>`:  look again at the place described beside it.  Its exit code.
  * - `EXIT.ERRORS` when it couldn't change a line for someone.
- * - `dryRun`:  the same run, writing nothing:  it lists what it would take away, rename and retype.
+ * - `dryRun`:  the same run, writing nothing:  it lists what it would take away, rename, retype and add.
  * - throws `CliError` for whatever stopped it, having written nothing
  */
 export async function placeUpdate(
   file: string,
-  {
-    ai = true,
-    address,
-    formOnly,
-    dryRun
-  }: { ai?: boolean; address?: string; formOnly?: boolean; dryRun?: boolean }
+  { ai = true, address, formOnly, dryRun }: { ai?: boolean; address?: string; formOnly?: boolean; dryRun?: boolean }
 ): Promise<number> {
   if (formOnly) return placeFormOnly(file)
   return stoppedAsCliError(async () => {
@@ -198,11 +193,12 @@ export async function placeUpdate(
 
 /** What `spell place update --dry-run` would do, having written nothing. */
 function printDryRun({ file, description, wouldChange, couldntChange }: IngestResult): void {
-  const { removed = [], renamed = [], retyped = [], kept = [] } = wouldChange ?? {}
+  const { removed = [], renamed = [], retyped = [], added = [], kept = [] } = wouldChange ?? {}
   CLI.out(`A dry run:  looked again at ${description.about.name}, for ${file}, and wrote nothing.`)
   printList(`It would remove (${removed.length}):`, removed.length ? removed : ["Nothing."])
   printList(`It would rename (${renamed.length}):`, renamed.length ? renamed : ["Nothing."])
   printList(`It would retype (${retyped.length}):`, retyped.length ? retyped : ["Nothing."])
+  printList(`It would add (${added.length}):`, added.length ? added : ["Nothing."])
   if (kept.length) printList(`It would keep, though its server's description doesn't name them (${kept.length}):`, kept)
   if (couldntChange.length) printList("What it couldn't change for you:", couldntChange)
 }

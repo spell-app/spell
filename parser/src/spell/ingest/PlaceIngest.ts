@@ -226,10 +226,7 @@ export class PlaceIngest {
    * - `movedTo`:  its new address, for a place that moved:  the same collections, looked at where it is now (epic `data` T77).
    * - throws `IngestStopped`:  no description, or nothing compiles or reads
    */
-  async update(
-    file: string,
-    { movedTo, dryRun }: { movedTo?: string; dryRun?: boolean } = {}
-  ): Promise<IngestResult> {
+  async update(file: string, { movedTo, dryRun }: { movedTo?: string; dryRun?: boolean } = {}): Promise<IngestResult> {
     const descriptionPath = descriptionPathFor(file)
     const onDisk = await this.settings.files.readDescription(descriptionPath)
     if (!onDisk) {
@@ -343,7 +340,7 @@ export class PlaceIngest {
     const changes = [...saidChanges(old, description), ...kept, ...merge.changed]
     const warnings = this.checkFileCompiles(text, merge.text, file)
     const wouldChange = { ...updateChanges(old, description, merge.changed), kept }
-    // the same run, written nowhere:  what it would take away, rename and retype, for a person to read first
+    // the same run, written nowhere:  what it would take away, rename, retype and add, for a person to read first
     if (dryRun) {
       return {
         file,
@@ -2171,7 +2168,11 @@ function keepVerified(description: PlaceDescription, old: PlaceDescription): str
   }
   for (const collection of Object.values(description.collections)) {
     const was = Object.values(old.collections).find(({ at }) => withoutEndSlash(at) === withoutEndSlash(collection.at))
-    if (was?.notInItsDescription && collection.notInItsDescription === was.notInItsDescription && found.has(withoutEndSlash(collection.at)))
+    if (
+      was?.notInItsDescription &&
+      collection.notInItsDescription === was.notInItsDescription &&
+      found.has(withoutEndSlash(collection.at))
+    )
       delete collection.notInItsDescription
   }
   return kept
@@ -2180,7 +2181,7 @@ function keepVerified(description: PlaceDescription, old: PlaceDescription): str
 /**
  * What a look again changes that a program reading the place may trip on (`spell place update --dry-run`):
  * lists and fields gone, types and fields in other words, fields holding something else;  and the Spell's lines the
- * merge takes out or changes (`merged`, its `changed`).
+ * merge takes out, changes or adds (`merged`, its `changed`), every one of them.
  * - Matched by address and by the source's own names, as a rename keeps those.
  * - A field inside another's rows, by its path:  `port connections' "modules.properties"`.
  */
@@ -2189,9 +2190,8 @@ function updateChanges(
   now: PlaceDescription,
   merged: readonly string[]
 ): Omit<UpdateChanges, "kept"> {
-  const changes: Omit<UpdateChanges, "kept"> = { removed: [], renamed: [], retyped: [] }
-  const shown = ({ collections }: PlaceDescription) =>
-    Object.entries(collections).filter(([, { leftOut }]) => !leftOut)
+  const changes: Omit<UpdateChanges, "kept"> = { removed: [], renamed: [], retyped: [], added: [] }
+  const shown = ({ collections }: PlaceDescription) => Object.entries(collections).filter(([, { leftOut }]) => !leftOut)
   const fieldsCompared = (
     list: string,
     was: Readonly<Record<string, FieldDescription>>,
@@ -2206,7 +2206,8 @@ function updateChanges(
         changes.removed.push(`${list}'s "${path}" is gone.`)
         continue
       }
-      if (after.words !== before.words) changes.renamed.push(`${list}'s "${path}":  "${before.words}" => "${after.words}".`)
+      if (after.words !== before.words)
+        changes.renamed.push(`${list}'s "${path}":  "${before.words}" => "${after.words}".`)
       const typeOf = (each: FieldDescription) =>
         `${each.isListInside ? "list of " : ""}${each.type}${each.insideType ? ` (${each.insideType})` : ""}`
       if (typeOf(after) !== typeOf(before))
@@ -2224,10 +2225,13 @@ function updateChanges(
     if (after.type !== before.type) changes.renamed.push(`${name}'s type:  "${before.type}" => "${after.type}".`)
     fieldsCompared(name, before.fields, after.fields, "")
   }
+  // every line the merge changes, under one heading or another:  a dry run shows all the real run writes
   for (const line of merged) {
-    if (line.startsWith("Removed")) changes.removed.push(`From the Spell:  ${line}`)
+    if (line.startsWith("Removed") || line.startsWith("Dropped")) changes.removed.push(`From the Spell:  ${line}`)
     else if (line.startsWith("Changed:  ") || line.startsWith("In today's words:  "))
       changes.retyped.push(`In the Spell:  ${line}`)
+    else if (line.startsWith("Moved:  ")) changes.renamed.push(`In the Spell:  ${line}`)
+    else changes.added.push(`To the Spell:  ${line}`)
   }
   return changes
 }
