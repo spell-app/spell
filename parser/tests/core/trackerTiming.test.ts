@@ -418,6 +418,32 @@ describe("a drawing that writes what it read (engine-b.md's loop checks)", () =>
     expect([runs, shown]).toEqual([1, "0, 1, 2, 3, 4"])
   })
 
+  // `set places to a new list of text`, then `if places does not include spot / add spot to places`, in a worked-out
+  // property:  each run's list is new, so the backstop (a second write to one list) never stopped it
+  test("a bare memo filling a NEW list it checks as it goes (`if places does not include spot`):  runs once", () => {
+    const counter = new Counter({ count: 1 })
+    let runs = 0
+    let shown: string | undefined
+    inRoot(() => {
+      const read = createMemo(() => {
+        if (++runs > MOST_RUNS) return "looped"
+        const places = core.newScratch(List) as List<number>
+        for (const spot of [counter.count, 2, counter.count, 3]) {
+          if (!core.includes(places, spot)) core.append(places, spot)
+        }
+        return String(places)
+      })
+      createRenderEffect(read, (value) => {
+        shown = value
+      })
+    })
+    core.flush()
+    expect([runs, shown]).toEqual([1, "1, 2, 3"])
+    counter.count = 2
+    core.flush()
+    expect([runs, shown]).toEqual([2, "2, 3"])
+  })
+
   // NOTE: the one check that CHANGED with P25's guard:  the bridged trackers looped here
   test("10:  two drawings feeding each other (A reads x, writes y;  B reads y, writes x + 1):  stopped, with a warning", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {})

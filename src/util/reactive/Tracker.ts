@@ -13,6 +13,8 @@ export class Tracker implements TrackerSource {
   version = 0
   /** Its value-less Solid signal, once a Solid computation read it. */
   signal: TrackerSignal | null = null
+  /** The one Solid computation that has read its signal, while only one has -- see `TrackerSource`. */
+  soleReader: WeakRef<object> | null = null
 
   /** Its value's being read:  whoever is reading now follows it -- see `linkTracker()`. */
   track(): void {

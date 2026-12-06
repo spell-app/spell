@@ -320,12 +320,28 @@ function forgetWrites(): void {
 export function sourceChanged(source: TrackerSource): void {
   const context = trackersContext
   const signal = source.signal
-  if (signal !== null) {
+  if (signal !== null && !isWrittenBySoleReader(context, source)) {
     noteWritten(context, source)
     signal[1]()
   }
   const subs = source.subs
   if (subs !== null && subs.size) for (const reader of [...subs]) reader.mark(READER_DIRTY)
+}
+
+/**
+ * Is the Solid computation writing `source` now the only one that has read it (`readSignal()`)?
+ * - Then its signal isn't written:  the writer reads its own write at once (the record is the truth), and nobody else
+ *   in Solid follows it.  Written, Solid would run the writer again, for a write it made itself.
+ * - Why:  a worked-out property that makes a NEW list and checks it as it fills it (`if places does not include spot`,
+ *   then `add spot to places`) reads the list's items, then writes them, each run on a new list:  the guard's
+ *   backstop (`refusesWrite()`), a SECOND write to one tracker, never stopped it, and the page froze.
+ * - Anyone else reading it since, a reader from before, or a write from outside a computation:  written, as always.
+ */
+function isWrittenBySoleReader(context: TrackersContext, source: TrackerSource): boolean {
+  const soleReader = source.soleReader
+  if (!soleReader) return false
+  const observer = context.solid?.getObserver() ?? null
+  return observer !== null && soleReader.deref() === observer
 }
 
 ////////////////
@@ -471,6 +487,11 @@ export type TrackerSource = {
   version: number
   /** Its Solid signal, once a Solid computation read it. */
   signal: TrackerSignal | null
+  /**
+   * The one Solid computation that has read its signal, while only one has:  `null` once another has.
+   * - Only a source that keeps one (`Tracker`):  `undefined` otherwise.  See `isWrittenBySoleReader()`.
+   */
+  soleReader?: WeakRef<object> | null
   /** The version its Solid readers last heard of:  a derived value's, see `Derived.tell()`. */
   told?: number
   /** Bring the value up to date, if it's derived -- see `sourcesChanged()`. */
@@ -579,6 +600,10 @@ function readSignal(source: TrackerSource, solid: SolidForTrackers): void {
     signal = source.signal = solid.createSignal(undefined, SIGNAL_OPTIONS)
     // nobody in Solid had read it:  they're told only of what changes from here
     if (source.told !== undefined) source.told = source.version
+    // a tracker's first Solid reader is its only one, until another reads it (`sourceChanged()`)
+    if (source.soleReader !== undefined) source.soleReader = new WeakRef(solid.getObserver() as object)
+  } else if (source.soleReader) {
+    if (source.soleReader.deref() !== solid.getObserver()) source.soleReader = null
   }
   signal[0]()
 }
