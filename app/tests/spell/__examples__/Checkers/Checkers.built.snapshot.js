@@ -45,6 +45,7 @@ export class Piece extends View {
   get hasAJump() {
     return this.square.board.any((square) => this.canJumpToSquare(square))
   }
+  static { core.rememberGetter(this.prototype, "hasAJump") }
 
   canGoToSquare(square) {
     if (square.shade === "light" || !square.isEmpty) return false
@@ -63,6 +64,7 @@ export class Piece extends View {
   get canMove() {
     return this.square.board.any((square) => this.canGoToSquare(square))
   }
+  static { core.rememberGetter(this.prototype, "canMove") }
 
   static { this.declareProp("letter", { readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get letter() {
@@ -275,11 +277,13 @@ export class Board extends ViewableList {
   get isForcedToJump() {
     return this.any((square) => square.piece !== undefined && square.piece.side === this.turn && square.piece.hasAJump)
   }
+  static { core.rememberGetter(this.prototype, "isForcedToJump") }
 
   static { this.declareProp("hasAMove", { readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get hasAMove() {
     return this.any((square) => square.piece !== undefined && square.piece.canMove)
   }
+  static { core.rememberGetter(this.prototype, "hasAMove") }
 
   static { this.declareProp("diagram", { readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get diagram() {
@@ -287,6 +291,7 @@ export class Board extends ViewableList {
     this.forEach((square) => letters.append(!square.isEmpty ? square.piece.letter : ""))
     return letters
   }
+  static { core.rememberGetter(this.prototype, "diagram") }
 
   reset() {
     this.forEach((square) => core.clear(square))
@@ -354,6 +359,7 @@ export class Board extends ViewableList {
     })
     return found
   }
+  static { core.rememberGetter(this.prototype, "moves") }
 
   playForTheComputerOnBoard() {
     const choices = this.moves

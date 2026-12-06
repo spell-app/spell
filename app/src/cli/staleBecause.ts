@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { basename, dirname, join, relative } from "path"
 
 import { compilerVersion } from "spell/app/spaces/server/node/projects/compilerCode"
-import { buildFolderFor, FINGERPRINT_SUFFIX } from "spell/app/spaces/server/node/projects/project-utils"
+import { buildFolderFor, FINGERPRINT_SUFFIX, NO_FINGERPRINT } from "spell/app/spaces/server/node/projects/project-utils"
 import { SP } from "spell/parser/spell"
 import { projectFileFor } from "spell/parser/spell/node/projectFile"
 import { LSP } from "spell/app/lsp"
@@ -47,7 +47,7 @@ export async function staleBecause(project: SP.SpellProject): Promise<string | u
     if (!readdirSync(schemas).some((file) => file.endsWith(LEXICON_SUFFIX))) return "no Lexicons"
   }
   const kept = keptFingerprint(project)
-  if (!kept) return "no fingerprint of what it was built from"
+  if (!kept) return NO_FINGERPRINT
   const now = await fingerprintOf(project)
   for (const path of new Set([...Object.keys(now.sources), ...Object.keys(kept.sources)])) {
     if (now.sources[path] === kept.sources[path]) continue

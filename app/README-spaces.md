@@ -93,7 +93,7 @@ The groups, and where each one's folder is:
 | --- | --- | --- | --- |
 | `owen@spell` | Projects | `spell.spaces/@spell/owen@/`, beside the kit's folder, in no repo | your own projects:  where `spell app create` makes one |
 | `@spell/examples` | Examples | [spaces/@spell/examples/](spaces/@spell/examples/), committed | the twenty-one example apps, one set on the home page, in the editor's order ([README-examples.md](README-examples.md)) |
-| `@spell/library` | Libraries | [spaces/@spell/library/](spaces/@spell/library/), committed | projects other projects import (people, games), and the six apps every org runs on, which each new org copies (Org Admin, Inbox ...);  its own row on the home page |
+| `@spell/library` | Libraries | [spaces/@spell/library/](spaces/@spell/library/), committed | projects other projects import (people, games, the data explorer), and the six apps every org runs on, which each new org copies (Org Admin, Inbox ...);  its own row on the home page |
 | `@spell/guides` | Guides | [spaces/@spell/guides/](spaces/@spell/guides/), committed | twelve guides, each a Spell program that reads as prose:  a first walkthrough, A tour of Spell, and how each example works ([README-examples.md](README-examples.md#guides--programs-that-read-as-prose)) |
 | `@spell/sites` | Sites | [spaces/@spell/sites/](spaces/@spell/sites/), committed | sites of Spell's own, mapped page by page:  SpellApp, the editor's own screens |
 | `@spell/test` | Test fixtures, never on the home page | [spaces/@spell/test/](spaces/@spell/test/), committed and frozen | the 7 projects the tests in [tests/spell/](tests/spell/) compile and compare against snapshots;  the examples and the guides are tested as they are |
@@ -388,7 +388,8 @@ first, in a child process running the checkout's own `spell compile`, so the pag
 - As the page server starts, `spell compile --stale --all @spell/library` runs in the background:  the libraries
   alone, which other projects import.  Every example and guide compiles the first time a page asks for it.
 - While a page waits, it says what's happening:  each step is passed on to every open page, and the runner's box
-  over the app says it in words ("Reading your project…", "Getting it ready…", "Starting it…").
+  over the app says it in words, naming the project ("Loading Solitaire…", "Preparing Solitaire…",
+  "Starting Solitaire…").
 - What it builds goes in spell-app's `build/` folder, mirroring each project's path, never committed:
   `build/spaces/@spell/examples/Solitaire/` holds that project's compiled program and its scope pack
   (`.scopes.js`, what the Type Explorer reads).

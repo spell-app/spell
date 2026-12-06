@@ -1,0 +1,10 @@
+{
+  "description": "A program drawn with an element of its own:  its component pack's <swap-badge>, which the run page swaps in place when it's rebuilt",
+  "componentPack": { "name": "swap", "prefix": "swap-" },
+  "imports": [
+    {
+      "path": "/ElementSwap.spell",
+      "active": true
+    }
+  ]
+}

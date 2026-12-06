@@ -177,8 +177,10 @@ a "card" is a draggable two sided view, aka "playing card"
 
 - `a "card" is a draggable two sided view`:  an ability is a word before the template.
   `clickable`, `selectable` and `droppable` are the others;  `it is draggable` under it says the same.
-- A declaration's description is the first comment inside its body, `-- Its shorthand`:
-  hovered in an editor, and written above it in the code, `/** Its shorthand ... */`.
+- A declaration's description is the comment lines at the top of its body, up to a blank line, `-- Its shorthand`:
+  hovered in an editor, shown in the Type Explorer, and written above it in the code, `/** Its shorthand ... */`.
+  - Several lines are one description, a paragraph:  none of them is also a comment of the line under them.
+  - A comment after a blank line, or after a line of code, is a plain comment again.
   - A line with no body takes one holding just the comment:  `its "hint" is text`, then `-- Said beside the score`.
   - A comment right above a declaration still describes it, when nothing under it does.
   - A comment on a line of its own never ends a block, however it's indented:
@@ -327,6 +329,8 @@ and the JavaScript they become.
     then its aliases under those, each bulleted with `- ` so it reads as an alias, not a value.
     - With nothing but its aliases or a comment under it, it's stored:  its value lines make it worked out.
 - A property's choices are a kind of their own, named by the template, then the property:  a card's suits make `card suit`.
+  - Known on the lines above its template too, said either way:  `its "suit" is one of ...` or `its "suit" as one of ...`
+    (Spanish `su "palo" es uno de ...`, `su "palo" como uno de ...`).
   - Another template's property can be one of them, `its "suit" is a card suit`:  setting it to `stars` warns, as a card's own would.
   - Its plural is the list, `card suits`;  a loop over it can name its item for it, `for card rank in card ranks`.
   - It holds plain text and numbers, so it has no properties or aliases of its own:  Spell says so if you give it one.
@@ -1745,6 +1749,13 @@ recipe box is an app
   - A brace in the address means one at a time, by its id:  `it is loaded from "/users/{name}"`.
   - A list AND another address for one at a time:  `it is loaded from "/users/{login}"`, then `many are loaded from "/users"`.
   - An id the server calls something else:  `its id is its "login"`, in the type.
+  - Where its rows are, when the server wraps them in its answer:  `its rows are in "incidents"`, in the type, under its
+    `it is loaded from` line;  further in, `its rows are in the "items" of its "data"`.  Spanish says
+    `sus filas están en "incidents"`.
+    - The same line in the server's block is every list's;  a type's own wins for its list.  So one answer holding
+      several lists side by side (`{ "systems": [...], "incidents": [...] }`) is one place, each list's type saying
+      its own field.
+    - The old words, `its rows are its "results"`, still read.
   - The server's own block keeps only lists with no type of their own (`the server status lives at "/status"`,
     `backups live at "/backups"`), and the lines that hold for every list.
 - The old lines in the server's block are an error since Spell 0.10.0:
@@ -1752,6 +1763,8 @@ recipe box is an app
   - Its message quotes the whole new line, and its Fix it moves it into the type's block;
     `spell upgrade` and `spell lint --fix` do the same.
   - Only when the type's block is in the same file:  a type declared in another file keeps its old line working.
+  - A rows line one step in under a list's `live at` line is an error too:  it said where EVERY list's rows are, and it
+    goes in the type's block now.  The fix that moves the list's line takes it along.
   - `spell place update <file> --form-only` moves a whole file to the new form, asking no server.
     It writes nothing unless every place compiles the same,
     and marks a line for a person to read with `// CHECK ME` (an action named only by its address's last word).
@@ -1948,6 +1961,12 @@ recipe box is an app
   - The server's word for none:  `its "servings" is a number or "unknown"`, quiet, and what saving nothing writes back.
   - A yes or no the server sends as null is no, unless it says `its "passed" is yes, no or nothing`:
     then null is nothing, and `its passed is no` only a real no.
+  - A list of choices the server may send as null says so the same way:  `its "layer" is one of subsystems, qos, cryo or nothing`
+    (Spanish `uno de a, b o nada`).
+    - `nothing` is no choice of it:  its choices are `subsystems`, `qos` and `cryo`, and a list of choices never holds
+      the word `nothing`.
+    - Unset, or null from the server, it's nothing:  `its layer is nothing` is true, and setting it to nothing warns of
+      nothing.  A plain list of choices starts at its first.
   - Rarely needed, as the ingest writes them when it sees it:  `it writes numbers like "1.200,5"`, `it writes names like "cook_name"`.
 - The person using the program, who may not be whoever wrote it:  `they`, `them`.
   - Or `their name`, `the person`.

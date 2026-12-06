@@ -485,6 +485,7 @@ export class TaskList extends App {
   get activeCount() {
     return this.checklist.filter((task) => task.isActive).length
   }
+  static { core.rememberGetter(this.prototype, "activeCount") }
 
   /** Where the tasks are kept:  this browser, a JSON file on the server, a CSV file on the server, or your atmosphere account */
   // - its "storage" is one of browser, server, csv or atmosphere

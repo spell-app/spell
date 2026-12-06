@@ -27,11 +27,8 @@ export class FolderWatch {
   /** the folder watched, absolute */
   readonly dir: string
 
-  /** the paths changed since the last report, while waiting for quiet */
-  private pending = new Set<string>()
-
-  /** the quiet timer, while one runs */
-  private timer?: NodeJS.Timeout
+  /** the paths changed since the last report, while waiting for quiet;  none with no `quiet` */
+  private readonly pending?: QuietBatch<string>
 
   /** node's watcher;  none when the folder couldn't be watched, or once closed */
   private watcher?: FSWatcher
@@ -46,7 +43,8 @@ export class FolderWatch {
     this.dir = resolve(dir)
     this.props = props
     this.onChange = onChange
-    const { recursive = true, keepsAlive = true, onError } = props
+    const { recursive = true, keepsAlive = true, onError, quiet = 0 } = props
+    if (quiet) this.pending = new QuietBatch(quiet, (paths) => onChange([...paths.values()]), { keepsAlive })
     try {
       this.watcher = watch(this.dir, { recursive }, (_event, name) => {
         if (name) this.changed(name.split(sep).join("/"))
@@ -70,24 +68,64 @@ export class FolderWatch {
   close(): void {
     this.watcher?.close()
     this.watcher = undefined
-    clearTimeout(this.timer)
-    this.pending.clear()
+    this.pending?.clear()
   }
 
   /** `path` changed:  reported now, or once quiet, unless it's skipped. */
   private changed(path: string): void {
-    const { ignore, only, quiet = 0, keepsAlive = true } = this.props
+    const { ignore, only } = this.props
     if (WATCH_SKIPPED.test(path) || ignore?.test(path)) return
     if (only && !(typeof only === "function" ? only(path) : only.test(path))) return
-    if (!quiet) return this.onChange([path])
-    this.pending.add(path)
+    if (this.pending) this.pending.add(path, path)
+    else this.onChange([path])
+  }
+}
+
+/****************
+ * ### `QuietBatch`
+ * Changes held until they're QUIET, then reported together:  `FolderWatch`'s `quiet`, and anyone who hears changes
+ * from a watch that reports each at once and wants a burst of them once (the page server's pack rebuild, beside its
+ * live reload, on ONE watch of the spaces).
+ *
+ * ```ts
+ * const batch = new QuietBatch(300, (changed) => rebuild([...changed.keys()]))
+ * batch.add("src/x.ts", project)
+ * ```
+ *
+ * - `onQuiet` gets every change added since the last report, each key once (with the last value added for it), once
+ *   nothing's been added for `quiet` ms
+ * - `keepsAlive: false`:  its timer never keeps the process running
+ * - `clear()`:  drops what's waiting, never reported
+ ****************/
+export class QuietBatch<T> {
+  /** what's waiting, by its key */
+  private readonly pending = new Map<string, T>()
+
+  /** the quiet timer, while one runs */
+  private timer?: NodeJS.Timeout
+
+  constructor(
+    private readonly quiet: number,
+    private readonly onQuiet: (changed: Map<string, T>) => void,
+    private readonly props: { keepsAlive?: boolean } = {}
+  ) {}
+
+  /** `key` changed, with `value`:  reported once it's quiet. */
+  add(key: string, value: T): void {
+    this.pending.set(key, value)
     clearTimeout(this.timer)
     this.timer = setTimeout(() => {
-      const paths = [...this.pending]
+      const changed = new Map(this.pending)
       this.pending.clear()
-      this.onChange(paths)
-    }, quiet)
-    if (!keepsAlive) this.timer.unref()
+      this.onQuiet(changed)
+    }, this.quiet)
+    if (this.props.keepsAlive === false) this.timer.unref()
+  }
+
+  /** Drop what's waiting, unreported. */
+  clear(): void {
+    clearTimeout(this.timer)
+    this.pending.clear()
   }
 }
 

@@ -201,6 +201,7 @@ export class Weather extends App {
   get city() {
     return core.getItemAt(core.filter(this.cities, (city) => city.name === this.place), 0)
   }
+  static { core.rememberGetter(this.prototype, "city") }
 
   static { this.declareProp("forecasts", { readsFrom: ["@spell/examples/Weather#open_meteo"] }) }
   get forecasts() { return core.waitedValue(this, "forecasts", async (how) => {

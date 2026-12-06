@@ -1,0 +1,9 @@
+## An app drawn with an element of its own project:  its component pack's `<swap-badge>`
+// The run page's swap test (`elementSwap.test.ts`) changes the badge's code, and checks the page swaps it in place.
+badge board is an app where:
+	- to "draw it":
+		<div class="Board"><swap-badge>Swapped in place</swap-badge></div>
+
+
+## Start
+start badge board

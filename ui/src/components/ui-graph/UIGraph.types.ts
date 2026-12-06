@@ -6,6 +6,8 @@
  *   A subclass may draw one domain's graphs (a netlist, a pipeline ...);  `ui` knows nothing about them.
  */
 
+import type { TooltipContent } from "spell/ui/runtime/runtime.types"
+
 ////////////////
 // ## The data contract
 ////////////////
@@ -69,7 +71,7 @@ export type GraphNode = {
   spacing?: number
   /** The row it goes in, in its column (`groups` arrangement):  rows line up across the columns (a grid). */
   row?: string
-  /** Hover text (an SVG `<title>`). */
+  /** Hover text, in the page's shared tooltip;  the graph's `tooltip`, when it gives one, wins. */
   title?: string
   /** Anything the page wants to keep with the node:  never read by the graph. */
   data?: unknown
@@ -123,6 +125,13 @@ export type GraphPortSide = (typeof GraphPortSides)[number]
 /** How a node's children are shown when it opens.  Above its type:  the vocabulary lists them. */
 export const GraphChildViews = ["inline", "modal", "drill"] as const
 export type GraphChildView = (typeof GraphChildViews)[number]
+
+/**
+ * `tooltip` of `<ui-graph>`:  a node's, a port's or an edge's tip, asked each time one shows;  `undefined`:  none.
+ * - What it gives shows in the page's shared tooltip (`UI.dataTooltips`), by the pointer:  a text, or rich content
+ *   (`{ title, rows?, list?, note? }`).
+ */
+export type GraphTooltip = (hit: GraphSelection) => TooltipContent | undefined
 
 /** What's selected:  a node, an edge or a port, by `path` (a node's ids from the top, joined by `/`). */
 export type GraphSelection = {
@@ -191,12 +200,10 @@ export type GraphPlacedEdge = {
   /** Where its label goes:  the middle of its longest run. */
   readonly labelAt?: GraphPoint
   /**
-   * EXPLORATION:  how a routed edge is drawn (`GraphLook.curve`);  none:  square.  `bezier` (`GraphLook.engine`
-   * `layered`):  `points` are a start, then three per cubic (two handles and its end), drawn as they are.
+   * `bezier` (`engine` `layered`):  `points` are a start, then three per cubic (two handles and its end), drawn as
+   * they are;  none:  as `routed` says.
    */
-  readonly curve?: GraphLook["curve"] | "bezier"
-  /** EXPLORATION:  per point, how far along the level run beside it a curve may start (the gap's room). */
-  readonly room?: readonly number[]
+  readonly curve?: "bezier"
 }
 
 /** A column of the `groups` arrangement, placed:  a band behind its nodes, its header at the top. */
@@ -229,8 +236,6 @@ export type GraphLayoutResult = {
   readonly pins: readonly GraphPlacedPin[]
   /** The columns, when nodes were arranged in `groups`. */
   readonly columns: readonly GraphPlacedColumn[]
-  /** EXPLORATION:  how many times lines cross between next layers, every level's laid out in layers. */
-  readonly crossings?: number
 }
 
 /** What `GraphLayout` is told besides the graph. */
@@ -255,48 +260,17 @@ export type GraphLayoutOptions = {
    *   same `group`.
    */
   arrange?: GraphArrangement
-  /** EXPLORATION:  how the layout looks, beyond today's (`GraphLook`);  none:  today's. */
-  look?: GraphLook
+  /** Who lays each level of layers out (`GraphEngine`);  none:  `GraphLayout`'s own steps. */
+  engine?: GraphEngine
 }
 
 /**
- * EXPLORATION (a branch of its own, never merged as is):  knobs for how the layout looks, to compare side by side.
- * - Each left out is today's look.
+ * Who lays a graph's levels out, beyond `GraphLayout`'s own steps.
+ * - `layered`:  each level of layers laid out as ELK's layered algorithm lays it out (`GraphLayered`:  its layers,
+ *   order, Brandes-Köpf places and spline curves, seed 1), an open box's inside laid out first and the box fitted round
+ *   it;  `groups` arrangements keep `GraphLayout`'s own steps.
  */
-export type GraphLook = {
-  /** Nodes with no edges (layers only):  `stack` in their layer, as today;  `grid`:  packed in rows under the rest. */
-  loose?: "stack" | "grid"
-  /**
-   * How a routed edge is drawn:  `square` (rounded corners, today);  `rounded` (an S-curve at each run down a gap,
-   * starting as far back as it drops, within the gap);  `layered` (a line that shares no port with another runs level
-   * through each layer it passes, one S across each gap, as ELK's layered splines;  lines from or to one port keep
-   * their shared runs, drawn `rounded`).
-   */
-  curve?: "square" | "rounded" | "layered"
-  /** Edges from (or to) one port share one lane, so they leave (or arrive) together and part where they turn. */
-  bundle?: boolean
-  /**
-   * Each layer ordered to cross the fewest lines (median and mean sweeps, the best kept, then swaps;  ports in the
-   * order of what they reach), as ELK's layered does;  default:  today's barycentre sweeps.
-   */
-  order?: "sweeps" | "crossings"
-  /** Cycles broken by the fewest edges turned round (greedy, Eades), and layers pulled tight;  default:  depth first. */
-  layering?: "depth" | "greedy" | "simplex"
-  /**
-   * Layers only:  where boxes sit down their layer.  `balanced`:  each joined to the median of its neighbours in long
-   * straight runs, four ways (packed up or down, layers left to right or back), the middle two averaged, as ELK's
-   * layered places them (Brandes and Köpf);  default:  pulled towards their neighbours.
-   */
-  place?: "pull" | "balanced"
-  /** Layers only:  `facing`, each port moved to the side its lines go to once the layers are known;  default:  in on the left, out on the right. */
-  ports?: "fixed" | "facing"
-  /**
-   * `layered`:  each level laid out as ELK's layered algorithm lays it out with the netlist spike's options (layers,
-   * order, Brandes-Köpf places and spline curves, seed 1:  the same picture ELK draws), every other knob ignored;
-   * groups arrangements keep today's.
-   */
-  engine?: "layered"
-}
+export type GraphEngine = "layered"
 
 /** Sizes the layout works in, in user units. */
 export const GRAPH_METRICS = {

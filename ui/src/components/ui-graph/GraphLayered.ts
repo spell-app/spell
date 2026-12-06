@@ -2,9 +2,9 @@ import type { GraphPoint } from "./UIGraph.types"
 
 /****************
  * ### `GraphLayered`
- * EXPLORATION (`GraphLook.engine` `layered`):  one graph laid out the way ELK's `layered` algorithm lays it out, with
- * the options the netlist spike used (`SPLINES`, `NODES_AND_EDGES` model order, Brandes-Köpf, seed 1), so the same
- * graph comes out with the same layers, the same order and much the same picture.
+ * `GraphLayout`'s `engine` `layered`:  one graph laid out the way ELK's `layered` algorithm lays it out, with these
+ * options (`SPLINES`, `NODES_AND_EDGES` model order, Brandes-Köpf, seed 1), so the same graph comes out with the same
+ * layers, the same order and much the same picture.
  * - WRITTEN FRESH from ELK's published behaviour (its docs, and its output checked phase by phase), not from its code.
  * - The phases, per connected part of the graph, in ELK's order:
  *   1. the graph's own ports (`externals`) become boxes in a first and last layer of their own;  their lines turned
@@ -24,7 +24,8 @@ import type { GraphPoint } from "./UIGraph.types"
  *   9. the parts packed (in rows;  with externals, parts fed from the left in a column on the left, and so on), padded
  *      and sized;  the externals moved out to the border, their lines' ends with them
  * - The random numbers are java.util.Random's published generator, so a seed gives the choices ELK's seed gives.
- * - Checked against ELK itself (elkjs 0.12) on the netlist levels:  every box, port and curve point the same.
+ * - Checked against ELK itself (elkjs 0.12) on six real levels of up to a few hundred boxes:  every box, port and curve
+ *   point the same.
  * - Not done:  lines from a box to itself (dropped), ports on the top or bottom (taken as left or right).
  * - GENERIC:  numbers and ids in, positions and curves out.
  ****************/

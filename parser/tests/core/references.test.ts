@@ -1,5 +1,7 @@
 import { describe, test, expect } from "vite-plus/test"
 
+import { sourcesReadBy } from "spell/util"
+
 import { core, Thing, List, View } from "spell/parser/core"
 
 /** Thing references:  `Tableau#T1`, `Pile#T1`, `Tableau#1` (epic `drawable-thing` P18). */
@@ -54,6 +56,15 @@ describe("thing references", () => {
     // not the program's thing:  none
     expect(core.referenceFor(new List())).toBeUndefined()
     expect(core.referenceFor(3)).toBeUndefined()
+  })
+
+  test("a thing's reference follows its own name, not the names of the things made before it (netlists I78)", () => {
+    // a view's element shows each thing it holds by its reference:  one late among thousands followed every name
+    class Part extends List {}
+    const parts = Array.from({ length: 3000 }, (_, i) => new Part({ name: `part-${i}` }))
+    const last = parts.at(-1)!
+    expect(core.referenceFor(last)).toBe("Part#part-2999")
+    expect(sourcesReadBy(() => core.referenceFor(last)).size).toBeLessThan(10)
   })
 
   test("a tag's id is what follows the #:  digits a place, else a name, a sub-type's thing too", () => {

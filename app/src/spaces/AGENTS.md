@@ -915,13 +915,16 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - The compiler's hash is the compile cache's version:  ONE list of its folders, `COMPILER_CODE`
       ([compilerCode.ts](server/node/projects/compilerCode.ts)).
     - A merge that doesn't really change the compiler rebuilds nothing.
+    - A build with no fingerprint (built before them, or by the editor alone):  `spell compile --stale` compiles it
+      once;  the page server, once a source of its own (its project file, a `.spell` file) is dated after it.
+      Its compile writes one (I59).
   - Each step of a request's compile is told to every open page (`projectBuild.onStep()`, the live channel's
     `build-step`, `SPACES.BuildStep`):  `reading`, then `compiling` and `checking` as `spell compile` prints them
     (`SPELL_COMPILE_STEPS=1`), then `built` or `mistakes`.
     - The runner's waiting box says them (`<SpellAppRunner>`):  the run page and every `<spell-viewer>`.
     - So does the editor's loading screen, for the project it opens and those it imports, with its own steps
-      around them:  "Opening Solitaire…", "Checking your code…", "Starting it…";  it stays until the project runs,
-      60 s at most (`stepsOnLoadingScreen()`, `editor.opening`;  epic `editor` T176).
+      around them:  "Opening Solitaire…", "Checking your code…", "Starting Solitaire…";  it stays until the project
+      runs, 60 s at most (`stepsOnLoadingScreen()`, `editor.opening`;  epic `editor` T176).
   - A child process, the checkout's own `spell compile`:  it compiles as the CLI does,
     and the page server keeps serving pages meanwhile.
 

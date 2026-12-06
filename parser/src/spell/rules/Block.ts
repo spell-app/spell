@@ -1,5 +1,6 @@
 import { P } from "spell/parser/parser"
 import { SP } from "spell/parser/spell"
+import { PlaceWords } from "spell/parser/spell/ingest/PlaceWords"
 import { JoinedLines } from "./JoinedLines"
 
 /**
@@ -132,13 +133,14 @@ export class Block extends P.Rule<P.RuleProps, never, BlockMatchData> {
       }
     }
     const context: StatementsContext = { block: match, docs, docComments, isFileTopLevel }
-    // a declaration's body:  its first line, a comment, is the declaration's description, written above it (P48)
-    const description = match.data.describes ? Block.descriptionLineOf(match) : undefined
+    // a declaration's body:  its first lines, comments up to a blank line or code, are the declaration's description,
+    // written above it (P48)
+    const described = match.data.describes ? Block.descriptionLinesOf(match).length : 0
     match.matched.forEach((item, index) => {
       // `Block.parse()` only ever pushes `Match`es onto `matched`, each a `line` / nested `block` whose rule
       // returns a statement-shaped node -- not statically representable.
       if (!(item instanceof P.Match)) return
-      if (description && index === 0) return
+      if (index < described) return
       context.group = this.groupOpenedBy(match, index) ?? context.group
       const from = statements.length
       statements.push(...this.statementsFor(item, index, context))
@@ -179,12 +181,13 @@ export class Block extends P.Rule<P.RuleProps, never, BlockMatchData> {
       statements.push(new P.ASTBannerComment(item, { value: this.commentText(this.commentOnlyLine(item)!) }))
       return statements
     }
-    // a nested block no line took, under a declaration:  its first comment is that declaration's description (P48)
+    // a nested block no line took, under a declaration:  its first comments are that declaration's description (P48)
     if (item.is(Block)) {
-      const taken = Block.descriptionLineOf(item)
-      const comment = taken && this.commentOnlyLine(taken)
-      if (comment && docComments.has(comment) && item.AST instanceof P.ASTStatementGroup) {
-        const rest = (item.AST.statements ?? []).filter((node) => node.match !== comment && node.match !== taken)
+      const taken = new Set<P.Match>(Block.descriptionLinesOf(item))
+      const comments = [...taken].map((line) => this.commentOnlyLine(line)!)
+      if (comments.length && docComments.has(comments[0]!) && item.AST instanceof P.ASTStatementGroup) {
+        for (const comment of comments) taken.add(comment)
+        const rest = (item.AST.statements ?? []).filter((node) => !taken.has(node.match as P.Match))
         statements.push(new P.ASTStatementGroup(item, { statements: rest }))
         return statements
       }
@@ -379,15 +382,15 @@ export class Block extends P.Rule<P.RuleProps, never, BlockMatchData> {
         !(statement.rule.getDeclaration(statement) || this.describesItsMethod(item as P.Match, statement))
       )
         return
-      // the first comment under it, in its body or a block no line took (epic `language` P48)
+      // the first comments under it, in its body or a block no line took (epic `language` P48)
       const below = this.descriptionBelow(statement, block.matched[index + 1])
-      if (below) {
-        docs.set(statement, { lines: [this.commentText(below)], comments: [below] })
+      if (below.length) {
+        docs.set(statement, { lines: below.map((it) => this.commentText(it)), comments: below })
         return
       }
       const above: P.Match[] = []
-      // a body's first line, its declaration's description, is never also a docstring of the line under it
-      const stop = block.data.describes ? 1 : 0
+      // a body's first lines, its declaration's description, are never also a docstring of the line under them
+      const stop = block.data.describes ? Block.descriptionLinesOf(block).length : 0
       for (let before = index - 1; before >= stop; before--) {
         const comment = this.commentOnlyLine(block.matched[before])
         if (!comment) break
@@ -406,33 +409,38 @@ export class Block extends P.Rule<P.RuleProps, never, BlockMatchData> {
   }
 
   /**
-   * The comment that's `statement`'s description, as the first line under it (epic `language` P48) -- `undefined`
-   * if none:
-   * - its body's first line, a comment:  `its "state" is`, then `// Its shorthand`, then its lines
-   * - else the first line of the block indented under it that no line took, when that's a comment:
+   * The comments that are `statement`'s description, the first lines under it (epic `language` P48) -- none if none:
+   * - its body's first lines, comments:  `its "state" is`, then `// Its shorthand`, then its lines
+   * - else the first lines of the block indented under it that no line took, when they're comments:
    *   `its "hint" is text`, then `// Said beside the score`
-   * - A `#` heading is never one.
+   * - See `descriptionLinesOf()`:  up to a blank line or a line of code, never a `#` heading.
    */
-  private descriptionBelow(statement: P.Match, next: P.Match | P.Token | undefined): P.Match | undefined {
+  private descriptionBelow(statement: P.Match, next: P.Match | P.Token | undefined): P.Match[] {
     const body = (statement.data as { body?: unknown }).body
+    let lines: P.Match[] = []
     if (body instanceof P.Match && body.is(Block)) {
-      return body.data.describes ? this.commentOnlyLine(Block.descriptionLineOf(body)) : undefined
-    }
-    if (!(next instanceof P.Match) || !next.is(Block)) return undefined
-    return this.commentOnlyLine(Block.descriptionLineOf(next))
+      if (body.data.describes) lines = Block.descriptionLinesOf(body)
+    } else if (next instanceof P.Match && next.is(Block)) lines = Block.descriptionLinesOf(next)
+    return lines.map((line) => this.commentOnlyLine(line)!)
   }
 
   /**
-   * The line of `block` that's a description (epic `language` P48):  its first, when that's only a comment,
-   * and not a `#` heading -- `undefined` otherwise.
+   * The lines of `block` that are a description (epic `language` P48):  the whole run of comment-only lines at its
+   * top, up to its first blank line, line of code or `#` heading -- none if its first line isn't one.
+   * - A comment lower down, after a blank line, is about the code under it:  a plain comment still.
+   * - An ingest's dated mark ends it too, `-- NEW as of 2026-11-18`:  it's no one's words (`PlaceWords.markIn()`).
    */
-  static descriptionLineOf(block: P.Match): P.Match | undefined {
-    const [first] = block.matched
-    if (!(first instanceof P.Match) || first.matched.length !== 1) return undefined
-    const [only] = first.matched
-    const isComment = only instanceof P.Match && only.tokens.length === 1 && only.tokens[0] instanceof P.CommentToken
-    if (!isComment || (only.tokens[0] as P.CommentToken).commentSymbol.startsWith("#")) return undefined
-    return first
+  static descriptionLinesOf(block: P.Match): P.Match[] {
+    const lines: P.Match[] = []
+    for (const line of block.matched) {
+      if (!(line instanceof P.Match) || line.matched.length !== 1) break
+      const [only] = line.matched
+      const token = only instanceof P.Match && only.tokens.length === 1 ? only.tokens[0] : undefined
+      if (!(token instanceof P.CommentToken) || token.commentSymbol.startsWith("#")) break
+      if (PlaceWords.markIn(`${token.value}`)) break
+      lines.push(line)
+    }
+    return lines
   }
 
   /**
@@ -495,11 +503,13 @@ export class Block extends P.Rule<P.RuleProps, never, BlockMatchData> {
     const name = statement && (statement.rule as Partial<SP.GroupRule>).groupName?.(statement)
     if (name === undefined) return undefined
     let comments = item.matched.filter((it): it is P.Match => it instanceof P.Match && this.isComment(it))
-    // the first line under it, a comment (epic `language` P48):  `group "Names"`, then `// What a person ... calls it`
+    // the first lines under it, comments (epic `language` P48):  `group "Names"`, then `// What a person ... calls it`
     const next = block.matched[index + 1]
     const below =
-      next instanceof P.Match && next.is(Block) ? this.commentOnlyLine(Block.descriptionLineOf(next)) : undefined
-    if (!comments.length && below) comments = [below]
+      next instanceof P.Match && next.is(Block)
+        ? Block.descriptionLinesOf(next).map((line) => this.commentOnlyLine(line)!)
+        : []
+    if (!comments.length && below.length) comments = below
     if (!comments.length) {
       for (let before = index - 1; before >= 0; before--) {
         const comment = this.commentOnlyLine(block.matched[before])

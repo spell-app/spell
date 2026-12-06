@@ -217,7 +217,8 @@ The surfaces:  what people and agents USE, not code (sweep 2, Owen, 2026-10-26:
 
 - **It is:**  `FolderWatch` (`spell/server`, epic `coherence` P28):  `new FolderWatch(dir, { ignore, only, quiet },
   onChange)`, `close()`;  skips dot files, `node_modules`, lock files and editors' temp files (`WATCH_SKIPPED`);
-  `quiet` reports a burst once, after it;  `recursive: false` with `only` watches one file
+  `quiet` reports a burst once, after it;  `recursive: false` with `only` watches one file;  `QuietBatch`, its quiet
+  alone, for a reader that shares another's watch rather than open a second on the same folder
 - **Use it when:**  anything must react to a file changing on disk.
 - **Flag:**  `\bwatch\(` imported from `node:fs`
 - **Score:**  `import \{[^}]*\bwatch\b[^}]*\} from "(node:)?fs|\bfs\.watch\(` · home `src/server/FolderWatch.ts`
@@ -1273,6 +1274,27 @@ A press held still, about half a second:  `ui-long-press` on what was pressed, t
     through every redraw), and the runtime's New epic box (an HTML string)
   - the syntax page's boxes (`syntax-choices.css`):  native on purpose, 750 of them, each a `<ui-textarea>` would draw
     a shadow root
+
+### A text's width in its real font
+
+- **It is:**  `TextMeasure` (`ui/src/util/TextMeasure.ts`, `E.TextMeasure`):  one canvas for the page;  `widthOf()`,
+  `widest()` of a list in a sample element's font, `fontOf()`;  `undefined` on a server.  The tree's columns and path
+  line, the tree diagram, the diagram, the graph and the chip grid measure with it (it was the tree diagram's
+  `TreeMeasure`).
+- **Use it when:**  a box is sized to its words before, or without, the browser laying them out.
+- **Flag:**  `measureText\(`
+- **Score:**  `measureText\(` · home `ui/src/util/TextMeasure.ts`
+
+### Chips whose parts line up in columns
+
+- **It is:**  `<ui-chip-grid parts="...">` (`ui/src/components/ui-chip-grid/`):  wraps any rows with no box of its
+  own, measures each named part's widest text (drawn, or `texts` for a list drawn in batches) and hands the chips
+  `--ui-chip-grid-col-<n>` through shadow DOM;  `max` caps, `narrow` hides a part, `chip-group` and `texts` by group
+  give sets of chips widths of their own.  Spell UI's labels join by themselves (text and detail).
+- **Use it when:**  a list of chips, pills or labels should line their parts up down the rows.
+- **Flag:**  `-w\b.*px|--\w+-(device|port|name)-width`
+- **Score:**  `canvas.*measureText|getContext\("2d"\)`
+  · home `ui/src/components/ui-chip-grid/`, `ui/src/util/TextMeasure.ts`
 
 ### Saving in the background
 

@@ -1,0 +1,2 @@
+
+<div id="spell-app-root"><test-project-app><div class="Board"><swap-badge>Swapped in place</swap-badge></div></test-project-app></div>

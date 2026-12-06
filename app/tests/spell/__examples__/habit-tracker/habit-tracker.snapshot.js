@@ -66,6 +66,7 @@ export class Habit extends View {
   get count() {
     return core.itemCountOf(core.filter(this.days, (day) => day))
   }
+  static { core.rememberGetter(this.prototype, "count") }
 
   /** The most days in a row it was done */
   get streak() {
@@ -79,6 +80,7 @@ export class Habit extends View {
     })
     return best
   }
+  static { core.rememberGetter(this.prototype, "streak") }
 
   /** A form of its own, bound to it:  ticking a day, or typing a name, changes the habit */
   draw() {

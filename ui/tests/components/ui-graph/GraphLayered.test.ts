@@ -210,7 +210,7 @@ describe("GraphLayered", () => {
 })
 
 ////////////////
-// ## As a look
+// ## As `GraphLayout`'s engine
 ////////////////
 
 /** A pipeline whose middle node holds a graph of its own, wired to its ports. */
@@ -257,7 +257,7 @@ const NESTED: GraphData = {
 
 describe("GraphLayout, engine `layered`", () => {
   test("lays a level out with the engine and draws its lines as Bézier curves", () => {
-    const layout = GraphLayout.of(NESTED, { look: { engine: "layered" } })
+    const layout = GraphLayout.of(NESTED, { engine: "layered" })
     const [source, filter, sink] = ["source", "filter", "sink"].map((path) =>
       layout.nodes.find((node) => node.path === path)!
     )
@@ -272,7 +272,7 @@ describe("GraphLayout, engine `layered`", () => {
   test("an open box holds its child graph clear of its border, its ports where its lines meet", () => {
     const children = NESTED.nodes[1].children as GraphData
     const layout = GraphLayout.of(NESTED, {
-      look: { engine: "layered" },
+      engine: "layered",
       openChildren: new Map([["filter", children]])
     })
     const filter = layout.nodes.find((node) => node.path === "filter")!

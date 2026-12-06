@@ -25,6 +25,6 @@ class Site(App):
     theme = prop(type="text")
 
     # how what waits on its pages looks meanwhile:  "skeleton", "spinner" (the default), "none", or a spinner's words:
+    # `galaxy guide is a site with loading "skeleton"`
     # - its "loading" is a text
     loading = prop(type="text")
-    # `galaxy guide is a site with loading "skeleton"`

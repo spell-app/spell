@@ -116,7 +116,7 @@ export class SiteBase extends App {
   static mainLayout?: string
 
   /**
-   * SIDE EFFECT:  the running program's first site is its site, `core.RUNTIME.site`:
+   * SIDE EFFECT:  the running program's first site is its site, `core.RUNTIME.site`, until a site starts (`start()`):
    * what `go to the film page` goes through (`core.showSitePart()`).
    */
   constructor(props?: Record<string, unknown>) {
@@ -803,9 +803,14 @@ export class SiteBase extends App {
 
   /**
    * Start the site:  show the page its host's address names (`/` with none), then draw it as the program's page.
+   * - SIDE EFFECT:  it's the program's site, `core.RUNTIME.site`, from now on:  the site the run starts, not the first
+   *   one made.  A project imported makes its own one-of-a-kind site as it loads, before the importer's, but only the
+   *   program run starts its app (the runner's `withoutAppStart()`):  so `go to ...` and a page's address go through
+   *   the importer's site, never the imported one's.
    * - SIDE EFFECT:  listens to its host, so the browser's back and forward show their page.
    */
   start(): void {
+    if (core.RUNTIME) core.RUNTIME.site = this
     const host = core.siteHost
     void this.showAddress(host?.address(this) ?? this.currentAddressHere ?? "/")
     host?.listen((address) => this.showAddress(address))

@@ -194,6 +194,10 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
     "Esta línea sobre {aType} va ahora en su propio bloque.\nDebajo de {header}, escribe esta línea y borra esta:\n{line}\n",
   "type-list-moved":
     "Las {list} de {aType} van ahora en su propio bloque.\nDebajo de {header}, cambia {property} por esta línea y borra esta:\n{line}\n",
+  "rows-under-list":
+    'Esta línea dice qué parte de la respuesta del servidor tiene sus {list}.  Ahora va con el tipo {type}, no debajo de su línea "están en".\nDebajo de {header}, justo después de "se carga desde", añade esta línea y borra la línea donde estás:\n{line}\nO escribe spell lint --fix en una terminal, y Spell la mueve por ti.',
+  "rows-under-list-elsewhere":
+    'Esta línea dice qué parte de la respuesta del servidor tiene sus {list}.  Ahora va con el tipo {type}, no debajo de su línea "están en":  añádela al bloque de {type} y borra la línea donde estás.',
   "operation-named-create":
     'Una acción de {thing} no puede llamarse "create":  es lo que se ejecuta al crear cada {thing}.  Llámala de otro modo, p. ej. "para añadir una {thing} está en ..."',
   "page-size-a-whole-number": "Una página tiene un número entero de cosas, 1 o más",

@@ -64,6 +64,11 @@
         }
       }
     },
+    "ui-chip-grid": {
+      "title": "Chip grid",
+      "summary": "A chip grid lines up the parts of the chips inside it in even columns, each as wide as its widest text.",
+      "status": "done"
+    },
     "ui-code": {
       "title": "Code",
       "summary": "Code shows a block of source code coloured by its language, from the element's own text or a file on this site.",

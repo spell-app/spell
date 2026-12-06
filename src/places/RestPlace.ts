@@ -482,7 +482,9 @@ export class RestPlace extends WebPlace implements Place {
   async list(collection: string, query: ListQuery, context: PlaceContext): Promise<ListAnswer> {
     this.refuseUnlessEnabled(collection, READ_OPERATION)
     const paging = this.pagingOf(collection)
-    const { isOne } = this.mappingOf(collection)
+    const { isOne: isOneHere } = this.mappingOf(collection)
+    // ONE thing under a thing isn't a list either:  its read sends no paging:  a revision's file
+    const isOne = isOneHere || (query.under !== undefined && query.oneThing === true)
     const { page, at, size } = isOne ? { page: "none" as const, at: undefined, size: 1 } : this.pageOf(query, paging)
     const handled: ListHandled = {}
     // a next page's whole address carries the query its first page was asked with:  what that one did, this one did
@@ -518,7 +520,7 @@ export class RestPlace extends WebPlace implements Place {
     const rows =
       held === null
         ? []
-        : (askedBy || isOne || (query.under && (query.oneThing || this.isFoundAtItsOwner(collection)))) &&
+        : (askedBy || isOne || (query.under && this.isFoundAtItsOwner(collection))) &&
             isOneRow(held)
           ? [held]
           : !Array.isArray(held) &&

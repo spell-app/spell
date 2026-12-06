@@ -151,6 +151,11 @@
     );
     --ui-tooltip-arrow-size: 0.714em;
     --ui-tooltip-distance: 0.5em;
+    /* a rich tip's row:  its label half, shaded from the bubble (below, "Rich content") */
+    --ui-tooltip-label-background: light-dark(
+      color-mix(in oklab, var(--ui-tooltip-background) 92%, var(--ui-tooltip-color)),
+      color-mix(in oklab, var(--ui-tooltip-background) 86%, var(--ui-tooltip-color))
+    );
   }
   [data-tooltip] {
     position: relative;
@@ -665,6 +670,120 @@
   .ui-tooltip-bubble[data-side="right"]::before {
     inset: var(--ui-tooltip-arrow-at, 50%) auto auto 0;
     box-shadow: -1px 1px 0 0 var(--ui-tooltip-edge);
+  }
+
+  /* By the pointer (`data-position="pointer"`):  `DataTooltips` sets its `left` and `top`;  no arrow */
+  .ui-tooltip-bubble[data-position="pointer"] {
+    position-area: none;
+    position-try-fallbacks: none;
+    margin: 0;
+    transform-origin: left top;
+  }
+  .ui-tooltip-bubble[data-position="pointer"]::before {
+    display: none;
+  }
+
+  /*
+   * Hoverable (`data-tooltip-hoverable`, and rich content):  it takes the pointer, so its text can be selected and
+   * copied.
+   */
+  .ui-tooltip-bubble[data-hoverable] {
+    pointer-events: auto;
+    cursor: text;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  /*
+   * Rich content (`UI.dataTooltips.set()`, `data-tooltip-template`):  it wraps, up to 36em wide.
+   * - `.title` first;  `<dl class="rows">` as `( label | value )` pills, every label as wide as the widest so every value
+   *   starts at the same x, a long value wrapping in its half;  `<ul class="list">` lines of an icon, a text and a quiet detail;
+   *   `.note` last, quiet.
+   * - A row's value tone:  `.rows > dd.negative`, `.warning`, `.positive`.
+   * - A template's own markup:  `<b>`, `<p>` and the rest, spaced as a short note.
+   */
+  .ui-tooltip-bubble[data-rich] {
+    --ui-tooltip-quiet: color-mix(in oklab, var(--ui-tooltip-color) 62%, var(--ui-tooltip-background));
+    max-inline-size: min(36em, calc(100vw - 1em));
+    padding: 0.5em 0.75em 0.583em;
+    /* rounder than its round row pills, by the gap round them (outer rings rounder than inner bits) */
+    border-radius: 1.4em;
+    font-size: calc(var(--ui-font-size) * var(--ui-variation-scale, 1) * 0.875);
+    line-height: 1.45;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .ui-tooltip-bubble[data-rich] .title {
+    font-weight: var(--ui-font-weight-bold);
+  }
+  .ui-tooltip-bubble[data-rich] :is(p, ul, ol, dl) {
+    margin: 0.5em 0 0;
+  }
+  .ui-tooltip-bubble[data-rich] .rows {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    row-gap: 3px;
+    line-height: 1.55;
+  }
+  .ui-tooltip-bubble[data-rich] .rows > dt {
+    display: flex;
+    align-items: center;
+    padding: 0 0.55em 0 0.7em;
+    color: var(--ui-tooltip-quiet);
+    background: var(--ui-tooltip-label-background);
+    border: var(--ui-border-width) solid var(--ui-tooltip-edge);
+    border-radius: 1em 0 0 1em;
+  }
+  .ui-tooltip-bubble[data-rich] .rows > dd {
+    justify-self: start;
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    margin: 0;
+    padding: 0 0.75em 0 0.55em;
+    font-variant-numeric: tabular-nums;
+    border: var(--ui-border-width) solid var(--ui-tooltip-edge);
+    border-inline-start: 0;
+    border-radius: 0 1em 1em 0;
+  }
+  .ui-tooltip-bubble[data-rich] .rows > dd.negative {
+    color: var(--ui-negative-text);
+  }
+  .ui-tooltip-bubble[data-rich] .rows > dd.warning {
+    color: var(--ui-warning-text);
+  }
+  .ui-tooltip-bubble[data-rich] .rows > dd.positive {
+    color: var(--ui-positive-text);
+  }
+  .ui-tooltip-bubble[data-rich] .list {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    gap: 1px 8px;
+    padding: 0;
+    list-style: none;
+  }
+  .ui-tooltip-bubble[data-rich] .list > li {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+  }
+  .ui-tooltip-bubble[data-rich] .list .icon {
+    display: inline-flex;
+    grid-column: 1;
+    color: var(--ui-tooltip-quiet);
+  }
+  .ui-tooltip-bubble[data-rich] .list .text {
+    grid-column: 2;
+  }
+  .ui-tooltip-bubble[data-rich] .list .detail {
+    grid-column: 3;
+    font-family: var(--ui-font-family-mono);
+    font-size: 0.95em;
+    color: var(--ui-tooltip-quiet);
+  }
+  .ui-tooltip-bubble[data-rich] .note {
+    margin-block-start: 0.5em;
+    color: var(--ui-tooltip-quiet);
   }
 
   /*******************************

@@ -8,6 +8,7 @@
         "ui-link",
         "ui-label",
         "ui-labels",
+        "ui-chip-grid",
         "ui-detail",
         "ui-code",
         "ui-title",

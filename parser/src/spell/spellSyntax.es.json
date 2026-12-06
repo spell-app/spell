@@ -29,7 +29,7 @@
           "ruleNames": ["block"],
           "internal": false,
           "file": "src/spell/rules/Block.ts",
-          "line": 12,
+          "line": 13,
           "purpose": "`Block`s are generally the root entity that we parse in spell -- a top-level construct, e.g. used to parse an entire file.",
           "syntaxes": [],
           "aliases": []
@@ -8392,7 +8392,7 @@
           "ruleNames": ["type_specifier_enum"],
           "internal": false,
           "file": "src/spell/rules/classes/TypeSpecifierEnum.ts",
-          "line": 13,
+          "line": 15,
           "purpose": "Specifies a property's allowed values as an enumeration, for use by `define_property_has`.",
           "syntaxes": [
             {
@@ -10150,7 +10150,7 @@
           "ruleNames": [],
           "internal": true,
           "file": "src/spell/rules/places/PlaceDetail.ts",
-          "line": 200,
+          "line": 204,
           "purpose": "A line under a place, saying something about it: the base of each one (epic `data` P11).",
           "syntaxes": [],
           "aliases": ["statement"]
@@ -10522,7 +10522,7 @@
                   "code": "export class Modelo extends Place {}\nexport const modelo = core.place(new Modelo(), {\n  name: \"modelo\",\n  kind: \"anthropic model\",\n  unclearNumbers: \",\"\n})\nexport class Charla extends Thing {\n  static { this.declareProp(\"pregunta\", { type: \"text\" }) }\n  get pregunta() { return this.getProp(\"pregunta\") }\n  set pregunta(value) { this.setProp(\"pregunta\", value) }\n\n  get respuesta() {\n    return core.answerAsItComes(\n      this,\n      \"la respuesta del modelo a la pregunta, a medida que llega\",\n      \"modelo\",\n      \"say\",\n      () => this.pregunta\n    )\n  }\n}"
                 },
                 "ts": {
-                  "code": "export class Modelo extends Place {}\nexport const modelo = core.place(new Modelo(), {\n  name: \"modelo\",\n  kind: \"anthropic model\",\n  unclearNumbers: \",\"\n})\nexport class Charla extends Thing {\n  @prop({ type: \"text\" })\n  accessor pregunta!: string\n\n  @derived get respuesta() {\n    return core.answerAsItComes(this, \"la respuesta del modelo a la pregunta, a medida que llega\", \"modelo\", \"say\", () => this.pregunta)\n  }\n}"
+                  "code": "export class Modelo extends Place {}\nexport const modelo = core.place(new Modelo(), {\n  name: \"modelo\",\n  kind: \"anthropic model\",\n  unclearNumbers: \",\"\n})\nexport class Charla extends Thing {\n  @prop({ type: \"text\" })\n  accessor pregunta!: string\n\n  get respuesta() {\n    return core.answerAsItComes(this, \"la respuesta del modelo a la pregunta, a medida que llega\", \"modelo\", \"say\", () => this.pregunta)\n  }\n}"
                 },
                 "py": {
                   "code": "class Modelo(Place):\n    pass\n\nmodelo = core.place(\n    Modelo(),\n    {\"name\": \"modelo\", \"kind\": \"anthropic model\", \"unclear_numbers\": \",\"},\n)\n\nclass Charla(Thing):\n    pregunta = prop(type=\"text\")\n\n    @property\n    def respuesta(self) -> str:\n        return core.answer_as_it_comes(\n            self,\n            \"la respuesta del modelo a la pregunta, a medida que llega\",\n            \"modelo\",\n            \"say\",\n            lambda: self.pregunta,\n        )"
@@ -10537,7 +10537,7 @@
                   "code": "export class Modelo extends Place {}\nexport const modelo = core.place(new Modelo(), {\n  name: \"modelo\",\n  kind: \"anthropic model\",\n  unclearNumbers: \",\"\n})\nexport class Charla extends Thing {\n  static { this.declareProp(\"pregunta\", { type: \"text\" }) }\n  get pregunta() { return this.getProp(\"pregunta\") }\n  set pregunta(value) { this.setProp(\"pregunta\", value) }\n\n  get respuesta() {\n    return core.answerAsItComes(\n      this,\n      \"la respuesta del modelo, a medida que llega\",\n      \"modelo\",\n      \"say\",\n      () => this.pregunta\n    )\n  }\n}"
                 },
                 "ts": {
-                  "code": "export class Modelo extends Place {}\nexport const modelo = core.place(new Modelo(), {\n  name: \"modelo\",\n  kind: \"anthropic model\",\n  unclearNumbers: \",\"\n})\nexport class Charla extends Thing {\n  @prop({ type: \"text\" })\n  accessor pregunta!: string\n\n  @derived get respuesta() {\n    return core.answerAsItComes(this, \"la respuesta del modelo, a medida que llega\", \"modelo\", \"say\", () => this.pregunta)\n  }\n}"
+                  "code": "export class Modelo extends Place {}\nexport const modelo = core.place(new Modelo(), {\n  name: \"modelo\",\n  kind: \"anthropic model\",\n  unclearNumbers: \",\"\n})\nexport class Charla extends Thing {\n  @prop({ type: \"text\" })\n  accessor pregunta!: string\n\n  get respuesta() {\n    return core.answerAsItComes(this, \"la respuesta del modelo, a medida que llega\", \"modelo\", \"say\", () => this.pregunta)\n  }\n}"
                 },
                 "py": {
                   "code": "class Modelo(Place):\n    pass\n\nmodelo = core.place(\n    Modelo(),\n    {\"name\": \"modelo\", \"kind\": \"anthropic model\", \"unclear_numbers\": \",\"},\n)\n\nclass Charla(Thing):\n    pregunta = prop(type=\"text\")\n\n    @property\n    def respuesta(self) -> str:\n        return core.answer_as_it_comes(\n            self,\n            \"la respuesta del modelo, a medida que llega\",\n            \"modelo\",\n            \"say\",\n            lambda: self.pregunta,\n        )"
@@ -10552,7 +10552,7 @@
                   "code": "export class Modelo extends Place {}\nexport const modelo = core.place(new Modelo(), {\n  name: \"modelo\",\n  kind: \"anthropic model\",\n  unclearNumbers: \",\"\n})\nexport class Charla extends Thing {\n  static { this.declareProp(\"pregunta\", { type: \"text\" }) }\n  get pregunta() { return this.getProp(\"pregunta\") }\n  set pregunta(value) { this.setProp(\"pregunta\", value) }\n\n  get respuesta() {\n    return core.answerAsItComes(\n      this,\n      \"la respuesta del modelo a la pregunta\",\n      \"modelo\",\n      \"say\",\n      () => this.pregunta,\n      true\n    )\n  }\n}"
                 },
                 "ts": {
-                  "code": "export class Modelo extends Place {}\nexport const modelo = core.place(new Modelo(), {\n  name: \"modelo\",\n  kind: \"anthropic model\",\n  unclearNumbers: \",\"\n})\nexport class Charla extends Thing {\n  @prop({ type: \"text\" })\n  accessor pregunta!: string\n\n  @derived get respuesta() {\n    return core.answerAsItComes(this, \"la respuesta del modelo a la pregunta\", \"modelo\", \"say\", () => this.pregunta, true)\n  }\n}"
+                  "code": "export class Modelo extends Place {}\nexport const modelo = core.place(new Modelo(), {\n  name: \"modelo\",\n  kind: \"anthropic model\",\n  unclearNumbers: \",\"\n})\nexport class Charla extends Thing {\n  @prop({ type: \"text\" })\n  accessor pregunta!: string\n\n  get respuesta() {\n    return core.answerAsItComes(this, \"la respuesta del modelo a la pregunta\", \"modelo\", \"say\", () => this.pregunta, true)\n  }\n}"
                 },
                 "py": {
                   "code": "class Modelo(Place):\n    pass\n\nmodelo = core.place(\n    Modelo(),\n    {\"name\": \"modelo\", \"kind\": \"anthropic model\", \"unclear_numbers\": \",\"},\n)\n\nclass Charla(Thing):\n    pregunta = prop(type=\"text\")\n\n    @property\n    def respuesta(self) -> str:\n        return core.answer_as_it_comes(\n            self,\n            \"la respuesta del modelo a la pregunta\",\n            \"modelo\",\n            \"say\",\n            lambda: self.pregunta,\n            True,\n        )"
@@ -10561,6 +10561,58 @@
             },
             {
               "syntax": "la respuesta (del|de la|de) {place:known_type}"
+            }
+          ],
+          "aliases": ["expression"]
+        },
+        {
+          "className": "PlaceTotal",
+          "ruleNames": ["place_total"],
+          "internal": false,
+          "file": "src/spell/rules/places/PlaceTotal.ts",
+          "line": 22,
+          "purpose": "How many a place holds in all of what a list read from it asked, read off that same read's answer: no second request (ingest I58).",
+          "syntaxes": [
+            {
+              "syntax": "el total de {property:member_words}",
+              "example": "un \"estante\" es una cosa:\n\tsus \"libros encontrados\" es una lista de texto\n\tsu \"total guardado\" es el total de libros encontrados",
+              "outputs": {
+                "js": {
+                  "code": "export class Estante extends Thing {\n  static { this.declareProp(\"librosEncontrados\", { itemType: \"text\", init: () => new List({ instanceType: \"text\" }) }) }\n  get librosEncontrados() { return this.getProp(\"librosEncontrados\") }\n  set librosEncontrados(value) { this.setProp(\"librosEncontrados\", value) }\n\n  get totalGuardado() {\n    return core.placeTotalOf(this.librosEncontrados)\n  }\n}"
+                },
+                "ts": {
+                  "code": "export class Estante extends Thing {\n  @prop({ itemType: \"text\", init: () => new List<string>({ instanceType: \"text\" }) })\n  accessor librosEncontrados!: List<string>\n\n  get totalGuardado() {\n    return core.placeTotalOf(this.librosEncontrados)\n  }\n}"
+                },
+                "py": {
+                  "code": "class Estante(Thing):\n    libros_encontrados = prop(item_type=\"text\", init=lambda: List(item_type=\"text\"))\n\n    @property\n    def total_guardado(self) -> float:\n        return core.place_total_of(self.libros_encontrados)"
+                }
+              }
+            }
+          ],
+          "aliases": ["expression"]
+        },
+        {
+          "className": "TheDeployment",
+          "ruleNames": ["the_deployment"],
+          "internal": false,
+          "file": "src/spell/rules/places/TheDeployment.ts",
+          "line": 18,
+          "purpose": "The name of the deployment this run picked for its places, as text (ingest I47).",
+          "syntaxes": [
+            {
+              "syntax": "el despliegue",
+              "example": "el despliegue",
+              "outputs": {
+                "js": {
+                  "code": "core.deployment()"
+                },
+                "ts": {
+                  "code": "core.deployment()"
+                },
+                "py": {
+                  "code": "core.deployment()"
+                }
+              }
             }
           ],
           "aliases": ["expression"]
@@ -11583,6 +11635,32 @@
           "aliases": ["statement"]
         },
         {
+          "className": "SavedFirst",
+          "ruleNames": ["saved_first"],
+          "internal": false,
+          "file": "src/spell/rules/places/SavedFirst.ts",
+          "line": 14,
+          "purpose": "A place reads its saved answers first, and asks its server only for what they hold nothing of.",
+          "syntaxes": [
+            {
+              "syntax": "{type:subject_implied} lee primero sus respuestas guardadas",
+              "example": "piezas es un servidor web en \"https://piezas.test\"\n\t- lee primero sus respuestas guardadas",
+              "outputs": {
+                "js": {
+                  "code": "export class Pieza extends Place {}\nexport const piezas = core.place(new Pieza(), {\n  name: \"piezas\",\n  kind: \"web server\",\n  at: \"https://piezas.test\",\n  savedFirst: true,\n  unclearNumbers: \",\"\n})"
+                },
+                "ts": {
+                  "code": "export class Pieza extends Place {}\nexport const piezas = core.place(new Pieza(), {\n  name: \"piezas\",\n  kind: \"web server\",\n  at: \"https://piezas.test\",\n  savedFirst: true,\n  unclearNumbers: \",\"\n})"
+                },
+                "py": {
+                  "code": "class Pieza(Place):\n    pass\n\npiezas = core.place(\n    Pieza(),\n    {\n        \"name\": \"piezas\",\n        \"kind\": \"web server\",\n        \"at\": \"https://piezas.test\",\n        \"saved_first\": True,\n        \"unclear_numbers\": \",\",\n    },\n)"
+                }
+              }
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
           "className": "IsReadOnly",
           "ruleNames": ["is_read_only"],
           "internal": false,
@@ -12156,7 +12234,7 @@
           "ruleNames": ["collection_at"],
           "internal": false,
           "file": "src/spell/rules/places/CollectionAt.ts",
-          "line": 26,
+          "line": 29,
           "purpose": "Where a place keeps a type's things, when it's not where anyone would look.",
           "syntaxes": [
             {
@@ -12363,7 +12441,7 @@
           "ruleNames": ["rows_in"],
           "internal": false,
           "file": "src/spell/rules/places/RowsIn.ts",
-          "line": 10,
+          "line": 16,
           "purpose": "Where a web server's list keeps its rows, when it doesn't answer with the list itself.",
           "syntaxes": [
             {

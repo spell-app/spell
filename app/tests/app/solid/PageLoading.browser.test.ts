@@ -38,12 +38,17 @@ describe("PageLoading", () => {
     // what the project opened imports:  `editor.waitsOnBuildOf()`
     const waitsOn = (projectId: string) => ["@spell/examples/Solitaire", "@spell/library/games"].includes(projectId)
     const stop = stepsOnLoadingScreen({ opening: () => opening.step, waitsOn })
+    // a build it waits on before the editor says what it opens:  named for the project built, its address's last part
+    says("@spell/library/games", "reading")
+    expect(stepLine().textContent).toBe("Loading games…")
+    says("@spell/library/games", "built")
+    expect(stepLine().hidden).toBe(true)
     PageLoading.start()
     opening.at("opening")
     expect(stepLine().hidden).toBe(false)
     expect(stepLine().textContent).toBe("Opening Solitaire…")
     opening.at("reading")
-    expect(stepLine().textContent).toBe("Reading your project…")
+    expect(stepLine().textContent).toBe("Loading Solitaire…")
     opening.at("checking")
     expect(stepLine().textContent).toBe("Checking your code…")
 
@@ -51,11 +56,11 @@ describe("PageLoading", () => {
     // another tab opening another project:  not this one's
     says("@spell/examples/FizzBuzz", "reading")
     expect(stepLine().textContent).toBe("Checking your code…")
-    // a build it waits on comes first, while it's under way
+    // a build it waits on comes first, while it's under way:  named for the project opened, not the import built
     says("@spell/library/games", "reading")
-    expect(stepLine().textContent).toBe("Reading your project…")
+    expect(stepLine().textContent).toBe("Loading Solitaire…")
     says("@spell/library/games", "compiling")
-    expect(stepLine().textContent).toBe("Getting it ready…")
+    expect(stepLine().textContent).toBe("Preparing Solitaire…")
     // past the 8 seconds it waits at most when nothing's under way
     vi.advanceTimersByTime(20_000)
     expect(isGoing()).toBe(false)
@@ -64,7 +69,7 @@ describe("PageLoading", () => {
 
     //////
     opening.at("starting")
-    expect(stepLine().textContent).toBe("Starting it…")
+    expect(stepLine().textContent).toBe("Starting Solitaire…")
     vi.advanceTimersByTime(20_000)
     expect(isGoing()).toBe(false)
     // running:  the hero goes

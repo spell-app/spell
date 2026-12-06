@@ -217,11 +217,57 @@ describe("a list whose answer isn't described", () => {
 describe("a list wrapped in its answer, as no other is", () => {
   test("is a list of its one list of things, and a read through the Spell unwraps it", async () => {
     const { spell, description } = await ingestOf()
-    expect(spell).toMatch(/^a "source" is a thing\n\tit is loaded from "\/api\/sources"$/m)
+    // its own rows line, in its type's block:  the other lists answer bare (epic `data` I86)
+    expect(spell).toMatch(/^a "source" is a thing\n\tit is loaded from "\/api\/sources"\n\tits rows are in "sources"$/m)
     expect(description.collections.sources).toMatchObject({ rowsAt: "sources" })
     expect(Object.keys(description.collections.sources!.fields)).toContain("supplier")
-    expect(spell).not.toMatch(/its rows are/)
+    expect(spell.match(/its rows are/g)).toHaveLength(1)
     expect(errorsOf(spell)).toEqual([])
+  })
+})
+
+describe("lists that keep their rows somewhere different (epic `data` I86)", () => {
+  /** An answer holding `field`'s rows of `schema`, beside a count. */
+  const wrapped = (field: string, schema: string) => ({
+    "200": {
+      description: "OK",
+      content: {
+        "application/json": {
+          schema: {
+            type: "object",
+            properties: {
+              [field]: { type: "array", items: { $ref: `#/components/schemas/${schema}` } },
+              total: { type: "integer" }
+            }
+          }
+        }
+      }
+    }
+  })
+  const STATUS: OpenApiDocument = {
+    openapi: "3.1.0",
+    info: { title: "Status", version: "1.0.0" },
+    paths: {
+      "/api/incidents": { get: { responses: wrapped("incidents", "Incident") } },
+      "/api/systems": { get: { responses: wrapped("systems", "System") } }
+    },
+    components: {
+      schemas: {
+        Incident: { type: "object", properties: { id: { type: "string" }, title: { type: "string" } } },
+        System: { type: "object", properties: { id: { type: "string" }, name: { type: "string" } } }
+      }
+    }
+  } as OpenApiDocument
+
+  test("each type says its own, and no note says it can't", async () => {
+    const { spell, description } = await ingestOf(STATUS, "Status.api.spell")
+    expect(spell).toMatch(
+      /^an "incident" is a thing\n\tit is loaded from "\/api\/incidents"\n\tits rows are in "incidents"$/m
+    )
+    expect(spell).toMatch(/^a "system" is a thing\n\tit is loaded from "\/api\/systems"\n\tits rows are in "systems"$/m)
+    expect(spell.match(/its rows are/g)).toHaveLength(2)
+    expect(description.spellCantSay.join("\n")).not.toMatch(/Rows kept/)
+    expect(errorsOf(spell, "/Status.api.spell")).toEqual([])
   })
 })
 

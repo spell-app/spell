@@ -29,7 +29,7 @@ import {
  * - Edge labels sit at their edge's midpoint, and the edge stops under them (`gap`).
  *   A node's FOOTPRINT, what its level keeps clear, is its box or twice its edge label, whichever is wider:
  *   so no edge label ever overlaps another, nor another edge (sibling's or cousin's), and no line runs under text.
- * - Sizes:  each node's real ones, measured by whoever has a DOM and handed in (`options.sizes`, `TreeMeasure`).
+ * - Sizes:  each node's real ones, measured by whoever has a DOM and handed in (`options.sizes`, `UITreeDiagram.measuredSizes()`).
  *   What's not handed in is estimated from character counts (`TreeDiagramMetrics`):  a static server render's case.
  * - A folded node is drawn as a leaf (`options.folded`).
  ****************/

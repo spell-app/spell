@@ -1,15 +1,17 @@
 import { describe, expect, test } from "vite-plus/test"
+import { userEvent } from "vite-plus/test/browser"
 
 import { expectAccessible } from "spell/test-helpers/A11y"
 import { ElementFixture } from "spell/test-helpers/ElementFixture"
-import { E } from "spell/ui/core"
+import { E, UI } from "spell/ui/core"
 import {
   GRAPH_METRICS,
   UIGraph,
   type DOMGraphElement,
   type GraphData,
   type GraphMetrics,
-  type GraphPort
+  type GraphPort,
+  type GraphSelection
 } from "spell/ui/components/ui-graph"
 
 import "spell/ui/components/ui-graph"
@@ -34,6 +36,18 @@ class BigGraph extends UIGraph {
 }
 BigGraph.define("x-big-graph")
 
+/** A graph that keeps its names readable:  its own fits zoom out no further than 1, an eased one no further than 0.9. */
+class ReadableGraph extends UIGraph {
+  override get minFitZoom(): number {
+    return 1
+  }
+
+  override get minOpenFitZoom(): number {
+    return 0.9
+  }
+}
+ReadableGraph.define("x-readable-graph")
+
 /** Element-markup rewrites of every example, by path. */
 const EXAMPLES = import.meta.glob<string>("/src/components/ui-graph/examples/elements/*.html", {
   query: "?raw",
@@ -42,7 +56,7 @@ const EXAMPLES = import.meta.glob<string>("/src/components/ui-graph/examples/ele
 })
 
 /** A `<ui-graph>` DOM element, with its rich properties. */
-type GraphElement = DOMGraphElement & { graph?: unknown; path?: string; selected?: unknown }
+type GraphElement = DOMGraphElement & { graph?: unknown; path?: string; selected?: unknown; tooltip?: unknown }
 
 /** A made-up graph:  a clock driving a CPU whose children are given, and the memory it writes to. */
 const GRAPH: GraphData = {
@@ -129,6 +143,51 @@ describe("<ui-graph> drawing", () => {
     const host = await ElementFixture.render(`<div>${html}</div>`)
     await ElementFixture.tick()
     await expectAccessible(host)
+  })
+})
+
+describe("<ui-graph> tips", () => {
+  /** The page's shared tooltip, once it shows. */
+  async function shownTip(): Promise<HTMLElement> {
+    await expect.poll(() => document.querySelector(".ui-tooltip-bubble")?.matches(":popover-open")).toBe(true)
+    return document.querySelector<HTMLElement>(".ui-tooltip-bubble")!
+  }
+
+  test("a box's tip shows what `tooltip` gives for it, in the shared tooltip, asked only as it shows", async () => {
+    await UI.load()
+    const { host, root } = await graph()
+    host.style.setProperty("--ui-tooltip-delay", "0ms")
+    const asked: GraphSelection[] = []
+    host.tooltip = (hit: GraphSelection) => {
+      asked.push(hit)
+      return hit.kind === "node" ? { title: hit.id, rows: [["path", hit.path]], note: "click:  select it" } : undefined
+    }
+    expect(asked).toEqual([])
+    const box = root.querySelector("g.node[data-path=clock] text.label")!
+    await userEvent.hover(box)
+    const tip = await shownTip()
+    expect(asked[0]).toMatchObject({ kind: "node", id: "clock", path: "clock" })
+    expect(tip.querySelector(".title")!.textContent).toBe("clock")
+    expect(tip.querySelector(".rows > dd")!.textContent).toBe("clock")
+    expect(tip.querySelector(".note")!.textContent).toBe("click:  select it")
+    expect(root.querySelectorAll("title")).toHaveLength(0)
+    await userEvent.unhover(box)
+    await userEvent.keyboard("{Escape}")
+  })
+
+  test("with no `tooltip`, a box's tip is its node's `title`;  the toggle's says what it does", async () => {
+    await UI.load()
+    const titled = { ...GRAPH, nodes: GRAPH.nodes.map((node) => ({ ...node, title: `About ${node.id}` })) }
+    const { host, root } = await graph()
+    host.style.setProperty("--ui-tooltip-delay", "0ms")
+    host.graph = titled
+    await ElementFixture.tick()
+    const box = root.querySelector("g.node[data-path=clock] text.label")!
+    await userEvent.hover(box)
+    expect((await shownTip()).textContent).toBe("About clock")
+    expect(root.querySelector("g.toggle")!.getAttribute("data-tooltip")).toBe("Open CPU")
+    await userEvent.unhover(box)
+    await userEvent.keyboard("{Escape}")
   })
 })
 
@@ -262,6 +321,26 @@ describe("<ui-graph> columns and fit", () => {
     // The fit eases over 350ms.
     await new Promise((resolve) => setTimeout(resolve, 500))
     expect(labels(root)).toEqual(expect.arrayContaining(["ALU", "Registers"]))
+    expect(allShowing(root)).toBe(true)
+  })
+
+  test("the Fit button shows all of it, below the least zoom a fit of its own keeps", async () => {
+    const host = await ElementFixture.render<GraphElement>(
+      `<x-readable-graph graph='${JSON.stringify(GRAPH)}' style="width: 200px"></x-readable-graph>`
+    )
+    await ElementFixture.tick()
+    const root = host.shadowRoot!
+    /** The zoom the drawing is shown at. */
+    const zoom = () => Number(/scale\(([\d.]+)\)/.exec(root.querySelector("svg > g")!.getAttribute("transform")!)![1])
+    // Too wide for 200px at zoom 1:  as it opens, it keeps zoom 1 and shows its middle.
+    expect(zoom()).toBe(1)
+    expect(allShowing(root)).toBe(false)
+    // Its first size settled (a resize while fitted fits again, at the least zoom).
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    root.querySelector<HTMLButtonElement>(".toolbar > .group-start")!.click()
+    // The fit eases over 350ms.
+    await new Promise((resolve) => setTimeout(resolve, 500))
+    expect(zoom()).toBeLessThan(0.9)
     expect(allShowing(root)).toBe(true)
   })
 })

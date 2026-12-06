@@ -6871,6 +6871,291 @@
       "href": "ui-checkbox.html"
     },
     {
+      "tag": "ui-chip-grid",
+      "name": "Chip grid",
+      "folder": "ui-chip-grid",
+      "topics": [
+        "layout",
+        "lists",
+        "text"
+      ],
+      "aka": [
+        "aligned chips",
+        "pill grid",
+        "badge columns",
+        "tag columns",
+        "aligned labels",
+        "equal width chips"
+      ],
+      "description": "A chip grid lines up the parts of the chips inside it in even columns, each as wide as its widest text.",
+      "noun": "chip grid",
+      "attributes": [
+        {
+          "name": "parts",
+          "kind": "string",
+          "description": "The parts of each chip to line up, by their `part` names, in the chip's own order:  `parts=\"text detail\"`.  The first is column 1, read by the chip as `--ui-chip-grid-col-1`, and so on."
+        },
+        {
+          "name": "texts",
+          "kind": "json",
+          "reflect": false,
+          "description": "The texts to measure, by part:  `{ device: [...], port: [...] }`;  by group:  `{ left: { device, port }, right: { ... } }`.  For a list that draws its rows a few at a time.  Without it, the chips drawn are measured."
+        },
+        {
+          "name": "max",
+          "kind": "string",
+          "description": "Each column's cap, by part:  `max=\"device 220px, port 110px\"`.  A longer text ends in an ellipsis.  Sets `--ui-chip-grid-col-<n>-max`."
+        },
+        {
+          "name": "narrow",
+          "kind": "string",
+          "description": "Hide a part while there's little room:  `narrow=\"port 760px\"` hides each chip's `port` while the box around the grid is under 760px wide.  Sets `--ui-chip-grid-col-<n>-display` to `none`."
+        },
+        {
+          "name": "disabled",
+          "kind": "boolean",
+          "shared": true,
+          "description": "Can't be used:  dimmed, out of the tab order, and everything inside it inert;  `aria-disabled`.  Shared by every element;  a family may give it a meaning of its own (`elementSetup.disabled`)."
+        },
+        {
+          "name": "loading",
+          "kind": "boolean",
+          "shared": true,
+          "description": "Busy:  dimmed under a loader, and inert;  `aria-busy`.  Shared by every element;  a family may draw its own loader (`elementSetup.loading`)."
+        },
+        {
+          "name": "error",
+          "kind": "string",
+          "property": "sharedError",
+          "shared": true,
+          "description": "Failed, with what went wrong if it says:  `error=\"The server didn't answer\"`.  By default the error look (an outline in the error colour), its words its tooltip, `aria-invalid` on a form control;  a pane (segment, segments, card, section, tab, form, popup) shows its error message and a Try again button in place of its content, or its `slot=\"error\"`.  Shared by every element;  a family may show it its own way (`elementSetup.error`)."
+        },
+        {
+          "name": "visible",
+          "kind": "boolean",
+          "shared": true,
+          "description": "Shown:  the platform's `hidden`, turned round (`el.visible === !el.hidden`).  Writing either one shows or hides the element with its `animation`;  `visible=\"false\"` writes `hidden`.  Neither written:  the family decides (a modal starts hidden, a message shown).  Both written in markup and disagreeing:  `hidden` wins."
+        },
+        {
+          "name": "animation",
+          "kind": "enum",
+          "values": [
+            "fade",
+            "fade up",
+            "fade down",
+            "fade left",
+            "fade right",
+            "scale",
+            "zoom",
+            "drop",
+            "browse",
+            "browse right",
+            "fly",
+            "fly up",
+            "fly down",
+            "fly left",
+            "fly right",
+            "slide",
+            "slide up",
+            "slide down",
+            "slide left",
+            "slide right",
+            "swing",
+            "swing up",
+            "swing down",
+            "swing left",
+            "swing right",
+            "horizontal flip",
+            "vertical flip",
+            "flash",
+            "shake",
+            "bounce",
+            "tada",
+            "pulse",
+            "jiggle",
+            "glow",
+            "coin",
+            "none"
+          ],
+          "shared": true,
+          "description": "How it shows and hides (Fomantic's names:  `fade up`, `scale`, `fly down` ...);  default its family's, else `fade`.  `none` turns motion off for it and everything inside it, as the person's reduced-motion setting does;  an element inside can't turn it back on."
+        },
+        {
+          "name": "link",
+          "kind": "string",
+          "shared": true,
+          "description": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`."
+        },
+        {
+          "name": "target",
+          "kind": "string",
+          "shared": true,
+          "description": "Where `link` opens:  `_blank` for a new tab, or a window's name;  as a link's `target`."
+        },
+        {
+          "name": "font",
+          "kind": "multiple",
+          "values": [
+            "bold",
+            "heavy",
+            "italic",
+            "underline",
+            "strikethrough",
+            "code",
+            "highlight",
+            "subscript",
+            "superscript",
+            "all-caps",
+            "title-caps",
+            "headline",
+            "subhead",
+            "serif",
+            "sans-serif",
+            "typewriter"
+          ],
+          "shared": true,
+          "description": "How its letters look, several words at once:  `bold`, `heavy`, `italic`, `underline`, `strikethrough`, `code`, `highlight`, `subscript`, `superscript`, `all-caps`, `title-caps` (`font=\"bold italic\"`);  a family from the theme, `headline`, `subhead`, `serif`, `sans-serif` or `typewriter`;  and a size in pixels, `14`, or with its line height, `10/20` (`font=\"bold serif 10/20\"`).  `<ui-text>` draws each face as its HTML element (`<strong>`, `<em>` ...), so screen readers hear it, and takes each word as a bare attribute too (`<ui-text bold serif>`);  every other element shows the look alone."
+        },
+        {
+          "name": "shadow",
+          "kind": "enum",
+          "values": [
+            "primary",
+            "secondary",
+            "red",
+            "orange",
+            "yellow",
+            "olive",
+            "green",
+            "teal",
+            "blue",
+            "violet",
+            "purple",
+            "pink",
+            "brown",
+            "grey",
+            "black",
+            "positive",
+            "negative"
+          ],
+          "valueSet": "hues",
+          "shared": true,
+          "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "width",
+          "kind": "string",
+          "shared": true,
+          "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns."
+        },
+        {
+          "name": "min-width",
+          "kind": "string",
+          "shared": true,
+          "description": "The narrowest its box gets, any CSS length:  `min-width=\"16em\"`.  A `fluid` element in a row grows from there into the room left;  the row wraps it onto a line of its own before it gets any narrower."
+        },
+        {
+          "name": "max-width",
+          "kind": "string",
+          "shared": true,
+          "description": "The widest its box gets, any CSS length:  `max-width=\"36em\"`, so a bar or a field stops growing on a wide screen.  A family with a `max-width` of its own (`<ui-zoom>`) keeps it."
+        },
+        {
+          "name": "tooltip",
+          "kind": "string",
+          "shared": true,
+          "description": "Its tooltip:  the browser's own, written as the element's `title`."
+        },
+        {
+          "name": "label",
+          "kind": "string",
+          "shared": true,
+          "description": "Its name for screen readers (`aria-label`), where it has no words of its own.  A family whose `label` is something else (a field's, a statistic's) keeps its own."
+        },
+        {
+          "name": "movable",
+          "kind": "string",
+          "shared": true,
+          "description": "People can drag it to a new place inside its container:  bare or `both`, `horizontally` or `vertically` for one way only.  A press on a control of its own inside (a button, a field) stays that control's.  With an `id`, where each person put it is remembered."
+        },
+        {
+          "name": "resizable",
+          "kind": "string",
+          "shared": true,
+          "description": "People can drag its corner to resize it, the sizes it names:  `resizable=\"width, height\"`, `\"height\"` or `\"width\"`.  Bare, its family's own:  both, but a segment's or a table's height.  Limit it with `min-height` and `max-height`, `min-width` and `max-width`.  With an `id`, the size each person gave it is remembered.  A family with a `resizable` of its own keeps it (`<ui-split-panel>`).  (`both`, `horizontally` and `vertically` still work.)"
+        },
+        {
+          "name": "on-platform",
+          "kind": "string",
+          "shared": true,
+          "description": "Shown only on these devices, a comma list:  `on-platform=\"desktop, tablet\"` hides it on phones.  `phone`:  a touch screen, small on at least one side (under 600px), either way up;  `tablet`:  a touch screen, big both ways;  `desktop`:  a mouse or a trackpad.  Follows a resize or a turn of the device at once.  For what a device can't do (a phone has no screen capture), or has no room for."
+        }
+      ],
+      "slots": [
+        {
+          "name": "",
+          "description": "The rows, with the chips to line up anywhere inside them."
+        }
+      ],
+      "events": [],
+      "parts": [],
+      "states": [
+        {
+          "name": "disabled",
+          "description": "`disabled` is set (or, on a form control, a `<fieldset disabled>` around it)."
+        },
+        {
+          "name": "loading",
+          "description": "`loading` is set."
+        },
+        {
+          "name": "failed",
+          "description": "`error` is set."
+        },
+        {
+          "name": "failed-look",
+          "description": "`error`, and the element shows the shared error look:  an outline in the error colour (`elementSetup.error`)."
+        },
+        {
+          "name": "busy",
+          "description": "`loading`, and the element draws the shared loader:  a spinner over it (`elementSetup.loading`)."
+        },
+        {
+          "name": "dimmed",
+          "description": "Disabled or loading the shared way:  everything inside is inert, and dimmed."
+        },
+        {
+          "name": "hidden",
+          "description": "Hidden (`hidden`, or `visible=\"false\"`), once its animation has run."
+        },
+        {
+          "name": "still",
+          "description": "`animation=\"none\"`:  no motion here, nor anywhere inside it (`--ui-motion: none`)."
+        },
+        {
+          "name": "hiding",
+          "description": "Animating out:  `hidden` is already set, and the element stays on screen until it ends."
+        },
+        {
+          "name": "pending",
+          "description": "Defined by its `<ui-root>` before its family loaded:  no component yet, its values kept until it arrives."
+        },
+        {
+          "name": "ready",
+          "description": "Ready to go:  drawn with its styles (its `ready` promise has resolved)."
+        },
+        {
+          "name": "on-platform",
+          "description": "`on-platform` names some devices;  `on-phone`, `on-tablet` and `on-desktop` say which.  On any other device it's hidden."
+        }
+      ],
+      "texts": [],
+      "mainTag": "ui-chip-grid",
+      "main": true,
+      "page": true,
+      "href": "ui-chip-grid.html"
+    },
+    {
       "tag": "ui-code",
       "name": "Code",
       "folder": "ui-code",
@@ -17691,6 +17976,12 @@
           "description": "PROPERTY:  what's selected, `{ kind: 'node' | 'edge' | 'port', id, path }`;  `undefined`:  nothing.  Clicks set it."
         },
         {
+          "name": "tooltip",
+          "kind": "json",
+          "reflect": false,
+          "description": "PROPERTY:  a function giving a node's, a port's or an edge's tip, `({ kind, id, path }) => content`, asked each time one shows:  a text, or `{ title, rows, list, note }`;  `undefined`:  none.  It shows in the page's shared tooltip, by the pointer.  None:  a node's `title`."
+        },
+        {
           "name": "boundary",
           "kind": "json",
           "reflect": false,
@@ -17862,12 +18153,6 @@
           "kind": "string",
           "shared": true,
           "description": "The tallest its box gets, any CSS length:  `max-height=\"60vh\"`;  what doesn't fit scrolls inside it, and a drag (`resizable`) stops there too.  On the same boxes as `height`."
-        },
-        {
-          "name": "tooltip",
-          "kind": "string",
-          "shared": true,
-          "description": "Its tooltip:  the browser's own, written as the element's `title`."
         },
         {
           "name": "label",
@@ -24162,12 +24447,16 @@
           "description": "The `<img>` of an `image` label with a URL."
         },
         {
+          "name": "text",
+          "description": "The box around its content (the default slot):  no box of its own, but in a `<ui-chip-grid>`, column 1."
+        },
+        {
           "name": "icon",
           "description": "The icon box."
         },
         {
           "name": "detail",
-          "description": "The `detail` shorthand."
+          "description": "The `detail` shorthand;  in a `<ui-chip-grid>`, column 2."
         },
         {
           "name": "delete",
@@ -24182,6 +24471,10 @@
         {
           "name": "disabled",
           "description": "Dimmed and inert."
+        },
+        {
+          "name": "in-chip-grid",
+          "description": "Inside a `<ui-chip-grid>`:  its text and detail line up with the others'."
         },
         {
           "name": "loading",
@@ -56490,7 +56783,7 @@
           "name": "path",
           "kind": "json",
           "reflect": false,
-          "description": "`appearance=\"columns\"`:  the ids of each column's pick, from the top (`string[]`;  a `<ui-tree-item>`'s id is its `value`, else its `label`).  The last one's rows are the next column.  Set it to open a path, its last item selected, each column scrolled to its pick;  read it as people pick.  Set, it takes any list (a Spell list too) or JSON text."
+          "description": "`appearance=\"columns\"`:  the ids of each column's pick, from the top (`string[]`;  a `<ui-tree-item>`'s id is its `value`, else its `label`).  The last one's rows are the next column.  Set it to open a path, its last item selected, each column scrolled to its pick;  read it as people pick.  Set, it takes any list (a Spell list too) or JSON text.  With an `id`, the tree remembers it in this browser, and opens it again on a page that sets none;  a script that gives the tree a new `id` calls `readKept()` to read that id's path and column widths."
         },
         {
           "name": "size",
@@ -64009,6 +64302,18 @@
           "type": "other"
         }
       ]
+    },
+    "ui-chip-grid": {
+      "folder": "ui-chip-grid",
+      "mainTag": "ui-chip-grid",
+      "title": "Chip grid",
+      "summary": "A chip grid lines up the parts of the chips inside it in even columns, each as wide as its widest text.",
+      "status": "done",
+      "docs": false,
+      "tags": [
+        "ui-chip-grid"
+      ],
+      "tokens": []
     },
     "ui-code": {
       "folder": "ui-code",
@@ -75459,6 +75764,12 @@
           "name": "--ui-tooltip-delay",
           "default": "1500ms",
           "description": "How long a tooltip waits before it shows:  as long as the browser's own.",
+          "type": "time"
+        },
+        {
+          "name": "--ui-tooltip-next-delay",
+          "default": "0ms",
+          "description": "How long a tooltip waits, moving on from one that shows:  at once.",
           "type": "time"
         },
         {

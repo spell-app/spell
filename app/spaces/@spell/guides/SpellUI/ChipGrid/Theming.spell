@@ -1,0 +1,48 @@
+"chip-grid theming" is a notebook page
+	<header level="1">
+		Chip grid
+		<header>A chip grid lines up the parts of the chips inside it in even columns, each as wide as its widest text.</>
+	</>
+
+	<!-- THEMING:  the family's tokens, live, plus how to set them and which themes touch it. -->
+	<section label="Its variables">
+		<markdown>
+			A chip grid has no look of its own.  It sets CSS variables on itself, which every chip inside it inherits,
+			however many shadow roots deep:
+
+			- `--ui-chip-grid-col-1`, `--ui-chip-grid-col-2` ...:  each column's width, its widest text
+			- `--ui-chip-grid-<group>-col-1` ...:  a group's, from `texts` by group or a `chip-group` element (inside which
+			  `--ui-chip-grid-col-1` is the group's own)
+			- `--ui-chip-grid-col-1-max` ...:  a column's cap, from `max`;  or set it yourself
+			- `--ui-chip-grid-col-1-display`:  `none` while `narrow` hides the column
+			- `--ui-chip-grid-col-1-align`:  yours to set, `end` for numbers that read better against the right edge
+		</>
+	</>
+
+	<section label="A chip of your own">
+		<markdown>
+			A chip joins with one rule per part, in its own sheet;  column n for its nth part:
+
+			```css
+			.version {
+			  box-sizing: content-box;
+			  width: var(--ui-chip-grid-col-2, auto);
+			  max-width: var(--ui-chip-grid-col-2-max, none);
+			  display: var(--ui-chip-grid-col-2-display, inline-block);
+			  text-align: var(--ui-chip-grid-col-2-align, start);
+			  overflow: hidden;
+			  white-space: nowrap;
+			  text-overflow: ellipsis;
+			}
+			```
+
+			Outside a chip grid the variables aren't set, so the part is as wide as its text.
+		</>
+	</>
+
+	<section label="Themes">
+		<markdown>
+			The theme menu above picks the theme for every page of the site: Spell, Glass, Fruity or Merlot,
+			each restyling this component through its tokens.
+		</>
+	</>

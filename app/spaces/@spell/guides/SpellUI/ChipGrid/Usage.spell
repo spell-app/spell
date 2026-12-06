@@ -1,0 +1,41 @@
+"chip-grid usage" is a notebook page
+	<header level="1">
+		Chip grid
+		<header>A chip grid lines up the parts of the chips inside it in even columns, each as wide as its widest text.</>
+	</>
+
+	<!-- USAGE:  how to use it (attributes in practice, events, framework snippets), keyboard, accessibility. -->
+	<section label="Using it">
+		<markdown>
+			`<ui-chip-grid>` lines up the parts of the chips inside it (a label's text and its detail, a name and a version)
+			in even columns, down every row.  It takes no box of its own, so the rows stay in your own list or grid.
+
+			- `parts` names the parts to line up, by their `part` names, in the chip's own order:  `parts="text detail"`.
+			  The first is column 1, the next column 2.
+			- Each column is as wide as its widest text, measured in the part's real font.
+			- `max` caps a column:  `max="text 14em"`.  A longer text ends in an ellipsis.
+			- `narrow` hides a part while there's little room:  `narrow="detail 400px"` hides it while the box around the
+			  grid is under 400px wide.
+			- `chip-group="left"` on an element inside the grid gives the chips in it widths of their own.
+			- Spell UI's labels join by themselves.  Any other chip joins with one CSS rule per part (Theming).
+		</>
+	</>
+
+	<section label="For a list drawn a few rows at a time">
+		<markdown>
+			The grid measures the chips it can see.  A list that draws its rows in batches gives every row's texts instead,
+			so the columns never jump as more rows come in:
+
+			```js
+			grid.texts = { text: ["spell", "solid-js", "elkjs"], detail: ["0.8.16", "2.0.0", "0.10.0"] }
+			// by group:  { left: { text: [...] }, right: { text: [...] } }
+			```
+
+			It measures again when its rows change, when `parts`, `texts` or `max` change, and when a web font arrives.
+			A page that changes chips deep inside rows' own shadow DOM calls `grid.measure()`.
+		</>
+	</>
+
+	<section label="Accessibility">
+		<markdown>Nothing to add:  the grid has no box and no role, and the chips keep their own.  A text cut short by a cap still reads in full to a screen reader.</>
+	</>

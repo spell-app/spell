@@ -299,7 +299,7 @@ describe("spell place ingest --spec, of a FastAPI 3.1 description", () => {
     expect(spell).toMatch(/^\tits "finished at" is a date$/m)
     expect(spell).toMatch(/^\tto complete a job is at "\/api\/jobs\/\{id\}\/complete"$/m)
     // offset paging and the search, in the words a place already says them with (epic `data` I140)
-    expect(spell).toMatch(/^\tits rows are its "items"$/m)
+    expect(spell).toMatch(/^\tits rows are in "items"$/m)
     expect(spell).toMatch(/^\tits next page is asked for with "limit" and "offset"$/m)
     expect(spell).toMatch(/^\tit gives up to 500 at a time$/m)
     expect(spell).toMatch(/^\tit searches everything with "q"$/m)

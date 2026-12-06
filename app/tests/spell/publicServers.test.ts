@@ -483,3 +483,69 @@ describe("REST Countries, through its Spell", () => {
     expect([switzerland!.ccn3, zimbabwe!.ccn3]).toEqual(["756", "716"])
   })
 })
+
+/** The data explorer library's files, as the example imports it (`@spell/library/data-explorer`). */
+const DATA_EXPLORER_FOLDER = resolve(import.meta.dirname, "../../spaces/@spell/library/data-explorer")
+
+/** The example's folder. */
+const PUBLIC_SERVERS_FOLDER = resolve(import.meta.dirname, "../../spaces/@spell/examples/PublicServers")
+
+/** JSONPlaceholder's posts, cut down to two. */
+const POSTS = "https://jsonplaceholder.typicode.com/posts"
+const POSTS_ANSWER = [
+  { userId: 1, id: 1, title: "sunt aut facere", body: "quia et suscipit" },
+  { userId: 1, id: 2, title: "qui est esse", body: "est rerum tempore" }
+]
+
+describe("the Data Explorer tab, through the data explorer library", () => {
+  test("its page lists the collections read with no search and no key, and a table reads one's rows", async () => {
+    const asked: string[] = []
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
+      const url = `${input instanceof Request ? input.url : input instanceof URL ? input.href : input}`
+      asked.push(url)
+      if (url === POSTS) return Response.json(POSTS_ANSWER)
+      return url === COUNTRIES ? Response.json(COUNTRIES_ANSWER) : new Response("Not Found", { status: 404 })
+    })
+    core.resetRuntime()
+    // the library's views, as source, then the two places and the page:  one project, at the example's address
+    const library = [
+      "main-properties",
+      "data-sidebar",
+      "data-columns",
+      "data-link",
+      "data-table",
+      "data-tabs",
+      "data-explorer"
+    ]
+    const files = [
+      ...library.map((name) => ({ path: `/${name}.spell`, folder: DATA_EXPLORER_FOLDER })),
+      ...["JSONPlaceholder.api", "RestCountries.api", "DataExplorer"].map((name) => ({
+        path: `/${name}.spell`,
+        folder: PUBLIC_SERVERS_FOLDER
+      }))
+    ].map(({ path, folder }) => ({ path, contents: readFileSync(resolve(folder, `.${path}`), "utf8") }))
+    const { PublicDataPage, DataTable } = runSpellFiles(files, {
+      projectPath: "@spell/examples/PublicServers"
+    })("PublicDataPage, DataTable") as {
+      PublicDataPage: new () => Record<string, unknown>
+      DataTable: new (props: Record<string, unknown>) => Record<string, unknown>
+    }
+    const screen = new PublicDataPage()
+    const collections = (await core.answerOf(screen, "collections")) as { items: Array<{ name: string }> }
+    expect(collections.items.map(({ name }) => name)).toEqual([
+      "posts",
+      "comments",
+      "jsonplaceholder users",
+      "todos",
+      "countries"
+    ])
+    // listing them reads nothing:  only a table, when it's drawn
+    expect(asked).toEqual([])
+
+    const posts = collections.items[0]
+    const table = new DataTable({ collection: posts, page: screen })
+    const rows = (await core.answerOf(table, "rows")) as { items: Array<Record<string, unknown>> }
+    expect(rows.items.map(({ title }) => title)).toEqual(["sunt aut facere", "qui est esse"])
+    expect(asked).toEqual([POSTS])
+  })
+})

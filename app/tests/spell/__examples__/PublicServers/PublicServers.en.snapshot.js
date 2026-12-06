@@ -695,6 +695,10 @@ export const words = {
       edits: "edits",
       draw: "draw it"
     },
+    PublicDataPage: {
+      collections: "collections",
+      draw: "draw it"
+    },
     PublicServer: {
       tab: "tab",
       github: "github",
@@ -703,7 +707,11 @@ export const words = {
       museum: "museum",
       atlas: "atlas",
       wiki: "wiki",
+      explorer: "explorer",
       draw: "draw it"
+    },
+    PublicServersSite: {
+      loading: "loading"
     }
   }
 }

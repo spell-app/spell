@@ -1,0 +1,22 @@
+# <data-columns>:  which of a collection's properties its table shows
+// A Columns button;  a click opens a popup with a tick box per property, ticked while its column shows.  What's
+// ticked is kept for the person on this device, per collection (`visible properties`, below):  a column hidden in
+// one collection changes no other, and a reload keeps it hidden.  The table draws `every visible property in the
+// collection` (data-table.spell);  the popup lists `every property in the collection`, hidden ones too, each holding
+// its kept `visible`.
+
+"visible properties" is a preference per collection, stored on this device
+	for each property in the collection
+		its "visible" is yes or no, with default yes
+
+a "data columns" is a view
+	its "collection" is a collection
+	to draw it
+		<button icon="columns" size="small" appearance="basic">Columns</button>
+		<popup open-on="click" position="bottom right" heading="Columns">
+			<stack spacing="xs">
+				<for prop in every property in the collection>
+					<checkbox checked={prop's visible} on-ui-changed={set prop's visible to (prop's visible is no)}>{its name}</checkbox>
+				</for>
+			</stack>
+		</popup>

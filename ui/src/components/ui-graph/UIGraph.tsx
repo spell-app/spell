@@ -1,9 +1,8 @@
 import { For, Show } from "solid-js"
 import { isServer, type JSX } from "@solidjs/web"
 
-import { E, UIT } from "spell/ui/core"
+import { E, UI, UIT } from "spell/ui/core"
 // Import directly:  the tree diagram's text measuring, shared by every drawing (one canvas a page)
-import { TreeMeasure } from "spell/ui/components/ui-tree-diagram/TreeMeasure"
 import { graphVocabulary } from "./UIGraph.en"
 import { GraphLayout } from "./GraphLayout"
 import {
@@ -14,8 +13,8 @@ import {
   type GraphChildView,
   type GraphData,
   type GraphEdge,
+  type GraphEngine,
   type GraphLayoutResult,
-  type GraphLook,
   type GraphMetrics,
   type GraphNode,
   type GraphPlacedColumn,
@@ -24,7 +23,8 @@ import {
   type GraphPlacedPin,
   type GraphPlacedPort,
   type GraphPort,
-  type GraphSelection
+  type GraphSelection,
+  type GraphTooltip
 } from "./UIGraph.types"
 
 import graphCSS from "./UIGraph.css?inline"
@@ -86,7 +86,9 @@ export class DOMGraphElement extends E.DOMElement<UIGraph> {
  *     sets it back, and sends `ui-changed` `{ kind: 'path', path }`.
  * - Click a node, an edge or a port to select it:  `ui-selecting` (cancelable), then `ui-changed`.
  *   Hovering an edge lights it and its two ends;  hovering a node lights its edges.
- * - Text is measured in the graph's real font (`TreeMeasure`, the canvas the tree diagram measures with);
+ * - Tips:  a node's `title`, or what `tooltip` gives for a node, a port or an edge, in the page's shared tooltip
+ *   (`UI.dataTooltips`), by the pointer;  the open / close button's says what it does.
+ * - Text is measured in the graph's real font (`E.TextMeasure`, Spell UI's one measuring canvas);
  *   a static server render estimates from character counts.
  * - Spell UI's other drawings of boxes and lines, so nobody builds a fourth:
  *   - `<ui-tree-diagram>`:  a TREE, each node's children under (or beside) it
@@ -161,7 +163,10 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
     ]
   }
 
-  /** The least zoom Fit goes to:  a graph bigger than that shows its start, the rest a pan away.  `0`:  no least. */
+  /**
+   * The least zoom a fit of its own goes to (as it opens, as it's resized):  a graph bigger than that shows its middle,
+   * the rest a pan away.  `0`:  no least.  The Fit button has none.
+   */
   get minFitZoom(): number {
     return 0
   }
@@ -328,14 +333,14 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
       loading: this.loadingPaths,
       boundary: this.shownBoundary,
       arrange: this.arrangement,
-      look: this.look,
+      engine: this.engine,
       label: (node) => this.nodeLabel(node),
       textWidth: isServer ? undefined : (text, size) => UIGraph.measure(text, size, this.fontFamily, this.metrics)
     })
   }
 
-  /** EXPLORATION:  how the layout looks (`GraphLook`);  a subclass may pick one.  None:  today's. */
-  get look(): GraphLook | undefined {
+  /** Who lays the levels out (`GraphEngine`);  a subclass may pick one.  None:  `GraphLayout`'s own steps. */
+  get engine(): GraphEngine | undefined {
     return undefined
   }
 
@@ -564,7 +569,8 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
 
   /**
    * Fit the drawing to the view:  all of it, at most one and a half times its size, at least `minFitZoom`
-   * (`minOpenFitZoom` when `all`, the Fit button's);  `animate`:  eased, over 350ms.
+   * (`minOpenFitZoom` when `animate`;  none when `all`, the Fit button's, so all of it shows however small);
+   * `animate`:  eased, over 350ms.
    */
   @E.untracked
   fit(animate = false, all = false) {
@@ -574,8 +580,8 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
     if (!layout || !box?.width || !box.height) return
     // What's drawn, wires and all (an edge going round the outside reaches past the layout's own box).
     const bounds = this.drawingBounds()
-    // The Fit button (`all`) and a node opened in place zoom out further, so all of it shows.
-    const least = animate || all ? this.minOpenFitZoom : this.minFitZoom
+    // The Fit button (`all`) zooms out as far as it takes;  a node opened in place, as far as `minOpenFitZoom`.
+    const least = all ? 0 : animate ? this.minOpenFitZoom : this.minFitZoom
     const k = Math.max(least, Math.min(box.width / bounds.width, box.height / bounds.height, 1.5))
     // Centred, too big or not.
     // Too big at the least zoom:  its middle shows, the rest a pan away
@@ -808,6 +814,19 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
     )
   }
 
+  /**
+   * Give `element` its tip in the page's shared tooltip, by the pointer:  what `tooltip` gives for `hit`, asked each
+   * time it shows;  else `fallback`'s (a node's `title`).
+   */
+  private tipOn(element: Element, hit: GraphSelection, fallback?: () => string | undefined) {
+    if (isServer) return
+    const content = () => {
+      const tooltip = typeof this.tooltip === "function" ? (this.tooltip as GraphTooltip) : undefined
+      return tooltip?.(hit) ?? fallback?.()
+    }
+    void UI.load().then((runtime) => runtime.dataTooltips.set(element, content, { position: TIP_POSITION }))
+  }
+
   /** One node:  its `<g>` (part `node`, a container's also `container`), what `renderNode()` draws, ports, toggle. */
   private node(placed: GraphPlacedNode): JSX.Element {
     const kind = UIGraph.wordFor(placed.node.kind)
@@ -836,8 +855,8 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
         }}
         onPointerEnter={() => (this.hovered = { kind: "node", path })}
         onPointerLeave={() => this.unhover(path)}
+        ref={(g: SVGGElement) => this.tipOn(g, { kind: "node", id: placed.node.id, path }, () => placed.node.title)}
       >
-        <Show when={placed.node.title}>{(title) => <title>{title()}</title>}</Show>
         {this.renderNode(placed)}
         <For each={placed.ports}>{(port) => this.port(port, placed)}</For>
         <Show when={placed.hasChildren}>{this.toggleButton(placed)}</Show>
@@ -860,6 +879,7 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
         tabindex="0"
         aria-expanded={placed.isOpen ? "true" : "false"}
         aria-label={label()}
+        data-tooltip={label()}
         transform={`translate(${cx} ${cy})`}
         onClick={(event: MouseEvent) => this.toggle(placed, event)}
         onDblClick={(event: MouseEvent) => event.stopPropagation()}
@@ -869,7 +889,6 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
           this.toggle(placed, event)
         }}
       >
-        <title>{label()}</title>
         <circle class={TOGGLE_TARGET_CLASS} r={10} />
         <circle class={TOGGLE_CIRCLE_CLASS} r={6} />
         <path class={TOGGLE_MARK_CLASS} d={placed.isOpen ? MINUS_MARK : PLUS_MARK} />
@@ -905,6 +924,7 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
           this.hovered = { kind: "port", path: placed.path }
         }}
         onPointerLeave={() => (this.hovered = { kind: "node", path: owner.path })}
+        ref={(g: SVGGElement) => this.tipOn(g, { kind: "port", id: placed.port.id, path: placed.path })}
       >
         <circle class={PORT_DOT_CLASS} cx={placed.x} cy={placed.y} r={r} />
         <Show when={label && !(owner.isOpen && (placed.side === "left" || placed.side === "right"))}>
@@ -960,6 +980,7 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
         onPointerEnter={() => (this.hovered = { kind: "port", path: pin.path })}
         onPointerLeave={() => this.unhover(pin.path)}
         onClick={(event: MouseEvent) => this.choose({ kind: "port", id: pin.port.id, path: pin.path }, pin.port, event)}
+        ref={(g: SVGGElement) => this.tipOn(g, { kind: "port", id: pin.port.id, path: pin.path })}
       >
         <path class={PIN_MARK_CLASS} d={`M${pin.x - 5} ${pin.y - 5}h10v10h-10z`} />
         <text
@@ -994,6 +1015,7 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
         onPointerEnter={() => (this.hovered = { kind: "edge", path: placed.path })}
         onPointerLeave={() => this.unhover(placed.path)}
         onClick={select}
+        ref={(g: SVGGElement) => this.tipOn(g, { kind: "edge", id: placed.id, path: placed.path })}
       >
         <path class={EDGE_HIT_CLASS} d={d} />
         <path
@@ -1062,11 +1084,11 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
   }
 
   /**
-   * `text`'s width at `size`, in `family`:  measured on the page's one canvas (`TreeMeasure`), else estimated from
+   * `text`'s width at `size`, in `family`:  measured on the page's one canvas (`E.TextMeasure`), else estimated from
    * `metrics`' `charWidth`.
    */
   private static measure(text: string, size: number, family: string, metrics: GraphMetrics): number {
-    return TreeMeasure.widthOf(text, `${size}px ${family}`) ?? text.length * size * metrics.charWidth
+    return E.TextMeasure.widthOf(text, `${size}px ${family}`) ?? text.length * size * metrics.charWidth
   }
 }
 
@@ -1075,6 +1097,9 @@ export interface UIGraph extends E.AttributeValues<typeof graphVocabulary> {}
 
 /** How far a press moves before it's a drag, in pixels. */
 const DRAG_DISTANCE = 4
+
+/** Where a node's, a port's or an edge's tip shows:  by the pointer, as a box can be wide and a line long. */
+const TIP_POSITION = "pointer"
 
 /** Class word before the noun when there's nothing to draw (`ui empty graph`). */
 const EMPTY = "empty"

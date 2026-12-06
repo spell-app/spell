@@ -62,6 +62,7 @@ export class Piece extends View {
   get hasAJump() {
     return this.square.board.any((square) => this.canJumpToSquare(square))
   }
+  static { core.rememberGetter(this.prototype, "hasAJump") }
 
   /** Whether it's a move the rules allow:  a step, or a jump when it must */
   canGoToSquare(square) {
@@ -82,6 +83,7 @@ export class Piece extends View {
   get canMove() {
     return this.square.board.any((square) => this.canGoToSquare(square))
   }
+  static { core.rememberGetter(this.prototype, "canMove") }
 
   /** How the board's diagram writes it:  b and r for each side's men, B and R for its kings */
   static { this.declareProp("letter", { declaredAt: { path: "/Board.spell", start: 4644, end: 4860 }, readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
@@ -333,12 +335,14 @@ export class Board extends ViewableList {
   get isForcedToJump() {
     return this.any((square) => square.piece !== undefined && square.piece.side === this.turn && square.piece.hasAJump)
   }
+  static { core.rememberGetter(this.prototype, "isForcedToJump") }
 
   /** Whether the side whose turn it is can move at all:  with none, it has lost */
   static { this.declareProp("hasAMove", { declaredAt: { path: "/Board.spell", start: 4871, end: 5039 }, readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get hasAMove() {
     return this.any((square) => square.piece !== undefined && square.piece.canMove)
   }
+  static { core.rememberGetter(this.prototype, "hasAMove") }
 
   /** Each square's piece as a letter, top left to bottom right:  "" for an empty one */
   static { this.declareProp("diagram", { declaredAt: { path: "/Board.spell", start: 5042, end: 5320 }, readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
@@ -347,6 +351,7 @@ export class Board extends ViewableList {
     this.forEach((square) => letters.append(!square.isEmpty ? square.piece.letter : ""))
     return letters
   }
+  static { core.rememberGetter(this.prototype, "diagram") }
 
   /////////////
   // ## Playing
@@ -430,6 +435,7 @@ export class Board extends ViewableList {
     })
     return found
   }
+  static { core.rememberGetter(this.prototype, "moves") }
 
   /** The computer's move:  the most points, picked at random among the best */
   playForTheComputerOnBoard() {

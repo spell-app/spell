@@ -6,7 +6,6 @@ import { PrefStore } from "spell/util/persist/PrefStore"
 import { drawnInWindow } from "spell/element/drawnWindow"
 import { E, UI } from "spell/ui/core"
 import { JSON_CHANGED, JsonChild } from "spell/ui/components/ui-json/JsonChild"
-import { TreeMeasure } from "spell/ui/components/ui-tree-diagram/TreeMeasure"
 import { treeVocabulary } from "./UITree.en"
 import { DEFAULT_ROW_PARTS, type RowPart, type TreeItemData } from "./UITree.types"
 import { UITreeItem } from "./UITreeItem"
@@ -32,6 +31,11 @@ export class DOMTreeElement extends E.DOMElement<UITree> {
   /** Close every row, so only the top rows show (`UITree.closeAll()`). */
   closeAll(): void {
     this.component?.closeAll()
+  }
+
+  /** Read the column widths and path kept under its `id` again, as it does as it connects (`UITree.readKept()`). */
+  readKept(): void {
+    this.component?.readKept()
   }
 }
 
@@ -71,6 +75,7 @@ export class DOMTreeElement extends E.DOMElement<UITree> {
  *     `widths:<id>`);  one without, until the page reloads.
  *   - `path`:  the ids of each column's pick, from the top;  set it to open a path, read it as people pick.
  *     A tree with an `id` keeps it in the same store (`path:<id>`), and opens it again on a page that sets none.
+ *   - Both are read as it connects;  `readKept()` reads them again, for a page that gives a tree on it a new `id`.
  *   - `slot="detail"`:  a pane after the last column, tight against it, showing what's picked (`detailPane()`).
  *     - Drawn only while something is slotted and something is picked;  the tree sets the slotted element's `item`.
  *     - As wide as its content, until its line is dragged (kept with the widths);  the columns make room for it.
@@ -327,9 +332,9 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
     const [labels, current] = JSON.parse(pathKey) as [string[], number]
     const plain = line.querySelector(".path-row:not(.current)") ?? line
     const bold = line.querySelector(".path-row.current") ?? plain
-    const plainFont = TreeMeasure.fontOf(plain)
-    const boldFont = TreeMeasure.fontOf(bold)
-    const widthOf = (text: string, font: string) => TreeMeasure.widthOf(text, font) ?? 0
+    const plainFont = E.TextMeasure.fontOf(plain)
+    const boldFont = E.TextMeasure.fontOf(bold)
+    const widthOf = (text: string, font: string) => E.TextMeasure.widthOf(text, font) ?? 0
     const style = getComputedStyle(line)
     const em = parseFloat(style.fontSize) || DEFAULT_EM_PX
     const room =
@@ -1343,6 +1348,19 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
     E.beforeNextPaint(() => this.measureDefaultWidth())
     // the picks it was drawn with, in view
     this.showNewestColumn()
+    this.readKept()
+  }
+
+  /**
+   * Read what it kept under its `id` again:  the column widths a person set, and the path they left it at, which it
+   * opens when the page sets none (`path`), as it does as it connects.
+   * - For a page that changes the `id` of a tree already on it, e.g. one tree showing one document after another,
+   *   each kept under an `id` of its own:  set the `id` (and `items`, and `path` or none), then `readKept()`.
+   * - Before it connects, outside columns, or without an `id`:  nothing.
+   * - Widths it doesn't find go back to none:  each column as `size` says.
+   */
+  readKept(): void {
+    if (!this.isConnected || !this.isColumns || isServer) return
     const id = this.domElement.id
     if (!id) return
     const kept = UITree.keptWidths(id)
@@ -1470,7 +1488,7 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
 
   /**
    * The words and `which` tracks `items` need in `column`, in px:  each label and `which` measured in its row's
-   * font (`TreeMeasure.widthOf()`), from one row drawn;  `undefined` while no row is.
+   * font (`E.TextMeasure.widest()`), from one row drawn;  `undefined` while no row is.
    * - `which`:  its widest, with its margin;  `undefined` when no drawn row has one to take its font from,
    *   but some item does, so the grid sizes it from the rows drawn.
    * - Kept per list and font:  a pick that leaves a column's list alone doesn't measure its 5,000 labels again.
@@ -1479,14 +1497,13 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
     const words = column.querySelector(".column-row .words")
     if (!words) return undefined
     const which = this.shows("which") ? column.querySelector(".column-row .which") : null
-    const wordsFont = TreeMeasure.fontOf(words)
-    const whichFont = which ? TreeMeasure.fontOf(which) : ""
+    const wordsFont = E.TextMeasure.fontOf(words)
+    const whichFont = which ? E.TextMeasure.fontOf(which) : ""
     const whichMargin = which ? parseFloat(getComputedStyle(which).marginInlineStart) || 0 : 0
     const key = `${wordsFont}|${whichFont}|${whichMargin}|${this.shows("which")}`
     const kept = this.measuredTracks.get(items)
     if (kept?.key === key) return kept.tracks
-    const widest = (texts: (string | undefined)[], font: string) =>
-      Math.ceil(Math.max(0, ...texts.map((text) => (text ? (TreeMeasure.widthOf(text, font) ?? 0) : 0))))
+    const widest = (texts: (string | undefined)[], font: string) => E.TextMeasure.widest(texts, font) ?? 0
     const hasWhich = this.shows("which") && items.some((item) => item.which && !isHeader(item))
     // a header spans the whole row, cut short with an ellipsis:  it widens no track
     const rows = rowsOnly(items)

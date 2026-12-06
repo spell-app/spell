@@ -1036,10 +1036,10 @@ export const APP_TEXTS = {
   showConsole: "Show Console",
   hideConsole: "Hide Console",
   // the box over an app while its project is made ready to run, and the editor's loading screen (epic `editor` P45):
-  // each step, as the page server says it reaches it (`BuildStep`);  Owen's words
-  buildStepReading: "Reading your project…",
-  buildStepCompiling: "Getting it ready…",
-  buildStepStarting: "Starting it…",
+  // each step, as the page server says it reaches it (`BuildStep`), naming the project, `{project}`;  Owen's words
+  buildStepReading: "Loading {project}…",
+  buildStepCompiling: "Preparing {project}…",
+  buildStepStarting: "Starting {project}…",
   // the editor's loading screen, opening a project until it runs (epic `editor` T176):  its own steps, around those
   openingProject: "Opening {project}…",
   openingChecking: "Checking your code…",

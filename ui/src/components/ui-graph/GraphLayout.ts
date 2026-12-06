@@ -6,7 +6,6 @@ import {
   type GraphGroup,
   type GraphLayoutOptions,
   type GraphLayoutResult,
-  type GraphLook,
   type GraphMetrics,
   type GraphNode,
   type GraphPlacedColumn,
@@ -32,14 +31,16 @@ import { layoutLayered, type LayeredInput } from "./GraphLayered"
  *   6. edges ROUTED square:  out of a port into the gap beside its layer (a gutter), down or up the gutter, across
  *      each layer at a gap (a dummy's place, or a row gap beside a box), into the far port from its own side.  So
  *      no edge runs under a box, a back edge goes round its node, and edges sharing a gutter get lanes of their own.
+ *      An edge from a box's side to the side of the box right under it (a row's end to the next row's start) turns
+ *      down just past its port instead, into the gap between the two.
  * - `groups` arrangement (`arrange`, or `auto` when nodes have a `group`):  a column per group instead of layers by
  *   edges, its nodes stacked top to bottom by `order`, a header above;  edges routed the same way.
  * - Edges come out as points;  `pathFor()` turns them into an SVG path with rounded corners.
  * - The enclosing node's ports (`boundary`) are pins in the first and last layers:
  *   a container's own ports sit where its child graph's pins are.
  * - Measured:  200 nodes and 400 edges in one level lay out in tens of milliseconds (`UIGraph`'s docs page).
- * - EXPLORATION (`GraphLook.engine` `layered`):  each level laid out by `GraphLayered` instead (ELK's layered, as the
- *   netlist spike set it up), its sizes, pins and edge ends as here, its places and curves as ELK's.
+ * - `engine` `layered`:  each level of layers laid out by `GraphLayered` instead (ELK's layered algorithm, replicated),
+ *   its sizes, pins and edge ends as here, its places and curves as ELK's;  `groups` arrangements keep these steps.
  * - GENERIC:  imports only the family's types.
  ****************/
 export class GraphLayout {
@@ -61,23 +62,14 @@ export class GraphLayout {
       x: pin.x + margin,
       y: pin.y + margin
     }))
-    return {
-      width: level.width + 2 * margin,
-      height: level.height + 2 * margin,
-      nodes,
-      edges,
-      pins,
-      columns,
-      crossings: layout.crossings
-    }
+    return { width: level.width + 2 * margin, height: level.height + 2 * margin, nodes, edges, pins, columns }
   }
 
   /** `d` of an edge's `<path>`:  cubic curves through its points, leaving and entering along its sides. */
-  static pathFor(edge: Pick<GraphPlacedEdge, "points" | "fromSide" | "toSide" | "routed" | "curve" | "room">): string {
+  static pathFor(edge: Pick<GraphPlacedEdge, "points" | "fromSide" | "toSide" | "routed" | "curve">): string {
     const { points, fromSide, toSide } = edge
     if (points.length < 2) return ""
     if (edge.curve === "bezier") return GraphLayout.bezierPath(points)
-    if (edge.routed && edge.curve === "rounded") return GraphLayout.curvedPath(points, edge.room)
     if (edge.routed) return GraphLayout.squarePath(points)
     let d = `M${round(points[0].x)} ${round(points[0].y)}`
     for (let i = 1; i < points.length; i++) {
@@ -92,7 +84,7 @@ export class GraphLayout {
     return d
   }
 
-  /** EXPLORATION (`GraphLook.engine` `layered`):  `points` as cubics, as they are:  a start, then two handles and an end each. */
+  /** `points` as cubics (`curve` `bezier`), as they are:  a start, then two handles and an end each. */
   private static bezierPath(points: readonly GraphPoint[]): string {
     let d = `M${round(points[0].x)} ${round(points[0].y)}`
     for (let i = 1; i + 2 < points.length; i += 3) {
@@ -123,96 +115,6 @@ export class GraphLayout {
       const b = toward(q, next, r)
       d += `L${round(a.x)} ${round(a.y)}Q${round(q.x)} ${round(q.y)} ${round(b.x)} ${round(b.y)}`
     }
-    return d
-  }
-
-  /**
-   * EXPLORATION (`GraphLook.curve` `rounded`):  a square route drawn as S-curves, one for each run down a gap.
-   * - Each run between two straight runs is a cubic from a point on the run before to a point on the run after,
-   *   its handles level, so the line leaves and arrives flat:  an S where it goes on the same way, a C where it turns
-   *   back (round a box).
-   * - How far back along each straight run a curve may start:  `room` (the layout's, per corner:  the gap's own width,
-   *   so a curve never cuts into a layer's boxes), and how far it wants:  as far as it drops, 20 to 40.
-   * - A corner with no straight run beside it (a top or bottom port) is rounded, as `squarePath()`.
-   */
-  private static curvedPath(points: readonly GraphPoint[], room?: readonly number[]): string {
-    const at = simplify(points)
-    const n = at.length
-    if (n < 3) return GraphLayout.squarePath(at)
-    const isLevel = (k: number) => k >= 0 && k + 1 < n && Math.abs(at[k + 1].y - at[k].y) < 0.5
-    const isUpright = (k: number) => k >= 0 && k + 1 < n && Math.abs(at[k + 1].x - at[k].x) < 0.5
-    const length = (k: number) => Math.hypot(at[k + 1].x - at[k].x, at[k + 1].y - at[k].y)
-    // a run down a gap with a level run either side:  curved
-    const curved = (k: number) => isUpright(k) && isLevel(k - 1) && isLevel(k + 1)
-    // what a level run lends each curve at its ends:  half each when both ends curve;  the stub at a port kept
-    const lend = (k: number) => {
-      const ends = (curved(k - 1) ? 1 : 0) + (curved(k + 1) ? 1 : 0)
-      if (!ends) return 0
-      const stub = k === 0 || k === n - 2 ? 6 : 0
-      return Math.max(0, length(k) - stub) / ends
-    }
-    const roomAt = (corner: number) => (room?.length === n ? room[corner] : undefined) ?? Infinity
-    let d = `M${round(at[0].x)} ${round(at[0].y)}`
-    for (let i = 1; i < n - 1; i++) {
-      if (curved(i)) {
-        // corners i and i + 1:  the run at[i] -> at[i + 1], level runs i - 1 before and i + 1 after
-        const p = at[i]
-        const q = at[i + 1]
-        const drop = Math.abs(q.y - p.y)
-        const want = Math.max(20, Math.min(40, drop))
-        const a = Math.max(0, Math.min(want, lend(i - 1), roomAt(i)))
-        const b = Math.max(0, Math.min(want, lend(i + 1), roomAt(i + 1)))
-        const inward = Math.sign(p.x - at[i - 1].x) || 1
-        const outward = Math.sign(at[i + 2].x - q.x) || 1
-        const from = { x: p.x - inward * a, y: p.y }
-        const to = { x: q.x + outward * b, y: q.y }
-        let c1: GraphPoint
-        let c2: GraphPoint
-        if (drop > a + b && a > 0.5 && b > 0.5) {
-          // a tall drop:  a quarter round at each end, the run straight between, so the line keeps to its lane down
-          // the gap (one cubic would sweep across it, over the boxes beside a long run)
-          const down = Math.sign(q.y - p.y)
-          const k = 0.448
-          d += `L${round(from.x)} ${round(from.y)}`
-          d += `C${round(p.x - inward * a * k)} ${round(p.y)} ${round(p.x)} ${round(p.y + down * a * k)} ${round(p.x)} ${round(p.y + down * a)}`
-          d += `L${round(q.x)} ${round(q.y - down * b)}`
-          d += `C${round(q.x)} ${round(q.y - down * b * k)} ${round(q.x + outward * b * k)} ${round(q.y)} ${round(to.x)} ${round(to.y)}`
-          i++
-          continue
-        }
-        if (inward === outward) {
-          // an S:  handles to the run's x, so it is steepest there
-          c1 = { x: p.x, y: p.y }
-          c2 = { x: q.x, y: q.y }
-          if (a < 0.5 || b < 0.5) {
-            c1 = { x: from.x + inward * Math.max(a, b) * 0.6, y: p.y }
-            c2 = { x: to.x - outward * Math.max(a, b) * 0.6, y: q.y }
-          }
-        } else {
-          // a C, turning back:  its widest at the run
-          const reach = Math.max(a, b)
-          c1 = { x: from.x + inward * reach * 1.33, y: p.y }
-          c2 = { x: to.x - outward * reach * 1.33, y: q.y }
-        }
-        d += `L${round(from.x)} ${round(from.y)}`
-        d += `C${round(c1.x)} ${round(c1.y)} ${round(c2.x)} ${round(c2.y)} ${round(to.x)} ${round(to.y)}`
-        i++
-        continue
-      }
-      // a plain corner, rounded
-      const p = at[i - 1]
-      const q = at[i]
-      const next = at[i + 1]
-      const r = Math.min(8, Math.hypot(q.x - p.x, q.y - p.y) / 2, Math.hypot(next.x - q.x, next.y - q.y) / 2)
-      const toward = (from: GraphPoint, to: GraphPoint, by: number) => {
-        const length = Math.hypot(to.x - from.x, to.y - from.y) || 1
-        return { x: from.x + ((to.x - from.x) * by) / length, y: from.y + ((to.y - from.y) * by) / length }
-      }
-      const a = toward(q, p, r)
-      const b = toward(q, next, r)
-      d += `L${round(a.x)} ${round(a.y)}Q${round(q.x)} ${round(q.y)} ${round(b.x)} ${round(b.y)}`
-    }
-    d += `L${round(at[n - 1].x)} ${round(at[n - 1].y)}`
     return d
   }
 
@@ -252,8 +154,6 @@ export class GraphLayout {
 
   private readonly metrics: GraphMetrics
   private readonly options: GraphLayoutOptions
-  /** EXPLORATION:  the lines crossing, every level's, counted as each is ordered (`crossingsOf()`). */
-  private crossings = 0
 
   private constructor(options: GraphLayoutOptions) {
     this.options = options
@@ -345,29 +245,10 @@ export class GraphLayout {
 
     // 2. Layers:  by the edges, or a column per group.
     const grouped = this.options.arrange !== "layers" && nodes.some((node) => node && node.group !== undefined)
-    // EXPLORATION (`GraphLook.engine` `layered`):  the rest as ELK's layered does it
-    if (!grouped && this.options.look?.engine === "layered") return this.layeredLevel(units, pins, links, prefix, frame)
-    // EXPLORATION (`GraphLook.loose`):  nodes with no edges set aside, packed in a grid under the rest at the end
-    // (and in groups of one column only:  the column keeps the rest, in order)
-    const oneColumn = grouped && new Set(nodes.map((node) => node?.group)).size === 1
-    let loose: Unit[] = []
-    if ((!grouped || oneColumn) && this.options.look?.loose === "grid") {
-      const linked = new Set<Unit>()
-      for (const link of links) linked.add(link.from.unit).add(link.to.unit)
-      loose = units.filter((unit) => unit.kind === "node" && !linked.has(unit))
-      if (loose.length < 2) loose = []
-      for (const unit of loose) units.splice(units.indexOf(unit), 1)
-    }
+    // `engine` `layered`:  the rest as ELK's layered does it
+    if (!grouped && this.options.engine === "layered") return this.layeredLevel(units, pins, links, prefix, frame)
     const columnOf = grouped ? this.assignColumns(units, links, graph) : undefined
     if (!grouped) this.assignLayers(units, links)
-    // EXPLORATION (`GraphLook.ports` `facing`):  each port on the side its lines go to, now the layers are known
-    if (!grouped && this.options.look?.ports === "facing") {
-      this.facePorts(units, links)
-      for (const link of links) {
-        link.from = this.endOf(link.edge.from, "from", byId, pins, prefix) ?? link.from
-        link.to = this.endOf(link.edge.to, "to", byId, pins, prefix) ?? link.to
-      }
-    }
 
     // 3. Dummies along long edges.
     const layerCount = Math.max(0, ...units.map((unit) => unit.layer)) + 1
@@ -387,13 +268,21 @@ export class GraphLayout {
     layers.forEach((layer) => layer.forEach((unit, order) => (unit.order = order)))
 
     // Neighbours, for the sweeps:  each segment of each chain, with the y offset it attaches at on each side.
-    GraphLayout.linkNeighbours(links, units)
+    for (const link of links) {
+      const [a, b] = link.reversed ? [link.to, link.from] : [link.from, link.to]
+      for (let i = 0; i + 1 < link.chain.length; i++) {
+        const u = link.chain[i]
+        const v = link.chain[i + 1]
+        if (u.layer === v.layer) continue
+        const uOffset = i === 0 ? a.dy : u.height / 2
+        const vOffset = i + 1 === link.chain.length - 1 ? b.dy : v.height / 2
+        ;(u.down ??= []).push({ unit: v, mine: uOffset, theirs: vOffset })
+        ;(v.up ??= []).push({ unit: u, mine: vOffset, theirs: uOffset })
+      }
+    }
 
     // 4. Order:  in columns, the nodes by `order` then label, the dummies under them.
     this.order(layers)
-    // EXPLORATION (`GraphLook.order`):  the order that crosses the fewest lines, as ELK's layered does
-    if (!grouped && this.options.look?.order === "crossings") this.minimiseCrossings(layers, links, units)
-    if (!grouped) this.crossings += GraphLayout.crossingsOf(layers)
     if (grouped) {
       const rank = (unit: Unit) => (unit.kind === "node" ? 0 : 1)
       const label = (unit: Unit) => (unit.node ? this.labelOf(unit.node) : "")
@@ -412,15 +301,13 @@ export class GraphLayout {
 
     // 5. Coordinates.
     const headers = columnOf?.map((column) => (column?.label ? this.textWidth(column.label, m.portFontSize) + 16 : 0))
-    const placed = this.place(
+    const { width, height, layerX, layerWidth } = this.place(
       layers,
       links,
       grouped,
       headers,
       grouped ? graph.rows : undefined
     )
-    let { width, height } = placed
-    const { layerX, layerWidth } = placed
 
     // 6. Routes.
     const routes = this.route(links, layers, layerX, layerWidth)
@@ -439,27 +326,15 @@ export class GraphLayout {
         })
       })
 
-    if (loose.length) {
-      const hasRest = units.some((unit) => unit.kind === "node")
-      const grid = this.packLoose(loose, hasRest ? width : 0, hasRest ? height : m.nodeGap)
-      width = Math.max(width, grid.width)
-      height = grid.bottom + m.nodeGap
-      units.push(...loose)
-    }
-
     // Points per edge.
     const placedEdges: LevelEdge[] = []
     links.forEach((link, index) => {
-      const { points, labelAt, room } = routes[index]
-      const look = this.options.look
+      const { points, labelAt } = routes[index]
       placedEdges.push({
         edge: link.edge,
         id: link.id,
         points,
-        routed: routes[index].routed ?? true,
-        // a `layered` look's lines that keep their shared runs are routed, drawn `rounded`
-        curve: routes[index].routed === false ? undefined : look?.curve === "layered" ? "rounded" : look?.curve,
-        room,
+        routed: true,
         labelAt,
         fromSide: link.from.side,
         toSide: link.to.side,
@@ -489,8 +364,8 @@ export class GraphLayout {
   }
 
   /**
-   * EXPLORATION (`GraphLook.engine` `layered`):  the level laid out by `GraphLayered`, as ELK's layered lays it out with
-   * the netlist spike's options;  its boxes' sizes, pins and edges' ends as `level()` made them.
+   * `engine` `layered`:  the level laid out by `GraphLayered`, as ELK's layered lays it out (its options as
+   * `LayeredInput` says);  its boxes' sizes, pins and edges' ends as `level()` made them.
    * - Each port moves where ELK puts it:  on the side its lines go, spread evenly down it in the order that crosses
    *   least;  an open box's stay where its inside put them.
    * - An open box's inside is laid out to fit (`frame`:  its header and padding);  the top level keeps the margin.
@@ -533,7 +408,7 @@ export class GraphLayout {
         from: endOf(link.from, link.edge.from),
         to: endOf(link.to, link.edge.to)
       })),
-      // the spike's ELK spacing
+      // ELK's spacing, from the metrics
       spacing: {
         nodeNode: m.nodeGap + 6,
         nodeNodeBetweenLayers: m.layerGap,
@@ -608,39 +483,6 @@ export class GraphLayout {
       prefix,
       padded: true
     }
-  }
-
-  /**
-   * EXPLORATION (`GraphLook.loose`):  nodes with no edges in a grid from `top`, as wide as `restWidth` (what's laid out
-   * above) or a little wider than tall when that's narrower:  in columns, top to bottom then left to right, in their
-   * order, each column as wide as its widest.
-   */
-  private packLoose(loose: Unit[], restWidth: number, top: number): { width: number; bottom: number } {
-    const m = this.metrics
-    const gapX = m.nodeGap
-    const gapY = Math.max(8, m.nodeGap / 2)
-    const cellWidth = Math.max(...loose.map((unit) => unit.width))
-    const cellHeight = Math.max(...loose.map((unit) => unit.height))
-    const area = loose.length * (cellWidth + gapX) * (cellHeight + gapY)
-    const target = Math.max(restWidth, Math.sqrt(area * 2.4))
-    const columns = Math.max(1, Math.min(loose.length, Math.floor((target + gapX) / (cellWidth + gapX))))
-    const rows = Math.ceil(loose.length / columns)
-    let x = 0
-    let bottom = top
-    for (let column = 0; column * rows < loose.length; column++) {
-      const cell = loose.slice(column * rows, (column + 1) * rows)
-      const width = Math.max(...cell.map((unit) => unit.width))
-      let y = top + (restWidth ? m.nodeGap : 0)
-      for (const unit of cell) {
-        unit.x = x + (width - unit.width) / 2
-        unit.y = y
-        y += unit.height + gapY
-        unit.layer = -1
-      }
-      bottom = Math.max(bottom, y - gapY)
-      x += width + gapX
-    }
-    return { width: x - gapX, bottom }
   }
 
   /** The bounds of what a level draws:  its boxes, and its edges but those to its pins. */
@@ -787,14 +629,8 @@ export class GraphLayout {
     const inDegree = new Map<Unit, number>(nodes.map((unit) => [unit, 0]))
     const between = links.filter((link) => link.from.unit.kind === "node" && link.to.unit.kind === "node")
 
+    // Depth first, iteratively:  an edge back to a node still on the stack is turned round.
     for (const link of between) out.get(link.from.unit)!.push(link)
-    if (this.options.look?.layering === "greedy") this.breakCyclesGreedily(nodes, between)
-    else this.breakCyclesDepthFirst(nodes, out)
-    this.layerByLongestPath(units, nodes, links, between, inDegree)
-  }
-
-  /** Cycles broken depth first, iteratively:  an edge back to a node still on the stack is turned round. */
-  private breakCyclesDepthFirst(nodes: Unit[], out: Map<Unit, Link[]>) {
     const state = new Map<Unit, 1 | 2>()
     for (const root of nodes) {
       if (state.has(root)) continue
@@ -820,63 +656,7 @@ export class GraphLayout {
         }
       }
     }
-  }
 
-  /**
-   * EXPLORATION (`GraphLook.layering`):  cycles broken by turning round the fewest edges (Eades, Lin and Smyth's
-   * greedy order):  sinks to the end, sources to the front, else the node with the most more out than in;  an edge
-   * that runs backwards in that order is turned round.  An edge out of a right side into a left side counts double,
-   * so the way ports face is kept where it can be.
-   */
-  private breakCyclesGreedily(nodes: Unit[], between: Link[]) {
-    const weight = (link: Link) => (link.from.side === "right" && link.to.side === "left" ? 2 : 1)
-    const outs = new Map<Unit, Link[]>(nodes.map((unit) => [unit, []]))
-    const ins = new Map<Unit, Link[]>(nodes.map((unit) => [unit, []]))
-    for (const link of between) {
-      if (link.from.unit === link.to.unit) continue
-      outs.get(link.from.unit)!.push(link)
-      ins.get(link.to.unit)!.push(link)
-    }
-    const left = new Set(nodes)
-    const front: Unit[] = []
-    const back: Unit[] = []
-    const live = (list: Link[], end: "from" | "to") => list.filter((link) => left.has(link[end].unit))
-    const remove = (unit: Unit) => left.delete(unit)
-    while (left.size) {
-      let changed = true
-      while (changed) {
-        changed = false
-        for (const unit of [...left])
-          if (!live(outs.get(unit)!, "to").length) {
-            back.unshift(unit)
-            remove(unit)
-            changed = true
-          }
-        for (const unit of [...left])
-          if (!live(ins.get(unit)!, "from").length) {
-            front.push(unit)
-            remove(unit)
-            changed = true
-          }
-      }
-      if (!left.size) break
-      let best: Unit | undefined
-      let bestScore = -Infinity
-      for (const unit of left) {
-        const score =
-          live(outs.get(unit)!, "to").reduce((sum, link) => sum + weight(link), 0) -
-          live(ins.get(unit)!, "from").reduce((sum, link) => sum + weight(link), 0)
-        if (score > bestScore) [best, bestScore] = [unit, score]
-      }
-      front.push(best!)
-      remove(best!)
-    }
-    const rank = new Map([...front, ...back].map((unit, index) => [unit, index]))
-    for (const link of between) link.reversed = rank.get(link.from.unit)! > rank.get(link.to.unit)!
-  }
-
-  /** Layers by longest path, sources pulled right next to what they feed, pins at the sides;  `GraphLook.layering`'s greedy pulls each node tight. */
-  private layerByLongestPath(units: Unit[], nodes: Unit[], links: Link[], between: Link[], inDegree: Map<Unit, number>) {
     // Longest path, in topological order.
     const succ = new Map<Unit, Unit[]>(nodes.map((unit) => [unit, []]))
     const pred = new Map<Unit, Unit[]>(nodes.map((unit) => [unit, []]))
@@ -905,22 +685,6 @@ export class GraphLayout {
       if (pred.get(unit)!.length === 0 && nexts.length)
         unit.layer = Math.max(unit.layer, Math.min(...nexts.map((next) => next.layer)) - 1)
     }
-    // EXPLORATION:  each node moved, within what its edges allow, to where its edges are shortest
-    if (this.options.look?.layering === "greedy")
-      for (let round = 0; round < 4; round++)
-        for (const unit of topo) {
-          const before = pred.get(unit)!
-          const after = succ.get(unit)!
-          if (!before.length || !after.length) continue
-          const low = Math.max(...before.map((each) => each.layer)) + 1
-          const high = Math.min(...after.map((each) => each.layer)) - 1
-          if (high <= low) continue
-          const cost = (layer: number) =>
-            before.reduce((sum, each) => sum + layer - each.layer, 0) + after.reduce((sum, each) => sum + each.layer - layer, 0)
-          let best = unit.layer
-          for (let layer = low; layer <= high; layer++) if (cost(layer) < cost(best)) best = layer
-          unit.layer = best
-        }
 
     // Pins:  left ones before every node, right ones after.
     const pins = units.filter((unit) => unit.kind === "pin")
@@ -933,165 +697,6 @@ export class GraphLayout {
     for (const link of links)
       if (link.from.unit.kind === "pin" || link.to.unit.kind === "pin")
         link.reversed = link.from.unit.layer > link.to.unit.layer
-  }
-
-  /** Each segment of each chain, with the y offset it attaches at on each side, as `up` and `down` (afresh). */
-  private static linkNeighbours(links: Link[], units: Unit[]) {
-    for (const unit of units) {
-      unit.up = undefined
-      unit.down = undefined
-    }
-    for (const link of links) {
-      const [a, b] = link.reversed ? [link.to, link.from] : [link.from, link.to]
-      for (let i = 0; i + 1 < link.chain.length; i++) {
-        const u = link.chain[i]
-        const v = link.chain[i + 1]
-        if (u.layer === v.layer) continue
-        const uOffset = i === 0 ? a.dy : u.height / 2
-        const vOffset = i + 1 === link.chain.length - 1 ? b.dy : v.height / 2
-        ;(u.down ??= []).push({ unit: v, mine: uOffset, theirs: vOffset })
-        ;(v.up ??= []).push({ unit: u, mine: vOffset, theirs: uOffset })
-      }
-    }
-  }
-
-  /** Where a segment meets `unit`, along its layer:  its place, and how far down its side (0 to 1). */
-  private static at(unit: Unit, offset: number): number {
-    return unit.order + offset / Math.max(1, unit.height)
-  }
-
-  /**
-   * EXPLORATION:  how many times the segments between each pair of next layers cross, by where they attach
-   * (`at()`):  two cross when their ends are in opposite orders on the two sides.
-   */
-  static crossingsOf(layers: Unit[][]): number {
-    let total = 0
-    for (let i = 0; i + 1 < layers.length; i++) {
-      const segments: [number, number][] = []
-      for (const unit of layers[i])
-        for (const each of unit.down ?? [])
-          if (each.unit.layer === i + 1)
-            segments.push([GraphLayout.at(unit, each.mine), GraphLayout.at(each.unit, each.theirs)])
-      for (let a = 0; a < segments.length; a++)
-        for (let b = a + 1; b < segments.length; b++)
-          if ((segments[a][0] - segments[b][0]) * (segments[a][1] - segments[b][1]) < 0) total++
-    }
-    return total
-  }
-
-  /**
-   * EXPLORATION (`GraphLook.order`):  each layer ordered to cross as few lines as possible, as ELK's layered does.
-   * - Sweeps down and up, each unit moved to the median (then, another try, the mean) of where its neighbours
-   *   attach;  the order with the fewest crossings kept, from several starts.
-   * - Then neighbours swapped while a swap crosses fewer (transpose).
-   * - Then each box's ports on a side put in the order of what they reach, and the swaps tried again.
-   */
-  private minimiseCrossings(layers: Unit[][], links: Link[], units: Unit[]) {
-    const snapshot = () => layers.map((layer) => [...layer])
-    const restore = (saved: Unit[][]) =>
-      saved.forEach((layer, index) => {
-        layers[index] = layer
-        layer.forEach((unit, order) => (unit.order = order))
-      })
-    const sweep = (layer: Unit[], side: "up" | "down", median: boolean) => {
-      const key = new Map<Unit, number>()
-      for (const unit of layer) {
-        const near = (unit[side] ?? []).map((each) => GraphLayout.at(each.unit, each.theirs)).sort((a, b) => a - b)
-        if (!near.length) key.set(unit, unit.order)
-        else if (median) {
-          const mid = near.length >> 1
-          key.set(unit, near.length % 2 ? near[mid] : (near[mid - 1] + near[mid]) / 2)
-        } else key.set(unit, near.reduce((sum, each) => sum + each, 0) / near.length)
-      }
-      layer.sort((a, b) => key.get(a)! - key.get(b)! || a.order - b.order)
-      layer.forEach((unit, order) => (unit.order = order))
-    }
-    let best = snapshot()
-    let bestCount = GraphLayout.crossingsOf(layers)
-    for (const median of [true, false]) {
-      restore(best)
-      for (let round = 0; round < 24; round++) {
-        if (round % 2 === 0) for (let i = 1; i < layers.length; i++) sweep(layers[i], "up", median)
-        else for (let i = layers.length - 2; i >= 0; i--) sweep(layers[i], "down", median)
-        const count = GraphLayout.crossingsOf(layers)
-        if (count < bestCount) [best, bestCount] = [snapshot(), count]
-      }
-    }
-    restore(best)
-    this.transpose(layers)
-    this.orderPorts(layers, links, units)
-    GraphLayout.linkNeighbours(links, units)
-    this.transpose(layers)
-  }
-
-  /** Next units in a layer swapped while the swap crosses fewer lines, up and down. */
-  private transpose(layers: Unit[][]) {
-    const crossingsBetween = (a: Unit, b: Unit) => {
-      // a above b:  a segment of a's and one of b's cross when a's far end is below b's
-      let count = 0
-      for (const side of ["up", "down"] as const)
-        for (const p of a[side] ?? [])
-          for (const q of b[side] ?? [])
-            if (GraphLayout.at(p.unit, p.theirs) > GraphLayout.at(q.unit, q.theirs)) count++
-      return count
-    }
-    for (let pass = 0; pass < 8; pass++) {
-      let better = false
-      for (const layer of layers)
-        for (let i = 0; i + 1 < layer.length; i++) {
-          const [a, b] = [layer[i], layer[i + 1]]
-          if (crossingsBetween(b, a) < crossingsBetween(a, b)) {
-            layer[i] = b
-            layer[i + 1] = a
-            b.order = i
-            a.order = i + 1
-            better = true
-          }
-        }
-      if (!better) break
-    }
-  }
-
-  /**
-   * Each leaf box's ports on its left and right sides in the order of where their lines go (the mean place of what
-   * they reach), so its lines leave it without crossing;  a port with no line keeps its place after those.
-   */
-  private orderPorts(layers: Unit[][], links: Link[], units: Unit[]) {
-    const reach = new Map<string, number[]>()
-    const note = (unit: Unit, side: GraphPortSide, path: string, place: number) => {
-      const key = `${unit.path}|${side}|${path}`
-      ;(reach.get(key) ?? reach.set(key, []).get(key)!).push(place)
-    }
-    for (const link of links) {
-      const chain = link.reversed ? [...link.chain].reverse() : link.chain
-      const [from, to] = [link.from, link.to]
-      const next = chain[1]
-      const before = chain[chain.length - 2]
-      if (next && from.unit.kind === "node") note(from.unit, from.side, from.path, next.order + (next === to.unit ? to.dy / Math.max(1, to.unit.height) : 0.5))
-      if (before && to.unit.kind === "node") note(to.unit, to.side, to.path, before.order + (before === from.unit ? from.dy / Math.max(1, from.unit.height) : 0.5))
-    }
-    void layers
-    for (const unit of units) {
-      if (unit.kind !== "node" || unit.child) continue
-      for (const side of ["left", "right"] as const) {
-        const ports = unit.ports.filter((port) => port.side === side)
-        if (ports.length < 2) continue
-        const slots = ports.map((port) => port.dy).sort((a, b) => a - b)
-        const placeOf = (port: (typeof ports)[number]) => {
-          const list = reach.get(`${unit.path}|${side}|${unit.path}:${port.port.id}`)
-          return list?.length ? list.reduce((sum, each) => sum + each, 0) / list.length : Infinity
-        }
-        const sorted = [...ports].sort((a, b) => placeOf(a) - placeOf(b) || a.dy - b.dy)
-        sorted.forEach((port, index) => (port.dy = slots[index]))
-      }
-    }
-    // the ends of each line follow their ports
-    for (const link of links)
-      for (const end of [link.from, link.to]) {
-        if (end.unit.kind !== "node") continue
-        const port = end.unit.ports.find((each) => `${end.unit.path}:${each.port.id}` === end.path)
-        if (port) end.dy = port.dy
-      }
   }
 
   /** Order within each layer:  barycentre sweeps, down then up, keeping the best. */
@@ -1248,12 +853,10 @@ export class GraphLayout {
         const used = layer.reduce((sum, unit, index) => sum + unit.height + gapAfter(unit, layer[index + 1]), 0)
         for (const unit of layer) unit.y += (tallest - used) / 2
       }
-      if (this.options.look?.place === "balanced") GraphLayout.balance(layers, gapAfter)
-      else
-        for (let round = 0; round < 8; round++) {
-          if (round % 2 === 0) for (let i = 1; i < layers.length; i++) pull(layers[i], "up")
-          else for (let i = layers.length - 2; i >= 0; i--) pull(layers[i], "down")
-        }
+      for (let round = 0; round < 8; round++) {
+        if (round % 2 === 0) for (let i = 1; i < layers.length; i++) pull(layers[i], "up")
+        else for (let i = layers.length - 2; i >= 0; i--) pull(layers[i], "down")
+      }
     }
 
     // Normalised to start at 0, with a row's gap above and below for edges going round.
@@ -1263,173 +866,6 @@ export class GraphLayout {
     const width = Math.max(0, ...all.map((unit) => unit.x + unit.width))
     const height = Math.max(0, ...all.map((unit) => unit.y + unit.height)) + m.nodeGap
     return { width, height, layerX, layerWidth }
-  }
-
-  /**
-   * EXPLORATION (`GraphLook.ports` `facing`):  a closed box's left and right ports each moved to the side most of its
-   * lines' other ends lie (a later layer:  right;  an earlier one:  left;  the same layer:  no vote), then each side's
-   * ports spread evenly down it again, in their order.
-   */
-  private facePorts(units: Unit[], links: Link[]) {
-    const votes = new Map<string, number>()
-    const vote = (end: End, other: End) => {
-      const port = end.path.includes(":") ? end.path : undefined
-      if (!port || end.unit.kind !== "node" || other.unit.layer === end.unit.layer) return
-      votes.set(port, (votes.get(port) ?? 0) + Math.sign(other.unit.layer - end.unit.layer))
-    }
-    for (const link of links) {
-      vote(link.from, link.to)
-      vote(link.to, link.from)
-    }
-    for (const unit of units) {
-      if (unit.kind !== "node" || unit.child || unit.node?.ports?.some((port) => port.side)) continue
-      let moved = false
-      for (const each of unit.ports) {
-        if (each.side !== "left" && each.side !== "right") continue
-        const tally = votes.get(`${unit.path}:${each.port.id}`) ?? 0
-        const side = tally > 0 ? "right" : tally < 0 ? "left" : each.side
-        if (side !== each.side) {
-          each.side = side
-          moved = true
-        }
-      }
-      if (!moved) continue
-      for (const side of ["left", "right"] as const) {
-        const list = unit.ports.filter((each) => each.side === side)
-        list.forEach((each, at) => {
-          each.dx = side === "left" ? 0 : unit.width
-          each.dy = ((at + 1) / (list.length + 1)) * unit.height
-        })
-      }
-    }
-  }
-
-  /**
-   * EXPLORATION (`GraphLook.place` `balanced`):  each unit's height down its layer, as Brandes and Köpf place them.
-   * - Four times over (layers left to right, or right to left;  packed from the top, or from the bottom):  each unit
-   *   joined in one block with the median of its neighbours in the layer before, where no joined pair crosses another
-   *   and a long line's own run (dummy to dummy) wins over a segment crossing it;  a block's attachment points level,
-   *   so a line through it runs straight.
-   * - Each four packed tight, block by block;  then lined up with the shortest of them and each unit put at the mean
-   *   of its middle two heights.  Finally, units kept apart in their layer.
-   */
-  private static balance(layers: Unit[][], gapAfter: (unit: Unit, next?: Unit) => number) {
-    const ids = new Map<Unit, number>()
-    layers.flat().forEach((unit, index) => ids.set(unit, index))
-    const key = (a: Unit, b: Unit) => `${ids.get(a)}>${ids.get(b)}`
-    const index = new Map<Unit, number>()
-    for (const layer of layers) layer.forEach((unit, at) => index.set(unit, at))
-    // segments crossing a long line's inner run (dummy to dummy) give way to it
-    const marked = new Set<string>()
-    for (const layer of layers) {
-      const segments = layer.flatMap((unit) => (unit.down ?? []).map((each) => [unit, each.unit] as const))
-      const inner = segments.filter(([a, b]) => a.kind === "dummy" && b.kind === "dummy")
-      if (!inner.length) continue
-      for (const [a, b] of segments) {
-        if (a.kind === "dummy" && b.kind === "dummy") continue
-        if (inner.some(([c, d]) => (index.get(a)! - index.get(c)!) * (index.get(b)! - index.get(d)!) < 0)) marked.add(key(a, b))
-      }
-    }
-    type Frame = { flipY: boolean; backwards: boolean }
-    const frames: Frame[] = [
-      { flipY: false, backwards: false },
-      { flipY: false, backwards: true },
-      { flipY: true, backwards: false },
-      { flipY: true, backwards: true }
-    ]
-    const results = frames.map(({ flipY, backwards }) => {
-      // in this frame:  layers in sweep order, each top to bottom;  offsets measured from the frame's top
-      const sweep = (backwards ? [...layers].reverse() : layers).map((layer) => (flipY ? [...layer].reverse() : layer))
-      const at = new Map<Unit, number>()
-      for (const layer of sweep) layer.forEach((unit, position) => at.set(unit, position))
-      const offset = (unit: Unit, by: number) => (flipY ? unit.height - by : by)
-      const gap = (above: Unit, below: Unit) => (flipY ? gapAfter(below, above) : gapAfter(above, below))
-      const root = new Map<Unit, Unit>()
-      const align = new Map<Unit, Unit>()
-      const rel = new Map<Unit, number>()
-      for (const unit of ids.keys()) {
-        root.set(unit, unit)
-        align.set(unit, unit)
-        rel.set(unit, 0)
-      }
-      for (const layer of sweep) {
-        let r = -1
-        for (const v of layer) {
-          const near = ((backwards ? v.down : v.up) ?? [])
-            .map((each) => ({ ...each, place: at.get(each.unit)! + offset(each.unit, each.theirs) / Math.max(1, each.unit.height) }))
-            .sort((a, b) => a.place - b.place)
-          if (!near.length) continue
-          const d = near.length
-          const medians = d % 2 ? [near[(d - 1) / 2]] : [near[d / 2 - 1], near[d / 2]]
-          for (const each of medians) {
-            if (align.get(v) !== v) break
-            const w = each.unit
-            if (marked.has(backwards ? key(v, w) : key(w, v))) continue
-            if (align.get(w) !== w && root.get(w) === w) continue
-            const position = at.get(w)!
-            if (position <= r) continue
-            // w's block's last unit is w itself (blocks grow one layer at a time):  v joins below it
-            if (align.get(w) !== root.get(w)) continue
-            align.set(w, v)
-            root.set(v, root.get(w)!)
-            align.set(v, root.get(v)!)
-            rel.set(v, rel.get(w)! + offset(w, each.theirs) - offset(v, each.mine))
-            r = position
-          }
-        }
-      }
-      // packed tight from the frame's top, block by block
-      const above = new Map<Unit, Unit>()
-      for (const layer of sweep) layer.forEach((unit, position) => position && above.set(unit, layer[position - 1]))
-      const blockY = new Map<Unit, number>()
-      const placeBlock = (block: Unit) => {
-        if (blockY.has(block)) return
-        blockY.set(block, 0)
-        let y = 0
-        let w = block
-        do {
-          const p = above.get(w)
-          if (p) {
-            const pr = root.get(p)!
-            placeBlock(pr)
-            y = Math.max(y, blockY.get(pr)! + rel.get(p)! + p.height + gap(p, w) - rel.get(w)!)
-          }
-          w = align.get(w)!
-        } while (w !== block)
-        blockY.set(block, y)
-      }
-      const ys = new Map<Unit, number>()
-      for (const unit of ids.keys()) {
-        const block = root.get(unit)!
-        placeBlock(block)
-        const y = blockY.get(block)! + rel.get(unit)!
-        ys.set(unit, flipY ? -(y + unit.height) : y)
-      }
-      return ys
-    })
-    // lined up with the shortest:  top-packed by their tops, bottom-packed by their bottoms
-    const extent = (ys: Map<Unit, number>) => {
-      let low = Infinity
-      let high = -Infinity
-      for (const [unit, y] of ys) {
-        low = Math.min(low, y)
-        high = Math.max(high, y + unit.height)
-      }
-      return { low, high }
-    }
-    const extents = results.map(extent)
-    const shortest = extents.reduce((best, each, at) => (each.high - each.low < extents[best].high - extents[best].low ? at : best), 0)
-    results.forEach((ys, at) => {
-      const shift = frames[at].flipY ? extents[shortest].high - extents[at].high : extents[shortest].low - extents[at].low
-      for (const [unit, y] of ys) ys.set(unit, y + shift)
-    })
-    for (const layer of layers) {
-      const wanted = layer.map((unit) => {
-        const four = results.map((ys) => ys.get(unit)!).sort((a, b) => a - b)
-        return (four[1] + four[2]) / 2
-      })
-      GraphLayout.separate(layer, wanted, gapAfter)
-    }
   }
 
   /** Columns:  a layer per group, in the graph's `groups` order, then the rest, then nodes with none;  pins at the sides. */
@@ -1461,7 +897,8 @@ export class GraphLayout {
    * - Out of its start port into the gutter on that side;  each dummy is a gap its layer leaves free, crossed
    *   level;  the end port is entered from its side's gutter, crossing the end's layer at a row gap first if need be
    *   (a back edge, an edge within one column).
-   * - Within one layer (a column):  round whichever side, left or right, is less busy along its length.
+   * - Within one layer (a column):  from a box to the box right under it, side to side, through the gap between them
+   *   (`underOf()`);  any other round whichever side, left or right, is less busy along its length.
    * - Lanes:  the vertical runs that overlap in a gutter are spread across it, so parallel edges don't lie on one
    *   another;  runs that don't overlap share a lane.
    */
@@ -1470,7 +907,7 @@ export class GraphLayout {
     layers: Unit[][],
     layerX: number[],
     layerWidth: number[]
-  ): { points: GraphPoint[]; labelAt?: GraphPoint; room?: number[]; routed?: boolean }[] {
+  ): { points: GraphPoint[]; labelAt?: GraphPoint }[] {
     const m = this.metrics
     const count = layers.length
     const gutterX = (g: number) => {
@@ -1493,7 +930,7 @@ export class GraphLayout {
       return gaps.reduce((best, gap) => (Math.abs(gap - near) < Math.abs(best - near) ? gap : best), gaps[0] ?? y)
     }
 
-    type Run = { route: number; index: number; g: number; low: number; high: number; first?: boolean; last?: boolean }
+    type Run = { route: number; index: number; g: number; low: number; high: number }
     const runs: Run[] = []
     /**
      * `link`'s route.  An edge whose ends are in one layer (a column's) must cross it once:  near its END (its long
@@ -1505,7 +942,6 @@ export class GraphLayout {
       const start = { x: from.unit.x + from.dx, y: from.unit.y + from.dy }
       const end = { x: to.unit.x + to.dx, y: to.unit.y + to.dy }
       const points: GraphPoint[] = [start]
-      const firstRun = into.length
       let g = from.side === "left" ? from.unit.layer : from.unit.layer + 1
       let y = start.y
       /** Down or up the gutter `g` to `ny`. */
@@ -1539,8 +975,6 @@ export class GraphLayout {
       }
       along(end.y)
       points.push(end)
-      if (into[firstRun]) into[firstRun].first = true
-      if (into.length > firstRun) into[into.length - 1].last = true
       return points
     }
 
@@ -1553,40 +987,46 @@ export class GraphLayout {
       return load
     }
 
-    // Edges between layers first;  then the ones within a layer (a column), longest first, each round the
-    // less busy side.
+    /**
+     * `link`'s route when it runs from a box to the box right under it in its layer, out of and into a left or
+     * right side (a row's end to the next row's start):  out a step, down into the gap between them, across, and
+     * down to the next one's port, from its side;  `undefined` for any other link.
+     * - Never under a box:  the gap is the two boxes' own, and the steps out of their sides keep clear of both.
+     * - Not in a gutter, so no lane:  it never meets another link's run there.
+     */
+    const underOf = (link: Link): GraphPoint[] | undefined => {
+      const { from, to } = link
+      if (from.unit.layer !== to.unit.layer || link.chain.length > 2) return undefined
+      if (from.unit.kind !== "node" || to.unit.kind !== "node") return undefined
+      const isSide = (side: GraphPortSide) => side === "left" || side === "right"
+      if (!isSide(from.side) || !isSide(to.side)) return undefined
+      // the next box down its layer, by where it's drawn (rows place them, not the layer's order)
+      const bottom = from.unit.y + from.unit.height
+      const below = (layers[from.unit.layer] ?? []).filter((unit) => unit.kind !== "pin" && unit.y >= bottom)
+      if (!below.length || below.reduce((best, unit) => (unit.y < best.y ? unit : best)) !== to.unit) return undefined
+      const reach = m.layerGap / 4
+      const out = (x: number, side: GraphPortSide) => (side === "left" ? x - reach : x + reach)
+      const start = { x: from.unit.x + from.dx, y: from.unit.y + from.dy }
+      const end = { x: to.unit.x + to.dx, y: to.unit.y + to.dy }
+      const gapY = bottom + (to.unit.y - bottom) / 2
+      const xa = out(start.x, from.side)
+      const xb = out(end.x, to.side)
+      return [start, { x: xa, y: start.y }, { x: xa, y: gapY }, { x: xb, y: gapY }, { x: xb, y: end.y }, end]
+    }
+
+    // Edges between layers first;  then the ones from a box to the one under it;  then the rest within a layer (a
+    // column), longest first, each round the less busy side.
     const routes: GraphPoint[][] = new Array(links.length)
-    const within = (link: Link) => link.from.unit.layer === link.to.unit.layer && link.chain.length <= 2
-    // EXPLORATION (`GraphLook.curve` `layered`):  a line that shares no port with another is drawn as ELK's layered
-    // splines are:  level through each layer it passes, one S across each gap;  lines fanning from (or into) one port
-    // keep their shared run down the gap, its turns rounded
-    const free = new Set<number>()
-    const sharers = new Map<string, number>()
-    for (const link of links) for (const end of [link.from, link.to]) sharers.set(end.path, (sharers.get(end.path) ?? 0) + 1)
-    const layered = this.options.look?.curve === "layered"
     links.forEach((link, route) => {
-      if (within(link)) return
-      if (layered && (sharers.get(link.from.path) ?? 0) < 2 && (sharers.get(link.to.path) ?? 0) < 2) {
-        const chain = link.reversed ? [...link.chain].reverse() : link.chain
-        const forward = link.from.unit.layer <= link.to.unit.layer
-        const through = chain.slice(1, -1).flatMap((dummy) => {
-          const y = dummy.y + dummy.height / 2
-          const left = { x: layerX[dummy.layer], y }
-          const right = { x: layerX[dummy.layer] + layerWidth[dummy.layer], y }
-          return forward ? [left, right] : [right, left]
-        })
-        routes[route] = [
-          { x: link.from.unit.x + link.from.dx, y: link.from.unit.y + link.from.dy },
-          ...through,
-          { x: link.to.unit.x + link.to.dx, y: link.to.unit.y + link.to.dy }
-        ]
-        free.add(route)
-        return
+      if (link.from.unit.layer !== link.to.unit.layer || link.chain.length > 2)
+        routes[route] = routeOf(link, route, false, runs)
+      else {
+        const under = underOf(link)
+        if (under) routes[route] = under
       }
-      routes[route] = routeOf(link, route, false, runs)
     })
     const span = (link: Link) => Math.abs(link.from.unit.y + link.from.dy - (link.to.unit.y + link.to.dy))
-    const inLayer = links.map((link, route) => ({ link, route })).filter(({ link }) => within(link))
+    const inLayer = links.map((link, route) => ({ link, route })).filter(({ route }) => routes[route] === undefined)
     inLayer.sort((a, b) => span(b.link) - span(a.link))
     for (const { link, route } of inLayer) {
       const nearEnd: Run[] = []
@@ -1606,56 +1046,7 @@ export class GraphLayout {
       if (list) list.push(run)
       else byGutter.set(run.g, [run])
     }
-    const look = this.options.look ?? {}
-    // EXPLORATION (`GraphLook.bundle`):  runs leaving one port (or reaching one) share a lane
-    const sharing = new Map<string, number>()
-    for (const link of links) {
-      sharing.set(`f:${link.from.path}`, (sharing.get(`f:${link.from.path}`) ?? 0) + 1)
-      sharing.set(`t:${link.to.path}`, (sharing.get(`t:${link.to.path}`) ?? 0) + 1)
-    }
-    const bundleOf = (run: Run): string | undefined => {
-      if (!look.bundle) return undefined
-      const link = links[run.route]
-      const from = `f:${link.from.path}`
-      const to = `t:${link.to.path}`
-      const fromCount = run.first ? sharing.get(from)! : 0
-      const toCount = run.last ? sharing.get(to)! : 0
-      if (fromCount < 2 && toCount < 2) return undefined
-      return `${run.g}|${fromCount >= toCount ? from : to}`
-    }
     for (const [g, list] of byGutter) {
-      if (look.bundle) {
-        // a bundle's runs as one, for the packing:  the span of them all
-        const groups = new Map<string, Run[]>()
-        const singles: Run[][] = []
-        for (const run of list) {
-          const key = bundleOf(run)
-          if (key === undefined) singles.push([run])
-          else (groups.get(key) ?? groups.set(key, []).get(key)!).push(run)
-        }
-        const packs = [...singles, ...groups.values()].map((runs) => ({
-          runs,
-          low: Math.min(...runs.map((run) => run.low)),
-          high: Math.max(...runs.map((run) => run.high))
-        }))
-        packs.sort((a, b) => a.low - b.low || a.high - b.high)
-        const lastHigh: number[] = []
-        const laneOf = packs.map((pack) => {
-          let lane = lastHigh.findIndex((high) => high + 6 < pack.low)
-          if (lane < 0) lane = lastHigh.push(pack.high) - 1
-          else lastHigh[lane] = pack.high
-          return lane
-        })
-        const step = Math.min(7, gutterRoom(g) / Math.max(1, lastHigh.length))
-        packs.forEach((pack, index) => {
-          const dx = (laneOf[index] - (lastHigh.length - 1) / 2) * step
-          for (const run of pack.runs) {
-            const points = routes[run.route]
-            for (const at of [run.index, run.index + 1]) points[at] = { x: points[at].x + dx, y: points[at].y }
-          }
-        })
-        continue
-      }
       list.sort((a, b) => a.low - b.low || a.high - b.high)
       const lastHigh: number[] = []
       const laneOf = list.map((run) => {
@@ -1672,31 +1063,8 @@ export class GraphLayout {
       })
     }
 
-    // EXPLORATION (`GraphLook.curve` `rounded`):  each corner's room for a curve, along its level run:  to the edge of
-    // the gap it's in (not across a layer's boxes), or the whole run when it ends at a port
-    const gapOf = (x: number): [number, number] => {
-      for (let g = 0; g <= count; g++) {
-        const left = g === 0 ? -Infinity : layerX[g - 1] + layerWidth[g - 1]
-        const right = g === count ? Infinity : layerX[g]
-        if (x >= left - 0.5 && x <= right + 0.5) return [left, right]
-      }
-      return [x, x]
-    }
-    const roomOf = (clean: GraphPoint[]): number[] =>
-      clean.map((q, i) => {
-        if (i === 0 || i === clean.length - 1) return 0
-        const p = clean[i - 1]
-        const next = clean[i + 1]
-        // the level run beside this corner, and the far end of it
-        const level = Math.abs(p.y - q.y) < 0.5 ? { far: p, atEnd: i - 1 === 0 } : { far: next, atEnd: i + 1 === clean.length - 1 }
-        const run = Math.abs(level.far.x - q.x)
-        if (level.atEnd) return run
-        const [left, right] = gapOf(q.x)
-        return Math.min(run, level.far.x < q.x ? q.x - left : right - q.x)
-      })
-    return routes.map((points, index) => {
-      // a free line's points are the places its curve goes through:  kept as they are
-      const clean = free.has(index) ? points : simplify(points)
+    return routes.map((points) => {
+      const clean = simplify(points)
       let best = 0
       let labelAt: GraphPoint | undefined
       for (let i = 1; i < clean.length; i++) {
@@ -1708,8 +1076,7 @@ export class GraphLayout {
           labelAt = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }
         }
       }
-      if (free.has(index)) return { points: clean, labelAt, routed: false }
-      return { points: clean, labelAt, room: look.curve === "rounded" ? roomOf(clean) : undefined }
+      return { points: clean, labelAt }
     })
   }
 
@@ -1827,8 +1194,6 @@ export class GraphLayout {
         if (from) points.unshift({ x: container.x + from.dx, y: container.y + from.dy })
         if (to) points.push({ x: container.x + to.dx, y: container.y + to.dy })
       }
-      // a pin's edge, moved and clamped above:  its room no longer fits its points
-      const room = container && (edge.fromPin !== undefined || edge.toPin !== undefined) ? undefined : edge.room
       edges.push({
         edge: edge.edge,
         id: edge.id,
@@ -1841,7 +1206,6 @@ export class GraphLayout {
         depth,
         routed: edge.routed,
         curve: edge.curve,
-        room,
         labelAt: edge.labelAt && { x: edge.labelAt.x + x, y: edge.labelAt.y + y }
       })
     }
@@ -1891,8 +1255,7 @@ type LevelEdge = {
   toPin?: string
   routed?: boolean
   labelAt?: GraphPoint
-  curve?: GraphLook["curve"] | "bezier"
-  room?: number[]
+  curve?: "bezier"
 }
 
 /** A column of a level, relative to it. */

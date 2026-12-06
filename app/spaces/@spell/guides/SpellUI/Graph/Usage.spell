@@ -85,6 +85,7 @@
 			| `edgeLabel(edge)`, `edgeClass(edge)` | An edge's text and classes. |
 			| `portLabel(port, node)`, `portClass(port, node)` | A port's text and classes. |
 			| `metrics` | The sizes the layout works in. |
+			| `engine` | Who lays the levels out:  `"layered"` for ELK's layered algorithm (its curved lines, an open box fitted round its inside);  none:  the graph's own. |
 			| `trail()` | The breadcrumbs. |
 			| `toolButtons()`, `overlay()` | More buttons beside Fit;  something drawn over the drawing. |
 

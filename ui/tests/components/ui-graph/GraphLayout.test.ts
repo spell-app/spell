@@ -271,6 +271,48 @@ describe("GraphLayout.of() in columns", () => {
     expect(nodeAt(layout, "e1").y).toBeLessThan(bottom)
   })
 
+  test("a row's end to the next row's start turns down just past its port, through the gap between them", () => {
+    // rows of different widths, one column:  the short one's end is well inside the column's right edge
+    const layout = GraphLayout.of({
+      groups: [{ id: "only" }],
+      rows: ["one", "two", "three"],
+      nodes: [
+        { id: "short", group: "only", row: "one", ports: [{ id: "out", side: "right" }] },
+        {
+          id: "long",
+          group: "only",
+          row: "two",
+          label: "A much longer row than the first",
+          ports: [
+            { id: "in", side: "right" },
+            { id: "back", side: "left" }
+          ]
+        },
+        { id: "last", group: "only", row: "three", ports: [{ id: "in", side: "left" }] }
+      ],
+      edges: [
+        { id: "down", from: { node: "short", port: "out" }, to: { node: "long", port: "in" } },
+        { id: "on", from: { node: "long", port: "back" }, to: { node: "last", port: "in" } }
+      ]
+    })
+    const [short, long, last] = ["short", "long", "last"].map((path) => nodeAt(layout, path))
+    const down = layout.edges.find((edge) => edge.id === "down")!
+    // out a step, down into the gap, across to past the longer row's end, down to its port
+    expect(down.points[1].x).toBeLessThan(long.x + long.width)
+    expect(down.points[1].y).toBe(down.points[0].y)
+    const gap = down.points[2].y
+    expect(gap).toBeGreaterThan(short.y + short.height)
+    expect(gap).toBeLessThan(long.y)
+    expect(down.points.at(-1)!.x).toBe(long.x + long.width)
+    for (const [from, to] of runsOf(down.points))
+      for (const box of [short, long, last]) expect(crossesBox(from, to, box)).toBe(false)
+    // left to left:  down the left side, past the wider of the two
+    const on = layout.edges.find((edge) => edge.id === "on")!
+    expect(Math.min(...on.points.map((point) => point.x))).toBeLessThan(long.x)
+    for (const [from, to] of runsOf(on.points))
+      for (const box of [short, long, last]) expect(crossesBox(from, to, box)).toBe(false)
+  })
+
   test('`arrange: "layers"` ignores groups;  with no node in a group, any arrangement is layers', () => {
     expect(GraphLayout.of(STAGES, { arrange: "layers" }).columns).toEqual([])
     expect(GraphLayout.of(CHAIN).columns).toEqual([])
@@ -289,115 +331,5 @@ describe("GraphLayout.pathFor()", () => {
       toSide: "left"
     })
     expect(d).toBe("M0 0C50 0 50 50 100 50")
-  })
-})
-
-// EXPLORATION (`GraphLook`):  the knobs a branch compares;  none of them changes today's layout
-describe("GraphLayout.of(), with a look", () => {
-  const LOOSE: GraphData = {
-    nodes: [{ id: "a" }, { id: "b" }, ...Array.from({ length: 12 }, (_, i) => ({ id: `loose${i}` }))],
-    edges: [{ id: "ab", from: { node: "a" }, to: { node: "b" } }]
-  }
-
-  test("loose grid:  nodes with no edges pack in columns under the rest, not one tall stack", () => {
-    const stacked = GraphLayout.of(LOOSE)
-    const grid = GraphLayout.of(LOOSE, { look: { loose: "grid" } })
-    expect(grid.height).toBeLessThan(stacked.height / 2)
-    const a = grid.nodes.find((node) => node.path === "a")!
-    for (const node of grid.nodes.filter((each) => each.path.startsWith("loose")))
-      expect(node.y).toBeGreaterThan(a.y + a.height)
-  })
-
-  test("rounded curves:  a routed edge is drawn with cubics, not square corners", () => {
-    const layout = GraphLayout.of(
-      {
-        nodes: [{ id: "a" }, { id: "b" }, { id: "c" }],
-        edges: [
-          { id: "ab", from: { node: "a" }, to: { node: "b" } },
-          { id: "ac", from: { node: "a" }, to: { node: "c" } }
-        ]
-      },
-      { look: { curve: "rounded" } }
-    )
-    const bent = layout.edges.find((edge) => edge.points.length > 2)!
-    expect(bent.curve).toBe("rounded")
-    expect(GraphLayout.pathFor(bent)).toContain("C")
-    expect(GraphLayout.pathFor(bent)).not.toContain("Q")
-  })
-
-  test("greedy layering:  a cycle turns round one edge, and every node still gets a layer", () => {
-    const layout = GraphLayout.of(
-      {
-        nodes: [{ id: "a" }, { id: "b" }, { id: "c" }],
-        edges: [
-          { id: "ab", from: { node: "a" }, to: { node: "b" } },
-          { id: "bc", from: { node: "b" }, to: { node: "c" } },
-          { id: "ca", from: { node: "c" }, to: { node: "a" } }
-        ]
-      },
-      { look: { layering: "greedy" } }
-    )
-    const xs = new Set(layout.nodes.map((node) => Math.round(node.x)))
-    expect(xs.size).toBe(3)
-  })
-
-  const CROSSED: GraphData = {
-    nodes: ["a1", "a2", "a3", "b1", "b2", "b3", "c1", "c2", "c3"].map((id) => ({ id })),
-    edges: [
-      ["a1", "b3"],
-      ["a2", "b1"],
-      ["a3", "b2"],
-      ["b1", "c3"],
-      ["b2", "c1"],
-      ["b3", "c2"],
-      ["a1", "c1"]
-    ].map(([from, to]) => ({ id: from + to, from: { node: from }, to: { node: to } }))
-  }
-
-  test("crossing order:  counts the crossings, and never ends with more than the plain sweeps", () => {
-    const plain = GraphLayout.of(CROSSED)
-    const ordered = GraphLayout.of(CROSSED, { look: { order: "crossings" } })
-    expect(typeof plain.crossings).toBe("number")
-    expect(ordered.crossings!).toBeLessThanOrEqual(plain.crossings!)
-  })
-
-  test("layered lines:  a lone long line runs level through the layers it passes, an S across each gap", () => {
-    const layout = GraphLayout.of(
-      {
-        nodes: [
-          { id: "a", ports: [{ id: "out" }] },
-          { id: "b", ports: [{ id: "in" }, { id: "out" }] },
-          { id: "c", ports: [{ id: "in" }, { id: "other" }] },
-          { id: "x", ports: [{ id: "out" }, { id: "first" }] }
-        ],
-        edges: [
-          { id: "ab", from: { node: "a", port: "out" }, to: { node: "b", port: "in" } },
-          { id: "bc", from: { node: "b", port: "out" }, to: { node: "c", port: "in" } },
-          { id: "xc", from: { node: "x", port: "out" }, to: { node: "c", port: "other" } },
-          { id: "xa", from: { node: "x", port: "first" }, to: { node: "a", port: "out" } }
-        ]
-      },
-      { look: { order: "crossings", place: "balanced", ports: "facing", curve: "layered" } }
-    )
-    const long = layout.edges.find((edge) => edge.id === "xc")!
-    expect(long.routed).toBe(false)
-    const middle = long.points.slice(1, -1)
-    expect(middle.length).toBeGreaterThanOrEqual(2)
-    for (let i = 0; i + 1 < middle.length; i += 2) expect(middle[i].y).toBeCloseTo(middle[i + 1].y)
-    expect(GraphLayout.pathFor(long)).not.toMatch(/[LQ]/)
-  })
-
-  test("facing ports:  a line back to an earlier layer leaves from the left side", () => {
-    const layout = GraphLayout.of(
-      {
-        nodes: [{ id: "a", ports: [{ id: "out" }] }, { id: "b", ports: [{ id: "in" }, { id: "back" }] }],
-        edges: [
-          { id: "ab", from: { node: "a", port: "out" }, to: { node: "b", port: "in" } },
-          { id: "ba", from: { node: "b", port: "back" }, to: { node: "a", port: "out" } }
-        ]
-      },
-      { look: { ports: "facing" } }
-    )
-    expect(layout.edges.find((edge) => edge.id === "ba")!.fromSide).toBe("left")
   })
 })

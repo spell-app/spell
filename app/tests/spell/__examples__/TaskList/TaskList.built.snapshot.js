@@ -145,6 +145,7 @@ export class TaskList extends App {
   get activeCount() {
     return this.checklist.filter((task) => task.isActive).length
   }
+  static { core.rememberGetter(this.prototype, "activeCount") }
 
   create() {
     core.holdWhile(() => this.fillTheChecklist())
