@@ -18,15 +18,16 @@ describe("<ui-label> static render", () => {
 
   it("renders a label as a <span> with its class words", () => {
     const html = StaticRender.fragment(`<ui-label color="red" size="small">New</ui-label>`)
-    expect(sorted(html)).toBe(sorted(`<span data-ui="label" class="ui small red label" part="label">New</span>`))
+    expect(sorted(html)).toBe(sorted(`<span data-ui="label" class="ui small red label" part="label"><span class="text" part="text">New</span></span>`))
   })
 
   it("renders a linked label as an <a>, its detail part marked in-label", () => {
     const html = StaticRender.fragment(`<ui-label link="#mail">Mail<ui-detail>23</ui-detail></ui-label>`)
     expect(sorted(html)).toBe(
       sorted(
-        `<a data-ui="label" class="ui label" part="label" href="#mail">Mail<span data-ui-slotted="" ` +
-          `data-ui="detail" data-state="in-label" class="detail in-label" part="detail">23</span></a>`
+        `<a data-ui="label" class="ui label" part="label" href="#mail"><span class="text" part="text">Mail` +
+          `<span data-ui-slotted="" data-ui="detail" data-state="in-label" class="detail in-label" part="detail">23` +
+          `</span></span></a>`
       )
     )
   })

@@ -236,6 +236,22 @@
       "active": true
     },
     {
+      "path": "/ChipGrid/Usage.spell",
+      "active": true
+    },
+    {
+      "path": "/ChipGrid/Examples.spell",
+      "active": true
+    },
+    {
+      "path": "/ChipGrid/API.spell",
+      "active": true
+    },
+    {
+      "path": "/ChipGrid/Theming.spell",
+      "active": true
+    },
+    {
       "path": "/Code/Usage.spell",
       "active": true
     },

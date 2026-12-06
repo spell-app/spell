@@ -330,6 +330,19 @@ export const HELP_TABLE: Readonly<
         'Value submitted while unchosen: `value="open" off-value="closed"`; default its class\'s `defaultUnchosenValue`, else nothing, as a native checkbox.'
     }
   },
+  "ui-chip-grid": {
+    description:
+      "A chip grid lines up the parts of the chips inside it in even columns, each as wide as its widest text.",
+    attributes: {
+      parts:
+        'The parts of each chip to line up, by their `part` names, in the chip\'s own order: `parts="text detail"`.',
+      texts:
+        "The texts to measure, by part: `{ device: [...], port: [...] }`; by group: `{ left: { device, port }, right: { ...",
+      max: 'Each column\'s cap, by part: `max="device 220px, port 110px"`.',
+      narrow:
+        "Hide a part while there's little room: `narrow=\"port 760px\"` hides each chip's `port` while the box around the grid is under 760px wide."
+    }
+  },
   "ui-code": {
     description:
       "Code shows a block of source code coloured by its language, from the element's own text or a file on this site.",

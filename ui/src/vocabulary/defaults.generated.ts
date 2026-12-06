@@ -297,6 +297,12 @@ export const DEFAULTS_TABLE: Readonly<
     { name: "label", kind: "string" },
     { name: "off-value", kind: "string", group: "appearance" }
   ],
+  "ui-chip-grid": [
+    { name: "parts", kind: "string", group: "content" },
+    { name: "texts", kind: "json", group: "content" },
+    { name: "max", kind: "string", group: "layout" },
+    { name: "narrow", kind: "string", group: "layout" }
+  ],
   "ui-code": [
     { name: "source", kind: "string" },
     { name: "load", kind: "enum", values: ["eager", "visible", "idle"] },
