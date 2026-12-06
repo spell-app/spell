@@ -212,6 +212,10 @@
       ]
     },
     {
+      "why": "The page's reactive core, which a Python program's half doesn't run:  a getter remembered until what it read changes (netlists J172)",
+      "names": ["rememberGetter"]
+    },
+    {
       "why": "Not decided yet:  a word of Python's own, a browser's only, or ported when a program needs it",
       "names": [
         "doNothing",

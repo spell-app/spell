@@ -39,6 +39,22 @@
     },
     {
       "kind": "method",
+      "name": "rememberGetter",
+      "of": "core",
+      "module": "core",
+      "params": [
+        {
+          "name": "prototype"
+        },
+        {
+          "name": "name"
+        }
+      ],
+      "section": "Changes put back (core.startWhile())",
+      "description": "`prototype`'s getter `name`, remembered:  worked out again only when something it read changes, and its readers told only when its value moved.  What compiled TypeScript's `@derived` does, for compiled javascript."
+    },
+    {
+      "kind": "method",
       "name": "checkProp",
       "of": "core",
       "module": "core",

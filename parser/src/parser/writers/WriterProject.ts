@@ -1416,6 +1416,34 @@ export function quotedText(node: P.ASTExpression): string | undefined {
   return literal instanceof P.ASTStringLiteral ? literal.value : undefined
 }
 
+/**
+ * Does getter `method` loop over a list, e.g. `for each card in pile`?  Worth remembering until what it read changes:
+ * TypeScript's `@derived`, javascript's `core.rememberGetter()`.
+ * - A loop is a call of one of the core's walks over a list (`LIST_WALKS`):  `for part in its parts` is `core.map()`.
+ * - Not any function inside it:  a read that waits hands the core one too (`core.answerAsItComes(..., () => this.question)`),
+ *   and remembering that would keep its first answer.
+ */
+export function loopsOverAList(method: P.ASTMethodDefinition): boolean {
+  let loops = false
+  forEachNode(method.body, (node) => {
+    if (isCoreCall(node) && LIST_WALKS.has((node as P.ASTScopedMethodInvocation).methodName ?? "")) loops = true
+  })
+  return loops
+}
+
+/** The core's walks over a list, each handed what to do with each item:  `core.map(parts, (part) => ...)`. */
+const LIST_WALKS = new Set([
+  "forEach",
+  "forEachSequential",
+  "map",
+  "mapToList",
+  "pickFromEach",
+  "filter",
+  "sortedBy",
+  "all",
+  "any"
+])
+
 /** Call `callback` on every AST node in `node` (a node, or an array of them, nested), parents first;  never its `match`. */
 export function forEachNode(node: unknown, callback: (node: P.ASTNode) => void): void {
   if (Array.isArray(node)) {

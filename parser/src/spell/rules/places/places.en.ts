@@ -2602,7 +2602,7 @@ places.addRule(AsItComes, {
             '  @prop({ type: "text" })',
             "  accessor question!: string",
             "",
-            "  @derived get answer() {",
+            "  get answer() {",
             '    return core.answerAsItComes(this, "the model\'s reply to the question, as it comes", "model", "say", () => this.question)',
             "  }",
             "}"
@@ -2654,7 +2654,7 @@ places.addRule(AsItComes, {
             '  @prop({ type: "text" })',
             "  accessor question!: string",
             "",
-            "  @derived get answer() {",
+            "  get answer() {",
             '    return core.answerAsItComes(this, "the model\'s reply, as it comes", "model", "say", () => this.question)',
             "  }",
             "}"
@@ -2750,7 +2750,7 @@ places.addRule(AsItComes.specialize({ whole: true }), {
             '  @prop({ type: "text" })',
             "  accessor question!: string",
             "",
-            "  @derived get answer() {",
+            "  get answer() {",
             '    return core.answerAsItComes(this, "the model\'s reply to the question", "model", "say", () => this.question, true)',
             "  }",
             "}"

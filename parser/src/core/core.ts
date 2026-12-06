@@ -10,6 +10,7 @@ import { isArrayLike as _isArrayLike, isEqual } from "lodash-es"
 
 import {
   brokenRule,
+  deriveWith,
   flushTrackers,
   onNestedWrite,
   onThingMade,
@@ -397,6 +398,26 @@ export const coreMethods = defineCoreModule({
    */
   flush(): void {
     flushTrackers()
+  },
+
+  /**
+   * `prototype`'s getter `name`, remembered:  worked out again only when something it read changes, and its readers
+   * told only when its value moved.  What compiled TypeScript's `@derived` does, for compiled javascript.
+   * - The compiler says it, in the class's body, for a property that loops over a list:
+   *   `static { core.rememberGetter(this.prototype, "typeCount") }`.
+   * - A live edit giving the class a new getter works the value out again with it (`deriveWith()`).
+   * - No getter of that name:  nothing changes.
+   */
+  rememberGetter(prototype: object, name: string): void {
+    const descriptor = Object.getOwnPropertyDescriptor(prototype, name)
+    const getter = descriptor?.get
+    if (!getter) return
+    Object.defineProperty(prototype, name, {
+      ...descriptor,
+      get(this: object) {
+        return deriveWith(this, name, getter)
+      }
+    })
   },
 
   ////////////////

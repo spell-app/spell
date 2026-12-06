@@ -2391,7 +2391,7 @@ placesEs.addRule(AsItComes.specialize({ questionField: "pregunta" }), {
             '  @prop({ type: "text" })',
             "  accessor pregunta!: string",
             "",
-            "  @derived get respuesta() {",
+            "  get respuesta() {",
             '    return core.answerAsItComes(this, "la respuesta del modelo a la pregunta, a medida que llega", "modelo", "say", () => this.pregunta)',
             "  }",
             "}"
@@ -2450,7 +2450,7 @@ placesEs.addRule(AsItComes.specialize({ questionField: "pregunta" }), {
             '  @prop({ type: "text" })',
             "  accessor pregunta!: string",
             "",
-            "  @derived get respuesta() {",
+            "  get respuesta() {",
             '    return core.answerAsItComes(this, "la respuesta del modelo, a medida que llega", "modelo", "say", () => this.pregunta)',
             "  }",
             "}"
@@ -2510,7 +2510,7 @@ placesEs.addRule(AsItComes.specialize({ questionField: "pregunta", whole: true }
             '  @prop({ type: "text" })',
             "  accessor pregunta!: string",
             "",
-            "  @derived get respuesta() {",
+            "  get respuesta() {",
             '    return core.answerAsItComes(this, "la respuesta del modelo a la pregunta", "modelo", "say", () => this.pregunta, true)',
             "  }",
             "}"
