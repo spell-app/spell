@@ -1174,15 +1174,15 @@ describe("<SpellAppRunner>'s waiting box, while the server makes its project rea
     return host.querySelector(".SpellAppWaiting")?.textContent?.trim()
   }
 
-  test("shown after half a second, saying each step:  reading, getting it ready as the server compiles;  gone once it runs", async () => {
+  test("shown after half a second, saying each step, naming the program:  loading, preparing as the server compiles;  gone once it runs", async () => {
     const { answer } = slowBuild()
     const host = await mount(slowSource)
     expect(waitingText(host)).toBeUndefined()
-    expect(await waitFor(() => waitingText(host))).toBe("Reading your project…")
+    expect(await waitFor(() => waitingText(host))).toBe("Loading Counter…")
     expect(host.querySelector(".SpellAppWaiting ui-loader")).not.toBeNull()
     serverSays("compiling")
-    expect(await waitFor(() => waitingText(host) === "Getting it ready…" && waitingText(host))).toBe(
-      "Getting it ready…"
+    expect(await waitFor(() => waitingText(host) === "Preparing Counter…" && waitingText(host))).toBe(
+      "Preparing Counter…"
     )
     serverSays("built")
     answer(new Response(COUNTER, { headers: { "content-type": "text/javascript" } }))

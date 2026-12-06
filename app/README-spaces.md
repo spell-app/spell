@@ -388,7 +388,8 @@ first, in a child process running the checkout's own `spell compile`, so the pag
 - As the page server starts, `spell compile --stale --all @spell/library` runs in the background:  the libraries
   alone, which other projects import.  Every example and guide compiles the first time a page asks for it.
 - While a page waits, it says what's happening:  each step is passed on to every open page, and the runner's box
-  over the app says it in words ("Reading your project…", "Getting it ready…", "Starting it…").
+  over the app says it in words, naming the project ("Loading Solitaire…", "Preparing Solitaire…",
+  "Starting Solitaire…").
 - What it builds goes in spell-app's `build/` folder, mirroring each project's path, never committed:
   `build/spaces/@spell/examples/Solitaire/` holds that project's compiled program and its scope pack
   (`.scopes.js`, what the Type Explorer reads).

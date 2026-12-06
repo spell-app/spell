@@ -923,8 +923,8 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     (`SPELL_COMPILE_STEPS=1`), then `built` or `mistakes`.
     - The runner's waiting box says them (`<SpellAppRunner>`):  the run page and every `<spell-viewer>`.
     - So does the editor's loading screen, for the project it opens and those it imports, with its own steps
-      around them:  "Opening Solitaire…", "Checking your code…", "Starting it…";  it stays until the project runs,
-      60 s at most (`stepsOnLoadingScreen()`, `editor.opening`;  epic `editor` T176).
+      around them:  "Opening Solitaire…", "Checking your code…", "Starting Solitaire…";  it stays until the project
+      runs, 60 s at most (`stepsOnLoadingScreen()`, `editor.opening`;  epic `editor` T176).
   - A child process, the checkout's own `spell compile`:  it compiles as the CLI does,
     and the page server keeps serving pages meanwhile.
 

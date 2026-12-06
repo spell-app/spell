@@ -8,10 +8,10 @@ import { PageLoading } from "./PageLoading"
 /**
  * Have the editor's loading screen say each step of opening a project, and stay up until it runs
  * (epic `editor` P45, T176;  Q92's A):
- * "Opening Solitaire…", "Reading your project…", "Checking your code…", "Starting it…".
+ * "Opening Solitaire…", "Loading Solitaire…", "Checking your code…", "Starting Solitaire…".
  * - The editor's own steps:  `opening()`, the editor's `opening`, which its `selectPath()` and first `compileApp()` set.
  * - A build on the page server it waits on comes first, while one is under way:
- *   "Reading your project…", then "Getting it ready…".
+ *   "Loading Solitaire…", then "Preparing Solitaire…" -- named for the project being opened, not the import built.
  *   - The page server tells every open page each step of every build (spaces' `ProjectBuild`, `BUILD_STEP_PAGE_EVENT`):
  *     only the project being opened, and those it imports, count (`waitsOn()`), never another tab's.
  * - Only while the hero's up:  `PageLoading.step()` does nothing after it's gone, and keeps it up 60 seconds at most.
@@ -52,16 +52,24 @@ export type LoadingStepsProps = {
   waitsOn: (projectId: string) => boolean
 }
 
-/** The words for where things are:  a build under way first, else the editor's own step;  `undefined`:  none. */
+/**
+ * The words for where things are:  a build under way first, else the editor's own step;  `undefined`:  none.
+ * - Each names the project being opened;  a build with none opening, the project it builds (its address's last part).
+ */
 function wordsFor(opening: OpeningStep | undefined, builds: [string, BuildStep["step"]][]): string | undefined {
   if (builds.length) {
-    return appTexts.text(builds.every(([, step]) => step === "reading") ? "buildStepReading" : "buildStepCompiling")
+    const reading = builds.every(([, step]) => step === "reading")
+    // the build the words are about:  any, while all are reading;  else one past reading
+    const [projectId] = builds.find(([, step]) => reading || step !== "reading")!
+    const project = opening?.projectName ?? projectId.slice(projectId.lastIndexOf("/") + 1)
+    return appTexts.text(reading ? "buildStepReading" : "buildStepCompiling", { project })
   }
   if (!opening) return undefined
-  const { step, projectName } = opening
+  const params = { project: opening.projectName }
+  const { step } = opening
   // oxfmt-ignore
-  return step === "opening" ? appTexts.text("openingProject", { project: projectName })
-    : step === "reading" ? appTexts.text("buildStepReading")
+  return step === "opening" ? appTexts.text("openingProject", params)
+    : step === "reading" ? appTexts.text("buildStepReading", params)
     : step === "checking" ? appTexts.text("openingChecking")
-    : /* step === "starting" */ appTexts.text("buildStepStarting")
+    : /* step === "starting" */ appTexts.text("buildStepStarting", params)
 }
