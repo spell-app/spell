@@ -16,6 +16,7 @@ import {
   onThingMade,
   peekProp,
   ruleWarning,
+  untrackReads,
   withoutCreate,
   type NestedWrite
 } from "spell/util"
@@ -398,6 +399,17 @@ export const coreMethods = defineCoreModule({
    */
   flush(): void {
     flushTrackers()
+  },
+
+  /**
+   * `read()`'s answer, with nothing it reads followed:  whatever is running now (a drawing, a remembered getter)
+   * doesn't run again when those things change.
+   * - For a project's code file (`call native`), which imports `core` from `@spell/core` as compiled spell does:
+   *   e.g. a sort worked out once for a list, whose items never change, while the caller follows the list's length.
+   * - See `untrackReads()` in `spell/util`.
+   */
+  untracked<T>(read: () => T): T {
+    return untrackReads(read)
   },
 
   /**

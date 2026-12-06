@@ -39,6 +39,19 @@
     },
     {
       "kind": "method",
+      "name": "untracked",
+      "of": "core",
+      "module": "core",
+      "params": [
+        {
+          "name": "read"
+        }
+      ],
+      "section": "Changes put back (core.startWhile())",
+      "description": "`read()`'s answer, with nothing it reads followed:  whatever is running now (a drawing, a remembered getter) doesn't run again when those things change."
+    },
+    {
+      "kind": "method",
       "name": "rememberGetter",
       "of": "core",
       "module": "core",

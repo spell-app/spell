@@ -1360,6 +1360,18 @@ describe("<VSCodeRunner>", () => {
     await waitFor(() => host.querySelector(".RunnerConsole")?.textContent?.includes("HELLO!"))
   })
 
+  test("a code file that imports @spell/core:  linked onto the program's runtime (netlists I78)", async () => {
+    const { posted } = await mountVSCode()
+    await waitFor(() => posted.some(({ type }) => type === "ready"))
+    tellRunner({ type: "run", compiled: CALLS_NATIVE })
+    await waitFor(() => posted.some((message) => message.type === "loadNative"))
+    // a blob URL can't resolve "@spell/core" by itself:  it loads only once it's linked onto the runtime
+    const usesCore = `import { core } from "@spell/core"
+export function shout(text) { return core.untracked(() => text.toUpperCase()) }`
+    tellRunner({ type: "native", module: SHOUT_MODULE, javascript: usesCore })
+    await waitFor(() => testCore && consoleText().includes("HELLO"), 10_000)
+  })
+
   test("a code file the extension couldn't load:  its reason, as the run's error", async () => {
     const { host, posted } = await mountVSCode()
     tellRunner({ type: "run", compiled: CALLS_NATIVE })

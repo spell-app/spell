@@ -171,17 +171,21 @@ export const referencesMethods = defineCoreModule({
    *   A thing with no name of its own goes by the top-level name the program keeps it under:  `Game#game`.
    * - A name it shares with an earlier thing, or no name at all:  its place instead, e.g. `Tableau#3`.
    * - None for what isn't the program's thing:  a scratch list, a thing a test made, a number.
-   * - Tracked, as `thingForReference()`:  it follows the thing's name.
+   * - Tracked:  it follows the thing's name, and things of its class coming and going.
+   *   - Not the names of the others it looks through for an earlier one of that name, as `elementIdFor()`:
+   *     a view's element shows each thing it holds this way (`SpellElement`), and one late among 7,447 parts made
+   *     its drawing follow every part's name (netlists I78).
    */
   referenceFor(thing: unknown): string | undefined {
     if (!thing || typeof thing !== "object") return undefined
     const things = thingsSearched()
     const Class = thing.constructor as abstract new (...args: never[]) => unknown
     const name = nameOf(thing) ?? chosenIdOf(thing) ?? topLevelNameOf(things, thing)
-    if (name && !PLACE.test(name) && core.thingNamed(Class, name) === thing) return `${Class.name}#${name}`
-    const place = thingsOf(things, Class)
-      .filter((each) => each.constructor === Class)
-      .indexOf(thing)
+    const ofClass = thingsOf(things, Class)
+    if (name && !PLACE.test(name) && untrackReads(() => core.thingNamed(Class, name)) === thing) {
+      return `${Class.name}#${name}`
+    }
+    const place = ofClass.filter((each) => each.constructor === Class).indexOf(thing)
     return place < 0 ? undefined : `${Class.name}#${place + 1}`
   },
 
