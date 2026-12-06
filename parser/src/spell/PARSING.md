@@ -558,6 +558,8 @@ The overview, for people:  [README-parser](../../README-parser.md) and [README-s
     - after an `of` (`SpellExpression.ofObject()`), the types say whose `'s` it is:
       the nearest name's when its type has the member or isn't known, else the whole phrase's when its type has it;
       both:  the nearest, and the `of` phrase warns (`PossessiveProperty.warnIfEitherReading()`)
+      - a page's address is one too, its `for` what it reads from (`site_address_of`):
+        `the address of the film page for film's title` hands the page the film's title
     - never after a call:  `double the card's rank` doubles the rank
     - a translation writes it as `the X of Y`:  the rule's `writtenAs`
   - A possessive DECLARATION (T24), `a card's color is red if ...`, is `the color of a card is ...`:

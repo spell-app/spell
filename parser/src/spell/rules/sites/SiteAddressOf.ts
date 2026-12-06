@@ -33,6 +33,15 @@ export class SiteAddressOf extends SpellExpression<"part|thing?"> {
     return "text"
   }
 
+  /**
+   * What it's for, `film` in `the address of the film page for film`:  an `'s` right after is its own, when its type
+   * has the member, as after any `of` phrase (`possessive_property`).
+   * - So `the address of the film page for film's title` hands the page the film's title, never `(the address)'s title`.
+   */
+  ofObject(match: P.Match): P.Match | undefined {
+    return (match as P.MatchFor<this>).groups.thing
+  }
+
   getAST(match: P.MatchFor<this>): P.ASTCoreMethodInvocation {
     const { part, thing } = match.groups
     const args = [plainValueAST(match, textIn(part))]
