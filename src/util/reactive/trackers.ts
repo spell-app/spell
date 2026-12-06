@@ -401,12 +401,16 @@ export function noteHeldWrite(target: object, property: string, was: unknown): v
  * its value before the held run changed it, so the screen never shows a half-dealt board (epic `solid-2-final` P27,
  * "the midway tear").
  * - `NOT_HELD` for anything else:  the action itself, plain code, or a value no held run changed.
+ * - `source`:  the value's tracker.  SIDE EFFECT:  its Solid readers are told again as the last held run ends
+ *   (`noteHeldRun()`):  one that first read it mid-action, after the action changed it, would never hear of that change
+ *   (a list read as drawn, whose items the action filled first).
  * - Read only while `trackersContext.before` holds something:  costs a check of `null` otherwise.
  */
-export function heldBefore(target: object, property: string): unknown {
+export function heldBefore(target: object, property: string, source?: TrackerSource): unknown {
   const context = trackersContext
   const values = context.before!.get(target)
   if (!values?.has(property) || context.heldTurns || !context.solid?.getObserver()) return NOT_HELD
+  if (source) (context.readBefore ??= new Set()).add(source)
   return values.get(property)
 }
 
@@ -440,11 +444,19 @@ export function runningGuess(): TrackersContext["running"] | undefined {
   return (context.running ??= make(false))
 }
 
-/** SIDE EFFECT:  a held run starts, or ends (`Steps.held()`):  the last to end forgets what was held. */
+/**
+ * SIDE EFFECT:  a held run starts, or ends (`Steps.held()`):  the last to end forgets what was held, and tells the
+ * Solid readers that read a value as it was (`heldBefore()`).
+ */
 export function noteHeldRun(running: boolean): void {
   const context = trackersContext
   context.heldRuns += running ? 1 : -1
-  if (!context.heldRuns) context.before = null
+  if (context.heldRuns) return
+  context.before = null
+  // what Solid readers read as it was:  now they read what it is (`heldBefore()`)
+  const readBefore = context.readBefore
+  context.readBefore = null
+  if (readBefore) for (const source of readBefore) source.signal?.[1]()
 }
 
 ////////////////
@@ -530,6 +542,11 @@ export type TrackersContext = {
    * - `null` while none runs, or nothing changed.
    */
   before: Map<object, Map<string, unknown>> | null
+  /**
+   * The trackers of values a Solid reader read as they were (`heldBefore()`), told again as the last held run ends.
+   * - Optional:  a copy of this module from before it doesn't make it.
+   */
+  readBefore?: Set<TrackerSource> | null
   /** Do Solid readers read what a held run changed as it was before, until it ends?  See `heldBefore()`. */
   showsBefore: boolean
   /** The page's "a program's action is running" guess, made on first use -- see `actionRunning()`. */
@@ -596,6 +613,7 @@ function sharedContext(): TrackersContext {
     heldTurns: 0,
     heldRuns: 0,
     before: null,
+    readBefore: null,
     showsBefore: true,
     running: null
   }

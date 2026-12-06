@@ -739,4 +739,71 @@ describe("a person's action that waits:  held, its changes on screen together", 
     await settled()
     expect(screen).toEqual(["light 000", "light 100", "dark 100", "dark 111"])
   })
+
+  test("a value first read mid-action, as it was, shows what the action made of it as it ends", async () => {
+    core.resetRuntime()
+    const [theme, setTheme] = createSignal("light")
+    // nothing on the page reads its count before the action changes it
+    const counter = new Counter() as Counter & Record<string, unknown>
+    Object.assign(counter, {
+      load(this: Counter): PromiseLike<void> {
+        return core.steps(this, function* (this: Counter) {
+          yield new Promise<void>((resolve) => setTimeout(resolve, 20))
+          this.count = 1
+          yield new Promise<void>((resolve) => setTimeout(resolve, 20))
+        })
+      }
+    })
+    const screen: string[] = []
+    inRoot(() =>
+      createRenderEffect(
+        () => (theme() === "light" ? "light" : `${theme()} ${counter.count}`),
+        (shown: string) => {
+          screen.push(shown)
+        }
+      )
+    )
+    core.flush()
+    core.runAction(counter, "load", "click")
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    setTheme("dark")
+    core.flush()
+    await settled()
+    expect(screen).toEqual(["light", "dark 0", "dark 1"])
+  })
+
+  test("a list its action fills for the first time reads as empty mid-action, never as no items (a list read as drawn)", async () => {
+    core.resetRuntime()
+    const [theme, setTheme] = createSignal("light")
+    // a list nothing has read the items of yet:  a read drawn a page at a time leaves it so until something does
+    const shelf = new List<string>()
+    const board = new Thing() as Thing & Record<string, unknown>
+    Object.assign(board, {
+      load(this: Thing): PromiseLike<void> {
+        return core.steps(this, function* () {
+          yield new Promise<void>((resolve) => setTimeout(resolve, 20))
+          shelf.items = ["a", "b"]
+          yield new Promise<void>((resolve) => setTimeout(resolve, 20))
+        })
+      }
+    })
+    const screen: string[] = []
+    inRoot(() =>
+      createRenderEffect(
+        // looked through only once it's dark:  nothing read its items before the action filled them
+        () =>
+          theme() === "light" ? "light" : `${theme()} ${core.filter(shelf, (item: string) => item !== "b").length}`,
+        (shown: string) => {
+          screen.push(shown)
+        }
+      )
+    )
+    core.flush()
+    core.runAction(board, "load", "click")
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    setTheme("dark")
+    core.flush()
+    await settled()
+    expect(screen).toEqual(["light", "dark 0", "dark 1"])
+  })
 })
