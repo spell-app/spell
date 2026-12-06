@@ -401,11 +401,13 @@ export const NOT_HELD: unique symbol = Symbol("not held")
  * SIDE EFFECT:  `target`'s `property` is changing in a held run's turn (`Steps.held()`):  keep what it was, the first time,
  * so a Solid reader that runs mid-action for another reason reads that (`heldBefore()`).
  * - `was`:  its value before;  `NOT_HELD` when it had none.
- * - Nothing outside a held turn, or with the switch off (`showsBefore`).
+ * - Nothing outside a held turn, once the last held run has ended, or with the switch off (`showsBefore`).
  */
 export function noteHeldWrite(target: object, property: string, was: unknown): void {
   const context = trackersContext
-  if (!context.heldTurns || !context.showsBefore) return
+  // the last run ended, though its turn is still flushing (`Steps`' `endTurn()`):  nothing holds it, so nothing to keep,
+  // and nothing would forget it (a list a reader filled there read as never filled, until the next action)
+  if (!context.heldTurns || !context.heldRuns || !context.showsBefore) return
   const before = (context.before ??= new Map())
   let values = before.get(target)
   if (!values) before.set(target, (values = new Map()))

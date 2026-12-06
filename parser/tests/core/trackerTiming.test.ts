@@ -766,6 +766,43 @@ describe("a person's action that waits:  held, its changes on screen together", 
     expect(screen).toEqual(["light 000", "light 100", "dark 100", "dark 111"])
   })
 
+  test("what a reader writes as the action's last turn shows is never read as it was, once the action ended", async () => {
+    // a list read as drawn fills its items as a reader first wants them:  here, as the action's change shows
+    const { board } = boardOnScreen()
+    withLoad(board, 5)
+    const shelf = new List<string>()
+    let filled = false
+    inRoot(() =>
+      createRenderEffect(
+        () => {
+          if (board.third === 1 && !filled) {
+            filled = true
+            shelf.items = ["a", "b"]
+          }
+          return board.third
+        },
+        () => {}
+      )
+    )
+    core.flush()
+    core.runAction(board, "load", "click")
+    await settled()
+    expect(filled).toBe(true)
+    // a page opened after the action:  it reads the list for the first time
+    let shown: string | undefined
+    inRoot(() =>
+      createRenderEffect(
+        () => `${core.filter(shelf, (item: string) => item !== "b").length} of ${shelf.length}`,
+        (value: string) => {
+          shown = value
+        }
+      )
+    )
+    core.flush()
+    await settled()
+    expect(shown).toBe("1 of 2")
+  })
+
   test("a value first read mid-action, as it was, shows what the action made of it as it ends", async () => {
     core.resetRuntime()
     const [theme, setTheme] = createSignal("light")
