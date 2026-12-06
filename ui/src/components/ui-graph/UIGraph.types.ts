@@ -194,6 +194,8 @@ export type GraphPlacedEdge = {
   readonly curve?: GraphLook["curve"]
   /** EXPLORATION:  per point, how far along the level run beside it a curve may start (the gap's room). */
   readonly room?: readonly number[]
+  /** EXPLORATION:  a `spline` curve's roundness at the points it passes (`GraphLook.tension`). */
+  readonly tension?: number
 }
 
 /** A column of the `groups` arrangement, placed:  a band behind its nodes, its header at the top. */
@@ -226,6 +228,8 @@ export type GraphLayoutResult = {
   readonly pins: readonly GraphPlacedPin[]
   /** The columns, when nodes were arranged in `groups`. */
   readonly columns: readonly GraphPlacedColumn[]
+  /** EXPLORATION:  how many times lines cross between next layers, every level's laid out in layers. */
+  readonly crossings?: number
 }
 
 /** What `GraphLayout` is told besides the graph. */
@@ -263,9 +267,11 @@ export type GraphLook = {
   loose?: "stack" | "grid"
   /**
    * How a routed edge is drawn:  `square` (rounded corners, today);  `soft` (an S-curve at each turn, short);
-   * `flow` (each turn a long S-curve, as far as the straight runs either side allow).
+   * `flow` (each turn a long S-curve, as far as the straight runs either side allow);  `spline` (layers only:  each
+   * line ONE smooth curve from port to port, through the places it passes the layers between at, which the layout
+   * straightens;  a groups arrangement's lines drawn as `flow`).
    */
-  curve?: "square" | "soft" | "flow"
+  curve?: "square" | "soft" | "flow" | "spline"
   /** Edges from (or to) one port share one lane, so they leave (or arrive) together and part where they turn. */
   bundle?: boolean
   /**
@@ -273,6 +279,18 @@ export type GraphLook = {
    * outwards from there;  none:  the middle of the gap, as today.
    */
   hug?: number
+  /**
+   * Each layer ordered to cross the fewest lines (median and mean sweeps, the best kept, then swaps;  ports in the
+   * order of what they reach), as ELK's layered does;  default:  today's barycentre sweeps.
+   */
+  order?: "sweeps" | "crossings"
+  /**
+   * `spline` curves:  how far a long line's way through the layers between is straightened, 0 (none) to 1 (as
+   * straight as the boxes allow);  default 1.
+   */
+  straighten?: number
+  /** `spline` curves:  how round a long line bends at each layer it passes, 0 to 1;  default 0.5. */
+  tension?: number
   /** Cycles broken by the fewest edges turned round (greedy, Eades), and layers pulled tight;  default:  depth first. */
   layering?: "depth" | "greedy"
 }

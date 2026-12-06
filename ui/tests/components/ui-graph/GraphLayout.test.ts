@@ -340,4 +340,35 @@ describe("GraphLayout.of(), with a look", () => {
     const xs = new Set(layout.nodes.map((node) => Math.round(node.x)))
     expect(xs.size).toBe(3)
   })
+
+  const CROSSED: GraphData = {
+    nodes: ["a1", "a2", "a3", "b1", "b2", "b3", "c1", "c2", "c3"].map((id) => ({ id })),
+    edges: [
+      ["a1", "b3"],
+      ["a2", "b1"],
+      ["a3", "b2"],
+      ["b1", "c3"],
+      ["b2", "c1"],
+      ["b3", "c2"],
+      ["a1", "c1"]
+    ].map(([from, to]) => ({ id: from + to, from: { node: from }, to: { node: to } }))
+  }
+
+  test("crossing order:  counts the crossings, and never ends with more than the plain sweeps", () => {
+    const plain = GraphLayout.of(CROSSED)
+    const ordered = GraphLayout.of(CROSSED, { look: { order: "crossings" } })
+    expect(typeof plain.crossings).toBe("number")
+    expect(ordered.crossings!).toBeLessThanOrEqual(plain.crossings!)
+  })
+
+  test("one curve:  a long edge is one smooth spline, always going on rightwards, no steps", () => {
+    const layout = GraphLayout.of(CROSSED, { look: { curve: "spline", order: "crossings" } })
+    const long = layout.edges.find((edge) => edge.id === "a1c1")!
+    expect(long.curve).toBe("spline")
+    const d = GraphLayout.pathFor(long)
+    expect(d).not.toMatch(/[LQ]/)
+    const numbers = d.replace(/[MC]/g, " ").trim().split(/[\s,]+/).map(Number)
+    const xs = numbers.filter((_, index) => index % 2 === 0)
+    for (let index = 1; index < xs.length; index++) expect(xs[index]).toBeGreaterThanOrEqual(xs[index - 1] - 0.5)
+  })
 })
