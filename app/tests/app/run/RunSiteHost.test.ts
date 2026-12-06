@@ -131,3 +131,25 @@ describe("RunSiteHost opened at a file, in a preview (`siteAddress`)", () => {
     expect(replaced).toEqual([])
   })
 })
+
+describe("RunSiteHost naming the browser's tab (`titlesTab`)", () => {
+  test("a page's title names the tab, and nothing else of the head;  a page with none puts the tab's own back", () => {
+    const page = { title: "console", head: { append: vi.fn() } }
+    vi.stubGlobal("document", page)
+    const host = new RunSiteHost(BASE, ROOT, undefined, { titlesTab: true })
+    host.showHead({ title: "Acme Tools" })
+    expect(page.title).toBe("Acme Tools")
+    host.showHead({ title: "Racks" })
+    expect(page.title).toBe("Racks")
+    host.showHead({})
+    expect(page.title).toBe("console")
+    expect(page.head.append).not.toHaveBeenCalled()
+  })
+
+  test("without it, the tab keeps its title", () => {
+    const page = { title: "console" }
+    vi.stubGlobal("document", page)
+    new RunSiteHost(BASE, ROOT).showHead({ title: "Acme Tools" })
+    expect(page.title).toBe("console")
+  })
+})

@@ -288,7 +288,7 @@ export function AppMark(): JSX.Element {
  *   (`/static/favicon/hat.svg`, drawn as a mask, `EditorTheme.css`).
  * - On a phone, the hat alone (`.AppName` read, not shown:  `chrome.css`).
  * - The Spell UI site's:  "Spell Notebooks" (Owen, 2026-10-27).
- * - SIDE EFFECT:  names the browser's tab for the project shown:  `Button • Spell Notebook`, `Solitaire • Spell`.
+ * - SIDE EFFECT:  names the browser's tab for the project shown:  `Button • Spell Notebook`, `Solitaire`, the project alone.
  ****************/
 export function AppMarkLabel(): JSX.Element {
   const shown = followTabTitle()
@@ -302,7 +302,7 @@ export function AppMarkLabel(): JSX.Element {
 
 /**
  * Name the browser's tab for the project shown, while the calling component is up:
- * `Button • Spell Notebook`, `Solitaire • Spell`;  plain "Spell" with none.
+ * `Button • Spell Notebook`, `Solitaire`, the project alone;  plain "Spell" with none.
  * - Returns what it read:  the project's title, and whether it's the Spell UI site, Spell's notebooks.
  * - Call in a component body:  `<AppMarkLabel>`'s, the editor's project menu's (`<ProjectBarMenu>`).
  */

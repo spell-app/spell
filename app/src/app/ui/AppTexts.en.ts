@@ -700,7 +700,7 @@ export const APP_TEXTS = {
 
   appName: "Spell",
   notebooksAppName: "Spell Notebooks",
-  tabTitle: "{project} • Spell",
+  tabTitle: "{project}",
   notebookTabTitle: "{project} • Spell Notebook",
   homeEyebrow: "Spell, in preview",
   homeTitle: "Programs you can read out loud.",

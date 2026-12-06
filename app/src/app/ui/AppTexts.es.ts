@@ -806,7 +806,7 @@ const APP_TEXTS_ES: AppTextPack = {
 
   appName: "Spell",
   notebooksAppName: "Cuadernos de Encanto",
-  tabTitle: "{project} • Spell",
+  tabTitle: "{project}",
   notebookTabTitle: "{project} • Cuaderno de Encanto",
   homeEyebrow: "Spell, en vista previa",
   homeTitle: "Programas que se pueden leer en voz alta.",
