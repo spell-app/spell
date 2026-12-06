@@ -216,6 +216,10 @@
       "names": ["rememberGetter", "untracked"]
     },
     {
+      "why": "What a run's places say (epic ingest I47, I58):  the deployment the run picked, and the place's own total of what a list's read asked;  Python's places come later",
+      "names": ["deployment", "placeTotalOf"]
+    },
+    {
       "why": "Not decided yet:  a word of Python's own, a browser's only, or ported when a program needs it",
       "names": [
         "doNothing",
