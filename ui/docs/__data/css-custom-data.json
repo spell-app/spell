@@ -14142,7 +14142,7 @@
       "name": ":state(narrow)",
       "description": {
         "kind": "markdown",
-        "value": "Custom state of:\n\n- `<ui-page-layout>`:  Below 40em of its own box:  one column, the drawer slid out of the way."
+        "value": "Custom state of:\n\n- `<ui-page-layout>`:  Below 40em of its own box:  one column, the drawer slid out of the way;  the page a font size in from both sides, as beside the drawer when wide."
       }
     },
     {
