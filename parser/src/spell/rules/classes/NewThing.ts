@@ -16,14 +16,7 @@ import { SpellStatement } from "spell/parser/spell/rules/Statement"
  * - A property named alone takes the variable of its name (epic `language` T121):
  *   `a new card with rank and suit` ~== `a new card with rank = the rank, suit = the suit` -- see `noteNamedAlone()`.
  */
-export class NewThing extends SpellStatement<
-  "type|props?",
-  {
-    builtInNames?: Record<string, string>
-    builtInValues?: Record<string, Record<string, string>>
-    namedAlone?: Record<string, P.Match>
-  }
-> {
+export class NewThing extends SpellStatement<"type|props?", PropsRead> {
   @proto static alias = "expression"
 
   /**
@@ -64,13 +57,32 @@ export class NewThing extends SpellStatement<
    * - A lookup:  call it WHILE PARSING.
    */
   static readProps(match: P.MatchFor<NewThing>): void {
-    NewThing.noteBuiltInNames(match)
-    NewThing.noteNamedAlone(match)
+    const { scopeType } = (match.groups.type.data ?? {}) as { scopeType?: unknown }
+    if (!(scopeType instanceof P.TypeScope)) return
+    Object.assign(match.data, NewThing.propsRead(match, scopeType, match.groups.props))
+  }
+
+  /**
+   * How `props`, the pairs making a new `type`, read -- as `readProps()` notes them, for `match`, the line saying them:
+   * the built-in members they name in the language's own words, and those named alone that take a variable.
+   * - Also for a dashed list's line of pairs, `- rank = 1, suit = "clubs"` in a list of cards (`SP.DashedList`).
+   * - A lookup:  call it WHILE PARSING.
+   */
+  static propsRead(match: P.Match, type: P.TypeScope, props: P.Match | undefined): PropsRead {
+    const read: PropsRead = {}
+    NewThing.noteBuiltInNames(match, type, props, read)
+    NewThing.noteNamedAlone(match, type, props, read)
+    return read
   }
 
   /** Its props' AST, as `readProps()` noted them:  see `renamed()`. */
   static propsAST(match: P.MatchFor<NewThing>): P.ASTObjectLiteral | undefined {
     return NewThing.renamed(P.matchAST<P.ASTObjectLiteral>(match.groups.props), match.data)
+  }
+
+  /** `props`' AST, as `propsRead()` read them:  see `renamed()`. */
+  static propsASTOf(props: P.Match | undefined, read: PropsRead): P.ASTObjectLiteral | undefined {
+    return NewThing.renamed(P.matchAST<P.ASTObjectLiteral>(props), read)
   }
 
   ////////////////
@@ -86,10 +98,8 @@ export class NewThing extends SpellStatement<
    *   for `una nueva carta cuyo dirección es arriba` (epic `language` T53) -- see `P.ScopeVariable.valueOutputs`.
    * - A lookup:  call it WHILE PARSING.
    */
-  private static noteBuiltInNames(match: P.MatchFor<NewThing>): void {
-    const { scopeType } = (match.groups.type.data ?? {}) as { scopeType?: unknown }
-    if (!(scopeType instanceof P.TypeScope)) return
-    for (const item of match.groups.props?.items ?? []) {
+  private static noteBuiltInNames(match: P.Match, scopeType: P.TypeScope, props: P.Match | undefined, read: PropsRead) {
+    for (const item of props?.items ?? []) {
       const key = `${(item.groups.property as P.Match | undefined)?.value ?? ""}`
       const variable = key ? NewThing.templateProperty(scopeType, key) : undefined
       // a field of its own by a member's name, under a name of its own:  `a new cable with id = 25` sets `idField`
@@ -101,9 +111,8 @@ export class NewThing extends SpellStatement<
           variable?.output ??
           NewThing.storedNameAhead(match, scopeType, key))
         : undefined
-      if (name && name !== key) match.data.builtInNames = { ...match.data.builtInNames, [key]: name }
-      if (variable?.valueOutputs)
-        match.data.builtInValues = { ...match.data.builtInValues, [key]: variable.valueOutputs }
+      if (name && name !== key) read.builtInNames = { ...read.builtInNames, [key]: name }
+      if (variable?.valueOutputs) read.builtInValues = { ...read.builtInValues, [key]: variable.valueOutputs }
       // a quoted value that isn't one of its values:  `a new card whose suit is "banana"` (epic `language` P39)
       const member = key ? scopeType.getMember(key) : undefined
       if (member instanceof P.ScopeVariable) {
@@ -131,16 +140,14 @@ export class NewThing extends SpellStatement<
    * - Otherwise it's a flag, as before:  `jokers: true`.
    * - A lookup:  call it WHILE PARSING.
    */
-  private static noteNamedAlone(match: P.MatchFor<NewThing>): void {
-    const { scopeType } = (match.groups.type.data ?? {}) as { scopeType?: unknown }
-    if (!(scopeType instanceof P.TypeScope)) return
-    for (const item of match.groups.props?.items ?? []) {
+  private static noteNamedAlone(match: P.Match, scopeType: P.TypeScope, props: P.Match | undefined, read: PropsRead) {
+    for (const item of props?.items ?? []) {
       if (!item.is(FlagObjectLiteralProperty)) continue
       const key = `${item.groups.property.value}`
       const member = scopeType.getMember(key)
       if (!(member instanceof P.ScopeVariable) || member.datatype === "choice") continue
       const variable = FlagObjectLiteralProperty.variableNamed(match.scope, item.tokens)
-      if (variable) match.data.namedAlone = { ...match.data.namedAlone, [key]: variable }
+      if (variable) read.namedAlone = { ...read.namedAlone, [key]: variable }
     }
   }
 
@@ -160,7 +167,7 @@ export class NewThing extends SpellStatement<
    *   `nombre` compiles to `name` everywhere (J68).
    * - `undefined` for a type spell knows, or a word that's no built-in member's.
    */
-  private static storedNameAhead(match: P.MatchFor<NewThing>, type: P.TypeScope, key: string): string | undefined {
+  private static storedNameAhead(match: P.Match, type: P.TypeScope, key: string): string | undefined {
     if (!type.stub) return undefined
     const words = SP.Language.of(match.scope).words.builtInMembers ?? {}
     const english = Object.keys(words).find((it) => words[it]!.includes(key))
@@ -178,7 +185,7 @@ export class NewThing extends SpellStatement<
    */
   private static renamed(
     props: P.ASTObjectLiteral | undefined,
-    { builtInNames: names = {}, builtInValues: values = {}, namedAlone = {} }: P.MatchFor<NewThing>["data"]
+    { builtInNames: names = {}, builtInValues: values = {}, namedAlone = {} }: PropsRead
   ): P.ASTObjectLiteral | undefined {
     if (!props) return props
     const properties = props.properties.map((it) => {
@@ -263,6 +270,16 @@ export class NewThing extends SpellStatement<
     P.ScopeList.outline?.lookedUp(type, `${NAMED}${name}`)
     return (NAMES_GIVEN.get(type) ?? []).filter((given) => given.name === name).length
   }
+}
+
+/** How a new thing's props read:  see `NewThing.propsRead()`. */
+export type PropsRead = {
+  /** The built-in members its props name in the language's own words, by the member's name:  `{ nombre: "name" }`. */
+  builtInNames?: Record<string, string>
+  /** The values its props say in a built-in template's own words, by its own:  `{ dirección: { arriba: "up" } }`. */
+  builtInValues?: Record<string, Record<string, string>>
+  /** The props named alone that take the variable of their name:  `{ rank: <the match of rank> }`. */
+  namedAlone?: Record<string, P.Match>
 }
 
 /** The names each type's things are given in so many words, and the statements giving them -- see `noteNameGiven()`. */

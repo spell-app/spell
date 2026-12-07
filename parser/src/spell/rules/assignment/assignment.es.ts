@@ -91,6 +91,10 @@ assignmentEs.addRule(AssignmentStatement, {
 })
 
 assignmentEs.addRule(AssignmentStatement, {
+  syntax: "(poner|fijar) (thing:{variable}|{expression}) (a|al|en) {value:dashed_list}"
+})
+
+assignmentEs.addRule(AssignmentStatement, {
   syntax: "{thing:variable} es {value:expression}",
   tests: [
     {
@@ -126,6 +130,10 @@ assignmentEs.addRule(WordsAssignment, {
       ]
     }
   ]
+})
+
+assignmentEs.addRule(WordsAssignment, {
+  syntax: "(poner|fijar) {thing:words_variable} (a|al|en) {value:dashed_list}"
 })
 
 assignmentEs.addRule(Get, {

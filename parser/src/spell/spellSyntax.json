@@ -6239,6 +6239,20 @@
           "aliases": ["expression_suffix"]
         },
         {
+          "className": "DashedList",
+          "ruleNames": ["dashed_list"],
+          "internal": false,
+          "file": "src/spell/rules/lists/DashedList.ts",
+          "line": 32,
+          "purpose": "A list written one item to a line, each starting `- `, indented under the line it ends with its `:` -- Spell's way to write a list one item to a line: its \"sizes\" is a list of numbers.",
+          "syntaxes": [
+            {
+              "syntax": ":"
+            }
+          ],
+          "aliases": []
+        },
+        {
           "className": "EachItemWhere",
           "ruleNames": ["each_item_where"],
           "internal": false,
@@ -7336,11 +7350,11 @@
           "ruleNames": ["new_list"],
           "internal": false,
           "file": "src/spell/rules/classes/NewList.ts",
-          "line": 11,
+          "line": 16,
           "purpose": "`a new list of <type>` -- constructs a `List`, optionally tagged with `instanceType`.",
           "syntaxes": [
             {
-              "syntax": "a new (list|List) of {instanceType:type}?",
+              "syntax": "a new (list|List) of {instanceType:type}? {items:dashed_list}?",
               "example": "a new list",
               "outputs": {
                 "js": {
@@ -8877,7 +8891,7 @@
           "purpose": "`a list of people` -- in a type's outline body, a property holding a list, e.g. `- its \"people\" is a list of people` (epic `people-and-orgs`).",
           "syntaxes": [
             {
-              "syntax": "a new? (list|List) of {instanceType:type}",
+              "syntax": "a new? (list|List) of {instanceType:type} {items:dashed_list}?",
               "example": "a list of people",
               "outputs": {
                 "js": {
@@ -13703,7 +13717,7 @@
           "ruleNames": ["assignment"],
           "internal": false,
           "file": "src/spell/rules/assignment/AssignmentStatement.ts",
-          "line": 36,
+          "line": 38,
           "purpose": "Assignment, via any of 4 equivalent surface forms: `{thing} = {value}`, `let {thing} = {value}`, `set {thing} to {value}`, or `{variable} is {value}`.",
           "syntaxes": [
             {
@@ -13767,6 +13781,9 @@
               }
             },
             {
+              "syntax": "set (thing:{variable}|{expression}) to {value:dashed_list}"
+            },
+            {
               "syntax": "{thing:the_own_property} is {value:expression}"
             }
           ],
@@ -13794,6 +13811,9 @@
                   "code": "start_pile = True"
                 }
               }
+            },
+            {
+              "syntax": "set {thing:words_variable} to {value:dashed_list}"
             }
           ],
           "aliases": ["statement"]

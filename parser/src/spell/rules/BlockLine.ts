@@ -170,7 +170,13 @@ export class BlockLine extends P.Rule<P.RuleProps, never, BlockMatchData> {
         errors.push(error)
         matched.push(error)
       } else if (unparsed.length) {
-        const error = scope.parser?.parse(unparsed, "parse_error", scope)
+        // a line no list's words are on, ending in `:` with values one to a line under it (`for each size in:`):
+        // what's under it is its steps -- one error for them all, the lines its own
+        const misplaced = statement ? undefined : SP.DashedList.misplacedUnder(scope, nextItem, { words: unparsed })
+        const error = misplaced
+          ? SP.spellParser.createParseError(scope, unparsed, misplaced)
+          : scope.parser?.parse(unparsed, "parse_error", scope)
+        if (misplaced && !twin) tokensMatched.push(nextItem!)
         if (error) {
           errors.push(error)
           matched.push(error)
@@ -188,14 +194,37 @@ export class BlockLine extends P.Rule<P.RuleProps, never, BlockMatchData> {
         const committed = commitStatement(statement, nextItem)
         // once committed:  a type this line declares has its gender -- see `SpellWarnings.noteArticles()`
         SP.SpellWarnings.noteArticles(statement)
+        // a list one item to a line, its items under the line:  what's wrong with them, and its lines, the line's own
+        errors.push(...SP.DashedList.errorsIn(statement))
+        // a bracketed list of things ending the line:  one of Spell's old forms, written one to a line now
+        const bracketed = SP.DashedList.reportBracketedThings(statement)
+        if (bracketed) errors.push(bracketed)
+        if (committed.listBelow) {
+          if (!twin) tokensMatched.push(nextItem!)
+          else if (twin.takesNextItem) tokensMatched.push(lines[1]!)
+        }
         const nestedBlockMatch = committed.body
+        // values one to a line under a line that took them as no body:  `its "sizes" is:` reads a value worked out
+        if (!nestedBlockMatch && !committed.listBelow && nextItem instanceof P.BlockToken) {
+          const misplaced = SP.DashedList.misplacedUnder(scope, nextItem, { statement })
+          const header = statement.tokens.filter((token) => !(token instanceof P.BlockToken))
+          if (misplaced) errors.push(SP.spellParser.createParseError(scope, header, misplaced))
+          if (misplaced && !twin) tokensMatched.push(nextItem)
+        }
         lineBodyMark = committed.bodyMark
         lineBodyEndMark = committed.bodyEndMark
         fromBody = committed.fromBody
         if (nestedBlockMatch) {
           // add any errors in the nestedBlock to `errors`
           bodyErrorsAt = errors.length
-          if (nestedBlockMatch.is(Block)) errors.push(...(nestedBlockMatch.data.errors ?? []))
+          // values one to a line, where the body is steps or a value worked out:  one error saying what to write
+          // its own errors as parsed:  never `Block.getParseErrors()`, whose refusals are worked out once the project has parsed
+          const misplaced = (nestedBlockMatch.data as { errors?: P.Match[] }).errors?.length
+            ? SP.DashedList.misplacedUnder(scope, nextItem, { statement })
+            : undefined
+          const header = statement.tokens.filter((token) => !(token instanceof P.BlockToken))
+          if (misplaced) errors.push(SP.spellParser.createParseError(scope, header, misplaced))
+          else if (nestedBlockMatch.is(Block)) errors.push(...(nestedBlockMatch.data.errors ?? []))
           // a body that's ONE expression, e.g. `return` with its markup on the lines below:  errors in its JSX
           else
             errors.push(

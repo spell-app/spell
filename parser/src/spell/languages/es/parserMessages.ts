@@ -80,6 +80,16 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
     '{AType} no es una lista, así que no tiene nada que vaciar:  di cuál, como en "si sus libros está vacío"',
   "untyped-list-property-is": 'Di qué contiene "{name}", p. ej. "{line} una lista de {items}"',
   "untyped-list-variable": 'Di qué contiene "{name}", p. ej. "poner {name} a una nueva lista de {items}"',
+  "dashed-list-nothing-under":
+    'Una lista termina en ":" solo cuando la siguen sus elementos, con sangría debajo, uno por línea:  - {example}',
+  "dashed-list-needs-dash": 'Cada elemento de la lista empieza con "- ", uno por línea',
+  "dashed-list-nested": "Un elemento por línea:  un elemento de una lista no lleva nada con sangría debajo",
+  "dashed-list-rule-under-colon": 'Una regla sobre la lista va en su línea, antes de los ":", p. ej. ", que {rule}"',
+  "dashed-list-pairs-in-values": "Un {type} no tiene propiedades que fijar:  escribe cada uno como un valor, - {example}",
+  "dashed-list-not-an-item": "Cada línea bajo una lista de {types} es un {type}:  {value} es {aKind}",
+  "untyped-dashed-list-property": 'Di qué contiene "{name}", p. ej. "{line} una lista de {items}:"',
+  "dashed-list-under-steps":
+    'Lo que va con sangría bajo esta línea son sus pasos, no una lista:  nombra la lista primero, p. ej. sus "..." es una lista de {items}:, y usa su nombre aquí',
   "sets-instead-of-asking":
     'Esto pone "{thing}", no pregunta:  para preguntar, termina la línea con "y";  para ponerlo, escribe "poner {thing} a {value}"',
   "untyped-set-property": 'Di qué es "{name}":  decláralo, p. ej. "{aType} tiene {aName} como {type}"',
@@ -442,6 +452,9 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
     "Un bloque <markdown> va en el esquema de un tipo, como su descripción, o en un dibujo:  devolver <markdown>...</markdown>",
   "retired-word": 'Esta línea usa la palabra vieja "{words}".  Ahora Encanto dice "{replacement}".',
   "retired-word-gone": 'Esta línea usa "{words}", que Encanto ya no necesita:  espera por sí solo.',
+  "old-form-bracketed-things":
+    'Una lista de cosas va una por línea:  termina esta línea con "{list}", y pon cada una debajo, "- {item}".',
+  "new-list-of": "una nueva lista de {items}:",
   "old-form-deprecated":
     "Encanto {deprecatedIn} cambió esto el {date}.  Tu programa aún funciona, pero esta línea dará un error desde Encanto {droppedIn}, así que conviene arreglarla ya.",
   "old-form-dropped":

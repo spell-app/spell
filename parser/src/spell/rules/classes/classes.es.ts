@@ -1322,7 +1322,7 @@ classesEs.addRule(NewThing, {
 })
 
 classesEs.addRule(NewList, {
-  syntax: `${A} (nuevo|nueva) (lista|List) ${OF} {instanceType:type}?`,
+  syntax: `${A} (nuevo|nueva) (lista|List) ${OF} {instanceType:type}? {items:dashed_list}?`,
   tests: [
     {
       compileAs: "expression",
@@ -2214,7 +2214,7 @@ classesEs.addRule(OutlineSpecifierYesNoOrNothing, {
 })
 
 classesEs.addRule(OutlineSpecifierList, {
-  syntax: `${A} (nuevo|nueva)? (lista|List) ${OF} {instanceType:type}`,
+  syntax: `${A} (nuevo|nueva)? (lista|List) ${OF} {instanceType:type} {items:dashed_list}?`,
   tests: [
     {
       tests: [
