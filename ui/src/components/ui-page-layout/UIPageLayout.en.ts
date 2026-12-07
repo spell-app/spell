@@ -134,7 +134,12 @@ export const pageLayoutVocabulary = {
         "The drawer is open over the page:  slid in at a narrow width, or opened from its icons while the pointer " +
         "rests on it."
     },
-    { name: "narrow", description: "Below 40em of its own box:  one column, the drawer slid out of the way." },
+    {
+      name: "narrow",
+      description:
+        "Below 40em of its own box:  one column, the drawer slid out of the way;  the page a font size in from both " +
+        "sides, as beside the drawer when wide."
+    },
     {
       name: "sides-narrow",
       description:

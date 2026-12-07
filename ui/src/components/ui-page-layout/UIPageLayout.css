@@ -565,6 +565,21 @@
       overflow: visible;
     }
 
+    /* the page its room at both sides, as beside the drawer when wide:  a page's head and the cards under it start one
+       room in, lined up, not at the screen's edge (its head was at 0, its card's words a room in);  and a side bar
+       hidden behind its button takes none of the row's gap, so the end's room is the start's (it was 0 and 16px) */
+    .layout:has(> .drawer) > .body > .under-menu,
+    :host(:state(floating)) .layout:has(> .drawer) > .body > .under-menu,
+    :host(:state(drawer-hidden):not(:state(floating))) .layout:has(> .drawer) > .body > .under-menu {
+      padding-inline: var(--_page-layout-room);
+    }
+    :host(:state(left-closable)) .left {
+      margin-inline-end: calc(-1 * var(--_ui-page-layout-gap));
+    }
+    :host(:state(right-closable)) .right {
+      margin-inline-start: calc(-1 * var(--_ui-page-layout-gap));
+    }
+
     /* its own menu button 32px tall, 8px above what's under it:  the page starts 40px down, as under a menu (I36) */
     .menu-button {
       --ui-button-padding-block: 8px;
