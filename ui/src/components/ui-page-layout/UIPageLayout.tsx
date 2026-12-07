@@ -83,9 +83,10 @@ export class DOMPageLayoutElement extends E.DOMElement<UIPageLayout> {
  *     icons (epic `mockup` T55:  Spell UI's site, whose navigation has no icons).
  * - The side bars close too (epic `mockup` T55):  `right="hidden"` (or `left`) hides one, wide;
  *   `toggleSidebar("right")`, a `<ui-site-nav-button toggles="right">`'s click, switches it and sends `ui-toggle`.
- *   - Below 64em of its own box (`:state(sides-narrow)`), a side bar with such a button in the layout is hidden behind
- *     it, and shows over the page from its side while open (`:state(right-open)`);  one with no button stays in the
- *     row, as before.
+ *   - Below 64em of its own box (`:state(sides-narrow)`), or 80em beside a drawer showing all of it (64em for the page's
+ *     side), a side bar with such a button in the layout is hidden behind it, and shows over the page from its side
+ *     while open (`:state(right-open)`), as wide as a pane of a set width in it;  one with no button stays in the row,
+ *     as before.
  * - `floating`:  the drawer and the side bars float, rounded cards with a soft shadow and room round them, over the
  *   page's own ground (Spell UI's docs site's look);  the page's side is no box of its own then.
  * - `page-height="fluid"`:  as tall as what's seen of the window or its pane
@@ -152,7 +153,8 @@ export class UIPageLayout extends E.UIComponent<typeof pageLayoutVocabulary> {
   @E.cssState("narrow") @E.state accessor isNarrow = false
 
   /**
-   * Below 64em of its own box:  a side bar with its button hides behind it, and shows over the page while open.
+   * Below 64em of its own box (80em beside a drawer showing all of it):  a side bar with its button hides behind it,
+   * and shows over the page while open.
    * - Read from its style, as `isNarrow` is.
    */
   @E.cssState("sides-narrow") @E.state accessor isSidesNarrow = false
@@ -814,7 +816,7 @@ const CLOSE_DELAY = 0.15
 /** The private custom property its grid has while it's narrow (`UIPageLayout.css`). */
 const NARROW_FLAG = "--_page-layout-narrow"
 
-/** The private custom property its grid has while its side bars hide behind their buttons, below 64em. */
+/** The private custom property its grid has while its side bars hide behind their buttons, below 64em (or 80em). */
 const SIDES_NARROW_FLAG = "--_page-layout-sides-narrow"
 
 /** The class words of its boxes (`UIPageLayout.css`). */
