@@ -6745,7 +6745,7 @@ export interface UICellAttributes {
    */
   "prop:align"?: "left" | "center" | "right" | "justified"
   /**
-   * Aligns its content to the `top`, `middle` or `bottom` of the row.
+   * Aligns its content to the `top`, `middle` or `bottom` of the row, over the table's `vertical-align`;  its box always fills the row.  A cell covering several rows (`rows`):  `top` unless it says, whatever the table says.
    * - takes:  `top` · `middle` · `bottom`
    */
   "vertical-align"?: "top" | "middle" | "bottom"

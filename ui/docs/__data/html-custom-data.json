@@ -7600,7 +7600,7 @@
           "name": "vertical-align",
           "description": {
             "kind": "markdown",
-            "value": "Aligns its content to the `top`, `middle` or `bottom` of the row.\n\nTakes:  `top` · `middle` · `bottom`"
+            "value": "Aligns its content to the `top`, `middle` or `bottom` of the row, over the table's `vertical-align`;  its box always fills the row.  A cell covering several rows (`rows`):  `top` unless it says, whatever the table says.\n\nTakes:  `top` · `middle` · `bottom`"
           },
           "values": [
             {

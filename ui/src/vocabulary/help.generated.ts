@@ -304,7 +304,8 @@ export const HELP_TABLE: Readonly<
       columns: "How many columns it covers; default 1.",
       rows: "How many of its item's rows it covers, its own and those under it; default 1.",
       align: "Aligns its text: `left`, `center`, `right` or `justified`.",
-      "vertical-align": "Aligns its content to the `top`, `middle` or `bottom` of the row."
+      "vertical-align":
+        "Aligns its content to the `top`, `middle` or `bottom` of the row, over the table's `vertical-align`; its box always fills the row."
     }
   },
   "ui-checkbox": {
