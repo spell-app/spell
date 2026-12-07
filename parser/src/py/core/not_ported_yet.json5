@@ -144,7 +144,7 @@
       "names": ["input"]
     },
     {
-      "why": "The browser's live values and abilities (epic solid-2-final P35):  the window, the clock, the device, copying, sharing and system notifications are a page's;  a Python program's page has them",
+      "why": "The browser's live values and abilities (epic solid-2-final P35):  the window, the clock, the device, copying, saving as a file, sharing and system notifications are a page's;  a Python program's page has them",
       "names": [
         "screen",
         "clock",
@@ -152,6 +152,7 @@
         "listenToBrowser",
         "whenIdle",
         "copyToClipboard",
+        "saveAsFile",
         "share",
         "sendSystemNotification",
         "camera",

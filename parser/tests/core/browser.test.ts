@@ -327,6 +327,68 @@ describe("copying and sharing", () => {
     }
   })
 
+  test("save as a file hands the browser the text as a download of that name, typed by its ending", async () => {
+    vi.useFakeTimers()
+    const saved = stubDownloads()
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    try {
+      core.saveAsFile("a,b", "parts.csv")
+      core.saveAsFile({ name: "bolt" }, "part.json")
+      core.saveAsFile(42, "count.txt")
+      core.saveAsFile(undefined, "empty.log")
+      expect(await saved.files()).toEqual([
+        { name: "parts.csv", type: "text/csv;charset=utf-8", text: "\uFEFFa,b" },
+        { name: "part.json", type: "application/json;charset=utf-8", text: core.joined({ name: "bolt" }, "") },
+        { name: "count.txt", type: "text/plain;charset=utf-8", text: "42" },
+        { name: "empty.log", type: "text/plain;charset=utf-8", text: "" }
+      ])
+      expect(saved.revoked).toEqual([])
+      vi.runAllTimers()
+      expect(saved.revoked).toEqual(saved.urls)
+      expect(warn).not.toHaveBeenCalled()
+    } finally {
+      vi.useRealTimers()
+      warn.mockRestore()
+      vi.unstubAllGlobals()
+    }
+  })
+
+  test("save as a file says on the console what it couldn't do as asked", async () => {
+    const saved = stubDownloads()
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    try {
+      core.saveAsFile("a", "")
+      core.saveAsFile("a", undefined)
+      core.saveAsFile("a", "reports/2026\\parts.csv")
+      core.saveAsFile("a", "report")
+      expect(warn.mock.calls).toEqual([
+        ["save as a file:  the file has no name, so nothing was saved"],
+        ["save as a file:  the file has no name, so nothing was saved"],
+        ['save as a file:  a file name can\'t hold a folder, so it was saved as "parts.csv"'],
+        ['save as a file:  "report" has no ending, so it was saved as plain text']
+      ])
+      expect(await saved.files()).toEqual([
+        { name: "parts.csv", type: "text/csv;charset=utf-8", text: "\uFEFFa" },
+        { name: "report", type: "text/plain;charset=utf-8", text: "a" }
+      ])
+    } finally {
+      warn.mockRestore()
+      vi.unstubAllGlobals()
+    }
+  })
+
+  test("save as a file with no browser page saves nothing, and says so", () => {
+    vi.stubGlobal("document", undefined)
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    try {
+      expect(() => core.saveAsFile("a", "parts.csv")).not.toThrow()
+      expect(warn).toHaveBeenCalledWith("save as a file:  this needs a browser page, so nothing was saved")
+    } finally {
+      warn.mockRestore()
+      vi.unstubAllGlobals()
+    }
+  })
+
   test("share opens the Share menu with a link and its title", async () => {
     const share = vi.fn(async () => {})
     vi.stubGlobal("navigator", { share })
@@ -338,3 +400,41 @@ describe("copying and sharing", () => {
     }
   })
 })
+
+/** A page whose links save nothing:  each download's name, type and text, and the addresses made and let go. */
+function stubDownloads() {
+  const blobs: { name: string; blob: Blob }[] = []
+  const urls: string[] = []
+  const revoked: string[] = []
+  const byUrl = new Map<string, Blob>()
+  vi.stubGlobal("URL", {
+    createObjectURL(blob: Blob) {
+      const url = `blob:${urls.length}`
+      urls.push(url)
+      byUrl.set(url, blob)
+      return url
+    },
+    revokeObjectURL: (url: string) => revoked.push(url)
+  })
+  vi.stubGlobal("document", {
+    body: { append() {} },
+    createElement() {
+      const link = {
+        href: "",
+        download: "",
+        style: {},
+        click: () => blobs.push({ name: link.download, blob: byUrl.get(link.href)! }),
+        remove() {}
+      }
+      return link
+    }
+  })
+  return {
+    urls,
+    revoked,
+    files: () =>
+      Promise.all(
+        blobs.map(async ({ name, blob }) => ({ name, type: blob.type, text: new TextDecoder("utf-8", { ignoreBOM: true }).decode(await blob.arrayBuffer()) }))
+      )
+  }
+}
