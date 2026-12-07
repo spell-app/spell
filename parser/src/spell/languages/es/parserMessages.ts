@@ -494,6 +494,8 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
   "page-for-needs-as": '"{attribute}" en {tag} va en lo que rodea a sus elementos:  di cuál, con {as}="tarjetas"',
   "page-for-table-needs-cells":
     '{tag} dibuja una fila por elemento:  nombra sus columnas, <celda "Nombre">{su nombre}</celda>',
+  "cell-name-in-braces-outside-loop":
+    'El nombre de una <{cell}> entre llaves se calcula para cada columna que hace un bucle:  fuera de uno, escríbelo entre comillas, <{cell} "Nombre">',
   "page-for-table-row-alone":
     "Las {row}s son las filas de cada elemento:  pon cada {cell} dentro de una, sin nada a su lado",
   "page-for-table-no-column":

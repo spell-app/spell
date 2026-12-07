@@ -783,6 +783,9 @@ export const PARSER_MESSAGES = {
   "page-for-needs-as": '"{attribute}" on {tag} goes on what\'s around its items:  say which, with {as}="cards"',
   "page-for-table-needs-cells": '{tag} draws a row for each item:  name its columns, <cell "Name">{its name}</cell>',
   "page-for-table-row-alone": "{row}s are each item's rows:  put every {cell} inside one, with nothing beside them",
+  /** `<cell {its title}>` that no loop inside a list table's row makes:  `{cell}` is the file's word for a cell. */
+  "cell-name-in-braces-outside-loop":
+    'A <{cell}>\'s name in braces is worked out for each column a loop makes:  outside one, write it in quotes, <{cell} "Name">',
   /** A later `<row>`'s `<cell "Name">` naming a column the first row doesn't have:  `{names}` are those it has. */
   "page-for-table-no-column":
     'This {cell} goes under "{name}", and the first {row} has no column by that name:  use one of {names}, or take ' +

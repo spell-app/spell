@@ -118,6 +118,9 @@ const SPELL_TOKENIZER_PROPS: P.TokenizerProps = {
     "es-dispositivo": "aparato",
     ...Object.fromEntries(QUOTED_CONTENTS_TAGS.map((tag) => [tag, P.QUOTED_CONTENTS]))
   },
+  // a cell's column named by what a loop works out for it, `<cell {its title} sort={its property}>`:  its heading in
+  // a table whose columns a loop inside the row makes, as the data explorer's are
+  bracedNameTags: ["cell", "celda"],
   // an if-chain inside markup, `<text><if it is done>✓</></text>` (epic `elemental-spell`, Owen 2026-10-25):
   // each branch's elements are hidden while it isn't the one (`SpellJSX`);  every language's words, as its
   // `page.controls` say them (`SpellParser.test.ts` checks)
