@@ -452,6 +452,20 @@ describe("<ui-graph> group boxes and fit", () => {
     expect(bar.bottom).toBeLessThanOrEqual(root.querySelector("svg")!.getBoundingClientRect().top + 1)
   })
 
+  test("the Fit button has a tooltip;  in a pane too narrow for the toolbar, it scrolls, never wider than the graph", async () => {
+    const { host, root } = await graph()
+    const fit = root.querySelector<HTMLButtonElement>(".toolbar > .group-start")!
+    expect(fit.dataset.tooltip).toBe("Fit the whole drawing to the view")
+    host.style.width = "60px"
+    await ElementFixture.tick()
+    const toolbar = root.querySelector<HTMLElement>(".toolbar")!
+    const outer = root.querySelector(".ui.graph")!.getBoundingClientRect()
+    expect(toolbar.getBoundingClientRect().right).toBeLessThanOrEqual(outer.right + 1)
+    expect(getComputedStyle(toolbar).overflowX).toBe("auto")
+    // its buttons stay whole, one line
+    expect(fit.getBoundingClientRect().height).toBeLessThan(40)
+  })
+
   test("fits the drawing to the view, and again, eased, when a node opens in place", async () => {
     const { host, root } = await graph()
     expect(allShowing(root)).toBe(true)

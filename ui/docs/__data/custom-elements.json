@@ -15450,7 +15450,7 @@
             },
             {
               "name": "toolbar",
-              "description": "The buttons at the right of the bar over the drawing (a subclass's, then fit)."
+              "description": "The buttons at the right of the bar over the drawing (a subclass's, then fit);  too wide for the graph, it takes a line of its own and scrolls sideways."
             },
             {
               "name": "breadcrumbs",

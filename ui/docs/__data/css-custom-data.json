@@ -13069,7 +13069,7 @@
       "name": "::part(toolbar)",
       "description": {
         "kind": "markdown",
-        "value": "Part of:\n\n- `<ui-graph>`:  The buttons at the right of the bar over the drawing (a subclass's, then fit).\n- `<ui-toolbar>`:  The box around the menu and its scroll buttons."
+        "value": "Part of:\n\n- `<ui-graph>`:  The buttons at the right of the bar over the drawing (a subclass's, then fit);  too wide for the graph, it takes a line of its own and scrolls sideways.\n- `<ui-toolbar>`:  The box around the menu and its scroll buttons."
       }
     },
     {

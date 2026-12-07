@@ -18250,7 +18250,7 @@
         },
         {
           "name": "toolbar",
-          "description": "The buttons at the right of the bar over the drawing (a subclass's, then fit)."
+          "description": "The buttons at the right of the bar over the drawing (a subclass's, then fit);  too wide for the graph, it takes a line of its own and scrolls sideways."
         },
         {
           "name": "breadcrumbs",
@@ -18335,6 +18335,11 @@
           "key": "graphFit",
           "text": "Fit",
           "description": "The button that fits the drawing to the view."
+        },
+        {
+          "key": "graphFitTip",
+          "text": "Fit the whole drawing to the view",
+          "description": "The Fit button's tooltip."
         },
         {
           "key": "graphTop",

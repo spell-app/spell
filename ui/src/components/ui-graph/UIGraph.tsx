@@ -755,7 +755,12 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
           {this.overlay()}
           <div class={TOOLBAR_CLASS} part={this.partForName("toolbar")}>
             {this.toolButtons()}
-            <button type="button" class="group-start" onClick={() => this.fit(true, true)}>
+            <button
+              type="button"
+              class="group-start"
+              data-tooltip={this.translationForKey("graphFitTip")}
+              onClick={() => this.fit(true, true)}
+            >
               {this.translationForKey("graphFit")}
             </button>
           </div>

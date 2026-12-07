@@ -63,10 +63,14 @@
     cursor: var(--ui-control-cursor, pointer);
   }
 
-  /* The bar over the canvas:  the overlay (a legend) on the left, the toolbar on the right. */
+  /*
+   * The bar over the canvas:  the overlay (a legend) on the left, the toolbar on the right.  Short of room, the
+   * toolbar takes a line of its own;  still too wide (a narrow pane), it scrolls sideways, never cut off.
+   */
   .top-bar {
     flex: none;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.5em;
     padding: 0.4em 0.5em;
@@ -74,11 +78,21 @@
   }
   .toolbar {
     display: flex;
+    flex-wrap: nowrap;
     gap: 0.25em;
+    min-width: 0;
+    max-width: 100%;
     margin-left: auto;
+    /* room for the buttons' borders, which the scrolling box would cut */
+    padding-block: 1px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
   }
 
   .toolbar button {
+    flex: none;
+    white-space: nowrap;
     padding: 0.25em 0.75em;
     border: 1px solid var(--_ui-graph-border-color);
     border-radius: var(--ui-radius-s, 4px);
