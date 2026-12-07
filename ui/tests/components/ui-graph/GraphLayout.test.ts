@@ -437,27 +437,123 @@ describe("GraphLayout.pathFor()", () => {
 })
 
 describe("GraphLayout.arrowFor()", () => {
-  const line = {
+  const straight = {
     points: [
-      { x: 0, y: 0 },
+      { x: 0, y: 50 },
       { x: 100, y: 50 }
     ],
     fromSide: "right",
     toSide: "left"
   } as const
 
+  /** An arrowhead's corners:  its tip, then its broad edge's two. */
+  function corners(d: string): { x: number; y: number }[] {
+    return [...d.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map(([, x, y]) => ({ x: Number(x), y: Number(y) }))
+  }
+
+  /** How far `point` is from an edge's drawn line. */
+  function offLine(edge: Parameters<typeof GraphLayout.lineOf>[0], point: { x: number; y: number }): number {
+    const line = GraphLayout.lineOf(edge)
+    let least = Infinity
+    for (let i = 1; i < line.length; i++) {
+      const [p, q] = [line[i - 1], line[i]]
+      const [dx, dy] = [q.x - p.x, q.y - p.y]
+      const t = Math.max(0, Math.min(1, ((point.x - p.x) * dx + (point.y - p.y) * dy) / (dx * dx + dy * dy || 1)))
+      least = Math.min(least, Math.hypot(p.x + dx * t - point.x, p.y + dy * t - point.y))
+    }
+    return least
+  }
+
   test("none without an `arrow`", () => {
-    expect(GraphLayout.arrowFor({ ...line, edge: { from: {}, to: {} } })).toBe("")
+    expect(GraphLayout.arrowFor({ ...straight, edge: { from: {}, to: {} } })).toBe("")
   })
 
-  test("`end`:  into its `to` port, its tip at the dot's rim", () => {
+  test("`end`:  into its `to` port, its tip at the dot's rim, `arrowSize` (10) long and 0.8 of it wide", () => {
     const edge = { from: { node: "a" }, to: { node: "b", port: "in" }, arrow: "end" } as const
-    // entering by the left side:  the tip 3.5 left of the port, the base 7 further left, 5.6 wide
-    expect(GraphLayout.arrowFor({ ...line, edge, arrow: "end" })).toBe("M96.5 50L89.5 47.2L89.5 52.8Z")
+    expect(GraphLayout.arrowFor({ ...straight, edge, arrow: "end" })).toBe("M96.5 50L86.5 46L86.5 54Z")
   })
 
   test("`start`:  into its `from` node, pointing back the way the line leaves", () => {
     const edge = { from: { node: "a" }, to: { node: "b" }, arrow: "start" } as const
-    expect(GraphLayout.arrowFor({ ...line, edge, arrow: "start" })).toBe("M0 0L7 2.8L7 -2.8Z")
+    expect(GraphLayout.arrowFor({ ...straight, edge, arrow: "start" })).toBe("M0 50L10 54L10 46Z")
+  })
+
+  test("its size is the metrics' `arrowSize`", () => {
+    const edge = { from: { node: "a" }, to: { node: "b" }, arrow: "end" } as const
+    const d = GraphLayout.arrowFor({ ...straight, edge, arrow: "end" }, { arrowSize: 20, portRadius: 3.5 })
+    expect(d).toBe("M100 50L80 42L80 58Z")
+  })
+
+  test("none on a line shorter than 3 arrowheads;  one from 3 on", () => {
+    const edge = { from: { node: "a" }, to: { node: "b" }, arrow: "end" } as const
+    const line = (length: number) => ({
+      ...straight,
+      points: [
+        { x: 0, y: 0 },
+        { x: length, y: 0 }
+      ],
+      edge,
+      arrow: "end" as const
+    })
+    expect(GraphLayout.arrowFor(line(29))).toBe("")
+    expect(GraphLayout.arrowFor(line(30))).not.toBe("")
+    expect(GraphLayout.arrowFor(line(29), { arrowSize: 5, portRadius: 3.5 })).not.toBe("")
+  })
+
+  test("follows a line that curves into its end:  leaning with it, the line through its tip and its broad edge's middle", () => {
+    // out of a port sideways, then straight down:  the arrowhead at the port sits on the bend
+    const curve = {
+      points: [
+        { x: 0, y: 0 },
+        { x: 20, y: 40 }
+      ],
+      fromSide: "right",
+      toSide: "top",
+      edge: { from: { node: "a", port: "out" }, to: { node: "b" }, arrow: "start" },
+      arrow: "start"
+    } as const
+    const [tip, left, right] = corners(GraphLayout.arrowFor(curve))
+    const middle = { x: (left.x + right.x) / 2, y: (left.y + right.y) / 2 }
+    expect(offLine(curve, tip)).toBeLessThan(0.15)
+    expect(offLine(curve, middle)).toBeLessThan(0.15)
+    // 10 long, 8 wide, its broad edge square to its length:  the line has as much room either side
+    expect(Math.hypot(tip.x - middle.x, tip.y - middle.y)).toBeCloseTo(10, 0)
+    expect(Math.hypot(left.x - right.x, left.y - right.y)).toBeCloseTo(8, 0)
+    expect(Math.hypot(left.x - tip.x, left.y - tip.y)).toBeCloseTo(Math.hypot(right.x - tip.x, right.y - tip.y), 0)
+    // leaning down with the curve, not flat along the port's side
+    expect(middle.y - tip.y).toBeGreaterThan(0.5)
+  })
+
+  test("follows a square route's rounded corner, and an ELK curve's handles", () => {
+    const corner = {
+      points: [
+        { x: 0, y: 0 },
+        { x: 60, y: 0 },
+        { x: 60, y: 6 }
+      ],
+      fromSide: "right",
+      toSide: "top",
+      routed: true,
+      edge: { from: { node: "a" }, to: { node: "b" }, arrow: "end" },
+      arrow: "end"
+    } as const
+    const spline = {
+      points: [
+        { x: 0, y: 0 },
+        { x: 40, y: 0 },
+        { x: 40, y: 40 },
+        { x: 50, y: 60 }
+      ],
+      fromSide: "right",
+      toSide: "left",
+      curve: "bezier",
+      edge: { from: { node: "a" }, to: { node: "b" }, arrow: "end" },
+      arrow: "end"
+    } as const
+    for (const edge of [corner, spline]) {
+      const [tip, left, right] = corners(GraphLayout.arrowFor(edge))
+      expect(offLine(edge, tip)).toBeLessThan(0.15)
+      expect(offLine(edge, { x: (left.x + right.x) / 2, y: (left.y + right.y) / 2 })).toBeLessThan(0.15)
+    }
   })
 })

@@ -143,7 +143,10 @@ export const graphVocabulary = {
     { name: "edge-label", description: "Each edge's label." },
     {
       name: "arrow",
-      description: "An edge's arrowhead (its `arrow`), filled in its line's colour:  lit and selected as its line."
+      description:
+        "An edge's arrowhead (its `arrow`), filled in its line's colour:  lit and selected as its line.  It follows " +
+        "the line as drawn into its end, the line through the middle of its broad edge;  none on a line shorter " +
+        "than 3 of them (the metrics' `arrowSize`)."
     },
     { name: "port", description: "Each port's `<g>`:  its dot and label." },
     { name: "pin", description: "Each pin, the enclosing node's port, on a modal or drilled graph's side." },

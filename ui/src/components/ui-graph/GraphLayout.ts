@@ -72,11 +72,23 @@ export class GraphLayout {
 
   /** `d` of an edge's `<path>`:  cubic curves through its points, leaving and entering along its sides. */
   static pathFor(edge: Pick<GraphPlacedEdge, "points" | "fromSide" | "toSide" | "routed" | "curve">): string {
+    return GraphLayout.piecesFor(edge)
+      .map(({ kind, points }) => kind + points.map((point) => `${round(point.x)} ${round(point.y)}`).join(" "))
+      .join("")
+  }
+
+  /**
+   * An edge's drawn line as the pieces of its `<path>` (`pathFor()`):  a move to its start, then lines, quadratic
+   * and cubic curves, each with its handles and end.
+   */
+  private static piecesFor(
+    edge: Pick<GraphPlacedEdge, "points" | "fromSide" | "toSide" | "routed" | "curve">
+  ): PathPiece[] {
     const { points, fromSide, toSide } = edge
-    if (points.length < 2) return ""
-    if (edge.curve === "bezier") return GraphLayout.bezierPath(points)
-    if (edge.routed) return GraphLayout.squarePath(points)
-    let d = `M${round(points[0].x)} ${round(points[0].y)}`
+    if (points.length < 2) return []
+    if (edge.curve === "bezier") return GraphLayout.bezierPieces(points)
+    if (edge.routed) return GraphLayout.squarePieces(points)
+    const pieces: PathPiece[] = [{ kind: "M", points: [points[0]] }]
     for (let i = 1; i < points.length; i++) {
       const p = points[i - 1]
       const q = points[i]
@@ -84,31 +96,29 @@ export class GraphLayout {
       const forward = Math.sign(q.x - p.x) || 1
       const [c1x, c1y] = i === 1 ? GraphLayout.toward(p, fromSide, reach) : [p.x + forward * reach, p.y]
       const [c2x, c2y] = i === points.length - 1 ? GraphLayout.toward(q, toSide, reach) : [q.x - forward * reach, q.y]
-      d += `C${round(c1x)} ${round(c1y)} ${round(c2x)} ${round(c2y)} ${round(q.x)} ${round(q.y)}`
+      pieces.push({ kind: "C", points: [{ x: c1x, y: c1y }, { x: c2x, y: c2y }, q] })
     }
-    return d
+    return pieces
   }
 
   /** `points` as cubics (`curve` `bezier`), as they are:  a start, then two handles and an end each. */
-  private static bezierPath(points: readonly GraphPoint[]): string {
-    let d = `M${round(points[0].x)} ${round(points[0].y)}`
-    for (let i = 1; i + 2 < points.length; i += 3) {
-      const [a, b, c] = [points[i], points[i + 1], points[i + 2]]
-      d += `C${round(a.x)} ${round(a.y)} ${round(b.x)} ${round(b.y)} ${round(c.x)} ${round(c.y)}`
-    }
-    return d
+  private static bezierPieces(points: readonly GraphPoint[]): PathPiece[] {
+    const pieces: PathPiece[] = [{ kind: "M", points: [points[0]] }]
+    for (let i = 1; i + 2 < points.length; i += 3)
+      pieces.push({ kind: "C", points: [points[i], points[i + 1], points[i + 2]] })
+    return pieces
   }
 
   /** A square path through `points`, its corners rounded. */
-  private static squarePath(points: readonly GraphPoint[]): string {
+  private static squarePieces(points: readonly GraphPoint[]): PathPiece[] {
     const at = simplify(points)
-    let d = `M${round(at[0].x)} ${round(at[0].y)}`
+    const pieces: PathPiece[] = [{ kind: "M", points: [at[0]] }]
     for (let i = 1; i < at.length; i++) {
       const p = at[i - 1]
       const q = at[i]
       const next = at[i + 1]
       if (!next) {
-        d += `L${round(q.x)} ${round(q.y)}`
+        pieces.push({ kind: "L", points: [q] })
         break
       }
       const r = Math.min(8, Math.hypot(q.x - p.x, q.y - p.y) / 2, Math.hypot(next.x - q.x, next.y - q.y) / 2)
@@ -116,11 +126,39 @@ export class GraphLayout {
         const length = Math.hypot(to.x - from.x, to.y - from.y) || 1
         return { x: from.x + ((to.x - from.x) * by) / length, y: from.y + ((to.y - from.y) * by) / length }
       }
-      const a = toward(q, p, r)
-      const b = toward(q, next, r)
-      d += `L${round(a.x)} ${round(a.y)}Q${round(q.x)} ${round(q.y)} ${round(b.x)} ${round(b.y)}`
+      pieces.push({ kind: "L", points: [toward(q, p, r)] }, { kind: "Q", points: [q, toward(q, next, r)] })
     }
-    return d
+    return pieces
+  }
+
+  /** An edge's drawn line (`pathFor()`) as short straight steps, from its start to its end:  its curves walked. */
+  static lineOf(edge: Pick<GraphPlacedEdge, "points" | "fromSide" | "toSide" | "routed" | "curve">): GraphPoint[] {
+    const line: GraphPoint[] = []
+    for (const { kind, points } of GraphLayout.piecesFor(edge)) {
+      const from = line[line.length - 1]
+      if (kind === "M" || kind === "L" || !from) {
+        line.push(points[points.length - 1])
+        continue
+      }
+      for (let step = 1; step <= CURVE_STEPS; step++) {
+        const t = step / CURVE_STEPS
+        const u = 1 - t
+        if (kind === "Q") {
+          const [c, q] = points
+          line.push({
+            x: u * u * from.x + 2 * u * t * c.x + t * t * q.x,
+            y: u * u * from.y + 2 * u * t * c.y + t * t * q.y
+          })
+        } else {
+          const [c1, c2, q] = points
+          line.push({
+            x: u * u * u * from.x + 3 * u * u * t * c1.x + 3 * u * t * t * c2.x + t * t * t * q.x,
+            y: u * u * u * from.y + 3 * u * u * t * c1.y + 3 * u * t * t * c2.y + t * t * t * q.y
+          })
+        }
+      }
+    }
+    return line
   }
 
   /** A control point `reach` out of `point`, on `side`. */
@@ -138,28 +176,30 @@ export class GraphLayout {
   }
 
   /**
-   * An edge's arrowhead (its `arrow`), as a path:  a triangle `size` long, its tip at that end, pointing into it,
-   * square to the side the line enters by;  a port's tip at the rim of its dot (`portRadius`), not under it.  `""`:  none.
+   * An edge's arrowhead (its `arrow`), as a path:  a triangle `arrowSize` long and 0.8 of it wide, its tip on the
+   * line at that end, pointing into it;  a port's tip at the rim of its dot (`portRadius`), not under it.
+   * - It follows the line as drawn, curves and rounded corners alike:  the middle of its broad edge is on the line
+   *   too, `arrowSize` back from the tip, so the line runs through its middle and it leans as the line does there.
+   * - `""`:  none;  nor on a line (or the piece of one, cut at a group box's border) shorter than 3 arrowheads.
    */
   static arrowFor(
-    edge: Pick<GraphPlacedEdge, "points" | "fromSide" | "toSide" | "arrow" | "edge">,
+    edge: Pick<GraphPlacedEdge, "points" | "fromSide" | "toSide" | "routed" | "curve" | "arrow" | "edge">,
     metrics: Pick<GraphMetrics, "arrowSize" | "portRadius"> = GRAPH_METRICS
   ): string {
-    const { points, arrow } = edge
-    if (!arrow || points.length < 2) return ""
-    const atEnd = arrow === "end"
-    const at = atEnd ? points[points.length - 1] : points[0]
-    const side = atEnd ? edge.toSide : edge.fromSide
-    const port = (atEnd ? edge.edge.to : edge.edge.from)?.port !== undefined
-    // the way into the end:  against its side's outward way
-    const [ox, oy] = GraphLayout.toward({ x: 0, y: 0 }, side, 1)
-    const inset = port ? metrics.portRadius : 0
+    const { arrow } = edge
+    if (!arrow) return ""
     const size = metrics.arrowSize
+    // walked from the arrowhead's end back
+    const line = GraphLayout.lineOf(edge)
+    if (arrow === "end") line.reverse()
+    if (line.length < 2 || size <= 0 || lengthOf(line) < 3 * size) return ""
+    const port = (arrow === "end" ? edge.edge.to : edge.edge.from)?.port !== undefined
+    const tip = alongLine(line, port ? metrics.portRadius : 0)
+    const base = tip && awayOnLine(line, tip, size)
+    if (!tip || !base) return ""
+    // across the line, half the arrowhead's width each way
     const half = size * 0.4
-    const tip = { x: at.x + ox * inset, y: at.y + oy * inset }
-    const base = { x: tip.x + ox * size, y: tip.y + oy * size }
-    // across the line
-    const [ax, ay] = [-oy * half, ox * half]
+    const [ax, ay] = [((tip.y - base.y) / size) * half, ((base.x - tip.x) / size) * half]
     return (
       `M${round(tip.x)} ${round(tip.y)}L${round(base.x + ax)} ${round(base.y + ay)}` +
       `L${round(base.x - ax)} ${round(base.y - ay)}Z`
@@ -1560,6 +1600,49 @@ function simplify(points: readonly GraphPoint[]): GraphPoint[] {
     else out.push(point)
   }
   return out
+}
+
+/** One piece of a drawn `<path>`:  its command, then its handles and end. */
+type PathPiece = { readonly kind: "M" | "L" | "Q" | "C"; readonly points: readonly GraphPoint[] }
+
+/** The straight steps a curve is walked in, to find a point along it. */
+const CURVE_STEPS = 24
+
+/** How long a line of straight steps is. */
+function lengthOf(line: readonly GraphPoint[]): number {
+  let length = 0
+  for (let i = 1; i < line.length; i++) length += Math.hypot(line[i].x - line[i - 1].x, line[i].y - line[i - 1].y)
+  return length
+}
+
+/** The point `distance` along a line of straight steps, from its first point;  none past its end. */
+function alongLine(line: readonly GraphPoint[], distance: number): GraphPoint | undefined {
+  let left = distance
+  for (let i = 1; i < line.length; i++) {
+    const [p, q] = [line[i - 1], line[i]]
+    const step = Math.hypot(q.x - p.x, q.y - p.y)
+    if (step >= left && step > 0) return { x: p.x + ((q.x - p.x) * left) / step, y: p.y + ((q.y - p.y) * left) / step }
+    left -= step
+  }
+  return left <= 0 ? line[0] : undefined
+}
+
+/** The first point on a line of straight steps, after `from`, that is `distance` from it as the crow flies. */
+function awayOnLine(line: readonly GraphPoint[], from: GraphPoint, distance: number): GraphPoint | undefined {
+  for (let i = 1; i < line.length; i++) {
+    const [p, q] = [line[i - 1], line[i]]
+    if (Math.hypot(q.x - from.x, q.y - from.y) < distance) continue
+    // where the step from p to q crosses the circle round `from`:  |p + t(q - p) - from| = distance
+    const [dx, dy, fx, fy] = [q.x - p.x, q.y - p.y, p.x - from.x, p.y - from.y]
+    const a = dx * dx + dy * dy
+    const b = 2 * (fx * dx + fy * dy)
+    const c = fx * fx + fy * fy - distance * distance
+    if (a === 0) return q
+    const t = (-b + Math.sqrt(Math.max(0, b * b - 4 * a * c))) / (2 * a)
+    const at = Math.min(1, Math.max(0, t))
+    return { x: p.x + dx * at, y: p.y + dy * at }
+  }
+  return undefined
 }
 
 /** A coordinate, to a tenth. */

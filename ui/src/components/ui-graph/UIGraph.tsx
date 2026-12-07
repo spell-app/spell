@@ -1033,6 +1033,8 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
   /** One edge:  a wide unseen path to hit, the line (part `edge`) and its arrowhead (part `arrow`);  its label is drawn later (`edgeLabelOf()`). */
   private edge(placed: GraphPlacedEdge): JSX.Element {
     const d = GraphLayout.pathFor(placed)
+    // none on a line too short for one
+    const arrow = GraphLayout.arrowFor(placed, this.metrics)
     const kind = UIGraph.wordFor(placed.edge.kind)
     const select = (event: MouseEvent) =>
       this.choose({ kind: "edge", id: placed.id, path: placed.path }, placed.edge, event)
@@ -1050,8 +1052,8 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
           part={[this.partForName("edge"), kind && `kind-${kind}`].filter(Boolean).join(" ")}
           d={d}
         />
-        <Show when={placed.arrow}>
-          <path class={ARROW_CLASS} part={this.partForName("arrow")} d={GraphLayout.arrowFor(placed, this.metrics)} />
+        <Show when={arrow}>
+          <path class={ARROW_CLASS} part={this.partForName("arrow")} d={arrow} />
         </Show>
       </g>
     )

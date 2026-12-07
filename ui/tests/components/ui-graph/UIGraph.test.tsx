@@ -48,6 +48,14 @@ class ReadableGraph extends UIGraph {
 }
 ReadableGraph.define("x-readable-graph")
 
+/** A graph whose arrowheads are long:  3 of them (120) longer than a line between layers. */
+class LongArrowGraph extends UIGraph {
+  override get metrics(): GraphMetrics {
+    return { ...GRAPH_METRICS, arrowSize: 40 }
+  }
+}
+LongArrowGraph.define("x-long-arrow-graph")
+
 /** Element-markup rewrites of every example, by path. */
 const EXAMPLES = import.meta.glob<string>("/src/components/ui-graph/examples/elements/*.html", {
   query: "?raw",
@@ -158,6 +166,58 @@ describe("<ui-graph> drawing", () => {
     // filled in its line's colour
     const line = arrows[0].parentElement!.querySelector("path.edge")!
     expect(getComputedStyle(arrows[0]).fill).toBe(getComputedStyle(line).stroke)
+  })
+
+  test("an arrowhead sits on its line as drawn, curving into its end:  its tip and its broad edge's middle on it", async () => {
+    const host = await ElementFixture.render<GraphElement>(`<ui-graph style="width: 640px"></ui-graph>`)
+    // two lines into one port from either side of it:  each curves into its end
+    host.graph = {
+      nodes: [{ id: "a" }, { id: "b" }, { id: "c" }, { id: "d", ports: [{ id: "in", kind: "in" }] }],
+      edges: [
+        { id: "ad", from: { node: "a" }, to: { node: "d", port: "in" }, arrow: "end" },
+        { id: "cd", from: { node: "c" }, to: { node: "d", port: "in" }, arrow: "end" },
+        { id: "bd", from: { node: "b" }, to: { node: "d", port: "in" }, arrow: "end" }
+      ]
+    }
+    await ElementFixture.tick()
+    const arrows = [...host.shadowRoot!.querySelectorAll<SVGPathElement>("g.edge-group > path.arrow")]
+    expect(arrows).toHaveLength(3)
+    for (const arrow of arrows) {
+      const line = arrow.parentElement!.querySelector<SVGPathElement>("path.edge")!
+      const [tip, left, right] = [...arrow.getAttribute("d")!.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map(
+        ([, x, y]) => ({ x: Number(x), y: Number(y) })
+      )
+      const middle = { x: (left.x + right.x) / 2, y: (left.y + right.y) / 2 }
+      // the nearest point of the drawn path to each:  within a rounding
+      const length = line.getTotalLength()
+      const offLine = (point: { x: number; y: number }) => {
+        let least = Infinity
+        for (let at = 0; at <= length; at += 0.25) {
+          const on = line.getPointAtLength(at)
+          least = Math.min(least, Math.hypot(on.x - point.x, on.y - point.y))
+        }
+        return least
+      }
+      expect(offLine(tip)).toBeLessThan(0.3)
+      expect(offLine(middle)).toBeLessThan(0.3)
+    }
+  })
+
+  test("draws no arrowhead on a line shorter than 3 arrowheads (the metrics' `arrowSize`)", async () => {
+    const graph: GraphData = {
+      nodes: [{ id: "a" }, { id: "b" }],
+      edges: [{ id: "ab", from: { node: "a" }, to: { node: "b" }, arrow: "end" }]
+    }
+    const long = await ElementFixture.render<GraphElement>(
+      `<x-long-arrow-graph style="width: 640px"></x-long-arrow-graph>`
+    )
+    long.graph = graph
+    await ElementFixture.tick()
+    expect(long.shadowRoot!.querySelectorAll("path.arrow")).toHaveLength(0)
+    const plain = await ElementFixture.render<GraphElement>(`<ui-graph style="width: 640px"></ui-graph>`)
+    plain.graph = graph
+    await ElementFixture.tick()
+    expect(plain.shadowRoot!.querySelectorAll("path.arrow")).toHaveLength(1)
   })
 
   test("puts a closed node's toggle in its header row, not halfway down its side", async () => {
