@@ -57,8 +57,9 @@ export const pageLayoutVocabulary = {
       values: ["hidden"],
       description:
         '`hidden`:  the right side bar isn\'t shown, until its button (`<ui-site-nav-button toggles="right">`) ' +
-        'shows it again.  `toggleSidebar("right")` switches it, and says so with `ui-toggle`.  Below 64em, a ' +
-        "side bar with such a button is hidden behind it, and shows over the page while open."
+        'shows it again.  `toggleSidebar("right")` switches it, and says so with `ui-toggle`.  Below 64em (80em ' +
+        "beside a drawer showing all of it), a side bar with such a button is hidden behind it, and shows over the " +
+        "page while open, as wide as what's in it when that's wider than the side bar's width."
     },
     {
       name: "floating",
@@ -143,7 +144,8 @@ export const pageLayoutVocabulary = {
     {
       name: "sides-narrow",
       description:
-        "Below 64em of its own box:  a side bar with its button hides behind it, and shows over the page while open."
+        "Below 64em of its own box, or 80em beside a drawer showing all of it:  a side bar with its button hides " +
+        "behind it, and shows over the page while open."
     },
     {
       name: "page-fluid",
