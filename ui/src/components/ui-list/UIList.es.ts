@@ -12,5 +12,6 @@ export const listEs = {
   name: "lista",
   snippet: "<es-lista>\n\t<es-elemento>Una cosa</es-elemento>\n\t<es-elemento>Otra cosa</es-elemento>\n</es-lista>",
   aka: ["lista", "lista con viñetas", "lista numerada", "vista de lista"],
-  attributes: { bulleted: "con-vinetas", suffixed: "con-sufijo" }
+  attributes: { bulleted: "con-vinetas", suffixed: "con-sufijo", reorderable: "reordenable" },
+  events: { "ui-item-dropped": "elemento-soltado" }
 } as const satisfies E.TagDictionary

@@ -845,7 +845,8 @@ export const ROOT_CATALOG: Readonly<Record<string, RootCatalogEntry>> = {
       "spacing",
       "padding",
       "inverted",
-      "vertical-align"
+      "vertical-align",
+      "reorderable"
     ]
   },
   "ui-loader": {

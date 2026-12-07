@@ -913,7 +913,8 @@ export const DEFAULTS_TABLE: Readonly<
     { name: "spacing", kind: "valueOnly", group: "layout", values: ["lg", "xl"] },
     { name: "padding", kind: "valueOnly", group: "layout", values: ["none"] },
     { name: "inverted", kind: "keyOnly", group: "appearance" },
-    { name: "vertical-align", kind: "verticalAlign", group: "layout", values: "verticalAlignments" }
+    { name: "vertical-align", kind: "verticalAlign", group: "layout", values: "verticalAlignments" },
+    { name: "reorderable", kind: "boolean", group: "behaviour" }
   ],
   "ui-loader": [
     { name: "size", kind: "size", group: "appearance" },

@@ -882,3 +882,29 @@
     pointer-events: none;
   }
 }
+
+/*******************************
+          Reorderable
+*******************************/
+
+/* `reorderable`, on its own items (each adopts this sheet):  the one dragged dimmed, a line where it would land,
+   above or below the item under the pointer;  in a `horizontal` list, before or after it (`ItemReorder`) */
+@layer ui.components.list.states {
+  :host(:state(in-list):state(dragged)) > .item {
+    opacity: 0.5;
+  }
+  :host(:state(in-list):state(drop-before)) > .item {
+    box-shadow: inset 0 2px 0 var(--ui-primary);
+  }
+  :host(:state(in-list):state(drop-after)) > .item {
+    box-shadow: inset 0 -2px 0 var(--ui-primary);
+  }
+  @container style(--_ui-list-layout: horizontal) {
+    :host(:state(in-list):state(drop-before)) > .item {
+      box-shadow: inset 2px 0 0 var(--ui-primary);
+    }
+    :host(:state(in-list):state(drop-after)) > .item {
+      box-shadow: inset -2px 0 0 var(--ui-primary);
+    }
+  }
+}

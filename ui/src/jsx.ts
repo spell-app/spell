@@ -27271,6 +27271,11 @@ export interface UIListEventMap {
    * - `event.detail`:  `{ value: string, item: Element, originalEvent?: Event }`
    */
   "ui-chosen": CustomEvent<{ value: string; item: Element; originalEvent?: Event }>
+  /**
+   * `ui-item-dropped`:  `reorderable`:  `item` was moved `place` (`before` or `after`) `target`, another item of the list.  The list moves nothing:  the page does, as the items are its own.
+   * - `event.detail`:  `{ item: Element, target: Element, place: "before" | "after" }`
+   */
+  "ui-item-dropped": CustomEvent<{ item: Element; target: Element; place: "before" | "after" }>
 }
 
 /** `<ui-list>`'s own attributes, from its vocabulary. */
@@ -27415,6 +27420,16 @@ export interface UIListAttributes {
    * @deprecated write `vertical-align` -- `prop:` stays only for compiled spell
    */
   "prop:verticalAlign"?: "top" | "middle" | "bottom"
+  /**
+   * Its items can be moved into a new order:  dragged, the dragged one dimmed, a line where it would land, before or after the item under the pointer;  or Alt with an arrow along them, focus in one.  Each move sends `ui-item-dropped`;  the page puts it there (a table's columns:  their order).  Escape puts a drag back.
+   * - takes:  flag (present / absent)
+   */
+  reorderable?: boolean | ""
+  /**
+   * `reorderable`, as the DOM element's property.
+   * @deprecated write `reorderable` -- `prop:` stays only for compiled spell
+   */
+  "prop:reorderable"?: boolean | ""
   /**
    * Can't be used:  dimmed, out of the tab order, and everything inside it inert;  `aria-disabled`.  Shared by every element;  a family may give it a meaning of its own (`elementSetup.disabled`).
    * - takes:  flag (present / absent)
@@ -27696,6 +27711,11 @@ export interface UIListAttributes {
    * - `event.detail`:  `{ value: string, item: Element, originalEvent?: Event }`
    */
   "on-ui-chosen"?: (event: UIListEventMap["ui-chosen"]) => void
+  /**
+   * `ui-item-dropped`:  `reorderable`:  `item` was moved `place` (`before` or `after`) `target`, another item of the list.  The list moves nothing:  the page does, as the items are its own.
+   * - `event.detail`:  `{ item: Element, target: Element, place: "before" | "after" }`
+   */
+  "on-ui-item-dropped"?: (event: UIListEventMap["ui-item-dropped"]) => void
 }
 
 /** `<ui-list>` in JSX:  its own attributes, and HTML's global ones. */
@@ -63954,7 +63974,7 @@ declare module "@solidjs/web/types/jsx.js" {
        * - also known as:  ul, ol, bullet list, list view
        * - slots:
        *   - default:  `<ui-item>`s;  a nested `<ui-list>` inside an item is its sub-list.
-       * - events:  `ui-chosen`
+       * - events:  `ui-chosen`, `ui-item-dropped`
        */
       "ui-list": UIListJSXAttributes
       /**
@@ -64700,6 +64720,7 @@ export interface UIEventMap {
   "ui-typed": CustomEvent<unknown>
   "ui-navigating": CustomEvent<unknown>
   "ui-removing": CustomEvent<unknown>
+  "ui-item-dropped": CustomEvent<unknown>
   "ui-drawn": CustomEvent<unknown>
   "ui-ready": CustomEvent<unknown>
   "ui-toggle": CustomEvent<unknown>
@@ -64718,7 +64739,6 @@ export interface UIEventMap {
   "ui-send": CustomEvent<unknown>
   "ui-command": CustomEvent<unknown>
   "ui-scrolled-to": CustomEvent<unknown>
-  "ui-item-dropped": CustomEvent<unknown>
   "ui-starting": CustomEvent<unknown>
   "ui-started": CustomEvent<unknown>
   "ui-stepped": CustomEvent<unknown>

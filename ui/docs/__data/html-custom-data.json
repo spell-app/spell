@@ -30880,7 +30880,7 @@
       "name": "ui-list",
       "description": {
         "kind": "markdown",
-        "value": "A list groups related content.\n\nAlso known as:  ul, ol, bullet list, list view.\n\n**Slots:**  default\n\n**Events:**  `ui-chosen`"
+        "value": "A list groups related content.\n\nAlso known as:  ul, ol, bullet list, list view.\n\n**Slots:**  default\n\n**Events:**  `ui-chosen`, `ui-item-dropped`"
       },
       "attributes": [
         {
@@ -31048,6 +31048,13 @@
               "name": "bottom"
             }
           ]
+        },
+        {
+          "name": "reorderable",
+          "description": {
+            "kind": "markdown",
+            "value": "Its items can be moved into a new order:  dragged, the dragged one dimmed, a line where it would land, before or after the item under the pointer;  or Alt with an arrow along them, focus in one.  Each move sends `ui-item-dropped`;  the page puts it there (a table's columns:  their order).  Escape puts a drag back.\n\nTakes:  flag (present / absent)"
+          }
         },
         {
           "name": "disabled",

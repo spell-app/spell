@@ -1118,7 +1118,9 @@ export const HELP_TABLE: Readonly<
       spacing: "Room between items: `lg` more, `xl` even more.",
       padding: "`none`: no horizontal item padding; a `selection` list's hover background reaches past its edges.",
       inverted: "For dark backgrounds: the dark scheme.",
-      "vertical-align": "Aligns each item's icon, image and content: `top` (default), `middle` or `bottom`."
+      "vertical-align": "Aligns each item's icon, image and content: `top` (default), `middle` or `bottom`.",
+      reorderable:
+        "Its items can be moved into a new order: dragged, the dragged one dimmed, a line where it would land, before or after the item under the pointer; or Alt with an arrow along them, focus in one."
     }
   },
   "ui-loader": {

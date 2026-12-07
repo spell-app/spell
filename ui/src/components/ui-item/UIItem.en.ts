@@ -191,7 +191,7 @@ export const itemVocabulary = {
     { name: "selected", description: "Chosen (`selected` or `active`)." },
     { name: "disabled", description: "Can't be chosen." },
     { name: "pressed", description: "A toggle that's on (`pressed`)." },
-    { name: "dragged", description: "Being dragged along a `<ui-toolbar reorderable>`'s row." },
+    { name: "dragged", description: "Being dragged along a `reorderable` toolbar's row or list's items." },
     { name: "drop-before", description: "Where a dragged item of the row would land:  before this one." },
     { name: "drop-after", description: "Where a dragged item of the row would land:  after this one." }
   ],

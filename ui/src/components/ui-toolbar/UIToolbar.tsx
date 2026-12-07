@@ -3,14 +3,13 @@ import type { JSX } from "@solidjs/web"
 
 // Import directly:  in `core`'s util barrel it would cost every page its bytes, as for `TocPreferences`
 import { PrefStore } from "spell/util/persist/PrefStore"
-import { Dragging } from "spell/util/Dragging"
 import { E, UIT } from "spell/ui/core"
 // the family barrel, not the leaf:
 // the lib build then imports `ui-menu.js` instead of splitting a shared chunk
 // (SIDE EFFECT:  defines `<ui-menu>` and `<ui-item>`, which a toolbar extends and holds)
 import { UIMenu } from "spell/ui/components/ui-menu"
 import type { menuVocabulary } from "spell/ui/components/ui-menu/UIMenu.en"
-import type { DragMark, UIItem } from "spell/ui/components/ui-item/UIItem"
+import { ItemReorder } from "spell/ui/components/ui-item/ItemReorder"
 // The menu family's, beside its sheet (below):  `<ui-tabs>`' tab list scrolls the same way
 import { ScrollingRow, START, END } from "spell/ui/components/ui-menu/ScrollingRow"
 import { toolbarVocabulary } from "./UIToolbar.en"
@@ -73,7 +72,8 @@ import toolbarCSS from "./UIToolbar.css?inline"
  *     (the editor's file tabs:  `file outline`;  epic `editor` T76).
  *   - `all-items-at-end` puts the button at the bar's far end, however few items show:
  *     without it, it sits right after the last one (the editor's file tabs;  epic `editor` I173).
- * - `reorderable`:  its items dragged along the row (`Dragging`, the kit's;  the editor's file tabs, epic `editor` T145).
+ * - `reorderable`:  its items dragged along the row, or moved with Alt+Left / Alt+Right (`ItemReorder`, shared with
+ *   `<ui-list>`;  the editor's file tabs, epic `editor` T145).
  *   - The dragged one dimmed (`:state(dragged)`), a 2px line where it would land, before or after the item under the
  *     pointer (`:state(drop-before)`, `:state(drop-after)`), all on the items, `UIToolbar.css`.
  *   - The drop sends `ui-item-dropped`:  the row is the page's, so the page moves it.  Escape puts it back.
@@ -468,52 +468,29 @@ export class UIToolbar extends UIMenu {
   }
 
   ////////////////
-  // ## Dragging items along the row (`reorderable`)
+  // ## Moving items along the row (`reorderable`)
   ////////////////
+
+  /** Its items moved into a new order, by pointer or keys (`ItemReorder`):  `reorderable`. */
+  private readonly reorder = new ItemReorder({
+    items: () => this.rowElements().filter((each) => this.itemOf(each) && !(each as HTMLElement).hidden),
+    // an item draws in its shadow, its own box empty
+    boxOf: (item) => this.itemOf(item)?.focusTarget,
+    isVertical: () => false,
+    isRightToLeft: () => getComputedStyle(this.domElement).direction === "rtl",
+    send: (detail) => this.send("ui-item-dropped" as never, detail as never)
+  })
 
   /** A press on one of its items:  `reorderable`, a drag along the row once it moves. */
   @E.on("pointerdown")
   protected onItemPressed(event: PointerEvent) {
-    if (!this.reorderable || event.button !== 0) return
-    const items = this.rowElements().filter((each) => this.itemOf(each) && !(each as HTMLElement).hidden)
-    const item = event.composedPath().find((at) => items.includes(at as Element)) as HTMLElement | undefined
-    if (!item) return
-    const from = items.indexOf(item)
-    let target: Element | undefined
-    const mark = (element: Element | undefined, dragMark: DragMark | undefined) => {
-      const component = (element as E.DOMElement | undefined)?.component as UIItem | undefined
-      if (component) component.dragMark = dragMark
-    }
-    const markTarget = (next: Element | undefined) => {
-      if (next === target) return
-      mark(target, undefined)
-      target = next
-      if (target) mark(target, items.indexOf(target) > from ? "after" : "before")
-    }
-    const end = () => {
-      markTarget(undefined)
-      mark(item, undefined)
-    }
-    new Dragging(item, event, {
-      carried: [item],
-      follows: false,
-      placing: (x) => {
-        mark(item, "dragged")
-        // the item under the pointer, by its box:  an item draws in its shadow, its own box empty
-        const over = items.find((each) => {
-          const box = this.itemOf(each)?.focusTarget?.getBoundingClientRect()
-          return !!box && box.width > 0 && x >= box.left && x < box.right
-        })
-        markTarget(over === item ? undefined : over)
-      },
-      onDrop: () => {
-        const landed = target
-        const place = landed && items.indexOf(landed) > from ? "after" : "before"
-        end()
-        if (landed) this.send("ui-item-dropped" as never, { item, target: landed, place } as never)
-      },
-      onCancel: end
-    })
+    if (this.reorderable) this.reorder.press(event)
+  }
+
+  /** Alt and Left / Right on one of its items:  `reorderable`, past its neighbour that way. */
+  @E.on("keydown")
+  protected onItemMoveKey(event: KeyboardEvent) {
+    if (this.reorderable && this.reorder.key(event)) event.stopPropagation()
   }
 
   ////////////////
