@@ -433,6 +433,18 @@
     overflow-wrap: break-word;
     box-shadow: none;
   }
+  /*
+   * Its value on one line, cut with … when the box is narrower (given a width, or squeezed by its row), as a form's
+   * `<select>` does:  never a second line that makes the box taller, nor a long value that widens a box given its width
+   * (epic `netlists` I81).  Its whole value:  a `tooltip` the page gives it.  Not `multiple`:  its chips wrap (below).
+   */
+  .ui.selection.dropdown:not(.multiple) > .text {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: top;
+  }
   .ui.selection.dropdown > :is(.dropdown, .search).icon {
     position: absolute;
     top: calc(var(--_ui-dropdown-min-height) / 2 - var(--ui-border-width));
@@ -817,8 +829,15 @@
     overflow: hidden auto;
     overscroll-behavior: contain;
   }
+  /*
+   * As wide as its box, or wider for a long item, up to the wider of its box and 32em, as a form's `<select>` grows its
+   * menu to its longest option:  a long item stays on one line under a narrow box (epic `netlists` I81);  past that, it
+   * wraps
+   */
   .ui.selection.dropdown > .menu[popover] {
-    width: anchor-size(width);
+    width: max-content;
+    min-width: anchor-size(width);
+    max-width: max(anchor-size(width), min(32em, 100vw - 2 * var(--ui-space-m)));
   }
   .ui.selection.dropdown > .menu:not([popover]) {
     width: calc(100% + 2 * var(--ui-border-width));
