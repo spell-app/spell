@@ -5,6 +5,7 @@ import {
   GraphLayout,
   type GraphData,
   type GraphLayoutResult,
+  type GraphPlacedEdge,
   type GraphPlacedNode,
   type GraphPoint
 } from "spell/ui/components/ui-graph"
@@ -593,14 +594,26 @@ describe("GraphLayout.labelPlaceOf()", () => {
   const edge = (points: GraphPoint[]) => ({ points, fromSide: "right" as const, toSide: "left" as const, routed: true })
 
   test("a level line:  the label above it, centred, a gap clear of it", () => {
-    const at = GraphLayout.labelPlaceOf(edge([{ x: 0, y: 50 }, { x: 200, y: 50 }]), 9)
+    const at = GraphLayout.labelPlaceOf(
+      edge([
+        { x: 0, y: 50 },
+        { x: 200, y: 50 }
+      ]),
+      9
+    )
     expect(at.anchor).toBe("middle")
     expect(at.x).toBeCloseTo(100)
     expect(at.y).toBeLessThanOrEqual(50 - 6)
   })
 
   test("an upright line:  the label to its right, level with the middle, never across it", () => {
-    const at = GraphLayout.labelPlaceOf(edge([{ x: 80, y: 0 }, { x: 80, y: 300 }]), 9)
+    const at = GraphLayout.labelPlaceOf(
+      edge([
+        { x: 80, y: 0 },
+        { x: 80, y: 300 }
+      ]),
+      9
+    )
     expect(at.anchor).toBe("start")
     expect(at.x).toBeGreaterThanOrEqual(80 + 6)
     expect(at.y).toBeGreaterThan(150)
@@ -608,9 +621,21 @@ describe("GraphLayout.labelPlaceOf()", () => {
   })
 
   test("a sloping line:  above it, leaning away from it", () => {
-    const down = GraphLayout.labelPlaceOf(edge([{ x: 0, y: 0 }, { x: 100, y: 100 }]), 9)
+    const down = GraphLayout.labelPlaceOf(
+      edge([
+        { x: 0, y: 0 },
+        { x: 100, y: 100 }
+      ]),
+      9
+    )
     expect(down.anchor).toBe("start")
-    const up = GraphLayout.labelPlaceOf(edge([{ x: 0, y: 100 }, { x: 100, y: 0 }]), 9)
+    const up = GraphLayout.labelPlaceOf(
+      edge([
+        { x: 0, y: 100 },
+        { x: 100, y: 0 }
+      ]),
+      9
+    )
     expect(up.anchor).toBe("end")
   })
 })
@@ -620,9 +645,23 @@ describe("GraphLayout.of() in group boxes:  a line back to the group before", ()
   const RACKS: GraphData = {
     groups: [{ id: "b" }, { id: "c" }],
     nodes: [
-      { id: "top", group: "b", ports: [{ id: "in", kind: "in" }, { id: "out", kind: "out" }] },
+      {
+        id: "top",
+        group: "b",
+        ports: [
+          { id: "in", kind: "in" },
+          { id: "out", kind: "out" }
+        ]
+      },
       { id: "feed", group: "b", ports: [{ id: "out", kind: "out" }] },
-      { id: "hub", group: "c", ports: [{ id: "in", kind: "in" }, { id: "out", kind: "out" }] },
+      {
+        id: "hub",
+        group: "c",
+        ports: [
+          { id: "in", kind: "in" },
+          { id: "out", kind: "out" }
+        ]
+      },
       { id: "end", group: "c", ports: [{ id: "in", kind: "in" }] }
     ],
     edges: [
@@ -635,10 +674,205 @@ describe("GraphLayout.of() in group boxes:  a line back to the group before", ()
   test("turns round the near ends of its boxes:  over the top from two boxes at the top, not under everything", () => {
     const layout = GraphLayout.of(RACKS, { engine: "layered" })
     // cut at the group boxes' borders:  every piece of it
-    const line = layout.edges.filter((placed) => placed.edge.id === "hub-top").flatMap((placed) => GraphLayout.lineOf(placed))
+    const line = layout.edges
+      .filter((placed) => placed.edge.id === "hub-top")
+      .flatMap((placed) => GraphLayout.lineOf(placed))
     const lowest = Math.max(...layout.nodes.map((placed) => placed.y + placed.height))
     const highest = Math.min(...layout.nodes.map((placed) => placed.y))
     expect(Math.max(...line.map((point) => point.y))).toBeLessThan(lowest)
     expect(Math.min(...line.map((point) => point.y))).toBeLessThan(highest)
+  })
+})
+
+describe("GraphLayout.of() in group boxes:  a line cut at the borders is one line (I103)", () => {
+  // two racks, three lines between them:  the lower right box's two from the upper left box, so one slants
+  const RACKS: GraphData = {
+    groups: [{ id: "left" }, { id: "right" }],
+    nodes: [
+      { id: "a", group: "left", ports: [{ id: "out", kind: "out" }] },
+      { id: "b", group: "left", ports: [{ id: "out", kind: "out" }] },
+      { id: "c", group: "right", ports: [{ id: "in", kind: "in" }] },
+      { id: "d", group: "right", ports: [{ id: "in", kind: "in" }] },
+      { id: "e", group: "right", ports: [{ id: "in", kind: "in" }] }
+    ],
+    edges: [
+      { id: "ae", from: { node: "a", port: "out" }, to: { node: "e", port: "in" } },
+      { id: "ad", label: "26×", from: { node: "a", port: "out" }, to: { node: "d", port: "in" } },
+      { id: "bc", label: "100×", from: { node: "b", port: "out" }, to: { node: "c", port: "in" } }
+    ]
+  }
+
+  for (const engine of [undefined, "layered"] as const) {
+    test(`its pieces meet exactly, on the boxes' borders (${engine ?? "own steps"})`, () => {
+      const layout = GraphLayout.of(RACKS, { engine })
+      const [left, right] = layout.groups
+      for (const id of ["ae", "ad", "bc"]) {
+        const pieces = layout.edges.filter((edge) => edge.edge.id === id)
+        const start = pieces.find((edge) => edge.piece === "start")!
+        const between = pieces.find((edge) => edge.piece === undefined)!
+        const end = pieces.find((edge) => edge.piece === "end")!
+        expect(start.points.at(-1)).toEqual(between.points[0])
+        expect(between.points.at(-1)).toEqual(end.points[0])
+        expect(between.points[0].x).toBe(left.x + left.width)
+        expect(between.points.at(-1)!.x).toBe(right.x)
+      }
+    })
+  }
+
+  test("each piece leaves and meets a border square to it:  the line runs on through it, no corner there (layered)", () => {
+    const layout = GraphLayout.of(RACKS, { engine: "layered" })
+    for (const edge of layout.edges) {
+      // a piece's end on a border:  the start piece's last, the end piece's first, the piece between's both
+      if (edge.piece !== "end") expect(edge.points.at(-2)!.y).toBe(edge.points.at(-1)!.y)
+      if (edge.piece !== "start") expect(edge.points[1].y).toBe(edge.points[0].y)
+    }
+  })
+
+  test("a line between two boxes in no group still ends on its port, 1 off the side no longer (layered)", () => {
+    const layout = GraphLayout.of(
+      { nodes: RACKS.nodes!.map(({ group: _, ...node }) => node), edges: RACKS.edges },
+      { engine: "layered" }
+    )
+    for (const edge of layout.edges) {
+      const from = layout.nodes.flatMap((placed) => placed.ports).find((port) => port.path === edge.fromPath)!
+      const to = layout.nodes.flatMap((placed) => placed.ports).find((port) => port.path === edge.toPath)!
+      expect(edge.points[0]).toEqual({ x: from.x, y: from.y })
+      expect(edge.points.at(-1)).toEqual({ x: to.x, y: to.y })
+    }
+  })
+})
+
+describe("GraphLayout.onOutlines():  ports on a box's drawn shape (I104)", () => {
+  // b has two ports a side:  off its middle, where a hexagon's slant is in from the box's side
+  const PAIR: GraphData = {
+    nodes: [
+      {
+        id: "a",
+        ports: [
+          { id: "x", kind: "out" },
+          { id: "y", kind: "out" }
+        ]
+      },
+      {
+        id: "b",
+        ports: [
+          { id: "x", kind: "in" },
+          { id: "y", kind: "in" },
+          { id: "z", kind: "out" },
+          { id: "w", kind: "out" }
+        ]
+      },
+      {
+        id: "c",
+        ports: [
+          { id: "z", kind: "in" },
+          { id: "w", kind: "in" }
+        ]
+      }
+    ],
+    edges: ["x", "y"]
+      .map((port) => ({ from: { node: "a", port }, to: { node: "b", port } }))
+      .concat(["z", "w"].map((port) => ({ from: { node: "b", port }, to: { node: "c", port } })))
+  }
+  /** A hexagon's sides:  pointed `c` out at half its height, its corners `c` in from the box's. */
+  const hexagon =
+    (c: number) =>
+    (placed: GraphPlacedNode, side: "left" | "right", y: number): number => {
+      const inset = c * (Math.abs(y - (placed.y + placed.height / 2)) / (placed.height / 2))
+      return side === "left" ? placed.x + inset : placed.x + placed.width - inset
+    }
+  const portsOf = (layout: GraphLayoutResult) => layout.nodes.flatMap((placed) => placed.ports)
+
+  for (const engine of [undefined, "layered"] as const) {
+    test(`a side port moves onto the outline at its height, its lines' ends with it (${engine ?? "own steps"})`, () => {
+      const laid = GraphLayout.of(PAIR, { engine })
+      const shaped = GraphLayout.onOutlines(laid, hexagon(12))
+      for (const placed of shaped.nodes) {
+        const was = laid.nodes.find((each) => each.path === placed.path)!
+        for (const port of placed.ports) {
+          const before = was.ports.find((each) => each.path === port.path)!
+          // on the slant at its height:  in by its share of the half-height off the middle
+          const inset = port.side === "left" ? port.x - placed.x : placed.x + placed.width - port.x
+          expect(inset).toBeCloseTo(12 * (Math.abs(port.y - (placed.y + placed.height / 2)) / (placed.height / 2)), 6)
+          expect(inset).toBeGreaterThan(1)
+          // its height kept:  a column of ports stays level
+          expect(port.y).toBe(before.y)
+        }
+      }
+      for (const edge of shaped.edges) {
+        const from = portsOf(shaped).find((port) => port.path === edge.fromPath)!
+        const to = portsOf(shaped).find((port) => port.path === edge.toPath)!
+        expect(edge.points[0]).toEqual({ x: from.x, y: from.y })
+        expect(edge.points.at(-1)).toEqual({ x: to.x, y: to.y })
+      }
+    })
+  }
+
+  test("on a rectangle nothing moves:  the same layout back", () => {
+    const laid = GraphLayout.of(PAIR)
+    expect(GraphLayout.onOutlines(laid, (placed, side) => (side === "left" ? placed.x : placed.x + placed.width))).toBe(
+      laid
+    )
+  })
+})
+
+describe("GraphLayout.labelPlacesOf():  a label clear of the other lines (I103)", () => {
+  // a level line and one slanting up across it, crossing at both their middles
+  const level: GraphPlacedEdge = {
+    edge: { id: "level", from: { node: "a" }, to: { node: "b" } },
+    id: "level",
+    path: "#level",
+    fromPath: "a",
+    toPath: "b",
+    points: [
+      { x: 0, y: 100 },
+      { x: 200, y: 100 }
+    ],
+    fromSide: "right",
+    toSide: "left",
+    depth: 0,
+    routed: true
+  }
+  const slant: GraphPlacedEdge = {
+    ...level,
+    edge: { id: "slant", from: { node: "c" }, to: { node: "d" } },
+    id: "slant",
+    path: "#slant",
+    points: [
+      { x: 0, y: 200 },
+      { x: 200, y: 0 }
+    ]
+  }
+  /** The box a label's text takes, `width` wide at `size`, from its place. */
+  const boxOf = (place: { x: number; y: number; anchor: string }, width: number, size: number) => {
+    const left = place.anchor === "start" ? place.x : place.anchor === "end" ? place.x - width : place.x - width / 2
+    return { left, right: left + width, top: place.y - size * 0.72, bottom: place.y + size * 0.2 }
+  }
+
+  test("a label whose middle is clear stays there;  one on another line moves along its own, clear of both", () => {
+    const widths = new Map([
+      [level, 24],
+      [slant, 30]
+    ])
+    const places = GraphLayout.labelPlacesOf([level, slant], widths, 10)
+    // alone, each at its middle (`labelPlaceOf()`)
+    expect(GraphLayout.labelPlacesOf([level], new Map([[level, 24]]), 10).get(level)).toEqual(
+      GraphLayout.labelPlaceOf(level, 10)
+    )
+    for (const [edge, other] of [
+      [level, slant],
+      [slant, level]
+    ] as const) {
+      const box = boxOf(places.get(edge)!, widths.get(edge)!, 10)
+      // no point of the other line inside it
+      const line = GraphLayout.lineOf(other)
+      for (let t = 0; t <= 1; t += 0.01) {
+        const x = line[0].x + (line.at(-1)!.x - line[0].x) * t
+        const y = line[0].y + (line.at(-1)!.y - line[0].y) * t
+        expect(x > box.left && x < box.right && y > box.top && y < box.bottom).toBe(false)
+      }
+    }
+    // an edge with no label has no place
+    expect(GraphLayout.labelPlacesOf([level, slant], new Map([[slant, 30]]), 10).has(level)).toBe(false)
   })
 })

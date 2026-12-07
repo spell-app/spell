@@ -312,11 +312,11 @@ describe("GraphLayout, engine `layered`", () => {
       expect(child.x + child.width).toBeLessThan(filter.x + filter.width)
       expect(child.y + child.height).toBeLessThan(filter.y + filter.height)
     }
-    // the line into the box meets the line inside it at the box's port (the unit port's outer side, and its border)
+    // the line into the box meets the line inside it at the box's port, on its border:  no gap between them (I103)
     const outside = layout.edges.find((edge) => edge.toPath === "filter:in")!
     const inside = layout.edges.find((edge) => edge.fromPath === "filter:in")!
     expect(inside.points[0].x).toBeCloseTo(filter.x)
-    expect(outside.points.at(-1)!.x).toBeCloseTo(filter.x - 1)
+    expect(outside.points.at(-1)!.x).toBeCloseTo(filter.x)
     expect(inside.points[0].y).toBeCloseTo(outside.points.at(-1)!.y)
   })
 })

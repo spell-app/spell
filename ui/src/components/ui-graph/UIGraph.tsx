@@ -68,7 +68,8 @@ export class DOMGraphElement extends E.DOMElement<UIGraph> {
  *
  * - GENERIC:  any graph from plain data (`GraphData`).
  *   A subclass restyles and relabels it through the hooks below
- *   (`nodeLabel()`, `nodeClass()`, `renderNode()`, `edgeClass()` ...), its parts and its `--ui-graph-*` tokens.
+ *   (`nodeLabel()`, `nodeClass()`, `renderNode()` with `outlineX()`, `edgeClass()` ...), its parts and its
+ *   `--ui-graph-*` tokens.
  * - A node with `children` has a toggle;  opened, they show by `child-view` (or the node's `childView`):
  *   - `inline`:  the node grows into a container, its graph laid out inside it, recursively
  *   - `modal`:  a `<ui-modal>` holding another graph of the same tag
@@ -236,6 +237,16 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
   }
 
   /**
+   * Where a node's outline is on its `side` at height `y`:  its ports on that side sit there, and their lines end there
+   * (`GraphLayout.onOutlines()`).  Its rectangle's side.
+   * - Override with `renderNode()` when it draws a shape narrower than the box at some heights (a hexagon, rounded
+   *   corners), so the ports sit on the shape, not beside it.
+   */
+  outlineX(placed: GraphPlacedNode, side: "left" | "right", _y: number): number {
+    return side === "left" ? placed.x : placed.x + placed.width
+  }
+
+  /**
    * What a node's `<g>` holds:  its box and label;  the ports and toggle are drawn after it.
    * - Override to draw a node another way;  stay inside `placed`'s box, as the layout sized it.
    */
@@ -333,7 +344,7 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
       const children = node && this.childrenOf(node, path)
       if (children) openChildren.set(path, children)
     }
-    return GraphLayout.of(graph, {
+    const layout = GraphLayout.of(graph, {
       metrics: this.metrics,
       prefix: this.drillPath ?? "",
       openChildren,
@@ -344,6 +355,8 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
       label: (node) => this.nodeLabel(node),
       textWidth: isServer ? undefined : (text, size) => UIGraph.measure(text, size, this.fontFamily, this.metrics)
     })
+    // the ports and line ends on each box's drawn outline
+    return GraphLayout.onOutlines(layout, (placed, side, y) => this.outlineX(placed, side, y))
   }
 
   /** Who lays the levels out (`GraphEngine`);  a subclass may pick one.  None:  `GraphLayout`'s own steps. */
@@ -1065,14 +1078,14 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
   }
 
   /**
-   * An edge's label (part `edge-label`), beside its middle (`GraphLayout.labelPlaceOf()`), in a layer of its own over
+   * An edge's label (part `edge-label`), beside its middle, else along its line clear of the others (`labelPlaces`), in a layer of its own over
    * every line and box, so no line drawn after it covers its digits (a stacked `60×` read "6 ×");  in a `<g>` with its edge's classes, styled as its edge.
    */
   private edgeLabelOf(placed: GraphPlacedEdge): JSX.Element {
     // an edge cut at a group box's border:  only the piece between the boxes has it
     const label = placed.piece ? undefined : this.edgeLabel(placed.edge)
     // beside its line with a gap, never on it (I92)
-    const at = () => GraphLayout.labelPlaceOf(placed, this.metrics.portFontSize)
+    const at = () => this.labelPlaces.get(placed) ?? GraphLayout.labelPlaceOf(placed, this.metrics.portFontSize)
     return (
       <Show when={label}>
         <g class={this.edgeGroupClass(placed)}>
@@ -1089,6 +1102,19 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
         </g>
       </Show>
     )
+  }
+
+  /** Where each edge's label goes, clear of the other lines and labels (`GraphLayout.labelPlacesOf()`). */
+  @E.derived
+  private get labelPlaces(): Map<GraphPlacedEdge, { x: number; y: number; anchor: "start" | "middle" | "end" }> {
+    const edges = this.layout?.edges ?? []
+    const { portFontSize } = this.metrics
+    const widths = new Map<GraphPlacedEdge, number>()
+    for (const placed of edges) {
+      const label = placed.piece ? undefined : this.edgeLabel(placed.edge)
+      if (label) widths.set(placed, UIGraph.measure(label, portFontSize, this.fontFamily, this.metrics))
+    }
+    return GraphLayout.labelPlacesOf(edges, widths, portFontSize)
   }
 
   /** The pointer left `path`:  nothing's hovered, unless something else already is. */
