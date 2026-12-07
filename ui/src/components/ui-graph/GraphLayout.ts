@@ -37,6 +37,9 @@ import { layoutLayered, type LayeredInput } from "./GraphLayered"
  *   label, holding its nodes and the edges between them;  the level then laid out as any other, the group boxes
  *   among its nodes, as an open node is (`groupedLevel()`).  An edge between two groups (or a group and a pin) is cut at
  *   each box's border, through a port made on its side, its pieces one edge again when drawn (`piece`).
+ * - Rows (nodes with a `row`):  each row laid out on its own, as a level of its own (its group boxes too), the rows
+ *   stacked top to bottom `rowGap` apart, centred;  an edge between rows (or to a pin) routed square, out beside the
+ *   rows and down the gap between them (`rowsLevel()`).
  * - Edges come out as points;  `pathFor()` turns them into an SVG path with rounded corners.
  * - The enclosing node's ports (`boundary`) are pins in the first and last layers:
  *   a container's own ports sit where its child graph's pins are.
@@ -196,10 +199,13 @@ export class GraphLayout {
     boundary: readonly GraphPort[],
     boundarySides?: ReadonlyMap<GraphPort, GraphPortSide>,
     frame?: { top: number; side: number; minWidth: number },
-    inGroup = false
+    inGroup = false,
+    inRow = false
   ): Level {
     const m = this.metrics
     const nodes = graph.nodes ?? []
+    if (!inGroup && !inRow && nodes.some((node) => node && node.row !== undefined))
+      return this.rowsLevel(graph, prefix, boundary, boundarySides, frame)
     if (!inGroup && this.options.arrange !== "layers" && nodes.some((node) => node && node.group !== undefined))
       return this.groupedLevel(graph, prefix, boundary, boundarySides, frame)
     const byId = new Map<string, Unit>()
@@ -416,6 +422,231 @@ export class GraphLayout {
     if (widths.every((width) => width >= widest - 0.5)) return first
     for (const box of boxes.values()) this.groupBoxes.get(box.node)!.minWidth = widest
     return this.level(outer, prefix, boundary, boundarySides, frame, true)
+  }
+
+  /**
+   * A level whose nodes have `row`s:  each row laid out on its own (`level()`, its group boxes too), the rows stacked
+   * top to bottom in the graph's `rows` order (then the rest, sorted;  nodes with none last), `rowGap` apart, each
+   * centred on the widest.
+   * - An edge with both ends in one row is laid out with it;  any other (between rows, or to a pin) is routed here,
+   *   square:  out of its port past the rows it passes, down the gap beside or between them, into the far port from
+   *   its own side.  Each gets a lane of its own.
+   * - Pins:  at the level's sides, level with the port they reach;  a port facing away from its pin is reached over
+   *   the top of its row.
+   * - Laid out to fit, as `layered` is (`padded`):  `frame`, or the margin at the top level.
+   */
+  private rowsLevel(
+    graph: GraphData,
+    prefix: string,
+    boundary: readonly GraphPort[],
+    boundarySides?: ReadonlyMap<GraphPort, GraphPortSide>,
+    frame?: { top: number; side: number; minWidth: number }
+  ): Level {
+    const m = this.metrics
+    const nodes = (graph.nodes ?? []).filter((node) => node && typeof node.id === "string")
+    const NO_ROW = "\u2063"
+    const rowOfNode = new Map(nodes.map((node) => [node.id, node.row ?? NO_ROW]))
+    const used = [...new Set(nodes.map((node) => node.row).filter((row): row is string => row !== undefined))]
+    const listed = (graph.rows ?? []).filter((row, index, all) => used.includes(row) && all.indexOf(row) === index)
+    const rest = used
+      .filter((row) => !listed.includes(row))
+      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+    const ids = [...listed, ...rest, ...(nodes.some((node) => node.row === undefined) ? [NO_ROW] : [])]
+    const graphs = new Map(
+      ids.map((id) => [id, { nodes: [] as GraphNode[], edges: [] as GraphEdge[], groups: graph.groups }])
+    )
+    for (const node of nodes) graphs.get(rowOfNode.get(node.id)!)!.nodes.push(node)
+    const between: { edge: GraphEdge; id: string }[] = []
+    ;(graph.edges ?? []).forEach((edge, index) => {
+      if (!edge?.from || !edge?.to) return
+      const id = edge.id ?? `#${index}`
+      const from = edge.from.node === undefined ? undefined : rowOfNode.get(edge.from.node)
+      const to = edge.to.node === undefined ? undefined : rowOfNode.get(edge.to.node)
+      if (from !== undefined && from === to) {
+        // its id kept (a row's edges are counted afresh), the edge drawn its own
+        const own: GraphEdge = { ...edge, id }
+        this.pieces.set(own, this.pieces.get(edge) ?? { edge })
+        graphs.get(from)!.edges.push(own)
+      } else between.push({ edge, id })
+    })
+
+    // each row on its own, centred on the widest, stacked
+    const units: Unit[] = ids.map((id) => {
+      const child = this.level(graphs.get(id)!, prefix, [], undefined, { top: 0, side: 0, minWidth: 0 }, false, true)
+      const unit: Unit = {
+        kind: "node",
+        row: id,
+        width: child.width,
+        height: child.height,
+        layer: 0,
+        order: 0,
+        x: 0,
+        y: 0,
+        ports: []
+      }
+      unit.child = child
+      unit.childOffset = { x: 0, y: 0 }
+      return unit
+    })
+    const widest = Math.max(0, ...units.map((unit) => unit.width))
+    let y = 0
+    for (const unit of units) {
+      unit.x = (widest - unit.width) / 2
+      unit.y = y
+      y += unit.height + m.rowGap
+    }
+    const rowAt = new Map(ids.map((id, index) => [id, index]))
+
+    /** A node end's place in this level:  in its row, or in a group box in it. */
+    const find = (end: GraphEnd, role: "from" | "to") => {
+      const row = rowAt.get(rowOfNode.get(end.node!) ?? "")
+      if (row === undefined) return undefined
+      const look = (level: Level, x: number, y: number): RowEnd | undefined => {
+        for (const unit of level.units) {
+          const [ux, uy] = [x + unit.x, y + unit.y]
+          if (unit.group && unit.child && unit.childOffset) {
+            const inside = look(unit.child, ux + unit.childOffset.x, uy + unit.childOffset.y)
+            if (inside) return inside
+            continue
+          }
+          if (unit.node?.id !== end.node) continue
+          const port = end.port !== undefined ? unit.ports.find((each) => each.port.id === end.port) : undefined
+          if (port)
+            return { x: ux + port.dx, y: uy + port.dy, side: port.side, row, path: `${unit.path}:${port.port.id}` }
+          return role === "from"
+            ? { x: ux + unit.width, y: uy + unit.height / 2, side: "right", row, path: unit.path! }
+            : { x: ux, y: uy + unit.height / 2, side: "left", row, path: unit.path! }
+        }
+        return undefined
+      }
+      const unit = units[row]
+      return look(unit.child!, unit.x, unit.y)
+    }
+    const east = (side: GraphPortSide) => side === "right" || side === "bottom"
+    const span = (a: number, b: number) => units.slice(Math.min(a, b), Math.max(a, b) + 1)
+    const lanes = { left: 0, right: 0 }
+    /** Past the rows from `a` to `b` on `side`, in a lane of its own. */
+    const beside = (a: number, b: number, side: "left" | "right", at: number) => {
+      const reach = 12 + 8 * lanes[side]++
+      return side === "right"
+        ? Math.max(at, ...span(a, b).map((unit) => unit.x + unit.width)) + reach
+        : Math.min(at, ...span(a, b).map((unit) => unit.x)) - reach
+    }
+    const edges: LevelEdge[] = []
+    const withPins: { edge: GraphEdge; id: string; pin: GraphPort; role: "from" | "to"; end: RowEnd }[] = []
+    for (const { edge, id } of between) {
+      const from = edge.from.node === undefined ? undefined : find(edge.from, "from")
+      const to = edge.to.node === undefined ? undefined : find(edge.to, "to")
+      if (edge.from.node === undefined || edge.to.node === undefined) {
+        const pin = boundary.find((port) => port.id === (edge.from.node === undefined ? edge.from.port : edge.to.port))
+        const end = edge.from.node === undefined ? to : from
+        if (pin && end) withPins.push({ edge, id, pin, role: edge.from.node === undefined ? "from" : "to", end })
+        continue
+      }
+      if (!from || !to) continue
+      const [fromSide, toSide] = [east(from.side) ? "right" : "left", east(to.side) ? "right" : "left"] as const
+      let points: GraphPoint[]
+      if (fromSide === toSide) {
+        const x = beside(
+          from.row,
+          to.row,
+          fromSide,
+          fromSide === "right" ? Math.max(from.x, to.x) : Math.min(from.x, to.x)
+        )
+        points = [from, { x, y: from.y }, { x, y: to.y }, to]
+      } else {
+        const a = beside(from.row, to.row, fromSide, from.x)
+        const b = beside(from.row, to.row, toSide, to.x)
+        const own = units[from.row]
+        const gap =
+          from.row < to.row
+            ? own.y + own.height + m.rowGap / 2
+            : from.row > to.row
+              ? own.y - m.rowGap / 2
+              : own.y - m.rowGap / 2
+        points = [from, { x: a, y: from.y }, { x: a, y: gap }, { x: b, y: gap }, { x: b, y: to.y }, to]
+      }
+      edges.push({
+        edge,
+        id,
+        points: points.map(({ x, y }) => ({ x, y })),
+        routed: true,
+        fromSide: from.side,
+        toSide: to.side,
+        fromPath: from.path,
+        toPath: to.path
+      })
+    }
+
+    // the padding, and room for the lanes past the rows
+    const xs = [0, widest, ...edges.flatMap((edge) => edge.points.map((point) => point.x))]
+    const pad = frame ? { top: frame.top, side: frame.side } : { top: m.margin, side: m.margin }
+    const left = Math.min(...xs)
+    const inner = Math.max(...xs) - left
+    const width = Math.max(frame?.minWidth ?? 0, inner + 2 * pad.side)
+    const dx = (width - inner) / 2 - left
+    const dy = pad.top
+    for (const unit of units) {
+      unit.x += dx
+      unit.y += dy
+    }
+    for (const edge of edges) edge.points = edge.points.map((point) => ({ x: point.x + dx, y: point.y + dy }))
+    const height = Math.max(
+      dy + y - (units.length ? m.rowGap : 0) + (frame ? frame.side : m.margin),
+      frame ? frame.top + frame.side : 0
+    )
+
+    // pins:  at the sides, level with the port each reaches
+    const pins: Level["pins"] = []
+    const inside = new Map<string, { asSource: number; asTarget: number }>()
+    for (const { pin, role } of withPins) {
+      const tally = inside.get(pin.id) ?? { asSource: 0, asTarget: 0 }
+      tally[role === "from" ? "asSource" : "asTarget"]++
+      inside.set(pin.id, tally)
+    }
+    for (const port of boundary) {
+      const votes = inside.get(port.id)
+      const side = boundarySides?.get(port) ?? GraphLayout.sideOf(port, votes && flip(votes))
+      const first = withPins.find((each) => each.pin === port)
+      pins.push({
+        port,
+        side: side === "left" || side === "top" ? "left" : "right",
+        x: side === "left" || side === "top" ? 0 : width,
+        y: first ? first.end.y + dy : pad.top
+      })
+    }
+    for (const { edge, id, pin, role, end } of withPins) {
+      const at = pins.find((each) => each.port === pin)!
+      const port = { x: end.x + dx, y: end.y + dy }
+      const facing = (at.side === "left") === !east(end.side)
+      const step = at.side === "left" ? 8 : -8
+      const over = units[end.row].y - m.rowGap / 2
+      const around = east(end.side) ? port.x + 12 : port.x - 12
+      const route = facing
+        ? [{ x: at.x, y: port.y }, port]
+        : [
+            { x: at.x, y: port.y },
+            { x: at.x + step, y: port.y },
+            { x: at.x + step, y: over },
+            { x: around, y: over },
+            { x: around, y: port.y },
+            port
+          ]
+      const points = role === "from" ? route : [...route].reverse()
+      edges.push({
+        edge,
+        id,
+        points,
+        routed: true,
+        fromSide: role === "from" ? (at.side === "left" ? "right" : "left") : end.side,
+        toSide: role === "to" ? (at.side === "left" ? "right" : "left") : end.side,
+        fromPath: role === "from" ? `${prefix}:${pin.id}` : end.path,
+        toPath: role === "to" ? `${prefix}:${pin.id}` : end.path,
+        fromPin: role === "from" ? pin.id : undefined,
+        toPin: role === "to" ? pin.id : undefined
+      })
+    }
+    return { width, height, units, edges, pins, prefix, padded: true }
   }
 
   /**
@@ -1104,6 +1335,11 @@ export class GraphLayout {
         x: ux + port.dx,
         y: uy + port.dy
       }))
+      // a row (`rowsLevel()`):  nothing drawn, its level's nodes at this depth
+      if (unit.row !== undefined) {
+        if (unit.child) this.flatten(unit.child, ux, uy, depth, nodes, edges, undefined, groups)
+        continue
+      }
       // a group box:  drawn behind its nodes, which stay at its level's depth
       if (unit.group) {
         groups?.push({
@@ -1212,6 +1448,8 @@ type Unit = {
   childOffset?: GraphPoint
   /** A group box (`groupedLevel()`):  its group. */
   group?: GraphGroup
+  /** A row (`rowsLevel()`):  its id;  its level drawn in place, nothing round it. */
+  row?: string
   /** A closed box's room above its left and right ports (`portTop`). */
   portTop?: number
   pin?: { port: GraphPort; side: "left" | "right" }
@@ -1224,6 +1462,9 @@ type Neighbour = { unit: Unit; mine: number; theirs: number }
 
 /** Where an edge attaches to a unit. */
 type End = { unit: Unit; dx: number; dy: number; side: GraphPortSide; path: string }
+
+/** An edge's end in a level of rows:  where, facing which way, in which row. */
+type RowEnd = { x: number; y: number; side: GraphPortSide; row: number; path: string }
 
 /** An edge while it's laid out. */
 type Link = { edge: GraphEdge; id: string; from: End; to: End; reversed: boolean; chain: Unit[] }

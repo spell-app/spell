@@ -1093,11 +1093,12 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
   static graphFrom(value: unknown): GraphData | undefined {
     if (!value || typeof value !== "object" || !Array.isArray((value as GraphData).nodes)) return undefined
     const graph = value as GraphData
-    // Its groups kept:  an open node's insides lay out in group boxes too.
+    // Its groups and rows kept:  an open node's insides lay out in group boxes and rows too.
     return {
       nodes: graph.nodes,
       edges: Array.isArray(graph.edges) ? graph.edges : [],
-      groups: Array.isArray(graph.groups) ? graph.groups : undefined
+      groups: Array.isArray(graph.groups) ? graph.groups : undefined,
+      rows: Array.isArray(graph.rows) ? graph.rows : undefined
     }
   }
 

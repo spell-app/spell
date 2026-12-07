@@ -334,6 +334,81 @@ describe("GraphLayout.of() in group boxes", () => {
   })
 })
 
+/** Two rows that snake:  the second runs right to left (its ports' sides turned round, its edge turned round too). */
+const SNAKE: GraphData = {
+  rows: ["one", "two"],
+  nodes: [
+    { id: "a", row: "one", ports: [{ id: "out", side: "right" }] },
+    {
+      id: "b",
+      row: "one",
+      ports: [
+        { id: "in", side: "left" },
+        { id: "out", side: "right" }
+      ]
+    },
+    {
+      id: "c",
+      row: "two",
+      ports: [
+        { id: "in", side: "right" },
+        { id: "out", side: "left" }
+      ]
+    },
+    { id: "d", row: "two", ports: [{ id: "in", side: "right" }] }
+  ],
+  edges: [
+    { id: "ab", from: { node: "a", port: "out" }, to: { node: "b", port: "in" } },
+    { id: "bc", from: { node: "b", port: "out" }, to: { node: "c", port: "in" } },
+    // drawn from d to c, so the layered layout puts d left of c
+    { id: "dc", from: { node: "d", port: "in" }, to: { node: "c", port: "out" } }
+  ]
+}
+
+describe("GraphLayout.of():  rows", () => {
+  for (const engine of [undefined, "layered"] as const) {
+    test(`each row laid out on its own, top to bottom, \`rowGap\` apart (${engine ?? "own"})`, () => {
+      const layout = GraphLayout.of(SNAKE, { engine })
+      const at = (id: string) => layout.nodes.find((node) => node.node.id === id)!
+      const [a, b, c, d] = ["a", "b", "c", "d"].map(at)
+      expect(a.x).toBeLessThan(b.x)
+      expect(d.x).toBeLessThan(c.x)
+      const rowOne = Math.max(a.y + a.height, b.y + b.height)
+      expect(Math.min(c.y, d.y)).toBeGreaterThanOrEqual(rowOne + GRAPH_METRICS.rowGap - 0.5)
+      // every node at the level's depth:  a row draws nothing
+      expect(layout.nodes.map((node) => node.depth)).toEqual([0, 0, 0, 0])
+      expect(layout.nodes.map((node) => node.path).sort()).toEqual(["a", "b", "c", "d"])
+    })
+  }
+
+  test("an edge between rows runs out past them on its ports' side, down, and in", () => {
+    const layout = GraphLayout.of(SNAKE, { engine: "layered" })
+    const bc = layout.edges.find((edge) => edge.id === "bc")!
+    const [b, c] = ["b", "c"].map((id) => layout.nodes.find((node) => node.node.id === id)!)
+    expect(bc.routed).toBe(true)
+    expect(bc.points[0].x).toBeCloseTo(b.x + b.width, 0)
+    expect(bc.points.at(-1)!.x).toBeCloseTo(c.x + c.width, 0)
+    const out = bc.points[1].x
+    expect(out).toBeGreaterThan(Math.max(b.x + b.width, c.x + c.width))
+    expect(bc.points.every((point) => point.x <= out + 0.01)).toBe(true)
+    expect(layout.width).toBeGreaterThan(out)
+  })
+
+  test("a row's own edges keep their ids;  rows not listed come after, nodes with none last", () => {
+    const layout = GraphLayout.of({
+      rows: ["b"],
+      nodes: [{ id: "x" }, { id: "y", row: "a" }, { id: "z", row: "b" }],
+      edges: [{ from: { node: "y" }, to: { node: "y" } }]
+    })
+    const y = (id: string) => layout.nodes.find((node) => node.node.id === id)!.y
+    expect(y("z")).toBeLessThan(y("y"))
+    expect(y("y")).toBeLessThan(y("x"))
+    expect(layout.edges.map((edge) => edge.path)).toEqual([
+      GraphLayout.of({ nodes: [{ id: "y" }], edges: [{ from: { node: "y" }, to: { node: "y" } }] }).edges[0].path
+    ])
+  })
+})
+
 describe("GraphLayout.pathFor()", () => {
   test("leaves and enters sideways, one curve per segment", () => {
     const d = GraphLayout.pathFor({

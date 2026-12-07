@@ -21,6 +21,12 @@ export type GraphData = {
    * each with its header;  a group not listed comes after these, its id its header.
    */
   groups?: GraphGroup[]
+  /**
+   * The rows its nodes' `row`s make, top to bottom:  each row laid out on its own, left to right by its edges (its
+   * group boxes too), the rows centred under each other, `rowGap` apart;  a row not listed comes after these, sorted.
+   * Nodes with no `row` go in a last row.  An edge between rows runs out beside them and down the gap between.
+   */
+  rows?: string[]
 }
 
 /** A group box:  its id (what nodes' `group` names) and its header. */
@@ -61,6 +67,8 @@ export type GraphNode = {
   group?: string
   /** Room above and below it in its layer (between two nodes, the larger);  none:  the metrics' `nodeGap`. */
   spacing?: number
+  /** The row it goes in (the graph's `rows`):  rows stack top to bottom, each laid out on its own. */
+  row?: string
   /** Hover text, in the page's shared tooltip;  the graph's `tooltip`, when it gives one, wins. */
   title?: string
   /** Anything the page wants to keep with the node:  never read by the graph. */
@@ -283,6 +291,8 @@ export const GRAPH_METRICS = {
   layerGap: 56,
   /** Space between nodes in a layer. */
   nodeGap: 18,
+  /** Space between rows, when nodes have a `row`. */
+  rowGap: 40,
   /** A container's header (its label and toggle), and the padding round its child graph. */
   headerHeight: 26,
   containerPadding: 14,
