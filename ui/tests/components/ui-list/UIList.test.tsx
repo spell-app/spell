@@ -581,3 +581,78 @@ describe("<ui-list> accessibility", () => {
     await expectAccessible(root)
   })
 })
+
+////////////////
+// ## Reorderable
+////////////////
+
+describe("<ui-list reorderable>", () => {
+  /** A pointer event at `y`, `box`'s left edge in. */
+  const pointer = (type: string, box: HTMLElement, y: number) =>
+    new PointerEvent(type, {
+      pointerId: 1,
+      button: 0,
+      buttons: 1,
+      clientX: box.getBoundingClientRect().left + 5,
+      clientY: y,
+      bubbles: true,
+      composed: true
+    })
+
+  /** Record `ui-item-dropped`'s details reaching `host`. */
+  const drops = (host: Element) => {
+    const details: unknown[] = []
+    host.addEventListener("ui-item-dropped", (event) => details.push((event as CustomEvent).detail))
+    return details
+  }
+
+  it("dragging an item down over another:  it dims, a line under the one it lands after;  the drop sends `ui-item-dropped`", async () => {
+    const { host, items } = await list("reorderable")
+    const [one, , three] = items.map(boxOf)
+    const dropped = drops(host)
+    const start = one!.getBoundingClientRect().top + 3
+    const over = three!.getBoundingClientRect().top + 3
+    one!.dispatchEvent(pointer("pointerdown", one!, start))
+    window.dispatchEvent(pointer("pointermove", one!, start + 10))
+    window.dispatchEvent(pointer("pointermove", one!, over))
+    await ElementFixture.settle()
+    expect(items[0]!.matches(":state(dragged)")).toBe(true)
+    expect(items[2]!.matches(":state(drop-after)")).toBe(true)
+    expect(style(one!).opacity).toBe("0.5")
+    expect(style(three!).boxShadow).toContain("-2px")
+    window.dispatchEvent(pointer("pointerup", one!, over))
+    await ElementFixture.settle()
+    expect(dropped).toEqual([{ item: items[0], target: items[2], place: "after" }])
+    expect(items[0]!.matches(":state(dragged)")).toBe(false)
+    expect(items[2]!.matches(":state(drop-after)")).toBe(false)
+  })
+
+  it("Alt+Up / Alt+Down, focus in an item (its tick box), moves it past its neighbour;  never a sub-list's", async () => {
+    const { host, items } = await list(
+      "reorderable",
+      `<ui-item><input type="checkbox" aria-label="One"></ui-item><ui-item>Two</ui-item>` +
+        `<ui-item>Three<ui-list><ui-item><input type="checkbox" aria-label="Inner"></ui-item><ui-item>Deeper</ui-item></ui-list></ui-item>`
+    )
+    const dropped = drops(host)
+    const press = (at: Element, key: string, init: KeyboardEventInit = { altKey: true }) =>
+      at.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, composed: true, cancelable: true, ...init }))
+    const [tick, inner] = host.querySelectorAll("input")
+    press(tick!, "ArrowDown")
+    press(tick!, "ArrowUp")
+    press(tick!, "ArrowDown", {})
+    press(inner!, "ArrowUp")
+    expect(dropped).toEqual([{ item: items[0], target: items[1], place: "after" }])
+  })
+
+  it("without it, a drag or a key sends nothing", async () => {
+    const { host, items } = await list()
+    const [one, two] = items.map(boxOf)
+    const dropped = drops(host)
+    one!.dispatchEvent(pointer("pointerdown", one!, one!.getBoundingClientRect().top + 3))
+    window.dispatchEvent(pointer("pointermove", one!, two!.getBoundingClientRect().top + 3))
+    window.dispatchEvent(pointer("pointerup", one!, two!.getBoundingClientRect().top + 3))
+    one!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", altKey: true, bubbles: true, composed: true }))
+    await ElementFixture.settle()
+    expect(dropped).toEqual([])
+  })
+})

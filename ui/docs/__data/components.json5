@@ -964,7 +964,7 @@
         },
         {
           "name": "dragged",
-          "description": "Being dragged along a `<ui-toolbar reorderable>`'s row."
+          "description": "Being dragged along a `reorderable` toolbar's row or list's items."
         },
         {
           "name": "drop-before",
@@ -6206,7 +6206,7 @@
             "bottom"
           ],
           "valueSet": "verticalAlignments",
-          "description": "Aligns its content to the `top`, `middle` or `bottom` of the row."
+          "description": "Aligns its content to the `top`, `middle` or `bottom` of the row, over the table's `vertical-align`;  its box always fills the row.  A cell covering several rows (`rows`):  `top` unless it says, whatever the table says."
         },
         {
           "name": "disabled",
@@ -22795,7 +22795,7 @@
         },
         {
           "name": "dragged",
-          "description": "Being dragged along a `<ui-toolbar reorderable>`'s row."
+          "description": "Being dragged along a `reorderable` toolbar's row or list's items."
         },
         {
           "name": "drop-before",
@@ -25336,6 +25336,11 @@
           "description": "Aligns each item's icon, image and content:  `top` (default), `middle` or `bottom`."
         },
         {
+          "name": "reorderable",
+          "kind": "boolean",
+          "description": "Its items can be moved into a new order:  dragged, the dragged one dimmed, a line where it would land, before or after the item under the pointer;  or Alt with an arrow along them, focus in one.  Each move sends `ui-item-dropped`;  the page puts it there (a table's columns:  their order).  Escape puts a drag back."
+        },
+        {
           "name": "disabled",
           "kind": "boolean",
           "shared": true,
@@ -25526,6 +25531,11 @@
           "name": "ui-chosen",
           "detail": "{ value: string, item: Element, originalEvent?: Event }",
           "description": "An interactive item was activated (click, Enter, Space):  a `selection` list's item, or an item link / button.  `value` is the item's `value`, else its text."
+        },
+        {
+          "name": "ui-item-dropped",
+          "detail": "{ item: Element, target: Element, place: \"before\" | \"after\" }",
+          "description": "`reorderable`:  `item` was moved `place` (`before` or `after`) `target`, another item of the list.  The list moves nothing:  the page does, as the items are its own."
         }
       ],
       "parts": [
@@ -44603,7 +44613,7 @@
         },
         {
           "name": "dragged",
-          "description": "Being dragged along a `<ui-toolbar reorderable>`'s row."
+          "description": "Being dragged along a `reorderable` toolbar's row or list's items."
         },
         {
           "name": "drop-before",

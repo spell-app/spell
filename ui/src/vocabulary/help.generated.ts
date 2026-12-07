@@ -304,7 +304,8 @@ export const HELP_TABLE: Readonly<
       columns: "How many columns it covers; default 1.",
       rows: "How many of its item's rows it covers, its own and those under it; default 1.",
       align: "Aligns its text: `left`, `center`, `right` or `justified`.",
-      "vertical-align": "Aligns its content to the `top`, `middle` or `bottom` of the row."
+      "vertical-align":
+        "Aligns its content to the `top`, `middle` or `bottom` of the row, over the table's `vertical-align`; its box always fills the row."
     }
   },
   "ui-checkbox": {
@@ -1117,7 +1118,9 @@ export const HELP_TABLE: Readonly<
       spacing: "Room between items: `lg` more, `xl` even more.",
       padding: "`none`: no horizontal item padding; a `selection` list's hover background reaches past its edges.",
       inverted: "For dark backgrounds: the dark scheme.",
-      "vertical-align": "Aligns each item's icon, image and content: `top` (default), `middle` or `bottom`."
+      "vertical-align": "Aligns each item's icon, image and content: `top` (default), `middle` or `bottom`.",
+      reorderable:
+        "Its items can be moved into a new order: dragged, the dragged one dimmed, a line where it would land, before or after the item under the pointer; or Alt with an arrow along them, focus in one."
     }
   },
   "ui-loader": {

@@ -152,6 +152,35 @@ describe("SpellElement", () => {
     expect(closed).toBe(1)
   })
 
+
+  test("a tick box's or select's `ui-changed` reaches a listener written either way:  `on-ui-changed` or `onUi-changed`", async () => {
+    // as compiled:  `on-ui-changed`, the documented spelling, a live value holding it;
+    // `onUi-changed`, Solid's own, the listener itself;  neither warns (the test fails on any warning)
+    const heard: string[] = []
+    class Choices extends View {
+      draw(): ReturnType<View["draw"]> {
+        return (
+          coreH(
+            "div",
+            coreH("ui-checkbox", { "on-ui-changed": () => () => heard.push("dashed tick") }, "A"),
+            coreH("ui-checkbox", { "onUi-changed": () => heard.push("Solid's tick") }, "B"),
+            coreH("ui-select", { "onUi-changed": (event: CustomEvent) => heard.push(`picked ${event.detail.value}`) })
+          ) as unknown as () => ReturnType<View["draw"]>
+        )()
+      }
+    }
+    core.defineElement(Choices, "Either")
+    await Promise.resolve()
+    const element = await ElementFixture.render<HTMLElement & { thing?: Choices }>("<either-choices></either-choices>")
+    element.thing = new Choices()
+    flush()
+    const [a, b] = element.shadowRoot!.querySelectorAll("ui-checkbox")
+    a!.dispatchEvent(new CustomEvent("ui-changed"))
+    b!.dispatchEvent(new CustomEvent("ui-changed"))
+    element.shadowRoot!.querySelector("ui-select")!.dispatchEvent(new CustomEvent("ui-changed", { detail: { value: "x" } }))
+    expect(heard).toEqual(["dashed tick", "Solid's tick", "picked x"])
+  })
+
   test("its type's own <css> is adopted after the page's, its super-types' first", async () => {
     class Note extends View {
       static css = ".note { color: rgb(1, 2, 3) }"

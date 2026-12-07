@@ -820,7 +820,7 @@
             },
             {
               "name": "dragged",
-              "description": "Being dragged along a `<ui-toolbar reorderable>`'s row."
+              "description": "Being dragged along a `reorderable` toolbar's row or list's items."
             },
             {
               "name": "drop-before",
@@ -20818,7 +20818,7 @@
             },
             {
               "name": "dragged",
-              "description": "Being dragged along a `<ui-toolbar reorderable>`'s row."
+              "description": "Being dragged along a `reorderable` toolbar's row or list's items."
             },
             {
               "name": "drop-before",
@@ -23101,6 +23101,14 @@
               "fieldName": "verticalAlign"
             },
             {
+              "name": "reorderable",
+              "description": "Its items can be moved into a new order:  dragged, the dragged one dimmed, a line where it would land, before or after the item under the pointer;  or Alt with an arrow along them, focus in one.  Each move sends `ui-item-dropped`;  the page puts it there (a table's columns:  their order).  Escape puts a drag back.",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "reorderable"
+            },
+            {
               "name": "disabled",
               "description": "Can't be used:  dimmed, out of the tab order, and everything inside it inert;  `aria-disabled`.  Shared by every element;  a family may give it a meaning of its own (`elementSetup.disabled`).",
               "type": {
@@ -23244,6 +23252,13 @@
               "description": "An interactive item was activated (click, Enter, Space):  a `selection` list's item, or an item link / button.  `value` is the item's `value`, else its text.",
               "type": {
                 "text": "CustomEvent<{ value: string, item: Element, originalEvent?: Event }>"
+              }
+            },
+            {
+              "name": "ui-item-dropped",
+              "description": "`reorderable`:  `item` was moved `place` (`before` or `after`) `target`, another item of the list.  The list moves nothing:  the page does, as the items are its own.",
+              "type": {
+                "text": "CustomEvent<{ item: Element, target: Element, place: \"before\" | \"after\" }>"
               }
             }
           ],
@@ -45302,7 +45317,7 @@
             },
             {
               "name": "dragged",
-              "description": "Being dragged along a `<ui-toolbar reorderable>`'s row."
+              "description": "Being dragged along a `reorderable` toolbar's row or list's items."
             },
             {
               "name": "drop-before",
@@ -49674,7 +49689,7 @@
             },
             {
               "name": "vertical-align",
-              "description": "Aligns its content to the `top`, `middle` or `bottom` of the row.",
+              "description": "Aligns its content to the `top`, `middle` or `bottom` of the row, over the table's `vertical-align`;  its box always fills the row.  A cell covering several rows (`rows`):  `top` unless it says, whatever the table says.",
               "type": {
                 "text": "\"top\" | \"middle\" | \"bottom\""
               },

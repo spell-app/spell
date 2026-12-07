@@ -118,8 +118,11 @@ export class UICell extends E.UIComponent<typeof cellVocabulary> {
       : [`grid-column: span ${this.columnSpan}`]
     const align = this.align === "justified" ? "justify" : this.align
     if (align) rules.push(`text-align: ${align}`)
-    const vertical = this.verticalAlign
-    if (vertical) rules.push(`align-self: ${VERTICAL[vertical as keyof typeof VERTICAL] ?? "stretch"}`)
+    // its box always fills its rows, its fill and lines too:  `vertical-align` moves its CONTENT there.  A cell covering
+    // several of its item's rows:  its content at the top unless it says, whatever the table says.  Important:  so it
+    // wins over the table's page sheet (`middle aligned`), as `display` does above.
+    const vertical = VERTICAL[this.verticalAlign as keyof typeof VERTICAL] ?? ((place?.rows ?? 1) > 1 ? "start" : "")
+    if (vertical) rules.push(`align-content: ${vertical} !important`)
     return rules.join(";  ")
   }
 

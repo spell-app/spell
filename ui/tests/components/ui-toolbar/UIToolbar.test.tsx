@@ -643,6 +643,26 @@ describe("<ui-toolbar> bar slots", () => {
       expect(last!.matches(":state(drop-after)")).toBe(false)
     })
 
+    it("Alt+Right / Alt+Left on an item moves it past its neighbour that way;  at the end, or without Alt, nothing", async () => {
+      const items = "<ui-item selected>One</ui-item><ui-item>Two</ui-item><ui-item>Three</ui-item>"
+      const { host } = await toolbar(600, items, 'appearance="segmented link header" tabs reorderable')
+      await ElementFixture.settle()
+      const [one, two, three] = boxes(host)
+      const [first, second, last] = [...host.querySelectorAll("ui-item")]
+      const dropped: CustomEvent[] = []
+      host.addEventListener("ui-item-dropped", (event) => dropped.push(event as CustomEvent))
+      const press = (box: HTMLElement, key: string, altKey = true) =>
+        box.dispatchEvent(new KeyboardEvent("keydown", { key, altKey, bubbles: true, composed: true, cancelable: true }))
+      press(one!, "ArrowRight")
+      press(three!, "ArrowLeft")
+      press(three!, "ArrowRight")
+      press(two!, "ArrowRight", false)
+      expect(dropped.map((event) => event.detail)).toEqual([
+        { item: first, target: second, place: "after" },
+        { item: last, target: second, place: "before" }
+      ])
+    })
+
     it("without it, a drag sends nothing", async () => {
       const items = "<ui-item selected>One</ui-item><ui-item>Two</ui-item>"
       const { host } = await toolbar(600, items, 'appearance="segmented link header" tabs')

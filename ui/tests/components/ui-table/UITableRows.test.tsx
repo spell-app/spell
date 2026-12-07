@@ -386,6 +386,35 @@ describe("<ui-table> items of several rows:  a row of rows", () => {
     expect(getComputedStyle(r14!).borderInlineStartWidth).toBe("0px")
   })
 
+  it("a cell covering rows fills them, its content at the top in a `middle` table, unless its own `vertical-align` says", async () => {
+    const host = await table(
+      'vertical-align="middle" celled',
+      ITEMS.replace('<ui-cell rows="2">r14</ui-cell>', '<ui-cell rows="2"><span>r14</span></ui-cell>').replace(
+        "<ui-cell>r13</ui-cell>",
+        '<ui-cell vertical-align="bottom">r13</ui-cell>'
+      )
+    )
+    const r14 = host.querySelector("ui-row:nth-child(2) > ui-row:first-child > ui-cell")!
+    const active = r14.nextElementSibling!
+    const note = host.querySelector("ui-row:nth-child(2) > ui-row[data-row] > ui-cell")!
+    // its box (its background, its lines) is both rows' height
+    expect(boxOf(r14).top).toBe(boxOf(active).top)
+    expect(boxOf(r14).bottom).toBe(boxOf(note).bottom)
+    // its content at the top, as a covering cell's is, though the table says `middle`;  the one-row cells beside it keep it
+    expect(getComputedStyle(r14).alignContent).toBe("start")
+    expect(getComputedStyle(active).alignContent).toBe("center")
+    // its text's line starts under its padding, not halfway down (a line's own leading aside)
+    const padding = parseFloat(getComputedStyle(r14).paddingBlockStart)
+    const lineTop = r14.firstElementChild!.getBoundingClientRect().top - boxOf(r14).top - padding
+    expect(lineTop).toBeLessThan(5)
+    expect(boxOf(r14).bottom - boxOf(r14).top).toBeGreaterThan(2 * (padding + 20))
+    // a cell's own `vertical-align` moves its content, never its box:  r13's box still fills its row
+    const r13 = host.querySelector("ui-row:nth-child(3) > ui-row > ui-cell")!
+    expect(getComputedStyle(r13).alignContent).toBe("end")
+    expect(boxOf(r13).top).toBe(boxOf(r13.nextElementSibling!).top)
+    expect(boxOf(r13).bottom).toBe(boxOf(r13.nextElementSibling!).bottom)
+  })
+
   it("an item is one body row to the table:  a `rowgroup` of rows, sorted with `client-sort` as one", async () => {
     const host = await table("sortable client-sort", ITEMS)
     const item = host.querySelector<DOMElement>("ui-row:nth-child(2)")!

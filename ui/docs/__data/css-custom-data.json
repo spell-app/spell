@@ -13463,7 +13463,7 @@
       "name": ":state(dragged)",
       "description": {
         "kind": "markdown",
-        "value": "Custom state of:\n\n- `<ui-action>`:  Being dragged along a `<ui-toolbar reorderable>`'s row.\n- `<ui-item>`:  Being dragged along a `<ui-toolbar reorderable>`'s row.\n- `<ui-site-nav-button>`:  Being dragged along a `<ui-toolbar reorderable>`'s row."
+        "value": "Custom state of:\n\n- `<ui-action>`:  Being dragged along a `reorderable` toolbar's row or list's items.\n- `<ui-item>`:  Being dragged along a `reorderable` toolbar's row or list's items.\n- `<ui-site-nav-button>`:  Being dragged along a `reorderable` toolbar's row or list's items."
       }
     },
     {
