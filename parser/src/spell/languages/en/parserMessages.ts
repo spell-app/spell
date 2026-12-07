@@ -782,7 +782,21 @@ export const PARSER_MESSAGES = {
   "page-for-flag-first": 'Move "{flag}" after the attributes of {tag}:  written first, it reads as part of the list',
   "page-for-needs-as": '"{attribute}" on {tag} goes on what\'s around its items:  say which, with {as}="cards"',
   "page-for-table-needs-cells": '{tag} draws a row for each item:  name its columns, <cell "Name">{its name}</cell>',
-  "page-for-table-row-alone": "{row} is each item's row:  put every {cell} inside it, with nothing beside it",
+  "page-for-table-row-alone": "{row}s are each item's rows:  put every {cell} inside one, with nothing beside them",
+  /** A later `<row>`'s `<cell "Name">` naming a column the first row doesn't have:  `{names}` are those it has. */
+  "page-for-table-no-column":
+    'This {cell} goes under "{name}", and the first {row} has no column by that name:  use one of {names}, or take ' +
+    "the name out to fill the next column",
+  /** A later `<row>`'s named cell under a column a cell above covers:  `{N}` is that cell's `rows`. */
+  "page-for-table-column-covered":
+    'This {cell} goes under "{name}", which a cell above already covers (rows="{N}"):  put it under another column, ' +
+    "or make that cell's rows smaller",
+  /** A later `<row>`'s cells, with the columns covered from above, more than the first row's (`{M}`). */
+  "page-for-table-row-too-wide":
+    "This {row} covers {N} columns, and the table has {M}:  take a cell out, or make a cell's columns smaller",
+  /** A cell's `rows` more than its item has from its row down (`{M}`). */
+  "page-for-table-cell-too-tall":
+    "This {cell} covers {N} rows, and its item has {M} left:  make its rows smaller, or add a {row} under it",
   "page-missing-phrase": '{tag} needs words after its "{word}"',
   /** A line of a body indented less than the body's first line (Q7). */
   "page-indented-less": "This line is indented less than the rest of {tag}:  indent it one step more than {tag}",

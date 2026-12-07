@@ -182,9 +182,10 @@ class NestedHandler implements ProxyHandler<object> {
     const value = raw[key]
     if (typeof value === "function" || key === "__proto__") return value
     if (isTracking()) {
-      this.trackerFor(key).track()
+      const tracker = this.trackerFor(key)
+      tracker.track()
       if (trackersContext.before !== null) {
-        const before = heldBefore(raw, key)
+        const before = heldBefore(raw, key, tracker)
         if (before === UNSET_BEFORE) return undefined
         if (before !== NOT_HELD) return this.child(before, key)
       }

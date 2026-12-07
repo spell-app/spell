@@ -11393,6 +11393,13 @@
       }
     },
     {
+      "name": "::part(arrow)",
+      "description": {
+        "kind": "markdown",
+        "value": "Part of:\n\n- `<ui-graph>`:  An edge's arrowhead (its `arrow`), filled in its line's colour:  lit and selected as its line."
+      }
+    },
+    {
       "name": "::part(aside)",
       "description": {
         "kind": "markdown",

@@ -813,7 +813,8 @@ Only what's local is below;  a section named like a WWOD rule extends it.
         an `offline` deployment (or path) reads them alone, and refuses a write
       - a write's answer that comes as it's made (Server-Sent Events, lines, plain text) goes back AS IT COMES, each
         whole line scrubbed, never read whole first:  a model's answer word by word (epic `data` P66)
-      - read only when its lines or its deployment say so:  a write refused, a graphql server's mutation too
+      - read only when its lines or its deployment say so:  a write refused, a graphql server's mutation too;  a `GET`
+        or `HEAD` always goes on, even to an address an action of its lines shares (no Spell action is a `GET`)
       - a secret that isn't set:  refused in words naming it and the place, `PAGE_SERVER_ANSWER_HEADER` on the answer,
         which the page says;  and said as the server starts (`sayMissing()`), never a value
       - a place its source refused (`AuthenticatedPlace.refusal`:  the app's, for a deployment its project file doesn't

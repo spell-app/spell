@@ -302,16 +302,26 @@ describe("a page's read, passed on", () => {
     expect(asked).toHaveLength(1)
   })
 
-  test("read only, a GET to a route its lines list as a write is refused too:  a load changes things", async () => {
+  test("read only, a GET is always a read:  one to an address its lines also add to still goes on", async () => {
     const { url, asked } = await standIn()
-    const readOnly = jobs(url, { readOnly: true, writes: ["/designs/{design_id}/load", "/jobs/{id}/complete"] })
-    const { read } = await pageServer([readOnly], { JOBS_TOKEN: SECRET })
-    const refused = await read("@acme/jobs/jobs/designs/top-level/load?force=1")
-    expect(refused.status).toBe(422)
-    expect(JSON.parse(refused.text)).toMatchObject({ kind: "refused", error: expect.stringMatching(/read only/) })
+    const { read } = await pageServer([jobs(url, { readOnly: true })], { JOBS_TOKEN: SECRET })
+    // `to add a photo to a job is at "/jobs/{id}/photos"`, and `it is loaded from "/jobs/{job's id}/photos"`
+    const photos = await read("@acme/jobs/jobs/jobs/6f1c/photos")
+    expect(photos.status).toBe(200)
+    expect(asked.at(-1)).toMatchObject({ method: "GET" })
+    expect((await read("@acme/jobs/jobs/jobs/6f1c/photos", { method: "HEAD" })).status).toBe(200)
+  })
+
+  test("read only, a POST to that same address is still refused, and nothing's sent", async () => {
+    const { url, asked } = await standIn()
+    const { read } = await pageServer([jobs(url, { readOnly: true })], { JOBS_TOKEN: SECRET })
+    const body = JSON.stringify({ caption: "Weld seam" })
+    for (const method of ["POST", "PUT", "PATCH", "DELETE"]) {
+      const refused = await read("@acme/jobs/jobs/jobs/6f1c/photos", { method, body })
+      expect(refused.status).toBe(422)
+      expect(JSON.parse(refused.text)).toMatchObject({ kind: "refused", error: expect.stringMatching(/read only/) })
+    }
     expect(asked).toHaveLength(0)
-    expect((await read("@acme/jobs/jobs/jobs")).status).toBe(200)
-    expect(asked).toHaveLength(1)
   })
 
   test("a read only graphql server still takes its reads, which are POSTs, and refuses a mutation", async () => {

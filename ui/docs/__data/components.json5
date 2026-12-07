@@ -6176,9 +6176,14 @@
           "description": "A header cell of a table with a `search`:  the property its column's box looks in, `title`.  The box, in the table's search row under the headings, holds the table's text for it, and typing in it asks for the next search (`ui-searching`)."
         },
         {
-          "name": "span",
+          "name": "columns",
           "kind": "number",
-          "description": "How many columns it covers;  default 1.  Cells never span rows."
+          "description": "How many columns it covers;  default 1."
+        },
+        {
+          "name": "rows",
+          "kind": "number",
+          "description": "How many of its item's rows it covers, its own and those under it;  default 1.  Only in an item of several rows (a row of rows, as a Spell list's table draws an item with a second `<row>`):  never into the next item."
         },
         {
           "name": "align",
@@ -17939,7 +17944,7 @@
           "name": "graph",
           "kind": "json",
           "reflect": false,
-          "description": "The graph to draw, a `GraphData`:  `nodes` (`id`, `label`, `kind`, `ports`, `children`, `data`) and `edges` (`from` / `to` `{ node, port }`).  An end with no `node` is the enclosing node's port.  A JS property (JSON in the attribute);  set a NEW graph to redraw."
+          "description": "The graph to draw, a `GraphData`:  `nodes` (`id`, `label`, `kind`, `ports`, `children`, `data`) and `edges` (`from` / `to` `{ node, port }`, `label`, `arrow`:  `end` or `start`, an arrowhead at that end pointing into it).  An end with no `node` is the enclosing node's port.  A JS property (JSON in the attribute);  set a NEW graph to redraw."
         },
         {
           "name": "child-view",
@@ -18222,6 +18227,10 @@
         {
           "name": "edge-label",
           "description": "Each edge's label."
+        },
+        {
+          "name": "arrow",
+          "description": "An edge's arrowhead (its `arrow`), filled in its line's colour:  lit and selected as its line."
         },
         {
           "name": "port",

@@ -120,10 +120,11 @@ export function getProp<T>(target: any, property: string, initializer?: () => T)
 export function getProp<T>(target: any, property: string, initializer?: () => T) {
   const extended = extendedFor(target)
   if (isTracking()) {
-    trackerOf(extended, PROP_TRACKERS, property).track()
+    const tracker = trackerOf(extended, PROP_TRACKERS, property)
+    tracker.track()
     // a Solid reader mid-action, for another reason:  what the action changed, as it was (`heldBefore()`)
     if (trackersContext.before !== null) {
-      const before = heldBefore(target, property)
+      const before = heldBefore(target, property, tracker)
       if (before === UNSET_BEFORE) return unsetValueOf(target, declared(target, property))
       if (before !== NOT_HELD)
         return typeof before === "object" && before !== null ? nestedFor(before, target, property) : before
@@ -351,11 +352,14 @@ export function getState<T>(target: any, property: string, initializer?: () => T
 export function getState<T>(target: any, property: string, initializer?: () => T) {
   const extended = extendedFor(target)
   if (isTracking()) {
-    trackerOf(extended, STATE_TRACKERS, property).track()
+    const tracker = trackerOf(extended, STATE_TRACKERS, property)
+    tracker.track()
     // a Solid reader mid-action, for another reason:  a list's items as they were (`heldBefore()`)
     if (trackersContext.before !== null) {
-      const before = heldBefore(target, `${STATE_KEY}${property}`)
-      if (before === UNSET_BEFORE) return undefined
+      const before = heldBefore(target, `${STATE_KEY}${property}`, tracker)
+      // unset then:  what a read of it unset gives, kept nowhere, as the action has set it since (a list read as
+      // drawn, whose items the action filled first:  `[]`, never `undefined`)
+      if (before === UNSET_BEFORE) return initializer?.call(target)
       if (before !== NOT_HELD) return before
     }
   }
@@ -457,7 +461,12 @@ export function deriveWith<T>(target: any, name: string, fn: (this: any) => T): 
 }
 
 /** `target`'s derived value `name`, made with `fn` and `equals` if it has none yet. */
-function derivedValue<T>(target: any, name: string, fn: (this: any) => T, equals?: (old: T, next: T) => boolean): Derived {
+function derivedValue<T>(
+  target: any,
+  name: string,
+  fn: (this: any) => T,
+  equals?: (old: T, next: T) => boolean
+): Derived {
   const extended = extendedFor(target)
   const derived = (extended[DERIVED] ??= new Map())
   let value = derived.get(name)

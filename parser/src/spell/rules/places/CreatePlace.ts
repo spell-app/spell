@@ -494,10 +494,7 @@ export class CreatePlace extends TypeDeclaration<
     const details = CreatePlace.detailsOf(match)
     const servedAt = CreatePlace.servedAtFor(match, details)
     if (!servedAt) return undefined
-    const { keyNamed, keyGoes, tokenFrom, renewsAt, operations, readWait, savedFirst } = details
-    const writes = [
-      ...new Set(Object.values(operations ?? {}).map((each) => (typeof each === "string" ? each : each.at)))
-    ]
+    const { keyNamed, keyGoes, tokenFrom, renewsAt, readWait, savedFirst } = details
     const asks = savedAsksOf(details)
     // a model:  its address and where its secret goes are its kind's (epic `solid-2-final` P35, Q43), and its question
     // is a `POST` a read-only place would refuse
@@ -512,7 +509,6 @@ export class CreatePlace extends TypeDeclaration<
       tokenFrom,
       renewsAt,
       readOnly: (!model && isPlaceTypeReadOnly(type)) || undefined,
-      writes: writes.length ? writes : undefined,
       asks,
       readWait,
       readWaits,

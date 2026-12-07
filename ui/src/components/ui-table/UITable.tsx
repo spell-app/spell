@@ -10,6 +10,7 @@ import { TableEditing } from "./TableEditing"
 import { ATTACH, TableGrammar } from "./TableGrammar"
 import { TableHeaderFont } from "./TableHeaderFont"
 import { TableRows } from "./TableRows"
+import type { CellPlace } from "spell/util/tableItemPlaces"
 import { TableSort } from "./TableSort"
 
 import tableCSS from "./UITable.css?inline"
@@ -92,7 +93,10 @@ import heightsCSS from "spell/ui/elements/SharedHeights.css?inline"
  *   - The DOM element is then the table box:  the class mirror writes its class words onto the DOM element itself,
  *     so the same class-grammar page rules style it ("Rows and cells" in `UITable.css`).
  *   - The scroller is a CSS grid of `--_table-columns` columns (`TableRows.columnCount()`), each row a subgrid.
- *   - ARIA `table`, its rows `row`, its cells `cell` / `columnheader` / `rowheader`, named by its `caption`.
+ *   - An item of several rows is a row of rows, one body row to the table:  a subgrid of the columns, with rows of its
+ *     own, each cell placed in it (`itemPlaceOf()`, read by each `UICell`);  a cell covers `columns` and `rows` there.
+ *   - ARIA `table`, its rows `row` (an item's `rowgroup`), its cells `cell` / `columnheader` / `rowheader`, named by
+ *     its `caption`.
  *   - Sorting works the same (`TableRows`):  header cells sort, and `client-sort` moves the row elements.
  *   - NOTE: not in a static server render, which draws a rows-mode table unstyled.
  *
@@ -250,7 +254,7 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
     if (!table) return undefined
     // oxlint-disable-next-line spell-ui/no-mutation-observer -- watches the managed TABLE, swapped with it
     const observer = new MutationObserver(() => this.tableRevision++)
-    // rows mode:  the rows' `header` / `footer` and the cells' `span` move columns and headers too
+    // rows mode:  the rows' `header` / `footer` and the cells' `columns` and `rows` move columns, headers and cells too
     const attributeFilter = this.isInRowsMode ? ["aria-label", ...ROW_ATTRIBUTES] : ["aria-label"]
     observer.observe(table, { childList: true, subtree: true, characterData: true, attributeFilter })
     return () => observer.disconnect()
@@ -292,10 +296,63 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
     return this.rowElements.length > 0 && !this.authorTable && this.dataRows === undefined
   }
 
-  /** Columns of the rows-mode grid;  follows the rows and their cells' `span`s (`tableRevision`). */
+  /** Columns of the rows-mode grid;  follows the rows and their cells' `columns` (`tableRevision`). */
   get columnCount(): number {
     void this.tableRevision
     return TableRows.columnCount(this.domElement)
+  }
+
+  /**
+   * Where `cell` goes in its item's grid, a cell of an item of several rows (`TableRows.itemPlaces()`):  `undefined`
+   * for a cell of a row of its own.  Each `UICell` reads its own.
+   * - A method, so untracked:  a caller that follows it reads `tableRevision` too, which every change to the rows and
+   *   their cells bumps.
+   */
+  itemPlaceOf(cell: Element): CellPlace | undefined {
+    const revision = this.tableRevision
+    const item = this.isInRowsMode ? TableRows.itemOf(this.domElement, cell) : undefined
+    if (!item) return undefined
+    return this.itemPlacesOf(item, revision).get(cell)
+  }
+
+  /** Each item's places, worked out once a change to the rows (`tableRevision`), not once a cell. */
+  private placesOfItems = { revision: -1, items: new WeakMap<Element, Map<Element, CellPlace>>() }
+
+  /** Where the cells of `item`, a row of rows, go (`TableRows.itemPlaces()`), at `revision`:  kept till it changes. */
+  private itemPlacesOf(item: Element, revision: number): Map<Element, CellPlace> {
+    if (this.placesOfItems.revision !== revision) this.placesOfItems = { revision, items: new WeakMap() }
+    let places = this.placesOfItems.items.get(item)
+    if (!places)
+      this.placesOfItems.items.set(item, (places = TableRows.itemPlaces(this.domElement, item, this.columnCount)))
+    return places
+  }
+
+  /** How many cells of its items are cut, past the last column (`TableRows.itemPlaces()`);  follows them. */
+  get cutCells(): number {
+    void this.tableRevision
+    if (!this.isInRowsMode) return 0
+    let cut = 0
+    for (const item of this.rowElements) {
+      if (!TableRows.itemRows(item).length) continue
+      for (const place of this.itemPlacesOf(item, this.tableRevision).values()) if (place.cut) cut++
+    }
+    return cut
+  }
+
+  /** The console said an item's row was cut (`onCutCellsChanged()`). */
+  private saidCut = false
+
+  /**
+   * An item's row too wide for the table, its columns made as the page runs (so nothing checked it as it was written):
+   * cut at the last column, and the browser's console says so, once a table.
+   */
+  @E.onChange("cutCells")
+  protected onCutCellsChanged(cut: number) {
+    if (!cut || this.saidCut) return
+    this.saidCut = true
+    console.warn(
+      `<ui-table>:  an item's row covers more columns than the table has (${this.columnCount}):  cut at the last`
+    )
   }
 
   /**
@@ -1403,10 +1460,10 @@ const COLUMNS_TOKEN = "--_table-columns"
 const TRACKS_TOKEN = "--_table-tracks"
 
 /**
- * Rows-mode attributes that move columns or headers:  a row's `header` / `footer`, a cell's `span`, widths, `sort` and
- * `search`.
+ * Rows-mode attributes that move columns, headers or an item's cells:  a row's `header` / `footer` and its place among
+ * its item's rows (`data-row`), a cell's `columns` and `rows`, widths, `sort` and `search`.
  */
-const ROW_ATTRIBUTES = ["header", "footer", "span", "sort", "search", "width", "min-width"]
+const ROW_ATTRIBUTES = ["header", "footer", "columns", "rows", "data-row", "sort", "search", "width", "min-width"]
 
 /** A cell of an editable table, by its row (as shown;  `sortedRows.length` is the empty last row) and column. */
 type CellAt = {
@@ -1536,7 +1593,7 @@ const ON_PAGE = "on-page"
 
 /** A cell of the search row:  the columns it covers, and the `search` its box looks in (none:  an empty cell). */
 type SearchColumn = {
-  /** columns it covers, its heading's `span` */
+  /** columns it covers, its heading's `columns` */
   span: number
   /** its heading's `search`, if any */
   key: string | undefined

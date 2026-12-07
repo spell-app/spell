@@ -150,6 +150,8 @@ Only what's local is below;  a section named like a WWOD rule extends it.
       (`core.waitedValue(this, "rows", async (how) => ...)`);  read anywhere else, whole.
     - Sorted by a sort a page holds (`core.savedThingsSortedBy()`):  held by what draws it after the wait for the places
       too, so its pages keep coming;  a sort its place can't do sorts the rows read so far (`readAsDrawn()`).
+      - One its place does only the other way round, for the first so many:  read that way from the end of its list
+        and turned round, where the list counts its things and pages by offset (`readFromEnd()`).
 - A view's own element, e.g. `<solitaire-card>`:
   - [elements.ts](elements.ts) names its tag.
   - The page makes the element, through `core.elementDefiner`:

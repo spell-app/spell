@@ -369,6 +369,25 @@ describe("going to a site's pages", () => {
     expect(code).toContain('core.siteAddressOf("film page", this.film)')
   })
 
+  test("`the address of the ... for X's Y` hands the page X's Y, never reads Y off the address", () => {
+    const { code, errors } = compiled(
+      [
+        ...CODE,
+        'a "film link" is a view where:',
+        "\t- it has a film",
+        "\t- its \"link\" is the address of the film page for its film's title",
+        "\t- to draw it:",
+        "\t\tset film to its film",
+        "\t\t<a href={the address of the film page for film's title}>Film</a>"
+      ],
+      "/Galaxy.spell"
+    )
+    expect(errors).toEqual([])
+    expect(code).toContain('core.siteAddressOf("film page", this.film.title)')
+    expect(code).toContain('core.siteAddressOf("film page", film.title)')
+    expect(code).not.toContain(").title")
+  })
+
   test("`close the ...` closes a dialog or a sidebar (P8)", () => {
     const { code, errors } = compiled(
       [...CODE, 'a "film button" is a view where:', "\t- to finish:", "\t\tclose the settings dialog"],

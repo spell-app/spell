@@ -1626,6 +1626,21 @@ describe("how many the whole query matches, as the server says (`ListAnswer.tota
     expect((await answering({ items: TWO }).list("jobs", {}, {})).total).toBeUndefined()
   })
 
+  test("paged by offset, counting rows:  asked from any row (`startsAtAnyRow`);  by page number or cursor:  not", async () => {
+    expect((await answering({ items: TWO, total: 9 }).list("jobs", {}, {})).startsAtAnyRow).toBe(true)
+    vi.stubGlobal("fetch", async () => Response.json({ items: TWO, total: 9 }))
+    const numbered = new RestPlace({
+      url: "https://jobs.test",
+      allCollections: { rowsAt: "items" },
+      can: { page: "offset" },
+      pageNumbers: { first: 1 },
+      pageSize: 2
+    })
+    expect((await numbered.list("jobs", {}, {})).startsAtAnyRow).toBeUndefined()
+    const cursor = new RestPlace({ url: "https://jobs.test", allCollections: { rowsAt: "items" }, can: { page: "cursor" } })
+    expect((await cursor.list("jobs", {}, {})).startsAtAnyRow).toBeUndefined()
+  })
+
   test("a total beside rows found deeper, at a nested `rowsAt`;  its top's first", async () => {
     vi.stubGlobal("fetch", async () => Response.json({ data: { items: TWO, total: 77 }, meta: {} }))
     const place = new RestPlace({

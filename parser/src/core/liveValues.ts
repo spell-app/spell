@@ -22,6 +22,7 @@ import { guardedDrawing } from "spell/util/reactive"
  * - The props are copied when one is guarded:  the caller's object is never changed.
  */
 export const guardedH = function h(...args: unknown[]) {
+  if (args.length > 1) args[1] = withElementListeners(args[0], args[1])
   for (let at = 1; at < args.length; at++) {
     const arg = args[at]
     args[at] = at === 1 && isPropsObject(arg) ? guardedProps(arg) : guardedChild(arg)
@@ -31,6 +32,39 @@ export const guardedH = function h(...args: unknown[]) {
 
 /** The same, by the name compiled code and the core's classes draw with. */
 export const h = guardedH
+
+/**
+ * `props` of `tag`, each listener of the element's own event, `"on-ui-closed": () => () => this.end()`, handed to it
+ * by a ref instead:  a copy if any is.
+ * - Solid's `h()` takes `on-ui-closed` as an attribute, as it does any `on` with no capital after it:  it hands the
+ *   element the function, which our elements listen with (`RichAttributes`), but its dev build logs
+ *   `LOWERCASE_EVENT_ATTRIBUTE`, once per name.  The ref hands it over the same way, `setAttribute()`, unseen by Solid.
+ * - The listener reads the live value as the event comes, so it's always the one the drawing says now.
+ * - Only on a dashed tag, and only a function:  text stays an attribute.
+ * - `tag`:  `h()`'s first argument;  `props`:  its second, which may be a child instead.
+ */
+export function withElementListeners(tag: unknown, props: unknown): unknown {
+  if (typeof tag !== "string" || !tag.includes("-") || !isPropsObject(props)) return props
+  let moved: Record<string, unknown> | undefined
+  const refs: Array<(element: Element) => void> = []
+  for (const key of Object.keys(props)) {
+    if (!key.startsWith("on-")) continue
+    const value = Object.getOwnPropertyDescriptor(props, key)?.value
+    if (typeof value !== "function" || isElementThunk(value)) continue
+    moved ??= Object.defineProperties({}, Object.getOwnPropertyDescriptors(props))
+    delete moved[key]
+    // a live value holds the listener;  a function that takes the event is the listener itself
+    const listener = function (this: Element, event: Event) {
+      const handler = value.length === 0 ? value() : value
+      if (typeof handler === "function") return handler.call(this, event)
+    }
+    refs.push((element) => element.setAttribute(key, listener as unknown as string))
+  }
+  if (!moved) return props
+  const ref = moved.ref
+  moved.ref = [...(ref === undefined ? [] : Array.isArray(ref) ? ref : [ref]), ...refs]
+  return moved
+}
 
 /** Is `value` a thunk Solid's `h()` made, which makes its element when called? */
 export function isElementThunk(value: unknown): value is () => unknown {

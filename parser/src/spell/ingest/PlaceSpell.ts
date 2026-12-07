@@ -1132,13 +1132,17 @@ function typeWordsFor(
 
 /**
  * What a schema says of a field, on its line, in the lexicon reader's words (epic `data` P49, J252):
- * `required text, with maximum length 100`, `one of active, planned or retired`.
+ * `required text, with maximum length 100`, `one of active, planned or retired`, `one of passed, failed or nothing`.
  * - Only on a plain kind:  a link, a list or a type of the place's own says what it is, and nothing more.
  */
-function schemaWordsFor({ type, isRequired, choices, minLetters, maxLetters }: FieldDescription, what: string): string {
+function schemaWordsFor(
+  { type, isRequired, choices, canBeNothing, minLetters, maxLetters }: FieldDescription,
+  what: string
+): string {
   if (!PLAIN_KINDS.has(what)) return what
   const isText = type === "text"
-  const kind = (isText && choices && oneOfWords(choices)) || what
+  // choices that can be `null` end `or nothing`:  `one of passed, failed or nothing`
+  const kind = (isText && choices && oneOfWords(canBeNothing ? [...choices, "nothing"] : choices)) || what
   return kindWordsOf({
     kind,
     ...(isRequired && { isRequired }),

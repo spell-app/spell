@@ -1637,7 +1637,8 @@
  * - The DOM element is the table box:  the element mirrors its class words onto ITSELF, so the rules above that
  *   style `.ui.table` (border, fill, colour edge, basic, inverted) style it as they style a native table.
  * - The shadow scroller is a CSS grid of `--_table-columns` columns (the element sets it);
- *   each row is a subgrid of all of them, so columns line up;  a cell spans its own (`<ui-cell span>`).
+ *   each row is a subgrid of all of them, so columns line up;  a cell covers several (`<ui-cell columns>`);  an item
+ *   of several rows is a row of rows, a cell covering several of its rows there (`<ui-cell rows>`).
  * - Rows and cells are LIGHT DOM, styled here by this PAGE sheet:  `:state(header)` / `:state(footer)` on a row,
  *   `:state(header)` on a cell.
  * - NOTE: the caption (`caption`) sits inside the table's border, at its top;  a native `<caption>` sits above it.
@@ -1667,7 +1668,8 @@
     grid-template-columns: subgrid;
     --_table-mark-shadow: 0 0 transparent;
   }
-  .ui.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) {
+  .ui.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda),
+  .ui.table:state(rows) > :is(ui-row, es-fila) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) {
     --ui-color: initial;
     --ui-color-text: initial;
     --ui-color-header: initial;
@@ -1693,13 +1695,39 @@
     border-block-start: none;
   }
   /*
+   * An item of several rows:  a row of rows, one body row to the table (striped, lit and lined as one), a subgrid of
+   * its columns with rows of its own.  Its rows give their cells to its grid (`display: contents`), each cell placed
+   * there by its own `:host` rule (`UICell`), so a cell can cover several of its item's rows, never the next item's.
+   * - The line falls between items, never between an item's rows.
+   */
+  .ui.table:state(rows) > :is(ui-row, es-fila) > :is(ui-row, es-fila) {
+    display: contents;
+  }
+  .ui.table:state(rows) > :is(ui-row, es-fila) > :is(ui-row, es-fila) + :is(ui-row, es-fila) > :is(ui-cell, es-celda),
+  .ui.table:state(rows) > :is(ui-row, es-fila):first-child > :is(ui-row, es-fila) > :is(ui-cell, es-celda),
+  .ui.table:state(rows)
+    > :is(ui-row, es-fila):state(header)
+    + :is(ui-row, es-fila)
+    > :is(ui-row, es-fila)
+    > :is(ui-cell, es-celda) {
+    border-block-start: none;
+  }
+  /*
    * The table's `vertical-align`:  a cell box fills its row's height (its border spans the row), so its content moves
    * in it, `align-content`;  a cell's own `vertical-align` moves the box (`UICell`).
    */
-  .ui.table[class*="middle aligned"]:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) {
+  .ui.table[class*="middle aligned"]:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda),
+  .ui.table[class*="middle aligned"]:state(rows)
+    > :is(ui-row, es-fila)
+    > :is(ui-row, es-fila)
+    > :is(ui-cell, es-celda) {
     align-content: center;
   }
-  .ui.table[class*="bottom aligned"]:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) {
+  .ui.table[class*="bottom aligned"]:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda),
+  .ui.table[class*="bottom aligned"]:state(rows)
+    > :is(ui-row, es-fila)
+    > :is(ui-row, es-fila)
+    > :is(ui-cell, es-celda) {
     align-content: end;
   }
 
@@ -1732,7 +1760,11 @@
   }
 
   /* A header cell in a body row:  its row's name. */
-  .ui.table:state(rows) > :is(ui-row, es-fila):not(:state(header)) > :is(ui-cell, es-celda):state(header) {
+  .ui.table:state(rows) > :is(ui-row, es-fila):not(:state(header)) > :is(ui-cell, es-celda):state(header),
+  .ui.table:state(rows)
+    > :is(ui-row, es-fila)
+    > :is(ui-row, es-fila):not(:state(header))
+    > :is(ui-cell, es-celda):state(header) {
     font-weight: var(--ui-font-weight-bold);
   }
 
@@ -1746,7 +1778,11 @@
 
 @layer ui.components.table.variations {
   /* Celled */
-  .ui.celled.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) + ui-cell {
+  .ui.celled.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) + ui-cell,
+  .ui.celled.table:state(rows)
+    > :is(ui-row, es-fila)
+    > :is(ui-row, es-fila)
+    > :is(ui-cell, es-celda):state(inner-column) {
     border-inline-start: var(--_ui-table-cell-border);
   }
 
@@ -1766,26 +1802,38 @@
   /* Very basic:  no padding at the edges. */
   .ui[class*="very basic"].table:not(.sortable, .striped):state(rows)
     > :is(ui-row, es-fila)
-    > :is(ui-cell, es-celda):first-child {
+    > :is(ui-cell, es-celda):first-child,
+  .ui[class*="very basic"].table:not(.sortable, .striped):state(rows)
+    > :is(ui-row, es-fila)
+    > :is(ui-row, es-fila)
+    > :is(ui-cell, es-celda):not(:state(inner-column)) {
     padding-inline-start: 0;
   }
   .ui[class*="very basic"].table:not(.sortable, .striped):state(rows)
+    > :is(ui-row, es-fila)
+    > :is(ui-cell, es-celda):last-child,
+  .ui[class*="very basic"].table:not(.sortable, .striped):state(rows)
+    > :is(ui-row, es-fila)
     > :is(ui-row, es-fila)
     > :is(ui-cell, es-celda):last-child {
     padding-inline-end: 0;
   }
 
   /* Padding */
-  .ui.padded.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) {
+  .ui.padded.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda),
+  .ui.padded.table:state(rows) > :is(ui-row, es-fila) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) {
     padding: var(--_ui-table-padded);
   }
-  .ui[class*="very padded"].table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) {
+  .ui[class*="very padded"].table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda),
+  .ui[class*="very padded"].table:state(rows) > :is(ui-row, es-fila) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) {
     padding: var(--_ui-table-very-padded);
   }
-  .ui.compact.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) {
+  .ui.compact.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda),
+  .ui.compact.table:state(rows) > :is(ui-row, es-fila) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) {
     padding: var(--_ui-table-compact-padding-block) var(--_ui-table-compact-padding-inline);
   }
-  .ui[class*="very compact"].table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) {
+  .ui[class*="very compact"].table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda),
+  .ui[class*="very compact"].table:state(rows) > :is(ui-row, es-fila) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) {
     padding: var(--_ui-table-very-compact-padding-block) var(--_ui-table-very-compact-padding-inline);
   }
 
@@ -1884,7 +1932,8 @@
   }
 
   /* Single line */
-  .ui[class*="single line"].table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) {
+  .ui[class*="single line"].table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda),
+  .ui[class*="single line"].table:state(rows) > :is(ui-row, es-fila) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) {
     white-space: nowrap;
   }
 
@@ -1894,15 +1943,28 @@
    * - Text inside an element in the cell too:  a text's or link's own box, an item of a stack in it.
    * - In a stack, buttons, icons and tick boxes keep their size:  the text beside them gives way.
    */
-  .ui.fixed.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) {
+  .ui.fixed.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda),
+  .ui.fixed.table:state(rows) > :is(ui-row, es-fila) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) {
     min-inline-size: 0;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .ui.fixed.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) :is(ui-stack, es-pila) > * {
+  .ui.fixed.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) :is(ui-stack, es-pila) > *,
+  .ui.fixed.table:state(rows)
+    > :is(ui-row, es-fila)
+    > :is(ui-row, es-fila)
+    > :is(ui-cell, es-celda)
+    :is(ui-stack, es-pila)
+    > * {
     flex-shrink: 0;
   }
   .ui.fixed.table:state(rows)
+    > :is(ui-row, es-fila)
+    > :is(ui-cell, es-celda)
+    :is(ui-stack, es-pila)
+    > :is(ui-text, es-texto, ui-link, es-enlace, a, span),
+  .ui.fixed.table:state(rows)
+    > :is(ui-row, es-fila)
     > :is(ui-row, es-fila)
     > :is(ui-cell, es-celda)
     :is(ui-stack, es-pila)
@@ -1914,7 +1976,18 @@
     > :is(ui-row, es-fila)
     > :is(ui-cell, es-celda)
     :is(ui-text, es-texto, ui-link, es-enlace)::part(text),
-  .ui.fixed.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) :is(ui-stack, es-pila) > :is(a, span) {
+  .ui.fixed.table:state(rows)
+    > :is(ui-row, es-fila)
+    > :is(ui-row, es-fila)
+    > :is(ui-cell, es-celda)
+    :is(ui-text, es-texto, ui-link, es-enlace)::part(text),
+  .ui.fixed.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) :is(ui-stack, es-pila) > :is(a, span),
+  .ui.fixed.table:state(rows)
+    > :is(ui-row, es-fila)
+    > :is(ui-row, es-fila)
+    > :is(ui-cell, es-celda)
+    :is(ui-stack, es-pila)
+    > :is(a, span) {
     min-inline-size: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1984,12 +2057,14 @@
       padding-block: var(--_ui-table-responsive-row-padding);
       box-shadow: var(--_ui-table-responsive-row-shadow);
     }
-    .ui.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) {
+    .ui.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda),
+    .ui.table:state(rows) > :is(ui-row, es-fila) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) {
       padding: var(--_ui-table-responsive-cell-padding);
       border: none;
       background: none;
     }
-    .ui.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda):first-child {
+    .ui.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda):first-child,
+    .ui.table:state(rows) > :is(ui-row, es-fila) > :is(ui-row, es-fila) > :is(ui-cell, es-celda):first-child {
       font-weight: var(--ui-font-weight-bold);
     }
     :host(:state(rows)) > .scroller > .search-row {

@@ -108,7 +108,6 @@ export class ProjectPlaces implements AuthenticatedPlaceSource {
           tokenFrom,
           renewsAt,
           readOnly,
-          writes,
           asks,
           readWait,
           readWaits,
@@ -133,7 +132,6 @@ export class ProjectPlaces implements AuthenticatedPlaceSource {
           ...(savedFirst && { savedFirst: true }),
           ...((readOnly || deployed?.readOnly) && { readOnly: true }),
           ...(refusal !== undefined && { refusal }),
-          ...(writes && { writes }),
           ...(asks && { asks }),
           ...(readWait !== undefined && { readWait }),
           ...(readWaits && { readWaits })

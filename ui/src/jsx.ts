@@ -6715,15 +6715,25 @@ export interface UICellAttributes {
    */
   "prop:search"?: string
   /**
-   * How many columns it covers;  default 1.  Cells never span rows.
+   * How many columns it covers;  default 1.
    * - takes:  number
    */
-  span?: number | `${number}`
+  columns?: number | `${number}`
   /**
-   * `span`, as the DOM element's property.
-   * @deprecated write `span` -- `prop:` stays only for compiled spell
+   * `columns`, as the DOM element's property.
+   * @deprecated write `columns` -- `prop:` stays only for compiled spell
    */
-  "prop:span"?: number | `${number}`
+  "prop:columns"?: number | `${number}`
+  /**
+   * How many of its item's rows it covers, its own and those under it;  default 1.  Only in an item of several rows (a row of rows, as a Spell list's table draws an item with a second `<row>`):  never into the next item.
+   * - takes:  number
+   */
+  rows?: number | `${number}`
+  /**
+   * `rows`, as the DOM element's property.
+   * @deprecated write `rows` -- `prop:` stays only for compiled spell
+   */
+  "prop:rows"?: number | `${number}`
   /**
    * Aligns its text:  `left`, `center`, `right` or `justified`.
    * - takes:  `left` · `center` · `right` · `justified`
@@ -19579,12 +19589,12 @@ export interface UIGraphEventMap {
 /** `<ui-graph>`'s own attributes, from its vocabulary. */
 export interface UIGraphAttributes {
   /**
-   * The graph to draw, a `GraphData`:  `nodes` (`id`, `label`, `kind`, `ports`, `children`, `data`) and `edges` (`from` / `to` `{ node, port }`).  An end with no `node` is the enclosing node's port.  A JS property (JSON in the attribute);  set a NEW graph to redraw.
+   * The graph to draw, a `GraphData`:  `nodes` (`id`, `label`, `kind`, `ports`, `children`, `data`) and `edges` (`from` / `to` `{ node, port }`, `label`, `arrow`:  `end` or `start`, an arrowhead at that end pointing into it).  An end with no `node` is the enclosing node's port.  A JS property (JSON in the attribute);  set a NEW graph to redraw.
    * - a JS property (rich data):  an object, array or function, given as it is
    */
   graph?: unknown
   /**
-   * The graph to draw, a `GraphData`:  `nodes` (`id`, `label`, `kind`, `ports`, `children`, `data`) and `edges` (`from` / `to` `{ node, port }`).  An end with no `node` is the enclosing node's port.  A JS property (JSON in the attribute);  set a NEW graph to redraw.
+   * The graph to draw, a `GraphData`:  `nodes` (`id`, `label`, `kind`, `ports`, `children`, `data`) and `edges` (`from` / `to` `{ node, port }`, `label`, `arrow`:  `end` or `start`, an arrowhead at that end pointing into it).  An end with no `node` is the enclosing node's port.  A JS property (JSON in the attribute);  set a NEW graph to redraw.
    * - a JS property (rich data):  an object, array or function, given as it is
    * @deprecated write `graph` -- `prop:` stays only for compiled spell
    */

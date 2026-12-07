@@ -13,6 +13,8 @@ import { GridPart } from "./GridPart"
  * - In a grid:  it declares the grid's column tokens again for its own columns (`columns`, `divided`, `reversed` ...).
  * - In a table (epic `ui-gaps` P7):  a bare slot, so its `<ui-cell>`s are the table grid's items.
  *   - ARIA `row`;  `header` makes its cells column headers, `footer` a footer row.
+ *   - A row of rows is an ITEM of several rows, sharing the columns (a Spell list's table draws one for an item with a
+ *     second `<row>`):  ARIA `rowgroup`, one body row to its table (`TableRows`), its rows laid out in it.
  *   - The table's sheet lays it out (a subgrid of the table's columns) and styles it:  its own look stays the grid's.
  *   - Which it is:  its OWNER (`PartContext`), the nearest table it sits in, kept up to date as it moves.
  ****************/
@@ -32,10 +34,17 @@ export class UIRow extends GridPart<typeof rowVocabulary> {
     return this.context.owner?.ownerNoun === TABLE
   }
 
-  /** ARIA:  `row` in a table;  nothing in a grid. */
+  /** Its `<ui-row>` children:  an item's rows, in a table;  follows them. */
+  @E.watches({ childList: true, equals: E.isSameList })
+  get childRows(): readonly Element[] {
+    return [...this.domElement.children].filter((child) => child.localName === this.domElement.localName)
+  }
+
+  /** ARIA:  `row` in a table, `rowgroup` for an item's rows;  nothing in a grid. */
   @E.aria("role")
   get ariaRole(): string | undefined {
-    return this.isInTable ? "row" : undefined
+    if (!this.isInTable) return undefined
+    return this.childRows.length ? "rowgroup" : "row"
   }
 
   override render(): JSX.Element {

@@ -558,6 +558,8 @@ The overview, for people:  [README-parser](../../README-parser.md) and [README-s
     - after an `of` (`SpellExpression.ofObject()`), the types say whose `'s` it is:
       the nearest name's when its type has the member or isn't known, else the whole phrase's when its type has it;
       both:  the nearest, and the `of` phrase warns (`PossessiveProperty.warnIfEitherReading()`)
+      - a page's address is one too, its `for` what it reads from (`site_address_of`):
+        `the address of the film page for film's title` hands the page the film's title
     - never after a call:  `double the card's rank` doubles the rank
     - a translation writes it as `the X of Y`:  the rule's `writtenAs`
   - A possessive DECLARATION (T24), `a card's color is red if ...`, is `the color of a card is ...`:
@@ -1739,7 +1741,8 @@ would.
   - A table, `as="table"`:  `show them in : <table><row data-header-row>...</row><row></row></table>`
     (`PageTwin.tableHead()`).
     - Its head, made from the body's `<cell>`s as written:  a heading cell each, its name, the cell's attributes a
-      head takes written as plain words (ONE list, `HEADING_TAKES`:  `align`, `sort`, `search`, `span`, the widths ...),
+      head takes written as plain words (ONE list, `HEADING_TAKES`:  `align`, `sort`, `search`, `columns`, the widths
+      ...;  never `rows`, the item's own),
       and `data-key` its name.
     - Cells an inner `<for>` makes, their columns known only as the page runs:  the head holds a loop of its own over
       the same list, a heading each, its attributes worked out for that loop's item (`sort={its name}`)
@@ -1758,7 +1761,20 @@ would.
       for the item (`link`, `onClick` ...), and the core takes it as the item's row (`ownRowsOf()`).
       An inner `<for>` inside that row making cells is headed as one on a line of its own is, by a loop of its own in
       the head (`innerLoopIn()`).
-      One beside other tags is an error on the `<for>`'s line (`page-for-table-row-alone`).
+      A `<row>` beside a bare cell or another tag is an error on the `<for>`'s line (`page-for-table-row-alone`).
+    - Several `<row>`s, an `<if>` (or its `<otherwise>`) around any after the first (`itemRowsOf()`):  each item draws
+      them all, under the same columns;  only the first row's cells make the head.
+      - The item is a row of rows:  the first row's attributes on it, marked `data-item-rows`, empty;  the first row
+        bare after it;  each later row with its place among those written, `data-row="2"`
+        (the branches of one `<if>` share theirs, only one drawn).  The core puts the rows in
+        the item's row as they're drawn (`ownRowsOf()`), and Spell UI's table places each cell in it.
+      - A later row's `<cell "Owner">` goes under that column;  its other cells fill the free columns left to right.
+        A cell's `columns="N"` covers columns, `rows="N"` its item's rows below it.
+      - Where each cell goes is checked as written, by the layout Spell UI draws with (`spell/util/tableItemPlaces`,
+        `checkItemRows()`):  a name the first row doesn't have, a name under a column a cell above covers, a row too
+        wide, a cell covering more rows than its item has;  each said on the line it's about, the cell's or the row's
+        (`SP.addPageErrorWithin()`, reported with the `<for>`'s line).  A first row with an inner `<for>` making cells:
+        only the rows are checked.
 - An `<html>` block (epic `elemental-spell` P16):  markup as written, the drawing's own lines.
   - `breakIntoIndentedBlocks()` takes its tag line out and puts its body's lines in its place (`unwrapCode()`).
   - Its closer stays, and compiles to nothing.

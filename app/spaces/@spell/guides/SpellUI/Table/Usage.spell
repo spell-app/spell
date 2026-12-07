@@ -13,7 +13,10 @@
 			- `header` on a row makes it the header row:  its cells name the columns.
 			- `header` on a cell in a body row makes it that row's name (the first cell, say).
 			- `footer` on a row makes it a footer row:  totals, notes.
-			- `span="2"` makes a cell cover two columns.  Cells never span rows.
+			- `columns="2"` makes a cell cover two columns.
+			- A row of rows is ONE item, its rows sharing the table's columns:  striped, lit on hover and lined as one,
+			  sorted as one.  `rows="2"` makes a cell cover its own row and the one under it, within its item only.
+			  A list's table draws one for each item with a second `<row>` (`<for ... as="table">`).
 			- `caption` names the table, above its rows.
 			- Every class word works as on a native table:  `celled`, `appearance="striped"`, `padding="compact"`,
 			  `selectable`, `inverted`, a colour.

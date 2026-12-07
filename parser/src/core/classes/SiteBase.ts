@@ -222,6 +222,8 @@ export class SiteBase extends App {
    * what `go to the film page for this film` and `show the settings dialog` compile to (`core.showSitePart()`).
    * - `thing`:  what fills the page's parameter, e.g. the film.
    *   It goes in the parameter whose property is of its type, else the first.
+   *   - A thing for a text or number parameter (`its "picked" is text`):  the page gets its id, as its address says,
+   *     never the whole thing (`handedFor()`).
    * - A page goes through the host, so the browser's address and its back button follow (`navigate()`).
    * - throws `TypeError` for a name that's none of the site's parts
    */
@@ -232,7 +234,22 @@ export class SiteBase extends App {
     if (!entry)
       throw new TypeError(`SiteBase.show():  ${this.constructor.name} has no page or part "${name}";  list it`)
     const param = thing === undefined ? undefined : this.paramFor(entry, thing)
-    void this.navigate(this.addressWith(name, thing), param ? { [propertyFor(param)]: thing } : {})
+    const known = param ? { [propertyFor(param)]: this.handedFor(entry, param, thing) } : {}
+    void this.navigate(this.addressWith(name, thing), known)
+  }
+
+  /**
+   * What page `entry`'s property for `param` is handed for `thing`, going to it:  `thing` itself, unless the property is
+   * text or a number and `thing` a thing -- then its id, what the address says (`idInAddressOf()`), as a reload reads it.
+   */
+  private handedFor(entry: SitePageEntry, param: string, thing: unknown): unknown {
+    const page = this.pageInstance(entry)
+    if (!page || typeof thing !== "object" || thing === null) return thing
+    const type = schemaOf(page.constructor).typeOf(propertyFor(param))
+    if (type !== "text" && type !== "number") return thing
+    const id = idInAddressOf(thing)
+    if (id === undefined) return undefined
+    return type === "number" ? Number(id) : String(id)
   }
 
   /**

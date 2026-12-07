@@ -51,6 +51,9 @@ export class RunSiteHost implements SiteHost {
   /** Does the site's page own the page's head (`showHead()`)?  A `<spell-viewer>` given a `base`. */
   private readonly ownsHead: boolean
 
+  /** Does the page's title name the browser's tab, the rest of the head left alone (`showHead()`)?  The run page. */
+  private readonly titlesTab: boolean
+
   /** Does a file's address give way to the site's address of its page (`address()`)?  The editor's Preview. */
   private readonly siteAddress: boolean
 
@@ -58,13 +61,14 @@ export class RunSiteHost implements SiteHost {
     base: string,
     root: ParentNode = document,
     opened?: OpenedFile,
-    { tabIcons, ownsHead = false, siteAddress = false }: RunSiteHostOptions = {}
+    { tabIcons, ownsHead = false, titlesTab = false, siteAddress = false }: RunSiteHostOptions = {}
   ) {
     this.base = base.replace(/\/+$/, "")
     this.root = root
     this.opened = opened
     this.tabIcons = tabIcons
     this.ownsHead = ownsHead
+    this.titlesTab = titlesTab
     this.siteAddress = siteAddress
   }
 
@@ -81,12 +85,22 @@ export class RunSiteHost implements SiteHost {
 
   /**
    * Show what the page now shown says of itself in the page's head (`SiteHeadTags.showIn()`):
-   * only when the site owns the page (`ownsHead`);  the run page keeps its own tab title.
+   * only when the site owns the page (`ownsHead`);  on the run page (`titlesTab`), its title alone, as the tab's.
    * - Remembered either way (`head`).  NEVER throws.
    */
   showHead(head: SiteHead): void {
     this.head = head
     if (this.ownsHead) SiteHeadTags.showIn(document, head, { url: location.href })
+    else if (this.titlesTab) this.titleTab(head.title)
+  }
+
+  /** The tab's title before a page of the site named it (`titlesTab`):  `undefined` until one did. */
+  private tabsOwnTitle?: string
+
+  /** Name the browser's tab `title`, the page's own;  none:  the tab's title from before the site named it. */
+  private titleTab(title: string | undefined): void {
+    this.tabsOwnTitle ??= document.title
+    document.title = title || this.tabsOwnTitle
   }
 
   /** The running app's icon on the browser tab;  `undefined`, the page's own (`TabIcons`). */
@@ -290,6 +304,11 @@ export type RunSiteHostOptions = {
    * a `<spell-viewer>` given a `base`.  Default `false`:  the run page keeps the editor's.
    */
   ownsHead?: boolean
+  /**
+   * The page's title, when its site says one (`its page title is ...`), names the browser's tab, and nothing else of
+   * the head changes:  the run page, so an app's tab reads as the app, never the project's folder.  Default `false`.
+   */
+  titlesTab?: boolean
   /**
    * A file's address gives way to the site's address of its page, as the site starts (`address()`):  the editor's
    * Preview, the app as it'll be built.  Default `false`:  the run page keeps the file's, as the editor's Run names it.

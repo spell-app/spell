@@ -351,7 +351,7 @@
 
 	<section label="Content">
 		<section label="Rows and cells" sticky="stack" collapsible dividing>
-			<example "Rows and cells" description="`<ui-row>`s of `<ui-cell>`s, with no native table:  `header` on a row makes its cells the column headers, on a cell the row's name;  `footer` is a footer row;  `span` covers columns.  Click a header to sort.">
+			<example "Rows and cells" description="`<ui-row>`s of `<ui-cell>`s, with no native table:  `header` on a row makes its cells the column headers, on a cell the row's name;  `footer` is a footer row;  `columns` covers columns.  Click a header to sort.">
 				<table celled appearance="striped" sortable client-sort caption="Team members">
 					<row header>
 						<cell header>Name</cell>
@@ -374,8 +374,51 @@
 						<cell align="right">21</cell>
 					</row>
 					<row footer>
-						<cell span="2">3 members</cell>
+						<cell columns="2">3 members</cell>
 						<cell align="right">40</cell>
+					</row>
+				</table>
+			</example>
+		</>
+
+		<section label="Several rows an item" sticky collapsible dividing>
+			<example "Several rows an item" description="A row of rows is one item, its rows sharing the table's columns:  striped, lit and lined as one.  `rows=\"2\"` makes a cell cover its own row and the one under it;  `columns=\"2\"` covers two columns.  A list's table draws one for each item with a second `<row>`.">
+				<table celled appearance="striped" selectable caption="Revisions">
+					<row header>
+						<cell header>Revision</cell>
+						<cell header>Status</cell>
+						<cell header>Verification</cell>
+						<cell header>Source</cell>
+					</row>
+					<row>
+						<row>
+							<cell rows="2"><text font="typewriter">r14</text></cell>
+							<cell>Active</cell>
+							<cell>Passed</cell>
+							<cell><text font="typewriter">rack-b.yaml</text></cell>
+						</row>
+						<row>
+							<cell columns="3"><text color="grey">Moved the second amplifier chain to slot 7 and renamed its ports to match the wiring sheet.</text></cell>
+						</row>
+					</row>
+					<row>
+						<row>
+							<cell><text font="typewriter">r13</text></cell>
+							<cell>Archived</cell>
+							<cell>Failed</cell>
+							<cell><text font="typewriter">rack-b.yaml</text></cell>
+						</row>
+					</row>
+					<row>
+						<row>
+							<cell rows="2"><text font="typewriter">r12</text></cell>
+							<cell>Archived</cell>
+							<cell>Passed</cell>
+							<cell><text font="typewriter">rack-b.yaml</text></cell>
+						</row>
+						<row>
+							<cell columns="3"><text color="grey">First import from the wiring sheet.</text></cell>
+						</row>
 					</row>
 				</table>
 			</example>

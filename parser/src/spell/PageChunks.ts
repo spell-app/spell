@@ -1,3 +1,5 @@
+import { elementTagFor } from "spell/util/spell/view"
+
 /****************
  * ### `PageChunks`
  * A built site's compiled program cut in two:  what it needs as it starts, and each page alone in its file, as a chunk
@@ -16,6 +18,9 @@
  *     (a page shown by its class's name, the site's `page: "Home"`, is fine:  the site asks before it shows one)
  *   - and no dialog or sidebar of the site draws a view it exports, named in the site's `view: "AddAssetDialog"`:
  *     the site makes that view as it opens, from any page, asking nobody first
+ *   - and no other file draws a view it exports by the view's element's tag, `h("shop-greeting")`:  how compiled
+ *     spell draws one, never by its class's name;  cut, the view's element wasn't defined until its page was first
+ *     shown, and another page opened first drew it empty
  *   - it starts nothing (`if (!core.isCarryingOver) ...`) and imports nothing
  *   - so the first cut is by file:  a page sharing its file with another page stays in the main chunk
  * - The editor's live run stays ONE module:  carrying things over and the Thing Explorer want every class.
@@ -25,7 +30,7 @@
  *   - `chunkOfPage(compiled, className)`:  one page's chunk, out of a compile with that page in play
  *   - which files stand alone is then the language's own rule, read from each file's text before it parses
  *     (`SpellProject.headFor()`), not the cut above
- * - Pure, plain text:  imports nothing.
+ * - Pure, plain text:  imports nothing but how a view's tag is named (`elementTagFor()`).
  ****************/
 export class PageChunks {
   /**
@@ -46,9 +51,11 @@ export class PageChunks {
       const page = PageChunks.pageIn(section, pageClasses)
       if (!page) return
       const exported = [...section.matchAll(EXPORTED_NAME)].map(([, , name]) => name!)
-      const namedElsewhere = exported.some(
-        (name) => overlayViews.has(name) || names.some((words, other) => other !== at && words.has(name))
-      )
+      const elsewhere = sections.filter((_, other) => other !== at)
+      const namedElsewhere =
+        exported.some(
+          (name) => overlayViews.has(name) || names.some((words, other) => other !== at && words.has(name))
+        ) || viewTagsIn(section).some((tag) => elsewhere.some((other) => drawsTag(other, tag)))
       if (namedElsewhere) return
       pages.set(page, `${imports}\n${section}`)
       cut.add(at)
@@ -133,6 +140,22 @@ function pageClassesIn(code: string): Set<string> {
   return pages
 }
 
+/**
+ * The element tag of each view `section` declares:  `static elementTag = core.defineElement(this, "Shop")` under
+ * `export class Greeting extends View`, `shop-greeting`.
+ */
+function viewTagsIn(section: string): string[] {
+  return [...section.matchAll(VIEW_ELEMENT)].map(([, className, project, name]) =>
+    elementTagFor(project!, name ?? className!)
+  )
+}
+
+/** Does `code` name element tag `tag`, as a whole word:  `h("shop-greeting")`, in quotes, not `shop-greetings`. */
+function drawsTag(code: string, tag: string): boolean {
+  if (!code.includes(tag)) return false
+  return new RegExp(`(?<![\\p{L}\\p{N}_$-])${tag}(?![\\p{L}\\p{N}_$-])`, "u").test(code)
+}
+
 /** Every word that could be a name in `code`, its text and comments left out:  what another file may need of one. */
 function wordsIn(code: string): Set<string> {
   const bare = code.replace(STRINGS_AND_COMMENTS, " ")
@@ -162,6 +185,13 @@ const PAGE = "Page"
 
 /** A site's dialog or sidebar, naming the view it draws:  `{ name: "add asset dialog", view: "AddAssetDialog" }`. */
 const OVERLAY_VIEW = /\bview: "([\p{L}_$][\p{L}\p{N}_$]*)"/gu
+
+/**
+ * A view class and the tag it's named:  `export class Greeting extends View {`, then on its next line
+ * `static elementTag = core.defineElement(this, "Shop")`, or with the tag's own word, `(this, "Shop", "App")`.
+ */
+const VIEW_ELEMENT =
+  /^export class ([\p{L}_$][\p{L}\p{N}_$]*)\b[^\n]*\n[ \t]*static elementTag = core\.defineElement\(this, "([^"\n]*)"(?:, "([^"\n]*)")?\)/gmu
 
 /** A declaration exported on its own line:  its kind, then its name. */
 const EXPORTED_NAME = /^export\s+((?:async\s+)?function\*?|class|const|let|var)\s+([\p{L}_$][\p{L}\p{N}_$]*)/gmu

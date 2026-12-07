@@ -41,6 +41,8 @@ export function RunPage(props: RunPageProps): JSX.Element {
   const editUrl = `/edit/${SpellUrls.encodeAddress(props.address)}`
   const siteHost = new RunSiteHost(`/run/${SpellUrls.encodeAddress(props.projectId)}`, document, props.opened, {
     tabIcons: new TabIcons(document),
+    // the site's page title, when it says one, names the tab:  else the project's folder, as `index.tsx` named it
+    titlesTab: true,
     // a preview shows the site's own address of a file's page, as the site built will
     siteAddress: props.preview
   })

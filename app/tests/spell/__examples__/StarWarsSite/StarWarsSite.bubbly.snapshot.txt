@@ -197,7 +197,7 @@
 |   |     <⟨row⟩><⟨cell⟩>Height</⟨cell⟩><⟨cell⟩>{its **person's height**}</⟨cell⟩></⟨row⟩>    code({its person's height})
 |   |     <⟨row⟩><⟨cell⟩>Gender</⟨cell⟩><⟨cell⟩>{its **person's gender**}</⟨cell⟩></⟨row⟩>    code({its person's gender})
 |   |     <⟨failed⟩>?</⟨failed⟩>
-|   |     <⟨row⟩><⟨cell⟩>Home</⟨cell⟩><⟨cell⟩><⟨link⟩ link={the address of the **planet page** for (its **person's homeworld**)}>{its **person's homeworld's name**}</⟨link⟩></⟨cell⟩></⟨row⟩>    code({the address of the planet page for (its person's homeworld)}) code({its person's homeworld's name})
+|   |     <⟨row⟩><⟨cell⟩>Home</⟨cell⟩><⟨cell⟩><⟨link⟩ link={the address of the **planet page** for its **person's homeworld**}>{its **person's homeworld's name**}</⟨link⟩></⟨cell⟩></⟨row⟩>    code({the address of the planet page for its person's homeworld}) code({its person's homeworld's name})
 |   |   </⟨table⟩>
 
 [thing create_type L0]

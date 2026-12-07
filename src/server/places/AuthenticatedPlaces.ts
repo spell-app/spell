@@ -363,7 +363,7 @@ export class AuthenticatedPlaces {
           throw new SRV.HttpError(404, `${place.name} is offline, and has no saved answer for ${rest}`)
         return answerSaved(text)
       }
-      if (place.readOnly && !isRead(request.method, place, body, rest)) {
+      if (place.readOnly && !isRead(request.method, place, body)) {
         throw new PlaceError(`${place.name} is read only:  its lines say so, so it takes no changes`, {
           cause: { kind: "refused", whyNot: "place" }
         })
@@ -701,8 +701,6 @@ export type AuthenticatedPlace = {
    * - e.g. the app's, for a deployment its project file doesn't list (`SP.UnlistedDeploymentError`'s words).
    */
   refusal?: string
-  /** Its write and action routes, under `at`:  a read only one refuses each, a `GET` too.  See `SP.ServedPlace.writes`. */
-  writes?: readonly string[]
   /** What its lines call its search and sort questions:  how its saved answers answer them.  See `SP.ServedPlace.asks`. */
   asks?: SavedAsks
   /** How long a read waits for it to start answering, in seconds, as its lines say.  See `SP.ServedPlace.readWait`. */
@@ -846,15 +844,12 @@ function servedAddress(served: string): string {
 
 /**
  * Is this request a read?  A graphql server's reads are `POST`s:  only a mutation writes.
- * - A `GET` to a route its lines list as a write or an action isn't (a load):  `rest`, the path under the place.
+ * - A `GET` (or `HEAD`) always is, even to an address its lines also list as an action's:  a Spell action is never a
+ *   `GET` (`post to`, `put to`, `patch to`, `delete at`), so one shares its address only with a read, as
+ *   `to add a photo to a job is at "/jobs/{id}/photos"` does with that job's photos.
  */
-function isRead(
-  method: string,
-  { kind, writes = [] }: AuthenticatedPlace,
-  body: Uint8Array | undefined,
-  rest: string
-): boolean {
-  if (method === "GET" || method === "HEAD") return !writes.some((write) => matchesRoute(write, rest))
+function isRead(method: string, { kind }: AuthenticatedPlace, body: Uint8Array | undefined): boolean {
+  if (method === "GET" || method === "HEAD") return true
   if (kind !== "graphql server" || method !== "POST" || !body) return false
   try {
     const { query } = JSON.parse(new TextDecoder().decode(body)) as { query?: unknown }

@@ -97,7 +97,7 @@ export class MethodDefinition<
     } else if (this.inlineInitialType && initialType) {
       signature.instanceType = initialType.name
       // remove instance bits from args and method signature
-      signature.args.splice(initialType.argIndex, 1)
+      const [receiver] = signature.args.splice(initialType.argIndex, 1)
       const wordBefore = signature.methodBits[initialType.methodIndex - 1]
       if (wordBefore && isDangling(wordBefore, scope)) {
         // keep the type's name in its place, as a word:  `of_calculator`, not `of_$calculator`
@@ -108,7 +108,9 @@ export class MethodDefinition<
       // replace in syntax with `thisArg` and add a variable alias for `this`
       signature.syntaxBits[initialType.syntaxIndex] = "{thisArg:expression}"
       if (initialType.varName && initialType.varName !== initialType.name) {
-        signature.extraVars.push({ name: initialType.varName, output: "this", type: "alias" })
+        // of its type, as its argument was:  `row's asset location` reads a two-word member by it
+        const datatype = receiver && MethodDefinition.argDatatype(receiver)
+        signature.extraVars.push({ name: initialType.varName, output: "this", type: "alias", datatype })
       }
     }
     // `draw()` or `create()`, whatever the language's words for them:  see `hookOf()`
