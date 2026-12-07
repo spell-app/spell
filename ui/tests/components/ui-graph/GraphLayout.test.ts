@@ -588,3 +588,29 @@ describe("GraphLayout.arrowFor()", () => {
     }
   })
 })
+
+describe("GraphLayout.labelPlaceOf()", () => {
+  const edge = (points: GraphPoint[]) => ({ points, fromSide: "right" as const, toSide: "left" as const, routed: true })
+
+  test("a level line:  the label above it, centred, a gap clear of it", () => {
+    const at = GraphLayout.labelPlaceOf(edge([{ x: 0, y: 50 }, { x: 200, y: 50 }]), 9)
+    expect(at.anchor).toBe("middle")
+    expect(at.x).toBeCloseTo(100)
+    expect(at.y).toBeLessThanOrEqual(50 - 6)
+  })
+
+  test("an upright line:  the label to its right, level with the middle, never across it", () => {
+    const at = GraphLayout.labelPlaceOf(edge([{ x: 80, y: 0 }, { x: 80, y: 300 }]), 9)
+    expect(at.anchor).toBe("start")
+    expect(at.x).toBeGreaterThanOrEqual(80 + 6)
+    expect(at.y).toBeGreaterThan(150)
+    expect(at.y - 9).toBeLessThan(150)
+  })
+
+  test("a sloping line:  above it, leaning away from it", () => {
+    const down = GraphLayout.labelPlaceOf(edge([{ x: 0, y: 0 }, { x: 100, y: 100 }]), 9)
+    expect(down.anchor).toBe("start")
+    const up = GraphLayout.labelPlaceOf(edge([{ x: 0, y: 100 }, { x: 100, y: 0 }]), 9)
+    expect(up.anchor).toBe("end")
+  })
+})

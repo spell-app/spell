@@ -254,6 +254,40 @@ export class GraphLayout {
     return { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }
   }
 
+  /**
+   * Where an edge's label goes, clear of its line (I92):  beside its middle with a gap, never on it.  Where the line
+   * runs level there, above it, centred;  where it runs up or down, to its right, level with the middle;  in between,
+   * on the upper side, leaning away the way the line leans.  `y` is the text's baseline.
+   */
+  static labelPlaceOf(
+    edge: Pick<GraphPlacedEdge, "points" | "fromSide" | "toSide" | "routed" | "curve" | "labelAt">,
+    fontSize: number,
+    // clear of a line up to 5 wide, the label's halo too
+    gap = 6
+  ): { x: number; y: number; anchor: "start" | "middle" | "end" } {
+    const middle = GraphLayout.middleOf(edge)
+    const line = GraphLayout.lineOf(edge)
+    let nearest = 0
+    let least = Infinity
+    line.forEach((point, index) => {
+      const distance = Math.hypot(point.x - middle.x, point.y - middle.y)
+      if (distance < least) [least, nearest] = [distance, index]
+    })
+    const before = line[Math.max(0, nearest - 1)] ?? middle
+    const after = line[Math.min(line.length - 1, nearest + 1)] ?? middle
+    const dx = Math.abs(after.x - before.x)
+    const dy = Math.abs(after.y - before.y)
+    // the digits' height above the baseline, about
+    const rise = fontSize * 0.72
+    if (dx >= dy * 2 || dx + dy === 0) return { x: middle.x, y: middle.y - gap - 1, anchor: "middle" }
+    if (dy >= dx * 2) return { x: middle.x + gap + 1, y: middle.y + rise / 2, anchor: "start" }
+    // sloping:  above, on the side the line leans away from
+    const goesDownRight = (after.x - before.x) * (after.y - before.y) > 0
+    return goesDownRight
+      ? { x: middle.x + gap, y: middle.y - gap, anchor: "start" }
+      : { x: middle.x - gap, y: middle.y - gap, anchor: "end" }
+  }
+
   /** A port says its side:  its own `side`, or an `in` / `out` kind. */
   static hasOwnSide(port: GraphPort): boolean {
     const kind = port.kind?.toLowerCase()

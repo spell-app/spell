@@ -1060,22 +1060,23 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
   }
 
   /**
-   * An edge's label (part `edge-label`), at its middle, in a layer of its own over every line and box, so no line drawn
-   * after it covers its digits (a stacked `60×` read "6 ×");  in a `<g>` with its edge's classes, styled as its edge.
+   * An edge's label (part `edge-label`), beside its middle (`GraphLayout.labelPlaceOf()`), in a layer of its own over
+   * every line and box, so no line drawn after it covers its digits (a stacked `60×` read "6 ×");  in a `<g>` with its edge's classes, styled as its edge.
    */
   private edgeLabelOf(placed: GraphPlacedEdge): JSX.Element {
     // an edge cut at a group box's border:  only the piece between the boxes has it
     const label = placed.piece ? undefined : this.edgeLabel(placed.edge)
-    const middle = GraphLayout.middleOf(placed)
+    // beside its line with a gap, never on it (I92)
+    const at = () => GraphLayout.labelPlaceOf(placed, this.metrics.portFontSize)
     return (
       <Show when={label}>
         <g class={this.edgeGroupClass(placed)}>
           <text
             class={EDGE_LABEL_CLASS}
             part={this.partForName("edge-label")}
-            x={middle.x}
-            y={middle.y - 4}
-            text-anchor="middle"
+            x={at().x}
+            y={at().y}
+            text-anchor={at().anchor}
             font-size={String(this.metrics.portFontSize)}
           >
             {label}

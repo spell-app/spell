@@ -188,11 +188,14 @@
       stroke-width: 8;
       cursor: var(--ui-control-cursor, pointer);
     }
+    /* A halo in the background's colour, round at its corners:  a line crossing it stops short of the digits (I92). */
     .edge-label {
       fill: var(--_ui-graph-edge-label-color);
       paint-order: stroke;
       stroke: var(--_ui-graph-background);
-      stroke-width: 3;
+      stroke-width: 4;
+      stroke-linejoin: round;
+      stroke-linecap: round;
       pointer-events: none;
     }
     .toggle {
