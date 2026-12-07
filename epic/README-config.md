@@ -92,6 +92,7 @@ It's ONE file per repo, `.epic/config.json5` in the main checkout, read by
 | `windows.contentName` | `"<repo>.epics"` | the epic folder's name in every window |
 | `windows.worktreeOnly` | `true` | whether every worktree's window holds only the worktree and the epic folder |
 | `windows.settings` | not written:  `{}` | VS Code settings every window file gets:  the WINDOW settings a folder's `.vscode/settings.json` can't give in a window of several folders (which TypeScript the editor runs, say;  none of Spell's repos names any today);  `epic window init` writes them into the files that exist |
+| `windows.folders` | not written:  `[]` | more folders every worktree's window gets, after the epic folder, `[{ "path": "../other-repo", "name": "other (main)" }]`:  `path` from the main checkout;  one missing on disk is left out, one a window file has already (any spelling of it) isn't added twice;  `epic window init` adds them to the files that exist |
 | `windowsFolder` | `"../<repo>.epics/windows"` | where the VS Code window files go;  worktree windows in its `ongoing/` |
 | `linkSessionFolders` | `true` | whether each worktree's saved Claude sessions show in every window's Claude panel |
 | `sharedFolders` | `epics`, `sagas`, `guides`, `pages` | the epic repo's folders each checkout links in at its root |
