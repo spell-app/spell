@@ -652,6 +652,17 @@ export function shout(text: string): string { return text.toUpperCase() }
   `every task in its tasks`, `the first 6 properties in mains`.  The word names what the list holds:
   `every recipe in its tasks` is an error saying it holds tasks.  `every collection in family cookbook where ...` too.
 - `a card belongs to one pile` makes piles exclusive:  adding a card to one takes it out of the last.
+- A list's starting items go one to a line, under a line ending in `:`, each starting `- `
+  ([PARSING](src/spell/PARSING.md#dashed-lists-its-sizes-is-a-list-of-numbers-then---25-spdashedlist)):
+
+  | Spell | JavaScript |
+  | --- | --- |
+  | `its "sizes" is a list of numbers:` then `- 25`, `- 50` | `new List({ instanceType: "number", items: [25, 50] })` |
+  | `its "columns" is a list of table columns:` then `- property = "name", title = "Name"` | `items: [new TableColumn({ property: "name", title: "Name" })]` |
+  | `set the sizes to:` then `- 25` | `this.sizes = [25]` |
+
+  A plain value's `[25, 50]` stays;  a bracketed list of `(a new ... with ...)` is an old form (`bracketed-things`,
+  Spell 0.11.0), rewritten one to a line.
 
 ### Numbers with units
 

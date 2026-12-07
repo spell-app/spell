@@ -9,6 +9,7 @@ import { Negatable, Wording } from "spell/parser/spell/rules/expressions"
 
 import { lists } from "./lists.parser"
 import { BracketedList } from "./BracketedList"
+import { DashedList } from "./DashedList"
 import { CanGiveUp } from "./CanGiveUp"
 import { CanDo } from "./CanDo"
 import { CanTake } from "./CanTake"
@@ -148,6 +149,9 @@ lists.addRule(ValueChoices, {
     }
   ]
 })
+
+// a list one item to a line, `- 25`, under the line its `:` ends (`DashedList`):  only where a list's words take it
+lists.addRule(DashedList, { syntax: ":" })
 
 lists.addRule(BracketedList, {
   syntax: "\\[ [list:{expression} ,]? \\]",

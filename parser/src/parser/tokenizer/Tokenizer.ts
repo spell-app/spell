@@ -38,6 +38,13 @@ export class Tokenizer {
   quotedNameTags: Record<string, string> = {}
 
   /**
+   * The `quotedNameTags` whose name may be worked out, in braces in its quotes' place:
+   * `<cell {its title}>` is `data-column={its title}` with `["cell"]`.
+   * - None by default.
+   */
+  bracedNameTags: string[] = []
+
+  /**
    * Does `</>` close the innermost open JSX element, as in a drawing (`<text>{its rank}</>`;  epic
    * `elemental-spell` P7, Q40)?
    * - Off by default:  then `</>` only ends a fragment, `<>...</>`.
@@ -718,6 +725,13 @@ export class Tokenizer {
   matchJSXQuotedName(tagName: string, text: string, start: number, end: number): P.JSXAttributeToken | undefined {
     const name = this.quotedNameTags[tagName]
     if (!name || name === P.QUOTED_CONTENTS) return undefined
+    // worked out, in braces:  `{its title}` in `<cell {its title}>` -- see `bracedNameTags`
+    if (this.bracedNameTags.includes(tagName) && text[this.eatWhitespace(text, start, end)] === "{") {
+      const value = this.matchJSXExpression(text, start, end)
+      if (!value) return undefined
+      const next = this.eatWhitespace(text, value.next, end)
+      return new P.JSXAttributeToken({ name, start, value, raw: text.slice(start, next) })
+    }
     const value = this.matchQuotedInTag(text, start, end)
     if (!value) return undefined
     const next = this.eatWhitespace(text, value.next, end)
@@ -1627,6 +1641,8 @@ export type TokenizerProps = {
   standAloneTags?: string[]
   /** See `Tokenizer.quotedNameTags`. */
   quotedNameTags?: Record<string, string>
+  /** See `Tokenizer.bracedNameTags`. */
+  bracedNameTags?: string[]
   /** See `Tokenizer.emptyEndTagCloses`. */
   emptyEndTagCloses?: boolean
   /** See `Tokenizer.chainTags`. */

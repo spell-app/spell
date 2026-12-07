@@ -91,6 +91,26 @@ export const PARSER_MESSAGES = {
   "untyped-list-property-is": 'Say what "{name}" holds, e.g. "{line} a list of {items}"',
   /** A new variable set to a list of nothing said, `set state to []`. */
   "untyped-list-variable": 'Say what "{name}" holds, e.g. "set {name} to a new list of {items}"',
+  // A list one item to a line, its line ending in `:` (`SP.DashedList`):  `{example}` an item as a line writes it,
+  // `{type}` and `{types}` its type's words, `number` and `numbers`
+  /** `a list of numbers:` with no lines under it. */
+  "dashed-list-nothing-under":
+    'A list ends in ":" only when its items follow, indented under it, one to a line:  - {example}',
+  /** A line under a list's `:` with no `- ` before it. */
+  "dashed-list-needs-dash": 'Each item of the list starts with "- ", one to a line',
+  /** Something indented under one of a list's items. */
+  "dashed-list-nested": "One item to a line:  an item of a list has nothing indented under it",
+  /** `- it must not be empty` under a list's `:`:  `{rule}` is what it must be, `not be empty`. */
+  "dashed-list-rule-under-colon": 'A rule about the list goes on its line, before the ":", e.g. ", which must {rule}"',
+  /** `- size = 25` in a list of numbers:  `{example}` is the first pair's value. */
+  "dashed-list-pairs-in-values": "A {type} has no properties to set:  write each as a value, - {example}",
+  /** `- "fifty"` in a list of numbers:  `{value}` as written, `{aKind}` what it is, `a text`. */
+  "dashed-list-not-an-item": "Each line under a list of {types} is one {type}:  {value} is {aKind}",
+  /** `its "sizes" is:` with plain values one to a line under it:  a list, so say what it holds. */
+  "untyped-dashed-list-property": 'Say what "{name}" holds, e.g. "{line} a list of {items}:"',
+  /** Dashed items under a line whose indented lines are its steps, `for each size in:`:  `{items}` what they are. */
+  "dashed-list-under-steps":
+    'What\'s indented under this line is its steps, not a list:  name the list first, e.g. its "..." is a list of {items}:, and use its name here',
   /**
    * `the card is ...` in a body answering yes or no (`it is droppable when`), above its last line:
    * it sets the card, it doesn't ask (epic `language` T137).
@@ -703,6 +723,13 @@ export const PARSER_MESSAGES = {
    * `old-form-deprecated` (or `old-form-dropped`) after it (`SP.OldForms`, epic `language` P68).
    */
   "retired-word": 'This line uses the old word "{words}".  Spell now says "{replacement}".',
+  /**
+   * A bracketed list of things ending a line, `[(a new box with ...), ...]`:  `{list}` is what the line ends in now,
+   * `a new list of boxes:`;  `{item}` the first thing's line under it.
+   */
+  "old-form-bracketed-things": 'A list of things goes one to a line:  end this line "{list}", then each under it, "- {item}".',
+  /** A list one item to a line, as an old form's fix ends its line:  `{items}` what it holds, `boxes`. */
+  "new-list-of": "a new list of {items}:",
   "retired-word-gone": 'This line uses "{words}", which Spell doesn\'t need now:  it waits by itself.',
   /** After an old form's own words (`SP.OldForms.messageFor()`):  the Spell that changed it, and the one that drops it. */
   "old-form-deprecated":
@@ -783,6 +810,9 @@ export const PARSER_MESSAGES = {
   "page-for-needs-as": '"{attribute}" on {tag} goes on what\'s around its items:  say which, with {as}="cards"',
   "page-for-table-needs-cells": '{tag} draws a row for each item:  name its columns, <cell "Name">{its name}</cell>',
   "page-for-table-row-alone": "{row}s are each item's rows:  put every {cell} inside one, with nothing beside them",
+  /** `<cell {its title}>` that no loop inside a list table's row makes:  `{cell}` is the file's word for a cell. */
+  "cell-name-in-braces-outside-loop":
+    'A <{cell}>\'s name in braces is worked out for each column a loop makes:  outside one, write it in quotes, <{cell} "Name">',
   /** A later `<row>`'s `<cell "Name">` naming a column the first row doesn't have:  `{names}` are those it has. */
   "page-for-table-no-column":
     'This {cell} goes under "{name}", and the first {row} has no column by that name:  use one of {names}, or take ' +

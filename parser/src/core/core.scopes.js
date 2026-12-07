@@ -60,7 +60,7 @@
         { name: "create_list_type", syntax: "create a type (named|called) {type} as (a|an) list of {instanceType:type}" },
         { name: "create_list_type", syntax: "(a|an) {type:type_words} (aka {aka:singular_type})? is (a|an) ([ability:{draggable_or_droppable} ,?] ,?)? list of {instanceType:type} {with_nested_statements}?" },
         { name: "create_list_type", syntax: "(a|an) {type:quoted_type} is (a|an) ([ability:{draggable_or_droppable} ,?] ,?)? list of {instanceType:type} {with_nested_statements}?" },
-        { name: "new_list", syntax: "a new (list|List) of {instanceType:type}?" }
+        { name: "new_list", syntax: "a new (list|List) of {instanceType:type}? {items:dashed_list}?" }
       ]
     },
     {

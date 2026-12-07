@@ -1,5 +1,5 @@
 {
-  "spellVersion": "0.10.0",
+  "spellVersion": "0.11.0",
   "provides": [
     "play_fizzbuzz",
     "test_the_rule"

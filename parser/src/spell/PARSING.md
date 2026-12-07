@@ -1111,6 +1111,35 @@ a line of the built-in types table, a built-in template, or a project's own `one
     - a comparison, a new thing or a drawing's tag warns:  `<card suit="banana"/>`
     - a value from a variable or with a `[fill-in]` isn't checked:  that's for the run-time check
 
+## Dashed lists:  `its "sizes" is a list of numbers:` then `- 25` (`SP.DashedList`)
+
+A list's starting items, one to a line under a line ending in `:`, each starting `- `.
+- The `dashed_list` rule is the `:` at the end of a line;  it reads the block under it (`SpellStatement.blockBelow()`),
+  and `SP.DashedList.read()` reads each line as an item of the list's type.
+  - A thing's items are its pairs, `- property = "name", title = "Name"`, read as `a new ... with` reads them
+    (`NewThing.propsRead()`);  any other item is one expression.
+  - Compiles to the list's `items`, `new List({ instanceType: "number", items: [25, 50] })`.
+- Where it goes, each line's last words:
+  - a property's type:  `its "columns" is a list of table columns:` (the `new_list` and `outline_specifier_list`
+    rules' `items`);  kept as the property's starting value
+  - a variable or `set`:  `x is a new list of numbers:`, `set the sizes to:` (`AssignmentStatement`'s
+    `readDashedList()`:  the item type from the variable's)
+- `commitStatement()` notes a line ending in one (`listBelow`, by `DashedList.endingIn()`):  its block is the list,
+  never the line's body;  `BlockLine` claims it.
+- Its errors, each on the line it's about (`DashedList.errorsIn()`, pushed by `BlockLine`):
+  - nothing under the `:`, `dashed-list-nothing-under`;  a line without `- `, `dashed-list-needs-dash`;  a line
+    indented under an item, `dashed-list-nested`
+  - a rule under the `:` (`- must be ...`), `dashed-list-rule-under-colon`:  it goes on the line, before the `:`
+  - pairs under a list of plain values, `dashed-list-pairs-in-values`;  a value that isn't the list's type,
+    `dashed-list-not-an-item`
+  - with no type to read the items as, `untyped-list-variable`
+- Dashes under a line that takes steps, not a list (`DashedList.misplacedUnder()`):  a property with no type,
+  `untyped-dashed-list-property`;  anything else, `dashed-list-under-steps`.  An outline body's `- ...` lines are its
+  own, never these.
+- A plain value's `[...]` stays;  a bracketed list of `(a new ... with ...)` ending a stored property's value, a
+  variable or a `return` is an old form, `bracketed-things` ("Old forms", below).  A worked-out property's
+  `its "x" is [...]` isn't:  a dashed list there would be stored.
+
 ## Outline bodies:  `a card is a thing where:`
 
 - The OUTLINE style (epic `outline-spell`):  a type's heading, then indented lines all about that type.
@@ -1747,6 +1776,10 @@ would.
     - Cells an inner `<for>` makes, their columns known only as the page runs:  the head holds a loop of its own over
       the same list, a heading each, its attributes worked out for that loop's item (`sort={its name}`)
       (`innerLoopAt()`);  one with no name is headed by what it sorts or searches by, `{its name}` (`namedBy()`).
+      - Its name in braces, `<cell {its title} sort={its property}>`, is worked out for each column the loop makes:
+        the row's cell's `data-column`, and the head's heading, its `data-key` and its text (`bracedNameOf()`).
+        The tokenizer reads a brace after the tag's name as that name (`bracedNameTags`, beside `quotedNameTags`).
+        A cell no loop makes, named in braces, is an error on its line (`cell-name-in-braces-outside-loop`).
     - A cell's `value={...}`, with nothing inside it, is what it shows, drawn as `{...}` is (`SpellJSX.cellValueOf()`):
       through `SpellJSXExpression.shownAST()`, so a date shows in words, and a property read by a name held in a
       variable, or a property of a record's type, is `core.propertyShown()` (epic `data-explorer` I15, I17).
@@ -1990,7 +2023,7 @@ What a drawing's markup may say, a page's or a plain file's (epic `elemental-spe
   | `example` | its `name` |
   | `tree-node` | its `label` |
   | `device` | which device it is, its `device` (`<device "phone" modal>`;  Spanish `<dispositivo "tableta">`, its `aparato`) |
-  | `cell` | its column (`data-column`) |
+  | `cell` | its column (`data-column`);  in braces, `<cell {its title}>`, worked out by a loop (`bracedNameTags`) |
 
   | Left out | Why |
   | --- | --- |
@@ -2165,7 +2198,8 @@ one step.
     otherwise (J287).
   - Today's:  `parts` (elemental-spell P27), `animation` and `wait-for` (language P13), all from `0.8.0`;
     `line-end-comment` (T166) and `each-device` (data Q126:  a place's `keep a copy on this device`, two words of one
-    rule's, its language's `retiredRuleWords`), from `0.9.0`.
+    rule's, its language's `retiredRuleWords`), from `0.9.0`;  `type-address` from `0.10.0`;  `bracketed-things`
+    (a bracketed list of new things, now a dashed list, `DashedList.reportBracketedThings()`) from `0.11.0`.
 - Until its drop version, each use is a WARNING (Q81):  the line still compiles and runs.
   - Its words:  the language pack's own for the form, then `old-form-deprecated`, the Spell that changed it, the day,
     and the Spell that drops it (`OldForms.messageFor()`).
@@ -2175,6 +2209,8 @@ one step.
   - a retired word, by `BlockLine`, from `SpellType.reportRetiredWords()`;  which form each word is, the language's
     `oldForms` (`{ parts: "parts", "wait for": "wait-for" }`)
   - a `//` note after a line's code, by `BlockLine`, as it pops the line's comment (`SP.LineEndComments`)
+  - a bracketed list of new things, by `BlockLine`, from `DashedList.reportBracketedThings()`;  its rewrite
+    (`dashed` on the problem's data) ends the line in `a new list of ...:` and puts each thing's pairs under it, `- ...`
 - ONE rewrite:  `OldForms.uses(file)` reads a parsed file's warnings and errors back, each with its edits;
   `OldForms.upgraded(text, uses)` makes them.
   - `spell lint --fix` and `spell upgrade`:  the app's `fixOldForms()`, then the project file's `spellVersion`

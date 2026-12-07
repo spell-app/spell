@@ -941,7 +941,14 @@ export function commitStatement(statement: P.Match, nextItem?: P.Token): Committ
     nextItem instanceof P.BlockToken &&
     !!statement.rule.getBody(statement) &&
     SpellStatement.codeLinesOf(nextItem).length === 0
-  if (nextItem instanceof P.BlockToken && !describedBelow && statement.rule.takesNestedBody(statement)) {
+  // a list one item to a line ends the line, its items the lines under it (`SP.DashedList`):  no body of its own
+  committed.listBelow = nextItem instanceof P.BlockToken && !!SP.DashedList.endingIn(statement)
+  if (
+    nextItem instanceof P.BlockToken &&
+    !describedBelow &&
+    !committed.listBelow &&
+    statement.rule.takesNestedBody(statement)
+  ) {
     committed.bodyMark = statement.scope.parser?.journal?.mark()
     committed.body = statement.rule.parseNestedBlock(statement, nextItem)
   }
@@ -963,6 +970,8 @@ export type CommittedStatement = {
   bodyEndMark?: P.JournalMark
   /** What `mutateScopeFromBody()` recorded, if anything. */
   fromBody?: string
+  /** Are the lines under it a list's items, which its line ends in (`SP.DashedList`), not its body? */
+  listBelow?: boolean
 }
 
 /**

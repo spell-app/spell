@@ -111,11 +111,12 @@ describe("expectedAfter()", () => {
     }
 
     test("`set y` => `to`", () => {
-      expect(describeAll(expected("set y").own)).toEqual(["to"])
+      // once per `set` syntax:  its value, or a list one item to a line under it (`set y to:`)
+      expect(new Set(describeAll(expected("set y").own))).toEqual(new Set(["to"]))
     })
 
-    test("`set y to` => an expression", () => {
-      expect(describeAll(expected("set y to").own)).toEqual(["{value:expression}"])
+    test("`set y to` => an expression, or a list one item to a line", () => {
+      expect(describeAll(expected("set y to").own)).toEqual(["{value:expression}", "{value:dashed_list}"])
     })
 
     test("`a deck is a` => a type", () => {

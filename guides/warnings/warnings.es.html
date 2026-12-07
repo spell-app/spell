@@ -2738,6 +2738,33 @@
           </ul>
         </ui-section>
 
+        <ui-section
+          id="s133"
+          label="S133 · Una lista de cosas entre corchetes, a la antigua"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >Una lista de cosas va una por línea: termina esta línea con "una nueva lista de <i>cosas</i>:", y pon
+              cada una debajo, "- <i>sus pares</i>".</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> Una lista de cosas nuevas al final de una línea,
+            <code>[(una nueva caja con nombre = "arriba"), ...]</code>, iba antes en esa misma línea. Ahora cada cosa va
+            en una línea propia, debajo, empezando con <code>- </code>.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> Termina la línea con <code>una nueva lista de cajas:</code>, y pon los pares de
+            cada cosa en una línea debajo: <code>- nombre = "arriba"</code>. <code>spell lint --fix</code> lo hace por
+            ti.
+          </p>
+        </ui-section>
+
         <footer class="spell-doc-footer">
           <ui-divider></ui-divider>
           <p class="meta">Actualizado 2026-12-04.</p>
