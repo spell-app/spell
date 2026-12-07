@@ -614,3 +614,31 @@ describe("GraphLayout.labelPlaceOf()", () => {
     expect(up.anchor).toBe("end")
   })
 })
+
+describe("GraphLayout.of() in group boxes:  a line back to the group before", () => {
+  // two racks:  b's bottom box feeds c's top box, which feeds b's top box back (the line goes the wrong way)
+  const RACKS: GraphData = {
+    groups: [{ id: "b" }, { id: "c" }],
+    nodes: [
+      { id: "top", group: "b", ports: [{ id: "in", kind: "in" }, { id: "out", kind: "out" }] },
+      { id: "feed", group: "b", ports: [{ id: "out", kind: "out" }] },
+      { id: "hub", group: "c", ports: [{ id: "in", kind: "in" }, { id: "out", kind: "out" }] },
+      { id: "end", group: "c", ports: [{ id: "in", kind: "in" }] }
+    ],
+    edges: [
+      { id: "feed-hub", from: { node: "feed", port: "out" }, to: { node: "hub", port: "in" } },
+      { id: "hub-top", from: { node: "hub", port: "out" }, to: { node: "top", port: "in" } },
+      { id: "top-end", from: { node: "top", port: "out" }, to: { node: "end", port: "in" } }
+    ]
+  }
+
+  test("turns round the near ends of its boxes:  over the top from two boxes at the top, not under everything", () => {
+    const layout = GraphLayout.of(RACKS, { engine: "layered" })
+    // cut at the group boxes' borders:  every piece of it
+    const line = layout.edges.filter((placed) => placed.edge.id === "hub-top").flatMap((placed) => GraphLayout.lineOf(placed))
+    const lowest = Math.max(...layout.nodes.map((placed) => placed.y + placed.height))
+    const highest = Math.min(...layout.nodes.map((placed) => placed.y))
+    expect(Math.max(...line.map((point) => point.y))).toBeLessThan(lowest)
+    expect(Math.min(...line.map((point) => point.y))).toBeLessThan(highest)
+  })
+})

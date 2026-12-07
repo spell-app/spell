@@ -170,6 +170,8 @@ class LNode {
   x = 0
   y = 0
   modelOrder?: number
+  /** `longEdge`:  the box and port a line going the wrong way leaves or meets it at (`invertPorts()`) */
+  inverted?: LPort
   /** a box of a layer folded into several (`wrapTallLayers()`):  which fold, and its column in it */
   fold?: { id: number; column: number }
   /** room at the top of its sides no port goes in (`LayeredInput`'s `portTop`) */
@@ -884,6 +886,7 @@ function invertPorts(layers: LNode[][], dummies: LNode[]) {
         const next = new LEdge(output, target, edge.modelOrder, edge.origin)
         next.reversed = edge.reversed
         dummy.longEdgeTarget = target.node.kind === "longEdge" ? target.node.longEdgeTarget : target
+        dummy.inverted = port
         added.push(dummy)
         dummies.push(dummy)
       }
@@ -893,6 +896,27 @@ function invertPorts(layers: LNode[][], dummies: LNode[]) {
         for (const edge of [...port.outgoing]) if (edge.target!.node !== node) make(edge, port, false)
     }
     layer.push(...added)
+  }
+}
+
+/**
+ * A line going the wrong way round a box whose ports are where they are (an open box, a group box:  `at` given)
+ * turns round the box's nearer end:  above it from a port in its top half, else below (I94:  a line back to the rack
+ * before, from a box at the top of its rack to one at the top of the other, ran under the whole drawing).
+ */
+function turnAtNearerEnds(layers: LNode[][]) {
+  for (const layer of layers) {
+    const turning = layer.filter((node) => node.inverted?.at !== undefined && layer.includes(node.inverted.node))
+    if (!turning.length) continue
+    const rest = layer.filter((node) => !turning.includes(node))
+    for (const dummy of turning) {
+      const port = dummy.inverted!
+      const box = port.node
+      const above = port.at! < box.height / 2
+      const at = rest.indexOf(box)
+      rest.splice(above ? at : at + 1, 0, dummy)
+    }
+    layer.splice(0, layer.length, ...rest)
   }
 }
 
@@ -1832,6 +1856,7 @@ function orderPart(
       show("GreedySwitch", layers)
     }
   }
+  turnAtNearerEnds(layers)
   layers.forEach((layer, l) => layer.forEach((node, n) => ((node.layer = l), (node.id = n))))
   const externals = new Set<number>()
   for (const node of part) if (node.kind === "external") externals.add(node.constraint === "first" ? WEST : EAST)
