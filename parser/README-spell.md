@@ -916,6 +916,15 @@ A thing hears an event when its handler says so, and sends one with `send`:
   `go full screen`, `exit full screen`, `copy its link to the clipboard`, `share its link titled "Soup"` (the device's
   own Share menu, or a copy where there's none), `send a system notification "Timer done"` (the system's own, seen
   even when the tab is hidden;  `notify` shows one inside the program).
+- `save the report as a file named "parts.csv"` (Spanish `guardar el informe como un archivo llamado "parts.csv"`)
+  hands the person a file the page made itself, in the browser's Downloads folder, as any download;  nothing is sent
+  to a server.
+  - The text is any value, said as a drawing says it;  always UTF-8, typed by the name's ending:  `.csv` `text/csv`
+    (starting with a byte-order mark, so a spreadsheet reads its accents right), `.json` `application/json`, any other
+    `text/plain`.
+  - The name is kept as written.  The console says what it couldn't do as asked:  no name, or no browser page
+    (nothing saved);  a folder in the name (saved under its last part, as browsers do);  a name with no ending
+    (saved as plain text).
 - `trigger` and `fire` stay what they were:  to every listener, no chain, nothing to cancel.
   - The app and each page hear it too, by their own handler:  a page's `<on fizz>` hears `trigger fizz`,
     with no `on fizz:` at a file's top (FizzBuzz's explainer).

@@ -4060,7 +4060,7 @@
           "ruleNames": ["browser_action"],
           "internal": false,
           "file": "src/spell/rules/events/BrowserAction.ts",
-          "line": 30,
+          "line": 32,
           "purpose": "Ask the browser to do something for the program (epic `solid-2-final` P35, Q41).",
           "syntaxes": [
             {
@@ -4105,6 +4105,21 @@
                 },
                 "py": {
                   "code": "core.copy_to_clipboard(\"hola\")"
+                }
+              }
+            },
+            {
+              "syntax": "(guarda|guardar) {value:expression} como (un)? archivo llamado {title:expression}",
+              "example": "guardar \"a,b\" como un archivo llamado \"parts.csv\"",
+              "outputs": {
+                "js": {
+                  "code": "core.saveAsFile(\"a,b\", \"parts.csv\")"
+                },
+                "ts": {
+                  "code": "core.saveAsFile(\"a,b\", \"parts.csv\")"
+                },
+                "py": {
+                  "code": "core.save_as_file(\"a,b\", \"parts.csv\")"
                 }
               }
             },

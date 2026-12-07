@@ -4080,7 +4080,7 @@
           "ruleNames": ["browser_action"],
           "internal": false,
           "file": "src/spell/rules/events/BrowserAction.ts",
-          "line": 30,
+          "line": 32,
           "purpose": "Ask the browser to do something for the program (epic `solid-2-final` P35, Q41).",
           "syntaxes": [
             {
@@ -4125,6 +4125,21 @@
                 },
                 "py": {
                   "code": "core.copy_to_clipboard(\"hi\")"
+                }
+              }
+            },
+            {
+              "syntax": "save {value:expression} as a file named {title:expression}",
+              "example": "save \"a,b\" as a file named \"parts.csv\"",
+              "outputs": {
+                "js": {
+                  "code": "core.saveAsFile(\"a,b\", \"parts.csv\")"
+                },
+                "ts": {
+                  "code": "core.saveAsFile(\"a,b\", \"parts.csv\")"
+                },
+                "py": {
+                  "code": "core.save_as_file(\"a,b\", \"parts.csv\")"
                 }
               }
             },

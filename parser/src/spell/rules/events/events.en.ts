@@ -410,6 +410,15 @@ events.addRule(BrowserAction.specialize({ method: "copyToClipboard" }), {
   syntax: "copy {value:expression} to the clipboard",
   tests: [{ compileAs: "statement", tests: [['copy "hi" to the clipboard', 'core.copyToClipboard("hi")']] }]
 })
+events.addRule(BrowserAction.specialize({ method: "saveAsFile" }), {
+  syntax: "save {value:expression} as a file named {title:expression}",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [['save "a,b" as a file named "parts.csv"', 'core.saveAsFile("a,b", "parts.csv")']]
+    }
+  ]
+})
 events.addRule(BrowserAction.specialize({ method: "share" }), {
   syntax: "share {value:expression} titled {title:expression}",
   tests: [
