@@ -1030,7 +1030,7 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
     ]
   }
 
-  /** One edge:  a wide unseen path to hit, and the line (part `edge`);  its label is drawn later (`edgeLabelOf()`). */
+  /** One edge:  a wide unseen path to hit, the line (part `edge`) and its arrowhead (part `arrow`);  its label is drawn later (`edgeLabelOf()`). */
   private edge(placed: GraphPlacedEdge): JSX.Element {
     const d = GraphLayout.pathFor(placed)
     const kind = UIGraph.wordFor(placed.edge.kind)
@@ -1050,6 +1050,9 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
           part={[this.partForName("edge"), kind && `kind-${kind}`].filter(Boolean).join(" ")}
           d={d}
         />
+        <Show when={placed.arrow}>
+          <path class={ARROW_CLASS} part={this.partForName("arrow")} d={GraphLayout.arrowFor(placed, this.metrics)} />
+        </Show>
       </g>
     )
   }
@@ -1170,6 +1173,7 @@ const PIN_MARK_CLASS = "pin-mark"
 const EDGE_GROUP_CLASS = "edge-group"
 const EDGE_CLASS = "edge"
 const EDGE_HIT_CLASS = "edge-hit"
+const ARROW_CLASS = "arrow"
 const EDGE_LABEL_CLASS = "edge-label"
 /** The layer the edges' labels are drawn in, over every line and box. */
 const EDGE_LABELS_CLASS = "edge-labels"

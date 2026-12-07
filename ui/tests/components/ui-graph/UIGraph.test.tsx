@@ -140,6 +140,26 @@ describe("<ui-graph> drawing", () => {
     expect(canvas.querySelectorAll(":scope > g.edge-group text")).toHaveLength(0)
   })
 
+  test("draws an edge's arrowhead (part `arrow`) only where it asks for one, in its edge's group", async () => {
+    const host = await ElementFixture.render<GraphElement>(`<ui-graph style="width: 640px"></ui-graph>`)
+    host.graph = {
+      nodes: [{ id: "a" }, { id: "b" }, { id: "c" }],
+      edges: [
+        { id: "ab", from: { node: "a" }, to: { node: "b" }, arrow: "end" },
+        { id: "bc", from: { node: "b" }, to: { node: "c" } }
+      ]
+    }
+    await ElementFixture.tick()
+    const root = host.shadowRoot!
+    const arrows = [...root.querySelectorAll("g.edge-group > path.arrow")]
+    expect(arrows).toHaveLength(1)
+    expect(arrows[0].getAttribute("part")).toBe("arrow")
+    expect(arrows[0].getAttribute("d")).toMatch(/^M.+Z$/)
+    // filled in its line's colour
+    const line = arrows[0].parentElement!.querySelector("path.edge")!
+    expect(getComputedStyle(arrows[0]).fill).toBe(getComputedStyle(line).stroke)
+  })
+
   test("puts a closed node's toggle in its header row, not halfway down its side", async () => {
     const { root } = await graph()
     const cpu = root.querySelector<SVGGElement>('g.node[data-path="cpu"]')!

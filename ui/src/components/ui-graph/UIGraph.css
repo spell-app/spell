@@ -5,7 +5,7 @@
  *     `[<ui-breadcrumbs class="breadcrumbs">]`, `<div class="toolbar">`,
  *     `<svg class="canvas">` holding one `<g>` (the view's pan and zoom) of:
  *       `<g class="node container">` per node open in place, then `<g class="edge-group">` per edge
- *       (`<path class="edge-hit">`, `<path class="edge">`),
+ *       (`<path class="edge-hit">`, `<path class="edge">`, `[<path class="arrow">]`),
  *       then `<g class="node">` per other node (`<rect class="box">`, `<text class="label">`, `<g class="port">`s,
  *       `[<g class="toggle">]`), then `<g class="edge-labels">`:  a `<g class="edge-group">` per labelled edge, its
  *       edge's classes, holding its `<text class="edge-label">` (over every line and box), then `<g class="pin">` per
@@ -177,6 +177,11 @@
       stroke-width: 1.25;
       pointer-events: none;
     }
+    .arrow {
+      fill: var(--_ui-graph-edge-color);
+      stroke: none;
+      pointer-events: none;
+    }
     .edge-hit {
       fill: none;
       stroke: transparent;
@@ -225,6 +230,10 @@
       stroke: var(--_ui-graph-highlight-color);
       stroke-width: 2.25;
     }
+    .edge-group.lit .arrow,
+    .edge-group:hover .arrow {
+      fill: var(--_ui-graph-highlight-color);
+    }
     .port.lit .port-dot,
     .port:hover .port-dot,
     .pin.lit .pin-mark {
@@ -238,6 +247,9 @@
     .edge-group.selected .edge {
       stroke: var(--_ui-graph-selected-color);
       stroke-width: 2.5;
+    }
+    .edge-group.selected .arrow {
+      fill: var(--_ui-graph-selected-color);
     }
     .port.selected .port-dot {
       fill: var(--_ui-graph-selected-color);

@@ -325,6 +325,19 @@ describe("GraphLayout.of() in group boxes", () => {
         undefined
       ])
     })
+
+    test(`an edge cut at boxes' borders draws its arrowhead once, on the piece at that end (${engine ?? "own steps"})`, () => {
+      for (const arrow of ["end", "start"] as const) {
+        const edges = STAGES.edges!.map((edge, index) => (index === 0 ? { ...edge, arrow } : edge))
+        const layout = GraphLayout.of({ ...STAGES, edges }, { engine })
+        const pieces = layout.edges.filter((edge) => edge.edge === edges[0])
+        expect(pieces.filter((edge) => edge.arrow).map((edge) => [edge.piece, edge.arrow])).toEqual([
+          [arrow, arrow]
+        ])
+        // no other edge has one
+        expect(layout.edges.filter((edge) => edge.edge !== edges[0] && edge.arrow)).toEqual([])
+      }
+    })
   }
 
   test('`arrange: "layers"` ignores groups;  with no node in a group, no boxes', () => {
@@ -420,5 +433,31 @@ describe("GraphLayout.pathFor()", () => {
       toSide: "left"
     })
     expect(d).toBe("M0 0C50 0 50 50 100 50")
+  })
+})
+
+describe("GraphLayout.arrowFor()", () => {
+  const line = {
+    points: [
+      { x: 0, y: 0 },
+      { x: 100, y: 50 }
+    ],
+    fromSide: "right",
+    toSide: "left"
+  } as const
+
+  test("none without an `arrow`", () => {
+    expect(GraphLayout.arrowFor({ ...line, edge: { from: {}, to: {} } })).toBe("")
+  })
+
+  test("`end`:  into its `to` port, its tip at the dot's rim", () => {
+    const edge = { from: { node: "a" }, to: { node: "b", port: "in" }, arrow: "end" } as const
+    // entering by the left side:  the tip 3.5 left of the port, the base 7 further left, 5.6 wide
+    expect(GraphLayout.arrowFor({ ...line, edge, arrow: "end" })).toBe("M96.5 50L89.5 47.2L89.5 52.8Z")
+  })
+
+  test("`start`:  into its `from` node, pointing back the way the line leaves", () => {
+    const edge = { from: { node: "a" }, to: { node: "b" }, arrow: "start" } as const
+    expect(GraphLayout.arrowFor({ ...line, edge, arrow: "start" })).toBe("M0 0L7 2.8L7 -2.8Z")
   })
 })

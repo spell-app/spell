@@ -46,7 +46,8 @@ export const graphVocabulary = {
       reflect: false,
       description:
         "The graph to draw, a `GraphData`:  `nodes` (`id`, `label`, `kind`, `ports`, `children`, `data`) and `edges` " +
-        "(`from` / `to` `{ node, port }`).  An end with no `node` is the enclosing node's port.  A JS property (JSON in " +
+        "(`from` / `to` `{ node, port }`, `label`, `arrow`:  `end` or `start`, an arrowhead at that end pointing into it).  " +
+        "An end with no `node` is the enclosing node's port.  A JS property (JSON in " +
         "the attribute);  set a NEW graph to redraw."
     },
     {
@@ -140,6 +141,10 @@ export const graphVocabulary = {
     { name: "container", description: "A node opened in place, its child graph inside;  also part `node`." },
     { name: "edge", description: "Each edge's `<path>`." },
     { name: "edge-label", description: "Each edge's label." },
+    {
+      name: "arrow",
+      description: "An edge's arrowhead (its `arrow`), filled in its line's colour:  lit and selected as its line."
+    },
     { name: "port", description: "Each port's `<g>`:  its dot and label." },
     { name: "pin", description: "Each pin, the enclosing node's port, on a modal or drilled graph's side." },
     { name: "toggle", description: "Each node's open / close button." },

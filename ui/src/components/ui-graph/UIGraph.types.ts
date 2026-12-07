@@ -112,9 +112,18 @@ export type GraphEdge = {
   kind?: string
   /** Text at the edge's middle. */
   label?: string
+  /**
+   * An arrowhead on its line (part `arrow`, filled in the line's colour), pointing the way it goes:  `end`, at its `to`
+   * end, pointing into that port (or node);  `start`, at its `from` end, pointing into that one.  None:  no arrowhead.
+   */
+  arrow?: GraphArrow
   /** Anything the page wants to keep with it. */
   data?: unknown
 }
+
+/** Which end of an edge has an arrowhead (its `arrow`).  Above its type:  the `graph` attribute names them. */
+export const GraphArrows = ["end", "start"] as const
+export type GraphArrow = (typeof GraphArrows)[number]
 
 /** A port's side.  Above its type:  the layout lists them. */
 export const GraphPortSides = ["left", "right", "top", "bottom"] as const
@@ -207,6 +216,11 @@ export type GraphPlacedEdge = {
    * side to its end.  Its `id`, `path` and `edge` are the whole edge's;  only the piece between has its label.
    */
   readonly piece?: "start" | "end"
+  /**
+   * The arrowhead this line draws (its edge's `arrow`):  only on the line that reaches that end, so an edge cut at a
+   * group box's border draws one, on the piece at its `to` (`end`) or its `from` (`start`).
+   */
+  readonly arrow?: GraphArrow
 }
 
 /** A group box, placed:  an open box behind its group's nodes, its header at the top. */
@@ -287,6 +301,8 @@ export const GRAPH_METRICS = {
    */
   portTop: 0,
   portRadius: 3.5,
+  /** An arrowhead's length (an edge's `arrow`);  its width is 0.8 of it. */
+  arrowSize: 7,
   /** Space between layers. */
   layerGap: 56,
   /** Space between nodes in a layer. */

@@ -21,6 +21,7 @@ export const graphEs = {
     container: "contenedor",
     edge: "arista",
     "edge-label": "etiqueta-arista",
+    arrow: "flecha",
     port: "puerto",
     pin: "pin",
     toggle: "abridor",

@@ -137,6 +137,35 @@ export class GraphLayout {
     }
   }
 
+  /**
+   * An edge's arrowhead (its `arrow`), as a path:  a triangle `size` long, its tip at that end, pointing into it,
+   * square to the side the line enters by;  a port's tip at the rim of its dot (`portRadius`), not under it.  `""`:  none.
+   */
+  static arrowFor(
+    edge: Pick<GraphPlacedEdge, "points" | "fromSide" | "toSide" | "arrow" | "edge">,
+    metrics: Pick<GraphMetrics, "arrowSize" | "portRadius"> = GRAPH_METRICS
+  ): string {
+    const { points, arrow } = edge
+    if (!arrow || points.length < 2) return ""
+    const atEnd = arrow === "end"
+    const at = atEnd ? points[points.length - 1] : points[0]
+    const side = atEnd ? edge.toSide : edge.fromSide
+    const port = (atEnd ? edge.edge.to : edge.edge.from)?.port !== undefined
+    // the way into the end:  against its side's outward way
+    const [ox, oy] = GraphLayout.toward({ x: 0, y: 0 }, side, 1)
+    const inset = port ? metrics.portRadius : 0
+    const size = metrics.arrowSize
+    const half = size * 0.4
+    const tip = { x: at.x + ox * inset, y: at.y + oy * inset }
+    const base = { x: tip.x + ox * size, y: tip.y + oy * size }
+    // across the line
+    const [ax, ay] = [-oy * half, ox * half]
+    return (
+      `M${round(tip.x)} ${round(tip.y)}L${round(base.x + ax)} ${round(base.y + ay)}` +
+      `L${round(base.x - ax)} ${round(base.y - ay)}Z`
+    )
+  }
+
   /** The middle of an edge's path, for its label. */
   static middleOf(edge: Pick<GraphPlacedEdge, "points" | "labelAt">): GraphPoint {
     if (edge.labelAt) return edge.labelAt
@@ -1411,9 +1440,18 @@ export class GraphLayout {
         if (to) points.push({ x: container.x + to.dx, y: container.y + to.dy })
       }
       const cut = this.pieces.get(edge.edge)
+      const whole = cut?.edge ?? edge.edge
+      // a piece keeps the whole edge's end it reaches:  the same object
+      const arrow =
+        whole.arrow === "end" && edge.edge.to === whole.to
+          ? "end"
+          : whole.arrow === "start" && edge.edge.from === whole.from
+            ? "start"
+            : undefined
       edges.push({
-        edge: cut?.edge ?? edge.edge,
+        edge: whole,
         ...(cut?.piece ? { piece: cut.piece } : {}),
+        ...(arrow ? { arrow } : {}),
         id: edge.id,
         path: `${graphPath}#${edge.id}`,
         fromPath: edge.fromPath,
