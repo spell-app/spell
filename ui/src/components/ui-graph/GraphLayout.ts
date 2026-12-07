@@ -817,7 +817,9 @@ export class GraphLayout {
         : { top: m.margin, left: m.margin, bottom: m.margin, right: m.margin },
       minWidth: frame?.minWidth,
       minHeight: frame && frame.top + frame.side,
-      seed: 1
+      seed: 1,
+      // a layer far taller than the drawing is wide folded into several (a screen's shape, not one tall column)
+      wrap: true
     }
     const result = layoutLayered(input)
     for (const unit of boxes) {

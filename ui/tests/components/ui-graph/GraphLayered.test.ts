@@ -99,6 +99,35 @@ describe("GraphLayered", () => {
     expect(a.y).toBeCloseTo(d.y)
   })
 
+  test("`wrap`:  folds a layer far taller than the drawing is wide into a grid of columns, in model order", () => {
+    // a feed fanning out to 24 alike boxes that all join again:  one column of 24 without `wrap`
+    const parts = Array.from({ length: 24 }, (_, i) => box(`p${i}`))
+    const input: LayeredInput = {
+      nodes: [box("feed", "out"), ...parts, box("join", "in")],
+      externals: [],
+      edges: parts.flatMap((part) => [line(`f${part.id}`, "feed", part.id), line(`${part.id}j`, part.id, "join")])
+    }
+    const tall = layoutLayered(input)
+    expect(tall.layers.length).toBe(3)
+    expect(tall.height).toBeGreaterThan(tall.width * 2)
+
+    const folded = layoutLayered({ ...input, wrap: true })
+    expect(folded.layers.length).toBeGreaterThan(3)
+    expect(folded.height).toBeLessThan(folded.width)
+    // a grid:  each row's boxes level across the columns, read down each column in model order
+    const xs = [...new Set(parts.map((part) => nodeAt(folded, part.id).x))].sort((a, b) => a - b)
+    const columns = xs.map((x) => parts.filter((part) => nodeAt(folded, part.id).x === x).map((part) => part.id))
+    expect(columns[0].slice(0, 3)).toEqual(["p0", "p1", "p2"])
+    for (const column of columns.slice(1))
+      column.forEach((id, row) => expect(nodeAt(folded, id).y).toBeCloseTo(nodeAt(folded, columns[0][row]).y))
+    // every line still runs from its start port to its end port
+    for (const part of parts) {
+      const points = folded.edges.get(`${part.id}j`)!
+      expect(points[0].x).toBeCloseTo(nodeAt(folded, part.id).ports.get("out")!.x)
+      expect(points.at(-1)!.x).toBeCloseTo(nodeAt(folded, "join").ports.get("in")!.x)
+    }
+  })
+
   test("keeps the order the boxes and lines came in, where crossings don't decide it", () => {
     const flipped = layoutLayered({ ...DIAMOND, nodes: [box("a", "out"), box("c"), box("b"), box("d", "in")] })
     expect(flipped.layers[1]).toEqual(["c", "b"])
