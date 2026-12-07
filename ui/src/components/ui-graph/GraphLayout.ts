@@ -178,8 +178,10 @@ export class GraphLayout {
   /**
    * An edge's arrowhead (its `arrow`), as a path:  a triangle `arrowSize` long and 0.8 of it wide, its tip on the
    * line at that end, pointing into it;  a port's tip at the rim of its dot (`portRadius`), not under it.
-   * - It follows the line as drawn, curves and rounded corners alike:  the middle of its broad edge is on the line
-   *   too, `arrowSize` back from the tip, so the line runs through its middle and it leans as the line does there.
+   * - It follows the line as drawn:  the middle of its broad edge is on the line too, `arrowSize` back from the tip,
+   *   so the line runs through its middle and it leans as a curve does there.
+   * - A square route that turns a corner within one arrowhead of its end has it slid back off the corner, onto its
+   *   last straight run long enough to hold it:  pointing along that run, its tip where the run ends.
    * - `""`:  none;  nor on a line (or the piece of one, cut at a group box's border) shorter than 3 arrowheads.
    */
   static arrowFor(
@@ -194,8 +196,10 @@ export class GraphLayout {
     if (arrow === "end") line.reverse()
     if (line.length < 2 || size <= 0 || lengthOf(line) < 3 * size) return ""
     const port = (arrow === "end" ? edge.edge.to : edge.edge.from)?.port !== undefined
-    const tip = alongLine(line, port ? metrics.portRadius : 0)
-    const base = tip && awayOnLine(line, tip, size)
+    const rim = port ? metrics.portRadius : 0
+    const run = GraphLayout.straightRunFor(edge, arrow, line[0], rim, size)
+    const tip = run ? run.tip : alongLine(line, rim)
+    const base = run ? run.base : tip && awayOnLine(line, tip, size)
     if (!tip || !base) return ""
     // across the line, half the arrowhead's width each way
     const half = size * 0.4
@@ -204,6 +208,40 @@ export class GraphLayout {
       `M${round(tip.x)} ${round(tip.y)}L${round(base.x + ax)} ${round(base.y + ay)}` +
       `L${round(base.x - ax)} ${round(base.y - ay)}Z`
     )
+  }
+
+  /**
+   * Where an arrowhead `size` long sits on the last straight run of an edge's drawn line (its `L` pieces), walked
+   * from the `arrow`'s end:  its tip at the end of the first run long enough to hold it (`rim` short of the line's
+   * own end), its base `size` back along it.  None on a line with no such run:  a curve.
+   */
+  private static straightRunFor(
+    edge: Pick<GraphPlacedEdge, "points" | "fromSide" | "toSide" | "routed" | "curve">,
+    arrow: "end" | "start",
+    end: GraphPoint,
+    rim: number,
+    size: number
+  ): { tip: GraphPoint; base: GraphPoint } | undefined {
+    // the straight runs, each from its end nearer the arrowhead
+    const runs: [GraphPoint, GraphPoint][] = []
+    let at: GraphPoint | undefined
+    for (const { kind, points } of GraphLayout.piecesFor(edge)) {
+      const to = points[points.length - 1]
+      if (kind === "L" && at) runs.push(arrow === "end" ? [to, at] : [at, to])
+      at = to
+    }
+    if (arrow === "end") runs.reverse()
+    for (const [near, far] of runs) {
+      const length = Math.hypot(far.x - near.x, far.y - near.y)
+      const cut = near.x === end.x && near.y === end.y ? rim : 0
+      if (length - cut < size) continue
+      const [ux, uy] = [(far.x - near.x) / length, (far.y - near.y) / length]
+      return {
+        tip: { x: near.x + ux * cut, y: near.y + uy * cut },
+        base: { x: near.x + ux * (cut + size), y: near.y + uy * (cut + size) }
+      }
+    }
+    return undefined
   }
 
   /** The middle of an edge's path, for its label. */

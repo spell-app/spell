@@ -331,9 +331,7 @@ describe("GraphLayout.of() in group boxes", () => {
         const edges = STAGES.edges!.map((edge, index) => (index === 0 ? { ...edge, arrow } : edge))
         const layout = GraphLayout.of({ ...STAGES, edges }, { engine })
         const pieces = layout.edges.filter((edge) => edge.edge === edges[0])
-        expect(pieces.filter((edge) => edge.arrow).map((edge) => [edge.piece, edge.arrow])).toEqual([
-          [arrow, arrow]
-        ])
+        expect(pieces.filter((edge) => edge.arrow).map((edge) => [edge.piece, edge.arrow])).toEqual([[arrow, arrow]])
         // no other edge has one
         expect(layout.edges.filter((edge) => edge.edge !== edges[0] && edge.arrow)).toEqual([])
       }
@@ -524,7 +522,40 @@ describe("GraphLayout.arrowFor()", () => {
     expect(middle.y - tip.y).toBeGreaterThan(0.5)
   })
 
-  test("follows a square route's rounded corner, and an ELK curve's handles", () => {
+  test("a square route turning a corner just before its end:  slid back onto its last straight run, square to it", () => {
+    // down, a rounded corner, then a short run right into a port:  too short for the arrowhead
+    const edge = {
+      points: [
+        { x: 0, y: 0 },
+        { x: 0, y: 60 },
+        { x: 12, y: 60 }
+      ],
+      fromSide: "bottom",
+      toSide: "left",
+      routed: true,
+      edge: { from: { node: "a" }, to: { node: "b", port: "in" }, arrow: "end" },
+      arrow: "end"
+    } as const
+    // the corner's rounding (6) starts at y 54:  the tip there, pointing down, the base 10 above it
+    expect(GraphLayout.arrowFor(edge)).toBe("M0 54L4 44L-4 44Z")
+    // a run long enough keeps it at the end, as before
+    const long = { ...edge, points: [edge.points[0], edge.points[1], { x: 40, y: 60 }] }
+    expect(GraphLayout.arrowFor(long)).toBe("M36.5 60L26.5 56L26.5 64Z")
+    // and at the start, the same:  the first run too short, the head on the next, pointing back to the start
+    const start = {
+      ...edge,
+      points: [
+        { x: 12, y: 0 },
+        { x: 0, y: 0 },
+        { x: 0, y: 60 }
+      ],
+      edge: { from: { node: "a" }, to: { node: "b" }, arrow: "start" },
+      arrow: "start"
+    } as const
+    expect(GraphLayout.arrowFor(start)).toBe("M0 6L-4 16L4 16Z")
+  })
+
+  test("on a square route and an ELK curve's handles:  the line through its tip and its broad edge's middle", () => {
     const corner = {
       points: [
         { x: 0, y: 0 },
