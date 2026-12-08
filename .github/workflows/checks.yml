@@ -43,6 +43,13 @@ jobs:
       # tests that commit make throwaway git repos
       - run: git config --global user.name CI && git config --global user.email ci@spell.invalid
 
+      # the files the repo builds and keeps in git, against their builds (epic `spell-main` P4):  early, so a stale one
+      # is its own named failure;  in a scratch copy, so the tests below run on the checkout as pushed
+      # - a shallow clone:  the kinds checked only when their sources changed (the content snapshots, the favicon)
+      #   are skipped, and say so;  `yarn test` compares the snapshots anyway
+      - name: built files match their sources
+        run: node bin/spell.mjs built check
+
       - run: yarn ts
       - run: yarn lint
       - run: yarn test
