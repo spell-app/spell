@@ -22,9 +22,16 @@ describe("editorTab", () => {
     history.replaceState(history.state, "", before)
   })
 
+  test("notes the address as the tab freezes, for a tab the browser throws away and loads again (system-page I39)", () => {
+    sessionStorage.removeItem(EDITOR_AT_KEY)
+    document.dispatchEvent(new Event("freeze"))
+    expect(sessionStorage.getItem(EDITOR_AT_KEY)).toBe(location.pathname)
+  })
+
   test("leaving on purpose (a group's own page) notes nothing", () => {
     leaveEditor()
     goes()
+    document.dispatchEvent(new Event("freeze"))
     expect(sessionStorage.getItem(EDITOR_AT_KEY)).toBeNull()
   })
 })
