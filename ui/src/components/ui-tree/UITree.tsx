@@ -1037,11 +1037,25 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
     return Math.max(this.columnLeastPx, Math.min(this.columnMostPx, width))
   }
 
-  /** A column width given as CSS, held between `columnLeastPx` and `columnMostPx`, as CSS. */
+  /**
+   * A column width given as CSS, held between `column-min-width` and `column-max-width`, as CSS.
+   * - Those two in their own units (`lengthCSSOf()`):  an `em` is the columns' own from the first frame, where
+   *   `columnLeastPx` takes one as 16px until it's measured (`12em` drew a 13px tree's columns 192px wide for a frame,
+   *   then 156px).
+   */
   private clampColumnCSS(width: string): string {
-    const least = this.columnLeastPx
-    const most = this.columnMostPx
-    return most === Infinity ? `max(${least}px, ${width})` : `clamp(${least}px, ${width}, ${most}px)`
+    const least = this.lengthCSSOf(this.columnMinWidth, "<ui-tree column-min-width>") ?? `${MIN_COLUMN_PX}px`
+    const most = this.lengthCSSOf(this.columnMaxWidth, "<ui-tree column-max-width>")
+    // `clamp()`'s least wins over its most, as `columnMostPx` is never under `columnLeastPx`
+    return most === undefined ? `max(${least}, ${width})` : `clamp(${least}, ${width}, ${most})`
+  }
+
+  /** One `size` entry given as text, as CSS:  `em` and `rem` as given, else in px;  `undefined` as `lengthPxOf()`. */
+  private lengthCSSOf(text: string | undefined, source: string): string | undefined {
+    if (!text) return undefined
+    const size = E.PaneSizes.sizeFor(String(text), { source })
+    if (!size || E.PaneSizes.isAuto(size)) return undefined
+    return size.units === "em" || size.units === "rem" ? `${size.value}${size.units}` : `${this.fixedSizePxOf(size)}px`
   }
 
   /** One `size` entry given as text, in px;  `undefined` for none, `auto` or one that isn't a size (warned about). */
@@ -1405,18 +1419,35 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
     return E.beforeNextPaint(() => this.measureFitWidths())
   }
 
-  /** Measure each `auto` column on screen that a person hasn't sized, and isn't narrow (`fitWidths`). */
+  /**
+   * Measure each `auto` column on screen that a person hasn't sized, and isn't narrow (`fitWidths`).
+   * - A column takes its new width at once, not eased (`:state(fitting)`, for a frame):  easing is for a strip
+   *   narrowing or widening, and a column eased from the token's width to its rows' showed as a flash of wider columns.
+   */
   private measureFitWidths() {
     if (!this.defaultWidthPx) this.measureDefaultWidth()
     const most = this.columnMostPx === Infinity ? this.defaultWidthPx * FIT_MOST_TIMES : this.columnMostPx
-    this.fitWidths = this.columnIndexes.map((index) => {
+    const widths = this.columnIndexes.map((index) => {
       const isMeasured =
         E.PaneSizes.isAuto(this.sizeOfColumn(index)) &&
         this.draggedWidthOf(index) === undefined &&
         !this.isNarrowColumn(index)
       return (isMeasured ? this.measureFitWidth(index, most) : undefined) ?? this.fitWidths[index]
     })
+    if (E.isSameList(widths, this.fitWidths)) return
+    this.isFitting = true
+    this.fitWidths = widths
+    this.endFitting()
+    this.endFitting = E.beforeNextPaint(() => {
+      this.isFitting = false
+    })
   }
+
+  /** The `auto` columns are taking the widths just measured:  `:state(fitting)`, so they take them with no easing. */
+  @E.state @E.cssState("fitting") accessor isFitting = false
+
+  /** Cancels clearing `isFitting`, when it's waiting to. */
+  private endFitting: () => void = () => undefined
 
   /**
    * The width column `index` needs to show its longest row whole, in px, from `column-min-width` to `most`,
