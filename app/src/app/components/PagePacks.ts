@@ -10,13 +10,13 @@ import { PackModules } from "spell/ui/components/ui-components/PackModules"
  * Lets a page that has only our element bundles (`<spell-viewer>`, no docs bundle) load a component pack:
  * `<ui-components source="/_epic/pack/epics.pack.js">` in a Spell page, so a Spell guide draws `<epic-*>` elements
  * (epic `editor` P44:  Epic UI's guide);  and a program's own, a project's component pack (`load()`), on the editor's
- * page, the run page and any page with `<spell-viewer>`.
+ * page, Preview's page and any page with `<spell-viewer>`.
  * - A pack is a classic script calling `SpellUI.registerPack()` as it runs, then taking the modules it shares with the
  *   page from `SpellUI.packModules` ("Component packs" in Spell UI's `AGENTS.md`).
  *   A docs page has both from its own bundle;  a page with only `<spell-viewer>` had neither.
  * - So `spell-solid.js` calls `share()` as it loads (`vite.solid.config.ts`):  it puts `registerPack` on
  *   `globalThis.SpellUI`, unless the page has one;  and `loadPack`, `load()`, which a runner in a bundle that takes
- *   Spell UI from the shared files (`<spell-viewer>`'s) calls there.  The editor and the run page call it too.
+ *   Spell UI from the shared files (`<spell-viewer>`'s) calls there.  The editor and Preview's page call it too.
  * - `packModules` waits for the first pack:  until then it isn't there.
  *   - Why:  our other bundles take Solid and Spell UI from a page's `packModules` when they have them all
  *     (`spell-solid-shared.js`), and they run first;  before a pack, the page has none.

@@ -6,8 +6,8 @@ import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test"
 import { EDITOR, KIT, SERVING } from "./runningEditor"
 
 /**
- * The run page swaps a rebuilt element in place:  a project's own element (its component pack) changed on disk is
- * rebuilt by the page server, and the page running it takes the new code with no reload (`PackHotSwap`, on the run
+ * Preview's page (`/preview/`, was the run page) swaps a rebuilt element in place:  a project's own element (its component pack) changed on disk is
+ * rebuilt by the page server, and the page running it takes the new code with no reload (`PackHotSwap`, on Preview's
  * page since a project's own elements became its component pack).
  * - On `@spell/test/element-swap`, whose app draws one `<swap-badge>`, the one family of its `swap` pack.
  * - `?packs=built`:  the built pack's script, rebuilt by the page server's watch (`spell compile --pack`), as every page
@@ -27,7 +27,7 @@ const BADGE_SOURCE = path.join(KIT, "app/spaces", PROJECT, "components/swap-badg
 const BEFORE = "version 1"
 const AFTER = "version 2"
 
-describe.skipIf(!SERVING)("the run page swaps a rebuilt element", { timeout: 180_000 }, () => {
+describe.skipIf(!SERVING)("Preview's page swaps a rebuilt element", { timeout: 180_000 }, () => {
   let browser: Browser
   const source = readFileSync(BADGE_SOURCE, "utf8")
 
@@ -44,7 +44,7 @@ describe.skipIf(!SERVING)("the run page swaps a rebuilt element", { timeout: 180
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
     const problems: string[] = []
     page.on("pageerror", (error) => problems.push(error.message))
-    await page.goto(`${EDITOR}run/${PROJECT}?packs=built`, { timeout: 60_000 })
+    await page.goto(`${EDITOR}preview/${PROJECT}?packs=built`, { timeout: 60_000 })
     const version = () =>
       page.evaluate(() => document.querySelector("swap-badge")?.shadowRoot?.querySelector(".version")?.textContent)
     await page.waitForFunction(

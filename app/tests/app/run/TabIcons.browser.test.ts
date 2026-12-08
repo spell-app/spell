@@ -4,12 +4,12 @@ import { UI } from "spell/ui/core"
 import { TabIcons } from "spell/app/app/run/TabIcons"
 
 /**
- * The browser tab's icon while an app runs (epic `editor` P50), in a real browser:  the run page's and the editor's
+ * The browser tab's icon while an app runs (epic `editor` P50), in a real browser:  Preview's and the editor's
  * `SiteHost.showIcon()`.
- * - The test page gets two icon links, as `run.html` has, taken out again after each test:  its own stays as it is.
+ * - The test page gets two icon links, as `preview.html` has, taken out again after each test:  its own stays as it is.
  */
 describe("TabIcons", () => {
-  /** The page's own icons, as `run.html` links them. */
+  /** The page's own icons, as `preview.html` links them. */
   const OWN = ["/static/favicon/favicon-32.png", "/static/favicon/favicon.svg"]
   /** A tiny picture that loads:  one transparent pixel. */
   const PIXEL = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="

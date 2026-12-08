@@ -6,7 +6,7 @@ import type { SpellAppSource } from "spell/app/app/runner/SpellAppRunner"
 /**
  * What to run for a project, by its address (`@spell/examples/Solitaire`):  what the spell server built of it,
  * sources and all.
- * - `<spell-viewer project="...">` runs it;  so does the run page, `/run/<project>` (`spell/app/app/run`).
+ * - `<spell-viewer project="...">` runs it;  so does Preview's page, `/preview/<project>` (`spell/app/app/run`).
  * - Every file by its URL, `/spaces/<project>/<file>` (`SpellUrls`):  a compiled file sits beside its source's.
  * - The server compiles a project whose built files are missing (spaces' `ProjectBuild`):
  *   one that's there is served as it is, what its last compile wrote.
@@ -36,7 +36,7 @@ export function projectSource(projectId: string): SpellAppSource {
 /**
  * Where project `projectId` opens in the editor, from a page the page server serves (a guide's `<spell-viewer>`):
  * `/editor/edit/<project>`, which the page server sends on to the editor (the app's route module, `/editor`).
- * - The run page, which the editor's own server serves, opens `/edit/<project>` itself.
+ * - Preview's page, which the editor's own server serves, opens `/edit/<project>` itself.
  */
 export function editorUrlFor(projectId: string): string {
   return `/editor/edit/${SpellUrls.encodeAddress(projectId)}`

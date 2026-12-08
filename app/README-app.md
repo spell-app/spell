@@ -992,6 +992,13 @@ For a project that is a site, View › Site opens its own page, `/site/<project>
 
 ## The public preview:  the editor as plain files
 
+Two things are called "preview", and they're different:
+
+- the PUBLIC PREVIEW, this section:  the whole editor, read-only, as plain files on any web host (`spell app preview`)
+- the editor's PREVIEW, Run › Preview (⌥⌘Enter):  one project's app alone, nothing of Spell round it, at its own
+  address, `/preview/<project>/<site address>` (`preview.html`, [run/](src/app/run/));  the public preview serves it
+  too.  Every `/run/<project>` address is the editor in Run, with its menus, however it's opened.
+
 Someone can make an app here from nothing, with no server behind the page and no code read:
 the home page offers a blank app with the palette open, a few tiny starters ([starterProjects.ts](src/spaces/models/starterProjects.ts)),
 and Solitaire to change something in.

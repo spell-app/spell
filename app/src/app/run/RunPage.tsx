@@ -1,11 +1,9 @@
-import { Show, createSignal, onCleanup } from "solid-js"
 import type { JSX } from "@solidjs/web"
 
 // Import directly, NOT through the `spell/server` barrel, which is the server's node code
 import { joinLiveChannel } from "spell/server/liveClient"
 // Import directly, NOT through the `spell/parser/spell` barrel, which would pull in the whole parser.
 import { SpellUrls } from "spell/parser/spell/SpellUrls"
-import { appTexts } from "spell/app/app/ui/AppTexts"
 // Import directly, NOT through the `spell/app/app/runner` barrel, which would pull in `runCompiled()`, and so `core`.
 import { SpellAppRunner } from "spell/app/app/runner/SpellAppRunner"
 import { projectSource } from "spell/app/app/components/spell-viewer/projectSource"
@@ -16,56 +14,40 @@ import "./RunPage.css"
 
 /****************
  * ### `<RunPage>`
- * The run page, `/run/<project>`:  a project running by itself, with a slim bar above it, its Edit button opening the
- * editor at `/edit/<project>` (epic `solid-2-final` P12).
- * - What a page opened straight at run mode gets, and a phone (which only runs):  the editor, its code pane and its
- *   language service stay on the server, never downloaded.
- *   - Switching from Edit to Run inside the editor keeps the editor's page, so live edits and the game in progress
- *     carry over.
+ * Preview, `/preview/<project>[/<site address>]`:  a project's app alone, nothing of Spell round it -- no menus, no
+ * Run / Edit bar, no runner toolbar (epic `spell-main` P3;  the editor's Preview, epic `editor` I327:  "show the app in
+ * 'build' mode in a new tab so we can see things without the spell editor chrome").
+ * - The editor's Run › Preview opens it;  the project card's "Update picture" runs it in a phone's screen;  an org
+ *   group's own page (`/@acme/org-spell`) is it too.  Every `/run/` address is the editor in Run instead.
+ * - Was the run page at `/run/` (epic `solid-2-final` P12), with a slim Run / Edit bar:  that bar is deleted.
  * - It runs what the spell server built of the project, as `<spell-viewer project>` does (`projectSource()`):
  *   the server compiles one whose built files are missing.
- * - The runner is `<spell-viewer>`'s, `<SpellAppRunner>`, its toolbar, console and explorers included.
- * - A site keeps its address in the page's:  `/run/<project>/films/4` (`RunSiteHost`);  a page file's address,
- *   `/run/<project>/films.spell`, opens its page (`opened`) and turns to the site's address of it, `/run/<project>/films`,
- *   as the editor's Run names it.
+ * - The runner is `<spell-viewer>`'s, `<SpellAppRunner>`, with no toolbar.
+ * - A site keeps its address in the page's, under `/preview/<project>`:  `/preview/<project>/films/4` (`RunSiteHost`);
+ *   so a reload, a copied address or another tab is Preview still.  A page file's address,
+ *   `/preview/<project>/films.spell`, opens its page (`opened`) and turns to the site's address of it.
  * - It joins the page server's live channel (`joinLiveChannel()`), as the editor does, through the editor's server:
  *   the runner's waiting box hears each step of the project being made ready to run (epic `editor` P45).
- * - `preview`:  the app alone, neither the slim bar nor the runner's toolbar (the editor's Preview, epic `editor` I327):
- *   the app as it'll be built, its addresses in the browser's, to try its routing.
- * - NEVER imports the editor, the parser or `spell/parser/core`:  `build.test.ts` pins what `run.html` loads.
+ * - NEVER imports the editor, the parser or `spell/parser/core`:  `build.test.ts` pins what `preview.html` loads.
  ****************/
 export function RunPage(props: RunPageProps): JSX.Element {
-  const isPhone = phoneWidth()
   joinLiveChannel()
   const editUrl = `/edit/${SpellUrls.encodeAddress(props.address)}`
-  const siteHost = new RunSiteHost(`/run/${SpellUrls.encodeAddress(props.projectId)}`, document, props.opened, {
-    tabIcons: new TabIcons(document),
-    // the site's page title, when it says one, names the tab:  else the project's folder, as `index.tsx` named it
-    titlesTab: true
-  })
+  const siteHost = new RunSiteHost(
+    `${PREVIEW_PREFIX}${SpellUrls.encodeAddress(props.projectId)}`,
+    document,
+    props.opened,
+    {
+      tabIcons: new TabIcons(document),
+      // the site's page title, when it says one, names the tab:  else the project's folder, as `index.tsx` named it
+      titlesTab: true
+    }
+  )
   return (
     <div class="RunPage">
-      <Show when={!props.preview}>
-        <div class="RunBar">
-          <a class="RunHome" href="/" aria-label={appTexts.text("home")} data-tooltip={appTexts.text("home")}>
-            <i class="RunHat" />
-            <span>Spell</span>
-          </a>
-          <Show when={!isPhone()}>
-            <ui-menu appearance="segmented link header" tabs="" class="RunModes" aria-label={appTexts.text("modes")}>
-              <ui-item icon="play" selected data-tooltip={appTexts.text("runningTip")}>
-                {appTexts.text("runMode")}
-              </ui-item>
-              <ui-item icon="pencil" data-tooltip={appTexts.text("editTip")} onClick={() => location.assign(editUrl)}>
-                {appTexts.text("editMode")}
-              </ui-item>
-            </ui-menu>
-          </Show>
-        </div>
-      </Show>
       <SpellAppRunner
         source={projectSource(props.projectId)}
-        toolbar={!props.preview}
+        toolbar={false}
         fluid={false}
         runtimeUrl={props.runtimeUrl}
         builtInsUrl={props.builtInsUrl}
@@ -77,6 +59,9 @@ export function RunPage(props: RunPageProps): JSX.Element {
     </div>
   )
 }
+
+/** Preview's address prefix:  spaces' `PREVIEW_PREFIX` (`editorPaths.ts`), a copy. */
+export const PREVIEW_PREFIX = "/preview/"
 
 /** Props for `<RunPage>`. */
 export type RunPageProps = {
@@ -90,23 +75,4 @@ export type RunPageProps = {
   runtimeUrl: string
   /** URL of the built-in types' scope pack, `core.scopes.js`, for the Type Explorer. */
   builtInsUrl: string
-  /** Show the app alone, no bars:  a tab the editor's Preview opened (`isPreviewTab()`). */
-  preview?: boolean
 }
-
-/**
- * Is the window a phone's (Spell UI's `--ui-mobile`, 767px and narrower), as an accessor that follows it:
- * the editor's own test (`SpellEditor`'s `phoneWidth()`).
- * - Call in a component body:  its listener goes with the component.
- */
-function phoneWidth(): () => boolean {
-  const query = window.matchMedia(PHONE_QUERY)
-  const [isPhone, setPhone] = createSignal(query.matches)
-  const follow = () => setPhone(query.matches)
-  query.addEventListener("change", follow)
-  onCleanup(() => query.removeEventListener("change", follow))
-  return isPhone
-}
-
-/** Spell UI's phone width (`--ui-mobile`, `spell/ui/styles/media.css`), as `SpellEditor` and `index.html` read it. */
-export const PHONE_QUERY = "(width <= 767px)"

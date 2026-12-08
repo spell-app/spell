@@ -278,7 +278,7 @@ function watchSpaceFiles(live: SRV.LiveReload): () => void {
  * Rebuild a project's component pack as one of its elements is saved, and tell every open page its script changed
  * :  `watchProjectPacks()` (`ProjectPack.ts`), told each change by `watchSpaceFiles()`' watch.
  * - A page using the pack swaps the changed families in, with no reload (Spell UI's `PackHotSwap`:  on the editor's
- *   page, the run page and the component sets' site).
+ *   page, Preview's page and the component sets' site).
  * - The rebuild:  `ProjectBuild.rebuildPack()`, unminified, one at a time per project.
  * - The page's report:  the pack's script, at its address (`/spaces/<project>/__pack/<name>.pack.js`), over the live
  *   channel, as a rebuilt bundle's is.

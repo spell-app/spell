@@ -26,7 +26,8 @@ import {
   SERVER_TOKEN_HEADER,
   TOKEN_PREFIXES,
   WEBSOCKET_PREFIXES,
-  editorPageFor
+  editorPageFor,
+  previewRedirectFor
 } from "spell/app/spaces/server/node/routes/editorPaths"
 
 /**
@@ -442,8 +443,9 @@ export class EditorServer {
   }
 
   /**
-   * A server, not listening yet, for a BUILT editor in `dir`:  its files, else its `run.html` for a `/run/...` address
-   * and its `index.html` for every other (`editorPageFor()`);
+   * A server, not listening yet, for a BUILT editor in `dir`:  its files, else its `preview.html` for a `/preview/...`
+   * address and its `index.html` for every other, every `/run/...` one too (`editorPageFor()`);  an old Preview link,
+   * `/run/...?preview`, sent on to `/preview/...` (`previewRedirectFor()`);
    * the page server's paths (`PAGE_SERVER_PREFIXES`) passed on to it at `pagePort`, websockets too,
    * `token()` added where vite's proxy adds the write token.
    * - what an npm install serves (`serveBuilt()`), and what `spell perf run` measures (a build in a temporary folder)
@@ -486,10 +488,12 @@ export class EditorServer {
         SRV.proxyUpgrade(raw, socket, head, pagePort)
       })
     }
-    // the page the address opens:  the run page for `/run/...`, else the editor (`editorPageFor()`);
-    // a build from before the run page has none, and runs it in the editor
+    // the page the address opens:  Preview for `/preview/...`, else the editor (`editorPageFor()`);
+    // a build from before Preview had its own page has none, and runs it in the editor
     web.fallback.use((request, reply, next) => {
       if (request.method !== "GET") return next()
+      const moved = previewRedirectFor(request.originalUrl)
+      if (moved) return reply.set("Cache-Control", "no-cache").redirect(moved)
       const page = editorPageFor(request.originalUrl, orgGroupFolders())
       const file = existsSync(join(dir, page)) ? page : "index.html"
       return reply.set("Cache-Control", "no-cache").sendFile(join(dir, file))

@@ -21,7 +21,7 @@ import { SiteWrites } from "./SiteWrites"
  *   - A file holding no page the site routes (the site file) leaves the page shown as it is, and the URL turns to it.
  * - A page going to another changes the URL (`go()`), so the browser's back and forward work;
  *   the route hears every change of the URL, and tells the site (`heard()`, from `followRoute()`).
- * - The dialog or sidebar open is in the URL's hash, as on the run page (`RunSiteHost.pushPart()`):  a URL with it,
+ * - The dialog or sidebar open is in the URL's hash, as on Preview's page (`RunSiteHost.pushPart()`):  a URL with it,
  *   and Back and Forward to one, open it (`openHash()`).
  * - The running app's icon on the browser tab, while it runs, the editor's hat again when it stops (`showIcon()`,
  *   epic `editor` P50):  a site's or any app's, as every run's host is this one.
@@ -85,7 +85,7 @@ export class RunSite implements SiteHost {
   /**
    * The running site's address of the page file `path` holds:  the first page it declares, with no value to fill.
    * - `undefined` for a file holding none, e.g. the site file, or when no site of the project runs.
-   * - The run page's rule (`RunSiteHost.addressOfFilesPage()`), the file's pages known from the editor's project.
+   * - Preview's rule (`RunSiteHost.addressOfFilesPage()`), the file's pages known from the editor's project.
    */
   addressOfFile(path: string): string | undefined {
     const file = editor.project?.getFile(path)
@@ -130,7 +130,7 @@ export class RunSite implements SiteHost {
   }
 
   /**
-   * Scroll to section `id` of the page being shown, once it's drawn:  as the run page and `<spell-viewer>` land
+   * Scroll to section `id` of the page being shown, once it's drawn:  as Preview's page and `<spell-viewer>` land
    * (`RunSiteHost.landOnSection()`), looked for in the site's frame, and the editor's pane around it scrolled.
    * - NEVER throws:  a section that never comes is left alone.
    */

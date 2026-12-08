@@ -61,9 +61,9 @@ import "./SpellAppRunner.css"
  *     (`BUILD_STEP_PAGE_EVENT`), then "Starting Solitaire…" once the page has it, until it draws or runs
  *   - each naming the program (`source.name`)
  *   - a project with mistakes that can't run:  says so, with a button opening it in the editor (`editUrl`)
- *   - on the run page, whose app fills the page, it reads as a loading screen
+ *   - on Preview's page, whose app fills the page, it reads as a loading screen
  * - A site it runs keeps its own address, and wears its theme:  one of Spell UI's, or its project's own
- *   (`ViewerSiteHost`);  the run page's keeps it in the page's URL (`siteHost`).
+ *   (`ViewerSiteHost`);  Preview's keeps it in the page's URL (`siteHost`).
  * - NEVER imports `spell/parser/core`:  it'd land in the bundle's shared chunk, so every app would share it.
  *   Everything of spell's comes from this app's copy of the runtime.
  ****************/
@@ -423,7 +423,7 @@ export type SpellAppRunnerProps = {
   /**
    * A running site's host, made for each run that doesn't keep its things:  where its address lives.
    * - None:  `ViewerSiteHost`, the site's address its own, as in a `<spell-viewer>` on any page.
-   * - The run page's keeps it in the page's URL (`RunSiteHost`).
+   * - Preview's keeps it in the page's URL (`RunSiteHost`).
    */
   siteHost?: () => SiteHost
   /** A Type Explorer link clicked, e.g. `spell:/@spell/examples/Solitaire/Solitaire.spell#L12`. */

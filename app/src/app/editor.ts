@@ -19,7 +19,6 @@ import type * as Modals from "spell/app/app/solid/modals"
 import { navigate } from "spell/app/app/pages/navigation"
 import { RunSite, runSite } from "spell/app/app/pages/RunSite"
 import { THEME_PAGE, siteEditorUrlFor } from "spell/app/app/pages/pages.types"
-import { previewUrlFor } from "spell/app/app/run/previewTab"
 import { appTexts } from "spell/app/app/ui/AppTexts"
 import { UPGRADE_ON_OPEN_PREF, editorPrefs } from "spell/app/app/editorPrefs"
 // Import directly, NOT through the runner barrel, which brings the runners
@@ -541,7 +540,8 @@ export class EditorStore extends Observable {
 
   /**
    * Preview:  the open project's app alone, in a new browser tab, with nothing of Spell round it (epic `editor` I327,
-   * T172;  Run › Preview, ⌥⌘Enter):  the run page opened with `?preview` (`isPreviewTab()`).
+   * T172;  Run › Preview, ⌥⌘Enter):  Preview's own address, `/preview/<project>/<site address>` (`previewUrlFor()`,
+   * epic `spell-main` P3), so a reload, a copy of it or another tab is Preview still.
    * - At the page the app shows now, so its routing is tried from there:  in Run, the editor's own address;  in Edit or
    *   Design, the address Run would show (`showRunner()`), a site's page shown now, else the project's.
    * - The editor's tab stays as it is.
@@ -574,7 +574,8 @@ export class EditorStore extends Observable {
       const { project, projectRoot } = editor.actionOn(_project)
       const { openAppSnapshot } = await dialogs()
       const picture = await openAppSnapshot({
-        runnerUrl: new SP.SpellLocation(project.path).runnerUrl,
+        // Preview's page, the app alone:  never the editor in a phone's screen
+        runnerUrl: previewUrlFor(new SP.SpellLocation(project.path).runnerUrl),
         title: project.title
       })
       if (!picture) return false
@@ -2935,6 +2936,14 @@ const waitingKeeps = new Map<SP.AnySpellFile, ReturnType<typeof setTimeout>>()
 
 // leaving the page keeps what's still waiting
 if (typeof window !== "undefined") window.addEventListener("pagehide", () => editor.keepWaitingEdits())
+
+/**
+ * Preview's address for Run's `url`:  `/run/<project>/films?order=-name` => `/preview/<project>/films?order=-name`
+ * (epic `spell-main` P3;  the server sends `preview.html` for it, `editorPageFor()`).
+ */
+export function previewUrlFor(url: string): string {
+  return url.replace(/^\/run\//, "/preview/")
+}
 
 /** Where each file started, for Revert Changes in the public preview (`discardChanges()`). */
 const startingPoints = new StartingPoints()

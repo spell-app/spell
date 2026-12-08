@@ -40,37 +40,58 @@ export const WEBSOCKET_PREFIXES: readonly string[] = ["/api/rooms", "/api"]
 export const SERVER_TOKEN_HEADER = "x-server-token"
 
 /**
- * Which of the editor's pages a browser opening `pathname` gets (epic `solid-2-final` P12):
- * - `run.html`, the run page, for `/run/<project>...`:  the project running alone, with no editor in the page
+ * Which of the editor's pages a browser opening `url` gets (epic `spell-main` P3:  one address, one page):
+ * - `index.html`, the editor, for every `/run/<project>...` address, however it's opened:  a new tab, a typed address,
+ *   a bookmark, a reload, Back, a duplicated tab, a private window.  Run is the editor's, menus and all.
+ * - `preview.html`, Preview, for `/preview/<project>[/<site address>]`:  the project's app alone, nothing of Spell
+ *   round it (the editor's Run › Preview opens it;  the project card's "Update picture" runs it).
  * - an org's or an org group's address alone (epic `editor` P47, Q99), as `folders` say (spaces' `orgGroupFolders()`):
- *   - `/@acme/org-spell` and `/run/@acme/org-spell`:  `run.html` when the group holds its own page, a project named
- *     `home`, which the run page runs, the address kept;  else `index.html`, whose `<GroupPage>` shows the group
- *   - `/run/@acme`, an org alone:  `index.html`, the org's page;  nothing runs at an org's address
- * - `index.html`, the editor, for every other address
- * - `?editor` (`EDITOR_QUERY`):  the editor, whatever the address (epic `editor` I364):
- *   the editor's own tab loaded again in Run, which the run page sends on (the app's `editorTab.ts`)
- * - `url`:  the path, and its query if any
- * - The built editor's server (`EditorServer.builtServer()`) and the dev server (`runPageInDev()`, the app's
+ *   - `/@acme/org-spell`:  `preview.html` when the group holds its own page, a project named `home`, which Preview
+ *     runs, the address kept;  else `index.html`, whose `<GroupPage>` shows the group
+ *   - `/run/@acme/org-spell`:  the editor, as every `/run/` address
+ *   - `/@acme`, an org alone:  `index.html`, the org's page;  nothing runs at an org's address
+ * - `url`:  the path, and its query if any;  the query never changes the page (`?editor`, from before, is ignored:
+ *   the editor takes it off its address).
+ * - An old Preview link, `/run/...?preview`, is sent on to `/preview/...` first (`previewRedirectFor()`).
+ * - The built editor's server (`EditorServer.builtServer()`) and the dev server (`previewPageInDev()`, the app's
  *   `vite.config.ts`) both ask it, so they send the same page for an address.
- * - Inside the editor, a switch to Run asks no server:  the editor's page stays, live edits and all.
+ * - REJECTED:  a per-tab note of "this tab was the editor" in session storage (epic `editor` I364, I327,
+ *   `system-page` I39):  every way of loading a `/run/` address without that tab's note got a slim-bar run page.
  */
 export function editorPageFor(url: string, folders: GroupFolders = NO_GROUPS): EditorPage {
   const queryAt = url.indexOf("?")
   const pathname = queryAt < 0 ? url : url.slice(0, queryAt)
-  if (queryAt >= 0 && new URLSearchParams(url.slice(queryAt + 1)).has(EDITOR_QUERY)) return "index.html"
-  const isRun = RUN_ADDRESS.test(pathname)
-  const address = ORG_ADDRESS.exec(pathname.replace(/^\/run\//, "/"))
-  if (address && !address[2]) return "index.html"
-  if (address) {
-    const group = safelyDecoded(address[1]!)
-    if (folders.hasOwnPage(group)) return "run.html"
-    if (folders.isGroup(group)) return "index.html"
-  }
-  return isRun ? "run.html" : "index.html"
+  if (PREVIEW_ADDRESS.test(pathname)) return "preview.html"
+  const address = ORG_ADDRESS.exec(pathname)
+  if (address?.[2] && folders.hasOwnPage(safelyDecoded(address[1]!))) return "preview.html"
+  return "index.html"
 }
 
-/** The query asking for the editor at any address:  the app's `editorTab.ts`'s `EDITOR_QUERY`, a copy (the app is above). */
-const EDITOR_QUERY = "editor"
+/**
+ * Where an old Preview link is sent:  `/run/<project>/films?preview` => `/preview/<project>/films`, the site's own
+ * query kept, `preview` taken out;  `undefined` for any other address.
+ * - Preview's links were `/run/...?preview` before it had its own address (epic `editor` I327).
+ */
+export function previewRedirectFor(url: string): string | undefined {
+  const queryAt = url.indexOf("?")
+  if (queryAt < 0) return undefined
+  const pathname = url.slice(0, queryAt)
+  if (!RUN_ADDRESS.test(pathname)) return undefined
+  const parts = url.slice(queryAt + 1).split("&")
+  const others = parts.filter((part) => part !== PREVIEW_QUERY && !part.startsWith(`${PREVIEW_QUERY}=`))
+  if (others.length === parts.length) return undefined
+  const query = others.filter(Boolean).join("&")
+  return `${PREVIEW_PREFIX}${pathname.slice(RUN_PREFIX.length)}${query ? `?${query}` : ""}`
+}
+
+/** Preview's address prefix:  `/preview/<project>/<site address>`. */
+export const PREVIEW_PREFIX = "/preview/"
+
+/** Run's address prefix, the editor's. */
+const RUN_PREFIX = "/run/"
+
+/** The query an old Preview link carries:  `/run/...?preview`. */
+const PREVIEW_QUERY = "preview"
 
 /** What `editorPageFor()` asks of an org group's address on disk:  spaces' `OrgGroupFolders`. */
 export type GroupFolders = {
@@ -96,7 +117,10 @@ function safelyDecoded(part: string): string {
 }
 
 /** One of the editor's pages, a file at its build's root. */
-export type EditorPage = "index.html" | "run.html"
+export type EditorPage = "index.html" | "preview.html"
 
-/** A run page's address:  `/run/`, then a project's. */
+/** A Run address:  `/run/`, then a project's. */
 const RUN_ADDRESS = /^\/run\/[^/]/
+
+/** A Preview address:  `/preview/`, then a project's. */
+const PREVIEW_ADDRESS = /^\/preview\/[^/]/
