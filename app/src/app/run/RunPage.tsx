@@ -25,14 +25,13 @@ import "./RunPage.css"
  * - It runs what the spell server built of the project, as `<spell-viewer project>` does (`projectSource()`):
  *   the server compiles one whose built files are missing.
  * - The runner is `<spell-viewer>`'s, `<SpellAppRunner>`, its toolbar, console and explorers included.
- * - A site keeps its address in the page's:  `/run/<project>/films/4` (`RunSiteHost`);  a page alone in its file is
- *   named by the file too, `/run/<project>/home.spell`, the address the editor's Run gives it (`opened`).
+ * - A site keeps its address in the page's:  `/run/<project>/films/4` (`RunSiteHost`);  a page file's address,
+ *   `/run/<project>/films.spell`, opens its page (`opened`) and turns to the site's address of it, `/run/<project>/films`,
+ *   as the editor's Run names it.
  * - It joins the page server's live channel (`joinLiveChannel()`), as the editor does, through the editor's server:
  *   the runner's waiting box hears each step of the project being made ready to run (epic `editor` P45).
  * - `preview`:  the app alone, neither the slim bar nor the runner's toolbar (the editor's Preview, epic `editor` I327):
  *   the app as it'll be built, its addresses in the browser's, to try its routing.
- *   - A page opened by its file shows the site's address of it (`siteAddress`):  `/run/<project>/films`,
- *     never `/run/<project>/films.spell`.
  * - NEVER imports the editor, the parser or `spell/parser/core`:  `build.test.ts` pins what `run.html` loads.
  ****************/
 export function RunPage(props: RunPageProps): JSX.Element {
@@ -42,9 +41,7 @@ export function RunPage(props: RunPageProps): JSX.Element {
   const siteHost = new RunSiteHost(`/run/${SpellUrls.encodeAddress(props.projectId)}`, document, props.opened, {
     tabIcons: new TabIcons(document),
     // the site's page title, when it says one, names the tab:  else the project's folder, as `index.tsx` named it
-    titlesTab: true,
-    // a preview shows the site's own address of a file's page, as the site built will
-    siteAddress: props.preview
+    titlesTab: true
   })
   return (
     <div class="RunPage">

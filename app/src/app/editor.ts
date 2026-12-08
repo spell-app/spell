@@ -319,10 +319,11 @@ export class EditorStore extends Observable {
       throw new Error(`editor.selectPath('${path}'): no file found for '${filePath}'.`)
     }
     // if we landed on something else other than the original path, navigate to it --
-    // but not in Run showing a site's page:  its URL names that page (`RunSite`, epic `mockup` P2)
-    // the site editor's URL names the project, whichever file is shown (epic `mockup` P4)
+    // but not in Run of a site:  its URL names the page shown, the project's alone for its `/` (`RunSite`, epic
+    // `mockup` P2);  the site editor's URL names the project, whichever file is shown (epic `mockup` P4)
     const showsSitePage =
-      (editor.projectPage === "runner" && (runSite.address() !== "/" || (sameProject && editor.isRunningSite))) ||
+      (editor.projectPage === "runner" &&
+        (runSite.address() !== "/" || (sameProject && editor.isRunningSite) || editor.projectHasSite(project))) ||
       editor.projectPage === "site"
     if (path !== file.path && !showsSitePage) {
       // console.warn({ path, file: file.path })
@@ -909,8 +910,8 @@ export class EditorStore extends Observable {
   }
 
   /**
-   * Run's URL showing file `path` in the running site (`RunSite.urlFor()`, epic `mockup` I15):
-   * - the file's own, when it holds one of the site's pages:  `/run/owen@spell/dashboard/home.spell`
+   * Run's URL showing file `path` in the running site (`RunSite.urlFor()`):  a page's address, never the file's
+   * - the address of the page it holds, when the site routes one:  `/run/owen@spell/dashboard/hardware/systems`
    * - else the page the site shows now, e.g. for the site file:  Run shows the site, never a file of it
    * - `undefined` when it's not the current file, or no site of the project runs
    */
