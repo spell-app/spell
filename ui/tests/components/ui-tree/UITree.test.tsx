@@ -814,6 +814,9 @@ describe('<ui-tree appearance="columns">', () => {
     expect(settled).toHaveBeenCalledWith("Books")
   })
 
+  /** Strips, the last two never:  without `narrow-before`, no column narrows. */
+  const STRIPS = 'narrow-before="2"'
+
   /** Every pick down to loaf.jpg, in a tree `width` px wide:  four columns of 224px. */
   async function deepColumns(attributes = "", width = 600) {
     const host = await columns(attributes)
@@ -832,7 +835,7 @@ describe('<ui-tree appearance="columns">', () => {
   }
 
   it("narrows the first columns while they don't fit, as few as it takes, each showing only its pick", async () => {
-    const host = await deepColumns()
+    const host = await deepColumns(STRIPS)
     // 4 x 224 = 896 > 600:  the first narrows (704), then the second (512)
     expect(narrowColumns(host)).toEqual([0, 1])
     expect(Math.round(columnBox(host, 0).getBoundingClientRect().width)).toBe(32)
@@ -849,7 +852,7 @@ describe('<ui-tree appearance="columns">', () => {
   })
 
   it("while even the strips don't make room, the full columns share what they leave", async () => {
-    const host = await deepColumns("", 300)
+    const host = await deepColumns(STRIPS, 300)
     expect(narrowColumns(host)).toEqual([0, 1])
     const box = host.shadowRoot!.querySelector<HTMLElement>(".columns")!
     expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth)
@@ -858,14 +861,26 @@ describe('<ui-tree appearance="columns">', () => {
 
   it("narrows nothing while the columns fit, and never the last `narrow-before`", async () => {
     // the box's width is measured as it changes:  under load, a paint or two late
-    const wide = await deepColumns("", 900)
+    const wide = await deepColumns(STRIPS, 900)
     await vi.waitFor(() => expect(narrowColumns(wide)).toEqual([]))
     const kept = await deepColumns('narrow-before="3"')
     await vi.waitFor(() => expect(narrowColumns(kept)).toEqual([0]))
   })
 
+  it("without `narrow-before`, narrows no column, at a phone's width too:  the box scrolls sideways", async () => {
+    for (const width of [600, 300]) {
+      const host = await deepColumns('column-min-width="200"', width)
+      await nextPaint()
+      expect(narrowColumns(host)).toEqual([])
+      expect(row(host, "Acme").matches(":state(in-narrow)")).toBe(false)
+      expect(widthOf(host, 0)).toBeGreaterThanOrEqual(200)
+      const box = host.shadowRoot!.querySelector<HTMLElement>(".columns")!
+      expect(box.scrollWidth).toBeGreaterThan(box.clientWidth)
+    }
+  })
+
   it("widens a narrow column under the pointer OVER the columns after it, and narrows it again once the pointer leaves", async () => {
-    const host = await deepColumns()
+    const host = await deepColumns(STRIPS)
     const menuLeft = leftOf(host, "menu.pdf")
     await pointAt(row(host, "Acme"))
     expect(narrowColumns(host)).toEqual([1])
@@ -878,7 +893,7 @@ describe('<ui-tree appearance="columns">', () => {
   })
 
   it("`sticky-path` names each column's pick above the columns;  a click picks it again, the columns after it kept", async () => {
-    const host = await deepColumns("sticky-path")
+    const host = await deepColumns(`sticky-path ${STRIPS}`)
     expect(pathWords(host)).toEqual(["Acme", "Menu", "photos", "loaf.jpg"])
     const line = host.shadowRoot!.querySelector<HTMLElement>('[part~="path"]')!
     expect(line.getAttribute("aria-hidden")).toBe("true")
@@ -924,7 +939,7 @@ describe('<ui-tree appearance="columns">', () => {
 
   it("`column-min-width`:  while even the strips don't make room, the full columns keep it, and scroll sideways", async () => {
     // 600px or wider:  not a phone's, so the last `narrow-before` (2) stay whole
-    const host = await deepColumns('column-min-width="320"', 640)
+    const host = await deepColumns(`column-min-width="320" ${STRIPS}`, 640)
     expect(narrowColumns(host)).toEqual([0, 1])
     expect([widthOf(host, 2), widthOf(host, 3)]).toEqual([320, 320])
     const box = host.shadowRoot!.querySelector<HTMLElement>(".columns")!
@@ -946,7 +961,7 @@ describe('<ui-tree appearance="columns">', () => {
 
   it("on a phone's width, while the full columns can't share the room at `column-min-width`, the selected row's narrows too", async () => {
     // 2 strips and 2 columns of 200px overflow 300px:  photos' column narrows too, and the last shows whole
-    const host = await photosColumns('column-min-width="200"')
+    const host = await photosColumns(`column-min-width="200" ${STRIPS}`)
     await vi.waitFor(() => expect(narrowColumns(host)).toEqual([0, 1, 2]))
     expect(row(host, "photos").matches(":state(in-narrow)")).toBe(true)
     const box = host.shadowRoot!.querySelector<HTMLElement>(".columns")!
@@ -955,12 +970,12 @@ describe('<ui-tree appearance="columns">', () => {
   })
 
   it("on a phone's width, columns that can share the room narrow no more than on a wide tree", async () => {
-    const host = await photosColumns()
+    const host = await photosColumns(STRIPS)
     await vi.waitFor(() => expect(narrowColumns(host)).toEqual([0, 1]))
   })
 
   it("a strip's pick shows its `label` as words, in place of what's slotted, as wide as the strip", async () => {
-    const host = await deepColumns()
+    const host = await deepColumns(STRIPS)
     const acme = row(host, "Acme")
     acme.insertAdjacentHTML("afterbegin", '<span slot="label"><b>Acme</b><br>Client since 2019, a long line</span>')
     await ElementFixture.settle()
@@ -981,7 +996,7 @@ describe('<ui-tree appearance="columns">', () => {
   })
 
   it("a strip's pill grows to show a long name whole, up to the column's height", async () => {
-    const host = await deepColumns()
+    const host = await deepColumns(STRIPS)
     const acme = row(host, "Acme")
     const line = acme.shadowRoot!.querySelector<HTMLElement>('[part~="row"]')!
     const short = line.getBoundingClientRect().height
@@ -1271,7 +1286,7 @@ describe('<ui-tree appearance="columns"> from `items`', () => {
   })
 
   it("narrows the first columns while they don't fit, each showing only its pick, until the pointer is on one", async () => {
-    const host = await dataTree("sticky-path")
+    const host = await dataTree('sticky-path narrow-before="2"')
     host.style.width = "600px"
     host.path = ["acme", "menu", "photos", "loaf.jpg"]
     await nextPaint()
@@ -1601,7 +1616,7 @@ describe('<ui-tree appearance="columns"> remembered path and `detail` pane', () 
 
   it("its room comes off the columns':  they narrow to make room for it", async () => {
     const host = (await ElementFixture.render(
-      `<ui-tree appearance="columns" label="Work" style="height: 200px; width: 600px">
+      `<ui-tree appearance="columns" narrow-before="2" label="Work" style="height: 200px; width: 600px">
         <div slot="detail" style="width: 260px">About it</div>
       </ui-tree>`
     )) as TreeHost

@@ -89,8 +89,9 @@ export class DOMTreeElement extends E.DOMElement<UITree> {
  *   - `sticky-path`:  the path line above the columns, naming each column's pick;  a click on one picks it again,
  *     keeping the columns after it, and scrolls its column into view.
  *     The selected row's name is in bold;  outer names that would show fewer than about 3 letters fold into one `…`.
- *   - Narrow columns:  while the columns don't fit the tree's width, the first ones narrow to a strip with their pick's
- *     icon and name, as few as it takes, never the last `narrow-before` (2) nor the selected row's.
+ *   - Narrow columns, only with `narrow-before` set (none by default:  the columns keep their widths, and the box
+ *     scrolls sideways):  while the columns don't fit the tree's width, the first ones narrow to a strip with their
+ *     pick's icon and name, as few as it takes, never the last `narrow-before` nor the selected row's.
  *     On a tree under `SMALL_TREE_PX` (600px) wide, a phone's, while the full columns can't share the room even at
  *     `column-min-width`, more narrow, the selected row's too, down to the last alone:  so the column it opened shows
  *     whole rather than scrolled half out of view.
@@ -1851,7 +1852,8 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
   /**
    * The columns that take a narrow strip's room, by level:  while the columns don't fit the tree's width, the first
    * ones, as few as it takes, each a strip with its pick's name.
-   * - Never the last `narrow-before` (2), nor the selected row's column.
+   * - None without `narrow-before`, at a phone's width too:  the columns keep their widths, and the box scrolls.
+   * - Never the last `narrow-before`, nor the selected row's column.
    *   - Under `SMALL_TREE_PX` wide (a phone's), while the full columns can't share the room even at
    *     `column-min-width`, more narrow, from the first, the selected row's too, all but the last if it takes that:
    *     so the column it opened shows whole, never two full columns scrolled half out of the box.
@@ -1861,14 +1863,15 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
    *   stay where they are and the selected one stays in view.
    */
   get narrowColumns(): readonly number[] {
-    if (!this.isColumns || !this.boxWidthPx || !this.defaultWidthPx) return []
+    const narrowBefore = this.narrowBefore
+    if (narrowBefore === undefined || !this.isColumns || !this.boxWidthPx || !this.defaultWidthPx) return []
     const count = this.columnIndexes.length
     const selected = this.selectedColumn
     const room = this.columnsRoomPx
     let total = 0
     for (let index = 0; index < count; index++) total += this.widthPxOf(index)
     const narrow: number[] = []
-    for (let index = 0; index < count - (this.narrowBefore ?? 2) && total > room; index++) {
+    for (let index = 0; index < count - narrowBefore && total > room; index++) {
       if (index === selected) continue
       narrow.push(index)
       total -= this.widthPxOf(index) - this.narrowWidthPx
@@ -3518,8 +3521,8 @@ const NARROW_WIDTH = "var(--_ui-tree-narrow-width)"
 const NARROW_PILL_ROOM_PX = 8
 
 /**
- * Under this width, in px, a tree in columns is a phone's:  rather than scroll, its columns narrow down to the last
- * alone (`narrowColumns`).
+ * Under this width, in px, a tree in columns with `narrow-before` is a phone's:  rather than scroll, its columns
+ * narrow down to the last alone (`narrowColumns`).
  * - Two full columns at their least (`column-min-width`, 12em say) and the strips before them overflow a phone, and
  *   the box, scrolled to the last column, cut the one before it mid-word.
  */

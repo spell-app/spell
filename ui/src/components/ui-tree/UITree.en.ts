@@ -147,9 +147,9 @@ export const treeVocabulary = {
       name: "narrow-before",
       group: "appearance",
       kind: "number",
-      default: 2,
       description:
-        "`appearance=\"columns\"`:  how many columns at the end never narrow.  While the columns don't fit the tree's " +
+        '`appearance="columns"`:  how many columns at the end never narrow;  none:  no column ever narrows, the ' +
+        "columns keep their widths and the box scrolls sideways.  While the columns don't fit the tree's " +
         "width, the ones before those narrow, from the first, as few as it takes, each to a strip with its pick's " +
         "icon and name;  the pointer or the focus on one widens it again, and so does picking it from the path line.  " +
         "The selected row's column never narrows.  On a tree under 600px wide (a phone's), while the full columns " +
