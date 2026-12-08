@@ -340,22 +340,31 @@ export class GraphLayout {
   }
 
   /**
-   * Where each labelled edge's label goes (`labelPlaceOf()`), clear of the other lines and labels:  its halo masks only
-   * the line under it, its own's side, never another line (I103).  Two lines crossing at their middles (a level one and
-   * one slanting across it) put their labels on each other's line there.
-   * - Its middle when that's clear;  else the nearest clear place along its line, out from the middle a step at a
-   *   time;  none clear:  its middle.
-   * - `widths`:  each labelled edge's label's width at `fontSize`.  Earlier edges place first.
+   * Where each labelled edge's label goes (`labelPlaceOf()`), clear of the other lines, the other labels and the
+   * closed boxes:  its halo masks only the line under it, its own's side, never another line (I103), nor a box.
+   * - A line that runs together with others for a stretch (a fan out of one port, lines joining into one) has its
+   *   label on the stretch only it has, beside the box at that end:  in from its own end, past half the label, then a
+   *   step at a time, its `to` end first, the first place clear.  So each count sits by the box its line enters or
+   *   leaves, never stacked where the lines meet.
+   * - A line that runs with no other, or finds no clear place on its own stretch:  its middle when that's clear;  else
+   *   the nearest clear place along its line, out from the middle a step at a time;  none clear:  its middle.
+   * - `widths`:  each labelled edge's label's width at `fontSize`.  `boxes`:  the closed boxes, which labels keep off.
+   *   Earlier edges place first.
    */
   static labelPlacesOf(
     edges: readonly GraphPlacedEdge[],
     widths: ReadonlyMap<GraphPlacedEdge, number>,
-    fontSize: number
+    fontSize: number,
+    boxes: readonly { x: number; y: number; width: number; height: number }[] = []
   ): Map<GraphPlacedEdge, { x: number; y: number; anchor: "start" | "middle" | "end" }> {
     type Place = { x: number; y: number; anchor: "start" | "middle" | "end" }
     type Box = { left: number; top: number; right: number; bottom: number }
     // the halo's half width round the text
     const halo = 2
+    // closer than this to another line, a point of a line runs with it
+    const near = 3
+    // how far apart the points a line is tried at are
+    const step = 2
     const boxOf = (place: Place, width: number): Box => {
       const left = place.anchor === "start" ? place.x : place.anchor === "end" ? place.x - width : place.x - width / 2
       return {
@@ -365,14 +374,41 @@ export class GraphLayout {
         bottom: place.y + fontSize * 0.2 + halo
       }
     }
-    const lines = edges.map((edge) => ({ path: edge.path, line: GraphLayout.lineOf(edge) }))
+    const lines = edges.map((edge) => {
+      const line = GraphLayout.lineOf(edge)
+      const xs = line.map((point) => point.x)
+      const ys = line.map((point) => point.y)
+      const around: Box = {
+        left: Math.min(...xs) - near,
+        right: Math.max(...xs) + near,
+        top: Math.min(...ys) - near,
+        bottom: Math.max(...ys) + near
+      }
+      return { path: edge.path, line, around }
+    })
     const crosses = (box: Box, path: string) =>
       lines.some(
         (each) =>
           each.path !== path &&
           each.line.some((point, index) => index > 0 && GraphLayout.segmentMeets(each.line[index - 1], point, box))
       )
-    const placed: Box[] = []
+    // runs with another line at `point`
+    const shared = (point: GraphPoint, path: string) =>
+      lines.some(
+        ({ path: theirs, line, around }) =>
+          theirs !== path &&
+          point.x > around.left &&
+          point.x < around.right &&
+          point.y > around.top &&
+          point.y < around.bottom &&
+          line.some((each, index) => index > 0 && GraphLayout.toSegment(point, line[index - 1], each) < near)
+      )
+    const placed: Box[] = boxes.map((box) => ({
+      left: box.x,
+      top: box.y,
+      right: box.x + box.width,
+      bottom: box.y + box.height
+    }))
     const overlaps = (box: Box) =>
       placed.some(
         (other) => box.left < other.right && other.left < box.right && box.top < other.bottom && other.top < box.bottom
@@ -399,21 +435,51 @@ export class GraphLayout {
           y: line[i - 1].y + (line[i].y - line[i - 1].y) * t
         }
       }
-      const middle = GraphLayout.labelPlaceOf(edge, fontSize)
-      let chosen = middle
-      if (line.length > 1)
-        for (const share of [undefined, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.18, 0.82]) {
-          const place =
-            share === undefined ? middle : GraphLayout.labelPlaceOf({ ...edge, labelAt: at(share) }, fontSize)
-          const box = boxOf(place, width)
-          if (crosses(box, edge.path) || overlaps(box)) continue
-          chosen = place
-          break
-        }
+      const clear = (place: Place) => {
+        const box = boxOf(place, width)
+        return !crosses(box, edge.path) && !overlaps(box)
+      }
+      const besideAt = (share: number) => GraphLayout.labelPlaceOf({ ...edge, labelAt: at(share) }, fontSize)
+      let chosen: Place | undefined
+      // ### On its own stretch:  in from each end only it has
+      const count = Math.max(2, Math.ceil(total / step))
+      const alone = Array.from({ length: count + 1 }, (_, i) => !shared(at(i / count), edge.path))
+      if (total >= 1 && !alone.every(Boolean)) {
+        const ends: [number, number][] = []
+        if (alone[count]) ends.push([count, -1])
+        if (alone[0]) ends.push([0, 1])
+        for (let k = Math.ceil((width / 2 + 6) / step); k < count && !chosen; k++)
+          for (const [end, inward] of ends) {
+            const i = end + inward * k
+            if (!alone[i]) continue
+            const place = besideAt(i / count)
+            if (!clear(place)) continue
+            chosen = place
+            break
+          }
+      }
+      // ### Beside its middle, else out from it
+      if (!chosen) {
+        const middle = GraphLayout.labelPlaceOf(edge, fontSize)
+        chosen =
+          line.length > 1
+            ? [middle, ...[0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.18, 0.82].map(besideAt)].find(clear)
+            : undefined
+        chosen ??= middle
+      }
       placed.push(boxOf(chosen, width))
       places.set(edge, chosen)
     }
     return places
+  }
+
+  /** How far `point` is from the segment `a`–`b`. */
+  private static toSegment(point: GraphPoint, a: GraphPoint, b: GraphPoint): number {
+    const dx = b.x - a.x
+    const dy = b.y - a.y
+    const length = dx * dx + dy * dy
+    const t = length ? Math.max(0, Math.min(1, ((point.x - a.x) * dx + (point.y - a.y) * dy) / length)) : 0
+    return Math.hypot(point.x - (a.x + t * dx), point.y - (a.y + t * dy))
   }
 
   /** Whether the segment `a`–`b` meets `box` (clipped to it, Liang–Barsky). */

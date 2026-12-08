@@ -11,6 +11,7 @@ import {
   type DOMGraphElement,
   type GraphData,
   type GraphEngine,
+  type GraphLayoutResult,
   type GraphMetrics,
   type GraphPlacedNode,
   type GraphPort,
@@ -75,6 +76,28 @@ class HexagonGraph extends LayeredGraph {
   }
 }
 HexagonGraph.define("x-hexagon-graph")
+
+/** A graph whose lines from one port run together along a trunk, till 40 short of their boxes:  each a fan's line. */
+class TrunkGraph extends UIGraph {
+  /** The last layout reshaped, by the one it was reshaped from:  the same each time asked. */
+  private reshaped?: [GraphLayoutResult, GraphLayoutResult]
+
+  override get layout(): GraphLayoutResult | undefined {
+    const laid = super.layout
+    if (!laid) return laid
+    if (this.reshaped?.[0] !== laid) {
+      const edges = laid.edges.map((placed) => {
+        const [start, end] = [placed.points[0], placed.points.at(-1)!]
+        const turn = end.x - 40
+        const points = [start, { x: turn, y: start.y }, { x: turn, y: end.y }, end]
+        return { ...placed, points, routed: true, curve: undefined, labelAt: undefined }
+      })
+      this.reshaped = [laid, { ...laid, edges }]
+    }
+    return this.reshaped[1]
+  }
+}
+TrunkGraph.define("x-trunk-graph")
 
 /** Element-markup rewrites of every example, by path. */
 const EXAMPLES = import.meta.glob<string>("/src/components/ui-graph/examples/elements/*.html", {
@@ -581,6 +604,42 @@ describe("<ui-graph> lines and shapes", () => {
       (each) => getComputedStyle(each).stroke === background && getComputedStyle(each).strokeWidth !== "0px"
     )
     expect(masks.every((each) => each.matches("text.edge-label"))).toBe(true)
+  })
+
+  test("a fan of lines along one trunk:  each count beside the box its line enters, none stacked, none on a box", async () => {
+    const targets = ["p", "q", "r", "s"]
+    const fan: GraphData = {
+      nodes: [
+        { id: "a", label: "A", ports: [{ id: "out", kind: "out" }] },
+        ...targets.map((id) => ({ id, label: id.toUpperCase(), ports: [{ id: "in", kind: "in" as const }] }))
+      ],
+      edges: targets.map((id) => ({ id, label: "60×", from: { node: "a", port: "out" }, to: { node: id, port: "in" } }))
+    }
+    const host = await ElementFixture.render<GraphElement>(
+      `<x-trunk-graph graph='${JSON.stringify(fan)}' style="width: 640px"></x-trunk-graph>`
+    )
+    await ElementFixture.tick()
+    const root = host.shadowRoot!
+    const texts = [...root.querySelectorAll<SVGTextElement>("text.edge-label")]
+    expect(texts.map((text) => text.textContent)).toEqual(targets.map(() => "60×"))
+    const rects = texts.map((text) => text.getBoundingClientRect())
+    const boxes = [...root.querySelectorAll("g.node rect.box")].map((box) => box.getBoundingClientRect())
+    expect(boxes).toHaveLength(5)
+    const meet = (a: DOMRect, b: DOMRect) =>
+      a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+    rects.forEach((rect, index) => {
+      rects.forEach((other, at) => at === index || expect(meet(rect, other)).toBe(false))
+      for (const box of boxes) expect(meet(rect, box)).toBe(false)
+    })
+    // each on the stretch past the trunk, by the box its line enters, level with it
+    host.layout!.edges.forEach((edge, index) => {
+      const end = edge.points.at(-1)!
+      const x = Number(texts[index].getAttribute("x"))
+      const y = Number(texts[index].getAttribute("y"))
+      expect(x).toBeGreaterThan(end.x - 40)
+      expect(x).toBeLessThan(end.x)
+      expect(Math.abs(y - end.y)).toBeLessThan(12)
+    })
   })
 
   test("a box drawn as another shape has its side ports on it, its lines ending there (`outlineX()`, I104)", async () => {

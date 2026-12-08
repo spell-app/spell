@@ -1082,7 +1082,7 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
   }
 
   /**
-   * An edge's label (part `edge-label`), beside its middle, else along its line clear of the others (`labelPlaces`), in a layer of its own over
+   * An edge's label (part `edge-label`), beside its line clear of the others and the boxes (`labelPlaces`), in a layer of its own over
    * every line and box, so no line drawn after it covers its digits (a stacked `60×` read "6 ×");  in a `<g>` with its edge's classes, styled as its edge.
    */
   private edgeLabelOf(placed: GraphPlacedEdge): JSX.Element {
@@ -1108,7 +1108,10 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
     )
   }
 
-  /** Where each edge's label goes, clear of the other lines and labels (`GraphLayout.labelPlacesOf()`). */
+  /**
+   * Where each edge's label goes, clear of the other lines, labels and closed boxes, on the stretch of its line that's
+   * its own (`GraphLayout.labelPlacesOf()`).
+   */
   @E.derived
   private get labelPlaces(): Map<GraphPlacedEdge, { x: number; y: number; anchor: "start" | "middle" | "end" }> {
     const edges = this.layout?.edges ?? []
@@ -1118,7 +1121,8 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
       const label = placed.piece ? undefined : this.edgeLabel(placed.edge)
       if (label) widths.set(placed, UIGraph.measure(label, portFontSize, this.fontFamily, this.metrics))
     }
-    return GraphLayout.labelPlacesOf(edges, widths, portFontSize)
+    const boxes = (this.layout?.nodes ?? []).filter((placed) => !placed.isOpen)
+    return GraphLayout.labelPlacesOf(edges, widths, portFontSize, boxes)
   }
 
   /** The pointer left `path`:  nothing's hovered, unless something else already is. */

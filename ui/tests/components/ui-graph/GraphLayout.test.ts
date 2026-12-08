@@ -888,3 +888,70 @@ describe("GraphLayout.labelPlacesOf():  a label clear of the other lines (I103)"
     expect(GraphLayout.labelPlacesOf([level, slant], new Map([[slant, 30]]), 10).has(level)).toBe(false)
   })
 })
+
+describe("GraphLayout.labelPlacesOf():  a label on the stretch of its line that's its own, beside its box", () => {
+  /** A line from `a` (0, 100) to a box's left side at (200, `y`):  along a trunk to x 100, then across to its box. */
+  const lineTo = (y: number): GraphPlacedEdge => ({
+    edge: { id: `to${y}`, from: { node: "a" }, to: { node: `b${y}` }, label: "60×" },
+    id: `to${y}`,
+    path: `#to${y}`,
+    fromPath: "a",
+    toPath: `b${y}`,
+    points: [
+      { x: 0, y: 100 },
+      { x: 100, y: 100 },
+      { x: 100, y },
+      { x: 200, y }
+    ],
+    fromSide: "right",
+    toSide: "left",
+    depth: 0
+  })
+  // a fan of four from one port, running together along x 0–100 and up or down x 100
+  const ys = [40, 80, 120, 160]
+  const fan = ys.map(lineTo)
+  const boxes = ys.map((y) => ({ x: 200, y: y - 15, width: 60, height: 30 }))
+  /** The box a label's text takes, `width` wide at `size`, from its place. */
+  const boxOf = (place: { x: number; y: number; anchor: string }, width: number, size: number) => {
+    const left = place.anchor === "start" ? place.x : place.anchor === "end" ? place.x - width : place.x - width / 2
+    return { left, right: left + width, top: place.y - size * 0.72, bottom: place.y + size * 0.2 }
+  }
+  const meet = (a: ReturnType<typeof boxOf>, b: ReturnType<typeof boxOf>) =>
+    a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+  const onBox = (label: ReturnType<typeof boxOf>, box: { x: number; y: number; width: number; height: number }) =>
+    meet(label, { left: box.x, right: box.x + box.width, top: box.y, bottom: box.y + box.height })
+
+  test("lines sharing a trunk:  each label on its own stretch, by its box, none on another or on a box", () => {
+    const widths = new Map(fan.map((edge) => [edge, 24]))
+    const places = GraphLayout.labelPlacesOf(fan, widths, 10, boxes)
+    const labelled = fan.map((edge) => boxOf(places.get(edge)!, 24, 10))
+    fan.forEach((edge, index) => {
+      const label = labelled[index]
+      // past the trunk, on its own stretch into its box, just above its line
+      expect(label.left).toBeGreaterThan(100)
+      expect(label.right).toBeLessThanOrEqual(200)
+      expect(label.right).toBeGreaterThan(160)
+      expect(label.bottom).toBeLessThanOrEqual(ys[index])
+      expect(label.bottom).toBeGreaterThan(ys[index] - 10)
+      for (const box of boxes) expect(onBox(label, box)).toBe(false)
+      labelled.forEach((other, at) => at === index || expect(meet(label, other)).toBe(false))
+    })
+  })
+
+  test("a line that shares no stretch keeps its place beside its middle", () => {
+    const lone = lineTo(160)
+    expect(GraphLayout.labelPlacesOf([lone], new Map([[lone, 24]]), 10, [boxes[3]]).get(lone)).toEqual(
+      GraphLayout.labelPlaceOf(lone, 10)
+    )
+  })
+
+  test("a label never sits on a box:  one whose middle would moves along its line, off it", () => {
+    const level = lineTo(100)
+    const middle = boxOf(GraphLayout.labelPlaceOf(level, 10), 24, 10)
+    // a box just above the middle of the line, where its label would go
+    const box = { x: middle.left - 10, y: middle.top - 20, width: middle.right - middle.left + 20, height: 22 }
+    expect(onBox(middle, box)).toBe(true)
+    const place = GraphLayout.labelPlacesOf([level], new Map([[level, 24]]), 10, [box]).get(level)!
+    expect(onBox(boxOf(place, 24, 10), box)).toBe(false)
+  })
+})
