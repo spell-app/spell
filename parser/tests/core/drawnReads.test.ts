@@ -14,6 +14,10 @@ import { registerTestComponentPack, runSpellFiles } from "spell/parser/spell/tes
  *   it again each time it re-read its children, so each answer made a new read, which waited, then answered ...
  *   and the page hung, its main thread spinning in Solid's scheduler.
  * - Alone on its line it's the drawing itself, and drew.
+ * - The same lines in a draw method of their own, drawn by another drawing's markup (`{draw the owners of it}`):  the
+ *   method's lines are a live value's answer, a list, its loop a live value in it;  the markup's live value called it
+ *   again each time, and the page hung the same way (epic `spell-main` I2:  an `<if>` ... `<otherwise>` around a
+ *   `<for>` with `<loading>` and `<failed>` in it).
  */
 
 const SERVER = `test server is a web server at "https://owners.test"
@@ -61,10 +65,14 @@ beforeAll(() => {
 afterAll(() => void vi.unstubAllGlobals())
 
 /**
- * The page `drawing` draws, once the server's answered:  its text, what the server was asked, and whether `core` was
+ * The page `drawing` draws, once the server's answered (`methods`, the view's other draw methods, each line indented
+ * as the view's):  its text, what the server was asked, and whether `core` was
  * asked to read again and again.
  */
-async function drawn(drawing: string): Promise<{ text: string; isLooping: boolean; asked: string[] }> {
+async function drawn(
+  drawing: string,
+  methods = ""
+): Promise<{ text: string; isLooping: boolean; asked: string[] }> {
   const asked: string[] = []
   vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
     asked.push(`${input instanceof Request ? input.url : input}`)
@@ -74,7 +82,7 @@ async function drawn(drawing: string): Promise<{ text: string; isLooping: boolea
     ])
   })
   core.resetRuntime()
-  const contents = `${SERVER}\na "kids screen" is a view\n\tits "big count" is the number of owners where its big is yes, filtered here\n\tto draw it\n${drawing}\n\nset screen to a new kids screen\n`
+  const contents = `${SERVER}\na "kids screen" is a view\n\tits "big count" is the number of owners where its big is yes, filtered here\n\tto draw it\n${drawing}\n${methods}\nset screen to a new kids screen\n`
   const { screen } = runSpellFiles([{ path: "/T.spell", contents }], { registered: true })("screen")
   // the loop asks again and again, never waiting for a timer:  stopped here by an answer that never comes, so the
   // test fails, not hangs (one that fails is asked again too)
@@ -121,5 +129,38 @@ describe("a <for> over a saved type, beside other lines of a drawing", () => {
     )
     expect(isLooping).toBe(false)
     expect(text).toBe("Big: 1annbob")
+  })
+})
+
+describe("a <for> over a saved type in a draw method of several lines, drawn by another's markup", () => {
+  /** `{draw the owners of it}` in a stack, its lines `lines`. */
+  const drawnBy = (...lines: string[]) =>
+    drawn("\t\t<stack>\n\t\t\t{draw the owners of it}\n\t\t</stack>", `\tto draw its owners\n${lines.join("\n")}`)
+
+  test("beside a line of text:  drawn, its list asked for once", async () => {
+    const { text, isLooping, asked } = await drawnBy(
+      "\t\t<text>Owners:</text>",
+      "\t\t<for owner in every owner><text>{its name}</text></for>"
+    )
+    expect(isLooping).toBe(false)
+    expect(text).toBe("Owners:annbob")
+    expect(asked).toEqual(["https://owners.test/owners"])
+  })
+
+  test("in an <otherwise>, with <loading> and <failed> in the loop:  drawn", async () => {
+    const { text, isLooping } = await drawnBy(
+      "\t\t<if the big count is 0>",
+      "\t\t\t<text>None big</text>",
+      "\t\t</if>",
+      "\t\t<otherwise>",
+      "\t\t\t<for owner in every owner>",
+      "\t\t\t\t<loading><text>Waiting</text></loading>",
+      "\t\t\t\t<failed><text>Lost</text></failed>",
+      "\t\t\t\t<text>{its name}</text>",
+      "\t\t\t</for>",
+      "\t\t</otherwise>"
+    )
+    expect(isLooping).toBe(false)
+    expect(text).toBe("annbob")
   })
 })

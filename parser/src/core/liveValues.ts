@@ -10,6 +10,7 @@
  */
 
 import solidH from "@solidjs/h"
+import { createMemo } from "solid-js"
 
 import { guardedDrawing } from "spell/util/reactive"
 
@@ -96,10 +97,31 @@ function guardedProps(props: Record<string, unknown>): Record<string, unknown> {
   return guarded ?? props
 }
 
-/** `child`, guarded if it's a live value;  each item of a fragment too -- see `guardedH()`. */
+/**
+ * `child`, guarded if it's a live value;  each item of a fragment too -- see `guardedH()`.
+ * - A live value that answers a fragment, a list, puts each live value in it in a memo of its own, as Solid's compiler
+ *   puts a fragment's (`livesInMemos()`).
+ */
 function guardedChild(child: unknown): unknown {
   if (Array.isArray(child)) return child.map(guardedChild)
-  return isLiveValue(child) ? guardedDrawing(child) : child
+  if (!isLiveValue(child)) return child
+  const guarded = guardedDrawing(child)
+  return () => livesInMemos(guarded())
+}
+
+/**
+ * `drawn`, what a live child answered, each live value in it (a list's, at any depth) in a memo of its own.
+ * - A draw method of several lines answers a list:  `{draw the owners of it}`, `() => this.drawOwners()`, answers
+ *   `[h("ui-text", "Owners:"), () => core.drawRead(...)]`.
+ * - Left bare, Solid called each one inside the child's own run, which followed what it read:  one that MAKES a
+ *   drawing (`core.drawRead()`, a `<for>` over a saved type) made a new read, which waited, then answered, which ran
+ *   the child again, which made a new read ...  the page hung (epic `spell-main` I2).
+ *   - The memo runs it again only for what IT read, as a drawing's own lines' are (`drawing.ts` `madeOnce()`).
+ * - Made in the child's run, so let go when it runs again.
+ */
+function livesInMemos(drawn: unknown): unknown {
+  if (Array.isArray(drawn)) return drawn.map(livesInMemos)
+  return isLiveValue(drawn) ? createMemo(guardedDrawing(drawn)) : drawn
 }
 
 /** Is `value` a live value:  a function of no arguments, not a thunk `h()` made? */
