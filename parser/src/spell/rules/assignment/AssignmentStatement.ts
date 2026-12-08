@@ -5,6 +5,8 @@ import { MemberReadExpression } from "spell/parser/spell/rules/properties"
 import { NewThing } from "spell/parser/spell/rules/classes"
 import { SpellConstant } from "spell/parser/spell/rules/constants"
 import { refuseWriteIfReadOnly } from "spell/parser/spell/rules/places/places.shared"
+// Through the folder:  read only when called, once the folder has loaded
+import { DashedList, type DashedReading } from "spell/parser/spell/rules/lists"
 // Import directly to avoid circular import
 import { SpellStatement } from "spell/parser/spell/rules/Statement"
 
@@ -48,6 +50,8 @@ export class AssignmentStatement extends SpellStatement<"thing|value", Assignmen
    */
   parse(scope: P.Scope, tokens: P.Token[]): P.Match | undefined {
     const match = super.parse(scope, tokens) as P.MatchFor<this> | undefined
+    // `set the sizes to:`, its items under it:  read as what the list it sets holds
+    if (match?.groups.value.is(DashedList)) AssignmentStatement.readDashedList(match)
     // a value said for a built-in template's property, in its own language:  `arriba` is `up` (epic `language` T74)
     if (match) SpellConstant.sayFor(match.groups.thing, match.groups.value)
     // a quoted value that isn't one of its values:  `set its lock to "banana"` (epic `language` P39)
@@ -95,6 +99,23 @@ export class AssignmentStatement extends SpellStatement<"thing|value", Assignmen
   }
 
   /**
+   * SIDE EFFECT:  reads `match`'s value, a list one item to a line (`SP.DashedList`), as items of what its `thing`
+   * holds, `set the sizes to:` with `the sizes` a list of numbers;  kept in `data.dashedReading`.
+   * - A list nothing says the items of, a new variable's:  plain values, as `[...]`;  a line of pairs has no type to
+   *   make, so it says what to write (`untyped-list-variable`).
+   */
+  private static readDashedList(match: P.MatchFor<AssignmentStatement>): void {
+    const { scope } = match
+    const { thing, value } = match.groups
+    const itemType = scope.getItemType(thing.datatype)
+    const identifier = thing.groups.identifier as P.Match | undefined
+    const words = identifier ? (identifier.raw ?? `${identifier.value}`) : thing.inputText.trim()
+    const items = SP.SpellWarnings.exampleItemType(scope, words)
+    const untyped = SP.Language.of(scope).parserMessage("untyped-list-variable", { name: words, items })
+    match.data.dashedReading = DashedList.read(value, itemType, untyped)
+  }
+
+  /**
    * Is `scope` inside a drawing, `to draw it` (`draw()`), a slot's or a list's (`drawFront()`, `drawEachItem()`)?
    * - The method's name, as `MethodDefinition.returnsLastLine()` reads it.
    */
@@ -120,6 +141,8 @@ export class AssignmentStatement extends SpellStatement<"thing|value", Assignmen
    */
   mutateScope(match: P.MatchFor<this>) {
     const { thing, value } = match.groups
+    // the line's statement now:  its list one item to a line reads as we read it
+    if (match.data.dashedReading) DashedList.keep(value, match.data.dashedReading)
     // `set t1 to a new tableau with name = "T1"`:  for `tableau T1`'s warning about a name two things share
     NewThing.noteNameGiven(value, match)
     // If `thing` is a variable...
@@ -158,7 +181,10 @@ export class AssignmentStatement extends SpellStatement<"thing|value", Assignmen
       // Remember the original scopeVar for `getAST()` below
       match.data.originalVar = scopeVar
       if (match.data.isNewVariable) MemberReadExpression.warnIfHidesProperty(match, identifier)
-      if (match.data.isNewVariable && datatype === "list") AssignmentStatement.warnListOfNothing(match, identifier)
+      // a list one item to a line that already says so, on its line:  no warning to say it again
+      const saidWrong = !!match.data.dashedReading?.errors.length
+      if (match.data.isNewVariable && datatype === "list" && !saidWrong)
+        AssignmentStatement.warnListOfNothing(match, identifier)
     } else {
       this.declareProperty(match)
     }
@@ -344,4 +370,6 @@ type AssignmentMatchData = {
   newIt?: P.ScopeVariable
   /** When `thing` is a property its type never declared:  what we declared -- see `declareProperty()`. */
   autoDeclared?: SP.AutoDeclaredProperty
+  /** Its value a list one item to a line, read as items of what `thing` holds -- see `readDashedList()`. */
+  dashedReading?: DashedReading
 }

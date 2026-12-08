@@ -15430,7 +15430,7 @@
             },
             {
               "name": "arrow",
-              "description": "An edge's arrowhead (its `arrow`), filled in its line's colour:  lit and selected as its line."
+              "description": "An edge's arrowhead (its `arrow`), filled in its line's colour:  lit and selected as its line.  It follows the line as drawn into its end, the line through the middle of its broad edge;  none on a line shorter than 3 of them (the metrics' `arrowSize`)."
             },
             {
               "name": "port",
@@ -15450,7 +15450,7 @@
             },
             {
               "name": "toolbar",
-              "description": "The buttons at the right of the bar over the drawing (a subclass's, then fit)."
+              "description": "The buttons at the right of the bar over the drawing (a subclass's, then fit);  too wide for the graph, it takes a line of its own and scrolls sideways."
             },
             {
               "name": "breadcrumbs",
@@ -28200,7 +28200,7 @@
             },
             {
               "name": "right",
-              "description": "`hidden`:  the right side bar isn't shown, until its button (`<ui-site-nav-button toggles=\"right\">`) shows it again.  `toggleSidebar(\"right\")` switches it, and says so with `ui-toggle`.  Below 64em, a side bar with such a button is hidden behind it, and shows over the page while open.",
+              "description": "`hidden`:  the right side bar isn't shown, until its button (`<ui-site-nav-button toggles=\"right\">`) shows it again.  `toggleSidebar(\"right\")` switches it, and says so with `ui-toggle`.  Below 64em (80em beside a drawer showing all of it), a side bar with such a button is hidden behind it, and shows over the page while open, as wide as what's in it when that's wider than the side bar's width.",
               "type": {
                 "text": "\"hidden\""
               },
@@ -28452,11 +28452,11 @@
             },
             {
               "name": "narrow",
-              "description": "Below 40em of its own box:  one column, the drawer slid out of the way."
+              "description": "Below 40em of its own box:  one column, the drawer slid out of the way;  the page a font size in from both sides, as beside the drawer when wide."
             },
             {
               "name": "sides-narrow",
-              "description": "Below 64em of its own box:  a side bar with its button hides behind it, and shows over the page while open."
+              "description": "Below 64em of its own box, or 80em beside a drawer showing all of it:  a side bar with its button hides behind it, and shows over the page while open."
             },
             {
               "name": "page-fluid",

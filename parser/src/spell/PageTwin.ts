@@ -581,6 +581,8 @@ export class PageTwin {
         return token
       }
       if (!this.isTagWord(token, words.cell)) return token
+      // a name in braces is worked out for each column a loop makes:  here there's no loop to work it out for
+      if (PageTwin.bracedNameOf(token)) this.noteAt(token, this.bracedNameError())
       const { heading, cell } = this.headingOf(token)
       headings.push(heading)
       return cell
@@ -931,13 +933,13 @@ export class PageTwin {
       .filter((attribute) => this.isHeadingAttribute(attribute, heads.length > 0))
       .map((attribute) => `${attribute.raw ?? ""}`.trim())
     const key = name.replace(/[[\]]/g, "$&$&").replace(/"/g, "”")
-    said.push(`${COLUMN_KEY}="${key}"`)
+    // named in braces, `<cell {its title}>`:  worked out for the loop's item, as its heading and its key
+    const braced = PageTwin.bracedNameOf(cell)
+    said.push(braced ? `${COLUMN_KEY}=${braced}` : `${COLUMN_KEY}="${key}"`)
     if (heads.length) said.push(`${SORTABLE}="false"`)
     const contents = heads.length
       ? heads.map((head) => `${head.raw ?? ""}`.replace(/\s+slot="[^"]*"/, "")).join("")
-      : name
-        ? name.replace(/[{}<>]/g, "")
-        : this.namedBy(cell)
+      : (braced ?? (name ? name.replace(/[{}<>]/g, "") : this.namedBy(cell)))
     return `<${cell.tagName} ${said.join(" ")}>${contents}</${cell.tagName}>`
   }
 
@@ -961,6 +963,22 @@ export class PageTwin {
     return HEADING_TAKES.find(
       (name) => name === attribute.name || SP.ComponentPacks.attributeNameFor(CELL_TAG, name, lang) === attribute.name
     )
+  }
+
+  /**
+   * The name `cell` gives its column in braces, `{its title}` for `<cell {its title}>`, as written:
+   * `undefined` for a quoted name, or none.
+   */
+  private static bracedNameOf(cell: P.JSXElementToken): string | undefined {
+    const value = cell.attributes?.find((attribute) => attribute.name === COLUMN_NAME)?.value
+    return value instanceof P.JSXExpressionToken && typeof value.contents === "string"
+      ? `{${value.contents}}`
+      : undefined
+  }
+
+  /** What's wrong with a cell named in braces that no loop makes:  its name goes in quotes. */
+  private bracedNameError(): string {
+    return this.language.parserMessage("cell-name-in-braces-outside-loop", { cell: this.words.forTag.cell })
   }
 
   /** What's wrong with a list table's body holding a `<row>` beside other tags:  the row holds its cells alone. */

@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "spellVersion": "0.10.0",
+  "spellVersion": "0.11.0",
   "provides": [
     "LiveBox",
     "Recipe",

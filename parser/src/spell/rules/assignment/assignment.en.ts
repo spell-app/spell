@@ -85,6 +85,11 @@ assignment.addRule(AssignmentStatement, {
   ]
 })
 
+// `set the sizes to:`, its items one to a line under it (`SP.DashedList`)
+assignment.addRule(AssignmentStatement, {
+  syntax: "set (thing:{variable}|{expression}) to {value:dashed_list}"
+})
+
 assignment.addRule(AssignmentStatement, {
   syntax: "{thing:variable} is {value:expression}",
   tests: [
@@ -121,6 +126,10 @@ assignment.addRule(WordsAssignment, {
       ]
     }
   ]
+})
+
+assignment.addRule(WordsAssignment, {
+  syntax: "set {thing:words_variable} to {value:dashed_list}"
 })
 
 assignment.addRule(Get, {

@@ -56,6 +56,11 @@ export type LayeredInput = {
   minWidth?: number
   minHeight?: number
   seed?: number
+  /**
+   * a layer far taller than the drawing is wide folded into several layers side by side, its boxes in model order,
+   * so the drawing comes out about as wide as a screen (as ELK's layer-width bounds do);  off:  ELK's own layers
+   */
+  wrap?: boolean
   /** each phase's layers, by name, and once placed their boxes (tests, and checking against ELK's own trace) */
   trace?: (
     phase: string,
@@ -165,6 +170,10 @@ class LNode {
   x = 0
   y = 0
   modelOrder?: number
+  /** `longEdge`:  the box and port a line going the wrong way leaves or meets it at (`invertPorts()`) */
+  inverted?: LPort
+  /** a box of a layer folded into several (`wrapTallLayers()`):  which fold, and its column in it */
+  fold?: { id: number; column: number }
   /** room at the top of its sides no port goes in (`LayeredInput`'s `portTop`) */
   portTop = 0
   /** `external`:  a first or last layer of its own */
@@ -775,6 +784,48 @@ function assignLayers(part: LNode[]): LNode[][] {
   return kept
 }
 
+/** The height over width a drawing is folded towards:  a laptop's graph pane, about. */
+const WRAP_ASPECT = 0.6
+/** The fewest boxes in a layer that may be folded. */
+const WRAP_LEAST = 6
+/** A guess at the room between two layers, before the lines are routed. */
+const WRAP_LAYER_GAP = 80
+
+/**
+ * A layer far taller than the drawing is wide (24 like parts side by side, all fed from one place) folded into `k`
+ * layers next to each other, its boxes in model order down each, `k` the one bringing the drawing's height over width
+ * nearest `WRAP_ASPECT`;  the layers after it move along.  Lines to and from the new layers run between their boxes,
+ * as any long line does.  Never a first or last layer (the graph's own ports).
+ */
+function wrapTallLayers(layers: LNode[][], spacing: LayeredSpacing) {
+  const heightOf = (layer: LNode[]) =>
+    layer.reduce((sum, node) => sum + node.height, 0) + Math.max(0, layer.length - 1) * spacing.nodeNode
+  const widthOf = (layer: LNode[]) => Math.max(0, ...layer.map((node) => node.width))
+  for (let round = 0; round < 4; round++) {
+    const width = layers.reduce((sum, layer) => sum + widthOf(layer), 0) + Math.max(0, layers.length - 1) * WRAP_LAYER_GAP
+    const height = Math.max(0, ...layers.map(heightOf))
+    if (!width || height <= width * WRAP_ASPECT * 1.5) return
+    const index = layers.findIndex((layer) => heightOf(layer) === height)
+    const layer = layers[index]
+    if (layer.length < WRAP_LEAST || layer.some((node) => node.constraint)) return
+    const step = widthOf(layer) + WRAP_LAYER_GAP
+    let best = 1
+    let bestScore = Infinity
+    for (let k = 1; k <= Math.ceil(Math.sqrt(layer.length)); k++) {
+      const score = Math.abs(Math.log(height / k / (width + (k - 1) * step) / WRAP_ASPECT))
+      if (score < bestScore) [best, bestScore] = [k, score]
+    }
+    if (best === 1) return
+    const sorted = [...layer].sort((a, b) => (a.modelOrder ?? 0) - (b.modelOrder ?? 0))
+    const size = Math.ceil(sorted.length / best)
+    const folded = Array.from({ length: best }, (_, k) => sorted.slice(k * size, (k + 1) * size)).filter((each) => each.length)
+    const id = round
+    folded.forEach((column, c) => column.forEach((node) => (node.fold = { id, column: c })))
+    layers.splice(index, 1, ...folded)
+    layers.forEach((each, l) => each.forEach((node) => (node.layer = l)))
+  }
+}
+
 // ## 4. Long lines split;  ports on their sides, in ELK's list order
 
 function splitLongEdges(layers: LNode[][], dummies: LNode[]) {
@@ -835,6 +886,7 @@ function invertPorts(layers: LNode[][], dummies: LNode[]) {
         const next = new LEdge(output, target, edge.modelOrder, edge.origin)
         next.reversed = edge.reversed
         dummy.longEdgeTarget = target.node.kind === "longEdge" ? target.node.longEdgeTarget : target
+        dummy.inverted = port
         added.push(dummy)
         dummies.push(dummy)
       }
@@ -844,6 +896,27 @@ function invertPorts(layers: LNode[][], dummies: LNode[]) {
         for (const edge of [...port.outgoing]) if (edge.target!.node !== node) make(edge, port, false)
     }
     layer.push(...added)
+  }
+}
+
+/**
+ * A line going the wrong way round a box whose ports are where they are (an open box, a group box:  `at` given)
+ * turns round the box's nearer end:  above it from a port in its top half, else below (I94:  a line back to the rack
+ * before, from a box at the top of its rack to one at the top of the other, ran under the whole drawing).
+ */
+function turnAtNearerEnds(layers: LNode[][]) {
+  for (const layer of layers) {
+    const turning = layer.filter((node) => node.inverted?.at !== undefined && layer.includes(node.inverted.node))
+    if (!turning.length) continue
+    const rest = layer.filter((node) => !turning.includes(node))
+    for (const dummy of turning) {
+      const port = dummy.inverted!
+      const box = port.node
+      const above = port.at! < box.height / 2
+      const at = rest.indexOf(box)
+      rest.splice(above ? at : at + 1, 0, dummy)
+    }
+    layer.splice(0, layer.length, ...rest)
   }
 }
 
@@ -1747,7 +1820,13 @@ type Part = {
   curves?: Map<LEdge, Point[]>
 }
 
-function orderPart(part: LNode[], random: LayeredRandom, greedy: boolean, trace?: LayeredInput["trace"]): Part {
+function orderPart(
+  part: LNode[],
+  random: LayeredRandom,
+  greedy: boolean,
+  trace?: LayeredInput["trace"],
+  wrap?: LayeredSpacing
+): Part {
   const show = (phase: string, layers: LNode[][]) =>
     trace?.(
       phase,
@@ -1756,6 +1835,7 @@ function orderPart(part: LNode[], random: LayeredRandom, greedy: boolean, trace?
   reverseExternalEdges(part)
   breakCycles(part, random)
   const layers = assignLayers(part)
+  if (wrap) wrapTallLayers(layers, wrap)
   show("layers", layers)
   const dummies: LNode[] = []
   splitLongEdges(layers, dummies)
@@ -1776,6 +1856,7 @@ function orderPart(part: LNode[], random: LayeredRandom, greedy: boolean, trace?
       show("GreedySwitch", layers)
     }
   }
+  turnAtNearerEnds(layers)
   layers.forEach((layer, l) => layer.forEach((node, n) => ((node.layer = l), (node.id = n))))
   const externals = new Set<number>()
   for (const node of part) if (node.kind === "external") externals.add(node.constraint === "first" ? WEST : EAST)
@@ -1790,7 +1871,7 @@ export function layoutLayered(input: LayeredInput): LayeredResult {
   const greedy = 40 > graph.nodes.length
   // each part laid out in full before the next (ELK's order:  the random numbers run on from one to the next)
   const parts = componentsOf(graph.nodes).map((nodes) => {
-    const part = orderPart(nodes, random, greedy, input.trace)
+    const part = orderPart(nodes, random, greedy, input.trace, input.wrap ? spacing : undefined)
     placePart(part, spacing, random, input.trace)
     return part
   })
@@ -2302,6 +2383,86 @@ function fitsOrder(layers: LNode[][], layout: { y: number[]; innerShift: number[
     }
   }
   return true
+}
+
+/**
+ * A folded layer's boxes (`wrapTallLayers()`) put in a grid:  row by row across its columns, in model order down each
+ * column (like parts read in order, as a list does);  the lines passing a column run in the gaps between its rows (a line to a box in the
+ * gap above the box's row, a line from one in the gap below it, the rest under the last row), each gap as tall as its
+ * lines need.  The other layers' places squeezed to the grid's height, keeping their order and spacing.
+ */
+function gridFolds(layers: LNode[][], spacing: LayeredSpacing) {
+  const folds = new Map<number, LNode[][]>()
+  for (const layer of layers)
+    for (const node of layer)
+      if (node.fold) {
+        const columns = folds.get(node.fold.id) ?? []
+        folds.set(node.fold.id, columns)
+        ;(columns[node.fold.column] ??= []).push(node)
+      }
+  for (const columns of folds.values()) {
+    const layerIndexes = columns.map((column) => column[0].layer)
+    const inFold = new Set(layerIndexes)
+    for (const column of columns) column.sort((a, b) => (a.modelOrder ?? 0) - (b.modelOrder ?? 0))
+    const rows = Math.max(...columns.map((column) => column.length))
+    const rowHeight = Math.max(...columns.flat().map((node) => node.height))
+    const all = layerIndexes.flatMap((index) => layers[index])
+    const oldTop = Math.min(...all.map((node) => node.y))
+    const oldBottom = Math.max(...all.map((node) => node.y + node.height))
+    // each passing line's gap:  its row's, above a box it goes to, below one it comes from;  else after the last row
+    const cell = new Map<LNode, { column: number; row: number }>()
+    columns.forEach((column, c) => column.forEach((node, r) => cell.set(node, { column: c, row: r })))
+    const sourceOf = (dummy: LNode): LNode => {
+      let node = dummy
+      for (let steps = 0; node.kind === "longEdge" && steps < layers.length; steps++) {
+        const before = node.ports.flatMap((port) => port.incoming)[0]?.source?.node
+        if (!before) break
+        node = before
+      }
+      return node
+    }
+    const gaps: LNode[][][] = columns.map(() => Array.from({ length: rows + 1 }, () => []))
+    columns.forEach((_, c) => {
+      for (const node of layers[layerIndexes[c]]) {
+        if (node.kind !== "longEdge") continue
+        const to = node.longEdgeTarget && cell.get(node.longEdgeTarget.node)
+        const from = cell.get(sourceOf(node))
+        const gap = to && to.column > c ? to.row : from && from.column < c ? from.row + 1 : rows
+        gaps[c][gap].push(node)
+      }
+    })
+    const lineGap = spacing.edgeEdge
+    const gapHeights = Array.from({ length: rows + 1 }, (_, g) => {
+      const most = Math.max(...gaps.map((column) => column[g].length))
+      return most ? (most + 1) * lineGap : g === 0 || g === rows ? 0 : spacing.nodeNode
+    })
+    let y = oldTop
+    for (let g = 0; g <= rows; g++) {
+      for (const column of gaps) column[g].sort((a, b) => a.y - b.y).forEach((dummy, i) => (dummy.y = y + (i + 1) * lineGap))
+      y += gapHeights[g]
+      if (g === rows) break
+      for (const column of columns) if (column[g]) column[g].y = y + (rowHeight - column[g].height) / 2
+      y += rowHeight
+    }
+    const newBottom = y
+    for (const index of layerIndexes) {
+      layers[index].sort((a, b) => a.y - b.y)
+      layers[index].forEach((node, i) => (node.index = i))
+    }
+    // the other layers squeezed to the grid's height, in order, kept apart
+    const scale = oldBottom > oldTop ? (newBottom - oldTop) / (oldBottom - oldTop) : 1
+    const spacings = spacingsOf(spacing)
+    layers.forEach((layer, index) => {
+      if (inFold.has(index)) return
+      let previous: LNode | undefined
+      for (const node of layer) {
+        const middle = oldTop + (node.y + node.height / 2 - oldTop) * scale
+        node.y = middle - node.height / 2
+        if (previous) node.y = Math.max(node.y, previous.y + previous.height + spacings.vertical(previous, node))
+        previous = node
+      }
+    })
+  }
 }
 
 // ## 7. x by layer, and the lines:  ELK's spline router
@@ -2943,6 +3104,7 @@ function placePart(part: Part, spacing: LayeredSpacing, random: LayeredRandom, t
     )
   placePorts(part.layers)
   placeVertically(part.layers, spacingsOf(spacing))
+  gridFolds(part.layers, spacing)
   show("BKNodePlacer")
   part.routed = routeSplines(part.layers, spacing, random)
   show("SplineEdgeRouter")

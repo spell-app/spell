@@ -214,6 +214,53 @@ describe("UIDropdown.css examples", () => {
 ////////////////
 
 describe("UIDropdown.css in a shadow root", () => {
+  /** A selection dropdown in a shadow root, its box `width` wide, holding `text` and one item for each of `items`. */
+  function selection(width: string, text: string, items: string[]): { dropdown: HTMLElement; menu: HTMLElement } {
+    adoptIntoPage(foundationCSS)
+    const host = Sheets.render(`<span></span>`)
+    const shadow = host.attachShadow({ mode: "open" })
+    shadow.adoptedStyleSheets = toSheets(SHEETS)
+    shadow.innerHTML = `
+      <div class="ui selection dropdown" style="box-sizing: border-box; width: ${width}; min-width: 0">
+        <button class="trigger" role="combobox" aria-label="Pick"></button>
+        <span class="text">${text}</span><span class="dropdown icon"></span>
+        <div class="menu" role="listbox" popover="manual">
+          ${items.map((item) => `<div class="item" role="option">${item}</div>`).join("")}
+        </div>
+      </div>`
+    const dropdown = shadow.querySelector<HTMLElement>(".ui.dropdown")!
+    return { dropdown, menu: open(dropdown) }
+  }
+
+  it("cuts a long value with … on one line, the box keeping its width", () => {
+    const long = "a_design_netlist_with_a_very_long_name_indeed · rev001"
+    const { dropdown } = selection("12em", long, ["One"])
+    const text = dropdown.querySelector<HTMLElement>(".text")!
+    const style = getComputedStyle(text)
+    expect(style.whiteSpace).toBe("nowrap")
+    expect(style.textOverflow).toBe("ellipsis")
+    expect(text.scrollWidth).toBeGreaterThan(text.clientWidth)
+    expect(text.getClientRects()).toHaveLength(1)
+    expect(text.getBoundingClientRect().right).toBeLessThanOrEqual(dropdown.getBoundingClientRect().right)
+  })
+
+  it("grows its menu past a narrow box to a long item's width, on one line;  never narrower than its box", () => {
+    const long = "a_design_netlist_with_a_long_name · rev001"
+    const narrow = selection("10em", "Pick", [long, "One"])
+    const [item, short] = narrow.menu.querySelectorAll<HTMLElement>(".item")
+    expect(narrow.menu.getBoundingClientRect().width).toBeGreaterThan(narrow.dropdown.getBoundingClientRect().width + 1)
+    // one line:  as tall as the one-word item under it, less that one's divider (a border on every item but the first)
+    expect(Math.abs(item!.getBoundingClientRect().height - short!.getBoundingClientRect().height)).toBeLessThan(2)
+    const wide = selection("30em", "Pick", ["One"])
+    expect(Math.abs(wide.menu.getBoundingClientRect().width - wide.dropdown.getBoundingClientRect().width)).toBeLessThan(1)
+  })
+
+  it("wraps an item longer than 32em, its menu no wider than 32em", () => {
+    const { menu } = selection("10em", "Pick", ["word ".repeat(60)])
+    const em = parseFloat(getComputedStyle(menu).fontSize)
+    expect(menu.getBoundingClientRect().width).toBeLessThanOrEqual(32 * em + 1)
+  })
+
   it("places the menu under its root, by the anchor the component names inline", () => {
     adoptIntoPage(foundationCSS)
     const host = Sheets.render(`<span></span>`)

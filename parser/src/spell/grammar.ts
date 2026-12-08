@@ -76,6 +76,9 @@ export type MemberReadExpression<
   Groups extends string | P.AnyGroups = P.AnyGroups,
   MatchData extends P.AnyMatchData = P.AnyMatchData
 > = Rules.MemberReadExpression<Groups, MatchData>
+/** A list written one item to a line, ending its line in `:`:  what's wrong with it, for its line. */
+export let DashedList: typeof Rules.DashedList = notLoaded("DashedList")
+export type DashedList = Rules.DashedList
 export type DocComment = Rules.DocComment
 export type SpellTag = Rules.SpellTag
 export type JSXMatchData = Rules.JSXMatchData
@@ -99,6 +102,7 @@ export type Grammar = {
   ShowSitePart: typeof Rules.ShowSitePart
   SiteAddressOf: typeof Rules.SiteAddressOf
   MemberReadExpression: typeof Rules.MemberReadExpression
+  DashedList: typeof Rules.DashedList
 }
 
 ////////////////
@@ -127,7 +131,8 @@ export function installGrammar(grammar: Grammar): void {
     MarkdownBlock,
     ShowSitePart,
     SiteAddressOf,
-    MemberReadExpression
+    MemberReadExpression,
+    DashedList
   } = grammar)
   installed = true
 }

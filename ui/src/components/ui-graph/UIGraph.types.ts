@@ -115,6 +115,9 @@ export type GraphEdge = {
   /**
    * An arrowhead on its line (part `arrow`, filled in the line's colour), pointing the way it goes:  `end`, at its `to`
    * end, pointing into that port (or node);  `start`, at its `from` end, pointing into that one.  None:  no arrowhead.
+   * - It follows the line as drawn:  where the line curves into its end, the arrowhead leans with it, the line through
+   *   the middle of its broad edge.
+   * - Its size is the metrics' `arrowSize`;  a line shorter than 3 of them draws none.
    */
   arrow?: GraphArrow
   /** Anything the page wants to keep with it. */
@@ -297,12 +300,16 @@ export const GRAPH_METRICS = {
   portSpacing: 18,
   /**
    * A closed box's room above its left and right ports:  its own header row (a name, a second line), which the
-   * ports' names then never sit over;  `0`, the ports spread down the whole side.
+   * ports' names then never sit over;  `0`, the ports spread down the whole side.  A box whose side ports have no
+   * `label` takes none:  with no names to keep clear, they spread down the whole side and the box stays its
+   * `nodeHeight`.
    */
   portTop: 0,
   portRadius: 3.5,
-  /** An arrowhead's length (an edge's `arrow`);  its width is 0.8 of it. */
-  arrowSize: 7,
+  /**
+   * An arrowhead's length (an edge's `arrow`);  its width is 0.8 of it.  A line shorter than 3 of them draws none.
+   */
+  arrowSize: 10,
   /** Space between layers. */
   layerGap: 56,
   /** Space between nodes in a layer. */

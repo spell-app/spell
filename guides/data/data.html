@@ -978,6 +978,12 @@ a "recipe" is a thing
                   <code>&lt;cell value={the row's (its name) property} sort={its name} search={its name} /&gt;</code>.
                 </li>
                 <li>
+                  Such a cell can name its column in braces, worked out for each column the loop makes:
+                  <code>&lt;cell {its title} sort={its property}&gt;</code> heads the column with the loop's item's
+                  <code>title</code>. A cell no loop makes names its column in quotes, <code>&lt;cell "Title"&gt;</code>;
+                  braces there are an error.
+                </li>
+                <li>
                   <code>row's (prop) property</code> (Spanish <code>la propiedad (prop) de la fila</code>) reads the
                   property whose name <code>prop</code> holds: text (<code>start time</code>, <code>startTime</code>),
                   or one of <code>collection's properties</code>. On a thing, a name its type doesn't declare reads

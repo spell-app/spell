@@ -775,10 +775,11 @@ export type ReadAsTemplate = {
  * - Bump the MAJOR when declarations' shape, or generated-name mangling (e.g. `frobnicate_$thing`), changes:
  *   declarations from another major are refused.
  * - Bump the MINOR once for each new old form, `SP.OLD_FORMS` (epic `language` P68, Q79):
- *   `0.9.0` for a note after a line's code, `//` (T166).
+ *   `0.9.0` for a note after a line's code, `//` (T166);  `0.11.0` for a bracketed list of things,
+ *   `[(a new box with ...), ...]`, written one to a line now (`SP.DashedList`).
  *   A project's file says which Spell it matches, `spellVersion`, so it says which old forms it may still hold.
  */
-export const SPELL_VERSION = "0.10.0"
+export const SPELL_VERSION = "0.11.0"
 
 /**
  * Everything a project added to scope while parsing, as plain data -- see `SpellDeclarations`.

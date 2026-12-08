@@ -1445,7 +1445,7 @@ classes.addRule(NewThing, {
 })
 
 classes.addRule(NewList, {
-  syntax: "a new (list|List) of {instanceType:type}?",
+  syntax: "a new (list|List) of {instanceType:type}? {items:dashed_list}?",
   tests: [
     {
       compileAs: "expression",
@@ -2270,7 +2270,7 @@ classes.addRule(OutlineSpecifierYesNoOrNothing, {
 })
 
 classes.addRule(OutlineSpecifierList, {
-  syntax: "a new? (list|List) of {instanceType:type}",
+  syntax: "a new? (list|List) of {instanceType:type} {items:dashed_list}?",
   tests: [
     {
       tests: [

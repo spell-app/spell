@@ -39,7 +39,7 @@ import {
   type SpellTag,
   MarkdownBlock
 } from "./JSX"
-import { lists } from "./lists"
+import { lists, DashedList } from "./lists"
 import { math } from "./math"
 import { properties, MemberReadExpression } from "./properties"
 import { events } from "./events"
@@ -133,6 +133,9 @@ export { MarkdownBlock }
 // The language server asks what a member read found, as noted while parsing
 export { MemberReadExpression }
 
+// A line ending in a list one item to a line:  its items are the lines under it, not its body
+export { DashedList }
+
 // Structural rules.  `SpellBlankLine` and `BlockLine` set `static ruleName`:  their class names don't give them.
 spellParser.addRule(SpellBlankLine)
 spellParser.addRule(Block)
@@ -182,5 +185,6 @@ installGrammar({
   MarkdownBlock,
   ShowSitePart,
   SiteAddressOf,
-  MemberReadExpression
+  MemberReadExpression,
+  DashedList
 })
