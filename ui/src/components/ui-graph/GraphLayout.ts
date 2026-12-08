@@ -1208,7 +1208,8 @@ export class GraphLayout {
 
     const tall = Math.max(on("left").length, on("right").length)
     const wide = Math.max(on("top").length, on("bottom").length)
-    const portTop = tall ? m.portTop : 0
+    // room above the side ports only for their names:  ports with no text sit beside the header row
+    const portTop = on("left").some((port) => port.label) || on("right").some((port) => port.label) ? m.portTop : 0
     unit.height = Math.max(m.nodeHeight, portTop + (tall + 1) * m.portSpacing)
     unit.width = Math.max(
       m.minNodeWidth,

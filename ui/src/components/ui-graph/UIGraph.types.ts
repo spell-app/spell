@@ -300,7 +300,9 @@ export const GRAPH_METRICS = {
   portSpacing: 18,
   /**
    * A closed box's room above its left and right ports:  its own header row (a name, a second line), which the
-   * ports' names then never sit over;  `0`, the ports spread down the whole side.
+   * ports' names then never sit over;  `0`, the ports spread down the whole side.  A box whose side ports have no
+   * `label` takes none:  with no names to keep clear, they spread down the whole side and the box stays its
+   * `nodeHeight`.
    */
   portTop: 0,
   portRadius: 3.5,

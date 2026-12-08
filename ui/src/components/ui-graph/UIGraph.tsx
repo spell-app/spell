@@ -895,13 +895,17 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
   /**
    * A node's open / close button (part `toggle`), at its top right:  in its header row, open or closed, so it never
    * covers a port's name down the right side;  a closed box no taller than a header row, in its middle.
+   * - In from the node's outline (`outlineX()`) as far as it is from a rectangle's side, so on a slanted or rounded
+   *   shape it sits inside the shape, not over its edge.
    */
   private toggleButton(placed: GraphPlacedNode): JSX.Element {
     const label = () =>
       this.translationForKey(placed.isOpen ? "graphCloseNode" : "graphOpenNode", { label: this.nodeLabel(placed.node) })
     const { toggleWidth, headerHeight } = this.metrics
-    const cx = placed.x + placed.width - toggleWidth / 2 - 4
     const cy = placed.y + Math.min(headerHeight, placed.height) / 2
+    const half = toggleWidth / 2
+    const right = Math.min(...[cy - half, cy, cy + half].map((y) => this.outlineX(placed, "right", y)))
+    const cx = right - half - 4
     return (
       <g
         class={TOGGLE_CLASS}

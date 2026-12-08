@@ -246,6 +246,18 @@ describe("GraphLayout.of():  `portTop`, a closed box's header row", () => {
       const a = GraphLayout.of({ nodes: [{ id: "a" }] }, { engine, metrics }).nodes[0]
       expect(a.height).toBe(GRAPH_METRICS.nodeHeight)
     })
+
+  for (const engine of [undefined, "layered"] as const)
+    test(`takes no room above side ports with no names:  the box as tall as with none (${engine ?? "own steps"})`, () => {
+      const unnamed: GraphData = {
+        ...SIDES,
+        nodes: SIDES.nodes.map((node) => ({ ...node, ports: node.ports?.map(({ label: _, ...port }) => port) }))
+      }
+      const plain = GraphLayout.of(unnamed, { engine }).nodes.find((placed) => placed.path === "m")!
+      const topped = GraphLayout.of(unnamed, { engine, metrics }).nodes.find((placed) => placed.path === "m")!
+      expect(topped.height).toBe(plain.height)
+      expect(topped.ports.map((port) => port.y)).toEqual(plain.ports.map((port) => port.y))
+    })
 })
 
 describe("GraphLayout.of(), `layered`:  ports keep the side they're given", () => {

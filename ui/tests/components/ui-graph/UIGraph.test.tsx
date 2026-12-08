@@ -250,6 +250,20 @@ describe("<ui-graph> drawing", () => {
     expect(cy).toBeCloseTo(top + Math.min(GRAPH_METRICS.headerHeight, Number(box.getAttribute("height"))) / 2)
   })
 
+  test("keeps a closed node's toggle inside its drawn shape, in from its outline (`outlineX()`)", async () => {
+    const host = await ElementFixture.render<GraphElement>(
+      `<x-hexagon-graph graph='${JSON.stringify(GRAPH)}' style="width: 640px"></x-hexagon-graph>`
+    )
+    await ElementFixture.tick()
+    const cpu = host.layout!.nodes.find((placed) => placed.path === "cpu")!
+    const toggle = host.shadowRoot!.querySelector('g.node[data-path="cpu"] g.toggle')!.getAttribute("transform")!
+    const [cx, cy] = /translate\(([^ ]+) ([^)]+)\)/.exec(toggle)!.slice(1).map(Number)
+    // as far in from the hexagon's slanted side, at the toggle's top, as a rectangle's toggle is from its side
+    const half = GRAPH_METRICS.toggleWidth / 2
+    const inset = 12 * (Math.abs(cy - half - (cpu.y + cpu.height / 2)) / (cpu.height / 2))
+    expect(cx).toBeCloseTo(cpu.x + cpu.width - inset - half - 4)
+  })
+
   test("counts the pins' names in what Fit shows", async () => {
     const host = await ElementFixture.render<GraphElement & { boundary?: unknown }>(
       `<ui-graph style="width: 640px"></ui-graph>`
