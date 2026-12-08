@@ -1,71 +1,71 @@
 65:35 TS7006 Parameter 'square' implicitly has an 'any' type.
 84:16 TS7023 'canMove' implicitly has return type 'any' because it does not have a return type annotation and is referenced directly or indirectly in one of its return expressions.
 85:35 TS7006 Parameter 'square' implicitly has an 'any' type.
-110:5 TS2322 Type 'undefined' is not assignable to type 'Piece'.
-126:19 TS7006 Parameter 'beside' implicitly has an 'any' type.
-126:70 TS7006 Parameter 'beside' implicitly has an 'any' type.
-176:7 TS7023 'square' implicitly has return type 'any' because it does not have a return type annotation and is referenced directly or indirectly in one of its return expressions.
-292:3 TS7023 'canGiveUp' implicitly has return type 'any' because it does not have a return type annotation and is referenced directly or indirectly in one of its return expressions.
-302:10 TS2300 Duplicate identifier 'droppable'.
-420:63 TS18048 'square.piece' is possibly 'undefined'.
-433:5 TS2322 Type 'undefined' is not assignable to type 'Piece'.
-434:5 TS2322 Type 'undefined' is not assignable to type 'Piece'.
-453:45 TS18048 'square.piece' is possibly 'undefined'.
-468:9 TS2532 Object is possibly 'undefined'.
-468:59 TS2345 Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
-473:5 TS2322 Type 'undefined' is not assignable to type 'Piece'.
-493:31 TS18048 'mover' is possibly 'undefined'.
-516:5 TS2322 Type 'number | undefined' is not assignable to type 'number'.
-608:17 TS2532 Object is possibly 'undefined'.
-609:17 TS18048 'man' is possibly 'undefined'.
-610:17 TS18048 'man' is possibly 'undefined'.
-610:35 TS2345 Argument of type 'Square | undefined' is not assignable to parameter of type 'Square'.
-611:17 TS18048 'man' is possibly 'undefined'.
-611:35 TS2345 Argument of type 'Square | undefined' is not assignable to parameter of type 'Square'.
-612:17 TS18048 'man' is possibly 'undefined'.
-612:35 TS2345 Argument of type 'Square | undefined' is not assignable to parameter of type 'Square'.
+112:5 TS2322 Type 'undefined' is not assignable to type 'Piece'.
+130:19 TS7006 Parameter 'beside' implicitly has an 'any' type.
+130:70 TS7006 Parameter 'beside' implicitly has an 'any' type.
+180:7 TS7023 'square' implicitly has return type 'any' because it does not have a return type annotation and is referenced directly or indirectly in one of its return expressions.
+298:3 TS7023 'canGiveUp' implicitly has return type 'any' because it does not have a return type annotation and is referenced directly or indirectly in one of its return expressions.
+308:10 TS2300 Duplicate identifier 'droppable'.
+426:63 TS18048 'square.piece' is possibly 'undefined'.
+439:5 TS2322 Type 'undefined' is not assignable to type 'Piece'.
+440:5 TS2322 Type 'undefined' is not assignable to type 'Piece'.
+459:45 TS18048 'square.piece' is possibly 'undefined'.
+474:9 TS2532 Object is possibly 'undefined'.
+474:59 TS2345 Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+479:5 TS2322 Type 'undefined' is not assignable to type 'Piece'.
+499:31 TS18048 'mover' is possibly 'undefined'.
+522:5 TS2322 Type 'number | undefined' is not assignable to type 'number'.
 614:17 TS2532 Object is possibly 'undefined'.
-614:17 TS2532 Object is possibly 'undefined'.
-616:5 TS18048 'man' is possibly 'undefined'.
-616:22 TS2345 Argument of type 'Square | undefined' is not assignable to parameter of type 'Square'.
-635:17 TS2532 Object is possibly 'undefined'.
-635:17 TS2532 Object is possibly 'undefined'.
-635:80 TS2345 Argument of type 'Square | undefined' is not assignable to parameter of type 'Square'.
-637:20 TS2532 Object is possibly 'undefined'.
-638:17 TS18048 'jumper' is possibly 'undefined'.
-638:38 TS2345 Argument of type 'Square | undefined' is not assignable to parameter of type 'Square'.
-639:17 TS18048 'jumper' is possibly 'undefined'.
-639:38 TS2345 Argument of type 'Square | undefined' is not assignable to parameter of type 'Square'.
-641:5 TS18048 'jumper' is possibly 'undefined'.
-641:25 TS2345 Argument of type 'Square | undefined' is not assignable to parameter of type 'Square'.
-663:20 TS2532 Object is possibly 'undefined'.
-665:5 TS18048 'jumper' is possibly 'undefined'.
-665:25 TS2345 Argument of type 'Square | undefined' is not assignable to parameter of type 'Square'.
-670:5 TS18048 'jumper' is possibly 'undefined'.
-670:25 TS2345 Argument of type 'Square | undefined' is not assignable to parameter of type 'Square'.
-688:17 TS2532 Object is possibly 'undefined'.
-690:5 TS18048 'man' is possibly 'undefined'.
-690:22 TS2345 Argument of type 'Square | undefined' is not assignable to parameter of type 'Square'.
-691:17 TS18048 'man' is possibly 'undefined'.
-694:5 TS2532 Object is possibly 'undefined'.
-694:5 TS2532 Object is possibly 'undefined'.
-694:67 TS2345 Argument of type 'Square | undefined' is not assignable to parameter of type 'Square'.
-696:17 TS18048 'man' is possibly 'undefined'.
-696:35 TS2345 Argument of type 'Square | undefined' is not assignable to parameter of type 'Square'.
-713:5 TS2532 Object is possibly 'undefined'.
-713:5 TS2532 Object is possibly 'undefined'.
-713:67 TS2345 Argument of type 'Square | undefined' is not assignable to parameter of type 'Square'.
-776:17 TS2532 Object is possibly 'undefined'.
-793:17 TS2532 Object is possibly 'undefined'.
-794:17 TS18048 'man' is possibly 'undefined'.
-794:41 TS2345 Argument of type 'Square | undefined' is not assignable to parameter of type 'Square'.
-797:17 TS18048 'man' is possibly 'undefined'.
-797:41 TS2345 Argument of type 'Square | undefined' is not assignable to parameter of type 'Square'.
-798:17 TS18048 'man' is possibly 'undefined'.
-798:41 TS2345 Argument of type 'Square | undefined' is not assignable to parameter of type 'Square'.
-801:17 TS2532 Object is possibly 'undefined'.
-847:5 TS2322 Type 'string' is not assignable to type '"red" | "black"'.
-848:5 TS2322 Type 'string' is not assignable to type '"red" | "black" | "nobody"'.
-963:5 TS2322 Type 'undefined' is not assignable to type 'Table'.
-973:5 TS2322 Type 'undefined' is not assignable to type 'Table'.
-1020:13 TS2339 Property 'spacer' does not exist on type 'JSX.IntrinsicElements'.
+615:17 TS18048 'man' is possibly 'undefined'.
+616:17 TS18048 'man' is possibly 'undefined'.
+616:35 TS2345 Argument of type 'Square | undefined' is not assignable to parameter of type 'Square'.
+617:17 TS18048 'man' is possibly 'undefined'.
+617:35 TS2345 Argument of type 'Square | undefined' is not assignable to parameter of type 'Square'.
+618:17 TS18048 'man' is possibly 'undefined'.
+618:35 TS2345 Argument of type 'Square | undefined' is not assignable to parameter of type 'Square'.
+620:17 TS2532 Object is possibly 'undefined'.
+620:17 TS2532 Object is possibly 'undefined'.
+622:5 TS18048 'man' is possibly 'undefined'.
+622:22 TS2345 Argument of type 'Square | undefined' is not assignable to parameter of type 'Square'.
+641:17 TS2532 Object is possibly 'undefined'.
+641:17 TS2532 Object is possibly 'undefined'.
+641:80 TS2345 Argument of type 'Square | undefined' is not assignable to parameter of type 'Square'.
+643:20 TS2532 Object is possibly 'undefined'.
+644:17 TS18048 'jumper' is possibly 'undefined'.
+644:38 TS2345 Argument of type 'Square | undefined' is not assignable to parameter of type 'Square'.
+645:17 TS18048 'jumper' is possibly 'undefined'.
+645:38 TS2345 Argument of type 'Square | undefined' is not assignable to parameter of type 'Square'.
+647:5 TS18048 'jumper' is possibly 'undefined'.
+647:25 TS2345 Argument of type 'Square | undefined' is not assignable to parameter of type 'Square'.
+669:20 TS2532 Object is possibly 'undefined'.
+671:5 TS18048 'jumper' is possibly 'undefined'.
+671:25 TS2345 Argument of type 'Square | undefined' is not assignable to parameter of type 'Square'.
+676:5 TS18048 'jumper' is possibly 'undefined'.
+676:25 TS2345 Argument of type 'Square | undefined' is not assignable to parameter of type 'Square'.
+694:17 TS2532 Object is possibly 'undefined'.
+696:5 TS18048 'man' is possibly 'undefined'.
+696:22 TS2345 Argument of type 'Square | undefined' is not assignable to parameter of type 'Square'.
+697:17 TS18048 'man' is possibly 'undefined'.
+700:5 TS2532 Object is possibly 'undefined'.
+700:5 TS2532 Object is possibly 'undefined'.
+700:67 TS2345 Argument of type 'Square | undefined' is not assignable to parameter of type 'Square'.
+702:17 TS18048 'man' is possibly 'undefined'.
+702:35 TS2345 Argument of type 'Square | undefined' is not assignable to parameter of type 'Square'.
+719:5 TS2532 Object is possibly 'undefined'.
+719:5 TS2532 Object is possibly 'undefined'.
+719:67 TS2345 Argument of type 'Square | undefined' is not assignable to parameter of type 'Square'.
+782:17 TS2532 Object is possibly 'undefined'.
+799:17 TS2532 Object is possibly 'undefined'.
+800:17 TS18048 'man' is possibly 'undefined'.
+800:41 TS2345 Argument of type 'Square | undefined' is not assignable to parameter of type 'Square'.
+803:17 TS18048 'man' is possibly 'undefined'.
+803:41 TS2345 Argument of type 'Square | undefined' is not assignable to parameter of type 'Square'.
+804:17 TS18048 'man' is possibly 'undefined'.
+804:41 TS2345 Argument of type 'Square | undefined' is not assignable to parameter of type 'Square'.
+807:17 TS2532 Object is possibly 'undefined'.
+853:5 TS2322 Type 'string' is not assignable to type '"red" | "black"'.
+854:5 TS2322 Type 'string' is not assignable to type '"red" | "black" | "nobody"'.
+969:5 TS2322 Type 'undefined' is not assignable to type 'Table'.
+979:5 TS2322 Type 'undefined' is not assignable to type 'Table'.
+1026:13 TS2339 Property 'spacer' does not exist on type 'JSX.IntrinsicElements'.
