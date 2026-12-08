@@ -182,8 +182,8 @@ a "work tree" is a view
 		</>
 
 		<section label="Deep paths" sticky="stack" collapsible dividing>
-			<example "Deep paths" description="When the open path is deeper than the tree is wide, the first columns narrow to strips.">
-				<tree id="docs-tree-columns-deep" appearance="columns" sticky-path column-titles="Parts" show="icon which count chevron" label="Parts" style="height: 15em" path={["board", "radio", "front end", "mixer", "oscillator", "crystal"]}>
+			<example "Deep paths" description="With `narrow-before`, when the open path is deeper than the tree is wide, the first columns narrow to strips.  Without it, no column narrows:  the box scrolls sideways.">
+				<tree id="docs-tree-columns-deep" appearance="columns" sticky-path narrow-before="2" column-titles="Parts" show="icon which count chevron" label="Parts" style="height: 15em" path={["board", "radio", "front end", "mixer", "oscillator", "crystal"]}>
 					<json>
 						[
 							{ "id": "board", "label": "board", "which": "top", "icon": "microchip", "children": [
@@ -215,7 +215,7 @@ a "work tree" is a view
 				</tree>
 				<list slot="description" bulleted>
 					<item>Each strip shows only its pick's icon and name, as few strips as it takes.</item>
-					<item>The last two columns never narrow, nor the selected row's:  <text code>narrow-before</text> says how many at the end stay wide.  On a phone, more narrow when two wide ones don't fit.</item>
+					<item>The last two columns never narrow, nor the selected row's:  <text code>narrow-before</text> says how many at the end stay wide;  without it, none narrow.  On a phone, more narrow when two wide ones don't fit.</item>
 					<item>Point at a strip to see its column whole.</item>
 					<item>With <text code>sticky-path</text>, the line above the columns names each pick:  click one to pick it again, keeping the columns after it.</item>
 				</list>

@@ -2528,7 +2528,8 @@ export const HELP_TABLE: Readonly<
         '`appearance="columns"`: the narrowest a full column is drawn, however it got its width (`size`, a fit to its rows, a drag): a number of px (`200`, `200px`), `em`, `rem` or a percent of the tree\'s width.',
       "column-max-width":
         '`appearance="columns"`: the widest a full column is drawn, however it got its width, written as `column-min-width` is; `size="auto"` fits a column to its rows up to it.',
-      "narrow-before": '`appearance="columns"`: how many columns at the end never narrow.',
+      "narrow-before":
+        '`appearance="columns"`: how many columns at the end never narrow; none: no column ever narrows, the columns keep their widths and the box scrolls sideways.',
       show: '`appearance="columns"`: which parts each row shows, as words: `icon which count chevron`; the label always shows.',
       groups:
         '`appearance="columns"` with headers in `items` (`kind: "header"`): how a column shows the groups under them.',
