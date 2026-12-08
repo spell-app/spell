@@ -416,6 +416,94 @@ test("a repo with no `packages/` (spell-epic, I15):  `open` writes the whole rep
   for (const workspace of [seo, repoWindow, old]) assert.equal(workspace.settings["js/ts.experimental.useTsgo"], false)
 })
 
+test("extra folders (`windows.folders`):  after the epic folder, missing ones left out;  `init` adds them once, a hand-added one kept", () => {
+  // a repo of its own, beside another repo's checkout;  its config names that checkout and one that isn't there
+  const top = realpathSync(mkdtempSync(join(tmpdir(), "window-extra-")))
+  const repo = join(top, "repo")
+  mkdirSync(join(repo, ".git", "worktrees"), { recursive: true })
+  mkdirSync(join(repo, ".epic"))
+  writeFileSync(
+    join(repo, ".epic", "config.json5"),
+    JSON.stringify({
+      worktreesFolder: "../repo.worktrees",
+      contentFolder: "../repo.epics",
+      windows: {
+        default: "repo",
+        repoName: "repo",
+        contentName: "repo.epics",
+        worktreeOnly: true,
+        folders: [
+          { path: "../other-repo", name: "other (main)" },
+          { path: "../missing-repo", name: "missing" }
+        ]
+      }
+    })
+  )
+  mkdirSync(join(top, "repo.epics"))
+  mkdirSync(join(top, "other-repo"))
+  // another spelling of the other checkout:  a link to it
+  symlinkSync("other-repo", join(top, "other-link"))
+  mkdirSync(join(top, "repo.worktrees", "seo"), { recursive: true })
+  mkdirSync(join(top, "repo.worktrees", "old"), { recursive: true })
+  mkdirSync(join(top, "repo.worktrees", "hand"), { recursive: true })
+  const ongoing = join(top, "repo.epics", "windows", "ongoing")
+  mkdirSync(ongoing, { recursive: true })
+  // a window file from before `windows.folders`:  no extra folder
+  writeFileSync(
+    join(ongoing, "old.code-workspace"),
+    JSON.stringify({
+      folders: [
+        { path: "../../../repo.worktrees/old", name: "⎇ old" },
+        { path: "../..", name: "repo.epics" }
+      ],
+      settings: {}
+    })
+  )
+  // one with the other checkout added by hand, through the link, under a name of its own
+  const handFolders = [
+    { path: "../../../repo.worktrees/hand", name: "⎇ hand" },
+    { path: "../..", name: "repo.epics" },
+    { name: "mine", path: "../../../other-link" }
+  ]
+  writeFileSync(join(ongoing, "hand.code-workspace"), JSON.stringify({ folders: handFolders, settings: {} }))
+  const code =
+    "const { Window } = await import(process.env.WINDOW_SCRIPT);" +
+    "const { readFileSync } = await import('node:fs');" +
+    'const { file } = Window.open("seo", "repo", { fromCurrent: false, noOpen: true });' +
+    "const read = (path) => JSON.parse(readFileSync(path, 'utf8'));" +
+    "const written = Window.init();" +
+    "const again = Window.init();" +
+    "console.log(JSON.stringify({ seo: read(file), written, again, old: read(process.env.OLD), hand: read(process.env.HAND) }))"
+  const run = spawnSync(process.execPath, ["--input-type=module", "-e", code], {
+    encoding: "utf8",
+    env: {
+      ...process.env,
+      EPIC_CHECKOUT: repo,
+      OLD: join(ongoing, "old.code-workspace"),
+      HAND: join(ongoing, "hand.code-workspace"),
+      WINDOW_SCRIPT: join(import.meta.dirname, "..", "src", "window.mjs")
+    }
+  })
+  rmSync(top, { recursive: true, force: true })
+  assert.equal(run.status, 0, run.stderr)
+  const { seo, written, again, old, hand } = JSON.parse(run.stdout)
+  // a new window:  the worktree, the epic folder, then the other checkout relative to the file;  the missing one left out
+  assert.deepEqual(seo.folders, [
+    { path: "../../../repo.worktrees/seo", name: "⎇ seo" },
+    { path: "../..", name: "repo.epics" },
+    { path: "../../../other-repo", name: "other (main)" }
+  ])
+  // `init` adds it to the old file, at the end
+  assert.deepEqual(old.folders.at(-1), { path: "../../../other-repo", name: "other (main)" })
+  assert.equal(old.folders.length, 3)
+  assert.ok(written.includes("../repo.epics/windows/ongoing/old.code-workspace"))
+  // the hand-added one, another spelling of it, is kept as it was and not added twice
+  // (the file is still written:  its `files.exclude` goes in)
+  assert.deepEqual(hand.folders, handFolders)
+  // and a second `init` finds nothing to add
+  assert.ok(!again.some((path) => path.includes("ongoing/")))
+})
+
 test("a repo moved behind a compat link (I59):  `init` drops the epic folder that's gone, adds the one found", () => {
   // spell-epic moved to spell/, its epic folder to spell/new.epics, links at the old names;
   // its config still names `../repo.epics`, which only the OLD spelling of the checkout finds

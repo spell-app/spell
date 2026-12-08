@@ -428,7 +428,8 @@ export class Window {
    *   written when missing (`ensureRepoWindow()`)
    * - a worktree's window (`<windowsFolder>/ongoing/`):  its `files.exclude` and the repo's own settings,
    *   and the epic folder when it lacks it,
-   *   a folder that's gone (an old epic folder) dropped (`withContentFolder()`)
+   *   a folder that's gone (an old epic folder) dropped (`withContentFolder()`),
+   *   then the repo's extra folders (`windows.folders`) it lacks (`withExtraFolders()`)
    *   - a worktree-only window (`windows.worktreeOnly`):  the main checkout's folder dropped too, as a new one never has
    *     it (Owen, 2026-10-22:  Quick Open listed every file twice, the main checkout's beside the worktree's:  the
    *     `.spell-main` hiding works in the Explorer only)
@@ -465,7 +466,7 @@ export class Window {
       const file = join(ongoing, name)
       const old = !CONFIG.worktreeOnlyWindow(name.replace(/\.code-workspace$/, ""))
       const refreshed = refresh(file, (workspace) => {
-        const folders = Window.withContentFolder(workspace.folders ?? [], ongoing)
+        const folders = Window.withExtraFolders(Window.withContentFolder(workspace.folders ?? [], ongoing), ongoing)
         // worktree-only:  the main checkout goes too, its files were the second copy of each in Quick Open;  never a
         // FIRST folder, which would restart the window's extensions (a window written with the main checkout first)
         workspace.folders = old
@@ -534,6 +535,32 @@ export class Window {
     return existsSync(shared) ? [{ path: relative(fromDir, shared), name: CONFIG.windows.contentName }] : []
   }
 
+  /**
+   * The repo's extra window folders (`windows.folders`) as window folders, `[{ path, name }]` with `path` relative to
+   * `fromDir` (where the window file is), in the order the config lists them.
+   * - each `path` in the config is relative to the main checkout:  another repo's checkout beside it, say
+   * - one that doesn't exist is left out, as `sharedFolder()` leaves out a missing epic folder
+   * - every worktree's window gets them, after the epic folder (`worktreeWorkspace()`, `init`)
+   */
+  static extraFolders(fromDir) {
+    return CONFIG.windows.folders
+      .map(({ path, name }) => ({ path: resolve(MAIN_ROOT, path), name }))
+      .filter(({ path }) => existsSync(path))
+      .map(({ path, name }) => ({ path: relative(fromDir, path), name }))
+  }
+
+  /**
+   * A worktree window's `folders` with the repo's extra folders (`extraFolders()`) in them, each added at the end
+   * when it isn't there yet (`fromDir`:  where the window file is, its paths relative to it).
+   * - one there already, wherever and in any spelling (added by hand, say), is kept as it is, never added twice:
+   *   matched by real path, as `withContentFolder()` matches the epic folder
+   */
+  static withExtraFolders(folders, fromDir) {
+    const has = (extra) =>
+      folders.some((folder) => RealPath.same(resolve(fromDir, folder.path ?? ""), resolve(fromDir, extra.path)))
+    return [...folders, ...Window.extraFolders(fromDir).filter((extra) => !has(extra))]
+  }
+
   ////////////////
   // ## Moving the window files out of the repo
   ////////////////
@@ -600,6 +627,7 @@ export class Window {
    *     the main root first (for the Claude panel), then `⎇ <name>`, then the epic folder;  entering it asks nothing
    *   - either way, the main root's files hidden (`filesExclude({ worktree: true })`):  the worktree has the same ones
    * - the repo's own settings (`windows.settings`;  epic `intellisense` P4)
+   * - the repo's extra folders (`windows.folders`), after the epic folder (`extraFolders()`)
    * - its look (epic `windows-and-review` P5, Q1):  `color`, a look's name (`LOOKS`);  else `from`'s,
    *   the window file of the window it's opened from (its theme and colours, a staying session's tint left out);
    *   else `pkg`'s theme, the title bar tinted the worktree's own colour (`tint()`)
@@ -626,7 +654,11 @@ export class Window {
     // EnterWorktree (epic `epic-engine` P12, r11:  Claude Code asks before entering one outside `.claude/worktrees/`)
     const first = CONFIG.isOutside(CONFIG.worktreeFolder(name))
     return {
-      folders: [...(first ? [worktree, ...repo] : [...repo, worktree]), ...Window.sharedFolder(ongoing)],
+      folders: [
+        ...(first ? [worktree, ...repo] : [...repo, worktree]),
+        ...Window.sharedFolder(ongoing),
+        ...Window.extraFolders(ongoing)
+      ],
       settings,
       spell: { package: pkg }
     }
