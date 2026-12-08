@@ -23,6 +23,21 @@ const STAR_WARS = "@spell/examples/StarWarsSite"
 /** The editor's menu bar's menus, in order. */
 const MENUS = ["FileBarMenu", "EditBarMenu", "ViewBarMenu", "RunBarMenu", "HelpBarMenu"]
 
+/** Every link's `href` in the running site of `tab`, through its views' shadow roots, as written. */
+function siteHrefs(tab: Page): Promise<string[]> {
+  return tab.evaluate(() => {
+    const hrefs: string[] = []
+    const walk = (root: ParentNode) => {
+      for (const element of root.querySelectorAll("*")) {
+        if (element.localName === "a" && element.getAttribute("href")) hrefs.push(element.getAttribute("href")!)
+        if (element.shadowRoot) walk(element.shadowRoot)
+      }
+    }
+    for (const site of document.querySelectorAll(".spell-site-frame")) walk(site)
+    return hrefs
+  })
+}
+
 describe.skipIf(!SERVING)("a /run/ address is the editor in Run", { timeout: 300_000 }, () => {
   let browser: Browser
 
@@ -85,6 +100,29 @@ describe.skipIf(!SERVING)("a /run/ address is the editor in Run", { timeout: 300
     const copy = await context.newPage()
     await copy.goto(tab.url(), { timeout: 60_000 })
     await expectEditorInRun(copy, { site: true })
+    await context.close()
+  })
+
+  test("a site link's href in Run is the page's whole Run address;  opened in a new context, it's that page in the editor (I9)", async () => {
+    const { context, tab } = await freshTab()
+    await tab.goto(`${EDITOR}run/${STAR_WARS}/films`, { timeout: 60_000 })
+    await expectEditorInRun(tab, { site: true })
+    await tab.waitForSelector(".AppPane .spell-site-page", { timeout: 90_000 })
+    await tab.waitForTimeout(2000)
+    const hrefs = await siteHrefs(tab)
+    // the films' links, and the site's own navigation:  each under `/run/<project>`, never a bare `/films/2`
+    expect(hrefs).toContain(`/run/${STAR_WARS}/films/2`)
+    expect(hrefs.filter((href) => /^\/(films|people|planets)\b/.test(href))).toEqual([])
+    // what a new window, a middle-click or a copied link opens
+    const elsewhere = await browser.newContext({ viewport: { width: 1400, height: 860 } })
+    const opened = await elsewhere.newPage()
+    await opened.goto(new URL(`/run/${STAR_WARS}/films/2`, EDITOR).href, { timeout: 60_000 })
+    await expectEditorInRun(opened, { site: true })
+    expect(new URL(opened.url()).pathname).toBe(`/run/${STAR_WARS}/films/2`)
+    await elsewhere.close()
+    // a plain click still goes there in place
+    await tab.locator(".AppPane").getByText("The Empire Strikes Back").first().click()
+    await tab.waitForURL(`**/run/${STAR_WARS}/films/2`, { timeout: 30_000 })
     await context.close()
   })
 

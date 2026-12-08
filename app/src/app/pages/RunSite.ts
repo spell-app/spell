@@ -70,6 +70,17 @@ export class RunSite implements SiteHost {
   }
 
   /**
+   * Its links' base (`SiteHost.linkBase`):  the project's Run URL, `/run/<project>`, so a link's `href` is the editor's
+   * real address of that page (`urlFor()`'s rule) and a new tab, a middle-click or a copied link opens it there;
+   * before, the bare `/hardware/systems` went to Spell's home page (epic `spell-main` I9).
+   * - `undefined` with no project.
+   */
+  get linkBase(): string | undefined {
+    const { project } = editor
+    return project ? RunSite.runUrlFor(project.path, "/") : undefined
+  }
+
+  /**
    * The editor's Run URL of the running site's `address`:  the project's, then the address, never a file's.
    * - `/` => `/run/owen@spell/dashboard`;  `/hardware/systems` => `/run/owen@spell/dashboard/hardware/systems`.
    * - Its `?...` part kept:  `/data?order=-created-at` => `/run/<project>/data?order=-created-at`.

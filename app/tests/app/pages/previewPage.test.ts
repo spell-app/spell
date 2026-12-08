@@ -72,6 +72,19 @@ describe.skipIf(!SERVING)("Preview's page", { timeout: 240_000 }, () => {
     await tab.waitForSelector(SITE_PAGE, { timeout: 60_000 })
     await tab.waitForTimeout(1500)
     await expectBare(tab)
+    // its links' hrefs are Preview's whole addresses, for a new tab or a copied link (epic `spell-main` I9)
+    const hrefs = await tab.evaluate(() => {
+      const found: string[] = []
+      const walk = (root: ParentNode) => {
+        for (const element of root.querySelectorAll("*")) {
+          if (element.localName === "a" && element.getAttribute("href")) found.push(element.getAttribute("href")!)
+          if (element.shadowRoot) walk(element.shadowRoot)
+        }
+      }
+      walk(document)
+      return found
+    })
+    expect(hrefs).toContain(`/preview/${STAR_WARS}/films/2`)
     await tab.getByText("The Empire Strikes Back").first().click()
     await tab.waitForURL(`**/preview/${STAR_WARS}/films/2`, { timeout: 30_000 })
     await tab.reload({ timeout: 60_000 })

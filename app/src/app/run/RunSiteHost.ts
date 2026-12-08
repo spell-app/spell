@@ -35,6 +35,14 @@ export class RunSiteHost implements SiteHost {
   /** The site's address on the page, still encoded, no `/` at its end:  `/preview/@spell/examples/StarWarsSite`. */
   readonly base: string
 
+  /**
+   * Its links' base (`SiteHost.linkBase`):  its own `base`, so a link's `href` is the page's real address,
+   * `/preview/<project>/films/4`, for a new tab or a copied link (epic `spell-main` I9).
+   */
+  get linkBase(): string {
+    return this.base
+  }
+
   /** Where the site draws, where a link's section is looked for. */
   private readonly root: ParentNode
 

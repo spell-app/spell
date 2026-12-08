@@ -15,6 +15,7 @@ import { insert, isServer, type JSX } from "@solidjs/web"
 // Import directly to avoid circular import
 import { protoMerged } from "spell/util/decorators"
 import { PLATFORMS, platformsIn } from "spell/util/platform"
+import { AddressRoutes } from "spell/util/AddressRoutes"
 import { E } from "spell/element"
 // Import directly to avoid circular import
 import { DOMElement, type TagSetup } from "./DOMElement"
@@ -387,10 +388,14 @@ export abstract class UIComponent<V extends E.ComponentVocabulary = E.ComponentV
    *   its `<a>`'s `href`, `linkTarget` its `target`.
    * - `undefined` without a `link`, with an empty one (a card's bare `link` is a look), or while disabled:
    *   the family draws no `href`, and a disabled link says `aria-disabled` itself.
+   * - In a running site, one of its own addresses carries the site's link base (`AddressRoutes.siteHref()`):
+   *   `/hardware/systems` => `/run/<project>/hardware/systems`, so a new tab, a middle-click or a copied link goes
+   *   there;  a plain click still shows it in place (epic `spell-main` I9).
    */
   get linkTo(): string | undefined {
     const link = E.Reactive.attributeValue(this, LINK)
-    return typeof link === "string" && link !== "" && !this.isMarkedDisabled ? link : undefined
+    if (typeof link !== "string" || link === "" || this.isMarkedDisabled) return undefined
+    return AddressRoutes.siteHref(this.domElement, link)
   }
 
   /**
