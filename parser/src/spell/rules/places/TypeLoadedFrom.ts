@@ -69,6 +69,8 @@ export class TypeLoadedFrom extends SavedInPlace<"type|place?|path", TypeLoadedF
       const message = language.parserMessage("type-in-two-places", { place: already.placeName.replace(/_/g, " ") })
       return SpellStatement.refuse(match, message)
     }
+    // its second line, a list under another type's things too:  the type's place is said once, by its first
+    match.data.again = already === match.data.placeType
     match.data.collection = collectionOfType(subject)
     const under = othersIdIn(language, textIn(path))
     if (under) {
@@ -87,7 +89,8 @@ export class TypeLoadedFrom extends SavedInPlace<"type|place?|path", TypeLoadedF
   private findOwner(match: P.MatchFor<this>, subject: P.TypeScope, ownerWords: string): P.Match | undefined {
     const { scope } = match
     const language = SP.Language.of(scope)
-    const owner = scope.getType(SP.typeName(ownerWords))
+    // a name of several words dashed, as a type is named everywhere:  `registry asset` => `RegistryAsset`
+    const owner = scope.getType(SP.typeName(ownerWords.split(/\s+/).join("-")))
     if (!owner) {
       return SpellStatement.refuse(match, language.parserMessage("loaded-under-no-type", { type: ownerWords }))
     }
@@ -99,6 +102,12 @@ export class TypeLoadedFrom extends SavedInPlace<"type|place?|path", TypeLoadedF
     // at its address, as the short form's own refusal is the line's
     SP.SpellWarnings.refuseIf(match, message, (holder) => !TypeLoadedFrom.underOf(holder), match.groups.path)
     return undefined
+  }
+
+  /** Its type's `savedIn`, by its first such line:  a second compiles to nothing of its own. */
+  getAST(match: P.MatchFor<this>): P.ASTStatementGroup {
+    if (match.data.again) return new P.ASTStatementGroup(match, { statements: [] })
+    return super.getAST(match)
   }
 
   /** SIDE EFFECT:  our type is saved in the place this line names -- see `SavedInPlace.mutateScope()`. */
@@ -130,13 +139,15 @@ export class TypeLoadedFrom extends SavedInPlace<"type|place?|path", TypeLoadedF
    * Is this type's list read under another type's things (`{netlist's id}`)?  That type's collection, and its
    * property holding these:  its list's own lines are that list's.
    * - Read off the records found while parsing, once the project has parsed.
+   * - Its LIST of these:  a single one of them it also has, `its "current revision" is a revision`, isn't it.
    */
   static underOf(match: P.Match): { collection: string; field: string } | undefined {
     const { owner } = match.data as TypeLoadedFromData
     if (!owner) return undefined
     const names = [typeWordsOf(owner.subject), owner.plural, owner.subject.name].map(squashed)
     const isOurs = (variable: P.ScopeVariable) =>
-      names.includes(squashed(`${variable.datatype ?? ""}`.replace(/^list of /, "")))
+      /^list of /.test(`${variable.datatype ?? ""}`) &&
+      names.includes(squashed(`${variable.datatype}`.replace(/^list of /, "")))
     const holder = owner.type.variables.scan(isOurs).find(isOurs)
     return holder && { collection: collectionOfType(owner.type), field: fieldNamed(`${holder.name}`) }
   }
@@ -155,6 +166,8 @@ type TypeLoadedFromData = {
   collection?: string
   /** Read under each thing of another type:  that type, and our own. */
   owner?: { type: P.TypeScope; subject: P.TypeScope; plural: string }
+  /** Its type already lives in this place, by a line above:  a list under another type's things too. */
+  again?: boolean
 }
 
 /** A type's name, any way it's written, the same:  `netlist-revisions`, `NetlistRevision`, `netlist revision`. */
