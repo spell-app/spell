@@ -5500,6 +5500,21 @@
     },
     {
       "kind": "method",
+      "name": "saveAsFile",
+      "of": "core",
+      "module": "browser",
+      "params": [
+        {
+          "name": "value"
+        },
+        {
+          "name": "name"
+        }
+      ],
+      "description": "Save `value` as a file named `name`, in the browser's Downloads folder, as any download: `save the report as a file named \"parts.csv\"`."
+    },
+    {
+      "kind": "method",
       "name": "share",
       "of": "core",
       "module": "browser",

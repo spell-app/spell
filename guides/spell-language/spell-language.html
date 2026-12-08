@@ -364,7 +364,28 @@ a "discard pile" is a pile
 a "column" is a pile
 	it is droppable when
 		it is empty and the card is a king</ui-code>
+          <!-- prettier-ignore -->
+          <ui-code language="spell" collapsed>a "table column" is a thing
+	its "property" is text
+	its "title" is text
+
+a "shelf" is a page
+	its "sizes" is a list of numbers:
+		- 25
+		- 50
+	its "columns" is a list of table columns:
+		- property = "name", title = "Name"
+		- property = "owner", title = "Owner"</ui-code>
           <ul>
+            <li>
+              <b>A list's starting items go one to a line</b>, under a line ending in <code>:</code>, each starting
+              <code>- </code>: a value, or a thing's properties, <code>- property = "name", title = "Name"</code>. A
+              property's type ends in it (<code>its "sizes" is a list of numbers:</code>), and so can a variable
+              (<code>sizes is a new list of numbers:</code>) or a <code>set</code> (<code>set the sizes to:</code>). A
+              rule about the list stays on its line, before the <code>:</code>. A list of plain values can still be
+              written <code>[25, 50]</code>; a bracketed list of <code>(a new ... with ...)</code> is an old form, which
+              Fix it and <code>spell upgrade</code> rewrite one to a line.
+            </li>
             <li>
               <b>Positions count from 1</b>, as people count: <code>the first card of the deck</code>,
               <code>item 3 of the hand</code>, <code>the last card</code>.
@@ -487,7 +508,8 @@ a card belongs to one pile</ui-code>
               <code>when the browser tab is shown:</code>, <code>- when it comes on screen:</code>,
               <code>when the app is idle for 5 minutes:</code>. And the browser does a few things for a program:
               <code>go full screen</code>, <code>copy its link to the clipboard</code>, <code>share its link</code>,
-              <code>send a system notification "Done"</code>.
+              <code>send a system notification "Done"</code>, and
+              <code>save the report as a file named "parts.csv"</code>, a file the page made, as a download.
             </li>
             <li>
               <b>Repeating</b>: <code>every 2 seconds</code>, its steps under it, in a type's outline or at a file's top.

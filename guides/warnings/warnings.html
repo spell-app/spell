@@ -2483,6 +2483,32 @@
           </ul>
         </ui-section>
 
+        <ui-section
+          id="s133"
+          label="S133 · A list of things in square brackets, the old way"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >A list of things goes one to a line: end this line "a new list of <i>things</i>:", then each under it, "-
+              <i>its pairs</i>".</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> A list of new things at the end of a line, <code>[(a new box with name = "top"), ...]</code>,
+            used to go on that one line. Now each thing goes on a line of its own, under the line, starting
+            <code>- </code>.
+          </p>
+          <p>
+            <b>Write instead:</b> End the line in <code>a new list of boxes:</code>, then each thing's pairs on a line
+            under it: <code>- name = "top"</code>. <code>spell lint --fix</code> does it for you.
+          </p>
+        </ui-section>
+
         <footer class="spell-doc-footer">
           <ui-divider></ui-divider>
           <p class="meta">Updated 2026-12-04.</p>

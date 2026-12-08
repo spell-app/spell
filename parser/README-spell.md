@@ -652,6 +652,17 @@ export function shout(text: string): string { return text.toUpperCase() }
   `every task in its tasks`, `the first 6 properties in mains`.  The word names what the list holds:
   `every recipe in its tasks` is an error saying it holds tasks.  `every collection in family cookbook where ...` too.
 - `a card belongs to one pile` makes piles exclusive:  adding a card to one takes it out of the last.
+- A list's starting items go one to a line, under a line ending in `:`, each starting `- `
+  ([PARSING](src/spell/PARSING.md#dashed-lists-its-sizes-is-a-list-of-numbers-then---25-spdashedlist)):
+
+  | Spell | JavaScript |
+  | --- | --- |
+  | `its "sizes" is a list of numbers:` then `- 25`, `- 50` | `new List({ instanceType: "number", items: [25, 50] })` |
+  | `its "columns" is a list of table columns:` then `- property = "name", title = "Name"` | `items: [new TableColumn({ property: "name", title: "Name" })]` |
+  | `set the sizes to:` then `- 25` | `this.sizes = [25]` |
+
+  A plain value's `[25, 50]` stays;  a bracketed list of `(a new ... with ...)` is an old form (`bracketed-things`,
+  Spell 0.11.0), rewritten one to a line.
 
 ### Numbers with units
 
@@ -905,6 +916,15 @@ A thing hears an event when its handler says so, and sends one with `send`:
   `go full screen`, `exit full screen`, `copy its link to the clipboard`, `share its link titled "Soup"` (the device's
   own Share menu, or a copy where there's none), `send a system notification "Timer done"` (the system's own, seen
   even when the tab is hidden;  `notify` shows one inside the program).
+- `save the report as a file named "parts.csv"` (Spanish `guardar el informe como un archivo llamado "parts.csv"`)
+  hands the person a file the page made itself, in the browser's Downloads folder, as any download;  nothing is sent
+  to a server.
+  - The text is any value, said as a drawing says it;  always UTF-8, typed by the name's ending:  `.csv` `text/csv`
+    (starting with a byte-order mark, so a spreadsheet reads its accents right), `.json` `application/json`, any other
+    `text/plain`.
+  - The name is kept as written.  The console says what it couldn't do as asked:  no name, or no browser page
+    (nothing saved);  a folder in the name (saved under its last part, as browsers do);  a name with no ending
+    (saved as plain text).
 - `trigger` and `fire` stay what they were:  to every listener, no chain, nothing to cancel.
   - The app and each page hear it too, by their own handler:  a page's `<on fizz>` hears `trigger fizz`,
     with no `on fizz:` at a file's top (FizzBuzz's explainer).

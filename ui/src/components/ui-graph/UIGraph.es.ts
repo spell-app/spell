@@ -33,6 +33,7 @@ export const graphEs = {
     graphOpenNode: "Abrir {label}",
     graphCloseNode: "Cerrar {label}",
     graphFit: "Ajustar",
+    graphFitTip: "Ajustar todo el dibujo a la vista",
     graphTop: "Inicio",
     graphLoading: "Cargando …"
   },

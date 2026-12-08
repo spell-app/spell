@@ -70,13 +70,76 @@ export class GraphLayout {
     return { width: level.width + 2 * margin, height: level.height + 2 * margin, nodes, edges, pins, groups }
   }
 
+  /**
+   * `layout` with each port on a box's left or right side moved onto its node's outline at its height (`sideAt`:  the
+   * outline's x on that side at `y`), and its edges' ends with it:  a box drawn as a shape narrower than its rectangle
+   * at some heights (a hexagon's points, a rounded corner) has its ports and lines meet it, not the air beside it
+   * (I104).  Its height kept, so a column of ports stays level.
+   * - Only a port on its rectangle's side moves (as `GraphLayout` puts them);  and an edge's end only where it is at
+   *   that port, with the handles lying on it (a `bezier`'s), so the line runs on as it did.
+   * - Unchanged where `sideAt` gives the rectangle's sides:  the same object back.
+   */
+  static onOutlines(
+    layout: GraphLayoutResult,
+    sideAt: (placed: GraphPlacedNode, side: "left" | "right", y: number) => number
+  ): GraphLayoutResult {
+    const moved = new Map<string, { from: GraphPoint; x: number }>()
+    const nodes = layout.nodes.map((placed) => {
+      let changed = false
+      const ports = placed.ports.map((port) => {
+        if (port.side !== "left" && port.side !== "right") return port
+        const side = placed.x + (port.side === "left" ? 0 : placed.width)
+        if (Math.abs(port.x - side) > 0.5) return port
+        const x = sideAt(placed, port.side, port.y)
+        if (!Number.isFinite(x) || Math.abs(x - port.x) < 0.01) return port
+        moved.set(port.path, { from: { x: port.x, y: port.y }, x })
+        changed = true
+        return { ...port, x }
+      })
+      return changed ? { ...placed, ports } : placed
+    })
+    if (!moved.size) return layout
+    const near = (a: GraphPoint, b: GraphPoint) => Math.abs(a.x - b.x) <= 1.01 && Math.abs(a.y - b.y) <= 0.5
+    const edges = layout.edges.map((edge) => {
+      const points = edge.points.map((point) => ({ ...point }))
+      let changed = false
+      const end = (path: string, index: number, step: 1 | -1) => {
+        const port = moved.get(path)
+        if (!port || !points[index] || !near(points[index], port.from)) return
+        const at = { ...points[index] }
+        // the end, then any handle lying on it
+        for (let i = index; points[i] && points[i].x === at.x && points[i].y === at.y; i += step) {
+          points[i] = { x: port.x, y: port.from.y }
+          if (edge.curve !== "bezier") break
+        }
+        changed = true
+      }
+      end(edge.fromPath, 0, 1)
+      end(edge.toPath, points.length - 1, -1)
+      return changed ? { ...edge, points } : edge
+    })
+    return { ...layout, nodes, edges }
+  }
+
   /** `d` of an edge's `<path>`:  cubic curves through its points, leaving and entering along its sides. */
   static pathFor(edge: Pick<GraphPlacedEdge, "points" | "fromSide" | "toSide" | "routed" | "curve">): string {
+    return GraphLayout.piecesFor(edge)
+      .map(({ kind, points }) => kind + points.map((point) => `${round(point.x)} ${round(point.y)}`).join(" "))
+      .join("")
+  }
+
+  /**
+   * An edge's drawn line as the pieces of its `<path>` (`pathFor()`):  a move to its start, then lines, quadratic
+   * and cubic curves, each with its handles and end.
+   */
+  private static piecesFor(
+    edge: Pick<GraphPlacedEdge, "points" | "fromSide" | "toSide" | "routed" | "curve">
+  ): PathPiece[] {
     const { points, fromSide, toSide } = edge
-    if (points.length < 2) return ""
-    if (edge.curve === "bezier") return GraphLayout.bezierPath(points)
-    if (edge.routed) return GraphLayout.squarePath(points)
-    let d = `M${round(points[0].x)} ${round(points[0].y)}`
+    if (points.length < 2) return []
+    if (edge.curve === "bezier") return GraphLayout.bezierPieces(points)
+    if (edge.routed) return GraphLayout.squarePieces(points)
+    const pieces: PathPiece[] = [{ kind: "M", points: [points[0]] }]
     for (let i = 1; i < points.length; i++) {
       const p = points[i - 1]
       const q = points[i]
@@ -84,31 +147,29 @@ export class GraphLayout {
       const forward = Math.sign(q.x - p.x) || 1
       const [c1x, c1y] = i === 1 ? GraphLayout.toward(p, fromSide, reach) : [p.x + forward * reach, p.y]
       const [c2x, c2y] = i === points.length - 1 ? GraphLayout.toward(q, toSide, reach) : [q.x - forward * reach, q.y]
-      d += `C${round(c1x)} ${round(c1y)} ${round(c2x)} ${round(c2y)} ${round(q.x)} ${round(q.y)}`
+      pieces.push({ kind: "C", points: [{ x: c1x, y: c1y }, { x: c2x, y: c2y }, q] })
     }
-    return d
+    return pieces
   }
 
   /** `points` as cubics (`curve` `bezier`), as they are:  a start, then two handles and an end each. */
-  private static bezierPath(points: readonly GraphPoint[]): string {
-    let d = `M${round(points[0].x)} ${round(points[0].y)}`
-    for (let i = 1; i + 2 < points.length; i += 3) {
-      const [a, b, c] = [points[i], points[i + 1], points[i + 2]]
-      d += `C${round(a.x)} ${round(a.y)} ${round(b.x)} ${round(b.y)} ${round(c.x)} ${round(c.y)}`
-    }
-    return d
+  private static bezierPieces(points: readonly GraphPoint[]): PathPiece[] {
+    const pieces: PathPiece[] = [{ kind: "M", points: [points[0]] }]
+    for (let i = 1; i + 2 < points.length; i += 3)
+      pieces.push({ kind: "C", points: [points[i], points[i + 1], points[i + 2]] })
+    return pieces
   }
 
   /** A square path through `points`, its corners rounded. */
-  private static squarePath(points: readonly GraphPoint[]): string {
+  private static squarePieces(points: readonly GraphPoint[]): PathPiece[] {
     const at = simplify(points)
-    let d = `M${round(at[0].x)} ${round(at[0].y)}`
+    const pieces: PathPiece[] = [{ kind: "M", points: [at[0]] }]
     for (let i = 1; i < at.length; i++) {
       const p = at[i - 1]
       const q = at[i]
       const next = at[i + 1]
       if (!next) {
-        d += `L${round(q.x)} ${round(q.y)}`
+        pieces.push({ kind: "L", points: [q] })
         break
       }
       const r = Math.min(8, Math.hypot(q.x - p.x, q.y - p.y) / 2, Math.hypot(next.x - q.x, next.y - q.y) / 2)
@@ -116,11 +177,39 @@ export class GraphLayout {
         const length = Math.hypot(to.x - from.x, to.y - from.y) || 1
         return { x: from.x + ((to.x - from.x) * by) / length, y: from.y + ((to.y - from.y) * by) / length }
       }
-      const a = toward(q, p, r)
-      const b = toward(q, next, r)
-      d += `L${round(a.x)} ${round(a.y)}Q${round(q.x)} ${round(q.y)} ${round(b.x)} ${round(b.y)}`
+      pieces.push({ kind: "L", points: [toward(q, p, r)] }, { kind: "Q", points: [q, toward(q, next, r)] })
     }
-    return d
+    return pieces
+  }
+
+  /** An edge's drawn line (`pathFor()`) as short straight steps, from its start to its end:  its curves walked. */
+  static lineOf(edge: Pick<GraphPlacedEdge, "points" | "fromSide" | "toSide" | "routed" | "curve">): GraphPoint[] {
+    const line: GraphPoint[] = []
+    for (const { kind, points } of GraphLayout.piecesFor(edge)) {
+      const from = line[line.length - 1]
+      if (kind === "M" || kind === "L" || !from) {
+        line.push(points[points.length - 1])
+        continue
+      }
+      for (let step = 1; step <= CURVE_STEPS; step++) {
+        const t = step / CURVE_STEPS
+        const u = 1 - t
+        if (kind === "Q") {
+          const [c, q] = points
+          line.push({
+            x: u * u * from.x + 2 * u * t * c.x + t * t * q.x,
+            y: u * u * from.y + 2 * u * t * c.y + t * t * q.y
+          })
+        } else {
+          const [c1, c2, q] = points
+          line.push({
+            x: u * u * u * from.x + 3 * u * u * t * c1.x + 3 * u * t * t * c2.x + t * t * t * q.x,
+            y: u * u * u * from.y + 3 * u * u * t * c1.y + 3 * u * t * t * c2.y + t * t * t * q.y
+          })
+        }
+      }
+    }
+    return line
   }
 
   /** A control point `reach` out of `point`, on `side`. */
@@ -138,32 +227,72 @@ export class GraphLayout {
   }
 
   /**
-   * An edge's arrowhead (its `arrow`), as a path:  a triangle `size` long, its tip at that end, pointing into it,
-   * square to the side the line enters by;  a port's tip at the rim of its dot (`portRadius`), not under it.  `""`:  none.
+   * An edge's arrowhead (its `arrow`), as a path:  a triangle `arrowSize` long and 0.8 of it wide, its tip on the
+   * line at that end, pointing into it;  a port's tip at the rim of its dot (`portRadius`), not under it.
+   * - It follows the line as drawn:  the middle of its broad edge is on the line too, `arrowSize` back from the tip,
+   *   so the line runs through its middle and it leans as a curve does there.
+   * - A square route that turns a corner within one arrowhead of its end has it slid back off the corner, onto its
+   *   last straight run long enough to hold it:  pointing along that run, its tip where the run ends.
+   * - `""`:  none;  nor on a line (or the piece of one, cut at a group box's border) shorter than 3 arrowheads.
    */
   static arrowFor(
-    edge: Pick<GraphPlacedEdge, "points" | "fromSide" | "toSide" | "arrow" | "edge">,
+    edge: Pick<GraphPlacedEdge, "points" | "fromSide" | "toSide" | "routed" | "curve" | "arrow" | "edge">,
     metrics: Pick<GraphMetrics, "arrowSize" | "portRadius"> = GRAPH_METRICS
   ): string {
-    const { points, arrow } = edge
-    if (!arrow || points.length < 2) return ""
-    const atEnd = arrow === "end"
-    const at = atEnd ? points[points.length - 1] : points[0]
-    const side = atEnd ? edge.toSide : edge.fromSide
-    const port = (atEnd ? edge.edge.to : edge.edge.from)?.port !== undefined
-    // the way into the end:  against its side's outward way
-    const [ox, oy] = GraphLayout.toward({ x: 0, y: 0 }, side, 1)
-    const inset = port ? metrics.portRadius : 0
+    const { arrow } = edge
+    if (!arrow) return ""
     const size = metrics.arrowSize
+    // walked from the arrowhead's end back
+    const line = GraphLayout.lineOf(edge)
+    if (arrow === "end") line.reverse()
+    if (line.length < 2 || size <= 0 || lengthOf(line) < 3 * size) return ""
+    const port = (arrow === "end" ? edge.edge.to : edge.edge.from)?.port !== undefined
+    const rim = port ? metrics.portRadius : 0
+    const run = GraphLayout.straightRunFor(edge, arrow, line[0], rim, size)
+    const tip = run ? run.tip : alongLine(line, rim)
+    const base = run ? run.base : tip && awayOnLine(line, tip, size)
+    if (!tip || !base) return ""
+    // across the line, half the arrowhead's width each way
     const half = size * 0.4
-    const tip = { x: at.x + ox * inset, y: at.y + oy * inset }
-    const base = { x: tip.x + ox * size, y: tip.y + oy * size }
-    // across the line
-    const [ax, ay] = [-oy * half, ox * half]
+    const [ax, ay] = [((tip.y - base.y) / size) * half, ((base.x - tip.x) / size) * half]
     return (
       `M${round(tip.x)} ${round(tip.y)}L${round(base.x + ax)} ${round(base.y + ay)}` +
       `L${round(base.x - ax)} ${round(base.y - ay)}Z`
     )
+  }
+
+  /**
+   * Where an arrowhead `size` long sits on the last straight run of an edge's drawn line (its `L` pieces), walked
+   * from the `arrow`'s end:  its tip at the end of the first run long enough to hold it (`rim` short of the line's
+   * own end), its base `size` back along it.  None on a line with no such run:  a curve.
+   */
+  private static straightRunFor(
+    edge: Pick<GraphPlacedEdge, "points" | "fromSide" | "toSide" | "routed" | "curve">,
+    arrow: "end" | "start",
+    end: GraphPoint,
+    rim: number,
+    size: number
+  ): { tip: GraphPoint; base: GraphPoint } | undefined {
+    // the straight runs, each from its end nearer the arrowhead
+    const runs: [GraphPoint, GraphPoint][] = []
+    let at: GraphPoint | undefined
+    for (const { kind, points } of GraphLayout.piecesFor(edge)) {
+      const to = points[points.length - 1]
+      if (kind === "L" && at) runs.push(arrow === "end" ? [to, at] : [at, to])
+      at = to
+    }
+    if (arrow === "end") runs.reverse()
+    for (const [near, far] of runs) {
+      const length = Math.hypot(far.x - near.x, far.y - near.y)
+      const cut = near.x === end.x && near.y === end.y ? rim : 0
+      if (length - cut < size) continue
+      const [ux, uy] = [(far.x - near.x) / length, (far.y - near.y) / length]
+      return {
+        tip: { x: near.x + ux * cut, y: near.y + uy * cut },
+        base: { x: near.x + ux * (cut + size), y: near.y + uy * (cut + size) }
+      }
+    }
+    return undefined
   }
 
   /** The middle of an edge's path, for its label. */
@@ -174,6 +303,145 @@ export class GraphLayout {
     const p = points[points.length / 2 - 1]
     const q = points[points.length / 2]
     return { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }
+  }
+
+  /**
+   * Where an edge's label goes, clear of its line (I92):  beside its middle with a gap, never on it.  Where the line
+   * runs level there, above it, centred;  where it runs up or down, to its right, level with the middle;  in between,
+   * on the upper side, leaning away the way the line leans.  `y` is the text's baseline.
+   */
+  static labelPlaceOf(
+    edge: Pick<GraphPlacedEdge, "points" | "fromSide" | "toSide" | "routed" | "curve" | "labelAt">,
+    fontSize: number,
+    // clear of a line up to 5 wide, the label's halo too
+    gap = 6
+  ): { x: number; y: number; anchor: "start" | "middle" | "end" } {
+    const middle = GraphLayout.middleOf(edge)
+    const line = GraphLayout.lineOf(edge)
+    let nearest = 0
+    let least = Infinity
+    line.forEach((point, index) => {
+      const distance = Math.hypot(point.x - middle.x, point.y - middle.y)
+      if (distance < least) [least, nearest] = [distance, index]
+    })
+    const before = line[Math.max(0, nearest - 1)] ?? middle
+    const after = line[Math.min(line.length - 1, nearest + 1)] ?? middle
+    const dx = Math.abs(after.x - before.x)
+    const dy = Math.abs(after.y - before.y)
+    // the digits' height above the baseline, about
+    const rise = fontSize * 0.72
+    if (dx >= dy * 2 || dx + dy === 0) return { x: middle.x, y: middle.y - gap - 1, anchor: "middle" }
+    if (dy >= dx * 2) return { x: middle.x + gap + 1, y: middle.y + rise / 2, anchor: "start" }
+    // sloping:  above, on the side the line leans away from
+    const goesDownRight = (after.x - before.x) * (after.y - before.y) > 0
+    return goesDownRight
+      ? { x: middle.x + gap, y: middle.y - gap, anchor: "start" }
+      : { x: middle.x - gap, y: middle.y - gap, anchor: "end" }
+  }
+
+  /**
+   * Where each labelled edge's label goes (`labelPlaceOf()`), clear of the other lines and labels:  its halo masks only
+   * the line under it, its own's side, never another line (I103).  Two lines crossing at their middles (a level one and
+   * one slanting across it) put their labels on each other's line there.
+   * - Its middle when that's clear;  else the nearest clear place along its line, out from the middle a step at a
+   *   time;  none clear:  its middle.
+   * - `widths`:  each labelled edge's label's width at `fontSize`.  Earlier edges place first.
+   */
+  static labelPlacesOf(
+    edges: readonly GraphPlacedEdge[],
+    widths: ReadonlyMap<GraphPlacedEdge, number>,
+    fontSize: number
+  ): Map<GraphPlacedEdge, { x: number; y: number; anchor: "start" | "middle" | "end" }> {
+    type Place = { x: number; y: number; anchor: "start" | "middle" | "end" }
+    type Box = { left: number; top: number; right: number; bottom: number }
+    // the halo's half width round the text
+    const halo = 2
+    const boxOf = (place: Place, width: number): Box => {
+      const left = place.anchor === "start" ? place.x : place.anchor === "end" ? place.x - width : place.x - width / 2
+      return {
+        left: left - halo,
+        right: left + width + halo,
+        top: place.y - fontSize * 0.72 - halo,
+        bottom: place.y + fontSize * 0.2 + halo
+      }
+    }
+    const lines = edges.map((edge) => ({ path: edge.path, line: GraphLayout.lineOf(edge) }))
+    const crosses = (box: Box, path: string) =>
+      lines.some(
+        (each) =>
+          each.path !== path &&
+          each.line.some((point, index) => index > 0 && GraphLayout.segmentMeets(each.line[index - 1], point, box))
+      )
+    const placed: Box[] = []
+    const overlaps = (box: Box) =>
+      placed.some(
+        (other) => box.left < other.right && other.left < box.right && box.top < other.bottom && other.top < box.bottom
+      )
+    const places = new Map<GraphPlacedEdge, Place>()
+    for (const edge of edges) {
+      const width = widths.get(edge)
+      if (width === undefined) continue
+      const line = GraphLayout.lineOf(edge)
+      const lengths = [0]
+      for (let i = 1; i < line.length; i++)
+        lengths.push(lengths[i - 1] + Math.hypot(line[i].x - line[i - 1].x, line[i].y - line[i - 1].y))
+      const total = lengths.at(-1) ?? 0
+      const at = (share: number): GraphPoint => {
+        const goal = total * share
+        const i = Math.max(
+          1,
+          lengths.findIndex((length) => length >= goal)
+        )
+        const span = lengths[i] - lengths[i - 1] || 1
+        const t = (goal - lengths[i - 1]) / span
+        return {
+          x: line[i - 1].x + (line[i].x - line[i - 1].x) * t,
+          y: line[i - 1].y + (line[i].y - line[i - 1].y) * t
+        }
+      }
+      const middle = GraphLayout.labelPlaceOf(edge, fontSize)
+      let chosen = middle
+      if (line.length > 1)
+        for (const share of [undefined, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.18, 0.82]) {
+          const place =
+            share === undefined ? middle : GraphLayout.labelPlaceOf({ ...edge, labelAt: at(share) }, fontSize)
+          const box = boxOf(place, width)
+          if (crosses(box, edge.path) || overlaps(box)) continue
+          chosen = place
+          break
+        }
+      placed.push(boxOf(chosen, width))
+      places.set(edge, chosen)
+    }
+    return places
+  }
+
+  /** Whether the segment `a`–`b` meets `box` (clipped to it, Liang–Barsky). */
+  private static segmentMeets(
+    a: GraphPoint,
+    b: GraphPoint,
+    box: { left: number; top: number; right: number; bottom: number }
+  ): boolean {
+    const dx = b.x - a.x
+    const dy = b.y - a.y
+    let low = 0
+    let high = 1
+    for (const [p, q] of [
+      [-dx, a.x - box.left],
+      [dx, box.right - a.x],
+      [-dy, a.y - box.top],
+      [dy, box.bottom - a.y]
+    ]) {
+      if (p === 0) {
+        if (q < 0) return false
+        continue
+      }
+      const r = q / p
+      if (p < 0) low = Math.max(low, r)
+      else high = Math.min(high, r)
+      if (low > high) return false
+    }
+    return true
   }
 
   /** A port says its side:  its own `side`, or an `in` / `out` kind. */
@@ -739,7 +1007,9 @@ export class GraphLayout {
         : { top: m.margin, left: m.margin, bottom: m.margin, right: m.margin },
       minWidth: frame?.minWidth,
       minHeight: frame && frame.top + frame.side,
-      seed: 1
+      seed: 1,
+      // a layer far taller than the drawing is wide folded into several (a screen's shape, not one tall column)
+      wrap: true
     }
     const result = layoutLayered(input)
     for (const unit of boxes) {
@@ -761,8 +1031,11 @@ export class GraphLayout {
     }
     const edges: LevelEdge[] = []
     links.forEach((link, index) => {
-      const points = result.edges.get(String(index))
-      if (!points) return
+      const routed = result.edges.get(String(index))
+      if (!routed) return
+      const fromSide = sideAt(link.from, link.edge.from, "from")
+      const toSide = sideAt(link.to, link.edge.to, "to")
+      const points = GraphLayout.onSides(routed, link.from.unit, fromSide, link.to.unit, toSide)
       // its label at the middle of its curve:  where two cubics meet, or halfway along the middle one
       const cubics = (points.length - 1) / 3
       const middle = Math.floor(cubics / 2)
@@ -778,8 +1051,8 @@ export class GraphLayout {
         routed: true,
         curve: "bezier",
         labelAt,
-        fromSide: sideAt(link.from, link.edge.from, "from"),
-        toSide: sideAt(link.to, link.edge.to, "to"),
+        fromSide,
+        toSide,
         fromPath: link.from.path,
         toPath: link.to.path,
         fromPin: link.from.unit.kind === "pin" ? link.from.unit.pin!.port.id : undefined,
@@ -800,6 +1073,41 @@ export class GraphLayout {
       prefix,
       padded: true
     }
+  }
+
+  /**
+   * A `layered` edge's cubics with their ends on their boxes' sides, where the ports are drawn:  ELK takes a port for
+   * a unit square outside its box, so its lines start and end 1 off the side.  Under a port's dot that doesn't show;
+   * at a group box's border, where an edge cut in pieces goes on (`groupedLevel()`), it left a gap between the pieces
+   * (I103).
+   * - An end on a group box's side (no dot there hides the join) also leaves square to the side, as its piece inside
+   *   the box arrives:  the line runs on through the border rather than turning a corner on it.
+   */
+  private static onSides(
+    points: readonly GraphPoint[],
+    from: Unit,
+    fromSide: GraphPortSide,
+    to: Unit,
+    toSide: GraphPortSide
+  ): GraphPoint[] {
+    const out = points.map((point) => ({ ...point }))
+    if (out.length < 4) return out
+    const onSide = (unit: Unit, side: GraphPortSide, index: number, step: 1 | -1) => {
+      if (unit.kind !== "node" || (side !== "left" && side !== "right")) return
+      const x = unit.x + (side === "left" ? 0 : unit.width)
+      const tip = { ...out[index] }
+      const off = side === "left" ? -1 : 1
+      if (Math.abs(tip.x - (x + off)) > 0.01 || tip.y < unit.y || tip.y > unit.y + unit.height) return
+      // the end, and a handle lying on it
+      for (let i = index; i !== index + 3 * step && out[i].x === tip.x && out[i].y === tip.y; i += step) out[i].x = x
+      if (!unit.group) return
+      const far = out[index + 3 * step]
+      const reach = Math.max(Math.abs(out[index + step].x - x), Math.abs(far.x - x) / 2)
+      out[index + step] = { x: x + off * reach, y: tip.y }
+    }
+    onSide(from, fromSide, 0, 1)
+    onSide(to, toSide, out.length - 1, -1)
+    return out
   }
 
   /** The bounds of what a level draws:  its boxes, and its edges but those to its pins. */
@@ -1560,6 +1868,49 @@ function simplify(points: readonly GraphPoint[]): GraphPoint[] {
     else out.push(point)
   }
   return out
+}
+
+/** One piece of a drawn `<path>`:  its command, then its handles and end. */
+type PathPiece = { readonly kind: "M" | "L" | "Q" | "C"; readonly points: readonly GraphPoint[] }
+
+/** The straight steps a curve is walked in, to find a point along it. */
+const CURVE_STEPS = 24
+
+/** How long a line of straight steps is. */
+function lengthOf(line: readonly GraphPoint[]): number {
+  let length = 0
+  for (let i = 1; i < line.length; i++) length += Math.hypot(line[i].x - line[i - 1].x, line[i].y - line[i - 1].y)
+  return length
+}
+
+/** The point `distance` along a line of straight steps, from its first point;  none past its end. */
+function alongLine(line: readonly GraphPoint[], distance: number): GraphPoint | undefined {
+  let left = distance
+  for (let i = 1; i < line.length; i++) {
+    const [p, q] = [line[i - 1], line[i]]
+    const step = Math.hypot(q.x - p.x, q.y - p.y)
+    if (step >= left && step > 0) return { x: p.x + ((q.x - p.x) * left) / step, y: p.y + ((q.y - p.y) * left) / step }
+    left -= step
+  }
+  return left <= 0 ? line[0] : undefined
+}
+
+/** The first point on a line of straight steps, after `from`, that is `distance` from it as the crow flies. */
+function awayOnLine(line: readonly GraphPoint[], from: GraphPoint, distance: number): GraphPoint | undefined {
+  for (let i = 1; i < line.length; i++) {
+    const [p, q] = [line[i - 1], line[i]]
+    if (Math.hypot(q.x - from.x, q.y - from.y) < distance) continue
+    // where the step from p to q crosses the circle round `from`:  |p + t(q - p) - from| = distance
+    const [dx, dy, fx, fy] = [q.x - p.x, q.y - p.y, p.x - from.x, p.y - from.y]
+    const a = dx * dx + dy * dy
+    const b = 2 * (fx * dx + fy * dy)
+    const c = fx * fx + fy * fy - distance * distance
+    if (a === 0) return q
+    const t = (-b + Math.sqrt(Math.max(0, b * b - 4 * a * c))) / (2 * a)
+    const at = Math.min(1, Math.max(0, t))
+    return { x: p.x + dx * at, y: p.y + dy * at }
+  }
+  return undefined
 }
 
 /** A coordinate, to a tenth. */

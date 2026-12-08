@@ -106,6 +106,37 @@ cuando la aplicación está inactiva durante 30 segundos
     expect(compiled).toContain("core.screen.goFullScreen()")
   })
 
+  test("save as a file, from a step and from a button, its name any expression", () => {
+    const { compiled, errors } = parsed(`a "shelf" is a thing
+	its "name" is text
+	its "report" is text
+	to save it
+		save its report as a file named "parts.csv"
+		save its report + "\\n" as a file named its name + ".txt"
+	to draw it
+		<button onClick={save its report as a file named "boxes.csv"}>Download CSV</button>
+`)
+    expect(errors).toEqual([])
+    expect(compiled).toContain('core.saveAsFile(this.report, "parts.csv")')
+    expect(compiled).toContain('core.saveAsFile(this.report + "\\n", `${this.name}.txt`)')
+    expect(compiled).toContain('core.saveAsFile(this.report, "boxes.csv")')
+  })
+
+  test("save as a file, in Spanish", () => {
+    const { compiled, errors } = parsed(
+      `un "estante" es una cosa
+	su "informe" es texto
+	para guardarlo
+		guardar su informe como un archivo llamado "piezas.csv"
+		guarda su informe como archivo llamado "piezas.txt"
+`,
+      "/Prueba.es.spell"
+    )
+    expect(errors).toEqual([])
+    expect(compiled).toContain('core.saveAsFile(this.informe, "piezas.csv")')
+    expect(compiled).toContain('core.saveAsFile(this.informe, "piezas.txt")')
+  })
+
   test("`when the app is idle for` takes only a duration", () => {
     const { errors } = parsed(`when the app is idle for 5 apples
 	print "away"

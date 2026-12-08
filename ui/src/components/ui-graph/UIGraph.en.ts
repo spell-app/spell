@@ -143,13 +143,21 @@ export const graphVocabulary = {
     { name: "edge-label", description: "Each edge's label." },
     {
       name: "arrow",
-      description: "An edge's arrowhead (its `arrow`), filled in its line's colour:  lit and selected as its line."
+      description:
+        "An edge's arrowhead (its `arrow`), filled in its line's colour:  lit and selected as its line.  It follows " +
+        "the line as drawn into its end, the line through the middle of its broad edge;  none on a line shorter " +
+        "than 3 of them (the metrics' `arrowSize`)."
     },
     { name: "port", description: "Each port's `<g>`:  its dot and label." },
     { name: "pin", description: "Each pin, the enclosing node's port, on a modal or drilled graph's side." },
     { name: "toggle", description: "Each node's open / close button." },
     { name: "group", description: "Each group box:  its box and its header, behind its group's nodes." },
-    { name: "toolbar", description: "The buttons at the right of the bar over the drawing (a subclass's, then fit)." },
+    {
+      name: "toolbar",
+      description:
+        "The buttons at the right of the bar over the drawing (a subclass's, then fit);  too wide for the graph, it " +
+        "takes a line of its own and scrolls sideways."
+    },
     { name: "breadcrumbs", description: "The trail back up, when drilled in." }
   ],
   states: [
@@ -161,6 +169,7 @@ export const graphVocabulary = {
     { key: "graphOpenNode", text: "Open {label}", description: "A closed node's toggle." },
     { key: "graphCloseNode", text: "Close {label}", description: "An open node's toggle." },
     { key: "graphFit", text: "Fit", description: "The button that fits the drawing to the view." },
+    { key: "graphFitTip", text: "Fit the whole drawing to the view", description: "The Fit button's tooltip." },
     { key: "graphTop", text: "Top", description: "The first breadcrumb, the graph itself." },
     { key: "graphLoading", text: "Loading …", description: "A node whose children are loading." }
   ],

@@ -423,6 +423,18 @@ eventsEs.addRule(BrowserAction.specialize({ method: "copyToClipboard" }), {
   syntax: "(copia|copiar) {value:expression} al portapapeles",
   tests: [{ compileAs: "statement", tests: [['copiar "hola" al portapapeles', 'core.copyToClipboard("hola")']] }]
 })
+eventsEs.addRule(BrowserAction.specialize({ method: "saveAsFile" }), {
+  syntax: "(guarda|guardar) {value:expression} como (un)? archivo llamado {title:expression}",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [
+        ['guardar "a,b" como un archivo llamado "parts.csv"', 'core.saveAsFile("a,b", "parts.csv")'],
+        ['guarda "a,b" como archivo llamado "parts.csv"', 'core.saveAsFile("a,b", "parts.csv")']
+      ]
+    }
+  ]
+})
 eventsEs.addRule(BrowserAction.specialize({ method: "share" }), {
   syntax: "(comparte|compartir) {value:expression} (titulado|titulada) {title:expression}",
   tests: [

@@ -6,10 +6,13 @@ import { ElementFixture } from "spell/test-helpers/ElementFixture"
 import { E, UI } from "spell/ui/core"
 import {
   GRAPH_METRICS,
+  GraphLayout,
   UIGraph,
   type DOMGraphElement,
   type GraphData,
+  type GraphEngine,
   type GraphMetrics,
+  type GraphPlacedNode,
   type GraphPort,
   type GraphSelection
 } from "spell/ui/components/ui-graph"
@@ -47,6 +50,31 @@ class ReadableGraph extends UIGraph {
   }
 }
 ReadableGraph.define("x-readable-graph")
+
+/** A graph whose arrowheads are long:  3 of them (120) longer than a line between layers. */
+class LongArrowGraph extends UIGraph {
+  override get metrics(): GraphMetrics {
+    return { ...GRAPH_METRICS, arrowSize: 40 }
+  }
+}
+LongArrowGraph.define("x-long-arrow-graph")
+
+/** A graph laid out as ELK lays it out (`engine` `layered`). */
+class LayeredGraph extends UIGraph {
+  override get engine(): GraphEngine {
+    return "layered"
+  }
+}
+LayeredGraph.define("x-layered-graph")
+
+/** A graph whose boxes it would draw as hexagons:  pointed 12 out at half their height (`outlineX()`). */
+class HexagonGraph extends LayeredGraph {
+  override outlineX(placed: GraphPlacedNode, side: "left" | "right", y: number): number {
+    const inset = 12 * (Math.abs(y - (placed.y + placed.height / 2)) / (placed.height / 2))
+    return side === "left" ? placed.x + inset : placed.x + placed.width - inset
+  }
+}
+HexagonGraph.define("x-hexagon-graph")
 
 /** Element-markup rewrites of every example, by path. */
 const EXAMPLES = import.meta.glob<string>("/src/components/ui-graph/examples/elements/*.html", {
@@ -158,6 +186,58 @@ describe("<ui-graph> drawing", () => {
     // filled in its line's colour
     const line = arrows[0].parentElement!.querySelector("path.edge")!
     expect(getComputedStyle(arrows[0]).fill).toBe(getComputedStyle(line).stroke)
+  })
+
+  test("an arrowhead sits on its line as drawn, curving into its end:  its tip and its broad edge's middle on it", async () => {
+    const host = await ElementFixture.render<GraphElement>(`<ui-graph style="width: 640px"></ui-graph>`)
+    // two lines into one port from either side of it:  each curves into its end
+    host.graph = {
+      nodes: [{ id: "a" }, { id: "b" }, { id: "c" }, { id: "d", ports: [{ id: "in", kind: "in" }] }],
+      edges: [
+        { id: "ad", from: { node: "a" }, to: { node: "d", port: "in" }, arrow: "end" },
+        { id: "cd", from: { node: "c" }, to: { node: "d", port: "in" }, arrow: "end" },
+        { id: "bd", from: { node: "b" }, to: { node: "d", port: "in" }, arrow: "end" }
+      ]
+    }
+    await ElementFixture.tick()
+    const arrows = [...host.shadowRoot!.querySelectorAll<SVGPathElement>("g.edge-group > path.arrow")]
+    expect(arrows).toHaveLength(3)
+    for (const arrow of arrows) {
+      const line = arrow.parentElement!.querySelector<SVGPathElement>("path.edge")!
+      const [tip, left, right] = [...arrow.getAttribute("d")!.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map(
+        ([, x, y]) => ({ x: Number(x), y: Number(y) })
+      )
+      const middle = { x: (left.x + right.x) / 2, y: (left.y + right.y) / 2 }
+      // the nearest point of the drawn path to each:  within a rounding
+      const length = line.getTotalLength()
+      const offLine = (point: { x: number; y: number }) => {
+        let least = Infinity
+        for (let at = 0; at <= length; at += 0.25) {
+          const on = line.getPointAtLength(at)
+          least = Math.min(least, Math.hypot(on.x - point.x, on.y - point.y))
+        }
+        return least
+      }
+      expect(offLine(tip)).toBeLessThan(0.3)
+      expect(offLine(middle)).toBeLessThan(0.3)
+    }
+  })
+
+  test("draws no arrowhead on a line shorter than 3 arrowheads (the metrics' `arrowSize`)", async () => {
+    const graph: GraphData = {
+      nodes: [{ id: "a" }, { id: "b" }],
+      edges: [{ id: "ab", from: { node: "a" }, to: { node: "b" }, arrow: "end" }]
+    }
+    const long = await ElementFixture.render<GraphElement>(
+      `<x-long-arrow-graph style="width: 640px"></x-long-arrow-graph>`
+    )
+    long.graph = graph
+    await ElementFixture.tick()
+    expect(long.shadowRoot!.querySelectorAll("path.arrow")).toHaveLength(0)
+    const plain = await ElementFixture.render<GraphElement>(`<ui-graph style="width: 640px"></ui-graph>`)
+    plain.graph = graph
+    await ElementFixture.tick()
+    expect(plain.shadowRoot!.querySelectorAll("path.arrow")).toHaveLength(1)
   })
 
   test("puts a closed node's toggle in its header row, not halfway down its side", async () => {
@@ -392,6 +472,20 @@ describe("<ui-graph> group boxes and fit", () => {
     expect(bar.bottom).toBeLessThanOrEqual(root.querySelector("svg")!.getBoundingClientRect().top + 1)
   })
 
+  test("the Fit button has a tooltip;  in a pane too narrow for the toolbar, it scrolls, never wider than the graph", async () => {
+    const { host, root } = await graph()
+    const fit = root.querySelector<HTMLButtonElement>(".toolbar > .group-start")!
+    expect(fit.dataset.tooltip).toBe("Fit the whole drawing to the view")
+    host.style.width = "60px"
+    await ElementFixture.tick()
+    const toolbar = root.querySelector<HTMLElement>(".toolbar")!
+    const outer = root.querySelector(".ui.graph")!.getBoundingClientRect()
+    expect(toolbar.getBoundingClientRect().right).toBeLessThanOrEqual(outer.right + 1)
+    expect(getComputedStyle(toolbar).overflowX).toBe("auto")
+    // its buttons stay whole, one line
+    expect(fit.getBoundingClientRect().height).toBeLessThan(40)
+  })
+
   test("fits the drawing to the view, and again, eased, when a node opens in place", async () => {
     const { host, root } = await graph()
     expect(allShowing(root)).toBe(true)
@@ -421,5 +515,105 @@ describe("<ui-graph> group boxes and fit", () => {
     await new Promise((resolve) => setTimeout(resolve, 500))
     expect(zoom()).toBeLessThan(0.9)
     expect(allShowing(root)).toBe(true)
+  })
+})
+
+describe("<ui-graph> lines and shapes", () => {
+  /** A path's `d`'s first and last points. */
+  const endsOf = (d: string) => {
+    const numbers = (d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number)
+    return { first: numbers.slice(0, 2), last: numbers.slice(-2) }
+  }
+
+  test("a line cut at group boxes' borders is drawn whole:  its pieces meet, its label once;  only the label masks it (I103)", async () => {
+    // the lower right box's two lines from the upper left box:  one slants across the gap
+    const racks: GraphData = {
+      groups: [{ id: "left" }, { id: "right" }],
+      nodes: [
+        { id: "a", label: "A", group: "left", ports: [{ id: "out", kind: "out" }] },
+        { id: "b", label: "B", group: "left", ports: [{ id: "out", kind: "out" }] },
+        { id: "c", label: "C", group: "right", ports: [{ id: "in", kind: "in" }] },
+        { id: "d", label: "D", group: "right", ports: [{ id: "in", kind: "in" }] },
+        { id: "e", label: "E", group: "right", ports: [{ id: "in", kind: "in" }] }
+      ],
+      edges: [
+        { id: "ae", from: { node: "a", port: "out" }, to: { node: "e", port: "in" } },
+        { id: "ad", label: "26×", from: { node: "a", port: "out" }, to: { node: "d", port: "in" } },
+        { id: "bc", label: "100×", from: { node: "b", port: "out" }, to: { node: "c", port: "in" } }
+      ]
+    }
+    const host = await ElementFixture.render<GraphElement>(
+      `<x-layered-graph graph='${JSON.stringify(racks)}' style="width: 640px"></x-layered-graph>`
+    )
+    await ElementFixture.tick()
+    const root = host.shadowRoot!
+    const layout = host.layout!
+    for (const id of ["ae", "ad", "bc"]) {
+      const pieces = layout.edges.filter((edge) => edge.id === id)
+      const ds = [...root.querySelectorAll<SVGPathElement>("g.edge-group > path.edge")]
+        .map((path) => path.getAttribute("d")!)
+        .filter((d) => pieces.some((piece) => d === GraphLayout.pathFor(piece)))
+      expect(ds).toHaveLength(3)
+      const [start, between, end] = ["start", undefined, "end"].map((which) =>
+        endsOf(GraphLayout.pathFor(pieces.find((piece) => piece.piece === which)!))
+      )
+      expect(start.last).toEqual(between.first)
+      expect(between.last).toEqual(end.first)
+    }
+    expect([...root.querySelectorAll("text.edge-label")].map((text) => text.textContent)).toEqual(["26×", "100×"])
+    // nothing but a label is painted in the background's colour over the lines
+    const background = getComputedStyle(root.querySelector("text.edge-label")!).stroke
+    const masks = [...root.querySelectorAll("svg *")].filter(
+      (each) => getComputedStyle(each).stroke === background && getComputedStyle(each).strokeWidth !== "0px"
+    )
+    expect(masks.every((each) => each.matches("text.edge-label"))).toBe(true)
+  })
+
+  test("a box drawn as another shape has its side ports on it, its lines ending there (`outlineX()`, I104)", async () => {
+    const data: GraphData = {
+      nodes: [
+        {
+          id: "a",
+          label: "A",
+          ports: [
+            { id: "x", kind: "out" },
+            { id: "y", kind: "out" }
+          ]
+        },
+        {
+          id: "b",
+          label: "B",
+          ports: [
+            { id: "x", kind: "in" },
+            { id: "y", kind: "in" }
+          ]
+        }
+      ],
+      edges: ["x", "y"].map((port) => ({ from: { node: "a", port }, to: { node: "b", port } }))
+    }
+    const host = await ElementFixture.render<GraphElement>(
+      `<x-hexagon-graph graph='${JSON.stringify(data)}' style="width: 640px"></x-hexagon-graph>`
+    )
+    await ElementFixture.tick()
+    const root = host.shadowRoot!
+    const layout = host.layout!
+    const dots = [...root.querySelectorAll<SVGCircleElement>("circle.port-dot")].map((dot) => [
+      Number(dot.getAttribute("cx")),
+      Number(dot.getAttribute("cy"))
+    ])
+    for (const placed of layout.nodes)
+      for (const port of placed.ports) {
+        const inset = 12 * (Math.abs(port.y - (placed.y + placed.height / 2)) / (placed.height / 2))
+        expect(port.x).toBeCloseTo(port.side === "left" ? placed.x + inset : placed.x + placed.width - inset, 6)
+        expect(dots).toContainEqual([port.x, port.y])
+      }
+    for (const edge of layout.edges) {
+      const ports = layout.nodes.flatMap((placed) => placed.ports)
+      const { first, last } = endsOf(GraphLayout.pathFor(edge))
+      const from = ports.find((port) => port.path === edge.fromPath)!
+      const to = ports.find((port) => port.path === edge.toPath)!
+      expect(first[0]).toBeCloseTo(from.x, 1)
+      expect(last[0]).toBeCloseTo(to.x, 1)
+    }
   })
 })
