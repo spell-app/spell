@@ -134,9 +134,9 @@ export type DrawnWindow<Item> = {
    * What stands at the end of the list while it has more to draw or read, for the person to see:  a table's waiting
    * row, as tall as its rows, so scrolling to the end shows more coming while its next page is read.
    * - Watched as the empty end is:  in reach of the view, it draws more.
-   * - Default:  `standIn`'s, 1px high and nothing to see.
+   * - Default (unset, or returning `undefined`):  `standIn`'s, 1px high and nothing to see.
    */
-  moreBelow?: () => HTMLElement
+  moreBelow?: () => HTMLElement | undefined
 }
 
 /** What says how many are drawn changed:  `track()` where it's read, `changed()` after it changes. */
