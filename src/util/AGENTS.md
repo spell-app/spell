@@ -58,6 +58,10 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     (`match()`, on `addressPattern`), the clicks on a link a router takes over (`linkClicked()`), and a link's load ahead
     on hover (`aheadOfLinks()`, on `LoadOnce.ahead()`);  a running site's pages, the Spell UI site's router and the
     editor's link handlers use it.  Taken by file, in no barrel
+    - and the ONE rule for a site link's `href` (`siteHref()`, epic `spell-main` I9):  a site's own address under its
+      host's link base (`SiteHost.linkBase`, the frame's `data-link-base`):  `/run/<project>/hardware/systems` in the
+      editor's Run, `/preview/<project>/...` in Preview, so a new tab or a copied link goes there;  a click takes the
+      base off again (`siteAddressOf()`).  Every Spell UI element's link (`UIComponent.linkTo`) and the site nav use it
   - `SiteNavigation.ts` -- the ONE way a client router owns the browser's history (epic `solid-2-final` P40):  the
     Navigation API's `navigate` taken over (`intercept()`) where the browser has it, the History API elsewhere;
     `go()`, Back and Forward, each step's scroll kept, `loadInFull()`.  The Spell UI site's router is on it.

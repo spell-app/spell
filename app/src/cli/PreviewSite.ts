@@ -24,8 +24,12 @@ import { CLI } from "spell/app/cli"
  *      - the projects they import too, e.g. a library
  *   4. every unknown page sent to the editor's page, for the hosts that read these:
  *      - `404.html`, a copy of `index.html` (GitHub Pages)
- *      - `_redirects`, the editor's routes to `index.html` (Netlify, Cloudflare Pages)
- * - `serve()` shows it as a host would:  the files as they are, the editor's page for every other page.
+ *      - `_redirects`, the editor's routes to `index.html`, `/run/` among them;  `/preview/` to Preview's page,
+ *        `preview.html` (Netlify, Cloudflare Pages)
+ * - `serve()` shows it as a host would:  the files as they are, Preview's page for `/preview/...`, the editor's page
+ *   for every other page.
+ * - NOT the editor's Preview, though both say "preview":  this is the whole editor, read-only, on a plain web host;
+ *   the editor's Preview (`/preview/<project>`, Run › Preview) is one project's app alone, which this build serves too.
  * - `buildViewer()` writes `<spell-viewer>` ALONE, run mode only, and a few projects, into a site of your own
  *   (spell.app's page, epic `repo-split` P25):  no lists, and no editor unless asked (`<spell-editor static>`).
  * - Builds only:  no deploy yet (epic `debut` Q6).
@@ -196,7 +200,10 @@ export class PreviewSite {
   /** Every unknown page to the editor's page, for the hosts that read these files -- see the class. */
   private writeFallbacks(): void {
     copyFileSync(join(this.folder, PAGE), join(this.folder, "404.html"))
-    const rules = EDITOR_ROUTES.map((route) => `${route}  /${PAGE}  200`)
+    const rules = [
+      ...(existsSync(join(this.folder, PREVIEW_PAGE)) ? [`${PREVIEW_ROUTE}  /${PREVIEW_PAGE}  200`] : []),
+      ...EDITOR_ROUTES.map((route) => `${route}  /${PAGE}  200`)
+    ]
     writeFileSync(join(this.folder, "_redirects"), `${rules.join("\n")}\n`)
   }
 
@@ -205,7 +212,8 @@ export class PreviewSite {
   ////////////////
 
   /**
-   * Serve `folder` as a host would, on loopback:  its files as they are;  any other page, the editor's page.
+   * Serve `folder` as a host would, on loopback:  its files as they are;  `/preview/...`, Preview's page;  any other
+   * page, the editor's page.
    * - A file's path (under `FILE_PREFIXES`:  `/api/`, `/spaces/` ...), not there:  a 404, as a host answers it --
    *   the editor reads a list the build has none of as empty.
    *   - The editor's own pages hold file names too (`/edit/@spell/examples/x/x.spell`):  so by where, not by a dot.
@@ -220,7 +228,8 @@ export class PreviewSite {
     const server = new SRV.WebServer({ mounts: [{ prefix: "/", dir: this.folder }] })
     server.fallback.get("*", async (request, reply, next) => {
       if (FILE_PREFIXES.some((prefix) => request.path.startsWith(prefix))) return next()
-      await reply.type("text/html; charset=utf-8").sendFile(join(this.folder, PAGE))
+      const preview = request.path.startsWith(PREVIEW_ROUTE.slice(0, -1)) && existsSync(join(this.folder, PREVIEW_PAGE))
+      await reply.type("text/html; charset=utf-8").sendFile(join(this.folder, preview ? PREVIEW_PAGE : PAGE))
     })
     const { url } = await server.listen({ port })
     return { url: `${url}/`, server }
@@ -272,6 +281,12 @@ const BUILT_DATA_SUFFIX = ".json"
 
 /** The editor's page, at the build's root. */
 const PAGE = "index.html"
+
+/** Preview's page, at the build's root:  the editor's `/preview/<project>` (spaces' `editorPageFor()`). */
+const PREVIEW_PAGE = "preview.html"
+
+/** Preview's route, for `_redirects`, first:  its page, `PREVIEW_PAGE`. */
+const PREVIEW_ROUTE = "/preview/*"
 
 /** The editor's routes, for `_redirects`:  the app's `ROUTES` (`routes.tsx`). */
 const EDITOR_ROUTES = ["/edit/*", "/design/*", "/run/*"]

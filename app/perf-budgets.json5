@@ -49,12 +49,12 @@
     },
     {
       id: "run-page-first",
-      name: "The run page's first load, a project running alone",
+      name: "Preview's first load (was the run page), a project running alone",
       budget: 150,
       // P30:  179 => 187 KB, Solid's store code, which `createProjection` brings (J124)
       ceiling: 187,
       build: "editor",
-      entries: ["run.html"]
+      entries: ["preview.html"]
     },
     {
       id: "docs-page-js",
@@ -116,7 +116,7 @@
     },
     {
       id: "site-page",
-      name: "A built site on the run page (the Spell UI site)",
+      name: "A built site on Preview's page (the Spell UI site)",
       // P19:  1,292 KB, everything a first visit fetches;  its budget is today's size until a layout is picked
       budget: 1292,
       ceiling: 1319,

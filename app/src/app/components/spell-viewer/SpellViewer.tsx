@@ -211,7 +211,7 @@ const vocabulary = {
  *   - inside another root (a docs page, the editor demo), it's a nested root:  the outer one waits for it
  * - The PROGRAM draws with Solid too (Solid's own `h()`, from `@spell/core`), the page's one Solid;
  *   `spell-app.css` is adopted into the shadow root (`adoptShadowStyles()`).
- * - A site it runs follows the page's address under `base` (`RunSiteHost`, as the run page's does):  how the page server shows the Spell UI
+ * - A site it runs follows the page's address under `base` (`RunSiteHost`, as Preview's does):  how the page server shows the Spell UI
  *   site at `/components/ui/` (epic `editor` P43).
  * - `width` / `height` set our inline style, so page CSS works too.
  * - Leaving the page stops the app and lets go of its runtime, a microtask later:  a move in one go keeps it.
@@ -379,7 +379,7 @@ export class SpellViewer extends UIRoot<typeof vocabulary> {
   /**
    * Each new run's site host, given a `base`:  the page's address is the site's (`RunSiteHost`), its sections looked for
    * in our shadow root;  none, the runner's own, which keeps the site's address to itself (`ViewerSiteHost`).
-   * - ONE host while `base` stays the same, as the run page keeps one:  it hears the browser's Back and Forward once.
+   * - ONE host while `base` stays the same, as Preview's page keeps one:  it hears the browser's Back and Forward once.
    */
   private get siteHost(): (() => RunSiteHost) | undefined {
     const { base } = this

@@ -120,6 +120,27 @@ describe("a type's own lines (epic `data` P67)", () => {
     expect(SP_PLACES(ownType.file)).toEqual(SP_PLACES(nested.file))
   })
 
+  test("a brace naming a type of several words, its list beside one of them, under two types' things", () => {
+    const { errors, places, file } = compiled([
+      WORK,
+      'a "revision" is a thing',
+      '\tit is loaded from "/designs/{netlist inventory entry\'s id}/revisions"',
+      '\tit is loaded from "/netlists/{netlist\'s id}/revisions"',
+      'a "netlist inventory entry" is a thing',
+      '\tit is loaded from "/inventory"',
+      '\tits "revisions" is a list of revisions',
+      'a "netlist" is a thing',
+      '\tit is loaded from "/netlists"',
+      '\tits "current revision" is a revision',
+      '\tits "revisions" is a list of revisions'
+    ])
+    expect(errors).toEqual([])
+    expect(places).toContain('netlistInventoryEntries: { revisions: "/designs/{id}/revisions" }')
+    expect(places).toContain('netlists: { revisions: "/netlists/{id}/revisions" }')
+    // the type's place said once, by its first line
+    expect(`${file.compiled}`.match(/static savedIn/g)?.length).toBe(3)
+  })
+
   test("a brace naming a type with no list of these is refused, naming the line to add", () => {
     const { errors } = compiled([
       WORK,

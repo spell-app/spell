@@ -916,6 +916,8 @@ export class SiteBase extends App {
           return tokens ? `${tokens};  ${THEMED_FRAME}` : ""
         },
         "data-theme": () => this.themeName,
+        // where its own addresses are on the page:  its links' `href`s carry it (`AddressRoutes.siteHref()`)
+        [AddressRoutes.LINK_BASE_ATTRIBUTE]: () => core.siteHost?.linkBase,
         onClick: (event: MouseEvent) => this.followLink(event),
         // a link rested on, focused or pressed:  its page loaded ahead
         onPointerOver: this.aheadOfLinks,
@@ -1101,7 +1103,10 @@ export class SiteBase extends App {
   private followNav(nav: Element): void {
     nav.addEventListener(NAVIGATING, (event) => {
       event.preventDefault()
-      const { href } = (event as CustomEvent<{ href: string }>).detail
+      const href = AddressRoutes.siteAddressOf(
+        (event as CustomEvent<{ href: string }>).detail.href,
+        core.siteHost?.linkBase
+      )
       // a link out of the site (`- it has a link to ...`):  a new tab, the site left as it is
       if (SiteBase.isOwnAddress(href)) void this.navigate(href)
       else globalThis.open?.(href, "_blank", "noopener")
@@ -1349,7 +1354,9 @@ export class SiteBase extends App {
    */
   followLink(event: MouseEvent): void {
     // a plain click, on a link of the page's own (`AddressRoutes.linkClicked()`, the ONE test)
-    const href = AddressRoutes.linkClicked(event)?.href
+    const clicked = AddressRoutes.linkClicked(event)?.href
+    // its link drew its address under the host's link base (`/run/<project>/films/4`):  the site's own, `/films/4`
+    const href = clicked && AddressRoutes.siteAddressOf(clicked, core.siteHost?.linkBase)
     if (!href || !SiteBase.isOwnAddress(href)) return
     event.preventDefault()
     const [address = "", section] = href.split("#")
@@ -1367,7 +1374,8 @@ export class SiteBase extends App {
    * - Never at idle, nor under Save-Data but on a press (`LoadOnce.ahead()`):  a person reaching for the link.
    * - NEVER throws:  a read that fails here is tried again as the page shows.
    */
-  loadAhead(href: string): void {
+  loadAhead(link: string): void {
+    const href = AddressRoutes.siteAddressOf(link, core.siteHost?.linkBase)
     if (!SiteBase.isOwnAddress(href)) return
     const found = this.pageFor(href.split(/[?#]/)[0] || "/")
     if (!found) return

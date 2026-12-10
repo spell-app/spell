@@ -132,3 +132,48 @@ describe("AddressRoutes.aheadOfLinks()", () => {
     expect(start).toHaveBeenCalledOnce()
   })
 })
+
+describe("AddressRoutes.siteHref() and siteAddressOf():  a site's links carry its host's base (epic `spell-main` I9)", () => {
+  /** A site frame with link base `base`, a view's shadow root inside it, and an element in that shadow root. */
+  const insideSite = (base: string): Element => {
+    const frame = document.createElement("div")
+    frame.setAttribute(AddressRoutes.LINK_BASE_ATTRIBUTE, base)
+    const view = document.createElement("div")
+    frame.append(view)
+    const inside = document.createElement("span")
+    view.attachShadow({ mode: "open" }).append(inside)
+    document.body.append(frame)
+    return inside
+  }
+
+  test("a site's own address, under the base of the site it's in, through shadow roots", () => {
+    const inside = insideSite("/run/@acme/console")
+    expect(AddressRoutes.siteHref(inside, "/hardware/systems")).toBe("/run/@acme/console/hardware/systems")
+    expect(AddressRoutes.siteHref(inside, "/data?order=-name#record/1")).toBe(
+      "/run/@acme/console/data?order=-name#record/1"
+    )
+    expect(AddressRoutes.siteHref(inside, "/")).toBe("/run/@acme/console")
+    expect(AddressRoutes.siteHref(insideSite("/preview/@acme/console"), "/films/2")).toBe(
+      "/preview/@acme/console/films/2"
+    )
+  })
+
+  test("any other link as it is:  out of the site, a section, or no site round it", () => {
+    const inside = insideSite("/run/@acme/console")
+    expect(AddressRoutes.siteHref(inside, "https://example.com/x")).toBe("https://example.com/x")
+    expect(AddressRoutes.siteHref(inside, "//example.com/x")).toBe("//example.com/x")
+    expect(AddressRoutes.siteHref(inside, "#usage")).toBe("#usage")
+    expect(AddressRoutes.siteHref(document.createElement("span"), "/films")).toBe("/films")
+    expect(AddressRoutes.siteHref(undefined, "/films")).toBe("/films")
+  })
+
+  test("the base taken off again for a click:  the site's own address", () => {
+    const base = "/run/@acme/console"
+    expect(AddressRoutes.siteAddressOf(`${base}/hardware/systems`, base)).toBe("/hardware/systems")
+    expect(AddressRoutes.siteAddressOf(base, base)).toBe("/")
+    expect(AddressRoutes.siteAddressOf(`${base}?order=-name`, base)).toBe("/?order=-name")
+    expect(AddressRoutes.siteAddressOf("/hardware/systems", base)).toBe("/hardware/systems")
+    expect(AddressRoutes.siteAddressOf(`${base}-two/x`, base)).toBe(`${base}-two/x`)
+    expect(AddressRoutes.siteAddressOf("/films", undefined)).toBe("/films")
+  })
+})

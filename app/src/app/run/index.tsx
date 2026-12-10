@@ -14,9 +14,8 @@ import {
 import { GROUP_PAGE_PROJECT } from "spell/app/spaces/models/spaceNames"
 import { AppTexts } from "spell/app/app/ui/AppTexts"
 import { NotebookDocs } from "spell/app/app/solid/notebook/NotebookDocs"
-import { RunPage } from "./RunPage"
+import { PREVIEW_PREFIX, RunPage } from "./RunPage"
 import { OpenedFile } from "./RunSiteHost"
-import { isPreviewTab } from "./previewTab"
 import { projectSource } from "spell/app/app/components/spell-viewer/projectSource"
 
 // Solid follows trackers:  BEFORE anything renders
@@ -33,20 +32,18 @@ import { PackHotSwap } from "spell/ui/hot"
 import builtInsUrl from "spell/parser/core/core.scopes.js?url"
 
 /**
- * The run page's entry, `run.html`:  `<RunPage>` for the project the URL names, `/run/<project>[/<page or file>]`
- * (epic `solid-2-final` P12).
- * - The editor's server sends `run.html` for a `/run/...` address opened straight (`editorPageFor()`), so a link
- *   to run a program loads the runner alone;  the editor's own switch to Run stays on the editor's page.
+ * Preview's entry, `preview.html`:  `<RunPage>`, the app alone, for the project the URL names,
+ * `/preview/<project>[/<site address or file>]` (epic `spell-main` P3;  was the run page at `/run/`, `solid-2-final` P12).
+ * - The editor's server sends `preview.html` for a `/preview/...` address (`editorPageFor()`);  every `/run/...`
+ *   address is the editor in Run.
  * - NEVER imports `spell/parser/core`, the editor or the parser:  the program runs on its own copy of
  *   `spell-runtime.js`, the editor's (`runtimeUrl()`).
  * - An address only an org's own group holds (`@acme/tools/dashboard`):  the org's groups read first
  *   (`orgGroupsRead()`), else it'd be taken for the org's program `tools`.
- * - An org group's own address (`/run/@acme/org-spell`, or `/@acme/org-spell`, which the server sends here when the
- *   group holds its own page;  epic `editor` P47, Q99):
+ * - An org group's own address (`/@acme/org-spell`, which the server sends here when the group holds its own page;
+ *   or `/preview/@acme/org-spell`;  epic `editor` P47, Q99):
  *   - a group that holds its own page, a project named `home`:  that project runs, the address kept
- *   - any other group, or an org (`/run/@acme`):  its page in the editor, `/@acme/org-spell`, never a file
- * - A tab the editor's Preview opened (`?preview`, `isPreviewTab()`, epic `editor` I327):  the app alone, no bars;
- *   asked first, so `?preview` is off the address before the site reads it.
+ *   - any other group, or an org (`/preview/@acme`):  its page in the editor, `/@acme/org-spell`, never a file
  */
 AppTexts.namePageLanguage()
 PagePacks.share(() => import("spell/ui"))
@@ -57,19 +54,18 @@ PackHotSwap.install()
 // the project may draw Spell UI's docs elements (the Spell UI site's API tables, its search):  each loads on sight
 NotebookDocs.onSight()
 
-const isPreview = isPreviewTab()
 const root = document.getElementById("run-root")!
 const address = addressIn(location.pathname)
 void start()
 
-/** Draw the run page for the project the URL names, once its group is known. */
+/** Draw Preview for the project the URL names, once its group is known. */
 async function start(): Promise<void> {
   await orgGroupsRead(address)
   const orgPage = orgPageFor(address)
   if (orgPage && !(orgPage.group && groupPages.includes(orgPage.group))) {
-    // the group's or org's page is the editor's:  from `/run/...` its own address;  from that address, the editor's
+    // the group's or org's page is the editor's:  from `/preview/...` its own address;  from that address, the editor's
     const pageUrl = `/${SpellUrls.encodeAddress(address)}`
-    location.replace(location.pathname.startsWith("/run/") ? pageUrl : `/edit${pageUrl}`)
+    location.replace(location.pathname.startsWith(PREVIEW_PREFIX) ? pageUrl : `/edit${pageUrl}`)
     return
   }
   let projectId: string | undefined
@@ -82,7 +78,7 @@ async function start(): Promise<void> {
     // a group's own page goes by the group's name;  its address stays the group's, the project's inside the page
     const runs = orgPage?.group ? projectId : address
     document.title = (orgPage?.group ?? projectId).slice((orgPage?.group ?? projectId).lastIndexOf("/") + 1)
-    // a page by its file, as the editor's Run names it:  `/run/<project>/home.spell`
+    // a page by its file, as the editor's Run names it:  `/preview/<project>/home.spell`
     const opened = await OpenedFile.of(runs.slice(projectId.length), projectSource(projectId).declarationsUrl!)
     render(
       () => (
@@ -92,7 +88,6 @@ async function start(): Promise<void> {
           opened={opened}
           runtimeUrl={runtimeUrl()}
           builtInsUrl={builtInsUrl}
-          preview={isPreview}
         />
       ),
       root
@@ -107,7 +102,7 @@ async function start(): Promise<void> {
 }
 
 /**
- * Take the loading screen away (`run.html`'s `run-shown`) once the page is whole, so it shows in one step
+ * Take the loading screen away (`preview.html`'s `run-shown`) once the page is whole, so it shows in one step
  * (epic `editor` I364):
  * - its theme worn (`themed`), and
  * - the app drawn, every part of it defined and every Spell UI element drawn with its styles (`:state(ready)`),
@@ -125,7 +120,7 @@ async function showWhenWhole(root: HTMLElement, themed: Promise<void>): Promise<
   document.documentElement.classList.add("run-shown")
 }
 
-/** Is the run page whole (`showWhenWhole()`)?  Its app drawn and styled, or the runner saying why not. */
+/** Is Preview whole (`showWhenWhole()`)?  Its app drawn and styled, or the runner saying why not. */
 function isWhole(root: HTMLElement): boolean {
   if (root.querySelector(".SpellAppWaiting, .SpellApp ui-item.error, .SpellAppError")) return true
   const app = root.querySelector(".SpellAppApp .App")
@@ -145,13 +140,13 @@ function isDrawnThrough(root: Element | ShadowRoot): boolean {
   return true
 }
 
-/** The longest the run page's loading screen waits for the page to be whole. */
+/** The longest Preview's loading screen waits for the page to be whole. */
 const WHOLE_WAIT_MSEC = 8_000
 
 /**
  * Wear the theme and light / dark the person picked in the editor, as the editor's Run wears them:  the editor's own
  * choice, kept in their space's `spell-app` store (`EditorTheme.restore()`).
- * - So a project opened at `/run/` looks as it does after Edit, then Run:  dark when they picked dark there.
+ * - So a project opened at `/preview/` looks as it does in the editor's Run:  dark when they picked dark there.
  *   Before, the page read only this browser's copy of the scheme (`spell-site:scheme`, which every Spell page writes
  *   as it's shown), so it followed whichever page was shown last, or the OS when none had written it.
  * - Spell UI's `ThemePreference` alone, never `EditorTheme`, which imports the editor;  loaded after the page draws.
@@ -167,7 +162,7 @@ async function wearEditorsTheme(): Promise<void> {
     ThemePreference.keepIn(isStaticBuild ? "browser" : "space", EDITOR_THEME_STORE)
     await ThemePreference.restore()
   } catch (error) {
-    console.error("the run page couldn't wear the editor's theme", error)
+    console.error("Preview couldn't wear the editor's theme", error)
   }
 }
 
@@ -185,7 +180,7 @@ async function joinLiveChannelOnce(): Promise<void> {
     const { joinLiveChannel } = await import("spell/server/liveClient")
     joinLiveChannel()
   } catch (error) {
-    console.error("the run page couldn't join the page server's live channel", error)
+    console.error("Preview couldn't join the page server's live channel", error)
   }
 }
 
@@ -213,12 +208,12 @@ async function orgGroupsRead(address: string): Promise<void> {
 }
 
 /**
- * The address a run page's `pathname` names, decoded:  `/run/@spell/examples/Solitaire` => `@spell/examples/Solitaire`.
+ * The address Preview's `pathname` names, decoded:  `/preview/@spell/examples/Solitaire` => `@spell/examples/Solitaire`.
  * - A group's own address, `/@acme/org-spell`, names `@acme/org-spell`.
  */
 function addressIn(pathname: string): string {
   return pathname
-    .replace(/^\/(?:run\/)?/, "")
+    .replace(/^\/(?:preview\/)?/, "")
     .replace(/\/+$/, "")
     .split("/")
     .map((part) => {

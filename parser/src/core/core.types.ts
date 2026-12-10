@@ -587,6 +587,13 @@ export type SiteParts = { allPages(): SitePageEntry[]; showPart?(hash: string): 
 
 export type SiteHost = {
   /**
+   * Where the site's own addresses are on the page, its links' base:  `/run/<project>` in the editor's Run,
+   * `/preview/<project>` in Preview;  none, its links are its bare addresses (a `<spell-viewer>`).
+   * - Its links draw their `href` under it (`AddressRoutes.siteHref()`), so a new tab, a middle-click or a copied link
+   *   goes to that page;  a plain click takes it off again and goes there in place (epic `spell-main` I9).
+   */
+  readonly linkBase?: string
+  /**
    * The address to show now, from the site's root:  `/films/4`;  its `?...` part too, when it has one
    *   (`/data/measurements?order=-created-at`, epic `data-explorer` P4).
    * - `site`:  the site asking, as it starts, for a host whose own address may name a page another way (the run page's
