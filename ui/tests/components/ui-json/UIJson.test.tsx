@@ -144,11 +144,11 @@ describe("<ui-json> value", () => {
     element.value = new Record()
     element.setAttribute("depth", "0")
     await ElementFixture.settle()
-    // a thing as its data:  no `$type`
-    expect(element.shadowRoot!.querySelector("[part~=preview]")!.textContent).toMatch(/^\{ "jobId": "j1", /)
+    // a thing as its JSON says it:  its `$type` too
+    expect(element.shadowRoot!.querySelector("[part~=preview]")!.textContent).toMatch(/^\{ "\$type": "Record", "jobId": "j1", /)
   })
 
-  test("the `value` attribute shows a thing's data, every field, without its `$type`;  any other value as it is;  over its text", async () => {
+  test("the `value` attribute shows a thing as its JSON says it, every key as it was sent and its `$type`;  any other value as it is;  over its text", async () => {
     // as a Spell json document holds its file:  every key as it was sent, in its JSON
     class DataFile {
       readonly #sent = { channel_data: [1, 2], "odd key": "x" }
@@ -161,10 +161,10 @@ describe("<ui-json> value", () => {
     const set = (value: unknown) => ((element as unknown as { valueGiven: unknown }).valueGiven = value)
     set(new DataFile())
     await ElementFixture.settle()
-    expect(element.value).toEqual({ channel_data: [1, 2], "odd key": "x" })
+    expect(element.value).toEqual({ $type: "DataFile", channel_data: [1, 2], "odd key": "x" })
     const text = element.shadowRoot!.querySelector("[part~=viewer]")!.textContent!
     expect(text).toContain('"channel_data"')
-    expect(text).not.toContain("$type")
+    expect(text).toContain('"$type"')
     set([1, 2])
     await ElementFixture.settle()
     expect(element.value).toEqual([1, 2])

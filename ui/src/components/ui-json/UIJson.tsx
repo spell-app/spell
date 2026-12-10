@@ -154,14 +154,14 @@ export class UIJson extends E.LoadableComponent<typeof jsonVocabulary> {
 
   /**
    * What's shown:  the `value` attribute's data (`value={its file}`), else the `value` a script set, else the text,
-   * parsed;  a thing as its data, without Spell's `$type` (`dataOf()`).
+   * parsed;  a thing as its JSON shows it (`shownOf()`), Spell's `$type` and every key it holds, as it was sent.
    */
   get shown(): ParsedJson {
     // read by its key:  the component's own `value` is the data shown
     const attribute = E.Reactive.attributeValue(this, "value")
-    if (attribute !== undefined) return { value: dataOf(attribute) }
+    if (attribute !== undefined) return { value: shownOf(attribute) }
     const { given } = this
-    return given ? { value: dataOf(given.value) } : this.parsed
+    return given ? { value: shownOf(given.value) } : this.parsed
   }
 
   /** The data;  `undefined` while `source` loads, or when the text is empty or isn't JSON. */
@@ -1012,17 +1012,6 @@ function shownOf(value: unknown): unknown {
   if (!isContainer(value) || Array.isArray(value)) return value
   const toJSON = (value as { toJSON?: unknown }).toJSON
   return typeof toJSON === "function" ? toJSON.call(value) : value
-}
-
-/**
- * What a `value` given shows of `given`:  a thing's data, as its JSON shows it (`shownOf()`) without Spell's own `$type`;
- * anything else as it is.
- */
-function dataOf(given: unknown): unknown {
-  const shown = shownOf(given)
-  if (shown === given || !isContainer(shown) || Array.isArray(shown)) return shown
-  const { $type: _type, ...data } = shown as Record<string, unknown>
-  return data
 }
 
 /** An object's or array's members, as `[key, value]`, as its JSON shows them (`shownOf()`);  anything else has none. */
