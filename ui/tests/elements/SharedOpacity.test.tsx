@@ -1,0 +1,60 @@
+import { describe, expect, it } from "vite-plus/test"
+
+import { ElementFixture } from "spell/test-helpers/ElementFixture"
+import type { DOMElement } from "spell/element"
+
+import "spell/ui/components/ui-segment"
+import "spell/ui/components/ui-stack"
+import "spell/ui/components/ui-modal"
+import "spell/ui/components/ui-label"
+import "spell/ui/components/ui-icon"
+
+/****************
+ * The shared `opacity` (epic `spell-main` T4):  every tag fades, on its own box, or on its shadow root's top box where
+ * it has none;  against its own fade (`disabled`, `loading`), the stronger wins, never the two multiplied
+ * (`reset.css`).
+ ****************/
+
+/** Render `html`;  returns the element. */
+async function render(html: string): Promise<DOMElement> {
+  const host = await ElementFixture.render<DOMElement>(html)
+  await ElementFixture.settle()
+  return host
+}
+
+/**
+ * The fade drawn on the element:  its own opacity (none where it has no box, `display: contents`) times its shadow
+ * root's first top box's.
+ */
+function drawn(host: Element): number {
+  const top = [...host.shadowRoot!.children].find((child) => !["slot", "style", "link"].includes(child.localName))
+  const style = getComputedStyle(host)
+  const own = style.display === "contents" ? 1 : Number(style.opacity)
+  return own * (top ? Number(getComputedStyle(top).opacity) : 1)
+}
+
+describe("the shared `opacity`", () => {
+  it.each([
+    ["a box of its own", `<ui-stack opacity="0.5">x</ui-stack>`, 0.5],
+    ["a percentage", `<ui-stack opacity="25%">x</ui-stack>`, 0.25],
+    ["no box of its own:  on its top box", `<ui-modal visible opacity="0.5">x</ui-modal>`, 0.5],
+    ["anything else:  nothing", `<ui-stack opacity="faint">x</ui-stack>`, 1]
+  ])("%s", async (_, html, opacity) => {
+    expect(drawn(await render(html))).toBeCloseTo(opacity, 2)
+  })
+
+  it.each([
+    ["disabled, weaker opacity:  the disabled fade", `<ui-segment opacity="0.8" disabled>x</ui-segment>`, 0.45],
+    ["disabled, stronger opacity:  the opacity", `<ui-segment opacity="0.2" disabled>x</ui-segment>`, 0.2],
+    ["loading, a box of its own", `<ui-stack opacity="0.5" loading>x</ui-stack>`, 0.45],
+    ["disabled alone", `<ui-segment disabled>x</ui-segment>`, 0.45]
+  ])("the stronger fade wins:  %s", async (_, html, opacity) => {
+    expect(drawn(await render(html))).toBeCloseTo(opacity, 2)
+  })
+
+  it("`style` opacity fades a tag that draws a box of its own now:  a label, an icon", async () => {
+    const label = await render(`<ui-label style="opacity: 0.25">New</ui-label>`)
+    const icon = await render(`<ui-icon name="check" style="opacity: 0.25"></ui-icon>`)
+    expect([drawn(label), drawn(icon)]).toEqual([0.25, 0.25])
+  })
+})
