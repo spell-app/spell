@@ -20,6 +20,7 @@ import { SRV } from "spell/server"
  *   2. a page server for the project's spaces alone (`--spaces`, default `spaces/`), from this checkout, in the
  *      background (`PageServer.ensure()`):  on the ports written down for the project worktree (`SRV.PortBook`), the
  *      same at every start, its editor on its own;  never 3000, 4747 or 4760
+ *      - the project is its app (`SPELL_APP_DIR`):  its org and groups, as a server started inside it has
  *      - for a project only (`SPELL_PROJECT_ONLY`):  none of the kit's own bundles built, and the BUILT editor served,
  *        built first when it's older than the code (`EditorServer`)
  *      - running already, on this checkout's code now:  left as it is;  on older code (`main` moved since):  restarted
@@ -45,6 +46,8 @@ export async function agentEnvCommand(project: string | undefined, options: Agen
   const spaces = resolve(checkout.root, options.spaces ?? "spaces")
   if (!existsSync(spaces)) throw new CLI.CliError(`spell agent-env:  no spaces folder at ${spaces}  (--spaces <dir>)`)
   process.env.SPELL_SPACES_DIR = spaces
+  // the app is the project, not the kit the server starts in (`localPerson.ts`, `appDir()`):  its org, its groups
+  process.env.SPELL_APP_DIR = checkout.root
   // a page server for a project only:  none of the kit's bundles, the built editor (`page.types.ts` names it)
   process.env.SPELL_PROJECT_ONLY = "1"
   const { PageServer } = await import("spell/server/page")
