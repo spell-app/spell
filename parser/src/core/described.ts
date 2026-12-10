@@ -13,6 +13,7 @@
  */
 import { core } from "./core"
 import { defineCoreModule } from "./core.types"
+import { failureOfWords } from "./looks"
 import {
   declareAction,
   PASSED,
@@ -106,6 +107,7 @@ export const describedMethods = defineCoreModule({
    * - `"anything"`:  every error:  `if that fails` means this
    * - Read from what places and the network throw (`PlaceError`, `TooSoonError`, `OfflineError`, a failed `fetch()`),
    *   by their names and causes:  never a status code.
+   * - Inside `<failed>`, `the error` is the failure's words:  the failure they were said for is read (`failureOfWords()`).
    * - throws `TypeError` for a name that isn't one of these:  the compiler only writes these
    */
   errorIs(error: unknown, name: ErrorName): boolean {
@@ -114,7 +116,8 @@ export const describedMethods = defineCoreModule({
       throw new TypeError(
         `core.errorIs():  "${name}" isn't an error's name;  it's one of ${Object.keys(ERROR_NAMES).join(", ")}`
       )
-    return test(error as ErrorLike)
+    // inside `<failed>`, `the error` is the failure's words:  the failure itself is told by them
+    return test((typeof error === "string" ? failureOfWords(error) : error) as ErrorLike)
   },
 
   /**

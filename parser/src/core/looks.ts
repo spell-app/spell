@@ -84,3 +84,27 @@ export function lookOfWords(
   if (colon !== -1) return lookCompiled({ look: "skeleton", skeleton: parseSkeleton(said.slice(colon + 1)) })
   return tagSkeleton ? lookCompiled({ look: "skeleton", skeleton: tagSkeleton }) : said
 }
+
+/**
+ * The words a `<failed>` is handed for `error` (`the error`, drawn as text), remembered with it:  so
+ * `the error is "limit"` inside it still tells the failure's kind (`core.errorIs()`, `failureOfWords()`;
+ * epic `system-page` T62).
+ * - The last `FAILURES_KEPT` only:  a page holds few failures at once.
+ */
+export function failureWords(error: unknown, words: string): string {
+  FAILURES_BY_WORDS.delete(words)
+  FAILURES_BY_WORDS.set(words, error)
+  if (FAILURES_BY_WORDS.size > FAILURES_KEPT) FAILURES_BY_WORDS.delete(FAILURES_BY_WORDS.keys().next().value!)
+  return words
+}
+
+/** The failure a `<failed>` was handed `words` for (`failureWords()`);  else `words` themselves. */
+export function failureOfWords(words: string): unknown {
+  return FAILURES_BY_WORDS.has(words) ? FAILURES_BY_WORDS.get(words) : words
+}
+
+/** Each failure a `<failed>` was handed, by its words, oldest first. */
+const FAILURES_BY_WORDS = new Map<string, unknown>()
+
+/** How many `FAILURES_BY_WORDS` keeps. */
+const FAILURES_KEPT = 50

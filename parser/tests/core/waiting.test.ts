@@ -8,6 +8,7 @@ import { core, Thing, prop, h } from "spell/parser/core"
 import type { Drawing } from "spell/parser/core/drawing"
 import { SkeletonText } from "spell/element/SkeletonText"
 import { lookOfWords, lookSaid } from "spell/parser/core/looks"
+import { PlaceError } from "spell/places/places.types"
 
 /**
  * A value that takes a while (epic `language` P12):  `core.waitedValue()`, `core.whileWaiting()`, `core.answerOf()`,
@@ -361,6 +362,38 @@ describe("a value that fails inside an element with a `<failed>`", () => {
     await game.work.fail(new Error("gone"))
     expect(container.querySelector("b")?.textContent).toBe("No total:  gone")
     expect(container.querySelector(".spell-draw-error")).toBeNull()
+  })
+})
+
+/** A value that fails inside a div whose `<failed>` asks `the error is "limit"`, as compiled javascript writes it. */
+class KindInFailedGame extends Game {
+  override draw(): Drawing {
+    return h("div", () =>
+      core.drawLooking(
+        "",
+        () => h("p", () => core.whileWaiting(() => this.total as unknown as Drawing)) as unknown as Drawing,
+        false,
+        {
+          failed: (error) =>
+            (core.errorIs(error, "limit")
+              ? h("b", "Too big:  ", error)
+              : h("i", "Other:  ", error)) as unknown as Drawing
+        }
+      )
+    ) as unknown as Drawing
+  }
+}
+
+describe("`the error is ...` inside `<failed>` (system-page T62)", () => {
+  test("tells the failure's kind, though `the error` is its words", async () => {
+    const game = new KindInFailedGame()
+    draw(game)
+    await game.work.fail(new PlaceError("more than 1 MB", { cause: { kind: "over the ceiling" } }))
+    expect(container.querySelector("b")?.textContent).toBe("Too big:  more than 1 MB")
+    const other = new KindInFailedGame()
+    draw(other)
+    await other.work.fail(new Error("gone"))
+    expect(container.querySelector("i")?.textContent).toBe("Other:  gone")
   })
 })
 

@@ -113,7 +113,7 @@ import type { PlaceDeployment } from "./runtime"
 import { readNumbersAs } from "./saving"
 import { showSignIn, signInMenu } from "./signInBar"
 import { failsAsMissing, holdNotice } from "./undoing"
-import { lookSaid } from "./looks"
+import { failureWords, lookSaid } from "./looks"
 import {
   elementWaitingLoader,
   failedHere,
@@ -3595,7 +3595,7 @@ export const savedMethods = defineCoreModule({
         // Solid hands the error as an accessor:  read as it was, it said "function () { [native code] }"
         fallback: (error: () => unknown) =>
           riders.failed
-            ? riders.failed(whyOf(error()))
+            ? riders.failed(failureWords(error(), whyOf(error())))
             : listFailed(error(), riders.failedSay ? `${riders.failedSay()}` : undefined),
         get children() {
           return drawn()
