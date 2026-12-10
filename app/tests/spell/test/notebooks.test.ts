@@ -139,7 +139,7 @@ describe("the Spell UI site", () => {
     const folders = readdirSync(FOLDER, { withFileTypes: true }).filter(
       (entry) => entry.isDirectory() && entry.name !== "snapshots"
     )
-    expect(folders.length).toBe(112)
+    expect(folders.length).toBe(113)
     for (const { name } of folders) expect(existsSync(resolve(FOLDER, name, "TabBar.spell"))).toBe(false)
   })
 })
