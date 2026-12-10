@@ -41,10 +41,17 @@ describe("<ui-stack>", () => {
 
   it.each([
     ["none", 0],
+    ["3xs", 2],
+    ["2xs", 4],
     ["xs", 8],
     ["sm", 12],
     ["lg", 24],
-    ["xl", 32]
+    ["xl", 32],
+    // any length (epic spell-main T4):  a bare number is pixels
+    ["20", 20],
+    ["20px", 20],
+    ["1.25em", 20],
+    ["no such step", 16]
   ])('`spacing="%s"`:  %ipx', async (spacing, gap) => {
     const { boxes } = await stack(`spacing="${spacing}"`)
     expect(boxes[1]!.top - boxes[0]!.bottom).toBe(gap)
