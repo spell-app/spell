@@ -40,9 +40,10 @@
      * how far past a label's box what's in it may draw:  a focus ring's reach.  A label, its words and its which clip
      * to end in an ellipsis;  clipped at their box, a link in a label (a site's nav, a row's own link) lost its whole
      * focus ring.  `overflow: clip` ends the text in an ellipsis as `hidden` does, and lets the ring out.
-     * - a length, not `calc()` of the focus tokens:  `overflow-clip-margin` takes no `calc()` (Chromium computes it to 0)
+     * - `--ui-focus-reach`, the theme's ring width plus its offset, registered so it's a plain length:
+     *   `overflow-clip-margin` takes no `calc()` (Chromium computes it to 0)
      */
-    --_ui-tree-ring-room: 4px;
+    --_ui-tree-ring-room: var(--ui-focus-reach, 2px);
     display: block;
     min-width: 0;
     color: var(--ui-text-color);

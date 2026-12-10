@@ -220,10 +220,14 @@
     flex: 1 1 var(--_ui-fluid-basis, 0);
   }
   /*
-   * - Room for a focus ring round its edge, inside the box that scrolls, its box that much bigger all round
-   *   (`margin` taking it back), so what's in it sits where it did:  a card or a button on the page's edge keeps its
-   *   whole ring, which the scroller cut off (6px:  a ring and its offset, a card's the widest, 5px);  not `floating`, whose page
-   *   says its own margins (below)
+   * - Room for a focus ring round its edge, inside the box that scrolls, its box that much bigger at its start
+   *   sides (`margin` taking it back), so what's in it sits where it did:  a card or a button on the page's edge keeps its
+   *   whole ring, which the scroller cut off (`--ui-focus-reach`:  the theme's ring width plus its offset, 2px by
+   *   default);  not `floating`, whose page says its own margins (below)
+   * - Its box bigger at its start sides alone:  bigger at its end sides too, it ran past the box round it, which then
+   *   scrolled that much (a page in a scrolling box, the editor's Run, grew a second scroll bar, and every line
+   *   beside it moved over by the bar's width).  A box is never scrolled to what's past its start, so there it's free;
+   *   at its end sides its padding is the room, inside where it was
    */
   :host(:state(page-fluid)) .page {
     display: flex;
@@ -232,8 +236,9 @@
     overflow: auto;
   }
   :host(:state(page-fluid):not(:state(floating))) .page {
-    padding: 6px;
-    margin: -6px;
+    padding: var(--ui-focus-reach, 2px);
+    margin-block-start: calc(-1 * var(--ui-focus-reach, 2px));
+    margin-inline-start: calc(-1 * var(--ui-focus-reach, 2px));
   }
   :host(:state(page-fluid)) .page > slot::slotted(*) {
     flex: 1 1 var(--_ui-fluid-basis, 0);

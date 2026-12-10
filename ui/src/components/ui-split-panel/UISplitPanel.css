@@ -34,8 +34,9 @@
    * a pane:  what it holds never pushes it past its share
    * - clipped, not hidden:  nothing scrolls it (a hidden box can still be scrolled by `scrollIntoView()`)
    * - its clip a focus ring's reach out past its edge:  a control on its edge (a tab bar's search box, its button)
-   *   keeps its whole ring, drawn over the bar between the panes;  a length (the 2px ring and its 2px offset), as
-   *   `overflow-clip-margin` takes no `calc()` (Chromium computes it to 0)
+   *   keeps its whole ring, drawn over the bar between the panes:  `--ui-focus-reach`, the theme's ring width plus
+   *   its offset, registered so it's a plain length here, as `overflow-clip-margin` takes no `calc()` (Chromium
+   *   computes it to 0);  2px, the default's, where the page never loaded the tokens
    */
   ::slotted(*) {
     position: relative;
@@ -43,7 +44,7 @@
     min-width: 0;
     min-height: 0;
     overflow: clip;
-    overflow-clip-margin: 4px;
+    overflow-clip-margin: var(--ui-focus-reach, 2px);
   }
   /*
    * a pane that draws no box of its own (`display: contents`:  `<ui-segment>`, a view's `<slot>`), marked by the
@@ -76,6 +77,6 @@
   /* inside the bar:  it runs the panel's whole width or height, so a ring past its ends would be cut by the box round it */
   .bar:focus-visible {
     outline: var(--ui-focus-ring-width, 2px) solid var(--ui-focus-ring-color, currentColor);
-    outline-offset: calc(-1 * var(--ui-focus-ring-width, 2px));
+    outline-offset: calc(-1 * var(--ui-focus-width, 2px));
   }
 }
