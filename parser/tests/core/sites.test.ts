@@ -419,6 +419,19 @@ class StarCharts extends Site {
 // ## Tests
 ////////////////
 
+/**
+ * What each test holds, as a program's module holds what it exports (`export const homePage = new HomePage()`):
+ * the program's things are held weakly (`core.things`), so a page or layout made and held by nothing may be collected
+ * before it's shown, and the test fails now and then (epic `spell-main` I3).  Let go before each test.
+ */
+let held: object[] = []
+
+/** `thing`, held to the end of the test (`held`). */
+function hold<T extends object>(thing: T): T {
+  held.push(thing)
+  return thing
+}
+
 describe("a running site", () => {
   let page: ReturnType<typeof parseHTML>
   let element: HTMLElement
@@ -435,6 +448,7 @@ describe("a running site", () => {
   })
 
   beforeEach(() => {
+    held = []
     core.resetRuntime()
     element = page.document.createElement("div")
     page.document.body.appendChild(element)
@@ -442,9 +456,9 @@ describe("a running site", () => {
     core.things.addClass(Film)
     core.things.addClass(SettingsDialog)
     core.things.addClass(FilmSidebar)
-    new FilmsPage()
-    new FilmPage()
-    new BrokenPage()
+    hold(new FilmsPage())
+    hold(new FilmPage())
+    hold(new BrokenPage())
     hope = new Film({ id: "a-new-hope", title: "A New Hope" })
     site = new GalaxyGuide()
     vi.spyOn(console, "error").mockImplementation(() => {})
@@ -872,7 +886,7 @@ describe("a running site", () => {
     await shown()
     expect(element.querySelector("ui-site-tabs")).toBeNull()
     dispose?.()
-    new TabbedPage()
+    hold(new TabbedPage())
     const tabbed = new TabbedGuide()
     dispose = render(() => core.drawThing(tabbed) as never, element)
     await tabbed.showAddress("/tabbed")
@@ -938,12 +952,12 @@ describe("a running site", () => {
     let charts: StarCharts
 
     beforeEach(() => {
-      new LoginPage()
-      new PrintPage()
-      new CastPage()
-      new DashPage()
-      new MainLayout()
-      new BareLayout()
+      hold(new LoginPage())
+      hold(new PrintPage())
+      hold(new CastPage())
+      hold(new DashPage())
+      hold(new MainLayout())
+      hold(new BareLayout())
       PrefStore.setAt("spell-sites:StarCharts.MainLayout.compact", undefined)
       charts = new StarCharts()
       dispose = render(() => core.drawThing(charts) as never, element)
@@ -1001,7 +1015,7 @@ describe("a running site", () => {
     })
 
     test("a layout drawing its drawer:  the `<ui-site-nav>` in it is the site's navigation, its own attributes kept", async () => {
-      new DrawerLayout()
+      hold(new DrawerLayout())
       class Drawn extends Site {
         static pages = StarCharts.pages
         static mainLayout = "DrawerLayout"
@@ -1167,7 +1181,7 @@ describe("a running site", () => {
 
     test("one page at another address is drawn afresh:  what was drawn at the first never shows at the next (P13)", async () => {
       dispose?.()
-      new Film({ id: "empire", title: "The Empire Strikes Back" })
+      const empire = hold(new Film({ id: "empire", title: "The Empire Strikes Back" }))
       drawSite()
       await site.showAddress("/films/a-new-hope")
       expect(await shown()).toBe("A New Hope")
@@ -1175,7 +1189,7 @@ describe("a running site", () => {
       // something only this drawing has, as a view's own choice is (a rack picked in a list)
       hopes!.setAttribute("data-chosen", "yes")
       await site.showAddress("/films/empire")
-      expect(await shown()).toBe("The Empire Strikes Back")
+      expect(await shown()).toBe(empire.title)
       const empires = element.querySelector(".spell-site-page")
       expect(empires).not.toBe(hopes)
       expect(empires!.hasAttribute("data-chosen")).toBe(false)
@@ -1202,13 +1216,13 @@ describe("a running site", () => {
       core.things.addClass(Review)
       core.things.addClass(OpenReview)
       core.things.addClass(ReviewSidebar)
-      new FilmPage()
+      hold(new FilmPage())
       account = new AccountPage()
       // what its `when creating it` gives it:  its first tab
       account.section = "profile"
       shelf = new ShelfPage()
       shelf.tab = "books"
-      new RackPage()
+      hold(new RackPage())
       hope = new Film({ id: "a-new-hope", title: "A New Hope" })
       library = new Library()
       went = []

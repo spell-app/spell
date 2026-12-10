@@ -301,12 +301,18 @@ export const OpenedFile = {
 
   /**
    * The classes of the pages file `path` declares, in `declarations` (a project's `<project>.declarations.json5`):
-   * each type it defines whose super type is a page.
+   * each type it defines whose super type is a page, and the page alone in it (`alonePages`).
+   * - A page alone in its file is in `alonePages` only, when the site is built page by page (epic `editor` P46):
+   *   a notebook page's file, `/Chrome.spell` (epic `spell-main` I5).
    */
   pagesIn(declarations: DeclaredStatements | undefined, path: string): string[] {
-    return (declarations?.statements ?? [])
+    const declared = (declarations?.statements ?? [])
       .filter((statement) => statement.superType === "Page" && statement.defined?.startsWith(`${path}:`))
       .flatMap((statement) => (statement.type ? [statement.type] : []))
+    const alone = Object.entries(declarations?.alonePages ?? {})
+      .filter(([, file]) => file === path)
+      .map(([page]) => page)
+    return [...new Set([...declared, ...alone])]
   }
 }
 
@@ -326,9 +332,13 @@ export type RunSiteHostOptions = {
   titlesTab?: boolean
 }
 
-/** What `OpenedFile` reads of a project's declarations:  each statement's type, its super type and where it is. */
+/**
+ * What `OpenedFile` reads of a project's declarations:  each statement's type, its super type and where it is;
+ * and each page alone in its file, by its file (`SP.SpellDeclarationsData.alonePages`).
+ */
 export type DeclaredStatements = {
   statements?: { type?: string; superType?: string; defined?: string }[]
+  alonePages?: Record<string, string>
 }
 
 /** A Spell file's path:  its last part ends `.spell`. */
