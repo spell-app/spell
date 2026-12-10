@@ -571,16 +571,19 @@ export class PyBaseWriter extends P.ProgramWriter {
         // its payload as keywords, as Python passes named values:  `core.trigger("card-click", card=self)`
         const payload = second && unwrapped(second)
         if (!first || !(payload instanceof P.ASTObjectLiteral)) return undefined
-        const kwargs = payload.properties.flatMap((property) =>
-          property instanceof P.ASTObjectLiteralProperty
-            ? [
-                `${this.nameOf(property.property.value, "variable")}=${
-                  property.value ? this.bare(property.value) : this.nameOf(property.property.value, "variable")
-                }`
-              ]
-            : []
-        )
-        return pyText.call("core.trigger", [this.bare(first), ...kwargs])
+        return pyText.call("core.trigger", [this.bare(first), ...this.keywords(payload)])
+      }
+      case "textBefore":
+      case "textAfter": {
+        // its options as keywords:  `core.text_after(path, "/", at=-1, exactly=True)` (`after the last "/"`)
+        const [, mark, options] = args
+        const keywords = options && unwrapped(options)
+        if (!first || !mark || !(keywords instanceof P.ASTObjectLiteral)) return undefined
+        return pyText.call(`core.${this.nameOf(name, "method")}`, [
+          this.bare(first),
+          this.bare(mark),
+          ...this.keywords(keywords)
+        ])
       }
     }
     if (!first) return undefined
@@ -606,6 +609,19 @@ export class PyBaseWriter extends P.ProgramWriter {
     }
     if (this.isList(first)) return this.listCall(name, first, rest)
     return undefined
+  }
+
+  /** `object`'s properties as Python's keywords, `card=self`:  a shorthand one, `{ card }`, its own name. */
+  private keywords(object: P.ASTObjectLiteral): string[] {
+    return object.properties.flatMap((property) =>
+      property instanceof P.ASTObjectLiteralProperty
+        ? [
+            `${this.nameOf(property.property.value, "variable")}=${
+              property.value ? this.bare(property.value) : this.nameOf(property.property.value, "variable")
+            }`
+          ]
+        : []
+    )
   }
 
   /**

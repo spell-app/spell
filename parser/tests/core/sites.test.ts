@@ -419,6 +419,19 @@ class StarCharts extends Site {
 // ## Tests
 ////////////////
 
+/**
+ * What each test holds, as a program's module holds what it exports (`export const homePage = new HomePage()`):
+ * the program's things are held weakly (`core.things`), so a page or layout made and held by nothing may be collected
+ * before it's shown, and the test fails now and then (epic `spell-main` I3).  Let go before each test.
+ */
+let held: object[] = []
+
+/** `thing`, held to the end of the test (`held`). */
+function hold<T extends object>(thing: T): T {
+  held.push(thing)
+  return thing
+}
+
 describe("a running site", () => {
   let page: ReturnType<typeof parseHTML>
   let element: HTMLElement
@@ -435,6 +448,7 @@ describe("a running site", () => {
   })
 
   beforeEach(() => {
+    held = []
     core.resetRuntime()
     element = page.document.createElement("div")
     page.document.body.appendChild(element)
@@ -442,9 +456,9 @@ describe("a running site", () => {
     core.things.addClass(Film)
     core.things.addClass(SettingsDialog)
     core.things.addClass(FilmSidebar)
-    new FilmsPage()
-    new FilmPage()
-    new BrokenPage()
+    hold(new FilmsPage())
+    hold(new FilmPage())
+    hold(new BrokenPage())
     hope = new Film({ id: "a-new-hope", title: "A New Hope" })
     site = new GalaxyGuide()
     vi.spyOn(console, "error").mockImplementation(() => {})
@@ -677,7 +691,7 @@ describe("a running site", () => {
         description: "Every film",
         picture: "/spaces/@spell/examples/Galaxy/galaxy.png"
       })
-      // a page's own, from its thing:  its title wins, the site's words stay
+      // a page's own, from its thing:  its title first, then the site's;  the site's words stay
       Object.defineProperty(FilmPage.prototype, "head", {
         configurable: true,
         get(this: FilmPage) {
@@ -685,7 +699,7 @@ describe("a running site", () => {
         }
       })
       await site.showAddress("/films/a-new-hope")
-      expect(heads.at(-1)).toMatchObject({ title: "A New Hope", description: "Every film" })
+      expect(heads.at(-1)).toMatchObject({ title: "A New Hope · Galaxy Guide", description: "Every film" })
       await site.showAddress("/films")
       expect(heads.at(-1)?.title).toBe("Films · Galaxy Guide")
     } finally {
@@ -719,12 +733,12 @@ describe("a running site", () => {
       await site.showAddress("/films")
       expect(heads.at(-1)).toMatchObject({ title: "Films · Galaxy Guide", description: "Every film" })
       await site.showAddress("/films/a-new-hope")
-      expect(heads.at(-1)).toMatchObject({ title: "A New Hope", description: "Every film" })
+      expect(heads.at(-1)).toMatchObject({ title: "A New Hope · Galaxy Guide", description: "Every film" })
       // its film's title changes:  so does its head
       hope.title = "Star Wars"
       core.flush()
       await Promise.resolve()
-      expect(heads.at(-1)?.title).toBe("Star Wars")
+      expect(heads.at(-1)?.title).toBe("Star Wars · Galaxy Guide")
     } finally {
       hope.title = "A New Hope"
       for (const name of ["pageTitle", "pageSummary", "pagePicture"]) {
@@ -732,6 +746,74 @@ describe("a running site", () => {
         delete (FilmPage.prototype as unknown as Record<string, unknown>)[name]
       }
     }
+  })
+
+  test("its page titles show breadcrumbs (J95):  the page, the pages above it, the site;  its own separator", async () => {
+    const heads: SiteHead[] = []
+    core.siteHost = { address: () => "/films", go: () => {}, listen: () => {}, showHead: (head) => heads.push(head) }
+    GalaxyGuide.head = { title: "Galaxy Guide" }
+    // what `its page titles show breadcrumbs with separator " • "` compiles to
+    GalaxyGuide.pageTitles = { show: "breadcrumbs", separator: " • " }
+    try {
+      drawSite()
+      await site.showAddress("/films")
+      expect(heads.at(-1)?.title).toBe("Films • Galaxy Guide")
+      // a page with no name in the navigation:  its words, as its breadcrumb says
+      await site.showAddress("/films/a-new-hope")
+      expect(heads.at(-1)?.title).toBe("film page • Films • Galaxy Guide")
+      // `its page title is its film's title`:  the trail's first piece
+      Object.defineProperty(FilmPage.prototype, "pageTitle", {
+        configurable: true,
+        get(this: FilmPage) {
+          return this.film?.title
+        }
+      })
+      await site.showAddress("/films")
+      await site.showAddress("/films/a-new-hope")
+      expect(heads.at(-1)?.title).toBe("A New Hope • Films • Galaxy Guide")
+      // the separator left out:  " · "
+      GalaxyGuide.pageTitles = { show: "breadcrumbs" }
+      await site.showAddress("/films")
+      expect(heads.at(-1)?.title).toBe("Films · Galaxy Guide")
+      // the page name, as with none:  the page, then the site
+      GalaxyGuide.pageTitles = { show: "page name", separator: " • " }
+      await site.showAddress("/films/a-new-hope")
+      expect(heads.at(-1)?.title).toBe("A New Hope • Galaxy Guide")
+    } finally {
+      GalaxyGuide.head = undefined
+      GalaxyGuide.pageTitles = undefined
+      delete (FilmPage.prototype as unknown as Record<string, unknown>).pageTitle
+    }
+  })
+
+  test("its page titles show breadcrumbs:  its home page is the site, a group's heading no page", async () => {
+    const heads: SiteHead[] = []
+    core.siteHost = { address: () => "/", go: () => {}, listen: () => {}, showHead: (head) => heads.push(head) }
+    class Console extends Site {
+      static pages = [
+        { name: "home", page: "FilmPage", address: "/", title: "Home", group: "Home" },
+        {
+          name: "systems",
+          page: "FilmsPage",
+          address: "/hardware/systems",
+          title: "Systems",
+          group: "Hardware",
+          pages: [
+            { name: "system", page: "FilmPage", address: "/hardware/systems/:film", title: "System", params: ["film"] }
+          ]
+        }
+      ]
+      static head = { title: "Console" }
+      static pageTitles = { show: "breadcrumbs" as const, separator: " • " }
+    }
+    site = new Console()
+    drawSite()
+    await site.showAddress("/")
+    expect(heads.at(-1)?.title).toBe("Console")
+    await site.showAddress("/hardware/systems")
+    expect(heads.at(-1)?.title).toBe("Systems • Console")
+    await site.showAddress("/hardware/systems/a-new-hope")
+    expect(heads.at(-1)?.title).toBe("System • Systems • Console")
   })
 
   test("starts at its host's address, and follows it back and forward", async () => {
@@ -872,7 +954,7 @@ describe("a running site", () => {
     await shown()
     expect(element.querySelector("ui-site-tabs")).toBeNull()
     dispose?.()
-    new TabbedPage()
+    hold(new TabbedPage())
     const tabbed = new TabbedGuide()
     dispose = render(() => core.drawThing(tabbed) as never, element)
     await tabbed.showAddress("/tabbed")
@@ -938,12 +1020,12 @@ describe("a running site", () => {
     let charts: StarCharts
 
     beforeEach(() => {
-      new LoginPage()
-      new PrintPage()
-      new CastPage()
-      new DashPage()
-      new MainLayout()
-      new BareLayout()
+      hold(new LoginPage())
+      hold(new PrintPage())
+      hold(new CastPage())
+      hold(new DashPage())
+      hold(new MainLayout())
+      hold(new BareLayout())
       PrefStore.setAt("spell-sites:StarCharts.MainLayout.compact", undefined)
       charts = new StarCharts()
       dispose = render(() => core.drawThing(charts) as never, element)
@@ -1001,7 +1083,7 @@ describe("a running site", () => {
     })
 
     test("a layout drawing its drawer:  the `<ui-site-nav>` in it is the site's navigation, its own attributes kept", async () => {
-      new DrawerLayout()
+      hold(new DrawerLayout())
       class Drawn extends Site {
         static pages = StarCharts.pages
         static mainLayout = "DrawerLayout"
@@ -1167,7 +1249,7 @@ describe("a running site", () => {
 
     test("one page at another address is drawn afresh:  what was drawn at the first never shows at the next (P13)", async () => {
       dispose?.()
-      new Film({ id: "empire", title: "The Empire Strikes Back" })
+      const empire = hold(new Film({ id: "empire", title: "The Empire Strikes Back" }))
       drawSite()
       await site.showAddress("/films/a-new-hope")
       expect(await shown()).toBe("A New Hope")
@@ -1175,7 +1257,7 @@ describe("a running site", () => {
       // something only this drawing has, as a view's own choice is (a rack picked in a list)
       hopes!.setAttribute("data-chosen", "yes")
       await site.showAddress("/films/empire")
-      expect(await shown()).toBe("The Empire Strikes Back")
+      expect(await shown()).toBe(empire.title)
       const empires = element.querySelector(".spell-site-page")
       expect(empires).not.toBe(hopes)
       expect(empires!.hasAttribute("data-chosen")).toBe(false)
@@ -1202,13 +1284,13 @@ describe("a running site", () => {
       core.things.addClass(Review)
       core.things.addClass(OpenReview)
       core.things.addClass(ReviewSidebar)
-      new FilmPage()
+      hold(new FilmPage())
       account = new AccountPage()
       // what its `when creating it` gives it:  its first tab
       account.section = "profile"
       shelf = new ShelfPage()
       shelf.tab = "books"
-      new RackPage()
+      hold(new RackPage())
       hope = new Film({ id: "a-new-hope", title: "A New Hope" })
       library = new Library()
       went = []

@@ -295,7 +295,8 @@ export const treeVocabulary = {
     { name: "resizing", description: '`appearance="columns"`:  the line after a column is being dragged.' },
     {
       name: "fitting",
-      description: '`appearance="columns"`:  its `size="auto"` columns are taking the widths their rows were just measured at, for a frame.'
+      description:
+        '`appearance="columns"`:  its `size="auto"` columns are taking the widths their rows were just measured at, for a frame.'
     }
   ],
   texts: [

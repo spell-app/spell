@@ -7282,13 +7282,6 @@
       }
     },
     {
-      "name": "--ui-page-layout-gap",
-      "description": {
-        "kind": "markdown",
-        "value": "`<ui-page-layout>`'s token.  Default:  `var(--_page-layout-room)`"
-      }
-    },
-    {
       "name": "--ui-page-layout-shadow",
       "description": {
         "kind": "markdown",
@@ -7314,6 +7307,13 @@
       "description": {
         "kind": "markdown",
         "value": "`<ui-page-layout>`'s token.  Default:  `16em`"
+      }
+    },
+    {
+      "name": "--ui-page-layout-gap",
+      "description": {
+        "kind": "markdown",
+        "value": "`<ui-page-layout>`'s token.  Default:  `round(var(--ui-font-size, 16px), var(--ui-grid, 4px))`"
       }
     },
     {

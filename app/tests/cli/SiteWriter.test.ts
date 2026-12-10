@@ -49,7 +49,7 @@ describe.runIf(existsSync(VIEWER_BUILD))("spell site write", { timeout: 300_000 
 
   test("each page's head says what its Spell words say:  the page's own, over the site's", () => {
     const home = headOf(readFileSync(join(folder, "index.html"), "utf8"))
-    expect(home).toContain("<title data-spell-head>Welcome</title>")
+    expect(home).toContain("<title data-spell-head>Welcome · Head Site</title>")
     expect(home).toContain('name="description" content="Two pages, each saying what its head shows"')
     expect(home).toContain(`property="og:image" content="${ORIGIN}/spaces/@spell/test/page-heads/pictures/site.png"`)
     // no title of its own:  its name in the navigation, then the site's
@@ -67,7 +67,7 @@ describe.runIf(existsSync(VIEWER_BUILD))("spell site write", { timeout: 300_000 
       await page.waitForFunction(() => document.title === "About · Head Site")
       // to the home page, by the site's own navigation:  the tab follows
       await page.getByRole("link", { name: "Home" }).first().click()
-      await page.waitForFunction(() => document.title === "Welcome")
+      await page.waitForFunction(() => document.title === "Welcome · Head Site")
     } finally {
       await browser.close()
       server.server.close()

@@ -321,9 +321,11 @@ export class BundleBuild {
  * - debug:  `ui-root:  current`, a file `unchanged`, the sizes a build lists (`-- tools/_assets/...`, indented
  *   tables), the bundler's own summary (`ui-site bundle (1.5s):  site/_assets/`, said again by `built ui-site in 1.5s`)
  * - `building ui-site ...`:  shown, a group of its own
+ * - a committed file kept stale in the main checkout (`... is stale:  kept as committed;  ...`):  a warning
  */
 const BUNDLE_LINES: SRV.LineRule[] = [
   { line: /^\S+:  current$/, level: Logger.DEBUG },
+  { line: /is stale:  kept as committed/, level: Logger.WARN },
   { line: /^building /, level: Logger.INFO, starts: true },
   { line: /\bunchanged\b/, level: Logger.DEBUG },
   { line: /^-- |^\s/, level: Logger.DEBUG },

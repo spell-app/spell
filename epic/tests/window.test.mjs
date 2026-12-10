@@ -71,6 +71,7 @@ const {
   stayAdvice,
   tint,
   titledFor,
+  withKept,
   withLook,
   withoutStay,
   withStay,
@@ -1374,3 +1375,65 @@ function register(pid, folders) {
   const entry = { pid, port: 1, token: "t", workspaceFile: null, folders }
   writeFileSync(join(dir, `${pid}.json`), JSON.stringify(entry))
 }
+
+test("rewriting a window file keeps the settings added to it by hand (`withKept`, `init`, `open`)", () => {
+  assert.deepEqual(withKept({ ".spell-server*": true, "a": false }, { a: true, b: true }), {
+    ".spell-server*": true,
+    a: true,
+    b: true
+  })
+  assert.deepEqual(withKept(undefined, { a: true }), { a: true })
+  assert.deepEqual(withKept(["x"], { a: true }), { a: true })
+  const top = mkdtempSync(join(tmpdir(), "window-kept-"))
+  const repo = join(top, "repo")
+  mkdirSync(join(repo, ".git", "worktrees"), { recursive: true })
+  mkdirSync(join(repo, ".epic"))
+  writeFileSync(
+    join(repo, ".epic", "config.json5"),
+    JSON.stringify({
+      worktreesFolder: "../repo.worktrees",
+      contentFolder: "../repo.epics",
+      windows: { default: "repo", repoName: "repo", contentName: "repo.epics", worktreeOnly: true }
+    })
+  )
+  mkdirSync(join(top, "repo.epics"))
+  mkdirSync(join(top, "repo.worktrees", "seo"), { recursive: true })
+  const ongoing = join(top, "repo.epics", "windows", "ongoing")
+  mkdirSync(ongoing, { recursive: true })
+  const hand = { "**/.spell-server.*": true }
+  const file = join(ongoing, "seo.code-workspace")
+  const handWritten = () =>
+    writeFileSync(
+      file,
+      JSON.stringify({
+        folders: [{ path: "../../../repo.worktrees/seo", name: "⎇ seo" }],
+        settings: { "files.exclude": hand, "editor.fontSize": 17 }
+      })
+    )
+  const code =
+    "const { Window } = await import(process.env.WINDOW_SCRIPT);" +
+    "const { readFileSync, writeFileSync } = await import('node:fs');" +
+    "const read = () => JSON.parse(readFileSync(process.env.FILE, 'utf8'));" +
+    "const put = () => writeFileSync(process.env.FILE, JSON.stringify({ folders: [], settings: { 'files.exclude': { '**/.spell-server.*': true }, 'editor.fontSize': 17 } }));" +
+    "put(); Window.init(); const init = read();" +
+    "put(); Window.open('seo', 'repo', { fromCurrent: false, noOpen: true }); const open = read();" +
+    "console.log(JSON.stringify({ init, open }))"
+  handWritten()
+  const run = spawnSync(process.execPath, ["--input-type=module", "-e", code], {
+    encoding: "utf8",
+    env: {
+      ...process.env,
+      EPIC_CHECKOUT: repo,
+      FILE: file,
+      WINDOW_SCRIPT: join(import.meta.dirname, "..", "src", "window.mjs")
+    }
+  })
+  rmSync(top, { recursive: true, force: true })
+  assert.equal(run.status, 0, run.stderr)
+  const { init, open } = JSON.parse(run.stdout)
+  for (const workspace of [init, open]) {
+    assert.equal(workspace.settings["files.exclude"]["**/.spell-server.*"], true)
+    assert.equal(workspace.settings["editor.fontSize"], 17)
+    assert.equal(workspace.settings["files.exclude"][".claude/worktrees"], true)
+  }
+})

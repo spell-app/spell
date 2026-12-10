@@ -10,7 +10,7 @@ import {
 } from "spell/parser/spell/rules/places/places.shared"
 // Import directly to avoid circular import
 import { SpellStatement } from "spell/parser/spell/rules/Statement"
-import { Wording } from "spell/parser/spell/rules/expressions"
+import { TextBeforeOrAfter, Wording } from "spell/parser/spell/rules/expressions"
 import { refuseIfNotAnItem } from "./lists.shared"
 
 /**
@@ -28,9 +28,12 @@ export class ListAdd extends SpellStatement<"thing|method?|list"> {
    * SIDE EFFECT:  it won't compile if `the things` it changes are saved in a read-only place.
    * - SIDE EFFECT:  warns when its list is a property worked out from a place, which saves nothing (`warnIfWritesARead()`).
    * - SIDE EFFECT:  it won't compile if `thing` can't be what `list` holds (`refuseIfNotAnItem()`).
+   * - Never a list with a text cut in it, `add "b" to names before "c"`:  that's `list_add_relative`'s
+   *   (`TextBeforeOrAfter.isIn()`, epic `spell-main` P5).
    */
   parse(scope: P.Scope, tokens: P.Token[]): P.Match | undefined {
     const match = super.parse(scope, tokens) as P.MatchFor<this> | undefined
+    if (TextBeforeOrAfter.isIn(match?.groups.list)) return undefined
     if (match) refuseWriteIfReadOnly(match, EveryThing.kindOf(savedTypeMatchOf(match.groups.list) ?? match))
     if (match) warnIfWritesARead(match, match.groups.list, "add")
     return match && !this.addsUp(match) ? refuseIfNotAnItem(match, match.groups.thing, match.groups.list) : match

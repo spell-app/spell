@@ -1,5 +1,6 @@
 import { spawn as nodeSpawn, type ChildProcess } from "child_process"
 import { existsSync } from "fs"
+import { join, relative } from "path"
 
 import { readJSON5File } from "spell/util/node/json5"
 import { Logger } from "spell/util/spell/Logger"
@@ -26,6 +27,9 @@ import { ProjectPack } from "spell/app/spaces/server/node/projects/ProjectPack"
  *     every example and guide compiles the first time a page asks for it (below)
  *   - out of date by what's in its files, not by their dates (the cli's `staleBecause()`):  a merge that doesn't
  *     really change the compiler rebuilds nothing
+ *   - in the MAIN checkout, every compile's committed library file (`people.lib.ts`) put back as committed after it,
+ *     and a stale one logged with what to run (`keptLibraries()`;  epic `spell-main` P4):  the main checkout's servers
+ *     rewrite nothing git tracks
  * - `builtFirst()`:  a route's handler.
  *   A request for a built file that isn't there (`/spaces/<project>/<file>`) compiles its project AT ONCE,
  *   `spell compile <projectId>`, beside anything else running, then goes on to be served (epic `editor` P45, Q89):
@@ -495,6 +499,7 @@ export class ProjectBuild {
     args: string[],
     { steps = false, compiled = [], said = [] }: { steps?: boolean; compiled?: string[]; said?: string[] } = {}
   ): Promise<number | undefined> {
+    const kept = this.keptLibraries()
     const child = this.startChild(args, { steps, onLine: (line) => this.lineFromChild(line, { compiled, said }) })
     if (!child) return Promise.resolve(undefined)
     return new Promise((done) => {
@@ -504,6 +509,8 @@ export class ProjectBuild {
         done(undefined)
       })
       child.once("exit", (code, signal) => {
+        for (const file of kept?.putBack() ?? [])
+          this.log.warn(`${relative(this.root, file)} is stale:  kept as committed;  ${SRV.KeptFiles.FIX}`)
         // 1:  a project had errors, listed above;  its files are written all the same
         if (code !== 0 && code !== 1) {
           this.log.error(`the compile failed (${signal ?? `exit ${code}`})`)
@@ -513,6 +520,16 @@ export class ProjectBuild {
         done(code ?? undefined)
       })
     })
+  }
+
+  /**
+   * The committed library files a compile writes (`<library>.lib.ts`), kept as committed in the MAIN checkout
+   * (`SRV.KeptFiles`;  epic `spell-main` P4, Owen's Q3:  A):  `undefined` in a worktree, where its rewrite is the fix.
+   * - the compile's other output (`build/`, git-ignored) stays, so pages load
+   */
+  private keptLibraries(): SRV.KeptFiles | undefined {
+    const files = SRV.Git.lines(["ls-files", "--", "*.lib.ts"], this.root).map((file) => join(this.root, file))
+    return SRV.KeptFiles.forCheckout(this.root, files)
   }
 
   /**

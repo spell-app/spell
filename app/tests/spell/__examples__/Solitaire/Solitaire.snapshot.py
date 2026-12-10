@@ -10,7 +10,10 @@ Suit = Literal["clubs", "diamonds", "hearts", "spades"]
 
 
 class Card(TwoSidedView):
-    """A standard playing card with rank, suit and color."""
+    """
+    A standard playing card with rank, suit and color.
+    You can drag cards around and drop them on piles if the game allows.
+    """
 
     element_tag = "test-project-card"
 
@@ -81,11 +84,13 @@ class Card(TwoSidedView):
         return h("test-project-card-image", {"direction": "down", "part": "back"})
 
     def move_to_pile(self, pile: Pile) -> None:
-        """Move the card, and every card on top of it, onto the pile."""
-        # The card's current pile can refuse to let go of it.
-        # The new pile may refuse to take it.
-        # If either of those is the case, the card doesn't move.
-        # A game can add its own steps after it:
+        """
+        Move the card, and every card on top of it, onto the pile.
+        The card's current pile can refuse to let go of it.
+        The new pile may refuse to take it.
+        If either of those is the case, the card doesn't move.
+        A game can add its own steps after it:
+        """
         # see `after moving a card to a pile` in Solitaire.spell
         assert self.pile is not None
         if (not core.can_give_up(self.pile, self)) or (not core.can_take(pile, self)):
@@ -149,11 +154,13 @@ class Card(TwoSidedView):
 core.describe_action(Card, "move_to_pile", {"title": "Move Card to Pile", "cancels": True, "undone_as": "Move Card to Pile"})
 core.add_after_hook(Card, "move_to_pile", {"hook": "after_move_to_pile"})
 core.describe_action(Card, "the_points_for_card_on_pile", {"title": "The Points for Card on Pile", "undone_as": "The Points for Card on Pile"})
-# You can drag cards around and drop them on piles if the game allows.
 
 # identifying a card
 
 # Give it a card to draw, or a rank and a suit:  `<card-image card={the card} />`, `<card-image rank=ace suit={its suit} />`.
+# It's face up, unless it's `direction=down`:  then it's the back every card shares.
+# Today it's one letter of unicode's Playing Cards, at the size of the text around it:  its pile scales it to fit -- styles.css
+# Real pictures of the cards can take its place:  only its picture and `to draw it` change.
 # A card's picture:  the one place a card's look lives
 
 
@@ -163,9 +170,6 @@ Direction = Literal["up", "down"]
 class CardImage(View):
     element_tag = "test-project-card-image"
 
-    # It's face up, unless it's `direction=down`:  then it's the back every card shares.
-    # Today it's one letter of unicode's Playing Cards, at the size of the text around it:  its pile scales it to fit -- styles.css
-    # Real pictures of the cards can take its place:  only its picture and `to draw it` change.
     # the card it draws
     # - its "card" is a card
     card = prop(type="Card")
@@ -199,8 +203,10 @@ class CardImage(View):
 
     @property
     def picture(self) -> str | None:
-        """draw the unicode character for card images"""
-        # see https://www.compart.com/en/unicode/block/U+1F0A0
+        """
+        draw the unicode character for card images
+        see https://www.compart.com/en/unicode/block/U+1F0A0
+        """
         if self.is_face_direction("down"):
             return "🂠"
         column = getattr(self.card, "value", None)
@@ -320,19 +326,21 @@ Layout = Literal["stacked", "vertical"]
 
 
 class Pile(ViewableList):
-    """A pile of cards, e.g. in a game like solitaire."""
+    """
+    A pile of cards, e.g. in a game like solitaire.
+    A card can only be in one pile at a time.
+    """
 
     item_type = Card
     element_tag = "test-project-pile"
 
-    # A card can only be in one pile at a time.
     # stacked = on top of each other
+    # vertical = spread down in a column
     # - its "layout" is one of stacked or vertical
     #   -- stacked = on top of each other
     #   -- vertical = spread down in a column
     LAYOUTS = ("stacked", "vertical")
     layout = prop(one_of=LAYOUTS)
-    # vertical = spread down in a column
 
     @property
     def color(self) -> str:
@@ -548,19 +556,23 @@ class Column(Pile):
 
 
 class Solitaire(App):
-    """A fully playable game in 300 lines of code!"""
+    """
+    A fully playable game in 300 lines of code!
+    See https://en.wikipedia.org/wiki/Klondike_(solitaire) for the rules
+    """
 
     element_tag = "test-project-app"
 
     async def create(self) -> None:
-        """See https://en.wikipedia.org/wiki/Klondike_(solitaire) for the rules"""
         for card in self.deck:
             self.stock.append(card)
         await self.deal_the_cards()
 
     def draw(self) -> Element:
-        """Use magical HTML tags to draw the game."""
-        # Parts in purple are "views" which can be used in the program.
+        """
+        Use magical HTML tags to draw the game.
+        Parts in purple are "views" which can be used in the program.
+        """
         return [
             h(
                 "ui-segment",

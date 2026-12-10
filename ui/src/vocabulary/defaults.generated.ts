@@ -753,6 +753,7 @@ export const DEFAULTS_TABLE: Readonly<
     { name: "state", kind: "valueOnly", group: "form", values: ["error", "info", "success", "warning"] },
     { name: "appearance", kind: "multiple", group: "appearance", values: ["transparent"] },
     { name: "fluid", kind: "keyOnly", group: "layout" },
+    { name: "compact", kind: "keyOnly", group: "layout" },
     { name: "loading", kind: "keyOnly", group: "states" },
     { name: "disabled", kind: "keyOnly", group: "states" },
     { name: "inverted", kind: "keyOnly", group: "appearance" },

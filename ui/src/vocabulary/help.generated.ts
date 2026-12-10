@@ -948,6 +948,8 @@ export const HELP_TABLE: Readonly<
       state: "Form state, tinting the box, text and placeholder.",
       appearance: "`transparent`: no box, text only, e.g.",
       fluid: "Takes the full width of its container.",
+      compact:
+        "Less room above and below the text, as a button's `compact` has: as tall as a compact button, the text its usual size.",
       loading: "Busy: the icon becomes a spinner (with or without `icon`).",
       disabled: "Can't be used; dimmed, left out of the form.",
       inverted: "For dark backgrounds.",
