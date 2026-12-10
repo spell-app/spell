@@ -1,10 +1,17 @@
 import { describe, expect, test } from "vite-plus/test"
-import { describeParseErrors, describeWarnings, unitTestModuleRules } from "spell/parser/spell/test"
+import {
+  describeParseErrors,
+  describeWarnings,
+  parseSpellProject,
+  runSpell,
+  unitTestModuleRules
+} from "spell/parser/spell/test"
 import { P } from "spell/parser/parser"
 import { SP, spellParser } from "spell/parser/spell"
 import { Precedence } from "spell/parser/spell/rules/expressions"
 import { Priority } from "spell/parser/spell/rules/rules.types"
 import { core } from "spell/parser/core"
+import { PY } from "spell/parser/py"
 
 describe("testing spell module expressions", () => {
   unitTestModuleRules(spellParser, "expressions", core.resetRuntime)
@@ -287,6 +294,7 @@ describe("priority and precedence", () => {
         "stop_tour:  Priority.specific",
         "stored_in_memory:  Priority.aboveDeclaration",
         "stored_on_this_device:  Priority.aboveDeclaration",
+        "text_before_or_after:  Priority.overridable, Precedence.cut",
         "the_date:  Priority.overridable",
         "the_deployment:  Priority.overridable",
         "the_result:  Priority.overridable",
@@ -411,5 +419,106 @@ describe("article agreement", () => {
   test("never a variable named `a`, nor an article before a structural word", () => {
     const lines = ["set a to 1", "if a is 1 then print a", "set an to 2", "print an + a"]
     expect(warningsIn(lines, "agreement-variable")).toEqual([])
+  })
+})
+
+/**
+ * Cutting text, `text_before_or_after` (epic `spell-main` P5):  what each cut gives when it runs, and the lines that
+ * aren't one.
+ * - Its wordings and what they compile to:  its rule tests, in `expressions.en.ts`.
+ */
+describe("cutting text:  before and after", () => {
+  /** What `expression` gives, run after `before`. */
+  const cut = (expression: string, before: string[] = []) =>
+    runSpell([...before, `set answer to ${expression}`])("answer").answer
+
+  test.each([
+    ['"ada@example.com" before "@"', "ada"],
+    ['"ada@example.com" after "@"', "example.com"],
+    ['"/a/b/notes.md" after the last "/"', "notes.md"],
+    ['"/a/b/notes.md" before the last "/"', "/a/b"],
+    ['"a/b/c/d" before the second "/"', "a/b"],
+    ['"a/b/c/d" after the second "/"', "c/d"],
+    ['"a/b/c/d" before the penultimate "/"', "a/b"],
+    ['"report.final.pdf" after the last "."', "pdf"],
+    ['"Ada Lovelace" before " "', "Ada"]
+  ])("%s is %j", (expression, expected) => {
+    expect(cut(expression)).toBe(expected)
+  })
+
+  test.each([
+    ['"scheduler" before "@"', "scheduler"],
+    ['"scheduler" after "@"', "scheduler"],
+    ['"a/b" before the third "/"', "a/b"],
+    ['"a/b" after the third "/"', "a/b"],
+    ['"a@b" before ""', "a@b"]
+  ])("the whole text when the mark isn't there, or not that often, or is empty:  %s is %j", (expression, expected) => {
+    expect(cut(expression)).toBe(expected)
+  })
+
+  test("nothing cut is empty text", () => {
+    expect(cut('who before "@"', ["set who to nothing"])).toBe("")
+  })
+
+  test("capitals don't count when finding the mark, unless it says `exactly`", () => {
+    expect(cut('"aXbxc" before "x"')).toBe("a")
+    expect(cut('"aXbxc" before exactly "x"')).toBe("aXb")
+    expect(cut('"aXbxc" after exactly the last "X"')).toBe("bxc")
+  })
+
+  test("every ordinal, once", () => {
+    const path = ['set path to "1/2/3/4/5/6/7/8/9/10/11/12"']
+    const ordinals = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"]
+    ordinals.forEach((ordinal, index) => {
+      expect(cut(`path before the ${ordinal} "/"`, path)).toBe(
+        Array.from({ length: index + 1 }, (_, n) => n + 1).join("/")
+      )
+    })
+    expect(cut('path after the penultimate "/"', path)).toBe("11/12")
+    expect(cut('path after the last "/"', path)).toBe("12")
+    expect(cut('path after the final "/"', path)).toBe("12")
+  })
+
+  test("it cuts, then joins with `+`;  `as upper case` after it changes what's cut", () => {
+    const owner = ['set owner to "ada@example.com"']
+    expect(cut('owner before "@" + " until 6:15"', owner)).toBe("ada until 6:15")
+    expect(cut('owner before "@" as upper case', owner)).toBe("ADA")
+  })
+
+  test("adding to a list at a place still adds to the list", () => {
+    const run = runSpell([
+      "set names to a new list of text",
+      'add "a" to names',
+      'add "c" to names',
+      'add "b" to names before "c"'
+    ])
+    expect([...(run("names").names as Iterable<unknown>)]).toEqual(["a", "b", "c"])
+  })
+
+  test("in Python:  `core.text_before()` and `core.text_after()`, which time and `exactly` as keywords", () => {
+    const lines = [
+      'set path to "/a/b/notes.md"',
+      'set owner to path before "@"',
+      'set name to path after exactly the last "/"',
+      'set top to path before the second "/"'
+    ]
+    const [file] = parseSpellProject([{ path: "/Test.spell", contents: lines.join("\n") }]).files
+    const python = String(PY.PyWriter.instance.writeMatch(file!.match!))
+    expect(python).toContain('owner = core.text_before(path, "@")')
+    expect(python).toContain('name = core.text_after(path, "/", at=-1, exactly=True)')
+    expect(python).toContain('top = core.text_before(path, "/", at=1)')
+  })
+
+  /** The parse errors of `lines`, in a fresh scope. */
+  const errorsIn = (lines: string[]) =>
+    describeParseErrors(spellParser.getScope(`text-cut-${lines.join()}`).parse(lines.join("\n"), "block"))
+
+  test("a pile's ends aren't a text's:  `top` and `bottom` are refused", () => {
+    expect(errorsIn(['set path to "a/b"', 'set cut to path after the top "/"'])).not.toEqual([])
+    expect(errorsIn(['set path to "a/b"', 'set cut to path before the bottom "/"'])).not.toEqual([])
+  })
+
+  test("what isn't text isn't cut:  `its due before now` stays an error", () => {
+    expect(errorsIn(["set due to now", "set cut to due before now"])).not.toEqual([])
   })
 })

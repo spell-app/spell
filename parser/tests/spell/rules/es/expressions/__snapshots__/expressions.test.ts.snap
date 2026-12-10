@@ -38,6 +38,7 @@ exports[`testing spell module expressions, in Spanish > rule group specs > match
   "or": "operator|expression",
   "parenthesized_expression": "expression",
   "start_of_the_day": "start?|end?|expression",
+  "text_before_or_after": "operator|exactly?|expression|ordinal?",
   "the_date": "what|form?",
   "there_is_a": "operator|expression",
   "time_literal": "number[]",

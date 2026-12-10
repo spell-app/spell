@@ -142,6 +142,20 @@ describe("<ui-stack> and its Spell UI children", () => {
     expect(Math.round(second!)).toBe(Math.round(first!))
   })
 
+  it("a modal in a stack still centres in the window, up and down as well as across", async () => {
+    await import("spell/ui/components/ui-modal")
+    const host = await ElementFixture.render<HTMLElement>(
+      `<ui-stack><ui-modal><ui-content>Body</ui-content></ui-modal></ui-stack>`
+    )
+    await ElementFixture.settle()
+    const modal = host.querySelector("ui-modal") as HTMLElement & { visible: boolean }
+    modal.visible = true
+    await ElementFixture.settle()
+    const box = modal.shadowRoot!.querySelector("dialog")!.getBoundingClientRect()
+    expect(Math.round(box.top)).toBe(Math.round(innerHeight - box.bottom))
+    expect(Math.round(box.left)).toBe(Math.round(innerWidth - box.right))
+  })
+
   it("only for its own children:  a header inside a child keeps its margins", async () => {
     await import("spell/ui/components/ui-segment")
     const host = await ElementFixture.render<HTMLElement>(

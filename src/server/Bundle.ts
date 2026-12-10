@@ -297,6 +297,8 @@ export class Bundle {
 
   /**
    * Run its build on its turn (`inTurn()`), then record the sources' hash it started from, and the files it made.
+   * - in the main checkout, the committed files it writes (`spec.keeps`) put back as they were (`SRV.KeptFiles`):
+   *   `kept` names the ones it changed, stale on the branch that's checked out
    * - `stdio`:  where the build's output goes (default:  this process's stderr, so a `--json` stdout stays clean)
    * - throws when the build fails;  it records nothing then, so the bundle stays stale
    * - SIDE EFFECT:  the build clears and rewrites `outputDir`
@@ -332,14 +334,25 @@ export class Bundle {
     const started = performance.now()
     const [command, ...args] = this.spec.run
     const cwd = join(this.packageDir, this.spec.cwd)
+    const kept = SRV.KeptFiles.forCheckout(
+      this.root,
+      (this.spec.keeps ?? []).map((file) => join(this.packageDir, file))
+    )
     const run = spawnSync(command!, args, { cwd, stdio })
+    const putBack = (kept?.putBack() ?? []).map((file) => relative(SRV.RealPath.of(this.root), SRV.RealPath.of(file)))
     if (run.status !== 0) {
       const why = run.error ? run.error.message : `exit ${run.status ?? run.signal}`
       const where = relative(SRV.RealPath.of(this.root), cwd).split(sep).join("/") || "."
       throw new Error(`Bundle.build():  \`${this.spec.run.join(" ")}\` (in ${where}) failed:  ${why}`)
     }
     this.writeRecord(sources)
-    return { name: this.name, sources, seconds: (performance.now() - started) / 1000 }
+    const seconds = (performance.now() - started) / 1000
+    return {
+      name: this.name,
+      sources,
+      seconds,
+      ...(putBack.length ? { kept: putBack.map((file) => file.split(sep).join("/")) } : {})
+    }
   }
 
   /**

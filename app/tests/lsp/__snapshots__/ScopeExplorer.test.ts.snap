@@ -125,6 +125,7 @@ exports[`ScopeExplorer > root holds the built-in types, then the project:  its f
     method number of characters in (a text)
     method a random character of (a text)
     method (a text) as upper case
+    method (a text) before (a text)
   type Date
     property year (number)
     property years (number)
@@ -263,6 +264,7 @@ exports[`ScopeExplorer of a project importing another, compiled > the imported p
     method number of characters in (a text)
     method a random character of (a text)
     method (a text) as upper case
+    method (a text) before (a text)
   type Date
     property year (number)
     property years (number)

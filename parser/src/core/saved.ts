@@ -3507,6 +3507,8 @@ export const savedMethods = defineCoreModule({
               },
               more,
               atOnce,
+              // a table's end, while there's more:  a waiting row, as its rows look while they're read
+              moreBelow: row && !riders.waiting ? () => waitingRowBelow(row, around!, riders, items) : undefined,
               ...SPELL_WINDOW
             })
       if (row) {
@@ -3664,9 +3666,7 @@ function waitingTable(riders: ReadRiders): Drawing | undefined {
   const { head, row } = tablePartsOf(table)
   if (!head || !row) return undefined
   row.remove()
-  // its heads as drawn:  an inner loop's are made as the page runs, and may not be there yet (one column, then)
-  const heads = [...head.children].map((cell) => Math.max(1, Math.floor(Number(cell.getAttribute(COLUMNS))) || 1))
-  const spans = heads.length ? heads : [1]
+  const spans = spansOf(head)
   if (riders.waiting) {
     const own = riders.waiting()
     if (own === null || own === undefined || (Array.isArray(own) && !own.length)) return table as unknown as Drawing
@@ -3680,6 +3680,46 @@ function waitingTable(riders: ReadRiders): Drawing | undefined {
     riders.paging?.() === "all" ? WHOLE_WAITING_ROWS : Math.min(riders.pageSize?.() ?? MOST_AT_ONCE, MOST_WAITING_ROWS)
   table.append(...waitingTableRows(row, spans, count, riders.waitingSay?.()))
   return table as unknown as Drawing
+}
+
+/**
+ * How many columns each of a table's heads covers.
+ * - Its heads as drawn:  an inner loop's are made as the page runs, and may not be there yet (one column, then).
+ */
+function spansOf(head: Element | undefined): number[] {
+  const heads = [...(head?.children ?? [])].map((cell) =>
+    Math.max(1, Math.floor(Number(cell.getAttribute(COLUMNS))) || 1)
+  )
+  return heads.length ? heads : [1]
+}
+
+/**
+ * The waiting row at the end of a list's table while it has more to draw or read (`drawnInWindow()`'s `moreBelow`):
+ * one of the rows `waitingTable()` draws, so scrolling to the end shows the next page coming, in the table's own look
+ * and as tall as its rows (`data-waiting-row`).
+ * - Its cells follow the table's heads, made again as its rows change:  an inner loop's heads are made as the page
+ *   runs, after this row is.
+ * - `undefined` where the look here draws no waiting rows (`loading={no}`):  the list's own empty end.
+ */
+function waitingRowBelow(
+  row: Element,
+  table: Element,
+  riders: ReadRiders,
+  items: () => readonly unknown[]
+): HTMLElement | undefined {
+  const drawing = getOwner()
+  const made = () =>
+    waitingTableRows(row, spansOf(tablePartsOf(table).head), 1, riders.waitingSay?.())[0] as HTMLElement | undefined
+  const below = made()
+  if (!below) return undefined
+  createEffect(
+    () => items().length,
+    () => {
+      const now = runWithOwner(drawing, made)
+      if (now && now.children.length !== below.children.length) below.replaceChildren(...now.children)
+    }
+  )
+  return below
 }
 
 /** The most skeleton rows a list's table shows while it waits. */
