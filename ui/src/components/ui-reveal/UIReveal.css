@@ -4,9 +4,10 @@
  *   `<div class="ui [size] [keyOnly ...] [move / rotate / slide] reveal" part="reveal" [tabindex=0]>`,
  *   holding `<div class="visible content" part="visible">` (`slot=visible`, then the default slot)
  *   and `<div class="hidden content" part="hidden">` (`slot=hidden`)
- * - The DOM element is `display: contents`;  the root is an inline block as big as the HIDDEN content,
- *   the visible content laid over it.
- *   Fomantic's `display: inherit` would inherit `contents` from the DOM element here.
+ * - The DOM element is an inline flex box round the root (`:host`;  epic `spell-main` T4), so `style="opacity"`
+ *   draws;  before, `display: contents`.  The root is a block as big as the HIDDEN content, the visible content laid
+ *   over it;  the element, middle-aligned in the line as the root was, adds no line of its own.
+ *   Fomantic's `display: inherit` would inherit the DOM element's display here.
  * - REVEALED ~== `.active` or `:hover`, as in Fomantic, PLUS `:focus-within`:
  *   people on a keyboard reveal it by focusing it.
  *   The element makes the root a tab stop (`tabindex=0`),
@@ -31,9 +32,11 @@
 *******************************/
 
 @layer ui.components.reveal.types {
-  /* DOM element:  no box of its own;  the root is the reveal. */
   :host {
-    display: contents;
+    /* A box of its own (epic `spell-main` T4):  an inline flex box round the root, so `style="opacity"` on the tag
+       draws;  a flex box, so it adds no line (and no line height) round the root. */
+    display: inline-flex;
+    vertical-align: middle;
   }
 
   /* Tokens:  one per `reveal.variables` entry that still matters, each the private alias of its public token. */
