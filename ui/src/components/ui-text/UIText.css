@@ -48,6 +48,9 @@
   /* The DOM element:  an inline box round the inner span (a block round a paragraph's `<p>`). */
   :host {
     display: inline;
+    /* No line of its own:  its strut adds nothing, so a row's item or a line is as tall as the inner box's letters,
+       as when the element had no box.  The inner box sets its own line height. */
+    line-height: 0;
     /* Don't inherit a parent component's scale or colour:  text follows the surrounding TEXT. */
     --ui-scale: initial;
     --ui-color: initial;
