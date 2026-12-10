@@ -58,6 +58,7 @@ export type IngestFiles = {
   /**
    * Each deployment of the place named `place`, listed in the project's file of the Spell file `file` (epic `data` P49, Q49):
    * `"places": { "netbox": { "dev": { "at": "...", "key": "NETBOX_DEV_KEY" }, "production": { ..., "readOnly": true } } }`.
+   * - The project's settings:  its file's over its group file's defaults (`withGroupDefaults()`).
    * - Left out, or none listed:  `undefined`.
    */
   deploymentsOf?(file: string, place: string): Promise<Record<string, Deployment> | undefined>

@@ -51,6 +51,25 @@ export const OLD_PROJECT_FILES = ["project.json"] as const
 /** Every name a project file goes by, `PROJECT_FILE` first:  the order a reader looks for them in. */
 export const PROJECT_FILES = [PROJECT_FILE, ...OLD_PROJECT_FILES] as const
 
+/**
+ * Name of a GROUP FILE:  a group folder's defaults for every project under it, `@acme/tools/__group.json5`.
+ * - Found walking up from the folder holding a project, never above its org's folder;  the nearest one wins, whole.
+ * - A project's settings are its project file's over it, one level:  `withGroupDefaults()`, in
+ *   `spell/parser/spell/node/projectFile`.
+ * - The keys it may give:  `GROUP_KEYS`.  JSON5, like a project file.
+ * - One of spaces' own `__` names, so no project or file takes it, and a group's page lists no project for it.
+ */
+export const GROUP_FILE = "__group.json5"
+
+/**
+ * The settings a group file may give its projects:  the same for every project in a group.
+ * - `places`:  each place's deployments;  `holdReadsFor`:  how long a place keeps what it read;
+ *   `startup` and `icon`:  the startup screen, and the browser tab's picture.
+ * - Every other key stays a project setting (it says which project this is, or changes what its code means):  in a
+ *   group file it's ignored, said once in the log.
+ */
+export const GROUP_KEYS = ["places", "holdReadsFor", "startup", "icon"] as const
+
 /** Is `name` (a file's name, no folder) a project file, by its name today or an old one? */
 export function isProjectFile(name: string): boolean {
   return (PROJECT_FILES as readonly string[]).includes(name)
