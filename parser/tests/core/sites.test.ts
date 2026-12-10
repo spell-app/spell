@@ -1167,7 +1167,9 @@ describe("a running site", () => {
 
     test("one page at another address is drawn afresh:  what was drawn at the first never shows at the next (P13)", async () => {
       dispose?.()
-      new Film({ id: "empire", title: "The Empire Strikes Back" })
+      // held to the end:  the program's things are held weakly (`core.things`), so a film nothing holds may be
+      // collected before its address is shown, and the page shows none ("?") -- this test failed 1 run in 3 so
+      const empire = new Film({ id: "empire", title: "The Empire Strikes Back" })
       drawSite()
       await site.showAddress("/films/a-new-hope")
       expect(await shown()).toBe("A New Hope")
@@ -1175,7 +1177,7 @@ describe("a running site", () => {
       // something only this drawing has, as a view's own choice is (a rack picked in a list)
       hopes!.setAttribute("data-chosen", "yes")
       await site.showAddress("/films/empire")
-      expect(await shown()).toBe("The Empire Strikes Back")
+      expect(await shown()).toBe(empire.title)
       const empires = element.querySelector(".spell-site-page")
       expect(empires).not.toBe(hopes)
       expect(empires!.hasAttribute("data-chosen")).toBe(false)
