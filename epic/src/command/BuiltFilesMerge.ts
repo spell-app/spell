@@ -18,10 +18,14 @@ import { type BuiltCheckRun, EpicCommandError } from "./command.types"
  *   - a stale kind rebuilt:  its files committed in the branch, one commit, and said (`rebuilt and committed:  ...`)
  *   - a `review` kind changed (the content snapshots, what the compiler writes):  left uncommitted in the worktree,
  *     and the merge STOPS, so someone reads the diff and commits it
- * - Uncommitted work in the worktree (another agent's, mid-change), or no worktree:  checked in a scratch copy of
- *   the branch (`--at <branch>`), changing nothing;  stale:  the merge stops, saying what to run in the worktree.
+ * - Uncommitted work in the worktree (another agent's, mid-change):  still in place, no scratch copy (I10 B:  a
+ *   scratch copy is a whole checkout and its install, minutes);  a stale kind is rebuilt there but NOT committed,
+ *   nothing put back, and the merge stops, naming its files, for whoever owns that work to commit them with it.
+ * - No worktree (the branch alone):  checked in a scratch copy of the branch (`--at <branch>`), changing nothing,
+ *   as the main checkout mustn't change;  stale:  the merge stops, saying what to run.
  * - A kind whose build failed stops the merge too, with its last lines.
- * - `--since <main>`:  a kind with `sources` (the content snapshots' minutes of tests) only when the branch changed one.
+ * - `--since <main>`:  only the kinds whose `sources` the branch changed;  a kind that passed before on the same files
+ *   is skipped too (`spell built check`'s fingerprints).
  * - Multi-repo tops:  their repos aren't checked here;  the pre-push hook still checks a push of main.
  */
 export class BuiltFilesMerge {
@@ -47,10 +51,11 @@ export class BuiltFilesMerge {
     const hasWorktree = existsSync(join(worktree, ".git"))
     const where = hasWorktree ? worktree : main
     if (!existsSync(join(where, BUILT_LIST)) || !existsSync(join(where, "bin", "spell.mjs"))) return []
-    const isClean = hasWorktree && Git.run(["status", "--porcelain"], worktree).out === ""
-    if (!isClean) return BuiltFilesMerge.refuseStale(this.check(["--at", branch, "--since", base], where), worktree)
+    if (!hasWorktree) return BuiltFilesMerge.refuseStale(this.check(["--at", branch, "--since", base], where), worktree)
+    const isClean = Git.run(["status", "--porcelain"], worktree).out === ""
     const report = this.check(["--fix", "--since", base], worktree)
     BuiltFilesMerge.refuseFailed(report)
+    if (!isClean) return BuiltFilesMerge.refuseUncommitted(report, worktree)
     const rebuilt = report.results.filter((result) => result.state === "stale" && !result.review)
     const review = report.results.filter((result) => result.state === "stale" && result.review)
     const lines: string[] = []
@@ -88,6 +93,21 @@ export class BuiltFilesMerge {
     throw new EpicCommandError(
       `merge:  built files out of date in the branch:  ${stale.map(said).join(";  ")}:  ` +
         `in its worktree (${worktree}), with nothing else uncommitted, spell built check --fix, commit them, ` +
+        "then epic merge again;  nothing merged"
+    )
+  }
+
+  /**
+   * A check in place in a worktree with someone's uncommitted work:  `[]` when nothing was stale;  else throws, naming
+   * the files rebuilt there and left uncommitted.
+   */
+  private static refuseUncommitted(report: BuiltReport, worktree: string): string[] {
+    const stale = report.results.filter((result) => result.state === "stale")
+    if (!stale.length) return []
+    throw new EpicCommandError(
+      `merge:  built files out of date in the branch:  ${stale.map(said).join(";  ")}:  rebuilt in its worktree ` +
+        `(${worktree}), NOT committed, as it holds other uncommitted work:  commit them with it ` +
+        `(${stale.flatMap((result) => (result.review ? [result.review] : [])).join(";  ") || "read the diff"}), ` +
         "then epic merge again;  nothing merged"
     )
   }

@@ -15,8 +15,13 @@
 //   - `check`:  optional, a command that writes nothing and exits 0 while the outputs are current:  quicker than
 //     rebuilding
 //   - `review`:  optional, "checked, never rebuilt for you":  what its diff says, for whoever reads it before committing
-//   - `sources`:  optional, globs:  checked only when one of them changed (since `main`, in `epic merge`;  else since
-//     its outputs last changed in git)
+//   - `sources`:  globs:  what it's built from (`yarn.lock` and this list count for every kind):  with `--since`
+//     (`epic merge`:  `main`;  the pre-push hook:  the remote's `main`;  CI:  the push's or pull request's start), it's
+//     checked only when one of them changed (epic `spell-main` I10).  Too wide costs a check;  too narrow lets a stale
+//     file through, so when unsure, the whole folder.  A kind found current is remembered by a fingerprint of its
+//     sources and outputs, and skipped while they stay the same (`<git dir>/spell-built-passed.json`)
+//   - `whenChanged`:  optional, with `sources`:  without `--since` too, checked only when a source changed since its
+//     outputs last changed in git (the favicon, the content snapshots);  every other kind, without `--since`:  checked
 //   - `testsMayFail`:  optional:  its run is tests with `--update`, and one failing for another reason isn't a stale file
 // - Vitest's `.snap` files aren't here:  the merge makes one update per package, after these.
 //   The content snapshots are (`toMatchFileSnapshot()`'s own files, which no `.snap` update rewrites).
@@ -39,19 +44,22 @@
         "src/util/measures/dimensions.generated.ts"
       ],
       "cwd": "parser",
-      "run": ["yarn", "core:gen:templates"]
+      "run": ["yarn", "core:gen:templates"],
+      "sources": ["parser/src/**", "parser/package.json", "src/util/measures/**"]
     },
     {
       "name": "core declarations",
       "outputs": ["parser/src/core/core.declarations.json5"],
       "cwd": "parser",
-      "run": ["yarn", "core:gen:declarations"]
+      "run": ["yarn", "core:gen:declarations"],
+      "sources": ["parser/src/**", "parser/package.json"]
     },
     {
       "name": "spell syntax table",
       "outputs": ["parser/src/spell/spellSyntax*.json"],
       "cwd": "parser",
-      "run": ["yarn", "spell:gen:syntax"]
+      "run": ["yarn", "spell:gen:syntax"],
+      "sources": ["parser/src/**", "parser/package.json", "app/scripts/vscode-grammar.ts"]
     },
     {
       // the built-in types' pack the language server and the editor read, off the core's source
@@ -59,7 +67,8 @@
       "name": "core scopes",
       "outputs": ["parser/src/core/core.scopes.js"],
       "cwd": "app",
-      "run": ["yarn", "lsp:scopes", "--builtins"]
+      "run": ["yarn", "lsp:scopes", "--builtins"],
+      "sources": ["parser/src/**", "app/src/lsp/**", "app/package.json", "src/**"]
     },
     {
       // the foundation sheets (tokens, colors, sizes), off Spell UI's style words, and each theme's sheet, off its
@@ -74,7 +83,8 @@
       ],
       "cwd": "ui",
       "run": ["yarn", "tsx", "scripts/gen-styles.ts"],
-      "check": ["yarn", "tsx", "scripts/gen-styles.ts", "--check"]
+      "check": ["yarn", "tsx", "scripts/gen-styles.ts", "--check"],
+      "sources": ["ui/scripts/**", "ui/src/styles/**", "ui/package.json"]
     },
     {
       // every component's tag => its family and skeleton, and the foundation sheets each needs:  the page server's
@@ -83,7 +93,8 @@
       "outputs": ["ui/src/components/ui-root/UIRoot.{catalog,sheets}.ts"],
       "cwd": "ui",
       "run": ["yarn", "tsx", "scripts/gen-root.ts"],
-      "check": ["yarn", "tsx", "scripts/gen-root.ts", "--check"]
+      "check": ["yarn", "tsx", "scripts/gen-root.ts", "--check"],
+      "sources": ["ui/scripts/**", "ui/src/**", "ui/package.json"]
     },
     {
       // Spell UI's site data, and the vocabulary tables its elements read
@@ -95,7 +106,8 @@
       ],
       "cwd": "ui",
       "run": ["yarn", "tsx", "scripts/site-data.ts"],
-      "check": ["yarn", "tsx", "scripts/site-data.ts", "--check"]
+      "check": ["yarn", "tsx", "scripts/site-data.ts", "--check"],
+      "sources": ["ui/scripts/**", "ui/src/**", "ui/docs/**", "ui/package.json"]
     },
     {
       // every Spell theme as a VS Code theme, light and dark (epic `debut` P22):  read off the theme sheets above
@@ -103,7 +115,8 @@
       "outputs": ["app/vscode/themes/*.json", "app/vscode/package.json"],
       "cwd": "app",
       "run": ["yarn", "tsx", "scripts/vscode-themes.ts"],
-      "check": ["yarn", "tsx", "scripts/vscode-themes.ts", "--check"]
+      "check": ["yarn", "tsx", "scripts/vscode-themes.ts", "--check"],
+      "sources": ["app/scripts/vscode-themes.ts", "app/vscode/package.json", "ui/src/styles/**"]
     },
     {
       // the bubbly look's settings as plain values, for VS Code (epic `language` P49, for P51):  read off its sheet
@@ -111,7 +124,8 @@
       "outputs": ["app/src/app/components/spell-code/bubbly.values.json"],
       "cwd": "app",
       "run": ["yarn", "tsx", "scripts/bubbly-values.ts"],
-      "check": ["yarn", "tsx", "scripts/bubbly-values.ts", "--check"]
+      "check": ["yarn", "tsx", "scripts/bubbly-values.ts", "--check"],
+      "sources": ["app/scripts/bubbly-values.ts", "app/src/app/components/spell-code/**", "ui/src/styles/**"]
     },
     {
       // the hat mark as the favicon:  PNGs drawn by headless Chromium, which draws a little differently on each
@@ -120,14 +134,16 @@
       "outputs": ["src/server/site/favicon.ts", "app/app/static/favicon/*"],
       "cwd": ".",
       "run": ["yarn", "favicon"],
-      "sources": ["src/server/site/logoMark.ts", "scripts/favicon.ts"]
+      "sources": ["src/server/site/logoMark.ts", "scripts/favicon.ts"],
+      "whenChanged": true
     },
     {
       // `--all`:  a group (`@spell/library`) names its projects only with it;  without, the compile refuses
       "name": "spell libraries",
       "outputs": ["app/spaces/@spell/library/**/*.lib.ts"],
       "cwd": "app",
-      "run": ["node", "../bin/spell.mjs", "compile", "--all", "@spell/library"]
+      "run": ["node", "../bin/spell.mjs", "compile", "--all", "@spell/library"],
+      "sources": ["app/spaces/@spell/library/**", "parser/src/**", "app/src/**", "src/**", "bin/**"]
     },
     {
       // epic's generated files (epic `epic-engine` T77):  listed so a worktree's merge-main moves them aside and
@@ -138,7 +154,8 @@
       "outputs": ["epic/src/components/__pack/epics.{catalog,entry}.ts"],
       "cwd": "epic",
       "run": ["yarn", "pack:build"],
-      "check": ["yarn", "pack:check"]
+      "check": ["yarn", "pack:check"],
+      "sources": ["epic/src/**", "epic/package.json", "bin/spell-pack.mjs", "src/**", "ui/src/**"]
     },
     {
       // App UI's guide data:  built partly from Spell UI, so a Spell UI change makes it stale
@@ -146,13 +163,15 @@
       "outputs": ["app/app/docs/__data/components.json5"],
       "cwd": "app",
       "run": ["yarn", "site:data"],
-      "check": ["yarn", "site:data", "--check"]
+      "check": ["yarn", "site:data", "--check"],
+      "sources": ["app/app/**", "app/src/**", "app/package.json", "ui/src/**", "ui/scripts/**"]
     },
     {
       "name": "shipped guides' list",
       "outputs": ["guides/guides.json5"],
       "cwd": ".",
-      "run": ["node", "epic/bin/epic", "guides", "index"]
+      "run": ["node", "epic/bin/epic", "guides", "index"],
+      "sources": ["guides/**", "epic/src/**", "epic/bin/**"]
     },
     {
       // the @spell space's content snapshots:  its examples' and Spell guides' compiled output and what each prints
@@ -172,6 +191,7 @@
       "run": ["yarn", "spell:test:fixtures:bless"],
       "review": "it's what the compiler writes now",
       "sources": ["parser/**", "app/**", "ui/src/**", "src/**", "yarn.lock"],
+      "whenChanged": true,
       "testsMayFail": true
     }
   ]

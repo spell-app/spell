@@ -5,8 +5,12 @@
  *   A hit fails the push.
  * - A push updating `main`:  then `spell deps check` (epic `epic-engine` P67), Owen's rule:
  *   "do a dependency check/fix BEFORE pushing to github or npm".
- * - And `spell built check --at <the commit pushed>` (epic `spell-main` P4):  the files the repo builds and keeps in
- *   git, against what their builds write now, in a scratch copy of that commit;  one stale refuses the push.
+ * - And `spell built check --at <the commit pushed> --since <the remote's main>` (epic `spell-main` P4, I10):  the
+ *   files the repo builds and keeps in git, against what their builds write now, in a scratch copy of that commit;
+ *   one stale refuses the push.  Only the kinds whose sources the push changes:  a push changing none makes no
+ *   scratch copy, and is done in seconds;  a kind that passed before on the same files is skipped too.
+ *   The remote's `main` as git hands it to the hook;  not here (a new remote, a commit not fetched):  `<remote>/main`;
+ *   neither:  every kind.
  *   ONLY checks:  it catches a hand merge or commit in the main checkout, which runs no other check, and rebuilds
  *   nothing there (the main checkout's servers watch it).
  * - `git push --no-verify` skips them all.
@@ -42,7 +46,17 @@ if (mainLine) {
   if (deps.status !== 0) process.exit(deps.status ?? 1)
 }
 if (mainCommit && !/^0+$/.test(mainCommit)) {
-  const built = spawnSync(process.execPath, [SPELL, "built", "check", "--at", mainCommit], { stdio: "inherit" })
+  const since = [mainLine?.[3], `${remote}/main`].find(
+    (revision) =>
+      revision &&
+      !/^0+$/.test(revision) &&
+      spawnSync("git", ["cat-file", "-e", `${revision}^{commit}`], { stdio: "ignore" }).status === 0
+  )
+  const built = spawnSync(
+    process.execPath,
+    [SPELL, "built", "check", "--at", mainCommit, ...(since ? ["--since", since] : [])],
+    { stdio: "inherit" }
+  )
   if (built.status !== 0) {
     console.error(
       "push refused:  a built file above doesn't match its source;  rebuild it in a worktree " +
