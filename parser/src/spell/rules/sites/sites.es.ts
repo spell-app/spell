@@ -13,6 +13,7 @@ import { SiteLink } from "./SiteLink"
 import { ShowSitePart } from "./ShowSitePart"
 import { SiteAddressOf } from "./SiteAddressOf"
 import { SitePartWords } from "./SitePartWords"
+import { PageTitles } from "./PageTitles"
 
 /** The `sites` rule module, in Spanish. */
 export const sitesEs = new SpellParser({ module: "sites" })
@@ -42,6 +43,12 @@ sitesEs.addRule(Wording.specialize({ ruleName: "site_main_layout", meanings: [] 
 // en qué estado está una página, al final de su línea:  `- tiene una película en "/peliculas", antigua` (epic `mockup` P13, T14)
 sitesEs.addRule(Wording.specialize({ ruleName: "site_page_state", meanings: ["old", "new", "mocked", "built"] }), {
   syntax: "((old:antigua|antiguo)|(new:nueva|nuevo)|(mocked:maquetada|maquetado)|(built:construida|construido))"
+})
+
+// lo que muestran las pestañas de las páginas de un sitio, para `page_titles` (épica `system-page` J95):
+// `sus títulos de página muestran migas de pan`, `sus títulos de página muestran el nombre de la página`
+sitesEs.addRule(Wording.specialize({ ruleName: "page_titles_shown", meanings: ["breadcrumbs", "page_name"] }), {
+  syntax: "((breadcrumbs:migas de pan)|(page_name:el nombre de la (página|pagina)))"
 })
 
 // el color de la tarjeta de una parte en el tablero del editor, uno de los de Spell UI
@@ -869,6 +876,89 @@ sitesEs.addRule(SiteLink, {
 // ... sin el sujeto:  `- tiene un enlace a "https://docs.example.com"`
 sitesEs.addRule(SiteLink, {
   syntax: `{type:subject_implied} tiene ${A} enlace a {address:text} (, (llamada|llamado) {title:text})? (, icono {icon:text})?`
+})
+
+// lo que dicen las pestañas de sus páginas, y lo que va entre sus partes (épica `system-page` J95):
+// `sus títulos de página muestran migas de pan con separador " • "`
+sitesEs.addRule(PageTitles, {
+  syntax:
+    "{type:subject_its} (títulos|titulos) de (página|pagina) muestran {show:page_titles_shown} (con separador {separator:text})?",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          title: "migas de pan, con un separador propio",
+          input: [
+            "guía galáctica es un sitio en la nube:",
+            '\tsus títulos de página muestran migas de pan con separador " • "'
+          ],
+          js: [
+            "export class GuíaGaláctica extends Site {",
+            '  static elementTag = core.defineElement(this, "test_sites")',
+            '  static livesAt = "cloud"',
+            "",
+            '  static pageTitles = { show: "breadcrumbs", separator: " • " }',
+            "}",
+            "export const guíaGaláctica = new GuíaGaláctica()"
+          ],
+          ts: [
+            "export class GuíaGaláctica extends Site {",
+            '  static elementTag = core.defineElement(this, "test_sites")',
+            '  static livesAt = "cloud"',
+            "",
+            '  static pageTitles = { show: "breadcrumbs", separator: " • " }',
+            "}",
+            "",
+            "/**",
+            " * `<test-sites-guia-galactica>`:  a guía galáctica, drawn in its own element, e.g. by `draw the guía galáctica`.",
+            " * - The page defines its tag with this class:  `core.useElement()`, below.",
+            " * - Its attributes are its guía galáctica's properties;  its methods call its guía galáctica's.",
+            " * - What every view's element does, e.g. drawing its guía galáctica, is `SpellElement`'s.",
+            " */",
+            "export class GuíaGalácticaElement extends SpellElement<GuíaGaláctica> {",
+            '  @E.proto static vocabulary = SpellElement.vocabularyFor("test-sites-guia-galactica", "guía galáctica", [])',
+            "}",
+            "core.useElement(GuíaGaláctica, GuíaGalácticaElement)",
+            "export const guíaGaláctica = new GuíaGaláctica()"
+          ]
+        },
+        {
+          title: "el nombre de la página, sin separador",
+          input: ["guía galáctica es un sitio en la nube:", "\tsus títulos de página muestran el nombre de la página"],
+          js: [
+            "export class GuíaGaláctica extends Site {",
+            '  static elementTag = core.defineElement(this, "test_sites")',
+            '  static livesAt = "cloud"',
+            "",
+            '  static pageTitles = { show: "page name" }',
+            "}",
+            "export const guíaGaláctica = new GuíaGaláctica()"
+          ],
+          ts: [
+            "export class GuíaGaláctica extends Site {",
+            '  static elementTag = core.defineElement(this, "test_sites")',
+            '  static livesAt = "cloud"',
+            "",
+            '  static pageTitles = { show: "page name" }',
+            "}",
+            "",
+            "/**",
+            " * `<test-sites-guia-galactica>`:  a guía galáctica, drawn in its own element, e.g. by `draw the guía galáctica`.",
+            " * - The page defines its tag with this class:  `core.useElement()`, below.",
+            " * - Its attributes are its guía galáctica's properties;  its methods call its guía galáctica's.",
+            " * - What every view's element does, e.g. drawing its guía galáctica, is `SpellElement`'s.",
+            " */",
+            "export class GuíaGalácticaElement extends SpellElement<GuíaGaláctica> {",
+            '  @E.proto static vocabulary = SpellElement.vocabularyFor("test-sites-guia-galactica", "guía galáctica", [])',
+            "}",
+            "core.useElement(GuíaGaláctica, GuíaGalácticaElement)",
+            "export const guíaGaláctica = new GuíaGaláctica()"
+          ]
+        }
+      ]
+    }
+  ]
 })
 
 ////////////////
