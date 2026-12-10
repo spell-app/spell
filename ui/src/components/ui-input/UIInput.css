@@ -180,6 +180,24 @@
     font-weight: var(--_ui-input-owner-weight, var(--ui-font-weight-normal));
   }
 
+  /*
+   * `compact`:  as tall as a compact button (`UIButton.css`:  a line of 1em, and its `compact` ratio of its padding
+   * above and below), the text its usual size:  the room above and below it what's left of that height once its
+   * line and frame are taken
+   * - the line a whole number of pixels (the native control's own line is never shorter than the font's), so the
+   *   heights are equal to the pixel, not a fraction off
+   */
+  .ui.compact.input {
+    --_input-line-height: round(var(--_ui-input-line-height), 1px);
+    --_input-pad-block: calc(
+      (
+          1em + 2 * var(--ui-button-compact-ratio, 0.75) * var(--ui-button-padding-block, var(--ui-space-s)) -
+            var(--_input-line-height)
+        ) /
+        2 - var(--_ui-input-border-width)
+    );
+  }
+
   /* The native control. */
   .ui.input > :is(input, textarea) {
     box-sizing: border-box;
@@ -201,7 +219,7 @@
     box-shadow: none;
     color: var(--_input-color, var(--_ui-field-state-color, var(--_ui-input-color)));
     font: inherit;
-    line-height: var(--_ui-input-line-height);
+    line-height: var(--_input-line-height, var(--_ui-input-line-height));
     text-align: start;
     appearance: none;
     -webkit-tap-highlight-color: transparent;

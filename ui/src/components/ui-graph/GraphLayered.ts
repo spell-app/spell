@@ -802,7 +802,8 @@ function wrapTallLayers(layers: LNode[][], spacing: LayeredSpacing) {
     layer.reduce((sum, node) => sum + node.height, 0) + Math.max(0, layer.length - 1) * spacing.nodeNode
   const widthOf = (layer: LNode[]) => Math.max(0, ...layer.map((node) => node.width))
   for (let round = 0; round < 4; round++) {
-    const width = layers.reduce((sum, layer) => sum + widthOf(layer), 0) + Math.max(0, layers.length - 1) * WRAP_LAYER_GAP
+    const width =
+      layers.reduce((sum, layer) => sum + widthOf(layer), 0) + Math.max(0, layers.length - 1) * WRAP_LAYER_GAP
     const height = Math.max(0, ...layers.map(heightOf))
     if (!width || height <= width * WRAP_ASPECT * 1.5) return
     const index = layers.findIndex((layer) => heightOf(layer) === height)
@@ -818,7 +819,9 @@ function wrapTallLayers(layers: LNode[][], spacing: LayeredSpacing) {
     if (best === 1) return
     const sorted = [...layer].sort((a, b) => (a.modelOrder ?? 0) - (b.modelOrder ?? 0))
     const size = Math.ceil(sorted.length / best)
-    const folded = Array.from({ length: best }, (_, k) => sorted.slice(k * size, (k + 1) * size)).filter((each) => each.length)
+    const folded = Array.from({ length: best }, (_, k) => sorted.slice(k * size, (k + 1) * size)).filter(
+      (each) => each.length
+    )
     const id = round
     folded.forEach((column, c) => column.forEach((node) => (node.fold = { id, column: c })))
     layers.splice(index, 1, ...folded)
@@ -2438,7 +2441,8 @@ function gridFolds(layers: LNode[][], spacing: LayeredSpacing) {
     })
     let y = oldTop
     for (let g = 0; g <= rows; g++) {
-      for (const column of gaps) column[g].sort((a, b) => a.y - b.y).forEach((dummy, i) => (dummy.y = y + (i + 1) * lineGap))
+      for (const column of gaps)
+        column[g].sort((a, b) => a.y - b.y).forEach((dummy, i) => (dummy.y = y + (i + 1) * lineGap))
       y += gapHeights[g]
       if (g === rows) break
       for (const column of columns) if (column[g]) column[g].y = y + (rowHeight - column[g].height) / 2

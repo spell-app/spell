@@ -724,6 +724,7 @@ export const ROOT_CATALOG: Readonly<Record<string, RootCatalogEntry>> = {
       "state",
       "appearance",
       "fluid",
+      "compact",
       "loading",
       "disabled",
       "inverted",

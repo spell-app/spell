@@ -83,6 +83,14 @@ export const inputVocabulary = {
     },
     { name: "fluid", group: "layout", kind: "keyOnly", description: "Takes the full width of its container." },
     {
+      name: "compact",
+      group: "layout",
+      kind: "keyOnly",
+      description:
+        "Less room above and below the text, as a button's `compact` has:  as tall as a compact button, " +
+        "the text its usual size."
+    },
+    {
       name: "loading",
       group: "states",
       kind: "keyOnly",

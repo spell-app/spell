@@ -30,7 +30,9 @@ describe("<ui-calendar> static render", () => {
     expect(html).not.toContain("data-ui-control")
     expect(field).not.toContain(`name=`)
     expect(html).toContain(`<input type="hidden" name="due" value="2026-09-30">`)
-    expect(html).toMatch(/<div [^>]*class="ui calendar popup bottom left bottom-left"[^>]*popover="manual"[^>]*role="dialog"/)
+    expect(html).toMatch(
+      /<div [^>]*class="ui calendar popup bottom left bottom-left"[^>]*popover="manual"[^>]*role="dialog"/
+    )
     expect(html).not.toContain("<ui-")
   })
 
