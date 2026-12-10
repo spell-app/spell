@@ -379,6 +379,12 @@ export function nativeFilesOf(
 function runChild(spec: CLI.RunSpec, capture: boolean): Promise<ChildResult> {
   const runner = resolve(CLI_SRC_DIR, "runner")
   const args = [
+    // node 26's DEP0205 isn't the program's output:  tsx 4.20 and `hooks.mjs` call `module.register()`, and tsx 4.23,
+    // which calls `module.registerHooks()`, breaks the kit's package-name folder imports (epic `old-console-redo` I8)
+    "--disable-warning=DEP0205",
+    // no page, so no page's storage:  node 25+ has a `sessionStorage` of its own, which made each run a new guest
+    // (`personOnThisPage()`:  under `spell run`, the one guest, so a run comes out the same each time)
+    "--no-experimental-webstorage",
     "--import",
     import.meta.resolve("tsx/esm"),
     "--import",
