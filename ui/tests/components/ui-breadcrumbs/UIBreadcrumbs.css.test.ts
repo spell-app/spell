@@ -175,7 +175,8 @@ describe("UIBreadcrumbs.css in shadow roots", () => {
       return section
     })
     const divider = (index: number) => sections[index]!.shadowRoot!.querySelector(".divider")!
-    // boxes of their own (epic spell-main T4):  the breadcrumb inline, a section the list's flex item (`block`)
+    // boxes of their own (epic spell-main T4):  the breadcrumb inline (a `<ui-breadcrumbs>` tag
+    // `inline-flex`;  this host is no such tag), a section the list's flex item (`block`)
     expect(getComputedStyle(breadcrumb).display).toBe("inline")
     expect(getComputedStyle(sections[0]!).display).toBe("block")
     expect(getComputedStyle(divider(0)).display).toBe("none")
