@@ -10,6 +10,7 @@ import "spell/ui/components/ui-label"
 import "spell/ui/components/ui-icon"
 import "spell/ui/components/ui-card"
 import "spell/ui/components/ui-breadcrumbs"
+import "spell/ui/components/ui-loader"
 
 /****************
  * The shared `opacity` (epic `spell-main` T4):  every tag fades, on its own box, or on its shadow root's top box where
@@ -62,7 +63,8 @@ describe("the shared `opacity`", () => {
     ["a segment", `<ui-segment style="opacity: 0.25">x</ui-segment>`],
     ["a segment in a group", `<ui-segments><ui-segment style="opacity: 0.25">x</ui-segment></ui-segments>`, "ui-segment"],
     ["a group of segments", `<ui-segments style="opacity: 0.25"><ui-segment>x</ui-segment></ui-segments>`],
-    ["a breadcrumb", `<ui-breadcrumbs style="opacity: 0.25"><ui-breadcrumb>A</ui-breadcrumb></ui-breadcrumbs>`]
+    ["a breadcrumb", `<ui-breadcrumbs style="opacity: 0.25"><ui-breadcrumb>A</ui-breadcrumb></ui-breadcrumbs>`],
+    ["a loader", `<ui-loader visible inline style="opacity: 0.25"></ui-loader>`]
   ])("`style` opacity fades a tag that draws a box of its own now:  %s", async (_, html, inside?: string) => {
     const host = await render(html)
     expect(drawn(inside ? host.querySelector(inside)! : host)).toBe(0.25)
