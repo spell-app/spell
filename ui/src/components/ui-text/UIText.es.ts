@@ -29,6 +29,11 @@ export const textEs = {
     serif: "serifa",
     "sans-serif": "sin-serifa",
     typewriter: "maquina",
-    code: "codigo"
+    code: "codigo",
+    wrap: "ajustar",
+    ellipsis: "elipsis"
+  },
+  values: {
+    wrap: { words: "palabras", anywhere: "donde-sea", none: "ninguno" }
   }
 } as const satisfies E.TagDictionary

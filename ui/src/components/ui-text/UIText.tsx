@@ -27,8 +27,13 @@ import textCSS from "./UIText.css?inline"
  *     as on every element;  `code` as a `<code>`, in the look `<code>` has in prose
  *   - a size in pixels, `font="14"` or `font="10/20"`:  never bare (`UIComponent.sharedFontSize`)
  *   - `UIText.css` gives code, highlight and the families their look.
- * - The element is `display: contents`:  the span IS the inline box, flowing with the text around it.
- * - `:state(disabled)` is for the page's styles;  `UIText.css` keys on the `disabled` class.
+ * - The element is an inline box of its own (a block for a paragraph;  epic `spell-main` T4), round the span:
+ *   so `style="opacity: 0.5"`, a background or a padding on it draws.
+ * - A stand-in, not data (`placeholder`):  faint, at the theme's `--ui-text-placeholder-opacity`.
+ *   - `placeholder="Not known"`:  that text, faint, while its own is empty (`standIn`);  its own, as it is, once there.
+ * - How a line that doesn't fit breaks (`wrap`):  `words`, `anywhere` or `none`;  or `ellipsis`, one line cut off with "…".
+ * - Its fades (`disabled`, `placeholder`) are its own fade (`--_ui-own-fade`):  the stronger wins, and against the
+ *   shared `opacity` too, never multiplied (`reset.css`).
  ****************/
 export class UIText extends E.UIComponent<typeof textVocabulary> {
   @E.proto static vocabulary = textVocabulary
@@ -43,17 +48,87 @@ export class UIText extends E.UIComponent<typeof textVocabulary> {
   } satisfies Partial<E.ElementSetup>
 
   render(): JSX.Element {
+    const content = () => (
+      <Show when={this.standIn !== undefined} fallback={UIText.styled(this.fontStates)}>
+        {UIText.styled(this.fontStates, this.standIn)}
+      </Show>
+    )
     return (
-      <Show when={this.paragraph} fallback={UIText.inlineBox(this)}>
+      <Show when={this.paragraph} fallback={UIText.inlineBox(this, content())}>
         <p class={this.rootClass} part={this.partForName("text")}>
-          <Show when={this.linkTo} fallback={UIText.styled(this.fontStates)}>
+          <Show when={this.linkTo} fallback={content()}>
             <a href={this.linkTo} target={this.linkTarget}>
-              {UIText.styled(this.fontStates)}
+              {content()}
             </a>
           </Show>
         </p>
       </Show>
     )
+  }
+
+  ////////////////
+  // ## A stand-in, and its lines
+  ////////////////
+
+  /**
+   * `placeholder`, read:  `true` bare (`<ui-text placeholder>`, or `yes`);  its text when it has one
+   * (`placeholder="Not known"`);  `false` without it, or `false` / `no`.
+   * - Bare from a page's yes or no too:  `placeholder={its placeholder}`.
+   */
+  get placeholderSaid(): string | boolean {
+    const value = this.placeholder as unknown
+    if (value === undefined || value === null || value === false) return false
+    if (value === true) return true
+    const text = String(value).trim()
+    if (!E.Converters.boolean(text)) return false
+    return BARE_PLACEHOLDER.test(text) ? true : text
+  }
+
+  /** Its own text is empty:  no element, and nothing but blanks. */
+  @E.watches({ childList: true, characterData: true, subtree: true })
+  get isEmpty(): boolean {
+    const { domElement } = this
+    return !domElement.firstElementChild && !domElement.textContent?.trim()
+  }
+
+  /** The text it shows in place of its own:  `placeholder`'s, while its own is empty;  else `undefined`. */
+  get standIn(): string | undefined {
+    const said = this.placeholderSaid
+    return typeof said === "string" && this.isEmpty ? said : undefined
+  }
+
+  /** Drawn faint, a stand-in:  bare `placeholder`, or its text standing in (`:state(placeholder)`). */
+  @E.cssState("placeholder")
+  get isPlaceholder(): boolean {
+    return this.placeholderSaid === true || this.standIn !== undefined
+  }
+
+  /** How a line that doesn't fit breaks:  `:state(wrap-words)`, `-anywhere` or `-none`;  bare, `words`. */
+  get wrapWay(): TextWrap | undefined {
+    const value = this.wrap as unknown
+    if (value === undefined || value === null || value === false) return undefined
+    return TEXT_WRAPS.find((way) => way === value) ?? "words"
+  }
+
+  @E.cssState("wrap-words")
+  get wrapsWords(): boolean {
+    return this.wrapWay === "words"
+  }
+
+  @E.cssState("wrap-anywhere")
+  get wrapsAnywhere(): boolean {
+    return this.wrapWay === "anywhere"
+  }
+
+  @E.cssState("wrap-none")
+  get wrapsNone(): boolean {
+    return this.wrapWay === "none"
+  }
+
+  /** `ellipsis`:  one line, cut off with "…" at its parent's width (`:state(ellipsis)`). */
+  @E.cssState("ellipsis")
+  get cutsOff(): boolean {
+    return E.Converters.boolean(this.ellipsis as string | boolean | undefined)
   }
 
   ////////////////
@@ -155,7 +230,7 @@ export class UIText extends E.UIComponent<typeof textVocabulary> {
    * The inline box:  a real link while it links (`linkTo`, `<a href>`), else a span, around its text.
    * - Static:  `<ui-link>` draws itself with it.
    */
-  static inlineBox(component: UIText | UILink): JSX.Element {
+  static inlineBox(component: UIText | UILink, content?: JSX.Element): JSX.Element {
     return (
       <Dynamic
         component={component.linkTo ? "a" : "span"}
@@ -164,17 +239,18 @@ export class UIText extends E.UIComponent<typeof textVocabulary> {
         href={component.linkTo}
         target={component.linkTarget}
       >
-        {UIText.styled(component.fontStates)}
+        {content ?? UIText.styled(component.fontStates)}
       </Dynamic>
     )
   }
 
   /**
    * The slot, inside the HTML element of each `font` word written, outermost first:  `<strong><em><slot>`.
+   * - `standIn`:  that text in the slot's place (`placeholder="Not known"`, its own text empty).
    * - Static:  `<ui-link>` draws its text the same way.
    */
-  static styled(states: Record<string, boolean>): JSX.Element {
-    let content: JSX.Element = <slot />
+  static styled(states: Record<string, boolean>, standIn?: string): JSX.Element {
+    let content: JSX.Element = standIn === undefined ? <slot /> : standIn
     for (const word of [...UIT.FontWords].reverse()) {
       const tag = FONT_ELEMENTS[word]
       if (!tag || !states[`font-${word}`]) continue
@@ -187,6 +263,15 @@ export class UIText extends E.UIComponent<typeof textVocabulary> {
 
 /** The vocabulary's attribute getters, typed (see "Attributes" in `UIComponent`). */
 export interface UIText extends E.AttributeValues<typeof textVocabulary> {}
+
+/** `placeholder` written bare, or as a yes:  the text itself is the stand-in. */
+const BARE_PLACEHOLDER = /^(|true|yes|placeholder)$/i
+
+/** The ways a text's lines break (`wrap`). */
+const TEXT_WRAPS = ["words", "anywhere", "none"] as const
+
+/** One of them. */
+type TextWrap = (typeof TEXT_WRAPS)[number]
 
 /** What `breakLines()` wrote in each text node it read. */
 const BROKEN_TEXT = new WeakMap<Text, string>()
