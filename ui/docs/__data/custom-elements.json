@@ -19417,6 +19417,14 @@
               "fieldName": "fluid"
             },
             {
+              "name": "compact",
+              "description": "Less room above and below the text, as a button's `compact` has:  as tall as a compact button, the text its usual size.",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "compact"
+            },
+            {
               "name": "loading",
               "description": "Busy:  the icon becomes a spinner (with or without `icon`).",
               "type": {
@@ -28545,10 +28553,6 @@
           ],
           "cssProperties": [
             {
-              "name": "--ui-page-layout-gap",
-              "default": "var(--_page-layout-room)"
-            },
-            {
               "name": "--ui-page-layout-shadow",
               "default": "0 0 0.75em color-mix(in oklch, var(--ui-shadow-ink, CanvasText) 14%, transparent), 0 0 1px color-mix(in oklch, var(--ui-shadow-ink, CanvasText) 22%, transparent)"
             },
@@ -28565,6 +28569,10 @@
             {
               "name": "--ui-page-layout-sidebar-width",
               "default": "16em"
+            },
+            {
+              "name": "--ui-page-layout-gap",
+              "default": "round(var(--ui-font-size, 16px), var(--ui-grid, 4px))"
             },
             {
               "name": "--ui-page-layout-drawer-width",

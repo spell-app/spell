@@ -21957,6 +21957,11 @@
           "description": "Takes the full width of its container."
         },
         {
+          "name": "compact",
+          "kind": "keyOnly",
+          "description": "Less room above and below the text, as a button's `compact` has:  as tall as a compact button, the text its usual size."
+        },
+        {
           "name": "loading",
           "kind": "keyOnly",
           "description": "Busy:  the icon becomes a spinner (with or without `icon`)."
@@ -69391,11 +69396,6 @@
       ],
       "tokens": [
         {
-          "name": "--ui-page-layout-gap",
-          "default": "var(--_page-layout-room)",
-          "type": "length"
-        },
-        {
           "name": "--ui-page-layout-shadow",
           "default": "0 0 0.75em color-mix(in oklch, var(--ui-shadow-ink, CanvasText) 14%, transparent), 0 0 1px color-mix(in oklch, var(--ui-shadow-ink, CanvasText) 22%, transparent)",
           "type": "other"
@@ -69415,6 +69415,11 @@
         {
           "name": "--ui-page-layout-sidebar-width",
           "default": "16em",
+          "type": "length"
+        },
+        {
+          "name": "--ui-page-layout-gap",
+          "default": "round(var(--ui-font-size, 16px), var(--ui-grid, 4px))",
           "type": "length"
         },
         {

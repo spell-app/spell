@@ -23779,6 +23779,16 @@ export interface UIInputAttributes {
    */
   "prop:fluid"?: boolean | ""
   /**
+   * Less room above and below the text, as a button's `compact` has:  as tall as a compact button, the text its usual size.
+   * - takes:  flag (present / absent)
+   */
+  compact?: boolean | ""
+  /**
+   * `compact`, as the DOM element's property.
+   * @deprecated write `compact` -- `prop:` stays only for compiled spell
+   */
+  "prop:compact"?: boolean | ""
+  /**
    * Busy:  the icon becomes a spinner (with or without `icon`).
    * - takes:  flag (present / absent)
    */

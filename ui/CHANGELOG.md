@@ -9,6 +9,7 @@ First public version:  Fomantic UI 2.9.4's vocabulary as `ui-*` custom elements 
 
 ### Added
 
+- **`<ui-input compact>`** and **`--ui-page-layout-gap` round the whole page**:  `compact` makes an input as tall as a compact button (its text the usual size; also a `<ui-defaults>` default);  `--ui-page-layout-gap` (a theme's `components.page-layout.gap`) is the room above the page, at its start, between the menu, page and footer, and between the page and its side bars, a font size on the 4px grid unless set.
 - **Rich tooltips**:  the page's one shared tooltip (`UI.dataTooltips`) shows rich content, a title, label / value
   pills, a list with icons and a note, from code (`UI.dataTooltips.set(element, content, options)`, a function asked
   only as it shows) or a `<template>` (`data-tooltip-template`);  rich tips can be moved into and copied from

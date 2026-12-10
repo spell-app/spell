@@ -26,8 +26,7 @@ const RUNS = 9
  */
 it("a pick in a column of 1,000 rows runs again only the rows it changed", { timeout: 60_000 }, async () => {
   const host = await tree()
-  const rowFor = (index: number) =>
-    host.shadowRoot!.querySelector<HTMLElement>(`.column-row[data-id="row-${index}"]`)!
+  const rowFor = (index: number) => host.shadowRoot!.querySelector<HTMLElement>(`.column-row[data-id="row-${index}"]`)!
   const drawn = host.shadowRoot!.querySelectorAll(".column-row").length
   rowFor(PICKED - 1).click()
   await ElementFixture.settle(host)
