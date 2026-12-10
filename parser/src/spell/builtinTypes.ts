@@ -89,7 +89,8 @@ function pageHeadMembers(whose: "a site" | "a page"): SP.BuiltInMember[] {
       "page title",
       "The title its browser tab shows, and a search result or a shared link:  `A New Hope`.",
       own,
-      "- None:  the page's name in the navigation, then the site's, `Film · Galaxy Guide`.",
+      "- The tab says it, then the site's:  `A New Hope · Galaxy Guide`;  none, the page's name in the navigation, `Film · Galaxy Guide`.",
+      "- The site's `its page titles show breadcrumbs` puts the pages above it between:  `A New Hope · Films · Galaxy Guide`.",
       '- Say it in its body:  `its page title is "Galaxy Guide"`.'
     ),
     member(
