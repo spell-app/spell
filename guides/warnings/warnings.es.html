@@ -2765,9 +2765,39 @@
           </p>
         </ui-section>
 
+        <ui-section
+          id="s134"
+          label="S134 · Un espacio escrito como una longitud igual a un paso"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >separacion="16px" es el paso md: escribe separacion="md", que crece con el texto y una longitud
+              no</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> La <code>separacion</code> de una pila, o el <code>ancho</code> o el <code>alto</code> de un
+            espacio, toma un paso de la escala de espacios del tema (<code>none</code>, <code>3xs</code>,
+            <code>2xs</code>, <code>xs</code>, <code>sm</code>, <code>md</code>, <code>lg</code>, <code>xl</code>) o
+            cualquier longitud. Esta longitud es justo un paso: <code>2px</code> es <code>3xs</code>, <code>4px</code>
+            <code>2xs</code>, <code>16px</code> <code>md</code>, con texto de 16px, y <code>1em</code> es
+            <code>md</code> con cualquier tamaño. Un paso crece con el texto de alrededor; una longitud en píxeles no, y
+            el tema no puede ajustarla.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> El nombre del paso, <code>&lt;pila separacion="md"&gt;</code>. Deja una longitud
+            solo donde ningún paso da el tamaño (<code>separacion="20px"</code>), con un comentario que diga por qué.
+          </p>
+        </ui-section>
+
         <footer class="spell-doc-footer">
           <ui-divider></ui-divider>
-          <p class="meta">Actualizado 2026-12-04.</p>
+          <p class="meta">Actualizado 2026-12-10.</p>
         </footer>
       </main>
     </div>
