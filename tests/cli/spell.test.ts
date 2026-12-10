@@ -85,8 +85,8 @@ describe("the settings `tsx` runs `spell` under:  tsconfig.tsx.json, as the bin 
       )
       writeFileSync(join(repo, "Screen.tsx"), `export const screen = () => <b>hi</b>\n`)
       const probe = [
-        `import { register } from "tsx/esm/api"`,
-        `register({ tsconfig: ${JSON.stringify(TSX_SETTINGS)} })`,
+        `import { registerTsx } from "spell/toolchain/tsxLoader"`,
+        `await registerTsx({ tsconfig: ${JSON.stringify(TSX_SETTINGS)} })`,
         `const { screen } = await import(${JSON.stringify(pathToFileURL(join(repo, "Screen.tsx")).href)})`,
         `console.log(JSON.stringify(screen()))`
       ].join("\n")
