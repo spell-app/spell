@@ -14,8 +14,10 @@
  *     -- the label row only when it has something, the errors only while there are any (`UIField.css`)
  *   - `<ui-fields>`:  `<div class="[state] [inline grouped unstackable required disabled] [two | equal width]
  *     fields" part="fields" [inert]><slot></slot></div>`
- * - DOM elements are `display: contents`, so each ROOT is the box:
- *   a field's root is the flex item of its row, as in Fomantic's markup.
+ * - A field's and a row's DOM elements are a block round the root (epic `spell-main` T4), so `style="opacity"`
+ *   draws;  before, `display: contents`.  Each ROOT is the look;  a field's ELEMENT is the flex item of its row (its
+ *   share, `--_field-share` from `width`, else the row's), its root filling it, as in Fomantic's markup.
+ *   The form's element is a block too (`:state(root)`);  `<ui-repeat>`'s stays `display: contents`.
  *   Spacing that Fomantic decides with `:last-child` is decided again by the DOM element's position
  *   (`:host(:last-child)`);  static markup keeps Fomantic's selectors.
  * - Selectors are bare `.field` / `.fields`:  inside a shadow root nothing else carries them,
@@ -75,7 +77,7 @@
 *******************************/
 
 @layer ui.components.form.types {
-  /* DOM elements:  no box of their own;  each root is the box (the form's block, a row's flex items). */
+  /* DOM elements:  a repeat's has no box of its own;  a form's, a row's and a field's do (below). */
   /*
    * DOM element:  a real block box and a size container,
    * so a slotted `<ui-fields>` finds the form's width in every engine.
@@ -91,6 +93,29 @@
   :host(:state(root)) {
     display: block;
     container-type: inline-size;
+  }
+  /*
+   * A field's and a row's DOM elements:  a box of their own (epic `spell-main` T4), a block round the root, so
+   * `style="opacity"` on the tag draws.
+   * - A field's is its row's flex item:  its share of the row (`--_field-share`, from `width`), else the row's
+   *   (`--_ui-fields-child-*`);  full width once the row stacks.  Its root fills it.
+   * - A row's is a whole row of a grid (a property editor's), as its root was.
+   */
+  :host(:state(field)) {
+    box-sizing: border-box;
+    display: block;
+    width: var(--_field-share, var(--_ui-fields-child-width, auto));
+    flex: var(--_ui-fields-child-flex, 0 1 auto);
+    min-width: 0;
+  }
+  @container style(--_ui-fields-stacked: 1) {
+    :host(:state(field)) {
+      width: 100%;
+    }
+  }
+  :host(:state(fields)) {
+    display: block;
+    grid-column: 1 / -1;
   }
 
   /*
@@ -148,9 +173,14 @@
   .ui.form .field:last-child {
     margin-block-end: 0;
   }
+  /* An element's root fills its DOM element, which takes its share of the row (above). */
+  :host(:state(field)) > .field {
+    width: auto;
+  }
   .field > slot,
   .field > .control > slot {
     /* A row inside a field starts clean. */
+    --_field-share: initial;
     --_ui-fields-child-width: initial;
     --_ui-fields-child-flex: initial;
     --_ui-fields-pad-start: initial;

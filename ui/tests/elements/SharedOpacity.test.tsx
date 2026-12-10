@@ -18,6 +18,7 @@ import "spell/ui/components/ui-statistic"
 import "spell/ui/components/ui-step"
 import "spell/ui/components/ui-feed"
 import "spell/ui/components/ui-comment"
+import "spell/ui/components/ui-form"
 
 /****************
  * The shared `opacity` (epic `spell-main` T4):  every tag fades, on its own box, or on its shadow root's top box where
@@ -83,7 +84,10 @@ describe("the shared `opacity`", () => {
     ["a feed", `<ui-feed style="opacity: 0.25"><ui-event>A</ui-event></ui-feed>`],
     ["an event", `<ui-feed><ui-event style="opacity: 0.25">A</ui-event></ui-feed>`, "ui-event"],
     ["a list of comments", `<ui-comments style="opacity: 0.25"><ui-comment>A</ui-comment></ui-comments>`],
-    ["a comment", `<ui-comments><ui-comment style="opacity: 0.25">A</ui-comment></ui-comments>`, "ui-comment"]
+    ["a comment", `<ui-comments><ui-comment style="opacity: 0.25">A</ui-comment></ui-comments>`, "ui-comment"],
+    ["a field", `<ui-field style="opacity: 0.25"><input></ui-field>`],
+    ["a field in a row", `<ui-fields><ui-field width="4" style="opacity: 0.25"><input></ui-field></ui-fields>`, "ui-field"],
+    ["a row of fields", `<ui-fields style="opacity: 0.25"><ui-field><input></ui-field></ui-fields>`]
   ])("`style` opacity fades a tag that draws a box of its own now:  %s", async (_, html, inside?: string) => {
     const host = await render(html)
     expect(drawn(inside ? host.querySelector(inside)! : host)).toBe(0.25)
