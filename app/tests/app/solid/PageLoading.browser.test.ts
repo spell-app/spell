@@ -5,6 +5,7 @@ import { BUILD_STEP_PAGE_EVENT, type BuildStep } from "spell/app/spaces/models/b
 import { PageLoading } from "spell/app/app/solid/PageLoading"
 import { stepsOnLoadingScreen } from "spell/app/app/solid/loadingSteps"
 import type { OpeningStep } from "spell/app/app/editor"
+import editorPage from "../../../app/index.html?raw"
 
 /**
  * The editor's loading screen, `#PageLoading` (`index.html`), and the step line it shows while the editor opens a
@@ -78,6 +79,49 @@ describe("PageLoading", () => {
     vi.advanceTimersByTime(20)
     expect(isGoing()).toBe(true)
     stop()
+  })
+})
+
+/**
+ * The loading screen's words in a Spanish browser (`index.html`'s script, before any of the app's):  Spell's own screen
+ * says "Encanto";  a project's startup screen (`data-startup`, written in by spaces' `startupScreen.ts`, epic
+ * `data-explorer` P13) keeps its words, all of them.
+ */
+describe("PageLoading's Spanish words", () => {
+  /** The page's script that swaps them. */
+  const code = [...editorPage.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+    .map(([, script]) => script!)
+    .find((script) => script.includes("Encanto"))!
+  /** SIDE EFFECT:  it run, as the page runs it:  a script of the page's. */
+  const swap = () => {
+    const script = document.createElement("script")
+    script.textContent = code
+    document.head.append(script)
+    script.remove()
+  }
+  /** SIDE EFFECT:  the loading screen with `screen`'s attributes, name and line, then the swap run in Spanish. */
+  const inSpanish = (screen: string, name: string, line: string) => {
+    document.getElementById("PageLoading")?.remove()
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `<div id="PageLoading" role="status"${screen}><section><div><h1><span>${name}</span></h1><p>${line}</p></div></section></div>`
+    )
+    Object.defineProperty(navigator, "language", { value: "es-ES", configurable: true })
+    swap()
+    return document.getElementById("PageLoading")!.textContent
+  }
+  afterEach(() => {
+    delete (navigator as { language?: string }).language
+    document.getElementById("PageLoading")?.remove()
+  })
+
+  test("Spell's own screen:  in Spanish", () => {
+    expect(inSpanish("", "Spell", "All Magic, No Fuss!")).toBe("Encanto¡Toda la magia, cero líos!")
+  })
+
+  test("a project's screen:  its words as they are, even one keeping Spell's name", () => {
+    expect(inSpanish(" data-startup", "Acme", "Job Board")).toBe("AcmeJob Board")
+    expect(inSpanish(" data-startup", "Spell", "Job Board")).toBe("SpellJob Board")
   })
 })
 

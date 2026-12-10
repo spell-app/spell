@@ -8,6 +8,7 @@ import { fmtConfig, packageLint } from "spell/toolchain/lint"
 import { KeeperLink } from "spell/server/KeeperLink"
 import environment from "spell/app/spaces/server/node/environment"
 import { editorPageFor, previewRedirectFor } from "spell/app/spaces/server/node/routes/editorPaths"
+import { startupScreenFor, withStartupScreen } from "spell/app/spaces/server/node/routes/startupScreen"
 import { moreSpacesFrom, orgGroupFolders } from "spell/app/spaces/server/node/spellSpacesDir"
 import { hotElements } from "spell/element-tools/HotElements"
 import { PACK_MODULES } from "spell/element-tools/packModules"
@@ -47,6 +48,7 @@ export default defineConfig({
     ...APP_CONFIG.plugins,
     repoSourceInDev(),
     previewPageInDev(),
+    startupScreenInDev(),
     runtimeCopyInDev(),
     runtimeOwnCoreInBuild(),
     appIconsInBuild(),
@@ -202,6 +204,31 @@ function previewPageInDev(): Plugin {
           })
           .catch(next)
       })
+    }
+  }
+}
+
+/**
+ * The dev server's pages, a project's startup screen, tab title and icon written in (`startupScreenFor()`, epic
+ * `data-explorer` P13), as the built editor's server writes them (`EditorServer.builtServer()`):  the editor's own
+ * `index.html`, which Vite sends, and Preview's, which `previewPageInDev()` hands to the same hook.
+ * - Read for every page sent;  the more spaces file too, as this server outlives the page server's restarts.
+ * - A build's pages are left as they are:  the server sending them writes it in.
+ */
+function startupScreenInDev(): Plugin {
+  return {
+    name: "spell-app:startup-screen-in-dev",
+    apply: "serve",
+    transformIndexHtml: {
+      order: "pre",
+      async handler(html, { originalUrl, path: address }) {
+        const url = originalUrl ?? address
+        const screen = await startupScreenFor(url, {
+          builtins: environment.spaceFolders.builtins,
+          more: moreSpacesFrom()
+        })
+        return withStartupScreen(html, screen, editorPageFor(url, orgGroupFolders(moreSpacesFrom())))
+      }
     }
   }
 }

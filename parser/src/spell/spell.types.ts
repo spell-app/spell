@@ -55,7 +55,7 @@ export const PROJECT_FILES = [PROJECT_FILE, ...OLD_PROJECT_FILES] as const
  * Name of a GROUP FILE:  a group folder's defaults for every project under it, `@acme/tools/__group.json5`.
  * - Found walking up from the folder holding a project, never above its org's folder;  the nearest one wins, whole.
  * - A project's settings are its project file's over it, one level:  `withGroupDefaults()`, in
- *   `spell/parser/spell/node/projectFile`.
+ *   `spell/parser/spell/node/groupDefaults`.
  * - The keys it may give:  `GROUP_KEYS`.  JSON5, like a project file.
  * - One of spaces' own `__` names, so no project or file takes it, and a group's page lists no project for it.
  */
