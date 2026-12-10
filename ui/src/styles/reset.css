@@ -17,12 +17,14 @@
    *   mark, so it reaches no deeper, and ask their host whether it's set (a style query reads the host).
    * - `!important` in this, the FIRST layer:  an important declaration of an earlier layer beats every later layer's,
    *   so it overrides a family's own margins (a second header's top margin) without knowing them.
+   * - Not a top-layer `<dialog>` or popover:  it takes no part in the stack's flow, and its `margin: auto` is what
+   *   centres a modal (`inset: 0`) in the window, up and down as well as across.
    */
   :host > * {
     --_ui-stacked: initial;
   }
   @container style(--_ui-stacked: 1) {
-    :host > * {
+    :host > *:not(dialog, [popover]) {
       margin-block: 0 !important;
     }
   }
