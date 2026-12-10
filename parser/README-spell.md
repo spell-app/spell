@@ -1393,10 +1393,32 @@ Here's Solitaire's project file, its files in the order they run:
   `holdReadsFor`, `startup` and `icon` (`SP.GROUP_KEYS`), any other key ignored and said once in the log.
   - The nearest one walking up from the folder holding the project, never its org's folder;  never chained.
   - A project setting wins, one level:  two objects (`places`) merge by name, the project's entry winning whole.
-  - A path in it (a place's `fixtures`) is from the group's folder.
-  - Read with the project's file by `withGroupDefaults()` ([projectFile.ts](src/spell/node/projectFile.ts)):  the
+  - A path in it (a place's `fixtures`, the startup screen's `logo`, the tab's `icon`) is from the group's folder.
+  - Pictures its projects share go in a `static/` folder beside it, served at `/spaces/@acme/tools/static/logo.svg`:
+    only a picture directly in that folder, never a dotfile or one of spaces' own names.
+  - Read with the project's file by `withGroupDefaults()` ([groupDefaults.ts](src/spell/node/groupDefaults.ts)):  the
     index's `places` and `holdReadsFor`, the page server's places, `spell place ingest`.  A save writes the project's
     file alone.
+- A project's STARTUP SCREEN, the card its page shows while it loads in Run, Edit and Preview, and its browser tab:
+  `"startup"` and `"icon"`, in its project file or its group's, written into the page as it's sent
+  (the app's [startupScreen.ts](../app/src/spaces/server/node/routes/startupScreen.ts)):
+
+  ```json5
+  // @acme/tools/__group.json5
+  {
+    "startup": { "name": "Acme", "logo": "static/logo.svg", "color": { "light": "#2b6cb0", "dark": "#90cdf4" } },
+    "icon": "static/tab.png"
+  }
+  ```
+
+  - `name`:  the big word, in place of "Spell";  `line`:  the line under it, in place of "All Magic, No Fuss!";  no
+    `line`, the project's title (its `"title"`, else its name made from its folder's);  `"line": ""`, none.
+  - `logo`:  a picture where the hat is, as tall as the hat;  `color`:  the sparkles' and the line's, one CSS colour
+    or `{ "light", "dark" }`.  A key it leaves out keeps Spell's.
+  - `icon`:  the tab's picture, in all three of the page's icon links (`.png`, `.svg`, `.ico`, `.jpg`, `.gif`,
+    `.webp`);  an app that says its own icon (`its icon is ...`) still wins while it runs.
+  - With a `startup` block the tab says the project's title from the first paint;  a Spanish browser keeps its words.
+  - A picture that isn't there, or isn't served:  Spell's, said once in the server's log.
 - A file's human language is in its name, not the project file:  `Carta.es.spell` is Spanish, `Card.spell` English.
 - A project file can start as `{}`, as the card's did:  the first compile lists the folder's files in it,
   and spell-app's spaces keeps that list in step with the folder, adding a new file and dropping a deleted one.
