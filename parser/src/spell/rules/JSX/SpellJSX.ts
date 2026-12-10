@@ -148,7 +148,8 @@ const NAMED_TAGS: Readonly<Record<string, { title?: string }>> = {
  *   - The tokenizer reads the chain (`P.Tokenizer.chainTags`):  each branch a `JSXElementToken` with its `chain`
  *     and `phrase`, its siblings the next branches, ONE closer, `</>` or `</if>`, ending the last.
  *   - At a drawing's top level an `<if>` picks what to return, rebuilt as it changes:  a page.s own tag line, or
- *     code spell's `if` lines.  A chain branch standing alone, in no element, is an error saying so.
+ *     code spell's `if` lines.  A chain branch standing alone, in no element, is an error saying so;  still drawn as
+ *     a chain of its own, only while its phrase holds (a drawing that's one `<if>` once drew its children always).
  * - NOTE: rule name is `jsxElement`, kept distinct from class name `SpellJSX` (pre-existing convention).
  */
 export class SpellJSX extends P.TokenType<never, JSXMatchData> {
@@ -813,7 +814,11 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
       })
       return new P.ASTJSXExpression(match, { expression: read }) as unknown as P.ASTJSXElement
     }
-    // a chain branch alone, in no element (an error), or an `<html>` block:  its children, drawn as they are
+    // a chain branch alone, in no element (an error, `aloneError`):  still drawn only while its phrase holds, a chain of
+    // its own, never its children whatever it says (a drawing that's one `<if>` showed them always:  `ifChain()`)
+    if (match.data.chain && !match.data.inMarkup)
+      return new P.ASTJSXFragment(match, { children: [this.ifChain([match])] })
+    // an `<html>` block:  its children, drawn as they are
     if (match.data.chain || match.data.htmlBlock)
       return new P.ASTJSXFragment(match, { children: this.childASTs(match) })
     const view = SpellJSX.viewOf(match)
