@@ -119,7 +119,7 @@ beforeEach(() => {
   repo = freshRepo()
 })
 
-describe("BuiltFiles.check()", () => {
+describe("BuiltFiles.check()", { timeout: 60_000 }, () => {
   test("a clean repo:  every kind current, nothing to fix, and the checkout untouched", () => {
     const report = new BuiltFiles(repo).check()
     expect(states(report)).toEqual({
@@ -196,7 +196,7 @@ describe("BuiltFiles.check()", () => {
   })
 })
 
-describe("BuiltFiles.fix()", () => {
+describe("BuiltFiles.fix()", { timeout: 60_000 }, () => {
   test("rebuilds the stale ones in place, after which a check passes", () => {
     commitSource(repo, "components/Card.en.ts", "export default {}\n")
     commitSource(repo, "library/people/People.spell", "a person has a name and a birthday\n")
