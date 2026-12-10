@@ -1198,7 +1198,19 @@ galaxy guide is a site at "owen@spell/galaxy"
   - `its page picture is "snapshots/galaxy.jpg"`:  the picture a shared link shows, a file of the project
   - Under the site, they're every page's;  under a page, its own, which win, and may read its things:
     `its page title is its film's title`.
-  - A page with no title of its own is called by its name in the navigation, then the site's, `Film · Galaxy Guide`.
+  - The tab says the page's own title, then the site's, `A New Hope · Galaxy Guide`;  a page with no title of its own
+    is called by its name in the navigation, `Film · Galaxy Guide`.
+  - What the tabs show, on the site:
+    - `its page titles show breadcrumbs`:  the page, then the pages above it, the way its breadcrumbs go read
+      backwards, then the site's title:  `A New Hope · Films · Galaxy Guide`.
+      - The site's home page, at `/`, is the site:  its tab says the site's title alone.
+      - A group's heading isn't a page:  never in it.
+    - `its page titles show the page name`, the default:  the page, then the site's title.
+    - Either one `with separator " • "`:  what goes between, `A New Hope • Films • Galaxy Guide`;  `" · "` when left out.
+    - A piece the same as the one after it is said once.
+    - The breadcrumbs themselves don't change:  the page shown is its own title alone.
+    - Spanish:  `sus títulos de página muestran migas de pan con separador " • "`,
+      `... muestran el nombre de la página`.
   - On a site's line too:  `galaxy guide is a site with page title "Galaxy Guide"`.
   - Spanish:  `su título de página es`, `su resumen de página es`, `su imagen de página es`.
   - A site written out (`spell site write`) and a page that's the site's own show them in its head.
@@ -1648,7 +1660,7 @@ each says its words, and what it reads as in `core` or JavaScript.
 | list | `length`, `size`;  `item (n) of (a list)`;  `items in (a list) where`;  `add (a thing) to (a list)`;  `shuffle (a list)` |
 | app | `start (an app)` |
 | view, viewable list | what a thing or list that draws itself adds |
-| text | `length`;  `characters`;  `character (n) of (a text)`;  `(a text) as upper case`, `as lower case`, `as title case` |
+| text | `length`;  `characters`;  `character (n) of (a text)`;  `(a text) as upper case`, `as lower case`, `as title case`;  `(a text) before (a text)`, `after`, at the time an ordinal says:  `its owner before "@"`, `the path after the last "/"` |
 | date | `year`, `day`, `hour`;  HyperTalk's ways to say it, `short date`, `long date`, `abbreviated date`, `short time`, `long time`, and `timestamp`;  `as a date and time` shows both, `Nov 7, 2026, 9:14 AM` (also `(a date) as a short date` ...) |
 
 </details>

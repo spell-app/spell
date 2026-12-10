@@ -28,3 +28,8 @@ src/app/components/spell-code/bubbly.values.json              linguist-generated
 
 # spell:  its compiled libraries, the `ts/lib` target (`spell compile @library`)
 spaces/@spell/library/**/*.lib.ts                             linguist-generated merge=binary
+
+# the favicon's copies (`yarn favicon`, at the kit's root;  epic `spell-main` P4 listed them)
+app/static/favicon/favicon.svg                                linguist-generated merge=binary
+app/static/favicon/favicon-32.png                             linguist-generated merge=binary
+app/static/favicon/apple-touch-icon.png                       linguist-generated merge=binary

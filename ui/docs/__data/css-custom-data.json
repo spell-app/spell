@@ -13593,6 +13593,13 @@
       }
     },
     {
+      "name": ":state(fitting)",
+      "description": {
+        "kind": "markdown",
+        "value": "Custom state of:\n\n- `<ui-tree>`:  `appearance=\"columns\"`:  its `size=\"auto\"` columns are taking the widths their rows were just measured at, for a frame."
+      }
+    },
+    {
       "name": ":state(fixed)",
       "description": {
         "kind": "markdown",

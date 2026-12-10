@@ -79,10 +79,24 @@ export class SpellDeclarations {
       provides: SpellDeclarations.provides(scope, exports, subclasses),
       subclasses: subclasses.length ? subclasses : undefined,
       packs: packs.length ? packs : undefined,
+      alonePages: SpellDeclarations.alonePagesOf(scope),
       statements,
       codeLines
     })
     return { code: code.join("\n"), declarations }
+  }
+
+  /**
+   * Each page alone in its file in project `scope`, its class's name by its file, from the project's folder:
+   * `{ Chrome: "/Chrome.spell" }` (`SP.SpellDeclarationsData.alonePages`);  `undefined` for none.
+   * - Declared before anything parses (`SP.AlonePage.declareIn()`):  a site's frame, compiled without them, has them.
+   */
+  static alonePagesOf(scope: P.ProjectScope): Record<string, string> | undefined {
+    const pages = scope.types
+      .get()
+      .filter((type) => type.alonePage)
+      .map((type) => [type.name, fileInProject(type.alonePage!)] as const)
+    return pages.length ? Object.fromEntries(pages) : undefined
   }
 
   /**
@@ -1127,9 +1141,13 @@ export class SpellDeclarations {
     const path = match.getScopeOfType(P.FileScope)?.path
     const { start, end } = match
     if (!path || start === undefined || end === undefined) return undefined
-    const file = (SP.SpellLocation.isAddress(path) && SP.SpellLocation.filePathOf(path)) || path
-    return `${file}:${start}-${end}`
+    return `${fileInProject(path)}:${start}-${end}`
   }
+}
+
+/** File `path`, a `P.FileScope`'s, from its project's folder:  `/Chrome.spell`;  as it is when it has no project. */
+function fileInProject(path: string): string {
+  return (SP.SpellLocation.isAddress(path) && SP.SpellLocation.filePathOf(path)) || path
 }
 
 /**

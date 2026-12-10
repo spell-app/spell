@@ -71,6 +71,7 @@ export * from "./DataFile"
 export * from "./Linker"
 export * from "./format"
 export * from "./Bundle"
+export * from "./KeptFiles"
 export * from "./BundleContents"
 
 export * from "./runs/runs.types"

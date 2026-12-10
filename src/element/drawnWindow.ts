@@ -32,7 +32,8 @@
  *   `WAIT_WHEN_NOTHING_MOVED_MS`, so such a list doesn't read every item at once (epic `mockup` T42, the Met's artworks).
  * - Why not `content-visibility`:  it saves a browser's layout and painting, and drawing's cost is making the things and elements.
  *   Measured on 5,000 and 50,000 views:  the epic page, T76.
- * - A place that pages:  reads its next page when what it has is drawn (`more`).
+ * - A place that pages:  reads its next page when what it has is drawn (`more`).  Its end, while there's more, can be
+ *   something to see (`moreBelow`):  a table's waiting row.
  * - Find (⌘F, Ctrl-F) and printing draw the rest first, up to `MOST_FOR_FIND`:  a browser can only find what's there.
  *   Nothing is taken down again until the person wheels, touches or clicks.
  * - Coming back to a long list that's still the same list (going back from a page):
@@ -129,6 +130,13 @@ export type DrawnWindow<Item> = {
    * - Default:  a block a whole grid row wide, `<spell-not-drawn>` or `<spell-more-below>`.
    */
   standIn?: () => HTMLElement
+  /**
+   * What stands at the end of the list while it has more to draw or read, for the person to see:  a table's waiting
+   * row, as tall as its rows, so scrolling to the end shows more coming while its next page is read.
+   * - Watched as the empty end is:  in reach of the view, it draws more.
+   * - Default:  `standIn`'s, 1px high and nothing to see.
+   */
+  moreBelow?: () => HTMLElement
 }
 
 /** What says how many are drawn changed:  `track()` where it's read, `changed()` after it changes. */
@@ -304,10 +312,13 @@ class ListWindow<Item> {
     this.atOnce = settings.atOnce ?? MOST_AT_ONCE
     this.countChanged = (settings.changes ?? signalChanges)()
     this.isKeyed = !settings.key
-    this.moreBelow = new Piece("more", this.standIn(MORE_BELOW_TAG))
-    const more = this.moreBelow.node as HTMLElement
-    more.style.height = "1px"
-    more.style.pointerEvents = "none"
+    const shown = settings.moreBelow?.()
+    this.moreBelow = new Piece("more", shown ?? this.standIn(MORE_BELOW_TAG))
+    if (!shown) {
+      const more = this.moreBelow.node as HTMLElement
+      more.style.height = "1px"
+      more.style.pointerEvents = "none"
+    }
     this.observer = new IntersectionObserver(
       (entries) => entries.some((entry) => entry.isIntersecting) && this.drawMore(),
       {

@@ -13,6 +13,7 @@ import { SiteLink } from "./SiteLink"
 import { ShowSitePart } from "./ShowSitePart"
 import { SiteAddressOf } from "./SiteAddressOf"
 import { SitePartWords } from "./SitePartWords"
+import { PageTitles } from "./PageTitles"
 
 /**
  * What a page's line may say after its address:  what the navigation calls it, its icon there, its tab, its tags,
@@ -48,6 +49,12 @@ sites.addRule(Wording.specialize({ ruleName: "site_main_layout", meanings: [] })
 // what state a site's page is in, last on its line:  `- it has a films page at "/films", old` (epic `mockup` P13, T14)
 sites.addRule(Wording.specialize({ ruleName: "site_page_state", meanings: ["old", "new", "mocked", "built"] }), {
   syntax: "((old:old)|(new:new)|(mocked:mocked)|(built:built))"
+})
+
+// what a site's pages' browser tabs show, for `page_titles` (epic `system-page` J95):
+// `its page titles show breadcrumbs`, `its page titles show the page name`
+sites.addRule(Wording.specialize({ ruleName: "page_titles_shown", meanings: ["breadcrumbs", "page_name"] }), {
+  syntax: "((breadcrumbs:breadcrumbs)|(page_name:the page name))"
 })
 
 // the colour of a part's card on the site editor's board, one of Spell UI's:  `- it has a films page at "/films", colored blue`
@@ -1189,6 +1196,85 @@ sites.addRule(SiteLink, {
 // ... with the subject left out:  `- has a link to "https://docs.example.com"`
 sites.addRule(SiteLink, {
   syntax: `{type:subject_implied} has (a|an) link to {address:text} (, named {title:text})? (, icon {icon:text})?`
+})
+
+// what its pages' browser tabs say, and what goes between (epic `system-page` J95):
+// `its page titles show breadcrumbs with separator " • "`
+sites.addRule(PageTitles, {
+  syntax: "{type:subject_its} page titles show {show:page_titles_shown} (with separator {separator:text})?",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          title: "breadcrumbs, with a separator of its own",
+          input: ["galaxy guide is a site in the cloud:", '\tits page titles show breadcrumbs with separator " • "'],
+          js: [
+            "export class GalaxyGuide extends Site {",
+            '  static elementTag = core.defineElement(this, "test_sites")',
+            '  static livesAt = "cloud"',
+            "",
+            '  static pageTitles = { show: "breadcrumbs", separator: " • " }',
+            "}",
+            "export const galaxyGuide = new GalaxyGuide()"
+          ],
+          ts: [
+            "export class GalaxyGuide extends Site {",
+            '  static elementTag = core.defineElement(this, "test_sites")',
+            '  static livesAt = "cloud"',
+            "",
+            '  static pageTitles = { show: "breadcrumbs", separator: " • " }',
+            "}",
+            "",
+            "/**",
+            " * `<test-sites-galaxy-guide>`:  a galaxy guide, drawn in its own element, e.g. by `draw the galaxy guide`.",
+            " * - The page defines its tag with this class:  `core.useElement()`, below.",
+            " * - Its attributes are its galaxy guide's properties;  its methods call its galaxy guide's.",
+            " * - What every view's element does, e.g. drawing its galaxy guide, is `SpellElement`'s.",
+            " */",
+            "export class GalaxyGuideElement extends SpellElement<GalaxyGuide> {",
+            '  @E.proto static vocabulary = SpellElement.vocabularyFor("test-sites-galaxy-guide", "galaxy guide", [])',
+            "}",
+            "core.useElement(GalaxyGuide, GalaxyGuideElement)",
+            "export const galaxyGuide = new GalaxyGuide()"
+          ]
+        },
+        {
+          title: "the page name, the separator left out",
+          input: ["galaxy guide is a site in the cloud:", "\tits page titles show the page name"],
+          js: [
+            "export class GalaxyGuide extends Site {",
+            '  static elementTag = core.defineElement(this, "test_sites")',
+            '  static livesAt = "cloud"',
+            "",
+            '  static pageTitles = { show: "page name" }',
+            "}",
+            "export const galaxyGuide = new GalaxyGuide()"
+          ],
+          ts: [
+            "export class GalaxyGuide extends Site {",
+            '  static elementTag = core.defineElement(this, "test_sites")',
+            '  static livesAt = "cloud"',
+            "",
+            '  static pageTitles = { show: "page name" }',
+            "}",
+            "",
+            "/**",
+            " * `<test-sites-galaxy-guide>`:  a galaxy guide, drawn in its own element, e.g. by `draw the galaxy guide`.",
+            " * - The page defines its tag with this class:  `core.useElement()`, below.",
+            " * - Its attributes are its galaxy guide's properties;  its methods call its galaxy guide's.",
+            " * - What every view's element does, e.g. drawing its galaxy guide, is `SpellElement`'s.",
+            " */",
+            "export class GalaxyGuideElement extends SpellElement<GalaxyGuide> {",
+            '  @E.proto static vocabulary = SpellElement.vocabularyFor("test-sites-galaxy-guide", "galaxy guide", [])',
+            "}",
+            "core.useElement(GalaxyGuide, GalaxyGuideElement)",
+            "export const galaxyGuide = new GalaxyGuide()"
+          ]
+        }
+      ]
+    }
+  ]
 })
 
 ////////////////

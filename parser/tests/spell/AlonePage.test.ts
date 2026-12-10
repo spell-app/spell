@@ -86,6 +86,15 @@ describe("a project of pages alone", () => {
     expect(errorsIn(project.getFile("/Site.spell")).join()).toContain("nope")
   })
 
+  test("its declarations name each page alone by its file, none of them parsed (epic `spell-main` I5)", () => {
+    const { scope } = projectOf(FILES, () => false)
+    expect(SP.SpellDeclarations.alonePagesOf(scope)).toEqual({ FilmPage: "/Film.spell", OtherPage: "/Other.spell" })
+    expect(SP.SpellDeclarations.split("", scope).declarations.alonePages).toEqual({
+      FilmPage: "/Film.spell",
+      OtherPage: "/Other.spell"
+    })
+  })
+
   test("a page is parsed when it's wanted", () => {
     const { project } = projectOf(FILES, (path) => path === "/Film.spell")
     expect(project.getFile("/Other.spell")).toBeUndefined()

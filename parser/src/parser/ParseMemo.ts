@@ -36,8 +36,10 @@ export class ParseMemo {
    *   different left side.
    * - By identity, so a rule that marks its context (`, filtered here` marks the read it follows) runs again for each:
    *   a copy of the same left side is another context.
+   * - Any object:  a line that changes how what's inside it reads passes one of its own, e.g. spell's list line
+   *   `add ... to names before "c"`, where a text cut gives way (`TextBeforeOrAfter.whileAddingToAList()`).
    */
-  static within<T>(context: P.Match | undefined, parse: () => T): T {
+  static within<T>(context: object | undefined, parse: () => T): T {
     const memo = ParseMemo.current
     if (!memo) return parse()
     const outer = memo.context
@@ -62,9 +64,9 @@ export class ParseMemo {
   }
 
   /** What the rules read besides their tokens right now -- see `within()`. */
-  private context: P.Match | undefined
+  private context: object | undefined
   /** Each subrule's match (or none), by context + scope + first token, then token count + rule name. */
-  private memo = new Map<P.Match | undefined, Map<P.Scope, Map<P.Token, Map<string, MemoEntry>>>>()
+  private memo = new Map<object | undefined, Map<P.Scope, Map<P.Token, Map<string, MemoEntry>>>>()
 
   /**
    * `parse()` the rule `name` at the head of `tokens` -- or, if we have already, a COPY of the same match again.
