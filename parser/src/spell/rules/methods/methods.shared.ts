@@ -137,7 +137,7 @@ export type MethodTypeInfo = {
 }
 
 /** Extra random variable to add to a method's nested scope, e.g. an alias for `this`. */
-export type MethodExtraVar = string | { name: string; output?: string; type?: string }
+export type MethodExtraVar = string | { name: string; output?: string; type?: string; datatype?: P.Datatype }
 
 /**
  * What a generated method's call-site rule is declared with -- see `DynamicMethodRule.specialize()`.

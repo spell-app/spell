@@ -3,8 +3,8 @@ import { afterEach, describe, expect, test, vi } from "vite-plus/test"
 import { OpenedFile, RunSiteHost } from "spell/app/app/run/RunSiteHost"
 
 /**
- * The run page's site host opened at a page's FILE, `/run/<project>/home.spell`:  the address the editor's Run gives a
- * page alone in its file, which a reload sends to the run page.
+ * The run page's site host opened at a page's FILE, `/run/<project>/home.spell`:  an old link or bookmark, which a
+ * reload sends to the run page.  It shows the file's page, and the URL turns to the page's site address.
  */
 
 /** A site's pages, as its lines compile:  Home at `/`, a rack list, and one rack by its address. */
@@ -51,32 +51,7 @@ describe("OpenedFile", () => {
   })
 })
 
-describe("RunSiteHost opened at a file", () => {
-  test("shows the page the file declares, at its address", () => {
-    openAt(`${BASE}/home.spell`)
-    const host = new RunSiteHost(BASE, ROOT, { path: "/home.spell", pages: ["HomeScreen"] })
-    expect(host.address(SITE)).toBe("/")
-  })
-
-  test("a file of two pages:  the first with no value to fill", () => {
-    openAt(`${BASE}/racks.spell`)
-    const host = new RunSiteHost(BASE, ROOT, { path: "/racks.spell", pages: ["RackListScreen", "RackScreen"] })
-    expect(host.address(SITE)).toBe("/racks")
-  })
-
-  test("a file declaring no page shows the site's `/`", () => {
-    openAt(`${BASE}/console.site.spell`)
-    const host = new RunSiteHost(BASE, ROOT, { path: "/console.site.spell", pages: [] })
-    expect(host.address(SITE)).toBe("/")
-  })
-
-  test("an address is the site's as before", () => {
-    openAt(`${BASE}/racks/d16`)
-    expect(new RunSiteHost(BASE, ROOT).address(SITE)).toBe("/racks/d16")
-  })
-})
-
-describe("RunSiteHost opened at a file, in a preview (`siteAddress`)", () => {
+describe("RunSiteHost opened at a file:  the URL turns to the site's address of its page", () => {
   /** A history that keeps what replaced the page's URL. */
   function stubHistory(): string[] {
     const replaced: string[] = []
@@ -84,50 +59,79 @@ describe("RunSiteHost opened at a file, in a preview (`siteAddress`)", () => {
       state: null,
       replaceState: (_state: unknown, _title: string, url: string) => replaced.push(url),
       pushState: () => {
-        throw new Error("a preview's first address is no step in the history")
+        throw new Error("a file's page's address is no step in the history")
       }
     })
     vi.stubGlobal("scrollTo", () => {})
     return replaced
   }
 
-  test("the page's URL shows the site's address of the file's page, replaced:  no step in the history", () => {
+  test("shows the page the file declares, at its address:  the site's `/` is the base", () => {
+    openAt(`${BASE}/home.spell`)
+    const replaced = stubHistory()
+    const host = new RunSiteHost(BASE, ROOT, { path: "/home.spell", pages: ["HomeScreen"] })
+    expect(host.address(SITE)).toBe("/")
+    expect(replaced).toEqual([BASE])
+  })
+
+  test("a file of two pages:  the first with no value to fill", () => {
     openAt(`${BASE}/racks.spell`)
     const replaced = stubHistory()
-    const host = new RunSiteHost(
-      BASE,
-      ROOT,
-      { path: "/racks.spell", pages: ["RackListScreen", "RackScreen"] },
-      {
-        siteAddress: true
-      }
-    )
+    const host = new RunSiteHost(BASE, ROOT, { path: "/racks.spell", pages: ["RackListScreen", "RackScreen"] })
     expect(host.address(SITE)).toBe("/racks")
     expect(replaced).toEqual([`${BASE}/racks`])
   })
 
-  test("the site's `/`:  the base;  the URL's `?...` and `#...` kept", () => {
+  test("the URL's `?...` and `#...` kept", () => {
     vi.stubGlobal("location", { pathname: `${BASE}/home.spell`, hash: "#news", search: "?q=1" })
     const replaced = stubHistory()
-    const host = new RunSiteHost(BASE, ROOT, { path: "/home.spell", pages: ["HomeScreen"] }, { siteAddress: true })
+    const host = new RunSiteHost(BASE, ROOT, { path: "/home.spell", pages: ["HomeScreen"] })
     expect(host.address(SITE)).toBe("/?q=1")
     expect(replaced).toEqual([`${BASE}?q=1#news`])
   })
 
-  test("a file declaring no page keeps its own address", () => {
+  test("a file declaring no page shows the site's `/`, and keeps its own address", () => {
     openAt(`${BASE}/console.site.spell`)
     const replaced = stubHistory()
-    const host = new RunSiteHost(BASE, ROOT, { path: "/console.site.spell", pages: [] }, { siteAddress: true })
+    const host = new RunSiteHost(BASE, ROOT, { path: "/console.site.spell", pages: [] })
     expect(host.address(SITE)).toBe("/")
     expect(replaced).toEqual([])
   })
 
-  test("before the site starts, nothing is replaced;  without `siteAddress`, the file's address stays", () => {
+  test("before the site starts, nothing is replaced", () => {
     openAt(`${BASE}/racks.spell`)
     const replaced = stubHistory()
     const opened = { path: "/racks.spell", pages: ["RackListScreen", "RackScreen"] }
-    expect(new RunSiteHost(BASE, ROOT, opened, { siteAddress: true }).address()).toBe("/")
-    expect(new RunSiteHost(BASE, ROOT, opened).address(SITE)).toBe("/racks")
+    expect(new RunSiteHost(BASE, ROOT, opened).address()).toBe("/")
     expect(replaced).toEqual([])
+  })
+
+  test("an address is the site's as before", () => {
+    openAt(`${BASE}/racks/d16`)
+    const replaced = stubHistory()
+    expect(new RunSiteHost(BASE, ROOT).address(SITE)).toBe("/racks/d16")
+    expect(replaced).toEqual([])
+  })
+})
+
+describe("RunSiteHost naming the browser's tab (`titlesTab`)", () => {
+  test("a page's title names the tab, and nothing else of the head;  a page with none puts the tab's own back", () => {
+    const page = { title: "console", head: { append: vi.fn() } }
+    vi.stubGlobal("document", page)
+    const host = new RunSiteHost(BASE, ROOT, undefined, { titlesTab: true })
+    host.showHead({ title: "Acme Tools" })
+    expect(page.title).toBe("Acme Tools")
+    host.showHead({ title: "Racks" })
+    expect(page.title).toBe("Racks")
+    host.showHead({})
+    expect(page.title).toBe("console")
+    expect(page.head.append).not.toHaveBeenCalled()
+  })
+
+  test("without it, the tab keeps its title", () => {
+    const page = { title: "console" }
+    vi.stubGlobal("document", page)
+    new RunSiteHost(BASE, ROOT).showHead({ title: "Acme Tools" })
+    expect(page.title).toBe("console")
   })
 })

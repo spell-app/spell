@@ -26,7 +26,7 @@ export class Task extends View {
   }
 
   delete() {
-    this.checklist.remove(this)
+    this.checklist?.remove(this)
     core.removeSaved(this)
   }
 
@@ -145,6 +145,7 @@ export class TaskList extends App {
   get activeCount() {
     return this.checklist.filter((task) => task.isActive).length
   }
+  static { core.rememberGetter(this.prototype, "activeCount") }
 
   create() {
     core.holdWhile(() => this.fillTheChecklist())

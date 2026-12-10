@@ -314,6 +314,17 @@ create a new task with title = "Shop"
     expect(english.lines[2]).toBe("\t- when creating a task (with title as text, done as a choice):")
   })
 
+  test("a list of choices ending in nothing ends in their nothing, no choice:  `uno de top, bottom o nada`", () => {
+    const source = 'a "box" is a thing\n\tits "shelf" is one of top, bottom or nothing\n'
+    const { file } = translatedWith(
+      { names: { box: "caja", shelf: "estante", top: "arriba", bottom: "abajo" } },
+      source
+    )
+    expect(file.lines[1]).toBe('\tsu "estante" es uno de arriba, abajo o nada')
+    const spanish = parseSpellProject([{ path: "/Caja.es.spell", contents: file.lines.join("\n") }]).files[0]!
+    expect(spanish.compiled).toContain("orNothing: true")
+  })
+
   test("a one of a kind's says `it`:  `when created` is `al crearla`, `al crearla` is `when creating it`", () => {
     const app = "todo list is an app\n\twhen created:\n\t\tprint 1\n"
     expect(translatedWith(TODO_NAMES, app).file.lines[1]).toBe("\tal crearla:")

@@ -1,6 +1,6 @@
 import { SP } from "spell/parser/spell"
 import type { SiteHost, SiteParts, TabIcon } from "spell/parser/core/core.types"
-import { filledPattern, pathOfAddress, requiredParamsOf } from "spell/util/addressPattern"
+import { pathOfAddress } from "spell/util/addressPattern"
 import { editor, type RunningSitePage } from "spell/app/app/editor"
 import { SiteThemes } from "spell/app/app/runner/SiteThemes"
 import { RunSiteHost } from "spell/app/app/run/RunSiteHost"
@@ -11,14 +11,17 @@ import { SiteWrites } from "./SiteWrites"
 /****************
  * ### `RunSite`
  * Where a running SITE's address lives in the editor's Run (epic `mockup` P2):  the editor's own URL.
- * - A page alone in its own file is named by that FILE (epic `mockup` I15):
- *   `/run/owen@spell/dashboard/home.spell` shows the dashboard's Home, at the site's `/`.
- * - Any other page by its ADDRESS, the part after the project:  `/run/@spell/examples/StarWarsSite/films/4` shows the
- *   site's `/films/4` (a page with a value to fill, or one declared in the site file;  `SP.SpellUrls.withoutPage()`).
- *   - An address whose page has a file of its own still works:  the URL turns to the file's, in place (`followUrl()`).
+ * - Every page the site routes is named by its ADDRESS, the part after the project, never by its file (`urlFor()`):
+ *   `/run/@spell/examples/StarWarsSite/films/4` shows the site's `/films/4`;  `/run/owen@spell/dashboard/hardware/systems`
+ *   its `/hardware/systems`, whichever file declares it;  `/run/owen@spell/dashboard`, its `/`
+ *   (`SP.SpellUrls.withoutPage()`).
+ *   - A page file's URL, `/run/owen@spell/dashboard/home.spell` (typed, linked, or a Run started before the site ran),
+ *     still shows its page:  the URL then turns to the page's address, in place (`followUrl()`;  it was the other way
+ *     round, epic `mockup` I15).
+ *   - A file holding no page the site routes (the site file) leaves the page shown as it is, and the URL turns to it.
  * - A page going to another changes the URL (`go()`), so the browser's back and forward work;
  *   the route hears every change of the URL, and tells the site (`heard()`, from `followRoute()`).
- * - The dialog or sidebar open is in the URL's hash, as on the run page (`RunSiteHost.pushPart()`):  a URL with it,
+ * - The dialog or sidebar open is in the URL's hash, as on Preview's page (`RunSiteHost.pushPart()`):  a URL with it,
  *   and Back and Forward to one, open it (`openHash()`).
  * - The running app's icon on the browser tab, while it runs, the editor's hat again when it stops (`showIcon()`,
  *   epic `editor` P50):  a site's or any app's, as every run's host is this one.
@@ -67,50 +70,45 @@ export class RunSite implements SiteHost {
   }
 
   /**
-   * The editor's Run URL of the running site's `address`:  its page's file when it's alone in one, else the address.
-   * - `/` => `/run/owen@spell/dashboard/home.spell`;  `/films/4` => `/run/@spell/examples/StarWarsSite/films/4`.
-   * - Its `?...` part kept, after either:  `/data?order=-created-at` => `/run/<project>/data?order=-created-at`.
+   * Its links' base (`SiteHost.linkBase`):  the project's Run URL, `/run/<project>`, so a link's `href` is the editor's
+   * real address of that page (`urlFor()`'s rule) and a new tab, a middle-click or a copied link opens it there;
+   * before, the bare `/hardware/systems` went to Spell's home page (epic `spell-main` I9).
+   * - `undefined` with no project.
+   */
+  get linkBase(): string | undefined {
+    const { project } = editor
+    return project ? RunSite.runUrlFor(project.path, "/") : undefined
+  }
+
+  /**
+   * The editor's Run URL of the running site's `address`:  the project's, then the address, never a file's.
+   * - `/` => `/run/owen@spell/dashboard`;  `/hardware/systems` => `/run/owen@spell/dashboard/hardware/systems`.
+   * - Its `?...` part kept:  `/data?order=-created-at` => `/run/<project>/data?order=-created-at`.
    * - `undefined` with no project.
    */
   urlFor(address: string): string | undefined {
     const { project } = editor
     if (!project) return undefined
     const path = pathOfAddress(address)
-    const query = address.slice(path.length)
-    const file = this.fileAt(path)
-    return `${file ? new SP.SpellLocation(file.path).runnerUrl : RunSite.runUrlFor(project.path, path)}${query}`
-  }
-
-  /**
-   * The file a Run URL names the running site's page at `address` by:  the one file holding that page by itself.
-   * - `undefined` for a page with a value to fill (`/films/:film`), one declared in the site file, or one sharing its
-   *   file with another page:  those keep their address.
-   */
-  fileAt(address: string): SP.AnySpellFile | undefined {
-    const page = editor.sitePageAt(address)
-    if (!page || page.params?.length) return undefined
-    const file = RunSite.fileHolding(page)
-    return file && this.addressOfFile(file.path) === page.address ? file : undefined
+    return `${RunSite.runUrlFor(project.path, path)}${address.slice(path.length)}`
   }
 
   /**
    * The running site's address of the page file `path` holds:  the first page it declares, with no value to fill.
    * - `undefined` for a file holding none, e.g. the site file, or when no site of the project runs.
+   * - Preview's rule (`RunSiteHost.addressOfFilesPage()`), the file's pages known from the editor's project.
    */
   addressOfFile(path: string): string | undefined {
     const file = editor.project?.getFile(path)
     if (!file) return undefined
-    const page = editor
-      .sitePages()
-      .find((each) => !requiredParamsOf(each.address).length && RunSite.fileHolding(each) === file)
-    return page && filledPattern(page.address)
+    return RunSiteHost.addressOfFilesPage(editor.sitePages(), (each) => RunSite.fileHolding(each) === file)
   }
 
   /**
    * The file of `project` (default:  the editor's) declaring the site's `page`, other than the site file:
    * - a page alone in its file (`"Home" is a page`), by its class
    * - else the file declaring it by its name (`Systems is a page`, whose class is `System`)
-   * - The ONE lookup of a site page's file:  Run's URL (`fileAt()`), Run's Edit and the notebook
+   * - The ONE lookup of a site page's file:  a page file's Run URL (`addressOfFile()`), Run's Edit and the notebook
    *   (`editor.pageFileAt()`;  epic `mockup` I16).
    */
   static fileHolding(page: RunningSitePage, project = editor.project): SP.AnySpellFile | undefined {
@@ -119,8 +117,8 @@ export class RunSite implements SiteHost {
   }
 
   /**
-   * Make the URL name the page shown the way `urlFor()` does, replacing it in the history:
-   * an address whose page has a file of its own, or a file that isn't the page shown (the site file, by Run).
+   * Make the URL name the page shown the way `urlFor()` does, by its address, replacing it in the history:
+   * a page file's URL (`/run/owen@spell/dashboard/home.spell` => `/run/owen@spell/dashboard`), or the site file's.
    * - Once the route is done with the URL it heard, so a change of URL isn't made inside it.
    * - Only in Run, with the project's site running.
    */
@@ -143,7 +141,7 @@ export class RunSite implements SiteHost {
   }
 
   /**
-   * Scroll to section `id` of the page being shown, once it's drawn:  as the run page and `<spell-viewer>` land
+   * Scroll to section `id` of the page being shown, once it's drawn:  as Preview's page and `<spell-viewer>` land
    * (`RunSiteHost.landOnSection()`), looked for in the site's frame, and the editor's pane around it scrolled.
    * - NEVER throws:  a section that never comes is left alone.
    */

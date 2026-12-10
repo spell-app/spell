@@ -171,8 +171,8 @@ describe("production build", () => {
     expect(holding(workerFiles).length).toBeGreaterThan(0)
   })
 
-  test("the run page, `run.html`, loads no editor:  no CodeMirror, Inspector, language service or parser", () => {
-    const html = readFileSync(join(outDir, "run.html"), "utf8")
+  test("Preview's page, `preview.html`, loads no editor:  no CodeMirror, Inspector, language service or parser", () => {
+    const html = readFileSync(join(outDir, "preview.html"), "utf8")
     const entries = [
       ...html.matchAll(/<(?:script[^>]*type="module"[^>]*src|link[^>]*rel="modulepreload"[^>]*href)="\/([^"]+\.js)"/g)
     ].map(([, file]) => file!)
@@ -366,7 +366,7 @@ const ON_FIRST_USE =
   /\/app\/src\/app\/(solid\/(InspectorView|InspectorParts|PaletteView|AppAnatomyStack|DesignView|ChangeThisView|EditorToursView)\.tsx|solid\/appIcons\.ts|solid\/modals\/\w+\.tsx|pages\/(ProjectChooser|ThemeEditorPage|SiteEditorPage|PlaceReference|GuidesPage|PaletteGroupsPage)\.tsx)$|\/node_modules\/vscode-css-languageservice\/|\/parser\/src\/spell\/(languages\/es\/|rules\/.*\.es\.ts$)|\/ui\/src\/components\/components\.es\.ts$/
 
 /**
- * What the run page never loads, as it appears in a sourcemap's `sources`:  the editor, CodeMirror, the Inspector,
+ * What Preview's page (`preview.html`, was the run page) never loads, as it appears in a sourcemap's `sources`:  the editor, CodeMirror, the Inspector,
  * the language service.
  */
 const NOT_ON_THE_RUN_PAGE =

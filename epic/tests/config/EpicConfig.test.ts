@@ -35,6 +35,21 @@ describe("EpicConfig", () => {
     )
   })
 
+  test("windows.folders:  none unless the file says so;  a list of { path, name }, each name once", () => {
+    const read = (text: string) => EpicConfig.settingsFrom(text, "x.json5", MAIN).windows.folders
+    expect(read("{}")).toEqual([])
+    expect(read('{ "windows": { "folders": [{ "path": " ../other-repo ", "name": "other (main)" }] } }')).toEqual([
+      { path: "../other-repo", name: "other (main)" }
+    ])
+    expect(() => read('{ "windows": { "folders": "../other-repo" } }')).toThrow(/"windows.folders" must be a list/)
+    expect(() => read('{ "windows": { "folders": [{ "path": "../other-repo" }] } }')).toThrow(
+      /each needs a "path" and a "name"/
+    )
+    expect(() =>
+      read('{ "windows": { "folders": [{ "path": "../a", "name": "a" }, { "path": "../b", "name": "a" }] } }')
+    ).toThrow(/two folders are named "a"/)
+  })
+
   test("localSetup (epic-engine P69):  off unless the file says so, and only a boolean;  a local file still sets it up", () => {
     expect(EpicConfig.settingsFrom("{}", "x.json5", MAIN).localSetup).toBe(false)
     expect(EpicConfig.settingsFrom('{ "localSetup": true }', "x.json5", MAIN).localSetup).toBe(true)
@@ -66,6 +81,7 @@ describe("EpicConfig", () => {
       "windows.contentName": "repo.epics",
       "windows.worktreeOnly": true,
       "windows.settings": "{}",
+      "windows.folders": "[]",
       linkSessionFolders: true,
       sharedFolders: "epics,sagas,guides,pages",
       engineFolder: "",
@@ -136,7 +152,8 @@ describe("EpicConfig", () => {
       repoName: "my-app",
       contentName: "plans",
       worktreeOnly: true,
-      settings: {}
+      settings: {},
+      folders: []
     })
     expect(config.windowsFolder).toBe(join(TOP, "plans", "windows"))
     expect(config.worktreesFolder).toBe(join(TOP, "my-app.worktrees"))

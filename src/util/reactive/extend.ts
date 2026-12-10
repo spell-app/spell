@@ -120,10 +120,11 @@ export function getProp<T>(target: any, property: string, initializer?: () => T)
 export function getProp<T>(target: any, property: string, initializer?: () => T) {
   const extended = extendedFor(target)
   if (isTracking()) {
-    trackerOf(extended, PROP_TRACKERS, property).track()
+    const tracker = trackerOf(extended, PROP_TRACKERS, property)
+    tracker.track()
     // a Solid reader mid-action, for another reason:  what the action changed, as it was (`heldBefore()`)
     if (trackersContext.before !== null) {
-      const before = heldBefore(target, property)
+      const before = heldBefore(target, property, tracker)
       if (before === UNSET_BEFORE) return unsetValueOf(target, declared(target, property))
       if (before !== NOT_HELD)
         return typeof before === "object" && before !== null ? nestedFor(before, target, property) : before
@@ -351,11 +352,14 @@ export function getState<T>(target: any, property: string, initializer?: () => T
 export function getState<T>(target: any, property: string, initializer?: () => T) {
   const extended = extendedFor(target)
   if (isTracking()) {
-    trackerOf(extended, STATE_TRACKERS, property).track()
+    const tracker = trackerOf(extended, STATE_TRACKERS, property)
+    tracker.track()
     // a Solid reader mid-action, for another reason:  a list's items as they were (`heldBefore()`)
     if (trackersContext.before !== null) {
-      const before = heldBefore(target, `${STATE_KEY}${property}`)
-      if (before === UNSET_BEFORE) return undefined
+      const before = heldBefore(target, `${STATE_KEY}${property}`, tracker)
+      // unset then:  what a read of it unset gives, kept nowhere, as the action has set it since (a list read as
+      // drawn, whose items the action filled first:  `[]`, never `undefined`)
+      if (before === UNSET_BEFORE) return initializer?.call(target)
       if (before !== NOT_HELD) return before
     }
   }
@@ -440,11 +444,34 @@ export function resetState(target: any, ...properties: string[]) {
  *   e.g. a filtered list with the same items.  Kept from the first call, like `fn`.
  */
 export function derive<T>(target: any, name: string, fn: (this: any) => T, equals?: (old: T, next: T) => boolean): T {
+  return derivedValue(target, name, fn, equals).get() as T
+}
+
+/**
+ * As `derive()`, but a `fn` other than last time's takes over:  the value is worked out again with it.
+ * - For a getter that can be swapped for another while its things live on:  a live edit of the program gives each
+ *   running thing its class's new getter (`core.takeNewClasses()`), and its old value mustn't stay.
+ * - So `fn` MUST be the same function from read to read while the getter is the same, e.g. the class's own getter
+ *   (compiled javascript's remembered getters, `core.rememberGetter()`).
+ */
+export function deriveWith<T>(target: any, name: string, fn: (this: any) => T): T {
+  const value = derivedValue(target, name, fn)
+  value.computeWith(fn)
+  return value.get() as T
+}
+
+/** `target`'s derived value `name`, made with `fn` and `equals` if it has none yet. */
+function derivedValue<T>(
+  target: any,
+  name: string,
+  fn: (this: any) => T,
+  equals?: (old: T, next: T) => boolean
+): Derived {
   const extended = extendedFor(target)
   const derived = (extended[DERIVED] ??= new Map())
   let value = derived.get(name)
-  if (!value) derived.set(name, (value = new Derived(fn, target, equals)))
-  return value.get() as T
+  if (!value) derived.set(name, (value = new Derived(fn, target, equals as (old: unknown, next: unknown) => boolean)))
+  return value
 }
 
 /**

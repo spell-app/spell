@@ -21,9 +21,11 @@ export class Site extends SiteBase {
   @prop({ type: "text" })
   accessor theme!: string
 
-  /** how what waits on its pages looks meanwhile:  "skeleton", "spinner" (the default), "none", or a spinner's words: */
+  /**
+   * how what waits on its pages looks meanwhile:  "skeleton", "spinner" (the default), "none", or a spinner's words:
+   * `galaxy guide is a site with loading "skeleton"`
+   */
   // - its "loading" is a text
   @prop({ type: "text" })
   accessor loading!: string
-  // `galaxy guide is a site with loading "skeleton"`
 }

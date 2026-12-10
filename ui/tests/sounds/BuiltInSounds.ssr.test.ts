@@ -5,7 +5,9 @@ import { describe, test, expect } from "vite-plus/test"
 import { BuiltInSounds, SOUND_KINDS } from "spell/ui/sounds"
 
 /** The sound files, as they are in the folder. */
-const FILES = readdirSync(fileURLToPath(new URL(".", BuiltInSounds.url("click")!))).filter((file) => file.endsWith(".ogg"))
+const FILES = readdirSync(fileURLToPath(new URL(".", BuiltInSounds.url("click")!))).filter((file) =>
+  file.endsWith(".ogg")
+)
 
 describe("BuiltInSounds", () => {
   test("every sound has its file, and every file is a sound", () => {
@@ -31,7 +33,9 @@ describe("BuiltInSounds", () => {
 
   test("url():  the file in `sound-library/`, beside the class, or under a base given", () => {
     expect(BuiltInSounds.url("ganar")).toMatch(/\/src\/sounds\/sound-library\/win\.ogg$/)
-    expect(BuiltInSounds.url("win", "https://example.com/assets/")).toBe("https://example.com/assets/sound-library/win.ogg")
+    expect(BuiltInSounds.url("win", "https://example.com/assets/")).toBe(
+      "https://example.com/assets/sound-library/win.ogg"
+    )
     expect(BuiltInSounds.url("nope")).toBeUndefined()
   })
 })

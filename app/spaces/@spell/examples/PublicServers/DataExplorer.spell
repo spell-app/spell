@@ -1,0 +1,21 @@
+# Data Explorer
+// Every collection here that's read with no search and no key, in the data explorer library's tables:  JSONPlaceholder's
+// posts, comments, users and todos, and REST Countries' countries, a tab each.
+// Nobody lists their columns:  each tab, each column and each link comes from the API files, as `spell place ingest`
+// wrote them.  A row opens its record in the site's side bar (PublicServers.spell:  `it has a record sidebar`).
+// - Drawn inside the Public Servers page, its open collection, sort and searches are kept while it's open, not in the
+//   address:  the address holds the page's tab (`?server=explorer`), and the record open (`#record/post/2`).
+// The servers that need a search (Open Library, the Met) or a key (GitHub), or answer a forecast or a stream
+// (Open-Meteo, Wikipedia), keep their own tabs.
+
+a "public data page" is a data explorer page
+	its "collections" is
+		// JSONPlaceholder's first, then REST Countries'
+		set found to a new list of collections
+		for listed in every collection in jsonplaceholder
+			add listed to found
+		for listed in every collection in rest countries
+			add listed to found
+		return found
+	to draw it
+		<data-explorer collections={its collections} page={it} />

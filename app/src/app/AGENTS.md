@@ -49,26 +49,27 @@ and in the app's build folder, `app/` at the app folder's root.
   - `ui/`:  `UI`, shared UI types, CodeMirror's plumbing,
     and the editor's words, `AppTexts` ([README-app.md](../../README-app.md), "The editor's words")
   - `runner/`:  runs compiled spell (below)
-  - `run/`:  the RUN PAGE, `/run/<project>` opened straight (epic `solid-2-final` P12):  the project running by
-    itself, with no editor, code pane, language service or parser in the page;  its Edit opens `/edit/<project>`
-    - its page is `run.html`, beside `index.html`, a second entry of `vite.config.ts`;  which page an address gets is
-      ONE function, spaces' `editorPageFor()`, which the dev server (`runPageInDev()`) and the built editor's server
-      (`EditorServer.builtServer()`) both ask
+  - `run/`:  PREVIEW, `/preview/<project>[/<site address>]` (epic `spell-main` P3;  was the run page at `/run/`,
+    `solid-2-final` P12):  a project's app alone, nothing of Spell round it -- no menus, no Run / Edit bar, no runner
+    toolbar -- and no editor, code pane, language service or parser in the page
+    - EVERY `/run/` address is the editor in Run, menus and all, however it's opened:  a new tab, a typed address, a
+      bookmark, a reload, Back, a duplicated tab, a private window.  One address, one page:  nothing is remembered
+      per tab (the session-storage notes of epic `editor` I364 and I327 are gone;  `?editor` is taken off and ignored)
+    - its page is `preview.html`, beside `index.html`, a second entry of `vite.config.ts`;  which page an address gets
+      is ONE function, spaces' `editorPageFor()`, which the dev server (`previewPageInDev()`) and the built editor's
+      server (`EditorServer.builtServer()`) both ask;  an old Preview link, `/run/...?preview`, is redirected to
+      `/preview/...` (`previewRedirectFor()`)
+    - opened by the editor's Run › Preview (⌥⌘Enter;  epic `editor` I327) in a new tab, at the page Run shows;  the
+      project card's "Update picture" runs it in a phone's screen;  an org group's own page (`/@acme/org-spell`) is it
     - it runs what the server built of the project, as `<spell-viewer project>` does (`projectSource()`), on the
-      editor's own `spell-runtime.js`;  a site keeps its address in the page's (`RunSiteHost`)
-    - the editor's own switch from Edit to Run stays on the editor's page:  live edits and the game in progress carry
-      over
-      - and so does a reload of the editor's tab in Run (a browser Reload, vite's, Spell restarting;  epic `editor`
-        I364):  the editor notes its address in the tab's session storage as it goes, and `run.html`'s first script,
-        finding it, asks for the editor with `?editor`, which `editorPageFor()` answers ([editorTab.ts](editorTab.ts))
+      editor's own `spell-runtime.js`;  a site keeps its address in the page's, under `/preview/<project>`
+      (`RunSiteHost`), so a reload, a copy of the address or another tab is Preview still
     - one loading screen until it's whole (I364):  the page's colour and Spell's hat over everything, until the app is
       drawn and every Spell UI element in it styled (`:state(ready)`), or the waiting box shows;  8 s at most
-    - a phone opening `/edit/<project>` goes there before the editor downloads (`index.html`'s first script):
-      a phone only runs
-    - the static build keeps its Run in the editor:  a host sends `index.html` for every address
-    - the editor's Preview (Run › Preview, ⌥⌘Enter;  epic `editor` I327) opens it in a new tab with `?preview`:  the app
-      alone, no bar nor toolbar, the site's addresses in the URL;  `previewTab.ts` takes the query off and keeps the
-      tab a preview through its reloads
+    - a phone opening `/edit/<project>` goes to `/preview/<project>` before the editor downloads (`index.html`'s first
+      script):  a phone only runs
+    - the static build (`spell app preview`, the read-only public build:  a different "preview") serves it too:
+      its hosts send `/preview/*` to `preview.html`, every other page to `index.html` (`PreviewSite`)
     - `build.test.ts` pins that it loads no editor, CodeMirror, Inspector, language service or parser
   - `spellEditor/`:  `<spell-editor>`'s pane (below)
   - `editor.ts`:  the editor's state and actions, ONE `editor` for the page
@@ -691,7 +692,7 @@ and in the app's build folder, `app/` at the app folder's root.
     - typed by `SPACES.MeAnswer`
   - The name page ([NamePage.tsx](solid/NamePage.tsx), epic `repo-split` P27):  `index.tsx` reads who's at this machine
     (`/api/people/local`) before it draws anything, and asks their name first while nobody is, on this machine.
-  - `<spell-viewer>` and the run page load only the light files, without the parser:
+  - `<spell-viewer>` and Preview (`run/`) load only the light files, without the parser:
     - `spell/app/spaces/models/projectGroups`, which registers spell's project groups
     - `spell/parser/spell/SpellSetup`
     - `spell/parser/spell/SpellUrls`

@@ -32,14 +32,18 @@ describe("OldForms:  Spell's old forms, each a deprecation with its versions (ep
     const typeAddress = SP.OldForms.form("type-address")
     expect([typeAddress.deprecatedIn, SP.OldForms.droppedIn(typeAddress)]).toEqual(["0.10.0", "0.10.0"])
     expect(SP.OldForms.isDropped(typeAddress)).toBe(true)
-    expect(SP.SPELL_VERSION).toBe("0.10.0")
+    // a bracketed list of things ending its line, written one to a line now:  `0.11.0`, dropped at `1.0.0`
+    const bracketed = SP.OldForms.form("bracketed-things")
+    expect([bracketed.deprecatedIn, SP.OldForms.droppedIn(bracketed)]).toEqual(["0.11.0", "1.0.0"])
+    expect(SP.SPELL_VERSION).toBe("0.11.0")
     expect(SP.OLD_FORMS.map((form) => form.id)).toEqual([
       "parts",
       "animation",
       "wait-for",
       "line-end-comment",
       "each-device",
-      "type-address"
+      "type-address",
+      "bracketed-things"
     ])
   })
 

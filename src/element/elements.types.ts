@@ -509,6 +509,7 @@ export const AriaNames = {
   role: "role", // role
   busy: "ariaBusy", // aria-busy
   checked: "ariaChecked", // aria-checked
+  colIndex: "ariaColIndex", // aria-colindex
   colSpan: "ariaColSpan", // aria-colspan
   current: "ariaCurrent", // aria-current
   disabled: "ariaDisabled", // aria-disabled
@@ -519,6 +520,7 @@ export const AriaNames = {
   live: "ariaLive", // aria-live
   multiSelectable: "ariaMultiSelectable", // aria-multiselectable
   roleDescription: "ariaRoleDescription", // aria-roledescription
+  rowSpan: "ariaRowSpan", // aria-rowspan
   selected: "ariaSelected", // aria-selected
   valueMin: "ariaValueMin" // aria-valuemin
 } as const satisfies Record<string, AriaProperty>

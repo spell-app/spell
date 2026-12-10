@@ -41,7 +41,8 @@ describe("RunSite", () => {
 })
 
 /**
- * A page in a file of its own is named by that file (epic `mockup` I15):  `/run/<project>/home.spell`.
+ * A site's page is named by its address in Run, never by its file:  `/run/<project>/hardware/systems`;  a URL naming
+ * the file still shows its page.
  */
 describe("RunSite, a page in its own file", () => {
   const files = {
@@ -78,15 +79,42 @@ describe("RunSite, a page in its own file", () => {
     return running
   }
 
-  afterEach(() => void vi.restoreAllMocks())
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
 
-  test("its Run URL is its file's;  a page declared in the site file, or with a value to fill, keeps its address", () => {
+  test("its Run URL is its address, never its file's:  the site's `/` is the project's", () => {
     runningDashboard()
     const run = new RunSite()
-    expect(run.urlFor("/")).toBe("/run/owen@spell/dashboard/home.spell")
-    expect(run.urlFor("/hardware/systems")).toBe("/run/owen@spell/dashboard/systems.spell")
+    expect(run.urlFor("/")).toBe("/run/owen@spell/dashboard")
+    expect(run.urlFor("/hardware/systems")).toBe("/run/owen@spell/dashboard/hardware/systems")
     expect(run.urlFor("/settings")).toBe("/run/owen@spell/dashboard/settings")
     expect(run.urlFor("/films/4")).toBe("/run/owen@spell/dashboard/films/4")
+    expect(run.urlFor("/data?order=-created-at")).toBe("/run/owen@spell/dashboard/data?order=-created-at")
+  })
+
+  test("a page file's Run URL, from Edit's Run, is its page's address", () => {
+    runningDashboard()
+    vi.spyOn(editor, "file", "get").mockReturnValue(files.systems as never)
+    expect(editor.siteRunUrlFor(files.systems.path)).toBe("/run/owen@spell/dashboard/hardware/systems")
+  })
+
+  test("a URL naming a page file turns to its page's address, in place", async () => {
+    runningDashboard()
+    vi.spyOn(editor, "projectPage", "get").mockReturnValue("runner")
+    const replaced: string[] = []
+    vi.stubGlobal("location", { pathname: "/run/owen@spell/dashboard/systems.spell", search: "?q=1", hash: "" })
+    vi.stubGlobal("history", {
+      state: null,
+      replaceState: (_state: unknown, _title: string, url: string) => replaced.push(url),
+      pushState: () => {}
+    })
+    vi.stubGlobal("dispatchEvent", () => true)
+    const run = new RunSite()
+    run.heard("/", files.systems.path)
+    await Promise.resolve()
+    expect(replaced).toEqual(["/run/owen@spell/dashboard/hardware/systems?q=1"])
   })
 
   test("a URL naming the file shows its page;  one naming the site file leaves the page shown", () => {

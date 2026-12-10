@@ -1315,7 +1315,8 @@ THE LINT GUARD (epic `spell-element` P10):  `yarn lint` holds component files to
   => the page's module.
   - ONE list of them, with the page's module holding each:  `PackModules`
     ([its file](src/components/ui-components/PackModules.ts));  the site's bundle and spell-app's pages fill theirs
-    from it (`PackModules.share()`), each handing its own copy of each holder.
+    from it (`PackModules.share()`), each handing its own copy of each holder;  spell-epic's docs bundle, with the
+    holders it has loaded (`PackModules.fill()`).
   - `solid-js`, `@solidjs/web`, `spell/element`, `spell/ui/core`, `spell/ui/forms`
   - `spell/element`, what a pack's elements are written on, is Spell UI's core module:  it carries all of it.
   - The site also offers the families a pack's elements may extend, once they load:
@@ -1326,8 +1327,8 @@ THE LINT GUARD (epic `spell-element` P10):  `yarn lint` holds component files to
   - Those are the two places a Solid package is `import * as`'d, on purpose:
     a pack may use any export, so they must all stay ("One Solid per page" above).
   - A new specifier goes in `PackModules.HOLDERS` AND in the pack build's externals
-    (`PACK_MODULES`, the kit's [packModules.ts](../src/element-tools/packModules.ts));  and in the docs bundle's map,
-    still a copy of its own.
+    (`PACK_MODULES`, the kit's [packModules.ts](../src/element-tools/packModules.ts)):  every page's map fills from
+    the first.
   - So a pack's elements extend the page's own `UIComponent` / `DOMElement`.
 - Tests:  [the component packs test](./tests/components/ui-components/ComponentPacks.test.ts).
   - On [the classic fixtures](src/test-helpers/fixtures/component-packs/), served by Vitest's dev server.

@@ -386,7 +386,7 @@ export class RestPlace extends WebPlace implements Place {
     if (operation === undefined) {
       throw new TypeError(`RestPlace.call():  nobody says where "${name}" is;  name it in \`operations\``)
     }
-    // every route it lists is a write, or an action:  a GET too, as one may change things (a load)
+    // every operation it lists is a write, or an action:  a change
     this.refuseIfReadOnly()
     if (collection) this.refuseUnlessEnabled(collection, name)
     const { at, method = "POST" } = typeof operation === "string" ? { at: operation } : operation
@@ -482,7 +482,9 @@ export class RestPlace extends WebPlace implements Place {
   async list(collection: string, query: ListQuery, context: PlaceContext): Promise<ListAnswer> {
     this.refuseUnlessEnabled(collection, READ_OPERATION)
     const paging = this.pagingOf(collection)
-    const { isOne } = this.mappingOf(collection)
+    const { isOne: isOneHere } = this.mappingOf(collection)
+    // ONE thing under a thing isn't a list either:  its read sends no paging:  a revision's file
+    const isOne = isOneHere || (query.under !== undefined && query.oneThing === true)
     const { page, at, size } = isOne ? { page: "none" as const, at: undefined, size: 1 } : this.pageOf(query, paging)
     const handled: ListHandled = {}
     // a next page's whole address carries the query its first page was asked with:  what that one did, this one did
@@ -518,7 +520,7 @@ export class RestPlace extends WebPlace implements Place {
     const rows =
       held === null
         ? []
-        : (askedBy || isOne || (query.under && (query.oneThing || this.isFoundAtItsOwner(collection)))) &&
+        : (askedBy || isOne || (query.under && this.isFoundAtItsOwner(collection))) &&
             isOneRow(held)
           ? [held]
           : !Array.isArray(held) &&
@@ -572,10 +574,14 @@ export class RestPlace extends WebPlace implements Place {
           nextPage,
           lastPageOf: page === "offset" && !paging.pagesByLastId ? pageAt(paging) : undefined
         })
+    // its next page is a row's place:  so is any other row's
+    const startsAtAnyRow =
+      !isOne && page === "offset" && paging.firstPageNumber === undefined && !paging.pagesByLastId && !paging.sendsNoCount
     return {
       rows: read,
       ...(nextPage !== undefined && { nextPage }),
       ...total,
+      ...(startsAtAnyRow && { startsAtAnyRow: true as const }),
       ...(kept.length < wanted.length && {
         notes: [
           `"${collection}" answered ${wanted.length} rows, and only the first ${mostRows} are kept:  ask for less, or raise its \`ceiling\``

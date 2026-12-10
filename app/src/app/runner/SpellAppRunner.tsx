@@ -57,12 +57,13 @@ import "./SpellAppRunner.css"
  * - While a program it fetches is made ready on the server, a box over it says each step, in words
  *   (`<ui-dimmer>` holding a `<ui-loader text>`;  epic `editor` P45):
  *   - shown only after `WAIT_BOX_DELAY_MSEC`, so a program that's built already never flashes it
- *   - "Reading your project…", then "Getting it ready…" as the page server says it compiles (`BUILD_STEP_PAGE_EVENT`),
- *     then "Starting it…" once the page has it, until it draws or runs
+ *   - "Loading Solitaire…", then "Preparing Solitaire…" as the page server says it compiles
+ *     (`BUILD_STEP_PAGE_EVENT`), then "Starting Solitaire…" once the page has it, until it draws or runs
+ *   - each naming the program (`source.name`)
  *   - a project with mistakes that can't run:  says so, with a button opening it in the editor (`editUrl`)
- *   - on the run page, whose app fills the page, it reads as a loading screen
+ *   - on Preview's page, whose app fills the page, it reads as a loading screen
  * - A site it runs keeps its own address, and wears its theme:  one of Spell UI's, or its project's own
- *   (`ViewerSiteHost`);  the run page's keeps it in the page's URL (`siteHost`).
+ *   (`ViewerSiteHost`);  Preview's keeps it in the page's URL (`siteHost`).
  * - NEVER imports `spell/parser/core`:  it'd land in the bundle's shared chunk, so every app would share it.
  *   Everything of spell's comes from this app's copy of the runtime.
  ****************/
@@ -422,7 +423,7 @@ export type SpellAppRunnerProps = {
   /**
    * A running site's host, made for each run that doesn't keep its things:  where its address lives.
    * - None:  `ViewerSiteHost`, the site's address its own, as in a `<spell-viewer>` on any page.
-   * - The run page's keeps it in the page's URL (`RunSiteHost`).
+   * - Preview's keeps it in the page's URL (`RunSiteHost`).
    */
   siteHost?: () => SiteHost
   /** A Type Explorer link clicked, e.g. `spell:/@spell/examples/Solitaire/Solitaire.spell#L12`. */
@@ -568,7 +569,9 @@ function WaitingBox(props: WaitingBoxProps) {
  * along (`SP.BuildProgress`, e.g. a fresh checkout's first run), how long it's taken so far and the projects done.
  */
 function waitingWords({ step, name, progress }: WaitingBoxProps): string {
-  if (!progress || step === "starting") return appTexts.text(WAITING_TEXTS[step as Exclude<WaitingStep, "mistakes">])
+  if (!progress || step === "starting") {
+    return appTexts.text(WAITING_TEXTS[step as Exclude<WaitingStep, "mistakes">], { project: name })
+  }
   const params = { name, seconds: String(progress.seconds ?? 0) }
   const said = appTexts.text(progress.afterStartup ? "buildingAfterStartup" : "building", params)
   const done = (progress.compiled ?? []).map((id) => id.slice(id.lastIndexOf("/") + 1))
@@ -581,7 +584,7 @@ type WaitingBoxProps = {
   step: WaitingStep
   /** Where the project opens in the editor, for its mistakes;  none, no button. */
   editUrl?: string
-  /** The program's name, for the compile's words. */
+  /** The program's name, for the box's words. */
   name: string
   /** How the page server's compile is coming along, once it says (`watchBuild()`);  none, the step's words alone. */
   progress?: BuildProgress
@@ -589,11 +592,11 @@ type WaitingBoxProps = {
 
 /**
  * What the waiting box says:  the page server's steps (`BuildStep`), then the page's own, starting it.
- * - `compiling` stands for the server's `compiling` and `checking`:  "Getting it ready…" for both.
+ * - `compiling` stands for the server's `compiling` and `checking`:  "Preparing Solitaire…" for both.
  */
 type WaitingStep = "reading" | "compiling" | "starting" | "mistakes"
 
-/** The words of each step the waiting box shows with its spinner. */
+/** The words of each step the waiting box shows with its spinner:  each names the program, `{project}`. */
 const WAITING_TEXTS: Record<Exclude<WaitingStep, "mistakes">, AppTextKey> = {
   reading: "buildStepReading",
   compiling: "buildStepCompiling",

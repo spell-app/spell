@@ -28,8 +28,8 @@ class Answers {
   }
 }
 
-/** A film, as a row of the table. */
-type Film = { title: string; year: number }
+/** A film, as a row of the table;  its notes, if any, a second row. */
+type Film = { title: string; year: number; notes?: string }
 
 /** A shelf of films that waits for them, drawn as a table with `riders` (its head and row as `PageTwin` writes them). */
 class Shelf extends Thing {
@@ -38,6 +38,9 @@ class Shelf extends Thing {
 
   /** Each item's row its own, `<row link={...}>` around its cells, as compiled javascript writes it. */
   ownRows = false
+
+  /** Each item two rows, the second only for a film with notes:  a row of rows, as compiled javascript writes it. */
+  itemRows = false
 
   get films(): Film[] {
     return core.waitedValue(this, "films", async () => (await this.work.next()) as Film[])
@@ -51,6 +54,20 @@ class Shelf extends Thing {
           h("ui-cell", { "data-column": "Title" }, film.title),
           h("ui-cell", { "data-column": "Year", align: "right" }, String(film.year))
         ]
+        if (this.itemRows)
+          return [
+            h("ui-row", { link: `/films/${film.year}`, "data-item-rows": true }),
+            h("ui-row", ...cells),
+            core.drawIf(
+              () => film.notes !== undefined,
+              () =>
+                h(
+                  "ui-row",
+                  { "data-row": "2" },
+                  h("ui-cell", { columns: "2" }, () => film.notes)
+                )
+            )
+          ] as unknown as Drawing
         return (this.ownRows ? h("ui-row", { link: `/films/${film.year}` }, ...cells) : cells) as unknown as Drawing
       },
       {
@@ -149,7 +166,7 @@ describe("a list's table draws its head at once, with waiting rows under it", ()
     expect(head()).toEqual(["Title", "Year"])
     expect(rows()).toHaveLength(1)
     const cell = rows()[0]!.querySelector("ui-cell")
-    expect(cell?.getAttribute("span")).toBe("2")
+    expect(cell?.getAttribute("columns")).toBe("2")
     expect(cell?.querySelector("ui-loader")?.textContent).toBe("Loading films...")
   })
 
@@ -190,6 +207,32 @@ describe("a <row> around a list table's cells", () => {
     expect(rows().map((row) => row.getAttribute("link"))).toEqual(["/films/1979", "/films/1985"])
     expect(rows().map((row) => row.textContent)).toEqual(["Alien1979", "Brazil1985"])
     expect(container.querySelector("ui-row > ui-row")).toBeNull()
+  })
+})
+
+describe("several <row>s an item:  a row of rows", () => {
+  test("each item one row of rows, its link on it;  its rows in it, in order;  a later row only where its <if> holds", async () => {
+    const shelf = new Shelf()
+    shelf.itemRows = true
+    shelf.riders = { paging: () => "pages", pageSize: () => 10 }
+    draw(shelf)
+    await shelf.work.answer([{ ...FILMS[0]!, notes: "In space" }, FILMS[1]!])
+    expect(head()).toEqual(["Title", "Year"])
+    expect(rows().map((row) => row.getAttribute("link"))).toEqual(["/films/1979", "/films/1985"])
+    const inside = (row: Element) => [...row.children].map((each) => `${each.localName} ${each.textContent}`)
+    expect(inside(rows()[0]!)).toEqual(["ui-row Alien1979", "ui-row In space"])
+    expect(inside(rows()[1]!)).toEqual(["ui-row Brazil1985"])
+    // the pager counts items:  two, whatever their rows
+    expect(container.textContent).toContain("1-2 of 2")
+  })
+
+  test("while it waits:  one skeleton row an item, in the head's shape", () => {
+    const shelf = new Shelf()
+    shelf.itemRows = true
+    shelf.riders = { waitingSay: () => "skeleton", paging: () => "pages", pageSize: () => 3 }
+    draw(shelf)
+    expect(rows()).toHaveLength(3)
+    expect(rows()[0]!.querySelectorAll(":scope > ui-cell")).toHaveLength(2)
   })
 })
 

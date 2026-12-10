@@ -69,7 +69,7 @@ so nothing flashes unstyled.
 That's one more round trip, which `<ui-root>` covers with skeletons;  every element after the first finds the
 runtime already there.
 
-## Nineteen services, one field each
+## Twenty services, one field each
 
 Each service is a class, built when the runtime is, and held as one of its fields.
 Your own code reads them the way the elements do, once the runtime is in:
@@ -103,6 +103,7 @@ i18n.register("es", { close: "Cerrar" }) // every family's "Close", in Spanish
 | `UI.sources` | the same-origin text files `<ui-include>`, `<ui-code>` and `<ui-markdown>` load and save |
 | `UI.code` | languages `<ui-code>` colours beyond its own:  `UI.code.register()` |
 | `UI.propertyControls` | what `<ui-property-editor>` draws, by name:  control kinds, choice sources, rules |
+| `UI.dataTooltips` | the page's one shared tooltip, in the top layer:  every `data-tooltip`, and rich tips from code ([below](#the-shared-tooltip)) |
 
 <details>
 <summary>The runtime's API, and what UI.sources and UI.api promise</summary>
@@ -123,11 +124,55 @@ i18n.register("es", { close: "Cerrar" }) // every family's "Close", in Spanish
   - `{name}` in a URL template is required:  a missing value throws, so a half-built URL never goes out
   - `{/name}` is an optional path segment:  `/users/{/id}` gives `/users/5` or `/users`
   - a newer request with the same throttle key cancels the older one;  a response that isn't 2xx rejects
+- `UI.dataTooltips.set(element, content, options)`:  see [The shared tooltip](#the-shared-tooltip), below.
 - The source:  [`src/runtime/`](src/runtime/), one file per service;
   [`UIRuntime.ts`](src/runtime/UIRuntime.ts) holds them, and [`load.ts`](src/runtime/load.ts) is the small eager
   half every page's core carries.
 
 </details>
+
+## The shared tooltip
+
+A page has ONE tooltip, shown in the browser's top layer so no scrolling pane cuts it off.
+Any element gets a tip from an attribute, or from code:
+
+```html
+<button data-tooltip="Add users">+</button>
+<ui-button icon="bolt" data-tooltip-template="speed-tip"></ui-button>
+<template id="speed-tip"><b>Fast mode</b><p>Skips the checks.  Turn it off before you publish.</p></template>
+```
+
+```js
+import { UI } from "spell/ui/core"
+
+const { dataTooltips } = await UI.load()
+dataTooltips.set(pill, () => ({
+  title: port.path,
+  rows: [["device", port.device], ["loss", `${port.loss} dB`, port.loss > 3 ? "negative" : undefined]],
+  list: [{ icon: "bolt", text: "fast", detail: "2 ns" }],
+  note: "click:  show it in the graph"
+}), { position: "pointer" })
+```
+
+- Content:  a text, or rich content (`UIT.TooltipContent`):  a `title`, `rows` of label / value pills whose values
+  line up (a third word, `negative`, `warning` or `positive`, gives the value a tone), a `list` of lines with an
+  icon, a text and a quiet detail, and a quiet `note`.  Every string is set as text, never HTML.
+- A function is asked each time the tip shows, so hundreds of elements with tips cost nothing till one is hovered.
+  `undefined` takes the tip away.
+- `data-tooltip-template` names a `<template>`, looked for in the element's own tree, then the page;  its content is
+  copied in each time it shows.  It wins over a `data-tooltip` beside it, and a tip from code wins over both.
+- Hoverable:  rich tips (content or a template) let the pointer move into them, to select and copy their text;  a
+  plain one only with `data-tooltip-hoverable` (or `options.hoverable`).  Leaving, it waits 250ms so the pointer can
+  get there;  while text in it is selected, it stays until a press elsewhere or Escape.
+- `data-position` (or `options.position`):  the 12 sides, `top center` by default, or `pointer`:  10px right of the
+  pointer, level with the element's top, below it on keyboard focus;  a scroll that moves the element hides it.
+- Timing:  `--ui-tooltip-delay` (1.5s) before a hover shows;  `--ui-tooltip-next-delay` (at once) moving on to
+  another element while one shows;  both read on the element, so a page or component sets its own.  Keyboard focus
+  shows it at once;  a press, Escape, or leaving hides it.  Nothing shows on touch.
+- Look:  the `--ui-tooltip-*` tokens as they resolve on the element (`--ui-tooltip-background`, `-color`, `-edge`,
+  and `--ui-tooltip-label-background` for a row's label half).
+- `<ui-graph>` and `<ui-tree-diagram>` show their tips in it;  `<ui-graph>`'s `tooltip` property gives rich tips for
+  its nodes, ports and edges.
 
 ## Vocabularies and localization
 

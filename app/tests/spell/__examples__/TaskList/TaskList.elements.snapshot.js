@@ -40,7 +40,7 @@ export class Task extends View {
 
   /** Gone from its checklist, and from this device */
   delete() {
-    this.checklist.remove(this)
+    this.checklist?.remove(this)
     core.removeSaved(this)
   }
 
@@ -171,6 +171,7 @@ export class TaskList extends App {
   get activeCount() {
     return this.checklist.filter((task) => task.isActive).length
   }
+  static { core.rememberGetter(this.prototype, "activeCount") }
 
   /** The tasks kept on this device, in their order */
   create() {

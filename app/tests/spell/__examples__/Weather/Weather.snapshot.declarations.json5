@@ -1,5 +1,5 @@
 {
-  "spellVersion": "0.10.0",
+  "spellVersion": "0.11.0",
   "provides": [
     "Forecast",
     "Current",
@@ -336,7 +336,7 @@
     233,
     238,
     262,
-    267,
-    272
+    268,
+    273
   ]
 }

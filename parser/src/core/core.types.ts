@@ -445,6 +445,8 @@ export type PropCheck = {
   rules?: readonly PropRule[]
   /** it may hold the address of a thing of `type`, until something follows it -- see `core.linked()` */
   link?: boolean
+  /** it may be nothing:  `yes, no or nothing`, `one of a, b or nothing` -- so nothing is none of `oneOf`'s, quietly */
+  orNothing?: boolean
 }
 
 // ## Modules
@@ -584,6 +586,13 @@ export type SiteOverlayEntry = {
 export type SiteParts = { allPages(): SitePageEntry[]; showPart?(hash: string): Promise<boolean> }
 
 export type SiteHost = {
+  /**
+   * Where the site's own addresses are on the page, its links' base:  `/run/<project>` in the editor's Run,
+   * `/preview/<project>` in Preview;  none, its links are its bare addresses (a `<spell-viewer>`).
+   * - Its links draw their `href` under it (`AddressRoutes.siteHref()`), so a new tab, a middle-click or a copied link
+   *   goes to that page;  a plain click takes it off again and goes there in place (epic `spell-main` I9).
+   */
+  readonly linkBase?: string
   /**
    * The address to show now, from the site's root:  `/films/4`;  its `?...` part too, when it has one
    *   (`/data/measurements?order=-created-at`, epic `data-explorer` P4).

@@ -774,9 +774,9 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
   private static laterViewFor(scope: P.Scope, word: string): JSXMatchData["laterView"] {
     if (!word.includes("-") && !isBareComponentName(word)) return undefined
     const type = scope.getType(SP.typeName(word))
-    const project = projectScopeOf(scope)
-    if (!type?.stub || !project?.name) return undefined
-    return { type, tag: elementTagFor(project.name, type.name) }
+    const project = type && tagProjectOf(scope, type)
+    if (!type?.stub || !project) return undefined
+    return { type, tag: elementTagFor(project, type.name) }
   }
 
   /**
@@ -1123,8 +1123,8 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
     // a view of several words is named with dashes:  `<task-list/>`, a page's own (epic `notebook` P10)
     const type = word.includes("-") || isBareComponentName(word) ? scope.getType(SP.typeName(word)) : undefined
     if (type && SpellJSX.isDrawnType(type)) {
-      const project = projectScopeOf(scope)
-      if (project?.name) return elementTagFor(project.name, type.name)
+      const project = tagProjectOf(scope, type)
+      if (project) return elementTagFor(project, type.name)
     }
     if (!isBareComponentName(word) && !word.includes("-")) return undefined
     return SP.ComponentPacks.tagFor(word, SP.Language.of(scope).lang, SpellJSX.packsFor(scope))
@@ -1582,6 +1582,24 @@ let codeSpellDepth = 0
 function projectScopeOf(scope: P.Scope): P.ProjectScope | undefined {
   for (let at: P.Scope | undefined = scope; at; at = at.parentScope) if (at instanceof P.ProjectScope) return at
   return undefined
+}
+
+/**
+ * The name of the project whose element `type` is, as its tag starts:  the project that declares it.
+ * - Its own project's (`projectScopeOf()`), for a type it declares:  `card` in Solitaire => `solitaire`.
+ * - An imported view, the project it comes from (`P.ImportScope.origins`), last part of its address:
+ *   `<data-explorer>` drawn in Public Servers from `@spell/library/data-explorer` => `data-explorer`,
+ *   so the tag is `<data-explorer-data-explorer>`, the element that library defines.
+ *   Before, it took the importer's name, `<public-servers-data-explorer>`:  an element nobody defines, which drew nothing.
+ * - `undefined` outside a project.
+ */
+function tagProjectOf(scope: P.Scope, type: P.TypeScope): string | undefined {
+  for (let at: P.Scope | undefined = scope; at; at = at.parentScope) {
+    if (!(at instanceof P.ImportScope)) continue
+    const origin = at.origins.get(type.name)
+    if (origin && at.types.get(type.name, "LOCAL_ONLY") === type) return origin.slice(origin.lastIndexOf("/") + 1)
+  }
+  return projectScopeOf(scope)?.name
 }
 
 /** An `<html>` block's tag:  the web's word, the same in every language (`SpellJSX.isHtmlBlock()`). */

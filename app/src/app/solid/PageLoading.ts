@@ -36,7 +36,7 @@ export const PageLoading = {
   },
 
   /**
-   * Say the step the page is waiting on, under the hero's line, e.g. "Getting it ready…";  `undefined`:  none now.
+   * Say the step the page is waiting on, under the hero's line, e.g. "Preparing Solitaire…";  `undefined`:  none now.
    * - While one is under way the hero stays, past `LONGEST_WAIT_MSEC`, but never past `LONGEST_STEP_MSEC`:
    *   a build that never says it's done can't keep the page hidden.
    * - After the hero's gone, this does nothing.

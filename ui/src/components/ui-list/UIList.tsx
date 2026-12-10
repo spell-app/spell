@@ -1,6 +1,7 @@
 import { Dynamic, type JSX } from "@solidjs/web"
 
 import { E, UIT } from "spell/ui/core"
+import { ItemReorder } from "spell/ui/components/ui-item/ItemReorder"
 import { listVocabulary } from "./UIList.en"
 
 import listCSS from "./UIList.css?inline"
@@ -27,6 +28,10 @@ import listCSS from "./UIList.css?inline"
  *
  * - Numbering is CSS:  `counter-reset` on this root, `counter-increment` on each item's root (`UIList.css`).
  *   Counters cross the shadow boundaries and nest (`1.2`).
+ *
+ * - `reorderable`:  its items moved into a new order, dragged or with Alt and an arrow (`ItemReorder`, shared with
+ *   `<ui-toolbar>`):  each move sends `ui-item-dropped`, and the page moves the item.  Its own items only, not a
+ *   sub-list's;  marked by this sheet (`UIList.css`, "Reorderable").
  *
  * - Events:  `ui-select` when an interactive item of THIS list (not of a sub-list) is activated,
  *   from one click listener on the DOM element.
@@ -106,6 +111,27 @@ export class UIList extends E.UIComponent<typeof listVocabulary> implements UIT.
   // ## Events
   ////////////////
 
+  /** Its own items moved into a new order, by pointer or keys (`ItemReorder`):  `reorderable`. */
+  private readonly reorder = new ItemReorder({
+    items: () => [...this.domElement.children].filter((child) => this.isOwnItem(child) && !(child as HTMLElement).hidden),
+    boxOf: (item) => ((item as E.DOMElement).component as { focusTarget?: HTMLElement } | undefined)?.focusTarget ?? item,
+    isVertical: () => this.direction !== "horizontal",
+    isRightToLeft: () => getComputedStyle(this.domElement).direction === "rtl",
+    send: (detail) => this.send("ui-item-dropped", detail)
+  })
+
+  /** A press on one of its own items:  `reorderable`, a drag along them once it moves. */
+  @E.on("pointerdown")
+  protected onItemPressed(event: PointerEvent) {
+    if (this.reorderable) this.reorder.press(event)
+  }
+
+  /** Alt and an arrow along its items, focus in one of its own:  `reorderable`, past its neighbour that way. */
+  @E.on("keydown")
+  protected onItemMoveKey(event: KeyboardEvent) {
+    if (this.reorderable && this.reorder.key(event)) event.stopPropagation()
+  }
+
   /** A click (or Enter / Space) on an interactive item of THIS list:  `ui-select`. */
   @E.on("click")
   protected onClick(event: MouseEvent) {
@@ -137,6 +163,12 @@ export class UIList extends E.UIComponent<typeof listVocabulary> implements UIT.
       return isOurs && isInteractive && !target.matches(UIT.DISABLED_STATE) ? (target as E.DOMElement) : undefined
     }
     return undefined
+  }
+
+  /** Is `element` one of THIS list's items (not a sub-list's, nor anything else in it)? */
+  private isOwnItem(element: Element): boolean {
+    const context = ((element as E.DOMElement).component as { context?: E.PartContext } | undefined)?.context
+    return context?.noun === UIT.ITEM && context.owner?.owner === this.domElement
   }
 
   /**

@@ -150,8 +150,9 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - The same under `/run/` and `/edit/`:  never a file (`SPACES.orgPageFor()`).
     - An org's own list (`@acme`) never lists its groups as projects.
   - A GROUP'S OWN PAGE:  a project named `home` in it (`SPACES.GROUP_PAGE_PROJECT`), `@acme/org-spell/home/`.
-    - `/@acme/org-spell` and `/run/@acme/org-spell` run it, the address kept:  the editor's servers send the run page
-      (the app's `editorPageFor()`, asking spaces' `orgGroupFolders()` on disk).
+    - `/@acme/org-spell` runs it, the address kept:  the editor's servers send Preview's page, the app alone
+      (`editorPageFor()`, asking spaces' `orgGroupFolders()` on disk);  `/run/@acme/org-spell` runs it in the
+      editor's Run, at `/run/@acme/org-spell/home` (`<GroupPage>`).
     - `/edit/@acme/org-spell` stays the built-in page, the home card first, marked "Start here".
     - Nothing to register;  `GET /api/people/local`'s `groupPages` says which groups have one.
   - WHERE AN ORG'S REPO KEEPS THEM (Q100 A):  `@acme/` at the repo's top, beside its `package.json`;
@@ -915,13 +916,16 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - The compiler's hash is the compile cache's version:  ONE list of its folders, `COMPILER_CODE`
       ([compilerCode.ts](server/node/projects/compilerCode.ts)).
     - A merge that doesn't really change the compiler rebuilds nothing.
+    - A build with no fingerprint (built before them, or by the editor alone):  `spell compile --stale` compiles it
+      once;  the page server, once a source of its own (its project file, a `.spell` file) is dated after it.
+      Its compile writes one (I59).
   - Each step of a request's compile is told to every open page (`projectBuild.onStep()`, the live channel's
     `build-step`, `SPACES.BuildStep`):  `reading`, then `compiling` and `checking` as `spell compile` prints them
     (`SPELL_COMPILE_STEPS=1`), then `built` or `mistakes`.
-    - The runner's waiting box says them (`<SpellAppRunner>`):  the run page and every `<spell-viewer>`.
+    - The runner's waiting box says them (`<SpellAppRunner>`):  Preview and every `<spell-viewer>`.
     - So does the editor's loading screen, for the project it opens and those it imports, with its own steps
-      around them:  "Opening Solitaire…", "Checking your code…", "Starting it…";  it stays until the project runs,
-      60 s at most (`stepsOnLoadingScreen()`, `editor.opening`;  epic `editor` T176).
+      around them:  "Opening Solitaire…", "Checking your code…", "Starting Solitaire…";  it stays until the project
+      runs, 60 s at most (`stepsOnLoadingScreen()`, `editor.opening`;  epic `editor` T176).
   - A child process, the checkout's own `spell compile`:  it compiles as the CLI does,
     and the page server keeps serving pages meanwhile.
 

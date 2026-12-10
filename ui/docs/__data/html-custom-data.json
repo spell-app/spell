@@ -7562,10 +7562,17 @@
           }
         },
         {
-          "name": "span",
+          "name": "columns",
           "description": {
             "kind": "markdown",
-            "value": "How many columns it covers;  default 1.  Cells never span rows.\n\nTakes:  number"
+            "value": "How many columns it covers;  default 1.\n\nTakes:  number"
+          }
+        },
+        {
+          "name": "rows",
+          "description": {
+            "kind": "markdown",
+            "value": "How many of its item's rows it covers, its own and those under it;  default 1.  Only in an item of several rows (a row of rows, as a Spell list's table draws an item with a second `<row>`):  never into the next item.\n\nTakes:  number"
           }
         },
         {
@@ -7593,7 +7600,7 @@
           "name": "vertical-align",
           "description": {
             "kind": "markdown",
-            "value": "Aligns its content to the `top`, `middle` or `bottom` of the row.\n\nTakes:  `top` · `middle` · `bottom`"
+            "value": "Aligns its content to the `top`, `middle` or `bottom` of the row, over the table's `vertical-align`;  its box always fills the row.  A cell covering several rows (`rows`):  `top` unless it says, whatever the table says.\n\nTakes:  `top` · `middle` · `bottom`"
           },
           "values": [
             {
@@ -8459,6 +8466,368 @@
           "description": {
             "kind": "markdown",
             "value": "Its tooltip:  the browser's own, written as the element's `title`.\n\nTakes:  text"
+          }
+        },
+        {
+          "name": "movable",
+          "description": {
+            "kind": "markdown",
+            "value": "People can drag it to a new place inside its container:  bare or `both`, `horizontally` or `vertically` for one way only.  A press on a control of its own inside (a button, a field) stays that control's.  With an `id`, where each person put it is remembered.\n\nTakes:  text"
+          }
+        },
+        {
+          "name": "resizable",
+          "description": {
+            "kind": "markdown",
+            "value": "People can drag its corner to resize it, the sizes it names:  `resizable=\"width, height\"`, `\"height\"` or `\"width\"`.  Bare, its family's own:  both, but a segment's or a table's height.  Limit it with `min-height` and `max-height`, `min-width` and `max-width`.  With an `id`, the size each person gave it is remembered.  A family with a `resizable` of its own keeps it (`<ui-split-panel>`).  (`both`, `horizontally` and `vertically` still work.)\n\nTakes:  text"
+          }
+        },
+        {
+          "name": "on-platform",
+          "description": {
+            "kind": "markdown",
+            "value": "Shown only on these devices, a comma list:  `on-platform=\"desktop, tablet\"` hides it on phones.  `phone`:  a touch screen, small on at least one side (under 600px), either way up;  `tablet`:  a touch screen, big both ways;  `desktop`:  a mouse or a trackpad.  Follows a resize or a turn of the device at once.  For what a device can't do (a phone has no screen capture), or has no room for.\n\nTakes:  text"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ui-chip-grid",
+      "description": {
+        "kind": "markdown",
+        "value": "A chip grid lines up the parts of the chips inside it in even columns, each as wide as its widest text.\n\nAlso known as:  aligned chips, pill grid, badge columns, tag columns, aligned labels, equal width chips.\n\n**Slots:**  default"
+      },
+      "attributes": [
+        {
+          "name": "parts",
+          "description": {
+            "kind": "markdown",
+            "value": "The parts of each chip to line up, by their `part` names, in the chip's own order:  `parts=\"text detail\"`.  The first is column 1, read by the chip as `--ui-chip-grid-col-1`, and so on.\n\nTakes:  text"
+          }
+        },
+        {
+          "name": "max",
+          "description": {
+            "kind": "markdown",
+            "value": "Each column's cap, by part:  `max=\"device 220px, port 110px\"`.  A longer text ends in an ellipsis.  Sets `--ui-chip-grid-col-<n>-max`.\n\nTakes:  text"
+          }
+        },
+        {
+          "name": "narrow",
+          "description": {
+            "kind": "markdown",
+            "value": "Hide a part while there's little room:  `narrow=\"port 760px\"` hides each chip's `port` while the box around the grid is under 760px wide.  Sets `--ui-chip-grid-col-<n>-display` to `none`.\n\nTakes:  text"
+          }
+        },
+        {
+          "name": "disabled",
+          "description": {
+            "kind": "markdown",
+            "value": "Can't be used:  dimmed, out of the tab order, and everything inside it inert;  `aria-disabled`.  Shared by every element;  a family may give it a meaning of its own (`elementSetup.disabled`).\n\nTakes:  flag (present / absent)"
+          }
+        },
+        {
+          "name": "loading",
+          "description": {
+            "kind": "markdown",
+            "value": "Busy:  dimmed under a loader, and inert;  `aria-busy`.  Shared by every element;  a family may draw its own loader (`elementSetup.loading`).\n\nTakes:  flag (present / absent)"
+          }
+        },
+        {
+          "name": "error",
+          "description": {
+            "kind": "markdown",
+            "value": "Failed, with what went wrong if it says:  `error=\"The server didn't answer\"`.  By default the error look (an outline in the error colour), its words its tooltip, `aria-invalid` on a form control;  a pane (segment, segments, card, section, tab, form, popup) shows its error message and a Try again button in place of its content, or its `slot=\"error\"`.  Shared by every element;  a family may show it its own way (`elementSetup.error`).\n\nTakes:  text"
+          }
+        },
+        {
+          "name": "visible",
+          "description": {
+            "kind": "markdown",
+            "value": "Shown:  the platform's `hidden`, turned round (`el.visible === !el.hidden`).  Writing either one shows or hides the element with its `animation`;  `visible=\"false\"` writes `hidden`.  Neither written:  the family decides (a modal starts hidden, a message shown).  Both written in markup and disagreeing:  `hidden` wins.\n\nTakes:  flag (present / absent)"
+          }
+        },
+        {
+          "name": "animation",
+          "description": {
+            "kind": "markdown",
+            "value": "How it shows and hides (Fomantic's names:  `fade up`, `scale`, `fly down` ...);  default its family's, else `fade`.  `none` turns motion off for it and everything inside it, as the person's reduced-motion setting does;  an element inside can't turn it back on.\n\nTakes:  `fade` · `fade up` · `fade down` · `fade left` · `fade right` · `scale` · `zoom` · `drop` · `browse` · `browse right` · `fly` · `fly up` · `fly down` · `fly left` · `fly right` · `slide` · `slide up` · `slide down` · `slide left` · `slide right` · `swing` · `swing up` · `swing down` · `swing left` · `swing right` · `horizontal flip` · `vertical flip` · `flash` · `shake` · `bounce` · `tada` · `pulse` · `jiggle` · `glow` · `coin` · `none`"
+          },
+          "values": [
+            {
+              "name": "fade"
+            },
+            {
+              "name": "fade up"
+            },
+            {
+              "name": "fade down"
+            },
+            {
+              "name": "fade left"
+            },
+            {
+              "name": "fade right"
+            },
+            {
+              "name": "scale"
+            },
+            {
+              "name": "zoom"
+            },
+            {
+              "name": "drop"
+            },
+            {
+              "name": "browse"
+            },
+            {
+              "name": "browse right"
+            },
+            {
+              "name": "fly"
+            },
+            {
+              "name": "fly up"
+            },
+            {
+              "name": "fly down"
+            },
+            {
+              "name": "fly left"
+            },
+            {
+              "name": "fly right"
+            },
+            {
+              "name": "slide"
+            },
+            {
+              "name": "slide up"
+            },
+            {
+              "name": "slide down"
+            },
+            {
+              "name": "slide left"
+            },
+            {
+              "name": "slide right"
+            },
+            {
+              "name": "swing"
+            },
+            {
+              "name": "swing up"
+            },
+            {
+              "name": "swing down"
+            },
+            {
+              "name": "swing left"
+            },
+            {
+              "name": "swing right"
+            },
+            {
+              "name": "horizontal flip"
+            },
+            {
+              "name": "vertical flip"
+            },
+            {
+              "name": "flash"
+            },
+            {
+              "name": "shake"
+            },
+            {
+              "name": "bounce"
+            },
+            {
+              "name": "tada"
+            },
+            {
+              "name": "pulse"
+            },
+            {
+              "name": "jiggle"
+            },
+            {
+              "name": "glow"
+            },
+            {
+              "name": "coin"
+            },
+            {
+              "name": "none"
+            }
+          ]
+        },
+        {
+          "name": "link",
+          "description": {
+            "kind": "markdown",
+            "value": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.\n\nTakes:  text"
+          }
+        },
+        {
+          "name": "target",
+          "description": {
+            "kind": "markdown",
+            "value": "Where `link` opens:  `_blank` for a new tab, or a window's name;  as a link's `target`.\n\nTakes:  text"
+          }
+        },
+        {
+          "name": "font",
+          "description": {
+            "kind": "markdown",
+            "value": "How its letters look, several words at once:  `bold`, `heavy`, `italic`, `underline`, `strikethrough`, `code`, `highlight`, `subscript`, `superscript`, `all-caps`, `title-caps` (`font=\"bold italic\"`);  a family from the theme, `headline`, `subhead`, `serif`, `sans-serif` or `typewriter`;  and a size in pixels, `14`, or with its line height, `10/20` (`font=\"bold serif 10/20\"`).  `<ui-text>` draws each face as its HTML element (`<strong>`, `<em>` ...), so screen readers hear it, and takes each word as a bare attribute too (`<ui-text bold serif>`);  every other element shows the look alone.\n\nTakes:  space-separated:  `bold` · `heavy` · `italic` · `underline` · `strikethrough` · `code` · `highlight` · `subscript` · `superscript` · `all-caps` · `title-caps` · `headline` · `subhead` · `serif` · `sans-serif` · `typewriter`"
+          },
+          "values": [
+            {
+              "name": "bold"
+            },
+            {
+              "name": "heavy"
+            },
+            {
+              "name": "italic"
+            },
+            {
+              "name": "underline"
+            },
+            {
+              "name": "strikethrough"
+            },
+            {
+              "name": "code"
+            },
+            {
+              "name": "highlight"
+            },
+            {
+              "name": "subscript"
+            },
+            {
+              "name": "superscript"
+            },
+            {
+              "name": "all-caps"
+            },
+            {
+              "name": "title-caps"
+            },
+            {
+              "name": "headline"
+            },
+            {
+              "name": "subhead"
+            },
+            {
+              "name": "serif"
+            },
+            {
+              "name": "sans-serif"
+            },
+            {
+              "name": "typewriter"
+            }
+          ]
+        },
+        {
+          "name": "shadow",
+          "description": {
+            "kind": "markdown",
+            "value": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em).\n\nTakes:  `primary` · `secondary` · `red` · `orange` · `yellow` · `olive` · `green` · `teal` · `blue` · `violet` · `purple` · `pink` · `brown` · `grey` · `black` · `positive` · `negative`"
+          },
+          "values": [
+            {
+              "name": "primary"
+            },
+            {
+              "name": "secondary"
+            },
+            {
+              "name": "red"
+            },
+            {
+              "name": "orange"
+            },
+            {
+              "name": "yellow"
+            },
+            {
+              "name": "olive"
+            },
+            {
+              "name": "green"
+            },
+            {
+              "name": "teal"
+            },
+            {
+              "name": "blue"
+            },
+            {
+              "name": "violet"
+            },
+            {
+              "name": "purple"
+            },
+            {
+              "name": "pink"
+            },
+            {
+              "name": "brown"
+            },
+            {
+              "name": "grey"
+            },
+            {
+              "name": "black"
+            },
+            {
+              "name": "positive"
+            },
+            {
+              "name": "negative"
+            }
+          ]
+        },
+        {
+          "name": "width",
+          "description": {
+            "kind": "markdown",
+            "value": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.\n\nTakes:  text"
+          }
+        },
+        {
+          "name": "min-width",
+          "description": {
+            "kind": "markdown",
+            "value": "The narrowest its box gets, any CSS length:  `min-width=\"16em\"`.  A `fluid` element in a row grows from there into the room left;  the row wraps it onto a line of its own before it gets any narrower.\n\nTakes:  text"
+          }
+        },
+        {
+          "name": "max-width",
+          "description": {
+            "kind": "markdown",
+            "value": "The widest its box gets, any CSS length:  `max-width=\"36em\"`, so a bar or a field stops growing on a wide screen.  A family with a `max-width` of its own (`<ui-zoom>`) keeps it.\n\nTakes:  text"
+          }
+        },
+        {
+          "name": "tooltip",
+          "description": {
+            "kind": "markdown",
+            "value": "Its tooltip:  the browser's own, written as the element's `title`.\n\nTakes:  text"
+          }
+        },
+        {
+          "name": "label",
+          "description": {
+            "kind": "markdown",
+            "value": "Its name for screen readers (`aria-label`), where it has no words of its own.  A family whose `label` is something else (a field's, a statistic's) keeps its own.\n\nTakes:  text"
           }
         },
         {
@@ -21689,7 +22058,7 @@
           "name": "arrange",
           "description": {
             "kind": "markdown",
-            "value": "How nodes are placed:  `layers`, left to right by their edges;  `groups`, a column per node `group` (its header from the graph's `groups`), stacked top to bottom by `order`, nodes with none in a last column;  `auto`, groups when any node has one.  `groups` needs a node with a `group` too:  with none, it draws layers, as `auto` does.  For one column with no header, give every node the same `group`.  NOT `layout`:  that's the laid out drawing, a property already.\n\nTakes:  `auto` · `layers` · `groups`\nDefault:  `auto`"
+            "value": "How nodes are placed:  `auto` and `groups`, each node with a `group` in an open box for its group (its header from the graph's `groups`, the boxes one width), laid out with the other nodes left to right by their edges, an edge to another group crossing the boxes' borders;  `layers`, groups ignored, every node laid out alone.  NOT `layout`:  that's the laid out drawing, a property already.\n\nTakes:  `auto` · `layers` · `groups`\nDefault:  `auto`"
           },
           "values": [
             {
@@ -22019,13 +22388,6 @@
           "description": {
             "kind": "markdown",
             "value": "The tallest its box gets, any CSS length:  `max-height=\"60vh\"`;  what doesn't fit scrolls inside it, and a drag (`resizable`) stops there too.  On the same boxes as `height`.\n\nTakes:  text"
-          }
-        },
-        {
-          "name": "tooltip",
-          "description": {
-            "kind": "markdown",
-            "value": "Its tooltip:  the browser's own, written as the element's `title`.\n\nTakes:  text"
           }
         },
         {
@@ -30518,7 +30880,7 @@
       "name": "ui-list",
       "description": {
         "kind": "markdown",
-        "value": "A list groups related content.\n\nAlso known as:  ul, ol, bullet list, list view.\n\n**Slots:**  default\n\n**Events:**  `ui-chosen`"
+        "value": "A list groups related content.\n\nAlso known as:  ul, ol, bullet list, list view.\n\n**Slots:**  default\n\n**Events:**  `ui-chosen`, `ui-item-dropped`"
       },
       "attributes": [
         {
@@ -30686,6 +31048,13 @@
               "name": "bottom"
             }
           ]
+        },
+        {
+          "name": "reorderable",
+          "description": {
+            "kind": "markdown",
+            "value": "Its items can be moved into a new order:  dragged, the dragged one dimmed, a line where it would land, before or after the item under the pointer;  or Alt with an arrow along them, focus in one.  Each move sends `ui-item-dropped`;  the page puts it there (a table's columns:  their order).  Escape puts a drag back.\n\nTakes:  flag (present / absent)"
+          }
         },
         {
           "name": "disabled",
@@ -36066,7 +36435,7 @@
           "name": "right",
           "description": {
             "kind": "markdown",
-            "value": "`hidden`:  the right side bar isn't shown, until its button (`<ui-site-nav-button toggles=\"right\">`) shows it again.  `toggleSidebar(\"right\")` switches it, and says so with `ui-toggle`.  Below 64em, a side bar with such a button is hidden behind it, and shows over the page while open.\n\nTakes:  `hidden`"
+            "value": "`hidden`:  the right side bar isn't shown, until its button (`<ui-site-nav-button toggles=\"right\">`) shows it again.  `toggleSidebar(\"right\")` switches it, and says so with `ui-toggle`.  Below 64em (80em beside a drawer showing all of it), a side bar with such a button is hidden behind it, and shows over the page while open, as wide as what's in it when that's wider than the side bar's width.\n\nTakes:  `hidden`"
           },
           "values": [
             {
@@ -66560,7 +66929,7 @@
           "name": "narrow-before",
           "description": {
             "kind": "markdown",
-            "value": "`appearance=\"columns\"`:  how many columns at the end never narrow.  While the columns don't fit the tree's width, the ones before those narrow, from the first, as few as it takes, each to a strip with its pick's icon and name;  the pointer or the focus on one widens it again, and so does picking it from the path line.  The selected row's column never narrows.  On a tree under 600px wide (a phone's), while the full columns don't fit even at `column-min-width`, more narrow, the selected row's too, down to the last alone.\n\nTakes:  number\nDefault:  `2`"
+            "value": "`appearance=\"columns\"`:  how many columns at the end never narrow;  none:  no column ever narrows, the columns keep their widths and the box scrolls sideways.  While the columns don't fit the tree's width, the ones before those narrow, from the first, as few as it takes, each to a strip with its pick's icon and name;  the pointer or the focus on one widens it again, and so does picking it from the path line.  The selected row's column never narrows.  On a tree under 600px wide (a phone's), while the full columns don't fit even at `column-min-width`, more narrow, the selected row's too, down to the last alone.\n\nTakes:  number"
           }
         },
         {

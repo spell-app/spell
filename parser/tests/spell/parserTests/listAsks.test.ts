@@ -84,6 +84,16 @@ describe("a `where`, sent in parts", () => {
     expect(warnings.join("\n")).not.toContain("doesn't support")
   })
 
+  test("a field of two words is searched by its hyphened words, as it's filtered by", () => {
+    const lines = PLACE(`every job where its session id includes "x"`).map((line) =>
+      line === `\t- it searches names with "search"` ? `\t- it searches session-ids with "search"` : line
+    )
+    const { errors, warnings, compiled: code } = compiled(lines)
+    expect(errors).toEqual([])
+    expect(code).toContain(`core.savedThings(Job, { search: { sessionId: "x" } }, "looks through")`)
+    expect(warnings.join("\n")).not.toContain("doesn't support")
+  })
+
   test("`its id is not nothing` is dropped:  every row a place holds has its id", () => {
     const { compiled: code, warnings } = compiled(PLACE(`every job where its id is not nothing`))
     expect(code).toContain("return await core.savedThings(Job, {}, how)")

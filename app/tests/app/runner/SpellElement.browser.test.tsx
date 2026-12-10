@@ -3,7 +3,7 @@ import { flush } from "solid-js"
 import h from "@solidjs/h"
 
 import { Steps, peekProp } from "spell/util"
-import { core, App, List, View, ViewableList, Thing } from "spell/parser/core"
+import { core, h as coreH, App, List, View, ViewableList, Thing } from "spell/parser/core"
 import { TSWriter } from "spell/parser/parser/writers/TSWriter"
 import { E } from "spell/ui/core"
 import { RootLoader } from "spell/ui/components/ui-root"
@@ -131,12 +131,14 @@ describe("SpellElement", () => {
   })
 
   test("a live value holding a listener reaches the element's own event (Star Wars' modal)", async () => {
-    // compiled spell hands `on-ui-closed` a function, as Solid warns of once per page:  harmless on our elements
-    SolidDiagnostics.allowInThisTest("LOWERCASE_EVENT_ATTRIBUTE")
+    // as compiled:  core's `h()` hands `on-ui-closed` to the element by a ref, so Solid's dev build logs no
+    // `LOWERCASE_EVENT_ATTRIBUTE` (the test fails on any warning)
     let closed = 0
     class Crawl extends View {
       draw(): ReturnType<View["draw"]> {
-        return (h("ui-modal", { "on-ui-closed": () => () => closed++ }) as unknown as () => ReturnType<View["draw"]>)()
+        return (
+          coreH("ui-modal", { "on-ui-closed": () => () => closed++ }) as unknown as () => ReturnType<View["draw"]>
+        )()
       }
     }
     core.defineElement(Crawl, "Listened")
@@ -148,6 +150,35 @@ describe("SpellElement", () => {
     expect(closed).toBe(0)
     modal.dispatchEvent(new CustomEvent("ui-closed"))
     expect(closed).toBe(1)
+  })
+
+
+  test("a tick box's or select's `ui-changed` reaches a listener written either way:  `on-ui-changed` or `onUi-changed`", async () => {
+    // as compiled:  `on-ui-changed`, the documented spelling, a live value holding it;
+    // `onUi-changed`, Solid's own, the listener itself;  neither warns (the test fails on any warning)
+    const heard: string[] = []
+    class Choices extends View {
+      draw(): ReturnType<View["draw"]> {
+        return (
+          coreH(
+            "div",
+            coreH("ui-checkbox", { "on-ui-changed": () => () => heard.push("dashed tick") }, "A"),
+            coreH("ui-checkbox", { "onUi-changed": () => heard.push("Solid's tick") }, "B"),
+            coreH("ui-select", { "onUi-changed": (event: CustomEvent) => heard.push(`picked ${event.detail.value}`) })
+          ) as unknown as () => ReturnType<View["draw"]>
+        )()
+      }
+    }
+    core.defineElement(Choices, "Either")
+    await Promise.resolve()
+    const element = await ElementFixture.render<HTMLElement & { thing?: Choices }>("<either-choices></either-choices>")
+    element.thing = new Choices()
+    flush()
+    const [a, b] = element.shadowRoot!.querySelectorAll("ui-checkbox")
+    a!.dispatchEvent(new CustomEvent("ui-changed"))
+    b!.dispatchEvent(new CustomEvent("ui-changed"))
+    element.shadowRoot!.querySelector("ui-select")!.dispatchEvent(new CustomEvent("ui-changed", { detail: { value: "x" } }))
+    expect(heard).toEqual(["dashed tick", "Solid's tick", "picked x"])
   })
 
   test("its type's own <css> is adopted after the page's, its super-types' first", async () => {
@@ -2141,6 +2172,43 @@ describe("SpellElement", () => {
       settle()
       expect(first!.getAttribute("direction")).toBe("up")
       root.remove()
+    })
+
+    test("a property worked out by waiting shows as its attribute, read tracked:  no `STRICT_READ_UNTRACKED`", async () => {
+      /** A shelf whose count takes a while:  `its "count" is:` with a wait in it. */
+      class Shelf extends View {
+        static elementTag = core.defineElement(this, "Waited")
+        get size() {
+          return this.getProp("size")
+        }
+        set size(value) {
+          this.setProp("size", value)
+        }
+        get count() {
+          return core.waitedValue(this, "count", async () => (this.size as number) * 2)
+        }
+        draw(): ReturnType<View["draw"]> {
+          return (h("span", { class: "size" }, () => `${this.size}`) as unknown as () => ReturnType<View["draw"]>)()
+        }
+      }
+      Shelf.declareProp("size", { type: "number" })
+      Shelf.declareProp("count", { type: "number" })
+      await Promise.resolve()
+
+      await SolidDiagnostics.expectNone(
+        async () => {
+          const shelf = await ElementFixture.render<HTMLElement & { thing?: Shelf }>("<waited-shelf></waited-shelf>")
+          const thing = new Shelf({ size: 2 })
+          shelf.thing = thing
+          settle()
+          await vi.waitFor(() => expect(shelf.getAttribute("count")).toBe("4"))
+          thing.size = 5
+          settle()
+          await vi.waitFor(() => expect(shelf.getAttribute("count")).toBe("10"))
+          expect(shelf.shadowRoot!.querySelector(".size")!.textContent).toBe("5")
+        },
+        { only: ["STRICT_READ_UNTRACKED"] }
+      )
     })
   })
 

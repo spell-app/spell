@@ -1,5 +1,5 @@
 {
-  "spellVersion": "0.10.0",
+  "spellVersion": "0.11.0",
   "provides": [
     "Habit",
     "test_streaks"
@@ -111,8 +111,8 @@
     53,
     59,
     64,
-    73,
-    86,
-    122
+    74,
+    88,
+    124
   ]
 }

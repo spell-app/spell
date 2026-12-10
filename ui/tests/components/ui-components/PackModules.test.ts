@@ -5,7 +5,8 @@ import { PackModules, type PackModuleLoaders } from "spell/ui/components/ui-comp
 
 /**
  * The ONE list of the modules a page shares with its component packs:  the site's bundle
- * (`SitePacks.ts`) and spell-app's pages (`PagePacks.ts`) fill theirs from it.
+ * (`SitePacks.ts`), spell-app's pages (`PagePacks.ts`) and spell-epic's docs bundle (`spell-ui.entry.js`) fill theirs
+ * from it.
  */
 describe("PackModules", () => {
   it("offers every module a pack's build leaves external (`PACK_MODULES`)", () => {
@@ -32,5 +33,19 @@ describe("PackModules", () => {
     expect(into["spell/ui/components/ui-graph"]).toEqual({ holder: "spell/ui" })
     expect(loads.filter((holder) => holder === "spell/ui")).toHaveLength(1)
     expect(loads).not.toContain("solid-js")
+  })
+
+  it("fill():  at once, each key missing whose holder is given;  returns the keys left out", () => {
+    const core = { holder: "spell/ui/core" }
+    const root = { family: "ui-root" }
+    const into: Record<string, unknown> = { "spell/ui/components/ui-root": root }
+    const left = PackModules.fill(into, { "solid-js": { holder: "solid-js" }, "spell/ui/core": core })
+    expect(into["spell/element"]).toBe(core)
+    expect(into["spell/ui/core"]).toBe(core)
+    expect(into["spell/ui/components/ui-root"]).toBe(root)
+    expect(left).toContain("spell/ui/components/ui-graph")
+    expect(left).not.toContain("spell/ui/components/ui-root")
+    expect(left).not.toContain("solid-js")
+    expect([...left, ...Object.keys(into)].sort()).toEqual(Object.keys(PackModules.HOLDERS).sort())
   })
 })

@@ -113,7 +113,7 @@ export function absoluteImports(source: string, url: string): string {
 /**
  * A relative specifier in an `import`:  what's before it, its quote, then it.
  * - From the server's root too, `/src/app/...`:  the dev server writes its modules' imports so (`/@vite/client`),
- *   and a `blob:` URL can't resolve those either (the run page's copy in dev, epic `solid-2-final` P12).
+ *   and a `blob:` URL can't resolve those either (Preview's copy in dev, epic `solid-2-final` P12).
  */
 const RELATIVE_IMPORT = /(\bfrom\s*|\bimport\s*\(?\s*)(["'`])(\.{0,2}\/(?!\/)[^"'`]+)\2/g
 

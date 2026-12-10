@@ -47,10 +47,18 @@ export const cellVocabulary = {
         "search (`ui-searching`)."
     },
     {
-      name: "span",
+      name: "columns",
       group: "layout",
       kind: "number",
-      description: "How many columns it covers;  default 1.  Cells never span rows."
+      description: "How many columns it covers;  default 1."
+    },
+    {
+      name: "rows",
+      group: "layout",
+      kind: "number",
+      description:
+        "How many of its item's rows it covers, its own and those under it;  default 1.  Only in an item of several " +
+        "rows (a row of rows, as a Spell list's table draws an item with a second `<row>`):  never into the next item."
     },
     {
       name: "align",
@@ -64,7 +72,9 @@ export const cellVocabulary = {
       group: "layout",
       kind: "verticalAlign",
       values: "verticalAlignments",
-      description: "Aligns its content to the `top`, `middle` or `bottom` of the row."
+      description:
+        "Aligns its content to the `top`, `middle` or `bottom` of the row, over the table's `vertical-align`;  its box " +
+        "always fills the row.  A cell covering several rows (`rows`):  `top` unless it says, whatever the table says."
     }
   ],
   events: [],

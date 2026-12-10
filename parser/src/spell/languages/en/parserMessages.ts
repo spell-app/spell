@@ -91,6 +91,26 @@ export const PARSER_MESSAGES = {
   "untyped-list-property-is": 'Say what "{name}" holds, e.g. "{line} a list of {items}"',
   /** A new variable set to a list of nothing said, `set state to []`. */
   "untyped-list-variable": 'Say what "{name}" holds, e.g. "set {name} to a new list of {items}"',
+  // A list one item to a line, its line ending in `:` (`SP.DashedList`):  `{example}` an item as a line writes it,
+  // `{type}` and `{types}` its type's words, `number` and `numbers`
+  /** `a list of numbers:` with no lines under it. */
+  "dashed-list-nothing-under":
+    'A list ends in ":" only when its items follow, indented under it, one to a line:  - {example}',
+  /** A line under a list's `:` with no `- ` before it. */
+  "dashed-list-needs-dash": 'Each item of the list starts with "- ", one to a line',
+  /** Something indented under one of a list's items. */
+  "dashed-list-nested": "One item to a line:  an item of a list has nothing indented under it",
+  /** `- it must not be empty` under a list's `:`:  `{rule}` is what it must be, `not be empty`. */
+  "dashed-list-rule-under-colon": 'A rule about the list goes on its line, before the ":", e.g. ", which must {rule}"',
+  /** `- size = 25` in a list of numbers:  `{example}` is the first pair's value. */
+  "dashed-list-pairs-in-values": "A {type} has no properties to set:  write each as a value, - {example}",
+  /** `- "fifty"` in a list of numbers:  `{value}` as written, `{aKind}` what it is, `a text`. */
+  "dashed-list-not-an-item": "Each line under a list of {types} is one {type}:  {value} is {aKind}",
+  /** `its "sizes" is:` with plain values one to a line under it:  a list, so say what it holds. */
+  "untyped-dashed-list-property": 'Say what "{name}" holds, e.g. "{line} a list of {items}:"',
+  /** Dashed items under a line whose indented lines are its steps, `for each size in:`:  `{items}` what they are. */
+  "dashed-list-under-steps":
+    'What\'s indented under this line is its steps, not a list:  name the list first, e.g. its "..." is a list of {items}:, and use its name here',
   /**
    * `the card is ...` in a body answering yes or no (`it is droppable when`), above its last line:
    * it sets the card, it doesn't ask (epic `language` T137).
@@ -284,6 +304,15 @@ export const PARSER_MESSAGES = {
   /** The same for a list under each thing, whose property line is there:  `{property}`, that line. */
   "type-list-moved":
     "{AType}'s {list} go in its own block now.\nUnder {header}, change {property} to this line, and delete this one:\n{line}\n",
+  /**
+   * Where a list's rows are, under its `live at` line (epic `data` I86):  a type's line now.  `{list}`, the list's
+   * words;  `{type}`, its type's;  `{header}`, its block's first line;  `{line}`, the line to write there.
+   */
+  "rows-under-list":
+    'This line names the part of the server\'s reply that holds the {list}.  It goes under the {type} itself now, not under "{list} live at".\nUnder {header}, right after "it is loaded from", add this line, then delete the line you\'re on:\n{line}\nOr type spell lint --fix in a terminal, and Spell moves it for you.',
+  /** The same, where Spell can't move it:  the type's block isn't in this file, or the list has no type. */
+  "rows-under-list-elsewhere":
+    "This line names the part of the server's reply that holds the {list}.  It goes under the {type} itself now, not under \"{list} live at\":  add it to the {type}'s own block, then delete the line you're on.",
   /** `to create a recipe is at "..."` (epic `data` T56). */
   "operation-named-create":
     'A {thing}\'s action can\'t be called "create":  that\'s what runs as each {thing} is made.  Call it something else, e.g. "to add a {thing} is at ..."',
@@ -640,12 +669,10 @@ export const PARSER_MESSAGES = {
   "not-an-item": '"{thing}" is {what}, which isn\'t {aItem}:  {list} holds {items}',
   /**
    * `the columns in the deck`:  a word naming none of the list's items, nor its lists' (epic `language` I152).
-   * - `{say}`:  one word to name them by, `cards`;  a type of several words' last, `nodes` for `status node`.
+   * - `{items}`:  what it holds, by the word that names them:  `cards`;  a type of several words by its name, plural,
+   *   `StatusNodes` -- not `statusnodes`, run together, nor `status nodes`, which doesn't parse before `in`.
    */
-  "not-items-in": '{list} holds {items}, not {named}:  say "{say} in {list}"',
-  /** The same, when no one word names them that isn't another type's:  any other word does, it names the item. */
-  "not-items-in-any-word":
-    "{list} holds {items}, not {named}:  name them by a word that isn't a type's, as \"{named} in\" names {aType}",
+  "not-items-in": '{list} holds {items}, not {named}:  say "{items} in {list}"',
   /** `where it can play the card`, an action that gives back something else (epic `language` T146). */
   "can-do-yes-or-no":
     '"{call}" doesn\'t answer yes or no, so "can" can\'t ask it:  end the action with "return yes" or "return no"',
@@ -694,6 +721,14 @@ export const PARSER_MESSAGES = {
    * `old-form-deprecated` (or `old-form-dropped`) after it (`SP.OldForms`, epic `language` P68).
    */
   "retired-word": 'This line uses the old word "{words}".  Spell now says "{replacement}".',
+  /**
+   * A bracketed list of things ending a line, `[(a new box with ...), ...]`:  `{list}` is what the line ends in now,
+   * `a new list of boxes:`;  `{item}` the first thing's line under it.
+   */
+  "old-form-bracketed-things":
+    'A list of things goes one to a line:  end this line "{list}", then each under it, "- {item}".',
+  /** A list one item to a line, as an old form's fix ends its line:  `{items}` what it holds, `boxes`. */
+  "new-list-of": "a new list of {items}:",
   "retired-word-gone": 'This line uses "{words}", which Spell doesn\'t need now:  it waits by itself.',
   /** After an old form's own words (`SP.OldForms.messageFor()`):  the Spell that changed it, and the one that drops it. */
   "old-form-deprecated":
@@ -773,7 +808,24 @@ export const PARSER_MESSAGES = {
   "page-for-flag-first": 'Move "{flag}" after the attributes of {tag}:  written first, it reads as part of the list',
   "page-for-needs-as": '"{attribute}" on {tag} goes on what\'s around its items:  say which, with {as}="cards"',
   "page-for-table-needs-cells": '{tag} draws a row for each item:  name its columns, <cell "Name">{its name}</cell>',
-  "page-for-table-row-alone": "{row} is each item's row:  put every {cell} inside it, with nothing beside it",
+  "page-for-table-row-alone": "{row}s are each item's rows:  put every {cell} inside one, with nothing beside them",
+  /** `<cell {its title}>` that no loop inside a list table's row makes:  `{cell}` is the file's word for a cell. */
+  "cell-name-in-braces-outside-loop":
+    'A <{cell}>\'s name in braces is worked out for each column a loop makes:  outside one, write it in quotes, <{cell} "Name">',
+  /** A later `<row>`'s `<cell "Name">` naming a column the first row doesn't have:  `{names}` are those it has. */
+  "page-for-table-no-column":
+    'This {cell} goes under "{name}", and the first {row} has no column by that name:  use one of {names}, or take ' +
+    "the name out to fill the next column",
+  /** A later `<row>`'s named cell under a column a cell above covers:  `{N}` is that cell's `rows`. */
+  "page-for-table-column-covered":
+    'This {cell} goes under "{name}", which a cell above already covers (rows="{N}"):  put it under another column, ' +
+    "or make that cell's rows smaller",
+  /** A later `<row>`'s cells, with the columns covered from above, more than the first row's (`{M}`). */
+  "page-for-table-row-too-wide":
+    "This {row} covers {N} columns, and the table has {M}:  take a cell out, or make a cell's columns smaller",
+  /** A cell's `rows` more than its item has from its row down (`{M}`). */
+  "page-for-table-cell-too-tall":
+    "This {cell} covers {N} rows, and its item has {M} left:  make its rows smaller, or add a {row} under it",
   "page-missing-phrase": '{tag} needs words after its "{word}"',
   /** A line of a body indented less than the body's first line (Q7). */
   "page-indented-less": "This line is indented less than the rest of {tag}:  indent it one step more than {tag}",

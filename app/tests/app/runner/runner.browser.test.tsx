@@ -1174,15 +1174,15 @@ describe("<SpellAppRunner>'s waiting box, while the server makes its project rea
     return host.querySelector(".SpellAppWaiting")?.textContent?.trim()
   }
 
-  test("shown after half a second, saying each step:  reading, getting it ready as the server compiles;  gone once it runs", async () => {
+  test("shown after half a second, saying each step, naming the program:  loading, preparing as the server compiles;  gone once it runs", async () => {
     const { answer } = slowBuild()
     const host = await mount(slowSource)
     expect(waitingText(host)).toBeUndefined()
-    expect(await waitFor(() => waitingText(host))).toBe("Reading your project…")
+    expect(await waitFor(() => waitingText(host))).toBe("Loading Counter…")
     expect(host.querySelector(".SpellAppWaiting ui-loader")).not.toBeNull()
     serverSays("compiling")
-    expect(await waitFor(() => waitingText(host) === "Getting it ready…" && waitingText(host))).toBe(
-      "Getting it ready…"
+    expect(await waitFor(() => waitingText(host) === "Preparing Counter…" && waitingText(host))).toBe(
+      "Preparing Counter…"
     )
     serverSays("built")
     answer(new Response(COUNTER, { headers: { "content-type": "text/javascript" } }))
@@ -1358,6 +1358,18 @@ describe("<VSCodeRunner>", () => {
     expect(consoleText()).toContain("HELLO!")
     // and Output shows it
     await waitFor(() => host.querySelector(".RunnerConsole")?.textContent?.includes("HELLO!"))
+  })
+
+  test("a code file that imports @spell/core:  linked onto the program's runtime (netlists I78)", async () => {
+    const { posted } = await mountVSCode()
+    await waitFor(() => posted.some(({ type }) => type === "ready"))
+    tellRunner({ type: "run", compiled: CALLS_NATIVE })
+    await waitFor(() => posted.some((message) => message.type === "loadNative"))
+    // a blob URL can't resolve "@spell/core" by itself:  it loads only once it's linked onto the runtime
+    const usesCore = `import { core } from "@spell/core"
+export function shout(text) { return core.untracked(() => text.toUpperCase()) }`
+    tellRunner({ type: "native", module: SHOUT_MODULE, javascript: usesCore })
+    await waitFor(() => testCore && consoleText().includes("HELLO"), 10_000)
   })
 
   test("a code file the extension couldn't load:  its reason, as the run's error", async () => {

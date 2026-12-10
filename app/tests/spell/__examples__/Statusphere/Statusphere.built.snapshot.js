@@ -20,6 +20,7 @@ export class Status extends Thing {
     if (person === undefined) return account
     return person?.name
   }
+  static { core.rememberGetter(this.prototype, "who") }
 
   draw() {
     return h("ui-stack", { direction: "horizontal", align: "center" },

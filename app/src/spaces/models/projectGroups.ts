@@ -322,7 +322,7 @@ const ORG_GROUP = /^@([a-z][a-z0-9_]*)\/([a-z][a-z0-9_-]*)$/i
  * Every org group the server serves, by address, whatever its org:  `@acme/tools` (epic `repo-split` P27).
  * - Found ONCE, by the server, in each spaces folder it serves (`servedOrgGroups()`, spaces' node `localPerson.ts`;
  *   epic `editor` P47, Q97):  this machine's person's org's in spell.spaces, and every org's in the more spaces folders.
- * - The editor, its language worker and the run page take them from `GET /api/people/local`.
+ * - The editor, its language worker and Preview's page take them from `GET /api/people/local`.
  * - The home page shows them right under its hero, a section per org (`orgsWithGroups()`).
  */
 export const orgGroups: SP.ProjectRootPath[] = []

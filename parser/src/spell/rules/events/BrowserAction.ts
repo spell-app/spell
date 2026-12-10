@@ -8,6 +8,8 @@ import { SpellStatement } from "spell/parser/spell/rules/Statement"
  * `browser_action` rule:  ask the browser to do something for the program (epic `solid-2-final` P35, Q41):
  * - `go full screen`, `exit full screen`:  `core.screen.goFullScreen()`
  * - `copy its link to the clipboard`:  `core.copyToClipboard(this.link)`
+ * - `save the report as a file named "parts.csv"`:  a download the page made, `core.saveAsFile(report, "parts.csv")`,
+ *   its name in `title`
  * - `share the recipe's link titled "Soup"`:  the device's own Share menu, `core.share(recipe.link, "Soup")`
  * - `send a system notification "Timer done"`:  `core.sendSystemNotification("Timer done")`, seen even when the
  *   program's tab is hidden;  NOT `notify`, which shows a notice inside the program

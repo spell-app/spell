@@ -3,7 +3,7 @@
  * and never sent back.
  * - A stand-in server that answers only with the secret, and says it back, so a test sees it scrubbed.
  */
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { createServer, type IncomingMessage } from "node:http"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
@@ -302,16 +302,26 @@ describe("a page's read, passed on", () => {
     expect(asked).toHaveLength(1)
   })
 
-  test("read only, a GET to a route its lines list as a write is refused too:  a load changes things", async () => {
+  test("read only, a GET is always a read:  one to an address its lines also add to still goes on", async () => {
     const { url, asked } = await standIn()
-    const readOnly = jobs(url, { readOnly: true, writes: ["/designs/{design_id}/load", "/jobs/{id}/complete"] })
-    const { read } = await pageServer([readOnly], { JOBS_TOKEN: SECRET })
-    const refused = await read("@acme/jobs/jobs/designs/top-level/load?force=1")
-    expect(refused.status).toBe(422)
-    expect(JSON.parse(refused.text)).toMatchObject({ kind: "refused", error: expect.stringMatching(/read only/) })
+    const { read } = await pageServer([jobs(url, { readOnly: true })], { JOBS_TOKEN: SECRET })
+    // `to add a photo to a job is at "/jobs/{id}/photos"`, and `it is loaded from "/jobs/{job's id}/photos"`
+    const photos = await read("@acme/jobs/jobs/jobs/6f1c/photos")
+    expect(photos.status).toBe(200)
+    expect(asked.at(-1)).toMatchObject({ method: "GET" })
+    expect((await read("@acme/jobs/jobs/jobs/6f1c/photos", { method: "HEAD" })).status).toBe(200)
+  })
+
+  test("read only, a POST to that same address is still refused, and nothing's sent", async () => {
+    const { url, asked } = await standIn()
+    const { read } = await pageServer([jobs(url, { readOnly: true })], { JOBS_TOKEN: SECRET })
+    const body = JSON.stringify({ caption: "Weld seam" })
+    for (const method of ["POST", "PUT", "PATCH", "DELETE"]) {
+      const refused = await read("@acme/jobs/jobs/jobs/6f1c/photos", { method, body })
+      expect(refused.status).toBe(422)
+      expect(JSON.parse(refused.text)).toMatchObject({ kind: "refused", error: expect.stringMatching(/read only/) })
+    }
     expect(asked).toHaveLength(0)
-    expect((await read("@acme/jobs/jobs/jobs")).status).toBe(200)
-    expect(asked).toHaveLength(1)
   })
 
   test("a read only graphql server still takes its reads, which are POSTs, and refuses a mutation", async () => {
@@ -445,6 +455,140 @@ describe("saved answers", () => {
     const { read } = await pageServer([place], { JOBS_TOKEN: SECRET })
     expect((await read("@acme/jobs/jobs/jobs/j-1")).headers[SAVED_ANSWER_HEADER]).toBe("saved")
     expect((await read("@acme/jobs/jobs/jobs")).headers[SAVED_ANSWER_HEADER]).toBeUndefined()
+    expect(asked).toHaveLength(1)
+  })
+})
+
+/**
+ * A made-up parts registry:  `GET /items?number=...`, a list of the one part by its number, after `waitMs`;
+ * `GET /items/<id>`, the part.  Its first `failFirst` answers are 504s.  Says how many it was asked at once, at most.
+ */
+async function partsRegistry({ waitMs = 20, failFirst = 0 } = {}) {
+  const asked: string[] = []
+  let now = 0
+  let most = 0
+  let failing = failFirst
+  const server = createServer(async (request: IncomingMessage, reply) => {
+    asked.push(request.url!)
+    most = Math.max(most, ++now)
+    await new Promise((done) => setTimeout(done, waitMs))
+    now--
+    if (failing-- > 0) {
+      reply.writeHead(504, { "content-type": "application/json" })
+      return reply.end(JSON.stringify({ error: "too slow" }))
+    }
+    if (request.headers.authorization !== `Bearer ${SECRET}`) {
+      reply.writeHead(401, { "content-type": "application/json" })
+      return reply.end("{}")
+    }
+    const address = new URL(request.url!, "http://stand.in")
+    const number = address.searchParams.get("number")
+    const part = (id: string) => ({ id, number: `n-${id}`, name: `Part ${id}`, token: SECRET })
+    reply.writeHead(200, { "content-type": "application/json" })
+    if (address.pathname === "/items") return reply.end(JSON.stringify(number ? [part(number.slice(2))] : []))
+    reply.end(JSON.stringify(part(address.pathname.split("/").pop()!)))
+  })
+  const port = await SRV.listenPreferred(server)
+  closing.push(
+    () =>
+      new Promise<void>((done) => {
+        server.closeAllConnections()
+        server.close(() => done())
+      })
+  )
+  return { url: `http://127.0.0.1:${port}`, asked, most: () => most }
+}
+
+/** A saved answers folder holding one part, `p-1`, in `items.json`. */
+function savedParts(): string {
+  const folder = mkdtempSync(join(tmpdir(), "spell-saved-first-"))
+  closing.push(async () => rmSync(folder, { recursive: true, force: true }))
+  writeFileSync(join(folder, "items.json"), JSON.stringify([{ id: "p-1", number: "n-p-1", name: "Saved part" }]))
+  return folder
+}
+
+/** The parts registry place, reading its saved answers first. */
+function parts(at: string, fixtures: string): AuthenticatedPlace {
+  return {
+    project: "@acme/parts",
+    name: "parts",
+    kind: "web server",
+    at,
+    keyNamed: "JOBS_TOKEN",
+    fixtures,
+    savedFirst: true
+  }
+}
+
+// ingest I49:  saved first, live only for what nothing saved, one at a time, tried again, saved for next time
+describe("saved first", () => {
+  test("a read its saved answers hold something for is answered saved, its server never asked", async () => {
+    const { url, asked } = await partsRegistry()
+    const { read } = await pageServer([parts(url, savedParts())], { JOBS_TOKEN: SECRET })
+    const answer = await read("@acme/parts/parts/items?responseview=full&number=n-p-1")
+    expect(answer.headers[SAVED_ANSWER_HEADER]).toBe("saved")
+    expect(JSON.parse(answer.text)).toEqual([{ id: "p-1", number: "n-p-1", name: "Saved part" }])
+    expect(asked).toHaveLength(0)
+  })
+
+  test("one nothing saved goes live, and its answer is saved, scrubbed, for next time;  the rest kept", async () => {
+    const { url, asked } = await partsRegistry()
+    const folder = savedParts()
+    const { read } = await pageServer([parts(url, folder)], { JOBS_TOKEN: SECRET })
+    const live = await read("@acme/parts/parts/items?responseview=full&number=n-p-2")
+    expect(live.headers[SAVED_ANSWER_HEADER]).toBeUndefined()
+    expect(JSON.parse(live.text)).toMatchObject([{ id: "p-2", name: "Part p-2" }])
+    expect(asked).toEqual(["/items?responseview=full&number=n-p-2"])
+    const saved = readFileSync(join(folder, "items.json"), "utf8")
+    expect(saved).not.toContain(SECRET)
+    expect(JSON.parse(saved).map(({ id }: { id: string }) => id)).toEqual(["p-1", "p-2"])
+    // next time:  saved, no request
+    const again = await read("@acme/parts/parts/items?responseview=full&number=n-p-2")
+    expect(again.headers[SAVED_ANSWER_HEADER]).toBe("saved")
+    expect(asked).toHaveLength(1)
+    // a thing at its own address:  saved as a file of its own
+    await read("@acme/parts/parts/items/p-9")
+    expect(existsSync(join(folder, "items", "p-9.json"))).toBe(true)
+    expect((await read("@acme/parts/parts/items/p-9")).headers[SAVED_ANSWER_HEADER]).toBe("saved")
+    expect(asked).toHaveLength(2)
+  })
+
+  test("a page, a search or a sort of a list isn't saved:  part of a list isn't the list", async () => {
+    const { url } = await partsRegistry()
+    const folder = savedParts()
+    const { read } = await pageServer([parts(url, folder)], { JOBS_TOKEN: SECRET })
+    await read("@acme/parts/parts/items?number=n-p-3&limit=10")
+    expect(JSON.parse(readFileSync(join(folder, "items.json"), "utf8"))).toHaveLength(1)
+  })
+
+  test("its live reads go one at a time", async () => {
+    const { url, asked, most } = await partsRegistry({ waitMs: 30 })
+    const { read } = await pageServer([parts(url, savedParts())], { JOBS_TOKEN: SECRET })
+    const answers = await Promise.all(["a", "b", "c"].map((id) => read(`@acme/parts/parts/items?number=n-${id}`)))
+    expect(answers.map(({ status }) => status)).toEqual([200, 200, 200])
+    expect(asked).toHaveLength(3)
+    expect(most()).toBe(1)
+  })
+
+  test("a 504 is tried again, up to three times in all;  then saved, as before", async () => {
+    const { url, asked } = await partsRegistry({ failFirst: 2 })
+    const { read } = await pageServer([parts(url, savedParts())], { JOBS_TOKEN: SECRET }, { retryWaitsMs: [5, 5] })
+    const answer = await read("@acme/parts/parts/items?number=n-x")
+    expect(answer.status).toBe(200)
+    expect(asked).toHaveLength(3)
+    const { url: worse, asked: askedWorse } = await partsRegistry({ failFirst: 5 })
+    const second = await pageServer([parts(worse, savedParts())], { JOBS_TOKEN: SECRET }, { retryWaitsMs: [5, 5] })
+    // still failing after three:  the saved answer, which holds none of it, as any read its server won't answer
+    const gaveUp = await second.read("@acme/parts/parts/items?number=n-y")
+    expect(gaveUp.headers[SAVED_ANSWER_HEADER]).toBe("saved")
+    expect(JSON.parse(gaveUp.text)).toEqual([])
+    expect(askedWorse).toHaveLength(3)
+  })
+
+  test("without the line, a read goes live first, as before", async () => {
+    const { url, asked } = await partsRegistry()
+    const { read } = await pageServer([{ ...parts(url, savedParts()), savedFirst: false }], { JOBS_TOKEN: SECRET })
+    expect((await read("@acme/parts/parts/items?number=n-p-1")).headers[SAVED_ANSWER_HEADER]).toBeUndefined()
     expect(asked).toHaveLength(1)
   })
 })

@@ -471,7 +471,7 @@ describe("spell upgrade:  a project written for an older Spell, brought up to da
     const dryRun = spell(["upgrade", ".", "--dry-run"], dry)
     expect(dryRun.status).toBe(0)
     expect(dryRun.stdout).toContain('DryRun.spell:2:11  would fix:  "parts" is now "slots"')
-    expect(dryRun.stdout).toContain("would change 4 lines, to match Spell 0.10")
+    expect(dryRun.stdout).toContain("would change 4 lines, to match Spell 0.11")
     expect(readFileSync(resolve(dry, "DryRun.spell"), "utf8")).toBe(SOURCE)
     expect(projectFile(dry)).toBe(before)
 
@@ -483,12 +483,12 @@ describe("spell upgrade:  a project written for an older Spell, brought up to da
       'Upgraded.spell:5:4  fixed:  "animation" is now "to"',
       `Upgraded.spell:6:3  fixed:  "wait for" isn't needed any more`,
       'Upgraded.spell:7:7  fixed:  a "//" note moved to the line under it, as "--"',
-      expect.stringMatching(/:  changed 4 lines, and now matches Spell 0\.10$/),
+      expect.stringMatching(/:  changed 4 lines, and now matches Spell 0\.11$/),
       ""
     ])
     expect(readFileSync(resolve(upgrading, "Upgraded.spell"), "utf8")).toBe(UPGRADED)
     expect(projectFile(upgrading)).toContain(`"spellVersion": "${SP.SPELL_VERSION}"`)
-    expect(spell(["upgrade", "."], upgrading).stdout).toMatch(/:  already up to date with Spell 0\.10\n$/)
+    expect(spell(["upgrade", "."], upgrading).stdout).toMatch(/:  already up to date with Spell 0\.11\n$/)
   }, 60_000)
 })
 
@@ -1085,7 +1085,7 @@ describe("spell projects", () => {
   test("lists the groups, each by its address", () => {
     const { status, stdout } = spell(["projects"])
     expect(status).toBe(0)
-    expect(stdout).toMatch(/^@spell\/test +Test fixtures +16 projects$/m)
+    expect(stdout).toMatch(/^@spell\/test +Test fixtures +17 projects$/m)
     expect(stdout).toMatch(/^owen@spell +Projects /m)
   })
 
@@ -1094,6 +1094,7 @@ describe("spell projects", () => {
     expect(JSON.parse(stdout)).toEqual([
       { name: "counter", id: "@spell/test/counter" },
       { name: "counter-app", id: "@spell/test/counter-app" },
+      { name: "element-swap", id: "@spell/test/element-swap" },
       { name: "fizzbuzz", id: "@spell/test/fizzbuzz" },
       { name: "kept-in-places", id: "@spell/test/kept-in-places" },
       { name: "list-bench", id: "@spell/test/list-bench" },

@@ -265,14 +265,16 @@ packs").
   every importer's, starts `import {} from "@spell/pack/..."` (the importers' from the declarations of what they
   import), and the runner loads it (above).  The editor's App pane, the run page and `<spell-viewer>` all do.
 - Saved, it updates every open page using it, with no reload:
-  - the page server watches the spaces;  once a project's `components/` (or a file its elements import) has been
-    quiet a moment, it rebuilds that pack, unminified, one at a time per project (`spell compile --pack`, in the
-    child it compiles with), and its live reload says the pack's script changed
+  - the page server's one watch of the spaces (the same that tells open pages a file changed) sees the save;  once a
+    project's `components/` (or a file its elements import) has been quiet a moment, it rebuilds that pack,
+    unminified, one at a time per project (`spell compile --pack`, in the child it compiles with), and its live
+    reload says the pack's script changed
   - the page (the editor's, the run page;  `PackHotSwap`) runs the rebuilt script in place:  only the families whose
     sources changed are swapped in and re-render;  a new tag reloads the page once.  About four seconds.
   - from Spell's own dev server (`yarn start:dev`), the editor loads the pack's SOURCE entry instead (`<name>.pack.ts`,
     the same catalog and families), and Vite's hot replacement takes a save, the way Spell UI's own elements do:
-    about half a second (`projectPacksInDev()` in [the editor's Vite config](app/vite.config.ts));
+    the same swap underneath (the kit's `HotDefinitions`), only the new code brought by Vite;  about half a second
+    (`projectPacksInDev()` in [the editor's Vite config](app/vite.config.ts));
     `?packs=built` in the page's address loads the built script all the same
 
 ### Every program gets its own runtime
@@ -989,6 +991,13 @@ For a project that is a site, View › Site opens its own page, `/site/<project>
 - **The catch:**  only the tree's rows can be dragged, not the cards.
 
 ## The public preview:  the editor as plain files
+
+Two things are called "preview", and they're different:
+
+- the PUBLIC PREVIEW, this section:  the whole editor, read-only, as plain files on any web host (`spell app preview`)
+- the editor's PREVIEW, Run › Preview (⌥⌘Enter):  one project's app alone, nothing of Spell round it, at its own
+  address, `/preview/<project>/<site address>` (`preview.html`, [run/](src/app/run/));  the public preview serves it
+  too.  Every `/run/<project>` address is the editor in Run, with its menus, however it's opened.
 
 Someone can make an app here from nothing, with no server behind the page and no code read:
 the home page offers a blank app with the palette open, a few tiny starters ([starterProjects.ts](src/spaces/models/starterProjects.ts)),

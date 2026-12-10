@@ -21,6 +21,7 @@ import {
   withUsedCoreClasses
 } from "./jsShapes"
 import { Naming } from "./Naming"
+import { loopsOverAList } from "./WriterProject"
 
 /** The parameter a getter that's a read of a place takes, how it's read:  see `JSWriter.waitedGetter()`. */
 const HOW = "how"
@@ -1648,16 +1649,42 @@ export class JSWriter extends ProgramWriter {
     return property.isLegalIdentifier ? name : this.quoted(name)
   }
 
-  /** In its class's body, by our name:  `turnFaceUp(args) {...}` or `get isFaceUp() {...}`. */
+  /**
+   * In its class's body, by our name:  `turnFaceUp(args) {...}` or `get isFaceUp() {...}`.
+   * - A getter that loops over a list is remembered after it (`remembersGetter()`):
+   *   `static { core.rememberGetter(this.prototype, "typeCount") }`.
+   */
   ASTPropertyDefinitionAsMember(node: P.ASTPropertyDefinition): string {
     const name = this.memberKey(node.property)
     if (node.get)
-      return [this.workedOutDeclaration(node, "this"), this.methodNamed(node.get, `get ${name}`)]
+      return [
+        this.workedOutDeclaration(node, "this"),
+        this.methodNamed(node.get, `get ${name}`),
+        this.remembersGetter(node) ? `static { ${this.rememberCall(node, "this.prototype")} }` : undefined
+      ]
         .filter(Boolean)
         .join(jsText.NEWLINE)
     if (this.project.heldDrawings.has(node) && name !== "draw") return this.partDrawingThatWaits(node.method!, name)
     const method = this.methodNamed(node.method!, name)
     return this.project.heldDrawings.has(node) ? `${DRAWS_WAITING}${jsText.NEWLINE}${method}` : method
+  }
+
+  /**
+   * Is getter `node` remembered until what it read changes (`core.rememberGetter()`, as TypeScript's `@derived`)?
+   * - When it loops over a list, e.g. `for part in its parts`:  worth it, and a drawing that shows it follows the
+   *   getter alone, never each part it read (netlists J172:  a count over 7,447 parts ran again in full each time).
+   * - Never one that waits, which is remembered its own way, nor one that writes as steps:  it'd stay wrong for good
+   *   (epic `language` P8).
+   */
+  protected remembersGetter(node: P.ASTPropertyDefinition): boolean {
+    const getter = node.get
+    if (!getter || getter.isAsync || this.project.waitedGetters.has(getter)) return false
+    return loopsOverAList(getter) && !this.project.waitingValues.has(node.property.value)
+  }
+
+  /** `core.rememberGetter(prototype, "name")` for getter `node`:  see `remembersGetter()`. */
+  private rememberCall(node: P.ASTPropertyDefinition, prototype: string): string {
+    return `core.rememberGetter(${prototype}, ${this.quoted(this.propertyName(node.property))})`
   }
 
   /**
@@ -1685,7 +1712,8 @@ export class JSWriter extends ProgramWriter {
           jsText.NEWLINE
         )
         const defined = `Object.defineProperty(${prototype}, ${this.quoted(name)}, ${jsText.Block({ wrap: true, children: descriptor })})`
-        return [this.workedOutDeclaration(node, this.write(node.type) as string), defined]
+        const remembered = this.remembersGetter(node) ? this.rememberCall(node, prototype as string) : undefined
+        return [this.workedOutDeclaration(node, this.write(node.type) as string), defined, remembered]
           .filter(Boolean)
           .join(jsText.NEWLINE)
       }

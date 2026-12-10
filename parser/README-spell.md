@@ -177,8 +177,10 @@ a "card" is a draggable two sided view, aka "playing card"
 
 - `a "card" is a draggable two sided view`:  an ability is a word before the template.
   `clickable`, `selectable` and `droppable` are the others;  `it is draggable` under it says the same.
-- A declaration's description is the first comment inside its body, `-- Its shorthand`:
-  hovered in an editor, and written above it in the code, `/** Its shorthand ... */`.
+- A declaration's description is the comment lines at the top of its body, up to a blank line, `-- Its shorthand`:
+  hovered in an editor, shown in the Type Explorer, and written above it in the code, `/** Its shorthand ... */`.
+  - Several lines are one description, a paragraph:  none of them is also a comment of the line under them.
+  - A comment after a blank line, or after a line of code, is a plain comment again.
   - A line with no body takes one holding just the comment:  `its "hint" is text`, then `-- Said beside the score`.
   - A comment right above a declaration still describes it, when nothing under it does.
   - A comment on a line of its own never ends a block, however it's indented:
@@ -327,6 +329,8 @@ and the JavaScript they become.
     then its aliases under those, each bulleted with `- ` so it reads as an alias, not a value.
     - With nothing but its aliases or a comment under it, it's stored:  its value lines make it worked out.
 - A property's choices are a kind of their own, named by the template, then the property:  a card's suits make `card suit`.
+  - Known on the lines above its template too, said either way:  `its "suit" is one of ...` or `its "suit" as one of ...`
+    (Spanish `su "palo" es uno de ...`, `su "palo" como uno de ...`).
   - Another template's property can be one of them, `its "suit" is a card suit`:  setting it to `stars` warns, as a card's own would.
   - Its plural is the list, `card suits`;  a loop over it can name its item for it, `for card rank in card ranks`.
   - It holds plain text and numbers, so it has no properties or aliases of its own:  Spell says so if you give it one.
@@ -648,6 +652,17 @@ export function shout(text: string): string { return text.toUpperCase() }
   `every task in its tasks`, `the first 6 properties in mains`.  The word names what the list holds:
   `every recipe in its tasks` is an error saying it holds tasks.  `every collection in family cookbook where ...` too.
 - `a card belongs to one pile` makes piles exclusive:  adding a card to one takes it out of the last.
+- A list's starting items go one to a line, under a line ending in `:`, each starting `- `
+  ([PARSING](src/spell/PARSING.md#dashed-lists-its-sizes-is-a-list-of-numbers-then---25-spdashedlist)):
+
+  | Spell | JavaScript |
+  | --- | --- |
+  | `its "sizes" is a list of numbers:` then `- 25`, `- 50` | `new List({ instanceType: "number", items: [25, 50] })` |
+  | `its "columns" is a list of table columns:` then `- property = "name", title = "Name"` | `items: [new TableColumn({ property: "name", title: "Name" })]` |
+  | `set the sizes to:` then `- 25` | `this.sizes = [25]` |
+
+  A plain value's `[25, 50]` stays;  a bracketed list of `(a new ... with ...)` is an old form (`bracketed-things`,
+  Spell 0.11.0), rewritten one to a line.
 
 ### Numbers with units
 
@@ -901,6 +916,15 @@ A thing hears an event when its handler says so, and sends one with `send`:
   `go full screen`, `exit full screen`, `copy its link to the clipboard`, `share its link titled "Soup"` (the device's
   own Share menu, or a copy where there's none), `send a system notification "Timer done"` (the system's own, seen
   even when the tab is hidden;  `notify` shows one inside the program).
+- `save the report as a file named "parts.csv"` (Spanish `guardar el informe como un archivo llamado "parts.csv"`)
+  hands the person a file the page made itself, in the browser's Downloads folder, as any download;  nothing is sent
+  to a server.
+  - The text is any value, said as a drawing says it;  always UTF-8, typed by the name's ending:  `.csv` `text/csv`
+    (starting with a byte-order mark, so a spreadsheet reads its accents right), `.json` `application/json`, any other
+    `text/plain`.
+  - The name is kept as written.  The console says what it couldn't do as asked:  no name, or no browser page
+    (nothing saved);  a folder in the name (saved under its last part, as browsers do);  a name with no ending
+    (saved as plain text).
 - `trigger` and `fire` stay what they were:  to every listener, no chain, nothing to cancel.
   - The app and each page hear it too, by their own handler:  a page's `<on fizz>` hears `trigger fizz`,
     with no `on fizz:` at a file's top (FizzBuzz's explainer).
@@ -1745,6 +1769,13 @@ recipe box is an app
   - A brace in the address means one at a time, by its id:  `it is loaded from "/users/{name}"`.
   - A list AND another address for one at a time:  `it is loaded from "/users/{login}"`, then `many are loaded from "/users"`.
   - An id the server calls something else:  `its id is its "login"`, in the type.
+  - Where its rows are, when the server wraps them in its answer:  `its rows are in "incidents"`, in the type, under its
+    `it is loaded from` line;  further in, `its rows are in the "items" of its "data"`.  Spanish says
+    `sus filas están en "incidents"`.
+    - The same line in the server's block is every list's;  a type's own wins for its list.  So one answer holding
+      several lists side by side (`{ "systems": [...], "incidents": [...] }`) is one place, each list's type saying
+      its own field.
+    - The old words, `its rows are its "results"`, still read.
   - The server's own block keeps only lists with no type of their own (`the server status lives at "/status"`,
     `backups live at "/backups"`), and the lines that hold for every list.
 - The old lines in the server's block are an error since Spell 0.10.0:
@@ -1752,6 +1783,8 @@ recipe box is an app
   - Its message quotes the whole new line, and its Fix it moves it into the type's block;
     `spell upgrade` and `spell lint --fix` do the same.
   - Only when the type's block is in the same file:  a type declared in another file keeps its old line working.
+  - A rows line one step in under a list's `live at` line is an error too:  it said where EVERY list's rows are, and it
+    goes in the type's block now.  The fix that moves the list's line takes it along.
   - `spell place update <file> --form-only` moves a whole file to the new form, asking no server.
     It writes nothing unless every place compiles the same,
     and marks a line for a person to read with `// CHECK ME` (an action named only by its address's last word).
@@ -1880,6 +1913,10 @@ recipe box is an app
       	- "completion" as "recency", by end time
       ```
       `, by end time` says the field when the value doesn't name one.
+      - Each runs newest first only.  A page's sort the other way round (`the first 50 measurements sorted by the
+        order`, set oldest first) asks for newest first from the end of the list, and turns it round:  the oldest 50
+        there are.  Then two requests:  the first 50 says how many there are, the second reads the last 50
+        (`?offset=` that many less 50).  A list that doesn't say how many, or pages by cursor, turns round the first 50.
     - any field:  `it can be sorted by any field, with "sort"`, `it can be filtered by any field, with "field" and "value"`
     - its paging, `its next page is asked for with ...` and `it gives up to 50 at a time`;  its refresh and wait
       (above);  `it announces changes at ...`
@@ -1948,6 +1985,12 @@ recipe box is an app
   - The server's word for none:  `its "servings" is a number or "unknown"`, quiet, and what saving nothing writes back.
   - A yes or no the server sends as null is no, unless it says `its "passed" is yes, no or nothing`:
     then null is nothing, and `its passed is no` only a real no.
+  - A list of choices the server may send as null says so the same way:  `its "layer" is one of subsystems, qos, cryo or nothing`
+    (Spanish `uno de a, b o nada`).
+    - `nothing` is no choice of it:  its choices are `subsystems`, `qos` and `cryo`, and a list of choices never holds
+      the word `nothing`.
+    - Unset, or null from the server, it's nothing:  `its layer is nothing` is true, and setting it to nothing warns of
+      nothing.  A plain list of choices starts at its first.
   - Rarely needed, as the ingest writes them when it sees it:  `it writes numbers like "1.200,5"`, `it writes names like "cook_name"`.
 - The person using the program, who may not be whoever wrote it:  `they`, `them`.
   - Or `their name`, `the person`.

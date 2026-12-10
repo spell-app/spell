@@ -54,6 +54,17 @@ function put(path: string, text = ""): void {
   writeFileSync(path, text)
 }
 
+/** Write a build's program `program` as `spell compile` leaves it:  with a fingerprint beside it, of no sources. */
+function putBuilt(program: SP.SpellLocation): void {
+  put(program.serverPath, "export {}\n")
+  put(fingerprintOf(program), JSON.stringify({ compiler: compilerVersion(), imports: {}, sources: {} }))
+}
+
+/** The fingerprint beside built program `program`. */
+function fingerprintOf(program: SP.SpellLocation): string {
+  return program.serverPath.slice(0, -SP.COMPILED_JS_SUFFIX.length) + projectUtils.FINGERPRINT_SUFFIX
+}
+
 ////////////////
 // ## Tests
 ////////////////
@@ -129,9 +140,33 @@ describe("ProjectBuild", () => {
 
   test("a built file that's there:  at once, compiling nothing", async () => {
     const { spawn } = spawnStub()
+    putBuilt(compiled)
+    try {
+      expect(await new ProjectBuild({ root, spawn }).untilBuilt(compiled)).toBe(true)
+      expect(spawn).not.toHaveBeenCalled()
+    } finally {
+      rmSync(fingerprintOf(compiled), { force: true })
+    }
+  })
+
+  test("a built file with no fingerprint beside it, a source written since (a merge):  compiled again first, once (I59)", async () => {
+    const { spawn, children } = spawnStub()
     put(compiled.serverPath, "export {}\n")
-    expect(await new ProjectBuild({ root, spawn }).untilBuilt(compiled)).toBe(true)
-    expect(spawn).not.toHaveBeenCalled()
+    const before = new Date(Date.now() - 60_000)
+    utimesSync(compiled.serverPath, before, before)
+    const build = new ProjectBuild({ root, spawn })
+    const waiting = build.untilBuilt(compiled)
+    await vi.waitFor(() => expect(spawn).toHaveBeenCalledOnce())
+    expect(spawn).toHaveBeenCalledWith(process.execPath, [build.cli, "compile", projectId], expect.anything())
+    putBuilt(compiled)
+    children[0]!.exit(0)
+    try {
+      expect(await waiting).toBe(true)
+      expect(await build.untilBuilt(compiled)).toBe(true)
+      expect(spawn).toHaveBeenCalledOnce()
+    } finally {
+      rmSync(fingerprintOf(compiled), { force: true })
+    }
   })
 
   ////////////////
@@ -203,13 +238,24 @@ describe("ProjectBuild", () => {
       expect(wholeBuildStaleBecause(projectId)).toBeUndefined()
     })
 
-    test("a source gone, or no fingerprint to judge by", () => {
+    test("a source gone, or no fingerprint to judge by:  out of date", () => {
       compileNow()
       rmSync(source)
       expect(wholeBuildStaleBecause(projectId)).toBe("Built.spell is gone since")
       put(source, 'print "built"\n')
       rmSync(fingerprint.serverPath)
+      expect(wholeBuildStaleBecause(projectId)).toBe("no fingerprint of what it was built from")
+    })
+
+    test("no fingerprint, its sources older than its program (the editor's Save):  served as it is", () => {
+      compileNow()
+      rmSync(fingerprint.serverPath)
+      utimesSync(source, at(-5), at(-5))
       expect(wholeBuildStaleBecause(projectId)).toBeUndefined()
+      // a draft written since is no source
+      put(join(projectFolder, "__draft", "Built.spell"), 'print "draft"\n')
+      expect(wholeBuildStaleBecause(projectId)).toBeUndefined()
+      rmSync(join(projectFolder, "__draft"), { recursive: true, force: true })
     })
   })
 
@@ -546,11 +592,12 @@ describe("ProjectBuild", () => {
       const { spawn } = spawnStub()
       const build = new ProjectBuild({ root, spawn, warmsSites: false })
       expect(await build.siteFileFor(built(SP.COMPILED_JS_SUFFIX))).toBeUndefined()
-      put(built(SP.COMPILED_JS_SUFFIX).serverPath, "export {}\n")
+      putBuilt(built(SP.COMPILED_JS_SUFFIX))
       try {
         expect(await build.siteFileFor(built(".declarations.json5"))).toBeUndefined()
       } finally {
         rmSync(built(SP.COMPILED_JS_SUFFIX).serverPath, { force: true })
+        rmSync(fingerprintOf(built(SP.COMPILED_JS_SUFFIX)), { force: true })
       }
       // a project with no page file:  not a site
       expect(await build.siteFileFor(compiled, { lazy: true })).toBeUndefined()

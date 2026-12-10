@@ -70,6 +70,8 @@ describe("the spell syntax table, spellSyntax.json", () => {
       ["let (thing:{variable}|{expression}) = {value:expression}", 'let the name of thing = "bob"'],
       ["set (thing:{variable}|{expression}) to {value:expression}", "set unknown-var to yes"],
       ["{thing:variable} is {value:expression}", 'bob is a new person whose name is "bob"'],
+      // its items one to a line under it:  no one-line example
+      ["set (thing:{variable}|{expression}) to {value:dashed_list}", undefined],
       ["{thing:the_own_property} is {value:expression}", undefined]
     ])
   })

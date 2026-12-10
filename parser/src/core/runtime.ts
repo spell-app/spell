@@ -1,4 +1,6 @@
 import { Steps, type PrefPlace, type PrefPlaceName } from "spell/util"
+import { DEPLOYMENT_ROUTE } from "spell/places/places.types"
+import { Tracker } from "spell/util/reactive"
 
 import { core } from "./core"
 import { ActionQueue } from "./ActionQueue"
@@ -38,6 +40,14 @@ export class SpellRuntime extends Eventful() {
    * - A place in it goes to that address, with that key, read only or not;  any other, as its line says.
    */
   deployments?: Readonly<Record<string, PlaceDeployment>>
+  /**
+   * The name of the deployment picked for this run (`dev`, `prod`, `offline`):  what `the deployment` reads
+   * (`core.deployment()`).  A runner in node sets it, as it picks (`""`:  none);  a page asks its page server, once a
+   * run per project, the first time something reads it (`deploymentsAsked`).
+   */
+  deployment?: string
+  /** What a page's page server said of each project's deployment, by project, and what's still on its way. */
+  readonly deploymentsAsked = new Map<string, { name: string; arrived: Tracker }>()
   /** What stops each of this run's timers, `every second` (`timers.ts`, epic `language` T159):  each takes itself out. */
   readonly timers = new Set<() => void>()
   /**
@@ -168,6 +178,42 @@ export const runtimeMethods = defineCoreModule({
   once,
   /** `core.trigger(...)` -- see `trigger()`. */
   trigger,
+
+  ////////////////
+  // ## The deployment
+  ////////////////
+
+  /**
+   * The name of the deployment this run picked for its places, as text:  what `the deployment` compiles to (ingest I47).
+   * - `project`:  the address of the project whose file says it, which the compiler hands in;  none for a project
+   *   with no address (a test's).
+   * - In node (`spell run`, a test):  what the runner picked (`SpellRuntime.deployment`), `""` for none.
+   * - In a page:  its page server's pick for `project` (`SPELL_DEPLOYMENT`, else production's), asked once a run, the
+   *   first time something reads it:  `""` until it answers, then the name, and what read it reads again.
+   *   A page server that can't say leaves it `""`.
+   * - The same on every page of the run.
+   */
+  deployment(project?: string): string {
+    const runtime = core.RUNTIME
+    if (runtime?.deployment !== undefined) return runtime.deployment
+    if (!runtime || !project || typeof document === "undefined" || typeof fetch !== "function") return ""
+    let asked = runtime.deploymentsAsked.get(project)
+    if (!asked) {
+      const found = { name: "", arrived: new Tracker() }
+      runtime.deploymentsAsked.set(project, (asked = found))
+      const address = `${DEPLOYMENT_ROUTE}/${project.split("/").map(encodeURIComponent).join("/")}`
+      void fetch(address, { headers: { accept: "application/json" } })
+        .then((answer) => (answer.ok ? (answer.json() as Promise<{ deployment?: unknown }>) : undefined))
+        .then((said) => {
+          if (typeof said?.deployment !== "string" || !said.deployment) return
+          found.name = said.deployment
+          found.arrived.changed()
+        })
+        .catch(() => undefined)
+    }
+    asked.arrived.track()
+    return asked.name
+  },
 
   ////////////////
   // ## Runtime State

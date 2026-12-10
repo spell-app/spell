@@ -274,7 +274,8 @@ export const DEFAULTS_TABLE: Readonly<
     { name: "header", kind: "boolean", group: "content" },
     { name: "sort", kind: "string", group: "behaviour" },
     { name: "search", kind: "string", group: "behaviour" },
-    { name: "span", kind: "number", group: "layout" },
+    { name: "columns", kind: "number", group: "layout" },
+    { name: "rows", kind: "number", group: "layout" },
     { name: "align", kind: "textAlign", group: "layout", values: "alignments" },
     { name: "vertical-align", kind: "verticalAlign", group: "layout", values: "verticalAlignments" }
   ],
@@ -296,6 +297,12 @@ export const DEFAULTS_TABLE: Readonly<
     { name: "required", kind: "boolean", group: "form" },
     { name: "label", kind: "string" },
     { name: "off-value", kind: "string", group: "appearance" }
+  ],
+  "ui-chip-grid": [
+    { name: "parts", kind: "string", group: "content" },
+    { name: "texts", kind: "json", group: "content" },
+    { name: "max", kind: "string", group: "layout" },
+    { name: "narrow", kind: "string", group: "layout" }
   ],
   "ui-code": [
     { name: "source", kind: "string" },
@@ -599,6 +606,7 @@ export const DEFAULTS_TABLE: Readonly<
     { name: "path", kind: "string", group: "behaviour" },
     { name: "arrange", kind: "enum", group: "appearance", values: ["auto", "layers", "groups"] },
     { name: "selected", kind: "json", group: "states" },
+    { name: "tooltip", kind: "json", group: "content" },
     { name: "boundary", kind: "json", group: "content" }
   ],
   "ui-grid": [
@@ -905,7 +913,8 @@ export const DEFAULTS_TABLE: Readonly<
     { name: "spacing", kind: "valueOnly", group: "layout", values: ["lg", "xl"] },
     { name: "padding", kind: "valueOnly", group: "layout", values: ["none"] },
     { name: "inverted", kind: "keyOnly", group: "appearance" },
-    { name: "vertical-align", kind: "verticalAlign", group: "layout", values: "verticalAlignments" }
+    { name: "vertical-align", kind: "verticalAlign", group: "layout", values: "verticalAlignments" },
+    { name: "reorderable", kind: "boolean", group: "behaviour" }
   ],
   "ui-loader": [
     { name: "size", kind: "size", group: "appearance" },

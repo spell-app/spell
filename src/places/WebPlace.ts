@@ -131,6 +131,7 @@ export abstract class WebPlace {
    */
   protected answerTo(request: ApiRequest, context: PlaceContext, changeId?: string): Promise<Response> {
     const isRead = (request.method ?? "GET") === "GET" && changeId === undefined && !context.keepalive
+    if (isRead && request.headers === undefined && request.cache === undefined) return this.askedOnceInFlight(request, context)
     if (!this.deviceCopy) return this.askServer(request, context, changeId)
     if (isRead) return this.answerFromCopy(request, context)
     return this.askServer(request, context, changeId).then((response) => {
@@ -139,6 +140,44 @@ export abstract class WebPlace {
       return response
     })
   }
+
+  /**
+   * A read, asked ONCE while it's in flight:  the same address asked again for the same person before it's answered
+   * waits for that answer, its own copy of it, rather than asking again (two lists of one page drawn at once).
+   * - Each asker's own signal gives up on it for that one alone;  the request stops when every one of them has.
+   * - Answered, or failed, it's done:  the next read asks again.
+   * - throws as `askServer()`, or the asker's signal's reason
+   */
+  private askedOnceInFlight(request: ApiRequest, context: PlaceContext): Promise<Response> {
+    const key = `${context.identity ?? ""}\n${this.api.addressFor(request)}`
+    const inFlight = this.readsInFlight.get(key)
+    if (inFlight) {
+      inFlight.askers++
+      const copy = new Promise<Response>((resolve, reject) => inFlight.joined.push({ resolve, reject }))
+      return askedFor(copy, inFlight, context.signal)
+    }
+    const shared: ReadInFlight = { joined: [], askers: 1, stop: new AbortController() }
+    this.readsInFlight.set(key, shared)
+    const own = { ...context, signal: shared.stop.signal }
+    const asked = this.deviceCopy ? this.answerFromCopy(request, own) : this.askServer(request, own)
+    // each who joined has its own copy, made before anyone reads the answer's body
+    const answered = asked.then(
+      (response) => {
+        this.readsInFlight.delete(key)
+        for (const { resolve } of shared.joined) resolve(copyOf(response))
+        return response
+      },
+      (error: unknown) => {
+        this.readsInFlight.delete(key)
+        for (const { reject } of shared.joined) reject(error)
+        throw error
+      }
+    )
+    return askedFor(answered, shared, context.signal)
+  }
+
+  /** Each read in flight, by who asks and its address:  `askedOnceInFlight()`. */
+  private readonly readsInFlight = new Map<string, ReadInFlight>()
 
   /**
    * Send `request` once, and hear its answer AS IT COMES (epic `data` P66):  each piece of its text, as `shape` holds it.
@@ -417,4 +456,44 @@ function isOutOfRequests(error: ApiError): boolean {
 /** This page's write token, from the server that served it:  `undefined` outside a page it served. */
 export function pageToken(): string | undefined {
   return (globalThis as { SPELL_SERVER?: { token?: string } }).SPELL_SERVER?.token
+}
+
+/** One read asked of the server, and who's waiting for it:  `WebPlace.askedOnceInFlight()`. */
+type ReadInFlight = {
+  /** Those who asked after it was sent:  each answered with its own copy. */
+  joined: Array<{ resolve: (response: Response) => void; reject: (error: unknown) => void }>
+  /** How many still want it. */
+  askers: number
+  /** Stops the request, once nobody wants it. */
+  stop: AbortController
+}
+
+/**
+ * `answer`, for one asker of a read in flight:  given up on when `signal` is, and the request stopped once every asker
+ * has given up.  - throws what `answer` throws, or `signal`'s reason
+ */
+function askedFor(answer: Promise<Response>, shared: ReadInFlight, signal: AbortSignal | undefined): Promise<Response> {
+  if (!signal) return answer
+  if (signal.aborted) {
+    answer.catch(() => {})
+    return giveUp(shared, signal)
+  }
+  return new Promise<Response>((resolve, reject) => {
+    const abort = () => giveUp(shared, signal).catch(reject)
+    signal.addEventListener("abort", abort, { once: true })
+    answer.then(resolve, reject).finally(() => signal.removeEventListener("abort", abort))
+  })
+}
+
+/** One asker less:  the last stops the request.  Rejects with `signal`'s reason. */
+function giveUp(shared: ReadInFlight, signal: AbortSignal): Promise<never> {
+  if (--shared.askers <= 0) shared.stop.abort(signal.reason)
+  return Promise.reject(signal.reason)
+}
+
+/** A copy of `response`, its body unread, saying where it came from as the answer did. */
+function copyOf(response: Response): Response {
+  const copy = response.clone()
+  if (copy.url !== response.url) Object.defineProperty(copy, "url", { value: response.url })
+  return copy
 }

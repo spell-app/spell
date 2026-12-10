@@ -50,6 +50,54 @@ export class AddressRoutes<R> {
   ////////////////
 
   /**
+   * The attribute a running site's frame names its LINK BASE in:  where its own addresses are on the page,
+   * `/run/<project>` in the editor's Run, `/preview/<project>` in Preview (`SiteHost.linkBase`;  epic `spell-main`
+   * P3, I9).
+   */
+  static readonly LINK_BASE_ATTRIBUTE = "data-link-base"
+
+  /**
+   * The `href` a link to `link` draws, inside `element`:  one of a site's own addresses (`/hardware/systems`) under the
+   * link base of the site it's in (`LINK_BASE_ATTRIBUTE`, `/run/<project>/hardware/systems`);  any other link as it is.
+   * - So a link opened in a new tab or window, middle- or cmd-clicked, or copied, goes to that page;  before, the bare
+   *   address went to the server's own `/hardware/systems`, Spell's home page.
+   * - A plain click is still the site's:  it goes there in place (`siteAddressOf()` takes the base off again).
+   * - The ONE rule for every Spell UI element's link (`UIComponent.linkTo`) and the site's own navigation.
+   * - The base is looked for up from `element`, through shadow roots;  none, the link as it is.
+   */
+  static siteHref(element: Node | undefined, link: string): string {
+    if (!AddressRoutes.isSiteAddress(link)) return link
+    const base = AddressRoutes.linkBaseAbove(element)
+    return base ? `${base}${link === "/" ? "" : link}` : link
+  }
+
+  /**
+   * The site's own address an `href` names:  the link base (`siteHref()`) taken off its front, `/run/<project>/films/4`
+   * => `/films/4`, `/run/<project>` => `/`;  any other `href` as it is.
+   */
+  static siteAddressOf(href: string, base: string | undefined): string {
+    if (!base || !href.startsWith(base)) return href
+    const rest = href.slice(base.length)
+    if (rest === "") return "/"
+    if (rest.startsWith("/")) return rest
+    return /^[?#]/.test(rest) ? `/${rest}` : href
+  }
+
+  /** Is `link` one of a site's own addresses, from its root (`/films`), not a link out of it nor a section (`#x`)? */
+  private static isSiteAddress(link: string): boolean {
+    return link.startsWith("/") && !link.startsWith("//")
+  }
+
+  /** The link base of the nearest site frame up from `node`, through shadow roots;  `undefined` for none. */
+  private static linkBaseAbove(node: Node | undefined): string | undefined {
+    for (let at: Node | null | undefined = node; at; at = at.parentNode ?? (at as Partial<ShadowRoot>).host) {
+      const base = (at as Partial<Element>).getAttribute?.(AddressRoutes.LINK_BASE_ATTRIBUTE)
+      if (base) return base
+    }
+    return undefined
+  }
+
+  /**
    * The link a click landed on, when a router may take the click over:  the `<a>` and its `href` as written.
    * - `undefined` for a click the browser keeps:
    *   - already handled (`defaultPrevented`), not the main button, or with a modifier key (a new tab, a download)

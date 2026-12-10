@@ -177,7 +177,7 @@ export class PerfRun {
       })
     }
     if (steps.includes("pipeline")) await step("pipeline", "Solitaire", async () => this.pipeline())
-    // the list benchmark (epic `solid-2-final` P39):  Spell's half on the editor build's run page, Solid's on its own build
+    // the list benchmark (epic `solid-2-final` P39):  Spell's half on the editor build's Preview page, Solid's on its own build
     if (steps.includes("bench")) {
       await step("bench", "desktop", async () => {
         const bench = await builds.serve(builds.build("bench"), pagePort)

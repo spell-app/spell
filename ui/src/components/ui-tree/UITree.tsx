@@ -6,7 +6,6 @@ import { PrefStore } from "spell/util/persist/PrefStore"
 import { drawnInWindow } from "spell/element/drawnWindow"
 import { E, UI } from "spell/ui/core"
 import { JSON_CHANGED, JsonChild } from "spell/ui/components/ui-json/JsonChild"
-import { TreeMeasure } from "spell/ui/components/ui-tree-diagram/TreeMeasure"
 import { treeVocabulary } from "./UITree.en"
 import { DEFAULT_ROW_PARTS, type RowPart, type TreeItemData } from "./UITree.types"
 import { UITreeItem } from "./UITreeItem"
@@ -32,6 +31,11 @@ export class DOMTreeElement extends E.DOMElement<UITree> {
   /** Close every row, so only the top rows show (`UITree.closeAll()`). */
   closeAll(): void {
     this.component?.closeAll()
+  }
+
+  /** Read the column widths and path kept under its `id` again, as it does as it connects (`UITree.readKept()`). */
+  readKept(): void {
+    this.component?.readKept()
   }
 }
 
@@ -71,6 +75,7 @@ export class DOMTreeElement extends E.DOMElement<UITree> {
  *     `widths:<id>`);  one without, until the page reloads.
  *   - `path`:  the ids of each column's pick, from the top;  set it to open a path, read it as people pick.
  *     A tree with an `id` keeps it in the same store (`path:<id>`), and opens it again on a page that sets none.
+ *   - Both are read as it connects;  `readKept()` reads them again, for a page that gives a tree on it a new `id`.
  *   - `slot="detail"`:  a pane after the last column, tight against it, showing what's picked (`detailPane()`).
  *     - Drawn only while something is slotted and something is picked;  the tree sets the slotted element's `item`.
  *     - As wide as its content, until its line is dragged (kept with the widths);  the columns make room for it.
@@ -84,8 +89,9 @@ export class DOMTreeElement extends E.DOMElement<UITree> {
  *   - `sticky-path`:  the path line above the columns, naming each column's pick;  a click on one picks it again,
  *     keeping the columns after it, and scrolls its column into view.
  *     The selected row's name is in bold;  outer names that would show fewer than about 3 letters fold into one `…`.
- *   - Narrow columns:  while the columns don't fit the tree's width, the first ones narrow to a strip with their pick's
- *     icon and name, as few as it takes, never the last `narrow-before` (2) nor the selected row's.
+ *   - Narrow columns, only with `narrow-before` set (none by default:  the columns keep their widths, and the box
+ *     scrolls sideways):  while the columns don't fit the tree's width, the first ones narrow to a strip with their
+ *     pick's icon and name, as few as it takes, never the last `narrow-before` nor the selected row's.
  *     On a tree under `SMALL_TREE_PX` (600px) wide, a phone's, while the full columns can't share the room even at
  *     `column-min-width`, more narrow, the selected row's too, down to the last alone:  so the column it opened shows
  *     whole rather than scrolled half out of view.
@@ -327,9 +333,9 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
     const [labels, current] = JSON.parse(pathKey) as [string[], number]
     const plain = line.querySelector(".path-row:not(.current)") ?? line
     const bold = line.querySelector(".path-row.current") ?? plain
-    const plainFont = TreeMeasure.fontOf(plain)
-    const boldFont = TreeMeasure.fontOf(bold)
-    const widthOf = (text: string, font: string) => TreeMeasure.widthOf(text, font) ?? 0
+    const plainFont = E.TextMeasure.fontOf(plain)
+    const boldFont = E.TextMeasure.fontOf(bold)
+    const widthOf = (text: string, font: string) => E.TextMeasure.widthOf(text, font) ?? 0
     const style = getComputedStyle(line)
     const em = parseFloat(style.fontSize) || DEFAULT_EM_PX
     const room =
@@ -1031,11 +1037,25 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
     return Math.max(this.columnLeastPx, Math.min(this.columnMostPx, width))
   }
 
-  /** A column width given as CSS, held between `columnLeastPx` and `columnMostPx`, as CSS. */
+  /**
+   * A column width given as CSS, held between `column-min-width` and `column-max-width`, as CSS.
+   * - Those two in their own units (`lengthCSSOf()`):  an `em` is the columns' own from the first frame, where
+   *   `columnLeastPx` takes one as 16px until it's measured (`12em` drew a 13px tree's columns 192px wide for a frame,
+   *   then 156px).
+   */
   private clampColumnCSS(width: string): string {
-    const least = this.columnLeastPx
-    const most = this.columnMostPx
-    return most === Infinity ? `max(${least}px, ${width})` : `clamp(${least}px, ${width}, ${most}px)`
+    const least = this.lengthCSSOf(this.columnMinWidth, "<ui-tree column-min-width>") ?? `${MIN_COLUMN_PX}px`
+    const most = this.lengthCSSOf(this.columnMaxWidth, "<ui-tree column-max-width>")
+    // `clamp()`'s least wins over its most, as `columnMostPx` is never under `columnLeastPx`
+    return most === undefined ? `max(${least}, ${width})` : `clamp(${least}, ${width}, ${most})`
+  }
+
+  /** One `size` entry given as text, as CSS:  `em` and `rem` as given, else in px;  `undefined` as `lengthPxOf()`. */
+  private lengthCSSOf(text: string | undefined, source: string): string | undefined {
+    if (!text) return undefined
+    const size = E.PaneSizes.sizeFor(String(text), { source })
+    if (!size || E.PaneSizes.isAuto(size)) return undefined
+    return size.units === "em" || size.units === "rem" ? `${size.value}${size.units}` : `${this.fixedSizePxOf(size)}px`
   }
 
   /** One `size` entry given as text, in px;  `undefined` for none, `auto` or one that isn't a size (warned about). */
@@ -1343,6 +1363,19 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
     E.beforeNextPaint(() => this.measureDefaultWidth())
     // the picks it was drawn with, in view
     this.showNewestColumn()
+    this.readKept()
+  }
+
+  /**
+   * Read what it kept under its `id` again:  the column widths a person set, and the path they left it at, which it
+   * opens when the page sets none (`path`), as it does as it connects.
+   * - For a page that changes the `id` of a tree already on it, e.g. one tree showing one document after another,
+   *   each kept under an `id` of its own:  set the `id` (and `items`, and `path` or none), then `readKept()`.
+   * - Before it connects, outside columns, or without an `id`:  nothing.
+   * - Widths it doesn't find go back to none:  each column as `size` says.
+   */
+  readKept(): void {
+    if (!this.isConnected || !this.isColumns || isServer) return
     const id = this.domElement.id
     if (!id) return
     const kept = UITree.keptWidths(id)
@@ -1386,18 +1419,35 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
     return E.beforeNextPaint(() => this.measureFitWidths())
   }
 
-  /** Measure each `auto` column on screen that a person hasn't sized, and isn't narrow (`fitWidths`). */
+  /**
+   * Measure each `auto` column on screen that a person hasn't sized, and isn't narrow (`fitWidths`).
+   * - A column takes its new width at once, not eased (`:state(fitting)`, for a frame):  easing is for a strip
+   *   narrowing or widening, and a column eased from the token's width to its rows' showed as a flash of wider columns.
+   */
   private measureFitWidths() {
     if (!this.defaultWidthPx) this.measureDefaultWidth()
     const most = this.columnMostPx === Infinity ? this.defaultWidthPx * FIT_MOST_TIMES : this.columnMostPx
-    this.fitWidths = this.columnIndexes.map((index) => {
+    const widths = this.columnIndexes.map((index) => {
       const isMeasured =
         E.PaneSizes.isAuto(this.sizeOfColumn(index)) &&
         this.draggedWidthOf(index) === undefined &&
         !this.isNarrowColumn(index)
       return (isMeasured ? this.measureFitWidth(index, most) : undefined) ?? this.fitWidths[index]
     })
+    if (E.isSameList(widths, this.fitWidths)) return
+    this.isFitting = true
+    this.fitWidths = widths
+    this.endFitting()
+    this.endFitting = E.beforeNextPaint(() => {
+      this.isFitting = false
+    })
   }
+
+  /** The `auto` columns are taking the widths just measured:  `:state(fitting)`, so they take them with no easing. */
+  @E.state @E.cssState("fitting") accessor isFitting = false
+
+  /** Cancels clearing `isFitting`, when it's waiting to. */
+  private endFitting: () => void = () => undefined
 
   /**
    * The width column `index` needs to show its longest row whole, in px, from `column-min-width` to `most`,
@@ -1470,7 +1520,7 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
 
   /**
    * The words and `which` tracks `items` need in `column`, in px:  each label and `which` measured in its row's
-   * font (`TreeMeasure.widthOf()`), from one row drawn;  `undefined` while no row is.
+   * font (`E.TextMeasure.widest()`), from one row drawn;  `undefined` while no row is.
    * - `which`:  its widest, with its margin;  `undefined` when no drawn row has one to take its font from,
    *   but some item does, so the grid sizes it from the rows drawn.
    * - Kept per list and font:  a pick that leaves a column's list alone doesn't measure its 5,000 labels again.
@@ -1479,14 +1529,13 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
     const words = column.querySelector(".column-row .words")
     if (!words) return undefined
     const which = this.shows("which") ? column.querySelector(".column-row .which") : null
-    const wordsFont = TreeMeasure.fontOf(words)
-    const whichFont = which ? TreeMeasure.fontOf(which) : ""
+    const wordsFont = E.TextMeasure.fontOf(words)
+    const whichFont = which ? E.TextMeasure.fontOf(which) : ""
     const whichMargin = which ? parseFloat(getComputedStyle(which).marginInlineStart) || 0 : 0
     const key = `${wordsFont}|${whichFont}|${whichMargin}|${this.shows("which")}`
     const kept = this.measuredTracks.get(items)
     if (kept?.key === key) return kept.tracks
-    const widest = (texts: (string | undefined)[], font: string) =>
-      Math.ceil(Math.max(0, ...texts.map((text) => (text ? (TreeMeasure.widthOf(text, font) ?? 0) : 0))))
+    const widest = (texts: (string | undefined)[], font: string) => E.TextMeasure.widest(texts, font) ?? 0
     const hasWhich = this.shows("which") && items.some((item) => item.which && !isHeader(item))
     // a header spans the whole row, cut short with an ellipsis:  it widens no track
     const rows = rowsOnly(items)
@@ -1834,7 +1883,8 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
   /**
    * The columns that take a narrow strip's room, by level:  while the columns don't fit the tree's width, the first
    * ones, as few as it takes, each a strip with its pick's name.
-   * - Never the last `narrow-before` (2), nor the selected row's column.
+   * - None without `narrow-before`, at a phone's width too:  the columns keep their widths, and the box scrolls.
+   * - Never the last `narrow-before`, nor the selected row's column.
    *   - Under `SMALL_TREE_PX` wide (a phone's), while the full columns can't share the room even at
    *     `column-min-width`, more narrow, from the first, the selected row's too, all but the last if it takes that:
    *     so the column it opened shows whole, never two full columns scrolled half out of the box.
@@ -1844,14 +1894,15 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
    *   stay where they are and the selected one stays in view.
    */
   get narrowColumns(): readonly number[] {
-    if (!this.isColumns || !this.boxWidthPx || !this.defaultWidthPx) return []
+    const narrowBefore = this.narrowBefore
+    if (narrowBefore === undefined || !this.isColumns || !this.boxWidthPx || !this.defaultWidthPx) return []
     const count = this.columnIndexes.length
     const selected = this.selectedColumn
     const room = this.columnsRoomPx
     let total = 0
     for (let index = 0; index < count; index++) total += this.widthPxOf(index)
     const narrow: number[] = []
-    for (let index = 0; index < count - (this.narrowBefore ?? 2) && total > room; index++) {
+    for (let index = 0; index < count - narrowBefore && total > room; index++) {
       if (index === selected) continue
       narrow.push(index)
       total -= this.widthPxOf(index) - this.narrowWidthPx
@@ -3501,8 +3552,8 @@ const NARROW_WIDTH = "var(--_ui-tree-narrow-width)"
 const NARROW_PILL_ROOM_PX = 8
 
 /**
- * Under this width, in px, a tree in columns is a phone's:  rather than scroll, its columns narrow down to the last
- * alone (`narrowColumns`).
+ * Under this width, in px, a tree in columns with `narrow-before` is a phone's:  rather than scroll, its columns
+ * narrow down to the last alone (`narrowColumns`).
  * - Two full columns at their least (`column-min-width`, 12em say) and the strips before them overflow a phone, and
  *   the box, scrolled to the last column, cut the one before it mid-word.
  */

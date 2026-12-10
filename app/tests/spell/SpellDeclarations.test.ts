@@ -153,7 +153,11 @@ describe("SpellDeclarations.importScope()", () => {
     // never an import's -- the importer may give it anything (see `MemberReadExpression.warnIfUndeclared()`).
     // - A pile's `name` isn't one:  every list has one, built in (epic `spanish` P15).
     expect(fromSources[0]!.errors).toEqual([])
-    expect(fromDeclarations).toEqual(fromSources)
+    // - but a view drawn names the project it's declared in (`tagProjectOf()`, epic `data-explorer` P11):  compiled
+    //   with the app, the card image is the app's own, `<test-project-card-image>`;  imported, the library's,
+    //   `<cards-card-image>`
+    const asImported = JSON.parse(JSON.stringify(fromSources).replaceAll("test-project-card-image", "cards-card-image"))
+    expect(fromDeclarations).toEqual(asImported)
   })
 
   test("records where each name came from", () => {

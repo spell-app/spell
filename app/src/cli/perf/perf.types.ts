@@ -61,9 +61,10 @@ const ALL_DEFINED = `!document.querySelector(":not(:defined):not(ui-tooltip)")`
  *   (at phone width the editor shows the app alone:  the cards alone)
  * - `docs`:  Spell UI's kitchen sink;  `epic`:  epic-engine's epic page, the biggest;  both ready once every element
  *   is defined
- * - `run`:  Solitaire running alone, the editor's Run mode
+ * - `run`:  Solitaire running alone, on Preview's page (`/preview/`, was the run page at `/run/`;  epic `spell-main`
+ *   P3), so its numbers stay comparable:  every `/run/` address is the whole editor now
  * - the kinds epic `solid-2-final` P19 added, not in a quick run's default pages (`--page site,cloud,programs`):
- *   - `site`:  a built site on the run page, the Spell UI site's guide;  ready once its layout has drawn
+ *   - `site`:  a built site on Preview's page, the Spell UI site's guide;  ready once its layout has drawn
  *   - `cloud`:  a cloud app, one program on a plain page in a `<spell-viewer>` (the view elements demo:  Solitaire,
  *     its own tags);  ready once its tags are defined
  *   - `programs`:  several programs on one plain page, a viewer each (Counter, Task List, Solitaire);  ready once the
@@ -91,7 +92,7 @@ export const PERF_PAGES: Record<PerfPageName, PerfPage> = {
   },
   run: {
     name: "run",
-    url: ({ editor }) => `${editor}run/@spell/examples/Solitaire`,
+    url: ({ editor }) => `${editor}preview/@spell/examples/Solitaire`,
     storage: EDITOR_STORAGE,
     blockWrites: true,
     isEditorBuild: true,
@@ -99,7 +100,7 @@ export const PERF_PAGES: Record<PerfPageName, PerfPage> = {
   },
   site: {
     name: "site",
-    url: ({ editor }) => `${editor}run/@spell/guides/SpellUI`,
+    url: ({ editor }) => `${editor}preview/@spell/guides/SpellUI`,
     blockWrites: true,
     isEditorBuild: true,
     ready: `() => !!${DEEP_QUERY}(document, "ui-page-layout ui-header, ui-page-layout h1")`
@@ -133,13 +134,13 @@ export type BenchHalf = (typeof BENCH_HALVES)[number]
 
 /**
  * Each half's page:  ready once its "Make" button is on it.
- * - `spell`:  the Spell program `@spell/test/list-bench` on the editor build's run page, as a project runs alone
+ * - `spell`:  the Spell program `@spell/test/list-bench` on the editor build's Preview page, as a project runs alone
  * - `solid`:  `bench/list-bench-solid.html`, the plain Solid build (`PerfBuilds`, `bench`)
  */
 export const BENCH_PAGES: Record<BenchHalf, PerfPage> = {
   spell: {
     name: "spell",
-    url: ({ editor }) => `${editor}run/@spell/test/list-bench`,
+    url: ({ editor }) => `${editor}preview/@spell/test/list-bench`,
     blockWrites: true,
     isEditorBuild: true,
     ready: `() => !!${DEEP_QUERY}(document, ".bench-make")`

@@ -113,7 +113,8 @@ export class DynamicMethodRule extends SpellStatement<"thisArg?|callArgs[]?|prop
    *   e.g. a `Chip` for Card's `put (a card) on (a pile)`, or a `Deck` for its pile.
    * - Unknown always fits, so untyped code parses as it did.
    * - Its receiver left out (`onThis()`):  only inside our type's own methods,
-   *   or anywhere on a one-of-a-kind app's one instance (`theOnlyOne()`).
+   *   or anywhere on a one-of-a-kind app's one instance (`theOnlyOne()`),
+   *   unless the type the call is inside reads the same words itself (`ownReadingWins()`).
    * - A call that's all words, no arguments, is `specific`:  the project's own phrase beats a built-in reading of
    *   the same words (Owen, epic page `outline-spell`):  `draw its placeholder` is the pile's `drawItsPlaceholder()`,
    *   not drawing a property `placeholder`.  One with arguments isn't:  `draw the card` stays `draw_thing`'s.
@@ -128,7 +129,7 @@ export class DynamicMethodRule extends SpellStatement<"thisArg?|callArgs[]?|prop
     // on this thing:  inside our type's own methods, or anywhere on a one-of-a-kind app (`solitaire is an app`)
     if (this.onThis(match) && !this.insideOurType(scope)) {
       const only = this.theOnlyOne(scope)
-      if (!only) return undefined
+      if (!only || this.ownReadingWins(match, tokens)) return undefined
       match.data.onlyOne = only.output ?? only.name
       SpellIdentifier.refuseIfNotMadeYet(match, only)
     } else if (this.onThis(match)) {
@@ -142,6 +143,33 @@ export class DynamicMethodRule extends SpellStatement<"thisArg?|callArgs[]?|prop
       match.priority = Priority.specific
     }
     return match
+  }
+
+  /**
+   * Inside another type's method, does that type's own action read `match`'s words, as far or further?
+   * - Then it's what the call means, not ours on the one of a kind (Owen, 2026-12-06):
+   *   a view's `flip heading`, inside the view, is its own `to flip (heading as text)`,
+   *   not a page's `to flip (key as text)`.
+   * - Its own reading is a call rule on its type (or a super-type) which matches these tokens with the receiver
+   *   left out:  one defined, or one registered `ahead` of its definition.
+   * - Only the rules that can start with the call's first word are tried, and only here:  a call left without its
+   *   receiver, on a one of a kind, inside another type's method.
+   * - A lookup:  call it WHILE PARSING.
+   */
+  private ownReadingWins(match: P.MatchFor<this>, tokens: P.Token[]): boolean {
+    const { scope } = match
+    const inside = P.MethodScope.thingTypeOf(scope)
+    const first = tokens[0]
+    const statements = scope.parser?.rules.statement
+    if (!inside || !first || !statements) return false
+    const rules = statements instanceof P.Choice ? statements.firstWordIndex.rulesFor(first) : [statements]
+    return rules.some((rule) => {
+      if (rule === this || !(rule instanceof DynamicMethodRule) || !rule.thisType || !inside.isA(rule.thisType)) {
+        return false
+      }
+      const own = rule.parse(scope, tokens)
+      return !!own && rule.onThis(own) && own.length >= match.length
+    })
   }
 
   /** Does a word follow `match`, in the `tokens` it was read from:  is it the start of a longer sentence? */

@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test"
 import { EDITOR, SERVING } from "./runningEditor"
 
 /**
- * A link to a SECTION of another page of a site lands on that section, in the editor's Run and on the run page
+ * A link to a SECTION of another page of a site lands on that section, in the editor's Run and on Preview's page
  * (epic `editor` I293):  Button's Usage page links to Examples › State texts.
  * - Usage has a "State texts" section of its own:  a landing asked for too soon found that one, on the page being left,
  *   and Examples then drew with its State texts 2000px down.
@@ -94,19 +94,19 @@ describe.skipIf(!SERVING)("a link to a section of another page", { timeout: 240_
     await browser?.close()
   })
 
-  test("on the run page, lands on the section of the page it goes to", async () => {
-    await page.goto(`${EDITOR}run/${PROJECT}/button`, { timeout: 60_000 })
+  test("on Preview's page, lands on the section of the page it goes to", async () => {
+    await page.goto(`${EDITOR}preview/${PROJECT}/button`, { timeout: 60_000 })
     await page.locator(".spell-site").waitFor({ timeout: 60_000 })
     await page.waitForTimeout(SETTLE_MS)
     await clickLink(page, SECTION_LINK)
     await page.waitForTimeout(SETTLE_MS)
-    expect(new URL(page.url()).pathname).toBe(`/run/${PROJECT}/button/examples`)
+    expect(new URL(page.url()).pathname).toBe(`/preview/${PROJECT}/button/examples`)
     expect(new URL(page.url()).hash).toBe(`#${SECTION}`)
     await expectLanded(page, SECTION)
   })
 
-  test("on the run page, a page opened at a section lands on it (I277)", async () => {
-    await page.goto(`${EDITOR}run/${PROJECT}${SECTION_LINK}`, { timeout: 60_000 })
+  test("on Preview's page, a page opened at a section lands on it (I277)", async () => {
+    await page.goto(`${EDITOR}preview/${PROJECT}${SECTION_LINK}`, { timeout: 60_000 })
     await page.locator(".spell-site").waitFor({ timeout: 60_000 })
     await page.waitForTimeout(SETTLE_MS)
     await expectLanded(page, SECTION)

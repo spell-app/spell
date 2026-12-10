@@ -34,7 +34,14 @@ import { SP } from "spell/parser/spell"
 import { SPELL_VERSION } from "./spell.types"
 
 /** Which old form a problem is about:  `OLD_FORMS`' ids. */
-export type OldFormId = "parts" | "animation" | "wait-for" | "line-end-comment" | "each-device" | "type-address"
+export type OldFormId =
+  | "parts"
+  | "animation"
+  | "wait-for"
+  | "line-end-comment"
+  | "each-device"
+  | "type-address"
+  | "bracketed-things"
 
 /** One of Spell's old forms:  a deprecation. */
 export type OldForm = {
@@ -100,6 +107,13 @@ export const OLD_FORMS: readonly OldForm[] = [
     deprecatedIn: "0.10.0",
     // an error at once (Q144):  its fix moves the line for you
     droppedIn: "0.10.0"
+  },
+  {
+    id: "bracketed-things",
+    about: "a list of things ending its line goes one to a line, `- ...`, not `[(a new ... with ...), ...]`",
+    date: "2026-12-06",
+    changedIn: "language, dashed lists",
+    deprecatedIn: "0.11.0"
   }
 ]
 
@@ -133,7 +147,12 @@ export type OldFormData = {
   replacement?: string
   /** A line that moves into its type's block:  where, and as what (`SP.TypeLineMoves`, epic `data` P67). */
   move?: SP.TypeLineMove
+  /** A bracketed list of things as a list one item to a line:  its line's new words, and each item's line. */
+  dashed?: DashedRewrite
 }
+
+/** A bracketed list of things written one to a line:  `a new list of boxes:`, then `name = "top"` ... each `- `. */
+export type DashedRewrite = { list: string; items: string[] }
 
 export class OldForms {
   /**
@@ -184,12 +203,23 @@ export class OldForms {
   static report(
     match: P.Match,
     at: P.Token[],
-    { id, message, replacement, move }: { id: OldFormId; message: string; replacement?: string; move?: SP.TypeLineMove }
+    {
+      id,
+      message,
+      replacement,
+      move,
+      dashed
+    }: { id: OldFormId; message: string; replacement?: string; move?: SP.TypeLineMove; dashed?: DashedRewrite }
   ): P.Match | undefined {
     const { scope } = match
     const form = OldForms.form(id)
     const problem = SP.spellParser.createParseError(scope, at, OldForms.messageFor(scope, form, message))
-    Object.assign(problem.data, { oldForm: id, replacement, ...(move && { move }) } satisfies OldFormData)
+    Object.assign(problem.data, {
+      oldForm: id,
+      replacement,
+      ...(move && { move }),
+      ...(dashed && { dashed })
+    } satisfies OldFormData)
     if (OldForms.isDropped(form)) return problem
     SP.SpellWarnings.note(match, problem.message!, problem)
     return undefined
@@ -280,13 +310,15 @@ export class OldForms {
     if (!oldForm || start === undefined || end === undefined) return []
     const form = OldForms.form(oldForm)
     const written = text.slice(start, end)
-    const { move } = problem.data as OldFormData
+    const { move, dashed } = problem.data as OldFormData
     const edits =
       oldForm === "line-end-comment"
         ? OldForms.lineEndNoteMoved(text, problem)
         : oldForm === "type-address" && move
           ? SP.TypeLineMoves.moved(text, start, move)
-          : OldForms.wordsReplaced(text, problem)
+          : oldForm === "bracketed-things" && dashed
+            ? OldForms.dashedList(text, problem, dashed)
+            : OldForms.wordsReplaced(text, problem)
     const message = problem.message ?? ""
     return [{ form, start, end, written, replacement, isDropped: OldForms.isDropped(form), message, edits }]
   }
@@ -303,6 +335,20 @@ export class OldForms {
     const written = text.slice(start, end)
     const word = /^[A-ZÁÉÍÓÚÑ]/.test(written) ? replacement[0]!.toUpperCase() + replacement.slice(1) : replacement
     return [{ start, end, newText: word }]
+  }
+
+  /**
+   * A bracketed list of things ending its line, written one to a line:  `[(a new box with name = "top"), ...]` =>
+   * `a new list of boxes:`, then each thing's pairs on a line of its own under it, one indent in, `- name = "top"`.
+   * - Indented as the line's own indent says:  a tab more, or two spaces more when it's spaces.
+   */
+  private static dashedList(text: string, problem: P.Match, { list, items }: DashedRewrite): OldFormEdit[] {
+    const { start, end } = problem as { start: number; end: number }
+    const lineStart = text.lastIndexOf("\n", start - 1) + 1
+    const indent = /^[ \t]*/.exec(text.slice(lineStart))![0]
+    const more = indent.includes(" ") && !indent.includes("\t") ? "  " : "\t"
+    const lines = items.map((item) => `\n${indent}${more}- ${item}`).join("")
+    return [{ start, end, newText: `${list}${lines}` }]
   }
 
   /** A line-end note's edits, moved to the line under it:  `SP.LineEndComments.moved()`. */

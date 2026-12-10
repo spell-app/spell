@@ -1,4 +1,5 @@
 import { E, UI } from "spell/ui/core"
+import { tableItemPlaces, type CellPlace, type ItemRow } from "spell/util/tableItemPlaces"
 
 /****************
  * ### `TableRows`
@@ -8,8 +9,10 @@ import { E, UI } from "spell/ui/core"
  * - Rows are the table's own children;  cells, each row's.
  *   Tags by their CANONICAL name (`UI.vocabulary.canonicalTagFor()`), so a translated page's `<es-fila>` counts.
  * - A row is a header row with `header`, a footer row with `footer`;  every other row is the body.
- * - Every cell of a header row is a header;  columns count `span`s, as a native table's count `colspan`s;
- *   cells never span rows.
+ * - Every cell of a header row is a header;  columns count each cell's `columns`, as a native table's count `colspan`s.
+ * - An ITEM:  a row of rows, an item of a list drawn with several rows sharing the columns.  It's one body row to the
+ *   table (sorted, striped, lit as one);  its first row's cells are its cells;  each cell is placed in it by
+ *   `tableItemPlaces()`, covering `columns` and `rows` of its item's rows, never the next item's.
  * - STATIC and instance-free on purpose:  it holds no state, as `TableSort` doesn't.
  ****************/
 export class TableRows {
@@ -18,9 +21,48 @@ export class TableRows {
     return [...table.children].filter((child) => TableRows.is(child, ROW))
   }
 
-  /** The cells of `row`, in order. */
+  /** The cells of `row`, in order;  an item's, its first row's. */
   static cells(row: Element): Element[] {
-    return [...row.children].filter((child) => TableRows.is(child, CELL))
+    const first = TableRows.itemRows(row)[0]
+    return [...(first ?? row).children].filter((child) => TableRows.is(child, CELL))
+  }
+
+  /** The rows of `item`, a row of rows, in order;  none for a row of cells. */
+  static itemRows(item: Element): Element[] {
+    return [...item.children].filter((child) => TableRows.is(child, ROW))
+  }
+
+  /**
+   * Where each cell of `item`, a row of rows in `table`, goes in its grid (`tableItemPlaces()`):  under the columns its
+   * head names (`data-key`), the table `count` columns wide;  a place for each cell, row by row, as drawn.
+   * - A place `cut`:  past the last column, not drawn;  a row too wide for columns made as the page runs.
+   */
+  static itemPlaces(table: Element, item: Element, count: number): Map<Element, CellPlace> {
+    const head = TableRows.headerRows(table).at(-1)
+    const heads = head
+      ? TableRows.cells(head).map((cell) => ({
+          name: cell.getAttribute(COLUMN_KEY) ?? undefined,
+          columns: TableRows.span(cell)
+        }))
+      : undefined
+    const rows = TableRows.itemRows(item)
+    const cells = rows.map((row) => [...row.children].filter((child) => TableRows.is(child, CELL)))
+    const written: ItemRow[] = rows.map((row, at) => ({
+      cells: cells[at]!.map((cell) => ({
+        name: at > 0 ? (cell.getAttribute(COLUMN_NAME) ?? undefined) : undefined,
+        columns: TableRows.span(cell),
+        rows: TableRows.rowSpan(cell)
+      })),
+      written: TableRows.writtenPlace(row)
+    }))
+    const placed = tableItemPlaces(written, { heads, count }).places
+    return new Map(cells.flatMap((row, at) => row.map((cell, index) => [cell, placed[at]![index]!] as const)))
+  }
+
+  /** The item `cell` is in, a row of rows of `table`:  `undefined` for a cell of a row of its own. */
+  static itemOf(table: Element, cell: Element): Element | undefined {
+    const item = cell.parentElement?.parentElement
+    return item?.parentElement === table && TableRows.is(item, ROW) ? item : undefined
   }
 
   /** Is `row` a header row? */
@@ -33,9 +75,20 @@ export class TableRows {
     return TableRows.isOn(row, FOOTER)
   }
 
-  /** Columns `cell` covers:  its `span`, a whole number, at least 1. */
+  /** Columns `cell` covers:  its `columns`, a whole number, at least 1. */
   static span(cell: Element): number {
-    return TableRows.spanOf(TableRows.value(cell, SPAN))
+    return TableRows.spanOf(TableRows.value(cell, COLUMNS))
+  }
+
+  /** Its item's rows `cell` covers, its own and those under it:  its `rows`, a whole number, at least 1. */
+  static rowSpan(cell: Element): number {
+    return TableRows.spanOf(TableRows.value(cell, ROWS))
+  }
+
+  /** `row`'s place among its item's rows as written (`data-row`), when a row above may not be drawn. */
+  private static writtenPlace(row: Element): number | undefined {
+    const place = Math.floor(Number(row.getAttribute(WRITTEN_ROW)))
+    return Number.isFinite(place) && place > 0 ? place : undefined
   }
 
   /** Columns of `table`:  the widest row's spans added up;  at least 1. */
@@ -98,7 +151,7 @@ export class TableRows {
   }
 
   /**
-   * A span from what a `span` or `colspan` attribute says (`"2"`, `2`):  a whole number, at least 1.
+   * A span from what a `columns`, `rows` or `colspan` attribute says (`"2"`, `2`):  a whole number, at least 1.
    * - Static:  a native table's `colspan` (`TableSort`) and `<ui-cell>`'s own read through it too.
    */
   static spanOf(value: unknown): number {
@@ -177,8 +230,20 @@ const HEADER = "header"
 /** A row's `footer`. */
 const FOOTER = "footer"
 
-/** A cell's `span`. */
-const SPAN = "span"
+/** A cell's `columns`:  how many it covers. */
+const COLUMNS = "columns"
+
+/** A cell's `rows`:  how many of its item's rows it covers. */
+const ROWS = "rows"
+
+/** An item's later row's place among its rows as written (a Spell list's table writes it). */
+const WRITTEN_ROW = "data-row"
+
+/** A later row's cell's column, by name (a Spell list's table writes it, `<cell "Owner">`). */
+const COLUMN_NAME = "data-column"
+
+/** A header cell's column name (a Spell list's table writes it). */
+const COLUMN_KEY = "data-key"
 
 /** A cell's shared `width` and `min-width`. */
 const WIDTH = "width"

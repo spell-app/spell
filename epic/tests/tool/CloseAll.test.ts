@@ -63,6 +63,41 @@ describe("CloseAll.candidates()", () => {
     expect(CloseAll.candidates(plan, "issues", { working: new Set(["i1"]) })).toEqual([])
     expect(CloseAll.candidates(plan, "todos", { commented: new Set(["t1"]) })).toEqual([])
   })
+
+  // the button counted 13 fixed issues still marked queued for their phase, and the server left all 13:
+  // "13 were not closed:  they changed just now"
+  test("a fixed issue still marked queued for its phase is closed, as the button counted it", () => {
+    plan.queue("i1", "P3 · Build")
+    expect(CloseAll.candidates(plan, "issues")).toEqual(["i1"])
+    expect(CloseAll.apply(plan, "issues", ["i1"]).left).toEqual([])
+  })
+
+  test("queued work not finished yet is still held", () => {
+    plan.queue("i2", "P3 · Build")
+    expect(CloseAll.candidates(plan, "issues")).toEqual(["i1"])
+  })
+})
+
+// Owen, 2026-12-06:  "clear queued when an item is fixed too"
+describe("fixing or closing an item spends its queued work", () => {
+  test("fixed:  no longer queued, its work kept as the record", () => {
+    plan.queue("i2", "P3 · Build")
+    plan.item("i2").setAttribute("urgent", "")
+    plan.fixedForReview("i2", "the fix")
+    expect(plan.item("i2").hasAttribute("queued")).toBe(false)
+    expect(plan.item("i2").getAttribute("work")).toBe("P3 · Build")
+  })
+
+  test("closed:  no longer queued", () => {
+    plan.queue("t2", "P3 · Build")
+    plan.setItem("t2", "done")
+    expect(plan.item("t2").hasAttribute("queued")).toBe(false)
+  })
+
+  test("still open:  still queued", () => {
+    plan.queue("i2", "P3 · Build")
+    expect(plan.item("i2").getAttribute("queued")).toBeTruthy()
+  })
 })
 
 // epic `epic-engine` I487:  "The 'Close' in the Issues header should close done items as well"

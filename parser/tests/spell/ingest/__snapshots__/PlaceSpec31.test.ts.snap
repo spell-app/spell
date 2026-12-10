@@ -2,7 +2,7 @@
 
 exports[`spell place ingest --spec, of a FastAPI 3.1 description > English:  every field typed, and the file parses clean 1`] = `
 "acme jobs is a web server at "https://jobs.acme.test"
-	its rows are its "items"
+	its rows are in "items"
 	it gives up to 500 at a time
 	check it every 30 seconds
 	its next page is asked for with "limit" and "offset"
@@ -21,7 +21,7 @@ a "job" is a thing
 	its "priority" is a number
 	its "retries" is a number
 	its "status" as one of queued, running, done or failed
-	its "stage" as one of build, test or deploy
+	its "stage" as one of build, test, deploy or nothing
 	its "owner" is an owner
 	its "labels" is a list of text
 	its "created at" is a required date
@@ -40,7 +40,7 @@ a "jobs archive" is a thing
 	its "priority" is a number
 	its "retries" is a number
 	its "status" as one of queued, running, done or failed
-	its "stage" as one of build, test or deploy
+	its "stage" as one of build, test, deploy or nothing
 	its "owner" is an owner
 	its "steps" is a list of jobs archive steps
 	its "labels" is a list of text

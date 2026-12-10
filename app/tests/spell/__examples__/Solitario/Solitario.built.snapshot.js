@@ -62,7 +62,7 @@ export class Carta extends TwoSidedView {
 
   moverAPila(pila) {
     if (!core.canGiveUp(this.pila, this) || !core.canTake(pila, this)) core.cancel()
-    this.pila.startingWith(this).forEach((carta) => pila.append(carta))
+    this.pila?.startingWith(this)?.forEach((carta) => pila.append(carta))
   }
 
   jugar() {
@@ -82,7 +82,7 @@ export class Carta extends TwoSidedView {
     core.play("poner carta")
     solitario.puntuación = solitario.puntuación + this.losPuntosPorEnPila(pila)
     const it2 = this.últimaPila
-    if (it2 instanceof Columna && !it2.isEmpty) it2.lastItem?.turnFaceUp()
+    if (it2 instanceof Columna && !it2?.isEmpty) it2?.lastItem?.turnFaceUp()
   }
 
   losPuntosPorEnPila(pila) {
@@ -238,6 +238,7 @@ export class Mazo extends List {
     this.forEach((carta) => nombres.append(carta.nombreCorto))
     return `mazo: ${nombres}`
   }
+  static { core.rememberGetter(this.prototype, "nombreCorto") }
 }
 
 export function testLaCreaciónDelMazo() {
@@ -279,6 +280,7 @@ export class Pila extends ViewableList {
     this.forEach((carta) => (resumen = `${resumen} ${carta.nombreCorto}`))
     return resumen
   }
+  static { core.rememberGetter(this.prototype, "nombreCorto") }
 
   whenCartaDroppedOn(carta) {
     carta.moverAPila(this)
@@ -381,7 +383,7 @@ export class Fundación extends Pila {
   }
 
   canTake(carta) {
-    if (carta !== carta.pila.lastItem) return false
+    if (carta !== carta.pila?.lastItem) return false
     return this.palo === carta.palo && this.valor + 1 === carta.valor
   }
 

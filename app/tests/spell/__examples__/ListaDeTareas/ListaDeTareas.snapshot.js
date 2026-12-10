@@ -252,6 +252,7 @@ export class ListaDeTareas extends App {
   get cuentaPendiente() {
     return this.agenda.filter((tarea) => tarea.estáPendiente).length
   }
+  static { core.rememberGetter(this.prototype, "cuentaPendiente") }
 
   /** Las tareas guardadas en este dispositivo, en su orden;  la primera vez, sin ninguna guardada, unas cuantas para empezar */
   llenarLaAgenda() {

@@ -20,6 +20,7 @@ import {
   WithPropsArg
 } from "spell/parser/spell/rules/methods"
 import { SpellJSX, SpellJSXExpression, SpellJSXText } from "spell/parser/spell/rules/JSX"
+import { TypeSpecifierEnum } from "spell/parser/spell/rules/classes"
 import type { ElementNames } from "./ElementNames"
 import type { TranslationNames } from "./TranslationNames"
 import type { DeclarationStatement, ImportedProject, MissingName, SourceFile, TranslatedFile } from "./translate.types"
@@ -845,12 +846,31 @@ class TemplateWriting {
       throw this.writing.cant(this.match, `repeat ${name} of ${this.match.ruleName}`)
     }
     const delimiters = delimitersBetween(repeatMatch ?? this.match, items)
+    const nothingAt = this.endsInNothing() ? items.length - 1 : -1
     const pieces: Piece[] = []
     items.forEach((each, at) => {
       if (at > 0 && rule.delimiter) pieces.push(...this.writeDelimiter(rule.delimiter, delimiters[at - 1]))
-      pieces.push(...this.writing.write(each, { ...this.context, slot: name ?? "item" }))
+      if (at === nothingAt) pieces.push(this.writeNothing(each))
+      else pieces.push(...this.writing.write(each, { ...this.context, slot: name ?? "item" }))
     })
     return pieces
+  }
+
+  /**
+   * Is this a list of choices ending in our word for nothing, `one of top, bottom or nothing`:  its last is no
+   * choice, so it's their word for nothing, `uno de arriba, abajo o nada` (`TypeSpecifierEnum.endsInNothing()`).
+   * - A list of choices is a property's `enumeration`, whichever rule holds it (`as one of`, `is one of`).
+   */
+  endsInNothing(): boolean {
+    return this.context.slot === "enumeration" && TypeSpecifierEnum.endsInNothing(this.match.scope, this.match)
+  }
+
+  /** Our word for nothing, `ours`, as theirs in the same place among their words for it:  `nothing` is `nada`. */
+  writeNothing(ours: P.Match): Piece {
+    const { from, to } = this.writing.translator
+    const words = (language: typeof from) => alternativesOf((language.parser.rules.undefined as P.Literal).literal)
+    const at = words(from).indexOf(ours.inputText.trim().toLowerCase())
+    return literalPiece(words(to), Math.max(at, 0), this.writing.translator)
   }
 
   /** Their delimiter in the place of ours, `ours`:  `and` is `(,|and)`'s second, so `y` of `(,|y|e)`. */

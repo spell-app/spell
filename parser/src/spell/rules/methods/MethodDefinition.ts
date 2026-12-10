@@ -97,7 +97,7 @@ export class MethodDefinition<
     } else if (this.inlineInitialType && initialType) {
       signature.instanceType = initialType.name
       // remove instance bits from args and method signature
-      signature.args.splice(initialType.argIndex, 1)
+      const [receiver] = signature.args.splice(initialType.argIndex, 1)
       const wordBefore = signature.methodBits[initialType.methodIndex - 1]
       if (wordBefore && isDangling(wordBefore, scope)) {
         // keep the type's name in its place, as a word:  `of_calculator`, not `of_$calculator`
@@ -108,7 +108,9 @@ export class MethodDefinition<
       // replace in syntax with `thisArg` and add a variable alias for `this`
       signature.syntaxBits[initialType.syntaxIndex] = "{thisArg:expression}"
       if (initialType.varName && initialType.varName !== initialType.name) {
-        signature.extraVars.push({ name: initialType.varName, output: "this", type: "alias" })
+        // of its type, as its argument was:  `row's asset location` reads a two-word member by it
+        const datatype = receiver && MethodDefinition.argDatatype(receiver)
+        signature.extraVars.push({ name: initialType.varName, output: "this", type: "alias", datatype })
       }
     }
     // `draw()` or `create()`, whatever the language's words for them:  see `hookOf()`
@@ -365,7 +367,8 @@ export class MethodDefinition<
    *   var-name alias) directly onto the new scope's `variables`.
    */
   getNestedScopeForMatch(match: P.MatchFor<this>): P.MethodScope {
-    const { methodName, args, extraVars, instanceType, valueKindOf, testOf } = this.getSignature(match)!
+    const { methodName, args, extraVars, instanceType, instanceTypeName, valueKindOf, testOf } =
+      this.getSignature(match)!
     // Generic `Groups` keeps `MatchFor<this>` from narrowing to a plain `P.Match` -- cast once.
     const declaredBy = match as P.Match
     // a template's test:  `it` is a new one of the template, made as the test starts -- see `getAST()`
@@ -400,7 +403,8 @@ export class MethodDefinition<
       args: args.map((arg) => new P.ScopeVariable({ name: arg.name, datatype: MethodDefinition.argDatatype(arg) })),
       thisVar: instanceType,
       mapItTo: instanceType && "this",
-      itDatatype: instanceType && SP.typeName(instanceType),
+      // its class by name when the signature has it:  the words of `a card deck` cased again name no type
+      itDatatype: instanceType && (instanceTypeName ?? SP.typeName(instanceType)),
       declaredBy
     })
 

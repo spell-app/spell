@@ -29,7 +29,7 @@
           "ruleNames": ["block"],
           "internal": false,
           "file": "src/spell/rules/Block.ts",
-          "line": 12,
+          "line": 13,
           "purpose": "`Block`s are generally the root entity that we parse in spell -- a top-level construct, e.g. used to parse an entire file.",
           "syntaxes": [],
           "aliases": []
@@ -4080,7 +4080,7 @@
           "ruleNames": ["browser_action"],
           "internal": false,
           "file": "src/spell/rules/events/BrowserAction.ts",
-          "line": 30,
+          "line": 32,
           "purpose": "Ask the browser to do something for the program (epic `solid-2-final` P35, Q41).",
           "syntaxes": [
             {
@@ -4125,6 +4125,21 @@
                 },
                 "py": {
                   "code": "core.copy_to_clipboard(\"hi\")"
+                }
+              }
+            },
+            {
+              "syntax": "save {value:expression} as a file named {title:expression}",
+              "example": "save \"a,b\" as a file named \"parts.csv\"",
+              "outputs": {
+                "js": {
+                  "code": "core.saveAsFile(\"a,b\", \"parts.csv\")"
+                },
+                "ts": {
+                  "code": "core.saveAsFile(\"a,b\", \"parts.csv\")"
+                },
+                "py": {
+                  "code": "core.save_as_file(\"a,b\", \"parts.csv\")"
                 }
               }
             },
@@ -6239,6 +6254,20 @@
           "aliases": ["expression_suffix"]
         },
         {
+          "className": "DashedList",
+          "ruleNames": ["dashed_list"],
+          "internal": false,
+          "file": "src/spell/rules/lists/DashedList.ts",
+          "line": 32,
+          "purpose": "A list written one item to a line, each starting `- `, indented under the line it ends with its `:` -- Spell's way to write a list one item to a line: its \"sizes\" is a list of numbers.",
+          "syntaxes": [
+            {
+              "syntax": ":"
+            }
+          ],
+          "aliases": []
+        },
+        {
           "className": "EachItemWhere",
           "ruleNames": ["each_item_where"],
           "internal": false,
@@ -7336,11 +7365,11 @@
           "ruleNames": ["new_list"],
           "internal": false,
           "file": "src/spell/rules/classes/NewList.ts",
-          "line": 11,
+          "line": 16,
           "purpose": "`a new list of <type>` -- constructs a `List`, optionally tagged with `instanceType`.",
           "syntaxes": [
             {
-              "syntax": "a new (list|List) of {instanceType:type}?",
+              "syntax": "a new (list|List) of {instanceType:type}? {items:dashed_list}?",
               "example": "a new list",
               "outputs": {
                 "js": {
@@ -8394,7 +8423,7 @@
           "ruleNames": ["type_specifier_enum"],
           "internal": false,
           "file": "src/spell/rules/classes/TypeSpecifierEnum.ts",
-          "line": 13,
+          "line": 15,
           "purpose": "Specifies a property's allowed values as an enumeration, for use by `define_property_has`.",
           "syntaxes": [
             {
@@ -8877,7 +8906,7 @@
           "purpose": "`a list of people` -- in a type's outline body, a property holding a list, e.g. `- its \"people\" is a list of people` (epic `people-and-orgs`).",
           "syntaxes": [
             {
-              "syntax": "a new? (list|List) of {instanceType:type}",
+              "syntax": "a new? (list|List) of {instanceType:type} {items:dashed_list}?",
               "example": "a list of people",
               "outputs": {
                 "js": {
@@ -10199,7 +10228,7 @@
           "ruleNames": [],
           "internal": true,
           "file": "src/spell/rules/places/PlaceDetail.ts",
-          "line": 200,
+          "line": 204,
           "purpose": "A line under a place, saying something about it: the base of each one (epic `data` P11).",
           "syntaxes": [],
           "aliases": ["statement"]
@@ -10571,7 +10600,7 @@
                   "code": "export class Model extends Place {}\nexport const model = core.place(new Model(), { name: \"model\", kind: \"anthropic model\" })\nexport class Chat extends Thing {\n  static { this.declareProp(\"question\", { type: \"text\" }) }\n  get question() { return this.getProp(\"question\") }\n  set question(value) { this.setProp(\"question\", value) }\n\n  get answer() {\n    return core.answerAsItComes(\n      this,\n      \"the model's reply to the question, as it comes\",\n      \"model\",\n      \"say\",\n      () => this.question\n    )\n  }\n}"
                 },
                 "ts": {
-                  "code": "export class Model extends Place {}\nexport const model = core.place(new Model(), { name: \"model\", kind: \"anthropic model\" })\nexport class Chat extends Thing {\n  @prop({ type: \"text\" })\n  accessor question!: string\n\n  @derived get answer() {\n    return core.answerAsItComes(this, \"the model's reply to the question, as it comes\", \"model\", \"say\", () => this.question)\n  }\n}"
+                  "code": "export class Model extends Place {}\nexport const model = core.place(new Model(), { name: \"model\", kind: \"anthropic model\" })\nexport class Chat extends Thing {\n  @prop({ type: \"text\" })\n  accessor question!: string\n\n  get answer() {\n    return core.answerAsItComes(this, \"the model's reply to the question, as it comes\", \"model\", \"say\", () => this.question)\n  }\n}"
                 },
                 "py": {
                   "code": "class Model(Place):\n    pass\n\nmodel = core.place(Model(), {\"name\": \"model\", \"kind\": \"anthropic model\"})\n\nclass Chat(Thing):\n    question = prop(type=\"text\")\n\n    @property\n    def answer(self) -> str:\n        return core.answer_as_it_comes(\n            self,\n            \"the model's reply to the question, as it comes\",\n            \"model\",\n            \"say\",\n            lambda: self.question,\n        )"
@@ -10586,7 +10615,7 @@
                   "code": "export class Model extends Place {}\nexport const model = core.place(new Model(), { name: \"model\", kind: \"anthropic model\" })\nexport class Chat extends Thing {\n  static { this.declareProp(\"question\", { type: \"text\" }) }\n  get question() { return this.getProp(\"question\") }\n  set question(value) { this.setProp(\"question\", value) }\n\n  get answer() {\n    return core.answerAsItComes(\n      this,\n      \"the model's reply, as it comes\",\n      \"model\",\n      \"say\",\n      () => this.question\n    )\n  }\n}"
                 },
                 "ts": {
-                  "code": "export class Model extends Place {}\nexport const model = core.place(new Model(), { name: \"model\", kind: \"anthropic model\" })\nexport class Chat extends Thing {\n  @prop({ type: \"text\" })\n  accessor question!: string\n\n  @derived get answer() {\n    return core.answerAsItComes(this, \"the model's reply, as it comes\", \"model\", \"say\", () => this.question)\n  }\n}"
+                  "code": "export class Model extends Place {}\nexport const model = core.place(new Model(), { name: \"model\", kind: \"anthropic model\" })\nexport class Chat extends Thing {\n  @prop({ type: \"text\" })\n  accessor question!: string\n\n  get answer() {\n    return core.answerAsItComes(this, \"the model's reply, as it comes\", \"model\", \"say\", () => this.question)\n  }\n}"
                 },
                 "py": {
                   "code": "class Model(Place):\n    pass\n\nmodel = core.place(Model(), {\"name\": \"model\", \"kind\": \"anthropic model\"})\n\nclass Chat(Thing):\n    question = prop(type=\"text\")\n\n    @property\n    def answer(self) -> str:\n        return core.answer_as_it_comes(\n            self,\n            \"the model's reply, as it comes\",\n            \"model\",\n            \"say\",\n            lambda: self.question,\n        )"
@@ -10601,7 +10630,7 @@
                   "code": "export class Model extends Place {}\nexport const model = core.place(new Model(), { name: \"model\", kind: \"anthropic model\" })\nexport class Chat extends Thing {\n  static { this.declareProp(\"question\", { type: \"text\" }) }\n  get question() { return this.getProp(\"question\") }\n  set question(value) { this.setProp(\"question\", value) }\n\n  get answer() {\n    return core.answerAsItComes(\n      this,\n      \"the model's reply to the question\",\n      \"model\",\n      \"say\",\n      () => this.question,\n      true\n    )\n  }\n}"
                 },
                 "ts": {
-                  "code": "export class Model extends Place {}\nexport const model = core.place(new Model(), { name: \"model\", kind: \"anthropic model\" })\nexport class Chat extends Thing {\n  @prop({ type: \"text\" })\n  accessor question!: string\n\n  @derived get answer() {\n    return core.answerAsItComes(this, \"the model's reply to the question\", \"model\", \"say\", () => this.question, true)\n  }\n}"
+                  "code": "export class Model extends Place {}\nexport const model = core.place(new Model(), { name: \"model\", kind: \"anthropic model\" })\nexport class Chat extends Thing {\n  @prop({ type: \"text\" })\n  accessor question!: string\n\n  get answer() {\n    return core.answerAsItComes(this, \"the model's reply to the question\", \"model\", \"say\", () => this.question, true)\n  }\n}"
                 },
                 "py": {
                   "code": "class Model(Place):\n    pass\n\nmodel = core.place(Model(), {\"name\": \"model\", \"kind\": \"anthropic model\"})\n\nclass Chat(Thing):\n    question = prop(type=\"text\")\n\n    @property\n    def answer(self) -> str:\n        return core.answer_as_it_comes(\n            self,\n            \"the model's reply to the question\",\n            \"model\",\n            \"say\",\n            lambda: self.question,\n            True,\n        )"
@@ -10610,6 +10639,58 @@
             },
             {
               "syntax": "(the)? {place:known_type} {possessive_mark} reply"
+            }
+          ],
+          "aliases": ["expression"]
+        },
+        {
+          "className": "PlaceTotal",
+          "ruleNames": ["place_total"],
+          "internal": false,
+          "file": "src/spell/rules/places/PlaceTotal.ts",
+          "line": 22,
+          "purpose": "How many a place holds in all of what a list read from it asked, read off that same read's answer: no second request (ingest I58).",
+          "syntaxes": [
+            {
+              "syntax": "the total {property:member_words}",
+              "example": "a \"shelf\" is a thing:\n\tits \"books found\" is a list of text\n\tits \"held\" is the total books found",
+              "outputs": {
+                "js": {
+                  "code": "export class Shelf extends Thing {\n  static { this.declareProp(\"booksFound\", { itemType: \"text\", init: () => new List({ instanceType: \"text\" }) }) }\n  get booksFound() { return this.getProp(\"booksFound\") }\n  set booksFound(value) { this.setProp(\"booksFound\", value) }\n\n  get held() {\n    return core.placeTotalOf(this.booksFound)\n  }\n}"
+                },
+                "ts": {
+                  "code": "export class Shelf extends Thing {\n  @prop({ itemType: \"text\", init: () => new List<string>({ instanceType: \"text\" }) })\n  accessor booksFound!: List<string>\n\n  get held() {\n    return core.placeTotalOf(this.booksFound)\n  }\n}"
+                },
+                "py": {
+                  "code": "class Shelf(Thing):\n    books_found = prop(item_type=\"text\", init=lambda: List(item_type=\"text\"))\n\n    @property\n    def held(self) -> float:\n        return core.place_total_of(self.books_found)"
+                }
+              }
+            }
+          ],
+          "aliases": ["expression"]
+        },
+        {
+          "className": "TheDeployment",
+          "ruleNames": ["the_deployment"],
+          "internal": false,
+          "file": "src/spell/rules/places/TheDeployment.ts",
+          "line": 18,
+          "purpose": "The name of the deployment this run picked for its places, as text (ingest I47).",
+          "syntaxes": [
+            {
+              "syntax": "the deployment",
+              "example": "the deployment",
+              "outputs": {
+                "js": {
+                  "code": "core.deployment()"
+                },
+                "ts": {
+                  "code": "core.deployment()"
+                },
+                "py": {
+                  "code": "core.deployment()"
+                }
+              }
             }
           ],
           "aliases": ["expression"]
@@ -11632,6 +11713,32 @@
           "aliases": ["statement"]
         },
         {
+          "className": "SavedFirst",
+          "ruleNames": ["saved_first"],
+          "internal": false,
+          "file": "src/spell/rules/places/SavedFirst.ts",
+          "line": 14,
+          "purpose": "A place reads its saved answers first, and asks its server only for what they hold nothing of.",
+          "syntaxes": [
+            {
+              "syntax": "{type:subject_it} reads its saved answers first",
+              "example": "parts registry is a web server at \"https://parts.test\"\n\t- it reads its saved answers first",
+              "outputs": {
+                "js": {
+                  "code": "export class PartsRegistry extends Place {}\nexport const partsRegistry = core.place(new PartsRegistry(), {\n  name: \"parts_registry\",\n  kind: \"web server\",\n  at: \"https://parts.test\",\n  savedFirst: true\n})"
+                },
+                "ts": {
+                  "code": "export class PartsRegistry extends Place {}\nexport const partsRegistry = core.place(new PartsRegistry(), {\n  name: \"parts_registry\",\n  kind: \"web server\",\n  at: \"https://parts.test\",\n  savedFirst: true\n})"
+                },
+                "py": {
+                  "code": "class PartsRegistry(Place):\n    pass\n\nparts_registry = core.place(\n    PartsRegistry(),\n    {\n        \"name\": \"parts_registry\",\n        \"kind\": \"web server\",\n        \"at\": \"https://parts.test\",\n        \"saved_first\": True,\n    },\n)"
+                }
+              }
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
           "className": "IsReadOnly",
           "ruleNames": ["is_read_only"],
           "internal": false,
@@ -12205,7 +12312,7 @@
           "ruleNames": ["collection_at"],
           "internal": false,
           "file": "src/spell/rules/places/CollectionAt.ts",
-          "line": 26,
+          "line": 29,
           "purpose": "Where a place keeps a type's things, when it's not where anyone would look.",
           "syntaxes": [
             {
@@ -12409,9 +12516,12 @@
           "ruleNames": ["rows_in"],
           "internal": false,
           "file": "src/spell/rules/places/RowsIn.ts",
-          "line": 10,
+          "line": 16,
           "purpose": "Where a web server's list keeps its rows, when it doesn't answer with the list itself.",
           "syntaxes": [
+            {
+              "syntax": "{type:subject_its} rows are in (the {inner:text} of)? (the {outer:text} of)? its? {field:text}"
+            },
             {
               "syntax": "{type:subject_its} rows are (the {inner:text} of)? (the {outer:text} of)? its? {field:text}"
             }
@@ -13622,7 +13732,7 @@
           "ruleNames": ["assignment"],
           "internal": false,
           "file": "src/spell/rules/assignment/AssignmentStatement.ts",
-          "line": 36,
+          "line": 38,
           "purpose": "Assignment, via any of 4 equivalent surface forms: `{thing} = {value}`, `let {thing} = {value}`, `set {thing} to {value}`, or `{variable} is {value}`.",
           "syntaxes": [
             {
@@ -13686,6 +13796,9 @@
               }
             },
             {
+              "syntax": "set (thing:{variable}|{expression}) to {value:dashed_list}"
+            },
+            {
               "syntax": "{thing:the_own_property} is {value:expression}"
             }
           ],
@@ -13713,6 +13826,9 @@
                   "code": "start_pile = True"
                 }
               }
+            },
+            {
+              "syntax": "set {thing:words_variable} to {value:dashed_list}"
             }
           ],
           "aliases": ["statement"]

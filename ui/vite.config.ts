@@ -117,6 +117,7 @@ export const COMPONENTS = [
   "ui-uploader",
   "ui-tour",
   "ui-dial",
+  "ui-chip-grid",
   "ui-toolbar",
   "ui-app-menu",
   "ui-action",

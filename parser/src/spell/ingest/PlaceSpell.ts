@@ -6,6 +6,7 @@ import { fieldNamed } from "spell/parser/spell/rules/places/PlaceDetail"
 import { SpellType } from "spell/parser/spell/rules/types"
 import { nameStyleLike, ourNameFor } from "spell/places/FieldNames"
 import type { KeyGoes } from "spell/places/keyGoes"
+import { ROWS_FIELDS } from "spell/places/wrappedRows"
 import { BUILT_IN_DIMENSIONS } from "spell/util/measures/dimensions.generated"
 import { PROPORTION } from "spell/util/measures/Dimension"
 
@@ -179,7 +180,7 @@ function allSpellPartsFor(
   const lists = every.filter(({ at }) => !isFoundByNameAt(at))
   const notSearches = lists.filter(({ searchedOnly }) => !searchedOnly)
   const rowsAt = sameOfEvery(notSearches.length ? notSearches : lists, (collection) => collection.rowsAt)
-  if (rowsAt) placeLines.push({ key: "rows", text: `its rows are ${fieldInWords(rowsAt)}` })
+  if (rowsAt) placeLines.push({ key: "rows", text: rowsLine(rowsAt) })
   const nextAt = kind === "web server" ? sameOfEvery(lists, (collection) => collection.nextAt) : undefined
   if (nextAt) placeLines.push({ key: "next", text: `its next page is ${fieldInWords(nextAt)}` })
   // every list that pages says its next page in its `Link` header, GitHub's way:  one with no pages asks nothing of it
@@ -289,6 +290,11 @@ function allSpellPartsFor(
       }
       // how often it's read again, when it isn't the place's way
       for (const line of ownPaceLines(collection, description)) typeLine(collection, line)
+      // where its rows are, when the lists keep them in different places:  each its own (epic `data` I86);
+      // one under a usual name (`results`, `items` ...) is found without a line, as a read unwraps it
+      const ownRows = rowsAt ? undefined : description.rowsAt
+      if (ownRows && !ROWS_FIELDS.includes(ownRows) && !description.searchedOnly && !isFoundByNameAt(description.at))
+        typeLine(collection, { key: `rows:${collection}`, text: rowsLine(ownRows) })
     }
   }
   for (const [collection, description] of shown) {
@@ -573,6 +579,14 @@ function measureIn(unit: string): string | undefined {
 /** Is a collection at this address found by name, with no list:  `/page/summary/{name}`? */
 function isFoundByNameAt(at: string): boolean {
   return /\{[^{}/]*\}/.test(at)
+}
+
+/**
+ * Where a list's rows are in its answer, as a line:  the place's, for every list, or a type's, for its own
+ * (epic `data` I86).  `rowsLine("data.items")` => `its rows are in the "items" of its "data"`.
+ */
+function rowsLine(path: string): string {
+  return `its rows are in ${path.includes(".") ? fieldInWords(path) : `"${path}"`}`
 }
 
 /**
@@ -1118,13 +1132,17 @@ function typeWordsFor(
 
 /**
  * What a schema says of a field, on its line, in the lexicon reader's words (epic `data` P49, J252):
- * `required text, with maximum length 100`, `one of active, planned or retired`.
+ * `required text, with maximum length 100`, `one of active, planned or retired`, `one of passed, failed or nothing`.
  * - Only on a plain kind:  a link, a list or a type of the place's own says what it is, and nothing more.
  */
-function schemaWordsFor({ type, isRequired, choices, minLetters, maxLetters }: FieldDescription, what: string): string {
+function schemaWordsFor(
+  { type, isRequired, choices, canBeNothing, minLetters, maxLetters }: FieldDescription,
+  what: string
+): string {
   if (!PLAIN_KINDS.has(what)) return what
   const isText = type === "text"
-  const kind = (isText && choices && oneOfWords(choices)) || what
+  // choices that can be `null` end `or nothing`:  `one of passed, failed or nothing`
+  const kind = (isText && choices && oneOfWords(canBeNothing ? [...choices, "nothing"] : choices)) || what
   return kindWordsOf({
     kind,
     ...(isRequired && { isRequired }),
@@ -1269,6 +1287,10 @@ export type SpellMerge = {
  *   - still as the tool wrote it, and nothing uses it:  it goes
  *   - something uses it, by its words, here or in another file beside it:  it stays, and it says so
  * - A line a person changed, whose field has changed too:  theirs stays, and it says so.
+ * - A new line the file says already in other words is never added beside it (`sayingAt()`):  a brace by another
+ *   name, a list's address said by its owner or its own line, an action in an older form, a person's id line.
+ *   - Saying something else (`to publish a post is at` for `, patch to`):  the tool's own line, as `written` keeps it,
+ *     is put in today's words;  a person's stays, and it says so.
  * - A type that's gone stays:  removing a program's type is a person's call.
  * - `usesOf`:  where these words are used, in lines the tool didn't write.
  * - `written`:  the lines it wrote last time, as the description keeps them (`PlaceDescription.spell`):
@@ -1279,6 +1301,9 @@ export type SpellMerge = {
  * - `marks`:  the day it looked, `2026-11-18`, and the file's language:  each field and type it finds new gets
  *   `-- NEW as of <date>`, each it can no longer find and keeps gets `-- APPARENTLY DELETED as of <date>` (Q102).
  *   Left out, no marks.
+ * - `leftOut`:  the collections left out on purpose, by name (`CollectionDescription.leftOut`):  a type of theirs,
+ *   or one inside their rows, isn't gone from the source, so the lines the tool wrote in it go, as any of its lines
+ *   whose field is gone, and the type with them;  a person's line in it stays, and the type with it.
  */
 export function mergedSpell(
   text: string,
@@ -1286,7 +1311,8 @@ export function mergedSpell(
   after: SpellParts,
   usesOf: (words: string, own: ReadonlySet<string>) => boolean,
   written: readonly string[] = [],
-  marks?: MergeMarks
+  marks?: MergeMarks,
+  leftOut: ReadonlySet<string> = new Set()
 ): SpellMerge {
   const merge: SpellMerge = { text, changed: [], couldnt: [] }
   const markOf = (is: "new" | "gone") => (marks ? PlaceWords.markFor(is, marks.date, marks.lang) : undefined)
@@ -1294,6 +1320,9 @@ export function mergedSpell(
   const own = new Set(allLines(before).map((line) => line.text))
   // what it wrote last time, in an older version's words too:  never a person's line
   const wrote = new Set(written.map((line) => line.trim().replace(/^- /, "")))
+  // the tool's lines this merge takes out, by their keys gone:  never what says a list's address already
+  const nowKeys = new Set(allLines(after).map(({ key }) => key))
+  const going = new Set(allLines(before).flatMap(({ key, text }) => (nowKeys.has(key) ? [] : [text.trim()])))
   const placeAt = lines.findIndex((line) => sameHeader(line, before.header))
   if (placeAt < 0) {
     merge.couldnt.push(`The place's line isn't as it was written, so nothing under it was changed:  ${before.header}`)
@@ -1314,7 +1343,8 @@ export function mergedSpell(
     own,
     usesOf,
     markOf,
-    wrote
+    wrote,
+    going
   })
   // each type, and a new one at the end
   for (const type of after.types) {
@@ -1336,10 +1366,15 @@ export function mergedSpell(
       merge.couldnt.push(`"${was.header}" isn't in the file as it was written, so its lines weren't changed.`)
       continue
     }
-    mergeBlock({ lines, blockAt, before: was.lines, after: type.lines, merge, own, usesOf, markOf, wrote })
+    mergeBlock({ lines, blockAt, before: was.lines, after: type.lines, merge, own, usesOf, markOf, wrote, going })
   }
   for (const type of before.types) {
-    if (type.isInside || after.types.some((each) => isSameType(each, type))) continue
+    if (after.types.some((each) => isSameType(each, type))) continue
+    if (leftOut.has(type.collection)) {
+      leftOutType(lines, type, { merge, own, usesOf, markOf, wrote, going })
+      continue
+    }
+    if (type.isInside) continue
     merge.couldnt.push(
       `The collection "${type.collection}" is gone from the source;  its type stays, for you to remove:  ${type.header}`
     )
@@ -1347,10 +1382,38 @@ export function mergedSpell(
     const mark = markOf("gone")
     if (blockAt >= 0 && mark) markGone(lines, blockAt, "\t", mark)
   }
-  inTodaysWords(lines, written, after, merge)
+  inTodaysWords(lines, written, after, merge, going)
   merge.text = lines.join("\n")
   if (text.endsWith("\n") && !merge.text.endsWith("\n")) merge.text += "\n"
   return merge
+}
+
+/**
+ * SIDE EFFECT:  the type of a collection left out on purpose, or one inside its rows:  each line the tool wrote in it
+ * goes, as `mergeBlock()` takes out any line whose field is gone;  then its header, once nothing's under it and
+ * nothing else uses its words.
+ * - A person's line in it stays, and so does the type, saying so.
+ */
+function leftOutType(
+  lines: string[],
+  type: TypeLines,
+  { merge, own, usesOf, markOf, wrote, going }: Omit<BlockMerge, "lines" | "blockAt" | "before" | "after">
+): void {
+  const blockAt = lines.findIndex((line) => sameHeader(line, type.header))
+  if (blockAt < 0) return
+  mergeBlock({ lines, blockAt, before: type.lines, after: [], merge, own, usesOf, markOf, wrote, going })
+  const words = /"([^"]+)"/.exec(type.header)?.[1]
+  const isEmpty = endOfBlock(lines, blockAt) === blockAt + 1
+  if (!isEmpty || (words !== undefined && usesOf(words, own))) {
+    merge.couldnt.push(
+      `"${type.header}" is left out, but ${isEmpty ? `"${words}" is used` : "it holds lines of yours"}:  it stays, for you to remove.`
+    )
+    return
+  }
+  // the blank line before it goes with it
+  const from = blockAt > 0 && lines[blockAt - 1] === "" ? blockAt - 1 : blockAt
+  lines.splice(from, blockAt + 1 - from)
+  merge.changed.push(`Removed, as it's left out:  ${type.header}`)
 }
 
 /** A line under a place an older version wrote, naming a field the server spells differently:  `a person's hair color is its "hair_color"`. */
@@ -1363,7 +1426,13 @@ const OLD_FIELD_NAME_LINE = /^(?:- )?an? .+?'s "?.+?"? is its "[^"]+"$/
  *   field finds it by its words now, or says `stored as` on its own line
  * - A line a person changed isn't one it wrote, so it's never touched.
  */
-function inTodaysWords(lines: string[], written: readonly string[], after: SpellParts, merge: SpellMerge): void {
+function inTodaysWords(
+  lines: string[],
+  written: readonly string[],
+  after: SpellParts,
+  merge: SpellMerge,
+  going: ReadonlySet<string>
+): void {
   const wrote = new Set(written.map((line) => line.trim().replace(/^- /, "")))
   const today = new Set(allLines(after).map(({ text }) => text))
   const blocks = new Map<string, Map<string, SpellLine>>([[after.header, new Map()]])
@@ -1383,8 +1452,10 @@ function inTodaysWords(lines: string[], written: readonly string[], after: Spell
     const text = line.trim().replace(/^- /, "")
     if (!block || !wrote.has(text) || today.has(text)) continue
     const todays = block.get(wordsIn(text) ?? "")
-    if (todays && /^(?:- )?its "/.test(text)) {
-      const now = todays.text
+    // its list's address said on another line already:  never said twice
+    const now = todays && withoutAddressSaid(todays, lines, going, at).text
+    if (now === text) continue
+    if (todays && now !== undefined && /^(?:- )?its "/.test(text)) {
       // today's line may be in already, added at the block's end as new:  it takes the old one's place, its note too
       const added = otherInBlock(lines, at, `\t${now}`)
       // its note, and its `-- NEW as of` mark:  it isn't new, only in today's words
@@ -1438,6 +1509,8 @@ type BlockMerge = {
   markOf: (is: "new" | "gone") => string | undefined
   /** The lines it wrote last time, as the description keeps them:  never a person's. */
   wrote: ReadonlySet<string>
+  /** The tool's lines this merge takes out, trimmed:  they say nothing already (`sayingAt()`). */
+  going: ReadonlySet<string>
 }
 
 /** The day a look was, and the file's language:  see `mergedSpell()`. */
@@ -1449,14 +1522,37 @@ export type MergeMarks = {
 }
 
 /** SIDE EFFECT:  one block's lines, added, changed and gone:  see `mergedSpell()`. */
-function mergeBlock({ lines, blockAt, before, after, merge, own, usesOf, markOf, wrote }: BlockMerge): void {
+function mergeBlock({ lines, blockAt, before, after, merge, own, usesOf, markOf, wrote, going }: BlockMerge): void {
   const wereBy = new Map(before.map((line) => [line.key, line.text]))
-  for (const line of after) {
-    const was = wereBy.get(line.key)
+  for (const each of after) {
+    const was = wereBy.get(each.key)
+    if (was === each.text) continue
+    // a person wrote it already, word for word:  nothing to add
+    if (was === undefined && ownLineAt(lines, blockAt, each, after) >= 0) continue
+    // its list's address said on another line already (`its comments are loaded from "..."`):  never said twice
+    const itself = was === undefined ? -1 : ownLineAt(lines, blockAt, { key: each.key, text: was }, before)
+    const line = withoutAddressSaid(each, lines, going, itself)
     if (was === line.text) continue
     if (was === undefined) {
-      // a person wrote it already, word for word:  nothing to add
       if (ownLineAt(lines, blockAt, line, after) >= 0) continue
+      // the mark over an action that's in already, in any words:  it was read with it
+      const marked = line.key.startsWith("check:")
+        ? after.find(({ key }) => key === line.key.slice("check:".length))
+        : undefined
+      if (marked && (ownLineAt(lines, blockAt, marked, after) >= 0 || sayingAt(lines, blockAt, marked, going))) continue
+      // the file says it already, in other words:  an older form's, a person's, `{post's id}` for `{id}`
+      const saying = sayingAt(lines, blockAt, line, going)
+      if (saying && !saying.same) {
+        const said = lines[saying.at]!.trim().replace(/^- /, "")
+        if (wrote.has(said)) {
+          // the tool's own line, in an older version's words that say something else:  today's in its place
+          lines[saying.at] = `\t${line.text}`
+          merge.changed.push(`In today's words:  ${line.text}`)
+        } else {
+          merge.couldnt.push(`It would add "${line.text}", but your line says that already, so yours stays:  ${said}`)
+        }
+      }
+      if (saying) continue
       // a person's line reads the same field already, in words of their own:  theirs wins, never a second beside it
       const theirs = isFieldLine(line.text) ? personsLineFor(lines, blockAt, line.text, before, wrote) : undefined
       if (theirs !== undefined) {
@@ -1491,6 +1587,8 @@ function mergeBlock({ lines, blockAt, before, after, merge, own, usesOf, markOf,
     if (nowKeys.has(key)) continue
     const at = ownLineAt(lines, blockAt, gone, before)
     if (at < 0) continue
+    // where its things live, while its block says no address of its own:  its owner's line says it
+    if (key.startsWith("lives:") && !blockSays(lines, blockAt, TYPE_ADDRESS_LINE)) continue
     const words = wordsIn(text)
     if (words && usesOf(words, own)) {
       merge.couldnt.push(
@@ -1510,6 +1608,115 @@ function mergeBlock({ lines, blockAt, before, after, merge, own, usesOf, markOf,
         `Dropped your words for "${words ?? text}", as it's gone:  ${dropped.map((line) => line.trim()).join(" ")}`
       )
   }
+}
+
+/** A type's own address:  `it is loaded from "/posts"`, `it is loaded from blog at "/posts"`. */
+const TYPE_ADDRESS_LINE = /^it is loaded from /
+
+/** A line saying a list's address, and the address:  `it is loaded from "..."`, `its comments are loaded from "..."`, `, loaded from "..."`. */
+const ADDRESS_SAID = /(?:\bloaded from|\blives? at)\b[^"]*"([^"]+)"/
+
+/** An action's line, what it's called and on what:  `rename a job`, of `to rename a job, patch to "..."`. */
+const ACTION_SIGNATURE = /^to (.+?)(?: is at|,? ?(?:post|put|patch) to|,? ?delete at) "/
+
+/**
+ * A line, to compare with another saying the same whatever its spelling:  a brace by any name (`{id}`,
+ * `{post's id}`, `{post_id}`), a name's dashes, underscores and case outside its quotes (`its instance-id`).
+ */
+function plainSaying(line: string): string {
+  return line
+    .trim()
+    .replace(/^- /, "")
+    .replace(/\{[^{}]*\}/g, "{}")
+    .replace(/\/+"/g, '"')
+    .split('"')
+    .map((part, index) => (index % 2 ? part : part.replace(/[\s_-]+/g, " ").toLowerCase()))
+    .join('"')
+}
+
+/** What a line is its type's one line of, if it's one:  an action by its name, its id, how it's asked for, its address. */
+function roleOf(line: string): string | undefined {
+  const text = line.trim().replace(/^- /, "")
+  const action = ACTION_SIGNATURE.exec(text)?.[1]
+  if (action !== undefined) return `action ${plainSaying(action)}`
+  if (/^its id is its "/.test(text)) return "id"
+  if (/^it is asked for by /.test(text)) return "asked"
+  if (TYPE_ADDRESS_LINE.test(text)) return "address"
+  return undefined
+}
+
+/** Does the block at `blockAt` have a line, one step in, matching `pattern`? */
+function blockSays(lines: readonly string[], blockAt: number, pattern: RegExp): boolean {
+  const end = endOfBlock(lines, blockAt)
+  for (let at = blockAt + 1; at < end; at++) {
+    if (/^\t[^\t]/.test(lines[at]!) && pattern.test(lines[at]!.trim())) return true
+  }
+  return false
+}
+
+/**
+ * Where in the file a line other than `except` says a list is at `address` (`ADDRESS_SAID`), whatever its braces'
+ * names:  `-1` for nowhere.
+ * - A line this merge takes out (`going`) says nothing.
+ */
+function addressSaidAt(lines: readonly string[], address: string, going: ReadonlySet<string>, except = -1): number {
+  const plain = plainSaying(`"${address}"`)
+  for (let at = 0; at < lines.length; at++) {
+    if (at === except || going.has(lines[at]!.trim())) continue
+    const said = ADDRESS_SAID.exec(lines[at]!)?.[1]
+    if (said !== undefined && plainSaying(`"${said}"`) === plain) return at
+  }
+  return -1
+}
+
+/**
+ * `line` without its `, loaded from "..."` when another line of the file says its list is there already:
+ * `its "comments" is a list of comments`, beside `its comments are loaded from "/posts/{id}/comments"`.
+ */
+function withoutAddressSaid(
+  line: SpellLine,
+  lines: readonly string[],
+  going: ReadonlySet<string>,
+  itself = -1
+): SpellLine {
+  const found = /, loaded from "([^"]+)"$/.exec(line.text)
+  if (!found) return line
+  // the line itself, where it is (`itself`), or already with its address anywhere, says nothing more
+  const others = going.has(line.text) ? going : new Set([...going, line.text])
+  if (addressSaidAt(lines, found[1]!, others, itself) < 0) return line
+  const { under: _pace, ...rest } = line
+  return { ...rest, text: line.text.slice(0, found.index) }
+}
+
+/**
+ * Where the file says what `line`, one the tool would add to the block at `blockAt`, says already in other words:
+ * `undefined` for nowhere.
+ * - `same`:  the same but for its spelling (`plainSaying()`);  or its list's address, said on any line, its owner's
+ *   (`its comments are loaded from "..."`) or its own (`it is loaded from "/posts/{post's id}/comments"`).
+ * - Else the one line of its kind its type has (`roleOf()`), in its block, saying something else:  its action by that
+ *   name in an older form (`to rename a job is at "..."`), its id, how it's asked for, its address.
+ * - A line this merge takes out (`going`) says nothing.
+ */
+function sayingAt(
+  lines: readonly string[],
+  blockAt: number,
+  line: SpellLine,
+  going: ReadonlySet<string>
+): { at: number; same: boolean } | undefined {
+  if (line.text.startsWith("\t")) return undefined
+  const end = endOfBlock(lines, blockAt)
+  const plain = plainSaying(line.text)
+  const role = roleOf(line.text)
+  let ofRole: number | undefined
+  for (let at = blockAt + 1; at < end; at++) {
+    if (!/^\t[^\t]/.test(lines[at]!) || going.has(lines[at]!.trim())) continue
+    if (plainSaying(lines[at]!) === plain) return { at, same: true }
+    if (role !== undefined && ofRole === undefined && roleOf(lines[at]!) === role) ofRole = at
+  }
+  const address = /^(?:it is|its .+? (?:is|are)) loaded from "([^"]+)"$/.exec(line.text)?.[1]
+  const elsewhere = address === undefined ? -1 : addressSaidAt(lines, address, going)
+  if (elsewhere >= 0) return { at: elsewhere, same: true }
+  return ofRole === undefined ? undefined : { at: ofRole, same: false }
 }
 
 /**
@@ -1618,6 +1825,7 @@ function ownLineAt(lines: readonly string[], blockAt: number, line: SpellLine, w
  */
 function placeFor(lines: readonly string[], blockAt: number, line: SpellLine, after: readonly SpellLine[]): number {
   const end = endOfBlock(lines, blockAt)
+  if (!line.text.startsWith("\t") && ADDRESS_KEY.test(line.key)) return addressPlaceFor(lines, blockAt, line, after)
   if (!line.text.startsWith("\t")) return end
   // after the line before it in what's written now, under the same line, when that's in the file:  else its line's last
   for (const before of after.slice(0, Math.max(after.indexOf(line), 0)).reverse()) {
@@ -1632,6 +1840,36 @@ function placeFor(lines: readonly string[], blockAt: number, line: SpellLine, af
     return under
   }
   return end
+}
+
+/**
+ * The key of a type's own address, `it is loaded from "..."`, first in its block (`withOwnLines()`).
+ * - Its other lines about its list (`it sorts with ...`) go at the block's end, as any new line does.
+ */
+const ADDRESS_KEY = /^at:/
+
+/**
+ * Where a type's new address goes (`ADDRESS_KEY`):  after the line before it in what's written now that's in the file,
+ * else first in its block, after its words;  never after its actions.
+ */
+function addressPlaceFor(
+  lines: readonly string[],
+  blockAt: number,
+  line: SpellLine,
+  after: readonly SpellLine[]
+): number {
+  const end = endOfBlock(lines, blockAt)
+  for (const before of after.slice(0, Math.max(after.indexOf(line), 0)).reverse()) {
+    if (before.text.startsWith("\t")) continue
+    const at = ownLineAt(lines, blockAt, before, after)
+    if (at < 0) continue
+    let under = at + 1
+    while (under < end && lines[under]!.startsWith("\t\t")) under++
+    return under
+  }
+  let first = blockAt + 1
+  while (first < end && /^\t(--|\/\/)/.test(lines[first]!)) first++
+  return first
 }
 
 /** Just past the block's last indented line. */
@@ -1717,7 +1955,7 @@ function withOwnLines(
     return { ...line, text: `${line.text}, loaded from "${under.at}"`, ...(pace.length && { under: pace }) }
   })
   if (!own?.length) return { ...type, lines }
-  const isAddress = (line: SpellLine) => /^(?:at|many|size|pages|takes|pace):/.test(line.key)
+  const isAddress = (line: SpellLine) => /^(?:at|many|rows|size|pages|takes|pace):/.test(line.key)
   const address = own.filter(isAddress)
   const rest = own.filter((line) => !isAddress(line))
   const lives = lines.findIndex(({ key }) => key.startsWith("lives:"))

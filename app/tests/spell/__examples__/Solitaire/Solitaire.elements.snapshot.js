@@ -1,6 +1,9 @@
 import { core, List, App, View, TwoSidedView, ViewableList, h, positionOf, spellPosition, position, sendCall } from "@spell/core"
 
-/** A standard playing card with rank, suit and color. */
+/**
+ * A standard playing card with rank, suit and color.
+ * You can drag cards around and drop them on piles if the game allows.
+ */
 export class Card extends TwoSidedView {
   static elementTag = core.defineElement(this, "test-project")
 
@@ -71,24 +74,26 @@ export class Card extends TwoSidedView {
     return h("test-project-card-image", { direction: () => "down", part: "back" })
   }
 
-  /** Move the card, and every card on top of it, onto the pile. */
+  /**
+   * Move the card, and every card on top of it, onto the pile.
+   * The card's current pile can refuse to let go of it.
+   * The new pile may refuse to take it.
+   * If either of those is the case, the card doesn't move.
+   * A game can add its own steps after it:
+   */
   moveToPile(pile) {
-    // The card's current pile can refuse to let go of it.
-    // The new pile may refuse to take it.
-    // If either of those is the case, the card doesn't move.
-    // A game can add its own steps after it:
     // see `after moving a card to a pile` in Solitaire.spell
     if (!core.canGiveUp(this.pile, this) || !core.canTake(pile, this)) core.cancel()
-    this.pile.startingWith(this).forEach((card) => pile.append(card))
+    this.pile?.startingWith(this)?.forEach((card) => pile.append(card))
   }
 
   /** OWEN: was `is on top of its pile`;  `is on bottom` is new, for auto play's king line */
   get isOnTop() {
-    return this === this.pile.lastItem
+    return this === this.pile?.lastItem
   }
 
   get isOnBottom() {
-    return this === this.pile.firstItem
+    return this === this.pile?.firstItem
   }
 
   play() {
@@ -109,7 +114,7 @@ export class Card extends TwoSidedView {
     core.play("card place")
     solitaire.score = solitaire.score + this.thePointsForCardOnPile(pile)
     const it2 = this.lastPile
-    if (it2 instanceof Column && !it2.isEmpty) it2.lastItem?.turnFaceUp()
+    if (it2 instanceof Column && !it2?.isEmpty) it2?.lastItem?.turnFaceUp()
   }
 
   thePointsForCardOnPile(pile) {
@@ -139,21 +144,20 @@ export class Card extends TwoSidedView {
 core.describeAction(Card, "moveToPile", { title: "Move Card to Pile", cancels: true, undoneAs: "Move Card to Pile" })
 core.addAfterHook(Card, "moveToPile", { hook: "afterMoveToPile" })
 core.describeAction(Card, "thePointsForCardOnPile", { title: "The Points for Card on Pile", undoneAs: "The Points for Card on Pile" })
-// You can drag cards around and drop them on piles if the game allows.
 
 // identifying a card
 
-/** Give it a card to draw, or a rank and a suit:  `<card-image card={the card} />`, `<card-image rank=ace suit={its suit} />`. */
+/**
+ * Give it a card to draw, or a rank and a suit:  `<card-image card={the card} />`, `<card-image rank=ace suit={its suit} />`.
+ * It's face up, unless it's `direction=down`:  then it's the back every card shares.
+ * Today it's one letter of unicode's Playing Cards, at the size of the text around it:  its pile scales it to fit -- styles.css
+ * Real pictures of the cards can take its place:  only its picture and `to draw it` change.
+ */
 // A card's picture:  the one place a card's look lives
 export class CardImage extends View {
   static elementTag = core.defineElement(this, "test-project")
 
-  /**
-   * It's face up, unless it's `direction=down`:  then it's the back every card shares.
-   * Today it's one letter of unicode's Playing Cards, at the size of the text around it:  its pile scales it to fit -- styles.css
-   * Real pictures of the cards can take its place:  only its picture and `to draw it` change.
-   */
-  // the card it draws
+  /** the card it draws */
   // - its "card" is a card
   static { this.declareProp("card", { type: "Card" }) }
   get card() { return this.getProp("card") }
@@ -192,9 +196,11 @@ export class CardImage extends View {
     return this.card?.color
   }
 
-  /** draw the unicode character for card images */
+  /**
+   * draw the unicode character for card images
+   * see https://www.compart.com/en/unicode/block/U+1F0A0
+   */
   get picture() {
-    // see https://www.compart.com/en/unicode/block/U+1F0A0
     if (this.isFaceDirection("down")) return "🂠"
     const column = this.card?.value
     if (this.card?.suit === "clubs") return core.getItemAt(["🃑", "🃒", "🃓", "🃔", "🃕", "🃖", "🃗", "🃘", "🃙", "🃚", "🃛", "🃝", "🃞"], position(column))
@@ -216,13 +222,18 @@ export function testCardImages(...args) {
   return sendCall("test_card_images", args)
 }
 // -----------
-/** A pile of cards, e.g. in a game like solitaire. */
+/**
+ * A pile of cards, e.g. in a game like solitaire.
+ * A card can only be in one pile at a time.
+ */
 export class Pile extends ViewableList {
   static instanceType = Card
   static elementTag = core.defineElement(this, "test-project")
 
-  // A card can only be in one pile at a time.
-  /** stacked = on top of each other */
+  /**
+   * stacked = on top of each other
+   * vertical = spread down in a column
+   */
   // - its "layout" is one of stacked or vertical
   //   -- stacked = on top of each other
   //   -- vertical = spread down in a column
@@ -230,7 +241,6 @@ export class Pile extends ViewableList {
   static { this.declareProp("layout", { oneOf: Pile.Layouts }) }
   get layout() { return this.getProp("layout") }
   set layout(value) { this.setProp("layout", value) }
-  // vertical = spread down in a column
 
   get color() {
     if (this.isEmpty) return "none"
@@ -248,6 +258,7 @@ export class Pile extends ViewableList {
     this.forEach((card) => (summary = `${summary} ${card.shorthand}`))
     return summary
   }
+  static { core.rememberGetter(this.prototype, "shorthand") }
 
   whenCardDroppedOn(card) {
     card.moveToPile(this)
@@ -276,6 +287,7 @@ export class Deck extends ViewableList {
   get shorthand() {
     return `deck: ${core.mapToList(this, (card) => card.shorthand)}`
   }
+  static { core.rememberGetter(this.prototype, "shorthand") }
 }
 
 export function testANewDeck(...args) {
@@ -374,19 +386,23 @@ export class Column extends Pile {
   static droppable = true
 }
 
-/** A fully playable game in 300 lines of code! */
+/**
+ * A fully playable game in 300 lines of code!
+ * See https://en.wikipedia.org/wiki/Klondike_(solitaire) for the rules
+ */
 export class Solitaire extends App {
   static elementTag = core.defineElement(this, "test-project", "App")
 
-  /** See https://en.wikipedia.org/wiki/Klondike_(solitaire) for the rules */
   create() {
     this.deck.forEach((card) => this.stock.append(card))
     core.holdWhile(() => this.dealTheCards())
   }
 
-  /** Use magical HTML tags to draw the game. */
+  /**
+   * Use magical HTML tags to draw the game.
+   * Parts in purple are "views" which can be used in the program.
+   */
   draw() {
-    // Parts in purple are "views" which can be used in the program.
     return [
       h("ui-segment", { inverted: true, "attach-to": "top" },
         h("ui-toolbar", { size: "small", appearance: "pills", inverted: true, shrinkable: true },

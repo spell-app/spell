@@ -65,6 +65,7 @@ export class Habit extends App {
   get count() {
     return core.itemCountOf(core.filter(this.days, (day) => day))
   }
+  static { core.rememberGetter(this.prototype, "count") }
 
   /**
    * the most days in a row it was done
@@ -82,6 +83,7 @@ export class Habit extends App {
     })
     return best
   }
+  static { core.rememberGetter(this.prototype, "streak") }
 
   /** a checkbox per day, bound to the habit:  ticking one changes that day */
   draw() {

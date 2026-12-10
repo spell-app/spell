@@ -144,7 +144,7 @@
       "names": ["input"]
     },
     {
-      "why": "The browser's live values and abilities (epic solid-2-final P35):  the window, the clock, the device, copying, sharing and system notifications are a page's;  a Python program's page has them",
+      "why": "The browser's live values and abilities (epic solid-2-final P35):  the window, the clock, the device, copying, saving as a file, sharing and system notifications are a page's;  a Python program's page has them",
       "names": [
         "screen",
         "clock",
@@ -152,6 +152,7 @@
         "listenToBrowser",
         "whenIdle",
         "copyToClipboard",
+        "saveAsFile",
         "share",
         "sendSystemNotification",
         "camera",
@@ -210,6 +211,14 @@
       "names": [
         "remember"
       ]
+    },
+    {
+      "why": "The page's reactive core, which a Python program's half doesn't run:  a getter remembered until what it read changes, and a code file's read that nothing follows (netlists J172, I78)",
+      "names": ["rememberGetter", "untracked"]
+    },
+    {
+      "why": "What a run's places say (epic ingest I47, I58):  the deployment the run picked, and the place's own total of what a list's read asked;  Python's places come later",
+      "names": ["deployment", "placeTotalOf"]
     },
     {
       "why": "Not decided yet:  a word of Python's own, a browser's only, or ported when a program needs it",

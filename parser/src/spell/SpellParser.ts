@@ -118,6 +118,9 @@ const SPELL_TOKENIZER_PROPS: P.TokenizerProps = {
     "es-dispositivo": "aparato",
     ...Object.fromEntries(QUOTED_CONTENTS_TAGS.map((tag) => [tag, P.QUOTED_CONTENTS]))
   },
+  // a cell's column named by what a loop works out for it, `<cell {its title} sort={its property}>`:  its heading in
+  // a table whose columns a loop inside the row makes, as the data explorer's are
+  bracedNameTags: ["cell", "celda"],
   // an if-chain inside markup, `<text><if it is done>✓</></text>` (epic `elemental-spell`, Owen 2026-10-25):
   // each branch's elements are hidden while it isn't the one (`SpellJSX`);  every language's words, as its
   // `page.controls` say them (`SpellParser.test.ts` checks)
@@ -706,7 +709,7 @@ export class SpellParser extends P.Parser {
         continue
       }
       const listed = subject ? this.declarations.propertyListDeclaration.exec(line) : undefined
-      const property = listed?.[1] ?? listed?.[2]
+      const property = listed?.[1] ?? listed?.[2] ?? listed?.[3]
       if (property) found.push(language.propertyKindName(subject, property).split(" ").join("-"))
     }
     return found
@@ -757,7 +760,7 @@ export class SpellParser extends P.Parser {
         }
       } else if (subject && !methodLine.test(bullet)) {
         const words = propertyLine.exec(bullet)?.groups
-        const property = words?.["has"] ?? words?.["is"]
+        const property = words?.["has"] ?? words?.["is"] ?? words?.["its"]
         if (property) found.push(`${subject}\t${property}`)
       }
     })

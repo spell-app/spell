@@ -11,7 +11,6 @@ import { E } from "spell/ui/core"
 // Import directly:  a leaf of the JSON family, what it takes to read a child (WWOD §4 › "The barrel")
 import { JSON_CHANGED, JsonChild } from "spell/ui/components/ui-json/JsonChild"
 // Import directly:  the tree diagram's text measuring, shared by both drawings (one canvas a page)
-import { TreeMeasure } from "spell/ui/components/ui-tree-diagram/TreeMeasure"
 import { diagramVocabulary } from "./UIDiagram.en"
 import { DIAGRAM_NODE_RESIZED, UIDiagramNode, type DOMDiagramNodeElement } from "./UIDiagramNode"
 import type {
@@ -70,7 +69,7 @@ export class DOMDiagramElement extends E.DOMElement<UIDiagram> {
  * - A right click opens its menu:  Put back, Save as SVG, Save as JSON (a native popover, at the pointer).
  * - A `<ui-diagram-node name>` child fills its box:  the box takes its size, measured again when it changes
  *   (a `<ui-shape>` flipping), and its lines follow.
- * - Text is measured in the diagram's real font (`TreeMeasure`, the canvas the tree diagram measures with);
+ * - Text is measured in the diagram's real font (`E.TextMeasure`, Spell UI's one measuring canvas);
  *   a static server render estimates, as the skill's script does.
  * - Size:  its natural width in pixels, a user unit each, shrinking to fit a narrow container.
  * - Accessibility:  the `<svg>` is a `group`, named by a summary ("Diagram:  9 boxes, 11 links");
@@ -194,7 +193,7 @@ export class UIDiagram extends E.UIComponent<typeof diagramVocabulary> {
     if (isServer || !this.svg) return DiagramLayout.estimatedWidth
     const family = getComputedStyle(this.svg).fontFamily
     return (text, size, bold) =>
-      TreeMeasure.widthOf(text, `${bold ? 600 : 400} ${size}px ${family}`) ??
+      E.TextMeasure.widthOf(text, `${bold ? 600 : 400} ${size}px ${family}`) ??
       DiagramLayout.estimatedWidth(text, size, bold)
   }
 

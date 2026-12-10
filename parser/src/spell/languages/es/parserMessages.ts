@@ -80,6 +80,17 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
     '{AType} no es una lista, así que no tiene nada que vaciar:  di cuál, como en "si sus libros está vacío"',
   "untyped-list-property-is": 'Di qué contiene "{name}", p. ej. "{line} una lista de {items}"',
   "untyped-list-variable": 'Di qué contiene "{name}", p. ej. "poner {name} a una nueva lista de {items}"',
+  "dashed-list-nothing-under":
+    'Una lista termina en ":" solo cuando la siguen sus elementos, con sangría debajo, uno por línea:  - {example}',
+  "dashed-list-needs-dash": 'Cada elemento de la lista empieza con "- ", uno por línea',
+  "dashed-list-nested": "Un elemento por línea:  un elemento de una lista no lleva nada con sangría debajo",
+  "dashed-list-rule-under-colon": 'Una regla sobre la lista va en su línea, antes de los ":", p. ej. ", que {rule}"',
+  "dashed-list-pairs-in-values":
+    "Un {type} no tiene propiedades que fijar:  escribe cada uno como un valor, - {example}",
+  "dashed-list-not-an-item": "Cada línea bajo una lista de {types} es un {type}:  {value} es {aKind}",
+  "untyped-dashed-list-property": 'Di qué contiene "{name}", p. ej. "{line} una lista de {items}:"',
+  "dashed-list-under-steps":
+    'Lo que va con sangría bajo esta línea son sus pasos, no una lista:  nombra la lista primero, p. ej. sus "..." es una lista de {items}:, y usa su nombre aquí',
   "sets-instead-of-asking":
     'Esto pone "{thing}", no pregunta:  para preguntar, termina la línea con "y";  para ponerlo, escribe "poner {thing} a {value}"',
   "untyped-set-property": 'Di qué es "{name}":  decláralo, p. ej. "{aType} tiene {aName} como {type}"',
@@ -194,6 +205,10 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
     "Esta línea sobre {aType} va ahora en su propio bloque.\nDebajo de {header}, escribe esta línea y borra esta:\n{line}\n",
   "type-list-moved":
     "Las {list} de {aType} van ahora en su propio bloque.\nDebajo de {header}, cambia {property} por esta línea y borra esta:\n{line}\n",
+  "rows-under-list":
+    'Esta línea dice qué parte de la respuesta del servidor tiene sus {list}.  Ahora va con el tipo {type}, no debajo de su línea "están en".\nDebajo de {header}, justo después de "se carga desde", añade esta línea y borra la línea donde estás:\n{line}\nO escribe spell lint --fix en una terminal, y Spell la mueve por ti.',
+  "rows-under-list-elsewhere":
+    'Esta línea dice qué parte de la respuesta del servidor tiene sus {list}.  Ahora va con el tipo {type}, no debajo de su línea "están en":  añádela al bloque de {type} y borra la línea donde estás.',
   "operation-named-create":
     'Una acción de {thing} no puede llamarse "create":  es lo que se ejecuta al crear cada {thing}.  Llámala de otro modo, p. ej. "para añadir una {thing} está en ..."',
   "page-size-a-whole-number": "Una página tiene un número entero de cosas, 1 o más",
@@ -403,9 +418,7 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
   "not-an-item-it":
     'eso es {what} aquí, que no es {aItem}, y {list} guarda {items}:  di qué {item}, u "obtener" eso antes',
   "not-an-item": '"{thing}" es {what}, que no es {aItem}:  {list} guarda {items}',
-  "not-items-in": '{list} guarda {items}, no {named}:  di "{say} en {list}"',
-  "not-items-in-any-word":
-    '{list} guarda {items}, no {named}:  nómbralos con una palabra que no sea de un tipo, pues "{named} en" nombra {aType}',
+  "not-items-in": '{list} guarda {items}, no {named}:  di "{items} en {list}"',
   "can-do-yes-or-no":
     '"{call}" no responde sí o no, así que "puede" no puede preguntarlo:  termina la acción con "devolver sí" o "devolver no"',
   "item-of-each-asks-an-action":
@@ -438,6 +451,9 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
     "Un bloque <markdown> va en el esquema de un tipo, como su descripción, o en un dibujo:  devolver <markdown>...</markdown>",
   "retired-word": 'Esta línea usa la palabra vieja "{words}".  Ahora Encanto dice "{replacement}".',
   "retired-word-gone": 'Esta línea usa "{words}", que Encanto ya no necesita:  espera por sí solo.',
+  "old-form-bracketed-things":
+    'Una lista de cosas va una por línea:  termina esta línea con "{list}", y pon cada una debajo, "- {item}".',
+  "new-list-of": "una nueva lista de {items}:",
   "old-form-deprecated":
     "Encanto {deprecatedIn} cambió esto el {date}.  Tu programa aún funciona, pero esta línea dará un error desde Encanto {droppedIn}, así que conviene arreglarla ya.",
   "old-form-dropped":
@@ -490,7 +506,20 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
   "page-for-needs-as": '"{attribute}" en {tag} va en lo que rodea a sus elementos:  di cuál, con {as}="tarjetas"',
   "page-for-table-needs-cells":
     '{tag} dibuja una fila por elemento:  nombra sus columnas, <celda "Nombre">{su nombre}</celda>',
-  "page-for-table-row-alone": "{row} es la fila de cada elemento:  pon cada {cell} dentro, sin nada a su lado",
+  "cell-name-in-braces-outside-loop":
+    'El nombre de una <{cell}> entre llaves se calcula para cada columna que hace un bucle:  fuera de uno, escríbelo entre comillas, <{cell} "Nombre">',
+  "page-for-table-row-alone":
+    "Las {row}s son las filas de cada elemento:  pon cada {cell} dentro de una, sin nada a su lado",
+  "page-for-table-no-column":
+    'Esta {cell} va bajo "{name}", y la primera {row} no tiene una columna con ese nombre:  usa una de {names}, o ' +
+    "quita el nombre para ocupar la columna siguiente",
+  "page-for-table-column-covered":
+    'Esta {cell} va bajo "{name}", que ya ocupa una celda de arriba (filas="{N}"):  ponla bajo otra columna, o haz ' +
+    "menor las filas de esa celda",
+  "page-for-table-row-too-wide":
+    "Esta {row} ocupa {N} columnas, y la tabla tiene {M}:  quita una celda, o haz menores las columnas de una celda",
+  "page-for-table-cell-too-tall":
+    "Esta {cell} ocupa {N} filas, y a su elemento le quedan {M}:  haz menor sus filas, o agrega una {row} debajo",
   "page-missing-phrase": '{tag} necesita palabras después de su "{word}"',
   "page-indented-less": "Esta línea tiene menos sangría que el resto de {tag}:  dale un paso más que {tag}",
   "say-json-file":

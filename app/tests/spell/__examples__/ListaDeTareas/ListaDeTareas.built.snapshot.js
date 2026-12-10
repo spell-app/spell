@@ -187,6 +187,7 @@ export class ListaDeTareas extends App {
   get cuentaPendiente() {
     return this.agenda.filter((tarea) => tarea.estáPendiente).length
   }
+  static { core.rememberGetter(this.prototype, "cuentaPendiente") }
 
   llenarLaAgenda() {
     return core.steps(this, function* llenarLaAgenda() {

@@ -53,6 +53,9 @@ const DOCUMENT: OpenApiDocument = {
           is_burnt: { anyOf: [{ type: "boolean" }, { type: "null" }] },
           proved: { type: ["boolean", "null"] },
           state: { type: "string", enum: ["rising", "baked", "sold"] },
+          outcome: { anyOf: [{ $ref: "#/components/schemas/Outcome" }, { type: "null" }] },
+          crust: { type: "string", enum: ["soft", "crisp"], nullable: true },
+          grade: { type: ["string", "null"], enum: ["fine", "good", null] },
           zip_1: { type: "string", maxLength: 10 },
           extras: { $ref: "#/components/schemas/LoafExtras" },
           data: { $ref: "#/components/schemas/BakeData" }
@@ -66,7 +69,8 @@ const DOCUMENT: OpenApiDocument = {
         }
       },
       LoafExtra: { type: "object", properties: { available: { type: "boolean" }, reason: { type: "string" } } },
-      BakeData: { type: "object", properties: { temperature: { type: "number" } } }
+      BakeData: { type: "object", properties: { temperature: { type: "number" } } },
+      Outcome: { type: "string", enum: ["passed", "warning", "failed"] }
     }
   }
 } as OpenApiDocument
@@ -163,6 +167,17 @@ describe("each kind of line the ingest writes", () => {
     // FastAPI's `bool | None`, and a type list with "null" in it
     expect(spell()).toMatch(/^\tits "burnt" is yes, no or nothing, stored as "is_burnt"$/m)
     expect(spell()).toMatch(/^\tits "proved" is yes, no or nothing$/m)
+    expect(errorsOf(spell())).toEqual([])
+  })
+
+  test("a choice its schema says can be null ends `or nothing`, so a null isn't read as its first choice", async () => {
+    const { spell } = await ingestOf()
+    // FastAPI's `Outcome | None`, 3.0's `nullable`, and a type list with "null" in it (its enum holding `null` too)
+    expect(spell()).toMatch(/^\tits "outcome" as one of passed, warning, failed or nothing$/m)
+    expect(spell()).toMatch(/^\tits "crust" as one of soft, crisp or nothing$/m)
+    expect(spell()).toMatch(/^\tits "grade" as one of fine, good or nothing$/m)
+    // one that can't be null is as it was
+    expect(spell()).toMatch(/^\tits "state" as one of rising, baked or sold$/m)
     expect(errorsOf(spell())).toEqual([])
   })
 

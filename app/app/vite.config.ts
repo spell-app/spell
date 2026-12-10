@@ -7,7 +7,7 @@ import { fmtConfig, packageLint } from "spell/toolchain/lint"
 // Import directly:  the server barrel would load linkedom and the rest into every Vite start
 import { KeeperLink } from "spell/server/KeeperLink"
 import environment from "spell/app/spaces/server/node/environment"
-import { editorPageFor } from "spell/app/spaces/server/node/routes/editorPaths"
+import { editorPageFor, previewRedirectFor } from "spell/app/spaces/server/node/routes/editorPaths"
 import { moreSpacesFrom, orgGroupFolders } from "spell/app/spaces/server/node/spellSpacesDir"
 import { hotElements } from "spell/element-tools/HotElements"
 import { PACK_MODULES } from "spell/element-tools/packModules"
@@ -46,7 +46,7 @@ export default defineConfig({
     keeperStartsMainsEditor(),
     ...APP_CONFIG.plugins,
     repoSourceInDev(),
-    runPageInDev(),
+    previewPageInDev(),
     runtimeCopyInDev(),
     runtimeOwnCoreInBuild(),
     appIconsInBuild(),
@@ -73,11 +73,11 @@ export default defineConfig({
     outDir: "dist",
     sourcemap: false,
     rollupOptions: {
-      // the app;  the run page, a project running alone (`run.html`, epic `solid-2-final` P12);
+      // the app;  Preview, a project's app alone at `/preview/` (`preview.html`, epic `spell-main` P3);
       // and the runtime their programs run on -- its own entry, so it holds ALL of `core`
       // (`runtimeOwnCoreInBuild()`), at a FIXED name for `editor.loadRuntime()` to import.
       // See `spellRuntime.ts`.
-      input: { index: "index.html", run: "run.html", [RUNTIME_ENTRY]: RUNTIME_SOURCE },
+      input: { index: "index.html", preview: "preview.html", [RUNTIME_ENTRY]: RUNTIME_SOURCE },
       // keep `spell-runtime.js`'s exports by NAME:  it's compiled spell's `@spell/core`
       preserveEntrySignatures: "exports-only",
       output: {
@@ -166,25 +166,32 @@ function repoSourceInDev(): Plugin {
 }
 
 /**
- * The dev server's run page:  `run.html` for a `/run/...` address opened straight, as the built editor's server sends
- * it (`editorPageFor()`, `EditorServer`;  epic `solid-2-final` P12).
- * - Only a page the browser asks for (`Accept: text/html`):  the editor's own switch to Run never asks the server.
+ * The dev server's Preview:  `preview.html` for a `/preview/...` address, as the built editor's server sends it
+ * (`editorPageFor()`, `EditorServer`;  epic `spell-main` P3);  an old Preview link, `/run/...?preview`, sent on there
+ * (`previewRedirectFor()`).  Every `/run/` address is the editor's own `index.html`, which vite sends.
+ * - Only a page the browser asks for (`Accept: text/html`).
  * - Before vite's own middleware, which would send `index.html` for any address it has no file for.
  * - Its paths from `app/` (`../src/app/run/index.tsx`) made the dev server's own (`/src/app/run/index.tsx`):
- *   vite does that for `index.html` alone, so a page at `/run/<project>` would ask for them under its own address.
+ *   vite does that for `index.html` alone, so a page at `/preview/<project>` would ask for them under its own address.
  */
-function runPageInDev(): Plugin {
+function previewPageInDev(): Plugin {
   return {
-    name: "spell-app:run-page-in-dev",
+    name: "spell-app:preview-page-in-dev",
     apply: "serve",
     configureServer(server) {
       server.middlewares.use((request, response, next) => {
         const url = request.url ?? ""
+        if (request.method !== "GET" || !/text\/html/.test(request.headers.accept ?? "")) return next()
+        const moved = previewRedirectFor(url)
+        if (moved) {
+          response.statusCode = 302
+          response.setHeader("Location", moved)
+          response.setHeader("Cache-Control", "no-cache")
+          return response.end()
+        }
         // a group's own page:  the more spaces file read again, as this server outlives the page server's restarts
         const page = editorPageFor(url, orgGroupFolders(moreSpacesFrom()))
-        if (request.method !== "GET" || page === "index.html" || !/text\/html/.test(request.headers.accept ?? "")) {
-          return next()
-        }
+        if (page === "index.html") return next()
         const html = readFileSync(path.join(import.meta.dirname, page), "utf8").replaceAll('="../', '="/')
         server
           .transformIndexHtml(url, html)
@@ -302,6 +309,10 @@ const DEV_PACK_API = "/api/projects/pack/"
  *   - So does any other `spell/...` import of theirs:  the kit's code the built pack bundles in.
  * - Hot replacement:  the kit's `hotElements()` (a family's barrel re-defines its tags in place, a sheet swaps), on the
  *   packs' files alone;  a new tag rewrites the source entry, and the page reloads once.
+ *   - ONE swap with the built script's, only the bundler differing (Q17 B, I50):  both end in the kit's
+ *     `HotDefinitions`, which re-defines the tags and re-renders their live elements.  What brings the new code
+ *     differs with the bundler:  here Vite's hot channel, a family at a time;  for the built script the page server's
+ *     live reload, and Spell UI's `PackHotSwap` running it again (`ComponentPacks.reload()`).
  * - Each project folder a pack is in is allowed to the dev server as it's first asked for (`server.fs.allow`):  it's
  *   outside the kit (another checkout's spaces).
  * - The page server rebuilds the pack's script as well, for every page that loads the script (the run page from a

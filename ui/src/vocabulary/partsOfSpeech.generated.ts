@@ -23,6 +23,7 @@ export const PARTS_OF_SPEECH: Readonly<Record<string, PartOfSpeech>> = {
   "ui-cards": "structure",
   "ui-cell": "structure",
   "ui-checkbox": "action",
+  "ui-chip-grid": "structure",
   "ui-code": "property",
   "ui-color-chip": "property",
   "ui-column": "structure",

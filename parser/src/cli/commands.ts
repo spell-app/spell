@@ -421,6 +421,11 @@ export default function languageCommands(spell: Command): void {
     )
     .option("--no-ai", "ask no agent:  only what can be worked out from what comes back")
     .option(
+      "--dry-run",
+      "the same look, writing nothing:  lists what it would remove, rename, retype and add, and the lists it keeps " +
+        "though the server's description doesn't name them"
+    )
+    .option(
       "--form-only",
       "look at no server:  only move each type's address and lines into its own block (it is loaded from ...), " +
         "writing nothing unless every place the file compiles to comes out the same;  marks lines to read // CHECK ME"

@@ -28,6 +28,13 @@ export type ButtonToggleDetail = {
 }
 
 ////////////////
+// ## Tooltip
+////////////////
+
+/** What the page's shared tooltip shows (`UI.dataTooltips.set()`):  a text, or `{ title, rows?, list?, note? }`. */
+export type { TooltipContent, TooltipOptions } from "spell/ui/runtime/runtime.types"
+
+////////////////
 // ## Dropdown
 ////////////////
 

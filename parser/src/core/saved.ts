@@ -274,6 +274,12 @@ const DATA_FOLDER_KIND = "data folder"
 /** Each read's list, for what draws it to ask for its next page. */
 const MORE_PAGES = new WeakMap<object, SavedRead>()
 
+/**
+ * A list made from a read's rows, by the read it came from:  the first few that pass a `where` (`firstPassing()`),
+ * a read sorted here.  So `the total calibrations found` finds the place's count of them (`core.placeTotalOf()`).
+ */
+const MADE_FROM_READ = new WeakMap<object, SavedRead>()
+
 /** The kinds of place that know who's here, among those spell knows by itself. */
 const KINDS_WITH_PEOPLE = new Set(["room", "atmosphere account", "personal atmosphere account"])
 
@@ -605,9 +611,13 @@ class ProgramPlaces {
   /** Every class read or saved, by its name. */
   private readonly classes = new Map<string, SavedClass>()
 
-  /** Note `Class`, and the class saved inside it. */
+  /**
+   * Note `Class`, and the class saved inside it.
+   * - As the program makes it (`core.classToMake()`):  a library's type another project adds lines to is that
+   *   project's, so a read the library names, a link declared there, makes things with those lines too.
+   */
   noteClass(Class: SavedClass): void {
-    this.classes.set(Class.name, Class)
+    this.classes.set(Class.name, core.classToMake(Class))
   }
 
   /**
@@ -1583,9 +1593,108 @@ function wholeUnless(how: "looks through" | "as drawn" | undefined): "looks thro
 function readAsDrawn(Class: SavedClass, query: ListQuery, sortedHere: readonly SortField[]): Promise<List> {
   const read = programPlaces().readOf(Class, withoutEmptySearch(query), sortedHere)
   read.changes.track()
-  const answering = read.firstPage()
+  const answering = afterTypingPause(read, () => read.firstPage())
   read.hold(answering)
   return answering
+}
+
+/**
+ * `Class`'s first `wanted` things for `query` that pass `where`, in the order its place sorts only the other way round,
+ * `backwards`:  read that way from the end of its list, and turned round (`core.savedThingsSortedBy()`).  So
+ * `the first 50 measurements sorted by the order`, oldest first, is the oldest 50 there are, not the newest 50 turned round.
+ * - Its first page that way round is asked first, `wanted` long:  its `total`, and how many a page of it holds (a
+ *   place giving at most 20 holds 20).  Holding them all already, that page is all it reads:  one request.
+ * - Else its pages from the end, each that long:  the last at `total` less that, then the one before it ... until
+ *   `wanted` pass, or it's at the first.  The first 50 of 23,056, 50 at a time:  two requests, the second at 23,006.
+ * - The count changed while it read (a thing added, or gone):  the pages from the new end, once more.
+ * - A list that doesn't count its things, or whose pages are asked for only in turn (a cursor's):  that first page
+ *   turned round, as a sort done here would sort it.
+ * - Each page is a read of its own, held by `owner` and followed as any read is;  the list is made from the first, so
+ *   `the total` of it is the place's count of them all (`MADE_FROM_READ`).
+ * - throws what a read threw;  `PlaceError` once its pages from the end are over the place's ceiling, as a `where`
+ *   few pass would read every page
+ */
+async function readFromEnd(
+  Class: SavedClass,
+  query: ListQuery,
+  backwards: SortField,
+  wanted: number,
+  where: ReadUntil<unknown>["where"] | undefined,
+  owner: ReturnType<typeof getOwner>
+): Promise<List> {
+  const pageOf = async (page: { size: number; at?: string }) => {
+    const asked = { ...query, sort: [backwards], page }
+    const list = await runWithOwner(owner, () => savedMethods.savedThings(Class as never, asked))
+    return { list: list as unknown as List, read: MORE_PAGES.get(list)! }
+  }
+  const found: Thing[] = []
+  const take = async (list: List) => {
+    const things = [...(list.items as Thing[])].reverse()
+    for (const thing of things) {
+      if (found.length >= wanted) return
+      if (!where || (await where(thing, found.length, list))) found.push(thing)
+    }
+  }
+  const first = await pageOf({ size: wanted })
+  const size = first.read.firstRows.length
+  let total = first.read.total
+  const fromEnd = total !== undefined && !first.read.totalIsEstimate && first.read.startsAtAnyRow && size > 0
+  if (!fromEnd || total! <= size) await take(first.list)
+  else {
+    // a `where` few pass reads back no further than a whole read would:  the place's ceiling
+    const program = programPlaces()
+    const { name: placeName, collection, behind: place } = program.placeFor(Class)
+    const ceiling = new program.folderNow!.ReadCeiling({ placeName, collection, place }, "every page")
+    for (let tries = 0; tries < 2; tries++) {
+      found.length = 0
+      let end = total!
+      let counted: number | undefined
+      while (found.length < wanted && end > 0) {
+        const at = Math.max(0, end - size)
+        const { list, read } = await pageOf(at ? { size: end - at, at: String(at) } : { size: end })
+        ceiling.count(read.firstRows)
+        counted ??= read.total
+        await take(list)
+        end = at
+      }
+      if (counted === undefined || counted === total) break
+      total = counted
+    }
+  }
+  const list = core.newScratch(List) as List
+  whileReading(() => {
+    list.items = found
+  })
+  MADE_FROM_READ.set(list, first.read)
+  return list
+}
+
+/** `sort` the other way round. */
+function flipped(sort: PageSort): PageSort {
+  return { ...sort, descending: !sort.descending }
+}
+
+/** How long a search drawn as it's typed waits for the typing to stop before it asks its place:  a quarter second. */
+export const TYPING_PAUSE_MS = 250
+
+/**
+ * `reading()`, for `read`:  at once, unless it's a search no one has asked yet, drawn as someone types it,
+ * `its name includes the search`;  then only once they've stopped for `TYPING_PAUSE_MS`.
+ * - Typed on meanwhile, what drew it runs again with the new text, and this one never asks:  "sweep" typed is one
+ *   search, not five.  What was shown stays until the new answer lands (`core.waitedValue()`).
+ * - Only in a drawing:  an action's read, and one asked before, answer as they always did.
+ * - throws what `reading()` throws;  an `AbortError` for one typed past
+ */
+function afterTypingPause<T>(read: SavedRead, reading: () => Promise<T>): Promise<T> {
+  if (!read.waitsForTyping()) return reading()
+  let typedPast = false
+  onCleanup(() => {
+    typedPast = true
+  })
+  return new Promise((resolve) => setTimeout(resolve, TYPING_PAUSE_MS)).then(() => {
+    if (typedPast) throw new DOMException(`${read.Class.name}'s search changed before it was asked`, "AbortError")
+    return reading()
+  })
 }
 
 /** What `core.savedThings()` reads until:  the first `first` things that pass `where`. */
@@ -1785,6 +1894,14 @@ class SavedRead {
     return !this.sortedHere.length && (!this.query.sort?.length || !!this.result?.handled?.sort)
   }
 
+  /**
+   * Should it wait for typing to stop before it's asked (`afterTypingPause()`)?  A search, never asked before, read by
+   * a drawing.
+   */
+  waitsForTyping(): boolean {
+    return !!this.query.search && !this.answered && !this.result && !!getOwner()
+  }
+
   /** Is a read of it under way, or has it its answer, with someone holding it? */
   get isGoing(): boolean {
     return !this.isIdle && !!this.answered
@@ -1940,6 +2057,16 @@ class SavedRead {
     return this.result?.lastPage
   }
 
+  /** Its rows can be asked for from any row on, once it's answered:  `ListAnswer.startsAtAnyRow`. */
+  get startsAtAnyRow(): boolean {
+    return !!this.result?.startsAtAnyRow
+  }
+
+  /** Its first page's rows, once it's answered:  as many as the place gives at a time, asked for that many. */
+  get firstRows(): readonly PlaceRow[] {
+    return this.result?.contents ?? []
+  }
+
   /**
    * Its list, once it has its first page:  what only needs to draw it.
    * - The rest is read as it's drawn (`readNextPage()`), unless it has to be in order, here, first.
@@ -1991,6 +2118,7 @@ class SavedRead {
     whileReading(() => {
       list.items = found
     })
+    MADE_FROM_READ.set(list, this)
     return list
   }
 
@@ -2682,11 +2810,9 @@ export const savedMethods = defineCoreModule({
     const program = programPlaces()
     const read = program.readOf(Class as unknown as SavedClass, withoutEmptySearch(query))
     read.changes.track()
-    const answering = until
-      ? read.firstPassing(until as ReadUntil<unknown>)
-      : how === "as drawn"
-        ? read.firstPage()
-        : read.answer()
+    const answering = afterTypingPause(read, () =>
+      until ? read.firstPassing(until as ReadUntil<unknown>) : how === "as drawn" ? read.firstPage() : read.answer()
+    )
     read.hold(answering)
     const list = await answering
     if (how === "looks through") read.checkCeiling()
@@ -2698,6 +2824,8 @@ export const savedMethods = defineCoreModule({
    * `the first 50 measurements sorted by the order` compiles to (`core.savedThingsSortedBy(this.order, Measurement, ...)`).
    * - A sort its place does, that way round, goes to it:  a sort its list has a name for by that name (`?order_by=recency`),
    *   else by the field `sort.by` names.
+   * - One it does only the other way round, for the first so many (`the first 50`, `until`):  that way round, read from
+   *   the end of its list and turned round (`readFromEnd()`), so oldest first is the oldest 50 there are.
    * - One it can't do is done here, over what was read:  the first 50 of a read of the first 50 are sorted, no more
    *   are read.  A named sort is sorted by its own field (`by end time`).
    *   - Drawn a page at a time (`"as drawn"`):  its pages as they come near the view, the rows read so far sorted here
@@ -2723,6 +2851,14 @@ export const savedMethods = defineCoreModule({
     const saved = Class as unknown as SavedClass
     if (!SORT_WAYS.has(sort)) SORT_WAYS.set(sort, (by) => program.firstWayOf(saved, by))
     const { asked, field, takes } = program.sortOf(saved, sort)
+    // only the first so many, and its place sorts them only the other way round:  read from the end, turned round
+    const wanted = until?.first ?? query.page?.size
+    const backwards = wanted === undefined || takes ? undefined : program.sortOf(saved, flipped(sort))
+    if (backwards?.asked && backwards.takes) {
+      const where = until?.where as ReadUntil<unknown>["where"] | undefined
+      const read = readFromEnd(saved, query, backwards.asked, wanted!, where, owner)
+      return read as Promise<List<InstanceType<Class>>>
+    }
     return runWithOwner(owner, async () => {
       if (asked && takes) return savedMethods.savedThings(Class, { ...query, sort: [asked] }, how, until)
       // drawn:  its pages as they're drawn, the rows read so far sorted here
@@ -2732,7 +2868,10 @@ export const savedMethods = defineCoreModule({
       }
       // read for anything else:  every page of it, sorted here
       const list = await savedMethods.savedThings(Class, query, wholeUnless(how), until)
-      return core.sortedByValue(list, sort, field)
+      const sorted = core.sortedByValue(list, sort, field)
+      const read = MORE_PAGES.get(list) ?? MADE_FROM_READ.get(list)
+      if (read && sorted && typeof sorted === "object") MADE_FROM_READ.set(sorted, read)
+      return sorted
     })
   },
 
@@ -2829,6 +2968,27 @@ export const savedMethods = defineCoreModule({
     first.hold(page)
     const rows = await page
     return first.hasMorePages ? undefined : core.itemCountOf(rows)
+  },
+
+  /**
+   * How many the place holds in all of what `list`'s read asked:  what `the total calibrations found` compiles to
+   * (`PlaceTotal`, ingest I58).  "50 of 1,234":  `list` the first 50, this 1,234.
+   * - Read off the answer that gave `list` (`ListAnswer.total`, `SavedRead.total`):  NO request of its own.
+   * - A place that doesn't count them:  `list`'s own count once its read has every page (nothing more to read), else
+   *   `undefined`, no value, so a tile shows its "—".  Its estimate (`totalIsEstimate`) is shown as it is.
+   * - The first few that pass a `where` checked here, not by the place (`the first 50 calibrations where ...`), or a
+   *   read sorted here:  the place's count of what it was asked, the `where` aside;  with none, the list's own count
+   *   once its read has every page.
+   * - A list no place read (worked out, or filtered afterwards):  its own count.
+   * - Followed as its read is:  a new answer, a new total.
+   */
+  placeTotalOf(list: unknown): number | undefined {
+    const read = list && typeof list === "object" ? (MORE_PAGES.get(list) ?? MADE_FROM_READ.get(list)) : undefined
+    if (!read) return core.itemCountOf(list as never)
+    read.changes.track()
+    const { total } = read
+    if (total !== undefined) return total
+    return read.hasMorePages ? undefined : core.itemCountOf(list as never)
   },
 
   /** The thing at `place` in `Class`'s place's order, counting from 1, `-1` the last:  what `the first recipe` compiles to, for a saved type. */
@@ -3505,12 +3665,12 @@ function waitingTable(riders: ReadRiders): Drawing | undefined {
   if (!head || !row) return undefined
   row.remove()
   // its heads as drawn:  an inner loop's are made as the page runs, and may not be there yet (one column, then)
-  const heads = [...head.children].map((cell) => Math.max(1, Math.floor(Number(cell.getAttribute("span"))) || 1))
+  const heads = [...head.children].map((cell) => Math.max(1, Math.floor(Number(cell.getAttribute(COLUMNS))) || 1))
   const spans = heads.length ? heads : [1]
   if (riders.waiting) {
     const own = riders.waiting()
     if (own === null || own === undefined || (Array.isArray(own) && !own.length)) return table as unknown as Drawing
-    const cell = elementOf(h("ui-cell", { span: `${spans.reduce((sum, span) => sum + span, 0)}` }))!
+    const cell = elementOf(h("ui-cell", { [COLUMNS]: `${spans.reduce((sum, span) => sum + span, 0)}` }))!
     const across = row.cloneNode(false) as Element
     across.append(drawnIn(cell, own as JSX.Element) as unknown as Element)
     table.append(across)
@@ -3530,7 +3690,7 @@ const WHOLE_WAITING_ROWS = 5
 
 /**
  * One item of a table:  its cells, in a copy of the row in `table`;  or the row it draws itself, `<row link={...}>`
- * around its cells (`ownRowsOf()`), its attributes worked out for that item.
+ * around its cells (`ownRowsOf()`), its attributes worked out for that item;  or its several rows, in a row of rows.
  */
 function rowOf(row: Element, cells: Drawing): JSX.Element {
   const drawing = made(cells)
@@ -3544,10 +3704,17 @@ function rowOf(row: Element, cells: Drawing): JSX.Element {
 /**
  * The rows an item of a table draws itself, if it does:  `drawing`, made, is a row like `row` (the same tag), its
  * cells inside it.  `undefined`:  it's the cells alone.
- * - One row an item, for now;  an item's several rows, sharing the columns, would be a list of them here.
+ * - An item of several rows (`PageTwin`, `<row link={...}>` then `<row>` after `<row>`):  `drawing` is a list, the
+ *   item's own row first, marked `data-item-rows`, with the first row's attributes and nothing in it;  its rows after
+ *   it, an `<if>` around any but the first.  They go in it, in order, each as it's drawn:  ONE row of rows, the item.
  */
 function ownRowsOf(row: Element, drawing: unknown): Element[] | undefined {
-  return drawing instanceof Element && drawing.localName === row.localName ? [drawing] : undefined
+  if (drawing instanceof Element) return drawing.localName === row.localName ? [drawing] : undefined
+  const parts = Array.isArray(drawing) ? (drawing.flat(Infinity) as unknown[]) : []
+  const item = parts.length > 1 ? elementOf(parts[0]) : undefined
+  if (item?.localName !== row.localName || !item.hasAttribute(ITEM_ROWS)) return undefined
+  insert(item, parts.slice(1) as JSX.Element)
+  return [item]
 }
 
 /**
@@ -3567,7 +3734,9 @@ function keepHeaderRow(row: Element, table: Element, items: () => readonly unkno
     () => items().length,
     () => {
       if (table.querySelector(`:scope > [${HEADER_ROW}]`)) return
-      const first = [...table.children].find((child) => child.localName === row.localName)
+      const item = [...table.children].find((child) => child.localName === row.localName)
+      // an item of several rows:  its first row names the columns
+      const first = item?.hasAttribute(ITEM_ROWS) ? item.firstElementChild : item
       const named = first ? [...first.children].filter((cell) => cell.hasAttribute(COLUMN_NAME)) : []
       if (!named.length) return
       runWithOwner(drawing, () => table.prepend(headerRowOf(row, named)))
@@ -3726,6 +3895,12 @@ type TableSorting = {
 
 /** The mark on the header row a table of items makes. */
 const HEADER_ROW = "data-header-row"
+
+/** The mark on an item of several rows, a row of rows (`PageTwin`):  its rows go in it (`ownRowsOf()`). */
+const ITEM_ROWS = "data-item-rows"
+
+/** A cell's columns:  how many it covers (Spell UI's `<ui-cell columns>`). */
+const COLUMNS = "columns"
 
 /**
  * What shows when a read failed, and nothing drew its own:  a message, and Try again.

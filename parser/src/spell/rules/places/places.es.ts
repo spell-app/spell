@@ -95,6 +95,8 @@ import { CallTheServer, WrapperAction } from "./WrapperAction"
 import { ThingWithId } from "./ThingWithId"
 import { ThingsWithIds } from "./ThingsWithIds"
 import { TotalOf } from "./TotalOf"
+import { PlaceTotal } from "./PlaceTotal"
+import { TheDeployment } from "./TheDeployment"
 import { EveryCollectionIn } from "./EveryCollectionIn"
 import { EveryPropertyWhere } from "./EveryPropertyWhere"
 import { FirstFewThingsIn } from "./FirstFewThingsIn"
@@ -120,6 +122,7 @@ import { SortDirection, SortsByAnyField } from "./SortsByAnyField"
 import { GivesFieldsNamedIn } from "./GivesFieldsNamedIn"
 import { GivesManyAtOnce } from "./GivesManyAtOnce"
 import { IsReadOnly } from "./IsReadOnly"
+import { SavedFirst } from "./SavedFirst"
 import { NeverChanges } from "./NeverChanges"
 import { ReadWait } from "./ReadWait"
 import { RowsIn } from "./RowsIn"
@@ -897,6 +900,7 @@ placesEs.addRule(IdColumn, { syntax: "{type:subject_its} identificador se llama 
 placesEs.addRule(RowsIn, {
   syntax: "{type:subject_its} filas están en (el {inner:text} de)? (el {outer:text} de)? su? {field:text}"
 })
+// packs: none RowsIn -- English's old words, "its rows are its ...":  Spanish has only "sus filas están en ..."
 placesEs.addRule(NextPageIn, {
   syntax:
     "{type:subject_its} página siguiente está en (el {inner:text} de)? (el {outer:text} de)? su? {field:text} (, devuelta como {param:text})?"
@@ -1246,6 +1250,30 @@ placesEs.addRule(GivesManyAtOnce, {
             '  kind: "web server",',
             '  at: "https://example.com/api",',
             '  manyAtOnceBy: "ids",',
+            '  unclearNumbers: ","',
+            "})"
+          ]
+        ]
+      ]
+    }
+  ]
+})
+// leído por el servidor de páginas de Spell, primero de las respuestas guardadas de su despliegue
+placesEs.addRule(SavedFirst, {
+  syntax: "{type:subject_implied} lee primero sus respuestas guardadas",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        [
+          'piezas es un servidor web en "https://piezas.test"\n\t- lee primero sus respuestas guardadas',
+          [
+            "export class Pieza extends Place {}",
+            "export const piezas = core.place(new Pieza(), {",
+            '  name: "piezas",',
+            '  kind: "web server",',
+            '  at: "https://piezas.test",',
+            "  savedFirst: true,",
             '  unclearNumbers: ","',
             "})"
           ]
@@ -2391,7 +2419,7 @@ placesEs.addRule(AsItComes.specialize({ questionField: "pregunta" }), {
             '  @prop({ type: "text" })',
             "  accessor pregunta!: string",
             "",
-            "  @derived get respuesta() {",
+            "  get respuesta() {",
             '    return core.answerAsItComes(this, "la respuesta del modelo a la pregunta, a medida que llega", "modelo", "say", () => this.pregunta)',
             "  }",
             "}"
@@ -2450,7 +2478,7 @@ placesEs.addRule(AsItComes.specialize({ questionField: "pregunta" }), {
             '  @prop({ type: "text" })',
             "  accessor pregunta!: string",
             "",
-            "  @derived get respuesta() {",
+            "  get respuesta() {",
             '    return core.answerAsItComes(this, "la respuesta del modelo, a medida que llega", "modelo", "say", () => this.pregunta)',
             "  }",
             "}"
@@ -2510,7 +2538,7 @@ placesEs.addRule(AsItComes.specialize({ questionField: "pregunta", whole: true }
             '  @prop({ type: "text" })',
             "  accessor pregunta!: string",
             "",
-            "  @derived get respuesta() {",
+            "  get respuesta() {",
             '    return core.answerAsItComes(this, "la respuesta del modelo a la pregunta", "modelo", "say", () => this.pregunta, true)',
             "  }",
             "}"
@@ -2524,6 +2552,48 @@ placesEs.addRule(AsItComes.specialize({ questionField: "pregunta", whole: true }
   syntax: "la respuesta (del|de la|de) {place:known_type}"
 })
 placesEs.addRule(AskModel, { syntax: "preguntar (al|a la|a) {place:known_type} {question:expression}" })
+// el total que tiene el lugar de una lista, de la misma lectura (ingest I58):  antes de la suma, que empieza igual
+placesEs.addRule(PlaceTotal, {
+  syntax: "el total de {property:member_words}",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        [
+          'un "estante" es una cosa:\n\tsus "libros encontrados" es una lista de texto\n\tsu "total guardado" es el total de libros encontrados',
+          [
+            "export class Estante extends Thing {",
+            '  // sus "libros encontrados" es una lista de texto',
+            '  static { this.declareProp("librosEncontrados", { itemType: "text", init: () => new List({ instanceType: "text" }) }) }',
+            '  get librosEncontrados() { return this.getProp("librosEncontrados") }',
+            '  set librosEncontrados(value) { this.setProp("librosEncontrados", value) }',
+            "",
+            "  get totalGuardado() {",
+            "    return core.placeTotalOf(this.librosEncontrados)",
+            "  }",
+            "}"
+          ],
+          [
+            "export class Estante extends Thing {",
+            '  // sus "libros encontrados" es una lista de texto',
+            '  @prop({ itemType: "text", init: () => new List<string>({ instanceType: "text" }) })',
+            "  accessor librosEncontrados!: List<string>",
+            "",
+            "  get totalGuardado() {",
+            "    return core.placeTotalOf(this.librosEncontrados)",
+            "  }",
+            "}"
+          ]
+        ]
+      ]
+    }
+  ]
+})
+// el despliegue que eligió esta ejecución, por su nombre (ingest I47)
+placesEs.addRule(TheDeployment, {
+  syntax: "el despliegue",
+  tests: [{ compileAs: "expression", tests: [["el despliegue", "core.deployment()"]] }]
+})
 placesEs.addRule(TotalOf, {
   syntax: "(el total|la suma) de {list:operand}",
   tests: [

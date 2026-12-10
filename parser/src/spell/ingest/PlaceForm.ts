@@ -6,7 +6,9 @@
  * - Then an action whose name is only its address's last word (`to bom an item is at ".../{id}/bom"`), which ingest
  *   wrote before, is marked `// CHECK ME` above it, with what it likely should be:  a read (its description says
  *   `GET`) a line of its type's, `its bom is loaded from "..."`;  a write named with a plural (`to items an order`),
- *   a verb of its own.  A write named like a verb (`to extend a reservation`) is left alone.
+ *   a verb of its own.  A write named like a verb (`to extend a reservation`) is left alone, unless its line sends
+ *   another method than its description says (`to upload a file is at "..."`, a `POST`, for a `PATCH`):  marked with
+ *   the line likely meant, `to upload a file, patch to "..."`, as `spell place update` would write it.
  *   - Marked, never changed:  the move keeps what the program does exactly as it was.
  * - Checked:  the file is compiled before and after, and each place it declares, and each type's `savedIn`, must come
  *   out the same, or it throws `IngestStopped` and nothing's written.
@@ -23,9 +25,16 @@ export { CHECK_ME }
 /** The Spell before the old forms were errors:  the file as it was, compiled as it was (`SP.OldForms.spellVersion`). */
 const SPELL_BEFORE = "0.9.0"
 
-/** An action's line:  `to bom an arena item is at "/items/{id}/bom"`, its name and address. */
-const ACTION_LINE =
-  /^(\s*)to (\S+) (?:an? )?(.+?) (?:is at|,? ?post to|,? ?put to|,? ?patch to|,? ?delete at) "([^"]*)"/
+/** An action's line:  `to bom an arena item is at "/items/{id}/bom"`, its name, the words saying its method, its address. */
+const ACTION_LINE = /^(\s*)to (\S+) (?:an? )?(.+?)( is at|,? ?post to|,? ?put to|,? ?patch to|,? ?delete at) "([^"]*)"/
+
+/** The words saying each web method in an action's line, besides a `POST`'s `is at`. */
+const METHOD_WORDS: Readonly<Record<string, string>> = { PUT: "put to", PATCH: "patch to", DELETE: "delete at" }
+
+/** The web method an action line's words say:  `is at` and `post to`, a `POST`. */
+function methodSaid(words: string): string {
+  return /put/.test(words) ? "PUT" : /patch/.test(words) ? "PATCH" : /delete/.test(words) ? "DELETE" : "POST"
+}
 
 /** What moving a file did. */
 export type PlaceFormMove = {
@@ -79,7 +88,14 @@ export class PlaceForm {
     for (let at = 0; at < lines.length; at++) {
       const action = ACTION_LINE.exec(lines[at]!)
       if (!action) continue
-      const [, indent, verb, type, address] = action as unknown as [string, string, string, string, string]
+      const [, indent, verb, type, words, address] = action as unknown as [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
       const last =
         address
           .replace(/[?#].*$|\/$/, "")
@@ -89,12 +105,18 @@ export class PlaceForm {
       if (!last || !sameWord(last, verb)) continue
       if (lines[at - 1]?.trim().startsWith(CHECK_ME)) continue
       const method = (methods[verb] ?? methods[camelWord(verb)] ?? "").toUpperCase()
+      // a write whose line sends another method than its description says:  `is at`, a `POST`, for a `PATCH`
+      const said = methodSaid(words)
+      const sendsOther = method !== "" && method !== "GET" && method !== said
       // a read is never an action;  a write named with a plural (`to items an order`) has no verb
-      if (method !== "GET" && !/[^s]s$/i.test(verb)) continue
+      if (method !== "GET" && !/[^s]s$/i.test(verb) && !sendsOther) continue
+      const saying = METHOD_WORDS[method] ? `, ${METHOD_WORDS[method]}` : " is at"
       const why =
         method === "GET"
           ? `a read, named for its address's last word:  likely its ${last.replace(/[-_]/g, " ")} ${/s$/.test(last) ? "are" : "is"} loaded from "${address}"`
-          : `named for its address's last word, not what it does:  give it a verb, to ... ${type}`
+          : /[^s]s$/i.test(verb)
+            ? `named for its address's last word, not what it does:  give it a verb, to ... ${type}`
+            : `its description says ${method}, but this line sends a ${said}:  likely ${lines[at]!.trim().replace(words, saying)}`
       const mark = `${indent}${CHECK_ME}:  ${why}`
       lines.splice(at, 0, mark)
       checkMe.push(`${mark.trim()}\n${lines[at + 1]!.trim()}`)

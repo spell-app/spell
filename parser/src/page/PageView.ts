@@ -438,8 +438,9 @@ export class PageView {
     const raw = this.text.slice(token.start, token.end)
     const equals = raw.indexOf("=")
     const span = { start: token.start, end: token.end }
-    // a bare quoted name, `<example "one counter">` (`P.Tokenizer.quotedNameTags`)
-    if (raw.startsWith('"')) {
+    // a bare quoted name, `<example "one counter">` (`P.Tokenizer.quotedNameTags`);  or one in braces,
+    // `<cell {its title}>` (`P.Tokenizer.bracedNameTags`)
+    if (raw.startsWith('"') || raw.startsWith("{")) {
       const close = this.closingOf(token.start, token.end)
       const valueSpan = { start: token.start + 1, end: Math.max(token.start + 1, close) }
       const value = this.text.slice(valueSpan.start, valueSpan.end)
@@ -447,7 +448,7 @@ export class PageView {
         name: token.name,
         word: token.name,
         value,
-        quote: '"',
+        quote: raw[0] as '"' | "{",
         span: { start: token.start, end: close + 1 },
         valueSpan
       }

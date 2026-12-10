@@ -28,6 +28,7 @@ describe("projectChoices()", () => {
     expect(await values("@spell/test/")).toEqual([
       "@spell/test/counter/",
       "@spell/test/counter-app/",
+      "@spell/test/element-swap/",
       "@spell/test/fizzbuzz/",
       "@spell/test/kept-in-places/",
       "@spell/test/list-bench/",

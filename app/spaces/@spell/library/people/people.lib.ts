@@ -225,8 +225,8 @@ export class OrgRole extends Thing {
   accessor name!: string
 
   // - its "manages" is one of the-org, the-admin-space, a-team, a-project, nothing
-  static Manages = ["the-org", "the-admin-space", "a-team", "a-project", "nothing"] as const
-  @prop({ oneOf: () => OrgRole.Manages })
+  static Manages = ["the-org", "the-admin-space", "a-team", "a-project"] as const
+  @prop({ oneOf: () => OrgRole.Manages, orNothing: true })
   accessor manages!: Manages
 
   // - its "eligible-teams" is a list of teams
