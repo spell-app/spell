@@ -1,11 +1,12 @@
 import { spawnSync } from "node:child_process"
 import { createHash } from "node:crypto"
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs"
+import { existsSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, matchesGlob, posix } from "node:path"
 
+import JSON5 from "json5"
+
 import { Git } from "spell/server/Git"
-import { readJSON5File } from "spell/util/node/json5"
 
 /**
  * The files a repo BUILDS from its own source and keeps in git, checked against what their builds write now
@@ -17,12 +18,21 @@ import { readJSON5File } from "spell/util/node/json5"
  *   - else (or failing) its `run`, then its `outputs` compared with what they were:  any changed, it's stale
  *   - `review`:  "checked, never rebuilt for you":  its rebuild records behaviour (the content snapshots), so someone
  *     reads the diff before it's committed;  `epic merge` stops on it
- *   - `sources`:  rebuilt only when one of them changed:  since `since` when given (`epic merge`:  since `main`), else
- *     since its outputs last changed in git;  a shallow clone (CI's) can't tell, so it's skipped, and says so
+ *   - `sources`:  what it's built from (globs;  `yarn.lock` and the list itself count for every kind):  with `since`
+ *     (`epic merge`:  `main`;  the pre-push hook:  the remote's `main`;  CI:  what the push or pull request starts
+ *     from), a kind is checked only when one of them changed since then (epic `spell-main` I10)
+ *   - `whenChanged`:  without `since` too, checked only when a source changed since its outputs last changed in git
+ *     (the favicon, the content snapshots:  minutes, or a picture that differs by system);  a shallow clone can't
+ *     tell, so it's skipped, and says so.  Every other kind, without `since`, is checked:  `spell built check` by hand
+ * - PASSES REMEMBERED (I10 C):  a kind found current leaves its fingerprint (`fingerprint()`:  its list entry, and the
+ *   git hash of each of its sources and outputs and `yarn.lock`) in the repo's git folder
+ *   (`<git common dir>/spell-built-passed.json`, shared by every worktree, never committed);  a later check of the
+ *   same files skips it, saying so.  `cache: false` (`--no-cache`):  forgotten for one run.
  *   - `testsMayFail`:  its run is tests with `--update`:  one failing for another reason isn't a stale file
  * - Two ways to run (`BuiltFiles.check()`, `BuiltFiles.fix()`):
  *   - check:  in a SCRATCH checkout of a revision (default `HEAD`:  what's committed), installed and thrown away,
- *     so it never changes the checkout it runs in (the main checkout's servers watch it)
+ *     so it never changes the checkout it runs in (the main checkout's servers watch it);  which kinds to run is
+ *     decided first, off the revision's own files, so when none is left there's no scratch copy and no install
  *   - fix:  in place, the stale ones rebuilt where they are;  a `review` one too, left for someone to read and commit
  * - Commands run through `BuiltFiles.runner`:  a test hands in its own.
  */
@@ -35,6 +45,9 @@ export class BuiltFiles {
    * a whole Spell checkout is 13k+ files, and slower still on a busy machine
    */
   static readonly SCRATCH_TIMEOUT = 5 * 60_000
+
+  /** where a checkout remembers the kinds that passed:  in its git common folder, by fingerprint */
+  static readonly PASSED_FILE = "spell-built-passed.json"
 
   /** the checkout whose list this is */
   readonly root: string
@@ -58,7 +71,18 @@ export class BuiltFiles {
   static kindsOf(root: string): BuiltKind[] {
     const file = join(root, BuiltFiles.FILE)
     if (!existsSync(file)) return []
-    const list = readJSON5File<{ generators?: unknown }>(file)?.generators
+    return BuiltFiles.kindsIn(readFileSync(file, "utf8"), file)
+  }
+
+  /** The kinds a list's text holds, `file` naming it in an error -- see `kindsOf()`. */
+  static kindsIn(text: string, file: string): BuiltKind[] {
+    let parsed: { generators?: unknown } | undefined
+    try {
+      parsed = JSON5.parse(text)
+    } catch (error) {
+      throw new SyntaxError(`${file}:  ${error instanceof Error ? error.message : String(error)}`, { cause: error })
+    }
+    const list = parsed?.generators
     if (!Array.isArray(list)) throw new TypeError(`${file} must hold { "generators": [...] }`)
     return list.map((entry, index) => {
       const kind = (entry ?? {}) as Record<string, unknown>
@@ -72,48 +96,70 @@ export class BuiltFiles {
         !strings(kind.run) ||
         !optional("check") ||
         !optional("sources") ||
-        (kind.review !== undefined && typeof kind.review !== "string")
+        (kind.review !== undefined && typeof kind.review !== "string") ||
+        (kind.whenChanged !== undefined && (typeof kind.whenChanged !== "boolean" || !kind.sources))
       )
         throw new TypeError(
           `${file}'s generator ${index + 1} must be { "name", "outputs": [...], "cwd", "run": [...] }, ` +
-            `and may have "check": [...], "sources": [...], "review": "...", "testsMayFail": true`
+            `and may have "check": [...], "sources": [...], "whenChanged": true (with sources), "review": "...", ` +
+            `"testsMayFail": true`
         )
       return kind as BuiltKind
     })
   }
 
   /** The kinds `names` names (none:  every one);  throws a `TypeError` naming the kinds for an unknown name. */
-  kindsNamed(names: string[] = []): BuiltKind[] {
-    if (!names.length) return this.kinds
+  kindsNamed(names: string[] = [], kinds = this.kinds): BuiltKind[] {
+    if (!names.length) return kinds
     return names.map((name) => {
-      const kind = this.kinds.find((each) => each.name === name)
-      if (!kind)
-        throw new TypeError(`no built kind '${name}';  kinds:  ${this.kinds.map(({ name }) => name).join(", ")}`)
+      const kind = kinds.find((each) => each.name === name)
+      if (!kind) throw new TypeError(`no built kind '${name}';  kinds:  ${kinds.map(({ name }) => name).join(", ")}`)
       return kind
     })
   }
 
   /**
    * Check revision `at` (default `HEAD`):  every kind rebuilt in a SCRATCH checkout of it, never in this one.
+   * - first, off the revision's own files (no checkout):  the kinds `since` or `whenChanged` leaves out, and those
+   *   whose fingerprint passed before;  none left, it's done:  no scratch copy, no install
    * - the scratch:  a detached git worktree in the system's temp folder, `yarn install`ed when it has a `yarn.lock`,
    *   removed afterwards, even on a throw
    * - the kinds:  the revision's own list, not this checkout's
    * - `progress`:  hears a line as each step starts (the install, each kind)
    */
-  check({ at = "HEAD", names = [], since, progress }: BuiltRunOptions & { at?: string } = {}): BuiltReport {
+  check({
+    at = "HEAD",
+    names = [],
+    since,
+    cache = true,
+    progress
+  }: BuiltRunOptions & { at?: string } = {}): BuiltReport {
     const revision = Git.mustRun(["rev-parse", "--verify", `${at}^{commit}`], this.root)
+    const checked = `${at} (${revision.slice(0, 9)}), as committed`
+    // the revision's own list:  a branch that adds a kind checks it
+    const listed = Git.run(["show", `${revision}:${BuiltFiles.FILE}`], this.root, { trim: false })
+    const kinds = this.kindsNamed(names, listed.ok ? BuiltFiles.kindsIn(listed.out, `${at}:${BuiltFiles.FILE}`) : [])
+    const changed =
+      since === undefined ? undefined : Git.lines(["diff", "--name-only", `${since}...${revision}`], this.root)
+    const plan = this.plan(kinds, {
+      changed,
+      hashes: () => treeHashes(this.root, revision),
+      history: (kind) => historySkip(kind, this.root, revision),
+      cache
+    })
+    if (plan.every((step) => "result" in step))
+      return { checked, fixed: false, results: plan.map((step) => ("result" in step ? step.result : undefined!)) }
     const scratch = mkdtempSync(join(tmpdir(), "spell-built-"))
     try {
-      Git.mustRun(["worktree", "add", "--detach", scratch, revision], this.root, { timeout: BuiltFiles.SCRATCH_TIMEOUT })
-      // the revision's own list:  a branch that adds a kind checks it
-      const kinds = new BuiltFiles(scratch, undefined, this.runner).kindsNamed(names)
+      Git.mustRun(["worktree", "add", "--detach", scratch, revision], this.root, {
+        timeout: BuiltFiles.SCRATCH_TIMEOUT
+      })
       if (existsSync(join(scratch, "yarn.lock"))) {
         progress?.("installing a scratch copy ...")
         const install = this.runner(["yarn", "install"], scratch)
         if (install.status !== 0) throw new Error(`yarn install failed in the scratch copy:\n${tail(install.output)}`)
       }
-      const results = this.runKinds(kinds, scratch, { since, progress })
-      return { checked: `${at} (${revision.slice(0, 9)}), as committed`, fixed: false, results }
+      return { checked, fixed: false, results: this.runPlan(plan, scratch, progress) }
     } finally {
       Git.run(["worktree", "remove", "--force", scratch], this.root, { timeout: BuiltFiles.SCRATCH_TIMEOUT })
       rmSync(scratch, { recursive: true, force: true })
@@ -121,26 +167,96 @@ export class BuiltFiles {
     }
   }
 
-  /** Rebuild the stale kinds IN PLACE:  in this checkout, as it is, uncommitted changes and all. */
-  fix({ names = [], since, progress }: BuiltRunOptions = {}): BuiltReport {
-    const results = this.runKinds(this.kindsNamed(names), this.root, { since, progress })
-    return { checked: "this checkout, in place", fixed: true, results }
+  /**
+   * Rebuild the stale kinds IN PLACE:  in this checkout, as it is, uncommitted changes and all.
+   * - `since`, `whenChanged` and the passes remembered leave kinds out as `check()`'s do, off the files as they are here
+   */
+  fix({ names = [], since, cache = true, progress }: BuiltRunOptions = {}): BuiltReport {
+    const plan = this.plan(this.kindsNamed(names), {
+      changed: since === undefined ? undefined : changedSince(this.root, since),
+      hashes: () => workingHashes(this.root),
+      history: (kind) => historySkip(kind, this.root, "HEAD", changedSince(this.root, "HEAD")),
+      cache
+    })
+    return { checked: "this checkout, in place", fixed: true, results: this.runPlan(plan, this.root, progress) }
   }
 
-  /** Each kind in `folder`, in order:  checked, and rebuilt when stale (`runKind()`). */
-  private runKinds(kinds: BuiltKind[], folder: string, options: BuiltRunOptions): BuiltResult[] {
-    const changed = options.since === undefined ? undefined : changedSince(folder, options.since)
+  /**
+   * Which of `kinds` to run:  a result for each left out (skipped, and why), else its fingerprint, if it has one.
+   * - `changed` (`since` given):  a kind with `sources` none of which changed;  else a `whenChanged` one by `history`
+   * - then:  one whose fingerprint (off `hashes`, the files' git hashes) passed before, unless `cache` is off
+   */
+  private plan(
+    kinds: BuiltKind[],
+    { changed, hashes, history, cache }: PlanInputs
+  ): Array<{ kind: BuiltKind; fingerprint?: string } | { result: BuiltResult }> {
+    const passed = cache ? this.passed() : {}
+    let files: Map<string, string> | undefined
     return kinds.map((kind) => {
-      options.progress?.(`${kind.name} ...`)
-      return this.runKind(kind, folder, changed)
+      const result = { name: kind.name, fix: fixLine(kind), ...(kind.review ? { review: kind.review } : {}) }
+      const skip = changed ? sinceSkip(kind, changed) : kind.whenChanged ? history(kind) : undefined
+      if (skip) return { result: { ...result, state: "skipped", files: [], why: skip } }
+      if (!kind.sources) return { kind }
+      files ??= hashes()
+      const print = fingerprint(kind, files)
+      if (cache && passed[kind.name] === print)
+        return {
+          result: { ...result, state: "skipped", files: [], why: "passed before, and nothing it's built from changed" }
+        }
+      return { kind, fingerprint: print }
     })
   }
 
-  /** One kind in `folder` -- see the class;  `changed`:  the files changed since `since`, when given. */
-  private runKind(kind: BuiltKind, folder: string, changed: string[] | undefined): BuiltResult {
+  /** The plan's kinds run in `folder`, in order (`runKind()`);  each found current is remembered by its fingerprint. */
+  private runPlan(
+    plan: Array<{ kind: BuiltKind; fingerprint?: string } | { result: BuiltResult }>,
+    folder: string,
+    progress: BuiltRunOptions["progress"]
+  ): BuiltResult[] {
+    const passed: Record<string, string> = {}
+    const results = plan.map((step) => {
+      if ("result" in step) return step.result
+      progress?.(`${step.kind.name} ...`)
+      const result = this.runKind(step.kind, folder)
+      if (result.state === "current" && step.fingerprint) passed[step.kind.name] = step.fingerprint
+      return result
+    })
+    if (Object.keys(passed).length) this.remember(passed)
+    return results
+  }
+
+  /** The fingerprints remembered as passing, by kind:  `{}` when there are none, or the file won't read. */
+  passed(): Record<string, string> {
+    try {
+      const value: unknown = JSON.parse(readFileSync(this.passedFile(), "utf8"))
+      return value && typeof value === "object" ? (value as Record<string, string>) : {}
+    } catch {
+      return {}
+    }
+  }
+
+  /** Remember `passed` (kind => fingerprint) over what was:  written whole, then moved into place. */
+  private remember(passed: Record<string, string>): void {
+    const file = this.passedFile()
+    const temp = `${file}.${process.pid}.tmp`
+    try {
+      writeFileSync(temp, `${JSON.stringify({ ...this.passed(), ...passed }, null, 2)}\n`)
+      renameSync(temp, file)
+    } catch {
+      // a checkout whose git folder can't be written:  nothing remembered, nothing wrong
+      rmSync(temp, { force: true })
+    }
+  }
+
+  /** `<git common dir>/spell-built-passed.json`:  one for the repo, its worktrees too. */
+  private passedFile(): string {
+    const common = Git.mustRun(["rev-parse", "--path-format=absolute", "--git-common-dir"], this.root)
+    return join(common, BuiltFiles.PASSED_FILE)
+  }
+
+  /** One kind in `folder` -- see the class. */
+  private runKind(kind: BuiltKind, folder: string): BuiltResult {
     const result = { name: kind.name, fix: fixLine(kind), ...(kind.review ? { review: kind.review } : {}) }
-    const skip = kind.sources ? skipReason(kind, folder, changed) : undefined
-    if (skip) return { ...result, state: "skipped", files: [], why: skip }
     const cwd = join(folder, kind.cwd)
     if (kind.check) {
       const check = this.runner(kind.check, cwd)
@@ -217,7 +333,8 @@ export class BuiltFiles {
  * - `outputs`:  globs, from the repo's root;  `cwd`:  where `run` and `check` run, from the repo's root
  * - `check`:  a command that writes nothing and exits 0 while the outputs are current
  * - `review`:  checked, never rebuilt for you:  what to read in its diff
- * - `sources`:  globs, from the repo's root:  rebuilt only when one of them changed
+ * - `sources`:  globs, from the repo's root:  what it's built from;  with `since`, checked only when one changed
+ * - `whenChanged`:  without `since` too, checked only when a source changed since its outputs last did
  * - `testsMayFail`:  its run's exit code doesn't count, only the files it changes
  */
 export type BuiltKind = {
@@ -228,6 +345,7 @@ export type BuiltKind = {
   check?: string[]
   review?: string
   sources?: string[]
+  whenChanged?: boolean
   testsMayFail?: boolean
 }
 
@@ -249,8 +367,19 @@ export type BuiltResult = {
 /** What a check or a fix found:  `checked`, what was checked, for people;  `fixed`:  rebuilt in place. */
 export type BuiltReport = { checked: string; fixed: boolean; results: BuiltResult[] }
 
-/** `check()`'s and `fix()`'s options:  only the kinds `names` names;  `since`:  `sources` changed since that. */
-export type BuiltRunOptions = { names?: string[]; since?: string; progress?: (line: string) => void }
+/**
+ * `check()`'s and `fix()`'s options:  only the kinds `names` names;  `since`:  `sources` changed since that;
+ * `cache`:  false, the passes remembered are ignored (default true)
+ */
+export type BuiltRunOptions = { names?: string[]; since?: string; cache?: boolean; progress?: (line: string) => void }
+
+/** What `plan()` decides from:  the files changed since `since`;  the files' git hashes;  a `whenChanged` kind's skip. */
+type PlanInputs = {
+  changed: string[] | undefined
+  hashes: () => Map<string, string>
+  history: (kind: BuiltKind) => string | undefined
+  cache: boolean
+}
 
 /** Runs `command` in `cwd`:  its exit status, and what it printed (both streams). */
 export type BuiltRunner = (command: string[], cwd: string) => { status: number | null; output: string }
@@ -313,22 +442,81 @@ function changedSince(folder: string, since: string): string[] {
   return [...new Set([...committed, ...uncommitted])]
 }
 
+/** Files every kind is built from, besides its own `sources`:  the packages, and the list itself. */
+const SHARED_SOURCES = ["yarn.lock", BuiltFiles.FILE]
+
+/** `since` given:  why `kind` isn't checked -- none of its sources is among `changed`;  a kind without any is checked. */
+function sinceSkip(kind: BuiltKind, changed: string[]): string | undefined {
+  if (!kind.sources) return undefined
+  const globs = [...kind.sources, ...SHARED_SOURCES]
+  return changed.some((file) => globs.some((glob) => posix.matchesGlob(file, glob)))
+    ? undefined
+    : "none of its sources changed"
+}
+
 /**
- * Why `kind`, which has `sources`, isn't rebuilt:  `undefined` when one of them changed.
- * - `changed` given (`since`):  none of those files is a source
- * - else:  no source is changed and uncommitted, and no commit since its outputs last changed touches one;  a shallow
- *   clone can't tell
+ * A `whenChanged` kind, without `since`:  why it isn't checked at `revision` -- no commit since its outputs last
+ * changed touches a source, nor does `uncommitted` (in place);  a shallow clone can't tell.
  */
-function skipReason(kind: BuiltKind, folder: string, changed: string[] | undefined): string | undefined {
+function historySkip(
+  kind: BuiltKind,
+  folder: string,
+  revision: string,
+  uncommitted: string[] = []
+): string | undefined {
   const sources = kind.sources!
-  const isSource = (file: string) => sources.some((glob) => posix.matchesGlob(file, glob))
-  if (changed) return changed.some(isSource) ? undefined : "none of its sources changed"
-  if (changedSince(folder, "HEAD").some(isSource)) return undefined
+  if (uncommitted.some((file) => sources.some((glob) => posix.matchesGlob(file, glob)))) return undefined
   if (Git.out(["rev-parse", "--is-shallow-repository"], folder) === "true")
     return "a shallow clone:  no history to tell whether its sources changed"
   const pathspecs = (globs: string[]) => globs.map((glob) => `:(glob)${glob}`)
-  const last = Git.out(["log", "-1", "--format=%H", "--", ...pathspecs(kind.outputs)], folder)
+  const last = Git.out(["log", "-1", "--format=%H", revision, "--", ...pathspecs(kind.outputs)], folder)
   if (!last) return undefined
-  const since = Git.lines(["rev-list", "-1", `${last}..HEAD`, "--", ...pathspecs(sources)], folder)
+  const since = Git.lines(["rev-list", "-1", `${last}..${revision}`, "--", ...pathspecs(sources)], folder)
   return since.length ? undefined : "none of its sources changed since its files last did"
+}
+
+/**
+ * `kind`'s fingerprint:  a hash of its list entry and the git hash of every file `files` holds among its sources,
+ * its outputs and `yarn.lock`, by path.  Any of them changed, or its entry (its command, its globs), it differs.
+ */
+export function fingerprint(kind: BuiltKind, files: Map<string, string>): string {
+  const globs = [...(kind.sources ?? []), ...kind.outputs, "yarn.lock"]
+  const hash = createHash("sha1").update(JSON.stringify(kind))
+  for (const [path, blob] of [...files].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
+    if (globs.some((glob) => posix.matchesGlob(path, glob))) hash.update(`\n${path}\0${blob}`)
+  return hash.digest("hex")
+}
+
+/** Every file of `revision`, path => its git hash:  off git's tree, no checkout. */
+function treeHashes(folder: string, revision: string): Map<string, string> {
+  const files = new Map<string, string>()
+  for (const line of Git.run(["ls-tree", "-r", "-z", revision], folder, { trim: false }).out.split("\0")) {
+    const tab = line.indexOf("\t")
+    if (tab > 0) files.set(line.slice(tab + 1), line.slice(0, tab).split(" ")[2]!)
+  }
+  return files
+}
+
+/**
+ * Every file in `folder` as it is now, path => its git hash (the same hash `treeHashes()` reads off a commit):
+ * the index's, and for a file changed or new (not ignored), its content's;  a deleted one left out.
+ */
+function workingHashes(folder: string): Map<string, string> {
+  const files = new Map<string, string>()
+  for (const line of Git.run(["ls-files", "-s", "-z"], folder, { trim: false }).out.split("\0")) {
+    const tab = line.indexOf("\t")
+    if (tab > 0) files.set(line.slice(tab + 1), line.slice(0, tab).split(" ")[1]!)
+  }
+  for (const file of Git.lines(["ls-files", "-d"], folder)) files.delete(file)
+  const differ = [
+    ...new Set([
+      ...Git.lines(["ls-files", "-m"], folder),
+      ...Git.lines(["ls-files", "--others", "--exclude-standard"], folder)
+    ])
+  ].filter((file) => existsSync(join(folder, file)))
+  if (differ.length) {
+    const hashes = Git.lines(["hash-object", "--stdin-paths"], folder, { input: differ.join("\n") })
+    differ.forEach((file, index) => hashes[index] && files.set(file, hashes[index]))
+  }
+  return files
 }
