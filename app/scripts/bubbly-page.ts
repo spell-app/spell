@@ -1,5 +1,5 @@
 /**
- * `yarn tsx scripts/bubbly-page.ts [--out <folder>]`:  draws the drawn-bubbly page, `card-bubbly.html`, with the real
+ * `yarn tsx --import spell/toolchain/tsx scripts/bubbly-page.ts [--out <folder>]`:  draws the drawn-bubbly page, `card-bubbly.html`, with the real
  * code (epic `language` P49), and writes the look's sheet beside it.
  * - Solitaire's four files, then the Spanish card, then two HTML pages (`BubblyMarkup`), each laid out by the parser (`SP.BubblyLayout`) and drawn by
  *   `BubblyHtml`:  what `<spell-code>` shows, with each declaration in a `<ui-section>` the page's comments anchor to.

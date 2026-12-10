@@ -45,8 +45,12 @@ describe("VscodeThemes", () => {
     }
   })
 
-  it("is current with the theme sheets (else `yarn tsx scripts/vscode-themes.ts`)", { timeout: 120_000 }, async () => {
-    for (const [file, text] of await VscodeThemes.outputs())
-      expect(readFileSync(file, "utf8") === text, file).toBe(true)
-  })
+  it(
+    "is current with the theme sheets (else `yarn tsx --import spell/toolchain/tsx scripts/vscode-themes.ts`)",
+    { timeout: 120_000 },
+    async () => {
+      for (const [file, text] of await VscodeThemes.outputs())
+        expect(readFileSync(file, "utf8") === text, file).toBe(true)
+    }
+  )
 })

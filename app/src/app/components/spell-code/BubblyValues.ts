@@ -8,7 +8,7 @@
  * - And each part of speech's band and pill colours (`parts`), as each block works out its own from its hue;
  *   and its tag ink (`tags`):  a drawing's tag name, `<action>`, a shade of its block's hue, from the sheet's
  *   `.bubbly-tag` rule (epic `language` T116).
- * - GENERATED into `bubbly.values.json`, beside the sheet:  `yarn tsx scripts/bubbly-values.ts [--check]`;
+ * - GENERATED into `bubbly.values.json`, beside the sheet:  `yarn tsx --import spell/toolchain/tsx scripts/bubbly-values.ts [--check]`;
  *   its test fails while the file is stale.
  * - STATIC and instance-free:  a sheet's text in, its table out.
  ****************/

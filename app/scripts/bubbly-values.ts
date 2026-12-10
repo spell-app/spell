@@ -1,5 +1,5 @@
 /**
- * `yarn tsx scripts/bubbly-values.ts [--check]`:  writes the bubbly look's settings as plain values, light and dark,
+ * `yarn tsx --import spell/toolchain/tsx scripts/bubbly-values.ts [--check]`:  writes the bubbly look's settings as plain values, light and dark,
  * for VS Code, which can't load CSS (`BubblyValues`, epic `language` P49 for P51).
  * - Read from the look's one sheet, `src/app/components/spell-code/bubbly.css`;
  *   written beside it, `bubbly.values.json`.
@@ -17,7 +17,10 @@ const TABLE = resolve("src/app/components/spell-code/bubbly.values.json")
 
 const isCheck = process.argv.includes("--check")
 const text = `${JSON.stringify(BubblyValues.of(readFileSync(SHEET, "utf8")), null, 2)}\n`
-const stale = writeOrCheck([[TABLE, text]], { command: "tsx scripts/bubbly-values.ts", isCheck })
+const stale = writeOrCheck([[TABLE, text]], {
+  command: "tsx --import spell/toolchain/tsx scripts/bubbly-values.ts",
+  isCheck
+})
 console.info(
   stale.length === 0
     ? "The bubbly values are up to date."

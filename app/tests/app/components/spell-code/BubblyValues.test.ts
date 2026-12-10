@@ -28,7 +28,7 @@ describe("BubblyValues.of()", () => {
     expect(() => BubblyValues.of(":root { --bubbly-hue: red; }")).toThrow(/bubbly-tag/)
   })
 
-  test("its table beside the sheet is up to date:  `yarn tsx scripts/bubbly-values.ts` writes it", () => {
+  test("its table beside the sheet is up to date:  `yarn tsx --import spell/toolchain/tsx scripts/bubbly-values.ts` writes it", () => {
     const table = JSON.parse(readFileSync(join(FOLDER, "bubbly.values.json"), "utf8"))
     expect(table).toEqual(BubblyValues.of(SHEET))
   })
