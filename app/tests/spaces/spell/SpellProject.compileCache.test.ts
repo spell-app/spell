@@ -1,11 +1,12 @@
 import { copyFileSync, mkdirSync, mkdtempSync, writeFileSync } from "fs"
 import { tmpdir } from "os"
 import { resolve } from "path"
-import { afterEach, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test"
+import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vite-plus/test"
 
 import { SP } from "spell/parser/spell"
 import { installDiskFetch, locationForDiskPath } from "spell/app/spaces/server/node/projects/disk-fetch"
 import { fixtureFolder } from "spell/app/spaces/test"
+import { registerTestComponentPack } from "spell/parser/spell/test"
 
 /**
  * Compiles kept by what they were compiled from (`SP.CompileCache`, epic `language` P27):
@@ -159,5 +160,144 @@ describe("SpellProject's compile cache", () => {
     await project.compile()
     expect(project.compiledCleanly).toBe(false)
     expect(entries.size).toBe(0)
+  })
+})
+
+/**
+ * A project split into pages alone in their files, as the editor compiles it:  limited to the pages in play
+ * (`SpellProject.pagesInPlay`), and kept under a key naming them (epic `spell-main` I17).
+ */
+describe("the compile cache, for a project split into pages", () => {
+  const workspace = mkdtempSync(resolve(tmpdir(), "spell-compile-cache-pages-"))
+  const page = (name: string) => [`"${name} page" is a notebook page`, `\t# ${name}`, "\t<text>Counted</text>", ""]
+  const FILES: Record<string, string> = {
+    "Film.spell": page("film").join("\n"),
+    "Other.spell": page("other").join("\n"),
+    "Site.spell": [
+      "guide is a site:",
+      '\tit has a film page at "/films" , named "Film"',
+      '\tit has an other page at "/other" , named "Other"',
+      ""
+    ].join("\n")
+  }
+  let entries: Map<string, string>
+  let cache: SP.CompileCache
+
+  /** Project `name` in the workspace:  the site and its two pages, each page alone in its file. */
+  async function makeSite(name: string): Promise<SP.SpellProject> {
+    const dir = resolve(workspace, name)
+    mkdirSync(dir)
+    for (const [file, text] of Object.entries(FILES)) writeFileSync(resolve(dir, file), text)
+    const imports = Object.keys(FILES).map((file) => ({ path: `/${file}`, active: true }))
+    writeFileSync(resolve(dir, SP.PROJECT_FILE), JSON.stringify({ imports }))
+    const root = locationForDiskPath(resolve(dir, SP.PROJECT_FILE))!.projectRoot
+    const project = new SP.SpellProject(`${root}/${name}`)
+    await project.load(undefined)
+    await Promise.all(project.spellFiles.map((file) => file.load(undefined)))
+    return project
+  }
+
+  const pathOf = (project: SP.SpellProject, name: string) => project.spellFiles.find((it) => it.file === name)!.path
+
+  beforeAll(() => {
+    installDiskFetch()
+    registerTestComponentPack()
+  })
+  beforeEach(() => {
+    entries = new Map()
+    cache = SP.CompileCache.inMemory(entries)
+    cache.logger.level = "OFF"
+    SP.SpellProject.compileCache = cache
+  })
+  afterEach(() => {
+    SP.SpellProject.compileCache = undefined
+  })
+
+  test("the key names the pages in play:  never a whole compile's, nor another set's;  the same set, the same key", async () => {
+    const project = await makeSite("keys")
+    const film = pathOf(project, "Film.spell")
+    const other = pathOf(project, "Other.spell")
+    const whole = await cache.keyFor(project)
+    project.pagesInPlay = new Set()
+    const none = await cache.keyFor(project)
+    project.pagesInPlay = new Set([film])
+    const filmOnly = await cache.keyFor(project)
+    project.pagesInPlay = new Set([other, film])
+    const both = await cache.keyFor(project)
+    expect(new Set([whole, none, filmOnly, both]).size).toBe(4)
+    // the order they came into play in doesn't matter
+    project.pagesInPlay = new Set([film, other])
+    expect(await cache.keyFor(project)).toBe(both)
+    // a path that's no page alone compiles nothing more:  the same key
+    project.pagesInPlay = new Set([film, other, pathOf(project, "Site.spell")])
+    expect(await cache.keyFor(project)).toBe(both)
+    // pages in play on a project with none alone:  it compiles whole, so its key is the whole one's
+    project.pagesInPlay = undefined
+    expect(await project.alonePagesInPlay()).toBeUndefined()
+  })
+
+  test("an edit to a page out of play is a new key too:  every file's text is in it", async () => {
+    const project = await makeSite("edit-out-of-play")
+    project.pagesInPlay = new Set([pathOf(project, "Film.spell")])
+    const before = await cache.keyFor(project)
+    const other = project.spellFiles.find((it) => it.file === "Other.spell")!
+    other.contents = `${other.contents}\t<text>More</text>\n`
+    expect(await cache.keyFor(project)).not.toBe(before)
+  })
+
+  test("a limited compile is kept, and served again for that set of pages only, never saved", async () => {
+    const project = await makeSite("limited")
+    const film = pathOf(project, "Film.spell")
+    project.pagesInPlay = new Set([film])
+    const saved: string[] = []
+    vi.spyOn(project, "writeOutput" as never).mockImplementation((async () => saved.push("saved")) as never)
+    await project.compile()
+    expect(project.compiledFrom).toBe("compile")
+    expect(project.compiledCleanly).toBe(true)
+    expect(entries.size).toBe(1)
+    const compiled = project.compiled
+
+    // as a reload finds it:  the same page in play, from the cache
+    project.resetCompiled()
+    project.incremental = undefined
+    for (const file of project.spellFiles) file.resetCompiled()
+    await project.compile()
+    expect(project.compiledFrom).toBe("cache")
+    expect(project.compiled).toEqual(compiled)
+
+    // another page in play:  a compile of its own
+    project.incremental = undefined
+    project.pagesInPlay.add(pathOf(project, "Other.spell"))
+    await project.compile()
+    expect(project.compiledFrom).toBe("compile")
+    expect(entries.size).toBe(2)
+    expect(saved).toEqual([])
+  })
+
+  test("a page left out doesn't make a compile unclean:  it isn't parsed, and isn't in the program", async () => {
+    const project = await makeSite("clean")
+    project.pagesInPlay = new Set([pathOf(project, "Film.spell")])
+    await project.compile(undefined, { save: false, cached: false })
+    expect(project.spellFiles.find((it) => it.file === "Other.spell")!.match).toBeUndefined()
+    expect(project.compiledCleanly).toBe(true)
+  })
+
+  test("takeFromCache():  a hit takes the entry, parsing nothing;  a miss, or a parse of our own, takes nothing", async () => {
+    const project = await makeSite("take")
+    project.pagesInPlay = new Set([pathOf(project, "Film.spell")])
+    const key = (await project.compileCacheKey())!
+    expect(await project.takeFromCache(key, { save: false })).toBe(false)
+    await project.compile(undefined, { save: false })
+    const compiled = project.compiled
+    // parsed here:  what we have is never dropped for the cache's
+    expect(project.needsFullParse).toBe(false)
+    expect(await project.takeFromCache(key, { save: false })).toBe(false)
+
+    project.resetCompiled()
+    project.incremental = undefined
+    expect(await project.takeFromCache(key, { save: false })).toBe(true)
+    expect(project.compiledFrom).toBe("cache")
+    expect(project.compiled).toEqual(compiled)
+    expect(project.spellFiles.every((file) => !file.match)).toBe(true)
   })
 })

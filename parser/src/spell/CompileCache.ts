@@ -12,6 +12,10 @@ import { SP } from "spell/parser/spell"
  *   - what its project file says that a compile reads:  its files, in order, its version, targets ...
  *   - each of its files' text, in order
  *   - the targets it compiles to
+ *   - a compile limited to some pages (`SP.SpellProject.pagesInPlay`, the editor's):  the pages it compiles, by path
+ *     (`alonePagesInPlay()`;  epic `spell-main` I17).  Its code is only part of the program, so its key is never a
+ *     whole compile's, nor another set of pages':  each is served only where that very set is compiled.
+ *     A compile of every file adds nothing, so its key is as it always was.
  *   - each project it imports:  a compiled one's declarations, what we read of it;  a `source` one's files' text
  *   - NOT the compiler:  the store files each entry under the compiler's version, so a new compiler starts empty
  * - The ENTRY:  what a compile writes, `SP.CompiledEntry` (`SpellProject.cachedEntry()`):
@@ -19,6 +23,8 @@ import { SP } from "spell/parser/spell"
  * - Whole projects, never single files:  a project compiles as ONE module (`SpellProject.combineCompiled()`),
  *   each class gathering its members from every file, so one file's code can't be told apart from the rest.
  *   - So any edit to a project compiles it whole, and a project importing it, by its key.
+ * - Whole projects, never single pages, for the same reason:  a project split into pages keeps one entry per set of
+ *   pages compiled together (the editor's Run adds each page as it's shown), each its own key.
  * - Only a clean compile is kept:  one with a parse error compiles again, to show it.
  * - Browser-safe:  no node, no server;  the store does the keeping (`SP.CompileCacheStore`).
  ****************/
@@ -59,6 +65,9 @@ export class CompileCache {
       // the editor's code keeps its text, a built site's doesn't:  two compiles
       project.compiledForThisRun
     ]
+    // limited to some pages:  which ones, so no other compile is served this one's part of the program
+    const pages = await project.alonePagesInPlay()
+    if (pages) parts.push(`pages in play\n${pages.join("\n")}`)
     for (const it of project.projectImports) {
       const imported = new SP.SpellProject(it.projectId)
       await imported.load(undefined)
