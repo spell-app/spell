@@ -69,6 +69,10 @@ import {
  * - In an npm install of `spell` (no vite, no source):  the BUILT editor, `app/dist/`, served by a small server of its own
  *   on the same port, passing the page server's paths on as vite would (`serveBuilt()`;  epic `repo-split` P26)
  * - `SPELL_NO_EDITOR=1`:  don't start it.
+ * - `SPELL_EDITOR_BUILT=1`:  a checkout's BUILT editor, `app/dist/` (`yarn build` in `app/`), served as an npm install's
+ *   is (`serveBuilt()`), instead of vite:  for a headless agent that changes only projects' `.spell` files, whose
+ *   pages then load one bundle, not vite's thousands of modules, and no dependency optimizing.  No `app/dist/`:  vite,
+ *   as always.  The editor's own code then runs as built:  an edit to it shows only after the next build.
  * - NOTE: if the page server dies without stopping (kill -9), vite keeps running:  `yarn stop`, at spell-app's root.
  */
 export class EditorServer {
@@ -672,10 +676,12 @@ const BUILT_EDITOR = join(APP_DIR, "dist")
 
 /**
  * Is this the published `spell`, its editor built and no vite config beside it (epic `repo-split` P26)?
- * - a checkout always runs vite, built or not:  its editor is the source, live
+ * - a checkout runs vite, built or not:  its editor is the source, live
+ *   - unless `SPELL_EDITOR_BUILT=1` asks for its build, and there is one (see the class)
  */
 function isBuiltEditor(): boolean {
-  return !existsSync(join(APP_DIR, "vite.config.ts")) && existsSync(join(BUILT_EDITOR, "index.html"))
+  if (!existsSync(join(BUILT_EDITOR, "index.html"))) return false
+  return process.env.SPELL_EDITOR_BUILT === "1" || !existsSync(join(APP_DIR, "vite.config.ts"))
 }
 
 /**
