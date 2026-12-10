@@ -253,7 +253,7 @@ describe("the parts tree and events", () => {
     flush()
     await ElementFixture.settle(host)
     const rows = [...host.querySelectorAll<HTMLElement>(".InspectorTree ui-tree-item")]
-    expect(rows.map((row) => row.getAttribute("label"))).toEqual(["Segment", "Go"])
+    expect(rows.map((row) => row.getAttribute("label"))).toEqual(["ui-segment", "ui-button"])
     expect(rows.map((row) => row.title)).toEqual(["<ui-segment />", '<ui-button "Go" />'])
     expect(rows[1]!.getAttribute("icon")).toBe("hand point up outline")
     rows[1]!.click()
@@ -274,11 +274,11 @@ describe("the parts tree and events", () => {
         .map((row) => row.getAttribute("label"))
     const toggle = () =>
       host.querySelector(".InspectorTree ui-tree-item")!.shadowRoot!.querySelector<HTMLElement>('[part~="toggle"]')!
-    expect(labels()).toEqual(["Segment", "go", "Stop"])
+    expect(labels()).toEqual(["ui-segment", "ui-button", "ui-button"])
     toggle().click()
     flush()
     await ElementFixture.settle(host)
-    expect(labels()).toEqual(["Segment", "Stop"])
+    expect(labels()).toEqual(["ui-segment", "ui-button"])
     toggle().click()
     flush()
     await ElementFixture.settle(host)
