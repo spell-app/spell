@@ -191,6 +191,7 @@ function top(): string {
 const BUNDLES = [
   "../ui/src/components/ui-root",
   "../ui/site/_assets",
+  "../ui/engines",
   "../epic/src/components/__pack",
   "../epic/src/tools/_assets/spell-ui"
 ]
@@ -358,14 +359,14 @@ describe("Bundle.all()", () => {
   afterAll(() => rmSync(dir, { recursive: true, force: true }))
 
   test("every bundle, or the ones named, in that order;  an unknown name says which there are", () => {
-    expect(SRV.Bundle.all(repo).map((bundle) => bundle.name)).toEqual(["ui-root", "ui-site", "epics-pack", "epic-docs"])
+    expect(SRV.Bundle.all(repo).map((bundle) => bundle.name)).toEqual(["ui-root", "ui-site", "ui-engines", "epics-pack", "epic-docs"])
     expect(SRV.Bundle.all(repo, ["epics-pack", "ui-site"]).map((bundle) => bundle.outputDir)).toEqual([
       join(realpathSync(dir), "epic/src/components/__pack"),
       join(realpathSync(dir), "ui/site/_assets")
     ])
     expect(SRV.Bundle.all(repo).map((bundle) => bundle.output)).toEqual(BUNDLES)
     expect(() => SRV.Bundle.all(repo, ["nope"])).toThrow(
-      "Bundle.all():  no bundle 'nope';  bundles:  ui-root, ui-site, epics-pack, epic-docs"
+      "Bundle.all():  no bundle 'nope';  bundles:  ui-root, ui-site, ui-engines, epics-pack, epic-docs"
     )
   })
 })
