@@ -5,6 +5,8 @@ import { BuiltFiles } from "spell/cli/commands/built"
  * `spell built check [kinds...] [--fix] [--at <rev>] [--since <rev>] [--no-cache] [--json]`:  the files the repo builds from its
  * own source and keeps in git, against what their builds write now (`BuiltFiles`, epic `spell-main` P4).
  * - check:  in a scratch checkout of `--at` (default `HEAD`), so nothing here changes;  exits 1 when one is stale
+ *   - a data-only (`inPlace`) kind in this checkout itself, its outputs set aside, when `--at` is its `HEAD` and
+ *     nothing it's built from is changed here (`BuiltFiles.inPlaceGuard()`):  no scratch copy for it
  * - `--fix`:  rebuilds the stale ones in place;  exits 1 when one failed, or a `review` kind (the content snapshots)
  *   was rebuilt and someone has to read its diff before committing it
  * - `--since <rev>`:  only the kinds whose `sources` changed since `<rev>` (`epic merge`:  `main`;  the pre-push hook:

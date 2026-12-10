@@ -12,7 +12,9 @@
  *   The remote's `main` as git hands it to the hook;  not here (a new remote, a commit not fetched):  `<remote>/main`;
  *   neither:  every kind.
  *   ONLY checks:  it catches a hand merge or commit in the main checkout, which runs no other check, and rebuilds
- *   nothing there (the main checkout's servers watch it).
+ *   nothing there (the main checkout's servers watch it).  A data-only kind (`inPlace`) is checked in the main
+ *   checkout itself, its outputs written to a temp folder, when nothing it's built from is changed there:  a push
+ *   touching only those makes no scratch copy and no install (epic `spell-main` T8).
  * - `git push --no-verify` skips them all.
  * - git hands the hook the remote's name and address as arguments, and a line per ref on stdin:
  *   `<local ref> <local sha> <remote ref> <remote sha>`.

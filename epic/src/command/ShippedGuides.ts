@@ -1,6 +1,7 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs"
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join, relative, resolve, sep } from "node:path"
 
+import { builtOutputFolder, builtOutputPath } from "spell/element-tools/generatedFiles"
 import { DataFile } from "spell/server/DataFile"
 import { EpicConfig } from "spell/epic/config/EpicConfig.ts"
 
@@ -85,11 +86,21 @@ export class ShippedGuides {
     return DataFile.read<{ topics: GuideTopic[] }>(join(this.folder, TOPICS_FILE))?.topics ?? []
   }
 
-  /** Write the list into `guides.json5`;  returns whether it changed.  None (`false`) with no guides folder. */
+  /**
+   * Write the list into `guides.json5`;  returns whether it changed.  None (`false`) with no guides folder.
+   * - `spell built check` checking it in place (`SPELL_BUILT_OUT`):  written under that folder, always, never here
+   *   (`builtOutputPath()`)
+   */
   write(): boolean {
     const file = this.file
     if (!file) return false
     const next = this.build()
+    if (builtOutputFolder() !== undefined) {
+      const target = builtOutputPath(file)
+      mkdirSync(dirname(target), { recursive: true })
+      writeFileSync(target, DataFile.textFor(DataFile.text(file) ?? "", next))
+      return !sameList(DataFile.read<GuideList>(file), next)
+    }
     if (sameList(DataFile.read<GuideList>(file), next)) return false
     DataFile.write(file, next)
     return true

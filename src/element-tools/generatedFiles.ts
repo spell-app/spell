@@ -23,6 +23,8 @@ import { Terminal } from "./Terminal.ts"
  *   (`keepingCommentsIn()`):  a value that didn't change leaves the file as it is.
  * - `isCheck`:  write nothing;  print each stale file to stderr, naming `yarn <command>`, and set exit code 1 if any
  *   (0 if none)
+ * - `SPELL_BUILT_OUT` set (`spell built check`, in place):  every output written under it, none in place
+ *   (`builtOutputPath()`)
  * - SIDE EFFECT:  writes files (making their folders), or sets `process.exitCode`
  */
 export function writeOrCheck(outputs: GeneratedOutput[], { command, isCheck }: WriteOrCheckOptions): string[] {
@@ -34,11 +36,36 @@ export function writeOrCheck(outputs: GeneratedOutput[], { command, isCheck }: W
     process.exitCode = stale.length ? 1 : 0
     return names
   }
-  for (const [file, text] of stale) {
-    mkdirSync(path.dirname(file), { recursive: true })
-    writeFileSync(file, text)
+  // checked in place:  every output, stale or not, set aside for `spell built check` to hold up against git
+  const redirected = builtOutputFolder() !== undefined
+  for (const [file, text] of redirected ? written : stale) {
+    const target = builtOutputPath(file)
+    mkdirSync(path.dirname(target), { recursive: true })
+    writeFileSync(target, text)
   }
   return names
+}
+
+/**
+ * Where a generator writes `file` (absolute):  `file` itself;  but under `spell built check` checking a kind IN PLACE
+ * (`BuiltFiles`, `src/cli/commands/built.ts`:  `SPELL_BUILT_OUT` set), the same path from the checkout's root
+ * (`SPELL_BUILT_ROOT`) under `SPELL_BUILT_OUT`, so the checkout it runs in never changes.
+ * - A kind marked `inPlace` in `.epic/generators.json5` writes every output through this (`writeOrCheck()` does).
+ * - throws, redirected, for a file outside the checkout:  nothing escapes the folder set aside
+ */
+export function builtOutputPath(file: string): string {
+  const folder = builtOutputFolder()
+  if (folder === undefined) return file
+  const root = process.env.SPELL_BUILT_ROOT ?? process.cwd()
+  const relative = path.relative(root, path.resolve(file))
+  if (!relative || relative.startsWith("..") || path.isAbsolute(relative))
+    throw new Error(`builtOutputPath():  ${file} isn't in the checkout ${root};  nothing written`)
+  return path.join(folder, relative)
+}
+
+/** `SPELL_BUILT_OUT`:  the folder a check in place sets aside for the outputs;  `undefined` when it's not set. */
+export function builtOutputFolder(): string | undefined {
+  return process.env.SPELL_BUILT_OUT || undefined
 }
 
 /**
