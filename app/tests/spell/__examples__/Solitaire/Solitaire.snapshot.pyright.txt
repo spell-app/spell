@@ -1,1 +1,1 @@
-564 reportReturnType Type "list[Element]" is not assignable to return type "Element"
+576 reportReturnType Type "list[Element]" is not assignable to return type "Element"

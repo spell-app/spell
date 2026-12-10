@@ -11,3 +11,7 @@
 
 # The shipped guides' list (epic `epic-engine` P79):  `epic guides index`, from each guide's metas
 guides/guides.json5                                            linguist-generated merge=binary
+
+# the measures' table (parser's `yarn core:gen:templates`) and the favicon (`yarn favicon`;  epic `spell-main` P4)
+src/util/measures/dimensions.generated.ts                     linguist-generated merge=binary
+src/server/site/favicon.ts                                    linguist-generated merge=binary

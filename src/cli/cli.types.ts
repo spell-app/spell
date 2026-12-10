@@ -100,6 +100,18 @@ export type DepsOptions = GlobalOptions & {
   json?: boolean
 }
 
+/**
+ * `spell built check`'s flags (epic `spell-main` P4).
+ * - `fix`:  rebuild the stale ones in place
+ * - `at`:  the revision to check (default `HEAD`);  `since`:  a kind with sources is rebuilt only when one changed since it
+ */
+export type BuiltOptions = GlobalOptions & {
+  fix?: boolean
+  at?: string
+  since?: string
+  json?: boolean
+}
+
 /** `spell names`'s flags (epic `epic-engine` T153). */
 export type NamesOptions = GlobalOptions & {
   /** check what a push to this remote sends:  git's pre-push lines, on stdin */

@@ -828,6 +828,14 @@ export type SpellDeclarationsData = {
    * module (`SPELL_PACK_MODULE`):  so a project importing it loads them too.  Missing when none.
    */
   packs?: string[]
+  /**
+   * Each page alone in its file, its class's name by its file, from the project's folder:
+   * `{ Chrome: "/Chrome.spell" }`.  Missing when none.
+   * - Known before anything parses, from each file's head (`SP.AlonePage`):  so a site built page by page says them
+   *   too, its frame compiled without them (epic `editor` P46), where `statements` hold none of them.
+   * - Preview reads it to show a page FILE's address as its page (`OpenedFile.pagesIn()`);  an importer, never.
+   */
+  alonePages?: Record<string, string>
   /** What each declaring statement declared, in source order. */
   statements: SpellDeclaration[]
   /**
