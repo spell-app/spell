@@ -903,7 +903,10 @@ describe("a search drawn as it's typed", () => {
     }
     expect(place.requests).toHaveLength(1)
     await new Promise((resolve) => setTimeout(resolve, 400))
-    expect(place.requests.map(([ask]) => ask!.query)).toEqual([{ filter: { title: "Soup" } }, { filter: { title: "Stew" } }])
+    expect(place.requests.map(([ask]) => ask!.query)).toEqual([
+      { filter: { title: "Soup" } },
+      { filter: { title: "Stew" } }
+    ])
     dispose()
   })
 

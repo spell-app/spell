@@ -1689,7 +1689,8 @@ let heardIn: Document | undefined
 function hearTyping(): void {
   if (typeof document === "undefined" || heardIn === document) return
   heardIn = document
-  const notText = /^(button|checkbox|radio|range|reset|submit|color|file|image|hidden|date|datetime-local|month|time|week)$/
+  const notText =
+    /^(button|checkbox|radio|range|reset|submit|color|file|image|hidden|date|datetime-local|month|time|week)$/
   document.addEventListener(
     "input",
     (event) => {
@@ -1725,7 +1726,8 @@ function afterTypingPause<T>(read: SavedRead, reading: () => Promise<T>): Promis
     typedPast = true
   })
   return new Promise((resolve) => setTimeout(resolve, TYPING_PAUSE_MS)).then(() => {
-    if (typedPast) throw new DOMException(`${read.Class.name}'s search or filter changed before it was asked`, "AbortError")
+    if (typedPast)
+      throw new DOMException(`${read.Class.name}'s search or filter changed before it was asked`, "AbortError")
     return reading()
   })
 }
