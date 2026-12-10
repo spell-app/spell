@@ -12,6 +12,7 @@ import {
   engineRoutePath,
   engineRoutes,
   folderUrl,
+  isProjectOnly,
   pageServerSettings,
   type ComponentSet,
   type EngineRoute
@@ -42,6 +43,8 @@ import {
  * - `watch()`:  and again whenever a bundle's SOURCES change while it runs (a merge into this checkout, an edit), once
  *   they've been quiet `REBUILD_QUIET_MS`:  so a merge never leaves pages on an old bundle (epic `epic-engine`, 2026-10-25:
  *   ui-gaps' renames merged after the last build, and every components page drew with the old code)
+ * - A page server for a project only (`isProjectOnly()`, `--project-only`):  builds nothing, ever;  `start()` and
+ *   `watch()` do nothing, so no missing file starts one either (epic `spell-main` I17)
  * - It runs the kit's CLI as a child process, never imports it:  the CLI imports the server.
  * - spell-app's (its `page-server` folder) from epic `repo-split` P4 until P16, which moved it into the kit's server:
  *   it names no repo, its folders are the settings'.
@@ -61,6 +64,9 @@ export class BundleBuild {
 
   /** the engine routes, some leading to built files (`/_epic/pack/`):  its settings' `engineRoutes`, read once */
   readonly routes: readonly EngineRoute[]
+
+  /** a page server for a project only (`isProjectOnly()`):  nothing is built */
+  readonly projectOnly: boolean
 
   /** `start()` was called, and `stop()` not since:  only then does a missing file start a build */
   private builds = false
@@ -98,8 +104,15 @@ export class BundleBuild {
   /** a request waits on the build now, and the pages were told (`pagesWait()`) */
   private isHolding = false
 
-  constructor({ root, timeout = BUNDLE_WAIT_MS, spawn = nodeSpawn, live = () => undefined }: BundleBuildProps) {
+  constructor({
+    root,
+    timeout = BUNDLE_WAIT_MS,
+    spawn = nodeSpawn,
+    live = () => undefined,
+    projectOnly = isProjectOnly()
+  }: BundleBuildProps) {
     this.root = root
+    this.projectOnly = projectOnly
     this.timeout = timeout
     this.spawn = spawn
     this.live = live
@@ -141,8 +154,13 @@ export class BundleBuild {
    * Start the build in the background;  a checkout without the CLI (a test's temp folder) builds nothing.
    * - its own process group (`detached`), so `stop()` ends yarn and vite under it too
    * - NEVER throws:  a failed build is logged, and leaves its bundle stale for the next start
+   * - a project only's (`projectOnly`):  nothing
    */
   start(): this {
+    if (this.projectOnly) {
+      this.log.debug("a page server for a project only:  no bundles built")
+      return this
+    }
     this.builds = true
     if (this.child) return this
     const child = SRV.startKitSpell(["bundle", "--stale"], {
@@ -181,8 +199,10 @@ export class BundleBuild {
    * that leaves the sources' hash as it was builds nothing).
    * - SIDE EFFECT:  a `FolderWatch` per source folder or file, closed by `stop()`
    * - NEVER throws:  a source it can't watch is skipped
+   * - a project only's (`projectOnly`):  nothing
    */
   watch(quiet = REBUILD_QUIET_MS): this {
+    if (this.projectOnly) return this
     let specs: ReturnType<typeof SRV.Bundle.specs>
     try {
       specs = SRV.Bundle.specs(this.root)
@@ -342,10 +362,12 @@ const REBUILD_QUIET_MS = 3000
  * - `spawn`:  starts the child (default `node:child_process`'s);  tests pass a stub
  * - `live`:  the page server's live reload, asked when there's something to tell its pages (`pagesWait()`);
  *   none:  no page is told
+ * - `projectOnly`:  build nothing (default:  `isProjectOnly()`, this process's mark)
  */
 export type BundleBuildProps = {
   root: string
   timeout?: number
   spawn?: SRV.SpawnBuild
   live?: () => SRV.LiveReload | undefined
+  projectOnly?: boolean
 }

@@ -35,6 +35,9 @@
  *   (epic `people-and-orgs` P8)
  *   - a project WORKTREE's spaces:  an agent's to serve, on a port of its own, though the kit is main's (epic
  *     `data-explorer` I2):  their checkout decides the keeper's refusal (`SRV.KeeperLink.refusedStart()`), not the kit's
+ * - `--project-only` (`local`, `start`):  a page server for a project alone, a headless agent's (epic `spell-main`
+ *   I17):  no kit bundles built, and the checkout's BUILT editor, built first when missing or stale;  it sets
+ *   `SPELL_PROJECT_ONLY=1` (`PROJECT_ONLY_VARIABLE`), which a background server and its editor inherit
  * - Its log (`SRV.ServerLog`):  where it listens, builds and failures;  `SPELL_DEBUG=server` shows the rest
  * - Runs under `tsx` with the kit's node settings (`tsconfig.node.json`).
  *   A background server is started the same way (`TSX_TSCONFIG_PATH`), whatever folder it's started from.
@@ -46,6 +49,7 @@ import { SRV } from "spell/server"
 import {
   CODE_KIT,
   DEFAULT_PORT,
+  PROJECT_ONLY_VARIABLE,
   PageServer,
   componentSetAddressOf,
   kitRootOf,
@@ -128,6 +132,8 @@ async function main(args: string[]): Promise<void> {
   // a person's start by hand, past the keeper's refusal (`SRV.KeeperLink.refusedStart()`):  its mark, which a
   // background server inherits;  an agent's is still refused, by the command guard
   if (rest.includes("--force")) process.env[SRV.KEEPER_START_VARIABLE] = "1"
+  // a project's server alone (`PROJECT_ONLY_VARIABLE`):  its mark, which a background server and its editor inherit
+  if (rest.includes("--project-only")) process.env[PROJECT_ONLY_VARIABLE] = "1"
   // the record of the spaces it serves (`--spaces`, above):  a project's is its own
   const pidFile = SRV.PidFile.forPageServer(root)
 
@@ -209,7 +215,7 @@ async function main(args: string[]): Promise<void> {
     }
     default:
       console.log(
-        `usage:  spell server local|start|stop|status|url <file>|certificate [--check] [--undo]|prune [--dry-run]  [--root <dir>] [--port <n>] [--spaces <dir>] [--force]`
+        `usage:  spell server local|start|stop|status|url <file>|certificate [--check] [--undo]|prune [--dry-run]  [--root <dir>] [--port <n>] [--spaces <dir>] [--force] [--project-only]`
       )
   }
 }

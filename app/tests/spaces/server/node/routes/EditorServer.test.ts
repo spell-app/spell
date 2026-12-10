@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process"
+import { spawn, spawnSync } from "node:child_process"
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
@@ -9,10 +9,12 @@ import { SRV } from "spell/server"
 import {
   EDITOR_FILE,
   EditorServer,
+  builtEditorStamp,
   editorFileName,
   editorRecordFile,
   editorsInTheWay,
   steadyPort,
+  wantsBuiltEditor,
   worktreeEditorPort
 } from "spell/app/spaces/server/node/routes/EditorServer"
 import { defaultSpellSpacesDir } from "spell/app/spaces/server/node/spellSpacesDir"
@@ -208,6 +210,48 @@ describe("worktreeEditorPort():  3000 is the main checkout's editor's alone (epi
     } finally {
       vi.unstubAllEnvs()
       rmSync(folder, { recursive: true, force: true })
+    }
+  })
+})
+
+// epic `spell-main` I17:  a headless agent's editor is the checkout's build, built when missing or stale
+describe("the built editor in a checkout", () => {
+  test("is asked for by SPELL_EDITOR_BUILT=1, or a page server for a project only unless SPELL_EDITOR_BUILT=0", () => {
+    try {
+      vi.stubEnv("SPELL_EDITOR_BUILT", "")
+      vi.stubEnv("SPELL_PROJECT_ONLY", "")
+      expect(wantsBuiltEditor()).toBe(false)
+      vi.stubEnv("SPELL_EDITOR_BUILT", "1")
+      expect(wantsBuiltEditor()).toBe(true)
+      vi.stubEnv("SPELL_EDITOR_BUILT", "")
+      vi.stubEnv("SPELL_PROJECT_ONLY", "1")
+      expect(wantsBuiltEditor()).toBe(true)
+      vi.stubEnv("SPELL_EDITOR_BUILT", "0")
+      expect(wantsBuiltEditor()).toBe(false)
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
+
+  test("its stamp is the commit and the uncommitted changes to tracked files, docs aside;  none outside git", () => {
+    const kit = mkdtempSync(join(tmpdir(), "editor-stamp-"))
+    try {
+      expect(builtEditorStamp(kit)).toBeUndefined()
+      const git = (...args: string[]) => spawnSync("git", args, { cwd: kit, encoding: "utf8" })
+      git("init", "-q")
+      writeFileSync(join(kit, "a.ts"), "export const A = 1\n")
+      writeFileSync(join(kit, "README.md"), "# a\n")
+      git("add", ".")
+      git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "a")
+      const committed = builtEditorStamp(kit)!
+      expect(committed.split(" ")[0]).toBe(git("rev-parse", "HEAD").stdout.trim())
+      writeFileSync(join(kit, "README.md"), "# a, edited\n")
+      writeFileSync(join(kit, "new.ts"), "export const NEW = 1\n")
+      expect(builtEditorStamp(kit)).toBe(committed)
+      writeFileSync(join(kit, "a.ts"), "export const A = 2\n")
+      expect(builtEditorStamp(kit)).not.toBe(committed)
+    } finally {
+      rmSync(kit, { recursive: true, force: true })
     }
   })
 })
