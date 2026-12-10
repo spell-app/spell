@@ -1034,7 +1034,8 @@ export const HELP_TABLE: Readonly<
     attributes: {
       source: "URL of the file to show, relative to the page; same origin only (another site's URL shows an error).",
       load: "When to fetch `source`: `eager` (at once), `visible` (once scrolled into view) or `idle` (when the browser has nothing else to do).",
-      from: "What it shows, as a PROPERTY: any value, or a thing as its data, every field it holds (a json document's whole file, every key as it was sent), without Spell's own `$type`.",
+      value:
+        "What it shows, as a PROPERTY: any value, or a thing as its data, every field it holds (a json document's whole file, every key as it was sent), without Spell's own `$type`.",
       depth: "How many levels start open: `1`, the top object or array alone; `0`, everything closed.",
       quotes: 'Keys in quotes, as JSON writes them: `"type": "optical"`.',
       "no-header": "Hides the header: the Copy and quotes buttons.",

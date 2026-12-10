@@ -4,7 +4,7 @@
  * `- its "file" is a data file, loaded from "/systems/{id}/file"`.
  * - Compiled spell, on `core`, reading a fake web server.
  * - Its keys keep the server's names (`channel_data`, `odd key`), not ours:  the read is `asSent`.
- * - Its JSON is the whole file:  what `<json from={its file}>` shows.
+ * - Its JSON is the whole file:  what `<json value={its file}>` shows.
  * - Its read stops at its `, up to 1 MB` (1 MB when it doesn't say):  past it, it fails as "limit".
  */
 import { afterEach, describe, expect, test, vi } from "vite-plus/test"

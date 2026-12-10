@@ -21953,8 +21953,8 @@
           "members": [
             {
               "kind": "field",
-              "name": "from",
-              "description": "What it shows, as a PROPERTY:  any value, or a thing as its data, every field it holds (a json document's whole file, every key as it was sent), without Spell's own `$type`.  Shown over its text and `source`;  `from={its measurement's file}`.  A JS property (rich data), not an attribute.",
+              "name": "valueGiven",
+              "description": "What it shows, as a PROPERTY:  any value, or a thing as its data, every field it holds (a json document's whole file, every key as it was sent), without Spell's own `$type`.  Shown over its text and `source`, as it is, with no JSON round trip;  `value={its measurement's file}`.  A JS property (rich data), not an attribute.",
               "type": {
                 "text": "unknown"
               }

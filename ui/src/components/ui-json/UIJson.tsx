@@ -152,11 +152,16 @@ export class UIJson extends E.LoadableComponent<typeof jsonVocabulary> {
    */
   @E.state accessor given: GivenJson | undefined = (this.domElement as DOMJsonElement).takePendingValue()
 
-  /** What's shown:  `from`'s data, else the `value` given, else the text, parsed. */
+  /**
+   * What's shown:  the `value` attribute's data (`value={its file}`), else the `value` a script set, else the text,
+   * parsed;  a thing as its data, without Spell's `$type` (`dataOf()`).
+   */
   get shown(): ParsedJson {
-    const from: unknown = this.from
-    if (from !== undefined) return { value: dataOf(from) }
-    return this.given ?? this.parsed
+    // read by its key:  the component's own `value` is the data shown
+    const attribute = E.Reactive.attributeValue(this, "value")
+    if (attribute !== undefined) return { value: dataOf(attribute) }
+    const { given } = this
+    return given ? { value: dataOf(given.value) } : this.parsed
   }
 
   /** The data;  `undefined` while `source` loads, or when the text is empty or isn't JSON. */
@@ -1010,7 +1015,7 @@ function shownOf(value: unknown): unknown {
 }
 
 /**
- * What `from` shows of `given`:  a thing's data, as its JSON shows it (`shownOf()`) without Spell's own `$type`;
+ * What a `value` given shows of `given`:  a thing's data, as its JSON shows it (`shownOf()`) without Spell's own `$type`;
  * anything else as it is.
  */
 function dataOf(given: unknown): unknown {

@@ -12,7 +12,6 @@ export const jsonEs = {
   name: "json",
   aka: ["datos", "datos json", "isla de datos", "visor json", "árbol json", "inspector de objetos"],
   attributes: {
-    from: "desde",
     depth: "profundidad",
     quotes: "comillas",
     "no-header": "sin-encabezado",
