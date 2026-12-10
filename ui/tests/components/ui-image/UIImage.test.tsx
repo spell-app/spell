@@ -129,9 +129,9 @@ describe("<ui-image> image", () => {
     expect(host.matches(":state(disabled)")).toBe(true)
   })
 
-  it("has no box of its own:  the root is the image box, sized by `size`", async () => {
+  it("has a box of its own round the root, the image box, sized by `size`", async () => {
     const { host, root } = await image(`<ui-image size="small" src="${SRC}" alt="x"></ui-image>`)
-    expect(getComputedStyle(host).display).toBe("contents")
+    expect(getComputedStyle(host).display).toBe("inline") // a box of its own (epic spell-main T4)
     expect(root.getBoundingClientRect().width).toBeCloseTo(150, 0)
   })
 

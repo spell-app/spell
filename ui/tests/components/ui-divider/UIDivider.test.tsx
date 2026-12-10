@@ -76,7 +76,7 @@ describe("<ui-divider> classes and markup", () => {
     const { host, root } = await divider(`<ui-divider spacer></ui-divider>`)
     expect(root.getAttribute("role")).toBe("none")
     expect(root.className).toBe("ui hidden divider")
-    expect(getComputedStyle(host).display).toBe("contents")
+    expect(getComputedStyle(host).display).toBe("block") // a box of its own (epic spell-main T4)
     expect((host as unknown as { spacer: unknown }).spacer).toBe(true)
     host.hidden = true
     expect((host as unknown as { visible: boolean }).visible).toBe(false)

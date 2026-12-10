@@ -112,7 +112,7 @@ describe("UIFlag.css examples", () => {
 ////////////////
 
 describe("UIFlag.css in shadow roots", () => {
-  it("renders the host as contents and ignores a parent's scale", () => {
+  it("renders the host as a box of its own and ignores a parent's scale", () => {
     Sheets.adopt(foundationCSS)
     const wrapper = Sheets.render(`<div class="ui-huge" style="font-size: 20px"><span></span><span></span></div>`)
     const [plain, large] = [...wrapper.children].map((host, index) => {
@@ -123,7 +123,7 @@ describe("UIFlag.css in shadow roots", () => {
       ])
       return Sheets.inner(host)
     })
-    expect(getComputedStyle(wrapper.firstElementChild!).display).toBe("contents")
+    expect(getComputedStyle(wrapper.firstElementChild!).display).toBe("inline") // a box of its own (epic spell-main T4)
     expect(getComputedStyle(plain!).fontSize).toBe("20px")
     expect(getComputedStyle(large!).fontSize).toBe("120px")
     expect(plain!.getBoundingClientRect().width).toBeGreaterThan(0)

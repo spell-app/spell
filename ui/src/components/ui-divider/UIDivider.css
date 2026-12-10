@@ -4,9 +4,9 @@
  *   `<div class="ui [size] [color] [keyOnly ...] [text-align] divider" role="separator" part="divider">`,
  *   holding `<span class="icon" part="icon">svg</span>` for the `icon` shorthand, then `<slot></slot>`.
  *
- * - The DOM element itself is `display: contents` (`:host`):  the inner box IS the divider.
- *   So a `vertical` divider positions against its owner (a `position: relative` segment or grid),
- *   and `clearing` clears the floats in the owner's flow.
+ * - The DOM element is a block round the inner box (`:host`;  epic `spell-main` T4), so `style="opacity"` draws.
+ *   A `vertical` divider has no box of its own (`:state(vertical)`):  it positions against its owner (a
+ *   `position: relative` segment or grid), and takes no place in its flow.
  *
  * - A horizontal divider is a flex row:  its `::before` and `::after` draw the lines either side of the text,
  *   in place of Fomantic's `display: table` cells and base64 PNG line.
@@ -22,7 +22,7 @@
  *   So a value set on `:root`, an ancestor, the element, `::part(divider)` or in the app's style sheet
  *   reaches the box (`notes/theming.md`, "Component tokens").
  *
- * - No `:state()`s:  the rules key on the inner box's classes.
+ * - One `:state()`, `vertical`, for the element's box;  the rules key on the inner box's classes.
  *
  * - `<ui-divider spacer>` is Fomantic's `hidden` divider (the class word stays `hidden`);
  *   the element's own `hidden` hides it, as on every element.
@@ -40,8 +40,11 @@
 *******************************/
 
 @layer ui.components.divider.types {
-  /* The DOM element:  no box of its own;  the inner box is the divider. */
   :host {
+    /* A box of its own (epic `spell-main` T4):  a block round the inner one, so `style="opacity"` on the tag draws. */
+    display: block;
+  }
+  :host(:state(vertical)) {
     display: contents;
   }
 

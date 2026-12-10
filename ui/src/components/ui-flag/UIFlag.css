@@ -7,7 +7,7 @@
  *     regional-indicator pairs, `UIT.SpecialFlags` sequences, `FLAG_ALIASES`);
  *     the label comes from `Intl.DisplayNames` (type `region`), or the vocabulary's texts for non-country flags
  *   - an unknown country draws an EMPTY box, which keeps its line box, so the layout doesn't jump
- * - The DOM element is `display: contents` (`:host`):  the inner span IS the inline box,
+ * - The DOM element is a box of its own round the inner box (`:host`;  epic `spell-main` T4), so `style="opacity"` draws;  before, `display: contents`:  the inner span IS the inline box,
  *   where Fomantic's `<i class="fr flag">` sat.
  *
  * - The drawing depends on the platform's EMOJI FONT:  Apple, Android, ChromeOS and Linux (Noto) draw flags;
@@ -46,9 +46,12 @@
 *******************************/
 
 @layer ui.components.flag.types {
-  /* The DOM element:  no box of its own;  the inner span is the inline box. */
   :host {
-    display: contents;
+    /* A box of its own (epic `spell-main` T4):  an inline box round the inner one, so `style="opacity"` on the tag
+       draws.  No line of its own (its inner box sets its line height):  a row's item, or a line, is as tall as
+       before. */
+    display: inline;
+    line-height: 0;
     /* Don't inherit a parent component's scale:  flags follow the surrounding TEXT. */
     --ui-scale: initial;
   }

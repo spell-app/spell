@@ -20,7 +20,7 @@
  *   - `<ui-header>` / `<ui-image>` would drag in heading and image meaning and styles.
  *   - So they're `ui: false` components of their own, styled only here.
  *
- * - The DOM elements are `display: contents` (`:host`):  the inner boxes stack as plain blocks
+ * - The DOM elements are each a box of their own round the inner box (`:host`;  epic `spell-main` T4), so `style="opacity"` draws;  before, `display: contents`:  the inner boxes stack as plain blocks
  *   inside the placeholder's box.
  *   - Every inner box is its shadow root's only child,
  *     so the ELEMENT's position decides Fomantic's `:first-child` / `:nth-child()` rules
@@ -97,9 +97,9 @@
 *******************************/
 
 @layer ui.components.placeholder.types {
-  /* The DOM elements:  no box of their own;  the inner box is the shape. */
   :host {
-    display: contents;
+    /* A box of its own (epic `spell-main` T4):  a block round the inner one, so `style="opacity"` on the tag draws. */
+    display: block;
   }
 
   /*

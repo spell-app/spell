@@ -231,7 +231,7 @@ describe("UIMessage.css in shadow roots", () => {
       host.innerHTML = `<p>One</p><p>Two</p><ul><li>Item</li></ul>`
       return host
     })
-    expect(getComputedStyle(first!).display).toBe("contents")
+    expect(getComputedStyle(first!).display).toBe("block") // a box of its own (epic spell-main T4)
     expect(getComputedStyle(Sheets.inner(first!)).marginTop).toBe("0px")
     expect(getComputedStyle(Sheets.inner(second!)).marginTop).not.toBe("0px")
     const [one, two] = second!.querySelectorAll("p")
