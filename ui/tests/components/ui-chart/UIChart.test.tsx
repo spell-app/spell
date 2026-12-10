@@ -201,13 +201,18 @@ describe("<ui-chart>", () => {
     expect(run).toHaveBeenCalledWith(host)
   })
 
-  it("shows the data as a table from its menu", async () => {
+  it("shows the data as a table from its menu, its number columns lined up on the right", async () => {
     const host = await drawn(markup(BARS))
     host
       .shadowRoot!.querySelector("ui-dropdown")!
       .dispatchEvent(new CustomEvent("ui-changed", { detail: { value: "table" } }))
     await ElementFixture.settle(host.shadowRoot as unknown as Element)
     await vi.waitFor(() => expect(host.shadowRoot!.querySelectorAll("ui-table tbody tr")).toHaveLength(3))
+    const [fruit, sold] = host.shadowRoot!.querySelectorAll("ui-table tbody tr:first-child td")
+    expect(fruit!.className).not.toContain("numeric")
+    expect(sold!.className).toContain("right aligned numeric")
+    expect(getComputedStyle(sold!).textAlign).toBe("right")
+    expect(getComputedStyle(sold!).fontVariantNumeric).toBe("tabular-nums")
   })
 
   it("passes axe on every example", async () => {

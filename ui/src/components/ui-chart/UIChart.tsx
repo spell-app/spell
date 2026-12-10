@@ -3,7 +3,7 @@ import { isServer, type JSX } from "@solidjs/web"
 
 import { csvCellFor, parseCsv } from "spell/places/csv"
 import { ChartStandIns, ChartColorTokens } from "spell/util/diagram/MermaidThemes"
-import { E, UI } from "spell/ui/core"
+import { E, UI, UIT } from "spell/ui/core"
 import { JSON_CHANGED, JsonChild } from "spell/ui/components/ui-json/JsonChild"
 import { chartVocabulary } from "./UIChart.en"
 import type { ChartAction, ChartEngine, ChartHit, ChartMarkColumns, ChartRow } from "./UIChart.types"
@@ -548,10 +548,15 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
     }
   }
 
+  /** Every column of the rows, in the order they first come. */
+  get columnNames(): string[] {
+    return [...new Set(this.rows.flatMap((row) => Object.keys(row)))]
+  }
+
   /** The rows as CSV text:  a header line of every column, in the order they first come. */
   get csvText(): string {
     const rows = this.rows
-    const columns = [...new Set(rows.flatMap((row) => Object.keys(row)))]
+    const columns = this.columnNames
     const cell = (value: unknown) => csvCellFor(value instanceof Date ? value.toISOString() : UIChart.plainText(value))
     return [columns.map((column) => cell(column)), ...rows.map((row) => columns.map((column) => cell(row[column])))]
       .map((cells) => cells.join(","))
@@ -570,6 +575,19 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
     return this.rows.map((row) =>
       Object.fromEntries(Object.entries(row).map(([column, value]) => [column, UIChart.textOf(value)]))
     )
+  }
+
+  /**
+   * The table's columns:  each one whose values are all numbers is a `number` column, so `<ui-table>` lines its
+   * figures up on the right (its cells are the tips' text, `"1,240"`, which it can't tell are numbers).
+   */
+  get tableColumns(): UIT.TableColumn[] {
+    const rows = this.rows
+    return this.columnNames.map((key) => {
+      const values = rows.map((row) => row[key]).filter((value) => value !== undefined && value !== null)
+      const isNumber = values.length > 0 && values.every((value) => typeof value === "number")
+      return isNumber ? { key, type: "number" } : { key }
+    })
   }
 
   /** A pick from the menu:  stop its `ui-changed` (it's the menu's, not the chart's), and act on it. */
@@ -665,7 +683,13 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
             collapsible=""
             open=""
           >
-            <ui-table rows={this.tableRows} celled="" padding="compact" unstackable=""></ui-table>
+            <ui-table
+              rows={this.tableRows}
+              columnDefs={this.tableColumns}
+              celled=""
+              padding="compact"
+              unstackable=""
+            ></ui-table>
           </ui-section>
         </Show>
       </div>
