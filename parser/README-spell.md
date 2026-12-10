@@ -1014,6 +1014,64 @@ A page's tour, Spell UI's `<ui-tour>`, walks a person through a feature one step
   `ve al siguiente paso`, `retrocede un paso`.
 - A program compiled to Python doesn't drive tours yet.
 
+### Driving the Spell editor
+
+Lines that make the Spell editor itself do something, so a button, a help page or a tour can switch modes, inspect a
+view or show a panel:  each compiles to `core.driveEditor(...)`, which the editor does.
+
+| Spell | JavaScript |
+| --- | --- |
+| `switch the editor to edit mode`, `... run mode`, `... site mode`, `... the design tab` | `core.driveEditor("switchTo", "edit")` |
+| `switch the editor back` | `core.driveEditor("switchBack")` |
+| `start inspecting`, `stop inspecting` | `core.driveEditor("startInspecting")` |
+| `inspect the stock`, `inspect the stock and the discards` | `core.driveEditor("inspect", [this.stock, this.discards])` |
+| `show the stock in the code editor`, `show the stock in the editor anatomy` | `core.driveEditor("showInCode", this.stock)` |
+| `show the editor anatomy as outlines` | `core.driveEditor("showAnatomyAs", "outlines")` |
+| `show the editor inspector`, `hide ...`, `toggle ...` | `core.driveEditor("show", "inspector")` |
+| `open "Card.spell"`, `open "Card.spell" at line 12` | `core.driveEditor("open", "Card.spell", 12)` |
+| `find "pile" in the code`, `find "pile" in file "Card.spell"` | `core.driveEditor("find", "pile")` |
+| `save the editor draft`, `discard the editor draft` | `core.driveEditor("saveDraft")` |
+| `make a new file`, `... app`, `... project`;  `make a property editor for Card` | `core.driveEditor("makeNew", "file")` |
+| `restart the app`, `reset the app`, `run the project tests`, `clear the editor console` | `core.driveEditor("restartApp")` |
+| `start debugging`, `stop debugging`, `add a breakpoint at line 12 of "Card.spell"` | `core.driveEditor("startDebugging")` |
+| `step over in the debugger`, `step into ...`, `step out ...`, `continue in the debugger` | `core.driveEditor("step", "over")` |
+| `explain lines 3 to 8 of "Card.spell"`, `explain the stock` | `core.driveEditor("explainLines", 3, 8, "Card.spell")` |
+| `go to the editor home`, `show the editor project settings`, `show the editor project versions` | `core.driveEditor("goHome")` |
+| `chat with the agent about how scoring works` | `core.driveEditor("chatWithAgent", "how scoring works")` |
+| `start the editor "design" tour` | `core.driveEditor("startEditorTour", "design")` |
+
+- What `show`, `hide` and `toggle` take, each after "the editor":  `inspector`, `code panel`, `compiled panel`,
+  `program panel`, `console`, `view tree`, `view reference`, `add palette`, `line numbers`, `anatomy`,
+  `keyboard shortcuts`, `help`, `tours menu`;  and the Inspector's cards, `properties panel`, `views panel`, and
+  `the inspector code panel`.
+  - `show` never hides, and `hide` never shows;  `toggle` does whichever it isn't.
+- "The editor" is part of the words, "the" before it optional:  `switch editor to edit mode`, never `switch to edit mode`.
+- Its events, after `when` or `after`, compile to `core.whenEditor(...)`:
+
+  | Spell | JavaScript |
+  | --- | --- |
+  | `when entering edit mode`, `when exiting run mode` | `core.whenEditor("entering", () => ..., "edit")` |
+  | `when inspecting starts`, `when inspecting stops`, `when inspecting the stock` | `core.whenEditor("inspectingStarts", () => ...)` |
+  | `when showing the editor inspector`, `when hiding ...` | `core.whenEditor("showing", () => ..., "inspector")` |
+  | `when opening "Card.spell"` | `core.whenEditor("opening", () => ..., "Card.spell")` |
+  | `after compiling the app`, `after restarting the app`, `when pausing at a breakpoint` | `core.whenEditor("compiling", () => ...)` |
+
+  - A toggle sends the show or the hide it did, and so does a click on the editor's own buttons.
+- Who may use them:
+  - the editor's own Spell (its help and tours):  all of them
+  - an app's own Spell:  only the ones that show something, and only in the 10 seconds after a click or a key press
+    in the app;  so a button that loads a file, then opens it, still counts as the click
+  - what changes work (save, discard, make, restart, debug ...) stays the editor's own;  an app asking says why on its
+    console
+  - outside the editor (a published app), they do nothing, quietly
+- The app's own reading wins where the words clash:  `start solitaire`, `stop "polling"`, `save its recipe`,
+  `clear its discards`, a site's page called "editor help", and an action of the app's own named `stop inspecting`
+  read as they did before.
+- The editor's menus run the same commands:  View › Switch to Edit Mode is `switch the editor to edit mode`.
+- Spanish:  `cambia el editor al modo de edición`, `empieza a inspeccionar`, `inspecciona la pila`,
+  `muestra el inspector del editor`, `abre "Carta.spell" en la línea 12`, `al entrar en el modo de edición`.
+- A program compiled to Python doesn't drive the editor:  it runs in none.
+
 ### Tests, in English
 
 `to test ...` is a test, and each `expect ... to be ...` one check in it:

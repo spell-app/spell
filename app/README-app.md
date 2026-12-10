@@ -509,6 +509,11 @@ app/src/app/solid/FileTabs.tsx                              the tabs:  which fil
   - A row's click runs its action through the core;  what it DOES is the editor's, handed over by its name.
   - What follows the editor (Undo's title, the selection's part actions, the Inspector's cards, Theme ›)
     is the editor's own, drawn in a hole the Spell leaves for it.
+  - A row that does what one of the words that drive the editor does is named for them, in short form:
+    View › Switch to Edit Mode is `switch the editor to edit mode` (epic `language` P71).
+    - Its click runs the same command a Spell line does, through the editor's driver
+      ([EditorDriver.ts](src/app/solid/EditorDriver.ts)), so a menu, a tour and an app's button do the same thing.
+    - The words, and which an app may use:  [README-spell](../parser/README-spell.md#driving-the-spell-editor).
 - A tab's right-click menu is a `<context-menu>` inside each tab:  Duplicate, Rename, Delete.
 - A `.spell` file the editor imports is compiled as it builds, by `spell compile`, in a small Vite step.
 - It runs on the layout's own copy of the runtime, so a program's run never touches it.
@@ -961,7 +966,7 @@ A Spanish browser gets "Guardar" where an English one gets "Save":
 
 ### The site editor:  pages, their jobs, and the data
 
-For a project that is a site, View › Site opens its own page, `/site/<project>`, beside Run and Edit.
+For a project that is a site, View › Switch to Site Mode opens its own page, `/site/<project>`, beside Run and Edit.
 
 ![Star Wars Site open in the Spell editor:  its Spell on the left, the site running on the right](docs/images/examples/StarWarsSite.png)
 
