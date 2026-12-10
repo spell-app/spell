@@ -17,12 +17,14 @@
    *   mark, so it reaches no deeper, and ask their host whether it's set (a style query reads the host).
    * - `!important` in this, the FIRST layer:  an important declaration of an earlier layer beats every later layer's,
    *   so it overrides a family's own margins (a second header's top margin) without knowing them.
+   * - Not a top-layer `<dialog>` or popover:  it takes no part in the stack's flow, and its `margin: auto` is what
+   *   centres a modal (`inset: 0`) in the window, up and down as well as across.
    */
   :host > * {
     --_ui-stacked: initial;
   }
   @container style(--_ui-stacked: 1) {
-    :host > * {
+    :host > *:not(dialog, [popover]) {
       margin-block: 0 !important;
     }
   }
@@ -96,8 +98,13 @@
     max-inline-size: 100%;
   }
 
-  /* NOTE: the host's own ring is left to each component -- it depends on `delegatesFocus`. */
-  :host :where(:focus-visible) {
+  /*
+   * NOTE: the host's own ring is left to each component -- it depends on `delegatesFocus`.
+   * - So a Spell UI element drawn in this root that takes focus itself and draws its own ring inside (a tree's row,
+   *   `<ui-tree-item>`, the row ringed inset) gets no second ring round its whole box:  that one, past the row's edge,
+   *   was cut off by the column round it.  This root's rule would beat the element's own `:host { outline: none }`.
+   */
+  :host :where(:focus-visible:not(ui-tree-item)) {
     outline: var(--ui-focus-width, 2px) solid var(--ui-focus-color, Highlight);
     outline-offset: var(--ui-focus-offset, 2px);
   }
