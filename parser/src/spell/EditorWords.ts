@@ -105,6 +105,17 @@ export type EditorCommandSpec = {
   shows: boolean
 }
 
+/**
+ * Who asks the editor, as `core.driveEditor()` tells its driver:  so the driver decides who may.
+ * - The core keeps a copy of this shape (`editorDriving.ts`):  it never imports the language.
+ */
+export type EditorCaller = {
+  /** the editor's own Spell */
+  editor: boolean
+  /** just after a click or a key press in the app */
+  gesture: boolean
+}
+
 /** One of the editor's commands:  `switchTo`. */
 export type EditorCommandName = keyof typeof EDITOR_COMMANDS
 

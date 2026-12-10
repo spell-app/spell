@@ -596,8 +596,25 @@ export const APP_TEXTS = {
   find: "Find",
   compiledCode: "Compiled Code",
   programPanel: "Program Panel",
-  inspectApp: "Inspect App",
+  startInspecting: "Start Inspecting",
   stopInspecting: "Stop Inspecting",
+  // View's modes, the words that drive the editor in their short form (epic `language` P71)
+  switchToRunMode: "Switch to Run Mode",
+  switchToEditMode: "Switch to Edit Mode",
+  switchToSiteMode: "Switch to Site Mode",
+  // what an app's own Spell is told when the editor won't do what it asked (`EditorDriver`, epic `language` P71)
+  driveEditorUnknown: 'The Spell editor has no command "{command}".',
+  driveEditorNotShown:
+    'Only the Spell editor\'s own help and tours can do "{command}":\nan app may only show things in the editor.',
+  driveEditorNoClick: 'An app can do "{command}" in the Spell editor only just after a click or a key press in it.',
+  driveEditorCant: 'The Spell editor can\'t do "{command}" now:  {why}',
+  driveWhyNothingDrawn: "nothing in the app draws it.",
+  driveWhyNothingSelected: "nothing is selected in the app.",
+  driveWhyNoSite: "this project has no site.",
+  driveWhyNoFile: "this project has no file by that name.",
+  driveWhyNoTour: "the editor has no tour by that name.",
+  driveWhyNoPanel: "the editor has nothing by that name.",
+  driveWhyCantHide: "it closes only by its own ✕.",
   inspectHelp:
     "Click a part of your app to see what it is.\nAlt-click picks a part inside it.\nHold Shift or ⌘ to pick several, or drag across an empty spot.\nPress Esc when you're done.",
   inspectHelpClose: "Close",
