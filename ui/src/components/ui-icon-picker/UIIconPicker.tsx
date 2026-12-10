@@ -648,7 +648,9 @@ export class UIIconPicker extends F.FormComponent<typeof iconPickerVocabulary> {
       )
     }
     return (
-      <For each={this.cells.slice(row.start, row.end)}>{(choice, index) => this.cell(choice, () => row.start + index())}</For>
+      <For each={this.cells.slice(row.start, row.end)}>
+        {(choice, index) => this.cell(choice, () => row.start + index())}
+      </For>
     )
   }
 

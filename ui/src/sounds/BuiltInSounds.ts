@@ -60,12 +60,7 @@ export class BuiltInSounds {
 
 /** `name` as a lookup key:  lowercase, accents dropped, dashes / underscores as spaces, spaces collapsed. */
 function nameKey(name: string): string {
-  return name
-    .normalize("NFD")
-    .replace(ACCENTS, "")
-    .toLowerCase()
-    .replace(SEPARATORS, " ")
-    .trim()
+  return name.normalize("NFD").replace(ACCENTS, "").toLowerCase().replace(SEPARATORS, " ").trim()
 }
 
 /** Combining accents, once a name is split into letters and accents (`normalize("NFD")`). */

@@ -442,7 +442,10 @@ describe("<ui-page-layout>", () => {
   })
 
   test("narrow, the page has the same room at both sides, a side bar hidden behind its button taking none", async () => {
-    for (const inner of [`${NAV}<p>The page</p>`, `${NAV}<ui-app-menu slot="menu"><ui-site-nav-button slot="end" toggles="right"></ui-site-nav-button></ui-app-menu><div slot="right">Contents</div><p>The page</p>`]) {
+    for (const inner of [
+      `${NAV}<p>The page</p>`,
+      `${NAV}<ui-app-menu slot="menu"><ui-site-nav-button slot="end" toggles="right"></ui-site-nav-button></ui-app-menu><div slot="right">Contents</div><p>The page</p>`
+    ]) {
       const layout = await pageLayout(inner, { width: 390 })
       await expect.poll(() => layout.matches(":state(narrow)")).toBe(true)
       const host = layout.getBoundingClientRect()
@@ -477,5 +480,29 @@ describe("<ui-page-layout>", () => {
     expect(button.getAttribute("aria-expanded")).toBe("true")
     const none = await pageLayout(`<p>No drawer</p>`, { width: 400 })
     expect(box(none, "menu-button")).toBeNull()
+  })
+
+  test("`--ui-page-layout-gap` sets the room above the page, at its start and between the menu, page and footer;  unset, a font size", async () => {
+    const inner = `<div slot="menu">Menu</div>${NAV}<p>The page</p><div slot="footer">Footer</div>`
+    const room = async (gap?: string) => {
+      const layout = await pageLayout(inner)
+      if (gap) layout.style.setProperty("--ui-page-layout-gap", gap)
+      await ElementFixture.tick()
+      const underMenu = box(layout, "page")!.parentElement!.parentElement!
+      const style = getComputedStyle(underMenu)
+      const menu = box(layout, "menu")!.getBoundingClientRect()
+      const page = box(layout, "page")!.getBoundingClientRect()
+      const footer = box(layout, "footer")!.getBoundingClientRect()
+      return {
+        above: Math.round(page.top - menu.bottom),
+        start: parseFloat(style.paddingInlineStart),
+        below: Math.round(footer.top - page.bottom)
+      }
+    }
+    const before = await room()
+    expect(before.above).toBe(before.start)
+    expect(before.start).toBeGreaterThan(0)
+    const after = await room("8px")
+    expect(after).toEqual({ above: 8, start: 8, below: 8 })
   })
 })

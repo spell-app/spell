@@ -71,7 +71,9 @@ describe("UIComponent.describe()", () => {
 
 describe("ComponentDefinitions.snippetIn()", () => {
   it("gives each snippet of a tag's own, opening with its tag, an icon and words in both languages", () => {
-    const offered = ComponentDefinitions.all.filter((definition) => definition.snippet?.startsWith(`<${definition.tag}`))
+    const offered = ComponentDefinitions.all.filter((definition) =>
+      definition.snippet?.startsWith(`<${definition.tag}`)
+    )
     expect(offered.length).toBeGreaterThan(10)
     for (const definition of offered) {
       expect(definition.snippet!.startsWith(`<${definition.tag}`), definition.tag).toBe(true)
