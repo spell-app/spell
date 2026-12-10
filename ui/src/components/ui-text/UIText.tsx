@@ -79,7 +79,7 @@ export class UIText extends E.UIComponent<typeof textVocabulary> {
     const value = this.placeholder as unknown
     if (value === undefined || value === null || value === false) return false
     if (value === true) return true
-    const text = String(value).trim()
+    const text = typeof value === "string" ? value.trim() : ""
     if (!E.Converters.boolean(text)) return false
     return BARE_PLACEHOLDER.test(text) ? true : text
   }
