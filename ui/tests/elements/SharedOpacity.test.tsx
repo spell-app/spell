@@ -9,6 +9,7 @@ import "spell/ui/components/ui-modal"
 import "spell/ui/components/ui-label"
 import "spell/ui/components/ui-icon"
 import "spell/ui/components/ui-card"
+import "spell/ui/components/ui-breadcrumbs"
 
 /****************
  * The shared `opacity` (epic `spell-main` T4):  every tag fades, on its own box, or on its shadow root's top box where
@@ -60,9 +61,16 @@ describe("the shared `opacity`", () => {
     ["a card in a group", `<ui-cards><ui-card heading="A" style="opacity: 0.25"></ui-card></ui-cards>`, "ui-card"],
     ["a segment", `<ui-segment style="opacity: 0.25">x</ui-segment>`],
     ["a segment in a group", `<ui-segments><ui-segment style="opacity: 0.25">x</ui-segment></ui-segments>`, "ui-segment"],
-    ["a group of segments", `<ui-segments style="opacity: 0.25"><ui-segment>x</ui-segment></ui-segments>`]
+    ["a group of segments", `<ui-segments style="opacity: 0.25"><ui-segment>x</ui-segment></ui-segments>`],
+    ["a breadcrumb", `<ui-breadcrumbs style="opacity: 0.25"><ui-breadcrumb>A</ui-breadcrumb></ui-breadcrumbs>`]
   ])("`style` opacity fades a tag that draws a box of its own now:  %s", async (_, html, inside?: string) => {
     const host = await render(html)
     expect(drawn(inside ? host.querySelector(inside)! : host)).toBe(0.25)
+  })
+
+  it("`style` opacity fades a breadcrumb's section, divider and all:  its element's box", async () => {
+    const group = await render(`<ui-breadcrumbs><ui-breadcrumb style="opacity: 0.25">A</ui-breadcrumb></ui-breadcrumbs>`)
+    const section = group.querySelector("ui-breadcrumb")!
+    expect([getComputedStyle(section).display, getComputedStyle(section).opacity]).toEqual(["block", "0.25"])
   })
 })
