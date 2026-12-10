@@ -55,6 +55,7 @@
     "site:data": "tsc -p tsconfig.node.json && tsx --import spell/toolchain/tsx scripts/site-data.ts",
     "site:kitchen": "tsx --import spell/toolchain/tsx scripts/site-kitchen.ts",
     "site:bundle": "tsx --import spell/toolchain/tsx scripts/site-bundle.ts",
+    "engines:bundle": "tsx --import spell/toolchain/tsx scripts/engines-bundle.ts",
     "site:build": "yarn site:data && yarn site:kitchen && yarn site:bundle",
     "site:new": "tsc -p tsconfig.node.json && tsx --import spell/toolchain/tsx scripts/site-new.ts",
     "site:check": "tsx --import spell/toolchain/tsx scripts/site-check.ts",
@@ -117,8 +118,12 @@
     ],
     "bundles": [
       "src/components/ui-root",
-      "site/_assets"
+      "site/_assets",
+      "engines"
     ],
+    "engineRoutes": {
+      "/_ui/engines/": "engines"
+    },
     "componentSets": {
       "ui": {
         "name": "Spell UI",
@@ -142,6 +147,12 @@
     ],
     "verbatim": [
       "icons/icon-packs/**"
+    ],
+    "files": [
+      "engines"
+    ],
+    "bundles": [
+      "ui-engines"
     ],
     "exports": {
       "./ui-*": "components/ui-*/index"

@@ -456,6 +456,17 @@ export const BUNDLES: BundleSpec[] = [
     ]
   },
   {
+    name: "ui-engines",
+    title: "the diagram engines (Mermaid, ELK)",
+    package: "spell-ui",
+    cwd: ".",
+    run: ["yarn", "engines:bundle"],
+    output: "engines",
+    entry: "mermaid.js",
+    // what it builds is the packages' own code:  a new version comes with the lock file
+    sources: ["spell/ui/scripts/engines-bundle.ts", "spell/ui/src/tools/DiagramEngines.ts", "yarn.lock"]
+  },
+  {
     name: "epics-pack",
     title: "the epics component pack",
     package: "spell-epic",

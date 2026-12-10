@@ -153,6 +153,11 @@
       "spaces",
       "app/dist"
     ],
+    "filesExclude": [
+      "app/dist/assets/icon-packs/**",
+      "app/dist/assets/sound-library/**",
+      "spaces/@spell/test/**"
+    ],
     "build": "build"
   }
 }
