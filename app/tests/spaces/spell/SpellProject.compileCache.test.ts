@@ -249,8 +249,8 @@ describe("the compile cache, for a project split into pages", () => {
     const project = await makeSite("limited")
     const film = pathOf(project, "Film.spell")
     project.pagesInPlay = new Set([film])
-    const saved: string[] = []
-    vi.spyOn(project, "writeOutput" as never).mockImplementation((async () => saved.push("saved")) as never)
+    // what saving sends:  a limited compile, from the cache or not, never calls it
+    const writes = vi.spyOn(project as unknown as { writeOutput(): Promise<unknown> }, "writeOutput")
     await project.compile()
     expect(project.compiledFrom).toBe("compile")
     expect(project.compiledCleanly).toBe(true)
@@ -271,7 +271,7 @@ describe("the compile cache, for a project split into pages", () => {
     await project.compile()
     expect(project.compiledFrom).toBe("compile")
     expect(entries.size).toBe(2)
-    expect(saved).toEqual([])
+    expect(writes).not.toHaveBeenCalled()
   })
 
   test("a page left out doesn't make a compile unclean:  it isn't parsed, and isn't in the program", async () => {
