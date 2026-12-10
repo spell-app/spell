@@ -1,0 +1,198 @@
+/**
+ * The English vocabulary of `<ui-chart>`:  every name the tag uses.
+ * - Its tag, attributes (each with its kind and allowed values), events, parts, states and texts.
+ *   The shape is `E.ComponentVocabulary` (`spell/ui/vocabulary`).
+ * - `scheme`'s values are every drawing element's (`DrawingSchemes`, the kit's `spell/util/diagram`).
+ */
+
+import type { E } from "spell/ui/core"
+import { DrawingSchemes } from "spell/util/diagram/MermaidThemes"
+
+/****************
+ * ### `chartVocabulary`
+ * The names of `<ui-chart>`, a chart drawn from a short description and rows:  bars, lines, dots, areas.
+ ****************/
+export const chartVocabulary = {
+  tag: "ui-chart",
+  icon: "chart bar",
+  topics: ["data display", "images", "views"],
+  aka: [
+    "chart",
+    "graph",
+    "plot",
+    "bar chart",
+    "line chart",
+    "scatter plot",
+    "area chart",
+    "data visualization",
+    "dataviz",
+    "observable plot"
+  ],
+  skeleton: "25 tall",
+  noun: "chart",
+  partOfSpeech: "thing",
+  description:
+    "A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it:  " +
+    "Observable Plot's, as JSON.  Its rows come from the description, a CSV or JSON file, or a script.",
+  attributes: [
+    {
+      name: "engine",
+      group: "content",
+      kind: "string",
+      default: "plot",
+      description:
+        "Which chart language the description is in.  `plot`, the default:  Observable Plot's, as JSON " +
+        '(`{ "marks": [{ "type": "barY", "x": "month", "y": "sales" }] }`).  An open list:  more come later.'
+    },
+    {
+      name: "source",
+      group: "content",
+      kind: "string",
+      description:
+        "A file on this site the rows come from:  CSV (its first line names the columns) or JSON (a list of " +
+        "objects).  The `data` property wins over it;  it wins over the description's own `data`."
+    },
+    {
+      name: "data",
+      group: "content",
+      kind: "json",
+      reflect: false,
+      description:
+        "PROPERTY:  the rows, a list of objects (or any iterable of them), set by a script.  Wins over `source` " +
+        "and the description's own rows.  Set it again to draw again."
+    },
+    {
+      name: "spec",
+      group: "content",
+      kind: "json",
+      reflect: false,
+      description: 'PROPERTY:  the description as an object, instead of the `<script type="application/json">` inside.'
+    },
+    {
+      name: "width",
+      group: "layout",
+      kind: "number",
+      default: 640,
+      description: "The width it's drawn at, in pixels;  the drawing then scales down to fit its box."
+    },
+    {
+      name: "height",
+      group: "layout",
+      kind: "number",
+      default: 400,
+      description: "The height it's drawn at, in pixels.  Its box keeps this shape while it loads."
+    },
+    {
+      name: "scheme",
+      group: "appearance",
+      kind: "enum",
+      values: DrawingSchemes,
+      default: "auto",
+      description:
+        "Light or dark for this chart alone:  `auto` follows the page;  `light` and `dark` hold it there.  Its " +
+        "colours are Spell UI's tokens, so it follows an edited theme too."
+    },
+    {
+      name: "table",
+      group: "behaviour",
+      kind: "boolean",
+      default: true,
+      description:
+        'Offer "Show the data" in its menu:  the rows as a table under the chart.  `table="false"` leaves it out.'
+    },
+    {
+      name: "label",
+      group: "name",
+      kind: "string",
+      description:
+        "The chart's name, read out by screen readers, and the name of its CSV download.  None:  a warning in the " +
+        "console."
+    },
+    {
+      name: "description",
+      group: "name",
+      kind: "string",
+      description: "A sentence or two on what the chart shows, for a reader who can't see it."
+    }
+  ],
+  events: [
+    {
+      name: "ui-drawn",
+      detail: "{ engine: string }",
+      description: "Drawn;  `engine` is the chart language it was drawn with."
+    },
+    {
+      name: "ui-error",
+      detail: "{ kind: 'load' | 'render', source?: string, error: unknown }",
+      description:
+        "It couldn't load `source` (`load`), or couldn't draw the description (`render`):  the message says why."
+    },
+    {
+      name: "ui-hovered",
+      detail: "{ index: number, row: object, mark: number, originalEvent?: Event }",
+      description:
+        "The pointer, or the arrow keys, reached a mark:  `row` is its row, `index` the row's place in the rows, " +
+        "`mark` the mark's place in the description."
+    },
+    {
+      name: "ui-selecting",
+      cancelable: true,
+      detail: "{ index: number, row: object, mark: number, originalEvent?: Event }",
+      description: "A mark is about to be chosen, by a click, Enter or Space:  cancel it to ignore the choice."
+    },
+    {
+      name: "ui-changed",
+      detail: "{ value: { index: number, row: object, mark: number }, originalEvent?: Event }",
+      description: "A mark was chosen:  `value` says which, and its row."
+    }
+  ],
+  slots: [
+    {
+      name: "actions",
+      description:
+        "`<ui-item>`s added to the chart's menu, after its own:  a click on one in the menu clicks it.  Or add one " +
+        "from a script, `chart.addAction({ label, icon, run })`."
+    }
+  ],
+  parts: [
+    { name: "chart", description: "The box round the drawing and its menu." },
+    { name: "drawing", description: "The box holding the drawn `<svg>`." },
+    { name: "controls", description: "The `...` menu (`<ui-dropdown>`) in the upper-right corner." },
+    { name: "message", description: "What it says when there's no data yet, or it couldn't draw." },
+    {
+      name: "table",
+      description: 'The data as a table (`<ui-section>` holding a `<ui-table>`), after "Show the data".'
+    }
+  ],
+  states: [
+    { name: "loading", description: "Its `source` is loading:  its box keeps its shape." },
+    { name: "drawing", description: "A drawing is on its way:  the last one stays until it comes." },
+    { name: "empty", description: "There are no rows to draw yet." },
+    { name: "error", description: "It couldn't draw:  the message shows over the last good drawing, dimmed." }
+  ],
+  texts: [
+    { key: "chartEmpty", text: "No data to show yet.", description: "Shown while there are no rows." },
+    { key: "chartCantDraw", text: "This chart couldn't be drawn.", description: "First line of the error." },
+    {
+      key: "chartFixIt",
+      text: "Change that in the chart's description, the JSON inside it, and the chart comes back.",
+      description: "Last line of the error, after what went wrong."
+    },
+    {
+      key: "chartUnknownEngine",
+      text: "Spell can't draw charts written for {engine}.\nTo fix it, delete the engine setting from the chart:  Spell then draws it with Plot, its own chart library.",
+      description: "The error's middle line, for an `engine` with no chart language of that name."
+    },
+    {
+      key: "chartLoadError",
+      text: "The data in {source} couldn't be loaded.",
+      description: "The error's middle line, when `source` couldn't be loaded or read."
+    },
+    { key: "chartLabel", text: "Chart", description: "Accessible name when it has no `label`." },
+    { key: "chartMenu", text: "Chart actions", description: "The `...` menu button's name and tooltip." },
+    { key: "chartShowData", text: "Show the data", description: "Menu item:  the rows as a table under it." },
+    { key: "chartHideData", text: "Hide the data", description: "Menu item, while the table shows." },
+    { key: "chartDownloadCsv", text: "Download as CSV", description: "Menu item:  the rows as a CSV file." },
+    { key: "chartData", text: "The data", description: "The table's title." }
+  ]
+} as const satisfies E.ComponentVocabulary

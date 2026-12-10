@@ -1,0 +1,68 @@
+"chart examples" is a notebook page
+	<header level="1">
+		Chart
+		<header>A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it: Observable Plot's, as JSON. Its rows come from the description, a CSV or JSON file, or a script.</>
+	</>
+
+	<!-- EXAMPLES:  ours only, no Fomantic page.  A bar, a line and a dot chart, from rows inline and from a small CSV. -->
+	<section label="Kinds of chart">
+		<section label="Bar" sticky="stack" collapsible dividing>
+			<example "Bar" description="Rows written in the description, one bar each.">
+				<html>
+					<ui-chart label="Fruit sold" description="Apples sold most, pears least." height="300">
+						<script type="application/json">
+							{
+							  "data": [
+							    { "fruit": "Apples", "sold": 42 },
+							    { "fruit": "Pears", "sold": 18 },
+							    { "fruit": "Plums", "sold": 27 }
+							  ],
+							  "marks": [{ "type": "barY", "x": "fruit", "y": "sold" }, { "type": "ruleY", "data": [0] }],
+							  "y": { "grid": true }
+							}
+						</script>
+					</ui-chart>
+				</html>
+			</example>
+		</>
+
+		<section label="Line" sticky="stack" collapsible dividing>
+			<example "Line" description="Rows from a CSV file, a line for each region.">
+				<html>
+					<ui-chart label="Sales by month" source="/components/ui/examples/sales.csv" height="300">
+						<script type="application/json">
+							{
+							  "marks": [{ "type": "lineY", "x": "month", "y": "sales", "stroke": "region" }],
+							  "y": { "grid": true },
+							  "color": { "legend": true }
+							}
+						</script>
+					</ui-chart>
+				</html>
+			</example>
+		</>
+
+		<section label="Dot" sticky="stack" collapsible dividing>
+			<example "Dot" description="The same file, a dot for each row.">
+				<html>
+					<ui-chart label="Sales by month and region" source="/components/ui/examples/sales.csv" height="300">
+						<script type="application/json">
+							{ "marks": [{ "type": "dot", "x": "month", "y": "sales", "fill": "region", "r": 5 }], "y": { "grid": true } }
+						</script>
+					</ui-chart>
+				</html>
+			</example>
+		</>
+	</>
+
+	<section label="States">
+		<section label="No data yet" sticky="stack" collapsible dividing>
+			<example "No data yet" description="A description with no rows to draw.">
+				<html>
+					<ui-chart label="Waiting for rows" height="160">
+						<script type="application/json">{ "marks": [{ "type": "barY", "x": "fruit", "y": "sold" }] }</script>
+					</ui-chart>
+				</html>
+			</example>
+		</>
+	</>

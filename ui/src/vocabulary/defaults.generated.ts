@@ -279,6 +279,18 @@ export const DEFAULTS_TABLE: Readonly<
     { name: "align", kind: "textAlign", group: "layout", values: "alignments" },
     { name: "vertical-align", kind: "verticalAlign", group: "layout", values: "verticalAlignments" }
   ],
+  "ui-chart": [
+    { name: "engine", kind: "string", group: "content" },
+    { name: "source", kind: "string", group: "content" },
+    { name: "data", kind: "json", group: "content" },
+    { name: "spec", kind: "json", group: "content" },
+    { name: "width", kind: "number", group: "layout" },
+    { name: "height", kind: "number", group: "layout" },
+    { name: "scheme", kind: "enum", group: "appearance", values: ["auto", "light", "dark"] },
+    { name: "table", kind: "boolean", group: "behaviour" },
+    { name: "label", kind: "string", group: "name" },
+    { name: "description", kind: "string", group: "name" }
+  ],
   "ui-checkbox": [
     { name: "size", kind: "size" },
     { name: "color", kind: "color" },

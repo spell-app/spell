@@ -1,9 +1,9 @@
 /**
- * `yarn engines:bundle`:  build the diagram engines, Mermaid and ELK, ONCE into `engines/` (git-ignored), for the
+ * `yarn engines:bundle`:  build the diagram and chart engines, Mermaid, ELK and Observable Plot, ONCE into `engines/` (git-ignored), for the
  * docs pages' bundle and the built editor to load at `/_ui/engines/` (`DiagramEngines`;  epic `repo-split` P32).
  * - Run by `spell bundle ui-engines` (`spell/server`'s `Bundle`), which the page server runs when it starts and its
  *   sources changed;  it then records their hash in `engines/.bundle.json`.
- * - `mermaid.js` and `elk.js` keep their exports (`preserveEntrySignatures: "strict"`), so a build importing them in
+ * - `mermaid.js`, `elk.js` and `plot.js` keep their exports (`preserveEntrySignatures: "strict"`), so a build importing them in
  *   place of the package gets what it imported;  Mermaid's own lazy files go in `chunks/`, its ELK layout importing
  *   `elk.js`:  one ELK a page.
  * - No brotli copies:  the servers compress as they send.

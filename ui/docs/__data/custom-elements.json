@@ -5083,6 +5083,432 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/components/ui-chart/index.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UIChart",
+          "tagName": "ui-chart",
+          "customElement": true,
+          "summary": "A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it:  Observable Plot's, as JSON.  Its rows come from the description, a CSV or JSON file, or a script.",
+          "description": "A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it:  Observable Plot's, as JSON.  Its rows come from the description, a CSV or JSON file, or a script.\n\nAlso known as:  chart, graph, plot, bar chart, line chart, scatter plot, area chart, data visualization, dataviz, observable plot.",
+          "attributes": [
+            {
+              "name": "engine",
+              "description": "Which chart language the description is in.  `plot`, the default:  Observable Plot's, as JSON (`{ \"marks\": [{ \"type\": \"barY\", \"x\": \"month\", \"y\": \"sales\" }] }`).  An open list:  more come later.",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"plot\"",
+              "fieldName": "engine"
+            },
+            {
+              "name": "source",
+              "description": "A file on this site the rows come from:  CSV (its first line names the columns) or JSON (a list of objects).  The `data` property wins over it;  it wins over the description's own `data`.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "source"
+            },
+            {
+              "name": "width",
+              "description": "The width it's drawn at, in pixels;  the drawing then scales down to fit its box.",
+              "type": {
+                "text": "number"
+              },
+              "default": "640",
+              "fieldName": "width"
+            },
+            {
+              "name": "height",
+              "description": "The height it's drawn at, in pixels.  Its box keeps this shape while it loads.",
+              "type": {
+                "text": "number"
+              },
+              "default": "400",
+              "fieldName": "height"
+            },
+            {
+              "name": "scheme",
+              "description": "Light or dark for this chart alone:  `auto` follows the page;  `light` and `dark` hold it there.  Its colours are Spell UI's tokens, so it follows an edited theme too.",
+              "type": {
+                "text": "\"auto\" | \"light\" | \"dark\""
+              },
+              "default": "\"auto\"",
+              "fieldName": "scheme"
+            },
+            {
+              "name": "table",
+              "description": "Offer \"Show the data\" in its menu:  the rows as a table under the chart.  `table=\"false\"` leaves it out.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "fieldName": "table"
+            },
+            {
+              "name": "label",
+              "description": "The chart's name, read out by screen readers, and the name of its CSV download.  None:  a warning in the console.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "label"
+            },
+            {
+              "name": "description",
+              "description": "A sentence or two on what the chart shows, for a reader who can't see it.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "description"
+            },
+            {
+              "name": "disabled",
+              "description": "Can't be used:  dimmed, out of the tab order, and everything inside it inert;  `aria-disabled`.  Shared by every element;  a family may give it a meaning of its own (`elementSetup.disabled`).",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "disabled"
+            },
+            {
+              "name": "loading",
+              "description": "Busy:  dimmed under a loader, and inert;  `aria-busy`.  Shared by every element;  a family may draw its own loader (`elementSetup.loading`).",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "loading"
+            },
+            {
+              "name": "error",
+              "description": "Failed, with what went wrong if it says:  `error=\"The server didn't answer\"`.  By default the error look (an outline in the error colour), its words its tooltip, `aria-invalid` on a form control;  a pane (segment, segments, card, section, tab, form, popup) shows its error message and a Try again button in place of its content, or its `slot=\"error\"`.  Shared by every element;  a family may show it its own way (`elementSetup.error`).",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "sharedError"
+            },
+            {
+              "name": "visible",
+              "description": "Shown:  the platform's `hidden`, turned round (`el.visible === !el.hidden`).  Writing either one shows or hides the element with its `animation`;  `visible=\"false\"` writes `hidden`.  Neither written:  the family decides (a modal starts hidden, a message shown).  Both written in markup and disagreeing:  `hidden` wins.",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "visible"
+            },
+            {
+              "name": "animation",
+              "description": "How it shows and hides (Fomantic's names:  `fade up`, `scale`, `fly down` ...);  default its family's, else `fade`.  `none` turns motion off for it and everything inside it, as the person's reduced-motion setting does;  an element inside can't turn it back on.",
+              "type": {
+                "text": "\"fade\" | \"fade up\" | \"fade down\" | \"fade left\" | \"fade right\" | \"scale\" | \"zoom\" | \"drop\" | \"browse\" | \"browse right\" | \"fly\" | \"fly up\" | \"fly down\" | \"fly left\" | \"fly right\" | \"slide\" | \"slide up\" | \"slide down\" | \"slide left\" | \"slide right\" | \"swing\" | \"swing up\" | \"swing down\" | \"swing left\" | \"swing right\" | \"horizontal flip\" | \"vertical flip\" | \"flash\" | \"shake\" | \"bounce\" | \"tada\" | \"pulse\" | \"jiggle\" | \"glow\" | \"coin\" | \"none\""
+              },
+              "fieldName": "animation"
+            },
+            {
+              "name": "link",
+              "description": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "link"
+            },
+            {
+              "name": "target",
+              "description": "Where `link` opens:  `_blank` for a new tab, or a window's name;  as a link's `target`.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "target"
+            },
+            {
+              "name": "font",
+              "description": "How its letters look, several words at once:  `bold`, `heavy`, `italic`, `underline`, `strikethrough`, `code`, `highlight`, `subscript`, `superscript`, `all-caps`, `title-caps` (`font=\"bold italic\"`);  a family from the theme, `headline`, `subhead`, `serif`, `sans-serif` or `typewriter`;  and a size in pixels, `14`, or with its line height, `10/20` (`font=\"bold serif 10/20\"`).  `<ui-text>` draws each face as its HTML element (`<strong>`, `<em>` ...), so screen readers hear it, and takes each word as a bare attribute too (`<ui-text bold serif>`);  every other element shows the look alone.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "font"
+            },
+            {
+              "name": "shadow",
+              "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em).",
+              "type": {
+                "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
+              },
+              "fieldName": "shadow"
+            },
+            {
+              "name": "min-width",
+              "description": "The narrowest its box gets, any CSS length:  `min-width=\"16em\"`.  A `fluid` element in a row grows from there into the room left;  the row wraps it onto a line of its own before it gets any narrower.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "minWidth"
+            },
+            {
+              "name": "max-width",
+              "description": "The widest its box gets, any CSS length:  `max-width=\"36em\"`, so a bar or a field stops growing on a wide screen.  A family with a `max-width` of its own (`<ui-zoom>`) keeps it.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "maxWidth"
+            },
+            {
+              "name": "tooltip",
+              "description": "Its tooltip:  the browser's own, written as the element's `title`.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "tooltip"
+            },
+            {
+              "name": "movable",
+              "description": "People can drag it to a new place inside its container:  bare or `both`, `horizontally` or `vertically` for one way only.  A press on a control of its own inside (a button, a field) stays that control's.  With an `id`, where each person put it is remembered.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "movable"
+            },
+            {
+              "name": "resizable",
+              "description": "People can drag its corner to resize it, the sizes it names:  `resizable=\"width, height\"`, `\"height\"` or `\"width\"`.  Bare, its family's own:  both, but a segment's or a table's height.  Limit it with `min-height` and `max-height`, `min-width` and `max-width`.  With an `id`, the size each person gave it is remembered.  A family with a `resizable` of its own keeps it (`<ui-split-panel>`).  (`both`, `horizontally` and `vertically` still work.)",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "resizable"
+            },
+            {
+              "name": "on-platform",
+              "description": "Shown only on these devices, a comma list:  `on-platform=\"desktop, tablet\"` hides it on phones.  `phone`:  a touch screen, small on at least one side (under 600px), either way up;  `tablet`:  a touch screen, big both ways;  `desktop`:  a mouse or a trackpad.  Follows a resize or a turn of the device at once.  For what a device can't do (a phone has no screen capture), or has no room for.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "onPlatform"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "data",
+              "description": "PROPERTY:  the rows, a list of objects (or any iterable of them), set by a script.  Wins over `source` and the description's own rows.  Set it again to draw again.  A JS property (rich data), not an attribute.",
+              "type": {
+                "text": "unknown"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "spec",
+              "description": "PROPERTY:  the description as an object, instead of the `<script type=\"application/json\">` inside.  A JS property (rich data), not an attribute.",
+              "type": {
+                "text": "unknown"
+              }
+            }
+          ],
+          "events": [
+            {
+              "name": "ui-drawn",
+              "description": "Drawn;  `engine` is the chart language it was drawn with.",
+              "type": {
+                "text": "CustomEvent<{ engine: string }>"
+              }
+            },
+            {
+              "name": "ui-error",
+              "description": "It couldn't load `source` (`load`), or couldn't draw the description (`render`):  the message says why.",
+              "type": {
+                "text": "CustomEvent<{ kind: 'load' | 'render', source?: string, error: unknown }>"
+              }
+            },
+            {
+              "name": "ui-hovered",
+              "description": "The pointer, or the arrow keys, reached a mark:  `row` is its row, `index` the row's place in the rows, `mark` the mark's place in the description.",
+              "type": {
+                "text": "CustomEvent<{ index: number, row: object, mark: number, originalEvent?: Event }>"
+              }
+            },
+            {
+              "name": "ui-selecting",
+              "description": "A mark is about to be chosen, by a click, Enter or Space:  cancel it to ignore the choice.  Cancelable:  `preventDefault()` vetoes it.",
+              "type": {
+                "text": "CustomEvent<{ index: number, row: object, mark: number, originalEvent?: Event }>"
+              }
+            },
+            {
+              "name": "ui-changed",
+              "description": "A mark was chosen:  `value` says which, and its row.",
+              "type": {
+                "text": "CustomEvent<{ value: { index: number, row: object, mark: number }, originalEvent?: Event }>"
+              }
+            }
+          ],
+          "slots": [
+            {
+              "name": "actions",
+              "description": "`<ui-item>`s added to the chart's menu, after its own:  a click on one in the menu clicks it.  Or add one from a script, `chart.addAction({ label, icon, run })`."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "chart",
+              "description": "The box round the drawing and its menu."
+            },
+            {
+              "name": "drawing",
+              "description": "The box holding the drawn `<svg>`."
+            },
+            {
+              "name": "controls",
+              "description": "The `...` menu (`<ui-dropdown>`) in the upper-right corner."
+            },
+            {
+              "name": "message",
+              "description": "What it says when there's no data yet, or it couldn't draw."
+            },
+            {
+              "name": "table",
+              "description": "The data as a table (`<ui-section>` holding a `<ui-table>`), after \"Show the data\"."
+            }
+          ],
+          "cssStates": [
+            {
+              "name": "loading",
+              "description": "Its `source` is loading:  its box keeps its shape."
+            },
+            {
+              "name": "drawing",
+              "description": "A drawing is on its way:  the last one stays until it comes."
+            },
+            {
+              "name": "empty",
+              "description": "There are no rows to draw yet."
+            },
+            {
+              "name": "error",
+              "description": "It couldn't draw:  the message shows over the last good drawing, dimmed."
+            },
+            {
+              "name": "disabled",
+              "description": "`disabled` is set (or, on a form control, a `<fieldset disabled>` around it)."
+            },
+            {
+              "name": "failed",
+              "description": "`error` is set."
+            },
+            {
+              "name": "failed-look",
+              "description": "`error`, and the element shows the shared error look:  an outline in the error colour (`elementSetup.error`)."
+            },
+            {
+              "name": "busy",
+              "description": "`loading`, and the element draws the shared loader:  a spinner over it (`elementSetup.loading`)."
+            },
+            {
+              "name": "dimmed",
+              "description": "Disabled or loading the shared way:  everything inside is inert, and dimmed."
+            },
+            {
+              "name": "hidden",
+              "description": "Hidden (`hidden`, or `visible=\"false\"`), once its animation has run."
+            },
+            {
+              "name": "still",
+              "description": "`animation=\"none\"`:  no motion here, nor anywhere inside it (`--ui-motion: none`)."
+            },
+            {
+              "name": "hiding",
+              "description": "Animating out:  `hidden` is already set, and the element stays on screen until it ends."
+            },
+            {
+              "name": "pending",
+              "description": "Defined by its `<ui-root>` before its family loaded:  no component yet, its values kept until it arrives."
+            },
+            {
+              "name": "ready",
+              "description": "Ready to go:  drawn with its styles (its `ready` promise has resolved)."
+            },
+            {
+              "name": "on-platform",
+              "description": "`on-platform` names some devices;  `on-phone`, `on-tablet` and `on-desktop` say which.  On any other device it's hidden."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--ui-chart-series-1",
+              "default": "var(--ui-blue)"
+            },
+            {
+              "name": "--ui-chart-series-2",
+              "default": "var(--ui-orange)"
+            },
+            {
+              "name": "--ui-chart-series-3",
+              "default": "var(--ui-teal)"
+            },
+            {
+              "name": "--ui-chart-series-4",
+              "default": "var(--ui-red)"
+            },
+            {
+              "name": "--ui-chart-series-5",
+              "default": "var(--ui-violet)"
+            },
+            {
+              "name": "--ui-chart-series-6",
+              "default": "var(--ui-green)"
+            },
+            {
+              "name": "--ui-chart-series-7",
+              "default": "var(--ui-pink)"
+            },
+            {
+              "name": "--ui-chart-series-8",
+              "default": "var(--ui-yellow)"
+            },
+            {
+              "name": "--ui-chart-series-9",
+              "default": "var(--ui-brown)"
+            },
+            {
+              "name": "--ui-chart-series-10",
+              "default": "var(--ui-grey)"
+            },
+            {
+              "name": "--ui-chart-ink",
+              "default": "var(--ui-text-color)"
+            },
+            {
+              "name": "--ui-chart-grid",
+              "default": "var(--ui-border-color)"
+            },
+            {
+              "name": "--ui-chart-background",
+              "default": "transparent"
+            },
+            {
+              "name": "--ui-chart-stale-opacity",
+              "default": "0.32"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "UIChart",
+          "declaration": {
+            "name": "UIChart",
+            "module": "src/components/ui-chart/index.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-chart",
+          "declaration": {
+            "name": "UIChart",
+            "module": "src/components/ui-chart/index.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/ui-checkbox/index.ts",
       "declarations": [
         {
@@ -56133,6 +56559,10 @@
             {
               "name": "resizing",
               "description": "`appearance=\"columns\"`:  the line after a column is being dragged."
+            },
+            {
+              "name": "fitting",
+              "description": "`appearance=\"columns\"`:  its `size=\"auto\"` columns are taking the widths their rows were just measured at, for a frame."
             },
             {
               "name": "disabled",

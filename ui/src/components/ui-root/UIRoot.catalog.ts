@@ -242,6 +242,11 @@ export const ROOT_CATALOG: Readonly<Record<string, RootCatalogEntry>> = {
     folder: "ui-table",
     attributes: ["header", "sort", "search", "columns", "rows", "align", "vertical-align"]
   },
+  "ui-chart": {
+    folder: "ui-chart",
+    skeleton: { height: "25em" },
+    attributes: ["engine", "source", "data", "spec", "width", "height", "scheme", "table", "label", "description"]
+  },
   "ui-checkbox": {
     folder: "ui-checkbox",
     skeleton: { display: "inline", width: "6em", height: "1.25em" },

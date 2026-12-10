@@ -457,7 +457,7 @@ export const BUNDLES: BundleSpec[] = [
   },
   {
     name: "ui-engines",
-    title: "the diagram engines (Mermaid, ELK)",
+    title: "the diagram and chart engines (Mermaid, ELK, Plot)",
     package: "spell-ui",
     cwd: ".",
     run: ["yarn", "engines:bundle"],
