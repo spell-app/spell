@@ -1705,6 +1705,8 @@ would.
   - a closer that closes nothing, or closes another tag
   - a tag never closed (one still open at the file's end too)
   - an `<otherwise>` with no `<if>`, or after a `</>` closed its `<if>`
+    - not in a drawing's lines (`reopensChain()`):  there `</if>` then `<otherwise>` goes on with that chain, as
+      markup's does (epic `spell-main` I19);  its closer compiles to nothing, so `DrawnLines` joins the two
   - a body line indented less than its tag's
   - a `<for>` head's mistakes:  a flag before its attributes, a table with no cells
   - Each goes on its token (`SP.addPageError()`, read back with `SP.pageErrorOf()`), never thrown, in the file's

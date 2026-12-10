@@ -130,6 +130,25 @@ describe("BundleBuild", () => {
     rmSync(empty, { recursive: true, force: true })
   })
 
+  // epic `spell-main` I17:  a headless agent's server for a project builds none of the kit's bundles
+  test("a page server for a project only builds nothing:  not at start, nor when asked again, nor when watching", () => {
+    const spawn = spawnOf(new FakeChild())
+    const only = new BundleBuild({ root, spawn, projectOnly: true })
+    only.start().watch()
+    only.checkAgain("sources changed")
+    expect(spawn).not.toHaveBeenCalled()
+    expect(only.isBuilding).toBe(false)
+    only.stop()
+  })
+
+  test("a project only, by default, is this process's mark (`SPELL_PROJECT_ONLY=1`, `--project-only`)", () => {
+    vi.stubEnv("SPELL_PROJECT_ONLY", "1")
+    expect(new BundleBuild({ root }).projectOnly).toBe(true)
+    vi.stubEnv("SPELL_PROJECT_ONLY", "")
+    expect(new BundleBuild({ root }).projectOnly).toBe(false)
+    vi.unstubAllEnvs()
+  })
+
   test("a request for a MISSING bundle file waits for the build;  a file that's there, or any other, doesn't", async () => {
     const port = await serve()
     quiet()

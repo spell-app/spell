@@ -22,7 +22,7 @@ import environment from "spell/app/spaces/server/node/environment"
 import { spacesDirForOrg, type MoreSpaces } from "spell/app/spaces/server/node/spellSpacesDir"
 
 import { SP } from "spell/parser/spell"
-import { hasProjectFile, projectFileFor } from "spell/parser/spell/node/projectFile"
+import { groupDepthOf, hasProjectFile, projectFileFor, withGroupDefaults } from "spell/parser/spell/node/projectFile"
 import { SPACES } from "spell/app/spaces"
 import { declaresSite } from "spell/app/spaces/models/siteFiles"
 import { HOUSE_SITE_HEADER } from "spell/app/spaces/models/spaceNames"
@@ -33,7 +33,7 @@ import { thisMachinesPerson } from "spell/app/spaces/server/node/people/localPer
 import { prefsPersonFor } from "spell/app/spaces/server/node/prefs/prefsRoutes"
 import { DRAFT_FOLDER, ProjectDrafts, VERSIONS_FOLDER } from "./ProjectDrafts"
 import { ProjectRoles, type ProjectFileChange } from "./ProjectRoles"
-import type { ManifestJSON, ProjectFileJSON, ProjectIndexJSON } from "./server.types"
+import type { ManifestJSON, ProjectFileJSON, ProjectIndexJSON, ProjectSettingsJSON } from "./server.types"
 
 // every language pack, past English:  a node program reads them all (epic `solid-2-final` P11)
 import "spell/parser/spell/languages/all"
@@ -524,6 +524,22 @@ export async function loadProjectFile(projectId: string): Promise<ProjectFileJSO
 }
 
 /**
+ * A project's SETTINGS, for reading:  its file's (`loadProjectFile()`), over the defaults of its group file
+ * (`SP.GROUP_FILE`), the nearest walking up from the folder holding it, one level (`withGroupDefaults()`).
+ * - A key only the group gives, the project gets;  a key both give, the project's;  two objects (`places`) merge by
+ *   name, the project's entry winning whole.
+ * - A place's saved answers' folder from the group's file is handed on as a path from the project's folder.
+ * - Read fresh on each call, the group's file too.
+ * - `file`:  its project file, when read already.
+ * - NEVER for a save:  `saveProjectFile()` is given `loadProjectFile()`'s, so a group's defaults never go into it.
+ */
+export async function loadProjectSettings(projectId: string, file?: ProjectFileJSON): Promise<ProjectSettingsJSON> {
+  const folder = SP.SpellLocation.getProjectLocation(projectId).serverPath
+  const project = file ?? (await loadProjectFile(projectId))
+  return await withGroupDefaults<ProjectSettingsJSON>(project, folder, { groupDepth: groupDepthOf(projectId) })
+}
+
+/**
  * Save a project's file, as `__project.json5`, its comments kept (`editJSON5File()`, decision T1).
  * - Pass what `loadProjectFile()` gave you, changed:  a key `contents` leaves out is removed.
  * - SIDE EFFECT:  an old `project.json` is written as `__project.json5`, and removed.
@@ -679,18 +695,9 @@ export const getIndex = async (
   )
 
   // return manifest and imports
-  const {
-    title,
-    version,
-    exports,
-    targets,
-    spellVersion,
-    listsStartAt,
-    holdReadsFor,
-    development,
-    places,
-    componentPack
-  } = importsFile
+  const { title, version, exports, targets, spellVersion, listsStartAt, development, componentPack } = importsFile
+  // its places and how long they hold what they read:  over its group's defaults
+  const { holdReadsFor, places } = await loadProjectSettings(projectId, importsFile)
   const buildFolder = buildFolderInBuild(projectId)
   // its names dictionaries, beside its project file:  so a compile asks for no other (epic `editor` I68)
   const namesLanguages = [...SP.Language.all.keys()].filter((lang) =>

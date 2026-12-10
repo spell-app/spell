@@ -309,7 +309,9 @@ export class SpellProject extends JSON5File<SP.ProjectManifestJSON5> {
    * by path;  `undefined`, the default:  every file compiles, as for `spell compile`, the tests and every other target.
    * - The editor sets it, and adds what it's about to show:  the open page in Edit, each page the first time Run shows it.
    * - A file that isn't a page alone in itself is always compiled.
-   * - A limited compile is neither cached nor saved:  the code it writes is only part of the program.
+   * - A limited compile is never saved:  the code it writes is only part of the program.
+   *   It IS cached, under a key that names the pages it compiled (`alonePagesInPlay()`, epic `spell-main` I17):
+   *   so a cached limited compile is only ever served for that very set of pages, and never where a whole one is needed.
    * - NOTE: plain field:  each `compile()` reads it.
    */
   pagesInPlay: Set<string> | undefined
@@ -437,6 +439,7 @@ export class SpellProject extends JSON5File<SP.ProjectManifestJSON5> {
    *   - never with a `parser` passed in:  the cache's key can't vouch for a scope it didn't make
    *   - never with `cached: false`:  a compile behind a cache hit, for what reads the parse and each file's compile
    *     (another target's code and map, `compiled`), as the editor's `compileBehind()` does
+   *   - limited to some pages (`pagesInPlay`):  cached too, under a key naming those pages (`SP.CompileCache.keyFor()`)
    * - Loads the grammar first, if it isn't here (`SP.loadGrammar()`, epic `solid-2-final` P20):
    *   a cache hit parses nothing, but what reads it next will.
    */
@@ -454,11 +457,8 @@ export class SpellProject extends JSON5File<SP.ProjectManifestJSON5> {
     this.compiler.cancel()
     // text typed and not parsed yet (`takeText()`):  parsed first, so nothing compiles from an older parse
     this.updateWaitingText()
-    // limited to some pages:  part of the program, so never saved or cached (`pagesInPlay`)
-    if (await this.isLimitedToPages()) {
-      save = false
-      cached = false
-    }
+    // limited to some pages:  part of the program, so never saved;  cached by the pages it compiles (`pagesInPlay`)
+    if (await this.isLimitedToPages()) save = false
     this.saveCompiled = save
     this.targetsThisRun = targets
     this.compiledForThisRun = compiledFor
@@ -470,15 +470,7 @@ export class SpellProject extends JSON5File<SP.ProjectManifestJSON5> {
       const entry = await cache.entryFor(key)
       // a later `compile()` took over while we asked:  it does the work
       if (run !== this.compileRun) return undefined
-      if (entry) {
-        // nothing parsed:  no scope or match of an older parse may outlive it
-        this.resetCompiled()
-        this.incremental = undefined
-        for (const file of this.spellFiles) file.resetCompiled()
-        this.takeCachedEntry(entry)
-        cache.noteCompile(this, "cached")
-        return this.saveBehind()
-      }
+      if (entry) return this.takeCacheHit(cache, entry)
     }
     if (run !== this.compileRun) return undefined
     const result = await this.compiler.start(parser)
@@ -492,6 +484,59 @@ export class SpellProject extends JSON5File<SP.ProjectManifestJSON5> {
       }
     }
     return result
+  }
+
+  /**
+   * Take `entry`, found in `cache`, as our compile's output, parsing nothing, and save it behind the caller
+   * (`saveBehind()`), as `saveCompiled` says.  Returns what `saveBehind()` returns.
+   * - SIDE EFFECT:  drops our parse, and each file's:  no scope or match of an older parse may outlive it.
+   */
+  private takeCacheHit(cache: SP.CompileCache, entry: SP.CompiledEntry): unknown {
+    this.resetCompiled()
+    this.incremental = undefined
+    for (const file of this.spellFiles) file.resetCompiled()
+    this.takeCachedEntry(entry)
+    cache.noteCompile(this, "cached")
+    return this.saveBehind()
+  }
+
+  /**
+   * Take what the compile cache holds under `key` as our compile's output, if it holds anything, as `compile()` does
+   * on a hit:  for a compile done elsewhere (the editor's language worker), asked BEFORE it, so a project whose text
+   * hasn't changed since it was last compiled isn't compiled again (epic `spell-main` I17).
+   * - `key`:  `compileCacheKey()`'s, worked out first.
+   * - Only on a project not parsed here (`needsFullParse`), as `compile()` asks:  a parse we have is never dropped.
+   * - Limited to some pages (`pagesInPlay`):  never saved, as `compile()`'s isn't.
+   * - `compiledFrom` says `"cache"`:  what reads our parse (the side bar, the Types tab) compiles it again behind.
+   * - Answers whether it took one;  `false` too when no cache is installed, or a later compile took over meanwhile.
+   *   NEVER throws.
+   */
+  async takeFromCache(key: string, { save = true }: { save?: SaveCompiled } = {}): Promise<boolean> {
+    const cache = SpellProject.compileCache
+    if (!cache || !this.needsFullParse) return false
+    const run = ++this.compileRun
+    const entry = await cache.entryFor(key)
+    if (!entry || run !== this.compileRun) return false
+    if (await this.isLimitedToPages().catch(() => true)) save = false
+    if (run !== this.compileRun) return false
+    this.saveCompiled = save
+    this.targetsThisRun = undefined
+    await this.takeCacheHit(cache, entry)
+    return true
+  }
+
+  /**
+   * The alone pages a compile now compiles, by path, sorted:  `pagesInPlay` less any that's no longer a page alone;
+   * `undefined` when it compiles every file (`isLimitedToPages()`).  What the compile cache keys a limited compile by.
+   * - SIDE EFFECT:  loads every file first, as `isLimitedToPages()` does.
+   */
+  async alonePagesInPlay(): Promise<string[] | undefined> {
+    if (!(await this.isLimitedToPages())) return undefined
+    const { pagesInPlay } = this
+    return this.spellFiles
+      .filter((file) => pagesInPlay!.has(file.path) && this.headFor(file))
+      .map((file) => file.path)
+      .sort()
   }
 
   /**
@@ -525,10 +570,17 @@ export class SpellProject extends JSON5File<SP.ProjectManifestJSON5> {
   /** Counts our `compile()`s, so one that waited on the cache knows a later one took over. */
   private compileRun = 0
 
-  /** Did our last compile parse with no errors, in our files and those we import as source? */
+  /**
+   * Did our last compile parse with no errors, in our files and those we import as source?
+   * - Limited to some pages (`pagesInPlay`):  in the files it compiled.  A page left out isn't parsed, so it has no
+   *   parse to vouch for it, and isn't in the program either (epic `spell-main` I17:  every limited compile looked
+   *   unclean, so none was ever kept).
+   */
   get compiledCleanly(): boolean {
     if (this.parseError) return false
-    return this.spellFiles.every((file) => file.match && !SP.Block.getParseErrors(file.match)?.length)
+    return this.spellFiles.every(
+      (file) => !this.isInPlay(file) || (file.match && !SP.Block.getParseErrors(file.match)?.length)
+    )
   }
 
   /** What our last compile wrote, for the compile cache:  see `SP.CompiledEntry`. */
@@ -590,7 +642,8 @@ export class SpellProject extends JSON5File<SP.ProjectManifestJSON5> {
    * - Our own parse stays as it is:  only what a compile writes is taken (`takeCachedEntry()`), so `compiledFrom` says
    *   `"elsewhere"`.
    * - A `compile()` still waiting on the cache gives way to it, and it to a later compile.
-   * - Limited to some pages (`pagesInPlay`):  never saved or cached, as `compile()`'s isn't.
+   * - Limited to some pages (`pagesInPlay`):  never saved, as `compile()`'s isn't, but cached, under a key naming
+   *   those pages (`cacheKey`, `SP.CompileCache.keyFor()`).
    *   SIDE EFFECT:  every file is loaded first, to tell (`isLimitedToPages()`).
    * - `cacheKey`:  the key of the text it was compiled from (`compileCacheKey()`, asked before the compile):  a clean
    *   entry (`entry.clean`) is kept in the compile cache under it, as `compile()` keeps its own (epic `solid-2-final`
@@ -613,7 +666,7 @@ export class SpellProject extends JSON5File<SP.ProjectManifestJSON5> {
     const cache = SpellProject.compileCache
     if (cache) {
       cache.noteCompile(this, "compiled", this.spellFiles.length)
-      if (cacheKey && entry.clean && !limited) {
+      if (cacheKey && entry.clean) {
         const { clean: _clean, ...kept } = entry
         void cache.keep(cacheKey, kept).catch((error) => console.error("SpellProject.takeCompiled():", error))
       }

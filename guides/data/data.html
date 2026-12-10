@@ -502,6 +502,30 @@ a "recipe" is a thing
                   <code>offline</code> paths too; else each place as its line says.
                 </li>
                 <li>
+                  Several projects in one group folder reading the same places: the group folder's
+                  <code>__group.json5</code> lists them once, as a project's file does, for every project under it
+                  (<code>@acme/tools/__group.json5</code>).
+                  <ul>
+                    <li>
+                      The nearest one walking up from the folder holding the project, never the org's folder; the
+                      nearest wins whole.
+                    </li>
+                    <li>
+                      It may give <code>places</code>, <code>holdReadsFor</code>, <code>startup</code> and
+                      <code>icon</code>. Any other key stays a project setting: Spell says so once in its log, and
+                      ignores it.
+                    </li>
+                    <li>
+                      A project setting wins, one level: a key both give, the project's; <code>places</code> merge by
+                      name, a project's place replacing the group's of that name whole, its other places added.
+                    </li>
+                    <li>
+                      A path in it (<code>fixtures</code>) is from the group's folder. A save never writes the group's
+                      settings into a project's file.
+                    </li>
+                  </ul>
+                </li>
+                <li>
                   A deployment's saved answers, for when its server can't be reached:
                   <code>{ at: "https://acme.test/api", fixtures: "saved/dev" }</code>, a folder under the project's.
                   <code>spell place verify --fixtures</code> writes them, one file an address, scrubbed of tokens, keys,

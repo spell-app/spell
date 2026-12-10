@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
@@ -61,6 +61,23 @@ describe("diskFiles", () => {
     await diskFiles.listInProject!(join(elsewhere, "B.api.spell"), join(elsewhere, "B.api.json5"))
     expect(() => readFileSync(join(elsewhere, "__project.json5"))).toThrow()
     rmSync(elsewhere, { recursive: true, force: true })
+  })
+
+  test("a place's deployments:  the project's file's over its group file's;  ingest's list of files written to the project's alone", async () => {
+    const group = join(folder, "spaces", "@acme", "tools")
+    const project = join(group, "jobs")
+    mkdirSync(project, { recursive: true })
+    writeFileSync(join(project, "__project.json5"), `{ "imports": [] }\n`)
+    const status = { prod: { at: "https://status.acme.test", fixtures: "jobs/saved" } }
+    writeFileSync(join(group, "__group.json5"), JSON.stringify({ places: { status } }))
+    expect(await diskFiles.deploymentsOf!(join(project, "Status.api.spell"), "status")).toEqual({
+      prod: { at: "https://status.acme.test", fixtures: "saved" }
+    })
+    await diskFiles.listInProject!(join(project, "Status.api.spell"), join(project, "Status.api.json5"))
+    expect(JSON.parse(readFileSync(join(project, "__project.json5"), "utf8"))).toEqual({
+      imports: [],
+      development: { apis: ["Status.api.json5"] }
+    })
   })
 
   test("a description written again keeps a person's comment and their own key", async () => {

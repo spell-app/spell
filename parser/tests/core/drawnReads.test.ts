@@ -69,10 +69,7 @@ afterAll(() => void vi.unstubAllGlobals())
  * as the view's):  its text, what the server was asked, and whether `core` was
  * asked to read again and again.
  */
-async function drawn(
-  drawing: string,
-  methods = ""
-): Promise<{ text: string; isLooping: boolean; asked: string[] }> {
+async function drawn(drawing: string, methods = ""): Promise<{ text: string; isLooping: boolean; asked: string[] }> {
   const asked: string[] = []
   vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
     asked.push(`${input instanceof Request ? input.url : input}`)
@@ -162,5 +159,64 @@ describe("a <for> over a saved type in a draw method of several lines, drawn by 
     )
     expect(isLooping).toBe(false)
     expect(text).toBe("annbob")
+  })
+})
+
+describe("an <if> ... </if> then <otherwise> in a <for> with <loading> and <failed>, inside an element", () => {
+  /** A `<for>` over every owner in a `<stack>`, its waiting and failed parts, then `lines`, each a line of its body. */
+  const inLoop = (...lines: string[]) =>
+    drawn(
+      [
+        "\t\t<stack>",
+        "\t\t\t<for owner in every owner>",
+        "\t\t\t\t<loading><text>Waiting</text></loading>",
+        "\t\t\t\t<failed><text>Lost</text></failed>",
+        ...lines.map((line) => `\t\t\t\t${line}`),
+        "\t\t\t</for>",
+        "\t\t</stack>"
+      ].join("\n")
+    )
+
+  // epic `spell-main` I19:  read as a page reads it, the `</if>` ended the chain, the `<otherwise>` was an error, and
+  // the loop drew nothing
+  test("drawn, as markup draws it outside a loop", async () => {
+    const { text, isLooping } = await inLoop(
+      "<if its big is no>",
+      "\t<text>small {its name}</text>",
+      "</if>",
+      "<otherwise>",
+      "\t<text>big {its name}</text>",
+      "</otherwise>"
+    )
+    expect(isLooping).toBe(false)
+    expect(text).toBe("big annsmall bob")
+  })
+
+  test("its <otherwise> holding an <if> of its own:  drawn", async () => {
+    const { text } = await inLoop(
+      "<if the big count is 0>",
+      "\t<text>none</text>",
+      "</if>",
+      "<otherwise>",
+      "\t<text>{its name}</text>",
+      "\t<if its big is yes>",
+      "\t\t<text>!</text>",
+      "\t</if>",
+      "</otherwise>"
+    )
+    expect(text).toBe("ann!bob")
+  })
+
+  test("a line between the </if> and the <otherwise>:  no chain, an error", async () => {
+    await expect(
+      inLoop(
+        "<if its big is no>",
+        "\t<text>small</text>",
+        "</if>",
+        "<text>-</text>",
+        "<otherwise>",
+        "\t<text>big</text>"
+      )
+    ).rejects.toThrow(/<otherwise> needs an .{0,4}<if>/)
   })
 })

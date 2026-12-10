@@ -878,8 +878,12 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - Read from what each project compiled to, its declarations (`SP.DeclaredPlace.served`):  its address, kind and
       the NAME of its secret.  Nothing a page sends says where a secret goes.
     - In the deployment `SPELL_DEPLOYMENT` names, else production's (`prod`, `production`) when the project file
-      lists one, from the project file's `places`, as `spell run` picks it (`SP.SpellProject.deploymentToRun()`,
+      lists one, from the project's `places`, as `spell run` picks it (`SP.SpellProject.deploymentToRun()`,
       `deploymentsIn()`):  none, each place as its line says.
+      - The project's settings, `loadProjectSettings()`:  its file's over its group file's defaults
+        (`__group.json5` in a group folder, `SP.GROUP_FILE`), a place's saved answers' folder from the group's folder.
+        The index's `places` and `holdReadsFor` are read the same way;  every save writes the project's file alone
+        (`loadProjectFile()`).
       - A deployment the project file doesn't list:  that project's places are refused, never read as their lines say;
         named as the page server starts, and every read refused, in `SP.UnlistedDeploymentError`'s words (from-console J104).
     - The secrets that aren't set, as the page server starts:  every project's declarations under `build/`.

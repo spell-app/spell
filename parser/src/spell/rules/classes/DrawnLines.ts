@@ -331,6 +331,8 @@ export class DrawnLines {
     const units: Unit[] = []
     for (const line of lines) {
       const statement = DrawnLines.statementOf(line)
+      // a closer, `</if>`, is nothing:  an `<otherwise>` after it goes on with the `<if>` it closed (epic `spell-main` I19)
+      if (DrawnLines.isCloser(statement)) continue
       const last = units.at(-1)
       if (DrawnLines.isRider(statement) && (last?.kind === "loop" || last?.kind === "drawn")) {
         ;(last.riders ??= []).push(statement)
@@ -360,6 +362,11 @@ export class DrawnLines {
       })
     }
     return units
+  }
+
+  /** Is `statement` a closer on its own line, `</if>` (`page_closer`), which compiles to a blank line? */
+  private static isCloser(statement: Line | undefined): boolean {
+    return statement instanceof P.ASTBlankLine && statement.match.rule?.name === "page_closer"
   }
 
   /** Does `line` draw:  a drawn line, or a loop or branch with one in it? */

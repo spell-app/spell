@@ -11,6 +11,8 @@
  *   agents read (epic `repo-split` T66)
  * - `spell local [status | on [checkout] | off]`:  run your own checkout in a project that installs `spell` from npm,
  *   for you alone (epic `repo-split` T70;  `.spell/kit.json5`)
+ * - `spell agent-env [project] [--stop]`:  an agent's project worktree set up to look at its pages, from a Spell
+ *   worktree's bin:  spell linked there, a page server for its spaces alone (epic `spell-main` I17)
  * - `spell deps [check]`:  the lockfile's advisories and deprecated packages, before a push
  * - `spell built check [kinds...] [--fix]`:  the files the repo builds and keeps in git, against their builds
  *   (`.epic/generators.json5`;  epic `spell-main` P4)
@@ -43,6 +45,7 @@ import type { Command } from "commander"
 import { join } from "node:path"
 
 import { CLI } from "spell/cli"
+import type { AgentEnvOptions } from "spell/cli/commands/agentEnvCommand"
 import type { KeeperOptions } from "spell/cli/commands/keeperCommand"
 
 export default function kitCommands(spell: Command): void {
@@ -268,6 +271,21 @@ export default function kitCommands(spell: Command): void {
       CLI.runCommand(async () =>
         (await import("spell/cli/commands/localCommand")).localCommand(verb, checkout, options)
       )
+    )
+
+  spell
+    .command("agent-env")
+    .description(
+      "set an agent up to look at a project's pages:  its worktree's spell linked to this Spell worktree, and a page " +
+        "server for its spaces alone, with the built editor, on ports of its own -- run with a Spell worktree's bin " +
+        "(agents that don't change Spell:  ../spell.worktrees/agents), never the main checkout's"
+    )
+    .argument("[project]", "the agent's own worktree of the project (default:  here)")
+    .option("--spaces <dir>", "the project's spaces folder, from its root (default:  spaces)")
+    .option("--stop", "stop that page server, and its editor")
+    .option("--json", "print where everything is as JSON")
+    .action((project: string | undefined, options: AgentEnvOptions) =>
+      CLI.runCommand(async () => (await import("spell/cli/commands/agentEnvCommand")).agentEnvCommand(project, options))
     )
 
   spell

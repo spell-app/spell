@@ -150,7 +150,10 @@ export class PageTokenizer extends P.Tokenizer {
   private frames: Frame[] = []
   /** A closer ending the line being read, which closes the tag it started with. */
   private inlineCloser: { start: number; tag: SP.PageTagToken } | undefined
-  /** The if-chain the last closer closed, so an `<otherwise>` right after it says to drop that closer. */
+  /**
+   * The if-chain the closer on the line before closed:  an `<otherwise>` right after it goes on with it in a drawing's
+   * lines (`reopensChain()`), and in a page says to drop that closer.
+   */
   private closedChain: Frame | undefined
   /** An error for the next token, the first of its line:  a line indented less than its tag's body. */
   private lineError: string | undefined
@@ -225,6 +228,8 @@ export class PageTokenizer extends P.Tokenizer {
       const word = this.tagWordAt(text, start)
       if (word && this.isTagHere(word, indent)) return this.readTag(text, start, end, lineEnd, word, indent)
     }
+    // any other line comes between a closed if-chain and an `<otherwise>`
+    this.closedChain = undefined
     if (!this.frames.length) return undefined
     const owner = this.ownerOfLine(indent)
     if (this.lineError || owner?.category !== "page") return undefined
@@ -334,7 +339,7 @@ export class PageTokenizer extends P.Tokenizer {
       phrase: head.phrase,
       selfClosing: head.selfClosing
     }
-    const continuing = this.continuesChain(word, indent)
+    const continuing = this.continuesChain(word, indent) ?? this.reopensChain(word, indent)
     const errors: string[] = [...head.errors]
     if (!continuing) this.closeSiblings(indent)
     if (word.kind === "otherwise" || word.kind === "otherwise if") {
@@ -653,6 +658,24 @@ export class PageTokenizer extends P.Tokenizer {
       const frame = this.frames.pop()!
       for (const error of this.unclosed(frame)) SP.addPageError(frame.token, error)
     }
+    return chain
+  }
+
+  /**
+   * An `<otherwise ...>` in a drawing's lines right after a closer that closed an if-chain at `indent`, `</if>`:  that
+   * chain's frame, open again (epic `spell-main` I19).
+   * - Markup writes a chain so, `<if ...>` ... `</if>` then `<otherwise>` ... `</otherwise>` (`SpellJSX.childASTs()`):
+   *   a `<for>`'s body inside an element, read again here (`tokenizeDrawingLines()`), reads as it does outside one.
+   *   - Refused here, the loop parsed to nothing, and drew nothing, not even its `<loading>`.
+   * - Not in a page's body:  there one closer ends the chain (Q53), and `otherwiseError()` says to drop it.
+   */
+  private reopensChain(word: TagWord, indent: number): Frame | undefined {
+    const chain = this.closedChain
+    if (!chain || chain.indent !== indent || this.frames[0]?.category !== "drawing") return undefined
+    if (word.category !== "control" || (word.kind !== "otherwise" && word.kind !== "otherwise if")) return undefined
+    this.closeSiblings(indent)
+    this.frames.push(chain)
+    this.closedChain = undefined
     return chain
   }
 
