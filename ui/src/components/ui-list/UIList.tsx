@@ -113,8 +113,10 @@ export class UIList extends E.UIComponent<typeof listVocabulary> implements UIT.
 
   /** Its own items moved into a new order, by pointer or keys (`ItemReorder`):  `reorderable`. */
   private readonly reorder = new ItemReorder({
-    items: () => [...this.domElement.children].filter((child) => this.isOwnItem(child) && !(child as HTMLElement).hidden),
-    boxOf: (item) => ((item as E.DOMElement).component as { focusTarget?: HTMLElement } | undefined)?.focusTarget ?? item,
+    items: () =>
+      [...this.domElement.children].filter((child) => this.isOwnItem(child) && !(child as HTMLElement).hidden),
+    boxOf: (item) =>
+      ((item as E.DOMElement).component as { focusTarget?: HTMLElement } | undefined)?.focusTarget ?? item,
     isVertical: () => this.direction !== "horizontal",
     isRightToLeft: () => getComputedStyle(this.domElement).direction === "rtl",
     send: (detail) => this.send("ui-item-dropped", detail)

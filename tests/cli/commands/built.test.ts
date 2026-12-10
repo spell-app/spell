@@ -10,7 +10,7 @@ import { dirname, join } from "node:path"
 
 import { afterAll, beforeEach, describe, expect, test, vi } from "vite-plus/test"
 
-import { BuiltFiles, type BuiltReport } from "spell/cli/commands/built"
+import { BuiltFiles, type BuiltReport, fingerprint } from "spell/cli/commands/built"
 import { Git } from "spell/server/Git"
 
 const TEMP = realpathSync(mkdtempSync(join(tmpdir(), "built-check-")))
@@ -20,7 +20,7 @@ for (const [key, value] of Object.entries({ NAME: "Test", EMAIL: "test@example.c
   process.env[`GIT_COMMITTER_${key}`] = value
 }
 
-/** The list:  a pack (with its own check), a library, and snapshots (review, sources, tests that fail). */
+/** The list:  a pack (with its own check), a library, and snapshots (review, whenChanged, tests that fail);  each with its sources. */
 const LIST = `// the made-up repo's built files
 {
   "generators": [
@@ -29,13 +29,15 @@ const LIST = `// the made-up repo's built files
       "outputs": ["pack/epics.catalog.ts"],
       "cwd": ".",
       "run": ["node", "tools/pack.mjs"],
-      "check": ["node", "tools/pack.mjs", "--check"]
+      "check": ["node", "tools/pack.mjs", "--check"],
+      "sources": ["components/**", "tools/pack.mjs"]
     },
     {
       "name": "spell libraries",
       "outputs": ["library/**/*.lib.ts"],
       "cwd": "library",
-      "run": ["node", "../tools/library.mjs"]
+      "run": ["node", "../tools/library.mjs"],
+      "sources": ["library/**/*.spell", "tools/library.mjs"]
     },
     {
       "name": "content snapshots",
@@ -44,6 +46,7 @@ const LIST = `// the made-up repo's built files
       "run": ["node", "tools/snapshots.mjs"],
       "review": "it's what the compiler writes now",
       "sources": ["compiler/**"],
+      "whenChanged": true,
       "testsMayFail": true
     }
   ]
@@ -237,6 +240,102 @@ describe("BuiltFiles.fix()", { timeout: 60_000 }, () => {
     expect(() => new BuiltFiles(repo).fix({ names: ["icons"] })).toThrow(
       "no built kind 'icons';  kinds:  epics pack, spell libraries, content snapshots"
     )
+  })
+})
+
+describe("only what changed, and passes remembered (epic `spell-main` I10)", { timeout: 60_000 }, () => {
+  /** `check()` with `Git.run` watched:  the report, and whether it made a scratch copy. */
+  function watched(options: Parameters<BuiltFiles["check"]>[0] = {}): { report: BuiltReport; scratch: boolean } {
+    const run = vi.spyOn(Git, "run")
+    try {
+      const report = new BuiltFiles(repo).check(options)
+      return { report, scratch: run.mock.calls.some(([args]) => args[0] === "worktree" && args[1] === "add") }
+    } finally {
+      run.mockRestore()
+    }
+  }
+
+  test("--since, a push touching nothing a kind is built from:  every kind skipped, and no scratch copy", () => {
+    git(repo, "branch", "start")
+    commitSource(repo, "README.md", "a repo\n")
+    const { report, scratch } = watched({ since: "start" })
+    expect(states(report)).toEqual({
+      "epics pack": "skipped",
+      "spell libraries": "skipped",
+      "content snapshots": "skipped"
+    })
+    expect(scratch).toBe(false)
+    expect(BuiltFiles.hasProblems(report)).toBe(false)
+    expect(BuiltFiles.lines(report).at(-1)).toMatch(/^0 stale of 0 kinds checked, 3 skipped/)
+  })
+
+  test("--since, a generator's source changed:  just that kind is checked", () => {
+    git(repo, "branch", "start")
+    commitSource(repo, "library/people/People.spell", "a person has a name and a birthday\n")
+    const { report, scratch } = watched({ since: "start" })
+    expect(states(report)).toEqual({
+      "epics pack": "skipped",
+      "spell libraries": "stale",
+      "content snapshots": "skipped"
+    })
+    expect(scratch).toBe(true)
+  })
+
+  test("--since, the list or yarn.lock changed:  every kind with sources is checked", () => {
+    git(repo, "branch", "start")
+    commitSource(repo, "yarn.lock", "# a new package\n")
+    expect(states(watched({ since: "start" }).report)).toEqual({
+      "epics pack": "current",
+      "spell libraries": "current",
+      "content snapshots": "current"
+    })
+  })
+
+  test("a pass remembered:  the same files again, skipped without a scratch copy;  a source or its generator changed, checked", () => {
+    expect(states(watched().report)).toMatchObject({ "epics pack": "current", "spell libraries": "current" })
+    const again = watched()
+    expect(states(again.report)).toMatchObject({ "epics pack": "skipped", "spell libraries": "skipped" })
+    expect(again.report.results[0]!.why).toBe("passed before, and nothing it's built from changed")
+    expect(again.scratch).toBe(false)
+    expect(git(repo, "status", "--porcelain")).toBe("")
+
+    commitSource(repo, "library/people/People.spell", "a person has a name and a birthday\n")
+    expect(states(watched().report)).toMatchObject({ "epics pack": "skipped", "spell libraries": "stale" })
+    commitSource(repo, "tools/pack.mjs", `${TOOLS["tools/pack.mjs"]}// a comment\n`)
+    expect(states(watched().report)["epics pack"]).toBe("current")
+    expect(states(watched({ cache: false }).report)["epics pack"]).toBe("current")
+  })
+
+  test("a kind's list entry changed:  its fingerprint differs, so it's checked again", () => {
+    watched()
+    commitSource(
+      repo,
+      ".epic/generators.json5",
+      LIST.replace('"cwd": "library",', '"cwd": "library", "check": ["node", "-e", "process.exit(1)"],')
+    )
+    expect(states(watched().report)["spell libraries"]).not.toBe("skipped")
+  })
+
+  test("in place:  a pass remembered, then an uncommitted edit to a source is seen", () => {
+    expect(states(new BuiltFiles(repo).fix())["spell libraries"]).toBe("current")
+    expect(states(new BuiltFiles(repo).fix())["spell libraries"]).toBe("skipped")
+    writeFileSync(join(repo, "library/people/People.spell"), "a person has a name and a birthday\n")
+    expect(states(new BuiltFiles(repo).fix())["spell libraries"]).toBe("stale")
+    expect(readFileSync(join(repo, "library/people/people.lib.ts"), "utf8")).toContain("birthday")
+  })
+
+  test("the fingerprint:  each file's hash among its sources and outputs, and nothing else", () => {
+    const [pack] = BuiltFiles.kindsOf(repo)
+    const files = new Map([
+      ["components/Page.en.ts", "a"],
+      ["pack/epics.catalog.ts", "b"],
+      ["README.md", "c"]
+    ])
+    const print = fingerprint(pack!, files)
+    expect(fingerprint(pack!, new Map([...files, ["README.md", "d"]]))).toBe(print)
+    expect(fingerprint(pack!, new Map([...files, ["components/Page.en.ts", "e"]]))).not.toBe(print)
+    expect(fingerprint(pack!, new Map([...files, ["pack/epics.catalog.ts", "e"]]))).not.toBe(print)
+    expect(fingerprint(pack!, new Map([...files, ["yarn.lock", "f"]]))).not.toBe(print)
   })
 })
 

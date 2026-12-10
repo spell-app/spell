@@ -70,9 +70,9 @@ export class CajaDeRecetas extends App {
   set borrador(value) { this.setProp("borrador", value) }
 
   static { this.declareProp("coincidencias", { declaredAt: { path: "/CajaDeRecetas.es.spell", start: 709, end: 818 }, readsFrom: ["@spell/test/recetario#recetario_familiar"] }) }
-  get coincidencias() { return core.waitedValue(this, "coincidencias", async () => {
-    return core.sortedBy(core.filter(await core.savedThings(Receta, {}, "looks through"), (receta) => core.includes(receta.título, this.búsqueda)), (item) => item.título)
-  }, () => [this.búsqueda]) }
+  get coincidencias() { return core.waitedValue(this, "coincidencias", () => core.waitedSteps(this, function* () {
+    return core.sortedBy(core.filter(yield core.savedThings(Receta, {}, "looks through"), (receta) => core.includes(receta.título, this.búsqueda)), (item) => item.título)
+  }), () => [this.búsqueda]) }
 
   agregarElBorrador() {
     if (this.borrador === "") return

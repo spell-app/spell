@@ -397,6 +397,8 @@ export class StackClasses {
  */
 export const SpaceSteps = {
   none: "0",
+  "3xs": "var(--ui-space-3xs)",
+  "2xs": "var(--ui-space-2xs)",
   xs: "var(--ui-space-xs)",
   sm: "var(--ui-space-s)",
   md: "var(--ui-space-m)",
@@ -406,6 +408,19 @@ export const SpaceSteps = {
 
 /** One of the words of `SpaceSteps`. */
 export type SpaceStep = keyof typeof SpaceSteps
+
+/**
+ * A space as CSS:  a number is pixels (`20` => `20px`), a step its token (`md` => `var(--ui-space-m)`), anything else
+ * a CSS length as written (`2em`, `50%`);  `undefined` when unset.
+ * - `<ui-stack spacing>` and `<ui-space width>` / `height` read it.
+ * - A value that could end the rule (`;`, `{`, `}`) is left out:  it's written into a style sheet.
+ */
+export function spaceLength(value: string | undefined): string | undefined {
+  const text = value?.trim()
+  if (!text || /[;{}]/.test(text)) return undefined
+  if (/^\d+(\.\d+)?$/.test(text)) return `${text}px`
+  return SpaceSteps[text as SpaceStep] ?? text
+}
 
 ////////////////
 // ## Menu appearance

@@ -14,8 +14,11 @@ export function registerTestComponentPack(): void {
     tagFor: (word, language) => TEST_TAGS[language]?.[withoutAccents(word)],
     canonicalTagFor: (tag, language) => CANONICAL[TEST_TAGS[language]?.[withoutAccents(tag)] ?? tag],
     readDefault: readTestDefault,
-    attributeNameFor: (tag, attribute, language) =>
-      ["ui-modal", "ui-popup"].includes(CANONICAL[tag] ?? tag) ? MODAL_NAMES[language]?.[attribute] : undefined
+    attributeNameFor: (tag, attribute, language) => {
+      const canonical = CANONICAL[tag] ?? tag
+      if (["ui-modal", "ui-popup"].includes(canonical)) return MODAL_NAMES[language]?.[attribute]
+      return ["ui-stack", "ui-space"].includes(canonical) ? SPACE_NAMES[language]?.[attribute] : undefined
+    }
   })
 }
 
@@ -55,7 +58,15 @@ const CANONICAL: Record<string, string> = {
   "es-acciones": "ui-actions",
   "es-tabla": "ui-table",
   "es-fila": "ui-row",
-  "es-celda": "ui-cell"
+  "es-celda": "ui-cell",
+  "es-pila": "ui-stack",
+  "es-espacio": "ui-space"
+}
+
+/** `<ui-stack>`'s and `<ui-space>`'s space attributes in the test pack, by language:  its own name => as written. */
+const SPACE_NAMES: Record<string, Record<string, string>> = {
+  en: { spacing: "spacing", width: "width", height: "height" },
+  es: { spacing: "separacion", width: "ancho", height: "alto" }
 }
 
 /** `<ui-modal>`'s and `<ui-popup>`'s attributes in the test pack, by language:  its own name => as written (epic `language` P61). */
@@ -96,7 +107,9 @@ const TEST_TAGS: Record<string, Record<string, string>> = {
     popup: "ui-popup",
     divider: "ui-divider",
     content: "ui-content",
-    actions: "ui-actions"
+    actions: "ui-actions",
+    stack: "ui-stack",
+    space: "ui-space"
   },
   es: {
     texto: "es-texto",
@@ -114,6 +127,8 @@ const TEST_TAGS: Record<string, Record<string, string>> = {
     emergente: "es-emergente",
     divisor: "es-divisor",
     contenido: "es-contenido",
-    acciones: "es-acciones"
+    acciones: "es-acciones",
+    pila: "es-pila",
+    espacio: "es-espacio"
   }
 }

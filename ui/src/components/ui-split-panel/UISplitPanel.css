@@ -47,8 +47,9 @@
     overflow-clip-margin: var(--ui-focus-reach, 2px);
   }
   /*
-   * a pane that draws no box of its own (`display: contents`:  `<ui-segment>`, a view's `<slot>`), marked by the
-   * component:  given one, a single cell what's in it fills;  else its `flex` sizes nothing
+   * a pane that draws no box of its own (`display: contents`:  a view's `<slot>`), or whose box only wraps its top box
+   * (`<ui-segment>`, `<ui-card>`), marked by the component:  given one, a single cell what's in it fills;  else its
+   * `flex` sizes nothing
    */
   ::slotted([data-split-box]) {
     display: grid;

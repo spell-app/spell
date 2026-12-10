@@ -80,9 +80,9 @@ export class Cookbook extends App {
   set newRecipe(value) { this.setProp("newRecipe", value) }
 
   static { this.declareProp("matches", { readsFrom: ["@spell/examples/FamilyCookbook#family_cookbook"] }) }
-  get matches() { return core.waitedValue(this, "matches", async () => {
-    return core.sortedBy(core.filter(await core.savedThings(Recipe, {}, "looks through"), (recipe) => core.includes(recipe.title, this.search)), (item) => core.descending(item.created))
-  }, () => [this.search]) }
+  get matches() { return core.waitedValue(this, "matches", () => core.waitedSteps(this, function* () {
+    return core.sortedBy(core.filter(yield core.savedThings(Recipe, {}, "looks through"), (recipe) => core.includes(recipe.title, this.search)), (item) => core.descending(item.created))
+  }), () => [this.search]) }
 
   addTheNewRecipe() {
     core.saveThing(this.newRecipe)

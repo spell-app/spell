@@ -62,12 +62,22 @@ describe("<ui-text> states and looks", () => {
     expect(host.matches(":state(disabled)")).toBe(false)
   })
 
-  it("flows inline:  the element has no box, the span is sized against the surrounding text", async () => {
+  it("flows inline:  the element is an inline box round the span, sized against the surrounding text", async () => {
     const { host, root } = await text(`<ui-text size="huge">x</ui-text>`)
-    expect(getComputedStyle(host).display).toBe("contents")
+    expect(getComputedStyle(host).display).toBe("inline")
     expect(getComputedStyle(root).display).toBe("inline")
     const surrounding = Number.parseFloat(getComputedStyle(host.parentElement!).fontSize)
     expect(Number.parseFloat(getComputedStyle(root).fontSize)).toBeCloseTo(surrounding * 4, 0)
+  })
+
+  it("a paragraph is a block round its `<p>`", async () => {
+    const { host } = await text(`<ui-text paragraph>x</ui-text>`)
+    expect(getComputedStyle(host).display).toBe("block")
+  })
+
+  it("`style` opacity fades it:  the element has a box (epic spell-main T4)", async () => {
+    const { host } = await text(`<ui-text style="opacity: 0.25">x</ui-text>`)
+    expect(getComputedStyle(host).opacity).toBe("0.25")
   })
 
   it("paints a hue different from uncoloured text", async () => {
@@ -325,5 +335,96 @@ describe("<ui-text paragraph> and <ui-link>", () => {
     const host = await ElementFixture.render<DOMElement>(`<ui-link link="help.html" disabled>help</ui-link>`)
     await ElementFixture.settle()
     expect(host.shadowRoot!.querySelector("[part~=text]")!.localName).toBe("span")
+  })
+})
+
+////////////////
+// ## A stand-in, its lines, and its fades (epic spell-main T4)
+////////////////
+
+describe("<ui-text> placeholder", () => {
+  it("bare:  the text itself, faint at the theme's 0.33", async () => {
+    const { host } = await text(`<ui-text placeholder>None</ui-text>`)
+    expect([host.matches(":state(placeholder)"), getComputedStyle(host).opacity]).toEqual([true, "0.33"])
+  })
+
+  it("from a page's yes or no:  `false` and `no` draw it as data", async () => {
+    const { host } = await text(`<ui-text placeholder="no">5</ui-text>`)
+    expect([host.matches(":state(placeholder)"), getComputedStyle(host).opacity]).toEqual([false, "1"])
+  })
+
+  it("takes the theme's strength, `--ui-text-placeholder-opacity`", async () => {
+    const { host } = await text(`<ui-text placeholder style="--ui-text-placeholder-opacity: 0.5">None</ui-text>`)
+    expect(getComputedStyle(host).opacity).toBe("0.5")
+  })
+
+  it("with a text:  that text, faint, while its own is empty;  its own, as data, once there", async () => {
+    const { host, root } = await text(`<ui-text placeholder="Not known"> </ui-text>`)
+    const empty = [root.textContent, host.matches(":state(placeholder)"), root.querySelector("slot")]
+    host.textContent = "42"
+    await ElementFixture.settle()
+    const filled = [root.textContent, host.matches(":state(placeholder)"), !!root.querySelector("slot")]
+    expect([empty, filled]).toEqual([
+      ["Not known", true, null],
+      ["", false, true]
+    ])
+  })
+})
+
+describe("<ui-text> wrap and ellipsis", () => {
+  it.each([
+    ["wrap", "normal", "normal"],
+    ['wrap="words"', "normal", "normal"],
+    ['wrap="anywhere"', "normal", "anywhere"],
+    ['wrap="none"', "nowrap", "normal"]
+  ])("<ui-text %s>:  white-space %s, overflow-wrap %s", async (attributes, whiteSpace, overflowWrap) => {
+    const { root } = await text(`<ui-text ${attributes}>Words</ui-text>`)
+    const style = getComputedStyle(root)
+    expect([style.whiteSpace, style.overflowWrap]).toEqual([whiteSpace, overflowWrap])
+  })
+
+  it("`wrap=\"words\"` undoes a `nowrap` round it", async () => {
+    const wrapper = await ElementFixture.render(`<div style="white-space: nowrap"><ui-text wrap="words">a b</ui-text></div>`)
+    const root = wrapper.querySelector("ui-text")!.shadowRoot!.querySelector("[part~=text]")!
+    expect(getComputedStyle(root).whiteSpace).toBe("normal")
+  })
+
+  it("`ellipsis`:  one line, cut off with … at its parent's width", async () => {
+    const wrapper = await ElementFixture.render(
+      `<div style="width: 60px"><ui-text ellipsis>A long line of words that never fits</ui-text></div>`
+    )
+    const host = wrapper.querySelector("ui-text")!
+    const style = getComputedStyle(host)
+    expect([style.whiteSpace, style.textOverflow, style.overflow]).toEqual(["nowrap", "ellipsis", "hidden"])
+    expect(host.getBoundingClientRect().width).toBeLessThanOrEqual(60)
+  })
+
+  it("`ellipsis` in a row:  shrinks to the room left", async () => {
+    const wrapper = await ElementFixture.render(
+      `<div style="display: flex; width: 100px"><span style="flex: none; width: 40px"></span><ui-text ellipsis>A long line of words that never fits</ui-text></div>`
+    )
+    expect(wrapper.querySelector("ui-text")!.getBoundingClientRect().width).toBeLessThanOrEqual(60)
+  })
+})
+
+describe("<ui-text> fades:  the stronger wins, never multiplied", () => {
+  /** The opacity drawn, the element's times its inner box's. */
+  function drawn(host: Element): number {
+    const inner = host.shadowRoot!.querySelector("[part~=text]")!
+    return Number(getComputedStyle(host).opacity) * Number(getComputedStyle(inner).opacity)
+  }
+
+  it.each([
+    ['opacity="0.5"', 0.5],
+    ['opacity="50%"', 0.5],
+    ["disabled", 0.45],
+    ['opacity="0.5" disabled', 0.45],
+    ['opacity="0.2" disabled', 0.2],
+    ["placeholder disabled", 0.33],
+    ['placeholder opacity="0.5"', 0.33],
+    ['placeholder opacity="0.1"', 0.1]
+  ])("<ui-text %s>:  %s", async (attributes, opacity) => {
+    const { host } = await text(`<ui-text ${attributes}>x</ui-text>`)
+    expect(drawn(host)).toBeCloseTo(opacity, 2)
   })
 })

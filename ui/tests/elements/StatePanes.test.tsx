@@ -27,7 +27,9 @@ async function settled(): Promise<void> {
 
 describe("a pane's error", () => {
   it("`error` with words:  its message and Try again in place of its content, `role=alert`;  gone without it", async () => {
-    const { host, pane, contentSlot } = await render(`<ui-segment error="The server didn't answer">Content</ui-segment>`)
+    const { host, pane, contentSlot } = await render(
+      `<ui-segment error="The server didn't answer">Content</ui-segment>`
+    )
     const error = pane("error-pane")!
     expect(error.getAttribute("role")).toBe("alert")
     expect(error.textContent).toContain("The server didn't answer")
@@ -39,7 +41,7 @@ describe("a pane's error", () => {
     expect(contentSlot().hidden).toBe(false)
   })
 
-  it("bare `error`:  \"Couldn't load this.\"", async () => {
+  it('bare `error`:  "Couldn\'t load this."', async () => {
     const { pane } = await render(`<ui-card error>Content</ui-card>`)
     expect(pane("error-pane")!.textContent).toContain("Couldn't load this.")
   })

@@ -85,8 +85,8 @@ describe("height, min-height, max-height", () => {
 describe("resizable", () => {
   it.each(WIDGETS)("<%s resizable>:  only the sizes it names", async (...widget) => {
     const { host, box: own } = await render(widget as unknown as Widget, 'resizable="height"')
-    // a table resizes its scroller (below)
-    const box = host.shadowRoot!.querySelector<HTMLElement>(".scroller") ?? own
+    // a table resizes its scroller (below);  a segment its inner box, which its element wraps (epic spell-main T4)
+    const box = host.shadowRoot!.querySelector<HTMLElement>(".scroller, [part~=segment]") ?? own
     expect([
       box.style.resize,
       host.matches(":state(resizable-height)"),
@@ -108,7 +108,8 @@ describe("resizable", () => {
     ["ui-tree", "both"]
   ])("bare on <%s>:  its family's own, %s", async (tag, resize) => {
     const widget = WIDGETS.find(([name]) => name === tag)!
-    const { box } = await render(widget, "resizable")
+    const { host, box: own } = await render(widget, "resizable")
+    const box = host.shadowRoot!.querySelector<HTMLElement>("[part~=segment]") ?? own
     expect(box.style.resize).toBe(resize)
   })
 
@@ -147,7 +148,9 @@ describe('height="fluid"', () => {
     expect(a!.matches(":state(height)")).toBe(false)
     expect(heightOf(a!)).toBeCloseTo(100, 0)
     expect(heightOf(b!)).toBeCloseTo(100, 0)
-    expect(boxOf(a!).scrollHeight).toBeGreaterThan(boxOf(a!).clientHeight)
+    // a segment's inner box scrolls, inside its element (epic spell-main T4)
+    const scroller = a!.shadowRoot!.querySelector<HTMLElement>("[part~=segment]")!
+    expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight)
   })
 
   it("a fluid segment lays its own content in a column:  a fluid child takes what's left of it", async () => {

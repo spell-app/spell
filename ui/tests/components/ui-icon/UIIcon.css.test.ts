@@ -159,7 +159,7 @@ describe("UIIcon.css in shadow roots", () => {
       iconCSS
     ])
     const inner = Sheets.inner(host)
-    expect(getComputedStyle(host).display).toBe("contents")
+    expect(getComputedStyle(host).display).toBe("inline") // a box of its own (epic spell-main T4)
     expect(parseFloat(getComputedStyle(inner).fontSize)).toBe(parseFloat(getComputedStyle(wrapper).fontSize))
     expect(getComputedStyle(inner).color).toBe(getComputedStyle(wrapper).color)
   })

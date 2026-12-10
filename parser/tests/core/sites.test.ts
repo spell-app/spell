@@ -691,7 +691,7 @@ describe("a running site", () => {
         description: "Every film",
         picture: "/spaces/@spell/examples/Galaxy/galaxy.png"
       })
-      // a page's own, from its thing:  its title wins, the site's words stay
+      // a page's own, from its thing:  its title first, then the site's;  the site's words stay
       Object.defineProperty(FilmPage.prototype, "head", {
         configurable: true,
         get(this: FilmPage) {
@@ -699,7 +699,7 @@ describe("a running site", () => {
         }
       })
       await site.showAddress("/films/a-new-hope")
-      expect(heads.at(-1)).toMatchObject({ title: "A New Hope", description: "Every film" })
+      expect(heads.at(-1)).toMatchObject({ title: "A New Hope · Galaxy Guide", description: "Every film" })
       await site.showAddress("/films")
       expect(heads.at(-1)?.title).toBe("Films · Galaxy Guide")
     } finally {
@@ -733,12 +733,12 @@ describe("a running site", () => {
       await site.showAddress("/films")
       expect(heads.at(-1)).toMatchObject({ title: "Films · Galaxy Guide", description: "Every film" })
       await site.showAddress("/films/a-new-hope")
-      expect(heads.at(-1)).toMatchObject({ title: "A New Hope", description: "Every film" })
+      expect(heads.at(-1)).toMatchObject({ title: "A New Hope · Galaxy Guide", description: "Every film" })
       // its film's title changes:  so does its head
       hope.title = "Star Wars"
       core.flush()
       await Promise.resolve()
-      expect(heads.at(-1)?.title).toBe("Star Wars")
+      expect(heads.at(-1)?.title).toBe("Star Wars · Galaxy Guide")
     } finally {
       hope.title = "A New Hope"
       for (const name of ["pageTitle", "pageSummary", "pagePicture"]) {
@@ -746,6 +746,74 @@ describe("a running site", () => {
         delete (FilmPage.prototype as unknown as Record<string, unknown>)[name]
       }
     }
+  })
+
+  test("its page titles show breadcrumbs (J95):  the page, the pages above it, the site;  its own separator", async () => {
+    const heads: SiteHead[] = []
+    core.siteHost = { address: () => "/films", go: () => {}, listen: () => {}, showHead: (head) => heads.push(head) }
+    GalaxyGuide.head = { title: "Galaxy Guide" }
+    // what `its page titles show breadcrumbs with separator " • "` compiles to
+    GalaxyGuide.pageTitles = { show: "breadcrumbs", separator: " • " }
+    try {
+      drawSite()
+      await site.showAddress("/films")
+      expect(heads.at(-1)?.title).toBe("Films • Galaxy Guide")
+      // a page with no name in the navigation:  its words, as its breadcrumb says
+      await site.showAddress("/films/a-new-hope")
+      expect(heads.at(-1)?.title).toBe("film page • Films • Galaxy Guide")
+      // `its page title is its film's title`:  the trail's first piece
+      Object.defineProperty(FilmPage.prototype, "pageTitle", {
+        configurable: true,
+        get(this: FilmPage) {
+          return this.film?.title
+        }
+      })
+      await site.showAddress("/films")
+      await site.showAddress("/films/a-new-hope")
+      expect(heads.at(-1)?.title).toBe("A New Hope • Films • Galaxy Guide")
+      // the separator left out:  " · "
+      GalaxyGuide.pageTitles = { show: "breadcrumbs" }
+      await site.showAddress("/films")
+      expect(heads.at(-1)?.title).toBe("Films · Galaxy Guide")
+      // the page name, as with none:  the page, then the site
+      GalaxyGuide.pageTitles = { show: "page name", separator: " • " }
+      await site.showAddress("/films/a-new-hope")
+      expect(heads.at(-1)?.title).toBe("A New Hope • Galaxy Guide")
+    } finally {
+      GalaxyGuide.head = undefined
+      GalaxyGuide.pageTitles = undefined
+      delete (FilmPage.prototype as unknown as Record<string, unknown>).pageTitle
+    }
+  })
+
+  test("its page titles show breadcrumbs:  its home page is the site, a group's heading no page", async () => {
+    const heads: SiteHead[] = []
+    core.siteHost = { address: () => "/", go: () => {}, listen: () => {}, showHead: (head) => heads.push(head) }
+    class Console extends Site {
+      static pages = [
+        { name: "home", page: "FilmPage", address: "/", title: "Home", group: "Home" },
+        {
+          name: "systems",
+          page: "FilmsPage",
+          address: "/hardware/systems",
+          title: "Systems",
+          group: "Hardware",
+          pages: [
+            { name: "system", page: "FilmPage", address: "/hardware/systems/:film", title: "System", params: ["film"] }
+          ]
+        }
+      ]
+      static head = { title: "Console" }
+      static pageTitles = { show: "breadcrumbs" as const, separator: " • " }
+    }
+    site = new Console()
+    drawSite()
+    await site.showAddress("/")
+    expect(heads.at(-1)?.title).toBe("Console")
+    await site.showAddress("/hardware/systems")
+    expect(heads.at(-1)?.title).toBe("Systems • Console")
+    await site.showAddress("/hardware/systems/a-new-hope")
+    expect(heads.at(-1)?.title).toBe("System • Systems • Console")
   })
 
   test("starts at its host's address, and follows it back and forward", async () => {

@@ -4,7 +4,7 @@
  *   menu, then `.under-menu`:  the page menu, `.row` (left, page, right) and the footer.
  *   An empty region isn't drawn, so takes no room.
  * - Tokens:
- *   | `--ui-page-layout-gap` | the room between the page and its side bars |
+ *   | `--ui-page-layout-gap` | the room round the page:  above it and at its start (both sides, narrow), between the menu, page and footer, and between the page and its side bars;  a font size on the grid |
  *   | `--ui-page-layout-shadow` | the soft shadow round the page's side, beside the drawer |
  *   | `--ui-page-layout-end-room` | the strip of the drawer's fill down the page's end side, beside a drawer |
  * - The drawer:  a column the whole height, on a muted fill;  its box a scroller stuck at the top,
@@ -57,9 +57,11 @@
  */
 @layer ui.components {
   :host {
-    --_ui-page-layout-gap: var(--ui-page-layout-gap, var(--_page-layout-room));
-    /* a font size, on the 4px grid:  the room between the menu, the page and the footer, and the page's inset */
-    --_page-layout-room: round(var(--ui-font-size, 16px), var(--ui-grid, 4px));
+    /* the one gap:  a font size on the 4px grid unless the theme says (`--ui-page-layout-gap`), used for the room
+       between the menu, the page and the footer, above the page and at its start, and between the page and its
+       side bars */
+    --_page-layout-room: var(--ui-page-layout-gap, round(var(--ui-font-size, 16px), var(--ui-grid, 4px)));
+    --_ui-page-layout-gap: var(--_page-layout-room);
     --_ui-page-layout-duration: var(--ui-duration-normal, 200ms);
     --_page-layout-close-duration: 0.2s;
     --_page-layout-flyout-radius: var(--ui-panel-radius, var(--ui-radius-l, 14px));

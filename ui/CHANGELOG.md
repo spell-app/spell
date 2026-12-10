@@ -9,6 +9,15 @@ First public version:  Fomantic UI 2.9.4's vocabulary as `ui-*` custom elements 
 
 ### Added
 
+- **Faded and one-line text, a box on most tags**:  every tag takes `opacity` (0 to 1, or a percentage);  with
+  `disabled`, `loading` or a stand-in, the stronger fade wins, never the two multiplied.  `<ui-text placeholder>`
+  draws a stand-in faint, at `--ui-text-placeholder-opacity` (0.33);  `placeholder="Not known"` shows that text while
+  its own is empty.  `<ui-text wrap="words|anywhere|none">` and `ellipsis`.  `<ui-stack spacing>` takes `3xs`, `2xs` and
+  any length;  the parser warns (S134) when a length equals a step.  Text, link, icon(s), emoji, flag, keys,
+  dimension, label(s), image(s), message, divider, container, quote, ad, nag, placeholder, card, segment(s),
+  breadcrumb(s), loader, reveal, shape, statistic, step, feed, event, comment(s), field(s) and property draw a box of
+  their own, so `style="opacity"`, a background or a padding on the tag draws.
+- **`<ui-input compact>`** and **`--ui-page-layout-gap` round the whole page**:  `compact` makes an input as tall as a compact button (its text the usual size; also a `<ui-defaults>` default);  `--ui-page-layout-gap` (a theme's `components.page-layout.gap`) is the room above the page, at its start, between the menu, page and footer, and between the page and its side bars, a font size on the 4px grid unless set.
 - **Rich tooltips**:  the page's one shared tooltip (`UI.dataTooltips`) shows rich content, a title, label / value
   pills, a list with icons and a note, from code (`UI.dataTooltips.set(element, content, options)`, a function asked
   only as it shows) or a `<template>` (`data-tooltip-template`);  rich tips can be moved into and copied from

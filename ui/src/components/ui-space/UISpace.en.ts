@@ -36,8 +36,9 @@ export const spaceVocabulary = {
       group: "layout",
       kind: "string",
       description:
-        "How wide:  a number of pixels (`20`), a space step (`xs`, `sm`, `md`, `lg`, `xl`, or `none`) " +
-        "or any CSS length (`2em`, `50%`)."
+        "How wide:  a space step (`none`, `3xs`, `2xs`, `xs`, `sm`, `md`, `lg`, `xl`), a number of pixels (`20`) " +
+        "or any CSS length (`2em`, `50%`).  Use a step:  a length only where no step gives the size, as a step " +
+        "grows with the text and a pixel length doesn't."
     },
     {
       name: "height",

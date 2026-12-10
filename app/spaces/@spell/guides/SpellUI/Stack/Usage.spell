@@ -10,7 +10,9 @@
 			`<ui-stack>` lays out whatever is inside it, and draws nothing itself:  no padding, border or colour.
 
 			- A column by default;  `direction="horizontal"` makes a row, and `wrap` lets the row wrap.
-			- `spacing` is the gap between children, from `none` to `xl`.
+			- `spacing` is the gap between children:  a step of the theme's scale, `none`, `3xs`, `2xs`, `xs`, `sm`, `md`, `lg`, `xl`;
+			  or a length (`20px`, `1.25em`, a bare number of pixels) where no step gives the size.  Use a step:  Spell
+			  warns (S134) when a length equals one.
 			- `align` lines children up ACROSS it:  a column's edges or centres, a row's tops, middles or baselines.
 			- `justify` places them ALONG it:  at the `start`, `center` or `end`, or spread out (`between`, `around`).
 			- `fluid` makes it as wide as its container.

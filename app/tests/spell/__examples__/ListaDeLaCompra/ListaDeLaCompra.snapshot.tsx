@@ -197,9 +197,9 @@ export class Recorrido extends View {
 
   /** Cada pasillo con algo que falta comprar, una sola vez, en el orden de sus nombres */
   static { this.declareProp("pasillos", { declaredAt: { path: "/Recorrido.es.spell", start: 611, end: 1145 }, readsFrom: ["@spell/examples/ListaDeLaCompra#planilla"] }) }
-  get pasillos() { return core.waitedValue(this, "pasillos", async () => {
+  get pasillos() { return core.waitedValue(this, "pasillos", () => core.waitedSteps(this, function* () {
     const encontrados = new List<Pasillo>({ instanceType: "Pasillo" })
-    core.map(core.sortedBy(await core.savedThings(Artículo, { filter: { comprado: false } }), (item: Artículo) => item.pasillo), (artículo: Artículo) => {
+    core.map(core.sortedBy((yield* core.waitFor(core.savedThings(Artículo, { filter: { comprado: false } }))), (item: Artículo) => item.pasillo), (artículo: Artículo) => {
       let pasillo = encontrados.filter((pasillo) => pasillo.nombre === artículo.pasillo).firstItem
       if (pasillo === undefined) {
         pasillo = new Pasillo({ nombre: artículo.pasillo })
@@ -208,13 +208,13 @@ export class Recorrido extends View {
       core.append(pasillo?.artículos!, artículo)
     })
     return encontrados
-  }) }
+  })) }
 
   /** Ya en el carrito */
   static { this.declareProp("comprado", { declaredAt: { path: "/Recorrido.es.spell", start: 1147, end: 1201 }, readsFrom: ["@spell/examples/ListaDeLaCompra#planilla"] }) }
-  get comprado() { return core.waitedValue(this, "comprado", async (how) => {
-    return await core.savedThings(Artículo, { filter: { comprado: true } }, how)
-  }) }
+  get comprado() { return core.waitedValue(this, "comprado", (how) => core.waitedSteps(this, function* () {
+    return yield* core.waitFor(core.savedThings(Artículo, { filter: { comprado: true } }, how))
+  })) }
 
   @drawn draw() {
     return (

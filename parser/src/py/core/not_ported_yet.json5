@@ -18,6 +18,10 @@
       "names": ["propertiesWhere", "propertiesIn"]
     },
     {
+      "why": "A getter that waits, written as steps that go on under the computation it started in (epic spell-bugs I66);  Python's getters never wait",
+      "names": ["waitedSteps"]
+    },
+    {
       "why": "A sort whose key waits:  every key answered, then sorted;  Python's keys never wait",
       "names": ["sortedByInTurn"]
     },

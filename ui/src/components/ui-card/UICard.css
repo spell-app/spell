@@ -12,8 +12,10 @@
  *     <slot></slot></div>`
  * - The shorthand blocks are STATIC parts (`in-card` classes, as the class-grammar examples write them),
  *   so `UIParts.css` styles them exactly like slotted `<ui-content>` / `<ui-header>` ... elements.
- * - DOM elements:  a card's is `display: contents` -- its root is the box, so a group's flex row lays it out
- *   directly.  A GROUP's (`:state(cards)`) is a block and the size container `ui-cards`,
+ * - DOM elements:  a card's is a box of its own round its root (epic `spell-main` T4), so `style="opacity"` draws;
+ *   before, `display: contents`.  Standalone, a block its root sits in;  in a group (`:state(in-cards)`), the ELEMENT
+ *   is the group's row item (its share of the row), a flex row its root fills, so the cards in a row keep one
+ *   height.  A GROUP's (`:state(cards)`) is a block and the size container `ui-cards`,
  *   which `doubling` and `stackable` answer to (container queries, not the viewport);  static markup makes the group's
  *   parent the container (`:has(> .ui.cards)`).
  * - Every rule pairs Fomantic's static selectors (`.ui.card` and the ui-less `.ui.cards > .card`) with the
@@ -69,9 +71,46 @@
 *******************************/
 
 @layer ui.components.card.types {
-  /* DOM elements:  a card has no box of its own;  a group is a block and the size container its cards answer to. */
+  /* DOM elements:  a group is a block and the size container its cards answer to. */
   :host {
-    display: contents;
+    /* A box of its own (epic `spell-main` T4):  a block round the inner one, so `style="opacity"` on the tag draws;
+       a flex column its root grows in, in a `stretched` grid's column (`reset.css`). */
+    display: var(--_ui-grown-display, block);
+    flex-direction: column;
+    /* its box only wraps the card:  a split panel's pane makes it a cell the card fills (`UISplitPanel`) */
+    --_ui-wraps-root: 1;
+  }
+  /*
+   * A height of its own (`SharedHeights.css` sizes the ELEMENT):  a flex column its root fills, scrolling what
+   * doesn't fit.  In a group, the element is a flex row already, whose root fills its height.
+   */
+  :host(:not(:state(in-cards)):is(:state(height), :state(min-height), :state(max-height), :state(fluid-height))) {
+    display: flex;
+  }
+  :host(:is(:state(height), :state(min-height), :state(max-height), :state(fluid-height))) > .ui.card {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  :host(:is(:state(height), :state(max-height), :state(fluid-height))) > .ui.card {
+    overflow: auto;
+  }
+  /*
+   * A card in a group:  the ELEMENT is the group's row item, a flex row its root fills, so the cards in a row keep one
+   * height.
+   * - Its width:  a share of the row where the group gives one (`--_cards-width`, plus the spacing round it), else as
+   *   wide as its root;  a mosaic's, its column's.
+   * - The root keeps its own margins, and its own width as a start it grows or shrinks from to fill the element.
+   */
+  :host(:state(in-cards)) {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    width: var(--_cards-item-width, calc(var(--_cards-width) + 2 * var(--_cards-spacing)));
+    max-width: 100%;
+    /* a mosaic's:  the margin below it, on the element, which a column drops at its end */
+    margin: var(--_cards-host-margin, 0);
+    min-width: 0;
+    break-inside: avoid;
   }
   :host(:state(cards)) {
     display: block;
@@ -132,6 +171,8 @@
     --_cards-count: initial;
     --_cards-item-margin: initial;
     --_cards-item-width: initial;
+    --_cards-host-margin: initial;
+    --_cards-root-margin: initial;
     --_cards-font-size: initial;
   }
 
@@ -224,8 +265,7 @@
    */
   .ui.selected.card,
   .ui.cards > .selected.card {
-    --_card-border-shadow: 0 0 0 var(--ui-border-width)
-      var(--ui-card-selected-border-color, var(--ui-primary));
+    --_card-border-shadow: 0 0 0 var(--ui-border-width) var(--ui-card-selected-border-color, var(--ui-primary));
     --_card-bg: var(
       --ui-card-selected-background,
       color-mix(in oklch, var(--ui-primary) 5%, var(--_ui-card-background))
@@ -267,6 +307,7 @@
    * card), no colour, no scale (see the header).
    */
   :is(.ui.card, .ui.cards > .card) > * {
+    --_ui-wraps-root: initial;
     --_card-width: initial;
     --_card-max-width: initial;
     --_card-min-width: initial;
@@ -283,10 +324,13 @@
     --_cards-count: initial;
     --_cards-item-margin: initial;
     --_cards-item-width: initial;
+    --_cards-host-margin: initial;
+    --_cards-root-margin: initial;
     --_cards-font-size: initial;
   }
   .ui.card > slot,
   .ui.cards > slot {
+    --_ui-wraps-root: initial;
     --ui-color: initial;
     --ui-color-text: initial;
     --ui-color-header: initial;
@@ -319,11 +363,17 @@
    * A card in a group:  the group's spacing and width.
    * - A mosaic hands its cards their margin and width (`--_cards-item-*`);  a card never splits across its columns.
    */
-  .ui.cards > .card,
-  :host(:state(in-cards)) > .ui.card {
+  .ui.cards > .card {
     margin: var(--_cards-item-margin, calc(var(--_cards-row-spacing) / 2) var(--_cards-spacing));
     width: var(--_cards-item-width, var(--_cards-width, var(--_card-width, var(--_ui-card-width))));
     break-inside: avoid;
+    font-size: var(--_cards-font-size, calc(var(--ui-font-size) * var(--ui-scale, 1)));
+  }
+  /* An element's:  its DOM element is the row item (`:host(:state(in-cards))` above);  the root fills it. */
+  :host(:state(in-cards)) > .ui.card {
+    flex: 1 1 auto;
+    margin: var(--_cards-root-margin, var(--_cards-item-margin, calc(var(--_cards-row-spacing) / 2) var(--_cards-spacing)));
+    width: var(--_card-width, var(--_ui-card-width));
     font-size: var(--_cards-font-size, calc(var(--ui-font-size) * var(--ui-scale, 1)));
   }
 }
@@ -635,6 +685,9 @@
     --_cards-gap: max(2 * var(--_cards-spacing), var(--_ui-cards-spacing));
     --_cards-item-margin: 0 0 var(--_cards-gap);
     --_cards-item-width: 100%;
+    /* an element's:  the margin on its DOM element, none on its root */
+    --_cards-host-margin: 0 0 var(--_cards-gap);
+    --_cards-root-margin: 0;
     display: block;
     column-count: var(--_cards-count, auto);
     column-width: var(--_ui-card-width);

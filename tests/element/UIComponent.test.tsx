@@ -407,6 +407,34 @@ describe("UIComponent shared words", () => {
     ])
   })
 
+  test("`opacity` writes `--_ui-opacity` and `:state(opacity)`:  a number, a percentage as its number;  else nothing", async () => {
+    const element = await shown(`opacity="0.33"`)
+    const written = () => ({
+      opacity: element.style.getPropertyValue("--_ui-opacity"),
+      state: element.matches(":state(opacity)")
+    })
+    const number = written()
+    element.setAttribute("opacity", "50%")
+    await ElementFixture.settle()
+    const percentage = written()
+    element.setAttribute("opacity", "dim")
+    await ElementFixture.settle()
+    const word = written()
+    element.setAttribute("opacity", "1.5")
+    await ElementFixture.settle()
+    expect([number, percentage, word, written()]).toEqual([
+      { opacity: "0.33", state: true },
+      { opacity: "0.5", state: true },
+      { opacity: "", state: false },
+      { opacity: "", state: false }
+    ])
+  })
+
+  test("`opacity` goes on the shadow root's top-level boxes where the element is `display: contents`", async () => {
+    const element = await shown(`opacity="0.5" style="display: contents"`)
+    expect(element.matches(":state(sized-inside)")).toBe(true)
+  })
+
   test("the widths go on the shadow root's top-level boxes where the element is `display: contents`", async () => {
     const element = await shown(`width="10em" style="display: contents"`)
     expect(element.matches(":state(sized-inside)")).toBe(true)

@@ -65,9 +65,9 @@ describe.skipIf(!SERVING)("a click on a Views row", { timeout: 120_000 }, () => 
   })
 
   test("inspects that part", async () => {
-    await clickRow(page, "Segment")
+    await clickRow(page, "ui-segment")
     await expect.poll(() => inspected(page), { timeout: 8000 }).toBe("<ui-segment />")
-    await clickRow(page, "Menu")
+    await clickRow(page, "ui-toolbar")
     await expect.poll(() => inspected(page), { timeout: 8000 }).toBe("<ui-toolbar />")
   })
 })

@@ -12,6 +12,7 @@ import type { DOMElement } from "spell/element"
 import "spell/ui/components/ui-popup"
 import "spell/ui/components/ui-button"
 import "spell/ui/components/ui-icon"
+import "spell/ui/components/ui-menu"
 import "spell/ui/components/ui-parts"
 import "spell/ui/components/ui-grid"
 
@@ -708,14 +709,14 @@ describe("<ui-popup> positioning", () => {
     expect(host.style.getPropertyValue("position-try-fallbacks")).toBe("")
   })
 
-  it("anchors to the inner box of a target without one (display: contents, e.g. <ui-icon>)", async () => {
+  it("anchors to the inner box of a target without one (display: contents, e.g. <ui-menu>)", async () => {
     const { host, wrapper, root } = await popup(
-      `<ui-icon id="i" name="circle-info" label="Info"></ui-icon><ui-popup for="i" open-on="manual" visible>Tip</ui-popup>`
+      `<ui-menu id="i"><ui-item>Info</ui-item></ui-menu><ui-popup for="i" open-on="manual" visible>Tip</ui-popup>`
     )
     await settle()
     await Promise.all(root.getAnimations().map((animation) => animation.finished))
     expect(host.style.getPropertyValue("position-anchor")).toBe("auto")
-    const inner = wrapper.querySelector("ui-icon")!.shadowRoot!.firstElementChild!.getBoundingClientRect()
+    const inner = wrapper.querySelector("ui-menu")!.shadowRoot!.firstElementChild!.getBoundingClientRect()
     expect(Math.round(root.getBoundingClientRect().left)).toBe(Math.round(inner.left))
     expect(root.getBoundingClientRect().bottom).toBeLessThanOrEqual(inner.top)
   })

@@ -239,6 +239,14 @@
 			</example>
 		</>
 
+		<section label="Compact" sticky="stack" collapsible dividing>
+			<example "Compact" description="An input can take less room above and below its text, as a compact button does:  as tall as one, the text its usual size.">
+				<input compact icon="search" placeholder="Search compact..." aria-label="Search"/>
+				<divider spacer/>
+				<button padding="compact">Columns</button>
+			</example>
+		</>
+
 		<section label="Size" sticky="stack" collapsible dividing>
 			<example "Size" description="An input can vary in size.">
 				<input size="mini" icon="search" placeholder="Search mini..." aria-label="Search"/>

@@ -104,6 +104,13 @@ Sources, short names used below:
   - "Add 40px margin on left/right of this section"
 - Source:  debut R4 (`v1-owen-7`, `-8`), R5 (`v1-owen-9`, `-10`);  debut late.
 
+#### T69 · Space by the theme's steps
+- Look for:  a gap or padding written as a length where a step of the theme's space scale would do
+  (`spacing="16px"`, `gap: 4px`, rather than `md`, `2xs`);  a raw length with no comment saying why no step fits.
+- Said:
+  - "make sure there are rules somewhere that tell agents to try to use the named value rather than numbers"
+- Source:  spell-main T4 (2026-12-08).
+
 ### Surfaces & bars
 
 #### T6 · Header bars run edge to edge;  floating panels don't

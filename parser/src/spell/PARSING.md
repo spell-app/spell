@@ -2537,6 +2537,10 @@ one step.
   - A getter that waits is a value on Solid, `core.waitedValue()`, and each read of one, by name, follows it
     (`waitingValues`):
     - In a function that waits it's `await core.answerOf(thing, "total")`, the answer after any writes (`project.awaited`).
+    - Its own work is written as steps, `core.waitedSteps(this, function* () {...})`, each wait a `yield`
+      (`JSWriter.waitedGetter()`):  after a wait it goes on under its value's computation, so a read of a place it
+      starts then is held by the value, its later pages read as they're drawn.  A function inside it stays `async`
+      (`inWaitedValue`), never an action's `core.steps()`.
     - A property read by a name held in a variable, `row's (prop) property`, may be one:  only running tells.  An action
       (not a getter, a drawing or an inline function) waits for it, `await core.answerNamed(row, prop)`
       (`readsNamedProperty()`;  epic `data-explorer` I24).

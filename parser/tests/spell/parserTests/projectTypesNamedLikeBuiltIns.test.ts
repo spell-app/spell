@@ -72,7 +72,7 @@ describe("a project's own type named as a built-in (epic `data-explorer` I19)", 
     expect(uses.compiled).toContain(`new Property({ deviceId: "g1", value: 3 })`)
     expect(uses.compiled).toContain(`new Collection({ label: "shelf" })`)
     expect(uses.compiled).toContain(`gauge.value + 1`)
-    expect(uses.compiled).toContain(`await core.collectionsIn("family_cookbook")`)
+    expect(uses.compiled).toContain(`yield core.collectionsIn("family_cookbook")`)
     expect(uses.compiled).toContain(`coll.properties`)
     expect(uses.compiled).toContain(`prop.kind`)
     expect(uses.compiled).toContain(`core.propertiesWhere(this.shown, "visible", VisibleProperty)`)

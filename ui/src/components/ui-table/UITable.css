@@ -1683,7 +1683,13 @@
     --_table-stack-by: initial;
     --_link-underline: var(--_ui-table-link-underline);
     display: block;
-    min-inline-size: 0;
+    /*
+     * a column never narrower than its cells' longest word, as a native table's:  at 0, a table with more in its
+     * columns than its box had room for shrank them past their words, and a long name or an address ran over into the
+     * next column ("Temperature" into "Rain" at phone width, before its heading had this alone);  such a table is now
+     * too wide, and scrolls sideways (`sideways`).  A `fixed` table's go down to nothing, cutting their text (below).
+     */
+    min-inline-size: min-content;
     padding: var(--_ui-table-cell-padding-block) var(--_ui-table-cell-padding-inline);
     border-block-start: var(--_ui-table-row-border);
     transition:
@@ -1746,8 +1752,6 @@
     font-weight: var(--_table-header-font-weight, var(--ui-font-weight-bold));
     text-decoration: var(--_table-header-text-decoration, none);
     text-transform: var(--_table-header-text-transform, inherit);
-    /* a column is never narrower than its heading's longest word:  "Temperature" ran into "Rain" at phone width */
-    min-inline-size: min-content;
   }
   .ui.table:state(rows):not(:state(captioned))
     > :is(ui-row, es-fila):state(header):first-child
@@ -1972,6 +1976,9 @@
     > :is(ui-text, es-texto, ui-link, es-enlace, a, span) {
     flex-shrink: 1;
     min-inline-size: 0;
+    /* a text's or link's element is the row's item (a box of its own):  it cuts its letters */
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .ui.fixed.table:state(rows)
     > :is(ui-row, es-fila)

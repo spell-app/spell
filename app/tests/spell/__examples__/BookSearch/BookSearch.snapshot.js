@@ -98,9 +98,9 @@ export class BookSearch extends App {
 
   /** What Open Library finds for the search */
   static { this.declareProp("matches", { declaredAt: { path: "/BookSearch.spell", start: 434, end: 497 }, readsFrom: ["@spell/examples/BookSearch#open_library"] }) }
-  get matches() { return core.waitedValue(this, "matches", async () => {
-    return core.filter(await core.savedThings(Book, { search: { title: this.search } }, "looks through"), (book) => core.includes(book.title, this.search))
-  }, () => [this.search]) }
+  get matches() { return core.waitedValue(this, "matches", () => core.waitedSteps(this, function* () {
+    return core.filter(yield core.savedThings(Book, { search: { title: this.search } }, "looks through"), (book) => core.includes(book.title, this.search))
+  }), () => [this.search]) }
 
   draw() {
     return h("ui-container",

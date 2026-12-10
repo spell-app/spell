@@ -94,9 +94,9 @@ export class Statusphere extends App {
 
   /** Newest first:  by when each was set */
   static { this.declareProp("recent", { declaredAt: { path: "/Statusphere.spell", start: 965, end: 1079 }, readsFrom: ["@spell/examples/Statusphere#status_board"] }) }
-  get recent() { return core.waitedValue(this, "recent", async (how) => {
-    return await core.savedThings(Status, { sort: [{ field: "created", descending: true }] }, how)
-  }) }
+  get recent() { return core.waitedValue(this, "recent", (how) => core.waitedSteps(this, function* () {
+    return yield* core.waitFor(core.savedThings(Status, { sort: [{ field: "created", descending: true }] }, how))
+  })) }
 
   /** Your status:  a new record in your own account, as Statusphere writes one */
   postEmoji(emoji: string) {

@@ -159,6 +159,7 @@ const SHARED_ATTRIBUTES: readonly E.AttributeSpec[] = [
   { name: "target", kind: "string", description: "Where `link` opens." },
   { name: "font", kind: "multiple", values: ["bold", "italic"], description: "How its letters look." },
   { name: "shadow", kind: "string", description: "A hard shadow behind its letters, in a hue." },
+  { name: "opacity", kind: "string", description: "How see-through its box is." },
   { name: "width", kind: "string", description: "Its box's own width." },
   { name: "min-width", kind: "string", description: "The narrowest its box gets." },
   { name: "max-width", kind: "string", description: "The widest its box gets." },

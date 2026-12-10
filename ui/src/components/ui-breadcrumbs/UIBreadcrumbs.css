@@ -13,8 +13,9 @@
  *     or `<span class="section" part="section">`.
  *     The ELEMENT is `role=listitem` (through `internals`), so the `<ol>` owns real list items through its slot.
  *
- * - The DOM elements are `display: contents` (`:host`):  the sections' inner boxes sit inline in the breadcrumb's
- *   `<ol>`, as Fomantic's inline sections do.
+ * - The DOM elements are an inline box round the inner boxes (`:host`, the trail's `inline-flex`;  epic `spell-main`
+ *   T4), so `style="opacity"` draws;  before, `display: contents`.  A section's element is the item of the
+ *   breadcrumb's `<ol>`, its divider and section inline in it, as Fomantic's inline sections are.
  *
  * ## Dividers
  * Fomantic writes a `.divider` element BETWEEN sections.  Here each section draws its own leading divider,
@@ -60,9 +61,16 @@
 *******************************/
 
 @layer ui.components.breadcrumb.types {
-  /* The DOM elements:  no box of their own;  the inner boxes sit inline. */
   :host {
-    display: contents;
+    /* A box of its own (epic `spell-main` T4):  an inline box round the inner ones, so `style="opacity"` on the tag
+       draws. */
+    display: inline;
+  }
+  /* The trail's element:  an inline flex box round its one root, aligned as the root was (`middle`), so in a flex
+     parent (which makes it a block) the root still sits in no line box, and is no taller. */
+  :host(ui-breadcrumbs) {
+    display: inline-flex;
+    vertical-align: middle;
   }
 
   /* Tokens:  a private alias per `breadcrumb.variables` entry that still matters;  sections inherit them. */

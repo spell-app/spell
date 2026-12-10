@@ -6,8 +6,8 @@
  *     `colors.css` remaps `.ui.error` … onto the same generic tokens, so ONE rule set colours hues and states alike
  * - It keys on `span.ui.text` (and `a.ui.text`, a link), as Fomantic keys on `span.ui.text`:  `ui text container`,
  *   `ui text menu` and `ui text loader` are other components' boxes.
- * - The DOM element is `display: contents` (`:host`):  the inner span IS the inline box,
- *   flowing with the text around it.
+ * - The DOM element is an inline box of its own (`:host`;  a block for a paragraph;  epic `spell-main` T4), round the
+ *   inner span:  so `style="opacity"`, a background or a padding on the tag draws.
  *
  * - Colours read the generic remap:  `--ui-color-text` (the hue's contrast-tuned text role, per scheme),
  *   and `--ui-color-inverted` for `inverted` (the hue on dark surfaces, whatever the scheme).
@@ -19,6 +19,7 @@
  *     so text in a large red button is neither scaled twice nor painted red on red.
  *
  * - The public tokens (`--ui-text-line-height`, `--ui-text-size-*`, `--ui-text-disabled-opacity`,
+ *   `--ui-text-placeholder-opacity`,
  *   `--ui-text-link-color`, `--ui-text-link-hover-color`, `--ui-text-code-background`,
  *   `--ui-text-highlight-background`)
  *   are NEVER declared here.
@@ -44,14 +45,21 @@
 *******************************/
 
 @layer ui.components.text.types {
-  /* The DOM element:  no box of its own;  the inner span is the inline box. */
+  /* The DOM element:  an inline box round the inner span (a block round a paragraph's `<p>`). */
   :host {
-    display: contents;
+    display: inline;
+    /* No line of its own:  its strut adds nothing, so a row's item or a line is as tall as the inner box's letters,
+       as when the element had no box.  The inner box sets its own line height. */
+    line-height: 0;
     /* Don't inherit a parent component's scale or colour:  text follows the surrounding TEXT. */
     --ui-scale: initial;
     --ui-color: initial;
     --ui-color-text: initial;
     --ui-color-inverted: initial;
+    /* Disabled:  how faded. */
+    --_ui-text-disabled-opacity: var(--ui-text-disabled-opacity, var(--ui-disabled-opacity));
+    /* A stand-in, not data (`placeholder`:  None, Not known):  how faded. */
+    --_ui-text-placeholder-opacity: var(--ui-text-placeholder-opacity, 0.33);
   }
 
   /* Tokens:  one per `text.variables` entry that still matters, each the private alias of its public token. */
@@ -89,6 +97,10 @@
     color: var(--ui-color-text, inherit);
     font-size: calc(1em * var(--ui-scale, 1));
     line-height: var(--_ui-text-line-height);
+  }
+
+  :host(:state(paragraph)) {
+    display: block;
   }
 
   /* A paragraph (`paragraph`):  a block, the body's line height, a line's space under it (none after the last). */
@@ -175,6 +187,35 @@
   :is(span, p).ui.inverted.text {
     color: var(--ui-color-inverted, inherit);
   }
+
+  /*
+   * How a line that doesn't fit breaks (`wrap`):  inherited, so on the element, and its inner box takes it.
+   * - `words`:  the browser's own, written to undo a `none` round it.
+   */
+  :host(:state(wrap-words)) {
+    white-space: normal;
+    overflow-wrap: normal;
+  }
+  :host(:state(wrap-anywhere)) {
+    overflow-wrap: anywhere;
+  }
+  :host(:state(wrap-none)) {
+    white-space: nowrap;
+  }
+
+  /* `ellipsis`:  one line, cut off with "…" at its parent's width;  in a row it may shrink to the room left. */
+  :host(:state(ellipsis)) {
+    display: inline-block;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    vertical-align: bottom;
+  }
+  :host(:state(ellipsis):state(paragraph)) {
+    display: block;
+  }
 }
 
 /*******************************
@@ -182,8 +223,30 @@
 *******************************/
 
 @layer ui.components.text.states {
-  /* Disabled:  faded. */
+  /* Disabled:  faded (plain HTML's `ui disabled text` too). */
   :is(span, p).ui.disabled.text {
     opacity: var(--_ui-text-disabled-opacity);
+  }
+
+  /*
+   * In an element, its fades are its own fade (`--_ui-own-fade`, `reset.css`):  disabled, or a stand-in
+   * (`placeholder`).
+   * - Both:  the stronger wins, never the two multiplied;  and against the shared `opacity`, the same (`reset.css`).
+   * - Drawn on the element then, so its inner box's disabled fade stands aside.
+   */
+  :host(:state(disabled)) {
+    --_ui-own-fade: var(--_ui-text-disabled-opacity);
+  }
+  :host(:state(placeholder)) {
+    --_ui-own-fade: var(--_ui-text-placeholder-opacity);
+  }
+  :host(:state(placeholder):state(disabled)) {
+    --_ui-own-fade: min(var(--_ui-text-placeholder-opacity), var(--_ui-text-disabled-opacity));
+  }
+  :host(:state(placeholder)) {
+    opacity: var(--_ui-own-fade);
+  }
+  :host(:is(:state(placeholder), :state(opacity))) > .ui.disabled.text {
+    opacity: 1;
   }
 }

@@ -387,6 +387,7 @@ export class ServerKeeper {
   /** `repo`'s servers:  its main page server and editor, its own, its worktrees' */
   private async lookAtRepo(repo: KeeperRepo): Promise<KeptServer[]> {
     const rows: KeptServer[] = []
+    if (isKit(repo.checkout)) this.sweepRecords(repo.checkout)
     if (isKit(repo.checkout)) {
       const pageServer = await this.keepMainPageServer(repo)
       rows.push(pageServer, await this.keepMainEditor(repo, pageServer))
@@ -394,6 +395,23 @@ export class ServerKeeper {
     for (const server of this.serversOf(repo)) rows.push(await this.keepOwnServer(repo, server))
     if (isKit(repo.checkout)) rows.push(...(await this.lookAtWorktrees(repo)))
     return rows
+  }
+
+  /** When each checkout's server records were last swept (`sweepRecords()`), ms. */
+  private readonly swept = new Map<string, number>()
+
+  /**
+   * Clear the record files of servers that are gone from `checkout`'s root (`SRV.sweepStaleRecords()`, epic
+   * `spell-main` T1), at most once a minute.  NEVER throws;  never touches a server that's alive.
+   */
+  private sweepRecords(checkout: string): void {
+    if (this.now() - (this.swept.get(checkout) ?? 0) < SWEEP_SECONDS * 1000) return
+    this.swept.set(checkout, this.now())
+    try {
+      SRV.sweepStaleRecords(checkout)
+    } catch (error) {
+      console.error(`server keeper:  couldn't sweep ${checkout}'s server records:`, error)
+    }
   }
 
   /** The main checkout's page server, kept up:  started when down, restarted when older than its code;  held:  left. */
@@ -1037,6 +1055,9 @@ export const IDLE_MINUTES = 30
 
 /** How often the keeper asks whether its own code is newer than its start, seconds. */
 const STALE_LOOK_SECONDS = 60
+
+/** How often the keeper sweeps a checkout's stale server records, in seconds. */
+const SWEEP_SECONDS = 60
 
 /** How long after a start the keeper waits before starting the same server again, seconds. */
 const RETRY_SECONDS = 60

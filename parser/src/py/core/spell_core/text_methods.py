@@ -1,5 +1,5 @@
 """Text:  what spell's `as upper case`, `as lower case` and `as title case` compile to, where the value may be nothing;
-and dates said as text, `&` and `&&`.
+its cuts, `before "@"` and `after the last "/"`;  and dates said as text, `&` and `&&`.
 
 ```python
 core.upper_case(core.get_item_at(self.rank, 0))   # "Q" for "queen";  "" for no rank
@@ -23,7 +23,8 @@ _TITLE_CASE_WORD_START = re.compile(r"(^|[^\w'\u2019])([^\W\d_])")
 
 
 class TextMethods:
-    """`core`'s text words:  `upper_case()`, `lower_case()`, `title_case()`, `unicode()`, and dates as text."""
+    """`core`'s text words:  `upper_case()`, `lower_case()`, `title_case()`, `unicode()`, `text_before()`,
+    `text_after()`, and dates as text."""
 
     # how the program shows a date it draws or joins to text:  `show_dates_as()`
     _shown_dates: str = "plain"
@@ -138,11 +139,47 @@ class TextMethods:
             return ""
         return chr(int(point))
 
+    def text_before(self, text: object, mark: object, at: int = 0, exactly: bool = False) -> str:
+        """The part of `text` before a mark in it:  `its owner before "@"` is `"ada"` for `"ada@example.com"`.
+
+        - `at`:  which time the mark comes, as lists count:  `0` the first, `1` the second, `-1` the last.
+        - Capitals don't count when finding the mark, as `includes` ignores them, unless `exactly`.
+        - The whole text when the mark isn't there, is there fewer times than `at` asks, or is `""`;  `""` for `None`.
+        - The twin of the JavaScript core's `textBefore()`.
+        """
+        whole = "" if text is None else js_string(text)
+        found = _mark_at(whole, mark, at, exactly)
+        return whole if found is None else whole[: found.start()]
+
+    def text_after(self, text: object, mark: object, at: int = 0, exactly: bool = False) -> str:
+        """The part of `text` after a mark in it:  `the path after the last "/"` is `"notes.md"` for `"/a/b/notes.md"`.
+
+        - As `text_before()`, the other side;  the twin of the JavaScript core's `textAfter()`.
+        """
+        whole = "" if text is None else js_string(text)
+        found = _mark_at(whole, mark, at, exactly)
+        return whole if found is None else whole[found.end() :]
+
     if TYPE_CHECKING:
 
         def message(self, key: str, **values: object) -> str:
             """`MessageMethods`'s:  message `key` in the program's language."""
             ...
+
+
+def _mark_at(text: str, mark: object, at: int, exactly: bool) -> re.Match[str] | None:
+    """Where `mark` comes in `text` the `at`-th time (`0` first, `-1` last):  `None` when it doesn't come that often,
+    or is `""`.
+
+    - Each time after the one before, never overlapping:  `"aaa"` has `"aa"` once.
+    - Not `exactly`:  capitals don't count, found where they are in `text` itself.
+    - The twin of string.ts's `markAt()`.
+    """
+    looking = "" if mark is None else js_string(mark)
+    if not looking:
+        return None
+    found = list(re.finditer(re.escape(looking), text, 0 if exactly else re.IGNORECASE))
+    return found[at] if -len(found) <= at < len(found) else None
 
 
 def _timestamp(when: date) -> str:
