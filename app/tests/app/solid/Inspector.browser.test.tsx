@@ -43,6 +43,21 @@ describe("Inspector.partFor()", () => {
   })
 })
 
+describe("Inspector.rowWordsFor() (epic `spell-main` I13)", () => {
+  test("a Spell UI element:  its tag, then which one, quoted", async () => {
+    const area = await inArea(`<ui-app-menu></ui-app-menu><ui-button label="Notices"></ui-button>`)
+    expect(Inspector.rowWordsFor(area.querySelector("ui-app-menu")!)).toMatchObject({
+      label: "ui-app-menu",
+      which: "",
+      tag: "<ui-app-menu />"
+    })
+    expect(Inspector.rowWordsFor(area.querySelector("ui-button")!)).toMatchObject({
+      label: "ui-button",
+      which: '"Notices"'
+    })
+  })
+})
+
 describe("inspecting", () => {
   test("a click in the app selects the control under it, and never reaches the app", async () => {
     const area = await inArea(`<ui-button>Go</ui-button>`)
