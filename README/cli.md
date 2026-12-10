@@ -348,7 +348,7 @@ run from any folder of an epic's worktree, `spell server start` starts that work
 
 - The page server's own flags pass through, as typed:
   `--root <dir>` (another kit's root:  any other folder is an error that names the kit), `--port <n>`,
-  `--spaces <dir>`.
+  `--spaces <dir>`, `--project-only`.
 - `start all` and `stop all` find the kit from the current folder too, and read its merged settings:
   the editor gets a row only where they run `spell-app`'s routes (it's installed);
   Spell UI's site, only where they name its component set.
