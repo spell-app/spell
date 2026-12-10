@@ -839,11 +839,11 @@ export class Inspector {
   }
 
   /**
-   * A part's words in the views tree, as a person would say them:
-   * `Moves: 0`, `Stock Pile "stock"`, `Auto Play`, `Menu`.
+   * A part's words in the views tree:  `Stock Pile "stock"`, `ui-app-menu`, `ui-button "Notices"`.
    * - A drawn thing:  its type in words, then which one (`labelPartsFor()`).
-   * - A Spell UI element:  which one it is, when it says (`ownTitleOf()`:  its `name`, `label`, action's title
-   *   or own words), else what it is.
+   * - A Spell UI element:  its tag, as the properties card's header names it, then which one, when it says
+   *   (`ownTitleOf()`:  its `name`, `label`, action's title or own words), quoted and muted
+   *   (epic `spell-main` I13, Owen:  "the selected node is a ui-app-menu but the tree view just says Menu").
    * - `tag`:  how it's written, for the row's tooltip.
    */
   static rowWordsFor(element: Element): { label: string; which: string; tag: string } {
@@ -852,13 +852,10 @@ export class Inspector {
       const { title, which } = Inspector.labelPartsFor(element)
       return { label: title, which, tag: element.localName }
     }
-    const noun = Inspector.vocabularyOf(element)?.noun
-    // a menu's or toolbar's line between groups is one of its items:  it says what it is, not "Item" (I107)
-    const what =
-      element.getAttribute("kind") === "divider"
-        ? appTexts.text("inspectorDivider")
-        : upperFirst(noun ?? element.localName)
-    return { label: ownTitleOf(element) || what, which: "", tag }
+    // a menu's or toolbar's line between groups is one of its items:  it says what it is, not "ui-item" (I107)
+    if (element.getAttribute("kind") === "divider") return { label: appTexts.text("inspectorDivider"), which: "", tag }
+    const own = ownTitleOf(element)
+    return { label: element.localName, which: own ? `"${own}"` : "", tag }
   }
 
   /**
@@ -1744,7 +1741,9 @@ export function typeWordsOf(className: string): string {
     sourceFiles()
       .find((file) => file.path === declared.path)
       ?.text.split("\n")[declared.line]
-  const quoted = line && /"([^"]+)"/.exec(line.slice(declared.column))?.[1]
+  // the name is quoted at the line's start (`a "stock pile" is a pile`), after at most an article:  a quote later on is
+  // another word's, as in a site's `with loading "skeleton"` (epic `spell-main` I13)
+  const quoted = line && /^\s*(?:\p{L}+\s+)?"([^"]+)"/u.exec(line.slice(declared.column))?.[1]
   const words = quoted || className.replace(/(\p{Ll}|\d)(\p{Lu})/gu, "$1 $2")
   return headlineCase(words)
 }
