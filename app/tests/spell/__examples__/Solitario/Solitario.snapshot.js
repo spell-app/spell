@@ -1,6 +1,10 @@
 import { core, List, App, View, TwoSidedView, ViewableList, h, positionOf, spellPosition, position } from "@spell/core"
 
-/** Una carta dice cuáles son su rango, su palo y su color:  un mazo, una pila o el juego solo los leen. */
+/**
+ * Una carta dice cuáles son su rango, su palo y su color:  un mazo, una pila o el juego solo los leen.
+ * Es una vista reversible:  cada lado es una imagen de carta (abajo):  boca arriba la suya, boca abajo el dorso que comparten todas las cartas.
+ * En la página cada carta es su propio elemento, `<solitario-carta>`:  se puede arrastrar (`arrastrable`), cuando su pila la deja ir.
+ */
 // Una carta de la baraja
 export class Carta extends TwoSidedView {
   static elementTag = core.defineElement(this, "test-project")
@@ -69,12 +73,14 @@ export class Carta extends TwoSidedView {
     return h("test-project-imagen-de-carta", { dirección: () => "abajo", part: "back" })
   }
 
-  /** La carta, y cada carta sobre ella, a la pila, si las reglas de las pilas la dejan ir y la toman */
+  /**
+   * La carta, y cada carta sobre ella, a la pila, si las reglas de las pilas la dejan ir y la toman
+   * - rechazado, nada se mueve, y no hay nada que deshacer
+   * - un juego agrega sus propios pasos después:  `después de mover una carta a una pila`
+   */
   moverAPila(pila) {
-    // - rechazado, nada se mueve, y no hay nada que deshacer
-    // - un juego agrega sus propios pasos después:  `después de mover una carta a una pila`
     if (!core.canGiveUp(this.pila, this) || !core.canTake(pila, this)) core.cancel()
-    this.pila.startingWith(this).forEach((carta) => pila.append(carta))
+    this.pila?.startingWith(this)?.forEach((carta) => pila.append(carta))
   }
 
   jugar() {
@@ -95,7 +101,7 @@ export class Carta extends TwoSidedView {
     core.play("poner carta")
     solitario.puntuación = solitario.puntuación + this.losPuntosPorEnPila(pila)
     const it2 = this.últimaPila
-    if (it2 instanceof Columna && !it2.isEmpty) it2.lastItem?.turnFaceUp()
+    if (it2 instanceof Columna && !it2?.isEmpty) it2?.lastItem?.turnFaceUp()
   }
 
   /** Lo que suma un movimiento:  10 a una fundación, 5 desde los descartes, si no nada */
@@ -126,25 +132,23 @@ core.describeAction(Carta, "moverAPila", { title: "Mover Carta a Pila", cancels:
 core.describeAction(Carta, "jugar", { title: "Jugar Carta", undoneAs: "Jugar carta" })
 core.addAfterHook(Carta, "moverAPila", { hook: "afterMoverAPila" })
 core.describeAction(Carta, "losPuntosPorEnPila", { title: "Los Puntos por Carta en Pila", undoneAs: "Los Puntos por Carta en Pila" })
-// Es una vista reversible:  cada lado es una imagen de carta (abajo):  boca arriba la suya, boca abajo el dorso que comparten todas las cartas.
-// En la página cada carta es su propio elemento, `<solitario-carta>`:  se puede arrastrar (`arrastrable`), cuando su pila la deja ir.
 // El as es bajo:  as = 1 ... rey = 13
 
 // Spell para identificar cartas
 
 // identificar una carta
 
-/** Dale una carta que dibujar, o un rango y un palo:  `<imagen-de-carta carta={la carta} />`, `<imagen-de-carta rango=as palo={su palo} />`. */
+/**
+ * Dale una carta que dibujar, o un rango y un palo:  `<imagen-de-carta carta={la carta} />`, `<imagen-de-carta rango=as palo={su palo} />`.
+ * Está boca arriba, salvo con `dirección=abajo`:  entonces es el dorso que comparten todas las cartas.
+ * Hoy es una letra de los Naipes de unicode, del tamaño del texto de alrededor:  su pila la escala para que quepa -- styles.css
+ * Dibujos de verdad de las cartas pueden ocupar su lugar:  solo cambian su dibujo y `para dibujar eso`.
+ */
 // El dibujo de una carta:  el único lugar donde vive el aspecto de una carta
 export class ImagenDeCarta extends View {
   static elementTag = core.defineElement(this, "test-project")
 
-  /**
-   * Está boca arriba, salvo con `dirección=abajo`:  entonces es el dorso que comparten todas las cartas.
-   * Hoy es una letra de los Naipes de unicode, del tamaño del texto de alrededor:  su pila la escala para que quepa -- styles.css
-   * Dibujos de verdad de las cartas pueden ocupar su lugar:  solo cambian su dibujo y `para dibujar eso`.
-   */
-  // la carta que dibuja
+  /** la carta que dibuja */
   // su "carta" es una carta
   static { this.declareProp("carta", { type: "Carta" }) }
   get carta() { return this.getProp("carta") }
@@ -183,9 +187,11 @@ export class ImagenDeCarta extends View {
     return this.carta?.color
   }
 
-  /** dibujar la letra unicode de las imágenes de carta */
+  /**
+   * dibujar la letra unicode de las imágenes de carta
+   * ver https://www.compart.com/en/unicode/block/U+1F0A0
+   */
   get dibujo() {
-    // ver https://www.compart.com/en/unicode/block/U+1F0A0
     if (this.estáBocaDirección("abajo")) return "🂠"
     const lugar = this.carta?.valor
     if (this.carta?.palo === "tréboles") return core.getItemAt(["🃑", "🃒", "🃓", "🃔", "🃕", "🃖", "🃗", "🃘", "🃙", "🃚", "🃛", "🃝", "🃞"], position(lugar))
@@ -457,7 +463,7 @@ export class Fundación extends Pila {
   }
 
   canTake(carta) {
-    if (carta !== carta.pila.lastItem) return false
+    if (carta !== carta.pila?.lastItem) return false
     return this.palo === carta.palo && this.valor + 1 === carta.valor
   }
 
@@ -634,10 +640,12 @@ export class Solitario extends App {
     })
   }
 
-  /** Voltea la siguiente carta de la reserva, sobre los descartes:  los descartes de vuelta a la reserva cuando está vacía */
+  /**
+   * Voltea la siguiente carta de la reserva, sobre los descartes:  los descartes de vuelta a la reserva cuando está vacía
+   * - un clic en la reserva, un paso para deshacer;  el del reparto ninguno, pues empieza el juego
+   */
   robarDeLaReserva() {
     return core.steps(this, function* robarDeLaReserva() {
-      // - un clic en la reserva, un paso para deshacer;  el del reparto ninguno, pues empieza el juego
       if (this.reserva.isEmpty) this.rehacerLaReserva()
       const it = this.reserva.lastItem
       it?.turnFaceUp()
