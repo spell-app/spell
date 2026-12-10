@@ -14,7 +14,7 @@ const ROOT = path.resolve(import.meta.dirname, "../..")
 describe("README-examples.md", () => {
   test("lists every example and library project, each example with its picture", () => {
     const run = () =>
-      execFileSync(process.execPath, ["--import", "tsx", "scripts/examples-readme.ts", "--check"], {
+      execFileSync(process.execPath, ["--import", "spell/toolchain/tsx", "scripts/examples-readme.ts", "--check"], {
         cwd: ROOT,
         encoding: "utf8",
         stdio: "pipe"

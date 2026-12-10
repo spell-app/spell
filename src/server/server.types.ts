@@ -428,8 +428,8 @@ export const BUNDLES: BundleSpec[] = [
     package: "spell-ui",
     cwd: ".",
     // the script alone, not `yarn gen:root`:  its type check first would stop it on any type error in Spell UI's node code
-    run: ["yarn", "tsx", "scripts/gen-root.ts"],
-    check: ["yarn", "tsx", "scripts/gen-root.ts", "--check"],
+    run: ["yarn", "tsx", "--import", "spell/toolchain/tsx", "scripts/gen-root.ts"],
+    check: ["yarn", "tsx", "--import", "spell/toolchain/tsx", "scripts/gen-root.ts", "--check"],
     output: "src/components/ui-root",
     entry: "UIRoot.catalog.ts",
     committed: true,

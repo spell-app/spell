@@ -169,10 +169,14 @@ describe("spell server start, when it can't", () => {
       const port = new URL(holder.base).port
       const cli = join(import.meta.dirname, "../../../src/server/page/cli.ts")
       const tsconfig = join(import.meta.dirname, "../../../tsconfig.node.json")
-      const child = spawn(process.execPath, ["--import", "tsx", cli, "start", "--root", root, "--port", port], {
-        env: { ...process.env, TSX_TSCONFIG_PATH: tsconfig },
-        stdio: ["ignore", "ignore", "pipe"]
-      })
+      const child = spawn(
+        process.execPath,
+        ["--import", "spell/toolchain/tsx", cli, "start", "--root", root, "--port", port],
+        {
+          env: { ...process.env, TSX_TSCONFIG_PATH: tsconfig },
+          stdio: ["ignore", "ignore", "pipe"]
+        }
+      )
       let said = ""
       child.stderr!.on("data", (chunk: Buffer) => (said += chunk.toString()))
       const code = await new Promise((done) => child.once("close", done))

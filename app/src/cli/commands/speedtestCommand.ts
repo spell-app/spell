@@ -168,7 +168,7 @@ function timeOnce(side: Side, module: string, byTest: boolean): Promise<RunResul
   const spell = `${pathToFileURL(resolve(checkout, SPELL_SRC)).href}/`
   const args = [
     "--import",
-    import.meta.resolve("tsx/esm"),
+    import.meta.resolve("spell/toolchain/tsx"),
     RUNNER,
     spell,
     ...(module ? [module] : []),
@@ -484,7 +484,7 @@ export function pipelineTable(medians: Record<string, number>, saved?: Record<st
 
 /** Run `pipelineTimes.mts` once, in a fresh node process;  rejects when it fails. */
 function pipelineOnce(): Promise<Record<string, number>> {
-  const args = ["--import", import.meta.resolve("tsx/esm"), PIPELINE_RUNNER]
+  const args = ["--import", import.meta.resolve("spell/toolchain/tsx"), PIPELINE_RUNNER]
   const env = { ...process.env, TSX_TSCONFIG_PATH: KIT_TSCONFIG }
   return new Promise((done, fail) => {
     const child = spawn(process.execPath, args, { stdio: ["ignore", "pipe", "pipe"], env })

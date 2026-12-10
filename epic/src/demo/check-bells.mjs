@@ -30,7 +30,7 @@ const CONTENT = join(HERE, "shots", "bells")
 const TSCONFIG = join(ROOT, "tsconfig.json")
 
 if (!process.env.CHECK_BELLS_UNDER_TSX) {
-  const run = spawnSync(process.execPath, ["--import", "tsx", fileURLToPath(import.meta.url), ...process.argv.slice(2)], {
+  const run = spawnSync(process.execPath, ["--import", "spell/toolchain/tsx", fileURLToPath(import.meta.url), ...process.argv.slice(2)], {
     stdio: "inherit",
     cwd: ROOT,
     env: {

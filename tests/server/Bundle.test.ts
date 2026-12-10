@@ -426,7 +426,7 @@ describe("builds of one bundle take turns (epic `epic-engine` I363)", () => {
       bundle.buildIfStale({ stdio: "ignore" })
     `
     const run = (me: string, other: string) =>
-      promisify(execFile)(process.execPath, ["--import", "tsx", "--input-type=module", "-e", check], {
+      promisify(execFile)(process.execPath, ["--import", "spell/toolchain/tsx", "--input-type=module", "-e", check], {
         cwd: KIT,
         timeout: 50_000,
         env: {

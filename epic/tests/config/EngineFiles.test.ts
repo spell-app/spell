@@ -26,7 +26,7 @@ describe("EngineFiles, in a checkout", () => {
 
   it("runs a script under tsx with the engine's tsconfig", () => {
     const { args, env } = EngineFiles.nodeRun("/x/y.js", ["--flag"], {})
-    expect(args).toEqual(["--import", "tsx", "/x/y.js", "--flag"])
+    expect(args).toEqual(["--import", "spell/toolchain/tsx", "/x/y.js", "--flag"])
     expect(env).toEqual({ TSX_TSCONFIG_PATH: join(dirname(EngineFiles.code), "tsconfig.json") })
   })
 })

@@ -88,7 +88,8 @@ describe("findBlock()", () => {
 
   test("a dialog's block showing something else is NOT the comment's:  its content was swapped (I508)", () => {
     // one dialog, its content swapped for each example it shows ("Show me");  each example's code is `page#table-1`
-    const main = mainOf(`<main><ui-sticky class="spell-h1"><header class="spell-page-head"><h1>Page</h1></header></ui-sticky>
+    const main =
+      mainOf(`<main><ui-sticky class="spell-h1"><header class="spell-page-head"><h1>Page</h1></header></ui-sticky>
       <dialog><ui-table><table><tr><td>Example two</td></tr></table></ui-table></dialog></main>`)
     const showing = findBlock(main, { anchor: "page#table-1", excerpt: "Example two" })
     expect([excerptOf(showing.block), showing.exact]).toEqual(["Example two", true])

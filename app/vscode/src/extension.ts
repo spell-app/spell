@@ -18,6 +18,7 @@
  *   (`StartingStatus`, epic `editor` T181).
  */
 import { existsSync } from "fs"
+import { createRequire } from "module"
 import { dirname, resolve } from "path"
 import * as vscode from "vscode"
 import {
@@ -128,7 +129,7 @@ async function startLanguageServer(context: vscode.ExtensionContext): Promise<vo
   // `TransportKind.stdio` adds `--stdio` to `args`.
   const serverOptions: ServerOptions = {
     command: tsx,
-    args: [server],
+    args: [...tsxLoaderArgs(repoRoot), server],
     transport: TransportKind.stdio,
     // `tsx` reads the `tsconfig.json` where it runs
     options: { cwd: repoRoot }
@@ -203,14 +204,28 @@ export function deactivate(): Promise<void> | undefined {
 
 /**
  * The repo's `tsx` executable, or `undefined` if no `yarn install` has run.
- * - Looks in `<repoRoot>/node_modules/.bin` and every parent:  yarn hoists tools to the kit's root.  It's
- *   `spell`'s `tsx`, pinned to 4.20.3 -- see `agents/PAPERCUTS.md`.
+ * - Looks in `<repoRoot>/node_modules/.bin` and every parent:  yarn hoists tools to the kit's root.
+ * - Started with the kit's loader too (`tsxLoaderArgs()`).
  */
 function findTsx(repoRoot: string): string | undefined {
   for (let folder = repoRoot; ; folder = dirname(folder)) {
     const candidate = resolve(folder, "node_modules/.bin/tsx")
     if (existsSync(candidate)) return candidate
     if (dirname(folder) === folder) return undefined
+  }
+}
+
+/**
+ * The kit's `tsx` loader for a checkout's language server, `--import spell/toolchain/tsx`:  `tsx` alone can't load a
+ * folder's name or one ending `.node` (epic `repo-split` P33).
+ * - `[]` for a checkout from before it, which has none:  its own `tsx` loads everything there.
+ */
+function tsxLoaderArgs(repoRoot: string): string[] {
+  try {
+    createRequire(resolve(repoRoot, "package.json")).resolve("spell/toolchain/tsx")
+    return ["--import", "spell/toolchain/tsx"]
+  } catch {
+    return []
   }
 }
 
