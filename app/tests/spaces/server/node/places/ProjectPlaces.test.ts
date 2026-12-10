@@ -24,7 +24,7 @@ import { SP } from "spell/parser/spell"
 import { parseSpellProject, runSpellFiles } from "spell/parser/spell/test"
 import "spell/app/spaces"
 import { ProjectPlaces, type ProjectPlacesProps } from "spell/app/spaces/server/node/places/ProjectPlaces"
-import { withGroupDefaults } from "spell/parser/spell/node/projectFile"
+import { withGroupDefaults } from "spell/parser/spell/node/groupDefaults"
 import { buildFolderFor, spacesBuildDir } from "spell/app/spaces/server/node/projects/project-utils"
 import environment from "spell/app/spaces/server/node/environment"
 
