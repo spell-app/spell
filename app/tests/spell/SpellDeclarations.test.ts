@@ -40,7 +40,13 @@ describe("SpellDeclarations, inline", () => {
     // a type's code starts with its class:  its description, the first comment inside it, is the class's docstring above
     const cardLine = declarations.codeLines![card]!
     expect(lines[cardLine]).toBe("export class Card extends TwoSidedView {")
-    expect(lines[cardLine - 1]).toBe("/** A standard playing card with rank, suit and color. */")
+    // its whole first paragraph of comments (8e8df4962):  the description's two lines
+    expect(lines.slice(cardLine - 4, cardLine)).toEqual([
+      "/**",
+      " * A standard playing card with rank, suit and color.",
+      " * You can drag cards around and drop them on piles if the game allows.",
+      " */"
+    ])
   })
 
   test("`fromComments()` still reads a compiled .js from before declarations files", () => {

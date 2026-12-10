@@ -45,6 +45,7 @@ exports[`describeThing() > a type 1`] = `
 Card.spell:1
 
 A standard playing card with rank, suit and color.
+You can drag cards around and drop them on piles if the game allows.
 
 Properties  rank, suit, color, name, value, symbol, shorthand, last pile, pile
 Actions     is a face card, is a number card, is the (rank) of (suit), move a card to a pile,
